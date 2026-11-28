@@ -119,8 +119,10 @@ Who approves what:
 
 Importing the same file again never duplicates anything. While the supplier is pending, the file's values replace its
 data; an active supplier is not changed (the result lists what differs: edit it on its page). A hotel already in
-Booking keeps its facts. A draft contract with the same **Title** and **Valid from** is replaced by the file's rates and
-terms; a published one is refused: give the new terms a new **Title** or **Valid from**.
+Booking keeps its facts, and a supplier pending activation does not become its preferred DMC yet (the result says so:
+set **Preferred** after the activation). A draft contract with the same **Title** and **Valid from** is replaced by the
+file's rates and terms, and the person who publishes it sees the latest import (file, rows, checks); a published one is
+refused: give the new terms a new **Title** or **Valid from**.
 
 Rows whose first cell starts with EXAMPLE are skipped (every Booking import does this). A pack holds at
 most **Rate sheet: most rows in one workbook** rows (**Supply › Pricing policy**) over all its sheets.

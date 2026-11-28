@@ -124,8 +124,10 @@ Ai duyệt việc gì:
 
 Nhập lại cùng một file không bao giờ tạo bản trùng. Khi nhà cung cấp còn chờ kích hoạt, giá trị trong file thay dữ liệu
 của họ; nhà cung cấp đang hoạt động thì không bị đổi (kết quả liệt kê chỗ khác nhau: sửa trên trang của họ). Khách sạn
-đã có trong Booking giữ nguyên thông tin. Hợp đồng nháp cùng **Title** và **Valid from** được thay bằng giá và điều khoản
-trong file; hợp đồng đã công bố thì bị từ chối: đặt **Title** hoặc **Valid from** mới cho điều khoản mới.
+đã có trong Booking giữ nguyên thông tin, và nhà cung cấp còn chờ kích hoạt chưa trở thành DMC ưu tiên của khách sạn đó
+(kết quả có ghi chú: đặt **Preferred** sau khi kích hoạt). Hợp đồng nháp cùng **Title** và **Valid from** được thay bằng
+giá và điều khoản trong file, và người công bố thấy lần nhập mới nhất (file, số dòng, kết quả kiểm); hợp đồng đã công bố
+thì bị từ chối: đặt **Title** hoặc **Valid from** mới cho điều khoản mới.
 
 Dòng có ô đầu tiên bắt đầu bằng EXAMPLE được bỏ qua (mọi việc nhập của Booking đều vậy). Một gói có tối
 đa **Rate sheet: most rows in one workbook** dòng (**Supply › Pricing policy**) cộng trên mọi sheet.
