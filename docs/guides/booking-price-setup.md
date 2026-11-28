@@ -122,7 +122,7 @@ data; an active supplier is not changed (the result lists what differs: edit it 
 Booking keeps its facts. A draft contract with the same **Title** and **Valid from** is replaced by the file's rates and
 terms; a published one is refused: give the new terms a new **Title** or **Valid from**.
 
-Rows whose first cell starts with EXAMPLE or SYNTHETIC are skipped (every Booking import does this). A pack holds at
+Rows whose first cell starts with EXAMPLE are skipped (every Booking import does this). A pack holds at
 most **Rate sheet: most rows in one workbook** rows (**Supply › Pricing policy**) over all its sheets.
 
 ### Change a hotel contract in Excel

@@ -127,7 +127,7 @@ của họ; nhà cung cấp đang hoạt động thì không bị đổi (kết 
 đã có trong Booking giữ nguyên thông tin. Hợp đồng nháp cùng **Title** và **Valid from** được thay bằng giá và điều khoản
 trong file; hợp đồng đã công bố thì bị từ chối: đặt **Title** hoặc **Valid from** mới cho điều khoản mới.
 
-Dòng có ô đầu tiên bắt đầu bằng EXAMPLE hoặc SYNTHETIC được bỏ qua (mọi việc nhập của Booking đều vậy). Một gói có tối
+Dòng có ô đầu tiên bắt đầu bằng EXAMPLE được bỏ qua (mọi việc nhập của Booking đều vậy). Một gói có tối
 đa **Rate sheet: most rows in one workbook** dòng (**Supply › Pricing policy**) cộng trên mọi sheet.
 
 ### Sửa hợp đồng khách sạn bằng Excel
