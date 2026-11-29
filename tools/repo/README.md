@@ -36,10 +36,10 @@ rewrite of one of them.
 
 `lean_guard.py` and `test_lean_guard.py` are vendored byte-identical into `tools/repo/` of AA-CIS-App, AA-Booking,
 AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra and AA-Website (each repo's hook and CI run their own copy). Change the limits or a
-rule here first, then copy both files to the six repos in the same wave (AA-Website once it is checked out under `apps/`), and check from the workspace root:
+rule here first, then copy both files to the six repos in the same wave, and check from the workspace root:
 
 ```bash
-for f in lean_guard.py test_lean_guard.py; do for r in apps/AA-CIS-App apps/AA-Booking apps/AA-Partner apps/AA-TripPlanner-Web infra/AA-CIS-Infra; do cmp tools/repo/$f $r/tools/repo/$f; done; done
+for f in lean_guard.py test_lean_guard.py; do for r in apps/AA-CIS-App apps/AA-Booking apps/AA-Partner apps/AA-TripPlanner-Web apps/AA-Website infra/AA-CIS-Infra; do cmp tools/repo/$f $r/tools/repo/$f; done; done
 ```
 
 ## Run locally

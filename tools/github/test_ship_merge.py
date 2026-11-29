@@ -38,6 +38,17 @@ class NamesTest(unittest.TestCase):
         self.assertNotIn("project-template", ship_common.QUEUE_REPOS)
         self.assertFalse((ship_common.local_checkout("project-template") / ".git").exists())
 
+    def test_website_is_known_with_its_alias_and_clone(self):
+        import ship_common
+        # AA-1192 (S298): the commercial site repo; no merge queue, default branch main, checkout under apps/.
+        self.assertEqual(normalize_repo("website"), "AA-Website")
+        self.assertEqual(normalize_repo("apps/AA-Website"), "AA-Website")
+        self.assertEqual(normalize_repo("AdventureAsia365-Ecosys/AA-Website"), "AA-Website")
+        self.assertEqual(parse_targets(["website#12"]), [("AA-Website", 12)])
+        self.assertEqual(ship_common.default_branch("AA-Website"), "main")
+        self.assertNotIn("AA-Website", ship_common.QUEUE_REPOS)
+        self.assertEqual(ship_common.local_checkout("AA-Website"), ship_common.ROOT / "apps" / "AA-Website")
+
     def test_normalize_repo_variants(self):
         self.assertEqual(normalize_repo("AA-Ecosys (root)"), "AA-Ecosys")
         self.assertEqual(normalize_repo("apps/AA-CIS-App"), "AA-CIS-App")
