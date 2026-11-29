@@ -973,6 +973,134 @@ class CliTest(unittest.TestCase):
         self.assertEqual(back.github, inv.github)
 
 
+MANAGED_REGISTER = """\
+version: 2
+updated: "2026-11-29"
+secrets:
+  - name: "rds!db-<id> (master user secret of demo-db)"
+    store: "secretsmanager:acc2"
+    status: keep
+    rotation:
+      class: auto
+      interval_days: 180
+      owner_role: aws
+      method: aws
+      last_rotated: "2026-11-28"
+      events: [key-ceremony]
+  - name: demo/dev/hmac
+    store: "secretsmanager:acc2"
+    status: keep
+    rotation:
+      class: scheduled
+      interval_days: 365
+      owner_role: tech-lead
+      method: manual
+      last_rotated: "2026-11-01"
+      next_due: "2027-11-01"
+"""
+# Invented AWS-generated names (the RDS-managed master secret is named rds!db-<uuid>).
+LIVE_A = "rds!db-11111111-2222-4333-8444-555555555555"
+LIVE_B = "rds!db-66666666-7777-4888-9999-aaaaaaaaaaaa"
+
+
+class ManagedNameTest(unittest.TestCase):
+    """S298 follow-up of AA-1183: a register row `rds!db-<id> ...` stands for the AWS-generated live name."""
+
+    def setUp(self):
+        self.reg = sr.load(_tmp(MANAGED_REGISTER, ".yaml"))
+        self.assertEqual(sr.validate(self.reg), [])
+        self.policy = rc.load_policy(_tmp(POLICY, ".toml"))
+
+    def inv(self, *names, enabled=True, nxt="2027-05-27T00:00:00Z"):
+        inv = rc.Inventory(sources={"aws:secretsmanager": "ok"})
+        inv.sm = {"demo/dev/hmac": {"rotation_enabled": False, "last_rotated": None, "next_rotation": None,
+                                    "current_created": "2026-11-01"}}
+        for n in names:
+            inv.sm[n] = {"rotation_enabled": enabled, "last_rotated": "2026-11-28T03:00:00Z", "next_rotation": nxt,
+                         "current_created": None}
+        return inv
+
+    def item(self, report):
+        return by_key(report)["secretsmanager:acc2 rds!db-<id> (master user secret of demo-db)"]
+
+    def everything(self, report) -> str:
+        bodies = [f.title + "\n" + f.body for f in report.findings]
+        return "\n".join(bodies + [rc.summary_md(report), json.dumps(rc.due_json(report, self.policy))])
+
+    def test_live_name_matches_the_placeholder_row(self):
+        report = rc.evaluate(self.reg, self.inv(LIVE_A), self.policy, TODAY)
+        item = self.item(report)
+        self.assertEqual(item.level, rc.GREEN, item.reasons)
+        self.assertEqual((item.due, item.due_from), (dt.date(2027, 5, 27), "store"))
+        self.assertEqual(item.last_rotated, "2026-11-28")
+        self.assertFalse([f for f in report.findings if f.key.startswith("unregistered")])
+        self.assertNotIn(LIVE_A, self.everything(report))
+
+    def test_rotation_off_is_red(self):
+        item = self.item(rc.evaluate(self.reg, self.inv(LIVE_A, enabled=False), self.policy, TODAY))
+        self.assertEqual(item.level, rc.RED)
+        self.assertIn("automatic rotation is off in Secrets Manager", item.reasons)
+
+    def test_rotation_not_happening_is_red(self):
+        item = self.item(rc.evaluate(self.reg, self.inv(LIVE_A, nxt="2026-11-20T00:00:00Z"), self.policy, TODAY))
+        self.assertEqual(item.level, rc.RED)
+        self.assertIn("Secrets Manager rotation was due 2026-11-20 and has not happened", item.reasons)
+
+    def test_no_live_name_is_missing(self):
+        item = self.item(rc.evaluate(self.reg, self.inv(), self.policy, TODAY))
+        self.assertEqual(item.level, rc.RED)
+        self.assertIn("missing from secretsmanager:acc2", item.reasons[0])
+
+    def test_extra_live_name_is_unregistered_and_masked(self):
+        report = rc.evaluate(self.reg, self.inv(LIVE_A, LIVE_B), self.policy, TODAY)
+        self.assertEqual(self.item(report).level, rc.GREEN)
+        unreg = [f for f in report.findings if f.key == "unregistered secretsmanager:acc2"]
+        self.assertEqual(len(unreg), 1)
+        self.assertIn("`rds!db-<id>`", unreg[0].body)
+        text = self.everything(report)
+        self.assertNotIn(LIVE_A, text)
+        self.assertNotIn(LIVE_B, text)
+        rc.assert_publishable(text, "managed names")
+
+    def test_many_extra_live_names_are_counted(self):
+        reg = sr.load(_tmp(MANAGED_REGISTER.replace("rds!db-<id> (master user secret of demo-db)", "demo/dev/x"),
+                           ".yaml"))
+        report = rc.evaluate(reg, self.inv(LIVE_A, LIVE_B), self.policy, TODAY)
+        body = next(f.body for f in report.findings if f.key == "unregistered secretsmanager:acc2")
+        self.assertIn("`rds!db-<id> (2 live names)`", body)
+        self.assertNotIn("demo/dev/hmac", body)   # registered
+        self.assertNotIn(LIVE_A, body)
+
+    def test_unread_store_stays_unchecked(self):
+        inv = self.inv(LIVE_A)
+        inv.sources["aws:secretsmanager"] = "error: denied"
+        item = self.item(rc.evaluate(self.reg, inv, self.policy, TODAY))
+        self.assertNotIn("missing from secretsmanager:acc2", " ".join(item.reasons))
+
+    def test_collect_reads_versions_by_the_live_name(self):
+        reg = sr.load(_tmp(MANAGED_REGISTER.replace("class: auto", "class: scheduled", 1)
+                           .replace("method: aws\n      last_rotated: \"2026-11-28\"",
+                                    "method: aws\n      last_rotated: \"2026-11-28\"\n      next_due: \"2027-05-27\"", 1),
+                           ".yaml"))
+        self.assertEqual(sr.validate(reg), [])
+        calls = []
+
+        def runner(argv):
+            calls.append(argv)
+            if argv[2] == "list-secrets":
+                return 0, json.dumps({"SecretList": [{"Name": LIVE_A, "RotationEnabled": True},
+                                                     {"Name": "demo/dev/hmac"}]}), ""
+            return 0, json.dumps({"Versions": [{"VersionStages": ["AWSCURRENT"], "CreatedDate": "2026-11-28"}]}), ""
+
+        policy = self.policy
+        reg.entries = [e for e in reg.entries if e.store.startswith("secretsmanager")]
+        inv = rc.collect_aws(reg, policy, rc.AwsCli(runner=runner))
+        ids = [a[a.index("--secret-id") + 1] for a in calls if "--secret-id" in a]
+        self.assertIn(LIVE_A, ids)
+        self.assertNotIn("rds!db-<id> (master user secret of demo-db)", ids)
+        self.assertEqual(inv.sm[LIVE_A]["current_created"], "2026-11-28")
+
+
 class RealRegisterTest(unittest.TestCase):
     """The real register and policy: every row evaluates, and every possible issue body is publishable."""
 

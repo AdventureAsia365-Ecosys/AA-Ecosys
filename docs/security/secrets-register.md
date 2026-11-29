@@ -433,7 +433,7 @@ and `rotation_check.py iam-actions` prints the IAM actions it needs):
 
 | Store | What it reads | Trusted as a rotation date? |
 |---|---|---|
-| Secrets Manager | names, rotation settings, creation date of the `AWSCURRENT` version | No: a host-only edit makes a new version. An `AWSCURRENT` older than `last_rotated` proves the recorded rotation never reached the store. |
+| Secrets Manager | names, rotation settings, creation date of the `AWSCURRENT` version | No: a host-only edit makes a new version. An `AWSCURRENT` older than `last_rotated` proves the recorded rotation never reached the store. A secret AWS rotates itself (class `auto`, the RDS-managed master): the last and next rotation dates of its own schedule. |
 | GitHub Actions secrets (six repos, repo and environment level) | names and `updated_at` (aa-ecosys-ci-bot token, Secrets and Environments read) | Yes: `updated_at` moves only when the value is set. |
 | Cognito app clients | creation date of each client secret (`ListUserPoolClientSecrets`, which never returns the value) | Yes. |
 | ACM (every `acm:<region>` of the register) | expiry, renewal status, renewal eligibility | Expiry |
@@ -448,8 +448,8 @@ for an admin settings page once one exists):
 
 - **RED**: overdue; last rotation `unknown`; missing from its store; a copy not updated after its primary rotated; the
   register recording a rotation the store does not show; a retired credential past its revoke-by date; a certificate or
-  domain within 14 days of expiry (not renewed) or a failed ACM renewal; KMS automatic rotation off; a store the check
-  could not read.
+  domain within 14 days of expiry (not renewed) or a failed ACM renewal; KMS automatic rotation off; Secrets Manager
+  automatic rotation off or late on a secret AWS rotates (the RDS-managed master); a store the check could not read.
 - **AMBER**: due within 30 days (14 days for the 90-day items), an expiry within 30 days, a revoke-by date near, names
   in a store that have no register row.
 
@@ -461,6 +461,20 @@ store-backed issues stay open and the run opens a "check could not read" issue i
 unless `apply` is ticked. Every run also keeps `rotation-due.json` (every row's due date, for the ops calendar) as a
 14-day artifact. Local dry run, register dates and RDAP only:
 `python3 tools/security/rotation_check.py run --rdap --json-out /tmp/due.json`.
+
+### AWS-generated names
+
+Some Secrets Manager names are made by AWS, not by us: since AA-1182 the RDS-managed master password lives in a secret
+named `rds!db-` followed by a UUID. The register is public, so such a row uses the **placeholder** instead of the live
+name: `rds!db-<id>`, optionally followed by a space and a note (`rds!db-<id> (master user secret of aa-cis-dev-db)`).
+`secrets_register.py validate` refuses a name with `<id>` that does not start with a known placeholder, a placeholder
+outside a Secrets Manager store, and a live generated name written into the register. The weekly rotation check and the
+drift check (AA-CIS-Infra `tools/secrets/register_check.py`) pair the placeholder row with the live name of the
+placeholder's pattern and print the placeholder only; a second live name of the same pattern with no row of its own is
+reported as unregistered (`rds!db-<id>`, with the count when there are several). Look the live name up with
+`describe-db-instances` (`MasterUserSecret.SecretArn`). The known placeholders are listed in `MANAGED_NAMES` of
+[`tools/security/secrets_register.py`](../../tools/security/secrets_register.py) and of the Infra drift check (the same
+table in both).
 
 ### CI bot key
 

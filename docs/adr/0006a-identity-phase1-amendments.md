@@ -1258,8 +1258,12 @@ all off at once).
 - **Order:** setting on, check the refusals, tool DRY RUN, `--apply`, read-back (runbook
   `docs/ops/runbooks/pilot-agency-onboarding.md`, "Pilot day"). The signed-in E2E suites are expected to fail or skip
   from then on.
-- **Not yet:** the CRM API (A10c) does not read the fence; the Cognito disable stops A10c, on top of the CRM's own
-  pilot exclusion (AA-1086).
+- **CRM (S298, 29/11/2026):** the AA-Partner API reads the value in force over `catalog.http.v1` 1.6
+  (`GET /catalog/v1/pilot-fence`, `state` on / off / unknown and the key's `cache_s`; the CRM holds no grant on any CIS
+  schema) and refuses every WORKFORCE token of the E2E mailbox domain (A10b, A10c, A10d, A10h, any other local part)
+  403 `e2e_pilot_fence`, or 403 `e2e_pilot_fence_unknown` while the state is unknown or CIS cannot be read (fail
+  closed), right after its Dev-only lock. Real staff never read it. The Cognito disable still stops A10c too, on top of
+  the CRM's own pilot exclusion (AA-1086).
 
 ## Phase 1 status (18/10/2026)
 
