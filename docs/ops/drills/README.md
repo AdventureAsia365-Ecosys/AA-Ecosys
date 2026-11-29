@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, agent]
 applies_to: [ecosystem]
 last_reviewed: 2026-11-28
 review_every_days: 90
-related: [OPS-02-cis, OPS-02-ecs, OPS-03-pilot-tenant, OPS-03-tenant-restore, OPS-03-gameday, OPS-03-pitr, OPS-03-schema, OPS-03-tabletop, OPS-03-runbook-only, OPS-01, OPS-01-no-agent, SEC-05-second-keyholder, AA-829, AA-869, AA-1023, AA-1110]
+related: [OPS-02-cis, OPS-02-ecs, OPS-03-pilot-tenant, OPS-03-tenant-restore, OPS-03-gameday, OPS-03-pitr, OPS-03-schema, OPS-03-tabletop, OPS-03-runbook-only, OPS-01, OPS-01-no-agent, SEC-05-second-keyholder, AA-829, AA-869, AA-1023, AA-1110, AA-1194]
 ---
 
 # Drill index
@@ -32,6 +32,7 @@ that the platform can be run without the agent ([run without the agent](../run-w
 | 2026-11-13 | CIS one-tenant restore (`tenant_backup`, then restore into a throwaway schema), synthetic tenant, agent-run | [tenant-restore-drill](../runbooks/tenant-restore-drill.md) | pass: `ok` and `complete` true, 77 checksums verified, 76 tables, 1565/1565 rows restored | not timed | [`audits/2026-11-13-S279-cis-restore-drill/`](../../audits/2026-11-13-S279-cis-restore-drill/restore-drill.json), AA-1093 |
 | yyyy-mm-dd (to fill) | Runbook-only deploy (GitHub **Run workflow**), rollback and roll-forward (AWS CLI) of the Booking admin `aa-booking-dev-admin`; run kind to fill: runbook-only (operator role) or agent-run (rehearsal) | [runbook-only drill](runbook-only-deploy-rollback.md), [rollback-ecs](../runbooks/rollback-ecs.md) | to fill: pass / fail per part, findings | to fill: deploy / rollback / forward minutes (targets 15 / 10 / 10) | to fill: `audits/<date>-S<nnn>-runbook-only-drill/`, AA-1110 |
 | yyyy-mm-dd (to fill) | Security tabletop with the business owner: who calls whom, break-glass sign-in by the second key-holder, CRM key rotation walk-through, leaked-secret talk-through | [security tabletop](security-tabletop.md) | to fill: answers, gaps, alert arrival | to fill: minutes per part | to fill: `audits/<date>-S<nnn>-security-tabletop/`, AA-1110 |
+| 2026-11-29 | LLM failover, agent-run: per AI route family switch off the first provider(s) with the admin connection switch, two calls per step, restore | [llm-failover-drill](llm-failover-drill.md) | pass: Claude Anthropic API > acc1 > acc3 all answered; GPT acc1 answered, acc3 refused as expected, OpenAI API twin answered; restored yes | about 15 s of calls; 0.000358 USD | [`audits/2026-11-29-S298-llm-failover-drill/`](../../audits/2026-11-29-S298-llm-failover-drill/README.md), AA-1194 |
 | 2026-11-15 | TripPlanner one-tenant restore (job `tp_tenant_restore_drill`), synthetic tenant, agent-run | [tenant-restore-drill](../runbooks/tenant-restore-drill.md) | pass: checksums and manifest match, every table restored with equal digests | not timed | [`audits/2026-11-15-S281-session/verify/aa1093/tp-restore-drill/`](../../audits/2026-11-15-S281-session/verify/aa1093/tp-restore-drill/restore-drill.json), AA-1093 |
 
 ## Not drilled yet

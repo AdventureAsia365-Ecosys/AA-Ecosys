@@ -7,12 +7,12 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [aa-cis-worker, aa-cis-api, tripplanner-lambda]
-last_reviewed: 2026-11-01
+last_reviewed: 2026-11-29
 review_every_days: 90
-last_tested: 2026-10-30
-tested_where: incident
-tested_evidence: real incident on the LLM account 29-30/10/2026; docs/ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md; probes with tools/llm/llm_last_ok.py and tools/llm/llm_connections_probe.py
-related: [OPS-04, ARCH-01-ai-gateway, OPS-04-llm-cost-spike, OPS-04-pm-2026-10-29-acc3-bedrock-access, APP-06-anthropic-key, OPS-05-ecs-exec, AA-900, AA-1002, AA-1003]
+last_tested: 2026-11-29
+tested_where: drill
+tested_evidence: docs/audits/2026-11-29-S298-llm-failover-drill (LLM failover drill, S298); earlier real incident 29-30/10/2026, docs/ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md
+related: [OPS-04, ARCH-01-ai-gateway, OPS-04-llm-cost-spike, OPS-04-pm-2026-10-29-acc3-bedrock-access, APP-06-anthropic-key, OPS-05-ecs-exec, OPS-03-llm-failover, OPS-08-bedrock-quota-register, AA-900, AA-1002, AA-1003, AA-1095, AA-1194]
 ---
 
 # LLM calls refused (llm_access_denied, Bedrock Error 002)
@@ -23,6 +23,35 @@ went to probing single models, regions and agreements before the account itself 
 
 Account ids and profiles: the [account map](../../onboarding.md#account-map). This repo is public: write
 `<account-id>` placeholders in notes and cases kept here.
+
+## Routes and accounts in force
+
+Since 2026-11-12 (route-control versions 10 and 11, root
+[ADR 0001a](../../adr/0001a-retire-acc1-llm-on-acc3-only.md) Note S278) each model family tries its providers in this
+order, one connection after the other (model-first order):
+
+| Route family | First | Then | Last |
+|---|---|---|---|
+| Claude models | Anthropic API (`anthropic-direct`) | Bedrock on acc1 | Bedrock on acc3 (fallback) |
+| GPT models | Bedrock on acc1 | Bedrock on acc3 (fallback) | OpenAI API (the model's twin catalog row on `openai-direct`) |
+
+| Account | Role | How the platform reaches it |
+|---|---|---|
+| acc1 | LLM serving account: every Bedrock chat model; nothing else runs there | the CIS task role (and the CRM task role for its reply drafts) assumes the acc1 invoker role with an ExternalId (AA-CIS-Infra root `accounts/acc1-bedrock`); the only admin path is the break-glass role |
+| acc3 | Fallback LLM account behind acc1; AWS refuses seven models here at account level since 2026-10-29 | the acc3 invoker role; its deployments stay configured and are skipped at 0 USD while they refuse |
+| acc2 | Infrastructure account: Cohere Embed v4 and Amazon Nova for judge / validate stages only | the CIS task role directly |
+
+So in the CIS gateway a refused hop alone does not fail a job: the gateway moves to the next hop. A job error
+`llm_access_denied` means every hop of the stage's route refused, or the route had only one. Read which hop refused first (step 2), then work on
+that account.
+
+**TripPlanner Lambda is different.** Its own gateway does not read this route order and has no failover hop for chat:
+`tp_compose` and `tp_plan_chat` call Claude Sonnet 4.6 through the acc3 satellite role only (Lambda env
+`BEDROCK_ACCT_PRIMARY`); the acc1 invoker role does not trust the TripPlanner Lambda role and there is no vendor-API
+hop. Its embeddings (`tp_search_embed`) try acc2 first, then the acc3 copy of the same model. So an acc3 refusal stops
+the TripPlanner planning chat and compose until acc3 answers again; moving TripPlanner chat to acc1 is a separate
+change (Lambda env, invoker trust and grant, TripPlanner code), not a switch in this playbook. The per-account Bedrock quotas are in the [quota register](../bedrock-quota-register.md); the
+[failover drill](../drills/llm-failover-drill.md) shows the fallback order working hop by hop.
 
 **Cost rule.** Probe through the gateway first ([`llm_connections_probe.py`](../../../tools/llm/llm_connections_probe.py)):
 it logs every answered call in `shared.llm_call_log`. A direct `converse` call (steps 3-5, 8) bypasses that log, so use
@@ -48,7 +77,8 @@ log.
 1. **Confirm the symptom** in the job error, the availability card or the digest. Write down the first refusal time
    and the exact error text.
    Expected: the error names access or the account, not throttling (`ThrottlingException` is a quota problem: see the
-   lessons log, section Vận hành). Abort if it is throttling or a 5xx ([5xx spike](5xx-spike.md)).
+   lessons log, section Vận hành; compare with the [quota register](../bedrock-quota-register.md)). Abort if it is
+   throttling or a 5xx ([5xx spike](5xx-spike.md)).
 
 2. **When it last worked, per account** (read-only, no cost). First look at the connection's `last_probe_at` and
    `access_state` on AI providers › Providers, and at the Calls tab filtered on that connection: refused attempts
@@ -61,7 +91,10 @@ log.
    Expected: the refused connections show `ok: false` with their `error_class`. Then the direct call as the account's
    IAM admin, which rules out the invoker role and its policy:
    `aws bedrock-runtime converse --model-id <model-id> --messages '[{"role":"user","content":[{"text":"OK?"}]}]' --inference-config '{"maxTokens":5}' --profile <llm-account-admin-profile> --region us-west-1`
-   Refused for the admin too → not IAM; go on.
+   Refused for the admin too → not IAM; go on. On acc1 the only admin is the break-glass role (its profile in the
+   account map, 1-hour sessions). On acc1, if the admin call answers but the gateway's error names `sts:AssumeRole`
+   or the ExternalId, the cause is the trust between the CIS task role and the acc1 invoker role (AA-CIS-Infra root
+   `accounts/acc1-bedrock`), not Bedrock: stop here and check that root's last apply.
 
 4. **First-party model** (Amazon Nova; pick an id or inference profile from `aws bedrock list-inference-profiles --profile <llm-account-admin-profile> --region us-west-1`): the same `converse` call with `--model-id <nova-model-or-profile-id>`.
    Refused too → not a Marketplace or third-party agreement problem.
@@ -80,10 +113,14 @@ log.
    (`AWSOrganizationsNotInUseException` = standalone account), then
    `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=organizations.amazonaws.com --max-results 20 --profile <llm-account-admin-profile> --region us-east-1`.
    Ask the reseller for the end date of its credit or package on the account.
+   Organizations today: acc1 manages its own organization and pays for acc3, a member since 2026-11-11 (Note S277);
+   acc2 moves into the company organization on 2026-12-01 (ops calendar OC-025), whose service control policies then
+   apply to acc2: a refused `bedrock:InvokeModel` on acc2, or a refused `sts:AssumeRole` from acc2 to acc1, right after
+   that date points to such a policy.
    Expected: a leave / join / payer change near the time from step 2 explains the refusal.
 
-8. **Compare with another standalone account**, only one the tech lead names for the probe: the same one-line
-   `converse` call there. Works there → the refusal is specific to this account; refused there too → an AWS-wide rule
+8. **Compare with another account**, only one the tech lead names for the probe (today the natural pair is acc1 and
+   acc3, same models, different organization role): the same one-line `converse` call there. Works there → the refusal is specific to this account; refused there too → an AWS-wide rule
    for standalone accounts in this situation.
 
 9. **AWS Support case.** Basic support can open an **Account and billing** case (no paid plan needed). Text:
@@ -120,6 +157,8 @@ audit rows. Abort the probing as soon as step 7 or the support case gives the ca
   answers again (a real call, the daily probe or Test connection), re-queue them:
   `POST /admin/job-runner/jobs/retry-llm-denied` (dry run by default; at most 50 per apply). A job whose connection
   still refuses stays held.
+- To take a refusing connection out of the route on purpose, use its switch on AI providers > Connections (audited);
+  the [failover drill](../drills/llm-failover-drill.md) shows what each family falls back to when a hop is off.
 - A fallback route is configuration, not code (AA-1002 connection registry). The Anthropic API key path:
   [Anthropic API key runbook](../runbooks/llm-anthropic-api-key.md) and `tools/llm/aa1002_anthropic_probe.py`.
 
