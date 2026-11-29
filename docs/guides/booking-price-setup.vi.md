@@ -198,10 +198,12 @@ người gia hạn nó, cho mọi loại hợp đồng (khách sạn, vận chuy
 
 | Sheet | Cột | Quy tắc |
 |---|---|---|
-| **Tours** | Tour key, Sellable | `yes` hoặc `no`; để trống thì giữ nguyên. Tour mở bán cần có khách sạn và dịch vụ |
+| **Tours** | Tour key, Sellable, và các cột của gói tour (bên dưới) | Sellable: `yes` hoặc `no`; để trống thì giữ nguyên. Tour mở bán cần có khách sạn và dịch vụ |
 | **Components** | Tour key, Day, Hotel code + Room type, hoặc Service code, Meal plan | Mỗi dòng một mục. Tour có trong sheet này nhận đúng các mục này (các mục khác bị bỏ). **Meal plan** là gói ăn của một đêm khách sạn: `RO` chỉ phòng, `BB` phòng và ăn sáng, `HB` nửa trọn gói, `FB` trọn gói, `AI` bao trọn (ghi tên cũng được, ví dụ `Half board`). Để trống thì giữ gói ăn đêm đó đang có; đêm mới nhận `BB`. Dòng dịch vụ để trống cột này |
 | **Prices** | Tour key, Channel, Season, Peak, Valid from, Valid to, Pax min, Pax max, Currency, Price per person, Child price, Infant price, Single supplement | Xem bên dưới |
 | **Departures** | Tour key, Start date, Capacity, Min to operate, Sales cutoff days, Decision days before, Auto confirm, Status | Chỉ ngày mới, sau hôm nay; ngày tour đã có thì bỏ qua. Status là `scheduled` (mặc định) hoặc `guaranteed` |
+| **Room boards** | Tour key, Day, Hotel code, Room type, Meal plan | Bắt buộc cả năm cột. Gói ăn của một đêm khách sạn tour đã có (hoặc được thêm ở **Components** trong cùng file), không cần liệt kê lại cả tour ở **Components** |
+| **Departure meeting** | Tour key, Start date, Meeting point, Meeting time | Nơi và giờ đoàn tập trung của một chuyến khởi hành tour đã có (hoặc được thêm ở **Departures** trong cùng file). Để trống thì giữ nguyên |
 
 Sheet **Prices**, mỗi dòng một nhóm số khách và một khoảng ngày:
 
@@ -231,14 +233,72 @@ Sheet **Departures**, mỗi dòng một ngày khởi hành mới:
 - **Auto confirm**: `yes` (hoặc để trống) = booking của đại lý còn chỗ được xác nhận ngay; `no` = mọi booking trên
   chuyến này chờ bộ phận điều hành xác nhận.
 
+### Gói tour: mỗi nước một file
+
+Chính file Excel này là **gói tour** (tour pack): lọc **Price setup** theo một **Country**, bấm **Download workbook**, và
+một file chứa mọi thông tin thương mại của các tour nước đó. Làm gói nhà cung cấp trước: đơn vị tổ chức tour phải là
+nhà cung cấp đang hoạt động.
+
+Sheet **Tours**, các cột của gói tour (ô trống thì giữ nguyên tour; giá trị giống của tour thì không đổi gì):
+
+| Cột | Cần nhập |
+|---|---|
+| **Supplier code** | Mã SUP- của đơn vị tổ chức tour tại điểm đến (DMC). Đơn vị mới hoặc đổi phải là nhà cung cấp đang hoạt động |
+| **Default channel** | `b2b`, `fixed_departure` hoặc `b2c_tailor_made` |
+| **Trip style** | Nhãn ngắn, tối đa 60 ký tự (ví dụ `Small group`) |
+| **Child age max** | Tuổi lớn nhất tính giá trẻ em, từ 2 đến 17 (để trống = mặc định ở Pricing policy) |
+| **Infant age max** | Tuổi lớn nhất tính giá em bé, từ 0 đến 4, nhỏ hơn tuổi trẻ em |
+| **No-hotel nights** | Các đêm không cần khách sạn, cách nhau bằng `;` (ví dụ `3; 4`), hoặc `none` để xoá hết. Đêm N nằm giữa ngày N và ngày N + 1, nên tour 5 ngày có đêm 1 đến 4. Dùng `;`, không dùng `,`: ô số có dấu phẩy bị đọc thành số thập phân |
+| **No-hotel reason** | Lý do các đêm đó không cần khách sạn (tàu giường nằm, cắm trại), 20 đến 500 ký tự; bắt buộc khi đổi các đêm |
+
+**Room boards**: đặt gói ăn của một đêm khách sạn mà không phải gõ lại các mục khác của tour (sheet **Components**
+thay cả bộ mục của tour có trong sheet). Ghi đêm bằng Tour key, Day, Hotel code và Room type đúng như tour đang có;
+**Meal plan** nhận cùng mã hoặc tên như ở **Components**. Đêm tour không có là lỗi (thêm nó ở **Components**). Một dòng
+**Components** cùng đêm mà Meal plan khác cũng là lỗi.
+
+**Departure meeting**: điểm hẹn (nơi công cộng như sảnh khách sạn hay quảng trường, không bao giờ là địa chỉ của
+khách, tối đa 300 ký tự) và giờ hẹn (`HH:MM`, 24 giờ, giờ địa phương). Đổi điểm hẹn sẽ báo cho mọi đại lý có booking
+trên chuyến đó; chuyến đã huỷ không nhận điểm hẹn. Cần quyền sửa chuyến khởi hành (Contracting, Sales hoặc Booking
+admin); gửi lại một dòng không đổi thì không cần quyền này.
+
+File tải về đã điền sẵn giá trị hiện tại của từng tour và điểm hẹn của các chuyến sắp tới; **Room boards** để trống vì
+**Components** đã ghi gói ăn của từng đêm. Gửi lại file không sửa thì không có gì thay đổi.
+
+File tải về từ trước không bao giờ xoá một thay đổi mới hơn. File nhớ các giá trị lúc tải về. Khi có người sửa thông
+tin tour hay điểm hẹn trên form sau khi bạn tải file, ô bạn để nguyên sẽ giữ giá trị mới hơn trên form; **Check** liệt
+kê ô đó ở mục **Kept** (Giữ nguyên). Khi bạn gõ giá trị mới vào một ô mà người khác cũng đã sửa trên form từ lúc đó,
+**Check** báo lỗi ở ô đó: tải file mới, hoặc sửa trên form. File tự tạo (mẫu trống) không có giá trị lúc tải: mọi giá
+trị khác với tour đều là thay đổi.
+
+Đổi gói ăn của một đêm ở **Room boards** sẽ lưu lại toàn bộ danh sách khách sạn và dịch vụ của tour. Nếu danh sách đó
+có loại phòng, khách sạn hay dịch vụ không còn hoạt động, **Check** báo lỗi ở dòng **Room boards**: thay mục đó ở
+**Components** trước.
+
+Ai duyệt gì trong gói tour: giá nhập tay ở sheet **Prices** thành phiên bản giá nháp do người thứ hai duyệt (mục 5).
+Các cột còn lại (khách sạn và dịch vụ, gói ăn, đơn vị tổ chức, kênh bán, kiểu tour, độ tuổi, đêm không cần khách sạn,
+chuyến khởi hành và điểm hẹn) được lưu khi bấm **Import**, như trên form riêng của chúng, mỗi thay đổi có một dòng nhật
+ký. Lịch mùa không có trong file: đổi ở tab **Versions** của tour (mục 6).
+
 ### Kiểm tra, rồi nhập
 
 1. Mở **Import workbook**, chọn file ở ô **Filled workbook (.xlsx)** (File đã điền, tối đa 2 MB) và bấm **Check**
    (Kiểm tra). Đây là DRY RUN: chưa ghi gì.
 2. Đọc kết quả. Mỗi lỗi nêu sheet, dòng và cột. Sửa file và bấm **Check** lại cho tới khi hết lỗi. Với mỗi tour, kết
-   quả cho biết thay đổi gì và trạng thái giá **now** (hiện tại) và **after** (sau khi nhập).
+   quả cho biết thay đổi gì (khách sạn và dịch vụ, giá, chuyến khởi hành, mở bán, và từ gói tour là **Details**
+   (Thông tin), **Boards** (Gói ăn), **Meetings** (Điểm hẹn) đã đổi) và trạng thái giá **now** (hiện tại) và **after**
+   (sau khi nhập). Dưới bảng, **Tour pack changes** (Thay đổi gói tour) cho thấy từng thông tin và điểm hẹn đổi, giá
+   trị hiện tại và sau khi nhập; thay đổi điểm hẹn được đánh dấu vì đại lý trên chuyến đó sẽ được báo.
 3. Bấm **Import** (Nhập). Nhập lại cùng file lần nữa không thay đổi gì.
 4. Mở tab **Versions** của từng tour và gửi duyệt bản nháp (mục 5). Giá mới chỉ có hiệu lực sau khi được duyệt.
+
+### Tải lại tour lên CIS (T01 Merge) không tự chạy lượt viết lại tốn tiền
+
+Thông tin tour (tên, lịch trình, dịch vụ bao gồm) nằm ở CIS, không ở file Excel này. Khi nhân viên nội dung tải lại
+sheet tour lên CIS và chọn **Merge** ở Duplicate Review, CIS chỉ lưu một **bản nháp sheet** của thông tin tour; bản
+thân tour chưa đổi. Khi có người xuất bản bản nháp đó (người thứ hai, nếu công tắc xuất bản hai người đang bật), CIS ghi
+thông tin mới và đánh dấu "nguồn đã đổi" trên các bài viết được viết từ thông tin cũ để rà soát. Việc đánh dấu không tốn
+tiền: không gọi mô hình AI nào và không tự chạy lượt viết lại nào. Chỉ khi nhân viên chủ động chạy (rerun hoặc wave ở
+CIS) thì mới viết lại. Merge ở CIS không đụng tới giá và thành phần tour bên Booking.
 
 ## 5. Phiên bản giá: gửi duyệt và duyệt
 
@@ -338,6 +398,7 @@ Giá **Per group** không cho Booking số tiền mỗi khách, nên không dùn
 | Bạn thấy | Thì |
 |---|---|
 | **Check** liệt kê lỗi | Sửa đúng sheet, dòng, cột được nêu trong file rồi kiểm lại; chưa có gì được ghi |
+| **Check** báo một ô đã được sửa trên form sau khi tải file | Có người đã lưu giá trị mới hơn trên form tour hoặc chuyến khởi hành: tải file mới rồi gõ thay đổi của bạn vào đó, hoặc sửa trên form |
 | Tour cứ ở **Load supplier rates** | Một bảng giá vẫn là nháp, hoặc giá không phủ năm tới: nhờ người thứ hai công bố |
 | Không thấy nút duyệt | Bạn lập phiên bản này: người thứ hai duyệt |
 | Dải thông báo **No approved agency pricing rule is in force** | Không tour nào có giá từ giá nhà cung cấp; đề xuất quy tắc trên **Pricing rules & FX**; một người thứ hai có vai trò Contracting hoặc Booking admin duyệt |
@@ -363,5 +424,9 @@ chain", "Agency price tiers"), `docs/implementation-notes/AA-1091*.md`; AA-CIS-A
 through DMCs"). AA-1177 (S290): `suppliers/_parts/ExpiringContracts.tsx`, `backend/app/supply/contract_expiry_mail.py`,
 `CONTEXT.md` ("Add-on offers", e-mail hợp đồng sắp hết hạn). AA-1187 bước 2 (S297):
 `suppliers/_parts/SupplierPackDrawer.tsx`, `backend/app/suppliers/pack_sheet.py`, `pack_template.py` (các dòng Read
-me), `pack_import.py`, `CONTEXT.md` ("Supplier pack"). Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
+me), `pack_import.py`, `CONTEXT.md` ("Supplier pack"). AA-1187 bước 3 (S298): `backend/app/catalog/price_import_pack.py`
+(cột, sheet, kiểm tra và các dòng Read me của gói tour), `price_import_cells.py`,
+`pricing/workbench/_parts/ImportDrawer.tsx`; câu trả lời về T01 Merge đọc từ AA-CIS-App
+`api/routers/admin_pipeline/uploads.py` (`_decide_merge`), `fact_drafts.py` (`publish_fact_draft`) và
+`services/quality/source_fanout.py`. Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
 [booking-price-setup.md](booking-price-setup.md).
