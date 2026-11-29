@@ -93,7 +93,7 @@ Everything runs on **acc2** (us-west-1) except the Bedrock LLM calls, which run 
 | Disaster recovery overview (`dr.md`) | planned (AA-829 / AA-880) | - |
 
 "draft (tested)" = the steps ran on Dev, but the tech lead has not read the page yet ([STYLE](../STYLE.md#runbooks-and-tested)).
-Drills and their evidence: [drill index](drills/README.md).
+Drills and their evidence: [drill index](drills/README.md); the AI routes: [LLM failover drill](drills/llm-failover-drill.md).
 
 ## Registers
 
@@ -106,6 +106,8 @@ Drills and their evidence: [drill index](drills/README.md).
   Since the S263 alert diet only the essential alarms stay (no target-tracking alarms on Dev); job, connection and
   log-event signals are in-app checks (bell + alert e-mail): `docs/audits/2026-11-01-S263-alerting-cost/diet.md`.
 - Secrets register: `docs/security/secrets-register.md` (AA-878).
+- [Bedrock quota register](bedrock-quota-register.md): AWS quotas per LLM account and model, the gateway's own
+  connection limits, one-line read commands and the quota request history (AA-1194).
 
 ## Runbooks in other places
 

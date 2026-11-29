@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, agent]
 applies_to: [ecosystem]
 last_reviewed: 2026-11-28
 review_every_days: 90
-related: [OPS-02-cis, OPS-02-ecs, OPS-03-pilot-tenant, OPS-03-tenant-restore, OPS-03-gameday, OPS-03-pitr, OPS-03-schema, OPS-03-tabletop, OPS-03-runbook-only, OPS-01, OPS-01-no-agent, SEC-05-second-keyholder, AA-829, AA-869, AA-1023, AA-1110]
+related: [OPS-02-cis, OPS-02-ecs, OPS-03-pilot-tenant, OPS-03-tenant-restore, OPS-03-gameday, OPS-03-pitr, OPS-03-schema, OPS-03-tabletop, OPS-03-runbook-only, OPS-01, OPS-01-no-agent, SEC-05-second-keyholder, AA-829, AA-869, AA-1023, AA-1110, AA-1194]
 ---
 
 # Drill index
@@ -38,6 +38,7 @@ that the platform can be run without the agent ([run without the agent](../run-w
 
 | Runbook or drill | Blocker or next step |
 |---|---|
+| [LLM failover drill](llm-failover-drill.md): per AI route family, switch off the first provider with the admin connection switch, check the next one answers, restore | AA-1194: script and page ready (`tools/llm/aa1194_failover_drill.py`, DRY RUN by default, under 0.01 USD); an agent-run needs the job tables idle and an ECS exec session |
 | Runbook-only deploy and rollback: a person follows the [runbook-only drill](runbook-only-deploy-rollback.md) alone (one deploy by **Run workflow**, one ECS rollback and forward of the Booking admin) | AA-1110: script ready (row "to fill" above); a runbook-only run needs the second key-holder's tested access ([second key-holder checklist](../../security/second-key-holder-checklist.md)); an agent-run rehearsal can go first |
 | [Security tabletop](security-tabletop.md): who calls whom, a real break-glass sign-in by the business owner, the CRM data-key rotation walk-through, a leaked-secret talk-through (extra part: cross-agency read, a real `db_migrator` rotation) | AA-1110: one 60-minute sitting with the tech lead and the business owner (second on-call person, sec-Q16) |
 | [rollback-ecs](../runbooks/rollback-ecs.md), [rollback-tp-lambda](../runbooks/rollback-tp-lambda.md) | agent-run once (2026-11-02, above; `last_tested` and the tested logs record it); never runbook-only; the pages stay `draft` until the tech lead reads them |
