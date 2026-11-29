@@ -32,8 +32,8 @@ order, one connection after the other (model-first order):
 
 | Route family | First | Then | Last |
 |---|---|---|---|
-| Claude models | Anthropic API (`anthropic-direct`) | Bedrock on acc1 | Bedrock on acc3 |
-| GPT models | Bedrock on acc1 | Bedrock on acc3 | OpenAI API (the model's twin catalog row on `openai-direct`) |
+| Claude models | Anthropic API (`anthropic-direct`) | Bedrock on acc1 | Bedrock on acc3 (fallback) |
+| GPT models | Bedrock on acc1 | Bedrock on acc3 (fallback) | OpenAI API (the model's twin catalog row on `openai-direct`) |
 
 | Account | Role | How the platform reaches it |
 |---|---|---|
@@ -41,9 +41,16 @@ order, one connection after the other (model-first order):
 | acc3 | Fallback LLM account behind acc1; AWS refuses seven models here at account level since 2026-10-29 | the acc3 invoker role; its deployments stay configured and are skipped at 0 USD while they refuse |
 | acc2 | Infrastructure account: Cohere Embed v4 and Amazon Nova for judge / validate stages only | the CIS task role directly |
 
-So a refused hop alone does not fail a job: the gateway moves to the next hop. A job error `llm_access_denied` means
-every hop of the stage's route refused, or the route had only one. Read which hop refused first (step 2), then work on
-that account. The per-account Bedrock quotas are in the [quota register](../bedrock-quota-register.md); the
+So in the CIS gateway a refused hop alone does not fail a job: the gateway moves to the next hop. A job error
+`llm_access_denied` means every hop of the stage's route refused, or the route had only one. Read which hop refused first (step 2), then work on
+that account.
+
+**TripPlanner Lambda is different.** Its own gateway does not read this route order and has no failover hop for chat:
+`tp_compose` and `tp_plan_chat` call Claude Sonnet 4.6 through the acc3 satellite role only (Lambda env
+`BEDROCK_ACCT_PRIMARY`); the acc1 invoker role does not trust the TripPlanner Lambda role and there is no vendor-API
+hop. Its embeddings (`tp_search_embed`) try acc2 first, then the acc3 copy of the same model. So an acc3 refusal stops
+the TripPlanner planning chat and compose until acc3 answers again; moving TripPlanner chat to acc1 is a separate
+change (Lambda env, invoker trust and grant, TripPlanner code), not a switch in this playbook. The per-account Bedrock quotas are in the [quota register](../bedrock-quota-register.md); the
 [failover drill](../drills/llm-failover-drill.md) shows the fallback order working hop by hop.
 
 **Cost rule.** Probe through the gateway first ([`llm_connections_probe.py`](../../../tools/llm/llm_connections_probe.py)):

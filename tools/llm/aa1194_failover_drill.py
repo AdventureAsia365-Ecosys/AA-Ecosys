@@ -30,9 +30,12 @@ With APPLY=1, only when no shared.job row is queued or running and no rerun wave
   "restored: yes" or the connections that differ (exit 3).
 DRILL_CALLS: 1..MAX_CALLS_PER_HOP (the issue's "at most 5 calls per hop"; also never above the route test's own
 TEST_MAX_REQUESTS).
-Cost: a few hundredths of a cent per call; the plan prints the estimate and the gateway stops the run at the
-ad-hoc run cap (Platform > Settings, cis.spend.run_cap_adhoc_usd). APPLY is refused when the estimate is above that
-cap. Other tasks (api, worker) see a toggle within the connection registry's cache window (5 minutes): wait that long
+Cost: a few hundredths of a cent per call. The script holds the whole run under DRILL_MAX_USD (the issue's "total
+below 0.10 USD", an argument bound like MAX_CALLS_PER_HOP): APPLY is refused when the worst-case estimate is above
+the lower of DRILL_MAX_USD and the ad-hoc run cap (Platform > Settings, cis.spend.run_cap_adhoc_usd), or when any
+step's model has no price (estimate_call_usd returns 0.0 for an unpriced model or a failed estimate, which would hide
+its cost), and the run stops (exit 1, connections restored) before a call whose estimate would take the spend so
+far past that bound. The gateway also stops the run at the ad-hoc run cap. Other tasks (api, worker) see a toggle within the connection registry's cache window (5 minutes): wait that long
 after the run before starting jobs again (docs/ops/drills/llm-failover-drill.md).
 Exit codes: 0 every step answered as planned (or refused where the registry already records no access), 1 a step
 answered from an unexpected hop or failed, 2 refused before any write, 3 the restore left a connection changed.
@@ -52,6 +55,9 @@ DEFAULT_CALLS = 2
 # The issue's probe size ("at most 5 calls per hop"): an argument bound of this one-off script, not a platform
 # threshold. The platform's spend limit for the run is the ad-hoc run cap setting the gateway enforces.
 MAX_CALLS_PER_HOP = 5
+# The issue's cost bound for the whole drill ("total < 0.10 USD"): an argument bound of this one-off script, like
+# MAX_CALLS_PER_HOP, not a platform threshold. It can only tighten the ad-hoc run cap setting, never raise it.
+DRILL_MAX_USD = 0.10
 TEXT_STYLES = ("converse", "anthropic_messages", "anthropic_native", "openai_chat")
 NO_ACCESS = ("access_denied", "quota_exhausted")
 CONNECTIONS_SQL = ("SELECT connection_key, kind, data_scope, enabled, access_state, failure_domain "
@@ -181,6 +187,15 @@ def clamp_calls(raw: Optional[str], ceiling: int) -> int:
     return max(1, min(n, ceiling))
 
 
+def spend_bound(cap: Optional[float]) -> float:
+    """The most the drill may spend: DRILL_MAX_USD, or the ad-hoc run cap when that is lower."""
+    return DRILL_MAX_USD if cap is None else min(float(cap), DRILL_MAX_USD)
+
+
+class DrillBudgetStop(RuntimeError):
+    """The next call could take the drill's spend past its bound (spend_bound)."""
+
+
 def parse_models(raw: Optional[str]) -> dict[str, str]:
     out = {}
     for part in (raw or "").split(","):
@@ -250,6 +265,7 @@ async def run(pool, *, actor: str, apply: bool, calls: int, families: tuple, ove
         + ", ".join(f"{k} ({'on' if c['enabled'] else 'off'}, {c.get('access_state')})" for k, c in conns.items()))
     plans = [plan_family(f, world.models, world.deployments, conns, twins, overrides.get(f)) for f in families]
     total = 0.0
+    per_call: dict[str, float] = {}            # model key -> worst-case USD of one drill request
     for p in plans:
         out(f"family {p.family}: probe model {p.model_key or '-'}")
         if p.hops:
@@ -262,14 +278,18 @@ async def run(pool, *, actor: str, apply: bool, calls: int, families: tuple, ove
             out(f"  SKIPPED: {p.problem}")
             continue
         for s in p.steps:
-            est = gw.estimate(s.hop.model_key) * calls
+            one = per_call.setdefault(s.hop.model_key, float(gw.estimate(s.hop.model_key) or 0.0))
+            est = one * calls
             total += est
             out(f"  step {s.index}: switch off {', '.join(s.switch_off) or '(nothing)'}; expect {s.hop.label}; "
-                f"{calls} call(s), at most {est:.4f} USD")
+                f"{calls} call(s), at most {est:.4f} USD" + ("" if one > 0 else " (UNPRICED: no estimate)"))
     drillable = [p for p in plans if not p.problem and p.steps]
+    unpriced = sorted({s.hop.model_key for p in drillable for s in p.steps if per_call[s.hop.model_key] <= 0})
     cap = gw.run_cap_usd()
+    bound = spend_bound(cap)
     out(f"estimate: at most {total:.4f} USD for {sum(len(p.steps) for p in drillable) * calls} call(s); ad-hoc run "
-        f"cap {('%.2f USD' % cap) if cap is not None else 'not set'} (cis.spend.run_cap_adhoc_usd)")
+        f"cap {('%.2f USD' % cap) if cap is not None else 'not set'} (cis.spend.run_cap_adhoc_usd); drill bound "
+        f"{bound:.2f} USD")
     out(f"preconditions: shared.job queued or running = {busy}; open rerun waves = {len(open_waves)}")
     if not drillable:
         out("REFUSED: no family can be drilled")
@@ -280,8 +300,13 @@ async def run(pool, *, actor: str, apply: bool, calls: int, families: tuple, ove
     if busy or open_waves:
         out("REFUSED: a job is queued or running, or a rerun wave is open; nothing switched")
         return 2
-    if cap is not None and total > cap:
-        out("REFUSED: the estimate is above the ad-hoc run cap; nothing switched")
+    if unpriced:
+        out(f"REFUSED: no cost estimate for {', '.join(unpriced)} (unpriced model or failed estimate); nothing "
+            "switched")
+        return 2
+    if total > bound:
+        out(f"REFUSED: the estimate is above the drill bound of {bound:.2f} USD (the lower of {DRILL_MAX_USD:.2f} USD "
+            "and the ad-hoc run cap); nothing switched")
         return 2
 
     original = await _enabled(pool)
@@ -297,6 +322,13 @@ async def run(pool, *, actor: str, apply: bool, calls: int, families: tuple, ove
                             await _set(pool, lc, key, False, actor, out)
                     rows = []
                     for n in range(1, calls + 1):
+                        spent = sum(r["cost"] for _, _, done in results for r in done) + sum(r["cost"] for r in rows)
+                        if spent + per_call[s.hop.model_key] > bound:
+                            if rows:
+                                results.append((p, s, rows))
+                            raise DrillBudgetStop(f"spent {spent:.6f} USD; the next call (at most "
+                                                  f"{per_call[s.hop.model_key]:.6f} USD) would pass the drill "
+                                                  f"bound of {bound:.2f} USD")
                         rows.append(await _call(pool, gw, p, s, n, actor))
                     results.append((p, s, rows))
                     out(f"  step {s.index} ({s.hop.label}): " + "; ".join(

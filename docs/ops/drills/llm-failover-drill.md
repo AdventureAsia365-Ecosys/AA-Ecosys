@@ -24,7 +24,7 @@ The AI gateway gives each route family an ordered list of providers (route-contr
 | Route family | Hop 0 | Hop 1 | Hop 2 |
 |---|---|---|---|
 | Claude models | Anthropic API (`anthropic-direct`) | Bedrock on acc1 (the LLM serving account) | Bedrock on acc3 (the fallback LLM account) |
-| GPT models | Bedrock on acc1 | Bedrock on acc3 | OpenAI API: the model's "twin" catalog row on `openai-direct` |
+| GPT models | Bedrock on acc1 | Bedrock on acc3 (the fallback LLM account) | OpenAI API: the model's "twin" catalog row on `openai-direct` |
 
 This drill proves, per family, that the gateway moves to the next hop when a hop is switched off, and that every
 switch goes back afterwards (Well-Architected REL12, AA-1194). It is a CIS-only drill: the CRM and TripPlanner have
@@ -60,9 +60,12 @@ route trace) and `fail`. Exit codes: 0 all `pass` or `expected_refusal`, 1 a `mo
 refused before any write, 3 a connection is still changed.
 
 **Cost.** About twelve calls of about 30 input and 16 output tokens: well under 0.01 USD, far below the issue's
-0.10 USD. Claude hop 0 is the Anthropic API (sponsored credit). The plan prints the worst-case estimate; the gateway
-stops the run at the ad-hoc run cap (Platform > Settings, `cis.spend.run_cap_adhoc_usd`), and the script refuses
-`APPLY=1` when the estimate is above that cap.
+0.10 USD. Claude hop 0 is the Anthropic API (sponsored credit). The script enforces that bound (`DRILL_MAX_USD`,
+0.10 USD, lowered to the ad-hoc run cap `cis.spend.run_cap_adhoc_usd` in Platform > Settings when that is lower): it
+refuses `APPLY=1` when the worst-case estimate is above the bound or when a step's model has no price (an unpriced
+model or a failed estimate shows as 0.0000 USD and would hide its cost; the plan marks it `UNPRICED`), and it stops
+(exit 1, connections restored) before a call that could take the spend so far past the bound. The gateway also stops
+the run at the ad-hoc run cap.
 
 **Effect on the rest of Dev.** The drill process sees each switch at once. The api and worker tasks see it when their
 connection registry cache refreshes (5 minutes), so a task may keep a switched-off view for up to 5 minutes after

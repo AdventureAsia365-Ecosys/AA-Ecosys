@@ -117,8 +117,9 @@ class _Gw:
     """The gateway's model-first walk over the fake registry: the first enabled deployment on an enabled connection
     answers, a deployment with no access refuses (access_denied, no other hop of the model is tried after it)."""
 
-    def __init__(self, pool, cap=1.0, cap_after=None, moved=None):
+    def __init__(self, pool, cap=1.0, cap_after=None, moved=None, estimates=None, cost=0.0001):
         self.pool, self.cap, self.cap_after, self.moved = pool, cap, cap_after, moved or {}
+        self.estimates, self.cost = estimates or {}, cost
         self.records, self.generated = [], []
 
     def generate(self, model_key):
@@ -129,13 +130,13 @@ class _Gw:
             if d.no_access:
                 raise _Denied("access denied for the account")
             conn = self.moved.get(d.connection_key, d.connection_key)
-            return types.SimpleNamespace(model_used=model_key, input_tokens=20, output_tokens=2, cost_usd=0.0001,
+            return types.SimpleNamespace(model_used=model_key, input_tokens=20, output_tokens=2, cost_usd=self.cost,
                                          stop_reason="end_turn", satellite_account=None, fallback_used=False,
                                          provider="fake", connection_key=conn)
         raise RuntimeError("no usable deployment")
 
     def estimate(self, model_key):
-        return 0.0005
+        return self.estimates.get(model_key, 0.0005)
 
     @staticmethod
     def failure_class(exc):
@@ -161,9 +162,10 @@ class _Gw:
 
 
 def _run(*, apply=False, busy=0, waves=(), calls=2, families=("anthropic", "openai"), overrides=None, cap=1.0,
-         cap_after=None, refuse_on=(), moved=None):
+         cap_after=None, refuse_on=(), moved=None, estimates=None, cost=0.0001):
     pool = _Pool(busy=busy)
-    lc, gw, lines = _Lc(pool, refuse_on), _Gw(pool, cap=cap, cap_after=cap_after, moved=moved), []
+    gw = _Gw(pool, cap=cap, cap_after=cap_after, moved=moved, estimates=estimates, cost=cost)
+    lc, lines = _Lc(pool, refuse_on), []
 
     async def _waves():
         return list(waves)
@@ -223,6 +225,11 @@ class PlanTests(unittest.TestCase):
                          {"anthropic": "claude-mini", "openai": "gpt-zeta"})
         self.assertEqual(fd.to_restore({"a": True, "b": False}, {"a": False, "b": False}), {"a": True})
 
+    def test_the_spend_bound_is_the_lower_of_the_drill_bound_and_the_run_cap(self):
+        self.assertEqual(fd.spend_bound(None), fd.DRILL_MAX_USD)
+        self.assertEqual(fd.spend_bound(5.0), fd.DRILL_MAX_USD)
+        self.assertEqual(fd.spend_bound(0.02), 0.02)
+
 
 class DryRunTests(unittest.TestCase):
     def test_dry_run_prints_the_plan_and_switches_nothing(self):
@@ -233,6 +240,7 @@ class DryRunTests(unittest.TestCase):
                       "(no access on record)", text)
         self.assertIn("step 2: switch off lead-aws, spare-aws; expect gpt-zeta-vendor@vendor-o", text)
         self.assertIn("estimate: at most 0.0060 USD for 12 call(s)", text)
+        self.assertIn("drill bound 0.10 USD", text)
         self.assertIn("DRY RUN", text)
 
     def test_dry_run_reports_busy_jobs_without_refusing(self):
@@ -247,6 +255,30 @@ class ApplyTests(unittest.TestCase):
             code, pool, lc, gw, text = _run(apply=True, **kw)
             self.assertEqual((code, lc.calls, gw.generated), (2, [], []), kw)
             self.assertIn("REFUSED", text)
+
+    def test_apply_is_refused_when_a_step_model_has_no_price(self):
+        # estimate_call_usd returns 0.0 for an unpriced model or a failed estimate: that must not read as free
+        code, pool, lc, gw, text = _run(apply=True, estimates={"gpt-zeta-vendor": 0.0})
+        self.assertEqual((code, lc.calls, gw.generated), (2, [], []))
+        self.assertIn("UNPRICED", text)
+        self.assertIn("REFUSED: no cost estimate for gpt-zeta-vendor", text)
+
+    def test_apply_is_refused_above_the_drill_bound_even_with_a_high_or_unset_run_cap(self):
+        # 12 calls at 0.01 USD = 0.12 USD > 0.10 USD
+        for cap in (5.0, None):
+            code, pool, lc, gw, text = _run(apply=True, cap=cap, estimates={
+                "claude-alpha": 0.01, "gpt-zeta": 0.01, "gpt-zeta-vendor": 0.01})
+            self.assertEqual((code, lc.calls, gw.generated), (2, [], []), cap)
+            self.assertIn("REFUSED: the estimate is above the drill bound of 0.10 USD", text)
+
+    def test_the_run_stops_before_a_call_that_would_pass_the_drill_bound(self):
+        # the estimate fits (12 x 0.0005 USD) but the answers cost more: stop once the next call could pass 0.10 USD
+        code, pool, lc, gw, text = _run(apply=True, cost=0.04)
+        self.assertEqual(code, 1, text)
+        self.assertIn("STOPPED: DrillBudgetStop", text)
+        self.assertEqual(gw.generated, ["claude-alpha"] * 3)     # 0.08 + 0.0005 fits, 0.12 + 0.0005 does not
+        self.assertIn("restored: yes", text)
+        self.assertEqual(pool.conns, _conns())
 
     def test_apply_walks_every_hop_logs_each_answer_and_restores_every_connection(self):
         code, pool, lc, gw, text = _run(apply=True)
