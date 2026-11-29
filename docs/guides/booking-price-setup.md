@@ -263,6 +263,16 @@ The downloaded file is prefilled with each tour's current values and the meeting
 boards** stays empty because **Components** already shows every night's board. Send it back unchanged and nothing
 changes.
 
+An old download never undoes a newer edit. The file remembers the values it was downloaded with. When someone changes
+a tour detail or a meeting on its form after your download, a cell you left as it was keeps the form's newer value;
+**Check** lists it under **Kept**. When you typed a new value in a cell that someone also changed on the form since,
+**Check** reports a problem on that cell: download a fresh file, or make the change on the form. A file you built
+yourself (the blank template) has no download values: every value that differs from the tour is a change.
+
+Changing a night's board on **Room boards** saves the tour's whole list of hotels and services again. If that list
+holds a room type, hotel or service that is no longer active, **Check** reports it on the **Room boards** row: replace
+that item on **Components** first.
+
 Who approves what in the tour pack: the hand prices of the **Prices** sheet become a draft price version that a second
 person approves (section 5). The other columns (hotels and services, boards, the ground handler, channel, trip style,
 age bands, no-hotel nights, departures and meetings) are saved at **Import**, as on their own forms, each with a line in
@@ -275,7 +285,8 @@ the audit log. The season calendar is not in the file: change it on the tour's *
 2. Read the result. Each problem names the sheet, the row and the column. Fix the file and **Check** again until no
    problem is left. For each tour the result shows what changes (hotels and services, prices, departures, sellable,
    and from the tour pack the changed **Details**, **Boards** and **Meetings**) and its price status **now** and
-   **after**.
+   **after**. Under the table, **Tour pack changes** shows each changed detail and meeting with its value now and
+   after; a meeting change is marked because the agencies on that departure are told.
 3. Click **Import**. Importing the same file again changes nothing.
 4. Open each tour's **Versions** tab and submit its draft (section 5). Its new prices count only after approval.
 
@@ -384,6 +395,7 @@ A **Per group** price gives Booking no per-person amount, so it cannot become a 
 | You see | Then |
 |---|---|
 | **Check** lists problems | Fix each named sheet, row and column in the file and check again; nothing was written |
+| **Check** says a cell changed on the form after the file was downloaded | Someone saved a newer value on the tour or departure form: download a fresh file and type your change there, or make it on the form |
 | A tour stays on **Load supplier rates** | A rate sheet is still a draft, or a rate does not cover the coming year: ask a second person to publish it |
 | The approve button is missing | You made this version: a second person approves it |
 | **No approved agency pricing rule is in force** banner | No tour prices from supplier rates; propose a rule on **Pricing rules & FX**; a second person with Contracting or Booking admin approves it |

@@ -264,6 +264,16 @@ admin); gửi lại một dòng không đổi thì không cần quyền này.
 File tải về đã điền sẵn giá trị hiện tại của từng tour và điểm hẹn của các chuyến sắp tới; **Room boards** để trống vì
 **Components** đã ghi gói ăn của từng đêm. Gửi lại file không sửa thì không có gì thay đổi.
 
+File tải về từ trước không bao giờ xoá một thay đổi mới hơn. File nhớ các giá trị lúc tải về. Khi có người sửa thông
+tin tour hay điểm hẹn trên form sau khi bạn tải file, ô bạn để nguyên sẽ giữ giá trị mới hơn trên form; **Check** liệt
+kê ô đó ở mục **Kept** (Giữ nguyên). Khi bạn gõ giá trị mới vào một ô mà người khác cũng đã sửa trên form từ lúc đó,
+**Check** báo lỗi ở ô đó: tải file mới, hoặc sửa trên form. File tự tạo (mẫu trống) không có giá trị lúc tải: mọi giá
+trị khác với tour đều là thay đổi.
+
+Đổi gói ăn của một đêm ở **Room boards** sẽ lưu lại toàn bộ danh sách khách sạn và dịch vụ của tour. Nếu danh sách đó
+có loại phòng, khách sạn hay dịch vụ không còn hoạt động, **Check** báo lỗi ở dòng **Room boards**: thay mục đó ở
+**Components** trước.
+
 Ai duyệt gì trong gói tour: giá nhập tay ở sheet **Prices** thành phiên bản giá nháp do người thứ hai duyệt (mục 5).
 Các cột còn lại (khách sạn và dịch vụ, gói ăn, đơn vị tổ chức, kênh bán, kiểu tour, độ tuổi, đêm không cần khách sạn,
 chuyến khởi hành và điểm hẹn) được lưu khi bấm **Import**, như trên form riêng của chúng, mỗi thay đổi có một dòng nhật
@@ -276,7 +286,8 @@ ký. Lịch mùa không có trong file: đổi ở tab **Versions** của tour (
 2. Đọc kết quả. Mỗi lỗi nêu sheet, dòng và cột. Sửa file và bấm **Check** lại cho tới khi hết lỗi. Với mỗi tour, kết
    quả cho biết thay đổi gì (khách sạn và dịch vụ, giá, chuyến khởi hành, mở bán, và từ gói tour là **Details**
    (Thông tin), **Boards** (Gói ăn), **Meetings** (Điểm hẹn) đã đổi) và trạng thái giá **now** (hiện tại) và **after**
-   (sau khi nhập).
+   (sau khi nhập). Dưới bảng, **Tour pack changes** (Thay đổi gói tour) cho thấy từng thông tin và điểm hẹn đổi, giá
+   trị hiện tại và sau khi nhập; thay đổi điểm hẹn được đánh dấu vì đại lý trên chuyến đó sẽ được báo.
 3. Bấm **Import** (Nhập). Nhập lại cùng file lần nữa không thay đổi gì.
 4. Mở tab **Versions** của từng tour và gửi duyệt bản nháp (mục 5). Giá mới chỉ có hiệu lực sau khi được duyệt.
 
@@ -387,6 +398,7 @@ Giá **Per group** không cho Booking số tiền mỗi khách, nên không dùn
 | Bạn thấy | Thì |
 |---|---|
 | **Check** liệt kê lỗi | Sửa đúng sheet, dòng, cột được nêu trong file rồi kiểm lại; chưa có gì được ghi |
+| **Check** báo một ô đã được sửa trên form sau khi tải file | Có người đã lưu giá trị mới hơn trên form tour hoặc chuyến khởi hành: tải file mới rồi gõ thay đổi của bạn vào đó, hoặc sửa trên form |
 | Tour cứ ở **Load supplier rates** | Một bảng giá vẫn là nháp, hoặc giá không phủ năm tới: nhờ người thứ hai công bố |
 | Không thấy nút duyệt | Bạn lập phiên bản này: người thứ hai duyệt |
 | Dải thông báo **No approved agency pricing rule is in force** | Không tour nào có giá từ giá nhà cung cấp; đề xuất quy tắc trên **Pricing rules & FX**; một người thứ hai có vai trò Contracting hoặc Booking admin duyệt |
