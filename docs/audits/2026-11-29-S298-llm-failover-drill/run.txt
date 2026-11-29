@@ -1,0 +1,40 @@
+route order mode: model_first; connections: acc1 (on, ok), acc2 (on, ok), acc2-usw2 (off, unknown), acc3 (on, ok), anthropic-direct (on, ok), bedrock-guardrails (off, unknown), bedrock-llm-org (off, unknown), dataforseo (on, ok), geoapify (on, ok), openai-direct (on, ok), typesafe (on, ok)
+family anthropic: probe model haiku-4-5
+  hops: haiku-4-5@anthropic-direct > haiku-4-5@acc1 > haiku-4-5@acc3
+  step 0: switch off (nothing); expect haiku-4-5@anthropic-direct; 2 call(s), at most 0.0002 USD
+  step 1: switch off anthropic-direct; expect haiku-4-5@acc1; 2 call(s), at most 0.0002 USD
+  step 2: switch off anthropic-direct, acc1; expect haiku-4-5@acc3; 2 call(s), at most 0.0002 USD
+family openai: probe model gpt-6-luna
+  hops: gpt-6-luna@acc1 > gpt-6-luna@acc3 (no access on record) > gpt-6-luna-openai@openai-direct (vendor twin)
+  step 0: switch off (nothing); expect gpt-6-luna@acc1; 2 call(s), at most 0.0082 USD
+  step 1: switch off acc1; expect gpt-6-luna@acc3; 2 call(s), at most 0.0082 USD
+  step 2: switch off acc1, acc3; expect gpt-6-luna-openai@openai-direct; 2 call(s), at most 0.0082 USD
+estimate: at most 0.0252 USD for 12 call(s); ad-hoc run cap 5.00 USD (cis.spend.run_cap_adhoc_usd); drill bound 0.10 USD
+preconditions: shared.job queued or running = 0; open rerun waves = 0
+family anthropic:
+  step 0 (haiku-4-5@anthropic-direct): #1 anthropic-direct; #2 anthropic-direct
+    connection anthropic-direct switched off
+  step 1 (haiku-4-5@acc1): #1 acc1; #2 acc1
+    connection acc1 switched off
+  step 2 (haiku-4-5@acc3): #1 acc3; #2 acc3
+    connection acc1 switched on
+    connection anthropic-direct switched on
+family openai:
+  step 0 (gpt-6-luna@acc1): #1 acc1; #2 acc1
+    connection acc1 switched off
+  step 1 (gpt-6-luna@acc3): #1 refused access_denied; #2 refused access_denied
+    connection acc3 switched off
+  step 2 (gpt-6-luna-openai@openai-direct): #1 openai-direct; #2 openai-direct
+    connection acc1 switched on
+    connection acc3 switched on
+restored: yes (every connection is back to its state before the drill)
+summary (family, step, expected hop, verdict per call, cost):
+  anthropic step 0 haiku-4-5@anthropic-direct: pass, pass; 0.000100 USD
+  anthropic step 1 haiku-4-5@acc1: pass, pass; 0.000100 USD
+  anthropic step 2 haiku-4-5@acc3: pass, pass; 0.000100 USD
+  openai step 0 gpt-6-luna@acc1: pass, pass; 0.000030 USD
+  openai step 1 gpt-6-luna@acc3: expected_refusal, expected_refusal; 0.000000 USD
+  openai step 2 gpt-6-luna-openai@openai-direct: pass, pass; 0.000028 USD
+spent: 0.000358 USD (answered calls; refusals 0 USD)
+evidence query (shared.llm_call_log, the drill stage, last 24 h):
+  SELECT quality_signal ->> 'family' AS family, quality_signal ->> 'step' AS step, coalesce(connection_key, account) AS hop, model, status, count(*) AS calls, sum(cost_usd) AS usd FROM shared.llm_call_log WHERE stage = 'adhoc_aa1194' AND created_at > now() - interval '1 day' GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 2, 3

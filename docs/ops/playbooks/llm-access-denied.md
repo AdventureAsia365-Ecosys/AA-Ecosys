@@ -9,9 +9,9 @@ audience: [engineer, devops, agent]
 applies_to: [aa-cis-worker, aa-cis-api, tripplanner-lambda]
 last_reviewed: 2026-11-29
 review_every_days: 90
-last_tested: 2026-10-30
-tested_where: incident
-tested_evidence: real incident on the LLM account 29-30/10/2026; docs/ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md; probes with tools/llm/llm_last_ok.py and tools/llm/llm_connections_probe.py
+last_tested: 2026-11-29
+tested_where: drill
+tested_evidence: docs/audits/2026-11-29-S298-llm-failover-drill (LLM failover drill, S298); earlier real incident 29-30/10/2026, docs/ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md
 related: [OPS-04, ARCH-01-ai-gateway, OPS-04-llm-cost-spike, OPS-04-pm-2026-10-29-acc3-bedrock-access, APP-06-anthropic-key, OPS-05-ecs-exec, OPS-03-llm-failover, OPS-08-bedrock-quota-register, AA-900, AA-1002, AA-1003, AA-1095, AA-1194]
 ---
 

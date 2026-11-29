@@ -1,0 +1,30 @@
+== connections (enabled / access / last probe / cap / MTD spend / 24h calls ok-err-expected-circuit)
+  acc1               ON  ok             probe 28/11 05:03Z cap    95 USD  MTD 0.2944 USD  24h 11 ok / 2 err / 0 expected / 0 circuit-open
+  acc2               ON  ok             probe 28/11 05:03Z cap    25 USD  MTD 0.4626 USD  24h 5 ok / 1 err / 0 expected / 0 circuit-open
+  acc3               ON  ok             probe 28/11 05:03Z cap   100 USD  MTD 1.0722 USD  24h 7 ok / 0 err / 0 expected / 1 circuit-open
+  anthropic-direct   ON  ok             probe 28/11 05:03Z cap   150 USD  MTD 40.8190 USD  24h 12 ok / 3 err / 0 expected / 0 circuit-open
+  dataforseo         ON  ok             probe 28/11 06:22Z cap     - USD  MTD 0.0000 USD  24h 0 ok / 0 err / 0 expected / 0 circuit-open
+  geoapify           ON  ok             probe 28/11 05:03Z cap     - USD  MTD 0.0000 USD  24h 0 ok / 0 err / 0 expected / 0 circuit-open
+  openai-direct      ON  ok             probe 28/11 05:03Z cap    25 USD  MTD 8.2499 USD  24h 3 ok / 0 err / 0 expected / 0 circuit-open
+  typesafe           ON  ok             probe 28/11 06:22Z cap     - USD  MTD 2.2719 USD  24h 1 ok / 0 err / 0 expected / 0 circuit-open
+  acc2-usw2          off unknown        probe -            cap     5 USD  MTD 0.0000 USD  24h 0 ok / 0 err / 0 expected / 0 circuit-open
+  bedrock-guardrails off unknown        probe -            cap     - USD  MTD 0.0000 USD  24h 0 ok / 0 err / 0 expected / 0 circuit-open
+  bedrock-llm-org    off unknown        probe -            cap     - USD  MTD 0.0000 USD  24h 0 ok / 0 err / 0 expected / 0 circuit-open
+== model deployments by connection (enabled only): ok / denied / other
+  acc1               9 ok / 0 denied / 0 other  
+  acc2               6 ok / 0 denied / 0 other  
+  acc2-usw2          0 ok / 0 denied / 1 other  
+  acc3               5 ok / 7 denied / 0 other  denied: gpt-5.6-luna,gpt-6-astra,gpt-6-luna,haiku-5-5,opus-5-5,sonnet-5,sonnet-5-5
+  anthropic-direct   13 ok / 0 denied / 0 other  
+  openai-direct      1 ok / 0 denied / 0 other  
+== route control: version 11 (save) 12/11 11:41Z
+== spend this month (all connections, excl. shadow): 53.1700 USD
+== top stages by 24h errors (expected and circuit-open refusals left out)
+  adhoc_conn_test            anthropic-direct -                  2
+  adhoc_conn_test            acc1             truncated          1
+  adhoc_conn_test            acc1             -                  1
+  adhoc_conn_test            acc2             -                  1
+  adhoc_conn_test            anthropic-direct truncated          1
+== 24h expected refusals (no access yet; the route moves on, not errors)
+== 24h circuit-open refusals (nothing sent; class = what opened the circuit; not errors)
+  acc3               adhoc_aa1194               access_denied      1

@@ -108,9 +108,12 @@ them, with the date.
 
 | Connection | rpm_limit | max_concurrency | tpm_limit per model | Read on |
 |---|---|---|---|---|
-| acc1 | to read | to read | to read | first read after AA-1194 ships |
-| acc3 | to read | to read | to read | |
-| acc2 | to read | to read | to read | |
+| acc1 | none set | none set | no `llm_capacity_limit` row | 2026-11-29 (monthly cap 95 USD) |
+| acc3 | none set | none set | no `llm_capacity_limit` row | 2026-11-29 (monthly cap 100 USD) |
+| acc2 | none set | none set | no `llm_capacity_limit` row | 2026-11-29 (monthly cap 25 USD) |
+
+Read 2026-11-29: the gateway sets no request, concurrency or token limit of its own on the three Bedrock connections,
+only the monthly USD cap, so the AWS quotas in the table above are the only rate limit (no `tpm_limit` can exceed them).
 
 ## Request history
 
