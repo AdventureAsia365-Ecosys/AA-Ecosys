@@ -8,6 +8,7 @@
     { "name": "AA-TripPlanner-Web", "path": "apps/AA-TripPlanner-Web" },
     { "name": "AA-Booking", "path": "apps/AA-Booking" },
     { "name": "AA-Partner", "path": "apps/AA-Partner" },
+    { "name": "AA-Website", "path": "apps/AA-Website" },
     { "name": "AA-CIS-Infra", "path": "infra/AA-CIS-Infra" }
   ],
   "settings": {
@@ -18,6 +19,7 @@
       "apps/AA-TripPlanner-Web": true,
       "apps/AA-Booking": true,
       "apps/AA-Partner": true,
+      "apps/AA-Website": true,
       "infra/AA-CIS-Infra": true
     },
     "search.exclude": {
