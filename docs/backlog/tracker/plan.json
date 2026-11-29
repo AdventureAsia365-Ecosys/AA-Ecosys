@@ -1,8 +1,8 @@
 {
- "updated": "2026-11-28",
- "synced_at": "2026-11-28T09:46Z",
- "session": "S297",
- "next_session": "S298",
+ "updated": "2026-11-29",
+ "synced_at": "2026-11-29T11:00Z",
+ "session": "S298",
+ "next_session": "S299",
  "source": "Linear (27/11/2026, đọc trực tiếp, S295) + .tmp-session/S295/ops/plan.md + quyết định tech lead S295 (39/39, trang Tư vấn S295) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -79,11 +79,11 @@
      "done": true
     },
     {
-     "text": "AA-1026 D6: báo cáo đối soát hoá đơn tháng 11 (≤5 %) trong docs/audits, phiên đầu tiên ≥01/12 — còn: làm ở S297 (≥01/12) cùng AA-1004",
+     "text": "AA-1026 D6: báo cáo đối soát hoá đơn tháng 11 (≤5 %) trong docs/audits, phiên đầu tiên ≥01/12 — còn: phiên đầu ≥01/12 cùng AA-1004 (số tháng 11 cuối từ bảng kê reseller)",
      "done": false
     },
     {
-     "text": "AA-998: Cost Explorer acc1 tháng 11 = 0 USD, đọc ở phiên đầu tiên ≥01/12 — còn: làm ở S297 (≥01/12) cùng AA-1004",
+     "text": "AA-998: Cost Explorer acc1 tháng 11 = 0 USD, đọc ở phiên đầu tiên ≥01/12 — còn: phiên đầu ≥01/12 cùng AA-1004 (số tháng 11 cuối từ bảng kê reseller)",
      "done": false
     }
    ],
@@ -248,7 +248,7 @@
    "id": "M-R4",
    "name": "R4 Booking chỉ B2B + mọi hoá đơn",
    "window": "S271–S274",
-   "status": "active",
+   "status": "done",
    "criteria": [
     {
      "text": "CHECK kênh booking chỉ cho b2b và fixed_departure; hết điều hướng B2C",
@@ -267,8 +267,8 @@
      "done": true
     },
     {
-     "text": "Bảng B2C chỉ xoá sau DRY RUN + review độc lập; xoá code bk_inquiry_pull",
-     "done": false
+     "text": "Bảng B2C chỉ xoá sau DRY RUN + review độc lập; xoá code bk_inquiry_pull — S298: bk-076 áp 29/11 (Booking #336, DRY RUN mới + tech lead duyệt pins, AA-1061)",
+     "done": true
     },
     {
      "text": "AA-710: ghi chú Asian Trails cập nhật theo thiết kế R4, nháp KAN-20, rồi đóng",
@@ -387,7 +387,7 @@
   {
    "id": "M5",
    "name": "Prod (aa-prod) + go-real",
-   "window": "P0 song song S266–S270; mời org ≥01/12; P2–P6 từ ngày go-live (b18), trong cửa sổ pilot 8 tuần",
+   "window": "P0 song song S266–S270; acc2 vào org 02/12; P2–P6 từ ngày go-live (b18), trong cửa sổ pilot 8 tuần",
    "status": "active",
    "criteria": [
     {
@@ -585,7 +585,7 @@
      "done": false
     },
     {
-     "text": "acc2 vào org công ty 01/12, role reseller gỡ ≥02/12; acc1 thành tài sản công ty vì CRM AI pilot giữ acc1 (AA-1004; sec-Q7)",
+     "text": "acc2 vào org công ty 02/12 (acc4 chấp nhận Billing Transfer 29/11, tính tiền từ 01/12), role reseller gỡ ≥03/12; acc1 thành tài sản công ty vì CRM AI pilot giữ acc1 (AA-1004; sec-Q7)",
      "done": false
     },
     {
@@ -633,10 +633,10 @@
    "criteria": [
     {
      "text": "2 lỗi nhập liệu sửa trước khi Trang nhập: Components đưa gói ăn về BB, upload CIS trùng tour (AA-1187)",
-     "done": false
+     "done": true
     },
     {
-     "text": "Gói NCC (1 file/NCC) + gói tour theo nước: Check rồi Import, maker-checker (AA-1187)",
+     "text": "Gói NCC (1 file/NCC) + gói tour theo nước: Check rồi Import, maker-checker (AA-1187) — S298: cả hai live (Booking #350, #351); còn kiểm UI Booking của tech lead",
      "done": false
     },
     {
@@ -671,29 +671,9 @@
  ],
  "checks": [
   {
-   "due": "28/11 03:17Z",
-   "issue": "AA-1196",
-   "text": "S296: lượt E2E Dev CRM theo lịch đầu tiên (cron 17 3 * * *) chạy và xanh; không có issue e2e-dev-red"
-  },
-  {
-   "due": "29/11",
-   "issue": "AA-873",
-   "text": "S296: ~05:00Z xuất số đếm Security Hub/Inspector/Macie (chỉ tổng theo mức); 09:17–09:32Z 4 lịch tự tắt chạy → kiểm đã tắt, dọn role, kiểm hoá đơn"
-  },
-  {
-   "due": "28/11 23:50Z",
-   "issue": "AA-1061",
-   "text": "S295: bk-076 áp được từ 28/11 23:50Z — DRY RUN mới → tech lead duyệt pins → chuỗi #336 → #1042 → DB Migrate → #1717 → #1043 (trước 02:17 UTC Migration Copy Guard)"
-  },
-  {
-   "due": "29/11",
-   "issue": "AA-1173",
-   "text": "S295: Prowler hằng tuần lần đầu theo lịch (Chủ nhật, thực tế ~21:00 giờ VN); S296 dispatch tay 1 lần trước + triage"
-  },
-  {
    "due": "30/11",
    "issue": "AA-1004",
-   "text": "S295: kéo lại Cost Explorer acc2 1–30/11 càng muộn càng tốt (ghi là ước tính); số cuối tháng 11 lấy từ hoá đơn reseller (sau 01/12 acc2 không xem được lịch sử cũ)"
+   "text": "S295: kéo lại Cost Explorer acc2 1–30/11 càng muộn càng tốt (ghi là ước tính); số cuối tháng 11 lấy từ hoá đơn reseller (sau 01/12 acc2 không xem được lịch sử cũ); S298: thêm baseline Cohere (Marketplace) để so ngày 02/12"
   },
   {
    "due": "30/11",
@@ -701,9 +681,9 @@
    "text": "W49: merge 4 PR release-please (CIS 0.22.0, Booking 0.18.0, Partner 0.15.0, TripPlanner 0.18.0), C4.3 W49, xác nhận go-live gate chạy lịch lần đầu"
   },
   {
-   "due": "01/12",
+   "due": "02/12",
    "issue": "AA-1004",
-   "text": "S295: Billing Transfer — acc2 vào org công ty (OU Transitional), agent kiểm health / ECS / RDS ngay; C8 tháng 12; cap openai-direct 25 → 10 USD (AA-1051)"
+   "text": "S298: acc4 đã chấp nhận Billing Transfer (tính tiền từ 01/12); 02/12 reseller chuyển acc2 vào org công ty (OU Transitional) → agent chạy docs/runbooks/org-move-day-of-checklist.md (Infra), kiểm health / ECS / RDS / Bedrock (cả Cohere) ngay; C8 tháng 12; cap openai-direct 25 → 10 USD (AA-1051)"
   },
   {
    "due": "02/12",
@@ -711,9 +691,9 @@
    "text": "S295: ngoại lệ CVE của ảnh WordPress test hết hạn — trước đó test_wp_enabled=false (sec-Q10) hoặc digest mới, không thì image scan đêm 02/12 đỏ"
   },
   {
-   "due": "≥ 02/12",
+   "due": "≥ 03/12",
    "issue": "AA-1004",
-   "text": "S295: gỡ role admin của reseller trong acc2; alternate contact Security / Operations; AI opt-out policy; analyzer ORGANIZATION; xin AWS SHIP chỉ khi tech lead đã quyết sec-Q14 (ghi 'chưa hiểu', chờ giải thích)"
+   "text": "S295: gỡ role admin của reseller trong acc2; AI opt-out policy; analyzer ORGANIZATION; xin AWS SHIP chỉ khi tech lead đã quyết sec-Q14 (ghi 'chưa hiểu', chờ giải thích) (S298: dời ≥03/12, không làm đúng ngày chuyển)"
   },
   {
    "due": "03/12",
@@ -786,14 +766,14 @@
    "text": "S271 Billing Transfer (agent): xuất Cost Explorer acc2 13 tháng (11/2025 → 11/2026) theo tháng × service × tag App/Component, CSV vào docs/audits. Nhắc tech lead tải hoá đơn / bảng kê từ TrueIDC cùng lúc (sau khi rời org TrueIDC, acc2 không còn xem lịch sử cũ)"
   },
   {
-   "due": "01/12",
+   "due": "02/12",
    "issue": "AA-1004",
-   "text": "S271 Billing Transfer: ngày chuyển — tech lead cho acc2 chấp nhận lời mời vào org o-ptmhixehmo (acc4); agent kiểm ngay /health CIS + Booking, ECS, RDS, Cost Explorer trong acc4"
+   "text": "S271 Billing Transfer: ngày chuyển (dời 02/12, S298) — acc2 vào org o-ptmhixehmo (acc4); agent kiểm ngay /health CIS + Booking, ECS, RDS, Cost Explorer trong acc4"
   },
   {
-   "due": "phiên đầu ≥ 02/12",
+   "due": "phiên đầu ≥ 03/12",
    "issue": "AA-1004",
-   "text": "S271 Billing Transfer (agent): gỡ role AWSReservedSSO_AdministratorAccess (Identity Center TrueIDC) trong acc2; bật cost allocation tags từ acc4; tạo lại budget / cảnh báo ở acc4; acc3 vẫn ngoài org"
+   "text": "S271 Billing Transfer (agent): gỡ role AWSReservedSSO_AdministratorAccess (Identity Center TrueIDC) trong acc2; bật cost allocation tags từ acc4 (đã bật S298); tạo lại budget / cảnh báo ở acc4; acc3 vẫn ngoài org (S298: dời ≥03/12, không làm đúng ngày chuyển)"
   },
   {
    "due": "≥ 08/11",
@@ -981,14 +961,9 @@
    "text": "J3: chạy probe LLM hằng ngày trước/sau thay đổi, đọc lại failure_domain mỗi connection (/admin/llm-availability): acc2 và acc3 phải còn là hai failure domain cho route judge/validate của CIS 331–333; bước runbook còn phải viết"
   },
   {
-   "due": "S296",
-   "issue": "AA-873",
-   "text": "S295 WA: chạy thử 1 lần Security Hub CSPM (FSBP + CIS), Inspector (ECR + Lambda), Macie (automated discovery) trong bản dùng thử; EventBridge Scheduler tự tắt sau ~3 ngày; budget 1 USD mỗi dịch vụ; xuất kết quả vào evidence ISMS rồi triage"
-  },
-  {
    "due": "≥ 01/12",
    "issue": "AA-873",
-   "text": "S295: bật GuardDuty (foundational + S3) cùng bước Organizations sau Billing Transfer (SCP/RCP + AI opt-out, AA-1004); budget riêng, đọc usage sau 7 ngày"
+   "text": "S295: bật GuardDuty (foundational + S3) cùng bước Organizations sau Billing Transfer (SCP/RCP + AI opt-out, AA-1004); budget riêng, đọc usage sau 7 ngày (S298: GuardDuty giữ tắt tới ngày dữ liệu pilot thật)"
   },
   {
    "due": "S296",
@@ -1004,6 +979,21 @@
  "waiting": [
   {
    "who": "Tech lead",
+   "issue": "AA-1187",
+   "text": "S298: kiểm UI Booking của 2 gói nhập (gói NCC + gói tour theo nước) bằng phiên staff → agent đóng AA-1187"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1004",
+   "text": "S298: gửi TrueIDC 5 câu hỏi (bản nháp Zalo trong chat S298); kiểm console: Seller of Record acc2 = acc4, e-mail acc4 đã xác minh"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1004",
+   "text": "S298: 02/12 (giờ VN) TrueIDC chuyển acc2 vào org acc4 — có mặt để agent chạy checklist ngày chuyển (docs/runbooks/org-move-day-of-checklist.md, Infra); ≥03/12 OC-027/028/029"
+  },
+  {
+   "who": "Tech lead",
    "issue": "AA-1185",
    "text": "S296: thêm TXT lumiguides.it.com._report._dmarc.adventure.asia = v=DMARC1 trên Cloudflare (zone adventure.asia); revoke token Vercel + 3 PAT không dùng, xoá key acc1 cũ (sổ secret báo tới hạn)"
   },
@@ -1016,11 +1006,6 @@
    "who": "Chủ doanh nghiệp",
    "issue": "AA-1111",
    "text": "S296: cài TOTP (10 phút) → bật MFA admin (sec-Q2) và self-approval có MFA (sec-Q20); rồi duyệt TK ngân hàng SYNTHETIC SUP-000019 (AA-1158)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1061",
-   "text": "≥ 28/11 23:50Z: duyệt pins của DRY RUN bk-076 (destructive-ops bước 4)"
   },
   {
    "who": "Tech lead",
@@ -1081,11 +1066,6 @@
    "who": "AWS Sales",
    "issue": "AA-1004",
    "text": "S274 09/11: theo tư vấn TrueIDC (Hoài) đã mở 2 case support: acc3 và acc2, mỗi case xin đủ 7 model + quota; AWS escalate 15:44. Khi có trả lời → agent probe lại, cập nhật route gateway (các bước sau trả lời ở memory acc3-case-notes)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1004",
-   "text": "S271 Billing Transfer: khi TrueIDC gửi lời mời Billing Transfer → chấp nhận trong acc4 (SSO aa-mgmt, quyền billing); 25–28/11 tải hoá đơn / bảng kê acc2 từ TrueIDC; 01/12 cho acc2 chấp nhận lời mời vào org acc4"
   },
   {
    "who": "Chủ doanh nghiệp",
@@ -1239,6 +1219,26 @@
   }
  ],
  "log": [
+  {
+   "session": "S298",
+   "date": "29/11/2026",
+   "closed": [
+    "AA-1061",
+    "AA-1194",
+    "AA-1192"
+   ],
+   "canceled": [],
+   "created": [],
+   "reopened": [],
+   "notes": [
+    "Đóng AA-1061 (bk-076 xoá bảng B2C: DRY RUN mới ready=true toàn dữ liệu test Dev, tech lead duyệt pins, Booking #336, lần apply thứ hai chạy bằng bk_owner; CIS #1717 + Infra #1043 allowlist; dọn Infra #1073, Booking #349, root #1071; isolation probe + liveness gate xanh), AA-1194 (drill failover LLM: Claude Anthropic API > acc1 > acc3 đều trả lời, GPT acc1 trả lời, acc3 từ chối như dự kiến, OpenAI trả lời; khôi phục route; 0,000358 USD; root #1067), AA-1192 lát 1 (Infra #1067 S3 + CloudFront OAC, repo AA-Website, v2 theo Mockup D tông màu Adventure Asia, Infra #1076 partners.lumiguides.it.com, root #1068/#1074; live 200, noindex, CSP chặt, 0 lỗi console).",
+    "AA-1004: tech lead chấp nhận Billing Transfer trong acc4 (tính tiền từ 01/12 00:00 UTC); TrueIDC chuyển acc2 vào org acc4 ngày 02/12; audit chỉ đọc (4 lượt quét + 2 verifier) không thấy phụ thuộc org reseller; tag chi phí bật ở acc4, alternate contacts acc2; Infra #1069 checklist ngày chuyển; lịch OC-020 → 02/12, OC-027/028/029 → ≥03/12.",
+    "AA-1186 → In Review: scrub PII chat TripPlanner (TP #310), kind giữ cassette CIS 500 (CIS #1735), red-team TP 13/1 (fail = judge báo nhầm) + CRM 12/12, 0,0573/1 USD; còn dòng retention_live_enabled chờ cassette đủ 30 ngày.",
+    "AA-1187: bk-077 áp, gói NCC (Booking #350) + gói tour (Booking #351) live, guide root #1072/#1075; còn kiểm UI Booking của tech lead. AA-873: bản thử xong, dịch vụ tắt, role thử + 4 SLR xoá, 0 USD; GuardDuty vẫn giữ.",
+    "Follow-up S297: root #1069, Infra #1070, CIS #1733/#1734, Partner #415. Ops: OC-060, OC-061 (Prowler 2.973 FAIL, 4 Critical đã triage; gỡ quyền function-URL công khai mồ côi của 2 Lambda TripPlanner), OC-070 xong.",
+    "Bài học: hỏi trước khi tạo repo mới / tài nguyên cấp org (repo AA-Website tạo khi chưa hỏi, tech lead nhắc)."
+   ]
+  },
   {
    "session": "S296",
    "date": "27/11/2026",
@@ -2753,7 +2753,7 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "Pilot · S297: RDS tự quản mật khẩu master 180 ngày live, runbook key ceremony (root #1060); còn: hạn mức chi phía vendor LLM (console) + ngày ceremony trước dữ liệu pilot thật",
    "needs": "Tech lead: MFA cho apply + xoay; ngày ceremony = trước dữ liệu pilot thật (sec-Q1)"
@@ -2789,7 +2789,7 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "Ops · S297: rotation_check hằng tuần live (168 dòng), key CI bot gom về env ci-bot 6 repo, sổ v2 cập nhật (root #1062); còn: rotation_check/register_check nhận tiền tố rds!db-, tech lead xoá key App cũ",
    "needs": ""
@@ -2801,23 +2801,10 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S298",
+   "session": "S299",
    "size": "L",
-   "next": "Dữ liệu · S297: importer gói NCC xong code (lane l3, chưa PR vì bk-077); S298: ship ngay sau bk-076 (AA-1061) + Check trên Dev, rồi gói tour",
-   "needs": "Chủ DN: 30–50 tour pilot, 2–3 nước, NCC thật (gia-D8) — chặn nhập liệu, không chặn code"
-  },
-  {
-   "id": "AA-1061",
-   "title": "[Booking] R4c B2C table drop (next free bk- key; apply from 2026-11-28 23:50Z)",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-R4",
-   "session": "S296",
-   "size": "M",
-   "next": "R4 · S296: từ 28/11 23:50Z DRY RUN mới (role booking) → tech lead duyệt pins → #336 → Infra #1042 → DB Migrate → CIS #1717 → Infra #1043 → dọn",
-   "needs": "Tech lead: duyệt pins (destructive-ops bước 4)",
-   "due": "2026-11-29"
+   "next": "Dữ liệu · S298: bk-077 áp (Booking #348); importer gói NCC (Booking #350, +27 test) deploy 4c408b3b, gói tour (Booking #351) deploy a6c0a6b4, guide root #1072/#1075; còn: tech lead kiểm UI Booking 2 gói bằng phiên staff → Done",
+   "needs": "Tech lead: kiểm UI Booking 2 gói nhập (phiên staff); chủ DN: 30–50 tour pilot, 2–3 nước, NCC thật (gia-D8) — chặn nhập liệu, không chặn code"
   },
   {
    "id": "AA-1154",
@@ -2886,7 +2873,7 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "Pilot · S297: vá NAT chạy được (swap 1 GB, 79 gói, 0 lỗi); còn: TXT DMARC report trên Cloudflare (tech lead), image scan sau 02/12, 4 câu NAT allow-list",
    "needs": "",
@@ -2899,7 +2886,7 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "Pilot · S297: gói liên tục đã merge (drill runbook, tabletop, checklist người giữ khoá 2, kênh Slack tắt); còn: buổi tabletop ~1 giờ với chủ DN + drill do người chạy",
    "needs": "Chủ DN: có mặt ~1 giờ cho tabletop + đăng ký topic"
@@ -2907,14 +2894,14 @@
   {
    "id": "AA-1004",
    "title": "[Infra] Implement the lean AWS model: company organization, Identity Center, nonprod/ai accounts in the org, prod at go-live, Bedrock path",
-   "status": "Todo",
+   "status": "In Progress",
    "priority": "High",
    "project": "data",
    "milestone": "M5",
-   "session": "S297",
+   "session": "S299",
    "size": "L",
-   "next": "Prod · 30/11 Cost Explorer acc2 tháng 11 (S296, việc nhỏ); 01/12 acc2 vào org (Transitional), kiểm health/ECS/RDS; ≥02/12 gỡ role reseller, alternate contacts, AI opt-out, analyzer ORGANIZATION, Identity Center cho người; xin SHIP chỉ sau khi tech lead quyết sec-Q14 (đang chờ giải thích); acc1 thành tài sản công ty (CRM AI pilot giữ acc1, sec-Q7)",
-   "needs": "Chủ DN: ký phụ lục 02 TrueIDC trước 01/12; tech lead: chấp nhận lời mời 01/12, e-mail root acc1 sang hộp thư công ty",
+   "next": "Prod · S298: acc4 đã chấp nhận Billing Transfer (tính tiền từ 01/12 00:00 UTC); audit chỉ đọc: hệ thống đang chạy không phụ thuộc org reseller; tag chi phí bật ở acc4, alternate contacts acc2; checklist ngày chuyển (Infra #1069). 30/11 Cost Explorer tháng 11 + baseline Cohere; 02/12 reseller chuyển acc2 vào org acc4 → chạy checklist ngày chuyển; ≥03/12 gỡ role reseller, AI opt-out, analyzer ORGANIZATION, budget + anomaly ở acc4",
+   "needs": "Tech lead: gửi 5 câu hỏi Zalo cho TrueIDC, kiểm console (Seller of Record acc2 = acc4, e-mail acc4 đã xác minh), có mặt ngày 02/12; e-mail root acc1 sang hộp thư công ty",
    "due": "2026-12-02"
   },
   {
@@ -2948,7 +2935,7 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "Ops · S297: lịch ops 61 dòng + tab Calendar + .ics live, check xanh sau sổ secret; còn: tech lead import .ics vào Google Calendar → Done",
    "needs": ""
@@ -2972,22 +2959,22 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S297",
+   "session": "later",
    "size": "M",
-   "next": "Pilot · S297: xuất số đếm 29/11 ~05:00Z, kiểm 4 lịch tự tắt 29/11 09:17–09:32Z đã chạy, ECR về BASIC, xoá role aa873-trial-auto-off + service-linked role, kiểm hoá đơn 0 USD; GuardDuty sau 01/12",
+   "next": "Pilot · S298: bản thử Security Hub/Inspector/Macie xong: xuất số đếm, 4 lịch tự tắt đã chạy, dịch vụ tắt, xoá role thử + 4 SLR, 0 USD; còn: GuardDuty + Backup bật đúng ngày pilot có dữ liệu thật (GuardDuty vẫn giữ tắt tới lúc đó)",
    "needs": "Trigger: ngày dữ liệu pilot thật (đã có 'có' của tech lead S295)"
   },
   {
    "id": "AA-1186",
    "title": "[AI] TripPlanner chat fail-closed scrub, cassette retention, and the first TripPlanner and CRM red-team runs",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
-   "next": "AI · S298: scrub fail-closed chat TripPlanner + corpus test, TTL cassette 30 ngày, red-team TripPlanner + CRM (~0,30 USD/cặp, route CRM AI hiện tại — sec-Q7); chat planning tắt cho đại lý pilot tới khi pass (sec-Q13)",
-   "needs": "Tech lead: trần USD cho lượt red-team; Guardrails cần 'có' riêng"
+   "next": "AI · S298: scrub PII chat TripPlanner (TP #310), kind giữ cassette 30 ngày (CIS 500), ca red-team tiếng Việt (Partner #416), runner root #1073, sửa judge (TP #311, Partner #417); red-team TripPlanner 13/1 (lượt fail = judge báo nhầm) + CRM 12/12, tổng 0,0573/1 USD; retention DRY RUN 0 dòng; còn: dòng Compliance retention_live_enabled xanh khi cassette đủ 30 ngày",
+   "needs": "Trigger: dòng cassette đủ 30 ngày (trần red-team 1 USD đã duyệt S298)"
   },
   {
    "id": "AA-1050",
@@ -2996,7 +2983,7 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "M2a",
-   "session": "S298",
+   "session": "S299",
    "size": "",
    "next": "M2a · S298: sau lượt đọc AA-1169, ship CIS #1709 + #1710 (gỡ t10_claims); nhãn 70 bài seed-align trước quyết xoá/nâng",
    "needs": "Tech lead hoặc panel: nhãn ~30 ca bất đồng"
@@ -3008,7 +2995,7 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "M2a",
-   "session": "S298",
+   "session": "S299",
    "size": "S",
    "next": "T9 cost · S298: A/B Haiku 5.5 vs Sonnet trần 1,50 USD, sau khi AA-1169 đóng",
    "needs": ""
@@ -3020,7 +3007,7 @@
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "CRM · S298: bật crm_web_mapbox_enabled + apply khi có token pk. giới hạn host partner; kiểm live bản đồ builder → Done",
    "needs": "Tech lead: tạo token Mapbox pk. (bước trong Partner docs/implementation-notes/AA-948.md)"
@@ -3044,7 +3031,7 @@
    "priority": "No priority",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "S298",
+   "session": "S299",
    "size": "M",
    "next": "CRM · S298: thử kết nối Google thật (scope calendar.events) + Microsoft khi có app Entra → Done",
    "needs": "Tech lead: thêm scope calendar.events vào OAuth consent Google; đăng ký app Entra (M365)"
@@ -3179,30 +3166,6 @@
    "session": "05/2027",
    "size": "M",
    "next": "Ops · trigger 05/2027; RDS prod mới cân nhắc Postgres major > 15",
-   "needs": ""
-  },
-  {
-   "id": "AA-1192",
-   "title": "[Website] Commercial site slice 1 — one-page English site with a demo button, static on S3 + CloudFront",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S298",
-   "size": "M",
-   "next": "Trang bán hàng · S298: Infra S3 + CloudFront (mẫu photos_cdn), repo AA-Website, 1 trang tiếng Anh, giá USD, nút demo = e-mail; noindex (com-1..9 duyệt 27/11)",
-   "needs": "Review độc lập (IAM)"
-  },
-  {
-   "id": "AA-1194",
-   "title": "[AI] LLM failover drill and Bedrock quota register — acc1 → acc3 → vendor API, playbook update",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "M-PILOT",
-   "session": "S298",
-   "size": "M",
-   "next": "WA · S298: tắt hop đầu từng route, probe ≤5 call/hop (<0,1 USD), sửa playbook llm-access-denied, sổ quota Bedrock acc1/acc3 (REL12)",
    "needs": ""
   },
   {

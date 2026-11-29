@@ -168,11 +168,11 @@ items:
     kind: deadline
     title: "Billing transfer: the infrastructure account joins the company organization"
     owner: tech lead
-    source: "AA-1004, S271 billing transfer timeline"
-    date: 2026-12-01
+    source: "AA-1004, S271 billing transfer timeline; S298: the reseller confirmed the move on 02/12 (billing starts 01/12)"
+    date: 2026-12-02
     warn_days: 7
     reminder: session
-    note: "The agent checks health, ECS, RDS and Cost Explorer in the management account right after."
+    note: "The management account accepted the reseller's billing transfer on 29/11 (start 01/12 00:00 UTC). The reseller moves the infrastructure account into the company organization on 02/12 (Vietnam time). The agent checks health, ECS, RDS and Cost Explorer in the management account right after."
 
   - id: OC-021
     kind: deadline
@@ -239,24 +239,25 @@ items:
     title: "After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy"
     owner: agent
     source: "AA-1004, S271 timeline and S295 (organization-wide access analyzer)"
-    window_from: 2026-12-02
+    window_from: 2026-12-03
     reminder: session
-    note: "First session on or after 02/12, never the transfer day itself."
+    note: "First session on or after 03/12, never the transfer day itself (the move is on 02/12, S298). Alternate contacts (Security, Operations) were set on 29/11 (S298)."
 
   - id: OC-028
     kind: deadline
     title: "After the transfer: cost allocation tags, budgets and anomaly monitors in the management account"
     owner: agent
     source: "AA-1004, AA-873"
-    window_from: 2026-12-02
+    window_from: 2026-12-03
     reminder: session
+    note: "Cost allocation tags were activated in the management account on 29/11 (S298)."
 
   - id: OC-029
     kind: deadline
     title: "LLM serving account: company payment card, tax code, new root password and MFA held by the company"
     owner: tech lead
     source: "S282 account ownership switch"
-    window_from: 2026-12-02
+    window_from: 2026-12-03
     reminder: session
     note: "Decide then whether that account later joins the company organization."
 
@@ -353,6 +354,8 @@ items:
     source: "AA-873 (S296 trial), AA-1185 follow-up (ECR basic scan on push)"
     date: 2026-11-29
     warn_days: 1
+    done: 2026-11-29
+    evidence: "docs/audits/2026-11-29-S298-session/ops-checks.md"
     reminder: session
 
   - id: OC-061
@@ -362,6 +365,8 @@ items:
     source: "AA-1173"
     date: 2026-11-29
     warn_days: 1
+    done: 2026-11-29
+    evidence: "docs/audits/2026-11-29-S298-session/ops-checks.md"
     reminder: session
 
   - id: OC-062
@@ -409,6 +414,8 @@ items:
     source: "AA-1196 (cron 03:17 UTC)"
     date: 2026-11-28
     warn_days: 0
+    done: 2026-11-29
+    evidence: "docs/audits/2026-11-29-S298-session/ops-checks.md"
     reminder: session
 
   - id: OC-071

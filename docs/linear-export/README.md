@@ -62,6 +62,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1178](cis-core-pipeline-llm-platform/AA-1178.md) | [CIS] Monitoring jobs never wait behind a long background job (own lane in the job runner) | Done | 2026-11-25 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1180](cis-core-pipeline-llm-platform/AA-1180.md) | [CIS] Usage rollup keeps the ledger's cost precision (rollup check is falsely red on Jev cost) | Done | 2026-11-25 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1191](cis-core-pipeline-llm-platform/AA-1191.md) | [Billing] USD only — one "Enabled currencies" setting, hide VND across CIS, Booking and Partner | Done | 2026-11-28 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1194](cis-core-pipeline-llm-platform/AA-1194.md) | [AI] LLM failover drill and Bedrock quota register — acc1 → acc3 → vendor API, playbook update | Done | 2026-11-29 | CIS Core — Pipeline, LLM & Platform |
 | [AA-594](cis-core-pipeline-llm-platform/AA-594.md) | [EPIC] CIS Data Reset & Pipeline Rerun — giữ raw_tours, reset dẫn xuất, chạy lại S1/atom/social, verify UI | Done | 2026-10-12 | CIS Core — Pipeline, LLM & Platform |
 | [AA-628](cis-core-pipeline-llm-platform/AA-628.md) | [Future] Engagement feedback loop for T-series (rebuild on content_piece/publish_log) | Canceled | 2026-11-03 | CIS Core — Pipeline, LLM & Platform |
 | [AA-634](cis-core-pipeline-llm-platform/AA-634.md) | [RESEARCH] TypeSafe AI "Jev" (System One Model) — khảo sát toàn diện A/T-series + TripPlanner + AAA cho quyết định có cấu trúc | Done | 2026-10-15 | CIS Core — Pipeline, LLM & Platform |
@@ -693,6 +694,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1144](partner-crm-aa-partner/AA-1144.md) | [CRM] Agency own lines limited to flight, visa, insurance and fee; catalogue supply stays AA-only | Done | 2026-11-19 | Partner CRM — AA-Partner |
 | [AA-1147](partner-crm-aa-partner/AA-1147.md) | [CRM] Agency extras follow the trip from proposal to invoice | Done | 2026-11-21 | Partner CRM — AA-Partner |
 | [AA-1188](partner-crm-aa-partner/AA-1188.md) | [Pricing] Agencies see the right price — catalog From price, CRM price columns and booking terms, twin-share tariff, docs drift | Done | 2026-11-27 | Partner CRM — AA-Partner |
+| [AA-1192](partner-crm-aa-partner/AA-1192.md) | [Website] Commercial site slice 1 — one-page English site with a demo button, static on S3 + CloudFront | Done | 2026-11-29 | Partner CRM — AA-Partner |
 | [AA-1196](partner-crm-aa-partner/AA-1196.md) | [CRM] E2E Dev suite green again — four flows red since 11/11 (AA lines, client proposal options, ledger, proposal builder) | Done | 2026-11-27 | Partner CRM — AA-Partner |
 | [AA-928](partner-crm-aa-partner/AA-928.md) | [CRM W0] CRM-01a ADRs + contracts + spec errata | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-929](partner-crm-aa-partner/AA-929.md) | [CRM W0] CRM-01b Data-standards bump | Done | 2026-10-22 | Partner CRM — AA-Partner |
@@ -753,6 +755,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1038](tripplanner-aa-booking/AA-1038.md) | [TripPlanner] R5 multi-tenant white-label TripPlanner: tenant_id + RLS, per-tenant brand, leads to the tenant CRM, frontend on ECS (Dev) | Done | 2026-11-10 | TripPlanner & AA-Booking |
 | [AA-1041](tripplanner-aa-booking/AA-1041.md) | [TripPlanner] R7 TripPlanner UX: place photos, activity icons, map/itinerary sync, mobile reorder, planning chat bound to AA tours | Done | 2026-11-11 | TripPlanner & AA-Booking |
 | [AA-1046](tripplanner-aa-booking/AA-1046.md) | [Booking] R4b B2C drop and VAT e-invoice provider API | Done | 2026-11-10 | TripPlanner & AA-Booking |
+| [AA-1061](tripplanner-aa-booking/AA-1061.md) | [Booking] R4c B2C table drop (next free bk- key; apply from 2026-11-28 23:50Z) | Done | 2026-11-29 | TripPlanner & AA-Booking |
 | [AA-1065](tripplanner-aa-booking/AA-1065.md) | [Research] Odoo tour & travel plugin (Modvanta mdv_tour_travel 19.0): feature and data model comparison with Booking, CRM and CIS | Done | 2026-11-10 | TripPlanner & AA-Booking |
 | [AA-1073](tripplanner-aa-booking/AA-1073.md) | [Booking departures] Minimum to operate, cutoff, recurring generator, agency allotments, departure board, ops sheet, departure fees, price adjustments | Done | 2026-11-11 | TripPlanner & AA-Booking |
 | [AA-1074](tripplanner-aa-booking/AA-1074.md) | [Booking finance] FX-normalised costs, departure shared costs, supplier purchase orders, planned vs actual cost, profit per case / departure / agency | Done | 2026-11-11 | TripPlanner & AA-Booking |

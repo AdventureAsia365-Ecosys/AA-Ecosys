@@ -78,16 +78,16 @@ Calendar version 1, updated 2026-11-28: **61 lines** (8 recurring, 36 deadline, 
 | OC-010 | deadline | Secret rotations, revocations and certificate or domain expiries from the secrets register | dates read from the secrets register | tech lead | `register` | auto | — |
 | OC-011 | deadline | Open go-live gate lines reach their due dates | dates read from the go-live checklist | tech lead | `register` | auto | — |
 | OC-012 | deadline | Vulnerability exceptions reach their expiry | dates read from the vulnerability exception register | tech lead | `register` | auto | — |
-| OC-020 | deadline | Billing transfer: the infrastructure account joins the company organization | due 2026-12-01 | tech lead | — | session | — |
+| OC-020 | deadline | Billing transfer: the infrastructure account joins the company organization | due 2026-12-02 | tech lead | — | session | — |
 | OC-021 | deadline | Reseller contract appendix for the billing transfer: send the six additions, then sign | due 2026-11-30 | business owner | — | session | — |
 | OC-022 | deadline | Export the infrastructure account's cost history before it leaves the reseller organization | from 2026-11-25, due 2026-11-28 | agent | `docs/audits/2026-11-25-S294-aa1004-acc2-cost-history` | session | 2026-11-25 |
 | OC-023 | deadline | Pull the November Cost Explorer figures as late as possible before the transfer | due 2026-11-30 | agent | — | session | — |
 | OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2026-11-30 | tech lead | — | session | — |
 | OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | — |
 | OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | — |
-| OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-02 | agent | — | session | — |
-| OC-028 | deadline | After the transfer: cost allocation tags, budgets and anomaly monitors in the management account | from 2026-12-02 | agent | — | session | — |
-| OC-029 | deadline | LLM serving account: company payment card, tax code, new root password and MFA held by the company | from 2026-12-02 | tech lead | — | session | — |
+| OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | — | session | — |
+| OC-028 | deadline | After the transfer: cost allocation tags, budgets and anomaly monitors in the management account | from 2026-12-03 | agent | — | session | — |
+| OC-029 | deadline | LLM serving account: company payment card, tax code, new root password and MFA held by the company | from 2026-12-03 | tech lead | — | session | — |
 | OC-030 | deadline | Reconcile the cost ledger against the November provider invoices (difference at most 5 %) | from 2026-12-01 | agent | — | session | — |
 | OC-031 | deadline | Read the November bill of the LLM serving account | from 2026-12-01 | agent | — | session | — |
 | OC-040 | deadline | AWS Lift credits of the LLM serving organization expire (they never cover Claude on Bedrock) | due 2026-12-31 | tech lead | — | session | — |
@@ -97,13 +97,13 @@ Calendar version 1, updated 2026-11-28: **61 lines** (8 recurring, 36 deadline, 
 | OC-051 | deadline | Vietnam digital technology industry decree takes effect: counsel confirms whether it adds AI duties | due 2026-12-22 | business owner | — | none | — |
 | OC-052 | deadline | Vietnam AI Law: systems running before 01/03/2026 must comply (transparency, AI labels) | due 2027-03-01 | business owner | — | none | — |
 | OC-053 | trigger | Vietnam cross-border transfer impact assessment filed after the first real Vietnamese personal data | 60 days after: first real Vietnamese personal data lands (date recorded in the transfer dossier) | business owner | — | none | — |
-| OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | — | session | — |
-| OC-061 | deadline | Read and triage the first scheduled weekly Prowler scan | due 2026-11-29 | agent | — | session | — |
+| OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
+| OC-061 | deadline | Read and triage the first scheduled weekly Prowler scan | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-062 | deadline | Read the first scheduled monthly ZAP scan and triage High findings | due 2026-12-03 | agent | — | session | — |
 | OC-063 | trigger | Enable GuardDuty and Backup Vault Lock on the first real pilot data day; read the usage 7 days later | 7 days after: first real pilot data date (go-live gate pilot data line), after the billing transfer | tech lead | — | session | — |
 | OC-064 | trigger | Key ceremony: every secret class rotated once before the first real pilot data | 0 days after: the pilot data date is set (go-live gate) | tech lead | — | session | — |
 | OC-065 | deadline | Decide blocking mode for the change guard after one warn week (uncovered code commits measured) | from 2026-12-02 | agent | — | session | — |
-| OC-070 | deadline | First scheduled CRM end-to-end run on Dev is green, no red-run issue open | due 2026-11-28 | agent | — | session | — |
+| OC-070 | deadline | First scheduled CRM end-to-end run on Dev is green, no red-run issue open | due 2026-11-28 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-071 | deadline | Booking destructive migration chain: fresh dry run, pins approved, then the ordered PRs | from 2026-11-28 | agent | — | session | — |
 | OC-072 | deadline | Measure the savepoint statement rate after the savepoint PRs (must fall to 0 per role) | from 2026-11-27 | agent | — | session | — |
 | OC-073 | deadline | Synthetic supplier bank account approved: confirm payouts lock for 24 h, then clean up | from 2026-11-26 | agent | — | session | — |
