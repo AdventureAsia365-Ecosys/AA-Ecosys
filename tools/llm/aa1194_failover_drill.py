@@ -367,7 +367,8 @@ def _gateway():
     """The real gateway calls (CIS modules, imported inside the container)."""
     from api.services.llm_route_trace import TEST_MAX_TOKENS, TEST_SYSTEM_PROMPT, TEST_USER_PROMPT
     from shared.llm_client import breaker, caps_settings, data_scope
-    from shared.llm_client.call_log import billed_fields, record_call_with_pool
+    from shared.llm_client.call_log import billed_fields as _billed_fields
+    from shared.llm_client.call_log import record_call_with_pool as _record_call_with_pool
     from shared.llm_client.client import LLMClient, estimate_call_usd
     from shared.llm_client.models import LLMRequest
     from shared.cost_guard import BudgetExceeded
@@ -386,8 +387,9 @@ def _gateway():
             return estimate_call_usd(request(model_key), model_key)
 
         failure_class = staticmethod(breaker.failure_class)
-        billed_fields = staticmethod(billed_fields)
-        record_call_with_pool = staticmethod(record_call_with_pool)
+        # aliases: a class body cannot read an enclosing function's local of the same name it assigns
+        billed_fields = staticmethod(_billed_fields)
+        record_call_with_pool = staticmethod(_record_call_with_pool)
         vendor_twins = staticmethod(data_scope.vendor_twins)
 
         @staticmethod
