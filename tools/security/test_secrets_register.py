@@ -190,6 +190,67 @@ class ValidateTest(unittest.TestCase):
         self.assertTrue(any("duplicate" in e for e in errors_for(text)))
 
 
+MANAGED_ROW = """\
+  - name: "rds!db-<id> (master user secret of demo-db)"
+    store: "secretsmanager:acc2"
+    status: keep
+    rotation:
+      class: auto
+      interval_days: 180
+      owner_role: aws
+      method: aws
+      last_rotated: "2026-11-28"
+"""
+
+
+class ManagedNameTest(unittest.TestCase):
+    """S298 follow-up of AA-1183: AWS-generated names are registered by their placeholder, never the live name."""
+
+    def test_placeholder_row_is_valid(self):
+        self.assertEqual(errors_for(BASE + MANAGED_ROW), [])
+        self.assertEqual(errors_for(BASE + MANAGED_ROW.replace(" (master user secret of demo-db)", "")), [])
+
+    def test_unknown_placeholder_is_refused(self):
+        errors = errors_for(BASE + MANAGED_ROW.replace("rds!db-<id>", "rds!cluster-<id>"))
+        self.assertTrue(any("known placeholder" in e for e in errors), errors)
+
+    def test_placeholder_outside_secrets_manager_is_refused(self):
+        errors = errors_for(BASE + MANAGED_ROW.replace('"secretsmanager:acc2"', '"github:Demo-Repo"'))
+        self.assertTrue(any("belongs to a secretsmanager store" in e for e in errors), errors)
+
+    def test_live_generated_name_is_refused(self):
+        errors = errors_for(BASE + MANAGED_ROW.replace("rds!db-<id> (master user secret of demo-db)",
+                                                       "rds!db-11111111-2222-4333-8444-555555555555"))
+        self.assertTrue(any("never the live AWS-generated name" in e for e in errors), errors)
+
+    def test_helpers(self):
+        live = "rds!db-11111111-2222-4333-8444-555555555555"
+        self.assertEqual(sr.managed_live(live), "rds!db-<id>")
+        self.assertEqual(sr.managed_live(live.upper().replace("RDS!DB-", "rds!db-")), "rds!db-<id>")
+        self.assertIsNone(sr.managed_live("rds!db-not-a-uuid"))
+        self.assertIsNone(sr.managed_live("aa-cis/dev/rds"))
+        self.assertEqual(sr.shown_name(live), "rds!db-<id>")
+        self.assertEqual(sr.shown_name("aa-cis/dev/rds"), "aa-cis/dev/rds")
+        self.assertEqual(sr.managed_placeholder("rds!db-<id> (note)"), "rds!db-<id>")
+        self.assertIsNone(sr.managed_placeholder("rds!db-<id>x"))
+
+    def test_match_managed_order(self):
+        reg = load_text(BASE + MANAGED_ROW + MANAGED_ROW.replace("of demo-db", "of old-db")
+                        .replace("status: keep", "status: deleted").replace("class: auto", "class: retired")
+                        .replace("      interval_days: 180\n      owner_role: aws\n      method: aws\n"
+                                 "      last_rotated: \"2026-11-28\"\n", ""))
+        self.assertEqual(sr.validate(reg), [])
+        rows = [e for e in reg.entries if e.store == "secretsmanager:acc2"]
+        keep = "secretsmanager:acc2 rds!db-<id> (master user secret of demo-db)"
+        gone = "secretsmanager:acc2 rds!db-<id> (master user secret of old-db)"
+        a, b, c = (f"rds!db-{d * 8}-2222-4333-8444-555555555555" for d in "abc")
+        exists = lambda r: r.status == "keep"   # noqa: E731
+        self.assertEqual(sr.match_managed(rows, {a}, exists), ({keep: a}, set()))
+        self.assertEqual(sr.match_managed(rows, {b, a}, exists), ({keep: a, gone: b}, set()))
+        self.assertEqual(sr.match_managed(rows, {c, b, a}, exists), ({keep: a, gone: b}, {c}))
+        self.assertEqual(sr.match_managed(rows, {"demo/dev/db-password"}, exists), ({}, set()))
+
+
 class ScheduleTest(unittest.TestCase):
     def setUp(self):
         self.reg = load_text(BASE)

@@ -31,6 +31,14 @@ Classes:
 A copy row (`copy_of`) has the class of its primary and its own last_rotated (the day this copy was last set); its
 interval and next_due come from the primary, so they are not written on the copy.
 
+AWS-generated names (AA-1183 follow-up, S298): a Secrets Manager secret whose name AWS makes (the RDS-managed master
+password since AA-1182 is `rds!db-<uuid>`) is registered by its placeholder, never by the live name (public repo):
+the row's name is the placeholder of MANAGED_NAMES, optionally followed by a space and a note, e.g.
+`rds!db-<id> (master user secret of aa-cis-dev-db)`. The weekly rotation check (rotation_check.py) and the drift check
+(AA-CIS-Infra tools/secrets/register_check.py) match such a row against the live names of the placeholder's pattern
+and print the placeholder, never the live name. Rows of one placeholder take the live names in register order (rows
+that must exist first); a live name left over is unregistered.
+
 Commands (PyYAML; offline, reads the repo files only):
   python3 tools/security/secrets_register.py validate             exit 1 on any error (one per line)
   python3 tools/security/secrets_register.py schedule [--as-of D] the live rows by next due date (TSV)
@@ -62,6 +70,13 @@ STATUSES = ("keep", "open-item", "pending-x1", "planned") + STATUSES_GONE
 UNKNOWN = "unknown"
 KEYS = ("class", "interval_days", "owner_role", "method", "last_rotated", "next_due", "expires", "events",
         "copy_of", "how")
+
+# AWS-generated Secrets Manager names: the placeholder a register row uses -> the pattern of the live names. Same table
+# as AA-CIS-Infra tools/secrets/register_check.py MANAGED_NAMES (both tested against the same invented names).
+MANAGED_NAMES = {
+    "rds!db-<id>": re.compile(r"^rds!db-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I),
+}
+MANAGED_STORE_KIND = "secretsmanager"
 
 # The Markdown view (secrets-register.md): one generated block, and the register tables under "## Register".
 MD_BEGIN = "<!-- rotation-schedule:begin (python3 tools/security/secrets_register.py md --write) -->"
@@ -109,6 +124,47 @@ class Register:
 
     def by_key(self) -> dict[str, Entry]:
         return {e.key: e for e in self.entries}
+
+
+def managed_placeholder(name: str) -> Optional[str]:
+    """The MANAGED_NAMES placeholder a register row name stands for (the placeholder alone or followed by a space and a
+    note), else None."""
+    for placeholder in MANAGED_NAMES:
+        if name == placeholder or name.startswith(placeholder + " "):
+            return placeholder
+    return None
+
+
+def managed_live(name: str) -> Optional[str]:
+    """The placeholder whose pattern matches a live (store) name, else None."""
+    for placeholder, pattern in MANAGED_NAMES.items():
+        if pattern.match(name):
+            return placeholder
+    return None
+
+
+def shown_name(name: str) -> str:
+    """A live name as it may be printed: the placeholder for an AWS-generated name, else the name itself."""
+    return managed_live(name) or name
+
+
+def match_managed(rows: list, live: set, must_exist) -> tuple[dict, set]:
+    """Pair register rows that use a placeholder with live names of its pattern.
+
+    ``rows``: register entries of ONE store (anything with ``name`` and ``key``); ``live``: the store's live names;
+    ``must_exist(row)``: True for a row whose status says it exists now. Per placeholder the rows that must exist take
+    the live names first (sorted, so a run is deterministic), then the other rows (a gone row that still gets one is
+    reported as still present). Returns ({row key: live name}, the live names no row took)."""
+    paired: dict = {}
+    left: set = set()
+    for placeholder in MANAGED_NAMES:
+        names = sorted(n for n in live if managed_live(n) == placeholder)
+        group = [r for r in rows if managed_placeholder(r.name) == placeholder]
+        group.sort(key=lambda r: 0 if must_exist(r) else 1)
+        for row, name in zip(group, names):
+            paired[row.key] = name
+        left.update(names[len(group):])
+    return paired, left
 
 
 def _text(value) -> Optional[str]:
@@ -196,6 +252,15 @@ def validate(reg: Register) -> list[str]:
         seen.add(e.key)
         if e.status not in STATUSES:
             errors.append(f"{where}: unknown status {e.status!r}")
+        if "<id>" in e.name:
+            if managed_placeholder(e.name) is None:
+                errors.append(f"{where}: a name with <id> must start with a known placeholder "
+                              f"({', '.join(MANAGED_NAMES)}), alone or followed by a space and a note")
+            elif not e.store.startswith(MANAGED_STORE_KIND + ":"):
+                errors.append(f"{where}: an AWS-generated placeholder belongs to a {MANAGED_STORE_KIND} store")
+        elif managed_live(e.name):
+            errors.append(f"{where}: write the placeholder {managed_live(e.name)}, never the live AWS-generated name "
+                          "(public repo)")
         r = e.rotation
         if r is None:
             errors.append(f"{where}: rotation must be a mapping with a class (register v2)")

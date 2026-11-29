@@ -7,7 +7,10 @@ finding:
 
   Secrets Manager   names, rotation settings, the creation date of the AWSCURRENT version (list-secrets,
                     list-secret-version-ids). The version date is an upper bound only (a host-only edit makes a new
-                    version), so it can prove a recorded rotation did NOT happen, never that one did.
+                    version), so it can prove a recorded rotation did NOT happen, never that one did. An AWS-generated
+                    name (the RDS-managed master, rds!db-<uuid>) is matched to its placeholder row
+                    (secrets_register.MANAGED_NAMES) and printed as the placeholder only; for such an auto row the
+                    rotation must be on and its next rotation date not past.
   GitHub            Actions secret names and updated_at per repo and environment (updated_at moves only when the value
                     is set). The API never returns a value.
   Cognito           the creation date of each app client secret (list-user-pool-client-secrets, which never reveals the
@@ -55,7 +58,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -320,12 +323,14 @@ def collect_aws(reg: sr.Register, policy: Policy, aws: AwsCli) -> Inventory:
                     "next_rotation": _iso(s.get("NextRotationDate")),
                     "current_created": None,
                 }
+            paired, _ = sr.match_managed(sm_rows, set(inv.sm), _expected)
             for e in sm_rows:
-                if e.name in inv.sm and _expected(e) and e.rotation and e.rotation.cls in ("scheduled", "on-incident"):
-                    versions = aws.call("secretsmanager", "list-secret-version-ids", region, "--secret-id", e.name)
+                live = paired.get(e.key, e.name)   # an AWS-generated name: the live name its placeholder row took
+                if live in inv.sm and _expected(e) and e.rotation and e.rotation.cls in ("scheduled", "on-incident"):
+                    versions = aws.call("secretsmanager", "list-secret-version-ids", region, "--secret-id", live)
                     for v in versions.get("Versions", []):
                         if "AWSCURRENT" in (v.get("VersionStages") or []):
-                            inv.sm[e.name]["current_created"] = _iso(v.get("CreatedDate"))
+                            inv.sm[live]["current_created"] = _iso(v.get("CreatedDate"))
         guarded("aws:secretsmanager", sm)
 
     pools = sorted({_store_kind(e.store)[1] for e in rows if e.store.startswith("cognito:")})
@@ -627,8 +632,25 @@ def _sm_upper_bound(entry: sr.Entry, inv: Inventory, policy: Policy) -> Optional
     return to_date((inv.sm.get(entry.name) or {}).get("current_created"))
 
 
+def _sm_view(reg: sr.Register, inv: Inventory, policy: Policy) -> Inventory:
+    """The inventory with every AWS-generated Secrets Manager name (sr.MANAGED_NAMES) re-keyed to the register row that
+    took it, so the rest of the check reads it by the row's name (the placeholder) and never sees the live name. A live
+    name no placeholder row took keeps its key (reported as unregistered, printed as its placeholder)."""
+    store = f"secretsmanager:{policy.aws_account_label}"
+    rows = [e for e in reg.entries if e.store == store and e.status != "planned"]
+    paired, _ = sr.match_managed(rows, set(inv.sm), _expected)
+    if not paired:
+        return inv
+    names = {e.key: e.name for e in rows}
+    sm = {n: v for n, v in inv.sm.items() if n not in paired.values()}
+    for key, live in paired.items():
+        sm[names[key]] = inv.sm[live]
+    return replace(inv, sm=sm)
+
+
 def evaluate(reg: sr.Register, inv: Inventory, policy: Policy, today: dt.date) -> Report:
     tol = dt.timedelta(days=policy.date_tolerance_days)
+    inv = _sm_view(reg, inv, policy)
     keys = reg.by_key()
     items: list = []
     for e in reg.entries:
@@ -757,6 +779,20 @@ def _auto(item: Item, inv: Inventory, policy: Policy, today: dt.date) -> None:
     reg_due = to_date(e.rotation.next_due)
     if reg_due:
         item.due, item.due_from = reg_due, "register"
+    if kind == "secretsmanager" and rest == policy.aws_account_label and inv.ok("aws:secretsmanager") \
+            and e.name in inv.sm and _expected(e):
+        # A secret AWS rotates itself (the RDS-managed master, AA-1182): rotation must stay on and happen on time.
+        info = inv.sm[e.name]
+        if not info.get("rotation_enabled"):
+            item.flag(RED, "automatic rotation is off in Secrets Manager")
+        nxt = to_date(info.get("next_rotation"))
+        if nxt:
+            item.due, item.due_from = nxt, "store"
+            if nxt + tol < today:
+                item.flag(RED, f"Secrets Manager rotation was due {nxt} and has not happened")
+            if reg_due and abs((nxt - reg_due).days) > policy.date_tolerance_days:
+                item.notes.append(f"Secrets Manager next rotation is {nxt}; the register says {reg_due}: update "
+                                  "next_due")
     if kind == "kms" and rest == policy.aws_account_label and e.name in inv.kms:
         info = inv.kms[e.name]
         if info.get("state") not in (None, "Enabled"):
@@ -828,7 +864,14 @@ def _unregistered(reg: sr.Register, inv: Inventory, policy: Policy) -> list:
     groups: dict = {}
     if inv.ok("aws:secretsmanager"):
         store = f"secretsmanager:{policy.aws_account_label}"
-        groups[store] = sorted(n for n in inv.sm if n not in known.get(store, set()))
+        # An AWS-generated name is printed as its placeholder (public repo), once with its count.
+        shown: dict = {}
+        for n in inv.sm:
+            if n not in known.get(store, set()):
+                label = sr.shown_name(n)
+                shown[label] = shown.get(label, 0) + 1
+        groups[store] = sorted(label if count == 1 else f"{label} ({count} live names)"
+                               for label, count in shown.items())
     for store, names in sorted(inv.github.items()):
         repo = store.split(":", 1)[1].split("/", 1)[0]
         if inv.ok(f"github:{repo}"):
