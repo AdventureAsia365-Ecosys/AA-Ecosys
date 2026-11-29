@@ -7,7 +7,8 @@
 │   ├── AA-CIS-App/          → FastAPI api (gồm Content studio API `/v1/*`) + job worker (ECS), admin (Vercel); `portal/` là bản copy đóng băng, không deploy (AA-979) — public repo
 │   ├── AA-Booking/          → Booking back office: FastAPI + asyncpg + booking.job worker (ECS, cùng cluster CIS), staff admin (Vercel) — public repo, live từ S235
 │   ├── AA-TripPlanner-Web/  → B2C map-first trip planner (Next.js FE + 2 Lambda) — public repo
-│   └── AA-Partner/          → CRM cho đại lý đối tác: api (chạy cả crm.job worker trong process) + web (ECS ARM64, cùng cluster CIS), tenant portal / Content studio nằm trong CRM web từ R3 (AA-1036; service `aa-crm-dev-portal` đã gộp vào `aa-crm-dev-web`, host `portal.`) — public repo
+│   ├── AA-Partner/          → CRM cho đại lý đối tác: api (chạy cả crm.job worker trong process) + web (ECS ARM64, cùng cluster CIS), tenant portal / Content studio nằm trong CRM web từ R3 (AA-1036; service `aa-crm-dev-portal` đã gộp vào `aa-crm-dev-web`, host `portal.`) — public repo
+│   └── AA-Website/          → trang thương mại Adventure Asia Partner (HTML/CSS/JS tĩnh, build Python stdlib, S3 + CloudFront, noindex; S298) — public repo
 ├── infra/
 │   └── AA-CIS-Infra/        → Terraform ECS/RDS/Lambda/API GW/Cognito, DB Migrate, DB Schema Dump (see infra/AA-CIS-Infra/.claude/CLAUDE.md)
 ├── docs/                    → tài liệu cấp hệ; điểm vào theo vai trò + catalog: docs/README.md; trang cũ: docs/archive/
@@ -49,6 +50,7 @@ CIS API:       <https://api-cis.lumiguides.it.com>      (API Gateway REST → VP
 CIS frontend:  <https://aa-cis.lumiguides.it.com>       (Vercel)
 Booking API:   <https://api-booking.lumiguides.it.com>  (REST API riêng, cùng VPC link; `/booking/health` 200)
 Booking admin: Vercel project `aa-booking-admin`
+Trang thương mại: <https://partners.lumiguides.it.com> (CloudFront → S3 private, noindex; AA-Website Deploy; S298)
 Staff sign-in: Cognito WORKFORCE, managed login <https://staff-auth.lumiguides.it.com> (ADR 0006/0006a)
 ID của API Gateway / pool / SG: KHÔNG chép vào đây (đổi được) — tra bằng lệnh 1 dòng hoặc Terraform output.
 
