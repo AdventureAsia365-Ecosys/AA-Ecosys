@@ -9,7 +9,7 @@ audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-11-23
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187]
 ---
 
 # Booking price setup
@@ -73,10 +73,59 @@ and their supplier rates.
    items that are wrong; **Already on the tour** means nothing is needed.
 4. Click **Save N hotel and service item(s)**. Nothing changes before you save; a rejected suggestion comes back
    the next time you open the tour.
-5. **No match** means Booking has no such hotel or service yet: use **Create supplier**, **Hotels** or **Services**,
-   then open the tour again.
+5. **No match** means Booking has no such hotel or service yet: use **Create supplier**, **Hotels** or **Services**
+   (or, for a new supplier with all its hotels and services, the supplier pack below), then open the tour again.
 6. For a component without a rate: **Supply › Suppliers**, open the supplier, **Import rate sheet**, **Download the
    template**, fill it, **Check**, then **Import as draft**. A second person publishes the draft contract.
+
+### A new supplier in one file: the supplier pack
+
+One workbook per supplier carries the supplier, its hotels and room types, its services, its rates and its contract
+terms.
+
+1. **Supply › Suppliers**, **Import supplier pack**, **Download the blank pack**. The **Read me** sheet explains every
+   column; the **Lists** sheet shows the codes (categories, countries, payment basis and method, service types, units,
+   meal plans).
+2. Fill it:
+   - **Supplier** (label and value): **Company name** and **Categories** are required. To add to a supplier already in
+     Booking, put its SUP- code in **Supplier code**.
+   - **Hotels & room types**: one row per room type. **Hotel code** is the supplier's own code for the hotel; the
+     **Rates** sheet uses it. For a hotel already in Booking (sold by another DMC), put its HTL- code in **AA hotel
+     code**: it is linked, not created. When the check says a similar hotel is close by, write why it is a different
+     hotel in **Not a duplicate because**. **Supplier room name** is the supplier's own name for the room type.
+   - **Services**: **Service code** is an SVC- code or your own short reference (the **Rates** sheet uses it).
+     **Type**, **Title** and **Unit** are required for a new service.
+   - **Rates**: one row per price. A row names a **Hotel code** and **Room type**, or a **Service code**. **Net**, or
+     **Published** + **Commission %**. Empty dates take the contract's.
+   - **Terms** (label and value): **Title**, **Valid from** and **Currency** (required when there are rates),
+     **Cancellation tiers** (days before : fee %, for example `60:0, 30:25, 0:100`), deposit, balance or credit days,
+     child %.
+   - Never bank details: the import refuses any IBAN, SWIFT or account number column. Bank accounts are entered on
+     the supplier's **Bank** tab.
+3. **Check**. Nothing is saved. You get every problem by sheet, row and column, or a table of what **Import** will do
+   for each row (**New**, **Linked**, **Already there**, **Replaced**).
+4. **Import**. One step creates the supplier **pending activation**, its hotels and services (inactive until the
+   supplier is activated), the room types, the DMC links with the supplier's codes, and one **draft** contract with
+   its rates and terms.
+
+Who approves what:
+
+| Step | Who |
+|---|---|
+| Fill, check and import the pack | You (Contracting) |
+| Activate the supplier: the hotels and services of its pack go live with it | A second person who may activate suppliers, never the person who imported |
+| Publish the draft contract (and acknowledge any rate warning) | A second person who may publish contracts |
+| The supplier's bank account | Entered on the **Bank** tab, approved by a second person |
+
+Importing the same file again never duplicates anything. While the supplier is pending, the file's values replace its
+data; an active supplier is not changed (the result lists what differs: edit it on its page). A hotel already in
+Booking keeps its facts, and a supplier pending activation does not become its preferred DMC yet (the result says so:
+set **Preferred** after the activation). A draft contract with the same **Title** and **Valid from** is replaced by the
+file's rates and terms, and the person who publishes it sees the latest import (file, rows, checks); a published one is
+refused: give the new terms a new **Title** or **Valid from**.
+
+Rows whose first cell starts with EXAMPLE are skipped (every Booking import does this). A pack holds at
+most **Rate sheet: most rows in one workbook** rows (**Supply › Pricing policy**) over all its sheets.
 
 ### Change a hotel contract in Excel
 
@@ -288,6 +337,8 @@ A **Per group** price gives Booking no per-person amount, so it cannot become a 
 | The approve button is missing | You made this version: a second person approves it |
 | **No approved agency pricing rule is in force** banner | No tour prices from supplier rates; propose a rule on **Pricing rules & FX**; a second person with Contracting or Booking admin approves it |
 | A page refuses a change | Your role does not include it; ask the platform owner |
+| **Import supplier pack** refuses a column about bank details | Bank details (IBAN, SWIFT, account number) are never imported: delete the column and enter them on the supplier's **Bank** tab |
+| The supplier pack says the contract is published | New terms are a new contract: change **Title** or **Valid from** on the **Terms** sheet |
 | A room the DMC holds in allotment shows on request | The night is inside the release days, the allotment is used up, or another DMC priced the room (only its own inventory counts) |
 | **Excel** says the contract has too many rows | Split the contract, or raise **Rate sheet: most rows in one workbook** on **Supply › Pricing policy** |
 | A contract ending soon was not e-mailed to you | Your role (or, for a custom role, the role it was cloned from) is not in **Contract expiring e-mail: staff roles**, your custom role cannot read suppliers, your staff account has no e-mail address, or you got the role after it was mailed; the list on **Suppliers** still shows it |
@@ -305,5 +356,7 @@ chain", "Agency price tiers"), `docs/implementation-notes/AA-1091*.md`; AA-CIS-A
 `docs/implementation-notes/AA-1091-cis.md`. AA-1153 part 2 (S290): `suppliers/_parts/InventoryTerms.tsx`,
 `backend/app/supply/rate_sheet_export.py`, `rate_sheet_inventory.py`, `availability.py`, `CONTEXT.md` ("Hotel contracts
 through DMCs"). AA-1177 (S290): `suppliers/_parts/ExpiringContracts.tsx`, `backend/app/supply/contract_expiry_mail.py`,
-`CONTEXT.md` ("Add-on offers", contract expiry e-mail). Decisions: root ADR 0005, 0005b and 0019. Keep
+`CONTEXT.md` ("Add-on offers", contract expiry e-mail). AA-1187 step 2 (S297): `suppliers/_parts/SupplierPackDrawer.tsx`,
+`backend/app/suppliers/pack_sheet.py`, `pack_template.py` (Read me lines), `pack_import.py`, `CONTEXT.md` ("Supplier
+pack"). Decisions: root ADR 0005, 0005b and 0019. Keep
 [booking-price-setup.vi.md](booking-price-setup.vi.md) in step with this page.

@@ -9,7 +9,7 @@ audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-11-23
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187]
 lang: vi
 translation_of: docs/guides/booking-price-setup.md
 ---
@@ -78,9 +78,59 @@ dịch vụ và giá nhà cung cấp của chúng.
 4. Bấm **Save N hotel and service item(s)** (Lưu N khách sạn và dịch vụ). Chưa có gì thay đổi trước khi lưu; gợi ý
    đã từ chối sẽ hiện lại ở lần mở tour sau.
 5. **No match** (Không tìm thấy) nghĩa là Booking chưa có khách sạn hay dịch vụ đó: dùng **Create supplier**,
-   **Hotels** hoặc **Services**, rồi mở lại tour.
+   **Hotels** hoặc **Services** (hoặc, với một nhà cung cấp mới kèm mọi khách sạn và dịch vụ của họ, gói nhà cung cấp
+   bên dưới), rồi mở lại tour.
 6. Với thành phần chưa có giá: **Supply › Suppliers**, mở nhà cung cấp, **Import rate sheet**, **Download the
    template**, điền, bấm **Check**, rồi **Import as draft**. Người thứ hai công bố hợp đồng nháp.
+
+### Nhà cung cấp mới trong một file: gói nhà cung cấp
+
+Mỗi nhà cung cấp một file Excel, chứa nhà cung cấp, khách sạn và loại phòng, dịch vụ, giá và điều khoản hợp đồng của
+họ.
+
+1. **Supply › Suppliers**, bấm **Import supplier pack** (Nhập gói nhà cung cấp), rồi **Download the blank pack** (Tải
+   gói trống). Sheet **Read me** giải thích từng cột; sheet **Lists** liệt kê các mã (nhóm dịch vụ, quốc gia, cách và
+   phương thức thanh toán, loại dịch vụ, đơn vị tính, gói ăn).
+2. Điền file:
+   - **Supplier** (nhãn và giá trị): bắt buộc **Company name** và **Categories**. Muốn thêm vào một nhà cung cấp đã có
+     trong Booking, ghi mã SUP- của họ vào **Supplier code**.
+   - **Hotels & room types**: mỗi loại phòng một dòng. **Hotel code** là mã riêng của nhà cung cấp cho khách sạn; sheet
+     **Rates** dùng mã này. Với khách sạn đã có trong Booking (do DMC khác bán), ghi mã HTL- của nó vào **AA hotel
+     code**: khách sạn được liên kết, không tạo mới. Khi bước kiểm tra báo có khách sạn tên gần giống ở gần đó, ghi lý
+     do đây là khách sạn khác vào **Not a duplicate because**. **Supplier room name** là tên nhà cung cấp gọi loại
+     phòng đó.
+   - **Services**: **Service code** là mã SVC- hoặc mã ngắn do bạn tự đặt (sheet **Rates** dùng mã này). Dịch vụ mới
+     bắt buộc có **Type**, **Title** và **Unit**.
+   - **Rates**: mỗi giá một dòng. Một dòng ghi **Hotel code** và **Room type**, hoặc **Service code**. Ghi **Net**, hoặc
+     **Published** + **Commission %**. Để trống ngày thì lấy ngày của hợp đồng.
+   - **Terms** (nhãn và giá trị): **Title**, **Valid from** và **Currency** (bắt buộc khi có giá), **Cancellation tiers**
+     (số ngày trước : % phí, ví dụ `60:0, 30:25, 0:100`), đặt cọc, số ngày trả phần còn lại hoặc công nợ, % trẻ em.
+   - Không bao giờ ghi thông tin ngân hàng: việc nhập từ chối mọi cột IBAN, SWIFT hay số tài khoản. Tài khoản ngân hàng
+     nhập ở thẻ **Bank** của nhà cung cấp.
+3. Bấm **Check** (Kiểm tra). Chưa lưu gì. Bạn nhận mọi lỗi theo sheet, dòng và cột, hoặc một bảng cho biết **Import**
+   sẽ làm gì với từng dòng (**New** mới, **Linked** liên kết, **Already there** đã có, **Replaced** thay thế).
+4. Bấm **Import** (Nhập). Một bước tạo nhà cung cấp **chờ kích hoạt**, khách sạn và dịch vụ của họ (tạm ngưng tới khi
+   nhà cung cấp được kích hoạt), các loại phòng, liên kết DMC với mã của nhà cung cấp, và một hợp đồng **nháp** kèm giá
+   và điều khoản.
+
+Ai duyệt việc gì:
+
+| Bước | Ai |
+|---|---|
+| Điền, kiểm tra và nhập gói | Bạn (Contracting) |
+| Kích hoạt nhà cung cấp: khách sạn và dịch vụ trong gói được kích hoạt cùng | Người thứ hai có quyền kích hoạt nhà cung cấp, không bao giờ là người đã nhập |
+| Công bố hợp đồng nháp (và xác nhận cảnh báo giá nếu có) | Người thứ hai có quyền công bố hợp đồng |
+| Tài khoản ngân hàng của nhà cung cấp | Nhập ở thẻ **Bank**, người thứ hai duyệt |
+
+Nhập lại cùng một file không bao giờ tạo bản trùng. Khi nhà cung cấp còn chờ kích hoạt, giá trị trong file thay dữ liệu
+của họ; nhà cung cấp đang hoạt động thì không bị đổi (kết quả liệt kê chỗ khác nhau: sửa trên trang của họ). Khách sạn
+đã có trong Booking giữ nguyên thông tin, và nhà cung cấp còn chờ kích hoạt chưa trở thành DMC ưu tiên của khách sạn đó
+(kết quả có ghi chú: đặt **Preferred** sau khi kích hoạt). Hợp đồng nháp cùng **Title** và **Valid from** được thay bằng
+giá và điều khoản trong file, và người công bố thấy lần nhập mới nhất (file, số dòng, kết quả kiểm); hợp đồng đã công bố
+thì bị từ chối: đặt **Title** hoặc **Valid from** mới cho điều khoản mới.
+
+Dòng có ô đầu tiên bắt đầu bằng EXAMPLE được bỏ qua (mọi việc nhập của Booking đều vậy). Một gói có tối
+đa **Rate sheet: most rows in one workbook** dòng (**Supply › Pricing policy**) cộng trên mọi sheet.
 
 ### Sửa hợp đồng khách sạn bằng Excel
 
@@ -293,6 +343,8 @@ Giá **Per group** không cho Booking số tiền mỗi khách, nên không dùn
 | Dải thông báo **No approved agency pricing rule is in force** | Không tour nào có giá từ giá nhà cung cấp; đề xuất quy tắc trên **Pricing rules & FX**; một người thứ hai có vai trò Contracting hoặc Booking admin duyệt |
 | Trang từ chối một thay đổi | Vai trò của bạn không có quyền đó; hỏi chủ nền tảng |
 | Phòng DMC giữ bằng allotment vẫn hiện theo yêu cầu | Đêm đó đã trong số ngày nhả phòng, allotment đã hết, hoặc một DMC khác định giá phòng (chỉ phòng được giữ của chính DMC đó được tính) |
+| **Import supplier pack** từ chối một cột về ngân hàng | Thông tin ngân hàng (IBAN, SWIFT, số tài khoản) không bao giờ được nhập từ file: xoá cột đó và nhập ở thẻ **Bank** của nhà cung cấp |
+| Gói nhà cung cấp báo hợp đồng đã công bố | Điều khoản mới là hợp đồng mới: đổi **Title** hoặc **Valid from** trên sheet **Terms** |
 | **Excel** báo hợp đồng có quá nhiều dòng | Tách hợp đồng, hoặc tăng **Rate sheet: most rows in one workbook** trên **Supply › Pricing policy** |
 | Bạn không nhận được e-mail về một hợp đồng sắp hết hạn | Vai trò của bạn (hoặc, với vai trò tuỳ chỉnh, vai trò nó được sao chép từ đó) không nằm trong **Contract expiring e-mail: staff roles**, vai trò tuỳ chỉnh của bạn không có quyền xem nhà cung cấp, tài khoản nhân viên của bạn không có địa chỉ e-mail, hoặc bạn nhận vai trò sau khi e-mail đã gửi; danh sách trên **Suppliers** vẫn hiện hợp đồng đó |
 
@@ -309,5 +361,7 @@ chain", "Agency price tiers"), `docs/implementation-notes/AA-1091*.md`; AA-CIS-A
 `docs/implementation-notes/AA-1091-cis.md`. AA-1153 phần 2 (S290): `suppliers/_parts/InventoryTerms.tsx`,
 `backend/app/supply/rate_sheet_export.py`, `rate_sheet_inventory.py`, `availability.py`, `CONTEXT.md` ("Hotel contracts
 through DMCs"). AA-1177 (S290): `suppliers/_parts/ExpiringContracts.tsx`, `backend/app/supply/contract_expiry_mail.py`,
-`CONTEXT.md` ("Add-on offers", e-mail hợp đồng sắp hết hạn). Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
+`CONTEXT.md` ("Add-on offers", e-mail hợp đồng sắp hết hạn). AA-1187 bước 2 (S297):
+`suppliers/_parts/SupplierPackDrawer.tsx`, `backend/app/suppliers/pack_sheet.py`, `pack_template.py` (các dòng Read
+me), `pack_import.py`, `CONTEXT.md` ("Supplier pack"). Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
 [booking-price-setup.md](booking-price-setup.md).
