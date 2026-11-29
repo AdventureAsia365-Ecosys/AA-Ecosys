@@ -178,6 +178,11 @@ class Collect(unittest.TestCase):
         self.assertEqual(h.unknown_public([{"name": "project-template", "visibility": "public"}]), [])
         self.assertEqual(h.unknown_public([{"name": "scratch-demo", "visibility": "public"}]), ["scratch-demo"])
 
+    def test_website_is_known_public(self):
+        # AA-1192 (S298): the public commercial site repo is meant to be public.
+        self.assertIn("AA-Website", h.KNOWN_PUBLIC)
+        self.assertEqual(h.unknown_public([{"name": "AA-Website", "visibility": "public"}]), [])
+
     def test_workflow_token_scope_matches_repos(self):
         # The ci-bot token of ci-hygiene.yml covers exactly the scanned repos (a repo outside it reads as 403).
         wf = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github/workflows/ci-hygiene.yml").read_text())

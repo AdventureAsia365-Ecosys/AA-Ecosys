@@ -38,7 +38,10 @@ GATE_ENV = "AA_SHIP_GATED"
 REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra",
          # AA-1103 (S293): the public project kit template. No merge queue and no local checkout in the workspace (a
          # lane clones it into its own worktree); merged through the same gate as every other repo.
-         "project-template")
+         "project-template",
+         # AA-1192 (S298): the public commercial site (static, apps/AA-Website). No merge queue: squash through the App
+         # like Infra and the root repo.
+         "AA-Website")
 # Repos whose main is protected by the GitHub merge queue (AA-889; AA-TripPlanner-Web since AA-1119): merge through
 # mergeq.sh. Also safe while a repo's queue ruleset is not on yet: without a queue, the squash merge mergeq.sh asks for
 # lands at once and its wait loop reads MERGED.
@@ -55,6 +58,7 @@ ALIASES = {
     "tripplanner": "AA-TripPlanner-Web",
     "infra": "AA-CIS-Infra",
     "template": "project-template",
+    "website": "AA-Website",
 }
 LOCAL_DIRS = {
     "AA-Ecosys": "",
@@ -63,6 +67,7 @@ LOCAL_DIRS = {
     "AA-Partner": "apps/AA-Partner",
     "AA-TripPlanner-Web": "apps/AA-TripPlanner-Web",
     "AA-CIS-Infra": "infra/AA-CIS-Infra",
+    "AA-Website": "apps/AA-Website",
 }
 
 # CheckRun conclusions that count as green. Anything else that is COMPLETED (FAILURE, CANCELLED, TIMED_OUT,

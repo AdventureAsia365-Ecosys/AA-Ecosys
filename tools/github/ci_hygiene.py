@@ -63,7 +63,8 @@ REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-
 # Public repositories meant to stay that are NOT scanned per repo (caches, PRs, workflows): the org check alone reads
 # this. project-template (AA-1134): the public project kit template. Kept out of REPOS because the ci-bot token of
 # ci-hygiene.yml is scoped to REPOS; scanning a repo outside that scope reads as a standing permission finding.
-KNOWN_PUBLIC = (*REPOS, "project-template")
+# AA-Website (AA-1192, S298): the public commercial site, same reason until the token scope includes it.
+KNOWN_PUBLIC = (*REPOS, "project-template", "AA-Website")
 LOCAL_DIRS = {"AA-Ecosys": ".", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
               "AA-Partner": "apps/AA-Partner", "AA-TripPlanner-Web": "apps/AA-TripPlanner-Web",
               "AA-CIS-Infra": "infra/AA-CIS-Infra"}
