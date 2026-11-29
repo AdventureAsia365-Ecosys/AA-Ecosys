@@ -391,7 +391,7 @@ class ReferenceTest(unittest.TestCase):
         self.assertIn("billing_email", protected[("shared", "tenants")])
         self.assertNotIn(("shared", "admin_users"), protected)               # staff, no tenant_id
         self.assertNotIn(("booking", "staff_users"), protected)              # the AA staff directory
-        self.assertIn(("booking", "customers"), protected)
+        self.assertIn(("booking", "agency_invoice"), protected)              # booking.customers left with bk-076
         self.assertTrue(all(s in ("crm", "booking", "tripplanner", "shared") for s, _ in protected))
 
 
