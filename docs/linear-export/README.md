@@ -777,6 +777,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1160](tripplanner-aa-booking/AA-1160.md) | [TripPlanner] Planner follows the agency's locale and theme; leads fall back when the CRM agency does not exist yet | Done | 2026-11-24 | TripPlanner & AA-Booking |
 | [AA-1175](tripplanner-aa-booking/AA-1175.md) | [Booking] Group-size price bands editable in Pricing › Policy (business owner's bands 1, 2, 4, 5–7, 8–10) | Done | 2026-11-24 | TripPlanner & AA-Booking |
 | [AA-1177](tripplanner-aa-booking/AA-1177.md) | [Booking] Supplier contract expiry reminders reach the admins: My work tile, supplier pages and one e-mail per contract | Done | 2026-11-24 | TripPlanner & AA-Booking |
+| [AA-1187](tripplanner-aa-booking/AA-1187.md) | [Booking] Supplier pack and tour pack importers — two data-entry bug fixes first, then one file per supplier and per country | Done | 2026-11-29 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |

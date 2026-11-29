@@ -80,7 +80,7 @@
 
 ## Jira
 
-Đã đăng 2/3 (Nghiệp duyệt "đăng"): PR-26 comment 10718 (trang giới thiệu, 4 ảnh), PR-24 comment 10719 (chat TripPlanner bảo vệ dữ liệu cá nhân); J3 PR-25 giữ lại chờ kiểm giao diện Booking. Chi tiết: jira-drafts.md.
+Đã đăng 3/3: PR-26 comment 10718 (trang giới thiệu, 4 ảnh), PR-24 comment 10719 (chat TripPlanner bảo vệ dữ liệu cá nhân), PR-25 comment 10720 (nhập giá bằng file, 2 ảnh, sau khi Nghiệp kiểm giao diện Booking 29/11). Chi tiết: jira-drafts.md.
 
 ## Còn lại
 

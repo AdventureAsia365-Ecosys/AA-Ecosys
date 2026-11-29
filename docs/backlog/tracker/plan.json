@@ -636,8 +636,8 @@
      "done": true
     },
     {
-     "text": "Gói NCC (1 file/NCC) + gói tour theo nước: Check rồi Import, maker-checker (AA-1187) — S298: cả hai live (Booking #350, #351); còn kiểm UI Booking của tech lead",
-     "done": false
+     "text": "Gói NCC (1 file/NCC) + gói tour theo nước: Check rồi Import, maker-checker (AA-1187) — S298: cả hai live (Booking #350, #351), tech lead kiểm UI Booking 29/11",
+     "done": true
     },
     {
      "text": "Chủ DN chọn 30–50 tour, 2–3 nước, NCC thật (gia-D8); dữ liệu SYNTHETIC tắt khỏi luồng pilot",
@@ -1225,7 +1225,8 @@
    "closed": [
     "AA-1061",
     "AA-1194",
-    "AA-1192"
+    "AA-1192",
+    "AA-1187"
    ],
    "canceled": [],
    "created": [],
@@ -1236,7 +1237,8 @@
     "AA-1186 → In Review: scrub PII chat TripPlanner (TP #310), kind giữ cassette CIS 500 (CIS #1735), red-team TP 13/1 (fail = judge báo nhầm) + CRM 12/12, 0,0573/1 USD; còn dòng retention_live_enabled chờ cassette đủ 30 ngày.",
     "AA-1187: bk-077 áp, gói NCC (Booking #350) + gói tour (Booking #351) live, guide root #1072/#1075; còn kiểm UI Booking của tech lead. AA-873: bản thử xong, dịch vụ tắt, role thử + 4 SLR xoá, 0 USD; GuardDuty vẫn giữ.",
     "Follow-up S297: root #1069, Infra #1070, CIS #1733/#1734, Partner #415. Ops: OC-060, OC-061 (Prowler 2.973 FAIL, 4 Critical đã triage; gỡ quyền function-URL công khai mồ côi của 2 Lambda TripPlanner), OC-070 xong.",
-    "Bài học: hỏi trước khi tạo repo mới / tài nguyên cấp org (repo AA-Website tạo khi chưa hỏi, tech lead nhắc)."
+    "Bài học: hỏi trước khi tạo repo mới / tài nguyên cấp org (repo AA-Website tạo khi chưa hỏi, tech lead nhắc).",
+    "AA-1187 đóng sau khi Nghiệp kiểm giao diện Booking (Check gói nhà cung cấp + Price setup 300 tour không đổi); Jira PR-25 10720."
    ]
   },
   {
@@ -2793,18 +2795,6 @@
    "size": "M",
    "next": "Ops · S297: rotation_check hằng tuần live (168 dòng), key CI bot gom về env ci-bot 6 repo, sổ v2 cập nhật (root #1062); còn: rotation_check/register_check nhận tiền tố rds!db-, tech lead xoá key App cũ",
    "needs": ""
-  },
-  {
-   "id": "AA-1187",
-   "title": "[Booking] Supplier pack and tour pack importers — two data-entry bug fixes first, then one file per supplier and per country",
-   "status": "In Progress",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S299",
-   "size": "L",
-   "next": "Dữ liệu · S298: bk-077 áp (Booking #348); importer gói NCC (Booking #350, +27 test) deploy 4c408b3b, gói tour (Booking #351) deploy a6c0a6b4, guide root #1072/#1075; còn: tech lead kiểm UI Booking 2 gói bằng phiên staff → Done",
-   "needs": "Tech lead: kiểm UI Booking 2 gói nhập (phiên staff); chủ DN: 30–50 tour pilot, 2–3 nước, NCC thật (gia-D8) — chặn nhập liệu, không chặn code"
   },
   {
    "id": "AA-1154",

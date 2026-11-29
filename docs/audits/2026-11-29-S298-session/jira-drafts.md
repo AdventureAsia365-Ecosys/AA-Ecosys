@@ -32,7 +32,7 @@ Tóm tắt trạng thái:
 |---|---|---|
 | J1 | PR-26 — trang giới thiệu sản phẩm cho đại lý | **đã đăng** 29/11, comment 10718 (4 ảnh) |
 | J2 | PR-24 — chat TripPlanner bảo vệ dữ liệu cá nhân | **đã đăng** 29/11, comment 10719 |
-| J3 | PR-25 — nhập giá bằng file (gói nhà cung cấp + gói tour) | giữ lại, không đăng phiên này — chờ kiểm giao diện + ảnh |
+| J3 | PR-25 — nhập giá bằng file (gói nhà cung cấp + gói tour) | **đã đăng** 29/11, comment 10720 (2 ảnh, sau khi Nghiệp kiểm giao diện) |
 
 ## J1 — PR-26 (CRM cho đại lý — quản lý khách của travel agency): trang giới thiệu sản phẩm cho đại lý
 
@@ -162,4 +162,4 @@ với bảng thay đổi trước/sau; một dòng cuộc họp khởi hành có
 
 - J1: đã đăng 29/11 sau khi Nghiệp duyệt ("đăng"): PR-26 comment 10718, 4 ảnh, Jira REST + token của Nghiệp.
 - J2: đã đăng 29/11: PR-24 comment 10719.
-- J3: giữ lại — chờ tech lead kiểm giao diện Booking, chụp ảnh, sửa câu "Đã thử", rồi đưa duyệt ở phiên sau.
+- J3: đã đăng 29/11 sau khi Nghiệp kiểm giao diện Booking và duyệt ("đăng luôn"): PR-25 comment 10720, 2 ảnh (Check gói nhà cung cấp, Check file giá Price setup).
