@@ -23,6 +23,7 @@ Pillow, e.g. `apps/AA-CIS-App/.venv/bin/python tools/docs/compress_images.py <fi
 |---|---|---|
 | AA-Ecosys (root) | `scripts/pre-push.sh`, checks `lean-guard` (every push), `lean-unit` (when `tools/repo/` changes) and `baseline-guard` (when `.gitleaksignore` or `tools/repo/` changes) | `.github/workflows/lean-guard.yml` (both guards) |
 | AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra | `scripts/pre-push.sh`, check `lean-guard` / `lean_guard` (every push) | `.github/workflows/change-guard.yml`, job `lean` (pull_request and merge_group) |
+| AA-Website | none (no pre-push hook yet) | `.github/workflows/ci.yml`, job `lean` (pull_request, push to main and merge_group) |
 
 The CI job is blocking (a red check); making it a required check is a branch-protection change for the tech lead.
 
@@ -31,11 +32,11 @@ history was rewritten (S287); it runs there in the same `lean` job and the `lean
 repos have their own full-history scan and baseline but no rewritten history yet: vendor the guard there before a
 rewrite of one of them.
 
-## Copies in the five child repos
+## Copies in the child repos
 
 `lean_guard.py` and `test_lean_guard.py` are vendored byte-identical into `tools/repo/` of AA-CIS-App, AA-Booking,
-AA-Partner, AA-TripPlanner-Web and AA-CIS-Infra (each repo's hook and CI run their own copy). Change the limits or a
-rule here first, then copy both files to the five repos in the same wave, and check from the workspace root:
+AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra and AA-Website (each repo's hook and CI run their own copy). Change the limits or a
+rule here first, then copy both files to the six repos in the same wave (AA-Website once it is checked out under `apps/`), and check from the workspace root:
 
 ```bash
 for f in lean_guard.py test_lean_guard.py; do for r in apps/AA-CIS-App apps/AA-Booking apps/AA-Partner apps/AA-TripPlanner-Web infra/AA-CIS-Infra; do cmp tools/repo/$f $r/tools/repo/$f; done; done
