@@ -68,14 +68,14 @@ Nếu Nghiệp muốn đặt ở PR-23 (Portal tenant / Content Studio) thì ch�
 | Câu | Bằng chứng |
 |---|---|
 | Trang đã lên mạng tại địa chỉ trên | snapshot cuối phiên 29/11 ~11:00Z: `website 200`; Infra apply run 46239120142 (chứng chỉ + bản ghi tên miền) |
-| Tiếng Anh, chỉ USD, giá và điều khoản như trên | `apps/AA-Website/content/pricing.json` (149 / 349 / 699, CRM 19 / 29 mỗi người tối thiểu 3, TripPlanner 49 / 99, năm = 10 tháng, cả ba −10%, 10 suất −30% 12 tháng, giữ giá 12 tháng); ảnh `website-v2/desktop-light.png` |
+| Tiếng Anh, chỉ USD, giá và điều khoản như trên | `apps/AA-Website/content/pricing.json` (149 / 349 / 699, CRM 19 / 29 mỗi người tối thiểu 3, TripPlanner 49 / 99, năm = 10 tháng, cả ba −10%, 10 suất −30% 12 tháng, giữ giá 12 tháng); ảnh `website-v2/desktop-light.webp` |
 | Gói được ưu đãi, không áp Starter, không cộng dồn | `pricing.json` `founding_eligible_plans`; dòng chữ trên trang (ảnh desktop-light, mục Founding agencies) |
 | Gửi thử e-mail, hộp thư nhận được | session log docs/sessions/2026-11-29-S298-billing-transfer-b2c-drop-sales-site.md (mailbox test) (lần deploy đầu, "mailbox test ok"); nút demo vẫn là liên kết e-mail ở bản v2 (AA-Website #1) |
 | Không cookie, không theo dõi, chưa cho Google tìm | dòng chân trang trên ảnh; header `noindex` (Infra #1067/#1076, `website_noindex` mặc định true); bài kiểm trình duyệt trong CI chặn lưu trữ trình duyệt |
 | Máy tính + điện thoại, sáng + tối, không lỗi | 4 ảnh `website-v2/`; kiểm live 29/11: 0 lỗi console, CSP chặt |
 
-Ảnh: `website-v2/desktop-light.png`, `website-v2/desktop-dark.png`, `website-v2/mobile-light.png`,
-`website-v2/mobile-dark.png` (đường dẫn tương đối với thư mục này).
+Ảnh: `website-v2/desktop-light.webp`, `website-v2/desktop-dark.webp`, `website-v2/mobile-light.webp`,
+`website-v2/mobile-dark.webp` (đường dẫn tương đối với thư mục này).
 
 Không đưa vào: trang duyệt mẫu thiết kế (artifact review 3 mẫu + mẫu D) — làm cho tech lead duyệt, không phải cho chủ
 doanh nghiệp; việc tạo repo mới; chi phí hạ tầng.
