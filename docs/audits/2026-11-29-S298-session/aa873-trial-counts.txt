@@ -1,0 +1,66 @@
+## Security Hub (CSPM, active findings, workflow NEW/NOTIFIED) by severity
+CRITICAL 4
+HIGH 20
+MEDIUM 20
+LOW 20
+INFORMATIONAL 20
+## Security Hub top failing controls (count of active failed findings per control, top 15)
+     55 SecretsManager.1	MEDIUM
+     18 S3.9	MEDIUM
+      9 ECS.5	HIGH
+      9 ECS.20	MEDIUM
+      8 ELB.21	MEDIUM
+      7 ELB.22	MEDIUM
+      5 APIGateway.8	MEDIUM
+      4 SecretsManager.4	MEDIUM
+      4 EC2.15	MEDIUM
+      4 Cognito.4	MEDIUM
+      4 Cognito.1	MEDIUM
+      4 APIGateway.11	MEDIUM
+      3 SES.3	MEDIUM
+      2 S3.5	MEDIUM
+      2 S3.13	LOW
+## Inspector v2 (active) by severity
+[
+    {
+        "all": 3082,
+        "medium": 1518,
+        "high": 1110,
+        "critical": 0
+    }
+]
+## Inspector v2 by resource type
+
+aws: [ERROR]: An error occurred (ValidationException) when calling the ListFindingAggregations operation: 1 validation error detected: Value at 'aggregationType' failed to satisfy constraint: Member must satisfy enum value set: [AWS_EC2_INSTANCE, PACKAGE, REPOSITORY, ACCOUNT, IMAGE_LAYER, AWS_LAMBDA_FUNCTION, FINDING_TYPE, AWS_ECR_CONTAINER, TITLE, LAMBDA_LAYER, SERVERLESS_FUNCTION, CONTAINER_IMAGE, VM_INSTANCE, AMI]
+
+Additional error details:
+message: 1 validation error detected: Value at 'aggregationType' failed to satisfy constraint: Member must satisfy enum value set: [AWS_EC2_INSTANCE, PACKAGE, REPOSITORY, ACCOUNT, IMAGE_LAYER, AWS_LAMBDA_FUNCTION, FINDING_TYPE, AWS_ECR_CONTAINER, TITLE, LAMBDA_LAYER, SERVERLESS_FUNCTION, CONTAINER_IMAGE, VM_INSTANCE, AMI]
+## Macie findings by severity
+## Macie findings by type
+## Service state now
+2026-11-27T09:15:56.991Z
+ENABLED
+ENABLED
+aa873-off-inspector	ENABLED
+aa873-off-securityhub-cspm	ENABLED
+aa873-off-macie	ENABLED
+aa873-off-securityhub-v2	ENABLED
+## Security Hub active NEW/NOTIFIED findings by severity (full pagination)
+      4 CRITICAL
+   1125 HIGH
+     67 INFORMATIONAL
+    397 LOW
+   1688 MEDIUM
+## Inspector v2 by repository (critical high medium)
+aa-tripplanner-dev-web	0	90	30
+aa-crm-dev-web	0	90	30
+aa-crm-dev-api	0	0	60
+aa-cis-dev-api	0	750	1308
+aa-cis-dev-admin	0	90	30
+aa-booking-dev-api	0	0	30
+aa-booking-dev-admin	0	90	30
+## Inspector v2 Lambda
+## Macie finding count
+{
+    "countsByGroup": []
+}
