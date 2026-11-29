@@ -3,7 +3,7 @@
   {
    "chat_models": "No",
    "decision": "ADR 0018",
-   "holds": "AWS Organizations (OUs NonProd, Prod, Suspended) with three SCPs, the organization trail, IAM Identity Center, the organization budget and Cost Anomaly Detection. No workload",
+   "holds": "AWS Organizations (OUs NonProd, Prod, Suspended) with three SCPs, the organization trail, IAM Identity Center, the organization budget and Cost Anomaly Detection, and a read-only Cost Explorer role for the CIS bill job. No workload",
    "label": "acc4",
    "name": "aa-management",
    "state": "Live; no workload account has joined yet",
@@ -20,8 +20,8 @@
   },
   {
    "chat_models": "Yes, first Bedrock account while AWS blocks acc3 (since 2026-11-12)",
-   "decision": "ADR 0001a Notes S278, S285",
-   "holds": "One Bedrock invoker role trusted by the CIS task role and, for the CRM reply drafts, the CRM task role (each with its own ExternalId) and a free spend alert; payer of the organization that holds acc3. Nothing else",
+   "decision": "ADR 0001a Notes S278, S285, S299",
+   "holds": "One Bedrock invoker role trusted by the CIS task role and, for the CRM reply drafts, the CRM task role (each with its own ExternalId), a free spend alert and a read-only cost role (Cost Explorer and invoices) for the CIS bill job; payer of the organization that holds acc3. Nothing else",
    "label": "acc1",
    "name": "personal account, outside the AA organization",
    "state": "Live; the tech lead reviews it in early December",
@@ -48,7 +48,7 @@
  ],
  "ecs": {
   "cluster": "aa-cis-dev-cluster",
-  "infra_commit": "ddf1e36c",
+  "infra_commit": "5649bfe2",
   "services": [
    {
     "address": "module.environment.aws_ecs_service.staff_web[\"booking\"]",
@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-11-24",
+  "as_of": "2026-11-28",
   "owners": [
    {
-    "latest": "477",
+    "latest": "498",
     "owner": "CIS"
    },
    {
@@ -141,11 +141,11 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-071",
+    "latest": "bk-075",
     "owner": "Booking"
    },
    {
-    "latest": "crm-087",
+    "latest": "crm-090",
     "owner": "CRM"
    }
   ]
@@ -1525,7 +1525,7 @@
  },
  "schema": "aa1132-facts/2",
  "sources": {
-  "docs/catalogue/platform.yaml": "6c029d3a33b591705db61c12c2b1c2e87761ddb88cf8b5b2ca44922be931d846",
-  "docs/generated/inventory.md": "dc54f19834b80d1b57e9d65abb386356bec8ff97e5338e8e2662177ba748f9aa"
+  "docs/catalogue/platform.yaml": "cc3984246d09d5ff340749a0abadff5864864a785fe20fcd1b67c649cdb155bc",
+  "docs/generated/inventory.md": "24b7f4c776681dbc08d8a69dbc9acb5938725ce7574dc2a5c10454ea5166c44f"
  }
 }
