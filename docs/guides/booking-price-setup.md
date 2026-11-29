@@ -194,10 +194,12 @@ renew it, for every kind of contract (hotel, transport, guide, activity, ...):
 
 | Sheet | Columns | Rule |
 |---|---|---|
-| **Tours** | Tour key, Sellable | `yes` or `no`; empty keeps it as it is. A sellable tour needs hotels and services |
+| **Tours** | Tour key, Sellable, and the tour pack columns (below) | Sellable: `yes` or `no`; empty keeps it as it is. A sellable tour needs hotels and services |
 | **Components** | Tour key, Day, Hotel code + Room type, or Service code, Meal plan | One item a row. A tour listed here gets exactly these items (the rest are removed). **Meal plan** is the board of a hotel night: `RO` room only, `BB` bed and breakfast, `HB` half board, `FB` full board, `AI` all inclusive (the name works too, for example `Half board`). Empty keeps the board the night already has; a new night gets `BB`. Leave it empty on a service row |
 | **Prices** | Tour key, Channel, Season, Peak, Valid from, Valid to, Pax min, Pax max, Currency, Price per person, Child price, Infant price, Single supplement | See below |
 | **Departures** | Tour key, Start date, Capacity, Min to operate, Sales cutoff days, Decision days before, Auto confirm, Status | New dates only, after today; a date the tour already has is skipped. Status `scheduled` (default) or `guaranteed` |
+| **Room boards** | Tour key, Day, Hotel code, Room type, Meal plan | All required. The board of one hotel night the tour already has (or gets on **Components** in the same file), without listing the whole tour on **Components** |
+| **Departure meeting** | Tour key, Start date, Meeting point, Meeting time | Where and when the group meets on a departure the tour has (or gets on **Departures** in the same file). Empty keeps it as it is |
 
 **Prices** sheet, one row per group-size band and date range:
 
@@ -228,14 +230,63 @@ renew it, for every kind of contract (hotel, transport, guide, activity, ...):
 - **Auto confirm**: `yes` (or empty) = an agency booking with free seats is confirmed at once; `no` = every booking
   on this departure waits for operations to confirm it.
 
+### The tour pack: one file per country
+
+The same workbook is the **tour pack**: filter **Price setup** on one **Country**, **Download workbook**, and one file
+carries every commercial detail of that country's tours. Fill the supplier packs first: a tour's ground handler must be
+an active supplier.
+
+**Tours** sheet, the tour pack columns (every empty cell keeps the tour as it is; a value equal to the tour's changes
+nothing):
+
+| Column | What to type |
+|---|---|
+| **Supplier code** | The SUP- code of the ground handler (DMC) that runs the tour. A new or changed one must be an active supplier |
+| **Default channel** | `b2b`, `fixed_departure` or `b2c_tailor_made` |
+| **Trip style** | A short label, at most 60 characters (for example `Small group`) |
+| **Child age max** | The oldest age at the child price, 2 to 17 (empty = the Pricing policy default) |
+| **Infant age max** | The oldest age at the infant price, 0 to 4, below the child age |
+| **No-hotel nights** | The nights that need no hotel, separated by `;` (for example `3; 4`), or `none` to clear them. Night N is between day N and day N + 1, so a 5-day tour has nights 1 to 4. Separate with `;`, not `,`: a number cell with a comma reads as a decimal |
+| **No-hotel reason** | Why those nights need no hotel (a sleeper train, a camp), 20 to 500 characters; required when the nights change |
+
+**Room boards**: set the meal plan of one hotel night without retyping the tour's other items (the **Components**
+sheet replaces the whole set of a tour it lists). Name the night by Tour key, Day, Hotel code and Room type exactly
+as the tour has it; **Meal plan** takes the same codes or names as on **Components**. A night the tour does not have is
+a problem (add it on **Components**). A **Components** row of the same night with another Meal plan is a problem too.
+
+**Departure meeting**: the meeting point (a public place such as a hotel lobby or a square, never a traveller's
+address, at most 300 characters) and the meeting time (`HH:MM`, 24 hours, local time). Changing it tells every agency
+booked on the departure; a cancelled departure takes no meeting. You need the right to change departures (Contracting,
+Sales or Booking admin); sending back an unchanged row needs nothing.
+
+The downloaded file is prefilled with each tour's current values and the meetings of its future departures; **Room
+boards** stays empty because **Components** already shows every night's board. Send it back unchanged and nothing
+changes.
+
+Who approves what in the tour pack: the hand prices of the **Prices** sheet become a draft price version that a second
+person approves (section 5). The other columns (hotels and services, boards, the ground handler, channel, trip style,
+age bands, no-hotel nights, departures and meetings) are saved at **Import**, as on their own forms, each with a line in
+the audit log. The season calendar is not in the file: change it on the tour's **Versions** tab (section 6).
+
 ### Check, then import
 
 1. Open **Import workbook**, pick the file under **Filled workbook (.xlsx)** (at most 2 MB) and click **Check**.
    This is the DRY RUN: nothing is written.
 2. Read the result. Each problem names the sheet, the row and the column. Fix the file and **Check** again until no
-   problem is left. For each tour the result shows what changes and its price status **now** and **after**.
+   problem is left. For each tour the result shows what changes (hotels and services, prices, departures, sellable,
+   and from the tour pack the changed **Details**, **Boards** and **Meetings**) and its price status **now** and
+   **after**.
 3. Click **Import**. Importing the same file again changes nothing.
 4. Open each tour's **Versions** tab and submit its draft (section 5). Its new prices count only after approval.
+
+### A CIS re-upload (T01 Merge) does not start a paid rewrite
+
+Tour facts (name, itinerary, inclusions) live in CIS, not in the workbook. When content staff re-upload a tour sheet
+in CIS and choose **Merge** in Duplicate Review, CIS only saves a **sheet draft** of the tour's facts; the tour itself
+does not change. When a person publishes that draft (a second person when the two-person publish switch is on), CIS
+writes the facts and marks the written texts that came from the old facts as "source changed" for review. That mark
+costs nothing: no AI model is called and no writer run starts by itself. A rewrite happens only when staff start one on
+purpose (a rerun or wave in CIS). Booking prices and components are not touched by a CIS merge.
 
 ## 5. Price versions: submit and approve
 
@@ -358,5 +409,8 @@ chain", "Agency price tiers"), `docs/implementation-notes/AA-1091*.md`; AA-CIS-A
 through DMCs"). AA-1177 (S290): `suppliers/_parts/ExpiringContracts.tsx`, `backend/app/supply/contract_expiry_mail.py`,
 `CONTEXT.md` ("Add-on offers", contract expiry e-mail). AA-1187 step 2 (S297): `suppliers/_parts/SupplierPackDrawer.tsx`,
 `backend/app/suppliers/pack_sheet.py`, `pack_template.py` (Read me lines), `pack_import.py`, `CONTEXT.md` ("Supplier
-pack"). Decisions: root ADR 0005, 0005b and 0019. Keep
+pack"). AA-1187 step 3 (S298): `backend/app/catalog/price_import_pack.py` (tour pack columns, sheets, checks and Read
+me lines), `price_import_cells.py`, `pricing/workbench/_parts/ImportDrawer.tsx`; the T01 Merge answer from AA-CIS-App
+`api/routers/admin_pipeline/uploads.py` (`_decide_merge`), `fact_drafts.py` (`publish_fact_draft`) and
+`services/quality/source_fanout.py`. Decisions: root ADR 0005, 0005b and 0019. Keep
 [booking-price-setup.vi.md](booking-price-setup.vi.md) in step with this page.
