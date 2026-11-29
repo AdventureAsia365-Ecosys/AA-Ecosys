@@ -3,8 +3,8 @@
 Nguồn sự thật: `infra/AA-CIS-Infra/.claude/CLAUDE.md` + `docs/`. Quy trình apply/merge/verify: skill `aa-ship`.
 
 - Roots: `accounts/aa365` (acc2: `main.tf` ECS CIS + RDS + S3; `booking.tf`; `tripplanner.tf`; `crm_*.tf` AA-Partner;
-  `identity*.tf` Cognito WORKFORCE / M2M / partner; `cicd*.tf` role CI; `db_migrator.tf`; observability, cost, SES,
-  DNS…), `accounts/acc1-bedrock` (từ S278, AA-1095: role `AA1-Bedrock-Invoker` trên acc1, đường Bedrock LLM chính; AA-998
+  `identity*.tf` Cognito WORKFORCE / M2M / partner; `cicd*.tf` role CI; `db_migrator.tf`; `website_edge.tf` trang thương mại AA-Website
+  (S3 private + CloudFront OAC, role `aa-website-dev-deploy`, AA-1192); observability, cost, SES, DNS…), `accounts/acc1-bedrock` (từ S278, AA-1095: role `AA1-Bedrock-Invoker` trên acc1, đường Bedrock LLM chính; AA-998
   từng destroy root này, S278 dựng lại), `accounts/acc3-bedrock` (role Bedrock dự phòng sau acc1), `accounts/management`
   (acc4: Organization, Identity Center, billing). Module dùng chung ở `modules/`.
 - KMS key do khách hàng quản lý: 3 key CRM (`crm_data.tf`), key CloudTrail (`security_cloudtrail.tf`) và từ S289 key

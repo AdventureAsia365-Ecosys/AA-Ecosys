@@ -29,7 +29,7 @@ reviewed monthly. It grows with the organization (section [Prod](#prod)), not be
 |---|---|---|---|
 | `Environment` | Which environment the resource serves | `dev`, `staging`, `prod`, `shared` | Provider default (per root) |
 | `Project` | The program | `aa-ecosys` | Provider default |
-| `App` | Who pays: the product the cost belongs to | `cis`, `booking`, `tripplanner`, `crm`, `identity`, `shared`, `ecosystem` | The resource or its module |
+| `App` | Who pays: the product the cost belongs to | `cis`, `booking`, `tripplanner`, `crm`, `website`, `identity`, `shared`, `ecosystem` | The resource or its module |
 | `Component` | Which part of that app | see [Component](#component) | The resource or its module |
 | `Owner` | The role that answers for it (never a person) | `tech-lead` | Provider default |
 | `ManagedBy` | How it is created and changed | `terraform`, `ci`, `manual`, `aws` | Provider default (`terraform`); `ci` for resources a workflow creates |
@@ -47,6 +47,7 @@ account and the AI account. A resource in the nonprod account always says `dev` 
 | `booking` | AA-Booking: back office API, staff admin, supply media |
 | `tripplanner` | AA-TripPlanner-Web: the two Lambdas, its HTTP API and artifacts |
 | `crm` | AA-Partner: CRM API, web, tenant portal, CRM data, mail and edge |
+| `website` | AA-Website: the public commercial site (its S3 bucket, CloudFront distribution and deploy role) |
 | `identity` | The Cognito pools, their triggers and alarms (one identity service for every app) |
 | `shared` | Runtime platform used by several apps in one environment: VPC and NAT, RDS, ALB, NLB, WAF, ECS cluster, alerts topic, security detection, CI/CD roles of the account, the LLM account's roles |
 | `ecosystem` | Organization-level governance in the management account: AWS Organizations, Identity Center, organization budgets and trail |
@@ -219,7 +220,7 @@ carries the same keys with `Environment = prod`. Nothing else changes in the key
        },
        "App": {
          "tag_key": { "@@assign": "App" },
-         "tag_value": { "@@assign": ["cis", "booking", "tripplanner", "crm", "identity", "shared", "ecosystem"] }
+         "tag_value": { "@@assign": ["cis", "booking", "tripplanner", "crm", "website", "identity", "shared", "ecosystem"] }
        }
      }
    }
