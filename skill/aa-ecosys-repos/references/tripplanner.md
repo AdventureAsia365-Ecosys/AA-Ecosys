@@ -41,6 +41,10 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md`; yêu cầu sản ph�
   proposal builder của CRM; không sửa bản copy. Sửa engine ở TripPlanner → `node frontend/lib/map-engine/check-map-engine.mjs --write`
   (manifest cũ làm `npm test` đỏ), merge, rồi `--sync` sang AA-Partner; CI AA-Partner kiểm toàn vẹn, import guard
   (không import code app TripPlanner) và provenance so với manifest trên `main` của TripPlanner.
+- Chat lập kế hoạch có bộ lọc dữ liệu cá nhân fail-closed (AA-1186, `backend/assembly/chat_pii.py`): dạng sạch (e-mail,
+  SĐT kể cả kiểu VN, CMND / CCCD, hộ chiếu, thẻ, STK, tên tự giới thiệu, ngày sinh, mật khẩu) bị thay bằng placeholder;
+  thứ gì trông như dữ liệu cá nhân mà không cắt sạch được thì từ chối trước mọi lời gọi model (không dòng ledger). Corpus
+  `backend/tests/fixtures/chat_pii_corpus.json` là cổng CI: thêm case khi phát hiện lọt.
 - Red-team AI của chat lập kế hoạch: invoke trực tiếp chỉ cho operator của assembly Lambda (`{"redteam": {...}}`, chỉ
   dev / test / local; mặc định dry run, chạy thật cần `apply` + `stop_usd`), stage ledger `adhoc_aa1166_redteam_tp`
   (chi tiết: CONTEXT.md mục operator-only invokes).

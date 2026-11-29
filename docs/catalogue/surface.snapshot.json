@@ -2069,6 +2069,10 @@
    "app": "cis",
    "area": "retention"
   },
+  "cis.retention.llm_cassette_days": {
+   "app": "cis",
+   "area": "retention"
+  },
   "cis.retention.tenant_api_usage_days": {
    "app": "cis",
    "area": "retention"
