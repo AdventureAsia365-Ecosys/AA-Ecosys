@@ -26,8 +26,8 @@ source", and the source of KPI K-PRIV-CONSENT (`docs/reports/kpis.yaml`).
 > Since the B2C retirement (AA-1046, root ADR 0019: B2B-only) Booking keeps no customer master: `booking.customers` and
 > its consent columns were dropped by Booking bk-076, applied on Dev on 2026-11-29 (AA-1061), without an archive (the
 > archive table of bk-076 holds the customer money rows only, which carry no consent). The TripPlanner part below
-> checks `tripplanner.customers` and its hand-off rows in `booking.inbox_events` (kept, personal data redacted after
-> 90 days). Consent of an agency's travellers is held per purpose in `crm.consent` (AA-Partner); see "CRM part". The
+> checks `tripplanner.customers` and its hand-off rows in `booking.inbox_events` (kept; DM-6.6 redacts their personal
+> data after 90 days but keeps `customer_id`, `consent` and `consent_at`, so the chain still checks them). Consent of an agency's travellers is held per purpose in `crm.consent` (AA-Partner); see "CRM part". The
 > 2026-10-20 result below predates the drop.
 
 ## Result on Dev (2026-10-20)
@@ -76,22 +76,25 @@ SELECT 'tripplanner' AS app,
        count(*) FILTER (WHERE NOT contact_consent AND contact_consent_at IS NOT NULL) AS time_without_consent
 FROM tripplanner.customers;
 
--- Q3. Chain: does each hand-off row carry the same consent as the TripPlanner record it came from? Unredacted
---     inquiry.submitted rows only (DM-6.6 redacts the payload after 90 days).
---     Expected: value_mismatch = 0, time_mismatch = 0, wrong_source = 0.
+-- Q3. Chain: does each hand-off row carry the same consent as the TripPlanner record it came from? Every
+--     inquiry.submitted row, redacted or not: DM-6.6 redaction keeps customer.customer_id, consent and consent_at.
+--     handoffs_redacted = how many of the checked rows were redacted.
+--     Expected: handoffs > 0, value_mismatch = 0, time_mismatch = 0, wrong_source = 0.
 SELECT count(DISTINCT t.id) AS tp_customers,
        count(DISTINCT t.id) FILTER (WHERE i.id IS NOT NULL) AS tp_customers_handed_off,
        count(i.id) AS handoffs,
+       count(i.id) FILTER (WHERE i.redacted_at IS NOT NULL) AS handoffs_redacted,
        count(i.id) FILTER (WHERE (i.payload -> 'customer' ->> 'consent')::boolean
                                  IS DISTINCT FROM t.contact_consent) AS value_mismatch,
        count(i.id) FILTER (WHERE (i.payload -> 'customer' ->> 'consent_at')::timestamptz
                                  IS DISTINCT FROM t.contact_consent_at) AS time_mismatch,
        count(i.id) FILTER (WHERE i.source <> 'tripplanner') AS wrong_source
 FROM tripplanner.customers t
-LEFT JOIN booking.inbox_events i ON i.contract = 'inquiry.submitted' AND i.redacted_at IS NULL
+LEFT JOIN booking.inbox_events i ON i.contract = 'inquiry.submitted'
      AND i.payload -> 'customer' ->> 'customer_id' = t.id::text;
 
 -- Q4. One test inquiry, end to end. $1 = a LIKE pattern on the test email, e.g. 'aa886-consent-test%@example.com'.
+--     Unredacted rows only: it matches on the e-mail, which DM-6.6 redaction sets to null.
 SELECT 'tripplanner.customers' AS step, t.id::text AS id, NULL::text AS source,
        t.contact_consent AS consent, t.contact_consent_at AS consent_at, t.created_at AS at
 FROM tripplanner.customers t WHERE lower(t.email) LIKE $1
@@ -110,9 +113,12 @@ Notes:
 - Q3 `time_mismatch` can be non-zero for a legitimate reason: when the contact matched an existing TripPlanner
   customer, the hand-off carries a snapshot with `customer_id` null and `consent_at` = the submit time. Those rows
   do not join, so they do not count. A row that joins and still differs is a defect.
-- Q3 and Q4 read `booking.inbox_events.payload`. After 90 days the payload's personal data is redacted (DM-6.6), so
-  run the test-inquiry check within that window. Booking no longer pulls new hand-offs since its B2C intake was
-  retired (AA-1046), so the chain covers the rows that came in before that.
+- Q3 and Q4 read `booking.inbox_events.payload`. After 90 days DM-6.6 redacts the payload's personal data (Booking
+  `backend/app/retention/redact.py`): name, e-mail and phone become null, while `customer.customer_id`, `consent` and
+  `consent_at` are kept for DM-6.5. Q3 joins and compares only those, so it reads redacted rows too and reports how
+  many in `handoffs_redacted`; `handoffs = 0` is not a pass. Q4 matches on the e-mail, so run the test-inquiry
+  check within the 90 days. Booking no longer pulls new hand-offs since its B2C intake was retired (AA-1046), so the
+  chain covers the rows that came in before that.
 - `contact_consent` covers "an advisor may contact me about this trip". It is not marketing consent; DM-6.5 says it
   MUST be checked before any marketing use.
 
@@ -167,9 +173,12 @@ Query text: AA-Ecosys docs/legal/consent-capture-query.md.
 AA-1046 (root ADR 0019) retired the B2C half: Booking creates no traveller record and takes no consent of its own any
 more. Booking bk-076 (AA-1061, applied on Dev 2026-11-29) dropped its customer master and the consent columns with it,
 without an archive: the archive table it created holds the customer money rows only, which carry no consent. The
-hand-off rows stay under DM-6.6 (personal data redacted after 90 days), so the chain check reads the unredacted ones
-only; Booking pulls no new hand-off since the intake was retired. Consent of an agency's travellers lives in
-crm.consent (RLS per tenant): the CRM part of the page, not this master script.
+chain check reads every inquiry.submitted hand-off row, redacted or not: DM-6.6 redaction (Booking
+app/retention/redact.py) keeps customer.customer_id, consent and consent_at, which is all the chain joins on and
+compares; `handoffs_redacted` says how many of the checked rows were redacted. Only the test-inquiry trail (Q4)
+needs unredacted rows, because it matches on the e-mail that redaction nulls. Booking pulls no new hand-off since the
+intake was retired. Consent of an agency's travellers lives in crm.consent (RLS per tenant): the CRM part of the
+page, not this master script.
 """
 
 READ_ONLY = True
@@ -194,13 +203,14 @@ Q3 = """
 SELECT count(DISTINCT t.id) AS tp_customers,
        count(DISTINCT t.id) FILTER (WHERE i.id IS NOT NULL) AS tp_customers_handed_off,
        count(i.id) AS handoffs,
+       count(i.id) FILTER (WHERE i.redacted_at IS NOT NULL) AS handoffs_redacted,
        count(i.id) FILTER (WHERE (i.payload -> 'customer' ->> 'consent')::boolean
                                  IS DISTINCT FROM t.contact_consent) AS value_mismatch,
        count(i.id) FILTER (WHERE (i.payload -> 'customer' ->> 'consent_at')::timestamptz
                                  IS DISTINCT FROM t.contact_consent_at) AS time_mismatch,
        count(i.id) FILTER (WHERE i.source <> 'tripplanner') AS wrong_source
 FROM tripplanner.customers t
-LEFT JOIN booking.inbox_events i ON i.contract = 'inquiry.submitted' AND i.redacted_at IS NULL
+LEFT JOIN booking.inbox_events i ON i.contract = 'inquiry.submitted'
      AND i.payload -> 'customer' ->> 'customer_id' = t.id::text
 """
 
