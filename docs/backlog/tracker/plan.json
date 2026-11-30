@@ -3118,7 +3118,7 @@
    "milestone": "M-SUP",
    "session": "S300",
    "size": "M",
-   "next": "Content · S299: (g) prefill NCC + (c) place picker (CIS #1737, CIS 501), (e) impact box (#1742), (f) ảnh (#1748, CIS 505), (d) facts draft tour live (#1751) đã live; còn (b) preview TripPlanner (code + security review xong, đang sửa redact log, chưa mở PR)",
+   "next": "Content · S299: (g) prefill NCC + (c) place picker (CIS #1737, CIS 501), (e) impact box (#1742), (f) ảnh (#1748, CIS 505), (d) facts draft tour live (#1751) đã live; còn (b) preview TripPlanner: CIS #1753 + TripPlanner #314 đã mở (contract catalog.tour.preview.v1 planned) → merge, deploy, kiểm live",
    "needs": ""
   },
   {

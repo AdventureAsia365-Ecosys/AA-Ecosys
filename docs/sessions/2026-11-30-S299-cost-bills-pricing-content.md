@@ -15,7 +15,7 @@
     ngân sách / credit / ngưỡng (CIS 506, 507) đều live. Còn: tech lead **Close month tháng 10** để thử niêm phong PDF.
   - AA-1181: (g) prefill NCC từ Booking + (c) place picker (CIS 501), (e) khung "Who this change reaches", (f) ảnh từ thư
     viện (CIS 505), (d) bản nháp facts cho tour tay đã live đều live. Còn (b) preview TripPlanner: code + security review
-    xong, đang sửa redact log, chưa mở PR.
+    xong; PR CIS #1753 (producer, contract `catalog.tour.preview.v1`) + TripPlanner #314 đã mở lúc chốt, chưa merge.
   - AA-1189: D1 (AA prices trong gói Content), D3+D4 (giá tay = giá đại lý provisional, owner tự duyệt có cờ, bk-078),
     D6 (CRM đóng khi gói hết hạn quá ân hạn, crm-091/092) live. D2 (assortment): CIS #1752 + Infra #1091 + bk-079
     (Booking #356, đã áp) live; Booking #357 đang merge lúc chốt, Partner #424 đi sau Booking.
@@ -113,7 +113,7 @@ Chờ duyệt — điền sau. Nháp PR-20 kỳ 7 (24–30/11): [jira-drafts.md]
 - **02/12:** OC-033 làm mới bill tài khoản hạ tầng lần cuối trước accept (runbook bước 1.8), rồi checklist ngày chuyển
   (Infra `docs/runbooks/org-move-day-of-checklist.md`); ≥ 03/12 OC-027/028/029, kéo lại số chốt tháng 11.
 - **AA-1189 D2:** Booking #357 merge + deploy, rồi Partner #424; kiểm live (đại lý chỉ thấy tour được phép).
-- **AA-1181 (b):** preview TripPlanner — sửa redact log, mở PR (TripPlanner + CIS), review bảo mật đã có.
+- **AA-1181 (b):** preview TripPlanner — CIS #1753 + TripPlanner #314: CI xanh → merge → deploy → kiểm live (review bảo mật đã có). Contract `catalog.tour.preview.v1` đã ghi trong `docs/contracts/README.md` (planned); secret `tripplanner-revalidate-hmac` giờ ký cả link preview (secrets register ghi blast radius).
 - PR còn treo đầu phiên: Booking #330 (dependabot), root #1070 / #1048 (bot) — trạng thái cuối xem snapshot.
 - Từ báo cáo chi phí: tắt detailed metrics API Gateway stage CIS (~9,6 USD/tháng, PR Infra nhỏ); sửa vài ghi chú chi phí
   sai; sau pilot đưa backup RDS 14 ngày về mức cũ (tech lead quyết). Trong tháng 12 tự xem chi phí theo ngày vì Cost
@@ -132,4 +132,5 @@ Chờ duyệt — điền sau. Nháp PR-20 kỳ 7 (24–30/11): [jira-drafts.md]
   USD vào sổ hệ thống.
 - Job `aws_bill_refresh`: close day = ngày 5 tháng sau, làm mới hằng ngày; tháng đã lưu không bị ghi đè bằng câu trả lời
   rỗng / 0 (`kept_stored`) — quan trọng cho 02/12.
+- Link preview TripPlanner ký bằng sub-key của `aa-cis/<env>/tripplanner-revalidate-hmac`: xoay secret này làm mất hiệu lực cả link preview đang mở; ai giữ secret đọc được bản nháp tour tay chưa retire.
 - `tools/uat/lib/signin.cjs`: `staffLogin` / `crmStaffLogin` chờ URL ở mức `commit` (UI check O3, root PR S299).

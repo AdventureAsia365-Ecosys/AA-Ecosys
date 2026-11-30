@@ -1,6 +1,6 @@
 ---
 id: OPS-08-s299-ui-evidence
-title: "S299 UI evidence: CIS admin root and Content workspace, Booking self-approval and price versions, Content studio AA prices"
+title: "S299 UI evidence of the features shipped on 30/11/2026"
 description: "Read-only Playwright evidence on Dev, 30/11/2026: the features shipped in S299 on CIS admin, Booking staff admin and the Partner Content studio."
 type: report
 status: active
