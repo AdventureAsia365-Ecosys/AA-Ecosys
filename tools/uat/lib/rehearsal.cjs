@@ -25,6 +25,16 @@ function secretId(env = process.env) {
   return env.UAT_STUDIO_REHEARSAL_SECRET || SECRET;
 }
 
+// S300 (UI observation O2): the Content studio VIEWER of the rehearsal agency is the agency's E2E AGENT person (CRM agent
+// RA, partner pool, password + authenticator), given a studio viewer membership on the same agency (an agency agent who
+// may read the studio, the common real case). It is the only studio identity whose role is viewer: lib/signin.cjs
+// studio-viewer refuses the session unless GET /api/tenant/me says content_studio_role "viewer".
+const VIEWER_SECRET = 'crm/dev/e2e-test-crm/pilot-rehearsal-01-agent';
+
+function viewerSecretId(env = process.env) {
+  return env.UAT_STUDIO_VIEWER_SECRET || VIEWER_SECRET;
+}
+
 /**
  * Tour X of the runbook (Fixtures): env UAT_REH_TOUR_X = its CIS tour id (the catalog's tour_id or its published id,
  * from the Booking sellable list). Throws when unset or not an id: the scenario never guesses the tour.
@@ -158,6 +168,6 @@ const BRAND_FILE = 'pilot-rehearsal-brand-guide.docx';
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 module.exports = {
-  TENANT, SECRET, CHANNEL_SECRETS, TRIPPLANNER, BRAND, BRAND_PARAGRAPHS, BRAND_FILE, DOCX_TYPE,
-  secretId, tourX, findTour, plannerLink, channelCreds, brandGuideDocx, zipStore,
+  TENANT, SECRET, VIEWER_SECRET, CHANNEL_SECRETS, TRIPPLANNER, BRAND, BRAND_PARAGRAPHS, BRAND_FILE, DOCX_TYPE,
+  secretId, viewerSecretId, tourX, findTour, plannerLink, channelCreds, brandGuideDocx, zipStore,
 };

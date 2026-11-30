@@ -109,7 +109,20 @@ test('pilot guard: studio-rehearsal is pinned to pilot-rehearsal-01, matched by 
 test('signin: studio-rehearsal reads the owner secret and opens the studio on the rehearsal agency by name', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'signin.cjs'), 'utf8');
   assert.match(src, /'studio-rehearsal': rehearsal\.secretId\(\)/);
-  assert.match(src, /who === 'studio-rehearsal' \? rehearsal\.TENANT\.name/);
+  assert.match(src, /who === 'studio-rehearsal' \|\| who === 'studio-viewer' \? rehearsal\.TENANT\.name/);
+});
+
+test('studio-viewer (S300, O2): the agent person, read only, pinned to pilot-rehearsal-01, role checked as viewer', () => {
+  assert.equal(reh.viewerSecretId({}), 'crm/dev/e2e-test-crm/pilot-rehearsal-01-agent');
+  assert.equal(reh.viewerSecretId({ UAT_STUDIO_VIEWER_SECRET: 'x/y' }), 'x/y');
+  assert.deepEqual(g.scopesFor({ id: 'PRT-99-x', identity: 'studio-viewer' }, 'state.json'), { scopes: ['content'], only: ['pilot-rehearsal-01'] });
+  assert.throws(() => g.scopesFor({ id: 'PRT-99-x', identity: 'studio-viewer', pilotGuard: { scopes: ['content'] } }, 'f'), /runs on pilot-rehearsal-01 only/);
+  assert.ok(core.IDENTITIES.includes('studio-viewer') && !core.WRITABLE_IDENTITIES.includes('studio-viewer'));
+  assert.ok(core.SIGNIN_ORDER.includes('studio-viewer') && cat.IDENTITIES.includes('studio-viewer'));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'signin.cjs'), 'utf8');
+  assert.match(src, /'studio-viewer': rehearsal\.viewerSecretId\(\)/);
+  assert.match(src, /const STUDIO_ROLES = \{ 'studio-viewer': 'viewer' \}/);
+  assert.match(src, /if \(STUDIO_ROLES\[who\]\) await ensureStudioRole\(page, STUDIO_ROLES\[who\]\)/);
 });
 
 // ── the scenarios ───────────────────────────────────────────────────────────────────────────────────────────────────

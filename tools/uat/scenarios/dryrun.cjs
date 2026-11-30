@@ -22,6 +22,8 @@ module.exports = [
   'content-studio/prt-05.cjs',
   'content-studio/prt-08.cjs',
   'content-studio/x-04.cjs',
+  // S300 (O2): the studio VIEWER (the rehearsal agency's agent person, role checked as viewer) on AA prices.
+  'content-studio/prt-15.cjs',
   // AA-855 W-04: the audit editor exports the article and a social post (GET only, $0). studio-audit can write, so the
   // runner leaves it out unless --include-writable; the paid W-01..W-03 are in write-set.cjs, never here.
   'content-studio/w-04.cjs',

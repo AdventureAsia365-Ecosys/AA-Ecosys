@@ -12,8 +12,15 @@
 //              (the API refuses writes with 403 e2e_read_only).
 //   booking    WORKFORCE E2E staff e2e-booking@e2e-mail… (booking-admin) on the Booking admin: e-mail code from inbound/.
 //              Read-only session (403 e2e_read_only on every write).
-//   studio     Content studio VIEWER of the E2E tenant (partner pool, password + authenticator), secret
-//              crm/dev/e2e-test-studio/viewer (UAT_STUDIO_SECRET overrides).
+//   studio     the E2E studio user of the E2E tenant Atlas & Hearth (partner pool, password + authenticator), secret
+//              crm/dev/e2e-test-studio/viewer (UAT_STUDIO_SECRET overrides). Despite the secret's name it is an OWNER
+//              since S256 (the AA-Partner portal smoke signs in as the same person and needs the owner pages); the
+//              read-only scenarios do not depend on the role. Role checks use studio-viewer.
+//   studio-viewer  the Content studio VIEWER (S300, observation O2): the pilot rehearsal agency's E2E agent person
+//              (secret crm/dev/e2e-test-crm/pilot-rehearsal-01-agent, UAT_STUDIO_VIEWER_SECRET overrides; lib/rehearsal.cjs)
+//              with a studio viewer membership on "E2E Pilot Rehearsal Travel" (runbook: invite it as Viewer on
+//              Tenant 360 > Members, then accept-owner-invite.cjs --identity studio-viewer). The sign-in is refused
+//              unless GET /api/tenant/me answers content_studio_role "viewer", so a role drift fails loudly.
 //   studio-editor  Content studio EDITOR of the E2E tenant (AA-855; the A10b-1 invitee e2e-test-studio-editor@), same
 //              flow, secret crm/dev/e2e-test-studio/editor (UAT_STUDIO_EDITOR_SECRET overrides). It CAN write: only
 //              write scenarios use it (PRT-02, PRT-06). No secret yet = BLOCKED with that reason, not a crash.
@@ -64,7 +71,11 @@ const STUDIO_SECRETS = {
   'studio-editor': process.env.UAT_STUDIO_EDITOR_SECRET || 'crm/dev/e2e-test-studio/editor',
   'studio-audit': studioAudit.secretId(),
   'studio-rehearsal': rehearsal.secretId(),
+  'studio-viewer': rehearsal.viewerSecretId(),
 };
+// The studio role an identity must hold on its tenant (GET /api/tenant/me content_studio_role); checked after every
+// sign-in or session reuse.
+const STUDIO_ROLES = { 'studio-viewer': 'viewer' };
 const STUDIO_IDENTITIES = Object.keys(STUDIO_SECRETS);
 
 const STAFF = {
@@ -254,12 +265,24 @@ async function studioLogin(page, alreadyThere, creds, tenantName = null) {
   throw new Error('too many hops on the way to the studio');
 }
 
-/** The active studio tenant's display name (GET /api/tenant/me, the pilot guard's own read), or null. */
-async function studioTenantName(page) {
+/** GET /api/tenant/me of the active studio session (the pilot guard's own read), or null. */
+async function studioMe(page) {
   const res = await page.context().request.get(`${PARTNER}/api/tenant/me`, { headers: { Accept: 'application/json' }, timeout: 20_000, maxRedirects: 0 });
   if (res.status() !== 200) return null;
-  const body = await res.json().catch(() => null);
+  return res.json().catch(() => null);
+}
+
+/** The active studio tenant's display name, or null. */
+async function studioTenantName(page) {
+  const body = await studioMe(page);
   return body && typeof body.tenant_name === 'string' ? body.tenant_name : null;
+}
+
+/** Throws unless the active studio session holds `role` (content_studio_role of GET /api/tenant/me). */
+async function ensureStudioRole(page, role) {
+  const body = await studioMe(page);
+  const got = body && typeof body.content_studio_role === 'string' ? body.content_studio_role : 'unknown';
+  if (got !== role) throw new Error(`the studio role on this tenant is ${got}, not ${role}`);
 }
 
 /**
@@ -364,7 +387,7 @@ async function ensureState(who) {
         }
       } else {
         const tenantName = who === 'studio-audit' ? studioAudit.auditTenant().name
-          : who === 'studio-rehearsal' ? rehearsal.TENANT.name : null;
+          : who === 'studio-rehearsal' || who === 'studio-viewer' ? rehearsal.TENANT.name : null;
         reused = await studioAlive(page);
         if (!reused) {
           if (!studioCreds) studioCreds = crm.secretCreds(STUDIO_SECRETS[who]);
@@ -372,6 +395,7 @@ async function ensureState(who) {
           if (!(await studioAlive(page))) throw new Error('signed in, but the studio dashboard did not render');
         }
         if (tenantName) await ensureStudioTenant(page, tenantName);
+        if (STUDIO_ROLES[who]) await ensureStudioRole(page, STUDIO_ROLES[who]);
       }
     } catch (e) {
       const where = (() => { try { const u = new URL(page.url()); return `${u.host}${u.pathname}`; } catch { return '?'; } })();
@@ -387,7 +411,7 @@ async function ensureState(who) {
   }
 }
 
-module.exports = { ensureState, statePath, partnerLogin, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, BOOKING_WRITERS };
+module.exports = { ensureState, statePath, partnerLogin, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, BOOKING_WRITERS };
 
 if (require.main === module) {
   (async () => {

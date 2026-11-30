@@ -14,7 +14,9 @@
 // crm-rehearsal, crm-rehearsal-agent, crm-staff: the pilot rehearsal's agency owner and agent (pinned to
 // pilot-rehearsal-01 by the pilot guard) and the AA staff console's E2E user (root ADR 0006a A10c). They are only in the
 // rehearsal write set and the rehearsal scenarios (scenarios/crm/reh-*.cjs), never in the read-only dry-run set.
-const IDENTITIES = ['public', 'cis-admin', 'booking', 'studio', 'studio-editor', 'studio-audit', 'studio-rehearsal', 'crm',
+// studio-viewer (S300, O2): the Content studio VIEWER on the rehearsal agency (lib/rehearsal.cjs); read only (the studio
+// refuses its writes with 403 studio_role_forbidden), for the viewer refusal checks.
+const IDENTITIES = ['public', 'cis-admin', 'booking', 'studio', 'studio-editor', 'studio-audit', 'studio-rehearsal', 'studio-viewer', 'crm',
   'booking-staff', 'booking-maker', 'booking-checker', 'traveller', 'crm-rehearsal', 'crm-rehearsal-agent', 'crm-staff'];
 const REHEARSAL_IDENTITIES = ['crm-rehearsal', 'crm-rehearsal-agent', 'crm-staff'];
 // Identities with no sign-in: the runner starts them with no saved session.
@@ -43,7 +45,7 @@ const WRITE_SET_STAFF = ['cis-admin'];
 // Exit code of a run stopped by the pilot guard (lib/pilot-guard.cjs EXIT_PILOT_GUARD).
 const EXIT_PILOT_GUARD = 5;
 // Order in which identities sign in: the cheap ones first, so a code-mail wait never delays the public pages.
-const SIGNIN_ORDER = ['public', 'studio', 'studio-editor', 'studio-audit', 'studio-rehearsal', 'crm', 'crm-rehearsal', 'crm-rehearsal-agent',
+const SIGNIN_ORDER = ['public', 'studio', 'studio-editor', 'studio-audit', 'studio-rehearsal', 'studio-viewer', 'crm', 'crm-rehearsal', 'crm-rehearsal-agent',
   'cis-admin', 'crm-staff', 'booking', 'booking-staff', 'booking-maker', 'booking-checker'];
 
 /** Parse the runner's argv (without node and the script). Throws on an unknown option or a missing value. */
