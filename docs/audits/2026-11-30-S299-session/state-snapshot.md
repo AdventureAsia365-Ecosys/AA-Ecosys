@@ -1,13 +1,14 @@
 ---
-id: S299-state-snapshot
+id: OPS-08-s299-state-snapshot
 title: S299 state snapshot at the session close
 description: "Live state at the S299 close (30/11/2026, ~17:50 ICT): ECS revisions and images, readiness, health, job tables, repo heads and open PRs."
 type: report
 status: active
 owner: nghiep
-audience: [engineer]
+audience: [engineer, agent]
 applies_to: [ecosystem]
 last_reviewed: 2026-11-30
+review_every_days: 30
 related: [AA-1197, AA-1181, AA-1189, AA-1004]
 ---
 
