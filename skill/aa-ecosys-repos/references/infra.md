@@ -4,9 +4,11 @@ Nguồn sự thật: `infra/AA-CIS-Infra/.claude/CLAUDE.md` + `docs/`. Quy trìn
 
 - Roots: `accounts/aa365` (acc2: `main.tf` ECS CIS + RDS + S3; `booking.tf`; `tripplanner.tf`; `crm_*.tf` AA-Partner;
   `identity*.tf` Cognito WORKFORCE / M2M / partner; `cicd*.tf` role CI; `db_migrator.tf`; `website_edge.tf` trang thương mại AA-Website
-  (S3 private + CloudFront OAC, role `aa-website-dev-deploy`, host `partners.lumiguides.it.com` với ACM + alias A/AAAA trong zone Route 53 từ S298, AA-1192); observability, cost, SES, DNS…), `accounts/acc1-bedrock` (từ S278, AA-1095: role `AA1-Bedrock-Invoker` trên acc1, đường Bedrock LLM chính; AA-998
-  từng destroy root này, S278 dựng lại), `accounts/acc3-bedrock` (role Bedrock dự phòng sau acc1), `accounts/management`
-  (acc4: Organization, Identity Center, billing). Module dùng chung ở `modules/`.
+  (S3 private + CloudFront OAC, role `aa-website-dev-deploy`, host `partners.lumiguides.it.com` với ACM + alias A/AAAA trong zone Route 53 từ S298, AA-1192); observability, cost, SES, DNS…), `accounts/acc1-bedrock` (từ S278, AA-1095: role `AA1-Bedrock-Invoker` trên acc1, đường Bedrock LLM chính; từ S299, AA-1197: thêm role chỉ đọc chi phí
+  `AA1-CostExplorer-Reader` (Cost Explorer + hoá đơn); AA-998 từng destroy root này, S278 dựng lại), `accounts/acc3-bedrock`
+  (role Bedrock dự phòng sau acc1, `AA3-CostExplorer-Reader`), `accounts/management` (acc4: Organization, Identity Center,
+  billing; từ S299 role chỉ đọc `AA4-CostExplorer-Reader`, apply local). Ba role Cost Explorer đều trust ECS task role
+  CIS của acc2 + ExternalId riêng; policy assume ở `cost_explorer_satellite_assume.tf`. Module dùng chung ở `modules/`.
 - KMS key do khách hàng quản lý: 3 key CRM (`crm_data.tf`), key CloudTrail (`security_cloudtrail.tf`) và từ S289 key
   tài khoản ngân hàng nhà cung cấp của Booking (`modules/environment/booking_supplier_bank.tf`, AA-1158). CI tạo / mô tả
   key theo tag `App`, không bao giờ dùng key, sửa policy hay xoá (boundary `DenyCrmKeyUseAndPolicyEdits` cho App = crm /

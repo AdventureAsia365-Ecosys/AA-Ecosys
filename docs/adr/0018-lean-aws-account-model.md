@@ -209,3 +209,19 @@ a capacity trigger says otherwise. The region SCP of decision 4 already allows u
   90–200 USD a month for little use. Staging runs on demand inside nonprod instead.
 - **AWS Control Tower**: brings a landing zone with log-archive and audit accounts and AWS Config, which this team
   does not need yet and which adds cost. Not chosen; the Terraform root keeps every control readable in one place.
+
+## Note — 30/11/2026 (S299): a read-only Cost Explorer role in the management account
+
+**Decision (tech lead, AA-1197):** the management account gets `AA4-CostExplorer-Reader`, a read-only Cost Explorer role
+(`GetCostAndUsage`, `GetCostForecast`, `GetDimensionValues`; no invoice, budget, export or Organizations action), so the
+CIS admin's monthly AWS bills include the organization's pro forma cost under the Billing Transfer (the reseller holds
+the real invoice from 01/12/2026).
+
+- **Trust.** The acc2 CIS ECS task role only, with its own ExternalId. This is a member (workload) account's role
+  assuming a role in the management account, where SCPs do not apply; the permissions are read-only so the reach is
+  limited to cost figures.
+- **Apply.** A bootstrap object of `accounts/management` (local apply, like the CI roles): created only when the acc2
+  account ID input is set, which must also be in the repository secret `MGMT_TFVARS` so the CI plan does not propose
+  to destroy it.
+- **Reversal.** Remove `accounts/management/cost_explorer_reader.tf` and the management statement of the acc2 grant;
+  the bill job then shows the management account as not configured.

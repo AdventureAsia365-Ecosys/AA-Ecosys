@@ -5,7 +5,8 @@
   Partly reversed for Bedrock chat serving only by the Note S278 at the end (12/11/2026, AA-1095); the Note S279
   (13/11/2026, AA-1096) adds a billing-only spend alert on acc1 (e-mail only, never a stop); the Note S285
   (19/11/2026, AA-1138) lets the AA-Partner CRM task role assume the same invoker role, with its own ExternalId, for
-  the first entry of its reply drafts.
+  the first entry of its reply drafts; the Note S299 (30/11/2026, AA-1197) adds a read-only cost role on acc1 for the
+  admin's monthly AWS bills.
 - **Amends:** ADR 0001 decision 2 ("Single Model Gateway"), the sentence "The fallback stays inside acc3 (previous
   model) until acc1 accepts the same agreements". The fallback now stays inside acc3 for good.
 - **Amended by:** [ADR 0009](0009-ai-platform-and-provider-gateway.md) decision 14 (Accepted 2026-10-31, S261):
@@ -183,3 +184,28 @@ statement; everything else in Notes S278 and S279 stands.
   `crm_llm_acc1_enabled = false` in AA-CIS-Infra (removes the CRM task role's grant and task environment) and remove
   the trust statement and the `us.` profile from `accounts/acc1-bedrock`. The Note S278 reversal (acc3 serves again)
   removes it with the rest of the root.
+
+## Note — 30/11/2026 (S299): a read-only cost role on acc1 for the monthly AWS bills
+
+**Decision (tech lead, AA-1197):** acc1 gets one more role, the read-only cost role `AA1-CostExplorer-Reader`, so the
+CIS admin's monthly AWS bills and the whole-system cost statement include acc1. acc1 pays the organization that holds
+acc1 and acc3 (Note S277), so its Cost Explorer and its invoices cover acc3 as well. This widens the scope of
+Note S278 by one role; everything else in Notes S278, S279 and S285 stands.
+
+- **Permissions.** Read only: Cost Explorer `GetCostAndUsage`, `GetCostForecast` and `GetDimensionValues`, and the
+  AWS Invoicing reads `ListInvoiceSummaries` and `GetInvoicePDF` (with the `aws-portal:ViewBilling` read that AWS
+  checks on both). No write, no budget, no export, no Organizations call.
+- **Trust.** The CIS ECS task role on acc2 only, with its own ExternalId, as for acc3's Cost Explorer reader. The
+  caller grant sits in the acc2 root and is present only while acc1's account ID input is set.
+- **Scope still minimal.** acc1 holds the invoker role, this cost role, a break-glass admin role, the state bucket
+  and the three billing resources of Note S279. Still no data, secret, compute or other workload on acc1.
+- **The management account.** Its matching read-only Cost Explorer role (pro forma cost under the Billing Transfer,
+  for the AA organization that acc2 joins on 02/12/2026) is governed by [ADR 0018](0018-lean-aws-account-model.md), not
+  by this note.
+- **Privacy.** The invoice PDFs of acc1 carry the account holder's billing name and address and also cover acc1's own
+  usage outside the ecosystem. The CIS bill pages that show or download them are limited to the administrator role.
+- **Cost.** 0 USD for the role (IAM is free). Each Cost Explorer request costs 0.01 USD, about 0.30 USD a month for
+  the bill job.
+- **Reversal.** Remove `cost_explorer_reader.tf` from `accounts/acc1-bedrock` and the acc1 statement of the acc2
+  grant; the CIS bill job then shows acc1 as not configured. If acc3 serves again (Note S278 reversal) while acc1
+  still pays acc3's organization, keep this role and its root: those bills are still needed.
