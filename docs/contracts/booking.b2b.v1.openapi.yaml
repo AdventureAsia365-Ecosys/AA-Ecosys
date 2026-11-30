@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.12"
+  version: "1.13"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -114,10 +114,23 @@ info:
     group_on_request_min_pax and AA's default age_bands; null when a value has no approved version). Never a net, a
     margin, the size of a departure adjustment or the early-booking points. A 1.11 reader keeps working (every new
     field is additive; read a missing availability as available).
+    Minor 1.13 (AA-1189 D2, additive; S295 pricing decision D2, root ADR 0019 b15 amended S299): the agency's
+    assortment. AA chooses which tours each agency sees and sells (default every tour; allow / deny a country or a
+    tour; an allow-list mode; a tour rule beats a country rule, a country rule beats the mode; each change approved by
+    a second person in Booking). New GET /assortment answers the calling agency's rules in force. A tour the agency is
+    not offered is left out of GET /products (with updated_since it is listed once as withdrawn with
+    withdrawn_reason not_offered), out of GET /tariff (catalog_tours then counts the offered catalogue tours), GET
+    /price-parity answers 404 not_found and GET /departures no departure for it; POST /quotes, POST /holds and POST
+    /holds/{hold_id}/confirm refuse its trip_plan line with the new Problem error not_offered (409, with tour and
+    reason tour_denied | country_denied | not_in_allow_list | country_unknown) before anything is priced. A tour
+    whose catalogue country is unknown is not offered while the agency denies any country (fail closed), unless its
+    own tour rule allows it. Hotel room and service lines
+    are not affected. A 1.12 reader keeps working; it should treat not_offered like tour_not_served for that agency
+    (drop the tour from its offer) and filter any catalogue it caches with GET /assortment.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -493,6 +506,27 @@ paths:
               schema: {$ref: "#/components/schemas/LineReduction"}
         "404": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
+  /assortment:
+    get:
+      operationId: getAssortment
+      summary: The calling agency's assortment of AA tours (1.13)
+      description: >-
+        1.13 (AA-1189 D2). Which AA tours the calling agency sees and sells, as the rules in force (no rule: mode all,
+        restricted false: every tour). Order: a tour rule beats a country rule (the tour's catalogue country, ISO-2), a
+        country rule beats the mode (all: every tour not denied; allow_list: only allowed countries and tours). Booking
+        applies the rules to every other route itself; a client that caches the AA catalogue filters it with them.
+        Never a staff name, note or rule id.
+      security:
+        - m2m: [booking.b2b/read]
+      parameters:
+        - $ref: "#/components/parameters/TenantHeader"
+      responses:
+        "200":
+          description: The agency's assortment
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Assortment"}
+        "403": {$ref: "#/components/responses/Problem"}
   /terms:
     get:
       operationId: getPartnerTerms
@@ -857,6 +891,37 @@ components:
         application/json:
           schema: {$ref: "#/components/schemas/Problem"}
   schemas:
+    Assortment:
+      type: object
+      additionalProperties: false
+      required: [mode, restricted, countries, tours]
+      description: 1.13 (AA-1189 D2). The agency's assortment rules in force.
+      properties:
+        mode: {type: string, enum: [all, allow_list]}
+        restricted:
+          type: boolean
+          description: false = every tour (mode all, no rule).
+        countries:
+          type: array
+          maxItems: 300
+          items:
+            type: object
+            additionalProperties: false
+            required: [country_code, effect]
+            properties:
+              country_code: {type: string, pattern: "^[A-Z]{2}$"}
+              effect: {type: string, enum: [allow, deny]}
+        tours:
+          type: array
+          maxItems: 5000
+          items:
+            type: object
+            additionalProperties: false
+            required: [source_system, source_id, effect]
+            properties:
+              source_system: {type: string, enum: [cis]}
+              source_id: {type: string, minLength: 1, maxLength: 128}
+              effect: {type: string, enum: [allow, deny]}
     Problem:
       type: object
       additionalProperties: false
@@ -866,14 +931,16 @@ components:
           type: string
           enum: [unauthorized, forbidden, unknown_partner, not_found, invoice_not_found, price_changed, hold_expired,
                  sold_out, rehold_limit, extend_limit, tour_not_served, credit_hold_overdue, price_not_published,
-                 invalid, unavailable]
+                 not_offered, invalid, unavailable]
           description: >-
             1.9 (AA-1091, root ADR 0005b) adds price_not_published (409 on POST /quotes: a trip_plan line's plan has
-            published price versions but none covering the line's service date; line_refs names the lines).
+            published price versions but none covering the line's service date; line_refs names the lines). 1.13
+            (AA-1189 D2) adds not_offered (409 on POST /quotes, POST /holds and POST /holds/{hold_id}/confirm: a
+            trip_plan line's tour is outside the agency's assortment; tour and reason name it).
         message: {type: string, maxLength: 500}
         tour:
           $ref: "#/components/schemas/TourKey"
-          description: On tour_not_served, the tour that is not served (AA-986).
+          description: On tour_not_served, the tour that is not served (AA-986); on not_offered (1.13), the tour not offered.
         tour_state:
           type: string
           enum: [retired, paused, not_in_catalog]
@@ -885,7 +952,8 @@ components:
           maxLength: 64
           description: >-
             On tour_not_served, why (root ADR 0015): source_deleted, master_trashed, superseded_orphan (retired);
-            master_inactive, superseded_pending (paused); not_in_catalog.
+            master_inactive, superseded_pending (paused); not_in_catalog. On not_offered (1.13): tour_denied,
+            country_denied, not_in_allow_list or country_unknown.
         price_hash:
           type: string
           description: On price_changed, the new price hash to re-quote against.
@@ -965,7 +1033,9 @@ components:
         withdrawn_reason:
           type: [string, "null"]
           maxLength: 64
-          description: On a withdrawn row, why (source_deleted, master_trashed, superseded_orphan).
+          description: >-
+            On a withdrawn row, why (source_deleted, master_trashed, superseded_orphan; 1.13: not_offered, the tour
+            left the agency's assortment).
         age_bands:
           oneOf:
             - {type: "null"}
@@ -1745,7 +1815,9 @@ components:
         catalog_tours:
           type: [integer, "null"]
           minimum: 0
-          description: 1.12. Tours AA serves in its catalog (the M of "priced tours N of M"); null for a one-tour read.
+          description: >-
+            1.12. Tours AA serves in its catalog (the M of "priced tours N of M"); null for a one-tour read. 1.13: of
+            them, the tours the agency's assortment offers.
         tariff_version_id:
           type: [string, "null"]
           maxLength: 64
