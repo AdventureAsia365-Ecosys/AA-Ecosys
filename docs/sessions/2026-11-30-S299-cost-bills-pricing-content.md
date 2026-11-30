@@ -102,7 +102,7 @@ mới sinh sau các merge hôm nay để lượt OC-002 tuần sau (danh sách �
 
 ## Jira
 
-Chờ duyệt — điền sau. Nháp PR-20 kỳ 7 (24–30/11): [jira-drafts.md](../audits/2026-11-30-S299-session/jira-drafts.md).
+Đã đăng sau khi Nghiệp duyệt: PR-20 kỳ 7, comment 10721 (https://adventure-asia.atlassian.net/browse/PR-20?focusedCommentId=10721), 30/11 18:38 ICT. Bản nháp (24–30/11): [jira-drafts.md](../audits/2026-11-30-S299-session/jira-drafts.md).
 
 ## Snapshot cuối phiên
 

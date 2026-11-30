@@ -14,8 +14,8 @@ related: [AA-1197, AA-1181, AA-1189, AA-1195]
 
 # S299 Jira drafts
 
-> **Chưa đăng — chờ tech lead duyệt.** Sau khi duyệt và đăng (Jira REST v2 đứng tên Nghiệp, `tools/jira/post_comment.py`),
-> ghi link comment vào mục "Kết quả đăng" cuối file.
+> **Đã đăng** 30/11/2026 ~18:38 ICT sau khi tech lead duyệt ("ok đăng"): comment 10721 trên PR-20 (Jira REST v2 đứng tên Nghiệp,
+> `tools/jira/post_comment.py`, bản wiki chuyển từ bản .md, mention @thule thật).
 
 ## PR-20 — Báo cáo nền tảng kỳ 7 (24–30/11/2026)
 
@@ -172,4 +172,4 @@ Không đưa vào (cố ý): mã issue nội bộ, tên bảng / hàm, tên agen
 
 ## Kết quả đăng
 
-- PR-20 kỳ 7: chưa đăng (chờ tech lead duyệt).
+- PR-20 kỳ 7: đã đăng, comment 10721 (https://adventure-asia.atlassian.net/browse/PR-20?focusedCommentId=10721), 30/11/2026 18:38 ICT; đọc lại qua API: mention, 5 bảng và danh sách hiển thị đúng.

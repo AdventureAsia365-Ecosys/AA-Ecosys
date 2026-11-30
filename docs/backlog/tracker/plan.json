@@ -2774,8 +2774,8 @@
  "issues": [
   {
    "id": "AA-1197",
-   "title": "[Cost] Monthly AWS bills per account in CIS admin: stored history, CSV and PDF, whole-system monthly statement",
-   "status": "In Progress",
+   "title": "[Cost] Monthly AWS bills per account and a whole-system cost statement in the admin: view, CSV, PDF, closed months frozen",
+   "status": "In Review",
    "priority": "High",
    "project": "data",
    "milestone": "M1b",
@@ -3101,7 +3101,7 @@
   {
    "id": "AA-1189",
    "title": "[Pricing] Per-agency commercial control — AA prices in the Content plan, assortment, hand price versions as agency price, owner self-approval",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
@@ -3113,7 +3113,7 @@
   {
    "id": "AA-1181",
    "title": "[CIS] Content workspace follow-ups: fact-draft refusal for hand-made tours, TripPlanner preview, place picker, impact box, images, supplier prefill",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "M-SUP",
