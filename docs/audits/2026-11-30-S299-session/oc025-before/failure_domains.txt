@@ -1,0 +1,13 @@
+ecsx: started (session output not seen, normal when SSM drops it); checking the heartbeat
+acc1                   enabled=True  access=ok             domain=bedrock:BEDROCK_ACCT_PAYER:aws_only scope=aws_only
+acc2                   enabled=True  access=ok             domain=bedrock:acc2:aws_only  scope=aws_only
+acc2-usw2              enabled=False access=unknown        domain=bedrock:acc2:aws_only  scope=aws_only
+acc3                   enabled=True  access=ok             domain=bedrock:BEDROCK_ACCT_PRIMARY:aws_only scope=aws_only
+anthropic-direct       enabled=True  access=ok             domain=anthropic:anthropic-direct:vendor_direct scope=vendor_direct
+bedrock-guardrails     enabled=False access=unknown        domain=bedrock_guardrails:bedrock-guardrails:aws_only scope=aws_only
+bedrock-llm-org        enabled=False access=unknown        domain=bedrock:bedrock-llm-org:aws_only scope=aws_only
+dataforseo             enabled=True  access=ok             domain=dataforseo:dataforseo:vendor_direct scope=vendor_direct
+geoapify               enabled=True  access=ok             domain=geoapify:geoapify:vendor_direct scope=vendor_direct
+openai-direct          enabled=True  access=ok             domain=openai:openai-direct:vendor_direct scope=vendor_direct
+typesafe               enabled=True  access=ok             domain=typesafe:typesafe:vendor_direct scope=vendor_direct
+ecsx: rc=0 bytes=1292 (output also in /home/nghiep/projects/AA-Ecosys/.tmp-session/ecsx/20261130T001321-284551-conn_domains.out)

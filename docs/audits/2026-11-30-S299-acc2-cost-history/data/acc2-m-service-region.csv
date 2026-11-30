@@ -1,0 +1,291 @@
+period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_qty,usage_unit
+2026-04,Amazon Simple Storage Service,us-east-1,false,0.000080,0.000080,0.000080,16.000000,N/A
+2026-04,AWS Secrets Manager,us-east-1,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,22.000000,N/A
+2026-04,AWS Key Management Service,us-east-1,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,Amazon Simple Notification Service,us-east-1,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,Amazon Simple Queue Service,us-east-1,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,AmazonCloudWatch,us-east-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,Amazon Simple Storage Service,us-east-1,false,0.000025,0.000025,0.000025,5.000000,N/A
+2026-05,AWS Secrets Manager,us-east-1,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-05,AWS Key Management Service,us-east-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,Amazon Simple Notification Service,us-east-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,Amazon Simple Queue Service,us-east-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-06,Amazon Simple Storage Service,us-east-1,false,0.000025,0.000025,0.000025,5.000000,Requests
+2026-06,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,58.000000,Requests
+2026-07,Amazon Elastic Load Balancing,us-west-1,false,28.365219,28.365219,28.365219,1131.565383,N/A
+2026-07,Amazon Relational Database Service,us-west-1,false,16.408761,16.408761,16.408761,605.844902,N/A
+2026-07,Amazon Elastic Container Service,us-west-1,false,16.326028,16.326028,16.326028,866.913641,N/A
+2026-07,Amazon ElastiCache,us-west-1,false,12.958000,12.958000,12.958000,589.000000,N/A
+2026-07,Amazon Virtual Private Cloud,us-west-1,false,8.810261,8.810261,8.810261,1762.052224,N/A
+2026-07,AWS WAF,us-west-1,false,7.378913,7.378913,7.378913,556794.874493,N/A
+2026-07,EC2 - Other,us-west-1,false,3.310668,3.310668,3.310668,52.659556,N/A
+2026-07,AmazonCloudWatch,us-west-1,false,3.035620,3.035620,3.035620,97.966286,N/A
+2026-07,Amazon Elastic Compute Cloud - Compute,us-west-1,false,2.908383,2.908383,2.908383,582.030005,N/A
+2026-07,AWS Secrets Manager,us-west-1,false,2.663829,2.663829,2.663829,1496.640947,N/A
+2026-07,AmazonCloudWatch,global,false,2.225806,2.225806,2.225806,0.791667,N/A
+2026-07,Amazon Bedrock,us-west-1,false,0.474825,0.474825,0.474825,643.456000,N/A
+2026-07,Palmyra X5 (Amazon Bedrock Edition),us-west-1,false,0.367864,0.367864,0.367864,0.155195,N/A
+2026-07,Amazon EC2 Container Registry (ECR),us-west-1,false,0.240337,0.240337,0.240337,2.403374,N/A
+2026-07,Amazon Simple Storage Service,us-west-1,false,0.130192,0.130192,0.130192,32032.227009,N/A
+2026-07,Amazon API Gateway,us-west-1,false,0.070739,0.070739,0.070739,19264.036838,N/A
+2026-07,Amazon Simple Storage Service,us-east-1,false,0.000273,0.000273,0.000273,54.000047,N/A
+2026-07,Amazon Simple Queue Service,us-west-1,false,0.000136,0.000136,0.000136,1986.000000,N/A
+2026-07,Amazon DynamoDB,us-west-1,false,0.000125,0.000125,0.000125,325.000000,N/A
+2026-07,Palmyra X4 (Amazon Bedrock Edition),us-west-1,false,0.000122,0.000122,0.000122,0.000034,N/A
+2026-07,AWS Key Management Service,us-west-1,false,0.000120,0.000120,0.000120,40.000000,N/A
+2026-07,AWS Step Functions,us-west-1,false,0.000056,0.000056,0.000056,0.001054,N/A
+2026-07,AWS Lambda,us-west-1,false,0.000006,0.000006,0.000006,78.257375,N/A
+2026-07,AWS Secrets Manager,ap-southeast-2,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-07,AWS Secrets Manager,us-east-1,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-07,AWS Key Management Service,ap-southeast-2,false,0.000003,0.000003,0.000003,1.000000,N/A
+2026-07,Amazon Elastic File System,us-west-1,false,0.000001,0.000001,0.000001,0.000005,N/A
+2026-07,Cohere Embed 4 Model (Amazon Bedrock Edition),us-west-1,false,0.000001,0.000001,0.000001,0.000006,N/A
+2026-07,AWS Certificate Manager,us-west-1,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,AWS CloudTrail,us-west-1,false,0.000000,0.000000,0.000000,185526.000000,N/A
+2026-07,AWS Glue,ap-southeast-2,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-07,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-07,AWS Glue,us-west-1,false,0.000000,0.000000,0.000000,63.000000,N/A
+2026-07,Amazon Simple Notification Service,ap-southeast-2,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,Amazon Simple Notification Service,us-west-1,false,0.000000,0.000000,0.000000,64.000026,N/A
+2026-07,Amazon Simple Queue Service,ap-southeast-2,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,Amazon Simple Storage Service,global,false,0.000000,0.000000,0.000000,0.293011,N/A
+2026-08,Amazon Elastic Load Balancing,us-west-1,false,37.609373,37.609373,37.609373,1501.141174,N/A
+2026-08,Amazon Elastic Container Service,us-west-1,false,21.538851,21.538851,21.538851,1153.604615,N/A
+2026-08,Amazon Relational Database Service,us-west-1,false,20.822852,20.822852,20.822852,766.190654,N/A
+2026-08,Amazon ElastiCache,us-west-1,false,16.368000,16.368000,16.368000,744.000000,N/A
+2026-08,Amazon Virtual Private Cloud,us-west-1,false,11.170806,11.170806,11.170806,2234.161112,N/A
+2026-08,AWS WAF,us-west-1,false,9.372904,9.372904,9.372904,621511.000000,N/A
+2026-08,AmazonCloudWatch,us-west-1,false,4.600121,4.600121,4.600121,281.400864,N/A
+2026-08,Amazon Bedrock,us-west-1,false,4.521695,4.521695,4.521695,3196.619000,N/A
+2026-08,Amazon Elastic Compute Cloud - Compute,us-west-1,false,3.720912,3.720912,3.720912,744.025708,N/A
+2026-08,AWS Secrets Manager,us-west-1,false,3.612390,3.612390,3.612390,2478.000114,N/A
+2026-08,EC2 - Other,us-west-1,false,3.206879,3.206879,3.206879,62.687920,N/A
+2026-08,AmazonCloudWatch,global,false,2.322581,2.322581,2.322581,1.000000,N/A
+2026-08,Palmyra X5 (Amazon Bedrock Edition),us-west-1,false,0.583239,0.583239,0.583239,0.200126,N/A
+2026-08,Amazon EC2 Container Registry (ECR),us-west-1,false,0.422648,0.422648,0.422648,4.226480,N/A
+2026-08,Amazon Simple Storage Service,us-west-1,false,0.207628,0.207628,0.207628,44472.300958,N/A
+2026-08,Amazon API Gateway,us-west-1,false,0.118429,0.118429,0.118429,31412.094297,N/A
+2026-08,AWS Cost Explorer,us-east-1,false,0.020000,0.020000,0.020000,2.000000,N/A
+2026-08,Amazon Bedrock,us-east-1,false,0.000502,0.000502,0.000502,0.545000,N/A
+2026-08,Amazon Simple Queue Service,us-west-1,false,0.000362,0.000362,0.000362,1410.000000,N/A
+2026-08,Palmyra X5 (Amazon Bedrock Edition),us-east-1,false,0.000263,0.000263,0.000263,0.000258,N/A
+2026-08,Amazon Simple Storage Service,us-east-1,false,0.000259,0.000259,0.000259,51.000054,N/A
+2026-08,Amazon DynamoDB,us-west-1,false,0.000123,0.000123,0.000123,319.000000,N/A
+2026-08,AWS Step Functions,us-west-1,false,0.000038,0.000038,0.000038,0.000691,N/A
+2026-08,AWS Key Management Service,us-west-1,false,0.000027,0.000027,0.000027,10.000000,N/A
+2026-08,CloudWatch Events,us-west-1,false,0.000022,0.000022,0.000022,44.000001,N/A
+2026-08,Amazon Simple Notification Service,us-west-1,false,0.000020,0.000020,0.000020,277.000469,N/A
+2026-08,AWS Secrets Manager,ap-southeast-1,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-08,Amazon Simple Storage Service,ap-southeast-1,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-08,AWS Key Management Service,ap-southeast-1,false,0.000009,0.000009,0.000009,3.000000,N/A
+2026-08,Amazon Elastic File System,us-west-1,false,0.000002,0.000002,0.000002,0.000006,N/A
+2026-08,AWS Lambda,us-west-1,false,0.000001,0.000001,0.000001,10.585125,N/A
+2026-08,Amazon Simple Queue Service,ap-southeast-1,false,0.000001,0.000001,0.000001,3.000000,N/A
+2026-08,AWS CloudTrail,us-west-1,false,0.000000,0.000000,0.000000,336038.000000,N/A
+2026-08,AWS Glue,ap-southeast-1,false,0.000000,0.000000,0.000000,16.000000,N/A
+2026-08,AWS Glue,ap-southeast-2,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-08,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-08,AWS Glue,us-west-1,false,0.000000,0.000000,0.000000,63.000000,N/A
+2026-08,Amazon Simple Notification Service,ap-southeast-1,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-08,Amazon Simple Storage Service,global,false,0.000000,0.000000,0.000000,0.375000,N/A
+2026-08,AmazonCloudWatch,us-east-1,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-09,Amazon Elastic Load Balancing,us-west-1,false,36.412963,36.412963,36.412963,1453.568603,N/A
+2026-09,Amazon Elastic Container Service,us-west-1,false,21.131442,21.131442,21.131442,1142.535415,N/A
+2026-09,Amazon Relational Database Service,us-west-1,false,20.389791,20.389791,20.389791,743.693715,N/A
+2026-09,Amazon ElastiCache,us-west-1,false,15.840000,15.840000,15.840000,720.000000,N/A
+2026-09,Amazon Virtual Private Cloud,us-west-1,false,10.810943,10.810943,10.810943,2162.188614,N/A
+2026-09,AWS WAF,us-west-1,false,9.464633,9.464633,9.464633,774394.000000,N/A
+2026-09,AmazonCloudWatch,us-west-1,false,5.464944,5.464944,5.464944,124.970186,N/A
+2026-09,AWS Secrets Manager,us-west-1,false,4.419498,4.419498,4.419498,4342.994594,N/A
+2026-09,Amazon Elastic Compute Cloud - Compute,us-west-1,false,3.983230,3.983230,3.983230,750.374921,N/A
+2026-09,EC2 - Other,us-west-1,false,3.436277,3.436277,3.436277,83.731630,N/A
+2026-09,AmazonCloudWatch,global,false,2.400000,2.400000,2.400000,1.000000,N/A
+2026-09,Amazon EC2 Container Registry (ECR),us-west-1,false,0.474205,0.474205,0.474205,4.742051,N/A
+2026-09,Amazon API Gateway,us-west-1,false,0.383737,0.383737,0.383737,205644.264426,N/A
+2026-09,Amazon Simple Storage Service,us-west-1,false,0.233191,0.233191,0.233191,48030.540566,N/A
+2026-09,AWS Cost Explorer,us-east-1,false,0.080000,0.080000,0.080000,8.000000,N/A
+2026-09,Cohere Embed 4 Model (Amazon Bedrock Edition),us-west-1,false,0.018432,0.018432,0.018432,0.153599,N/A
+2026-09,AWS Lambda,us-west-1,false,0.014162,0.014162,0.014162,71849.703625,N/A
+2026-09,Amazon Bedrock,us-west-2,false,0.001071,0.001071,0.001071,0.268284,N/A
+2026-09,Amazon Simple Queue Service,us-west-1,false,0.000810,0.000810,0.000810,2565.000000,N/A
+2026-09,Amazon DynamoDB,us-west-1,false,0.000251,0.000251,0.000251,642.000000,N/A
+2026-09,Palmyra X5 (Amazon Bedrock Edition),us-west-1,false,0.000192,0.000192,0.000192,0.000248,N/A
+2026-09,Amazon Simple Storage Service,us-east-1,false,0.000115,0.000115,0.000115,23.000014,N/A
+2026-09,AWS Step Functions,us-west-1,false,0.000068,0.000068,0.000068,0.001263,N/A
+2026-09,CloudWatch Events,us-west-1,false,0.000039,0.000039,0.000039,89.000001,N/A
+2026-09,Amazon Bedrock,us-west-1,false,0.000036,0.000036,0.000036,0.011000,N/A
+2026-09,AWS Key Management Service,us-west-1,false,0.000015,0.000015,0.000015,6.000000,N/A
+2026-09,Amazon Simple Storage Service,ap-southeast-1,false,0.000010,0.000010,0.000010,2.000000,N/A
+2026-09,Amazon Elastic File System,us-west-1,false,0.000002,0.000002,0.000002,0.000006,N/A
+2026-09,AWS CloudTrail,us-west-1,false,0.000000,0.000000,0.000000,382096.000000,N/A
+2026-09,AWS Glue,ap-southeast-1,false,0.000000,0.000000,0.000000,60.000000,N/A
+2026-09,AWS Glue,ap-southeast-2,false,0.000000,0.000000,0.000000,60.000000,N/A
+2026-09,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,59.000000,N/A
+2026-09,AWS Glue,us-west-1,false,0.000000,0.000000,0.000000,60.000000,N/A
+2026-09,Amazon Simple Notification Service,us-west-1,false,0.000000,0.000000,0.000000,183.000000,N/A
+2026-09,Amazon Simple Storage Service,global,false,0.000000,0.000000,0.000000,0.400000,N/A
+2026-10,Amazon Elastic Container Service,us-west-1,false,54.924170,54.924170,54.924170,3374.598240,N/A
+2026-10,Amazon Elastic Load Balancing,us-west-1,false,37.815804,37.815804,37.815804,1530.477731,N/A
+2026-10,Amazon Relational Database Service,us-west-1,false,30.796551,30.796551,30.796551,799.522462,N/A
+2026-10,AmazonCloudWatch,us-west-1,false,17.576717,17.576717,17.576717,19537.901552,N/A
+2026-10,Amazon ElastiCache,us-west-1,false,15.765200,15.765200,15.765200,751.000000,N/A
+2026-10,AWS WAF,us-west-1,false,12.085347,12.085347,12.085347,1152242.467428,N/A
+2026-10,AWS Secrets Manager,us-west-1,false,11.718673,11.718673,11.718673,47926.697957,N/A
+2026-10,Amazon Virtual Private Cloud,us-west-1,false,11.174428,11.174428,11.174428,2234.885560,N/A
+2026-10,EC2 - Other,us-west-1,false,7.370797,7.370797,7.370797,479.082348,N/A
+2026-10,Amazon Elastic Compute Cloud - Compute,us-west-1,false,4.062525,4.062525,4.062525,756.149769,N/A
+2026-10,Amazon API Gateway,us-west-1,false,2.434489,2.434489,2.434489,376792.127552,N/A
+2026-10,AmazonCloudWatch,global,false,2.322581,2.322581,2.322581,1.000000,N/A
+2026-10,Amazon Simple Storage Service,us-west-1,false,1.330398,1.330398,1.330398,308934.842360,N/A
+2026-10,Amazon EC2 Container Registry (ECR),us-west-1,false,1.056738,1.056738,1.056738,10.567382,N/A
+2026-10,AWS Key Management Service,us-west-1,false,0.996914,0.996914,0.996914,7865.973118,N/A
+2026-10,AWS Cost Explorer,us-east-1,false,0.680000,0.680000,0.680000,68.000000,N/A
+2026-10,Amazon Cognito,us-west-1,false,0.558000,0.558000,0.558000,277.286967,N/A
+2026-10,Amazon Bedrock,us-west-1,false,0.370308,0.370308,0.370308,3663.431000,N/A
+2026-10,Amazon CloudFront,us-east-1,false,0.233322,0.233322,0.233322,133741.185558,N/A
+2026-10,Amazon Route 53,global,false,0.219979,0.219979,0.219979,142768.000000,N/A
+2026-10,Cohere Embed 4 Model (Amazon Bedrock Edition),us-west-1,false,0.142586,0.142586,0.142586,1.188220,N/A
+2026-10,Amazon CloudFront,ap-southeast-1,false,0.104066,0.104066,0.104066,50657.367517,N/A
+2026-10,Amazon Simple Email Service,us-west-1,false,0.063081,0.063081,0.063081,475.000456,N/A
+2026-10,Amazon Bedrock,us-west-2,false,0.033670,0.033670,0.033670,10.438000,N/A
+2026-10,Amazon CloudFront,eu-west-1,false,0.025224,0.025224,0.025224,12533.129245,N/A
+2026-10,AWS Lambda,us-west-1,false,0.004369,0.004369,0.004369,27668.197500,N/A
+2026-10,Amazon CloudFront,global,false,0.002453,0.002453,0.002453,24528.000000,N/A
+2026-10,Amazon Simple Queue Service,us-west-1,false,0.000857,0.000857,0.000857,2871.000000,N/A
+2026-10,Amazon DynamoDB,us-west-1,false,0.000734,0.000734,0.000734,1950.000000,N/A
+2026-10,Amazon CloudFront,af-south-1,false,0.000714,0.000714,0.000714,563.000354,N/A
+2026-10,Amazon CloudFront,me-south-1,false,0.000361,0.000361,0.000361,289.000130,N/A
+2026-10,Amazon CloudFront,ap-northeast-1,false,0.000232,0.000232,0.000232,161.000380,N/A
+2026-10,Amazon Simple Storage Service,us-east-1,false,0.000150,0.000150,0.000150,20.000009,N/A
+2026-10,Amazon Simple Storage Service,ap-southeast-2,false,0.000082,0.000082,0.000082,5.000000,N/A
+2026-10,Amazon Simple Notification Service,us-west-1,false,0.000072,0.000072,0.000072,8469.001312,N/A
+2026-10,Amazon Simple Storage Service,us-west-2,false,0.000065,0.000065,0.000065,13.000001,N/A
+2026-10,AWS Key Management Service,us-east-1,false,0.000063,0.000063,0.000063,21.000000,N/A
+2026-10,CloudWatch Events,us-west-1,false,0.000058,0.000058,0.000058,3063.000064,N/A
+2026-10,Amazon Simple Storage Service,ap-southeast-1,false,0.000036,0.000036,0.000036,7.000010,N/A
+2026-10,Amazon CloudFront,ca-central-1,false,0.000031,0.000031,0.000031,34.000024,N/A
+2026-10,AWS Step Functions,us-west-1,false,0.000026,0.000026,0.000026,0.000457,N/A
+2026-10,AWS Secrets Manager,us-east-1,false,0.000010,0.000010,0.000010,2.000000,N/A
+2026-10,AWS Secrets Manager,ap-southeast-1,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-10,AWS Secrets Manager,us-west-2,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-10,Amazon Elastic File System,us-west-1,false,0.000002,0.000002,0.000002,0.000005,N/A
+2026-10,CloudWatch Events,us-east-1,false,0.000001,0.000001,0.000001,0.000063,N/A
+2026-10,AWS Certificate Manager,us-east-1,false,0.000000,0.000000,0.000000,7.000000,N/A
+2026-10,AWS Certificate Manager,us-west-1,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-10,AWS CloudTrail,ap-northeast-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,ap-northeast-2,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,ap-northeast-3,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,ap-south-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,ap-southeast-1,false,0.000000,0.000000,0.000000,225.000000,N/A
+2026-10,AWS CloudTrail,ap-southeast-2,false,0.000000,0.000000,0.000000,154.000000,N/A
+2026-10,AWS CloudTrail,ca-central-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,eu-central-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,eu-north-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,eu-west-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,eu-west-2,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,eu-west-3,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,sa-east-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,AWS CloudTrail,us-east-1,false,0.000000,0.000000,0.000000,57021.000000,N/A
+2026-10,AWS CloudTrail,us-east-2,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-10,AWS CloudTrail,us-west-1,false,0.000000,0.000000,0.000000,1605079.000000,N/A
+2026-10,AWS CloudTrail,us-west-2,false,0.000000,0.000000,0.000000,33.000000,N/A
+2026-10,AWS Glue,ap-southeast-1,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-10,AWS Glue,ap-southeast-2,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-10,AWS Glue,us-east-1,false,0.000000,0.000000,0.000000,63.000000,N/A
+2026-10,AWS Glue,us-west-1,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-10,Amazon GuardDuty,us-west-1,false,0.000000,0.000000,0.000000,110.000013,N/A
+2026-10,Amazon Location Service,us-west-2,false,0.000000,0.000000,0.000000,79.000000,N/A
+2026-10,Amazon Simple Notification Service,us-east-1,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-10,Amazon Simple Notification Service,us-west-2,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Simple Queue Service,us-east-1,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Simple Queue Service,us-west-2,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Simple Storage Service,global,false,0.000000,0.000000,0.000000,0.498656,N/A
+2026-10,AmazonCloudWatch,us-east-1,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-11,Amazon Elastic Container Service,us-west-1,true,67.851246,67.851246,67.851246,5367.366014,N/A
+2026-11,Amazon Relational Database Service,us-west-1,true,40.771367,40.771367,40.771367,794.969605,N/A
+2026-11,Amazon Elastic Load Balancing,us-west-1,true,35.651780,35.651780,35.651780,1472.482847,N/A
+2026-11,AWS WAF,us-west-1,true,23.405896,23.405896,23.405896,3572486.651643,N/A
+2026-11,AWS Secrets Manager,us-west-1,true,20.733513,20.733513,20.733513,75432.891506,N/A
+2026-11,AmazonCloudWatch,us-west-1,true,15.218611,15.218611,15.218611,8143.743606,N/A
+2026-11,Amazon ElastiCache,us-west-1,true,12.056000,12.056000,12.056000,685.000000,N/A
+2026-11,Amazon Virtual Private Cloud,us-west-1,true,10.289290,10.289290,10.289290,2057.858060,N/A
+2026-11,Amazon EC2 Container Registry (ECR),us-west-1,true,4.279689,4.279689,4.279689,45.045584,N/A
+2026-11,AWS Key Management Service,us-west-1,true,4.041308,4.041308,4.041308,22065.979166,N/A
+2026-11,Amazon Elastic Compute Cloud - Compute,us-west-1,true,3.546054,3.546054,3.546054,719.920887,N/A
+2026-11,Amazon API Gateway,us-west-1,true,3.516445,3.516445,3.516445,865330.507131,N/A
+2026-11,Amazon Simple Storage Service,us-west-1,true,3.291529,3.291529,3.291529,706600.069614,N/A
+2026-11,Amazon CloudFront,us-east-1,true,3.192632,3.192632,3.192632,1261229.730100,N/A
+2026-11,EC2 - Other,us-west-1,true,3.191825,3.191825,3.191825,74.445458,N/A
+2026-11,Amazon Registrar,global,true,3.000000,3.000000,3.000000,1.000000,N/A
+2026-11,Amazon Cognito,us-west-1,true,2.007000,2.007000,2.007000,933.000000,N/A
+2026-11,Amazon Bedrock,us-west-1,true,1.279985,1.279985,1.279985,10142.435000,N/A
+2026-11,Amazon Route 53,global,true,1.048747,1.048747,1.048747,314261.000000,N/A
+2026-11,AWS Cost Explorer,us-east-1,true,0.600000,0.600000,0.600000,60.000000,N/A
+2026-11,Amazon Location Service,us-west-2,true,0.324000,0.324000,0.324000,81.000000,N/A
+2026-11,Amazon Simple Email Service,us-west-1,true,0.171526,0.171526,0.171526,1291.001400,N/A
+2026-11,Amazon CloudFront,ap-southeast-1,true,0.170672,0.170672,0.170672,156632.821544,N/A
+2026-11,Cohere Embed 4 Model (Amazon Bedrock Edition),us-west-1,true,0.051735,0.051735,0.051735,0.431127,N/A
+2026-11,Amazon CloudFront,global,true,0.044754,0.044754,0.044754,520269.000000,N/A
+2026-11,AWS Lambda,us-west-1,true,0.022616,0.022616,0.022616,170929.570132,N/A
+2026-11,AWS WAF,global,true,0.021895,0.021895,0.021895,9.010945,N/A
+2026-11,Amazon CloudFront,ca-central-1,true,0.018382,0.018382,0.018382,7864.123788,N/A
+2026-11,Amazon CloudFront,eu-west-1,true,0.017658,0.017658,0.017658,14277.082679,N/A
+2026-11,CloudWatch Events,us-west-1,true,0.001103,0.001103,0.001103,6664.001361,N/A
+2026-11,Amazon Simple Storage Service,us-west-2,true,0.000730,0.000730,0.000730,146.000012,N/A
+2026-11,Amazon Simple Queue Service,us-west-1,true,0.000513,0.000513,0.000513,2118.000001,N/A
+2026-11,Amazon Simple Storage Service,us-east-1,true,0.000126,0.000126,0.000126,36.000011,N/A
+2026-11,Amazon Simple Notification Service,us-west-1,true,0.000121,0.000121,0.000121,17774.001805,N/A
+2026-11,AWS Key Management Service,us-east-1,true,0.000108,0.000108,0.000108,36.000000,N/A
+2026-11,Amazon CloudFront,ap-northeast-1,true,0.000104,0.000104,0.000104,90.000075,N/A
+2026-11,Amazon Simple Storage Service,ap-southeast-1,true,0.000075,0.000075,0.000075,4.000000,N/A
+2026-11,CloudWatch Events,us-east-1,true,0.000028,0.000028,0.000028,0.001388,N/A
+2026-11,AWS Secrets Manager,us-east-1,true,0.000020,0.000020,0.000020,4.000000,N/A
+2026-11,Amazon Simple Storage Service,ap-southeast-2,true,0.000017,0.000017,0.000017,3.000000,N/A
+2026-11,Amazon CloudFront,af-south-1,true,0.000016,0.000016,0.000016,286.000130,N/A
+2026-11,Amazon CloudFront,me-south-1,true,0.000006,0.000006,0.000006,2.000031,N/A
+2026-11,AWS Key Management Service,ap-southeast-1,true,0.000003,0.000003,0.000003,1.000000,N/A
+2026-11,AWS Key Management Service,us-east-2,true,0.000003,0.000003,0.000003,1.000000,N/A
+2026-11,AWS Key Management Service,us-west-2,true,0.000003,0.000003,0.000003,1.000000,N/A
+2026-11,Amazon CloudFront,ap-south-1,true,0.000003,0.000003,0.000003,2.000002,N/A
+2026-11,Amazon Simple Queue Service,us-east-1,true,0.000003,0.000003,0.000003,7.000000,N/A
+2026-11,AWS Certificate Manager,us-east-1,true,0.000000,0.000000,0.000000,3.000000,N/A
+2026-11,AWS Certificate Manager,us-west-1,true,0.000000,0.000000,0.000000,2.000000,N/A
+2026-11,AWS CloudTrail,ap-northeast-1,true,0.000000,0.000000,0.000000,12.000000,N/A
+2026-11,AWS CloudTrail,ap-northeast-2,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,ap-northeast-3,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,ap-south-1,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,ap-southeast-1,true,0.000000,0.000000,0.000000,1312.000000,N/A
+2026-11,AWS CloudTrail,ap-southeast-2,true,0.000000,0.000000,0.000000,1340.000000,N/A
+2026-11,AWS CloudTrail,ca-central-1,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,eu-central-1,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,eu-north-1,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,eu-west-1,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,eu-west-2,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,eu-west-3,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,sa-east-1,true,0.000000,0.000000,0.000000,11.000000,N/A
+2026-11,AWS CloudTrail,us-east-1,true,0.000000,0.000000,0.000000,334253.000000,N/A
+2026-11,AWS CloudTrail,us-east-2,true,0.000000,0.000000,0.000000,1878.000000,N/A
+2026-11,AWS CloudTrail,us-west-1,true,0.000000,0.000000,0.000000,2242373.000000,N/A
+2026-11,AWS CloudTrail,us-west-2,true,0.000000,0.000000,0.000000,2773.000000,N/A
+2026-11,AWS Glue,ap-southeast-1,true,0.000000,0.000000,0.000000,57.000000,N/A
+2026-11,AWS Glue,ap-southeast-2,true,0.000000,0.000000,0.000000,57.000000,N/A
+2026-11,AWS Glue,us-east-1,true,0.000000,0.000000,0.000000,65.000000,N/A
+2026-11,AWS Glue,us-west-1,true,0.000000,0.000000,0.000000,67.000000,N/A
+2026-11,AWS Security Hub,global,true,0.000000,0.000000,0.000000,2208.000000,N/A
+2026-11,AWS Security Hub,us-west-1,true,0.000000,0.000000,0.000000,10857.000000,N/A
+2026-11,AWS Service Catalog,us-east-1,true,0.000000,0.000000,0.000000,3.000000,N/A
+2026-11,AWS Service Catalog,us-west-1,true,0.000000,0.000000,0.000000,4.000000,N/A
+2026-11,AWS Step Functions,us-east-1,true,0.000000,0.000000,0.000000,0.000004,N/A
+2026-11,AWS Step Functions,us-west-1,true,0.000000,0.000000,0.000000,0.000005,N/A
+2026-11,Amazon Glacier,us-east-1,true,0.000000,0.000000,0.000000,0.000000,N/A
+2026-11,Amazon Glacier,us-west-1,true,0.000000,0.000000,0.000000,0.000000,N/A
+2026-11,Amazon Inspector,us-west-1,true,0.000000,0.000000,0.000000,6.806854,N/A
+2026-11,Amazon Macie,us-west-1,true,0.000000,0.000000,0.000000,324273.717861,N/A
+2026-11,Amazon Simple Notification Service,us-east-1,true,0.000000,0.000000,0.000000,12.000000,N/A
+2026-11,Amazon Simple Notification Service,us-east-2,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Notification Service,us-west-2,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Storage Service,global,true,0.000000,0.000000,0.000000,0.668056,N/A
+2026-11,AmazonCloudWatch,global,true,0.000000,0.000000,0.000000,0.012500,N/A
+2026-11,AmazonCloudWatch,us-east-1,true,0.000000,0.000000,0.000000,2.000000,N/A

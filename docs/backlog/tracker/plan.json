@@ -1,8 +1,8 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "synced_at": "2026-11-29T11:00Z",
- "session": "S298",
- "next_session": "S299",
+ "session": "S299",
+ "next_session": "S300",
  "source": "Linear (27/11/2026, đọc trực tiếp, S295) + .tmp-session/S295/ops/plan.md + quyết định tech lead S295 (39/39, trang Tư vấn S295) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -648,7 +648,7 @@
      "done": true
     },
     {
-     "text": "Kiểm soát theo đại lý: AA prices trong gói Content, assortment, version giá tay = giá đại lý provisional, owner tự duyệt có cờ (AA-1189; D1–D4, D6)",
+     "text": "Kiểm soát theo đại lý: AA prices trong gói Content, assortment, version giá tay = giá đại lý provisional, owner tự duyệt có cờ (AA-1189; D1–D4, D6) — S299: D1–D4, D6 live; còn chứng minh live báo giá giá tay + owner tự duyệt + D2 chặn một nước",
      "done": false
     },
     {
@@ -671,14 +671,14 @@
  ],
  "checks": [
   {
-   "due": "30/11",
-   "issue": "AA-1004",
-   "text": "S295: kéo lại Cost Explorer acc2 1–30/11 càng muộn càng tốt (ghi là ước tính); số cuối tháng 11 lấy từ hoá đơn reseller (sau 01/12 acc2 không xem được lịch sử cũ); S298: thêm baseline Cohere (Marketplace) để so ngày 02/12"
+   "due": "01/12",
+   "issue": "AA-1197",
+   "text": "S299: khi có đủ 30/11 UTC: làm mới Monthly bills, cập nhật báo cáo chi phí acc2 (29–30/11) — OC-032"
   },
   {
-   "due": "30/11",
-   "issue": "",
-   "text": "W49: merge 4 PR release-please (CIS 0.22.0, Booking 0.18.0, Partner 0.15.0, TripPlanner 0.18.0), C4.3 W49, xác nhận go-live gate chạy lịch lần đầu"
+   "due": "02/12",
+   "issue": "AA-1197",
+   "text": "S299: trước khi accept chuyển org: làm mới bill tài khoản hạ tầng lần cuối (runbook bước 1.8), ghi tháng 11 là số đã lưu — OC-033"
   },
   {
    "due": "02/12",
@@ -979,8 +979,23 @@
  "waiting": [
   {
    "who": "Tech lead",
-   "issue": "AA-1187",
-   "text": "S298: kiểm UI Booking của 2 gói nhập (gói NCC + gói tour theo nước) bằng phiên staff → agent đóng AA-1187"
+   "issue": "",
+   "text": "S299: duyệt nháp Jira PR-20 kỳ 7 (docs/audits/2026-11-30-S299-session/jira-drafts.md) → agent đăng"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1197",
+   "text": "S299: Close month tháng 10 trên CIS › AI & spend › Monthly bills để thử niêm phong PDF"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "",
+   "text": "S299: duyệt lượt chạy thật đầu tiên (DM-7.5) của retention_ops_sample, ops_event, ops_external_check (đang dry run, chỉ đếm)"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1004",
+   "text": "S299: 02/12 invite + accept đưa acc2 vào org công ty; agent làm mới bill trước (OC-033) rồi chạy checklist ngày chuyển"
   },
   {
    "who": "Tech lead",
@@ -1219,6 +1234,27 @@
   }
  ],
  "log": [
+  {
+   "session": "S299",
+   "date": "30/11/2026",
+   "closed": [
+    "AA-1195"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1197"
+   ],
+   "reopened": [],
+   "notes": [
+    "Đóng AA-1195: traffic liên AZ tháng 10 (7,44 USD 14–31/10) do task Fargate gọi S3 qua NAT ở AZ khác; S3 gateway endpoint (Infra #579) từ 01/11 → ~0,04 USD/ngày; không bật flow log, không ghim task.",
+    "OC-023: lịch sử Cost Explorer acc2 T7–T11 (18 view, panel 6 analyst + 6 verifier, ~0,36 USD) — docs/audits/2026-11-30-S299-acc2-cost-history; tháng 10 = 213,87, tháng 11 tới 29/11 = 259,82 USD (ước tính).",
+    "AA-1197 tạo + làm trong ngày: Monthly bills 4 tài khoản (CIS 502, backfill T7–T11), role chỉ-đọc chi phí acc1 + acc4 (Infra #1079, ADR 0001a Note S299), PDF + bảng chi phí toàn hệ thống (CIS 503, #1746), budget/credit (CIS 506), retention ops (CIS 507); còn: tech lead đóng tháng 10 thử niêm phong.",
+    "AA-1181: lát a–g live — (g)(c) CIS 501, (e) impact box, (f) ảnh CIS 505, (d) facts draft, (b) preview TripPlanner (CIS #1753, CIS 508, TripPlanner #314; cổng live đạt). AA-1189: D1, D2 (bk-079, Booking #357, Partner #424), D3+D4 (bk-078), D6 (crm-091/092) live; còn chứng minh live báo giá giá tay + owner tự duyệt + D2 chặn một nước.",
+    "Ops: OC-001 C4.3 W49, OC-002 release 4 app, OC-025 trước, OC-071, OC-072 (savepoint 0/phút), OC-082 (/admin → My work, CIS #1736). TripPlanner #312 đọc trang tour nhanh hơn; CIS #1745 Jev spend + retention_ops_sample (CIS 504).",
+    "Jira PR-20 kỳ 7: nháp, chờ tech lead duyệt.",
+    "Snapshot cuối: ECS 8/8 COMPLETED (CIS dev-4a7cdc82, Booking 47b3e542, CRM f24c0ce0, TripPlanner web 3cb99ccc), ready CIS 508 / bk-079 / crm-092; job 0 / 0 / 2 định kỳ."
+   ]
+  },
   {
    "session": "S298",
    "date": "29/11/2026",
@@ -2737,6 +2773,18 @@
  ],
  "issues": [
   {
+   "id": "AA-1197",
+   "title": "[Cost] Monthly AWS bills per account and a whole-system cost statement in the admin: view, CSV, PDF, closed months frozen",
+   "status": "In Review",
+   "priority": "High",
+   "project": "data",
+   "milestone": "M1b",
+   "session": "S300",
+   "size": "M",
+   "next": "FinOps · S299: lát 1 bill + Monthly bills (CIS 502, backfill T7–T11 4 tài khoản), lát 2 role chỉ-đọc chi phí acc1/acc4 (Infra #1079), lát 3 PDF + bảng chi phí toàn hệ thống (CIS 503), budget/credit (CIS 506) live; còn: tech lead đóng tháng 10 để thử niêm phong PDF; 01/12 + 02/12 làm mới bill (OC-032/033)",
+   "needs": "Tech lead: Close month tháng 10 trên Monthly bills"
+  },
+  {
    "id": "AA-1111",
    "title": "[Security] Pre-pilot identity hardening: workforce admin MFA, access review, account guards, ZAP baseline",
    "status": "In Review",
@@ -2888,9 +2936,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "M5",
-   "session": "S299",
+   "session": "S300",
    "size": "L",
-   "next": "Prod · S298: acc4 đã chấp nhận Billing Transfer (tính tiền từ 01/12 00:00 UTC); audit chỉ đọc: hệ thống đang chạy không phụ thuộc org reseller; tag chi phí bật ở acc4, alternate contacts acc2; checklist ngày chuyển (Infra #1069). 30/11 Cost Explorer tháng 11 + baseline Cohere; 02/12 reseller chuyển acc2 vào org acc4 → chạy checklist ngày chuyển; ≥03/12 gỡ role reseller, AI opt-out, analyzer ORGANIZATION, budget + anomaly ở acc4",
+   "next": "Prod · S298: acc4 đã chấp nhận Billing Transfer (tính tiền từ 01/12 00:00 UTC); audit chỉ đọc: hệ thống đang chạy không phụ thuộc org reseller; tag chi phí bật ở acc4, alternate contacts acc2; checklist ngày chuyển (Infra #1069). S299: lịch sử Cost Explorer acc2 T7–T11 đã lưu (docs/audits/2026-11-30-S299-acc2-cost-history), bill 4 tài khoản lưu trong CIS (AA-1197); 02/12 làm mới bill trước khi accept (OC-033); 02/12 reseller chuyển acc2 vào org acc4 → chạy checklist ngày chuyển; ≥03/12 gỡ role reseller, AI opt-out, analyzer ORGANIZATION, budget + anomaly ở acc4",
    "needs": "Tech lead: gửi 5 câu hỏi Zalo cho TrueIDC, kiểm console (Seller of Record acc2 = acc4, e-mail acc4 đã xác minh), có mặt ngày 02/12; e-mail root acc1 sang hộp thư công ty",
    "due": "2026-12-02"
   },
@@ -3053,25 +3101,25 @@
   {
    "id": "AA-1189",
    "title": "[Pricing] Per-agency commercial control — AA prices in the Content plan, assortment, hand price versions as agency price, owner self-approval",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S299",
+   "session": "S300",
    "size": "L",
-   "next": "Giá · S299–S300: AA prices trong gói Content (D1), assortment allow/deny + maker-checker (D2, sửa ADR 0019 b15), version giá tay = giá đại lý provisional (D3), owner tự duyệt có cờ (D4), ép crm.core khi gói hết hạn (D6, review độc lập)",
-   "needs": "Review độc lập (auth + migration)"
+   "next": "Giá · S299: D1, D2 (assortment: root #1085, CIS #1752, Infra #1091, bk-079, Booking #356/#357, Partner #424), D3+D4 (bk-078), D6 (crm-091/092) live; còn chứng minh live: báo giá giá tay ghim phiên bản, một lần owner tự duyệt (Dev chưa có dữ liệu), D2 chặn một nước với đại lý thử",
+   "needs": ""
   },
   {
    "id": "AA-1181",
    "title": "[CIS] Content workspace follow-ups: fact-draft refusal for hand-made tours, TripPlanner preview, place picker, impact box, images, supplier prefill",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "M-SUP",
-   "session": "S299",
+   "session": "S300",
    "size": "M",
-   "next": "Content · lát (a) live 27/11 (CIS #1713); S299: (g) prefill NCC từ Booking + (c) place picker trước (giúp nhập liệu), rồi (b) preview TripPlanner, (d) facts draft, (e) impact box, (f) ảnh — hoặc tách có lý do",
+   "next": "Content · S299: lát a–g live — (g)(c) CIS 501, (e) impact box, (f) ảnh CIS 505, (d) facts draft, (b) preview TripPlanner (CIS #1753 CIS 508 + TripPlanner #314; token giả 404, noindex, no-store); còn: bằng chứng live (d) cần tour tay đã công bố, credit ảnh (f) trống",
    "needs": ""
   },
   {
@@ -3156,18 +3204,6 @@
    "session": "05/2027",
    "size": "M",
    "next": "Ops · trigger 05/2027; RDS prod mới cân nhắc Postgres major > 15",
-   "needs": ""
-  },
-  {
-   "id": "AA-1195",
-   "title": "[Cost] Find the inter-AZ traffic source (~12–13 USD/month) and keep server-to-server calls in-zone",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "data",
-   "milestone": "M-PILOT",
-   "session": "S299",
-   "size": "S",
-   "next": "WA · S299: tìm nguồn traffic liên AZ (CE usage type, flow log ACCEPT 24 h nếu cần, gật riêng), ghim task cùng AZ RDS (COST08)",
    "needs": ""
   }
  ]
