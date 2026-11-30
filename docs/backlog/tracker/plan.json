@@ -648,7 +648,7 @@
      "done": true
     },
     {
-     "text": "Kiểm soát theo đại lý: AA prices trong gói Content, assortment, version giá tay = giá đại lý provisional, owner tự duyệt có cờ (AA-1189; D1–D4, D6)",
+     "text": "Kiểm soát theo đại lý: AA prices trong gói Content, assortment, version giá tay = giá đại lý provisional, owner tự duyệt có cờ (AA-1189; D1–D4, D6) — S299: D1–D4, D6 live; còn chứng minh live báo giá giá tay + owner tự duyệt + D2 chặn một nước",
      "done": false
     },
     {
@@ -1249,9 +1249,10 @@
     "Đóng AA-1195: traffic liên AZ tháng 10 (7,44 USD 14–31/10) do task Fargate gọi S3 qua NAT ở AZ khác; S3 gateway endpoint (Infra #579) từ 01/11 → ~0,04 USD/ngày; không bật flow log, không ghim task.",
     "OC-023: lịch sử Cost Explorer acc2 T7–T11 (18 view, panel 6 analyst + 6 verifier, ~0,36 USD) — docs/audits/2026-11-30-S299-acc2-cost-history; tháng 10 = 213,87, tháng 11 tới 29/11 = 259,82 USD (ước tính).",
     "AA-1197 tạo + làm trong ngày: Monthly bills 4 tài khoản (CIS 502, backfill T7–T11), role chỉ-đọc chi phí acc1 + acc4 (Infra #1079, ADR 0001a Note S299), PDF + bảng chi phí toàn hệ thống (CIS 503, #1746), budget/credit (CIS 506), retention ops (CIS 507); còn: tech lead đóng tháng 10 thử niêm phong.",
-    "AA-1181: (g)(c) CIS 501, (e) impact box, (f) ảnh CIS 505, (d) facts draft live; còn (b) preview TripPlanner. AA-1189: D1, D3+D4 (bk-078), D6 (crm-091/092) live; D2 (CIS #1752, bk-079, Booking #357, Partner #424) đang ship lúc chốt.",
+    "AA-1181: lát a–g live — (g)(c) CIS 501, (e) impact box, (f) ảnh CIS 505, (d) facts draft, (b) preview TripPlanner (CIS #1753, CIS 508, TripPlanner #314; cổng live đạt). AA-1189: D1, D2 (bk-079, Booking #357, Partner #424), D3+D4 (bk-078), D6 (crm-091/092) live; còn chứng minh live báo giá giá tay + owner tự duyệt + D2 chặn một nước.",
     "Ops: OC-001 C4.3 W49, OC-002 release 4 app, OC-025 trước, OC-071, OC-072 (savepoint 0/phút), OC-082 (/admin → My work, CIS #1736). TripPlanner #312 đọc trang tour nhanh hơn; CIS #1745 Jev spend + retention_ops_sample (CIS 504).",
-    "Jira PR-20 kỳ 7: nháp, chờ tech lead duyệt."
+    "Jira PR-20 kỳ 7: nháp, chờ tech lead duyệt.",
+    "Snapshot cuối: ECS 8/8 COMPLETED (CIS dev-4a7cdc82, Booking 47b3e542, CRM f24c0ce0, TripPlanner web 3cb99ccc), ready CIS 508 / bk-079 / crm-092; job 0 / 0 / 2 định kỳ."
    ]
   },
   {
@@ -3106,7 +3107,7 @@
    "milestone": "M-PRICE",
    "session": "S300",
    "size": "L",
-   "next": "Giá · S299: D1 (Partner #418/#420), D3+D4 (bk-078, Booking #352/#353/#355), D6 (crm-091/092, Partner #421–#423) live; D2 assortment: CIS #1752, bk-079 (Booking #356) đã áp, Booking #357 rồi Partner #424 đang ship lúc chốt; còn kiểm live D2",
+   "next": "Giá · S299: D1, D2 (assortment: root #1085, CIS #1752, Infra #1091, bk-079, Booking #356/#357, Partner #424), D3+D4 (bk-078), D6 (crm-091/092) live; còn chứng minh live: báo giá giá tay ghim phiên bản, một lần owner tự duyệt (Dev chưa có dữ liệu), D2 chặn một nước với đại lý thử",
    "needs": ""
   },
   {
@@ -3118,7 +3119,7 @@
    "milestone": "M-SUP",
    "session": "S300",
    "size": "M",
-   "next": "Content · S299: (g) prefill NCC + (c) place picker (CIS #1737, CIS 501), (e) impact box (#1742), (f) ảnh (#1748, CIS 505), (d) facts draft tour live (#1751) đã live; còn (b) preview TripPlanner: CIS #1753 + TripPlanner #314 đã mở (contract catalog.tour.preview.v1 planned) → merge, deploy, kiểm live",
+   "next": "Content · S299: lát a–g live — (g)(c) CIS 501, (e) impact box, (f) ảnh CIS 505, (d) facts draft, (b) preview TripPlanner (CIS #1753 CIS 508 + TripPlanner #314; token giả 404, noindex, no-store); còn: bằng chứng live (d) cần tour tay đã công bố, credit ảnh (f) trống",
    "needs": ""
   },
   {
