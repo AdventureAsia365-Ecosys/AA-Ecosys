@@ -717,3 +717,20 @@ integrations:
     features: [BK-F009, CIS-F053]
     owner: tech_lead
     status: live
+  - id: INT-087
+    name: Booking per-agency AA assortment for the CIS Content studio
+    producer: booking
+    consumers: [cis]
+    kind: db_view
+    contracts:
+      - {file: booking.assortment.v1.md, version: "1"}
+    auth: USAGE and SELECT on booking.v_tenant_assortment_v1 for the cis_app role (Booking bk-079)
+    conditions:
+      note: Rule rows only (tenant, mode, scope, country or tour, allow or deny, approved time); no price, no partner contact. Missing view or grant means no restriction, with the ops check booking_assortment_unavailable once bk-079 is registered.
+    cadence: Read per request (studio pool, In my catalog, and every new-work refusal)
+    failure: Fail-soft (every tour offered) with an admin alert; Booking still refuses the sale
+    kill_switch: Revoke the view grant in a Booking migration
+    personal_data: false
+    features: [BK-F008, CIS-F041]
+    owner: tech_lead
+    status: live
