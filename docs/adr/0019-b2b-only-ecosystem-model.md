@@ -402,6 +402,35 @@ the row stays as the S265 record.
   agency lines; attachments and due dates on a line; the client invoice groups "Tour (Adventure Asia)" and "Services
   provided by <agency>" with a disclaimer, visa fees and insurance always on their own lines.
 
+**Amendment (S299, 30/11/2026, S295 pricing decision D2, approved S295; AA-1189 slice D2): b15 is extended with a
+per-agency assortment.** Adventure Asia chooses which tours each agency sees and sells. b15's price model (one net per
+tour per season, tier discounts, RRP) is unchanged; the row stays as the S265 record.
+
+- **Default every tour.** Per agency, AA may allow or deny a **country** (the tour's catalogue country, ISO-2) or a
+  **tour**, and may switch the agency to an **allow-list** (only allowed countries and tours). Order: a tour rule beats
+  a country rule, a country rule beats the mode. No rule means every tour, as before. A tour whose catalogue country
+  is unknown is not offered while any country is denied (fail closed).
+- **One owner, one rule.** The assortment is AA-Booking data with the agency's other commercial terms (tier, rate cards,
+  tariff): `booking.partner_assortment_rules` (bk-079, append-only). Each change needs a second person through the
+  partner price maker-checker (`booking.partner_price_approvals`); the business owner may approve her own change while
+  the D4 switches are on, flagged for the monthly review (as for tier discounts and rate cards). Every change is audited.
+- **Enforced on every surface an agency sees.** Booking: the products list, the agency tariff (and the staff copy of
+  it), price parity, departures, quotes, holds and confirms (409 `not_offered`), contract booking.b2b.v1 1.13 with
+  `GET /assortment`. CIS: the Content studio pool, "In my catalog" and adding a tour (409 `tour_not_offered`) read the
+  same rules from the contract view `booking.v_tenant_assortment_v1` (contract
+  [`booking.assortment.v1`](../contracts/booking.assortment.v1.md), SELECT to `cis_app`). AA-Partner: the CRM's
+  catalogue search filters its platform cache with `GET /assortment`; its product look-up, AA prices page, quotes and
+  holds already go through Booking. No app writes another app's rows. The B2B desk (AA's own sale on the agency's
+  behalf) may book outside the assortment; the booking is flagged `off_assortment` in the audit log. CIS also refuses
+  new work on such a tour (retry, writing, angles, publishing) and alerts when it cannot read the view after bk-079.
+- **Staff surface.** Booking admin, Pricing → Agency tiers → the agency's **Commercial** panel: tier, rate cards, the
+  assortment rules with Approve, and a preview of what the agency sees (offered N of M catalogue tours, the tours left
+  out and why, its tariff rows). CIS Tenant 360 › Billing links to it ("Commercial terms").
+- **Not covered (later):** a product-type scope, dated rules (a rule is in force from its approval), the AA add-ons
+  list (`GET /add-ons` stays unfiltered; supply lines `rt:` / `sv:` stay quotable on their own), the agency's own
+  versions already written in the Content studio (kept, hidden from "In my catalog") and an agency's TripPlanner site
+  (`catalog.v_tenant_tour_v1`).
+
 **Amendment (S288, 23/11/2026, tech lead decision Q6 of S285; AA-1157): d5 also covers "view as a lower staff role".**
 d5 stays for the tenant view; this adds a second, staff-internal kind with the same guarantees.
 
