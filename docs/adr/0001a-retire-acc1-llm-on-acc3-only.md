@@ -202,6 +202,8 @@ Note S278 by one role; everything else in Notes S278, S279 and S285 stands.
 - **The management account.** Its matching read-only Cost Explorer role (pro forma cost under the Billing Transfer,
   for the AA organization that acc2 joins on 02/12/2026) is governed by [ADR 0018](0018-lean-aws-account-model.md), not
   by this note.
+- **Privacy.** The invoice PDFs of acc1 carry the account holder's billing name and address and also cover acc1's own
+  usage outside the ecosystem. The CIS bill pages that show or download them are limited to the administrator role.
 - **Cost.** 0 USD for the role (IAM is free). Each Cost Explorer request costs 0.01 USD, about 0.30 USD a month for
   the bill job.
 - **Reversal.** Remove `cost_explorer_reader.tf` from `accounts/acc1-bedrock` and the acc1 statement of the acc2
