@@ -1,0 +1,23 @@
+period,account,service,estimated,unblended_usd,net_unblended_usd
+2026-10,acc1,Claude Haiku 4.5 (Amazon Bedrock Edition),false,0.592394,0.592394
+2026-10,acc1,Claude Opus 4.5 (Amazon Bedrock Edition),false,0.000300,0.000300
+2026-10,acc1,Claude Sonnet 4.6 (Amazon Bedrock Edition),false,0.097640,0.097640
+2026-10,acc1,Tax,false,0.070000,0.070000
+2026-11,acc3,Claude Haiku 4.5 (Amazon Bedrock Edition),true,0.001860,0.001860
+2026-11,acc3,Claude Sonnet 4.6 (Amazon Bedrock Edition),true,0.153318,0.153318
+2026-11,acc3,Cohere Embed 4 Model (Amazon Bedrock Edition),true,0.000007,0.000007
+2026-11,acc3,Tax,true,0.020000,0.020000
+2026-11,acc1,Claude Haiku 4.5 (Amazon Bedrock Edition),true,0.001014,0.001014
+2026-11,acc1,Claude Haiku 5.5 (Amazon Bedrock Edition),true,0.004735,0.004735
+2026-11,acc1,Claude Opus 4.6 (Amazon Bedrock Edition),true,0.000620,0.000620
+2026-11,acc1,Claude Opus 5.5 (Amazon Bedrock Edition),true,0.015592,0.015592
+2026-11,acc1,Claude Sonnet 4.6 (Amazon Bedrock Edition),true,0.002802,0.002802
+2026-11,acc1,Claude Sonnet 5 (Amazon Bedrock Edition),true,0.002214,0.002214
+2026-11,acc1,Claude Sonnet 5.5 (Amazon Bedrock Edition),true,0.007796,0.007796
+2026-11,acc1,OpenAI GPT-5.6 Luna (Amazon Bedrock Edition),true,0.101222,0.101222
+2026-11,acc1,OpenAI GPT-6 Astra (Amazon Bedrock Edition),true,0.010780,0.010780
+2026-11,acc1,OpenAI GPT-6 Luna (Amazon Bedrock Edition),true,0.155481,0.155481
+2026-11,acc1,OpenAI GPT-6 Sol (Amazon Bedrock Edition),true,0.000394,0.000394
+2026-11,acc1,OpenAI GPT-6.1 Sol (Amazon Bedrock Edition),true,0.000284,0.000284
+2026-11,acc1,OpenAI GPT-6.1 Terra (Amazon Bedrock Edition),true,0.000142,0.000142
+2026-11,acc1,Tax,true,0.030000,0.030000

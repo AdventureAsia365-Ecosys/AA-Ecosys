@@ -14,7 +14,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-NOV_DAYS = 29  # data through 2026-11-29 (END exclusive 2026-11-30)
+NOV_DAYS = 30  # data through 2026-11-30 since S300 (30/11 partial: read 30/11 23:41 UTC); S299 had 29
 DAYS = {"2026-07": 31, "2026-08": 31, "2026-09": 30, "2026-10": 31, "2026-11": NOV_DAYS}
 
 

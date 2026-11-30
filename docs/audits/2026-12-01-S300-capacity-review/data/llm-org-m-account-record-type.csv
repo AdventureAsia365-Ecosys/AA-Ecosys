@@ -1,0 +1,10 @@
+period,account,record_type,estimated,unblended_usd,net_unblended_usd
+2026-10,acc1,Credit,false,-0.606838,-0.606838
+2026-10,acc1,Tax,false,0.070000,0.070000
+2026-10,acc1,Usage,false,1.297171,1.297171
+2026-11,acc3,Credit,true,-0.170084,-0.170084
+2026-11,acc3,Tax,true,0.020000,0.020000
+2026-11,acc3,Usage,true,0.325269,0.325269
+2026-11,acc1,Credit,true,-0.110577,-0.110577
+2026-11,acc1,Tax,true,0.030000,0.030000
+2026-11,acc1,Usage,true,0.413653,0.413653

@@ -129,37 +129,37 @@ period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_q
 2026-10,AWS Glue,On Demand Instances,false,0.000000,0.000000,0.000000,249.000000,N/A
 2026-10,Amazon GuardDuty,On Demand Instances,false,0.000000,0.000000,0.000000,110.000013,N/A
 2026-10,Amazon Location Service,On Demand Instances,false,0.000000,0.000000,0.000000,79.000000,N/A
-2026-11,Amazon Elastic Container Service,On Demand Instances,true,57.845028,57.845028,57.845028,3191.169777,N/A
-2026-11,Amazon Relational Database Service,On Demand Instances,true,40.771367,40.771367,40.771367,794.969605,N/A
-2026-11,Amazon Elastic Load Balancing,On Demand Instances,true,35.651780,35.651780,35.651780,1472.482847,N/A
-2026-11,AWS WAF,On Demand Instances,true,23.427791,23.427791,23.427791,3572495.662588,N/A
-2026-11,AWS Secrets Manager,On Demand Instances,true,20.733533,20.733533,20.733533,75436.891506,N/A
-2026-11,AmazonCloudWatch,On Demand Instances,true,15.218611,15.218611,15.218611,8145.756106,N/A
-2026-11,Amazon ElastiCache,On Demand Instances,true,12.056000,12.056000,12.056000,685.000000,N/A
-2026-11,Amazon Virtual Private Cloud,On Demand Instances,true,10.289290,10.289290,10.289290,2057.858060,N/A
-2026-11,Amazon Elastic Container Service,Spot Instances,true,10.006218,10.006218,10.006218,2176.196236,N/A
-2026-11,Amazon EC2 Container Registry (ECR),On Demand Instances,true,4.279689,4.279689,4.279689,45.045584,N/A
-2026-11,AWS Key Management Service,On Demand Instances,true,4.041425,4.041425,4.041425,22104.979166,N/A
-2026-11,Amazon Elastic Compute Cloud - Compute,On Demand Instances,true,3.546054,3.546054,3.546054,719.920887,N/A
-2026-11,Amazon API Gateway,On Demand Instances,true,3.516445,3.516445,3.516445,865330.507131,N/A
-2026-11,Amazon CloudFront,On Demand Instances,true,3.444227,3.444227,3.444227,1960652.758349,N/A
-2026-11,Amazon Simple Storage Service,On Demand Instances,true,3.292477,3.292477,3.292477,706789.737693,N/A
-2026-11,EC2 - Other,On Demand Instances,true,3.191825,3.191825,3.191825,74.445458,N/A
+2026-11,Amazon Elastic Container Service,On Demand Instances,true,59.870704,59.870704,59.870704,3302.681894,N/A
+2026-11,Amazon Relational Database Service,On Demand Instances,true,42.121151,42.121151,42.121151,822.025871,N/A
+2026-11,Amazon Elastic Load Balancing,On Demand Instances,true,36.958594,36.958594,36.958594,1529.278870,N/A
+2026-11,AWS WAF,On Demand Instances,true,24.404006,24.404006,24.404006,3866206.195921,N/A
+2026-11,AWS Secrets Manager,On Demand Instances,true,21.493030,21.493030,21.493030,78004.758172,N/A
+2026-11,AmazonCloudWatch,On Demand Instances,true,15.833000,15.833000,15.833000,8305.634353,N/A
+2026-11,Amazon ElastiCache,On Demand Instances,true,12.478400,12.478400,12.478400,709.000000,N/A
+2026-11,Amazon Virtual Private Cloud,On Demand Instances,true,10.649290,10.649290,10.649290,2129.858060,N/A
+2026-11,Amazon Elastic Container Service,Spot Instances,true,10.439729,10.439729,10.439729,2270.117092,N/A
+2026-11,Amazon EC2 Container Registry (ECR),On Demand Instances,true,4.436636,4.436636,4.436636,46.681416,N/A
+2026-11,AWS Key Management Service,On Demand Instances,true,4.217622,4.217622,4.217622,22923.152777,N/A
+2026-11,Amazon CloudFront,On Demand Instances,true,3.786505,3.786505,3.786505,2252861.866102,N/A
+2026-11,Amazon API Gateway,On Demand Instances,true,3.739996,3.739996,3.739996,915179.219698,N/A
+2026-11,Amazon Elastic Compute Cloud - Compute,On Demand Instances,true,3.669509,3.669509,3.669509,744.182866,N/A
+2026-11,Amazon Simple Storage Service,On Demand Instances,true,3.398251,3.398251,3.398251,728658.839008,N/A
+2026-11,EC2 - Other,On Demand Instances,true,3.305393,3.305393,3.305393,77.202684,N/A
 2026-11,Amazon Registrar,On Demand Instances,true,3.000000,3.000000,3.000000,1.000000,N/A
-2026-11,Amazon Cognito,On Demand Instances,true,2.007000,2.007000,2.007000,933.000000,N/A
-2026-11,Amazon Bedrock,On Demand Instances,true,1.279985,1.279985,1.279985,10142.435000,N/A
-2026-11,Amazon Route 53,On Demand Instances,true,1.048747,1.048747,1.048747,314261.000000,N/A
-2026-11,AWS Cost Explorer,On Demand Instances,true,0.600000,0.600000,0.600000,60.000000,N/A
+2026-11,Amazon Cognito,On Demand Instances,true,2.110500,2.110500,2.110500,979.000000,N/A
+2026-11,Amazon Bedrock,On Demand Instances,true,1.306949,1.306949,1.306949,10402.793000,N/A
+2026-11,Amazon Route 53,On Demand Instances,true,1.050655,1.050655,1.050655,332455.000000,N/A
+2026-11,AWS Cost Explorer,On Demand Instances,true,1.030000,1.030000,1.030000,103.000000,N/A
 2026-11,Amazon Location Service,On Demand Instances,true,0.324000,0.324000,0.324000,81.000000,N/A
-2026-11,Amazon Simple Email Service,On Demand Instances,true,0.171526,0.171526,0.171526,1291.001400,N/A
-2026-11,Cohere Embed 4 Model (Amazon Bedrock Edition),On Demand Instances,true,0.051735,0.051735,0.051735,0.431127,N/A
-2026-11,AWS Lambda,On Demand Instances,true,0.022616,0.022616,0.022616,170929.570132,N/A
-2026-11,CloudWatch Events,On Demand Instances,true,0.001131,0.001131,0.001131,6664.002748,N/A
-2026-11,Amazon Simple Queue Service,On Demand Instances,true,0.000516,0.000516,0.000516,2125.000001,N/A
-2026-11,Amazon Simple Notification Service,On Demand Instances,true,0.000121,0.000121,0.000121,17788.001805,N/A
+2026-11,Amazon Simple Email Service,On Demand Instances,true,0.178710,0.178710,0.178710,1346.001448,N/A
+2026-11,Cohere Embed 4 Model (Amazon Bedrock Edition),On Demand Instances,true,0.051736,0.051736,0.051736,0.431130,N/A
+2026-11,AWS Lambda,On Demand Instances,true,0.023991,0.023991,0.023991,178087.088976,N/A
+2026-11,CloudWatch Events,On Demand Instances,true,0.001132,0.001132,0.001132,6982.002753,N/A
+2026-11,Amazon Simple Queue Service,On Demand Instances,true,0.000538,0.000538,0.000538,2181.000001,N/A
+2026-11,Amazon Simple Notification Service,On Demand Instances,true,0.000122,0.000122,0.000122,18562.001823,N/A
 2026-11,AWS Certificate Manager,On Demand Instances,true,0.000000,0.000000,0.000000,5.000000,N/A
-2026-11,AWS CloudTrail,On Demand Instances,true,0.000000,0.000000,0.000000,2584051.000000,N/A
-2026-11,AWS Glue,On Demand Instances,true,0.000000,0.000000,0.000000,246.000000,N/A
+2026-11,AWS CloudTrail,On Demand Instances,true,0.000000,0.000000,0.000000,2668364.000000,N/A
+2026-11,AWS Glue,On Demand Instances,true,0.000000,0.000000,0.000000,260.000000,N/A
 2026-11,AWS Security Hub,On Demand Instances,true,0.000000,0.000000,0.000000,13065.000000,N/A
 2026-11,AWS Service Catalog,On Demand Instances,true,0.000000,0.000000,0.000000,7.000000,N/A
 2026-11,AWS Step Functions,On Demand Instances,true,0.000000,0.000000,0.000000,0.000009,N/A

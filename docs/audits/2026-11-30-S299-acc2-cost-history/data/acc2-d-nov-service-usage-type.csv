@@ -4753,111 +4753,116 @@ period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_q
 2026-11-28,CloudWatch Events,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000030,GB
 2026-11-28,Cohere Embed 4 Model (Amazon Bedrock Edition),USW1-MP:USW1_InputTokenCount_Global-Units,true,0.000000,0.000000,0.000000,0.000003,1M tokens
 2026-11-28,EC2 - Other,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000361,GB
-2026-11-29,Amazon Elastic Container Service,USW1-Fargate-vCPU-Hours:perCPU,true,0.765571,0.765571,0.765571,16.442668,Hrs
-2026-11-29,Amazon Elastic Load Balancing,USW1-LoadBalancerUsage,true,0.655200,0.655200,0.655200,26.000000,Hrs
-2026-11-29,Amazon Relational Database Service,USW1-InstanceUsage:db.t4g.small,true,0.516000,0.516000,0.516000,12.000000,Hrs
-2026-11-29,AWS Secrets Manager,USW1-AWSSecretsManager-Secrets,true,0.404444,0.404444,0.404444,1.011111,Secrets
-2026-11-29,AWS WAF,USW1-RuleV2,true,0.252778,0.252778,0.252778,0.252778,Months
-2026-11-29,Amazon ElastiCache,USW1-NodeUsage:cache.t3.micro,true,0.228800,0.228800,0.228800,13.000000,Hrs
-2026-11-29,Amazon Virtual Private Cloud,USW1-PublicIPv4:InUseAddress,true,0.195000,0.195000,0.195000,39.000000,Hrs
-2026-11-29,AWS WAF,USW1-WebACLV2,true,0.180556,0.180556,0.180556,0.036111,Months
-2026-11-29,Amazon Elastic Container Service,USW1-Fargate-GB-Hours,true,0.168044,0.168044,0.168044,32.885335,Hrs
-2026-11-29,Amazon Elastic Container Service,USW1-SpotUsage-Fargate-ARM-vCPU-Hours:perCPU,true,0.155883,0.155883,0.155883,13.742275,Hrs
-2026-11-29,AmazonCloudWatch,USW1-CW:MetricMonitorUsage,true,0.145417,0.145417,0.145417,0.484722,Metrics
-2026-11-29,Amazon Elastic Container Service,USW1-Fargate-ARM-vCPU-Hours:perCPU,true,0.121518,0.121518,0.121518,3.262236,Hrs
-2026-11-29,AmazonCloudWatch,USW1-CW:AlarmMonitorUsage,true,0.083611,0.083611,0.083611,0.836111,Alarms
-2026-11-29,AWS Key Management Service,us-west-1-KMS-Keys,true,0.083333,0.083333,0.083333,0.083333,Keys
-2026-11-29,Amazon Cognito,USW1-CUPM2MTokenRequestsFull,true,0.076500,0.076500,0.076500,34.000000,CognitoUserPools-M2MTokens
-2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-BoxUsage:t4g.nano,true,0.058028,0.058028,0.058028,11.605556,Hrs
-2026-11-29,Amazon Relational Database Service,USW1-RDS:GP3-Storage,true,0.049833,0.049833,0.049833,0.361111,GB-Month
-2026-11-29,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,true,0.048812,0.048812,0.048812,0.488116,GB-Month
-2026-11-29,AWS WAF,USW1-RequestV2-Tier1,true,0.048608,0.048608,0.048608,81014.000000,Requests
-2026-11-29,EC2 - Other,USW1-EBS:VolumeUsage.gp3,true,0.044000,0.044000,0.044000,0.458333,GB-Month
-2026-11-29,Amazon Simple Storage Service,USW1-Requests-Tier1,true,0.039287,0.039287,0.039287,7143.000000,Requests
-2026-11-29,Amazon Elastic Container Service,USW1-SpotUsage-Fargate-ARM-GB-Hours,true,0.034232,0.034232,0.034232,27.484550,Hrs
-2026-11-29,AmazonCloudWatch,USW1-VendedLog-Bytes-WAFLogs,true,0.030873,0.030873,0.030873,0.046079,GB
-2026-11-29,AWS Cost Explorer,USE1-APIRequest,true,0.030000,0.030000,0.030000,3.000000,Requests
+2026-11-29,Amazon Elastic Container Service,USW1-Fargate-vCPU-Hours:perCPU,true,1.407782,1.407782,1.407782,30.235862,Hrs
+2026-11-29,Amazon Elastic Load Balancing,USW1-LoadBalancerUsage,true,1.209600,1.209600,1.209600,48.000000,Hrs
+2026-11-29,Amazon Relational Database Service,USW1-InstanceUsage:db.t4g.small,true,1.032000,1.032000,1.032000,24.000000,Hrs
+2026-11-29,AWS Secrets Manager,USW1-AWSSecretsManager-Secrets,true,0.746667,0.746667,0.746667,1.866667,Secrets
+2026-11-29,AWS WAF,USW1-RuleV2,true,0.466667,0.466667,0.466667,0.466667,Months
+2026-11-29,Amazon ElastiCache,USW1-NodeUsage:cache.t3.micro,true,0.422400,0.422400,0.422400,24.000000,Hrs
+2026-11-29,AWS Cost Explorer,USE1-APIRequest,true,0.400000,0.400000,0.400000,40.000000,Requests
+2026-11-29,Amazon Virtual Private Cloud,USW1-PublicIPv4:InUseAddress,true,0.360000,0.360000,0.360000,72.000000,Hrs
+2026-11-29,Amazon Elastic Container Service,USW1-SpotUsage-Fargate-ARM-vCPU-Hours:perCPU,true,0.340253,0.340253,0.340253,29.986504,Hrs
+2026-11-29,AWS WAF,USW1-WebACLV2,true,0.333333,0.333333,0.333333,0.066667,Months
+2026-11-29,Amazon Elastic Container Service,USW1-Fargate-GB-Hours,true,0.309011,0.309011,0.309011,60.471724,Hrs
+2026-11-29,AmazonCloudWatch,USW1-CW:MetricMonitorUsage,true,0.308750,0.308750,0.308750,1.029167,Metrics
+2026-11-29,Amazon Relational Database Service,USW1-RDS:ChargedBackupUsage,true,0.229614,0.229614,0.229614,2.416988,GB-Month
+2026-11-29,Amazon Elastic Container Service,USW1-Fargate-ARM-vCPU-Hours:perCPU,true,0.223956,0.223956,0.223956,6.012236,Hrs
+2026-11-29,AWS Key Management Service,us-west-1-KMS-Keys,true,0.166667,0.166667,0.166667,0.166667,Keys
+2026-11-29,AmazonCloudWatch,USW1-CW:AlarmMonitorUsage,true,0.143333,0.143333,0.143333,1.433333,Alarms
+2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-BoxUsage:t4g.nano,true,0.120000,0.120000,0.120000,24.000000,Hrs
+2026-11-29,EC2 - Other,USW1-EBS:VolumeUsage.gp3,true,0.096000,0.096000,0.096000,1.000000,GB-Month
+2026-11-29,Amazon Cognito,USW1-CUPM2MTokenRequestsFull,true,0.094500,0.094500,0.094500,42.000000,CognitoUserPools-M2MTokens
+2026-11-29,Amazon Relational Database Service,USW1-RDS:GP3-Storage,true,0.092000,0.092000,0.092000,0.666667,GB-Month
+2026-11-29,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,true,0.090857,0.090857,0.090857,0.908570,GB-Month
+2026-11-29,Amazon Elastic Container Service,USW1-SpotUsage-Fargate-ARM-GB-Hours,true,0.074719,0.074719,0.074719,59.973008,Hrs
+2026-11-29,AWS WAF,USW1-RequestV2-Tier1,true,0.069542,0.069542,0.069542,115903.000000,Requests
+2026-11-29,Amazon EC2 Container Registry (ECR),USW1-DataTransfer-Out-Bytes,true,0.059733,0.059733,0.059733,0.663700,GB
+2026-11-29,Amazon Simple Storage Service,USW1-Requests-Tier1,true,0.053191,0.053191,0.053191,9671.000000,Requests
+2026-11-29,Amazon API Gateway,USW1-ApiGatewayRequest,true,0.052703,0.052703,0.052703,15058.000000,Requests
+2026-11-29,Amazon Elastic Container Service,USW1-Fargate-ARM-GB-Hours,true,0.049180,0.049180,0.049180,12.024473,Hrs
+2026-11-29,AmazonCloudWatch,USW1-DataProcessing-Bytes,true,0.037356,0.037356,0.037356,0.055755,GB
+2026-11-29,Amazon CloudFront,US-Requests-Tier2-HTTPS,true,0.032937,0.032937,0.032937,32937.000000,Requests
+2026-11-29,AmazonCloudWatch,USW1-VendedLog-Bytes-WAFLogs,true,0.030928,0.030928,0.030928,0.046162,GB
+2026-11-29,Amazon CloudFront,US-DataTransfer-Out-Bytes,true,0.030100,0.030100,0.030100,0.354121,GB
 2026-11-29,Amazon Simple Storage Service,USW1-TimedStorage-ByteHrs,true,0.029703,0.029703,0.029703,1.142406,GB-Month
-2026-11-29,Amazon API Gateway,USW1-ApiGatewayRequest,true,0.028227,0.028227,0.028227,8065.000000,Requests
 2026-11-29,Amazon Bedrock,USW1-Guardrail-SensitiveInformationPolicyPaidUnitsConsumed,true,0.027200,0.027200,0.027200,272.000000,TextUnit
-2026-11-29,Amazon Elastic Container Service,USW1-Fargate-ARM-GB-Hours,true,0.026685,0.026685,0.026685,6.524473,Hrs
-2026-11-29,AmazonCloudWatch,USW1-DataProcessing-Bytes,true,0.022364,0.022364,0.022364,0.033379,GB
-2026-11-29,Amazon CloudFront,US-Requests-Tier2-HTTPS,true,0.019562,0.019562,0.019562,19562.000000,Requests
-2026-11-29,Amazon Simple Storage Service,USW1-DataTransfer-Out-Bytes,true,0.018723,0.018723,0.018723,0.208030,GB
-2026-11-29,Amazon CloudFront,US-DataTransfer-Out-Bytes,true,0.012804,0.012804,0.012804,0.150639,GB
-2026-11-29,AWS Secrets Manager,USW1-AWSSecretsManagerAPIRequest,true,0.010010,0.010010,0.010010,2002.000000,API Requests
-2026-11-29,AmazonCloudWatch,USW1-VendedLog-Bytes,true,0.007578,0.007578,0.007578,0.011310,GB
-2026-11-29,Amazon Elastic Container Service,USW1-DataTransfer-Regional-Bytes,true,0.007162,0.007162,0.007162,0.716247,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-LCUUsage,true,0.005607,0.005607,0.005607,0.769345,LCU-Hrs
-2026-11-29,Amazon API Gateway,USW1-ApiGatewayHttpRequest,true,0.004369,0.004369,0.004369,3734.000000,Requests
-2026-11-29,Amazon Simple Storage Service,USW1-Requests-Tier2,true,0.004015,0.004015,0.004015,9125.000000,Requests
-2026-11-29,EC2 - Other,USW1-DataTransfer-Regional-Bytes,true,0.003679,0.003679,0.003679,0.367859,GB
-2026-11-29,AWS Key Management Service,us-west-1-KMS-Requests,true,0.002208,0.002208,0.002208,736.000000,Requests
-2026-11-29,Amazon CloudFront,Executions-CloudFrontFunctions,true,0.002008,0.002008,0.002008,20079.000000,FunctionExecutions
-2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-DataTransfer-Out-Bytes,true,0.001920,0.001920,0.001920,0.021339,GB
-2026-11-29,Amazon API Gateway,USW1-DataTransfer-Out-Bytes,true,0.001776,0.001776,0.001776,0.019736,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-DataTransfer-Out-Bytes,true,0.001756,0.001756,0.001756,0.019516,GB
-2026-11-29,Amazon Route 53,DNS-Queries,true,0.001104,0.001104,0.001104,5518.000000,Queries
-2026-11-29,Amazon Elastic Load Balancing,USW1-USW2-AWS-Out-Bytes,true,0.001039,0.001039,0.001039,0.051958,GB
-2026-11-29,Amazon CloudFront,US-Requests-HTTPS-Proxy,true,0.000844,0.000844,0.000844,844.000000,Requests
-2026-11-29,AWS Lambda,USW1-Request,true,0.000781,0.000781,0.000781,3905.000000,Requests
+2026-11-29,Amazon Simple Storage Service,USW1-DataTransfer-Out-Bytes,true,0.021200,0.021200,0.021200,0.235557,GB
+2026-11-29,AmazonCloudWatch,USW1-VendedLog-Bytes,true,0.013259,0.013259,0.013259,0.019790,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-LCUUsage,true,0.012639,0.012639,0.012639,1.729908,LCU-Hrs
+2026-11-29,AWS Secrets Manager,USW1-AWSSecretsManagerAPIRequest,true,0.012570,0.012570,0.012570,2514.000000,API Requests
+2026-11-29,Amazon Elastic Container Service,USW1-DataTransfer-Regional-Bytes,true,0.010315,0.010315,0.010315,1.031456,GB
+2026-11-29,Amazon API Gateway,USW1-DataTransfer-Out-Bytes,true,0.007510,0.007510,0.007510,0.083443,GB
+2026-11-29,Amazon API Gateway,USW1-ApiGatewayHttpRequest,true,0.007300,0.007300,0.007300,6239.000000,Requests
+2026-11-29,EC2 - Other,USW1-DataTransfer-Regional-Bytes,true,0.006458,0.006458,0.006458,0.645787,GB
+2026-11-29,Amazon Simple Storage Service,USW1-Requests-Tier2,true,0.006076,0.006076,0.006076,13809.000000,Requests
+2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-DataTransfer-Out-Bytes,true,0.003386,0.003386,0.003386,0.037627,GB
+2026-11-29,Amazon CloudFront,Executions-CloudFrontFunctions,true,0.003324,0.003324,0.003324,33238.000000,FunctionExecutions
+2026-11-29,AWS Key Management Service,us-west-1-KMS-Requests,true,0.002910,0.002910,0.002910,970.000000,Requests
+2026-11-29,Amazon Elastic Load Balancing,USW1-DataTransfer-Out-Bytes,true,0.002038,0.002038,0.002038,0.022648,GB
+2026-11-29,Amazon Route 53,DNS-Queries,true,0.001771,0.001771,0.001771,8855.000000,Queries
+2026-11-29,AWS Lambda,USW1-Request,true,0.001307,0.001307,0.001307,6533.000000,Requests
+2026-11-29,Amazon Elastic Load Balancing,USW1-USW2-AWS-Out-Bytes,true,0.001040,0.001040,0.001040,0.051988,GB
+2026-11-29,Amazon CloudFront,US-Requests-HTTPS-Proxy,true,0.001028,0.001028,0.001028,1028.000000,Requests
 2026-11-29,AmazonCloudWatch,USW1-CW:GMD-Metrics,true,0.000540,0.000540,0.000540,54.000000,Metrics
 2026-11-29,Amazon Bedrock,USW1-moonshotai.kimi-k3-mantle-output-tokens-standard,true,0.000528,0.000528,0.000528,0.032000,1K tokens
 2026-11-29,Amazon Simple Email Service,USW1-Essentials-Outbound-Email,true,0.000480,0.000480,0.000480,3.000000,Count
 2026-11-29,Amazon Bedrock,USW1-moonshotai.kimi-k3-mantle-input-tokens-standard,true,0.000373,0.000373,0.000373,0.113000,1K tokens
-2026-11-29,AWS WAF,USW1-RequestV2-Tier0,true,0.000280,0.000280,0.000280,466.000000,Requests
-2026-11-29,Amazon CloudFront,EU-Requests-Tier2-HTTPS,true,0.000275,0.000275,0.000275,229.000000,Requests
-2026-11-29,Amazon Simple Storage Service,USW1-USW2-AWS-Out-Bytes,true,0.000244,0.000244,0.000244,0.012210,GB
-2026-11-29,Amazon CloudFront,AP-Requests-Tier2-HTTPS,true,0.000200,0.000200,0.000200,167.000000,Requests
+2026-11-29,AWS WAF,USW1-RequestV2-Tier0,true,0.000340,0.000340,0.000340,566.000000,Requests
+2026-11-29,Amazon CloudFront,EU-Requests-Tier2-HTTPS,true,0.000335,0.000335,0.000335,279.000000,Requests
+2026-11-29,Amazon Simple Storage Service,USW1-USW2-AWS-Out-Bytes,true,0.000244,0.000244,0.000244,0.012219,GB
+2026-11-29,Amazon CloudFront,EU-DataTransfer-Out-Bytes,true,0.000218,0.000218,0.000218,0.002570,GB
+2026-11-29,Amazon CloudFront,AP-Requests-Tier2-HTTPS,true,0.000205,0.000205,0.000205,171.000000,Requests
 2026-11-29,Amazon Simple Email Service,USW1-Message,true,0.000200,0.000200,0.000200,2.000000,Count
 2026-11-29,Amazon Simple Storage Service,USW1-USE1-AWS-Out-Bytes,true,0.000183,0.000183,0.000183,0.009144,GB
-2026-11-29,Amazon CloudFront,AP-DataTransfer-Out-Bytes,true,0.000170,0.000170,0.000170,0.001416,GB
-2026-11-29,Amazon CloudFront,EU-DataTransfer-Out-Bytes,true,0.000163,0.000163,0.000163,0.001918,GB
+2026-11-29,Amazon CloudFront,AP-DataTransfer-Out-Bytes,true,0.000174,0.000174,0.000174,0.001446,GB
 2026-11-29,CloudWatch Events,USW1-Event-64K-Chunks,true,0.000128,0.000128,0.000128,128.000000,64K-Chunks
-2026-11-29,Amazon CloudFront,EU-Requests-Tier1,true,0.000078,0.000078,0.000078,87.000000,Requests
-2026-11-29,AWS Key Management Service,us-west-1-KMS-Requests-Asymmetric,true,0.000060,0.000060,0.000060,4.000000,Requests
-2026-11-29,Amazon Elastic Load Balancing,USW1-USE1-AWS-Out-Bytes,true,0.000050,0.000050,0.000050,0.002477,GB
+2026-11-29,Amazon CloudFront,EU-Requests-Tier1,true,0.000086,0.000086,0.000086,96.000000,Requests
+2026-11-29,AWS Key Management Service,us-west-1-KMS-Requests-Asymmetric,true,0.000075,0.000075,0.000075,5.000000,Requests
+2026-11-29,Amazon Elastic Load Balancing,USW1-USE1-AWS-Out-Bytes,true,0.000050,0.000050,0.000050,0.002520,GB
+2026-11-29,Amazon CloudFront,US-DataTransfer-Out-OBytes,true,0.000041,0.000041,0.000041,0.002028,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-DataTransfer-Regional-Bytes,true,0.000037,0.000037,0.000037,0.003699,GB
 2026-11-29,AWS Key Management Service,us-east-1-KMS-Requests,true,0.000036,0.000036,0.000036,12.000000,Requests
-2026-11-29,Amazon CloudFront,US-DataTransfer-Out-OBytes,true,0.000033,0.000033,0.000033,0.001670,GB
+2026-11-29,Amazon Simple Storage Service,USW2-Requests-Tier1,true,0.000035,0.000035,0.000035,7.000000,Requests
 2026-11-29,Amazon CloudFront,EU-Requests-HTTPS-Proxy,true,0.000030,0.000030,0.000030,25.000000,Requests
 2026-11-29,Amazon CloudFront,CA-DataTransfer-Out-Bytes,true,0.000028,0.000028,0.000028,0.000324,GB
 2026-11-29,Amazon Bedrock,USW1-Nova2.0Lite-input-tokens,true,0.000027,0.000027,0.000027,0.063000,1K tokens
+2026-11-29,Amazon Simple Queue Service,USW1-Requests-Tier1,true,0.000027,0.000027,0.000027,68.000000,Requests
 2026-11-29,Amazon Simple Storage Service,Requests-Tier1,true,0.000025,0.000025,0.000025,5.000000,Requests
-2026-11-29,Amazon Simple Queue Service,USW1-Requests-Tier1,true,0.000024,0.000024,0.000024,60.000000,Requests
-2026-11-29,Amazon Elastic Load Balancing,USW1-DataTransfer-Regional-Bytes,true,0.000022,0.000022,0.000022,0.002153,GB
-2026-11-29,Amazon Simple Storage Service,USW2-Requests-Tier1,true,0.000020,0.000020,0.000020,4.000000,Requests
 2026-11-29,Amazon CloudFront,EU-Requests-HTTP-Proxy,true,0.000016,0.000016,0.000016,18.000000,Requests
 2026-11-29,AWS Secrets Manager,USE1-AWSSecretsManagerAPIRequest,true,0.000015,0.000015,0.000015,3.000000,API Requests
 2026-11-29,Amazon Bedrock,USW1-Llama4-Maverick-17B-input-tokens,true,0.000012,0.000012,0.000012,0.052000,1K tokens
+2026-11-29,Amazon CloudFront,AP-Requests-HTTPS-Proxy,true,0.000011,0.000011,0.000011,9.000000,Requests
+2026-11-29,Amazon CloudFront,US-Requests-Tier1,true,0.000010,0.000010,0.000010,13.000000,Requests
 2026-11-29,Amazon Bedrock,USW1-Llama4-Scout-17B-input-tokens,true,0.000009,0.000009,0.000009,0.052000,1K tokens
-2026-11-29,Amazon CloudFront,US-Requests-Tier1,true,0.000008,0.000008,0.000008,11.000000,Requests
+2026-11-29,Amazon CloudFront,CA-Requests-Tier2-HTTPS,true,0.000008,0.000008,0.000008,8.000000,Requests
 2026-11-29,Amazon Bedrock,USW1-Nova2.0Lite-output-tokens,true,0.000007,0.000007,0.000007,0.002000,1K tokens
-2026-11-29,Amazon CloudFront,CA-Requests-Tier2-HTTPS,true,0.000007,0.000007,0.000007,7.000000,Requests
+2026-11-29,AWS Lambda,USW1-Request-ARM,true,0.000006,0.000006,0.000006,31.000000,Requests
 2026-11-29,Amazon CloudFront,CA-Requests-Tier1,true,0.000005,0.000005,0.000005,6.000000,Requests
-2026-11-29,AWS Lambda,USW1-Request-ARM,true,0.000004,0.000004,0.000004,20.000000,Requests
+2026-11-29,Amazon Relational Database Service,USW1-USE1-AWS-Out-Bytes,true,0.000004,0.000004,0.000004,0.000202,GB
 2026-11-29,Amazon Simple Storage Service,USW1-TagStorage-TagHrs,true,0.000004,0.000004,0.000004,6.133333,Tag-Mo
 2026-11-29,AWS Key Management Service,us-east-2-KMS-Requests,true,0.000003,0.000003,0.000003,1.000000,Requests
 2026-11-29,AWS Key Management Service,us-west-2-KMS-Requests,true,0.000003,0.000003,0.000003,1.000000,Requests
 2026-11-29,CloudWatch Events,USE1-USW1-AWS-Out-Bytes,true,0.000003,0.000003,0.000003,0.000151,GB
+2026-11-29,AWS Lambda,USW1-USE1-AWS-Out-Bytes,true,0.000002,0.000002,0.000002,0.000095,GB
+2026-11-29,AWS Lambda,USW1-USW2-AWS-Out-Bytes,true,0.000002,0.000002,0.000002,0.000097,GB
 2026-11-29,Amazon Bedrock,USW1-Llama4-Maverick-17B-output-tokens,true,0.000002,0.000002,0.000002,0.002000,1K tokens
-2026-11-29,Amazon Relational Database Service,USW1-USE1-AWS-Out-Bytes,true,0.000002,0.000002,0.000002,0.000116,GB
-2026-11-29,Amazon Simple Notification Service,USW1-DataTransfer-Out-Bytes,true,0.000002,0.000002,0.000002,0.000023,GB
+2026-11-29,Amazon Simple Notification Service,USW1-DataTransfer-Out-Bytes,true,0.000002,0.000002,0.000002,0.000026,GB
 2026-11-29,Amazon Simple Queue Service,Requests-RBP,true,0.000002,0.000002,0.000002,4.000000,Requests
 2026-11-29,Amazon Simple Storage Service,Requests-Tier2,true,0.000002,0.000002,0.000002,5.000000,Requests
-2026-11-29,AWS Lambda,USW1-USE1-AWS-Out-Bytes,true,0.000001,0.000001,0.000001,0.000056,GB
-2026-11-29,AWS Lambda,USW1-USW2-AWS-Out-Bytes,true,0.000001,0.000001,0.000001,0.000057,GB
 2026-11-29,Amazon Bedrock,USW1-Llama4-Scout-17B-output-tokens,true,0.000001,0.000001,0.000001,0.002000,1K tokens
 2026-11-29,Amazon Bedrock,USW1-NovaLite-input-tokens,true,0.000001,0.000001,0.000001,0.017000,1K tokens
 2026-11-29,Amazon Bedrock,USW1-NovaLite-output-tokens,true,0.000001,0.000001,0.000001,0.002000,1K tokens
+2026-11-29,Amazon CloudFront,AP-DataTransfer-Out-OBytes,true,0.000001,0.000001,0.000001,0.000011,GB
+2026-11-29,Amazon CloudFront,AP-Requests-Tier1,true,0.000001,0.000001,0.000001,1.000000,Requests
 2026-11-29,Amazon Simple Email Service,USW1-DataTransfer-Out-Bytes,true,0.000001,0.000001,0.000001,0.000008,GB
 2026-11-29,Amazon Simple Storage Service,DataTransfer-Out-Bytes,true,0.000001,0.000001,0.000001,0.000008,GB
-2026-11-29,EC2 - Other,USW1-USE1-AWS-Out-Bytes,true,0.000001,0.000001,0.000001,0.000028,GB
+2026-11-29,EC2 - Other,USW1-USE1-AWS-Out-Bytes,true,0.000001,0.000001,0.000001,0.000038,GB
 2026-11-29,AWS Certificate Manager,USE1-IssuePublicCertificateDomain,true,0.000000,0.000000,0.000000,1.000000,Certificate Domain Name
 2026-11-29,AWS CloudTrail,APN1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
 2026-11-29,AWS CloudTrail,APN2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
 2026-11-29,AWS CloudTrail,APN3-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
-2026-11-29,AWS CloudTrail,APS1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,49.000000,Events
-2026-11-29,AWS CloudTrail,APS2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,38.000000,Events
+2026-11-29,AWS CloudTrail,APS1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,86.000000,Events
+2026-11-29,AWS CloudTrail,APS2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,63.000000,Events
 2026-11-29,AWS CloudTrail,APS3-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
 2026-11-29,AWS CloudTrail,CAN1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
 2026-11-29,AWS CloudTrail,EU-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
@@ -4866,18 +4871,18 @@ period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_q
 2026-11-29,AWS CloudTrail,EUW2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
 2026-11-29,AWS CloudTrail,EUW3-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
 2026-11-29,AWS CloudTrail,SAE1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,7.000000,Events
-2026-11-29,AWS CloudTrail,USE1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,11454.000000,Events
-2026-11-29,AWS CloudTrail,USE2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,76.000000,Events
-2026-11-29,AWS CloudTrail,USW1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,68247.000000,Events
-2026-11-29,AWS CloudTrail,USW2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,95.000000,Events
-2026-11-29,AWS Glue,APS1-Catalog-Request,true,0.000000,0.000000,0.000000,1.000000,Requests
-2026-11-29,AWS Glue,APS2-Catalog-Request,true,0.000000,0.000000,0.000000,1.000000,Requests
-2026-11-29,AWS Glue,USE1-Catalog-Request,true,0.000000,0.000000,0.000000,4.000000,Requests
-2026-11-29,AWS Glue,USW1-Catalog-Request,true,0.000000,0.000000,0.000000,4.000000,Requests
-2026-11-29,AWS Lambda,USW1-Lambda-GB-Second,true,0.000000,0.000000,0.000000,179.088500,Lambda-GB-Second
-2026-11-29,AWS Lambda,USW1-Lambda-GB-Second-ARM,true,0.000000,0.000000,0.000000,13.797500,Lambda-GB-Second
-2026-11-29,AWS Lambda,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000081,GB
-2026-11-29,AWS Lambda,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000080,GB
+2026-11-29,AWS CloudTrail,USE1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,12640.000000,Events
+2026-11-29,AWS CloudTrail,USE2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,84.000000,Events
+2026-11-29,AWS CloudTrail,USW1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,85550.000000,Events
+2026-11-29,AWS CloudTrail,USW2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,116.000000,Events
+2026-11-29,AWS Glue,APS1-Catalog-Request,true,0.000000,0.000000,0.000000,2.000000,Requests
+2026-11-29,AWS Glue,APS2-Catalog-Request,true,0.000000,0.000000,0.000000,2.000000,Requests
+2026-11-29,AWS Glue,USE1-Catalog-Request,true,0.000000,0.000000,0.000000,8.000000,Requests
+2026-11-29,AWS Glue,USW1-Catalog-Request,true,0.000000,0.000000,0.000000,8.000000,Requests
+2026-11-29,AWS Lambda,USW1-Lambda-GB-Second,true,0.000000,0.000000,0.000000,286.756500,Lambda-GB-Second
+2026-11-29,AWS Lambda,USW1-Lambda-GB-Second-ARM,true,0.000000,0.000000,0.000000,24.090125,Lambda-GB-Second
+2026-11-29,AWS Lambda,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000138,GB
+2026-11-29,AWS Lambda,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000137,GB
 2026-11-29,AWS Security Hub,Global-FreeMonitoredIAMRole,true,0.000000,0.000000,0.000000,1080.000000,Hrs
 2026-11-29,AWS Security Hub,Global-FreeMonitoredIAMUser,true,0.000000,0.000000,0.000000,24.000000,Hrs
 2026-11-29,AWS Security Hub,USW1-FreeMonitoredContainerImage,true,0.000000,0.000000,0.000000,2808.000000,Hrs
@@ -4893,73 +4898,251 @@ period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_q
 2026-11-29,AWS Step Functions,USW1-DataTransfer-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
 2026-11-29,Amazon CloudFront,EU-DataTransfer-Out-OBytes,true,0.000000,0.000000,0.000000,0.000008,GB
 2026-11-29,Amazon CloudFront,Invalidations,true,0.000000,0.000000,0.000000,3.000000,URLs
-2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-CloudFront-In-Bytes,true,0.000000,0.000000,0.000000,0.045417,GB
-2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-CloudFront-Out-Bytes,true,0.000000,0.000000,0.000000,0.022606,GB
-2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.016337,GB
+2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-CloudFront-In-Bytes,true,0.000000,0.000000,0.000000,0.059434,GB
+2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-CloudFront-Out-Bytes,true,0.000000,0.000000,0.000000,0.027791,GB
+2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.029372,GB
 2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000013,GB
 2026-11-29,Amazon Elastic Compute Cloud - Compute,USW1-USE1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000004,GB
 2026-11-29,Amazon Elastic Load Balancing,USW1-APS1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
 2026-11-29,Amazon Elastic Load Balancing,USW1-APS1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000010,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-APS2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000003,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-APS2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
 2026-11-29,Amazon Elastic Load Balancing,USW1-CAN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000004,GB
 2026-11-29,Amazon Elastic Load Balancing,USW1-CAN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.004523,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.005067,GB
 2026-11-29,Amazon Elastic Load Balancing,USW1-EUC1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
 2026-11-29,Amazon Elastic Load Balancing,USW1-EUC1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000015,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000068,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-USE2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-USE2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
-2026-11-29,Amazon Elastic Load Balancing,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.002451,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-UGW1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-UGW1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000010,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000079,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-USE2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000003,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-USE2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000008,GB
+2026-11-29,Amazon Elastic Load Balancing,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.002464,GB
 2026-11-29,Amazon Glacier,DataTransfer-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
 2026-11-29,Amazon Glacier,USW1-DataTransfer-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
 2026-11-29,Amazon Inspector,USW1-Lambda-Standard-Scanning-free-trial,true,0.000000,0.000000,0.000000,2.806854,Hrs
 2026-11-29,Amazon Macie,USW1-FreeAutomatedObjectMonitoring,true,0.000000,0.000000,0.000000,164215.000000,Object-days
 2026-11-29,Amazon Macie,USW1-FreeAutomatedSensitiveDataDiscovery,true,0.000000,0.000000,0.000000,0.193458,GB
-2026-11-29,Amazon Relational Database Service,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000107,GB
-2026-11-29,Amazon Route 53,Intra-AWS-DNS-Queries,true,0.000000,0.000000,0.000000,4860.000000,Queries
+2026-11-29,Amazon Relational Database Service,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000187,GB
+2026-11-29,Amazon Route 53,Intra-AWS-DNS-Queries,true,0.000000,0.000000,0.000000,7888.000000,Queries
 2026-11-29,Amazon Simple Notification Service,Requests-Tier1,true,0.000000,0.000000,0.000000,5.000000,Requests
 2026-11-29,Amazon Simple Notification Service,USE2-Requests-Tier1,true,0.000000,0.000000,0.000000,1.000000,Requests
 2026-11-29,Amazon Simple Notification Service,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Notification Service,USW1-DeliveryAttempts-SMTP,true,0.000000,0.000000,0.000000,17.000000,Notifications
-2026-11-29,Amazon Simple Notification Service,USW1-Requests-Tier1,true,0.000000,0.000000,0.000000,565.000000,Requests
+2026-11-29,Amazon Simple Notification Service,USW1-DeliveryAttempts-SMTP,true,0.000000,0.000000,0.000000,19.000000,Notifications
+2026-11-29,Amazon Simple Notification Service,USW1-Requests-Tier1,true,0.000000,0.000000,0.000000,829.000000,Requests
 2026-11-29,Amazon Simple Notification Service,USW2-Requests-Tier1,true,0.000000,0.000000,0.000000,1.000000,Requests
 2026-11-29,Amazon Simple Queue Service,USW1-DataTransfer-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000012,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APN2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000012,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APN2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APN3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000012,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APN3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APS1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000038,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APS1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APS2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000033,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APS2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000007,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APS3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-APS3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-CAN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-CAN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-CloudFront-Out-Bytes,true,0.000000,0.000000,0.000000,0.003138,GB
-2026-11-29,Amazon Simple Storage Service,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.134756,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EU-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EU-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUC1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000012,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUC1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUW2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUW3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-EUW3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-SAE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
-2026-11-29,Amazon Simple Storage Service,USW1-SAE1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-29,Amazon Simple Storage Service,Global-Bucket-Hrs-FreeTier,true,0.000000,0.000000,0.000000,0.026389,Bucket-Mo
+2026-11-29,Amazon Simple Storage Service,USW1-APN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APN2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APN2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APN3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APN3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APS1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000071,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APS1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000013,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APS2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000059,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APS2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000013,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APS3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-APS3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-CAN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-CAN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-CloudFront-Out-Bytes,true,0.000000,0.000000,0.000000,0.003172,GB
+2026-11-29,Amazon Simple Storage Service,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.160268,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EU-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EU-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUC1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUC1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUW2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUW3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-EUW3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-SAE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-29,Amazon Simple Storage Service,USW1-SAE1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
 2026-11-29,Amazon Simple Storage Service,USW1-TimedStorage-GDA-ByteHrs,true,0.000000,0.000000,0.000000,0.000138,GB-Month
-2026-11-29,Amazon Simple Storage Service,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.176259,GB
-2026-11-29,Amazon Simple Storage Service,USW1-USE2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000027,GB
-2026-11-29,Amazon Simple Storage Service,USW1-USE2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
-2026-11-29,Amazon Simple Storage Service,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.264282,GB
+2026-11-29,Amazon Simple Storage Service,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.176432,GB
+2026-11-29,Amazon Simple Storage Service,USW1-USE2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000037,GB
+2026-11-29,Amazon Simple Storage Service,USW1-USE2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-29,Amazon Simple Storage Service,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.264538,GB
 2026-11-29,Amazon Simple Storage Service,USW2-DataTransfer-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
 2026-11-29,Amazon Simple Storage Service,USW2-USW1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
+2026-11-29,AmazonCloudWatch,USW1-CW:Requests,true,0.000000,0.000000,0.000000,1.000000,Requests
 2026-11-29,AmazonCloudWatch,USW1-TimedStorage-ByteHrs,true,0.000000,0.000000,0.000000,0.053130,GB-Month
-2026-11-29,CloudWatch Events,USW1-ScheduledInvocation,true,0.000000,0.000000,0.000000,187.000000,Invocations
+2026-11-29,CloudWatch Events,USW1-ScheduledInvocation,true,0.000000,0.000000,0.000000,321.000000,Invocations
 2026-11-29,CloudWatch Events,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000148,GB
 2026-11-29,Cohere Embed 4 Model (Amazon Bedrock Edition),USW1-MP:USW1_InputTokenCount_Global-Units,true,0.000000,0.000000,0.000000,0.000003,1M tokens
-2026-11-29,EC2 - Other,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000356,GB
+2026-11-29,EC2 - Other,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000366,GB
+2026-11-30,Amazon Elastic Container Service,USW1-Fargate-vCPU-Hours:perCPU,true,0.779503,0.779503,0.779503,16.741904,Hrs
+2026-11-30,Amazon Elastic Load Balancing,USW1-LoadBalancerUsage,true,0.655200,0.655200,0.655200,26.000000,Hrs
+2026-11-30,Amazon Relational Database Service,USW1-InstanceUsage:db.t4g.small,true,0.516000,0.516000,0.516000,12.000000,Hrs
+2026-11-30,AWS Secrets Manager,USW1-AWSSecretsManager-Secrets,true,0.404444,0.404444,0.404444,1.011111,Secrets
+2026-11-30,AWS WAF,USW1-RuleV2,true,0.252778,0.252778,0.252778,0.252778,Months
+2026-11-30,Amazon ElastiCache,USW1-NodeUsage:cache.t3.micro,true,0.228800,0.228800,0.228800,13.000000,Hrs
+2026-11-30,AmazonCloudWatch,USW1-CW:MetricMonitorUsage,true,0.212917,0.212917,0.212917,0.709722,Metrics
+2026-11-30,Amazon Virtual Private Cloud,USW1-PublicIPv4:InUseAddress,true,0.195000,0.195000,0.195000,39.000000,Hrs
+2026-11-30,AWS WAF,USW1-WebACLV2,true,0.180556,0.180556,0.180556,0.036111,Months
+2026-11-30,Amazon Elastic Container Service,USW1-Fargate-GB-Hours,true,0.171102,0.171102,0.171102,33.483808,Hrs
+2026-11-30,Amazon Elastic Container Service,USW1-SpotUsage-Fargate-ARM-vCPU-Hours:perCPU,true,0.171085,0.171085,0.171085,15.062723,Hrs
+2026-11-30,Amazon CloudFront,US-DataTransfer-Out-Bytes,true,0.157761,0.157761,0.157761,1.856016,GB
+2026-11-30,AWS WAF,USW1-RequestV2-Tier1,true,0.154304,0.154304,0.154304,257173.000000,Requests
+2026-11-30,Amazon CloudFront,US-Requests-Tier2-HTTPS,true,0.128781,0.128781,0.128781,128781.000000,Requests
+2026-11-30,Amazon API Gateway,USW1-ApiGatewayRequest,true,0.127389,0.127389,0.127389,36397.000000,Requests
+2026-11-30,Amazon Elastic Container Service,USW1-Fargate-ARM-vCPU-Hours:perCPU,true,0.121653,0.121653,0.121653,3.265861,Hrs
+2026-11-30,AWS Key Management Service,us-west-1-KMS-Keys,true,0.090278,0.090278,0.090278,0.090278,Keys
+2026-11-30,Amazon Cognito,USW1-CUPM2MTokenRequestsFull,true,0.085500,0.085500,0.085500,38.000000,CognitoUserPools-M2MTokens
+2026-11-30,AmazonCloudWatch,USW1-CW:AlarmMonitorUsage,true,0.083611,0.083611,0.083611,0.836111,Alarms
+2026-11-30,AmazonCloudWatch,USW1-DataProcessing-Bytes,true,0.064241,0.064241,0.064241,0.095881,GB
+2026-11-30,AWS Cost Explorer,USE1-APIRequest,true,0.060000,0.060000,0.060000,6.000000,Requests
+2026-11-30,Amazon API Gateway,USW1-DataTransfer-Out-Bytes,true,0.058397,0.058397,0.058397,0.648860,GB
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-BoxUsage:t4g.nano,true,0.058028,0.058028,0.058028,11.605556,Hrs
+2026-11-30,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,true,0.055168,0.055168,0.055168,0.551678,GB-Month
+2026-11-30,Amazon Elastic Load Balancing,USW1-LCUUsage,true,0.050607,0.050607,0.050607,7.178745,LCU-Hrs
+2026-11-30,Amazon Relational Database Service,USW1-RDS:GP3-Storage,true,0.046000,0.046000,0.046000,0.333333,GB-Month
+2026-11-30,EC2 - Other,USW1-EBS:VolumeUsage.gp3,true,0.044000,0.044000,0.044000,0.458333,GB-Month
+2026-11-30,Amazon Simple Storage Service,USW1-Requests-Tier1,true,0.037735,0.037735,0.037735,6861.000000,Requests
+2026-11-30,Amazon Elastic Container Service,USW1-SpotUsage-Fargate-ARM-GB-Hours,true,0.037570,0.037570,0.037570,30.125446,Hrs
+2026-11-30,Amazon Elastic Load Balancing,USW1-DataTransfer-Out-Bytes,true,0.034678,0.034678,0.034678,0.385315,GB
+2026-11-30,Amazon Simple Storage Service,USW1-TimedStorage-ByteHrs,true,0.030197,0.030197,0.030197,1.161405,GB-Month
+2026-11-30,Amazon Elastic Container Service,USW1-Fargate-ARM-GB-Hours,true,0.026715,0.026715,0.026715,6.531722,Hrs
+2026-11-30,Amazon Bedrock,USW1-Guardrail-SensitiveInformationPolicyPaidUnitsConsumed,true,0.026000,0.026000,0.026000,260.000000,TextUnit
+2026-11-30,Amazon Elastic Container Service,USW1-DataTransfer-Regional-Bytes,true,0.015440,0.015440,0.015440,1.544030,GB
+2026-11-30,Amazon Simple Storage Service,USW1-DataTransfer-Out-Bytes,true,0.014848,0.014848,0.014848,0.164976,GB
+2026-11-30,EC2 - Other,USW1-DataTransfer-Regional-Bytes,true,0.014787,0.014787,0.014787,1.478653,GB
+2026-11-30,Amazon CloudFront,Executions-CloudFrontFunctions,true,0.013167,0.013167,0.013167,131671.000000,FunctionExecutions
+2026-11-30,AWS Secrets Manager,USW1-AWSSecretsManagerAPIRequest,true,0.010270,0.010270,0.010270,2054.000000,API Requests
+2026-11-30,AmazonCloudWatch,USW1-VendedLog-Bytes,true,0.007352,0.007352,0.007352,0.010973,GB
+2026-11-30,Amazon API Gateway,USW1-ApiGatewayHttpRequest,true,0.004625,0.004625,0.004625,3953.000000,Requests
+2026-11-30,Amazon Simple Email Service,USW1-Essentials-Outbound-Email,true,0.004480,0.004480,0.004480,28.000000,Count
+2026-11-30,Amazon CloudFront,AP-DataTransfer-Out-Bytes,true,0.003493,0.003493,0.003493,0.029111,GB
+2026-11-30,Amazon Simple Storage Service,USW1-Requests-Tier2,true,0.003425,0.003425,0.003425,7783.000000,Requests
+2026-11-30,Amazon Elastic Load Balancing,USW1-USW2-AWS-Out-Bytes,true,0.002890,0.002890,0.002890,0.144511,GB
+2026-11-30,Amazon Simple Email Service,USW1-Message,true,0.002700,0.002700,0.002700,27.000000,Count
+2026-11-30,Amazon CloudFront,US-Requests-HTTPS-Proxy,true,0.002246,0.002246,0.002246,2246.000000,Requests
+2026-11-30,Amazon CloudFront,AP-Requests-Tier2-HTTPS,true,0.002004,0.002004,0.002004,1670.000000,Requests
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-DataTransfer-Out-Bytes,true,0.001989,0.001989,0.001989,0.022099,GB
+2026-11-30,AWS Key Management Service,us-west-1-KMS-Requests,true,0.001719,0.001719,0.001719,573.000000,Requests
+2026-11-30,Amazon Elastic Load Balancing,USW1-USE1-AWS-Out-Bytes,true,0.001684,0.001684,0.001684,0.084212,GB
+2026-11-30,AmazonCloudWatch,USW1-CW:GMD-Metrics,true,0.001560,0.001560,0.001560,156.000000,Metrics
+2026-11-30,Amazon Route 53,DNS-Queries,true,0.001241,0.001241,0.001241,6204.000000,Queries
+2026-11-30,Amazon CloudFront,EU-Requests-Tier2-HTTPS,true,0.001206,0.001206,0.001206,1005.000000,Requests
+2026-11-30,Amazon CloudFront,EU-DataTransfer-Out-Bytes,true,0.001161,0.001161,0.001161,0.013654,GB
+2026-11-30,Amazon Simple Storage Service,USW1-USW2-AWS-Out-Bytes,true,0.001066,0.001066,0.001066,0.053288,GB
+2026-11-30,AmazonCloudWatch,USW1-VendedLog-Bytes-WAFLogs,true,0.000924,0.000924,0.000924,0.001379,GB
+2026-11-30,AWS WAF,USW1-RequestV2-Tier0,true,0.000895,0.000895,0.000895,1492.000000,Requests
+2026-11-30,AWS Lambda,USW1-Request,true,0.000824,0.000824,0.000824,4122.000000,Requests
+2026-11-30,Amazon Bedrock,USW1-moonshotai.kimi-k3-mantle-output-tokens-standard,true,0.000528,0.000528,0.000528,0.032000,1K tokens
+2026-11-30,Amazon Bedrock,USW1-moonshotai.kimi-k3-mantle-input-tokens-standard,true,0.000373,0.000373,0.000373,0.113000,1K tokens
+2026-11-30,AWS Key Management Service,us-west-1-KMS-Requests-Asymmetric,true,0.000150,0.000150,0.000150,10.000000,Requests
+2026-11-30,Amazon CloudFront,US-DataTransfer-Out-OBytes,true,0.000088,0.000088,0.000088,0.004402,GB
+2026-11-30,Amazon Simple Storage Service,USW1-USE1-AWS-Out-Bytes,true,0.000029,0.000029,0.000029,0.001460,GB
+2026-11-30,Amazon Bedrock,USW1-Nova2.0Lite-input-tokens,true,0.000027,0.000027,0.000027,0.063000,1K tokens
+2026-11-30,Amazon CloudFront,EU-Requests-HTTPS-Proxy,true,0.000024,0.000024,0.000024,20.000000,Requests
+2026-11-30,AWS WAF,USW1-ChallengeServed,true,0.000022,0.000022,0.000022,56.000000,Requests
+2026-11-30,Amazon Elastic Load Balancing,USW1-DataTransfer-Regional-Bytes,true,0.000021,0.000021,0.000021,0.002141,GB
+2026-11-30,AWS Lambda,USW1-Request-ARM,true,0.000019,0.000019,0.000019,95.000000,Requests
+2026-11-30,Amazon Simple Queue Service,USW1-Requests-Tier1,true,0.000019,0.000019,0.000019,48.000000,Requests
+2026-11-30,Amazon Bedrock,USW1-Llama4-Maverick-17B-input-tokens,true,0.000012,0.000012,0.000012,0.052000,1K tokens
+2026-11-30,Amazon CloudFront,EU-Requests-Tier1,true,0.000011,0.000011,0.000011,12.000000,Requests
+2026-11-30,Amazon Simple Storage Service,USW2-Requests-Tier1,true,0.000010,0.000010,0.000010,2.000000,Requests
+2026-11-30,Amazon Bedrock,USW1-Llama4-Scout-17B-input-tokens,true,0.000009,0.000009,0.000009,0.052000,1K tokens
+2026-11-30,Amazon Bedrock,USW1-Nova2.0Lite-output-tokens,true,0.000007,0.000007,0.000007,0.002000,1K tokens
+2026-11-30,Amazon CloudFront,AP-Requests-HTTPS-Proxy,true,0.000004,0.000004,0.000004,3.000000,Requests
+2026-11-30,Amazon Simple Email Service,USW1-DataTransfer-Out-Bytes,true,0.000004,0.000004,0.000004,0.000048,GB
+2026-11-30,Amazon Simple Storage Service,USW1-TagStorage-TagHrs,true,0.000004,0.000004,0.000004,6.133333,Tag-Mo
+2026-11-30,Amazon Bedrock,USW1-NovaLite-input-tokens,true,0.000003,0.000003,0.000003,0.034000,1K tokens
+2026-11-30,Amazon Bedrock,USW1-Llama4-Maverick-17B-output-tokens,true,0.000002,0.000002,0.000002,0.002000,1K tokens
+2026-11-30,Amazon Bedrock,USW1-NovaLite-output-tokens,true,0.000002,0.000002,0.000002,0.006000,1K tokens
+2026-11-30,Amazon CloudFront,CA-Requests-Tier2-HTTPS,true,0.000002,0.000002,0.000002,2.000000,Requests
+2026-11-30,Amazon CloudFront,ME-DataTransfer-Out-Bytes,true,0.000002,0.000002,0.000002,0.000018,GB
+2026-11-30,Amazon Relational Database Service,USW1-USE1-AWS-Out-Bytes,true,0.000002,0.000002,0.000002,0.000116,GB
+2026-11-30,EC2 - Other,USW1-USE1-AWS-Out-Bytes,true,0.000002,0.000002,0.000002,0.000089,GB
+2026-11-30,AWS Lambda,USW1-USE1-AWS-Out-Bytes,true,0.000001,0.000001,0.000001,0.000056,GB
+2026-11-30,AWS Lambda,USW1-USW2-AWS-Out-Bytes,true,0.000001,0.000001,0.000001,0.000057,GB
+2026-11-30,Amazon Bedrock,USW1-Llama4-Scout-17B-output-tokens,true,0.000001,0.000001,0.000001,0.002000,1K tokens
+2026-11-30,Amazon CloudFront,AP-Requests-Tier1,true,0.000001,0.000001,0.000001,1.000000,Requests
+2026-11-30,Amazon CloudFront,ME-Requests-Tier2-HTTPS,true,0.000001,0.000001,0.000001,1.000000,Requests
+2026-11-30,Amazon CloudFront,US-Requests-Tier1,true,0.000001,0.000001,0.000001,1.000000,Requests
+2026-11-30,Amazon Simple Notification Service,USW1-DataTransfer-Out-Bytes,true,0.000001,0.000001,0.000001,0.000008,GB
+2026-11-30,CloudWatch Events,USW1-Event-64K-Chunks,true,0.000001,0.000001,0.000001,1.000000,64K-Chunks
+2026-11-30,AWS CloudTrail,APS1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,16.000000,Events
+2026-11-30,AWS CloudTrail,APS2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,32.000000,Events
+2026-11-30,AWS CloudTrail,USE1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,8565.000000,Events
+2026-11-30,AWS CloudTrail,USE2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,65.000000,Events
+2026-11-30,AWS CloudTrail,USW1-FreeEventsRecorded,true,0.000000,0.000000,0.000000,56974.000000,Events
+2026-11-30,AWS CloudTrail,USW2-FreeEventsRecorded,true,0.000000,0.000000,0.000000,81.000000,Events
+2026-11-30,AWS Glue,APS1-Catalog-Request,true,0.000000,0.000000,0.000000,1.000000,Requests
+2026-11-30,AWS Glue,APS2-Catalog-Request,true,0.000000,0.000000,0.000000,1.000000,Requests
+2026-11-30,AWS Glue,USE1-Catalog-Request,true,0.000000,0.000000,0.000000,1.000000,Requests
+2026-11-30,AWS Glue,USW1-Catalog-Request,true,0.000000,0.000000,0.000000,1.000000,Requests
+2026-11-30,AWS Lambda,USW1-Lambda-GB-Second,true,0.000000,0.000000,0.000000,169.245000,Lambda-GB-Second
+2026-11-30,AWS Lambda,USW1-Lambda-GB-Second-ARM,true,0.000000,0.000000,0.000000,14.312750,Lambda-GB-Second
+2026-11-30,AWS Lambda,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000081,GB
+2026-11-30,AWS Lambda,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000080,GB
+2026-11-30,Amazon CloudFront,AP-DataTransfer-Out-OBytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon CloudFront,CA-DataTransfer-Out-Bytes,true,0.000000,0.000000,0.000000,0.000002,GB
+2026-11-30,Amazon CloudFront,EU-DataTransfer-Out-OBytes,true,0.000000,0.000000,0.000000,0.000012,GB
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-CloudFront-In-Bytes,true,0.000000,0.000000,0.000000,0.110404,GB
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-CloudFront-Out-Bytes,true,0.000000,0.000000,0.000000,0.064114,GB
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.016820,GB
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000013,GB
+2026-11-30,Amazon Elastic Compute Cloud - Compute,USW1-USE1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000004,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-APS1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-APS1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000010,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-APS2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-APS2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000010,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-CAN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-CAN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000011,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.022145,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-EUW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-EUW2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000010,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-UGW1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000005,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-UGW1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000010,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.004646,GB
+2026-11-30,Amazon Elastic Load Balancing,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.008316,GB
+2026-11-30,Amazon Relational Database Service,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000107,GB
+2026-11-30,Amazon Route 53,Intra-AWS-DNS-Queries,true,0.000000,0.000000,0.000000,5625.000000,Queries
+2026-11-30,Amazon Simple Notification Service,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.000008,GB
+2026-11-30,Amazon Simple Notification Service,USW1-DeliveryAttempts-SMTP,true,0.000000,0.000000,0.000000,4.000000,Notifications
+2026-11-30,Amazon Simple Notification Service,USW1-Requests-Tier1,true,0.000000,0.000000,0.000000,504.000000,Requests
+2026-11-30,Amazon Simple Storage Service,USW1-APN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APN2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APN2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APN3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APN3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APS1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000019,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APS1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000007,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APS2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000036,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APS2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000008,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APS3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-APS3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-CAN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-CAN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-CloudFront-Out-Bytes,true,0.000000,0.000000,0.000000,0.007541,GB
+2026-11-30,Amazon Simple Storage Service,USW1-DataTransfer-In-Bytes,true,0.000000,0.000000,0.000000,0.392627,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EU-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EU-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUC1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUC1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUN1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUN1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUW2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUW3-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-EUW3-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-SAE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000009,GB
+2026-11-30,Amazon Simple Storage Service,USW1-SAE1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000006,GB
+2026-11-30,Amazon Simple Storage Service,USW1-TimedStorage-GDA-ByteHrs,true,0.000000,0.000000,0.000000,0.000138,GB-Month
+2026-11-30,Amazon Simple Storage Service,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.038180,GB
+2026-11-30,Amazon Simple Storage Service,USW1-USE2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000031,GB
+2026-11-30,Amazon Simple Storage Service,USW1-USE2-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000007,GB
+2026-11-30,Amazon Simple Storage Service,USW1-USW2-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.067968,GB
+2026-11-30,Amazon Simple Storage Service,USW2-USW1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000000,GB
+2026-11-30,AmazonCloudWatch,USW1-TimedStorage-ByteHrs,true,0.000000,0.000000,0.000000,0.051575,GB-Month
+2026-11-30,CloudWatch Events,USE1-USW1-AWS-Out-Bytes,true,0.000000,0.000000,0.000000,0.000002,GB
+2026-11-30,CloudWatch Events,USW1-ScheduledInvocation,true,0.000000,0.000000,0.000000,183.000000,Invocations
+2026-11-30,CloudWatch Events,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000002,GB
+2026-11-30,Cohere Embed 4 Model (Amazon Bedrock Edition),USW1-MP:USW1_InputTokenCount_Global-Units,true,0.000000,0.000000,0.000000,0.000003,1M tokens
+2026-11-30,EC2 - Other,USW1-USE1-AWS-In-Bytes,true,0.000000,0.000000,0.000000,0.000537,GB
