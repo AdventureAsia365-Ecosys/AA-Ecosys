@@ -52,7 +52,8 @@ Columns: `month` (YYYY-MM), the group, `estimated` (Cost Explorer's flag), `unbl
 | **13 months** | **813.07** | |
 
 `NetUnblendedCost` equals `UnblendedCost` in every month: acc2 has no credit rows. Tax rows are 0.00 (the reseller
-invoices tax outside Cost Explorer). The only `Other` row is 3.00 USD in November, the Amazon Registrar domain renewal.
+invoices tax outside Cost Explorer). The only `Other` row is 3.00 USD in November, the Amazon Registrar purchase of a new test domain for AA-1090 on
+15/11 (not a renewal; corrected in S300 from the S299 cost history, section 4.15).
 August and September match the S248 cost report to the cent.
 
 ## Top services (13 months, USD)

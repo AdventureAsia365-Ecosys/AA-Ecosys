@@ -205,7 +205,7 @@ Sizes after the four other choices: R3 6–7 sessions of work (merge and key rem
   4. A nightly per-tenant export of the pilot tenant through `crm.export_job`, so one tenant can be restored on its own.
   5. Traveller PII stays in the CRM vault under RLS; destructive work follows DRY RUN; RDS automated backups stay on.
 - **Caveat:** PITR restores the whole database of all four apps, never one tenant. No instance-wide PITR runs without telling the pilot agency first; per-tenant recovery uses the nightly export.
-- **Optional, paid:** raising RDS backup retention from 7 to 14 days (under 1 USD a month) needs its own yes.
+- **Optional, paid:** raising RDS backup retention from 7 to 14 days needs its own yes. Cost: estimated under 1 USD a month; measured about 3.9 USD a month for the 7 extra days, with charged backup at 4–12 USD a month in November 2026 (correction S300, from the S299 acc2 cost history, section 4.3).
 - **Two milestones** (d15): Content + CRM at about S272, after R1, R3, R2 and AA-969; TripPlanner at about S277, after R5.
 - **Exit:** the six-phase prod plan (P0–P6, about 8–10 sessions) in `clarifications.md` section 5. P0 (module split with `moved` blocks, 0 USD) runs early on a parallel lane; P2–P6 start when the business owner sets the go-live date (b18), before the first paying tenant.
 
@@ -485,7 +485,7 @@ Each one carries an "Amended by ADR 0019 (S265)" pointer in its header.
 - (+) No new paid service in R0–R7 except these, each with its own yes:
   - d23: Fargate for TripPlanner and a CLOUDFRONT-scope WAF web ACL (new; today's web ACLs are `REGIONAL`).
   - d20: SES send volume. SES is already in use on the account, so only sending is added: 0.10 USD per 1,000 mails (<https://aws.amazon.com/ses/pricing/>, accessed 03/11/2026), cents a month at pilot volume.
-  - d16 (optional): 14-day RDS backup retention. Free backup storage equals the total provisioned DB storage in the region (<https://aws.amazon.com/rds/faqs/>); beyond that 0.095 USD per GB-month in us-west-1 (AWS Price List API, accessed 03/11/2026). Estimated under 1 USD a month.
+  - d16 (optional): 14-day RDS backup retention. Free backup storage equals the total provisioned DB storage in the region (<https://aws.amazon.com/rds/faqs/>); beyond that 0.095 USD per GB-month in us-west-1 (AWS Price List API, accessed 03/11/2026). Estimated under 1 USD a month; the estimate was wrong. Measured: about 3.9 USD a month for the 7 extra days (about 41 GB), charged backup in total 4–12 USD a month in November 2026 (correction S300, from the S299 acc2 cost history, section 4.3).
 - (+) The merge removes one Fargate service. `aa-crm-dev-portal` already runs on `FARGATE_SPOT` (`crm_portal.tf`), so the saving today is about 2.2–2.5 USD a month. The 8.3 USD on-demand figure applies only if the service would otherwise have moved to on-demand (prod).
 - (−) d9 puts platform (SaaS) revenue in the DMC back office. Accounting keeps the two invoice kinds and their number series apart, and CIS must read a Booking view for paid-through.
 - (−) d16 puts real PII on the shared Dev environment, with no SLA and only database-wide PITR (per-tenant recovery relies on the nightly export). The risk is accepted for one pilot tenant for at most 8 weeks, and the `aa-prod` plan is the exit.
@@ -514,7 +514,7 @@ Settled by the tech lead later the same day (S265):
    bridge retirement are slotted in AA-911.
 3. Cost yeses given, each switched on only when its phase needs it: Fargate for the TripPlanner frontend (8.3–16.6
    USD a month, R5), the CLOUDFRONT-scope WAF (about 7.4 USD a month at pilot, about 14 USD at growth, R5), and
-   14-day RDS backups (under 1 USD a month, before the first pilot data on Dev, d16).
+   14-day RDS backups (estimated under 1 USD a month, measured about 3.9 USD a month: correction S300; before the first pilot data on Dev, d16).
 4. "No access keys" (d6) means: one sign-in for tenant users (partner pool, MFA) and no tenant API keys; AA's own
    app-to-app client credentials (`aa-m2m`) stay; a machine API for agencies waits for R8.
 5. **Pilot exit (q-pilot, S265 plan review).** If the Dev pilot (d16, at most 8 weeks) starts with no go-live date,

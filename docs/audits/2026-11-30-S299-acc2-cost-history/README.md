@@ -571,7 +571,7 @@ mới khi chưa nêu giá và hỏi.
 | Đóng AA-1195 với bằng chứng mục 7 | 0 (đã tiết kiệm ~11 so với cuối tháng 10) | Không | Làm |
 | Sau pilot, đưa retention backup RDS từ 14 ngày về như trước | ~3,9 (trần 5,7) | Mất 7 ngày PITR cũ hơn | Làm khi pilot xong, tech lead quyết |
 | Rút hạn snapshot thủ công từ 30 xuống 14 ngày | ~3–5 (ước thô) | Ít điểm khôi phục cũ | Cân nhắc |
-| Sửa các ghi chú chi phí sai: `image-scan.yml` (free tier), #694/ADR 0019 d16 ("under 1 USD"), comment ECR "~13 GB", S248 dòng 100 (Spot), S294 ("renewal") | 0 | Không | Làm |
+| Sửa các ghi chú chi phí sai: `image-scan.yml` (free tier), #694/ADR 0019 d16 ("under 1 USD"), comment ECR "~13 GB", S248 dòng 100 (Spot), S294 ("renewal") | 0 | Không | Đã sửa S300 (Infra + repo gốc) |
 | Showback cho shared, gắn tag ~18 secret, ghi Cognito M2M (và alarm sau khi kiểm) vào "What tags cannot reach" | 0 | Không | Làm |
 | Gộp 10 secret `crm/dev/e2e-test-*` thành 1 secret JSON | ~3,6 | Phải sửa test E2E | Chỉ khi tiện đụng E2E |
 | Giữ 15 thay vì 30 image CIS trên ECR | ~1,5–2 | Ít bản rollback | Không ưu tiên |
