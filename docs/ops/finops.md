@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, cio, pm, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-10-31
+last_reviewed: 2026-11-30
 review_every_days: 90
-related: [FIN-02, FIN-03, OPS-08, SEC-01, APP-06-ai-register, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-896, AA-884, AA-838, AA-828, AA-1004]
+related: [FIN-02, FIN-03, OPS-08, SEC-01, APP-06-ai-register, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-896, AA-884, AA-838, AA-828, AA-1004, AA-1195, AA-1197]
 ---
 
 # FinOps process
@@ -40,7 +40,7 @@ kill switch, is listed in the [AI use register](../architecture/ai-use-register.
 | Where | What is billed | Ledger or source |
 |---|---|---|
 | acc2 (infra) | ECS, RDS, ALB, NAT, ElastiCache, Lambda, API Gateway, S3, CloudWatch, Bedrock embeddings | Cost Explorer, stored daily in `shared.cost_explorer_app_snapshot` (by `App` tag) and `shared.cost_explorer_snapshot` (by service) |
-| acc1 (LLM account since 2026-11-12) | Bedrock chat calls through its one invoker role, paid by card (the pooled AWS Lift credits do not cover Claude on Bedrock) | Per call in `shared.llm_call_log` (`account = 'acc1'`); no Cost Explorer reader on acc1, so the gateway ledger and the acc1 budget e-mails are the only views |
+| acc1 (LLM account since 2026-11-12) | Bedrock chat calls through its one invoker role, paid by card (the pooled AWS Lift credits do not cover Claude on Bedrock) | Per call in `shared.llm_call_log` (`account = 'acc1'`); since 2026-11-30 a read-only cost role (AA-1197) feeds the stored monthly bill on CIS Monthly bills; the gateway ledger keeps the per-call view |
 | acc3 (LLM account, behind acc1) | Bedrock calls through the satellite role, while AWS lets it answer | Cost Explorer per account in `shared.cost_explorer_snapshot`; per call in `shared.llm_call_log` |
 | OpenAI, Jev, DataForSEO, geocoder | External APIs | `shared.llm_call_log`, `shared.decision_log`, `shared.dfs_call_log`, `geo.geocode_call` |
 
@@ -49,6 +49,14 @@ chat models again through one invoker role only, because AWS refuses several mod
 Note S278, AA-1095). The route order is per model family: Claude uses the Anthropic API first, then acc1, then acc3;
 GPT uses acc1 first, then acc3, then the OpenAI API. acc1 also pays acc3's organization bill (Note S277). Account IDs
 and profiles: the [account map](../onboarding.md#account-map).
+
+Inter-AZ data transfer on acc2 (AA-1195, closed 2026-11-30): from 14 to 31 October about 7.44 USD (0.41 USD/day) of
+regional data transfer came from Fargate tasks reaching S3 (ECR image layers, the bronze bucket, images, Lambda code)
+through the NAT instance in the other Availability Zone, so each GB was billed on both sides. The free S3 gateway
+endpoint on the private route table (Infra #579, AA-1022, applied 2026-11-01) removed that path: since 1 November the
+line is about 0.04 USD/day (about 1.2 USD/month), most likely cross-AZ RDS queries and other AWS API calls through the
+NAT. Pinning tasks to the RDS zone would save at most about 1.2 USD/month and is not worth the stability risk. Numbers
+and evidence: [acc2 cost history July to November 2026, section 7](../audits/2026-11-30-S299-acc2-cost-history/README.md#7-traffic-liên-az-aa-1195).
 
 ## Free tier limits
 

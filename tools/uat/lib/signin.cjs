@@ -122,7 +122,7 @@ async function staffLogin(page, cfg) {
     .or(page.getByRole('button', { name: /sign in with company email/i })).first();
   await go.waitFor({ state: 'visible', timeout: 20_000 });
   await go.click();
-  await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000 });
+  await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000, waitUntil: 'commit' });
   await fillSettled(page, page.getByLabel(/email/i).first(), cfg.email);
   const before = await mailbox.baseline(cfg.prefix);
   const since = new Date();
@@ -131,7 +131,7 @@ async function staffLogin(page, cfg) {
   const code = await mailbox.waitForCode({ recipient: cfg.email, prefix: cfg.prefix, before, since });
   await field.fill(code);
   await page.getByRole('button', { name: /^(continue|sign in|next)$/i }).first().click({ timeout: 10_000 });
-  await page.waitForURL((u) => u.origin === cfg.origin && !u.pathname.startsWith('/login'), { timeout: 45_000 });
+  await page.waitForURL((u) => u.origin === cfg.origin && !u.pathname.startsWith('/login'), { timeout: 45_000, waitUntil: 'commit' });
 }
 
 /**
@@ -140,7 +140,7 @@ async function staffLogin(page, cfg) {
  */
 async function crmStaffLogin(page, cfg) {
   await page.goto(`${cfg.origin}/staff/auth/sign-in?next=${encodeURIComponent('/staff/ops')}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000 });
+  await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000, waitUntil: 'commit' });
   await fillSettled(page, page.getByLabel(/email/i).first(), cfg.email);
   const before = await mailbox.baseline(cfg.prefix);
   const since = new Date();
@@ -150,7 +150,7 @@ async function crmStaffLogin(page, cfg) {
   await field.fill(code);
   await page.getByRole('button', { name: /^(continue|sign in|next)$/i }).first().click({ timeout: 10_000 });
   await page.waitForURL((u) => u.origin === cfg.origin && u.pathname.startsWith('/staff/') && !u.pathname.startsWith('/staff/auth')
-    && !u.pathname.startsWith('/staff/signed-out'), { timeout: 45_000 });
+    && !u.pathname.startsWith('/staff/signed-out'), { timeout: 45_000, waitUntil: 'commit' });
 }
 
 /** Is the staff console session alive, with the crm-ops group? The S-02 board renders on /staff/ops. */

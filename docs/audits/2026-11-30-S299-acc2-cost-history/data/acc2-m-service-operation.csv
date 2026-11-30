@@ -1,0 +1,762 @@
+period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_qty,usage_unit
+2026-04,Amazon Simple Storage Service,ListAllMyBuckets,false,0.000020,0.000020,0.000020,4.000000,N/A
+2026-04,AWS Secrets Manager,ListSecrets,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,Amazon Simple Storage Service,ListLensConfigurations,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,Amazon Simple Storage Service,ListMRAPs,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,AWS Glue,Request,false,0.000000,0.000000,0.000000,22.000000,N/A
+2026-04,AWS Key Management Service,ListKeys,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,Amazon Simple Notification Service,ListTopics,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,Amazon Simple Queue Service,List,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,AmazonCloudWatch,ListMetrics,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,AWS Secrets Manager,ListSecrets,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,Amazon Simple Storage Service,ListAllMyBuckets,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,Amazon Simple Storage Service,ListLensConfigurations,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,Amazon Simple Storage Service,ListMRAPs,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,AWS Glue,Request,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-05,AWS Key Management Service,ListKeys,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,Amazon Simple Notification Service,ListTopics,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,Amazon Simple Queue Service,List,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-06,Amazon Simple Storage Service,ListLensConfigurations,false,0.000010,0.000010,0.000010,2.000000,Requests
+2026-06,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000005,0.000005,0.000005,1.000000,Requests
+2026-06,Amazon Simple Storage Service,ListMRAPs,false,0.000005,0.000005,0.000005,1.000000,Requests
+2026-06,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000005,0.000005,0.000005,1.000000,Requests
+2026-06,AWS Glue,Request,false,0.000000,0.000000,0.000000,58.000000,Requests
+2026-07,Amazon Relational Database Service,CreateDBInstance:0014,false,16.408502,16.408502,16.408502,605.839158,N/A
+2026-07,Amazon Elastic Container Service,FargateTask,false,16.326028,16.326028,16.326028,866.913641,N/A
+2026-07,Amazon Elastic Load Balancing,LoadBalancing:Application,false,14.941912,14.941912,14.941912,599.239051,N/A
+2026-07,Amazon Elastic Load Balancing,LoadBalancing:Network,false,13.406754,13.406754,13.406754,532.058986,N/A
+2026-07,Amazon ElastiCache,CreateCacheCluster:0002,false,12.958000,12.958000,12.958000,589.000000,N/A
+2026-07,Amazon Virtual Private Cloud,AssociateAddressVPC,false,8.807568,8.807568,8.807568,1761.513612,N/A
+2026-07,AWS WAF,WebACLV2,false,3.962932,3.962932,3.962932,0.792586,N/A
+2026-07,AWS WAF,RuleV2,false,3.081907,3.081907,3.081907,3.081907,N/A
+2026-07,Amazon Elastic Compute Cloud - Compute,RunInstances,false,2.908383,2.908383,2.908383,582.030005,N/A
+2026-07,AWS Secrets Manager,SecretUsage,false,2.656379,2.656379,2.656379,6.640947,N/A
+2026-07,EC2 - Other,CreateVolume-Gp3,false,2.252903,2.252903,2.252903,23.467742,N/A
+2026-07,AmazonCloudWatch,DashboardHour,false,2.225806,2.225806,2.225806,0.791667,N/A
+2026-07,AmazonCloudWatch,PutLogEvents,false,1.254382,1.254382,1.254382,1.872211,N/A
+2026-07,EC2 - Other,NatGateway,false,0.967387,0.967387,0.967387,20.153892,N/A
+2026-07,AmazonCloudWatch,Unknown,false,0.892932,0.892932,0.892932,8.929323,N/A
+2026-07,AmazonCloudWatch,MetricStorage:AWS/ApiGateway,false,0.737500,0.737500,0.737500,2.458333,N/A
+2026-07,Amazon Bedrock,InvokeModelInference,false,0.474825,0.474825,0.474825,643.456000,N/A
+2026-07,Palmyra X5 (Amazon Bedrock Edition),InvokeModelInference,false,0.367864,0.367864,0.367864,0.155195,N/A
+2026-07,AWS WAF,ALB,false,0.334075,0.334075,0.334075,556791.000000,N/A
+2026-07,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,false,0.240337,0.240337,0.240337,2.403374,N/A
+2026-07,AmazonCloudWatch,MetricStorage:AWS/CloudWatchLogs,false,0.150806,0.150806,0.150806,0.502688,N/A
+2026-07,Amazon Simple Storage Service,PutObject,false,0.108762,0.108762,0.108762,19775.035578,N/A
+2026-07,EC2 - Other,InterZone-Out,false,0.085481,0.085481,0.085481,8.548098,N/A
+2026-07,Amazon API Gateway,ApiGatewayRequest,false,0.070739,0.070739,0.070739,19264.036838,N/A
+2026-07,Amazon Elastic Load Balancing,LoadBalancing,false,0.016289,0.016289,0.016289,0.246524,N/A
+2026-07,Amazon Simple Storage Service,GetObject,false,0.012597,0.012597,0.012597,803.136044,N/A
+2026-07,EC2 - Other,InterZone-In,false,0.004566,0.004566,0.004566,0.456597,N/A
+2026-07,AWS Secrets Manager,GetSecretValue,false,0.004065,0.004065,0.004065,813.000000,N/A
+2026-07,Amazon Virtual Private Cloud,AllocateAddressVPC,false,0.002610,0.002610,0.002610,0.521945,N/A
+2026-07,Amazon Simple Storage Service,ListBucket,false,0.001942,0.001942,0.001942,340.000798,N/A
+2026-07,AWS Secrets Manager,DescribeSecret,false,0.001720,0.001720,0.001720,344.000000,N/A
+2026-07,AWS Secrets Manager,GetResourcePolicy,false,0.001480,0.001480,0.001480,296.000000,N/A
+2026-07,Amazon Simple Storage Service,StandardStorage,false,0.001319,0.001319,0.001319,0.050712,N/A
+2026-07,Amazon Simple Storage Service,ReadVersioningProps,false,0.000827,0.000827,0.000827,1824.000273,N/A
+2026-07,Amazon Simple Storage Service,ReadBucketLifecycle,false,0.000727,0.000727,0.000727,1520.000651,N/A
+2026-07,Amazon Simple Storage Service,ReadBucketServerSideEncryption,false,0.000488,0.000488,0.000488,1032.000372,N/A
+2026-07,Amazon Simple Storage Service,ReadBucketPolicy,false,0.000458,0.000458,0.000458,985.000278,N/A
+2026-07,Amazon Simple Storage Service,HeadBucket,false,0.000433,0.000433,0.000433,984.000000,N/A
+2026-07,Amazon Simple Storage Service,ReadBucketCors,false,0.000266,0.000266,0.000266,562.000207,N/A
+2026-07,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-Out,false,0.000264,0.000264,0.000264,0.013197,N/A
+2026-07,Amazon Relational Database Service,Not Applicable,false,0.000259,0.000259,0.000259,0.005744,N/A
+2026-07,Amazon Simple Storage Service,ReadLogProps,false,0.000249,0.000249,0.000249,540.000131,N/A
+2026-07,Amazon Simple Storage Service,ReadCostAllocation,false,0.000244,0.000244,0.000244,496.000282,N/A
+2026-07,Amazon Simple Storage Service,ReadACL,false,0.000235,0.000235,0.000235,490.000218,N/A
+2026-07,Amazon Simple Storage Service,ReadBucketPublicAccessBlock,false,0.000230,0.000230,0.000230,492.000149,N/A
+2026-07,Amazon Simple Storage Service,ReadBucketReplication,false,0.000230,0.000230,0.000230,488.000166,N/A
+2026-07,Amazon Simple Storage Service,ReadRequestPaymentProps,false,0.000222,0.000222,0.000222,488.000078,N/A
+2026-07,Amazon Simple Storage Service,HeadObject,false,0.000221,0.000221,0.000221,502.000003,N/A
+2026-07,Amazon Simple Storage Service,ReadAccelerate,false,0.000219,0.000219,0.000219,488.000051,N/A
+2026-07,EC2 - Other,PublicIP-Out,false,0.000200,0.000200,0.000200,0.019410,N/A
+2026-07,Amazon Simple Storage Service,ListAllMyBuckets,false,0.000148,0.000148,0.000148,29.000044,N/A
+2026-07,Amazon Simple Storage Service,ListBucketVersions,false,0.000146,0.000146,0.000146,11.000950,N/A
+2026-07,EC2 - Other,PublicIP-In,false,0.000131,0.000131,0.000131,0.013817,N/A
+2026-07,Amazon DynamoDB,PayPerRequestThroughput,false,0.000125,0.000125,0.000125,325.000000,N/A
+2026-07,Palmyra X4 (Amazon Bedrock Edition),InvokeModelInference,false,0.000122,0.000122,0.000122,0.000034,N/A
+2026-07,AWS Secrets Manager,ListSecrets,false,0.000100,0.000100,0.000100,20.000000,N/A
+2026-07,Amazon Virtual Private Cloud,RunInstances,false,0.000083,0.000083,0.000083,0.016667,N/A
+2026-07,Amazon Simple Queue Service,GetQueueAttributes,false,0.000067,0.000067,0.000067,1020.000000,N/A
+2026-07,Amazon Simple Queue Service,ListQueueTags,false,0.000067,0.000067,0.000067,948.000000,N/A
+2026-07,Amazon Simple Storage Service,WriteBucketLifecycle,false,0.000061,0.000061,0.000061,11.000005,N/A
+2026-07,AWS Step Functions,Unknown,false,0.000056,0.000056,0.000056,0.001054,N/A
+2026-07,AWS Key Management Service,DescribeKey,false,0.000054,0.000054,0.000054,18.000000,N/A
+2026-07,Amazon Simple Storage Service,WriteBucketPolicy,false,0.000049,0.000049,0.000049,9.000003,N/A
+2026-07,Amazon Simple Storage Service,WriteBucketPublicAccessBlock,false,0.000049,0.000049,0.000049,9.000002,N/A
+2026-07,Amazon Simple Storage Service,WriteBucketServerSideEncryption,false,0.000049,0.000049,0.000049,9.000002,N/A
+2026-07,AWS Secrets Manager,CreateSecret,false,0.000045,0.000045,0.000045,9.000000,N/A
+2026-07,Amazon Simple Storage Service,CreateBucket,false,0.000045,0.000045,0.000045,9.000001,N/A
+2026-07,Amazon Simple Storage Service,WriteCostAllocation,false,0.000044,0.000044,0.000044,8.000004,N/A
+2026-07,AWS Key Management Service,CreateGrant,false,0.000039,0.000039,0.000039,13.000000,N/A
+2026-07,Amazon Simple Storage Service,WriteVersioningProps,false,0.000039,0.000039,0.000039,7.000001,N/A
+2026-07,Amazon Simple Storage Service,ReadLocation,false,0.000037,0.000037,0.000037,82.000010,N/A
+2026-07,Amazon Simple Storage Service,ReadNotificationProps,false,0.000036,0.000036,0.000036,75.000038,N/A
+2026-07,AWS Secrets Manager,PutSecretValue,false,0.000035,0.000035,0.000035,7.000000,N/A
+2026-07,Amazon Simple Storage Service,ListLensConfigurations,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-07,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-07,AWS Key Management Service,ListKeys,false,0.000015,0.000015,0.000015,5.000000,N/A
+2026-07,AWS Secrets Manager,GetRandomPassword,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-07,AWS Key Management Service,ListAliases,false,0.000012,0.000012,0.000012,4.000000,N/A
+2026-07,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000010,0.000010,0.000010,2.000000,N/A
+2026-07,Amazon Simple Storage Service,ListMRAPs,false,0.000010,0.000010,0.000010,2.000000,N/A
+2026-07,AWS Lambda,Invoke,false,0.000006,0.000006,0.000006,78.257375,N/A
+2026-07,Amazon Simple Storage Service,WriteBucketCors,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-07,Amazon Simple Storage Service,WriteNotificationProps,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-07,AWS Key Management Service,GenerateDataKeyWithoutPlaintext,false,0.000003,0.000003,0.000003,1.000000,N/A
+2026-07,Amazon Simple Queue Service,List,false,0.000002,0.000002,0.000002,8.000000,N/A
+2026-07,Amazon Elastic File System,Storage,false,0.000001,0.000001,0.000001,0.000005,N/A
+2026-07,Cohere Embed 4 Model (Amazon Bedrock Edition),InvokeModelInference,false,0.000001,0.000001,0.000001,0.000006,N/A
+2026-07,AWS Certificate Manager,REQUEST_CERTIFICATE,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,AWS CloudTrail,None,false,0.000000,0.000000,0.000000,185526.000000,N/A
+2026-07,AWS Glue,Request,false,0.000000,0.000000,0.000000,187.000000,N/A
+2026-07,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-In,false,0.000000,0.000000,0.000000,0.007624,N/A
+2026-07,Amazon Simple Notification Service,CreateTopic,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-07,Amazon Simple Notification Service,GetDataProtectionPolicy,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,Amazon Simple Notification Service,GetTopicAttributes,false,0.000000,0.000000,0.000000,20.000000,N/A
+2026-07,Amazon Simple Notification Service,ListSubscriptionsByTopic,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,Amazon Simple Notification Service,ListTagsForResource,false,0.000000,0.000000,0.000000,20.000000,N/A
+2026-07,Amazon Simple Notification Service,ListTopics,false,0.000000,0.000000,0.000000,6.000000,N/A
+2026-07,Amazon Simple Notification Service,Publish,false,0.000000,0.000000,0.000000,8.000024,N/A
+2026-07,Amazon Simple Notification Service,SetTopicAttributes,false,0.000000,0.000000,0.000000,5.000000,N/A
+2026-07,Amazon Simple Notification Service,Subscribe,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-07,Amazon Simple Notification Service,SubscriptionConfirmation,false,0.000000,0.000000,0.000000,1.000002,N/A
+2026-07,Amazon Simple Queue Service,Create,false,0.000000,0.000000,0.000000,12.000000,N/A
+2026-07,Amazon Simple Storage Service,GeneralPurposeBuckets,false,0.000000,0.000000,0.000000,0.293011,N/A
+2026-07,Amazon Simple Storage Service,ListAccessPoints,false,0.000000,0.000000,0.000000,0.000000,N/A
+2026-07,Amazon Simple Storage Service,PreflightRequest,false,0.000000,0.000000,0.000000,0.000001,N/A
+2026-07,AmazonCloudWatch,GetDashboard,false,0.000000,0.000000,0.000000,73.000000,N/A
+2026-07,AmazonCloudWatch,GetMetricStatistics,false,0.000000,0.000000,0.000000,9.000000,N/A
+2026-07,AmazonCloudWatch,HourlyStorageMetering,false,0.000000,0.000000,0.000000,0.201957,N/A
+2026-07,AmazonCloudWatch,ListMetrics,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-07,AmazonCloudWatch,PutDashboard,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-07,AmazonCloudWatch,StartQuery,false,0.000000,0.000000,0.000000,0.001773,N/A
+2026-08,Amazon Elastic Container Service,FargateTask,false,21.538851,21.538851,21.538851,1153.604615,N/A
+2026-08,Amazon Relational Database Service,CreateDBInstance:0014,false,20.821714,20.821714,20.821714,766.165409,N/A
+2026-08,Amazon Elastic Load Balancing,LoadBalancing:Application,false,18.851557,18.851557,18.851557,756.844596,N/A
+2026-08,Amazon Elastic Load Balancing,LoadBalancing:Network,false,18.749699,18.749699,18.749699,744.149866,N/A
+2026-08,Amazon ElastiCache,CreateCacheCluster:0002,false,16.368000,16.368000,16.368000,744.000000,N/A
+2026-08,Amazon Virtual Private Cloud,AssociateAddressVPC,false,11.169643,11.169643,11.169643,2233.928610,N/A
+2026-08,AWS WAF,WebACLV2,false,5.000000,5.000000,5.000000,1.000000,N/A
+2026-08,Amazon Bedrock,InvokeModelInference,false,4.521695,4.521695,4.521695,3196.619000,N/A
+2026-08,AWS WAF,RuleV2,false,4.000000,4.000000,4.000000,4.000000,N/A
+2026-08,Amazon Elastic Compute Cloud - Compute,RunInstances,false,3.720912,3.720912,3.720912,744.025708,N/A
+2026-08,AWS Secrets Manager,SecretUsage,false,3.600045,3.600045,3.600045,9.000114,N/A
+2026-08,EC2 - Other,CreateVolume-Gp3,false,2.880000,2.880000,2.880000,30.000000,N/A
+2026-08,AmazonCloudWatch,DashboardHour,false,2.322581,2.322581,2.322581,1.000000,N/A
+2026-08,AmazonCloudWatch,Unknown,false,1.533042,1.533042,1.533042,17.007841,N/A
+2026-08,AmazonCloudWatch,PutLogEvents,false,1.392079,1.392079,1.392079,2.077729,N/A
+2026-08,AmazonCloudWatch,MetricStorage:AWS/ApiGateway,false,1.345161,1.345161,1.345161,4.591398,N/A
+2026-08,Palmyra X5 (Amazon Bedrock Edition),InvokeModelInference,false,0.582976,0.582976,0.582976,0.199868,N/A
+2026-08,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,false,0.422648,0.422648,0.422648,4.226480,N/A
+2026-08,AWS WAF,ALB,false,0.372904,0.372904,0.372904,621506.000000,N/A
+2026-08,EC2 - Other,InterZone-Out,false,0.319273,0.319273,0.319273,31.927333,N/A
+2026-08,AmazonCloudWatch,MetricStorage:AWS/CloudWatchLogs,false,0.300000,0.300000,0.300000,1.000000,N/A
+2026-08,Amazon Simple Storage Service,PutObject,false,0.161546,0.161546,0.161546,29372.018093,N/A
+2026-08,Amazon API Gateway,ApiGatewayRequest,false,0.118429,0.118429,0.118429,31412.094297,N/A
+2026-08,AmazonCloudWatch,MetricStorage,false,0.029839,0.029839,0.029839,0.099462,N/A
+2026-08,Amazon Simple Storage Service,ListBucket,false,0.027935,0.027935,0.027935,4953.007703,N/A
+2026-08,AWS Secrets Manager,GetSecretValue,false,0.010070,0.010070,0.010070,2014.000000,N/A
+2026-08,AWS Cost Explorer,GetCostAndUsage,false,0.010000,0.010000,0.010000,1.000000,N/A
+2026-08,AWS Cost Explorer,GetDimensionValues,false,0.010000,0.010000,0.010000,1.000000,N/A
+2026-08,Amazon Simple Storage Service,GetObject,false,0.009394,0.009394,0.009394,1433.097366,N/A
+2026-08,Amazon Elastic Load Balancing,LoadBalancing,false,0.007953,0.007953,0.007953,0.134257,N/A
+2026-08,EC2 - Other,InterZone-In,false,0.005971,0.005971,0.005971,0.597063,N/A
+2026-08,Amazon Simple Storage Service,StandardStorage,false,0.004560,0.004560,0.004560,0.175378,N/A
+2026-08,Amazon Virtual Private Cloud,AllocateAddressVPC,false,0.001163,0.001163,0.001163,0.232502,N/A
+2026-08,Amazon Relational Database Service,Not Applicable,false,0.001138,0.001138,0.001138,0.025245,N/A
+2026-08,AWS Secrets Manager,DescribeSecret,false,0.001125,0.001125,0.001125,225.000000,N/A
+2026-08,AWS Secrets Manager,GetResourcePolicy,false,0.000970,0.000970,0.000970,194.000000,N/A
+2026-08,EC2 - Other,PublicIP-Out,false,0.000963,0.000963,0.000963,0.095422,N/A
+2026-08,EC2 - Other,PublicIP-In,false,0.000672,0.000672,0.000672,0.068102,N/A
+2026-08,Amazon Simple Storage Service,ReadVersioningProps,false,0.000566,0.000566,0.000566,1248.000184,N/A
+2026-08,Amazon Simple Storage Service,ReadBucketLifecycle,false,0.000549,0.000549,0.000549,1152.000466,N/A
+2026-08,Palmyra X5 (Amazon Bedrock Edition),InvokeModelStreamingInference,false,0.000526,0.000526,0.000526,0.000516,N/A
+2026-08,Amazon Bedrock,InvokeModelStreamingInference,false,0.000502,0.000502,0.000502,0.545000,N/A
+2026-08,Amazon Simple Storage Service,ReadBucketServerSideEncryption,false,0.000388,0.000388,0.000388,822.000292,N/A
+2026-08,Amazon Simple Storage Service,ReadBucketPolicy,false,0.000369,0.000369,0.000369,771.000334,N/A
+2026-08,Amazon Simple Storage Service,HeadBucket,false,0.000338,0.000338,0.000338,768.000000,N/A
+2026-08,Amazon Simple Storage Service,HeadObject,false,0.000233,0.000233,0.000233,530.000003,N/A
+2026-08,Amazon Simple Storage Service,ReadBucketCors,false,0.000204,0.000204,0.000204,432.000156,N/A
+2026-08,Amazon Simple Storage Service,ReadLogProps,false,0.000202,0.000202,0.000202,438.000103,N/A
+2026-08,Amazon Simple Queue Service,GetQueueAttributes,false,0.000188,0.000188,0.000188,721.000000,N/A
+2026-08,Amazon Simple Storage Service,ReadCostAllocation,false,0.000188,0.000188,0.000188,384.000206,N/A
+2026-08,Amazon Simple Storage Service,ReadACL,false,0.000184,0.000184,0.000184,384.000172,N/A
+2026-08,Amazon Simple Storage Service,ReadBucketReplication,false,0.000181,0.000181,0.000181,384.000131,N/A
+2026-08,Amazon Simple Storage Service,ReadBucketPublicAccessBlock,false,0.000179,0.000179,0.000179,384.000117,N/A
+2026-08,Amazon Simple Storage Service,ReadRequestPaymentProps,false,0.000174,0.000174,0.000174,384.000062,N/A
+2026-08,Amazon Simple Storage Service,ReadAccelerate,false,0.000173,0.000173,0.000173,384.000040,N/A
+2026-08,Amazon Simple Queue Service,ListQueueTags,false,0.000172,0.000172,0.000172,681.000000,N/A
+2026-08,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-Out,false,0.000164,0.000164,0.000164,0.008214,N/A
+2026-08,Amazon Simple Storage Service,ListAllMyBuckets,false,0.000164,0.000164,0.000164,32.000052,N/A
+2026-08,Amazon DynamoDB,PayPerRequestThroughput,false,0.000123,0.000123,0.000123,319.000000,N/A
+2026-08,Amazon Simple Storage Service,WriteBucketPolicy,false,0.000094,0.000094,0.000094,17.000031,N/A
+2026-08,Amazon Simple Storage Service,ReadLocation,false,0.000081,0.000081,0.000081,180.000023,N/A
+2026-08,AWS Secrets Manager,ListSecrets,false,0.000075,0.000075,0.000075,15.000000,N/A
+2026-08,Amazon Simple Storage Service,S3-GDATransition,false,0.000060,0.000060,0.000060,1.000000,N/A
+2026-08,AWS Secrets Manager,PutSecretValue,false,0.000055,0.000055,0.000055,11.000000,N/A
+2026-08,Amazon Simple Storage Service,ListLensConfigurations,false,0.000055,0.000055,0.000055,11.000000,N/A
+2026-08,AWS Step Functions,Unknown,false,0.000038,0.000038,0.000038,0.000691,N/A
+2026-08,AWS Secrets Manager,CreateSecret,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-08,AWS Secrets Manager,DeleteSecret,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-08,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-08,AWS Key Management Service,ListKeys,false,0.000024,0.000024,0.000024,9.000000,N/A
+2026-08,Amazon Simple Storage Service,ReadNotificationProps,false,0.000024,0.000024,0.000024,50.000024,N/A
+2026-08,CloudWatch Events,PutEvents,false,0.000022,0.000022,0.000022,22.000001,N/A
+2026-08,Amazon Simple Notification Service,Notification,false,0.000020,0.000020,0.000020,82.000217,N/A
+2026-08,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000020,0.000020,0.000020,4.000000,N/A
+2026-08,AWS Key Management Service,DescribeKey,false,0.000006,0.000006,0.000006,2.000000,N/A
+2026-08,AWS Key Management Service,ListAliases,false,0.000006,0.000006,0.000006,2.000000,N/A
+2026-08,AWS Secrets Manager,ListSecretVersionIds,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-08,Amazon Simple Storage Service,ListMRAPs,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-08,Amazon Simple Storage Service,WriteNotificationProps,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-08,Amazon Simple Queue Service,List,false,0.000003,0.000003,0.000003,9.000000,N/A
+2026-08,Amazon Elastic File System,Storage,false,0.000002,0.000002,0.000002,0.000006,N/A
+2026-08,AWS Lambda,Invoke,false,0.000001,0.000001,0.000001,10.585125,N/A
+2026-08,AWS CloudTrail,None,false,0.000000,0.000000,0.000000,336038.000000,N/A
+2026-08,AWS Glue,Request,false,0.000000,0.000000,0.000000,203.000000,N/A
+2026-08,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-In,false,0.000000,0.000000,0.000000,0.004240,N/A
+2026-08,Amazon Simple Notification Service,GetDataProtectionPolicy,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-08,Amazon Simple Notification Service,GetTopicAttributes,false,0.000000,0.000000,0.000000,51.000000,N/A
+2026-08,Amazon Simple Notification Service,ListSubscriptions,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-08,Amazon Simple Notification Service,ListSubscriptionsByTopic,false,0.000000,0.000000,0.000000,4.000001,N/A
+2026-08,Amazon Simple Notification Service,ListTagsForResource,false,0.000000,0.000000,0.000000,51.000000,N/A
+2026-08,Amazon Simple Notification Service,ListTopics,false,0.000000,0.000000,0.000000,7.000000,N/A
+2026-08,Amazon Simple Notification Service,Publish,false,0.000000,0.000000,0.000000,82.000250,N/A
+2026-08,Amazon Simple Queue Service,Create,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-08,Amazon Simple Queue Service,SetQueueAttributes,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-08,Amazon Simple Storage Service,DeepArchiveObjectOverhead,false,0.000000,0.000000,0.000000,0.000014,N/A
+2026-08,Amazon Simple Storage Service,DeepArchiveS3ObjectOverhead,false,0.000000,0.000000,0.000000,0.000003,N/A
+2026-08,Amazon Simple Storage Service,DeepArchiveStorage,false,0.000000,0.000000,0.000000,0.000056,N/A
+2026-08,Amazon Simple Storage Service,GeneralPurposeBuckets,false,0.000000,0.000000,0.000000,0.375000,N/A
+2026-08,Amazon Simple Storage Service,ListAccessPoints,false,0.000000,0.000000,0.000000,0.000000,N/A
+2026-08,AmazonCloudWatch,GetDashboard,false,0.000000,0.000000,0.000000,48.000000,N/A
+2026-08,AmazonCloudWatch,GetMetricStatistics,false,0.000000,0.000000,0.000000,23.000000,N/A
+2026-08,AmazonCloudWatch,HourlyStorageMetering,false,0.000000,0.000000,0.000000,0.544429,N/A
+2026-08,AmazonCloudWatch,ListMetrics,false,0.000000,0.000000,0.000000,4.000000,N/A
+2026-08,AmazonCloudWatch,PutMetricData,false,0.000000,0.000000,0.000000,184.000000,N/A
+2026-08,AmazonCloudWatch,StartQuery,false,0.000000,0.000000,0.000000,0.080005,N/A
+2026-08,CloudWatch Events,Invocation,false,0.000000,0.000000,0.000000,22.000000,N/A
+2026-09,Amazon Elastic Container Service,FargateTask,false,21.131442,21.131442,21.131442,1142.535415,N/A
+2026-09,Amazon Relational Database Service,CreateDBInstance:0014,false,20.388785,20.388785,20.388785,743.671423,N/A
+2026-09,Amazon Elastic Load Balancing,LoadBalancing:Application,false,18.247244,18.247244,18.247244,732.905471,N/A
+2026-09,Amazon Elastic Load Balancing,LoadBalancing:Network,false,18.146028,18.146028,18.146028,720.337935,N/A
+2026-09,Amazon ElastiCache,CreateCacheCluster:0002,false,15.840000,15.840000,15.840000,720.000000,N/A
+2026-09,Amazon Virtual Private Cloud,AssociateAddressVPC,false,10.809826,10.809826,10.809826,2161.965277,N/A
+2026-09,AWS WAF,WebACLV2,false,5.000000,5.000000,5.000000,1.000000,N/A
+2026-09,AWS Secrets Manager,SecretUsage,false,4.397838,4.397838,4.397838,10.994594,N/A
+2026-09,AWS WAF,RuleV2,false,4.000000,4.000000,4.000000,4.000000,N/A
+2026-09,Amazon Elastic Compute Cloud - Compute,RunInstances,false,3.983230,3.983230,3.983230,750.374921,N/A
+2026-09,EC2 - Other,CreateVolume-Gp3,false,2.912030,2.912030,2.912030,30.333645,N/A
+2026-09,AmazonCloudWatch,DashboardHour,false,2.400000,2.400000,2.400000,1.000000,N/A
+2026-09,AmazonCloudWatch,MetricStorage:AWS/ApiGateway,false,1.946250,1.946250,1.946250,6.487500,N/A
+2026-09,AmazonCloudWatch,Unknown,false,1.680000,1.680000,1.680000,18.000000,N/A
+2026-09,AmazonCloudWatch,PutLogEvents,false,1.530608,1.530608,1.530608,2.284490,N/A
+2026-09,EC2 - Other,InterZone-Out,false,0.511743,0.511743,0.511743,52.147305,N/A
+2026-09,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,false,0.474205,0.474205,0.474205,4.742051,N/A
+2026-09,AWS WAF,ALB,false,0.464633,0.464633,0.464633,774389.000000,N/A
+2026-09,AmazonCloudWatch,MetricStorage:AWS/CloudWatchLogs,false,0.300000,0.300000,0.300000,1.000000,N/A
+2026-09,Amazon API Gateway,ApiGatewayRequest,false,0.203058,0.203058,0.203058,51217.264426,N/A
+2026-09,Amazon API Gateway,ApiGatewayHttpApi,false,0.180680,0.180680,0.180680,154427.000000,N/A
+2026-09,Amazon Simple Storage Service,PutObject,false,0.157190,0.157190,0.157190,28580.033527,N/A
+2026-09,AWS Cost Explorer,GetCostAndUsage,false,0.080000,0.080000,0.080000,8.000000,N/A
+2026-09,Amazon Simple Storage Service,StandardStorage,false,0.044996,0.044996,0.044996,1.730620,N/A
+2026-09,Amazon Elastic Load Balancing,LoadBalancing,false,0.019533,0.019533,0.019533,0.313488,N/A
+2026-09,Cohere Embed 4 Model (Amazon Bedrock Edition),InvokeModelInference,false,0.018432,0.018432,0.018432,0.153599,N/A
+2026-09,Amazon Simple Storage Service,GetObject,false,0.016292,0.016292,0.016292,1348.174434,N/A
+2026-09,AWS Secrets Manager,GetSecretValue,false,0.016255,0.016255,0.016255,3251.000000,N/A
+2026-09,AWS Lambda,Invoke,false,0.014162,0.014162,0.014162,71849.703625,N/A
+2026-09,EC2 - Other,InterZone-In,false,0.006664,0.006664,0.006664,0.666439,N/A
+2026-09,AmazonCloudWatch,MetricStorage,false,0.004167,0.004167,0.004167,0.013889,N/A
+2026-09,AmazonCloudWatch,StartQuery,false,0.003919,0.003919,0.003919,0.584951,N/A
+2026-09,EC2 - Other,PublicIP-In,false,0.003570,0.003570,0.003570,0.358215,N/A
+2026-09,Amazon Simple Storage Service,UploadPart,false,0.002904,0.002904,0.002904,531.658366,N/A
+2026-09,AWS Secrets Manager,DescribeSecret,false,0.002710,0.002710,0.002710,542.000000,N/A
+2026-09,Amazon Simple Storage Service,ListBucket,false,0.002438,0.002438,0.002438,361.005027,N/A
+2026-09,AWS Secrets Manager,GetResourcePolicy,false,0.002365,0.002365,0.002365,473.000000,N/A
+2026-09,EC2 - Other,PublicIP-Out,false,0.002270,0.002270,0.002270,0.226026,N/A
+2026-09,Amazon Simple Storage Service,ReadVersioningProps,false,0.001188,0.001188,0.001188,2620.000387,N/A
+2026-09,Amazon Virtual Private Cloud,AllocateAddressVPC,false,0.001117,0.001117,0.001117,0.223337,N/A
+2026-09,Amazon Bedrock,inference,false,0.001071,0.001071,0.001071,0.268284,N/A
+2026-09,Amazon Simple Storage Service,ReadBucketLifecycle,false,0.001066,0.001066,0.001066,2238.000900,N/A
+2026-09,Amazon Relational Database Service,Not Applicable,false,0.001006,0.001006,0.001006,0.022292,N/A
+2026-09,Amazon Simple Storage Service,ReadBucketServerSideEncryption,false,0.000774,0.000774,0.000774,1637.000600,N/A
+2026-09,Amazon Simple Storage Service,ReadBucketPolicy,false,0.000732,0.000732,0.000732,1516.000719,N/A
+2026-09,Amazon Simple Storage Service,HeadBucket,false,0.000696,0.000696,0.000696,1582.000000,N/A
+2026-09,Amazon Simple Storage Service,CompleteMultipartUpload,false,0.000488,0.000488,0.000488,88.000116,N/A
+2026-09,Amazon Simple Storage Service,InitiateMultipartUpload,false,0.000487,0.000487,0.000487,88.000034,N/A
+2026-09,Amazon Simple Queue Service,GetQueueAttributes,false,0.000418,0.000418,0.000418,1324.000000,N/A
+2026-09,Amazon Simple Storage Service,ReadBucketCors,false,0.000416,0.000416,0.000416,881.000318,N/A
+2026-09,Amazon Simple Storage Service,ReadLogProps,false,0.000392,0.000392,0.000392,848.000213,N/A
+2026-09,Amazon Simple Queue Service,ListQueueTags,false,0.000390,0.000390,0.000390,1235.000000,N/A
+2026-09,Amazon Simple Storage Service,ReadCostAllocation,false,0.000385,0.000385,0.000385,791.000414,N/A
+2026-09,Amazon Simple Storage Service,ReadACL,false,0.000379,0.000379,0.000379,790.000353,N/A
+2026-09,Amazon Simple Storage Service,ReadBucketReplication,false,0.000372,0.000372,0.000372,790.000271,N/A
+2026-09,Amazon Simple Storage Service,ReadBucketPublicAccessBlock,false,0.000369,0.000369,0.000369,789.000240,N/A
+2026-09,Amazon Simple Storage Service,S3-GDATransition,false,0.000360,0.000360,0.000360,6.000000,N/A
+2026-09,Amazon Simple Storage Service,ReadRequestPaymentProps,false,0.000359,0.000359,0.000359,790.000127,N/A
+2026-09,Amazon Simple Storage Service,ReadAccelerate,false,0.000355,0.000355,0.000355,790.000083,N/A
+2026-09,Amazon Simple Storage Service,HeadObject,false,0.000326,0.000326,0.000326,741.000002,N/A
+2026-09,AWS Secrets Manager,ListSecrets,false,0.000255,0.000255,0.000255,51.000000,N/A
+2026-09,Amazon DynamoDB,PayPerRequestThroughput,false,0.000251,0.000251,0.000251,642.000000,N/A
+2026-09,Palmyra X5 (Amazon Bedrock Edition),InvokeModelInference,false,0.000192,0.000192,0.000192,0.000248,N/A
+2026-09,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-Out,false,0.000158,0.000158,0.000158,0.007921,N/A
+2026-09,Amazon Simple Storage Service,WriteObjectTagging,false,0.000099,0.000099,0.000099,18.000005,N/A
+2026-09,Amazon Simple Storage Service,ReadObjectTagging,false,0.000076,0.000076,0.000076,164.000040,N/A
+2026-09,AWS Step Functions,Unknown,false,0.000068,0.000068,0.000068,0.001263,N/A
+2026-09,Amazon Simple Storage Service,ListLensConfigurations,false,0.000050,0.000050,0.000050,10.000000,N/A
+2026-09,CloudWatch Events,PutEvents,false,0.000039,0.000039,0.000039,39.000001,N/A
+2026-09,Amazon Bedrock,InvokeModelInference,false,0.000036,0.000036,0.000036,0.011000,N/A
+2026-09,AWS Secrets Manager,CreateSecret,false,0.000035,0.000035,0.000035,7.000000,N/A
+2026-09,AWS Secrets Manager,PutSecretValue,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-09,Amazon Simple Storage Service,ListAllMyBuckets,false,0.000030,0.000030,0.000030,6.000013,N/A
+2026-09,Amazon Simple Storage Service,ObjectTagCount,false,0.000023,0.000023,0.000023,34.933333,N/A
+2026-09,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000020,0.000020,0.000020,4.000000,N/A
+2026-09,AWS Key Management Service,ListKeys,false,0.000015,0.000015,0.000015,6.000000,N/A
+2026-09,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-09,AWS Secrets Manager,DeleteSecret,false,0.000010,0.000010,0.000010,2.000000,N/A
+2026-09,Amazon Simple Storage Service,CreateBucket,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-09,Amazon Simple Storage Service,ListMRAPs,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-09,Amazon Simple Storage Service,WriteBucketPolicy,false,0.000005,0.000005,0.000005,1.000002,N/A
+2026-09,Amazon Simple Storage Service,WriteBucketPublicAccessBlock,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-09,Amazon Simple Storage Service,WriteBucketServerSideEncryption,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-09,Amazon Simple Storage Service,WriteCostAllocation,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-09,Amazon Simple Storage Service,WriteVersioningProps,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-09,Amazon Elastic File System,Storage,false,0.000002,0.000002,0.000002,0.000006,N/A
+2026-09,Amazon Simple Queue Service,List,false,0.000002,0.000002,0.000002,6.000000,N/A
+2026-09,Amazon Simple Storage Service,DeepArchiveS3ObjectOverhead,false,0.000001,0.000001,0.000001,0.000020,N/A
+2026-09,Amazon Simple Storage Service,DeepArchiveStorage,false,0.000001,0.000001,0.000001,0.000337,N/A
+2026-09,AWS CloudTrail,None,false,0.000000,0.000000,0.000000,382096.000000,N/A
+2026-09,AWS Glue,Request,false,0.000000,0.000000,0.000000,239.000000,N/A
+2026-09,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-In,false,0.000000,0.000000,0.000000,0.003789,N/A
+2026-09,Amazon Simple Notification Service,GetDataProtectionPolicy,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-09,Amazon Simple Notification Service,GetTopicAttributes,false,0.000000,0.000000,0.000000,90.000000,N/A
+2026-09,Amazon Simple Notification Service,ListSubscriptionsByTopic,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-09,Amazon Simple Notification Service,ListTagsForResource,false,0.000000,0.000000,0.000000,90.000000,N/A
+2026-09,Amazon Simple Notification Service,ListTopics,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-09,Amazon Simple Storage Service,DeepArchiveObjectOverhead,false,0.000000,0.000000,0.000000,0.000079,N/A
+2026-09,Amazon Simple Storage Service,GeneralPurposeBuckets,false,0.000000,0.000000,0.000000,0.400000,N/A
+2026-09,Amazon Simple Storage Service,ReadLocation,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-09,AmazonCloudWatch,GetDashboard,false,0.000000,0.000000,0.000000,89.000000,N/A
+2026-09,AmazonCloudWatch,HourlyStorageMetering,false,0.000000,0.000000,0.000000,0.599356,N/A
+2026-09,AmazonCloudWatch,PutMetricData,false,0.000000,0.000000,0.000000,7.000000,N/A
+2026-09,CloudWatch Events,Invocation,false,0.000000,0.000000,0.000000,50.000000,N/A
+2026-10,Amazon Elastic Container Service,FargateTask,false,54.924170,54.924170,54.924170,3374.598240,N/A
+2026-10,Amazon Relational Database Service,CreateDBInstance:0014,false,30.793979,30.793979,30.793979,799.484845,N/A
+2026-10,Amazon Elastic Load Balancing,LoadBalancing:Application,false,18.949250,18.949250,18.949250,769.056190,N/A
+2026-10,Amazon Elastic Load Balancing,LoadBalancing:Network,false,18.851960,18.851960,18.851960,761.193345,N/A
+2026-10,Amazon ElastiCache,CreateCacheCluster:0002,false,12.738000,12.738000,12.738000,579.000000,N/A
+2026-10,AWS Secrets Manager,SecretUsage,false,11.479183,11.479183,11.479183,28.697957,N/A
+2026-10,Amazon Virtual Private Cloud,AssociateAddressVPC,false,11.172987,11.172987,11.172987,2234.597500,N/A
+2026-10,AWS WAF,WebACLV2,false,6.158221,6.158221,6.158221,1.231644,N/A
+2026-10,AWS WAF,RuleV2,false,5.235784,5.235784,5.235784,5.235784,N/A
+2026-10,AmazonCloudWatch,MetricStorage:AWS/ApiGateway,false,5.081048,5.081048,5.081048,17.344086,N/A
+2026-10,AmazonCloudWatch,Unknown,false,5.077610,5.077610,5.077610,51.937387,N/A
+2026-10,EC2 - Other,InterZone-Out,false,4.402789,4.402789,4.402789,440.278876,N/A
+2026-10,Amazon Elastic Compute Cloud - Compute,RunInstances,false,4.062525,4.062525,4.062525,756.149769,N/A
+2026-10,AmazonCloudWatch,PutLogEvents,false,3.960681,3.960681,3.960681,5.911464,N/A
+2026-10,Amazon ElastiCache,CreateCacheCluster:Valkey,false,3.027200,3.027200,3.027200,172.000000,N/A
+2026-10,EC2 - Other,CreateVolume-Gp3,false,2.880000,2.880000,2.880000,29.999999,N/A
+2026-10,AmazonCloudWatch,MetricStorage,false,2.737903,2.737903,2.737903,9.126344,N/A
+2026-10,Amazon API Gateway,ApiGatewayRequest,false,2.401489,2.401489,2.401489,348587.127552,N/A
+2026-10,AmazonCloudWatch,DashboardHour,false,2.322581,2.322581,2.322581,1.000000,N/A
+2026-10,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,false,1.056731,1.056731,1.056731,10.567313,N/A
+2026-10,AWS Key Management Service,CurrentKeys,false,0.973118,0.973118,0.973118,0.973118,N/A
+2026-10,AWS WAF,ALB,false,0.688861,0.688861,0.688861,1148102.000000,N/A
+2026-10,AWS Cost Explorer,GetCostAndUsage,false,0.660000,0.660000,0.660000,66.000000,N/A
+2026-10,Amazon Cognito,CognitoUserPoolsM2MTokenOp,false,0.558000,0.558000,0.558000,248.000000,N/A
+2026-10,Amazon Simple Storage Service,GetObject,false,0.484599,0.484599,0.484599,22451.329135,N/A
+2026-10,Amazon Simple Storage Service,PutObject,false,0.405813,0.405813,0.405813,73785.721839,N/A
+2026-10,Amazon Bedrock,ApplyGuardrail,false,0.366200,0.366200,0.366200,3662.000000,N/A
+2026-10,Amazon CloudFront,GET,false,0.356607,0.356607,0.356607,192752.644847,N/A
+2026-10,AmazonCloudWatch,MetricStorage:AWS/CloudWatchLogs,false,0.288306,0.288306,0.288306,0.993279,N/A
+2026-10,AmazonCloudWatch,StartQuery,false,0.268895,0.268895,0.268895,40.133513,N/A
+2026-10,Amazon Simple Storage Service,StandardStorage,false,0.262123,0.262123,0.262123,10.081655,N/A
+2026-10,Amazon Route 53,HostedZone,false,0.200000,0.200000,0.200000,2.000000,N/A
+2026-10,Cohere Embed 4 Model (Amazon Bedrock Edition),InvokeModelInference,false,0.142586,0.142586,0.142586,1.188220,N/A
+2026-10,AWS Secrets Manager,GetSecretValue,false,0.129350,0.129350,0.129350,25870.000000,N/A
+2026-10,AmazonCloudWatch,MetricStorage:AWS/SES,false,0.110484,0.110484,0.110484,0.368279,N/A
+2026-10,Amazon Simple Storage Service,ListBucket,false,0.077866,0.077866,0.077866,13378.047755,N/A
+2026-10,AWS Secrets Manager,GetResourcePolicy,false,0.052945,0.052945,0.052945,10589.000000,N/A
+2026-10,AWS Secrets Manager,DescribeSecret,false,0.051360,0.051360,0.051360,10272.000000,N/A
+2026-10,EC2 - Other,InterZone-In,false,0.049588,0.049588,0.049588,4.958760,N/A
+2026-10,Amazon Simple Email Service,Send,false,0.041440,0.041440,0.041440,259.000000,N/A
+2026-10,Amazon Bedrock,InvokeModelInference,false,0.037778,0.037778,0.037778,11.869000,N/A
+2026-10,AmazonCloudWatch,PutMetricData,false,0.037170,0.037170,0.037170,17028.000000,N/A
+2026-10,Amazon API Gateway,ApiGatewayHttpApi,false,0.033000,0.033000,0.033000,28205.000000,N/A
+2026-10,EC2 - Other,PublicIP-In,false,0.024742,0.024742,0.024742,2.477912,N/A
+2026-10,Amazon Simple Email Service,Receive,false,0.021600,0.021600,0.021600,216.000000,N/A
+2026-10,Amazon Elastic Load Balancing,LoadBalancing,false,0.014526,0.014526,0.014526,0.223063,N/A
+2026-10,EC2 - Other,PublicIP-Out,false,0.013679,0.013679,0.013679,1.366801,N/A
+2026-10,Amazon Simple Storage Service,ReadVersioningProps,false,0.013136,0.013136,0.013136,28968.004346,N/A
+2026-10,AmazonCloudWatch,GetMetricData,false,0.012840,0.012840,0.012840,1284.000000,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketLifecycle,false,0.012152,0.012152,0.012152,25290.011405,N/A
+2026-10,Amazon Route 53,A,false,0.010422,0.010422,0.010422,90632.000000,N/A
+2026-10,AWS Cost Explorer,GetCostForecast,false,0.010000,0.010000,0.010000,1.000000,N/A
+2026-10,AWS Cost Explorer,GetTags,false,0.010000,0.010000,0.010000,1.000000,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketPolicy,false,0.008543,0.008543,0.008543,17177.010967,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketServerSideEncryption,false,0.008505,0.008505,0.008505,17892.007042,N/A
+2026-10,Amazon Simple Storage Service,HeadBucket,false,0.007880,0.007880,0.007880,17908.000000,N/A
+2026-10,Amazon CloudFront,POST,false,0.006118,0.006118,0.006118,4207.035735,N/A
+2026-10,Amazon Simple Storage Service,HeadObject,false,0.004945,0.004945,0.004945,11008.001126,N/A
+2026-10,Amazon Simple Storage Service,ReadACL,false,0.004927,0.004927,0.004927,10353.004603,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketCors,false,0.004568,0.004568,0.004568,9684.003416,N/A
+2026-10,Amazon Route 53,AAAA,false,0.004565,0.004565,0.004565,27133.000000,N/A
+2026-10,AWS Lambda,Invoke,false,0.004369,0.004369,0.004369,27668.197500,N/A
+2026-10,Amazon Simple Storage Service,UploadPart,false,0.004235,0.004235,0.004235,775.340610,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketReplication,false,0.004215,0.004215,0.004215,8950.003080,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketPublicAccessBlock,false,0.004197,0.004197,0.004197,8985.002712,N/A
+2026-10,Amazon Simple Storage Service,ReadLogProps,false,0.004187,0.004187,0.004187,9024.002409,N/A
+2026-10,Amazon Simple Storage Service,ReadRequestPaymentProps,false,0.004067,0.004067,0.004067,8950.001434,N/A
+2026-10,Amazon Simple Storage Service,ReadAccelerate,false,0.004023,0.004023,0.004023,8950.000942,N/A
+2026-10,AWS Key Management Service,GetKeyPolicy,false,0.003966,0.003966,0.003966,1322.000000,N/A
+2026-10,AWS Key Management Service,DescribeKey,false,0.003936,0.003936,0.003936,1312.000000,N/A
+2026-10,AWS Key Management Service,ListResourceTags,false,0.003834,0.003834,0.003834,1278.000000,N/A
+2026-10,AWS Key Management Service,GetKeyRotationStatus,false,0.003819,0.003819,0.003819,1273.000000,N/A
+2026-10,AWS Key Management Service,ListAliases,false,0.003783,0.003783,0.003783,1261.000000,N/A
+2026-10,AWS Secrets Manager,ListSecrets,false,0.003745,0.003745,0.003745,749.000000,N/A
+2026-10,Amazon Simple Storage Service,ListBucketTags,false,0.003499,0.003499,0.003499,7129.004029,N/A
+2026-10,AWS Key Management Service,Decrypt,false,0.002862,0.002862,0.002862,954.000000,N/A
+2026-10,AWS WAF,COGNITOIDP,false,0.002480,0.002480,0.002480,4134.000000,N/A
+2026-10,Amazon CloudFront,Execution,false,0.002453,0.002453,0.002453,24527.000000,N/A
+2026-10,Amazon Relational Database Service,CreateDBInstance,false,0.002258,0.002258,0.002258,0.023772,N/A
+2026-10,AWS Secrets Manager,ListSecretVersionIds,false,0.001475,0.001475,0.001475,295.000000,N/A
+2026-10,Amazon Virtual Private Cloud,AllocateAddressVPC,false,0.001440,0.001440,0.001440,0.288060,N/A
+2026-10,AWS Key Management Service,GenerateDataKey,false,0.001233,0.001233,0.001233,411.000000,N/A
+2026-10,Amazon Route 53,TXT,false,0.001183,0.001183,0.001183,5915.000000,N/A
+2026-10,Amazon Route 53,DNSKEY,false,0.001062,0.001062,0.001062,5312.000000,N/A
+2026-10,AmazonCloudWatch,GetDashboard,false,0.001060,0.001060,0.001060,735.000000,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketOwnershipControls,false,0.001026,0.001026,0.001026,2250.000404,N/A
+2026-10,Amazon Simple Storage Service,S3-GDATransition,false,0.001020,0.001020,0.001020,17.000000,N/A
+2026-10,Amazon Simple Storage Service,ReadCostAllocation,false,0.000899,0.000899,0.000899,1841.000985,N/A
+2026-10,Amazon Route 53,MX,false,0.000787,0.000787,0.000787,3936.000000,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketObjectLockConfig,false,0.000751,0.000751,0.000751,1623.000412,N/A
+2026-10,Amazon Simple Storage Service,ReadObjectTagging,false,0.000745,0.000745,0.000745,1643.000250,N/A
+2026-10,Amazon DynamoDB,PayPerRequestThroughput,false,0.000734,0.000734,0.000734,1950.000000,N/A
+2026-10,AmazonCloudWatch,GetMetricStatistics,false,0.000720,0.000720,0.000720,304.000000,N/A
+2026-10,Amazon Route 53,NS,false,0.000715,0.000715,0.000715,3574.000000,N/A
+2026-10,Amazon Simple Storage Service,CompleteMultipartUpload,false,0.000676,0.000676,0.000676,122.000176,N/A
+2026-10,Amazon Simple Storage Service,InitiateMultipartUpload,false,0.000675,0.000675,0.000675,122.000046,N/A
+2026-10,Amazon Simple Queue Service,GetQueueAttributes,false,0.000568,0.000568,0.000568,1792.000000,N/A
+2026-10,Amazon CloudFront,DELETE,false,0.000453,0.000453,0.000453,383.000852,N/A
+2026-10,Amazon CloudFront,PATCH,false,0.000421,0.000421,0.000421,326.001186,N/A
+2026-10,Amazon Route 53,CNAME,false,0.000381,0.000381,0.000381,1906.000000,N/A
+2026-10,Amazon Route 53,SOA,false,0.000358,0.000358,0.000358,1792.000000,N/A
+2026-10,AWS Secrets Manager,PutSecretValue,false,0.000325,0.000325,0.000325,65.000000,N/A
+2026-10,Amazon Relational Database Service,Not Applicable,false,0.000314,0.000314,0.000314,0.013845,N/A
+2026-10,Amazon Simple Queue Service,ListQueueTags,false,0.000285,0.000285,0.000285,1055.000000,N/A
+2026-10,Amazon CloudFront,PUT,false,0.000249,0.000249,0.000249,214.000527,N/A
+2026-10,AWS Secrets Manager,CreateSecret,false,0.000220,0.000220,0.000220,44.000000,N/A
+2026-10,Amazon Route 53,HTTPS,false,0.000216,0.000216,0.000216,1081.000000,N/A
+2026-10,AWS Key Management Service,Sign,false,0.000195,0.000195,0.000195,13.000000,N/A
+2026-10,Amazon Simple Storage Service,ListAllMyBuckets,false,0.000188,0.000188,0.000188,34.000056,N/A
+2026-10,Amazon Simple Storage Service,ListVectorBuckets,false,0.000178,0.000178,0.000178,3.000000,N/A
+2026-10,Amazon Simple Storage Service,WriteObjectTagging,false,0.000143,0.000143,0.000143,26.000007,N/A
+2026-10,Amazon Route 53,CAA,false,0.000141,0.000141,0.000141,707.000000,N/A
+2026-10,Amazon Simple Storage Service,ObjectTagCount,false,0.000089,0.000089,0.000089,136.258064,N/A
+2026-10,Amazon CloudFront,HEAD,false,0.000082,0.000082,0.000082,76.000041,N/A
+2026-10,Amazon Simple Storage Service,ReadAccountPublicAccessBlock,false,0.000080,0.000080,0.000080,171.000049,N/A
+2026-10,Amazon Simple Storage Service,WriteBucketLifecycle,false,0.000072,0.000072,0.000072,13.000007,N/A
+2026-10,Amazon Simple Notification Service,Notification,false,0.000071,0.000071,0.000071,373.000790,N/A
+2026-10,Amazon Simple Storage Service,ListMRAPs,false,0.000070,0.000070,0.000070,14.000001,N/A
+2026-10,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-Out,false,0.000069,0.000069,0.000069,0.003433,N/A
+2026-10,AWS Key Management Service,CreateGrant,false,0.000063,0.000063,0.000063,21.000000,N/A
+2026-10,Amazon Simple Storage Service,ListLensConfigurations,false,0.000061,0.000061,0.000061,12.000000,N/A
+2026-10,AWS Key Management Service,Verify,false,0.000060,0.000060,0.000060,4.000000,N/A
+2026-10,CloudWatch Events,PutEvents,false,0.000058,0.000058,0.000058,58.000064,N/A
+2026-10,Amazon Simple Storage Service,WriteBucketPolicy,false,0.000055,0.000055,0.000055,10.000012,N/A
+2026-10,Amazon Simple Storage Service,ListBucketVersions,false,0.000049,0.000049,0.000049,5.000243,N/A
+2026-10,Amazon Simple Storage Service,WriteCostAllocation,false,0.000049,0.000049,0.000049,9.000005,N/A
+2026-10,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,false,0.000048,0.000048,0.000048,9.000000,N/A
+2026-10,Amazon Simple Storage Service,ReadBucketPolicyStatus,false,0.000045,0.000045,0.000045,100.000008,N/A
+2026-10,Amazon Simple Storage Service,ReadLocation,false,0.000045,0.000045,0.000045,100.000006,N/A
+2026-10,Amazon Route 53,ANY,false,0.000040,0.000040,0.000040,240.000000,N/A
+2026-10,Amazon Route 53,SRV,false,0.000039,0.000039,0.000039,196.000000,N/A
+2026-10,Amazon Simple Storage Service,CreateBucket,false,0.000039,0.000039,0.000039,7.000004,N/A
+2026-10,Amazon Simple Storage Service,WriteBucketOwnershipControls,false,0.000039,0.000039,0.000039,7.000001,N/A
+2026-10,Amazon Simple Storage Service,WriteBucketPublicAccessBlock,false,0.000039,0.000039,0.000039,7.000002,N/A
+2026-10,Amazon Simple Storage Service,WriteBucketServerSideEncryption,false,0.000039,0.000039,0.000039,7.000002,N/A
+2026-10,AWS Key Management Service,ListGrants,false,0.000036,0.000036,0.000036,12.000000,N/A
+2026-10,AWS Key Management Service,ListKeys,false,0.000036,0.000036,0.000036,13.000000,N/A
+2026-10,AWS Secrets Manager,DeleteSecret,false,0.000035,0.000035,0.000035,7.000000,N/A
+2026-10,Amazon Simple Email Service,SendRawEmail,false,0.000033,0.000033,0.000033,0.000370,N/A
+2026-10,Amazon Simple Storage Service,WriteVersioningProps,false,0.000033,0.000033,0.000033,6.000001,N/A
+2026-10,Amazon Simple Storage Service,ListStorageLensGroups,false,0.000031,0.000031,0.000031,6.000000,N/A
+2026-10,AWS Secrets Manager,TagResource,false,0.000030,0.000030,0.000030,6.000000,N/A
+2026-10,Amazon Simple Storage Service,WriteBucketObjectLockConfig,false,0.000028,0.000028,0.000028,5.000001,N/A
+2026-10,AWS Step Functions,Unknown,false,0.000026,0.000026,0.000026,0.000457,N/A
+2026-10,Amazon CloudFront,OPTIONS,false,0.000022,0.000022,0.000022,20.000020,N/A
+2026-10,Amazon Route 53,SVCB,false,0.000017,0.000017,0.000017,84.000000,N/A
+2026-10,Amazon Simple Storage Service,ListDirectoryAccessPoints,false,0.000017,0.000017,0.000017,3.000000,N/A
+2026-10,AWS Secrets Manager,PutResourcePolicy,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-10,Amazon Route 53,PTR,false,0.000014,0.000014,0.000014,68.000000,N/A
+2026-10,AWS Key Management Service,CreateAlias,false,0.000012,0.000012,0.000012,4.000000,N/A
+2026-10,AWS Key Management Service,CreateKey,false,0.000012,0.000012,0.000012,4.000000,N/A
+2026-10,Amazon Simple Storage Service,CopyObject,false,0.000011,0.000011,0.000011,2.000001,N/A
+2026-10,AWS Secrets Manager,GetRandomPassword,false,0.000010,0.000010,0.000010,2.000000,N/A
+2026-10,AWS Key Management Service,EnableKeyRotation,false,0.000009,0.000009,0.000009,3.000000,N/A
+2026-10,Amazon Route 53,NAPTR,false,0.000009,0.000009,0.000009,45.000000,N/A
+2026-10,Amazon Simple Email Service,SendEmail,false,0.000008,0.000008,0.000008,0.000086,N/A
+2026-10,Amazon EC2 Container Registry (ECR),downloadLayer,false,0.000006,0.000006,0.000006,0.000069,N/A
+2026-10,Amazon Route 53,DNAME,false,0.000006,0.000006,0.000006,30.000000,N/A
+2026-10,Amazon Route 53,DS,false,0.000005,0.000005,0.000005,24.000000,N/A
+2026-10,Amazon Route 53,NSEC,false,0.000005,0.000005,0.000005,24.000000,N/A
+2026-10,Amazon Simple Storage Service,DeepArchiveStorage,false,0.000005,0.000005,0.000005,0.002468,N/A
+2026-10,Amazon Simple Storage Service,WriteAccountPublicAccessBlock,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-10,Amazon Route 53,HINFO,false,0.000004,0.000004,0.000004,18.000000,N/A
+2026-10,Amazon Route 53,NSEC3,false,0.000004,0.000004,0.000004,22.000000,N/A
+2026-10,Amazon Simple Queue Service,List,false,0.000004,0.000004,0.000004,13.000000,N/A
+2026-10,AWS Key Management Service,PutKeyPolicy,false,0.000003,0.000003,0.000003,1.000000,N/A
+2026-10,Amazon Route 53,SPF,false,0.000003,0.000003,0.000003,13.000000,N/A
+2026-10,Amazon Route 53,TLSA,false,0.000003,0.000003,0.000003,14.000000,N/A
+2026-10,Amazon Simple Storage Service,DeepArchiveS3ObjectOverhead,false,0.000003,0.000003,0.000003,0.000133,N/A
+2026-10,Amazon Elastic File System,Storage,false,0.000002,0.000002,0.000002,0.000005,N/A
+2026-10,Amazon Simple Notification Service,SubscriptionConfirmation,false,0.000001,0.000001,0.000001,4.000006,N/A
+2026-10,Amazon Simple Storage Service,DeepArchiveObjectOverhead,false,0.000001,0.000001,0.000001,0.000534,N/A
+2026-10,CloudWatch Events,InvokeCrossRegionTarget,false,0.000001,0.000001,0.000001,0.000063,N/A
+2026-10,AWS Certificate Manager,REQUEST_CERTIFICATE,false,0.000000,0.000000,0.000000,9.000000,N/A
+2026-10,AWS CloudTrail,None,false,0.000000,0.000000,0.000000,1662526.000000,N/A
+2026-10,AWS Glue,Request,false,0.000000,0.000000,0.000000,249.000000,N/A
+2026-10,Amazon CloudFront,Invalidations,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Cognito,CognitoEssentialsOperation,false,0.000000,0.000000,0.000000,29.000000,N/A
+2026-10,Amazon Cognito,CognitoUserPoolsM2MAppClientOp,false,0.000000,0.000000,0.000000,0.286967,N/A
+2026-10,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-In,false,0.000000,0.000000,0.000000,0.001700,N/A
+2026-10,Amazon GuardDuty,none,false,0.000000,0.000000,0.000000,110.000013,N/A
+2026-10,Amazon Location Service,Geocode,false,0.000000,0.000000,0.000000,71.000000,N/A
+2026-10,Amazon Location Service,SearchText,false,0.000000,0.000000,0.000000,8.000000,N/A
+2026-10,Amazon Simple Notification Service,CreateTopic,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Simple Notification Service,GetDataProtectionPolicy,false,0.000000,0.000000,0.000000,11.000000,N/A
+2026-10,Amazon Simple Notification Service,GetTopicAttributes,false,0.000000,0.000000,0.000000,2654.000000,N/A
+2026-10,Amazon Simple Notification Service,ListSubscriptions,false,0.000000,0.000000,0.000000,4.000000,N/A
+2026-10,Amazon Simple Notification Service,ListSubscriptionsByTopic,false,0.000000,0.000000,0.000000,3692.000003,N/A
+2026-10,Amazon Simple Notification Service,ListTagsForResource,false,0.000000,0.000000,0.000000,1431.000000,N/A
+2026-10,Amazon Simple Notification Service,ListTopics,false,0.000000,0.000000,0.000000,20.000001,N/A
+2026-10,Amazon Simple Notification Service,Publish,false,0.000000,0.000000,0.000000,264.000512,N/A
+2026-10,Amazon Simple Notification Service,SetTopicAttributes,false,0.000000,0.000000,0.000000,11.000000,N/A
+2026-10,Amazon Simple Notification Service,Subscribe,false,0.000000,0.000000,0.000000,4.000000,N/A
+2026-10,Amazon Simple Notification Service,TagResource,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Simple Notification Service,Unsubscribe,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-10,Amazon Simple Queue Service,DeleteQueue,false,0.000000,0.000000,0.000000,12.000000,N/A
+2026-10,Amazon Simple Queue Service,TagQueue,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,Amazon Simple Storage Service,GeneralPurposeBuckets,false,0.000000,0.000000,0.000000,0.498656,N/A
+2026-10,AmazonCloudWatch,API,false,0.000000,0.000000,0.000000,10.000000,N/A
+2026-10,AmazonCloudWatch,HourlyStorageMetering,false,0.000000,0.000000,0.000000,2.087200,N/A
+2026-10,AmazonCloudWatch,ListDashboards,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-10,AmazonCloudWatch,ListMetrics,false,0.000000,0.000000,0.000000,48.000000,N/A
+2026-10,AmazonCloudWatch,PutDashboard,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,CloudWatch Events,Invocation,false,0.000000,0.000000,0.000000,3005.000000,N/A
+2026-11,Amazon Elastic Container Service,FargateTask,true,67.851246,67.851246,67.851246,5367.366014,N/A
+2026-11,Amazon Relational Database Service,CreateDBInstance:0014,true,40.771251,40.771251,40.771251,794.958495,N/A
+2026-11,AWS Secrets Manager,SecretUsage,true,20.356603,20.356603,20.356603,50.891506,N/A
+2026-11,Amazon Elastic Load Balancing,LoadBalancing:Application,true,17.692916,17.692916,17.692916,738.864538,N/A
+2026-11,Amazon Elastic Load Balancing,LoadBalancing:Network,true,17.510550,17.510550,17.510550,726.425067,N/A
+2026-11,Amazon ElastiCache,CreateCacheCluster:Valkey,true,12.056000,12.056000,12.056000,685.000000,N/A
+2026-11,AWS WAF,RuleV2,true,11.757074,11.757074,11.757074,11.757074,N/A
+2026-11,Amazon Virtual Private Cloud,AssociateAddressVPC,true,10.288124,10.288124,10.288124,2057.624722,N/A
+2026-11,AWS WAF,WebACLV2,true,9.527570,9.527570,9.527570,1.905514,N/A
+2026-11,AmazonCloudWatch,MetricStorage:AWS/ApiGateway,true,9.261667,9.261667,9.261667,30.872222,N/A
+2026-11,AWS Key Management Service,CurrentKeys,true,3.979166,3.979166,3.979166,3.979166,N/A
+2026-11,Amazon EC2 Container Registry (ECR),USW1-TimedStorage-ByteHrs,true,3.683019,3.683019,3.683019,36.830188,N/A
+2026-11,Amazon Elastic Compute Cloud - Compute,RunInstances,true,3.546054,3.546054,3.546054,719.920887,N/A
+2026-11,Amazon CloudFront,GET,true,3.391289,3.391289,3.391289,1431432.729948,N/A
+2026-11,Amazon API Gateway,ApiGatewayRequest,true,3.331745,3.331745,3.331745,707467.507131,N/A
+2026-11,AmazonCloudWatch,Unknown,true,3.266065,3.266065,3.266065,35.504976,N/A
+2026-11,Amazon Registrar,DomainRegistration,true,3.000000,3.000000,3.000000,1.000000,N/A
+2026-11,EC2 - Other,CreateVolume-Gp3,true,2.732000,2.732000,2.732000,28.458333,N/A
+2026-11,AmazonCloudWatch,PutLogEvents,true,2.008903,2.008903,2.008903,2.998363,N/A
+2026-11,Amazon Cognito,CognitoUserPoolsM2MTokenOp,true,2.007000,2.007000,2.007000,892.000000,N/A
+2026-11,AWS WAF,ALB,true,1.866919,1.866919,1.866919,3112101.000000,N/A
+2026-11,Amazon Simple Storage Service,PutObject,true,1.511963,1.511963,1.511963,274911.448721,N/A
+2026-11,Amazon Route 53,HostedZone,true,1.000000,1.000000,1.000000,2.000000,N/A
+2026-11,Amazon Bedrock,ApplyGuardrail,true,0.865400,0.865400,0.865400,8654.000000,N/A
+2026-11,Amazon Simple Storage Service,GetObject,true,0.735452,0.735452,0.735452,95964.439234,N/A
+2026-11,Amazon Simple Storage Service,StandardStorage,true,0.634065,0.634065,0.634065,24.387104,N/A
+2026-11,AWS Cost Explorer,GetCostAndUsage,true,0.600000,0.600000,0.600000,60.000000,N/A
+2026-11,Amazon EC2 Container Registry (ECR),downloadLayer,true,0.596671,0.596671,0.596671,8.215396,N/A
+2026-11,Amazon Bedrock,InvokeModelInference,true,0.414585,0.414585,0.414585,1488.435000,N/A
+2026-11,Amazon Elastic Load Balancing,LoadBalancing,true,0.401874,0.401874,0.401874,4.737162,N/A
+2026-11,AmazonCloudWatch,MetricStorage:AWS/CloudWatchLogs,true,0.368333,0.368333,0.368333,1.227778,N/A
+2026-11,EC2 - Other,InterZone-Out,true,0.274892,0.274892,0.274892,27.489237,N/A
+2026-11,AWS WAF,APIGW,true,0.267790,0.267790,0.267790,446316.000000,N/A
+2026-11,Amazon Simple Storage Service,ListBucket,true,0.264425,0.264425,0.264425,46456.124400,N/A
+2026-11,Amazon Location Service,Geocode,true,0.232000,0.232000,0.232000,58.000000,N/A
+2026-11,AmazonCloudWatch,MetricStorage:AWS/SES,true,0.216667,0.216667,0.216667,0.722222,N/A
+2026-11,Amazon API Gateway,ApiGatewayHttpApi,true,0.184700,0.184700,0.184700,157863.000000,N/A
+2026-11,AWS Secrets Manager,GetSecretValue,true,0.168140,0.168140,0.168140,33628.000000,N/A
+2026-11,EC2 - Other,PublicIP-In,true,0.123231,0.123231,0.123231,12.328664,N/A
+2026-11,Amazon Simple Email Service,Send,true,0.112800,0.112800,0.112800,705.000000,N/A
+2026-11,AWS Secrets Manager,GetResourcePolicy,true,0.102840,0.102840,0.102840,20568.000000,N/A
+2026-11,Amazon Location Service,SearchText,true,0.092000,0.092000,0.092000,23.000000,N/A
+2026-11,AWS Secrets Manager,DescribeSecret,true,0.091985,0.091985,0.091985,18397.000000,N/A
+2026-11,AmazonCloudWatch,GetMetricData,true,0.072940,0.072940,0.072940,7294.000000,N/A
+2026-11,Amazon Simple Email Service,Receive,true,0.058600,0.058600,0.058600,586.000000,N/A
+2026-11,Cohere Embed 4 Model (Amazon Bedrock Edition),InvokeModelInference,true,0.051735,0.051735,0.051735,0.431127,N/A
+2026-11,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-Out,true,0.046395,0.046395,0.046395,2.329477,N/A
+2026-11,Amazon CloudFront,Execution,true,0.044754,0.044754,0.044754,520266.000000,N/A
+2026-11,EC2 - Other,InterZone-In,true,0.040830,0.040830,0.040830,4.083007,N/A
+2026-11,Amazon Route 53,A,true,0.023606,0.023606,0.023606,202889.000000,N/A
+2026-11,AmazonCloudWatch,MetricStorage,true,0.023333,0.023333,0.023333,0.341667,N/A
+2026-11,AWS Lambda,Invoke,true,0.022616,0.022616,0.022616,170929.570132,N/A
+2026-11,EC2 - Other,PublicIP-Out,true,0.020872,0.020872,0.020872,2.086215,N/A
+2026-11,Amazon Simple Storage Service,ReadVersioningProps,true,0.017112,0.017112,0.017112,37765.005760,N/A
+2026-11,Amazon Simple Storage Service,HeadObject,true,0.016301,0.016301,0.016301,35791.006146,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketLifecycle,true,0.015212,0.015212,0.015212,31425.016103,N/A
+2026-11,AWS Key Management Service,Decrypt,true,0.014685,0.014685,0.014685,5173.000000,N/A
+2026-11,Amazon Route 53,AAAA,true,0.014372,0.014372,0.014372,70909.000000,N/A
+2026-11,Amazon Simple Storage Service,ReadACL,true,0.011401,0.011401,0.011401,24728.009900,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketPolicy,true,0.011019,0.011019,0.011019,21995.015589,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketServerSideEncryption,true,0.010455,0.010455,0.010455,22035.008830,N/A
+2026-11,AWS Key Management Service,DescribeKey,true,0.009834,0.009834,0.009834,3484.000000,N/A
+2026-11,Amazon Simple Storage Service,HeadBucket,true,0.009613,0.009613,0.009613,21847.000000,N/A
+2026-11,AWS Key Management Service,GetKeyPolicy,true,0.008739,0.008739,0.008739,3115.000000,N/A
+2026-11,AWS WAF,COGNITOIDP,true,0.008434,0.008434,0.008434,14056.000000,N/A
+2026-11,AWS Key Management Service,GetKeyRotationStatus,true,0.008244,0.008244,0.008244,2936.000000,N/A
+2026-11,AWS Key Management Service,ListResourceTags,true,0.008043,0.008043,0.008043,2869.000000,N/A
+2026-11,AWS Key Management Service,ListAliases,true,0.008034,0.008034,0.008034,2867.000000,N/A
+2026-11,Amazon Simple Storage Service,UploadPart,true,0.007711,0.007711,0.007711,1411.708011,N/A
+2026-11,AWS Secrets Manager,ListSecretVersionIds,true,0.006940,0.006940,0.006940,1388.000000,N/A
+2026-11,Amazon CloudFront,POST,true,0.006605,0.006605,0.006605,7483.024723,N/A
+2026-11,AWS Secrets Manager,ListSecrets,true,0.006540,0.006540,0.006540,1308.000000,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketCors,true,0.005423,0.005423,0.005423,11542.004006,N/A
+2026-11,Amazon Simple Storage Service,ListBucketTags,true,0.005419,0.005419,0.005419,10873.007387,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketPublicAccessBlock,true,0.005356,0.005356,0.005356,11522.003326,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketReplication,true,0.005185,0.005185,0.005185,11045.003785,N/A
+2026-11,Amazon Simple Storage Service,ReadLogProps,true,0.005125,0.005125,0.005125,11072.002942,N/A
+2026-11,Amazon Simple Storage Service,ReadRequestPaymentProps,true,0.004934,0.004934,0.004934,10873.001742,N/A
+2026-11,Amazon Simple Storage Service,ReadAccelerate,true,0.004883,0.004883,0.004883,10873.001144,N/A
+2026-11,AWS Key Management Service,GenerateDataKey,true,0.003795,0.003795,0.003795,1420.000000,N/A
+2026-11,Amazon Route 53,TXT,true,0.003674,0.003674,0.003674,14655.000000,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketOwnershipControls,true,0.002223,0.002223,0.002223,4880.000877,N/A
+2026-11,Amazon Route 53,DNSKEY,true,0.002068,0.002068,0.002068,7133.000000,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketObjectLockConfig,true,0.001973,0.001973,0.001973,4273.001086,N/A
+2026-11,Amazon Route 53,MX,true,0.001963,0.001963,0.001963,7260.000000,N/A
+2026-11,Amazon Route 53,NS,true,0.001239,0.001239,0.001239,4440.000000,N/A
+2026-11,Amazon Virtual Private Cloud,AllocateAddressVPC,true,0.001167,0.001167,0.001167,0.233338,N/A
+2026-11,Amazon Simple Storage Service,ListAllMyBuckets,true,0.001151,0.001151,0.001151,204.000342,N/A
+2026-11,Amazon Simple Storage Service,CompleteMultipartUpload,true,0.001108,0.001108,0.001108,200.000337,N/A
+2026-11,Amazon Simple Storage Service,InitiateMultipartUpload,true,0.001106,0.001106,0.001106,200.000076,N/A
+2026-11,CloudWatch Events,PutEvents,true,0.001103,0.001103,0.001103,1103.001361,N/A
+2026-11,Amazon Simple Storage Service,ReadObjectTagging,true,0.000902,0.000902,0.000902,2007.000215,N/A
+2026-11,Amazon Simple Storage Service,ListMRAPs,true,0.000730,0.000730,0.000730,146.000012,N/A
+2026-11,AmazonCloudWatch,StartQuery,true,0.000703,0.000703,0.000703,0.104980,N/A
+2026-11,Amazon Route 53,SOA,true,0.000688,0.000688,0.000688,2721.000000,N/A
+2026-11,Amazon CloudFront,PATCH,true,0.000585,0.000585,0.000585,516.001623,N/A
+2026-11,Amazon Route 53,CNAME,true,0.000521,0.000521,0.000521,1899.000000,N/A
+2026-11,Amazon CloudFront,DELETE,true,0.000467,0.000467,0.000467,443.000909,N/A
+2026-11,Amazon Simple Storage Service,ReadAccountPublicAccessBlock,true,0.000427,0.000427,0.000427,929.000215,N/A
+2026-11,Amazon CloudFront,PUT,true,0.000381,0.000381,0.000381,355.001027,N/A
+2026-11,Amazon Simple Storage Service,ReadLocation,true,0.000343,0.000343,0.000343,776.000018,N/A
+2026-11,AWS Key Management Service,ListGrants,true,0.000342,0.000342,0.000342,122.000000,N/A
+2026-11,Amazon Simple Queue Service,GetQueueAttributes,true,0.000334,0.000334,0.000334,1385.000000,N/A
+2026-11,Amazon Route 53,HTTPS,true,0.000321,0.000321,0.000321,1214.000000,N/A
+2026-11,Amazon Simple Storage Service,ListAllMyDirectoryBuckets,true,0.000260,0.000260,0.000260,48.000000,N/A
+2026-11,AWS Key Management Service,Sign,true,0.000240,0.000240,0.000240,16.000000,N/A
+2026-11,AWS Key Management Service,ListKeys,true,0.000234,0.000234,0.000234,80.000000,N/A
+2026-11,Amazon Simple Storage Service,ReadBucketPolicyStatus,true,0.000216,0.000216,0.000216,490.000000,N/A
+2026-11,Amazon Simple Storage Service,ListBucketVersions,true,0.000193,0.000193,0.000193,12.001411,N/A
+2026-11,Amazon Simple Queue Service,ListQueueTags,true,0.000166,0.000166,0.000166,684.000000,N/A
+2026-11,AWS Secrets Manager,PutSecretValue,true,0.000155,0.000155,0.000155,31.000000,N/A
+2026-11,Amazon Simple Storage Service,ListDirectoryAccessPoints,true,0.000154,0.000154,0.000154,28.000000,N/A
+2026-11,Amazon Route 53,CAA,true,0.000146,0.000146,0.000146,557.000000,N/A
+2026-11,Amazon Simple Notification Service,Notification,true,0.000121,0.000121,0.000121,956.001340,N/A
+2026-11,Amazon Simple Storage Service,ObjectTagCount,true,0.000116,0.000116,0.000116,177.866667,N/A
+2026-11,Amazon Relational Database Service,Not Applicable,true,0.000115,0.000115,0.000115,0.011110,N/A
+2026-11,Amazon CloudFront,HEAD,true,0.000114,0.000114,0.000114,114.000077,N/A
+2026-11,AWS Secrets Manager,TagResource,true,0.000090,0.000090,0.000090,18.000000,N/A
+2026-11,AWS Secrets Manager,UntagResource,true,0.000090,0.000090,0.000090,18.000000,N/A
+2026-11,Amazon Simple Storage Service,TagBucket,true,0.000088,0.000088,0.000088,16.000006,N/A
+2026-11,Amazon Simple Email Service,SendRawEmail,true,0.000084,0.000084,0.000084,0.000932,N/A
+2026-11,Amazon Simple Storage Service,ListLensConfigurations,true,0.000083,0.000083,0.000083,16.000000,N/A
+2026-11,Amazon Route 53,SRV,true,0.000067,0.000067,0.000067,261.000000,N/A
+2026-11,Amazon Simple Storage Service,ListStorageLensGroups,true,0.000063,0.000063,0.000063,12.000000,N/A
+2026-11,Amazon Simple Storage Service,ReadCostAllocation,true,0.000061,0.000061,0.000061,134.000037,N/A
+2026-11,AWS Secrets Manager,CreateSecret,true,0.000060,0.000060,0.000060,12.000000,N/A
+2026-11,Amazon Simple Storage Service,ListVectorBuckets,true,0.000060,0.000060,0.000060,1.000000,N/A
+2026-11,Amazon Route 53,ANY,true,0.000054,0.000054,0.000054,227.000000,N/A
+2026-11,Amazon Elastic Load Balancing,LoadBalancing-PublicIP-In,true,0.000044,0.000044,0.000044,0.126603,N/A
+2026-11,Amazon Simple Email Service,SendEmail,true,0.000042,0.000042,0.000042,0.000468,N/A
+2026-11,AWS Secrets Manager,DeleteSecret,true,0.000040,0.000040,0.000040,8.000000,N/A
+2026-11,Amazon Simple Storage Service,WriteBucketPolicy,true,0.000033,0.000033,0.000033,6.000008,N/A
+2026-11,Amazon CloudFront,OPTIONS,true,0.000031,0.000031,0.000031,40.000042,N/A
+2026-11,AWS Secrets Manager,PutResourcePolicy,true,0.000030,0.000030,0.000030,6.000000,N/A
+2026-11,Amazon Simple Storage Service,WriteBucketLifecycle,true,0.000028,0.000028,0.000028,5.000004,N/A
+2026-11,CloudWatch Events,InvokeCrossRegionTarget,true,0.000028,0.000028,0.000028,0.001388,N/A
+2026-11,Amazon Simple Storage Service,ReadNotificationProps,true,0.000025,0.000025,0.000025,56.000006,N/A
+2026-11,Amazon Route 53,SVCB,true,0.000020,0.000020,0.000020,68.000000,N/A
+2026-11,Amazon Simple Queue Service,List,true,0.000016,0.000016,0.000016,53.000000,N/A
+2026-11,AWS Key Management Service,Verify,true,0.000015,0.000015,0.000015,1.000000,N/A
+2026-11,AWS Key Management Service,CreateGrant,true,0.000012,0.000012,0.000012,4.000000,N/A
+2026-11,AWS Key Management Service,TagResource,true,0.000012,0.000012,0.000012,4.000000,N/A
+2026-11,AWS Key Management Service,UntagResource,true,0.000012,0.000012,0.000012,4.000000,N/A
+2026-11,Amazon Simple Storage Service,CreateBucket,true,0.000011,0.000011,0.000011,2.000001,N/A
+2026-11,Amazon Simple Storage Service,WriteBucketObjectLockConfig,true,0.000011,0.000011,0.000011,2.000000,N/A
+2026-11,Amazon Simple Storage Service,WriteBucketOwnershipControls,true,0.000011,0.000011,0.000011,2.000000,N/A
+2026-11,Amazon Simple Storage Service,WriteBucketPublicAccessBlock,true,0.000011,0.000011,0.000011,2.000001,N/A
+2026-11,Amazon Simple Storage Service,WriteBucketServerSideEncryption,true,0.000011,0.000011,0.000011,2.000001,N/A
+2026-11,Amazon Simple Storage Service,WriteVersioningProps,true,0.000011,0.000011,0.000011,2.000000,N/A
+2026-11,AWS Secrets Manager,UpdateSecret,true,0.000010,0.000010,0.000010,2.000000,N/A
+2026-11,AWS Key Management Service,GetPublicKey,true,0.000009,0.000009,0.000009,3.000000,N/A
+2026-11,Amazon Simple Storage Service,DeepArchiveStorage,true,0.000007,0.000007,0.000007,0.003301,N/A
+2026-11,AWS Secrets Manager,GetRandomPassword,true,0.000005,0.000005,0.000005,1.000000,N/A
+2026-11,AWS Secrets Manager,RotateSecret,true,0.000005,0.000005,0.000005,1.000000,N/A
+2026-11,AWS WAF,CF,true,0.000005,0.000005,0.000005,9.000000,N/A
+2026-11,Amazon Simple Storage Service,DeepArchiveS3ObjectOverhead,true,0.000005,0.000005,0.000005,0.000177,N/A
+2026-11,Amazon Route 53,PTR,true,0.000004,0.000004,0.000004,13.000000,N/A
+2026-11,AWS Key Management Service,CreateAlias,true,0.000003,0.000003,0.000003,1.000000,N/A
+2026-11,AWS Key Management Service,CreateKey,true,0.000003,0.000003,0.000003,1.000000,N/A
+2026-11,AWS Key Management Service,EnableKeyRotation,true,0.000003,0.000003,0.000003,1.000000,N/A
+2026-11,Amazon Route 53,DNAME,true,0.000001,0.000001,0.000001,6.000000,N/A
+2026-11,Amazon Route 53,SPF,true,0.000001,0.000001,0.000001,3.000000,N/A
+2026-11,Amazon Simple Storage Service,DeepArchiveObjectOverhead,true,0.000001,0.000001,0.000001,0.000708,N/A
+2026-11,Amazon Simple Storage Service,GetLensConfiguration,true,0.000001,0.000001,0.000001,3.000000,N/A
+2026-11,Amazon Simple Storage Service,GetLensConfigurationTagging,true,0.000001,0.000001,0.000001,3.000000,N/A
+2026-11,AWS Certificate Manager,REQUEST_CERTIFICATE,true,0.000000,0.000000,0.000000,5.000000,N/A
+2026-11,AWS CloudTrail,None,true,0.000000,0.000000,0.000000,2584051.000000,N/A
+2026-11,AWS Glue,Request,true,0.000000,0.000000,0.000000,246.000000,N/A
+2026-11,AWS Security Hub,NoOperation,true,0.000000,0.000000,0.000000,10857.000000,N/A
+2026-11,AWS Security Hub,aws-partition,true,0.000000,0.000000,0.000000,2208.000000,N/A
+2026-11,AWS Service Catalog,SC-API-Call,true,0.000000,0.000000,0.000000,7.000000,N/A
+2026-11,AWS Step Functions,Unknown,true,0.000000,0.000000,0.000000,0.000009,N/A
+2026-11,Amazon CloudFront,Invalidations,true,0.000000,0.000000,0.000000,3.000000,N/A
+2026-11,Amazon Cognito,CognitoEssentialsOperation,true,0.000000,0.000000,0.000000,40.000000,N/A
+2026-11,Amazon Cognito,CognitoUserPoolsM2MAppClientOp,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Glacier,ListVaults,true,0.000000,0.000000,0.000000,0.000000,N/A
+2026-11,Amazon Inspector,active,true,0.000000,0.000000,0.000000,6.806854,N/A
+2026-11,Amazon Macie,Unknown,true,0.000000,0.000000,0.000000,324273.717861,N/A
+2026-11,Amazon Route 53,CDS,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Route 53,DS,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Route 53,SSHFP,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Route 53,TLSA,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Notification Service,CreateTopic,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Notification Service,GetDataProtectionPolicy,true,0.000000,0.000000,0.000000,20.000000,N/A
+2026-11,Amazon Simple Notification Service,GetTopicAttributes,true,0.000000,0.000000,0.000000,3125.000000,N/A
+2026-11,Amazon Simple Notification Service,ListSubscriptions,true,0.000000,0.000000,0.000000,14.000002,N/A
+2026-11,Amazon Simple Notification Service,ListSubscriptionsByTopic,true,0.000000,0.000000,0.000000,11070.000002,N/A
+2026-11,Amazon Simple Notification Service,ListTagsForResource,true,0.000000,0.000000,0.000000,1521.000000,N/A
+2026-11,Amazon Simple Notification Service,ListTopics,true,0.000000,0.000000,0.000000,88.000005,N/A
+2026-11,Amazon Simple Notification Service,Publish,true,0.000000,0.000000,0.000000,982.000455,N/A
+2026-11,Amazon Simple Notification Service,SetTopicAttributes,true,0.000000,0.000000,0.000000,6.000000,N/A
+2026-11,Amazon Simple Notification Service,TagResource,true,0.000000,0.000000,0.000000,2.000000,N/A
+2026-11,Amazon Simple Notification Service,Unsubscribe,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Notification Service,UntagResource,true,0.000000,0.000000,0.000000,2.000000,N/A
+2026-11,Amazon Simple Queue Service,GetQueueUrl,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Queue Service,TagQueue,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Queue Service,UntagQueue,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,Amazon Simple Storage Service,DeleteObject,true,0.000000,0.000000,0.000000,0.000002,N/A
+2026-11,Amazon Simple Storage Service,GeneralPurposeBuckets,true,0.000000,0.000000,0.000000,0.668056,N/A
+2026-11,Amazon Simple Storage Service,ListAccessPoints,true,0.000000,0.000000,0.000000,0.000000,N/A
+2026-11,AmazonCloudWatch,API,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,AmazonCloudWatch,DashboardHour,true,0.000000,0.000000,0.000000,0.012500,N/A
+2026-11,AmazonCloudWatch,DeleteDashboards,true,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,AmazonCloudWatch,GetDashboard,true,0.000000,0.000000,0.000000,15.000000,N/A
+2026-11,AmazonCloudWatch,GetMetricStatistics,true,0.000000,0.000000,0.000000,309.000000,N/A
+2026-11,AmazonCloudWatch,HourlyStorageMetering,true,0.000000,0.000000,0.000000,1.971398,N/A
+2026-11,AmazonCloudWatch,ListDashboards,true,0.000000,0.000000,0.000000,4.000000,N/A
+2026-11,AmazonCloudWatch,ListMetrics,true,0.000000,0.000000,0.000000,12.000000,N/A
+2026-11,AmazonCloudWatch,PutMetricData,true,0.000000,0.000000,0.000000,436.000000,N/A
+2026-11,CloudWatch Events,Invocation,true,0.000000,0.000000,0.000000,5561.000000,N/A

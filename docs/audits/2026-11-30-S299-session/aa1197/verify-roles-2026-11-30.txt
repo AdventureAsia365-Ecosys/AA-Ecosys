@@ -1,0 +1,5 @@
+llm_serving: assume OK
+llm_serving: ce OK total=0.51 USD estimated=True
+llm_serving: invoicing OK summaries=2
+management: assume OK
+management: ce OK total=1.19 USD estimated=True

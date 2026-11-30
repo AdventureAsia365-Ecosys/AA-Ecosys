@@ -1,0 +1,23 @@
+job 698e5821-99ce-4ae4-a1a3-1e393b8e8dd0 created=True
+status=succeeded error=
+{"kind": "aws_bill_refresh", "errors": {}, "trigger": "manual", "accounts": {"infra": {"months": [{"lines": 32, "month": "2026-07-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "105.68"}, {"lines": 31, "month": "2026-08-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "140.22"}, {"lines": 32, "month": "2026-09-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "134.96"}, {"lines": 42, "month": "2026-11-01", "action": "update", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "259.82"}]}, "management": {"months": [{"lines": 0, "month": "2026-07-01", "action": "insert", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "0.00"}, {"lines": 0, "month": "2026-08-01", "action": "insert", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "0.00"}, {"lines": 0, "month": "2026-09-01", "action": "insert", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "0.00"}, {"lines": 12, "month": "2026-11-01", "action": "update", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "1.19"}]}, "llm_serving": {"months": [{"lines": 32, "month": "2026-07-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "107.53"}, {"lines": 15, "month": "2026-08-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "45.15"}, {"lines": 23, "month": "2026-09-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "0.97"}, {"lines": 28, "month": "2026-11-01", "action": "update", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "0.33"}]}, "llm_fallback": {"months": [{"lines": 7, "month": "2026-07-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "0.00"}, {"lines": 15, "month": "2026-08-01", "action": "insert", "status": "final", "revision": 1, "estimated": false, "unblended_total": "18.49"}, {"lines": 0, "month": "2026-09-01", "action": "insert", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "0.00"}, {"lines": 19, "month": "2026-11-01", "action": "update", "status": "estimated", "revision": 1, "estimated": true, "unblended_total": "1.24"}]}}, "close_day": 5, "ce_requests": 8, "kept_stored": [], "est_cost_usd": 0.08, "not_configured": [], "weak_answer_drop_share": "0.5"}
+bill infra        2026-07 rev=1 final     estimated=False total=105.68
+bill infra        2026-08 rev=1 final     estimated=False total=140.22
+bill infra        2026-09 rev=1 final     estimated=False total=134.96
+bill infra        2026-10 rev=1 final     estimated=False total=213.87
+bill infra        2026-11 rev=1 estimated estimated=True total=259.82
+bill llm_fallback 2026-07 rev=1 final     estimated=False total=0.00
+bill llm_fallback 2026-08 rev=1 final     estimated=False total=18.49
+bill llm_fallback 2026-09 rev=1 estimated estimated=True total=0.00
+bill llm_fallback 2026-10 rev=1 final     estimated=False total=0.20
+bill llm_fallback 2026-11 rev=1 estimated estimated=True total=1.24
+bill llm_serving  2026-07 rev=1 final     estimated=False total=107.53
+bill llm_serving  2026-08 rev=1 final     estimated=False total=45.15
+bill llm_serving  2026-09 rev=1 final     estimated=False total=0.97
+bill llm_serving  2026-10 rev=1 final     estimated=False total=0.76
+bill llm_serving  2026-11 rev=1 estimated estimated=True total=0.33
+bill management   2026-07 rev=1 estimated estimated=True total=0.00
+bill management   2026-08 rev=1 estimated estimated=True total=0.00
+bill management   2026-09 rev=1 estimated estimated=True total=0.00
+bill management   2026-10 rev=1 final     estimated=False total=0.08
+bill management   2026-11 rev=1 estimated estimated=True total=1.19

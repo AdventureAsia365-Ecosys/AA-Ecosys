@@ -1,0 +1,272 @@
+period,key1,key2,estimated,unblended_usd,net_unblended_usd,amortized_usd,usage_qty,usage_unit
+2026-04,(untagged),Amazon Simple Storage Service,false,0.000080,0.000080,0.000080,16.000000,N/A
+2026-04,(untagged),AWS Secrets Manager,false,0.000015,0.000015,0.000015,3.000000,N/A
+2026-04,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,22.000000,N/A
+2026-04,(untagged),AWS Key Management Service,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,(untagged),Amazon Simple Notification Service,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,(untagged),Amazon Simple Queue Service,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-04,(untagged),AmazonCloudWatch,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,(untagged),Amazon Simple Storage Service,false,0.000025,0.000025,0.000025,5.000000,N/A
+2026-05,(untagged),AWS Secrets Manager,false,0.000005,0.000005,0.000005,1.000000,N/A
+2026-05,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,62.000000,N/A
+2026-05,(untagged),AWS Key Management Service,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,(untagged),Amazon Simple Notification Service,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-05,(untagged),Amazon Simple Queue Service,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-06,(untagged),Amazon Simple Storage Service,false,0.000025,0.000025,0.000025,5.000000,Requests
+2026-06,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,58.000000,Requests
+2026-07,(untagged),Amazon Elastic Load Balancing,false,28.365219,28.365219,28.365219,1131.565383,N/A
+2026-07,(untagged),Amazon Relational Database Service,false,16.408761,16.408761,16.408761,605.844902,N/A
+2026-07,(untagged),Amazon Elastic Container Service,false,16.326028,16.326028,16.326028,866.913641,N/A
+2026-07,(untagged),Amazon ElastiCache,false,12.958000,12.958000,12.958000,589.000000,N/A
+2026-07,(untagged),Amazon Virtual Private Cloud,false,8.810261,8.810261,8.810261,1762.052224,N/A
+2026-07,(untagged),AWS WAF,false,7.378913,7.378913,7.378913,556794.874493,N/A
+2026-07,(untagged),AmazonCloudWatch,false,5.261427,5.261427,5.261427,98.757953,N/A
+2026-07,(untagged),EC2 - Other,false,3.310668,3.310668,3.310668,52.659556,N/A
+2026-07,(untagged),Amazon Elastic Compute Cloud - Compute,false,2.908383,2.908383,2.908383,582.030005,N/A
+2026-07,(untagged),AWS Secrets Manager,false,2.663839,2.663839,2.663839,1498.640947,N/A
+2026-07,(untagged),Amazon Bedrock,false,0.474825,0.474825,0.474825,643.456000,N/A
+2026-07,(untagged),Palmyra X5 (Amazon Bedrock Edition),false,0.367864,0.367864,0.367864,0.155195,N/A
+2026-07,(untagged),Amazon EC2 Container Registry (ECR),false,0.240337,0.240337,0.240337,2.403374,N/A
+2026-07,(untagged),Amazon Simple Storage Service,false,0.130465,0.130465,0.130465,32086.520067,N/A
+2026-07,(untagged),Amazon API Gateway,false,0.070739,0.070739,0.070739,19264.036838,N/A
+2026-07,(untagged),Amazon Simple Queue Service,false,0.000136,0.000136,0.000136,1988.000000,N/A
+2026-07,(untagged),Amazon DynamoDB,false,0.000125,0.000125,0.000125,325.000000,N/A
+2026-07,(untagged),AWS Key Management Service,false,0.000123,0.000123,0.000123,41.000000,N/A
+2026-07,(untagged),Palmyra X4 (Amazon Bedrock Edition),false,0.000122,0.000122,0.000122,0.000034,N/A
+2026-07,(untagged),AWS Step Functions,false,0.000056,0.000056,0.000056,0.001054,N/A
+2026-07,(untagged),AWS Lambda,false,0.000006,0.000006,0.000006,78.257375,N/A
+2026-07,(untagged),Amazon Elastic File System,false,0.000001,0.000001,0.000001,0.000005,N/A
+2026-07,(untagged),Cohere Embed 4 Model (Amazon Bedrock Edition),false,0.000001,0.000001,0.000001,0.000006,N/A
+2026-07,(untagged),AWS Certificate Manager,false,0.000000,0.000000,0.000000,2.000000,N/A
+2026-07,(untagged),AWS CloudTrail,false,0.000000,0.000000,0.000000,185526.000000,N/A
+2026-07,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,187.000000,N/A
+2026-07,(untagged),Amazon Simple Notification Service,false,0.000000,0.000000,0.000000,66.000026,N/A
+2026-08,(untagged),Amazon Elastic Load Balancing,false,37.609373,37.609373,37.609373,1501.141174,N/A
+2026-08,(untagged),Amazon Elastic Container Service,false,21.538851,21.538851,21.538851,1153.604615,N/A
+2026-08,(untagged),Amazon Relational Database Service,false,20.822852,20.822852,20.822852,766.190654,N/A
+2026-08,(untagged),Amazon ElastiCache,false,16.368000,16.368000,16.368000,744.000000,N/A
+2026-08,(untagged),Amazon Virtual Private Cloud,false,11.170806,11.170806,11.170806,2234.161112,N/A
+2026-08,(untagged),AWS WAF,false,9.372904,9.372904,9.372904,621511.000000,N/A
+2026-08,(untagged),AmazonCloudWatch,false,6.922701,6.922701,6.922701,285.400864,N/A
+2026-08,(untagged),Amazon Bedrock,false,4.522197,4.522197,4.522197,3197.164000,N/A
+2026-08,(untagged),Amazon Elastic Compute Cloud - Compute,false,3.720912,3.720912,3.720912,744.025708,N/A
+2026-08,(untagged),AWS Secrets Manager,false,3.612405,3.612405,3.612405,2481.000114,N/A
+2026-08,(untagged),EC2 - Other,false,3.206879,3.206879,3.206879,62.687920,N/A
+2026-08,(untagged),Palmyra X5 (Amazon Bedrock Edition),false,0.583502,0.583502,0.583502,0.200384,N/A
+2026-08,(untagged),Amazon EC2 Container Registry (ECR),false,0.422648,0.422648,0.422648,4.226480,N/A
+2026-08,(untagged),Amazon Simple Storage Service,false,0.207902,0.207902,0.207902,44526.676011,N/A
+2026-08,(untagged),Amazon API Gateway,false,0.118429,0.118429,0.118429,31412.094297,N/A
+2026-08,(untagged),AWS Cost Explorer,false,0.020000,0.020000,0.020000,2.000000,N/A
+2026-08,(untagged),Amazon Simple Queue Service,false,0.000363,0.000363,0.000363,1413.000000,N/A
+2026-08,(untagged),Amazon DynamoDB,false,0.000123,0.000123,0.000123,319.000000,N/A
+2026-08,(untagged),AWS Step Functions,false,0.000038,0.000038,0.000038,0.000691,N/A
+2026-08,(untagged),AWS Key Management Service,false,0.000036,0.000036,0.000036,13.000000,N/A
+2026-08,(untagged),CloudWatch Events,false,0.000022,0.000022,0.000022,44.000001,N/A
+2026-08,(untagged),Amazon Simple Notification Service,false,0.000020,0.000020,0.000020,280.000469,N/A
+2026-08,(untagged),Amazon Elastic File System,false,0.000002,0.000002,0.000002,0.000006,N/A
+2026-08,(untagged),AWS Lambda,false,0.000001,0.000001,0.000001,10.585125,N/A
+2026-08,(untagged),AWS CloudTrail,false,0.000000,0.000000,0.000000,336038.000000,N/A
+2026-08,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,203.000000,N/A
+2026-09,(untagged),Amazon Elastic Load Balancing,false,36.412963,36.412963,36.412963,1453.568603,N/A
+2026-09,(untagged),Amazon Elastic Container Service,false,21.131442,21.131442,21.131442,1142.535415,N/A
+2026-09,(untagged),Amazon Relational Database Service,false,20.389791,20.389791,20.389791,743.693715,N/A
+2026-09,(untagged),Amazon ElastiCache,false,15.840000,15.840000,15.840000,720.000000,N/A
+2026-09,(untagged),Amazon Virtual Private Cloud,false,10.810943,10.810943,10.810943,2162.188614,N/A
+2026-09,(untagged),AWS WAF,false,9.464633,9.464633,9.464633,774394.000000,N/A
+2026-09,(untagged),AmazonCloudWatch,false,7.864944,7.864944,7.864944,125.970186,N/A
+2026-09,(untagged),AWS Secrets Manager,false,4.419498,4.419498,4.419498,4342.994594,N/A
+2026-09,(untagged),Amazon Elastic Compute Cloud - Compute,false,3.983230,3.983230,3.983230,750.374921,N/A
+2026-09,(untagged),EC2 - Other,false,3.436277,3.436277,3.436277,83.731630,N/A
+2026-09,(untagged),Amazon EC2 Container Registry (ECR),false,0.474205,0.474205,0.474205,4.742051,N/A
+2026-09,(untagged),Amazon API Gateway,false,0.383737,0.383737,0.383737,205644.264426,N/A
+2026-09,(untagged),Amazon Simple Storage Service,false,0.233317,0.233317,0.233317,48055.940580,N/A
+2026-09,(untagged),AWS Cost Explorer,false,0.080000,0.080000,0.080000,8.000000,N/A
+2026-09,(untagged),Cohere Embed 4 Model (Amazon Bedrock Edition),false,0.018432,0.018432,0.018432,0.153599,N/A
+2026-09,(untagged),AWS Lambda,false,0.014162,0.014162,0.014162,71849.703625,N/A
+2026-09,(untagged),Amazon Bedrock,false,0.001107,0.001107,0.001107,0.279284,N/A
+2026-09,(untagged),Amazon Simple Queue Service,false,0.000810,0.000810,0.000810,2565.000000,N/A
+2026-09,(untagged),Amazon DynamoDB,false,0.000251,0.000251,0.000251,642.000000,N/A
+2026-09,(untagged),Palmyra X5 (Amazon Bedrock Edition),false,0.000192,0.000192,0.000192,0.000248,N/A
+2026-09,(untagged),AWS Step Functions,false,0.000068,0.000068,0.000068,0.001263,N/A
+2026-09,(untagged),CloudWatch Events,false,0.000039,0.000039,0.000039,89.000001,N/A
+2026-09,(untagged),AWS Key Management Service,false,0.000015,0.000015,0.000015,6.000000,N/A
+2026-09,(untagged),Amazon Elastic File System,false,0.000002,0.000002,0.000002,0.000006,N/A
+2026-09,(untagged),AWS CloudTrail,false,0.000000,0.000000,0.000000,382096.000000,N/A
+2026-09,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,239.000000,N/A
+2026-09,(untagged),Amazon Simple Notification Service,false,0.000000,0.000000,0.000000,183.000000,N/A
+2026-10,cis,Amazon Elastic Container Service,false,24.340530,24.340530,24.340530,1374.731058,N/A
+2026-10,(untagged),Amazon Elastic Container Service,false,21.301467,21.301467,21.301467,1283.055918,N/A
+2026-10,shared,Amazon Relational Database Service,false,20.468562,20.468562,20.468562,434.578070,N/A
+2026-10,shared,Amazon Elastic Load Balancing,false,20.001112,20.001112,20.001112,802.772896,N/A
+2026-10,(untagged),AmazonCloudWatch,false,17.824845,17.824845,17.824845,19527.156972,N/A
+2026-10,(untagged),Amazon Elastic Load Balancing,false,17.814692,17.814692,17.814692,727.704835,N/A
+2026-10,(untagged),Amazon Virtual Private Cloud,false,11.174428,11.174428,11.174428,2234.885560,N/A
+2026-10,(untagged),Amazon Relational Database Service,false,10.317693,10.317693,10.317693,364.516514,N/A
+2026-10,cis,Amazon ElastiCache,false,8.065200,8.065200,8.065200,401.000000,N/A
+2026-10,(untagged),Amazon ElastiCache,false,7.700000,7.700000,7.700000,350.000000,N/A
+2026-10,(untagged),AWS Secrets Manager,false,7.281866,7.281866,7.281866,17792.982477,N/A
+2026-10,booking,Amazon Elastic Container Service,false,5.626104,5.626104,5.626104,298.991913,N/A
+2026-10,shared,AWS WAF,false,5.486783,5.486783,5.486783,651557.972194,N/A
+2026-10,shared,EC2 - Other,false,4.838427,4.838427,4.838427,346.868792,N/A
+2026-10,(untagged),AWS WAF,false,4.519701,4.519701,4.519701,496549.345429,N/A
+2026-10,crm,Amazon Elastic Container Service,false,3.656068,3.656068,3.656068,417.819351,N/A
+2026-10,(untagged),EC2 - Other,false,2.532370,2.532370,2.532370,132.213556,N/A
+2026-10,identity,AWS WAF,false,2.078863,2.078863,2.078863,4135.149806,N/A
+2026-10,shared,Amazon Elastic Compute Cloud - Compute,false,2.032919,2.032919,2.032919,396.506180,N/A
+2026-10,(untagged),Amazon Elastic Compute Cloud - Compute,false,2.029606,2.029606,2.029606,359.643589,N/A
+2026-10,shared,AmazonCloudWatch,false,1.688696,1.688696,1.688696,13.971350,N/A
+2026-10,(untagged),Amazon API Gateway,false,1.580148,1.580148,1.580148,177582.947795,N/A
+2026-10,cis,AWS Secrets Manager,false,1.436683,1.436683,1.436683,5570.522119,N/A
+2026-10,crm,AWS Secrets Manager,false,1.284426,1.284426,1.284426,4759.151615,N/A
+2026-10,crm,AWS Key Management Service,false,0.876991,0.876991,0.876991,5972.858871,N/A
+2026-10,cis,Amazon EC2 Container Registry (ECR),false,0.746403,0.746403,0.746403,7.464028,N/A
+2026-10,cis,Amazon API Gateway,false,0.742264,0.742264,0.742264,161875.952281,N/A
+2026-10,(untagged),Amazon Simple Storage Service,false,0.716521,0.716521,0.716521,70742.143466,N/A
+2026-10,(untagged),AWS Cost Explorer,false,0.680000,0.680000,0.680000,68.000000,N/A
+2026-10,tripplanner,AWS Secrets Manager,false,0.641521,0.641521,0.641521,7524.509764,N/A
+2026-10,(untagged),Amazon Cognito,false,0.558000,0.558000,0.558000,248.286967,N/A
+2026-10,identity,AWS Secrets Manager,false,0.383637,0.383637,0.383637,3412.916442,N/A
+2026-10,crm,Amazon Bedrock,false,0.366200,0.366200,0.366200,3662.000000,N/A
+2026-10,booking,AWS Secrets Manager,false,0.353406,0.353406,0.353406,2498.852290,N/A
+2026-10,cis,Amazon Simple Storage Service,false,0.322734,0.322734,0.322734,132454.603077,N/A
+2026-10,crm,Amazon CloudFront,false,0.314911,0.314911,0.314911,187250.239171,N/A
+2026-10,cis,AmazonCloudWatch,false,0.301252,0.301252,0.301252,0.634903,N/A
+2026-10,(untagged),Amazon EC2 Container Registry (ECR),false,0.266378,0.266378,0.266378,2.663776,N/A
+2026-10,shared,Amazon Route 53,false,0.219313,0.219313,0.219313,139346.000000,N/A
+2026-10,shared,AWS Secrets Manager,false,0.189195,0.189195,0.189195,1920.448988,N/A
+2026-10,ecosystem,AWS Secrets Manager,false,0.147960,0.147960,0.147960,4451.314263,N/A
+2026-10,(untagged),Cohere Embed 4 Model (Amazon Bedrock Edition),false,0.142586,0.142586,0.142586,1.188220,N/A
+2026-10,shared,Amazon Simple Storage Service,false,0.124755,0.124755,0.124755,43296.296190,N/A
+2026-10,shared,AWS Key Management Service,false,0.115933,0.115933,0.115933,562.114247,N/A
+2026-10,tripplanner,Amazon Simple Storage Service,false,0.097869,0.097869,0.097869,14899.219616,N/A
+2026-10,booking,Amazon API Gateway,false,0.073240,0.073240,0.073240,20568.013910,N/A
+2026-10,crm,Amazon Simple Storage Service,false,0.064882,0.064882,0.064882,39440.059249,N/A
+2026-10,cis,Amazon CloudFront,false,0.049040,0.049040,0.049040,10729.444036,N/A
+2026-10,crm,AmazonCloudWatch,false,0.044081,0.044081,0.044081,0.069454,N/A
+2026-10,shared,Amazon Simple Email Service,false,0.041481,0.041481,0.041481,259.000456,N/A
+2026-10,tripplanner,Amazon API Gateway,false,0.038836,0.038836,0.038836,16765.213565,N/A
+2026-10,(untagged),Amazon Bedrock,false,0.037778,0.037778,0.037778,11.869000,N/A
+2026-10,booking,AmazonCloudWatch,false,0.034482,0.034482,0.034482,0.058652,N/A
+2026-10,crm,Amazon EC2 Container Registry (ECR),false,0.026042,0.026042,0.026042,0.260426,N/A
+2026-10,(untagged),Amazon Simple Email Service,false,0.021600,0.021600,0.021600,216.000000,N/A
+2026-10,booking,Amazon EC2 Container Registry (ECR),false,0.017915,0.017915,0.017915,0.179151,N/A
+2026-10,platform,Amazon Relational Database Service,false,0.010296,0.010296,0.010296,0.427878,N/A
+2026-10,tripplanner,AmazonCloudWatch,false,0.005662,0.005662,0.005662,0.009748,N/A
+2026-10,(untagged),AWS Key Management Service,false,0.004053,0.004053,0.004053,1352.000000,N/A
+2026-10,booking,Amazon Simple Storage Service,false,0.003970,0.003970,0.003970,8148.019439,N/A
+2026-10,tripplanner,AWS Lambda,false,0.003316,0.003316,0.003316,19693.044750,N/A
+2026-10,(untagged),Amazon CloudFront,false,0.002453,0.002453,0.002453,24527.000000,N/A
+2026-10,cis,Amazon Simple Queue Service,false,0.000766,0.000766,0.000766,1915.000000,N/A
+2026-10,(untagged),Amazon DynamoDB,false,0.000734,0.000734,0.000734,1950.000000,N/A
+2026-10,(untagged),Amazon Route 53,false,0.000666,0.000666,0.000666,3422.000000,N/A
+2026-10,cis,AWS Lambda,false,0.000590,0.000590,0.000590,3049.411625,N/A
+2026-10,(untagged),AWS Lambda,false,0.000302,0.000302,0.000302,4092.278375,N/A
+2026-10,identity,AmazonCloudWatch,false,0.000280,0.000280,0.000280,0.000474,N/A
+2026-10,identity,AWS Lambda,false,0.000158,0.000158,0.000158,801.858750,N/A
+2026-10,(untagged),Amazon Simple Queue Service,false,0.000092,0.000092,0.000092,958.000000,N/A
+2026-10,shared,Amazon Simple Notification Service,false,0.000063,0.000063,0.000063,8091.001098,N/A
+2026-10,(untagged),CloudWatch Events,false,0.000059,0.000059,0.000059,92.000127,N/A
+2026-10,(untagged),AWS Step Functions,false,0.000026,0.000026,0.000026,0.000457,N/A
+2026-10,(untagged),Amazon Simple Notification Service,false,0.000009,0.000009,0.000009,381.000214,N/A
+2026-10,shared,AWS Lambda,false,0.000003,0.000003,0.000003,31.604000,N/A
+2026-10,(untagged),Amazon Elastic File System,false,0.000001,0.000001,0.000001,0.000003,N/A
+2026-10,cis,Amazon Elastic File System,false,0.000001,0.000001,0.000001,0.000003,N/A
+2026-10,(untagged),AWS Certificate Manager,false,0.000000,0.000000,0.000000,4.000000,N/A
+2026-10,(untagged),AWS CloudTrail,false,0.000000,0.000000,0.000000,1662526.000000,N/A
+2026-10,(untagged),AWS Glue,false,0.000000,0.000000,0.000000,249.000000,N/A
+2026-10,(untagged),Amazon GuardDuty,false,0.000000,0.000000,0.000000,110.000013,N/A
+2026-10,(untagged),Amazon Location Service,false,0.000000,0.000000,0.000000,79.000000,N/A
+2026-10,cis,AWS Certificate Manager,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-10,cis,CloudWatch Events,false,0.000000,0.000000,0.000000,2971.000000,N/A
+2026-10,crm,AWS Certificate Manager,false,0.000000,0.000000,0.000000,3.000000,N/A
+2026-10,identity,Amazon Cognito,false,0.000000,0.000000,0.000000,29.000000,N/A
+2026-10,shared,AWS Certificate Manager,false,0.000000,0.000000,0.000000,1.000000,N/A
+2026-11,cis,Amazon Elastic Container Service,true,41.425902,41.425902,41.425902,2515.766162,N/A
+2026-11,shared,Amazon Relational Database Service,true,38.433957,38.433957,38.433957,770.365286,N/A
+2026-11,shared,Amazon Elastic Load Balancing,true,35.651780,35.651780,35.651780,1472.482847,N/A
+2026-11,shared,AWS WAF,true,14.834963,14.834963,14.834963,3558425.894699,N/A
+2026-11,(untagged),AmazonCloudWatch,true,13.209708,13.209708,13.209708,8139.786344,N/A
+2026-11,cis,Amazon ElastiCache,true,12.056000,12.056000,12.056000,685.000000,N/A
+2026-11,booking,Amazon Elastic Container Service,true,11.862263,11.862263,11.862263,952.705095,N/A
+2026-11,crm,Amazon Elastic Container Service,true,10.711487,10.711487,10.711487,1116.798621,N/A
+2026-11,(untagged),Amazon Virtual Private Cloud,true,10.289290,10.289290,10.289290,2057.858060,N/A
+2026-11,identity,AWS WAF,true,8.570933,8.570933,8.570933,14060.756944,N/A
+2026-11,(untagged),AWS Secrets Manager,true,7.054863,7.054863,7.054863,13350.470493,N/A
+2026-11,crm,AWS Secrets Manager,true,5.420461,5.420461,5.420461,10143.424527,N/A
+2026-11,cis,Amazon EC2 Container Registry (ECR),true,3.920475,3.920475,3.920475,40.681132,N/A
+2026-11,shared,Amazon Elastic Compute Cloud - Compute,true,3.546054,3.546054,3.546054,719.920887,N/A
+2026-11,tripplanner,Amazon Elastic Container Service,true,3.517770,3.517770,3.517770,763.966694,N/A
+2026-11,shared,EC2 - Other,true,3.191825,3.191825,3.191825,74.445458,N/A
+2026-11,cis,AWS Secrets Manager,true,3.114949,3.114949,3.114949,10211.659822,N/A
+2026-11,(untagged),Amazon Registrar,true,3.000000,3.000000,3.000000,1.000000,N/A
+2026-11,cis,Amazon API Gateway,true,2.975014,2.975014,2.975014,619802.952611,N/A
+2026-11,crm,AWS Key Management Service,true,2.892951,2.892951,2.892951,15272.850000,N/A
+2026-11,crm,Amazon CloudFront,true,2.826290,2.826290,2.826290,1700904.058885,N/A
+2026-11,(untagged),Amazon Relational Database Service,true,2.048426,2.048426,2.048426,21.562375,N/A
+2026-11,tripplanner,AWS Secrets Manager,true,2.034574,2.034574,2.034574,18418.856260,N/A
+2026-11,(untagged),Amazon Cognito,true,2.007000,2.007000,2.007000,893.000000,N/A
+2026-11,cis,Amazon Simple Storage Service,true,1.354392,1.354392,1.354392,303520.701065,N/A
+2026-11,identity,AWS Secrets Manager,true,1.174147,1.174147,1.174147,6498.854167,N/A
+2026-11,booking,AWS Secrets Manager,true,1.095379,1.095379,1.095379,4677.680010,N/A
+2026-11,shared,Amazon Route 53,true,1.047982,1.047982,1.047982,310436.000000,N/A
+2026-11,cis,AmazonCloudWatch,true,1.001789,1.001789,1.001789,2.024518,N/A
+2026-11,shared,AWS Key Management Service,true,0.958265,0.958265,0.958265,2949.950000,N/A
+2026-11,crm,Amazon Bedrock,true,0.865400,0.865400,0.865400,8654.000000,N/A
+2026-11,crm,Amazon Simple Storage Service,true,0.665949,0.665949,0.665949,242440.220154,N/A
+2026-11,shared,AmazonCloudWatch,true,0.631605,0.631605,0.631605,3.204177,N/A
+2026-11,(untagged),AWS Cost Explorer,true,0.600000,0.600000,0.600000,60.000000,N/A
+2026-11,(untagged),Amazon Simple Storage Service,true,0.587215,0.587215,0.587215,21419.532215,N/A
+2026-11,tripplanner,Amazon CloudFront,true,0.452661,0.452661,0.452661,214106.033349,N/A
+2026-11,ecosystem,AWS Secrets Manager,true,0.427136,0.427136,0.427136,9316.951389,N/A
+2026-11,(untagged),Amazon Bedrock,true,0.414585,0.414585,0.414585,1488.435000,N/A
+2026-11,shared,AWS Secrets Manager,true,0.412025,0.412025,0.412025,2818.994839,N/A
+2026-11,tripplanner,Amazon Simple Storage Service,true,0.348849,0.348849,0.348849,17631.203237,N/A
+2026-11,(untagged),Amazon Elastic Container Service,true,0.333823,0.333823,0.333823,18.129442,N/A
+2026-11,(untagged),Amazon Location Service,true,0.324000,0.324000,0.324000,81.000000,N/A
+2026-11,shared,Amazon Simple Storage Service,true,0.321736,0.321736,0.321736,92304.987006,N/A
+2026-11,booking,Amazon API Gateway,true,0.318045,0.318045,0.318045,87664.124675,N/A
+2026-11,cis,Amazon Relational Database Service,true,0.288985,0.288985,0.288985,3.041944,N/A
+2026-11,tripplanner,Amazon API Gateway,true,0.223386,0.223386,0.223386,157863.429846,N/A
+2026-11,crm,AmazonCloudWatch,true,0.193930,0.193930,0.193930,0.379300,N/A
+2026-11,booking,AWS Key Management Service,true,0.180933,0.180933,0.180933,589.179166,N/A
+2026-11,crm,Amazon EC2 Container Registry (ECR),true,0.179116,0.179116,0.179116,2.146928,N/A
+2026-11,cis,Amazon CloudFront,true,0.163628,0.163628,0.163628,23486.658262,N/A
+2026-11,booking,Amazon EC2 Container Registry (ECR),true,0.139280,0.139280,0.139280,1.746540,N/A
+2026-11,shared,Amazon Simple Email Service,true,0.112926,0.112926,0.112926,705.001400,N/A
+2026-11,booking,AmazonCloudWatch,true,0.103583,0.103583,0.103583,0.222243,N/A
+2026-11,tripplanner,AmazonCloudWatch,true,0.077246,0.077246,0.077246,0.137760,N/A
+2026-11,(untagged),Amazon Simple Email Service,true,0.058600,0.058600,0.058600,586.000000,N/A
+2026-11,(untagged),Cohere Embed 4 Model (Amazon Bedrock Edition),true,0.051735,0.051735,0.051735,0.431127,N/A
+2026-11,tripplanner,Amazon EC2 Container Registry (ECR),true,0.040789,0.040789,0.040789,0.470684,N/A
+2026-11,tripplanner,AWS Lambda,true,0.022120,0.022120,0.022120,167154.517500,N/A
+2026-11,tripplanner,AWS WAF,true,0.021895,0.021895,0.021895,9.010945,N/A
+2026-11,booking,Amazon Simple Storage Service,true,0.013726,0.013726,0.013726,28774.090182,N/A
+2026-11,(untagged),AWS Key Management Service,true,0.009276,0.009276,0.009276,3293.000000,N/A
+2026-11,website,Amazon CloudFront,true,0.001648,0.001648,0.001648,875.007853,N/A
+2026-11,(untagged),CloudWatch Events,true,0.001131,0.001131,0.001131,1107.002748,N/A
+2026-11,(untagged),Amazon Route 53,true,0.000765,0.000765,0.000765,3825.000000,N/A
+2026-11,identity,AmazonCloudWatch,true,0.000750,0.000750,0.000750,0.001762,N/A
+2026-11,website,Amazon Simple Storage Service,true,0.000609,0.000609,0.000609,699.003833,N/A
+2026-11,cis,Amazon Simple Queue Service,true,0.000500,0.000500,0.000500,2072.000000,N/A
+2026-11,identity,AWS Lambda,true,0.000289,0.000289,0.000289,2129.196000,N/A
+2026-11,shared,Amazon Simple Notification Service,true,0.000121,0.000121,0.000121,17685.001798,N/A
+2026-11,(untagged),AWS Lambda,true,0.000115,0.000115,0.000115,0.016757,N/A
+2026-11,shared,AWS Lambda,true,0.000083,0.000083,0.000083,1396.239250,N/A
+2026-11,(untagged),Amazon EC2 Container Registry (ECR),true,0.000030,0.000030,0.000030,0.000300,N/A
+2026-11,(untagged),Amazon Simple Queue Service,true,0.000016,0.000016,0.000016,53.000000,N/A
+2026-11,cis,AWS Lambda,true,0.000010,0.000010,0.000010,249.600625,N/A
+2026-11,(untagged),Amazon Simple Notification Service,true,0.000001,0.000001,0.000001,103.000007,N/A
+2026-11,(untagged),AWS Certificate Manager,true,0.000000,0.000000,0.000000,2.000000,N/A
+2026-11,(untagged),AWS CloudTrail,true,0.000000,0.000000,0.000000,2584051.000000,N/A
+2026-11,(untagged),AWS Glue,true,0.000000,0.000000,0.000000,246.000000,N/A
+2026-11,(untagged),AWS Security Hub,true,0.000000,0.000000,0.000000,13065.000000,N/A
+2026-11,(untagged),AWS Service Catalog,true,0.000000,0.000000,0.000000,7.000000,N/A
+2026-11,(untagged),AWS Step Functions,true,0.000000,0.000000,0.000000,0.000009,N/A
+2026-11,(untagged),Amazon CloudFront,true,0.000000,0.000000,0.000000,21281.000000,N/A
+2026-11,(untagged),Amazon Glacier,true,0.000000,0.000000,0.000000,0.000000,N/A
+2026-11,(untagged),Amazon Inspector,true,0.000000,0.000000,0.000000,6.806854,N/A
+2026-11,(untagged),Amazon Macie,true,0.000000,0.000000,0.000000,324273.717861,N/A
+2026-11,cis,CloudWatch Events,true,0.000000,0.000000,0.000000,5557.000000,N/A
+2026-11,identity,Amazon Cognito,true,0.000000,0.000000,0.000000,40.000000,N/A
+2026-11,shared,AWS Certificate Manager,true,0.000000,0.000000,0.000000,2.000000,N/A
+2026-11,website,AWS Certificate Manager,true,0.000000,0.000000,0.000000,1.000000,N/A
