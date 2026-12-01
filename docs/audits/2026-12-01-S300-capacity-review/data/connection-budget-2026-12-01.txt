@@ -1,0 +1,19 @@
+instance db.t4g.small: max_connections 181, ceiling 75 % = 135
+pool cis-api                                      cis_app       10 x   3 =   30
+pool cis-tenant                                   aa_app_user    2 x   3 =    6
+pool cis-worker                                   cis_app       10 x   3 =   30
+pool tp-browse                                    tripplanner    1 x  15 =   15
+pool tp-assembly                                  tripplanner    1 x   5 =    5
+pool tp-jobs                                      tripplanner    1 x   1 =    1
+pool booking-api                                  booking        5 x   2 =   10
+pool crm-api                                      crm_app        3 x   2 =    6
+pool db-migrate / schema dump / isolation probe   db_migrator    1 x   3 =    3
+reserve aa_cis_admin (roles files, set-password, run-script, break-glass)                           10
+reserve rdsadmin + superuser_reserved_connections                            5
+total 121 / ceiling 135
+role aa_app_user     6 / limit 15
+role booking        10 / limit 15
+role cis_app        60 / limit 90
+role crm_app         6 / limit 6
+role db_migrator     3 / limit 5
+role tripplanner    21 / limit 30

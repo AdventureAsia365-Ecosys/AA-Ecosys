@@ -1,14 +1,14 @@
 ---
 id: FIN-02-2026-11-acc2-history-full
 title: acc2 cost history July to November 2026, per service, per app and per day (S299)
-description: "Full Cost Explorer export of acc2 before the payer change (18 views, monthly and daily), with the cause of every material change per service, the App tag split, daily steps, the inter-AZ traffic answer for AA-1195 and the savings worth doing."
+description: "Full Cost Explorer export of acc2 before the payer change (18 views, monthly and daily), with the cause of every material change per service, the App tag split, daily steps, the inter-AZ traffic answer for AA-1195 and the savings worth doing; S300 added 29-30/11 (estimate)."
 type: report
 status: active
 owner: nghiep
 audience: [engineer, cto, pm]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-30
-related: [FIN-02, FIN-02-2026-11-acc2-history, AA-1004, AA-1195, AA-1197]
+last_reviewed: 2026-12-01
+related: [FIN-02, FIN-02-2026-11-acc2-history, OPS-08-s300-capacity-review-2026-11, AA-1004, AA-1195, AA-1197]
 ---
 
 # Lịch sử chi phí acc2, tháng 7 đến tháng 11/2026 (S299)
@@ -21,6 +21,61 @@ theo ba bậc: cao, trung bình, thấp.
 Cách làm: một nhóm 6 analyst đọc dữ liệu theo nhóm dịch vụ (compute, mạng, dữ liệu, vận hành, tag, theo ngày), 6
 verifier tính lại từng số và kiểm từng bằng chứng. Báo cáo chỉ giữ những phát hiện đã qua kiểm, dùng số đã sửa khi
 verifier sửa, và thêm các mục verifier tìm ra mà analyst bỏ sót.
+
+## 0. Bổ sung S300 (01/12/2026): thêm 29–30/11
+
+Phiên S300 (OC-032) đọc lại Cost Explorer lúc **30/11 23:41 UTC** (06:41 ngày 01/12 giờ Việt Nam), 10 request acc2
+(0,10 USD), bằng [`scripts/extend_to_30_11.py`](scripts/extend_to_30_11.py) trên JSON của lệnh đọc trong
+`.tmp-session/S300/lc8/` (không commit JSON). Mọi số tháng 11 vẫn là **ước tính** (`estimated=true`): ngày 30/11 mới có
+khoảng 14 giờ dữ liệu, và Cost Explorer còn sửa số tới khoảng 48 giờ sau cuối ngày. Số chốt: đọc lại sau 03/12, hoặc
+lấy bản bill mà job `aws_bill_refresh` (AA-1197) lưu trước khi acc2 vào org mới (OC-033, 02/12).
+
+- **Tổng tháng 11 (01–30/11, ước tính):** **269,88 USD** (S299, 01–29/11: 259,82). Ngày 29/11 đủ số là **9,26 USD**
+  (S299 có nửa ngày, 4,66). Ngày 30/11 mới có **5,46 USD** (một phần ngày). Nếu 30/11 đủ ngày ở mức 9,2 USD thì tháng 11
+  vào khoảng **273,6 USD**, khớp dự báo cả tháng của AWS hôm 30/11 (273,71, p80 273,31–274,10).
+- **Mức nền không đổi:** 22–29/11 trung bình 9,19 USD/ngày (ngày 29/11 có thêm 0,40 USD Cost Explorer: 40 request của
+  chính lượt tải S299; bỏ khoản này thì 8,86 USD).
+- **30/11 có tăng nhỏ chưa rõ nguồn** (một phần ngày mà đã cao hơn cả ngày thường): CloudFront 128.781 request và 1,86 GB
+  ra ngoài (các ngày trước khoảng 33–37 nghìn request, 0,35–0,46 GB), API Gateway REST 36.397 request (các ngày trước
+  15–19 nghìn). Tổng khoảng 0,3 USD. Nhiều khả năng do việc của phiên S300 (chạy E2E/visual, UAT) chứ không phải người
+  dùng thật, nhưng **chưa rõ nguyên nhân**. Xem lại khi có số chốt.
+- **Dự báo tháng 12 của AWS** (đọc 30/11 23:41 UTC): **304,25 USD** (p80 287,54–320,95), thấp hơn bản 30/11 sáng
+  (328,13) và gần mức kỳ vọng 287–292 USD của mục 6.
+- **Theo app (01–30/11):** shared 102,74; cis 68,74; chưa gắn tag 41,74; crm 24,84; booking 14,26; identity 10,09;
+  tripplanner 7,03; ecosystem 0,44.
+
+| Service | T11 S299 (01–29) | T11 S300 (01–30, ước tính) | Δ |
+|---|---:|---:|---:|
+| Amazon Elastic Container Service | 67,85 | 70,31 | +2,46 |
+| Amazon Relational Database Service | 40,77 | 42,12 | +1,35 |
+| Amazon Elastic Load Balancing | 35,65 | 36,96 | +1,31 |
+| AWS WAF | 23,43 | 24,40 | +0,98 |
+| AWS Secrets Manager | 20,73 | 21,49 | +0,76 |
+| AmazonCloudWatch | 15,22 | 15,83 | +0,61 |
+| Amazon ElastiCache | 12,06 | 12,48 | +0,42 |
+| Amazon Virtual Private Cloud | 10,29 | 10,65 | +0,36 |
+| Amazon EC2 Container Registry (ECR) | 4,28 | 4,44 | +0,16 |
+| AWS Key Management Service | 4,04 | 4,22 | +0,18 |
+| Amazon CloudFront | 3,44 | 3,79 | +0,34 |
+| Amazon API Gateway | 3,52 | 3,74 | +0,22 |
+| Amazon Elastic Compute Cloud - Compute | 3,55 | 3,67 | +0,12 |
+| Amazon Simple Storage Service | 3,29 | 3,40 | +0,11 |
+| EC2 - Other | 3,19 | 3,31 | +0,11 |
+| Amazon Registrar | 3,00 | 3,00 | 0 |
+| Amazon Cognito | 2,01 | 2,11 | +0,10 |
+| Amazon Bedrock | 1,28 | 1,31 | +0,03 |
+| Amazon Route 53 | 1,05 | 1,05 | 0 |
+| AWS Cost Explorer | 0,60 | 1,03 | +0,43 |
+| Khác (Location, SES, Cohere, Lambda) | 0,57 | 0,58 | +0,01 |
+| **Tổng** | **259,82** | **269,88** | **+10,06** |
+
+File đã cập nhật tới 30/11: `acc2-d-service.csv`, `acc2-d-nov-service-usage-type.csv`, `acc2-d-nov-tag-app.csv` (thay
+dòng 29/11, thêm 30/11); `acc2-m-service.csv`, `acc2-m-service-usage-type.csv`, `acc2-m-tag-app.csv`,
+`acc2-m-tag-app-service.csv`, `acc2-m-record-type.csv`, `acc2-m-service-purchase-type.csv` (dòng 2026-11 thay bằng
+01–30/11); `acc2-forecast.csv` (dòng `forecast_dec`); hai file pivot (sinh lại bằng `summarize.py`, `NOV_DAYS = 30`).
+**Vẫn là 01–29/11:** `acc2-m-service-region.csv`, `acc2-m-service-az.csv`, `acc2-m-service-operation.csv`, các file tag
+`Component`, `Environment`, `Project`, `Name`. Các mục 1–9 bên dưới giữ nguyên số của S299 (01–29/11); số theo ngày ở đó
+dùng 01–28/11 nên không đổi.
 
 ## 1. Tóm tắt
 
