@@ -97,7 +97,9 @@ Giải thích từng bước nhảy (theo usage type trong `data/acc2-usage-type
 - **ECS +106 % (≈ +23 USD/tháng):** Fargate vCPU 0,56 → 1,09 USD/ngày, GB 0,12 → 0,24. Nguyên nhân: service
   `aa-cis-dev-worker` chạy 24/7 từ 05/10 (0,5 vCPU / 1 GB, AA-651), `aa-booking-dev-api` từ 14/10 (0,25 / 0,5),
   autoscaling api 1→7 và worker 1→3 trong các wave, task chạy ngắn (DB Migrate, DB Schema Dump hằng đêm, isolation
-  probe) và task chồng nhau khi deploy (nhiều deploy/ngày từ S235). Tất cả trên Fargate Spot, x86.
+  probe) và task chồng nhau khi deploy (nhiều deploy/ngày từ S235). ~~Tất cả trên Fargate Spot, x86.~~
+  Sửa (S300, theo báo cáo S299 mục 4.1): task đầu tiên của mỗi service chạy FARGATE on-demand, chỉ task dư mới lên
+  Spot; tất cả x86.
 - **RDS +21 % (mức nền mới ≈ +10 USD/tháng):** `db.t3.micro` → `db.t4g.small` khoảng 15/10 (t3.micro chỉ còn 14,3
   ngày phí trong tháng 10; t4g.small ≈ 0,88 USD/ngày). Backup tính phí 0,012 → 0,039 USD/ngày. RDS sau đổi ≈ 30
   USD/tháng (trước ≈ 20).
