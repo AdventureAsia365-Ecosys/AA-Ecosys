@@ -62,8 +62,8 @@ Impact: high / medium / low. Effort: S (≤ 1 day), M (2-4 days), L (≥ 1 week)
   pieces, "one row per write attempt": lineage, angles, retries, publish; drawer) and Review log › Gate telemetry
   (the same pieces counted per tenant × channel) all read the same `content_piece` rows. Quality › Gate stats and
   Review log › "A4 Quality — Gate/Error Aggregate" both rank gate failures (30 days vs "all history").
-  Evidence: [b5-01](../shots/cis-admin/b5-01-quality-1440-light.webp), [b5-06](../shots/cis-admin/b5-06-trace-1440-light.webp),
-  [b5-10](../shots/cis-admin/b5-10-review-log-1440-light.webp), [b5-03](../shots/cis-admin/b5-03-quality-stats-tall-1440-light.webp).
+  Evidence: b5-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-01-quality-1440-light.webp`), b5-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-06-trace-1440-light.webp`),
+  b5-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-10-review-log-1440-light.webp`), b5-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-03-quality-stats-tall-1440-light.webp`).
   The page headers say why: `trace/page.tsx:33-38` and `review-log/page.tsx:5-17` record that these pages were made by
   moving sections out of the deleted `/admin/a4-oversight` page.
 - A QA lead looking at one held piece must open Quality (flags) and then Trace (angles, retries, publish) and search
@@ -80,14 +80,14 @@ Impact: high / medium / low. Effort: S (≤ 1 day), M (2-4 days), L (≥ 1 week)
 - Raw keys rendered as text: channel codes `blog`, `landing_page` in the Quality channel select and cells
   (`quality/page.tsx:149,203`), Trace badges (`trace/page.tsx:435`, although `useChannelLabel` exists at line 163),
   Slate (`slate/SlateSection.tsx:127,165`); status codes `ai_generated`, `escalated · auto`
-  ([b5-02](../shots/cis-admin/b5-02-quality-versions-1440-light.webp), `quality/page.tsx:256,258`); Trace piece status
+  (b5-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-02-quality-versions-1440-light.webp`), `quality/page.tsx:256,258`); Trace piece status
   `r.status` (`trace/page.tsx:439`) and publish state `pending_publish` / `n/a` (`trace/page.tsx:621`); goal
-  `introduction_awareness` ([b5-07](../shots/cis-admin/b5-07-trace-drawer-1440-light.webp)); gate keys in the Trace
+  `introduction_awareness` (b5-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-07-trace-drawer-1440-light.webp`)); gate keys in the Trace
   ledger (`trace/page.tsx:575`) and the Review log aggregate (`review-log/page.tsx:323,503`) while Quality shows the
   readable label from `lib/gateLabels.messages` (`quality/page.tsx:98-104`); check ids in capitals repeated per item
-  ("POLICY:ELEPHANT_RIDING" three times in one row, [b5-10](../shots/cis-admin/b5-10-review-log-1440-light.webp),
+  ("POLICY:ELEPHANT_RIDING" three times in one row, b5-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-10-review-log-1440-light.webp`),
   `review-log/page.tsx:182`); `tour_id: <uuid> · version_id: <uuid>` in the Review log drawer
-  ([b5-11](../shots/cis-admin/b5-11-review-log-drawer-1440-light.webp), `review-log/page.tsx:244`); raw JSON of reviews
+  (b5-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-11-review-log-drawer-1440-light.webp`), `review-log/page.tsx:244`); raw JSON of reviews
   in the T2 drawer (`quality/TourVersionDrawer.tsx:289,303`).
 - Change-history prose shown to staff: "Real backend aggregate … not a client-side rollup limited to the most recently
   loaded page (the old Cross-Tenant Oversight page's 'F1_GROUNDING × 4' tags only ever counted the last 200 rows
@@ -117,7 +117,7 @@ Impact: high / medium / low. Effort: S (≤ 1 day), M (2-4 days), L (≥ 1 week)
   Error as red text with no Retry: Review log (`:221`), Compliance (`:161-164`, prints `String(q.error)`). The Quality
   Gate stats tab ignores `stats.error` (`quality/page.tsx:333-349`: a failed stats call shows two empty tables).
 - Compliance "Open" (the default tab) shows only "Nothing here." centred under the filters
-  ([b5-14](../shots/cis-admin/b5-14-compliance-1440-light.webp)) although 2 resolved flags exist one click away.
+  (b5-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-14-compliance-1440-light.webp`)) although 2 resolved flags exist one click away.
 - Kit defect seen on Quality › Tour versions while loading: axe `aria-prohibited-attr` (serious) on
   `div[aria-label="Loading"]` without a role: `_kit/core/DataTable.tsx:572,583` (use `role="status"` like
   `KpiTile.tsx:106`).
@@ -126,7 +126,7 @@ Impact: high / medium / low. Effort: S (≤ 1 day), M (2-4 days), L (≥ 1 week)
 
 ### B5. Unbounded lists and a 955 KB page (high, S-M) — new
 - Slate renders **all 803 rows** of one tenant (41,212 words on screen, 955 KB JSON, 3.4 s) through `AuditTable`, which
-  is the kit DataTable with `paginate={false}` (`auditPanels.tsx:119-125`; [b5-13](../shots/cis-admin/b5-13-slate-tenant-1440-light.webp)).
+  is the kit DataTable with `paginate={false}` (`auditPanels.tsx:119-125`; b5-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-13-slate-tenant-1440-light.webp`)).
   Review log asks for `limit=200` and shows them unpaged (`review-log/page.tsx:147,235`); Compliance the same
   (`compliance/page.tsx:75,173`). Quality and Trace page on the server (50 a page): the group has two models.
 - Do: server pagination everywhere in the group (the API already takes `limit`/`offset` on Trace and Quality); Slate
@@ -142,7 +142,7 @@ Impact: high / medium / low. Effort: S (≤ 1 day), M (2-4 days), L (≥ 1 week)
 
 ### B7. The group sub-nav repeats the sidebar, and its active item fails contrast (low-medium, S)
 - At 1440 the five links show twice: in the expanded sidebar group and in the sub-nav row
-  ([b5-01](../shots/cis-admin/b5-01-quality-1440-light.webp)). The row helps only when the sidebar is hidden (390).
+  (b5-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-01-quality-1440-light.webp`)). The row helps only when the sidebar is hidden (390).
 - axe `color-contrast` serious on every page of the batch: the active sub-nav label is `#DB9628` on `#FBF3E3`,
   **2.26:1** at 12.5 px bold (`SocialContentSubNav.tsx:56-57`, `color: K.accent`). Same class as first-pass Q3
   (gold as text) → **covered by AA-1199** (lint `no-accent-text`); this file should be in that PR's fix list. Trace's
@@ -151,23 +151,23 @@ Impact: high / medium / low. Effort: S (≤ 1 day), M (2-4 days), L (≥ 1 week)
 
 ### B8. Two date controls in one group (medium, S)
 - Trace uses the kit `DateField` (`trace/page.tsx:382-387`), which renders borderless with a 16 px `dd/mm/yyyy`
-  placeholder next to 12.5 px bordered selects ([b5-06](../shots/cis-admin/b5-06-trace-1440-light.webp),
-  [b5-09](../shots/cis-admin/b5-09-trace-1440-dark.webp)): the field does not look like a field inside the kit
+  placeholder next to 12.5 px bordered selects (b5-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-06-trace-1440-light.webp`),
+  b5-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-09-trace-1440-dark.webp`)): the field does not look like a field inside the kit
   `FilterField as="div"`. Review log uses native `type="date"` (`review-log/page.tsx:446-456`, `mm/dd/yyyy`,
-  [b5-10](../shots/cis-admin/b5-10-review-log-1440-light.webp)). Native dates are first-pass Q12 (not in AA-1199; the
+  b5-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-10-review-log-1440-light.webp`)). Native dates are first-pass Q12 (not in AA-1199; the
   Q12 file list does not name `review-log/page.tsx`); the DateField look inside `FilterField` is new (kit).
 
 ### B9. Phone: filters push the data off the first two screens (medium, M) — new
 - 390: Quality shows search, tenant, 2+2 selects, Columns, CSV before the first card
-  ([b5-05](../shots/cis-admin/b5-05-quality-390-light.webp)); Trace shows 6 filters + 6 stat tiles and no row in
-  the first screen ([b5-08](../shots/cis-admin/b5-08-trace-390-light.webp)). Same remedy as first-pass finding 5: a kit
+  (b5-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-05-quality-390-light.webp`)); Trace shows 6 filters + 6 stat tiles and no row in
+  the first screen (b5-08 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-08-trace-390-light.webp`)). Same remedy as first-pass finding 5: a kit
   "Filters" sheet with an active-filter count.
 
 ### B10. Already covered (seen again here, no new action)
 - Every tab titled "AA-CIS", no skip link: the first 8 Tab stops are logo + 7 sidebar buttons before any page control
   (axe JSON `tab_stops_quality`) → Q6, **AA-1199**.
 - Sidebar group titles 9.5 px at 3.21:1 (3.8:1 dark) on every capture → Q4, **AA-1199**.
-- Uppercase table headers and pills (gate chips wrap to 2-5 lines, [b5-01](../shots/cis-admin/b5-01-quality-1440-light.webp)) → Q11, **AA-1199**.
+- Uppercase table headers and pills (gate chips wrap to 2-5 lines, b5-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-01-quality-1440-light.webp`)) → Q11, **AA-1199**.
 - Google Fonts CSP console error on every page → Q15, **AA-1199**.
 - Raw font sizes / spacing → **AA-1201**; axe in CI → **AA-1201** (the contrast and role defects above would fail it).
 - Native `window.confirm` for "Mark unpublished" (`trace/page.tsx:234`) → first-pass finding 10 (no Linear issue yet).
@@ -209,9 +209,9 @@ top 3 failing gates this week with their fail rate trend. Primary action: "Revie
 
 ### 2. `/admin/tenant-qa/quality` (Content quality)
 
-- Live: [b5-01](../shots/cis-admin/b5-01-quality-1440-light.webp) Pieces, [b5-02](../shots/cis-admin/b5-02-quality-versions-1440-light.webp)
-  Tour versions, [b5-03](../shots/cis-admin/b5-03-quality-stats-tall-1440-light.webp) Gate stats,
-  [b5-04](../shots/cis-admin/b5-04-quality-drawer-1440-light.webp) piece drawer, [b5-05](../shots/cis-admin/b5-05-quality-390-light.webp)
+- Live: b5-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-01-quality-1440-light.webp`) Pieces, b5-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-02-quality-versions-1440-light.webp`)
+  Tour versions, b5-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-03-quality-stats-tall-1440-light.webp`) Gate stats,
+  b5-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-04-quality-drawer-1440-light.webp`) piece drawer, b5-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-05-quality-390-light.webp`)
   390. Dark: no new axe issue (9 nodes, sidebar). DOMContentLoaded 2.1 s, idle 6.5 s.
 - axe: colour-contrast (sidebar Q4 + sub-nav B7); in the drawer `scrollable-region-focusable` serious ×4 (`<pre>`
   blocks with `maxHeight: 320, overflow: auto`, `quality/PieceDrawer.tsx:84`, and the text box `:114`): keyboard users
@@ -224,20 +224,20 @@ top 3 failing gates this week with their fail rate trend. Primary action: "Revie
 **Top issues**
 1. Rows are 180-230 px tall: the "Blocking · Warnings" column stacks up to 5 uppercase chips that wrap ("TRIP FACT NOT
    IN SOURCE (OPTIONAL, TIME, CAVEAT, DATE, THIN MOMENT, HAZARD, BASE)" in 5 lines), so the first screen at 1440 shows
-   two pieces ([b5-01](../shots/cis-admin/b5-01-quality-1440-light.webp); `GateResults`, `quality/page.tsx:109-117`,
+   two pieces (b5-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-01-quality-1440-light.webp`); `GateResults`, `quality/page.tsx:109-117`,
    `maxWidth: 260`). The title column, the one people scan, is cut at 240 px (`:155`).
 2. Three different objects behind one tab row: T9 pieces, T2 tour versions (a different pipeline: score, QA status,
    brand claims), and gate statistics. The tabs are labelled with stage codes (B2).
 3. Tour versions table: raw `ai_generated` / `escalated · auto`; the Tour column wraps to 5-7 lines while Score,
-   Brand claims and Escalations are narrow numbers with wide headers ([b5-02](../shots/cis-admin/b5-02-quality-versions-1440-light.webp));
+   Brand claims and Escalations are narrow numbers with wide headers (b5-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-02-quality-versions-1440-light.webp`));
    7.1 s before the first row on first open.
 4. Gate stats is 171 flat rows of gate × channel, mostly 4-run channels at 0 %
-   ([b5-03](../shots/cis-admin/b5-03-quality-stats-tall-1440-light.webp)); the comparison that matters (which gate
+   (b5-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-03-quality-stats-tall-1440-light.webp`)); the comparison that matters (which gate
    fails on which channel) needs a pivot. Gate names show both label and key (`F9_brand_style`), and the stats error is
    not handled (B4).
-5. Filter bar wraps to two lines at 1440 ("Any label" alone on line 2, [b5-01](../shots/cis-admin/b5-01-quality-1440-light.webp));
+5. Filter bar wraps to two lines at 1440 ("Any label" alone on line 2, b5-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-01-quality-1440-light.webp`));
    raw px styles override the kit controls (`quality/page.tsx:89-92`); channel options are raw codes (`:203`).
-6. Drawer: the piece text shows markdown source ("## Marwar as a region", [b5-04](../shots/cis-admin/b5-04-quality-drawer-1440-light.webp));
+6. Drawer: the piece text shows markdown source ("## Marwar as a region", b5-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-04-quality-drawer-1440-light.webp`));
    flagged spans are underlined in gold only (no second cue for colour-blind readers besides hover).
 
 **Redesign idea.** Content quality becomes *the* pieces workspace (B1): saved views on the left or as chips (Held ·
@@ -249,8 +249,8 @@ filter) shared with Review log (page 4).
 
 ### 3. `/admin/tenant-qa/trace` (Content Trace)
 
-- Live: [b5-06](../shots/cis-admin/b5-06-trace-1440-light.webp), drawer [b5-07](../shots/cis-admin/b5-07-trace-drawer-1440-light.webp),
-  390 [b5-08](../shots/cis-admin/b5-08-trace-390-light.webp), dark [b5-09](../shots/cis-admin/b5-09-trace-1440-dark.webp).
+- Live: b5-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-06-trace-1440-light.webp`), drawer b5-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-07-trace-drawer-1440-light.webp`),
+  390 b5-08 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-08-trace-390-light.webp`), dark b5-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-09-trace-1440-dark.webp`).
   469 pieces, 50 a page; DOMContentLoaded 2.3 s, idle 6.0 s. axe at 390: gold "Published ↗" link 2.49:1
   (`trace/page.tsx:443`).
 
@@ -264,7 +264,7 @@ filter) shared with Review log (page 4).
 2. Column sort orders only the 50 rows on screen (`trace/page.tsx:65-70`, "A column sort orders the rows of the page on
    screen"): sorting "Gates" on page 1 of 10 looks like a global sort and is not.
 3. Nine stat tiles (total + one per channel, 10 px uppercase labels, local `StatTile`) take a full row for numbers that
-   a channel filter already gives ([b5-06](../shots/cis-admin/b5-06-trace-1440-light.webp)).
+   a channel filter already gives (b5-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-06-trace-1440-light.webp`)).
 4. Raw codes in badges and drawer (channel `BLOG`, status, `pending_publish`, `n/a`, goal `introduction_awareness`, gate
    keys) although the page has a channel label helper (B2).
 5. "Mark unpublished" uses `window.confirm` (`trace/page.tsx:234`) inside a Drawer; its error shows in the drawer
@@ -279,8 +279,8 @@ filter's count in the pager ("469 pieces · blog 267 · linkedin 175 · 6 more")
 
 ### 4. `/admin/tenant-qa/review-log` (Review log)
 
-- Live: [b5-10](../shots/cis-admin/b5-10-review-log-1440-light.webp) (1440×2400), drawer
-  [b5-11](../shots/cis-admin/b5-11-review-log-drawer-1440-light.webp). 25 escalations + 45 telemetry rows; 2,106 words at
+- Live: b5-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-10-review-log-1440-light.webp`) (1440×2400), drawer
+  b5-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-11-review-log-drawer-1440-light.webp`). 25 escalations + 45 telemetry rows; 2,106 words at
   390. In one capture taken at network idle + 1.2 s all three sections still showed bare "Loading…" text; on a
   warm retry the first section rendered at 2.9 s. axe: `link-in-text-block` serious (the "Content Trace" link inside the intro, `#1F2933` vs
   `#5A6270` 2.39:1 and no underline, `review-log/page.tsx:287`), plus B7/Q4 contrast.
@@ -300,8 +300,8 @@ filter's count in the pager ("469 pieces · blog 267 · linkedin 175 · 6 more")
 3. Copy written for developers (B2): stage codes in every title, history of the deleted oversight page, "real backend
    aggregate".
 4. Check chips repeat the same id once per item ("POLICY:ELEPHANT_RIDING" ×3 in one row) instead of "×3"
-   ([b5-10](../shots/cis-admin/b5-10-review-log-1440-light.webp), `review-log/page.tsx:180-184`); the drawer is a mono
-   block with raw UUIDs ([b5-11](../shots/cis-admin/b5-11-review-log-drawer-1440-light.webp)).
+   (b5-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-10-review-log-1440-light.webp`), `review-log/page.tsx:180-184`); the drawer is a mono
+   block with raw UUIDs (b5-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-11-review-log-drawer-1440-light.webp`)).
 5. States: bare "Loading…" ×3, error without Retry, `limit=200` unpaged (B4, B5); native date inputs (B8).
 
 **Redesign idea.** Rename to "Escalations & gate trends" and order by action: (1) one filter bar at the top in the URL
@@ -313,8 +313,8 @@ telemetry table.
 
 ### 5. `/admin/tenant-qa/slate` (Slate)
 
-- Live: empty state [b5-12](../shots/cis-admin/b5-12-slate-1440-light.webp); with "Atlas & Hearth (Audit)"
-  [b5-13](../shots/cis-admin/b5-13-slate-tenant-1440-light.webp): 803 rows, 41,212 words on screen, API 955 KB / 3.4 s.
+- Live: empty state b5-12 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-12-slate-1440-light.webp`); with "Atlas & Hearth (Audit)"
+  b5-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-13-slate-tenant-1440-light.webp`): 803 rows, 41,212 words on screen, API 955 KB / 3.4 s.
   Not captured at 390 (low-traffic page; the table is the kit DataTable, which has card mode).
 
 | H | D | IA | F | T | S | A11y | R | C | K |
@@ -325,7 +325,7 @@ telemetry table.
 1. All 803 rows render at once, no pager (B5). 766 of them are "proposed" (system ideas nobody acted on), so the 36
    used and 1 picked rows, the interesting ones, are buried.
 2. The Topic cell lists every tour the segment appears in ("tour: A Glimpse of China, Best of China, China Avatar
-   Explorer, …" over 7 lines, [b5-13](../shots/cis-admin/b5-13-slate-tenant-1440-light.webp)); Score is a raw rank
+   Explorer, …" over 7 lines, b5-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-13-slate-tenant-1440-light.webp`)); Score is a raw rank
    ("505") whose meaning lives in a sentence above the table (`SlateSection.tsx:160-162`).
 3. The explainer card (3 lines + a 7-item legend, `SlateSection.tsx:58-81`) sits above the picker on every visit; the
    empty state then repeats it ("Select a Tenant … so no Tour needs to be chosen first", `atom-curation/messages.ts:165-167`).
@@ -341,9 +341,9 @@ comparison (proposal-to-use rate per tenant).
 
 ### 6. `/admin/tenant-qa/compliance` (Compliance)
 
-- Live: Open tab (default, 0 rows) [b5-14](../shots/cis-admin/b5-14-compliance-1440-light.webp), All tab
-  [b5-15](../shots/cis-admin/b5-15-compliance-all-1440-light.webp), drawer of the released subject-gate flag
-  [b5-16](../shots/cis-admin/b5-16-compliance-drawer-1440-light.webp), 390 [b5-17](../shots/cis-admin/b5-17-compliance-all-390-light.webp).
+- Live: Open tab (default, 0 rows) b5-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-14-compliance-1440-light.webp`), All tab
+  b5-15 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-15-compliance-all-1440-light.webp`), drawer of the released subject-gate flag
+  b5-16 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-16-compliance-drawer-1440-light.webp`), 390 b5-17 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-17-compliance-all-390-light.webp`).
   Release was not exercised: no open subject-gate flag exists on Dev, and the audit stops before Release by rule (the
   drawer footer `Release` button appears only for open subject-gate flags, `compliance/page.tsx:180-185`).
   DOMContentLoaded 0.6 s, idle 7.3 s. axe: only B7/Q4 contrast.
@@ -355,18 +355,18 @@ comparison (proposal-to-use rate per tenant).
 **Top issues**
 1. The drawer of a resolved flag does not say who resolved it, when, or why: `release_reason`, `resolved_by`,
    `resolved_at` are in the row (`compliance/page.tsx:39,48-49`) but not rendered; the drawer shows Findings, stage,
-   tour, refused link and the tenant sentence only ([b5-16](../shots/cis-admin/b5-16-compliance-drawer-1440-light.webp)).
+   tour, refused link and the tenant sentence only (b5-16 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-16-compliance-drawer-1440-light.webp`)).
    A staff release is an override of a gate: its record should be visible where it is read.
 2. Default tab "Open 0" lands on "Nothing here." with no next step; only the Open tab carries a count
    (`compliance/page.tsx:135-140`), so the 2 resolved flags are invisible until "All" is clicked (B4).
 3. Copy: the description says "Tenants only see the sentence in the last column" but the last column is Created
-   (`compliance/messages.ts:10-11`, [b5-15](../shots/cis-admin/b5-15-compliance-all-1440-light.webp)); "Checked at:
+   (`compliance/messages.ts:10-11`, b5-15 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-15-compliance-all-1440-light.webp`)); "Checked at:
    writing" reads oddly (`stage_write`, `messages.ts`); the tenant cell prints the first 8 characters of the tenant UUID
    under the name (`compliance/page.tsx:109`); channel raw in the Piece sub-line (`:120`).
 4. Release form: minimum reason 3 characters hard-coded (`:181`), no success message (the `released` string exists in
    `messages.ts` but is unused), error shown as `String(error)` (`:216`); 200-row cap without a pager (`:75,173`).
 5. Kit use is otherwise good: kit `Tabs`, `DataTable`, `Drawer` with footer action, `Field` + `Textarea` with hint;
-   the six columns fit at 1440 and the 390 card mode works ([b5-17](../shots/cis-admin/b5-17-compliance-all-390-light.webp)).
+   the six columns fit at 1440 and the 390 card mode works (b5-17 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b5-17-compliance-all-390-light.webp`)).
 
 **Redesign idea.** A holds queue with a visible decision trail: tabs Open / Resolved / All each with counts; when Open
 is empty, a positive empty state with "2 resolved in the last 30 days → View"; rows grouped by kind (Not an AA subject:

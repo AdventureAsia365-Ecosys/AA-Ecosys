@@ -65,7 +65,7 @@ CSP error is logged on every page **[AA-1199 Q15]**. No horizontal overflow on a
   returns nothing when `GET /reports/tiles` fails (`components/reports/HomeTiles.tsx:28`), and "Needs you" turns a
   missing agenda into an empty list (`components/home/NeedsYou.tsx:11`) and then says **"Nothing needs you right now.
   New inquiries, overdue tasks and late payments show here."** (`lib/i18nAgencyUi.ts:17`). An agency with 32 late
-  payments ([b1-home-assistant-1440-light](../shots/crm-web/b1-home-assistant-1440-light.webp)) would be told nothing
+  payments (b1-home-assistant-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-assistant-1440-light.webp`)) would be told nothing
   needs it whenever the reports API is slow or down. "Home stays usable" was the intent (comment at
   `AgendaTiles.tsx:4-5`); it now hides the failure.
 - Do: each panel gets three states, all from the kit: loading (skeleton), data, and an inline `ErrorState` with Retry
@@ -83,24 +83,24 @@ CSP error is logged on every page **[AA-1199 Q15]**. No horizontal overflow on a
   Partner", `lib/i18n.ts:883,897`), the card above every entry page and the tab title say **"Adventure Asia Partner"**
   (`components/CenteredCard.tsx:17`, `app/layout.tsx:23`), the signed-out text says **"the Adventure Asia Partner CRM"**
   (`lib/i18n.ts:357`), the studio chooser says "Signed in to AA Partner" under the title "Adventure Asia — Partner
-  Portal" ([b1-root-studio-chooser](../shots/crm-web/b1-root-studio-chooser-1440-light.webp)). A new member meets
+  Portal" (b1-root-studio-chooser (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-root-studio-chooser-1440-light.webp`)). A new member meets
   four names in the first minute. Extends first pass F4 (chrome) to the entry pages.
 - Do: one product name in one kit constant (first pass F4 proposes "Adventure Asia Partner"), used by `CenteredCard`,
   the shell logo, `<title>` and the messages; the CRM switches to the kit `LangSwitch` (or a select with an explicit
   "Apply"), and the locale part (date order) moves to Settings > Profile.
 
 ### X-3. The 404 inside the CRM is a page inside a page, English only, and its Home leads to the studio (medium, S)
-- `/reportz` while signed in ([b1-404-in-shell-1440-light](../shots/crm-web/b1-404-in-shell-1440-light.webp)): the
+- `/reportz` while signed in (b1-404-in-shell-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-404-in-shell-1440-light.webp`)): the
   shell renders, then the root `not-found.tsx` renders the whole `CenteredCard` frame inside it: a second brand mark,
   a `min-height: 100vh` centred card, and a **second `<main>`** (the card's `PageFrame`; 2 `main` landmarks measured).
   The text is hard-coded English, "This page does not exist. Home" (`app/not-found.tsx:28`), although the CRM is
   bilingual. "Home" goes to `/`, which on Dev answers **307 to `/portal/dashboard`** (`proxy.ts:198`,
   `WEB_CONTENT_HOME` on; checked with `curl`), so a CRM user who mistypes a URL is sent to the Content studio, and an
-  owner of two studios to the studio chooser ([b1-root-studio-chooser](../shots/crm-web/b1-root-studio-chooser-1440-light.webp)).
+  owner of two studios to the studio chooser (b1-root-studio-chooser (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-root-studio-chooser-1440-light.webp`)).
 - The role state is the opposite problem: "Not available for your role" is answered with **HTTP 200** and is copied in
   five files (`app/(crm)/[section]/page.tsx:22`, `aa-bookings/page.tsx:32`, `aa-tariff/page.tsx:74`,
   `commissions/page.tsx:31`, `marketing/page.tsx:48`), with a clipboard icon and no way on
-  ([b1-forbidden-assistant-1440-light](../shots/crm-web/b1-forbidden-assistant-1440-light.webp)).
+  (b1-forbidden-assistant-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-forbidden-assistant-1440-light.webp`)).
 - Do: a `(crm)/not-found.tsx` that renders a kit `EmptyState` in the shell's own `<main>` (title, "Go to CRM Home" →
   `/home`, search box), translated; a kit `RoleGate` (`<RoleGate roles={NO_ASSISTANT}>`) that renders the forbidden
   state once, names the roles that can open the page and links to Home and to "Ask your owner" (Settings > Team); the
@@ -137,7 +137,7 @@ table); the mean is over the applicable columns.
 
 ### 1. `/` — bare host (score 3.0)
 
-Shot: [b1-root-studio-chooser-1440-light](../shots/crm-web/b1-root-studio-chooser-1440-light.webp). axe: 2 nodes
+Shot: b1-root-studio-chooser-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-root-studio-chooser-1440-light.webp`). axe: 2 nodes
 (studio page, 4.47:1).
 
 What is live: on Dev `WEB_CONTENT_HOME` is on, so `/` never shows the CRM Home: it answers 307 to
@@ -149,7 +149,7 @@ Top issues (new):
    (`app/join/accept/page.tsx:237`) and on the studio chooser all point at `/`, so they open the studio. Point CRM links
    at `CRM_HOME_PATH` (`/home`, already exported from `lib/nav.ts` and used by `plan-ended/page.tsx:174`).
 2. **Two choosers with two different lists** (medium, M): `/select-agency` lists CRM memberships (1 agency for this
-   owner, [b1-select-agency](../shots/crm-web/b1-select-agency-1440-light.webp)); the studio chooser lists CIS
+   owner, b1-select-agency (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-select-agency-1440-light.webp`)); the studio chooser lists CIS
    studios (2). Same person, same host, two lists and two wordings ("Choose an agency" / "Choose a Content studio").
 
 Redesign idea: **one door, then one chooser.** `/` decides once: a person with exactly one agency goes to that
@@ -159,10 +159,10 @@ merge into that page; the CRM Home moves fully to `/home` and `app/(crm)/page.ts
 
 ### 2. `/home` — CRM Home (score 2.6)
 
-Shots: [b1-home-1440-light](../shots/crm-web/b1-home-1440-light.webp),
-[b1-home-390-light](../shots/crm-web/b1-home-390-light.webp),
-[b1-home-1440-dark](../shots/crm-web/b1-home-1440-dark.webp),
-[b1-home-assistant-1440-light](../shots/crm-web/b1-home-assistant-1440-light.webp). axe 1440: sidebar 4 + agency role
+Shots: b1-home-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-1440-light.webp`),
+b1-home-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-390-light.webp`),
+b1-home-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-1440-dark.webp`),
+b1-home-assistant-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-assistant-1440-light.webp`). axe 1440: sidebar 4 + agency role
 line 1 **[AA-1199 Q4]**; 390: none. Already known, not repeated: trends written as text and cents in tiles (first pass
 F13), folded nav (F9), README **M2** (`NeedsYouNow` kit band). Failures shown as "nothing needs you" and the
 sequential reads: X-1, X-4.
@@ -170,23 +170,23 @@ sequential reads: X-1, X-4.
 Top issues (new):
 1. **"Needs you" is the last thing on the page** (high, S). Order today: Today tiles → Last 12 months → Needs you +
    Getting started (`app/(crm)/page.tsx:39-44`). At 390 "Needs you" starts about 1,250 px down, after 10 tiles
-   ([b1-home-390-light](../shots/crm-web/b1-home-390-light.webp)); at 1440 it starts at 595 px. It is the only panel
+   (b1-home-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-390-light.webp`)); at 1440 it starts at 595 px. It is the only panel
    that is about the person.
 2. **The same counts twice** (medium, S): "Overdue payments 2" (Today) and "2 late payments" (Needs you); for the
-   assistant "32" twice ([b1-home-assistant](../shots/crm-web/b1-home-assistant-1440-light.webp)). Open proposals 3
+   assistant "32" twice (b1-home-assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-assistant-1440-light.webp`)). Open proposals 3
    in Today and the pipeline link again in the Last 12 months tiles.
 3. **The greeting greets the agency** (low, S): "Welcome · E2E Pilot Rehearsal Travel" / "Welcome · Lữ hành Sen
    Vàng": the title uses `ctx.me.display_name` (`app/(crm)/page.tsx:37`), which is the agency's name on `/me`. The
    person's name is not on the page; the agency name is already in the sidebar card.
 4. **The setup checklist is shown to people who cannot do it** (medium, S): the assistant's Home lists "Connect your
    mailbox · Required", "Set your deposit rules", "Privacy settings" as links
-   ([b1-home-assistant](../shots/crm-web/b1-home-assistant-1440-light.webp)); `homeSteps(view)` has no role filter
+   (b1-home-assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-assistant-1440-light.webp`)); `homeSteps(view)` has no role filter
    (`lib/onboarding.ts:69-71`) and only the owner can mark steps (`app/(crm)/onboarding/page.tsx:32`). For an agent
    or assistant it is noise in the most valuable place.
 5. **Footnote copy reads as a riddle** (low, S): "Your tasks and trips; late payments are the agency's."
    (`lib/i18nAgencyUi.ts:18`). Say it on the rows: "3 of your tasks are overdue", "2 agency payments are late".
 6. **Phone: tile labels cut off** (low, S): "Deposits due this w…", "Passport details mi…" at 390
-   ([b1-home-390-light](../shots/crm-web/b1-home-390-light.webp)); kit `KpiTile` `size="sm"` truncates to one line.
+   (b1-home-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-home-390-light.webp`)); kit `KpiTile` `size="sm"` truncates to one line.
    Wrap to two lines in the kit tile.
 7. **Tile links carry the tooltip in their name** (low, S): the Last 12 months tiles are links whose accessible name
    is the label + the info text + value + trend ("InquiriesTrips created in the period.7La…", axe JSON `links`), long
@@ -203,8 +203,8 @@ behind "Agency numbers". Getting started: owner only, a slim progress bar ("2 of
 
 ### 3. `/onboarding` — Get started (score 2.8)
 
-Shots: [b1-onboarding-1440-light](../shots/crm-web/b1-onboarding-1440-light.webp),
-[b1-onboarding-390-light](../shots/crm-web/b1-onboarding-390-light.webp). axe: sidebar only. Owner, agent and
+Shots: b1-onboarding-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-onboarding-1440-light.webp`),
+b1-onboarding-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-onboarding-390-light.webp`). axe: sidebar only. Owner, agent and
 assistant checked (agent / assistant: no buttons, "The agency owner accepts this once.").
 
 Top issues (new):
@@ -215,7 +215,7 @@ Top issues (new):
    required or not? The page does not say. (Uppercase button: **[AA-1199 Q11]**.)
 2. **Up to four equal actions per row, 22 on the page** (medium, S): "Set up →", "Help", "Mark done", "Later" on every
    optional row (`OnboardingChecklist.tsx:72-99`), all small and the same weight; the two text links measure
-   48-56 × 20 px ([b1-onboarding-1440-light](../shots/crm-web/b1-onboarding-1440-light.webp); they pass SC 2.5.8 only
+   48-56 × 20 px (b1-onboarding-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-onboarding-1440-light.webp`); they pass SC 2.5.8 only
    through the spacing exception).
 3. **"Set up" where nothing is set up** (low, S): "Open the help centre → Set up →", "Book a kickoff call → Set up →"
    (`onb.go`, `lib/i18nOnboarding.ts:18`); "Mark done" for reading the help centre.
@@ -232,8 +232,8 @@ responsibility terms"), counted in the progress, with the text in a drawer and t
 
 ### 4. `/help` — Help and what's new (score 2.5)
 
-Shots: [b1-help-1440-light](../shots/crm-web/b1-help-1440-light.webp),
-[b1-help-390-light-top](../shots/crm-web/b1-help-390-light-top.webp) (first 1,700 px of 5,332). axe: sidebar only.
+Shots: b1-help-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-help-1440-light.webp`),
+b1-help-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-help-390-light-top.webp`) (first 1,700 px of 5,332). axe: sidebar only.
 The Preview panel was not seen (neither agency is on preview).
 
 Top issues (new):
@@ -266,7 +266,7 @@ so the same text opens in context from Getting started and each settings page.
 
 ### 5. `/legal/terms` — Terms of use (score 3.1)
 
-Shot: [b1-terms-1440-light](../shots/crm-web/b1-terms-1440-light.webp). axe: sidebar 5 + 3 gold links 2.49:1
+Shot: b1-terms-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-terms-1440-light.webp`). axe: sidebar 5 + 3 gold links 2.49:1
 **[AA-1199 Q3]** (new location: `app/(crm)/legal/terms/page.tsx:101`, the only link on the page using `K.accent`
 instead of `K.accentDeep`).
 
@@ -287,9 +287,9 @@ version move here and Getting started links to it; external links with the kit e
 
 ### 6. `/[section]` — fallback route: 404 and the role state (score 2.3)
 
-Shots: [b1-404-in-shell-1440-light](../shots/crm-web/b1-404-in-shell-1440-light.webp),
-[b1-404-in-shell-390-light](../shots/crm-web/b1-404-in-shell-390-light.webp),
-[b1-forbidden-assistant-1440-light](../shots/crm-web/b1-forbidden-assistant-1440-light.webp) (assistant on
+Shots: b1-404-in-shell-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-404-in-shell-1440-light.webp`),
+b1-404-in-shell-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-404-in-shell-390-light.webp`),
+b1-forbidden-assistant-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-forbidden-assistant-1440-light.webp`) (assistant on
 `/commissions`, the same state as this route's forbidden branch). axe 1440: sidebar 5 + brand mark 1.
 
 What is live: the route's empty-state and role branches are unreachable (X-3), so in practice it is the 404.
@@ -308,7 +308,7 @@ message to the owner, no role change). Status 404 / 403 in both cases.
 
 ### 7. `/select-agency` — agency chooser (score 3.3)
 
-Shot: [b1-select-agency-1440-light](../shots/crm-web/b1-select-agency-1440-light.webp) (owner, `?manual=1`); the
+Shot: b1-select-agency-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-select-agency-1440-light.webp`) (owner, `?manual=1`); the
 assistant was also checked. axe: brand mark 1. Both identities are in one CRM agency, so a real multi-agency list was
 not seen.
 
@@ -331,15 +331,15 @@ component used by the shell's agency card menu so switching never needs this pag
 
 ### 8. `/join/invite` — invitation landing (score 3.0)
 
-Shots: [b1-join-invite-390-light](../shots/crm-web/b1-join-invite-390-light.webp),
-[b1-join-invite-1440-dark](../shots/crm-web/b1-join-invite-1440-dark.webp) (dark capture of the batch). axe: brand
+Shots: b1-join-invite-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-join-invite-390-light.webp`),
+b1-join-invite-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-join-invite-1440-dark.webp`) (dark capture of the batch). axe: brand
 mark 1 (light), none (dark). Captured states: no invitation cookie and `?error=invitation_expired`. The claimed state
 (address + one-time password) needs `POST /join/claim`, a write: code read only (`app/join/invite/page.tsx:154-177`).
 
 Top issues (new):
 1. **Every error is a dead end** (medium, S): "No invitation found. Open the link in your invitation e-mail again." or
    "This invitation has expired. Ask the agency owner for a new one." in red, then only the language select
-   ([b1-join-invite-390-light](../shots/crm-web/b1-join-invite-390-light.webp); `invite/page.tsx:150-153`). No "I
+   (b1-join-invite-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-join-invite-390-light.webp`); `invite/page.tsx:150-153`). No "I
    already have an account → Sign in", no support contact, no hint which agency invited them.
 2. **The language select is the only control on the page and reloads it on change** (X-2), and it defaults to
    "English (Australia)" for a browser that asked for en-US (`locale: 'en-US'` context), which tells an invitee
@@ -358,7 +358,7 @@ the card footer.
 
 ### 9. `/join/accept` — accept the invitation (score 3.2)
 
-Shot: [b1-join-accept-1440-light](../shots/crm-web/b1-join-accept-1440-light.webp) (signed in, no invitation cookie).
+Shot: b1-join-accept-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-join-accept-1440-light.webp`) (signed in, no invitation cookie).
 `?studio=activated` was also captured. axe: brand mark 1. "Accept invitation" is a write (`POST /join/confirm`): not
 pressed; the form state was read in code (`app/join/accept/page.tsx:242-247`).
 
@@ -376,7 +376,7 @@ or the studio) instead of a separate page.
 
 ### 10. `/signed-out` — signed out or sign-in failed (score 3.0)
 
-Shot: [b1-signed-out-failed-1440-light](../shots/crm-web/b1-signed-out-failed-1440-light.webp); plain `/signed-out`
+Shot: b1-signed-out-failed-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-signed-out-failed-1440-light.webp`); plain `/signed-out`
 at 1440 and 390 also captured. axe: brand mark 1.
 
 Top issues (new):
@@ -394,7 +394,7 @@ footer.
 
 ### 11. `/plan-ended` — your CRM plan has ended (score 2.8)
 
-Shot: [b1-plan-ended-open-1440-light](../shots/crm-web/b1-plan-ended-open-1440-light.webp) (deployed: the page
+Shot: b1-plan-ended-open-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-plan-ended-open-1440-light.webp`) (deployed: the page
 answers on Dev). No agency in the checked identities has an ended plan, so the ended state (renewal, export,
 offboarding, calendar) was read in code only (`app/plan-ended/page.tsx:54-213`). axe: brand mark 1. Already known: no
 `h1` in the open state (first pass F5, **[AA-1199 Q6]**), "open again" wording (S299 O7, fixed #427).
@@ -409,7 +409,7 @@ Top issues (new):
    in that order, then calendar, then links. "Leave Adventure Asia Partner" (erase) sits in the same column as "Renew"
    with no separation of risk.
 3. **Open state is one sentence and a small link** (low, S): "The CRM is open for this agency." + "Open the CRM",
-   93 × 19 px ([b1-plan-ended-open](../shots/crm-web/b1-plan-ended-open-1440-light.webp)); fine as a fallback, but
+   93 × 19 px (b1-plan-ended-open (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b1-plan-ended-open-1440-light.webp`)); fine as a fallback, but
    it should simply redirect to `/home` (`CrmOpen`, `:168-179`).
 
 Redesign idea: **a calm "plan ended" page with one primary path.** Neutral heading "The CRM for <Agency> is paused",

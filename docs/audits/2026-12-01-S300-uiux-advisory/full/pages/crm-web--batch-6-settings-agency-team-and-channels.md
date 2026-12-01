@@ -73,7 +73,7 @@ DOMContentLoaded 0.6-2.3 s (Team 3.9 s on the first, cold load).
 - Mailbox "Who sends what" shows 13 rows; 5 have no name and one has no channel: the API returns the paths
   `studio_invitation`, `client_text_message`, `messaging_test`, `messaging_disconnected`, `task_digest` and the channel
   `agency_twilio`, but `lib/i18n.ts:1782-1789` only has the eight older paths and two channels. Shot:
-  [b6-mailbox-1440-light-full](../shots/crm-web/b6-mailbox-1440-light-full.webp) (bottom panel, rows 8 and 10-13).
+  b6-mailbox-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-mailbox-1440-light-full.webp`) (bottom panel, rows 8 and 10-13).
 - Root cause: `t()` returns `undefined` for an unknown key (`lib/i18n.ts:5764-5766`), and six components build keys at
   run time behind a cast that switches the type check off: `const tr = (key: string) => t(lang, key as MessageKey)`
   (`MailboxSettings.tsx:57`, `SavedReplies.tsx:28`, `MessageTemplates.tsx:192`, `ChannelsSettings.tsx:40`,
@@ -114,10 +114,10 @@ confirm. Not filed (M11 covers only the `confirm()` calls).
 - On the index the assistant sees "Only the owner changes payment settings." and "Only the agency owner changes
   pricing settings." **as underlined links** to pages they cannot use (`app/(crm)/settings/page.tsx:106-113`), next to
   a muted span for Import (`:66`) and a plain paragraph for Add-ons and Access log (`:156`, `:177`). Shot:
-  [b6-settings-assistant-1440-light-full](../shots/crm-web/b6-settings-assistant-1440-light-full.webp) (Payments panel).
+  b6-settings-assistant-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-settings-assistant-1440-light-full.webp`) (Payments panel).
 - "Who manages the team" (agent, assistant) opens a page whose only content is one sentence (21 words):
-  [b6-team-agent-1440-light](../shots/crm-web/b6-team-agent-1440-light.webp). The assistant's SMS and WhatsApp page is
-  one status panel: [b6-channels-assistant-1440-light](../shots/crm-web/b6-channels-assistant-1440-light.webp).
+  b6-team-agent-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-team-agent-1440-light.webp`). The assistant's SMS and WhatsApp page is
+  one status panel: b6-channels-assistant-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-assistant-1440-light.webp`).
 - Do: the README "UI by role" rule: hide what a role never uses, show the rest disabled with a lock icon and the reason,
   in one kit component (`OwnerOnly`); "Who manages the team" shows the owners' names and how to reach them. Not filed.
 
@@ -127,8 +127,8 @@ confirm. Not filed (M11 covers only the `confirm()` calls).
   Only `ChannelsSettings.tsx`, `ConnectionsView.tsx` and `ImportWizard.tsx` use the kit `Field` / `Input` / `Select`.
   Visible result: 12.5 px labels without the kit's required marker and hint layout on Mailbox, Saved replies, Templates
   and Forms, kit labels on Channels and Connections (compare
-  [b6-mailbox-smtp-open-1440-light](../shots/crm-web/b6-mailbox-smtp-open-1440-light.webp) with
-  [b6-channels-1440-light-full](../shots/crm-web/b6-channels-1440-light-full.webp)).
+  b6-mailbox-smtp-open-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-mailbox-smtp-open-1440-light.webp`) with
+  b6-channels-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-1440-light-full.webp`)).
 - Each sub-page also sets its own width (820 / 900 / 980 px: `mailbox/page.tsx:39`, `forms/page.tsx:40`,
   `team/page.tsx:45`) and hand-builds the back link, so the content edge moves between sibling pages **[K5]**.
 - Status is shown three ways: kit `Badge` (Channels, Connections, Team), red text (Mailbox "Disconnected — …",
@@ -138,7 +138,7 @@ confirm. Not filed (M11 covers only the `confirm()` calls).
 
 ### X-6. Settings information architecture (medium, M; first pass F9 still open)
 - The index is still 15 single-column panels, 820 px wide, 2,251 px tall at 1440, the right 380 px empty
-  ([b6-settings-1440-light-full](../shots/crm-web/b6-settings-1440-light-full.webp); `settings/page.tsx:37`).
+  (b6-settings-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-settings-1440-light-full.webp`); `settings/page.tsx:37`).
 - Things live in the wrong or in two places: pipeline settings (timezone, Stage 2 auto-send, call windows) sit at the
   bottom of Inquiry forms (`forms/page.tsx:57`); the privacy notice link is set on Connections and again per form
   (`ConnectionsView.tsx:78-87`, `FormsAdmin.tsx:273-287`); mail history import sits on Mailbox while client import is
@@ -178,10 +178,10 @@ Scores 1-5 (5 best). "n/a" where the page has no such element.
 
 ### 1. `/settings` (index; owner, agent, assistant)
 
-Shots: [1440 light](../shots/crm-web/b6-settings-1440-light-full.webp),
-[390 light](../shots/crm-web/b6-settings-390-light-full.webp),
-[1440 dark](../shots/crm-web/b6-settings-1440-dark-full.webp),
-[assistant](../shots/crm-web/b6-settings-assistant-1440-light-full.webp). Code: `app/(crm)/settings/page.tsx`.
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-settings-1440-light-full.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-settings-390-light-full.webp`),
+1440 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-settings-1440-dark-full.webp`),
+assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-settings-assistant-1440-light-full.webp`). Code: `app/(crm)/settings/page.tsx`.
 
 Top issues:
 1. 15 stacked panels of one to four links each, one 820 px column, 2,251 px tall; the right third of the screen empty
@@ -203,8 +203,8 @@ Gmail, Add a privacy link, Invite your team), most urgent first. The sub-nav rep
 
 ### 2. `/settings/team` (owner; others see an owner-only note)
 
-Shots: [1440 light](../shots/crm-web/b6-team-1440-light.webp), [1440 dark](../shots/crm-web/b6-team-1440-dark.webp),
-[390 light](../shots/crm-web/b6-team-390-light-full.webp), [agent](../shots/crm-web/b6-team-agent-1440-light.webp).
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-team-1440-light.webp`), 1440 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-team-1440-dark.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-team-390-light-full.webp`), agent (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-team-agent-1440-light.webp`).
 Code: `app/(crm)/settings/team/page.tsx`, `components/team/TeamAdmin.tsx`, `lib/team.ts`.
 
 Top issues:
@@ -232,10 +232,10 @@ the top only when non-empty. Agents and assistants get a read-only list of membe
 
 ### 3. `/settings/mailbox` (everyone; agency mailbox owner only)
 
-Shots: [1440 light](../shots/crm-web/b6-mailbox-1440-light-full.webp),
-[SMTP form open](../shots/crm-web/b6-mailbox-smtp-open-1440-light.webp),
-[390 light](../shots/crm-web/b6-mailbox-390-light-full.webp); first pass, OAuth "denied" return:
-[b6-mailbox-disconnected-oauth-denied-1440-light](../shots/crm-web/b6-mailbox-disconnected-oauth-denied-1440-light.webp)
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-mailbox-1440-light-full.webp`),
+SMTP form open (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-mailbox-smtp-open-1440-light.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-mailbox-390-light-full.webp`); first pass, OAuth "denied" return:
+b6-mailbox-disconnected-oauth-denied-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-mailbox-disconnected-oauth-denied-1440-light.webp`)
 (Vietnamese). Code: `app/(crm)/settings/mailbox/page.tsx`, `components/mail/MailboxSettings.tsx`.
 
 Top issues:
@@ -260,8 +260,8 @@ connecting.
 
 ### 4. `/settings/saved-replies` (everyone)
 
-Shots: [1440 light](../shots/crm-web/b6-saved-replies-1440-light.webp),
-[390 light](../shots/crm-web/b6-saved-replies-390-light.webp). Code: `components/mail/SavedReplies.tsx`.
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-saved-replies-1440-light.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-saved-replies-390-light.webp`). Code: `components/mail/SavedReplies.tsx`.
 
 Top issues:
 1. **axe critical**: the owner's scope select ("Mine" / "Agency") has no label (`SavedReplies.tsx:96-103`); sighted
@@ -277,8 +277,8 @@ Redesign: merge with templates into a **Message library** (see 5).
 
 ### 5. `/settings/templates` (everyone; owner edits)
 
-Shots: [1440 light](../shots/crm-web/b6-templates-1440-light-full.webp),
-[390 light](../shots/crm-web/b6-templates-390-light-full.webp). Code: `components/settings/MessageTemplates.tsx`.
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-templates-1440-light-full.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-templates-390-light-full.webp`). Code: `components/settings/MessageTemplates.tsx`.
 
 Top issues:
 1. 2,492 px of raw template bodies: every template printed in full, merge fields shown as `{{traveller_first_name}}`
@@ -298,11 +298,11 @@ starter offer becomes a dismissible band at the top of the list.
 
 ### 6. `/settings/channels` (SMS and WhatsApp; read all, write owner)
 
-Shots: [1440 light](../shots/crm-web/b6-channels-1440-light-full.webp),
-[1440 dark](../shots/crm-web/b6-channels-1440-dark-full.webp) (no dark-only issue),
-[390 light](../shots/crm-web/b6-channels-390-light-full.webp),
-[not set up (RO)](../shots/crm-web/b6-channels-not-set-up-1440-light.webp),
-[assistant](../shots/crm-web/b6-channels-assistant-1440-light.webp). Code: `components/messaging/ChannelsSettings.tsx`.
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-1440-light-full.webp`),
+1440 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-1440-dark-full.webp`) (no dark-only issue),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-390-light-full.webp`),
+not set up (RO) (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-not-set-up-1440-light.webp`),
+assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-channels-assistant-1440-light.webp`). Code: `components/messaging/ChannelsSettings.tsx`.
 
 The best-built page of the batch (kit `Field` / `Input` / `Select`, `Badge`, `ConfirmModal`). Top issues:
 1. When connected, the full eight-field "Connect again" form is always open and is the longest panel
@@ -323,9 +323,9 @@ connection".
 
 ### 7. `/settings/forms` (Inquiry forms; read all, write owner)
 
-Shots: [1440 light, RO owner, 2 forms](../shots/crm-web/b6-forms-1440-light-full.webp),
-[390 light](../shots/crm-web/b6-forms-390-light-full.webp),
-[agent](../shots/crm-web/b6-forms-agent-1440-light-full.webp). Code: `app/(crm)/settings/forms/page.tsx`,
+Shots: 1440 light, RO owner, 2 forms (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-forms-1440-light-full.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-forms-390-light-full.webp`),
+agent (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-forms-agent-1440-light-full.webp`). Code: `app/(crm)/settings/forms/page.tsx`,
 `components/pipeline/FormsAdmin.tsx`.
 
 Top issues:
@@ -348,8 +348,8 @@ as a weekly grid.
 
 ### 8. `/settings/connections` (read all, write owner)
 
-Shots: [1440 light](../shots/crm-web/b6-connections-1440-light-full.webp),
-[390 light](../shots/crm-web/b6-connections-390-light-full.webp). Code: `components/onboarding/ConnectionsView.tsx`.
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-connections-1440-light-full.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-connections-390-light-full.webp`). Code: `components/onboarding/ConnectionsView.tsx`.
 
 The clearest page of the batch. Top issues:
 1. Every row ends in the same "Open setup →" whether the connection is connected, disconnected or never set up; the
@@ -367,10 +367,10 @@ privacy link" and an override.
 
 ### 9. `/settings/import` (owner only)
 
-Shots: [1440 light](../shots/crm-web/b6-import-1440-light-full.webp),
-[390 light](../shots/crm-web/b6-import-390-light-full.webp),
-[empty (RO)](../shots/crm-web/b6-import-empty-1440-light.webp); first pass, error placement:
-[b6-import-preview-error-1440-light](../shots/crm-web/b6-import-preview-error-1440-light.webp) (Vietnamese; the request
+Shots: 1440 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-import-1440-light-full.webp`),
+390 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-import-390-light-full.webp`),
+empty (RO) (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-import-empty-1440-light.webp`); first pass, error placement:
+b6-import-preview-error-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b6-import-preview-error-1440-light.webp`) (Vietnamese; the request
 was aborted by the audit, so the text is the generic network error). Code: `app/(crm)/settings/import/page.tsx`,
 `components/onboarding/ImportWizard.tsx`.
 

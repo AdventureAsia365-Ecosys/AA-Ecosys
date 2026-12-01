@@ -69,7 +69,7 @@ only buttons.
 
 No horizontal page overflow at 390 on any capture. No VND or other currency seen. Jobs still shows
 `scheduler:aa-1140`, `aa-1142`, `aa-1045`, `aa-1037`, `aa-1028`, `aa-1042`, `aa-1002` in "By" and in the job drawer
-("Created … by scheduler:aa-1140", [b7-jobs-drawer](../shots/cis-admin/b7-jobs-drawer-1440-light.webp)) **[AA-1200 Q9]**.
+("Created … by scheduler:aa-1140", b7-jobs-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-jobs-drawer-1440-light.webp`)) **[AA-1200 Q9]**.
 
 ## Batch-wide findings (new evidence)
 
@@ -77,20 +77,20 @@ Fixed once (kit or shared lib), not per page (ADR 0016).
 
 ### P-1. Read-only sessions are offered writes on three more pages (high, S; extends first pass #15 and batch 2 X-1)
 - Alerts › Recipients shows "Add recipient", "Send test e-mail" and "Refresh status" to the read-only E2E admin
-  ([b7-alerts-recipients](../shots/cis-admin/b7-alerts-recipients-1440-light.webp)). The page does gate them on
+  (b7-alerts-recipients (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-alerts-recipients-1440-light.webp`)). The page does gate them on
   `viewer.can_write` (`platform/alerts/AlertRecipients.tsx:328`, `:505`, `:511`), but the API sets
   `can_write = cognito` only (`api/routers/admin_alert_recipients.py:92`), so a read-only Cognito session passes.
 - Staff › Directory health "Check now" (a POST that enqueues a reconcile job) has no gate at all
   (`platform/staff/DirectoryHealth.tsx:198`); Compliance "Refresh evidence" (POST ingest) neither
   (`platform/compliance/CompliancePage.tsx:430-432`). Settings "Change" opens a full dialog ending in "Save and
-  approve" ([b7-settings-change-form](../shots/cis-admin/b7-settings-change-form-1440-light.webp)) — first pass #15.
+  approve" (b7-settings-change-form (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-settings-change-form-1440-light.webp`)) — first pass #15.
 - Do: the same single fix as batch 2 X-1 (kit identity `canWrite` includes the read-only flag, `WriteOnly` around
   these controls), plus the API `viewer` blocks (`admin_alert_recipients.py:92`, staff list `viewer`) must fold in
   the session's read-only flag so the two never disagree.
 
 ### P-2. Policy caps hard-coded outside Settings (medium, S; standing rule "every threshold editable")
 - Alert recipients: `MAX_ACTIVE = 10` and `MAX_ADDS_PER_DAY = 10` (`shared/alert_recipients.py:57-58`), shown on the
-  page as "0 of 10 · 10 add(s) left today" ([b7-alerts-recipients](../shots/cis-admin/b7-alerts-recipients-1440-light.webp)).
+  page as "0 of 10 · 10 add(s) left today" (b7-alerts-recipients (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-alerts-recipients-1440-light.webp`)).
 - View as a role: lengths `[15, 30, 60]` minutes, default 30, reason 3-500 characters (`lib/viewAs.ts:31-34`,
   used by `platform/roles/RoleViewStart.tsx:188`).
 - Do: two registry keys each (e.g. `platform.alerts.recipients_max_active`, `platform.alerts.recipients_adds_per_day`,
@@ -100,9 +100,9 @@ Fixed once (kit or shared lib), not per page (ADR 0016).
 ### P-3. Platform tables need horizontal scroll at 1440, and the column that matters is the one cut (high, M)
 - Staff: 9 columns, `tableMinWidth={1080}` (`platform/staff/StaffDirectory.tsx:283`); at 1440 the "Booking" column
   reads "Open in Booki…" under a "Scroll sideways to see every column" hint
-  ([b7-staff-full](../shots/cis-admin/b7-staff-1440-light-full.webp)).
+  (b7-staff-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-1440-light-full.webp`)).
 - Alerts catalogue: 9 columns, `tableMinWidth={1300}` (`platform/alerts/AlertsCatalogue.tsx:212`); **State** is the
-  last column and is clipped at 1440 ("NO LIVE STAT…", "ENABLED_WIT…", [b7-alerts-top](../shots/cis-admin/b7-alerts-1440-light-top.webp)).
+  last column and is clipped at 1440 ("NO LIVE STAT…", "ENABLED_WIT…", b7-alerts-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-alerts-1440-light-top.webp`)).
   The one thing an on-call reader needs (is it firing?) is the hardest to see.
 - Roles matrix: `tableMinWidth={260 + roles × 110}` (`RolesMatrix.tsx:112`) — also scrolls at 1440.
 - Do: in the kit DataTable, a column `priority` (the README M4/first pass #6 idea) plus "status first" ordering in
@@ -110,16 +110,16 @@ Fixed once (kit or shared lib), not per page (ADR 0016).
 
 ### P-4. Internal codes and Dev scaffolding on staff-facing screens (medium, S; extends batch 2 X-5, [AA-1200 Q10])
 - Staff: 12 "Known E2E test accounts" lines with ADR clause badges ("ADR 0006A A10E", "A10E-2", …) sit above the
-  directory ([b7-staff-full](../shots/cis-admin/b7-staff-1440-light-full.webp), `DirectoryHealth.tsx:255-268`).
+  directory (b7-staff-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-1440-light-full.webp`), `DirectoryHealth.tsx:255-268`).
   Test data "Test role S287" / `custom_test_s287` carries a session code.
 - Raw AWS / API enums: alert states `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`, `INSUFFICIENT_DATA`, `OK`
   rendered as-is (`AlertsCatalogue.tsx:185`); audit actions `staff.request`, resource `http_route`, actor
-  `admin:0059852b…` ([b7-audit-full](../shots/cis-admin/b7-audit-1440-light-full.webp)); job drawer prints PAYLOAD /
-  PROGRESS / RESULT as raw JSON ([b7-jobs-drawer](../shots/cis-admin/b7-jobs-drawer-1440-light.webp)).
+  `admin:0059852b…` (b7-audit-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-audit-1440-light-full.webp`)); job drawer prints PAYLOAD /
+  PROGRESS / RESULT as raw JSON (b7-jobs-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-jobs-drawer-1440-light.webp`)).
 - Infra and table names in copy: "Recipients (topic aa-cis-dev-acp-alerts)"; empty state "No account in
   shared.admin_users yet." (`platform/staff/messages.ts:62`); filter placeholders `admin:<id>` and `staff.`
   (`platform/audit/AuditLog.tsx:367`, `:372`). Presets read "Sets: CIS Administrator, Booking Booking admin"
-  (Booking role label already contains "Booking", [b7-staff-full](../shots/cis-admin/b7-staff-1440-light-full.webp)).
+  (Booking role label already contains "Booking", b7-staff-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-1440-light-full.webp`)).
 - Do: the batch 2 X-5 label map, extended to AWS alarm states and audit action/resource types; Dev-only blocks
   (E2E exceptions) collapsed behind one line "12 Dev test accounts are exempt · Show"; ADR clauses only in the
   expanded view.
@@ -127,7 +127,7 @@ Fixed once (kit or shared lib), not per page (ADR 0016).
 ### P-5. Loading frames lie or jump (medium, S)
 - Directory health shows the badge **"No report yet"** while its query is still loading (default label before data,
   `DirectoryHealth.tsx:177-178`), then switches to "In sync" — a false state for ~1 s
-  ([b7-loading-states](../shots/cis-admin/b7-loading-states-1440-light.webp), top left).
+  (b7-loading-states (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-loading-states-1440-light.webp`), top left).
 - The account menu reads **"Content"** in every loading frame (same sheet) and then the real name: the server snapshot
   of the identity hook hard-codes `userName: "Content"` (`_kit/useAdminIdentity.ts:64`, fallback also at `:50`).
 - Jobs and Settings replace the whole page with a centred spinner (`jobs/page.tsx:302` `LoadingScreen`; Settings the
@@ -168,7 +168,7 @@ poll, 23.9 s measured).
 ### R. `/admin/platform` — group root (score 2.8)
 
 Redirects at once to `/admin/platform/staff` (`platform/page.tsx:8`; landed URL in the JSON,
-[b7-platform-redirect](../shots/cis-admin/b7-platform-redirect-1440-light.webp)).
+b7-platform-redirect (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-platform-redirect-1440-light.webp`)).
 
 Top issues
 1. The Platform group has 14 items (Staff & access … UI kit, sidebar in the shot) and no landing page: the group root
@@ -182,8 +182,8 @@ README M2 `NeedsYouNow` component; no new data.
 
 ### S. `/admin/platform/staff` — Staff & access (score 2.7)
 
-Shots: [light full](../shots/cis-admin/b7-staff-1440-light-full.webp), [390](../shots/cis-admin/b7-staff-390-light.webp),
-[dark](../shots/cis-admin/b7-staff-1440-dark.webp), [error state](../shots/cis-admin/b7-staff-error-state-1440-light.webp).
+Shots: light full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-1440-light-full.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-390-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-1440-dark.webp`), error state (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-error-state-1440-light.webp`).
 
 Top issues
 1. **The directory is below the fold.** The table starts at y = 1,032 px at 1440 × 900 (measured, JSON
@@ -191,7 +191,7 @@ Top issues
    chips, an "Active by role" strip with nine role counts (five of them 0), and Directory health with 12 E2E
    exception lines (P-4). The page is called Staff, but staff are the fourth thing on it.
 2. **The list error is hidden.** With the list API failing, the error box renders after Directory health, below the
-   fold, and the count chips simply vanish ([b7-staff-error](../shots/cis-admin/b7-staff-error-state-1440-light.webp);
+   fold, and the count chips simply vanish (b7-staff-error (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-error-state-1440-light.webp`);
    order in `StaffDirectory.tsx:237-285`). A user sees a healthy-looking page.
 3. Table scrolls sideways at 1440 and cuts "Open in Booking" (P-3); that per-row link repeats the drawer footer
    (`StaffDirectory.tsx:184-189`, `:366`).
@@ -199,7 +199,7 @@ Top issues
    each a long text block. Presets and custom roles are role administration and fit Roles & permissions.
 5. Loading frame shows "No report yet" and "Content" as the user (P-5); archived role row fails contrast (axe table).
 6. Dark theme reads well (no surface or contrast break beyond the shared sidebar nodes,
-   [b7-staff-dark](../shots/cis-admin/b7-staff-1440-dark.webp)).
+   b7-staff-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-1440-dark.webp`)).
 
 Redesign idea: **Directory first.** Header "Staff" + primary "Add staff" (owners) → one compact summary line
 ("10 active · 2 not signed in yet · directory in sync · checked 30 Nov 13:23 · Details") → the table with 6 columns
@@ -210,7 +210,7 @@ the main list render in the table slot (kit `DataTable` `error` prop), never bel
 
 ### I. `/admin/platform/staff/[id]` — account drawer (score 3.4)
 
-Shots: [1440](../shots/cis-admin/b7-staff-id-drawer-1440-light.webp), [390](../shots/cis-admin/b7-staff-id-drawer-390-light.webp).
+Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-id-drawer-1440-light.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-staff-id-drawer-390-light.webp`).
 Sample: first row (break-glass account).
 
 Top issues
@@ -232,7 +232,7 @@ updated, id, "See audit trail" → `/admin/platform/audit?actor=admin:<id>` once
 
 ### P. `/admin/platform/roles` — Roles & permissions (score 2.5)
 
-Shots: [1440 full](../shots/cis-admin/b7-roles-1440-light-full.webp), [390](../shots/cis-admin/b7-roles-390-light.webp).
+Shots: 1440 full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-roles-1440-light-full.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-roles-390-light.webp`).
 
 Top issues
 1. **Screen readers get an empty matrix** — 144 `aria-prohibited-attr` nodes (axe table; `RolesMatrix.tsx:103-104`).
@@ -256,8 +256,8 @@ live here as tabs.
 
 ### A. `/admin/platform/audit` — Audit log (score 2.6)
 
-Shots: [1440](../shots/cis-admin/b7-audit-1440-light-full.webp), [drawer](../shots/cis-admin/b7-audit-drawer-1440-light.webp),
-[390](../shots/cis-admin/b7-audit-390-light.webp).
+Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-audit-1440-light-full.webp`), drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-audit-drawer-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-audit-390-light.webp`).
 
 Top issues
 1. **The Action column carries no information.** The 15 newest rows all read `staff.request`; the meaning is in the
@@ -267,7 +267,7 @@ Top issues
 2. Who: name + truncated `admin:0059852b…` on two lines in every row; rows are ~64 px for one line of facts.
 3. Filters: hand-rolled form, not in the URL (P-6); free-text "Actor (exact)" expects `admin:<uuid>`; native date
    inputs `mm/dd/yyyy` **[Q12]**; at 390 the six filters fill the first screen before any row
-   ([b7-audit-390](../shots/cis-admin/b7-audit-390-light.webp)).
+   (b7-audit-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-audit-390-light.webp`)).
 4. The hash-chain card is good and honest, but its three sentences (chain, pre-chain rows, bypass note) sit above
    the table on every visit.
 5. Drawer: 13 fields + raw JSON; no "previous / next row" and no link to the resource.
@@ -281,7 +281,7 @@ with a human event label ("Started view as Content", "Closed October bill"), the
 
 ### J. `/admin/jobs` — Jobs (score 3.2; first pass covered the page)
 
-Shots: [1440](../shots/cis-admin/b7-jobs-1440-light.webp), [drawer](../shots/cis-admin/b7-jobs-drawer-1440-light.webp).
+Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-jobs-1440-light.webp`), drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-jobs-drawer-1440-light.webp`).
 
 New evidence only
 1. Job drawer prints PAYLOAD, PROGRESS and RESULT as raw JSON and "by scheduler:aa-1140" **[AA-1200 Q9]**; the
@@ -297,8 +297,8 @@ in a collapsed "Raw" section; kit `ErrorState`/`TableSkeleton` and `ConfirmModal
 
 ### L. `/admin/platform/alerts` — Alerts catalogue and Recipients (score 2.6)
 
-Shots: [catalogue top](../shots/cis-admin/b7-alerts-1440-light-top.webp), [390](../shots/cis-admin/b7-alerts-390-light.webp),
-[recipients](../shots/cis-admin/b7-alerts-recipients-1440-light.webp).
+Shots: catalogue top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-alerts-1440-light-top.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-alerts-390-light.webp`),
+recipients (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-alerts-recipients-1440-light.webp`).
 
 Top issues
 1. **26,784 px long at 1440 and 71,262 px at 390, 10,208 words** (tall capture height in the JSON): 130 rows of
@@ -320,8 +320,8 @@ condition, event list, channel and Terraform path go in a row drawer. Default so
 
 ### G. `/admin/platform/settings` — Settings registry (score 3.3; first pass covered the page)
 
-Shots: [1440](../shots/cis-admin/b7-settings-1440-light.webp), [change dialog](../shots/cis-admin/b7-settings-change-form-1440-light.webp),
-[change dialog 390](../shots/cis-admin/b7-settings-change-form-390-light.webp).
+Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-settings-1440-light.webp`), change dialog (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-settings-change-form-1440-light.webp`),
+change dialog 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-settings-change-form-390-light.webp`).
 
 New evidence only
 1. The change dialog is the strongest form in the batch (what it controls, raise/lower effects, example at the
@@ -338,7 +338,7 @@ change dialog's explanation visible (read-only sessions see it without the form)
 
 ### C. `/admin/platform/compliance` — Compliance readiness (score 3.0; first pass covered the page)
 
-Shots: [overview](../shots/cis-admin/b7-compliance-1440-light.webp), [controls](../shots/cis-admin/b7-compliance-controls-1440-light.webp).
+Shots: overview (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-compliance-1440-light.webp`), controls (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b7-compliance-controls-1440-light.webp`).
 
 New evidence only
 1. Each framework card shows three numbers (Weighted %, Strict %, Reference hand assessment %) plus a red

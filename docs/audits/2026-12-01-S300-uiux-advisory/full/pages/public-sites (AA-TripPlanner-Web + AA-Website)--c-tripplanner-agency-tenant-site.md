@@ -102,7 +102,7 @@ Measured, not flagged by axe:
   field of every capture in the axe JSON.
 - **Legal band motif:** the privacy and terms title band draws `MountainMotif` (`components/site/PageIntro.tsx:38`,
   used by `components/AgencyLegalPage.tsx:56`), the same mountain lines as the AA logo. Shot:
-  [c6-privacy-1440-light-top](../shots/tripplanner/c6-privacy-1440-light-top.webp).
+  c6-privacy-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c6-privacy-1440-light-top.webp`).
 - The S282 rule (root ADR 0019 d10, `lib/brand.ts`, `lib/agencyBrand.test.ts`) checks words, not images, so neither
   is caught.
 - Do: an agency favicon route (`app/[tenant]/icon.tsx` or a `generateMetadata` `icons` entry) that draws the agency's
@@ -116,8 +116,8 @@ Measured, not flagged by axe:
   (`ui/core/tokens.css:31` "--aa-accent", `:36` "--aa-gold: alias of accent").
 - Live: Atlas & Hearth has no brand block; its "Send to Atlas & Hearth (Audit)" button, the "Start from a tour route"
   dashed box, the active tab and the band label are AA gold
-  ([c3-hearth-plan-trip-1440-light](../shots/tripplanner/c3-hearth-plan-trip-1440-light.webp),
-  [c3-hearth-plan-1440-dark](../shots/tripplanner/c3-hearth-plan-1440-dark.webp)). The same gold shows on **every**
+  (c3-hearth-plan-trip-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c3-hearth-plan-trip-1440-light.webp`),
+  c3-hearth-plan-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c3-hearth-plan-1440-dark.webp`)). The same gold shows on **every**
   agency 404, because the not-found pages never render the brand block (C8).
 - So the batch's "second brand" check could only confirm the fallback: there is no second themed tenant on Dev. Seed
   one (a dark or saturated accent, e.g. a deep red) for the contrast regression.
@@ -130,10 +130,10 @@ Measured, not flagged by axe:
   countries, routes, tour-route`): `pilot-rehearsal-01` gets **4 countries / 5 tours**, Atlas & Hearth 7 countries.
   The map tiles are **not** scoped (`app/api/browse/route.ts:51-53`, `resource === "tiles"` has no tenant), so the
   agency's map shows every AA place cluster: India 127, Maldives 228, Japan 197, Thailand 203 …
-  ([c2-plan-1440-light](../shots/tripplanner/c2-plan-1440-light.webp)). A traveller can pin places in countries the
+  (c2-plan-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-1440-light.webp`)). A traveller can pin places in countries the
   agency does not sell and send them as a request.
 - The agency's own five tours are in "List of tours", a toggle at the bottom of the map
-  ([c2-plan-tours-1440-light](../shots/tripplanner/c2-plan-tours-1440-light.webp)): five small cards, two without a
+  (c2-plan-tours-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-tours-1440-light.webp`)): five small cards, two without a
   photo, the same Buddha photo on both Sri Lanka tours, titles cut to two lines, and 70 % of the panel empty.
 - Do: scope the tiles (and search) to the tenant's countries, or at least dim the others, and open an agency planner
   on its own catalogue (see the C2 redesign idea). This is a product rule to confirm with the tech lead, the code
@@ -144,8 +144,8 @@ Measured, not flagged by axe:
   `lib/planner.messages.ts:137`); after a send: "✓ Sent to advisor" (`:134`, used at `TripPanel.tsx:631`); empty-state
   step 3: "then send the draft to an advisor" (`planner.messages.ts:88`); route gaps "Your advisor can suggest a bridge"
   (`:102`). Share view footer: "confirmed by the travel advisor" (`components/SharedTripView.tsx:222`).
-  Shots: [c2-plan-lead-1440-light](../shots/tripplanner/c2-plan-lead-1440-light.webp) (bottom line),
-  [c4-shared-1440-light](../shots/tripplanner/c4-shared-1440-light.webp) (last line).
+  Shots: c2-plan-lead-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-lead-1440-light.webp`) (bottom line),
+  c4-shared-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c4-shared-1440-light.webp`) (last line).
 - The lead form itself names the agency correctly ("Send this trip to E2E Pilot Rehearsal Travel. They plan it with
   you…"), so the same panel uses two voices.
 - Do: every planner message that names the receiver takes the agency name (or "{agency}'s team") on an agency planner,
@@ -155,7 +155,7 @@ Measured, not flagged by axe:
 - `AgencyHeader` (`components/Header.tsx:69-110`) shows the trading name as 16 px text, the AI badge, the "TRIP
   PLANNER" label (`text-[11px]`, `:90`) and the Privacy / Terms links at `text-[11px]` (`:96`), 40x16 and 35x16 px
   targets on every agency page. At 390 the name is cut to "E2E Pilot Rehear…" because the legal links and the theme
-  toggle keep their place ([c2-plan-390-light](../shots/tripplanner/c2-plan-390-light.webp)).
+  toggle keep their place (c2-plan-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-390-light.webp`)).
 - No logo: an agency cannot show its own mark anywhere on its site (the theme carries colours only).
 - Do: a kit "tenant bar" with a logo slot (`theme.logo_url`, falling back to the name), legal links moved into a
   small menu or the page footer on phones, and 24 px targets. One component for planner, share, tour and legal pages.
@@ -225,13 +225,13 @@ the second door into the map.
 
 ### C2. `/pilot-rehearsal-01/plan`, lead form (score 2.4)
 
-Shots: [c2-plan-1440-light](../shots/tripplanner/c2-plan-1440-light.webp),
-[c2-plan-390-light](../shots/tripplanner/c2-plan-390-light.webp),
-[c2-plan-1440-dark](../shots/tripplanner/c2-plan-1440-dark.webp),
-[c2-plan-tours-1440-light](../shots/tripplanner/c2-plan-tours-1440-light.webp),
-[c2-plan-lead-1440-light](../shots/tripplanner/c2-plan-lead-1440-light.webp),
-[c2-plan-lead-errors-1440-light](../shots/tripplanner/c2-plan-lead-errors-1440-light.webp),
-[c2-plan-lead-390-light](../shots/tripplanner/c2-plan-lead-390-light.webp). axe: 0 empty; `target-size` serious 6 / 8
+Shots: c2-plan-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-1440-light.webp`),
+c2-plan-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-390-light.webp`),
+c2-plan-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-1440-dark.webp`),
+c2-plan-tours-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-tours-1440-light.webp`),
+c2-plan-lead-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-lead-1440-light.webp`),
+c2-plan-lead-errors-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-lead-errors-1440-light.webp`),
+c2-plan-lead-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-lead-390-light.webp`). axe: 0 empty; `target-size` serious 6 / 8
 with a trip (known). Code: `app/[tenant]/plan/page.tsx`, `components/LeadForm.tsx`, `components/TripPanel.tsx`.
 
 What works: agency name in the bar and the tab title "Trip planner · E2E Pilot Rehearsal Travel"; teal brand applied
@@ -249,11 +249,11 @@ Top issues:
 3. **Errors are a red border only (high, S) NEW.** With consent ticked and empty fields, "Send my request" turns the
    name and e-mail borders red and nothing else: no message, no `aria-invalid`, focus stays on the button
    (`LeadForm.tsx:26-32` `field()` changes only the class; the `message` alert at `:210-213` is for server errors)
-   ([c2-plan-lead-errors-1440-light](../shots/tripplanner/c2-plan-lead-errors-1440-light.webp)). A screen-reader or
+   (c2-plan-lead-errors-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-lead-errors-1440-light.webp`)). A screen-reader or
    colour-blind user gets no feedback.
 4. **The form replaces the trip it sends (medium, M) NEW.** The form is ~600 px inside the sticky footer of a 400 px
    side panel; at 1440 it pushes the itinerary out of view, at 390 it fills the whole trip tab
-   ([c2-plan-lead-390-light](../shots/tripplanner/c2-plan-lead-390-light.webp)). The traveller cannot see what they
+   (c2-plan-lead-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c2-plan-lead-390-light.webp`)). The traveller cannot see what they
    are sending while they fill it in.
 5. **One-off form controls (medium, S) NEW.** Raw `<input>` / `<select>` / `<textarea>` with a local `INPUT` class
    (`LeadForm.tsx:26-32`), 11 px labels (`:118-161`), a native date field (`:140-145`, `mm/dd/yyyy` at 1440), an
@@ -274,8 +274,8 @@ Budget bands come from the agency's settings.
 
 ### C3. `/audit-atlas-hearth/plan` (second brand) (score 2.5)
 
-Shots: [c3-hearth-plan-trip-1440-light](../shots/tripplanner/c3-hearth-plan-trip-1440-light.webp),
-[c3-hearth-plan-1440-dark](../shots/tripplanner/c3-hearth-plan-1440-dark.webp). axe: 0 empty; trip as C2.
+Shots: c3-hearth-plan-trip-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c3-hearth-plan-trip-1440-light.webp`),
+c3-hearth-plan-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c3-hearth-plan-1440-dark.webp`). axe: 0 empty; trip as C2.
 
 What works: the agency name everywhere, 0 "Adventure Asia" in text or HTML, agency-scoped countries (7), dark theme
 consistent apart from the light basemap [F4, M13].
@@ -292,8 +292,8 @@ a Dev tenant with a hard palette (deep red, near-black) to the brand regression 
 
 ### C4. `/pilot-rehearsal-01/plan/shared#v=1&s=…` (score 3.4)
 
-Shots: [c4-shared-1440-light](../shots/tripplanner/c4-shared-1440-light.webp) (full page),
-[c4-shared-390-light](../shots/tripplanner/c4-shared-390-light.webp); dark captured, 0 axe (JSON). Code:
+Shots: c4-shared-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c4-shared-1440-light.webp`) (full page),
+c4-shared-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c4-shared-390-light.webp`); dark captured, 0 axe (JSON). Code:
 `app/[tenant]/plan/shared/page.tsx`, `components/SharedTripView.tsx`.
 
 What works: agency bar and agency brand tokens, `h1` "Trip plan · E2E Pilot Rehearsal Travel", 7 day cards with place
@@ -314,9 +314,9 @@ planner with these stops and the send drawer), and the agency's contact line.
 
 ### C5. `/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28` (score 2.8)
 
-Shots: [c5-tour-1440-light-top](../shots/tripplanner/c5-tour-1440-light-top.webp),
-[c5-tour-1440-light-full-half](../shots/tripplanner/c5-tour-1440-light-full-half.webp) (full page at half scale),
-[c5-tour-390-light](../shots/tripplanner/c5-tour-390-light.webp). axe: `definition-list` + `dlitem` serious. Code:
+Shots: c5-tour-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c5-tour-1440-light-top.webp`),
+c5-tour-1440-light-full-half (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c5-tour-1440-light-full-half.webp`) (full page at half scale),
+c5-tour-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c5-tour-390-light.webp`). axe: `definition-list` + `dlitem` serious. Code:
 `app/[tenant]/tours/[tour]/page.tsx`.
 
 What works: the agency's own title, subtitle, summary and highlights (not AA's text); no AA logo or AA price; the
@@ -329,7 +329,7 @@ Top issues:
    `components/site/TourDetailView.tsx:414-486`). The agency page has its own 198-line layout with **none** of these:
    the itinerary is `itinerary_text` split into paragraphs (`page.tsx:157-168`), so 20 days arrive as one 4,000 px
    wall of text with "Day 1 - …" as plain words, not headings (**5,986 px at 1440, 10,074 px at 390**,
-   [c5-tour-1440-light-full-half](../shots/tripplanner/c5-tour-1440-light-full-half.webp)). Same tour, two
+   c5-tour-1440-light-full-half (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c5-tour-1440-light-full-half.webp`)). Same tour, two
    experiences; every improvement to the AA tour page misses the agency's.
 2. **Invalid `<dl>` (serious, S) NEW.** The facts list wraps each `dt`/`dd` pair in `div > (svg, div > dt + dd)`
    (`page.tsx:98-110`); a `dl` may only hold `dt`/`dd` or `div`s of them. Screen readers lose the term/value pairing.
@@ -352,8 +352,8 @@ under "Full itinerary" when it does not.
 
 ### C6. `/pilot-rehearsal-01/privacy` (score 3.6)
 
-Shots: [c6-privacy-1440-light-top](../shots/tripplanner/c6-privacy-1440-light-top.webp),
-[c6-privacy-390-light](../shots/tripplanner/c6-privacy-390-light.webp). axe 0. Code: `app/[tenant]/privacy/page.tsx`,
+Shots: c6-privacy-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c6-privacy-1440-light-top.webp`),
+c6-privacy-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c6-privacy-390-light.webp`). axe 0. Code: `app/[tenant]/privacy/page.tsx`,
 `components/AgencyLegalPage.tsx`.
 
 What works: names the agency only, a visible draft banner (`role="note"`) that says the agency has not approved it,
@@ -376,7 +376,7 @@ only while the agency has not supplied an approved text or URL; `[to be confirme
 
 ### C7. `/pilot-rehearsal-01/terms` incl. `#ai` (score 3.6)
 
-Shots: [c7-terms-ai-1440-light](../shots/tripplanner/c7-terms-ai-1440-light.webp). axe 0. Code:
+Shots: c7-terms-ai-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c7-terms-ai-1440-light.webp`). axe 0. Code:
 `app/[tenant]/terms/page.tsx`.
 
 What works: `#ai` lands on "3. Use of AI" with the Anthropic Usage Policy link; "A trip plan is not a booking" in plain
@@ -390,8 +390,8 @@ that every AI notice on the agency site links to.
 
 ### C8. `/pilot-rehearsal-01/destinations` (agency 404) (score 2.9)
 
-Shots: [c8-404-1440-light](../shots/tripplanner/c8-404-1440-light.webp) (and, for contrast, the unknown-slug AA 404
-[c8-404-unknown-slug-1440-light](../shots/tripplanner/c8-404-unknown-slug-1440-light.webp)). axe:
+Shots: c8-404-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c8-404-1440-light.webp`) (and, for contrast, the unknown-slug AA 404
+c8-404-unknown-slug-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c8-404-unknown-slug-1440-light.webp`)). axe:
 `page-has-heading-one` moderate. Code: `app/[tenant]/[...rest]/not-found.tsx`, `components/TenantNotFound.tsx`,
 `ui/States.tsx`.
 
@@ -416,7 +416,7 @@ Redesign idea: the agency's normal page shell (tenant bar, footer with legal + c
 
 ### C9. `/aa-tripplanner/privacy` → `/privacy` (score 3.0)
 
-Evidence: 307 to AA `/privacy` (table above); [c9-demo-slug-plan-header-1440-light](../shots/tripplanner/c9-demo-slug-plan-header-1440-light.webp).
+Evidence: 307 to AA `/privacy` (table above); c9-demo-slug-plan-header-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c9-demo-slug-plan-header-1440-light.webp`).
 axe on the AA privacy page: 0 (batch B B6).
 
 What works: the AA-hosted demo tenant keeps AA's own legal pages, as designed (`privacy/page.tsx:28`, `isAgencyPlanner`).
@@ -425,7 +425,7 @@ Top issues:
 1. **The demo slug is half redirected (low, S) NEW.** `/aa-tripplanner/privacy` and `/terms` redirect to AA's pages,
    but `/aa-tripplanner` and `/aa-tripplanner/plan` render a **second copy of the demo planner** with an agency-style
    bar "Adventure Asia TripPlanner demo" (text, no logo) instead of the AA bar of `/plan`
-   ([c9-demo-slug-plan-header-1440-light](../shots/tripplanner/c9-demo-slug-plan-header-1440-light.webp)). Two looks
+   (c9-demo-slug-plan-header-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/tripplanner/c9-demo-slug-plan-header-1440-light.webp`)). Two looks
    for one product. The agency bar is chosen by `page.tsx` passing `agency` for any served slug, while the legal links
    in that bar fall back to AA's pages for the demo (`components/Header.tsx:97-98`).
 

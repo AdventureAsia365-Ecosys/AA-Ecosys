@@ -67,7 +67,7 @@ horizontal page overflow on any capture.
 ### X-1. Failures on Grow pages are silent (high, S)
 - Rule "Preview": on success the count is appended to a 12 px meta line ("0 running · 5 finished · Applies to 102 live
   trips now"); when the read fails nothing happens at all (`components/workflows/AutomationsBoard.tsx:58-59`,
-  `if (!res.ok) return;`). Shot: [b5-automations-preview-ok-vs-fail](../shots/crm-web/b5-automations-preview-ok-vs-fail.webp)
+  `if (!res.ok) return;`). Shot: b5-automations-preview-ok-vs-fail (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-automations-preview-ok-vs-fail.webp`)
   (top: success, middle: the same click with the BFF answering 500).
 - "Trips missing an automation": a failed `GET /workflows/coverage` leaves the panel with only its help text, neither
   "Every trip has its automations" nor an error (`components/tags/CoveragePanel.tsx:282-283`, `view` stays `null`;
@@ -101,7 +101,7 @@ horizontal page overflow on any capture.
   `components/workflows/AutomationsBoard.tsx:186-199`).
 - The assistant sees "Add supplier" and "Open" (edit) but not "Delete" (`SuppliersView.tsx:234`); the API allows all
   three to the assistant (`Action.TRIP_EDIT`, `api/app/routers/ledger.py:330-370`). Shot:
-  [b5-suppliers-assistant](../shots/crm-web/b5-suppliers-assistant-1440-light.webp). Either the UI hides too much or
+  b5-suppliers-assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-suppliers-assistant-1440-light.webp`). Either the UI hides too much or
   the API allows too much; decide once and drive both from one capability flag in the list response (as
   `workflows.can_edit` already does).
 - Do: kit `ConfirmModal` naming the object and the consequence, then a kit toast with Undo for trash moves (README M11
@@ -109,11 +109,11 @@ horizontal page overflow on any capture.
 
 ### X-4. Three edit patterns in one nav group (medium, M)
 - Suppliers opens its edit form **inside the Name cell** of the table row, stretching the row to ~590 px with the row
-  buttons floating mid-height on the right ([b5-suppliers-open-row](../shots/crm-web/b5-suppliers-open-row-1440-light.webp),
+  buttons floating mid-height on the right (b5-suppliers-open-row (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-suppliers-open-row-1440-light.webp`),
   `SuppliersView.tsx:197-207`); Services does the same (`ServicesView.tsx:223-225`); Campaigns opens its editor inline
-  above the list ([b5-marketing-editor](../shots/crm-web/b5-marketing-editor-1440-light.webp)); Automations uses a
+  above the list (b5-marketing-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-marketing-editor-1440-light.webp`)); Automations uses a
   modal whose Save sits below ~940 words of form (`components/workflows/RuleEditor.tsx:250,367`,
-  [b5-automations-new-modal](../shots/crm-web/b5-automations-new-modal-1440-light.webp)).
+  b5-automations-new-modal (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-automations-new-modal-1440-light.webp`)).
 - Do: one kit pattern for "edit a record from a list": a right `Drawer` with a sticky footer (Save / Cancel, dirty
   guard of README M7), the list stays readable behind it. Build it once in the CIS canonical kit (ADR 0016) and use it
   on all four pages.
@@ -129,16 +129,16 @@ horizontal page overflow on any capture.
 - **Identical scroll-region names** (axe `landmark-unique`, above): name the region from the table's caption or
   `tableId` ("Open trips now, scroll sideways").
 - **Column picker on tiny tables:** "Columns" sits above 3-row and 4-row tables on Reports and Suppliers
-  ([b5-reports-1440-light](../shots/crm-web/b5-reports-1440-light.webp)); README **Q13** (not filed) covers it.
+  (b5-reports-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-1440-light.webp`)); README **Q13** (not filed) covers it.
 - Not filed.
 
 ### X-6. USD-only rule broken on Reports and Services (medium, S)
 - Reports "Outstanding payments" shows separate VND rows ("Open invoices (VND) 2,802,720 VND", "Balances not invoiced
   yet (VND)") and "Received in this period: 21,222.00 USD · 2,802,720 VND"
-  ([b5-reports-1440-light](../shots/crm-web/b5-reports-1440-light.webp); per-currency rows built at
+  (b5-reports-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-1440-light.webp`); per-currency rows built at
   `app/(crm)/reports/page.tsx:316-343`).
 - The service form asks for a free-text **Currency** (default "USD", any 3 letters accepted,
-  `components/catalogue/ServicesView.tsx:60,116-117`; [b5-services-add-form](../shots/crm-web/b5-services-add-form-1440-light.webp)).
+  `components/catalogue/ServicesView.tsx:60,116-117`; b5-services-add-form (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-services-add-form-1440-light.webp`)).
 - Do: per **[K9]**, money through the kit `Money` with the currency list from the admin currency setting (USD only
   shown today; other currencies hidden, not dropped); the service form drops the field while only USD is on.
 
@@ -168,10 +168,10 @@ is over the applicable columns.
 
 ### 1. `/reports` (score 2.4)
 
-Shots: [b5-reports-1440-light](../shots/crm-web/b5-reports-1440-light.webp) (owner, full page),
-[b5-reports-1440-dark-top](../shots/crm-web/b5-reports-1440-dark-top.webp),
-[b5-reports-390-light-top](../shots/crm-web/b5-reports-390-light-top.webp),
-[b5-reports-390-light-month-cards](../shots/crm-web/b5-reports-390-light-month-cards.webp). axe: shell only +
+Shots: b5-reports-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-1440-light.webp`) (owner, full page),
+b5-reports-1440-dark-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-1440-dark-top.webp`),
+b5-reports-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-390-light-top.webp`),
+b5-reports-390-light-month-cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-390-light-month-cards.webp`). axe: shell only +
 `landmark-unique`. Network idle 6.5-10.1 s (owner), 3.6 s (assistant, no money and no profit read).
 
 What is live: 14 panels of equal weight (KPI tiles, Conversion, Open trips, Lost and cancelled, Lead sources, Client
@@ -188,7 +188,7 @@ Top issues (new):
    inside a 340 px grid cell (`app/(crm)/reports/page.tsx:145`).
 3. **Empty months fill the page** (medium, S): Revenue by month lists all 12 months, 10 of them "0.00 USD" rows; on a
    phone each is a 4-line card (~1,300 px of zeros,
-   [b5-reports-390-light-month-cards](../shots/crm-web/b5-reports-390-light-month-cards.webp)). A 12-bar chart with
+   b5-reports-390-light-month-cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-reports-390-light-month-cards.webp`)). A 12-bar chart with
    the two non-zero months labelled, the table behind "Show table", would say the same in 200 px.
 4. **Rows link to unfiltered lists** (medium, S): every Open-trips stage links to plain `/pipeline` (`page.tsx:174`),
    every payment row to plain `/payments` (`page.tsx:318,327`), so "Inquiry · 41 stalled" lands on the whole board.
@@ -208,10 +208,10 @@ select; month tables become a chart.
 
 ### 2. `/marketing` (score 2.7)
 
-Shots: [b5-marketing-editor](../shots/crm-web/b5-marketing-editor-1440-light.webp) (owner, editor open),
-[b5-marketing-plan-off-owner](../shots/crm-web/b5-marketing-plan-off-owner-1440-light.webp) (rehearsal owner, campaigns
-off), [b5-marketing-forbidden-assistant](../shots/crm-web/b5-marketing-forbidden-assistant-1440-light.webp),
-[b5-grow-390-light-montage](../shots/crm-web/b5-grow-390-light-montage.webp) (first column). axe: shell only.
+Shots: b5-marketing-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-marketing-editor-1440-light.webp`) (owner, editor open),
+b5-marketing-plan-off-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-marketing-plan-off-owner-1440-light.webp`) (rehearsal owner, campaigns
+off), b5-marketing-forbidden-assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-marketing-forbidden-assistant-1440-light.webp`),
+b5-grow-390-light-montage (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-grow-390-light-montage.webp`) (first column). axe: shell only.
 
 Top issues (new):
 1. **Campaign editor form** (high, S): the "News about our agency" switch has no visible label (X-5); the tour search
@@ -240,8 +240,8 @@ What → When), the merge fields as insert chips, the agency-news switch with it
 
 ### 3. `/suppliers` (score 2.7)
 
-Shots: [b5-suppliers-open-row](../shots/crm-web/b5-suppliers-open-row-1440-light.webp) (owner, one row open),
-[b5-suppliers-assistant](../shots/crm-web/b5-suppliers-assistant-1440-light.webp), 390 in the montage. axe: shell +
+Shots: b5-suppliers-open-row (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-suppliers-open-row-1440-light.webp`) (owner, one row open),
+b5-suppliers-assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-suppliers-assistant-1440-light.webp`), 390 in the montage. axe: shell +
 `empty-table-header`.
 
 Top issues (new):
@@ -268,8 +268,8 @@ only. Categories and the subtitle agree (either add Hotel / Guide / Transport, o
 
 ### 4. `/services` (score 3.0)
 
-Shots: [b5-services-add-form](../shots/crm-web/b5-services-add-form-1440-light.webp) (owner, empty, form open),
-[b5-services-assistant-empty](../shots/crm-web/b5-services-assistant-empty-1440-light.webp). axe: shell only. The
+Shots: b5-services-add-form (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-services-add-form-1440-light.webp`) (owner, empty, form open),
+b5-services-assistant-empty (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-services-assistant-empty-1440-light.webp`). axe: shell only. The
 table was not seen with rows (0 services on Dev for every identity); its columns are read from code only.
 
 Top issues (new):
@@ -292,7 +292,7 @@ side by side under one "Offered" switch.
 
 ### 5. `/library` (score 2.8)
 
-Shot: [b5-library-1440-light](../shots/crm-web/b5-library-1440-light.webp); 390 in the montage. axe: shell only.
+Shot: b5-library-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-library-1440-light.webp`); 390 in the montage. axe: shell only.
 
 What is live: three link cards (Message templates, Automations, Proposal lines); the fourth (Content pieces) only for
 a person CIS lists in the studio (`app/(crm)/library/page.tsx:21-23`, `lib/search.ts:235-242`); the owner `A` did not
@@ -314,9 +314,9 @@ is not planned, drop the route and the nav item, and let the command palette (RE
 
 ### 6. `/automations` (score 2.7)
 
-Shots: [b5-automations-1440-light](../shots/crm-web/b5-automations-1440-light.webp),
-[b5-automations-new-modal](../shots/crm-web/b5-automations-new-modal-1440-light.webp),
-[b5-automations-preview-ok-vs-fail](../shots/crm-web/b5-automations-preview-ok-vs-fail.webp); dark and 390 captured
+Shots: b5-automations-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-automations-1440-light.webp`),
+b5-automations-new-modal (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-automations-new-modal-1440-light.webp`),
+b5-automations-preview-ok-vs-fail (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b5-automations-preview-ok-vs-fail.webp`); dark and 390 captured
 (axe JSON). axe: shell only.
 
 Top issues (new):

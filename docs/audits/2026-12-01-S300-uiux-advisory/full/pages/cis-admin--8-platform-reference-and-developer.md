@@ -72,7 +72,7 @@ Fix once in the kit or a shared lib (ADR 0016), not per page.
 
 ### B8-1. The Docs reader shows internal issue ids and session codes to every staff role (high, S)
 
-- [b8-docs-reader-1440-light](../shots/cis-admin/b8-docs-reader-1440-light.webp): the table of contents lists
+- b8-docs-reader-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-docs-reader-1440-light.webp`): the table of contents lists
   "Admin docs page allowlist (AA-898)"; the first paragraph ends "(S278, AA-1095; …". The captured text of the README
   view holds AA-898, AA-1095, AA-880, AA-887, AA-1020, AA-697, AA-889, AA-893 and S278, S241, S256, S257 (axe JSON,
   `docs-reader@1440-light`). `docs/README.md` alone has 132 issue ids; 364 of 461 Markdown files under `docs/`
@@ -123,7 +123,7 @@ that codemod delete these copies instead of tokenising each one.
 
 ### B8-5. Error states: two shells and raw error codes (low, S)
 
-- [b8-error-states](../shots/cis-admin/b8-error-states-1440-light.webp): Infra, Delivery and Product map draw the
+- b8-error-states (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-error-states-1440-light.webp`): Infra, Delivery and Product map draw the
   kit `ErrorState` straight on the page background; API Docs, Data model and Docs draw it inside a white card. All six
   show the server code verbatim ("service_unavailable"). Infra reads "Could not load the infrastructure limits.:
   service_unavailable" — the message ends with a full stop (`platform/infra/messages.ts:31`) and the page appends
@@ -156,14 +156,14 @@ Scores 1-5 (5 best). H hierarchy, D density/scannability, IA wayfinding, F forms
 
 Batch mean **2.8**. Timings, DOMContentLoaded / network idle at 1440: Infra 0.4 / 3.4 s, Delivery 0.9 / 4.2 s,
 Product map 0.8 / 4.0 s, UI kit 0.8 / 4.3 s, API Docs 0.6 / 4.3 s (schema still a skeleton after 5.5 s on the cold
-first load, [b8-api-docs-skeleton](../shots/cis-admin/b8-api-docs-1440-light-skeleton.webp); 2.8 s to content warm),
+first load, b8-api-docs-skeleton (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-api-docs-1440-light-skeleton.webp`); 2.8 s to content warm),
 Data model 1.4 / 2.9 s, **Docs 4.6 / 8.7 s** on the first open (3.9 s later). Tab switches: Delivery Git map 9.5 s,
 Product map Links 25.5 s to network idle (one sample, not re-measured).
 
 ### I. `/admin/platform/infra` — Infra limits (score 2.8)
 
-Shots: [top of the page](../shots/cis-admin/b8-infra-1440-light-top.webp),
-[390](../shots/cis-admin/b8-phone-390-light-infra-delivery-catalogue-apidocs.webp) (first panel).
+Shots: top of the page (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-infra-1440-light-top.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-phone-390-light-infra-delivery-catalogue-apidocs.webp`) (first panel).
 
 Top issues
 1. **Two limits say "Not described yet"** with source "—" (`crm_edge_rate_count_only`,
@@ -188,14 +188,14 @@ to the editable layer above (Settings or Spend) at the top of the drawer.
 
 ### D. `/admin/platform/delivery` — Delivery (score 2.8)
 
-Shots: [overview](../shots/cis-admin/b8-delivery-1440-light.webp), [dark](../shots/cis-admin/b8-delivery-1440-dark.webp),
-[CIS tab top](../shots/cis-admin/b8-delivery-cis-1440-light-top.webp),
-[CI health](../shots/cis-admin/b8-delivery-cis-ci-health-1440-light.webp),
-[390](../shots/cis-admin/b8-phone-390-light-datamodel-docs-delivery.webp) (last panel).
+Shots: overview (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-delivery-1440-light.webp`), dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-delivery-1440-dark.webp`),
+CIS tab top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-delivery-cis-1440-light-top.webp`),
+CI health (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-delivery-cis-ci-health-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-phone-390-light-datamodel-docs-delivery.webp`) (last panel).
 
 Top issues
 1. **CI failure rate rounds away the failures and still paints them red.** "Secret Scan 0 % (6)", "API contract 0 %
-   (4)", "Visual 0 % (2)" in red ([CI health](../shots/cis-admin/b8-delivery-cis-ci-health-1440-light.webp)):
+   (4)", "Visual 0 % (2)" in red (CI health (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-delivery-cis-ci-health-1440-light.webp`)):
    `fmtRatio` rounds to a whole percent (`lib/deliveryMetrics.ts:136-138`) and the cell turns `K.danger` for any
    failure (`DeliveryPage.tsx:280-282`). 6 of 1,621 is 0.4 %. The red rule is a hard-coded threshold while the DORA
    colours read `cis.delivery.*` settings (standing rule: every threshold editable). Do: one decimal below 1 %, and
@@ -208,7 +208,7 @@ Top issues
 3. **One tab strip for three kinds of thing.** A range picker styled as tabs sits on a second tab row that mixes
    views (Overview, Merge queue, Git map) and six apps; at 390 the row is clipped to "rview … Git map CIS E" with no
    scroll cue (phone shot) **[README M3]**. The app tab then stacks KPI tiles (7 tiles, "Main branch" alone on a
-   second row, [CIS tab top](../shots/cis-admin/b8-delivery-cis-1440-light-top.webp)), flow, trend, a 40-row deploy
+   second row, CIS tab top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-delivery-cis-1440-light-top.webp`)), flow, trend, a 40-row deploy
    table, the lead-time chart, CI health (40 rows), failed deploys and flaky jobs: over 6,000 px with no jump list.
 4. 37 sparkline tab stops hidden from screen readers (B8-6).
 5. Good and worth keeping: worst-first card sort, `n` under every value, "Dev numbers" badge, "How to read this page".
@@ -222,10 +222,10 @@ links in a "Activity" menu instead of peers of the apps.
 
 ### P. `/admin/platform/catalogue` — Product map (score 3.0)
 
-Shots: [apps](../shots/cis-admin/b8-catalogue-1440-light.webp),
-[features](../shots/cis-admin/b8-catalogue-features-1440-light.webp),
-[graph](../shots/cis-admin/b8-catalogue-graph-1440-light.webp),
-[390](../shots/cis-admin/b8-phone-390-light-infra-delivery-catalogue-apidocs.webp) (third panel).
+Shots: apps (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-catalogue-1440-light.webp`),
+features (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-catalogue-features-1440-light.webp`),
+graph (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-catalogue-graph-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-phone-390-light-infra-delivery-catalogue-apidocs.webp`) (third panel).
 
 Top issues
 1. **Role keys instead of role names.** "Who uses it" prints `customer_success, ai_ops, content_lead, tenant_qa`
@@ -247,7 +247,7 @@ link codes stay as secondary mono text after the link name.
 
 ### K. `/admin/platform/ui-kit` — UI kit (score 2.8)
 
-Shots: [primitives](../shots/cis-admin/b8-ui-kit-1440-light.webp), [gallery](../shots/cis-admin/b8-ui-kit-gallery-1440-light.webp).
+Shots: primitives (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-ui-kit-1440-light.webp`), gallery (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-ui-kit-gallery-1440-light.webp`).
 
 Top issues
 1. **No foundations.** The page shows components only: no colour tokens with their contrast pairs, no type scale, no
@@ -270,9 +270,9 @@ notes, and "used on N pages" from a build-time scan. The lint rules of AA-1201 l
 
 ### A. `/admin/api-docs` — API Docs (score 2.6)
 
-Shots: [groups](../shots/cis-admin/b8-api-docs-1440-light.webp),
-[group and endpoint open](../shots/cis-admin/b8-api-docs-open-1440-light.webp),
-[cold-load skeleton](../shots/cis-admin/b8-api-docs-1440-light-skeleton.webp).
+Shots: groups (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-api-docs-1440-light.webp`),
+group and endpoint open (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-api-docs-open-1440-light.webp`),
+cold-load skeleton (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-api-docs-1440-light-skeleton.webp`).
 
 Top issues
 1. **75 groups named by raw tag slugs**, alphabetical, all closed: "admin", "admin-a4", "admin-aa-content",
@@ -294,9 +294,9 @@ code, a copyable `curl` with a placeholder token), addressed by `?op=<operationI
 
 ### M. `/admin/data-model` — Data model (score 2.8)
 
-Shots: [table selected](../shots/cis-admin/b8-data-model-detail-1440-light.webp),
-[neighbours only](../shots/cis-admin/b8-data-model-neighbours-1440-light.webp),
-[390 drawer](../shots/cis-admin/b8-phone-390-light-datamodel-docs-delivery.webp) (first panel).
+Shots: table selected (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-data-model-detail-1440-light.webp`),
+neighbours only (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-data-model-neighbours-1440-light.webp`),
+390 drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-phone-390-light-datamodel-docs-delivery.webp`) (first panel).
 
 Top issues
 1. **"Neighbours only" keeps the search, so neighbours disappear.** With "job" typed and `acp_shared.content_piece`
@@ -319,10 +319,10 @@ search with a one-line notice. Phone: search first, 50 rows, the table as a full
 
 ### O. `/admin/docs` — Docs (score 2.6)
 
-Shots: [reader](../shots/cis-admin/b8-docs-reader-1440-light.webp),
-[runbook with VI copy](../shots/cis-admin/b8-docs-runbook-1440-light.webp),
-[search](../shots/cis-admin/b8-docs-search-1440-light.webp), [dark](../shots/cis-admin/b8-docs-reader-1440-dark.webp),
-[390](../shots/cis-admin/b8-phone-390-light-datamodel-docs-delivery.webp) (second and third panels).
+Shots: reader (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-docs-reader-1440-light.webp`),
+runbook with VI copy (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-docs-runbook-1440-light.webp`),
+search (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-docs-search-1440-light.webp`), dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-docs-reader-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b8-phone-390-light-datamodel-docs-delivery.webp`) (second and third panels).
 
 Top issues
 1. **The text starts at the fold.** The table of contents moves to a side column only when the reader is at least

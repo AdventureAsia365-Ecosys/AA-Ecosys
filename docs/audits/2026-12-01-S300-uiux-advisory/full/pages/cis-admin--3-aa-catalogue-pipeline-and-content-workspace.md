@@ -81,7 +81,7 @@ Fixed once (kit or shared lib) rather than per page (ADR 0016).
   filter on reload or Back (0 `useSearchParams`/`useUrlFilters` writes in those files).
 - Supplier links shows **two search boxes** stacked: the DataTable's own (default `searchable = true`,
   `_kit/core/DataTable.tsx:180`) and the page's server search (`content-workspace/supplier-links/page.tsx:101`,
-  [b3-23](../shots/cis-admin/b3-23-supplier-links-1440-light.webp)).
+  b3-23 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-23-supplier-links-1440-light.webp`)).
 - Do: move all five onto `FilterBar layout="toolbar"`; make kit `Select` require `label` or `aria-label` in its type
   and add `aa-kit/no-unnamed-control` to `eslint-kit`; DataTable defaults `searchable` to false when `toolbarExtra`
   holds a search. Extends Q14 (filed only for the Spend select) and README M4 (FilterBar sheet on phone).
@@ -121,13 +121,13 @@ Fixed once (kit or shared lib) rather than per page (ADR 0016).
 ### X-4. Empty, loading and error states are built per page (medium, S)
 - Kit DataTable shows its `emptyTitle` for both "no data" and "no match" (`_kit/core/DataTable.tsx:587-588`). Live: a
   search with no match on Content workspace says **"No hand-made tours yet. Use New tour when…"** while 3 tours exist
-  ([b3-16](../shots/cis-admin/b3-16-content-workspace-empty-search-1440-light.webp)). Do: DataTable gets
+  (b3-16 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-16-content-workspace-empty-search-1440-light.webp`)). Do: DataTable gets
   `noMatchTitle` (default "No rows match these filters" + "Clear filters"), once in the kit.
 - Review Queue's empty state is a green check icon with no text (`review/page.tsx:660-664`).
-- Tour editor: while loading the page body is a bare "…" ([b3-21](../shots/cis-admin/b3-21-tour-editor-loading-1440-light.webp),
+- Tour editor: while loading the page body is a bare "…" (b3-21 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-21-tour-editor-loading-1440-light.webp`),
   `content-workspace/_parts/TourWorkspaceEditor.tsx:72`), and a load error is a red `<p>` with no Retry (`:70`).
   Master Content and Rewrite replace the whole page with a centred spinner (`LoadingScreen`,
-  [b3-11](../shots/cis-admin/b3-11-master-content-loading-1440-light.webp); `master-content/page.tsx:1176-1179`,
+  b3-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-11-master-content-loading-1440-light.webp`); `master-content/page.tsx:1176-1179`,
   `s1-rewrite/page.tsx:663-666`) instead of a header + table skeleton.
 - Upload has its own fixed-position `Toast` (`upload/page.tsx:319-333`, no `role`, no close), so the kit Toast fix
   [AA-1199 Q7] will not reach it. Atom delete is optimistic and ignores the response: the card disappears even when
@@ -137,10 +137,10 @@ Fixed once (kit or shared lib) rather than per page (ADR 0016).
 
 ### X-5. Who did it: raw principals and a missing read-only gate (medium, S; extends batch 2 X-1 and X-5)
 - Tour editor, Customer wording: **"Locked by admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9, 1 Dec 2026, 06:57"**
-  ([b3-20](../shots/cis-admin/b3-20-tour-editor-wording-1440-light.webp); `app/admin/_components/TourDraftEditor.tsx:113`
+  (b3-20 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-20-tour-editor-wording-1440-light.webp`); `app/admin/_components/TourDraftEditor.tsx:113`
   prints `lock.by` as is). Same `ActorLabel` fix as batch 2 X-5.
 - Master Content description prints the internal tenant id: "aa_internal tenant · 00000000…"
-  (`master-content/messages.ts:99`, [b3-09](../shots/cis-admin/b3-09-master-content-1440-light.webp)).
+  (`master-content/messages.ts:99`, b3-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-09-master-content-1440-light.webp`)).
 - The read-only E2E admin sees New tour, Create tour, Trash on every Upload row, Run rewrite, Approve / Reject /
   Regenerate, Set inactive / Retire / Trash, Unlock and Save draft (shots b3-01, b3-03, b3-05, b3-09, b3-17, b3-20).
   Gates are role-only (`can(role, …)`: `content-workspace/page.tsx:73`, `review/page.tsx:137-138`,
@@ -176,8 +176,8 @@ pipeline pages that predate the kit (Upload 1,643 lines, Master Content 1,545, A
 
 ### U. `/admin/upload` — Upload (S0) (score 2.4)
 
-Shots: [b3-01 1440](../shots/cis-admin/b3-01-upload-1440-light.webp),
-[b3-02 390](../shots/cis-admin/b3-02-upload-390-light.webp). axe: 21 serious / 4 critical at 1440 (table above).
+Shots: b3-01 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-01-upload-1440-light.webp`),
+b3-02 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-02-upload-390-light.webp`). axe: 21 serious / 4 critical at 1440 (table above).
 
 Top issues (new):
 1. **Hard-coded file and batch limits** (X-2): 50 MB, 50 tours default, 1-500, in code and copy.
@@ -203,8 +203,8 @@ from Catalogue settings and are shown as one hint line.
 
 ### R. `/admin/s1-rewrite` — Rewrite (S1) (score 2.4)
 
-Shots: [b3-03 1440](../shots/cis-admin/b3-03-s1-rewrite-1440-light.webp),
-[b3-04 390](../shots/cis-admin/b3-04-s1-rewrite-390-light.webp). axe: 5 critical `select-name`.
+Shots: b3-03 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-03-s1-rewrite-1440-light.webp`),
+b3-04 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-04-s1-rewrite-390-light.webp`). axe: 5 critical `select-name`.
 
 Top issues (new):
 1. **A paid batch is driven by the browser tab.** The run is a client-side queue with 3 workers
@@ -214,9 +214,9 @@ Top issues (new):
 2. **"Select all (918)" then Run with no cost or cap.** The confirm modal names the count, SEO mode, model and brand
    but no estimated cost or time (`s1-rewrite/page.tsx:856-875`); nothing in the page caps the selection. The SEO
    mode select reads "Standard — DataForSEO keywords…", a paid data source, without a price either.
-3. **The run bar sits above the page title** ([b3-03](../shots/cis-admin/b3-03-s1-rewrite-1440-light.webp);
+3. **The run bar sits above the page title** (b3-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-03-s1-rewrite-1440-light.webp`);
    `PageFrameHeader` holds Brand / SEO mode / Model / Run at `:680-755`, `PageHeader` comes after at `:760`). On a
-   phone the first screen is the run settings and filters, no tour visible ([b3-04](../shots/cis-admin/b3-04-s1-rewrite-390-light.webp)).
+   phone the first screen is the run settings and filters, no tour visible (b3-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-04-s1-rewrite-390-light.webp`)).
 4. **Status pill repeats the Rewrites column**: "READY (REWRITTEN 1×)" wraps to three lines next to a "Rewrites 1"
    column (`s1-rewrite/messages.ts:26-27`) [pill length: AA-1199 Q11].
 5. **Kit button overridden**: Run rewrite re-colours the kit primary button and its disabled state by hand
@@ -231,25 +231,25 @@ tab can close; the live writing drawer stays as a "watch one tour" view.
 
 ### Q. `/admin/review` — Review Queue (score 2.8)
 
-Shots: [b3-05 1440](../shots/cis-admin/b3-05-review-1440-light.webp),
-[b3-06 dark](../shots/cis-admin/b3-06-review-1440-dark.webp), [b3-07 390](../shots/cis-admin/b3-07-review-390-light.webp),
-[b3-08 drawer](../shots/cis-admin/b3-08-review-drawer-1440-light.webp). axe: sidebar + gold count only; dark mode
+Shots: b3-05 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-05-review-1440-light.webp`),
+b3-06 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-06-review-1440-dark.webp`), b3-07 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-07-review-390-light.webp`),
+b3-08 drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-08-review-drawer-1440-light.webp`). axe: sidebar + gold count only; dark mode
 reads well (no new contrast node).
 
 Top issues (new):
 1. **Browser prompt for a reviewer name on load** (X-3) — on the viewer's landing page.
 2. **Rows are 125 px and carry four actions.** Each row: three reason chips + a "—" line, then Regenerate, an
-   icon-only dismiss button, Reject, Approve ([b3-05](../shots/cis-admin/b3-05-review-1440-light.webp)); 73 pending
+   icon-only dismiss button, Reject, Approve (b3-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-05-review-1440-light.webp`)); 73 pending
    means ~9,000 px of scrolling; the tour name is cut at ~180 px ("Rajasthan: Forts, Palace…") while the reasons column
    takes 300 px. Approve without opening the drawer skips the source check the drawer asks for (17/53 sentences
-   checked in the sample, [b3-08](../shots/cis-admin/b3-08-review-drawer-1440-light.webp)).
+   checked in the sample, b3-08 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-08-review-drawer-1440-light.webp`)).
 3. **Empty queue = an icon with no words** (X-4, `review/page.tsx:660-664`).
 4. **Same score, two colours**: "7.0" is bold green in row 1 and grey regular in row 4 of the same capture
-   ([b3-05](../shots/cis-admin/b3-05-review-1440-light.webp)); the legend explains reason colours but not score
+   (b3-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-05-review-1440-light.webp`)); the legend explains reason colours but not score
    colours.
 5. Drawer copy: "UNSURE 25%" chips on each sentence do not say unsure of what (the support model's confidence); the
    kit `AiNotice` line is good.
-6. Phone: 4 filter selects stack into 4 rows above the first card ([b3-07](../shots/cis-admin/b3-07-review-390-light.webp))
+6. Phone: 4 filter selects stack into 4 rows above the first card (b3-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-07-review-390-light.webp`))
    [README M4].
 
 Redesign idea: **a two-pane review inbox.** Left: a compact list (tour, country, score, one most-severe reason chip,
@@ -260,19 +260,19 @@ clear · last approved 2 h ago · Open Master Content".
 
 ### M. `/admin/master-content` — Master Content (score 2.5)
 
-Shots: [b3-09 1440](../shots/cis-admin/b3-09-master-content-1440-light.webp),
-[b3-10 390](../shots/cis-admin/b3-10-master-content-390-light.webp),
-[b3-11 loading](../shots/cis-admin/b3-11-master-content-loading-1440-light.webp). axe: 3 critical `select-name`.
+Shots: b3-09 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-09-master-content-1440-light.webp`),
+b3-10 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-10-master-content-390-light.webp`),
+b3-11 loading (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-11-master-content-loading-1440-light.webp`). axe: 3 critical `select-name`.
 
 Top issues (new):
 1. **Phone: no tour on the first screen and a tiny inner scroll pane.** The split frame fixes the header, four KPI
-   cards, tabs and the filter wall; the list scrolls inside what is left ([b3-10](../shots/cis-admin/b3-10-master-content-390-light.webp);
+   cards, tabs and the filter wall; the list scrolls inside what is left (b3-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-10-master-content-390-light.webp`);
    `PageFrame variant="split"` with `overflow: hidden`, `master-content/page.tsx:1190`, `:1257`).
 2. **Five row actions on three lines**: View, Versions, Set active/inactive, Retire, Trash (`master-content/page.tsx:900-935`);
    Set inactive is one click with no confirm (`:1131-1143`), Retire and Trash go through the DRY RUN dialog. Three
    export buttons (Export Audit CSV, CSV, XLSX) sit beside the filters.
 3. **The score chart says little**: 854 of 893 tours in "9-10" and Avg Quality 9.9, while the table rows show 7.0,
-   10.0 ([b3-09](../shots/cis-admin/b3-09-master-content-1440-light.webp)); the hand-built bar list
+   10.0 (b3-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-09-master-content-1440-light.webp`)); the hand-built bar list
    (`master-content/page.tsx:1227-1257`) sits inside the KPI grid as a fourth "tile". "Tours (filtered) 893 ↳ whole
    catalog" reads as a contradiction.
 4. **Internal id in the description** (X-5) and a whole-page spinner while loading (X-4).
@@ -287,15 +287,15 @@ there). Cost moves to a link "LLM spend for these tours → Spend".
 
 ### A. `/admin/atom-curation` — Atoms & routes (score 1.8)
 
-Shots: [b3-12 Atomize](../shots/cis-admin/b3-12-atom-curation-atomize-1440-light.webp),
-[b3-13 Score](../shots/cis-admin/b3-13-atom-curation-score-1440-light.webp),
-[b3-14 Route/Hub](../shots/cis-admin/b3-14-atom-curation-route-hub-1440-light.webp),
-[b3-15 390](../shots/cis-admin/b3-15-atom-curation-390-light.webp). axe: up to 109 serious (Route/Hub).
+Shots: b3-12 Atomize (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-12-atom-curation-atomize-1440-light.webp`),
+b3-13 Score (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-13-atom-curation-score-1440-light.webp`),
+b3-14 Route/Hub (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-14-atom-curation-route-hub-1440-light.webp`),
+b3-15 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-15-atom-curation-390-light.webp`). axe: up to 109 serious (Route/Hub).
 
 Top issues (new):
 1. **6,000-8,400 words per section on first load** (Atomize 7,072, Route/Hub 8,373; 401 text nodes under 12 px on
    Atomize). The Atomize view lists 893 tours and atom cards side by side with every chip in caps; Score/Route tables
-   wrap the tour name over five lines ([b3-13](../shots/cis-admin/b3-13-atom-curation-score-1440-light.webp)).
+   wrap the tour name over five lines (b3-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-13-atom-curation-score-1440-light.webp`)).
 2. **Navigation inside navigation, not in the URL.** A second left nav (01 Atomize … 04 Route/Hub) sits beside the
    global sidebar; switching sets state only (`atom-curation/page.tsx:1122-1126`), so `?section=` works on entry but
    reload/Back/sharing loses the section. Header "Market" and a table "Market" filter coexist on Score and Route/Hub.
@@ -303,8 +303,8 @@ Top issues (new):
    `useFormat`), then "Total atoms 26046" again in the Atomize section; route scores elsewhere are "14,232.2".
    Header tiles are hand-built (`:1198-1215`) instead of kit `KpiTile`.
 4. **Stale and internal copy** (X-6): "02–05", "see ADR-0003", "Platform-wide monitoring — Atomize is the only section
-   AA acts on…"; clipped placeholders "Min total rai", "Search Route nam" ([b3-13](../shots/cis-admin/b3-13-atom-curation-score-1440-light.webp),
-   [b3-14](../shots/cis-admin/b3-14-atom-curation-route-hub-1440-light.webp)).
+   AA acts on…"; clipped placeholders "Min total rai", "Search Route nam" (b3-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-13-atom-curation-score-1440-light.webp`),
+   b3-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-14-atom-curation-route-hub-1440-light.webp`)).
 5. **Delete without feedback** (X-4): optimistic, response ignored (`atom-curation/page.tsx:286-293`); its own pager
    (`PageFooter`, `:1068-1083`) beside the DataTable pager on the other sections; hard-coded markets (X-2).
 6. Gold links in every Score/Route row: 50-100 contrast failures per view **[AA-1199 Q3]**.
@@ -318,7 +318,7 @@ filter bar (tour, market) and a formula explainer in a `GuidePanel`. The six hea
 
 ### W. `/admin/content-workspace` — Hand-made tours list (score 3.7)
 
-Shot: [b3-16 empty search](../shots/cis-admin/b3-16-content-workspace-empty-search-1440-light.webp); first pass shot 08.
+Shot: b3-16 empty search (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-16-content-workspace-empty-search-1440-light.webp`); first pass shot 08.
 axe: sidebar only.
 
 Top issues (new; the first pass covered the sentence pill):
@@ -337,12 +337,12 @@ server paging, a "no match" state, and turn "Supplier links" into a Catalogue it
 
 ### N. `/admin/content-workspace/new` — New hand-made tour (score 3.3)
 
-Shots: [b3-17 1440](../shots/cis-admin/b3-17-content-workspace-new-1440-light.webp),
-[b3-18 390](../shots/cis-admin/b3-18-content-workspace-new-390-light.webp). axe: sidebar only; 0 at 390.
+Shots: b3-17 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-17-content-workspace-new-1440-light.webp`),
+b3-18 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-18-content-workspace-new-390-light.webp`). axe: sidebar only; 0 at 390.
 
 Top issues (new):
 1. **Range field split across rows**: "Group size from" sits in the third column and "to" wraps alone to the next row
-   ([b3-17](../shots/cis-admin/b3-17-content-workspace-new-1440-light.webp); auto-fit grid
+   (b3-17 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-17-content-workspace-new-1440-light.webp`); auto-fit grid
    `content-workspace/_parts/FactsForm.tsx:143`, fields at `:173-177`). Do: one kit `RangeField` (from–to in one
    control group with one label).
 2. **Supplier = two controls**: a search box above a native select that lists every supplier (up to 200 in
@@ -359,16 +359,16 @@ editor's job (autosave already exists there). This removes the long disabled for
 
 ### E. `/admin/content-workspace/[tourId]` — Tour editor (score 2.9)
 
-Shots: [b3-19 Facts](../shots/cis-admin/b3-19-tour-editor-facts-1440-light.webp),
-[b3-20 Customer wording](../shots/cis-admin/b3-20-tour-editor-wording-1440-light.webp),
-[b3-21 loading](../shots/cis-admin/b3-21-tour-editor-loading-1440-light.webp),
-[b3-22 390](../shots/cis-admin/b3-22-tour-editor-390-light.webp). axe: sidebar only; 0 at 390.
+Shots: b3-19 Facts (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-19-tour-editor-facts-1440-light.webp`),
+b3-20 Customer wording (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-20-tour-editor-wording-1440-light.webp`),
+b3-21 loading (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-21-tour-editor-loading-1440-light.webp`),
+b3-22 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-22-tour-editor-390-light.webp`). axe: sidebar only; 0 at 390.
 
 Top issues (new):
 1. **A Deleted tour reads as ready to publish.** Header pill "DELETED", Facts disabled, yet the side panel says
    "100% complete · Everything needed is there. Publish from the Customer wording tab", and Customer wording keeps
-   editable fields, Save draft and Unlock ([b3-19](../shots/cis-admin/b3-19-tour-editor-facts-1440-light.webp),
-   [b3-20](../shots/cis-admin/b3-20-tour-editor-wording-1440-light.webp)). Facts use `view.editable`
+   editable fields, Save draft and Unlock (b3-19 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-19-tour-editor-facts-1440-light.webp`),
+   b3-20 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-20-tour-editor-wording-1440-light.webp`)). Facts use `view.editable`
    (`TourWorkspaceEditor.tsx:145`), the draft editor only the role (`TourDraftEditor.tsx:264`). Do: one
    `editable` from the tour state for every tab, and a "This tour is deleted · Restore" banner instead of the checklist.
 2. **"Locked by admin:<uuid>"** (X-5) and **Unlock reason in `prompt()`** (X-3).
@@ -377,7 +377,7 @@ Top issues (new):
    the field.
 4. **Wayfinding**: tab not in the URL (`useState("facts")`, `TourWorkspaceEditor.tsx:276`), breadcrumb shows
    "Content workspace" without the tour, top bar shows "AA Catalogue / Content workspace" [README M5]; the 75-char
-   title wraps to 4 lines on a phone ([b3-22](../shots/cis-admin/b3-22-tour-editor-390-light.webp)).
+   title wraps to 4 lines on a phone (b3-22 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-22-tour-editor-390-light.webp`)).
 5. Field labels in caps with character counts ("SEO META 144/170") are good guidance; the limits come from the API
    (`lib/contentWorkspace.ts:60`), as the rule asks.
 
@@ -388,8 +388,8 @@ change reaches", preview link. Read-only and deleted states use one banner and d
 
 ### S. `/admin/content-workspace/supplier-links` — Supplier links (score 2.9)
 
-Shots: [b3-23 1440](../shots/cis-admin/b3-23-supplier-links-1440-light.webp),
-[b3-24 390](../shots/cis-admin/b3-24-supplier-links-390-light.webp). axe: sidebar only; 0 at 390.
+Shots: b3-23 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-23-supplier-links-1440-light.webp`),
+b3-24 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-24-supplier-links-390-light.webp`). axe: sidebar only; 0 at 390.
 
 Top issues (new):
 1. **Hidden page for a 917-tour job.** Not in the sidebar (link from the hand-made list only,
@@ -397,7 +397,7 @@ Top issues (new):
    Content workspace" with no leaf.
 2. **Two search boxes** (X-1) and a country select.
 3. **The key column is empty**: "Supplier text in the sheet" shows "—" on every visible row and every suggestion is
-   "None: choose one"; KPI "With a suggestion 0" ([b3-23](../shots/cis-admin/b3-23-supplier-links-1440-light.webp)).
+   "None: choose one"; KPI "With a suggestion 0" (b3-23 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b3-23-supplier-links-1440-light.webp`)).
    Either the source text is not read for these rows or the description ("whose supplier is only the text of the
    Excel sheet") is wrong; to verify with the data owner (read-only lane, not checked in the DB).
 4. Good: DRY RUN before "Apply suggestions", bulk cap from the API, kit `Modal` + `Field`, reason required.

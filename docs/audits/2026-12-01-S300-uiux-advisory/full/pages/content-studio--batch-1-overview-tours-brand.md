@@ -62,7 +62,7 @@ The inventory says Facts reads the role and shows viewers a read-only note (`Bra
 `account/trip-planner/page.tsx`, `_c/TourRetirementSettingsCard.tsx`, `_c/AccountAddOns.tsx`, by `grep -rl useStudioRole`).
 Line 383 is the note for an **older fact of a kind that is now Adventure Asia's** (`factReadOnly`, AA-1144 D7), shown
 to every role. A viewer sees "Add a fact" and the full form
-([b1-viewer-sim-facts-add](../shots/content-studio/b1-viewer-sim-facts-add-1440-light.webp)).
+(b1-viewer-sim-facts-add (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-facts-add-1440-light.webp`)).
 
 ## axe summary (by rule and impact)
 
@@ -82,7 +82,7 @@ No page in this batch adds an axe rule of its own. Checked by hand, not caught b
   no role. Fails [SC 2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html). New.
 - **The My Tours drawer has no heading** (0 `h1-h3` inside the dialog; sections are 10-11 px uppercase `div`s,
   `_c/CatalogDrawer.tsx:84,126`), and it has **two Close buttons** (kit Drawer header plus `_c/CatalogDrawer.tsx:218`),
-  both announced "Close" ([b1-my-tours-drawer](../shots/content-studio/b1-my-tours-drawer-1440-light.webp)). New.
+  both announced "Close" (b1-my-tours-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-drawer-1440-light.webp`)). New.
 - Row checkboxes in My Tours are 13 x 13 px at 1440 (kit `DataTable`); spacing keeps them inside
   [SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), but they are hard to hit on a
   touch laptop. **[AA-1201]** territory.
@@ -96,24 +96,24 @@ Batch 2 (B2-1) showed the pattern on Create and Publish. New places in this batc
 
 - **Brand**: a viewer can edit every field and press "SAVE AS NEW VERSION"; the refusal prints
   **`studio_role_forbidden`** in red beside the button
-  ([b1-viewer-sim-brand-save403](../shots/content-studio/b1-viewer-sim-brand-save403-1440-light.webp)), because the
+  (b1-viewer-sim-brand-save403 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-brand-save403-1440-light.webp`)), because the
   save takes `body.detail` first (`_c/BrandTab.tsx:255`). "Restore" in the version history is shown to viewers too
   (`_c/BrandTab.tsx:513`).
 - **Facts**: the refusal is a good sentence ("Your role can read facts but not change them. Ask the workspace owner.",
   `lib/studio/lib.messages.ts:174`, mapped by status in `lib/studio/facts.ts:216`), but only **after** the viewer has
   filled three fields and pressed Add
-  ([b1-viewer-sim-facts-add403](../shots/content-studio/b1-viewer-sim-facts-add403-1440-light.webp)). The role is known
+  (b1-viewer-sim-facts-add403 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-facts-add403-1440-light.webp`)). The role is known
   when the page opens.
 - **My Tours drawer**: viewers get editable highlight inputs, "Edit", "+ Add", the remove crosses and
-  "REQUEST REWRITE" ([b1-viewer-sim-my-tours-drawer-bottom](../shots/content-studio/b1-viewer-sim-my-tours-drawer-bottom-1440-light.webp));
+  "REQUEST REWRITE" (b1-viewer-sim-my-tours-drawer-bottom (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-my-tours-drawer-bottom-1440-light.webp`));
   `_c/CatalogDrawer.tsx` and `_c/CatalogTab.tsx` do not read the role.
 - **Dashboard, as editor**: "Upgrade" on the membership card (`_c/DashboardTab.tsx:129-131`, a plan change is an
   account write the editor cannot make, `tenant_role.py:48`) and the Get started step "Connect WordPress → Connect"
   (`_c/GettingStarted.tsx:50`), which ends in the connect form the editor cannot submit (batch 2 page 6)
-  ([b1-editor-dashboard](../shots/content-studio/b1-editor-dashboard-1440-light.webp)).
+  (b1-editor-dashboard (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-editor-dashboard-1440-light.webp`)).
 - Do: the two-layer fix of B2-1 (one `plainError` mapping for `studio_role_forbidden` / `view_as_read_only`, and a
   kit `RoleGate` in the CIS canonical kit). Facts is the model for the message; AA prices
-  ([b1-viewer-sim-aa-prices](../shots/content-studio/b1-viewer-sim-aa-prices-1440-light.webp)) is the model for the
+  (b1-viewer-sim-aa-prices (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-aa-prices-1440-light.webp`)) is the model for the
   gate. For editors, Get started should end the WordPress step with "Ask the owner to connect WordPress" instead of a
   link. Not filed.
 
@@ -123,7 +123,7 @@ Batch 2 (B2-1) showed the pattern on Create and Publish. New places in this batc
   `rewriteM.mutate`, `_c/CatalogDrawer.tsx:283-284`): no confirm, no "uses 1 of your 200 rewrites", and it discards
   unsaved edits in the open drawer (`setDirty(false)` on success, `_c/CatalogTab.tsx:150-155`).
 - The Marketplace drawer does show the meter beside its rewrite button ("200 rewrites left this period",
-  [b1-viewer-sim-marketplace-drawer](../shots/content-studio/b1-viewer-sim-marketplace-drawer-1440-light.webp)), so the
+  b1-viewer-sim-marketplace-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-marketplace-drawer-1440-light.webp`)), so the
   same paid action reads differently on two pages.
 - Do: one kit-level confirm for metered actions (title, what changes, "Uses 1 of 200 rewrites this month", primary
   "Rewrite again"), used by both drawers and the bulk rewrite. Not filed.
@@ -131,15 +131,15 @@ Batch 2 (B2-1) showed the pattern on Create and Publish. New places in this batc
 ### B1-3. One set of tours, three views, three price formats (medium, M)
 
 - The agency's picked tours appear in **Marketplace › In my catalog** (cards: price, version badge, status;
-  [b1-tours-mine-view](../shots/content-studio/b1-tours-mine-view-1440-light.webp)), **My Tours** (table: name,
-  country, status; [b1-my-tours](../shots/content-studio/b1-my-tours-1440-light.webp)) and, for prices, **AA prices**
+  b1-tours-mine-view (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-tours-mine-view-1440-light.webp`)), **My Tours** (table: name,
+  country, status; b1-my-tours (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-1440-light.webp`)) and, for prices, **AA prices**
   (rows per group size). A card in the first opens the second filtered to one row
-  ([b1-my-tours-deep-link](../shots/content-studio/b1-my-tours-deep-link-1440-light.webp);
+  (b1-my-tours-deep-link (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-deep-link-1440-light.webp`);
   `marketplace/MyCatalog.tsx:83`), where the person must press "Open" again.
 - The same tour is priced two ways for the same agency: Marketplace card "From **$370** per person · Suggested retail
   (RRP) for 2 travellers, not your agency's price"
-  ([b1-reh-tours-mine-view](../shots/content-studio/b1-reh-tours-mine-view-1440-light.webp)); AA prices "**292.21 USD**"
-  per person and "370.00 USD" RRP ([b1-aa-prices](../shots/content-studio/b1-aa-prices-1440-light-full.webp)). USD only
+  (b1-reh-tours-mine-view (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-reh-tours-mine-view-1440-light.webp`)); AA prices "**292.21 USD**"
+  per person and "370.00 USD" RRP (b1-aa-prices (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-aa-prices-1440-light-full.webp`)). USD only
   holds, but the format differs (`$370` vs `292.21 USD`) and the card does not link to the agency price it mentions.
 - 8 of 9 (Atlas & Hearth) and 4 of 5 (rehearsal) picked tours read "Price on request"; the AA prices page says "Priced
   tours: 3 of 844". Dev data, but nothing tells the agency which of **its** tours have an agency price.
@@ -155,7 +155,7 @@ Batch 2 (B2-1) showed the pattern on Create and Publish. New places in this batc
   link banner is hand-styled (`:282-306`) instead of a kit `Notice`.
 - Uppercase: "SAVE AS NEW VERSION", "REQUEST REWRITE", "ADD FACT", "UPDATED BY ADVENTURE ASIA", "READY" **[AA-1199
   Q11]**; 123 uppercase text nodes on AA prices at 390 (the card labels of every row,
-  [b1-aa-prices-390-cards](../shots/content-studio/b1-aa-prices-390-light-cards.webp)).
+  b1-aa-prices-390-cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-aa-prices-390-light-cards.webp`)).
 - Do: Brand to `PageHeader` + kit `Section`s, Facts to kit `Field`/`Select`/`DateField`, the drawer sections to kit
   `Section` with `h3` titles. Mechanical, one PR per page **[AA-1201]** for the size tokens.
 
@@ -198,8 +198,8 @@ view, or on My Tours once page 3's idea lands.
 
 ### 2. `/portal/dashboard` — Studio home (covered by the first pass; score 2.8)
 
-Shots: owner [b1-dashboard](../shots/content-studio/b1-dashboard-1440-light.webp), editor
-[b1-editor-dashboard](../shots/content-studio/b1-editor-dashboard-1440-light.webp). axe: sidebar only. Not repeated:
+Shots: owner b1-dashboard (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-dashboard-1440-light.webp`), editor
+b1-editor-dashboard (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-editor-dashboard-1440-light.webp`). axe: sidebar only. Not repeated:
 "API Calls / RPM" copy **[AA-1200 Q10]**, shell split (first pass L2).
 
 Top issues (new):
@@ -209,7 +209,7 @@ Top issues (new):
    (pieces ready to review, tours being written) is only in "Recent activity" at the bottom right.
 3. **Recent activity is a version log, not news** (medium, S): five rows for one tour (v9 Edited, v8 Rejected, v7
    Rejected, v6 Edited, v5 Rejected) with a red cross and "REJECTED" but no reason and no link to the version
-   ([b1-dashboard](../shots/content-studio/b1-dashboard-1440-light.webp); state mapping `_c/workStatus.tsx:105-120`,
+   (b1-dashboard (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-dashboard-1440-light.webp`); state mapping `_c/workStatus.tsx:105-120`,
    row `_c/DashboardTab.tsx:224`).
 
 Redesign idea: **a work-first home.** Row 1 "Needs you now" (README M2 `NeedsYouNow`: pieces ready to review, tours
@@ -220,9 +220,9 @@ versions rejected, latest edited 19 Nov") and each row opens the version.
 
 ### 3. `/portal/tours?view=mine` — Marketplace, In my catalog (NEW view, score 2.9)
 
-Shots: [b1-tours-mine-view](../shots/content-studio/b1-tours-mine-view-1440-light.webp),
-[390](../shots/content-studio/b1-tours-mine-view-390-light-full.webp), rehearsal owner
-[b1-reh-tours-mine-view](../shots/content-studio/b1-reh-tours-mine-view-1440-light.webp). axe: sidebar only.
+Shots: b1-tours-mine-view (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-tours-mine-view-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-tours-mine-view-390-light-full.webp`), rehearsal owner
+b1-reh-tours-mine-view (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-reh-tours-mine-view-1440-light.webp`). axe: sidebar only.
 Network idle 2.8-3.1 s. States in code: skeleton, `ErrorState` with retry, `EmptyState` with "Browse tours"
 (`marketplace/MyCatalog.tsx:51-61`).
 
@@ -243,14 +243,14 @@ Create pages.
 
 ### 4. `/portal/tours/mine` — My Tours (NEW, score 2.6)
 
-Shots: [b1-my-tours](../shots/content-studio/b1-my-tours-1440-light.webp),
-[dark](../shots/content-studio/b1-my-tours-1440-dark.webp),
-[390](../shots/content-studio/b1-my-tours-390-light-full.webp), editor
-[b1-editor-my-tours](../shots/content-studio/b1-editor-my-tours-1440-light.webp), drawer
-[1440](../shots/content-studio/b1-my-tours-drawer-1440-light.webp) and
-[390](../shots/content-studio/b1-my-tours-drawer-390-light.webp), drawer footer as viewer
-[b1-viewer-sim-my-tours-drawer-bottom](../shots/content-studio/b1-viewer-sim-my-tours-drawer-bottom-1440-light.webp),
-deep link [b1-my-tours-deep-link](../shots/content-studio/b1-my-tours-deep-link-1440-light.webp). axe: sidebar only;
+Shots: b1-my-tours (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-1440-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-390-light-full.webp`), editor
+b1-editor-my-tours (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-editor-my-tours-1440-light.webp`), drawer
+1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-drawer-1440-light.webp`) and
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-drawer-390-light.webp`), drawer footer as viewer
+b1-viewer-sim-my-tours-drawer-bottom (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-my-tours-drawer-bottom-1440-light.webp`),
+deep link b1-my-tours-deep-link (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-my-tours-deep-link-1440-light.webp`). axe: sidebar only;
 drawer defects in the axe section. Network idle 2.5-3.4 s.
 
 Top issues (new):
@@ -276,17 +276,17 @@ directly (deep links too). The drawer: title + language name ("English (US)"), t
 
 ### 5. `/portal/aa-prices` — AA prices (covered by the first pass; score 3.0)
 
-Shots: [b1-aa-prices](../shots/content-studio/b1-aa-prices-1440-light-full.webp),
-[390 top](../shots/content-studio/b1-aa-prices-390-light-top.webp),
-[390 cards](../shots/content-studio/b1-aa-prices-390-light-cards.webp), viewer
-[b1-viewer-sim-aa-prices](../shots/content-studio/b1-viewer-sim-aa-prices-1440-light.webp). axe: sidebar only. Same
+Shots: b1-aa-prices (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-aa-prices-1440-light-full.webp`),
+390 top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-aa-prices-390-light-top.webp`),
+390 cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-aa-prices-390-light-cards.webp`), viewer
+b1-viewer-sim-aa-prices (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-aa-prices-1440-light.webp`). axe: sidebar only. Same
 17 rows for owner, editor and rehearsal owner. Role gate works (viewer told to ask the owner). Not repeated: Tour
 column width (S299 F2, fixed), hidden Season / discount columns (S299 O4).
 
 Top issues (new):
 1. **One row per group size repeats the tour** (medium, M): 17 rows for 3 tours; "Tropical Jewels: Bohol, Dumaguete
    and Siquijor — 6 Days" six times in a row with the same dates. At 390 each row is a 7-field card, so the same tour
-   fills six screens ([390 cards](../shots/content-studio/b1-aa-prices-390-light-cards.webp)). Table from the CRM
+   fills six screens (390 cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-aa-prices-390-light-cards.webp`)). Table from the CRM
    (`components/aaTariff/AaTariffView.tsx`, imported at `aa-prices/page.tsx:16`).
 2. **Values that read as data errors** (low, S): Infant "0.00 USD" (free, or not offered?), Child equal to adult;
    "Priced tours: 3 of 844" counts the whole catalog, not the agency's tours (B1-3).
@@ -300,11 +300,11 @@ picked tours) and link each tour to its My Tours row.
 
 ### 6. `/portal/brand` — Brand Identity (covered by the first pass; score 2.4)
 
-Shots: [b1-brand](../shots/content-studio/b1-brand-1440-light-full.webp),
-[390](../shots/content-studio/b1-brand-390-light-top.webp), history
-[b1-brand-history](../shots/content-studio/b1-brand-history-1440-light.webp), dark
-[b1-reh-brand](../shots/content-studio/b1-reh-brand-1440-dark.webp), viewer refusal
-[b1-viewer-sim-brand-save403](../shots/content-studio/b1-viewer-sim-brand-save403-1440-light.webp). axe: sidebar only;
+Shots: b1-brand (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-brand-1440-light-full.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-brand-390-light-top.webp`), history
+b1-brand-history (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-brand-history-1440-light.webp`), dark
+b1-reh-brand (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-reh-brand-1440-dark.webp`), viewer refusal
+b1-viewer-sim-brand-save403 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-brand-save403-1440-light.webp`). axe: sidebar only;
 no `h1`, upload not keyboard reachable (axe section).
 
 Top issues (new):
@@ -326,13 +326,13 @@ Discard · Save as version 6". Viewers get the same page read-only with a banner
 
 ### 7. `/portal/facts` — Brand › Facts (NEW, score 2.8)
 
-Shots: [b1-facts](../shots/content-studio/b1-facts-1440-light.webp),
-[dark](../shots/content-studio/b1-facts-1440-dark.webp),
-[390](../shots/content-studio/b1-facts-390-light-full.webp), add form
-[1440](../shots/content-studio/b1-facts-add-1440-light.webp) and
-[390](../shots/content-studio/b1-facts-add-390-light.webp), viewer
-[form](../shots/content-studio/b1-viewer-sim-facts-add-1440-light.webp) and
-[refusal](../shots/content-studio/b1-viewer-sim-facts-add403-1440-light.webp). axe: sidebar only. Headings correct
+Shots: b1-facts (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-facts-1440-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-facts-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-facts-390-light-full.webp`), add form
+1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-facts-add-1440-light.webp`) and
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-facts-add-390-light.webp`), viewer
+form (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-facts-add-1440-light.webp`) and
+refusal (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-viewer-sim-facts-add403-1440-light.webp`). axe: sidebar only. Headings correct
 (`h1` Facts, `h2` Your facts, `h2` Adventure Asia facts); labels tied to inputs (`htmlFor`, `_c/BrandFacts.tsx:44`).
 All three tenants: 0 own facts, 1 Adventure Asia fact ("Laos visa", kind Other), so "Use my own" could not be seen
 (it only appears on booking-terms facts, `_c/BrandFacts.tsx:127-128`).
@@ -349,7 +349,7 @@ Top issues (new):
    fact. Dates are native `type="date"` fields showing `mm/dd/yyyy` (`_c/BrandFacts.tsx:243,249`), a new instance of
    README **Q12** in the studio.
 4. **Long explanation before the action** (low, S): a 4-line subtitle at 1440 and 8 lines at 390 before "Add a fact"
-   ([390](../shots/content-studio/b1-facts-390-light-full.webp)); two "Columns" buttons and a pager for one row
+   (390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b1-facts-390-light-full.webp`)); two "Columns" buttons and a pager for one row
    (**Q13**); "Edit with unsaved changes" closes through `window.confirm` (`_c/BrandFacts.tsx:347`, README **M11**);
    the cap of 200 is hard-coded (B1-5).
 

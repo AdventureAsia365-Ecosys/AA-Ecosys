@@ -43,7 +43,7 @@ Agent: Claude Code (read-only advisory lane). Nothing was pushed, merged, deploy
   spacing tokens, lint, axe and Web Vitals in CI (M1, M15). Items in the README but not filed carry their README
   number (Q12, M3, M11, L4, first pass #12).
 - **Caveat:** Japanese text in a place card ("六本木ヒルズ") renders as empty boxes in the capture
-  ([b4-place-cards-1440-light](../shots/cis-admin/b4-place-cards-1440-light.webp)). The headless Chromium on this WSL
+  (b4-place-cards-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-place-cards-1440-light.webp`)). The headless Chromium on this WSL
   host has no CJK font, so this is not claimed as a product defect; check once on a staff laptop (Poppins has no CJK
   glyphs, so the system fallback decides).
 
@@ -76,25 +76,25 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 - Place cards: the status badge reads "AUTO_CHECKED" because the English catalog maps the code to itself
   (`admin/places/cards/messages.ts:14` `auto_checked: "auto_checked"`); every fact ends in its kind code
   "(what_it_is)", "(setting)", "(history)" (`admin/places/cards/page.tsx:182`; 41 "what_it_is" on one page,
-  [b4-place-cards](../shots/cis-admin/b4-place-cards-1440-light.webp)).
+  b4-place-cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-place-cards-1440-light.webp`)).
 - Places › Content validity: reason badges "LINEAR_WITHOUT_SHAPE", "POSSIBLE_DUPLICATE" (`admin/places/page.tsx:167`
   renders `row.original.reason`), the Detail column prints matcher internals "other/both_bare/shared_object",
   "contain_extra/bare_natural/cap:name:contain_extra/cap:geocode_fallback", the reason filter lists 12 snake-case
   codes, the gate tile lists "near_duplicate, linear_feature, area_feature, linear_without_shape" and a KPI hint reads
-  "geo.tour_build" (`page.tsx:219`) ([b4-places-validity](../shots/cis-admin/b4-places-validity-1440-light.webp)).
+  "geo.tour_build" (`page.tsx:219`) (b4-places-validity (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-places-validity-1440-light.webp`)).
   A fix preview prints `JSON.stringify(before) → JSON.stringify(after)` (`page.tsx:279`).
 - Places › Merges: "DRY_RUN" mode badges, country slugs in lower case ("bangladesh", "hong kong"), one mono line of
-  counters per country ([b4-places-merges](../shots/cis-admin/b4-places-merges-1440-light.webp)).
+  counters per country (b4-places-merges (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-places-merges-1440-light.webp`)).
 - Supply copy detail: "Booking id a6174251-…" in the subtitle, the Booking facts as `country_code`,
   `destination_id` (a UUID), `max_group_size`, `working_title`, and the change view is a raw unified diff
-  "--- (none) +++ v1 @@ -0,0 +1,6 @@" ([b4-supply-detail](../shots/cis-admin/b4-supply-detail-1440-light.webp);
+  "--- (none) +++ v1 @@ -0,0 +1,6 @@" (b4-supply-detail (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-supply-detail-1440-light.webp`);
   `admin/supply-content/SupplyContentDetail.tsx:383`, `:428`).
 - Catalogue settings: pipeline flow chips "llm_judge", "flag_fix", "brand_audit", a SQL expression
   "lower(trim(src_name)) + lower(trim(provider))", "per-tour country from raw_tours"
-  ([b4-settings-pipeline](../shots/cis-admin/b4-settings-pipeline-1440-light.webp),
-  [b4-settings-seo](../shots/cis-admin/b4-settings-seo-1440-light.webp)).
+  (b4-settings-pipeline (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-settings-pipeline-1440-light.webp`),
+  b4-settings-seo (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-settings-seo-1440-light.webp`)).
 - SEO Research: job kinds "segment_research" (9 times), "tour_paa_backfill", "Next decision: enqueue (refresh)"
-  ([b4-seo-research](../shots/cis-admin/b4-seo-research-1440-light.webp)).
+  (b4-seo-research (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-seo-research-1440-light.webp`)).
 - Do: one kit label map for enums (`labelOf(domain, code)`, English and Vietnamese, unknown code shown in mono as a
   fallback) and a `check-kit-copy.mjs` rule that a catalog value may not equal its key in snake case. Codes stay
   available behind a "Show keys" toggle or a tooltip for engineers.
@@ -102,7 +102,7 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 ### X-2. Tours are picked by pasting a UUID (high, M)
 - Place cards: "Build cards for tour" needs a `tour_id (uuid)` typed into a free input and is disabled until it
   matches `/^[0-9a-f-]{36}$/` (`admin/places/cards/page.tsx:213-214`,
-  [b4-place-cards-390](../shots/cis-admin/b4-place-cards-390-light.webp)).
+  b4-place-cards-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-place-cards-390-light.webp`)).
 - AA content: "Tours (optional)" is a mono textarea, hint "One CIS tour id per line"
   (`admin/aa-content/AaContentEditor.tsx:345-351`, `messages.ts:80`).
 - The kit has no picker (`_kit/core/` holds no combobox; `grep -i combobox|picker` 0 hits). Staff read tour names
@@ -138,9 +138,9 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 ### X-5. Three names for one page; crumbs from an old IA (medium, S; first pass #12)
 - Sidebar and Topbar "Supply copy" (`lib/adminIa.ts:100`), h1 "Supply content", in-page crumb "CIS Content /
   Assets / Supply content" (`admin/supply-content/messages.ts:10-12`)
-  ([b4-supply-content](../shots/cis-admin/b4-supply-content-1440-light.webp)). AA content: sidebar "AA content",
+  (b4-supply-content (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-supply-content-1440-light.webp`)). AA content: sidebar "AA content",
   h1 "AA content (CRM)", crumb "CIS Content / Assets". Facts and Reference prices also print a second crumb row
-  under the Topbar ([b4-reference-prices](../shots/cis-admin/b4-reference-prices-1440-light.webp)). "CIS Content" and
+  under the Topbar (b4-reference-prices (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-reference-prices-1440-light.webp`)). "CIS Content" and
   "Assets" are not nav groups (the group is "AA Catalogue").
 - Do: the README crumb rule (one crumb from `adminIa`, h1 = nav label); a unit test that each page's h1 key equals
   its `adminIa` label.
@@ -151,7 +151,7 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
   Facts and AA content drawers (`facts/FactsConsole.tsx:310`, `aa-content/AaContentEditor.tsx:142`). The first is the
   apply step of a write that changes place data; it should name the count and the country in a kit `ConfirmModal`.
 - Native date inputs in the Facts drawer ("mm/dd/yyyy", `FactsConsole.tsx:230,236`,
-  [b4-facts-drawer](../shots/cis-admin/b4-facts-drawer-1440-light.webp)) **[README Q12]**.
+  b4-facts-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-facts-drawer-1440-light.webp`)) **[README Q12]**.
 - Empty `<th>` for the actions column (`places/cards/page.tsx:186`, SEO tables) gives axe `empty-table-header`: the
   kit DataTable should render a visually hidden "Actions" for a column with an empty header.
 - Local copies of kit parts: `Bar` (places, photos), `Stat` (`seo-intelligence/page.tsx:101-115`, 10 px uppercase
@@ -160,7 +160,7 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 
 ### X-7. Issue ids, session codes and a person's name in Dev data on screen (low, S; extends [AA-1200] and S283 D1)
 - Facts: the only fact's source reads "AA-admin (Nghiep), … written for AA-529 live-verify"
-  ([b4-facts-drawer](../shots/cis-admin/b4-facts-drawer-1440-light.webp)); AA content history shows the author
+  (b4-facts-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-facts-drawer-1440-light.webp`)); AA content history shows the author
   "seed:AA-977"; Supply copy lists "SYNTHETIC S289 AA-1153 …", "S252 AA-682 …", "S251 AA-835 …"; the SEO Gaps tab
   shows "AA-1181" (the synthetic tour, README Q2).
 - Do: the AA-1200 check should also run over Dev seed and E2E fixture names (and `created_by` values such as
@@ -189,16 +189,16 @@ Batch mean **2.95** (first-pass CIS average 3.2).
 
 ### PL. `/admin/places` — Places (score 2.6)
 
-Shots: [b4-places-coverage-1440-light](../shots/cis-admin/b4-places-coverage-1440-light.webp),
-[b4-places-validity-1440-light](../shots/cis-admin/b4-places-validity-1440-light.webp),
-[b4-places-merges-1440-light](../shots/cis-admin/b4-places-merges-1440-light.webp). axe: sidebar only. 390: no
+Shots: b4-places-coverage-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-places-coverage-1440-light.webp`),
+b4-places-validity-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-places-validity-1440-light.webp`),
+b4-places-merges-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-places-merges-1440-light.webp`). axe: sidebar only. 390: no
 overflow, 4,140 px long. 1,149 ms DOMContentLoaded, 7.1 s network idle (coverage).
 
 Top issues (new):
 1. **Four tools in one page, none deep-linkable** (medium, M): Coverage (a report), Content validity (a work queue
    with fixes), Lines (geometry exceptions) and Merges (a paid automatic job with allow-list and undo) share one
    `useState` tab (X-4). Merges alone is 3,229 px of per-country mono lines whose "Add (dry run)" button jumps between
-   the left and right edge depending on the line length ([b4-places-merges](../shots/cis-admin/b4-places-merges-1440-light.webp)).
+   the left and right edge depending on the line length (b4-places-merges (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-places-merges-1440-light.webp`)).
 2. **The validity queue speaks the matcher's language** (high, S): X-1. A content lead cannot tell what
    "other/both_bare/shared_object" asks them to do; "Preview fix for this tour" appears only on three reason codes and
    sits inside the Detail cell (`page.tsx:173-180`).
@@ -218,8 +218,8 @@ Places (`/admin/places/lines`, `/admin/places/merges`) with their own sidebar su
 
 ### PC. `/admin/places/cards` — Place cards (score 2.5)
 
-Shots: [b4-place-cards-1440-light](../shots/cis-admin/b4-place-cards-1440-light.webp),
-[b4-place-cards-390-light](../shots/cis-admin/b4-place-cards-390-light.webp). axe: sidebar + `empty-table-header`.
+Shots: b4-place-cards-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-place-cards-1440-light.webp`),
+b4-place-cards-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-place-cards-390-light.webp`). axe: sidebar + `empty-table-header`.
 One page of 50 cards is about 7,000 px at 1440 and over 7,000 px at 390.
 
 Top issues (new):
@@ -231,7 +231,7 @@ Top issues (new):
    (`page.tsx:215`), which touch and keyboard users never see.
 4. **Facts are a wall** (medium, S): the "Checked facts" cell prints every fact (up to 6 lines each) at 12 px; on
    the phone card the cell is right-aligned, so bullets read ragged-left
-   ([b4-place-cards-390](../shots/cis-admin/b4-place-cards-390-light.webp)).
+   (b4-place-cards-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-place-cards-390-light.webp`)).
 5. Duplicates hide behind "Find duplicate cards" with no count until opened, and load with a bare "Loading…"
    (`page.tsx:126-132`).
 
@@ -243,16 +243,16 @@ opens a tour picker; "Duplicates (n)" a tab with the count.
 
 ### PH. `/admin/photos` — Photos (score 2.5)
 
-Shots: [b4-photos-overview-1440-light](../shots/cis-admin/b4-photos-overview-1440-light.webp),
-[b4-photos-gallery-1440-light](../shots/cis-admin/b4-photos-gallery-1440-light.webp),
-[b4-photos-gallery-1440-dark](../shots/cis-admin/b4-photos-gallery-1440-dark.webp). axe: `select-name` critical
+Shots: b4-photos-overview-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-photos-overview-1440-light.webp`),
+b4-photos-gallery-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-photos-gallery-1440-light.webp`),
+b4-photos-gallery-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-photos-gallery-1440-dark.webp`). axe: `select-name` critical
 (1-2), `link-in-text-block` serious. 390: 6,397 px.
 
 Top issues (new):
 1. **The headline number is buried** (medium, S): "Tours with photos 19% (162 of 844 live tours)" is the second of
    six equal tiles; India, Japan, Laos, Nepal and Pakistan have no Drive folder at all ("NONE"), which is the actual
    gap, but it reads as one more grey pill in row 3 of the table
-   ([b4-photos-overview](../shots/cis-admin/b4-photos-overview-1440-light.webp)).
+   (b4-photos-overview (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-photos-overview-1440-light.webp`)).
 2. **Unlabelled filters, crowded header** (high, S): the country `<select>` (`page.tsx:294`), the folder filter
    (`:395`), the tour picker (`:420`) and the Gallery status `<select>` (`:441`) have no `aria-label`; the header
    holds a filter, a checkbox, Refresh and the primary "Sync all", so the filter looks page-wide while it also
@@ -274,7 +274,7 @@ to the last-sync line it affects, with the scope stated on the button ("Sync Bhu
 
 ### FA. `/admin/facts` — Platform facts (score 3.5)
 
-Shots: [b4-facts-drawer-1440-light](../shots/cis-admin/b4-facts-drawer-1440-light.webp). axe: sidebar only.
+Shots: b4-facts-drawer-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-facts-drawer-1440-light.webp`). axe: sidebar only.
 One fact in the table ("1–1 of 1").
 
 Top issues (new):
@@ -295,9 +295,9 @@ a "Valid until" column with an "expires in n days" warning tone, and a country s
 
 ### RP. `/admin/reference-prices` — Reference prices (score 2.9)
 
-Shots: [b4-reference-prices-1440-light](../shots/cis-admin/b4-reference-prices-1440-light.webp),
-[b4-reference-prices-1440-dark](../shots/cis-admin/b4-reference-prices-1440-dark.webp) (dark reads well),
-[b4-reference-prices-390-light](../shots/cis-admin/b4-reference-prices-390-light.webp). axe: sidebar only.
+Shots: b4-reference-prices-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-reference-prices-1440-light.webp`),
+b4-reference-prices-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-reference-prices-1440-dark.webp`) (dark reads well),
+b4-reference-prices-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-reference-prices-390-light.webp`). axe: sidebar only.
 50 rows per page of 844.
 
 Top issues (new):
@@ -317,7 +317,7 @@ Top issues (new):
    page, 1,672 text nodes at 12.5 px; the page is over 7,000 px. Bulk "Accept selected" exists but only appears
    after ticking rows.
 4. **Phone overflow** (medium, S): the editor's `minWidth: 300` (`:366`) pushes the Note field 59 px past the card
-   ([b4-reference-prices-390](../shots/cis-admin/b4-reference-prices-390-light.webp)).
+   (b4-reference-prices-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-reference-prices-390-light.webp`)).
 5. KPI tiles overlap without saying so: "No price 844" includes the 539 "Suggested"; the default filter is "No
    price", so the first screen mixes suggested and empty rows.
 
@@ -329,7 +329,7 @@ Excel to fill" action. Tiles become a funnel bar: No source text · Suggested ·
 
 ### SC. `/admin/supply-content` — Supply copy list (score 3.1)
 
-Shots: [b4-supply-content-1440-light](../shots/cis-admin/b4-supply-content-1440-light.webp). axe: sidebar only.
+Shots: b4-supply-content-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-supply-content-1440-light.webp`). axe: sidebar only.
 21 rows, all synthetic.
 
 Top issues (new):
@@ -349,7 +349,7 @@ detail as a side panel so a reviewer can move down the list.
 
 ### SD. `/admin/supply-content/[id]` — Supply copy detail (score 2.8)
 
-Shots: [b4-supply-detail-1440-light](../shots/cis-admin/b4-supply-detail-1440-light.webp) (record
+Shots: b4-supply-detail-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-supply-detail-1440-light.webp`) (record
 `0a6dd186…`). axe: sidebar only. 390: no overflow.
 
 Top issues (new):
@@ -370,7 +370,7 @@ ids" disclosure.
 
 ### AC. `/admin/aa-content` — AA content for the partner CRM (score 3.3)
 
-Shots: [b4-aa-content-drawer-1440-light](../shots/cis-admin/b4-aa-content-drawer-1440-light.webp). axe on the
+Shots: b4-aa-content-drawer-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-aa-content-drawer-1440-light.webp`). axe on the
 drawer: `aria-required-children` critical 2, `heading-order` moderate 1. List: 30 items, 1–25 of 30.
 
 Top issues (new):
@@ -393,8 +393,8 @@ VI" filter, since a locale without a version is the main gap a writer fixes.
 
 ### SEO. `/admin/seo-intelligence` — SEO Intelligence (score 3.5)
 
-Shots: [b4-seo-overview-1440-light](../shots/cis-admin/b4-seo-overview-1440-light.webp),
-[b4-seo-research-1440-light](../shots/cis-admin/b4-seo-research-1440-light.webp). axe: sidebar +
+Shots: b4-seo-overview-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-seo-overview-1440-light.webp`),
+b4-seo-research-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-seo-research-1440-light.webp`). axe: sidebar +
 `empty-table-header` (bar column). Tabs deep-link; `LoadingScreen`, `ErrorState onRetry`, `EmptyState` all used
 (`page.tsx:288-314`, `ResearchTab.tsx:221-233`, `:300-301`).
 
@@ -417,8 +417,8 @@ top, the run form below with a cost preview inline before the Run button.
 
 ### SET. `/admin/settings` — Catalogue settings (score 2.8)
 
-Shots: [b4-settings-pipeline-1440-light](../shots/cis-admin/b4-settings-pipeline-1440-light.webp),
-[b4-settings-seo-1440-light](../shots/cis-admin/b4-settings-seo-1440-light.webp). axe on SEO config: `label`
+Shots: b4-settings-pipeline-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-settings-pipeline-1440-light.webp`),
+b4-settings-seo-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b4-settings-seo-1440-light.webp`). axe on SEO config: `label`
 critical (textarea).
 
 Top issues (new):

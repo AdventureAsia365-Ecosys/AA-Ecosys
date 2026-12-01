@@ -26,7 +26,7 @@ Agent: Claude Code (read-only advisory lane). Nothing was pushed, merged, deploy
   settings change stopped with the dialog filled and "Save and approve" not pressed; no Retry, Close month, Mark all
   read or AI "Analyse" call was sent (Analyse shows rule-made cards for a read-only session, GET only).
 - **Not walkable on Dev:** the checker half of maker-checker (two-person approval is off on Dev, 0 open proposals,
-  shot [tl-10](../shots/cis-admin/tl-10-settings-propose-validation-1440-light.webp) and `?pending=1` showed
+  shot tl-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-10-settings-propose-validation-1440-light.webp`) and `?pending=1` showed
   "0 proposals"); per-role views (the tech lead is admin; the business owner view was not opened).
 - **axe-core** (from `apps/AA-CIS-App/frontend/node_modules/axe-core`, tags `wcag2a/2aa/21a/21aa/22aa`) on 23 page
   states: [tech-lead-ops-axe.json](tech-lead-ops-axe.json). Pages whose key ends in `-loading` were measured before
@@ -67,11 +67,11 @@ My work: AA-1190 works) → tile "Platform problems open" → Ecosystem status (
 
 | Step | What the tech lead sees | Evidence |
 |---|---|---|
-| My work | "45 items waiting in all"; Platform band: **"Platform problems open 1"**, tile text "Problems the status page sees open now" | [tl-01](../shots/cis-admin/tl-01-mywork-platform-tile-1440-light.webp) |
-| Ecosystem status | **"6 things need you"**, pills **"1 alarms firing"**, **"6 open alerts"**, "Deploy gate open"; further down "Incidents: No open incident" | [tl-02](../shots/cis-admin/tl-02-overview-needs-you-1440-light.webp), [tl-17](../shots/cis-admin/tl-17-overview-cards-no-job-link-1440-light.webp) |
-| Analyse (CI red card) | One rule-made card: "#1 R0 Do nothing now and watch … No playbook covers this item yet" | [tl-03](../shots/cis-admin/tl-03-overview-analyse-drawer-1440-light.webp) |
-| Bell | **6, later 7** unread, a different set: "spend_budget_alert", "Source tour trashed SYNTHETIC S300 AA-1181 …", "Job running too long", … | [tl-04](../shots/cis-admin/tl-04-bell-1440-light.webp), [tl-05](../shots/cis-admin/tl-05-bell-390-light.webp) |
-| Alerts catalogue, State = Firing | **"Firing now 5"** of 130 conditions | [tl-06](../shots/cis-admin/tl-06-alerts-firing-now-1440-light.webp) |
+| My work | "45 items waiting in all"; Platform band: **"Platform problems open 1"**, tile text "Problems the status page sees open now" | tl-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-01-mywork-platform-tile-1440-light.webp`) |
+| Ecosystem status | **"6 things need you"**, pills **"1 alarms firing"**, **"6 open alerts"**, "Deploy gate open"; further down "Incidents: No open incident" | tl-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-02-overview-needs-you-1440-light.webp`), tl-17 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-17-overview-cards-no-job-link-1440-light.webp`) |
+| Analyse (CI red card) | One rule-made card: "#1 R0 Do nothing now and watch … No playbook covers this item yet" | tl-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-03-overview-analyse-drawer-1440-light.webp`) |
+| Bell | **6, later 7** unread, a different set: "spend_budget_alert", "Source tour trashed SYNTHETIC S300 AA-1181 …", "Job running too long", … | tl-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-04-bell-1440-light.webp`), tl-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-05-bell-390-light.webp`) |
+| Alerts catalogue, State = Firing | **"Firing now 5"** of 130 conditions | tl-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-06-alerts-firing-now-1440-light.webp`) |
 
 ### F1. Four "what needs me" numbers that disagree (high, M) — new
 
@@ -96,7 +96,7 @@ My work: AA-1190 works) → tile "Platform problems open" → Ecosystem status (
   (`app/_kit/Topbar.tsx:168-266`; fetch `limit=10` line 205). The title falls back to the raw event type
   (`{n.title || n.event_type}`, line 261): the bell shows **"spend_budget_alert"**. The panel has no Escape handler
   (only click-outside, lines 192-199; verified: Escape did not close it) and no menu/dialog role.
-- At 390 the fixed 320 px panel starts at x = −10 and is clipped on the left ([tl-05](../shots/cis-admin/tl-05-bell-390-light.webp)).
+- At 390 the fixed 320 px panel starts at x = −10 and is clipped on the left (tl-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-05-bell-390-light.webp`)).
 - "Mark all read" is offered to the read-only E2E session (`canMarkRead` checks the role, not the read-only flag,
   line 173; same class as first-pass #15 / S283 C3).
 - Best in class: Atlassian uses a flag for event confirmations and a section message where the problem is
@@ -109,13 +109,13 @@ My work: AA-1190 works) → tile "Platform problems open" → Ecosystem status (
 
 - "Ops check: Job running too long … Check the running rows on the Jobs page" links only to "Alerts catalogue" and
   "Settings", not to `/admin/jobs?status=running`
-  ([tl-17](../shots/cis-admin/tl-17-overview-cards-no-job-link-1440-light.webp), which also shows "Incidents: No open
+  (tl-17 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-17-overview-cards-no-job-link-1440-light.webp`), which also shows "Incidents: No open
   incident" under the 6 items). When opened, Jobs showed **RUNNING 0** while the card still
   said "since 07:11", so the card reads stale.
 - Two cards share one cause: "Search demand research near its monthly cap" and "Automatic search demand research
-  capped" ([tl-02](../shots/cis-admin/tl-02-overview-needs-you-1440-light.webp)).
+  capped" (tl-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-02-overview-needs-you-1440-light.webp`)).
 - "Red for 4.831 h": hours printed as a raw float (`lib/opsStatusText.ts:81` `red_for: (m) => [str(m.hours)]`).
-- "Analyse" on a red main branch returns only "Do nothing now and watch" ([tl-03](../shots/cis-admin/tl-03-overview-analyse-drawer-1440-light.webp)):
+- "Analyse" on a red main branch returns only "Do nothing now and watch" (tl-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-03-overview-analyse-drawer-1440-light.webp`)):
   for the commonest morning item the assistant adds a drawer, not an action.
 - Do: every ops check declares its target page + filter (the same `tileHref` idea My work uses, `lib/myWork.ts`);
   group cards by cause; format durations with the kit `fmtDuration` ("4 h 50 min"); a CI-red playbook card
@@ -144,12 +144,12 @@ followed: it opens the AI gateway trace for an LLM-free job).
 
 - The error text sits in the **Progress** column (`app/admin/jobs/JobsTable.tsx:135-136`), in red, 3-5 lines per row;
   at 1440 the **By** column is clipped and the Retry action is off-screen to the right
-  ([tl-07](../shots/cis-admin/tl-07-jobs-failed-1440-light.webp)).
+  (tl-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-07-jobs-failed-1440-light.webp`)).
 - Job kinds are raw codes (`retention_llm_cassette`, `t8_angles`) with no description in the row or drawer.
 - The same failure repeats as rows (4 × `t8_angles` with two causes); nothing groups by error class.
 - "By" values carry issue and session IDs beyond the `scheduler:aa-*` set already filed: `script:s298-aa1186`,
   `admin:agent-s281-aa1090`, `orchestrator:S274-aa1055-R1` **[extends AA-1200 Q9]**; the AI gateway Budgets tab shows
-  "Last changed: claude-code-s199-stop-test" ([tl-15](../shots/cis-admin/tl-15-ai-gateway-budgets-1440-light-top.webp)).
+  "Last changed: claude-code-s199-stop-test" (tl-15 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-15-ai-gateway-budgets-1440-light-top.webp`)).
 - The Overview job section uses 24 h, the Jobs chips 30 days: "No failed jobs" there and "FAILED 11" here for the
   same moment.
 - Best in class: NN/g/Carbon tables put the readable name first, keep 1-2 inline actions and put the rest in a menu
@@ -161,7 +161,7 @@ followed: it opens the AI gateway trace for an LLM-free job).
 ### F6. The job drawer answers "what" but not "why / what next" (high, M) — new
 
 - Drawer: error banner, lifecycle, cost, raw `PAYLOAD` and `PROGRESS` JSON, "Open trace", "Retry"
-  ([tl-08](../shots/cis-admin/tl-08-job-drawer-nonretryable-1440-light.webp)). Missing: the history of each attempt
+  (tl-08 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-08-job-drawer-nonretryable-1440-light.webp`)). Missing: the history of each attempt
   (only "Attempt 1/2"), a link to the worker log for the run window, the kind's owner/runbook, "other failures of this
   kind", and the object the job acted on when it is not a tour.
 - **Retry is offered on `NonRetryable` errors**: the row and drawer show Retry for every `failed`
@@ -187,7 +187,7 @@ reason "test" typed to see validation → Escape (nothing sent) → History → 
 ### F7. The page waits on a full-screen spinner (low, S) — new
 
 - Settings shows a centred "Loading…" for **5.5 s** before any row, tabs only
-  ([tl-09](../shots/cis-admin/tl-09-settings-deeplink-loading-1440-light.webp); `SettingsRegistry.tsx:214`
+  (tl-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-09-settings-deeplink-loading-1440-light.webp`); `SettingsRegistry.tsx:214`
   `if (!q.data) return <LoadingScreen />`). The page loads every key of the app tab to show one.
 - NN/g: a page under 10 s gets a skeleton of the real layout (research/fe-foundations.md §10, b2b-patterns §3). Do:
   DataTable skeleton rows inside the page frame; for a `?key=` deep link fetch that key first.
@@ -199,7 +199,7 @@ reason "test" typed to see validation → Escape (nothing sent) → History → 
   "I check myself" trains the habit that will be wrong in prod.
 - The submit is pre-disabled (`SettingPropose.tsx:107`); with value 99999 and a 4-character reason only one problem
   shows, at the bottom under the approve box, not next to the field (`:171`, "The value is above the maximum 10"); the
-  20-character reason rule appears only as hint text ([tl-10](../shots/cis-admin/tl-10-settings-propose-validation-1440-light.webp)).
+  20-character reason rule appears only as hint text (tl-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-10-settings-propose-validation-1440-light.webp`)).
 - The guide (what it controls, raise, lower, when, example) fills the top half of the modal, so the value field is
   below the fold at 900 px.
 - No preview of the effect ("with 1.5, 2 job kinds would have alerted in the last 7 days"); History says only "No
@@ -221,9 +221,9 @@ close → Statement (defaults to November) → month picker.
 ### F9. Bills: the table grew noisier, the drawer repeats itself (medium, S) — extends first-pass #6 (M10, no issue)
 
 - Now **24 rows**: four new "December 2026 $0.00 Estimated" rows on 1 December
-  ([tl-11](../shots/cis-admin/tl-11-monthly-bills-1440-light-full.webp)); a month with no usage yet adds noise.
+  (tl-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-11-monthly-bills-1440-light-full.webp`)); a month with no usage yet adds noise.
 - Drawer: each of the **36 services** has one "Usage" sub-line equal to its own total, including the $0.00 services
-  ("AWS Glue $0.00 / Usage $0.00"), then "Tax $0.00 / Tax $0.00" ([tl-12](../shots/cis-admin/tl-12-bill-drawer-1440-light.webp)).
+  ("AWS Glue $0.00 / Usage $0.00"), then "Tax $0.00 / Tax $0.00" (tl-12 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-12-bill-drawer-1440-light.webp`)).
   No comparison with the previous month in the drawer, which is the first question on a bill.
 - The sealed-PDF line is good evidence design (hash, "Every download of this closed month is the same document").
 - Do (on top of M10): hide a month whose four rows are all zero until it has usage; in the drawer collapse a service's
@@ -234,7 +234,7 @@ close → Statement (defaults to November) → month picker.
 
 - The Statement opens on **November 2026**, all four AWS rows "Estimated" (it is 1 December; the close day is the 5th),
   with no banner that the figures will move; the only closed month (October) needs the month picker
-  ([tl-13](../shots/cis-admin/tl-13-statement-1440-light-full.webp); default `defaultStatementMonth`,
+  (tl-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-13-statement-1440-light-full.webp`); default `defaultStatementMonth`,
   `CostStatement.tsx` header lines 1-8).
 - Bills and Statement each keep their own month; opening October in Bills and then Statement shows November.
 - The grand total ($335.40) sits below a 9-row table with search, Columns and a "1-9 of 9 / 100 per page" pager.
@@ -252,20 +252,20 @@ Phone (390): the statement has no horizontal overflow and axe found nothing; the
 
 **Path walked:** Ecosystem status › AI gateway section → sidebar AI gateway (Providers › Overview) → Connections →
 Budgets → Calls → Usage explorer. Trigger: the bell item "LLM connection openai-direct: spend this month $8.37 is 84 %
-of the $10.00 monthly budget" ([tl-04](../shots/cis-admin/tl-04-bell-1440-light.webp)).
+of the $10.00 monthly budget" (tl-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-04-bell-1440-light.webp`)).
 
 ### F11. The spend question has five answers and no reconciliation (high, M) — new
 
 - The bell says openai-direct is at **84 %**; AI gateway › Connections says **"Within budget $0.00 of $10.00"** and
-  Providers says "Monthly $0.00 of $10.00 · 0.0 %" ([tl-16](../shots/cis-admin/tl-16-ai-gateway-connections-1440-light.webp)).
+  Providers says "Monthly $0.00 of $10.00 · 0.0 %" (tl-16 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-16-ai-gateway-connections-1440-light.webp`)).
   Both are right (the alert is November's, created 30/11 23:42 UTC; the UTC month reset at 00:00) but nothing says so:
   the bell item has no month and no link, and the gateway has no "last month" view.
 - AI gateway › Providers shows openai-direct as **CIRCUIT OPEN** ("Recent calls failed, so the gateway skips this
   connection for now"), but it is not one of the status page's 6 items; the status page AI section shows it only as
-  "openai · 2 requests · 50.0 %" errors ([tl-14](../shots/cis-admin/tl-14-overview-ai-connection-keys-1440-light.webp)).
+  "openai · 2 requests · 50.0 %" errors (tl-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-14-overview-ai-connection-keys-1440-light.webp`)).
 - Spend lives on five pages: status page "Cost, month to date" and "AI gateway", AI gateway Providers / Connections /
   Budgets (Budgets alone is **10,942 px**, 9 sections, two of them named "LLM connection budgets" and "Connection
-  budgets", [tl-15](../shots/cis-admin/tl-15-ai-gateway-budgets-1440-light-top.webp)), Spend › AI & data spend, and
+  budgets", tl-15 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-15-ai-gateway-budgets-1440-light-top.webp`)), Spend › AI & data spend, and
   Usage explorer. Caps are edited in two places ("Edit on Platform › Settings" for spend controls, "Edit in
   Connections" for connection budgets).
 - Reference time differs by page: "since UTC midnight" (gateway), UTC months (Spend, Statement), **"Times are Vietnam
@@ -282,10 +282,10 @@ of the $10.00 monthly budget" ([tl-04](../shots/cis-admin/tl-04-bell-1440-light.
 ### F12. Internal account labels in the admin (high, S) — new, standing rule
 
 - The status page AI section lists connections as raw keys **`bedrock:acc1`, `bedrock:acc2`, `bedrock:acc3`**
-  ([tl-14](../shots/cis-admin/tl-14-overview-ai-connection-keys-1440-light.webp);
+  (tl-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-14-overview-ai-connection-keys-1440-light.webp`);
   `app/admin/overview/_status/Panels.tsx:275` renders `<code>{row.original.key}</code>`). AI gateway › Connections
   shows the key **`acc2-usw2`** under "Bedrock, main account, us-west-2"
-  ([tl-16](../shots/cis-admin/tl-16-ai-gateway-connections-1440-light.webp)).
+  (tl-16 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-16-ai-gateway-connections-1440-light.webp`)).
 - Standing rule: the admin shows AWS account IDs at runtime, never acc1/acc2/acc3 labels. AI gateway already has the
   human label ("Bedrock, payer account (assume role)" + the account ID), so the status page should reuse it. Do: one
   `connectionLabel()` in `lib/aiGateway` used by Panels and Connections; the key only in a secondary mono line where
@@ -315,7 +315,7 @@ Console: every page logs the Google Fonts CSP error **[AA-1199 Q15]**.
 
 ## Mobile notes (390 × 844)
 
-- Bell panel clipped on the left (F2, [tl-05](../shots/cis-admin/tl-05-bell-390-light.webp)).
+- Bell panel clipped on the left (F2, tl-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/tl-05-bell-390-light.webp`)).
 - My work at 390: 1,754 px for 3 bands; only the color-contrast node on the bottom-nav active label **[AA-1199 Q3]**.
 - AI gateway tabs scroll sideways with "Providers" and "Routing" off-screen to the left once Budgets is active
   (`Providers@-181` in the probe) **[M3, no issue]**.

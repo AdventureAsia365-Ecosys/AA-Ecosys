@@ -64,10 +64,10 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 
 ### X-1. Read-only sessions see every write control in this batch (high, S; extends first pass #15)
 - The read-only E2E admin sees "New tenant", a red "Offboard" on every row and a clickable status pill
-  ([b2-tenants-offboard-modal](../shots/cis-admin/b2-tenants-offboard-modal-1440-light.webp)), "Assign" in the
-  assignments drawer ([b2-assignments-drawer](../shots/cis-admin/b2-assignments-drawer-1440-light.webp)), "New plan",
-  "Save" and "Retire plan" ([b2-plans-drawer](../shots/cis-admin/b2-plans-drawer-1440-light.webp)) and an enabled
-  "Run DRY RUN" path ([b2-data-erasure-full](../shots/cis-admin/b2-data-erasure-1440-light-full.webp)). The API
+  (b2-tenants-offboard-modal (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenants-offboard-modal-1440-light.webp`)), "Assign" in the
+  assignments drawer (b2-assignments-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-assignments-drawer-1440-light.webp`)), "New plan",
+  "Save" and "Retire plan" (b2-plans-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-plans-drawer-1440-light.webp`)) and an enabled
+  "Run DRY RUN" path (b2-data-erasure-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-1440-light-full.webp`)). The API
   refuses them (403), so the user learns it only after filling a form.
 - Code: none of the 5 page folders uses the kit `ReadOnly` / `WriteOnly` / `useReadOnly`
   (`grep` over `app/admin/tenants/**`: 0 hits); gates are role-only (`lib/tenantDirectory.ts:31-38`,
@@ -79,8 +79,8 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 ### X-2. Five money formats in one batch; the kit `Money` is used once (medium, S)
 - On screen: "$302.77" (Tenant 360 KPI, `lib/numberFormat` `fmtUsd`, `_components/TenantDetail.tsx:587`),
   "USD 349.00 per tenant a month" (`plans/plans.messages.ts:30`), "$0.000" and "of $2.00 budget"
-  (`lib/crmConsole.ts:548`, [b2-agencies-drawer](../shots/cis-admin/b2-agencies-drawer-1440-light.webp)),
-  "3.0000" / "0.6000" in plan inputs ([b2-plans-drawer](../shots/cis-admin/b2-plans-drawer-1440-light.webp)).
+  (`lib/crmConsole.ts:548`, b2-agencies-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-agencies-drawer-1440-light.webp`)),
+  "3.0000" / "0.6000" in plan inputs (b2-plans-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-plans-drawer-1440-light.webp`)).
   `<Money>` appears once in the whole area (`_components/Tenant360BookingBilling.tsx:79`).
 - USD-only is respected (no VND seen; the VND list hides when the currency is off, `plans/PlansCatalogue.tsx:36`).
 - Do: kit `Money` (and a `formatMoney` for strings) with one rule: whole dollars in tiles, cents in tables, more
@@ -88,7 +88,7 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 
 ### X-3. Dates in three formats (medium, S; related to Q12, not filed)
 - "1 Dec 2026" (kit `DateText`) beside ISO "2026-10-12" (Tenant 360 "Member Since",
-  [b2-tenant360-viewas-validation](../shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp)),
+  b2-tenant360-viewas-validation (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp`)),
   "2027-11-16" (Plans › Price reviews, raw string at `plans/CommercialTerms.tsx:35-37`), "2026-12-01 to 2027-01-01
   (UTC)" (agency usage period, `agencies/AgencyDrawer.tsx:248` slices the ISO string), "List price set on 2026-11-16"
   (plan drawer). The view-as quota line prints `resets_at` raw (`view-as/ViewAsPartner.tsx:146`).
@@ -109,16 +109,16 @@ These repeat on several pages of the batch, so they are fixed once (kit or share
 
 ### X-5. Internal codes and principals in visible copy (medium, S; extends [AA-1200 Q9/Q10])
 - Session and issue codes as actors: "admin:s261-orchestrator" (data erasure "By",
-  [b2-data-erasure-full](../shots/cis-admin/b2-data-erasure-1440-light-full.webp)), "last changed by
+  b2-data-erasure-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-1440-light-full.webp`)), "last changed by
   admin:agent-s282" (plan drawer, `plans/plans.messages.ts:43`), tenant slug "aa1037-ledger-lane"
-  ([b2-assignments](../shots/cis-admin/b2-assignments-1440-light.webp)). The Q9 rule (case-insensitive `aa-\d+`)
+  (b2-assignments (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-assignments-1440-light.webp`)). The Q9 rule (case-insensitive `aa-\d+`)
   would miss `s282` and `aa1037`.
 - Raw enums: "DRY_RUN" phase and "NULL_FIRST:CURRENT_VERSION_ID" action badge
-  ([b2-data-erasure-offboarding](../shots/cis-admin/b2-data-erasure-offboarding-1440-light.webp), `data-erasure/erasureUi.tsx:77`),
+  (b2-data-erasure-offboarding (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-offboarding-1440-light.webp`), `data-erasure/erasureUi.tsx:77`),
   "ai_generated" / "pending" tour status (Tenant 360 Tours), "job:tenant_erasure_saga" (`data-erasure/DataErasure.tsx:269-273`).
 - Platform internals: "(L1)", "crm-platform-admin group" (`agencies/messages.ts:33`), a repository path as the
   runbook reference (`data-erasure/DataErasure.tsx:321-325`), setting keys under every commercial term
-  ([b2-plans-full](../shots/cis-admin/b2-plans-1440-light-full.webp)), "Tour rewrites (T2)", "Social posts (T5-T11)"
+  (b2-plans-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-plans-1440-light-full.webp`)), "Tour rewrites (T2)", "Social posts (T5-T11)"
   in the plan feature list.
 - Do: one kit `ActorLabel` for `created_by` (staff name, "Scheduler · <job label>", "Agent (Dev)") and one label map
   for enums (the Q9 helper, widened); keys and codes only behind a "Show keys" toggle; runbook as a link to the docs
@@ -141,8 +141,8 @@ Scores 1-5 (5 best). Columns: H hierarchy, D density/scannability, IA wayfinding
 
 ### T. `/admin/tenants` — Tenant directory (score 2.4)
 
-Shots: [b2-tenants-390-light](../shots/cis-admin/b2-tenants-390-light.webp),
-[b2-tenants-offboard-modal-1440-light](../shots/cis-admin/b2-tenants-offboard-modal-1440-light.webp); first pass
+Shots: b2-tenants-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenants-390-light.webp`),
+b2-tenants-offboard-modal-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenants-offboard-modal-1440-light.webp`); first pass
 shot 06 at 1440. axe 1440: sidebar 9 + gold 1; Offboard modal: `label` critical.
 
 Top issues (new):
@@ -153,17 +153,17 @@ Top issues (new):
    Suspend / Resume explicit row-menu actions with a `ConfirmModal` and a reason (audit trail like Offboard); the
    badge becomes read-only.
 2. **The UI offers "Offboard" for the AA internal tenant** (row 1, "Adventure Asia Internal",
-   [b2-tenants-offboard-modal](../shots/cis-admin/b2-tenants-offboard-modal-1440-light.webp); `page.tsx:320-326`
+   b2-tenants-offboard-modal (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenants-offboard-modal-1440-light.webp`); `page.tsx:320-326`
    has no internal check). Whether the API refuses was not tested (write). Hide it for `plan_tier = internal`, as
    Tenant 360 already does for View as partner (`_components/TenantDetail.tsx:513`).
 3. **Offboard modal: unlabelled reason field, hand-built form** (medium, S). axe `label` critical; the `<label>` is
    not tied to the `Textarea` and the field restyles the kit control inline (`page.tsx:185-188`). The View-as start
    modal on Tenant 360 does the same job right with kit `Field` + inline validation
-   ([b2-tenant360-viewas-validation](../shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp),
+   (b2-tenant360-viewas-validation (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp`),
    `_components/ViewAsStart.tsx:76-88`): copy that pattern.
 4. **Phone: the first tenant is two screens down** (medium, S). At 390 the page is 8,073 px; header, two stacked
    buttons, the 13-line market banner, four KPI cards and four filter chips fill the first 844 px
-   ([b2-tenants-390-light](../shots/cis-admin/b2-tenants-390-light.webp)); then the tenant activity card, then the
+   (b2-tenants-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenants-390-light.webp`)); then the tenant activity card, then the
    list. Topbar title clips to "Dire…". (First pass #14 noted the banner and duplicate KPIs at 1440.)
 5. **States are not kit states** (low, S): load error is a hand-styled red div with no Retry (`page.tsx:517-521`;
    the kit `ErrorState` has `onRetry`); fetches are raw `fetch` with a generic "loadError" string
@@ -182,8 +182,8 @@ line.
 
 ### D. `/admin/tenants/[id]` — Tenant 360 (score 2.6)
 
-Shots: [b2-tenant360-390-light](../shots/cis-admin/b2-tenant360-390-light.webp),
-[b2-tenant360-viewas-validation-1440-light](../shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp)
+Shots: b2-tenant360-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-390-light.webp`),
+b2-tenant360-viewas-validation-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp`)
 (partner tenant `atlas-hearth`); first pass shot 04. axe: 14 (internal) / 23 (partner) contrast nodes, sidebar and
 gold KPI **[AA-1199 Q3, Q4]**. 14 tabs **[README M3, L3]**.
 
@@ -196,10 +196,10 @@ Top issues (new):
    highlights Directory; the tenant's name appears only as the h1. Extends first pass #12 / **[README M5]**: the leaf
    should be the tenant.
 3. **Phone: the KPI strip is the whole first screen** (medium, S): 8 KPI values in a 3-column wrap, then clipped tabs
-   ([b2-tenant360-390-light](../shots/cis-admin/b2-tenant360-390-light.webp)). Show 3 (status, plan, usage vs quota)
+   (b2-tenant360-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-390-light.webp`)). Show 3 (status, plan, usage vs quota)
    and fold the rest into "Details".
 4. **Raw status codes in the Tours table**: "ai_generated", "pending", "rejected" as lowercase badges
-   ([b2-tenant360-viewas-validation](../shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp)) beside
+   (b2-tenant360-viewas-validation (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp`)) beside
    "Member Since 2026-10-12" (ISO) — see X-3, X-5.
 5. "View as partner" is a small secondary button inside the KPI panel's right edge; it is the main support action
    for customer_success and support (their landing is Tenants, `lib/rbac.ts:428`). "Social content" is a placeholder
@@ -214,8 +214,8 @@ each with its own empty/loading/error from the kit. Hide placeholder tabs until 
 
 ### A. `/admin/tenants/assignments` — Who looks after which tenant (score 3.1)
 
-Shots: [b2-assignments-1440-light](../shots/cis-admin/b2-assignments-1440-light.webp),
-[b2-assignments-drawer-1440-light](../shots/cis-admin/b2-assignments-drawer-1440-light.webp). axe: sidebar only.
+Shots: b2-assignments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-assignments-1440-light.webp`),
+b2-assignments-drawer-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-assignments-drawer-1440-light.webp`). axe: sidebar only.
 
 Top issues:
 1. **The table repeats the same two warnings on every row** (medium, S): on Dev every tenant shows "No owner" and
@@ -225,7 +225,7 @@ Top issues:
    by default (assigning an owner to an offboarded tenant has no effect).
 2. **Filter row is hand-assembled** (low, S): chips plus a 40 px `Input` beside 28 px chips
    (`assignments/Assignments.tsx:200-210`); `searchable={false}` leaves a DataTable toolbar band that holds only
-   "Columns" ([b2-assignments](../shots/cis-admin/b2-assignments-1440-light.webp)). Use kit `FilterBar` (search +
+   "Columns" (b2-assignments (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-assignments-1440-light.webp`)). Use kit `FilterBar` (search +
    chips in one row) and let the table's own toolbar sit on that row **[README Q13]**.
 3. **Assigning is one tenant at a time** (medium, M): the drawer assigns one person per click; filling 19 owners is
    19 drawers. Add row selection + "Assign owner…" for the selection.
@@ -241,9 +241,9 @@ the same picker, and keep this page as the bulk view.
 
 ### G. `/admin/tenants/agencies` — CRM agencies console (score 2.7)
 
-Shots: [b2-agencies-1440-light](../shots/cis-admin/b2-agencies-1440-light.webp),
-[b2-agencies-drawer-1440-light](../shots/cis-admin/b2-agencies-drawer-1440-light.webp),
-[b2-agencies-390-light](../shots/cis-admin/b2-agencies-390-light.webp). axe: sidebar only.
+Shots: b2-agencies-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-agencies-1440-light.webp`),
+b2-agencies-drawer-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-agencies-drawer-1440-light.webp`),
+b2-agencies-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-agencies-390-light.webp`). axe: sidebar only.
 
 Top issues:
 1. **No order, no count, filter only over loaded pages** (medium, S): rows arrive as "Load Test Agency 37, 41, 29,
@@ -268,10 +268,10 @@ section that shows the same meters for that tenant.
 
 ### E. `/admin/tenants/data-erasure` — Data erasure (score 2.4)
 
-Shots: [b2-data-erasure-1440-light-full](../shots/cis-admin/b2-data-erasure-1440-light-full.webp),
-[b2-data-erasure-plan-1440-light](../shots/cis-admin/b2-data-erasure-plan-1440-light.webp),
-[b2-data-erasure-offboarding-1440-light](../shots/cis-admin/b2-data-erasure-offboarding-1440-light.webp),
-[b2-data-erasure-1440-dark](../shots/cis-admin/b2-data-erasure-1440-dark.webp) (the batch's dark page: surfaces
+Shots: b2-data-erasure-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-1440-light-full.webp`),
+b2-data-erasure-plan-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-plan-1440-light.webp`),
+b2-data-erasure-offboarding-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-offboarding-1440-light.webp`),
+b2-data-erasure-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-1440-dark.webp`) (the batch's dark page: surfaces
 and badges read well; the disabled "Run DRY RUN" gold looks almost enabled on dark). axe: sidebar; opened plan
 `link-in-text-block` 2.53:1; loader `aria-prohibited-attr` (X-4).
 
@@ -279,8 +279,8 @@ Top issues:
 1. **The flow is a form above a log, not a case** (high, M): DRY RUN → approve fingerprint → snapshot → apply →
    verify is one case per subject, but the page shows settings, an empty subject form, then a flat history where
    one subject's DRY RUN, APPLY and verify rows are separate lines ("ce1fb25b" three times,
-   [full](../shots/cis-admin/b2-data-erasure-1440-light-full.webp)). Opening a job renders the plan **below the
-   form**, with the 36-character job UUID as its first fact ([plan](../shots/cis-admin/b2-data-erasure-plan-1440-light.webp));
+   full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-1440-light-full.webp`)). Opening a job renders the plan **below the
+   form**, with the 36-character job UUID as its first fact (plan (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-data-erasure-plan-1440-light.webp`));
    the plan is 3,000+ words.
 2. **Subjects are anonymous hashes** (medium, S): erased tenants show as "ce1fb25b", "9310c702 · erased"; nothing
    tells what they were (the history could keep the tenant name and slug captured at DRY RUN time, which is not
@@ -306,13 +306,13 @@ by subject and shows names captured at DRY RUN time.
 
 ### P. `/admin/tenants/plans` — Plans and add-ons (score 2.8)
 
-Shots: [b2-plans-1440-light-full](../shots/cis-admin/b2-plans-1440-light-full.webp),
-[b2-plans-drawer-1440-light](../shots/cis-admin/b2-plans-drawer-1440-light.webp). axe: sidebar only.
+Shots: b2-plans-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-plans-1440-light-full.webp`),
+b2-plans-drawer-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-plans-drawer-1440-light.webp`). axe: sidebar only.
 
 Top issues:
 1. **The catalogue is below the fold, under its own reference data** (high, S): Commercial terms (14 rows with
    setting keys) and Price reviews render first (`plans/PlansCatalogue.tsx:104`), so the Content plans table starts at
-   about y = 1,370 px on a 1440×900 screen ([full](../shots/cis-admin/b2-plans-1440-light-full.webp)); finance opens
+   about y = 1,370 px on a 1440×900 screen (full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-plans-1440-light-full.webp`)); finance opens
    this page for prices and subscribers.
 2. **Five search boxes and five "Columns" buttons for 2-14 rows each** (medium, S): every DataTable keeps its full
    toolbar (`plans/CommercialTerms.tsx:58-65`, `PlansCatalogue.tsx:109-121`) **[README Q13]**.
@@ -334,8 +334,8 @@ rail, keys hidden behind "Show keys". One compact table style without toolbars f
 
 ### V. `/admin/tenants/view-as` — View as partner (score 3.0)
 
-Shots: [b2-view-as-1440-light](../shots/cis-admin/b2-view-as-1440-light.webp) (no session open),
-[b2-tenant360-viewas-validation-1440-light](../shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp)
+Shots: b2-view-as-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-view-as-1440-light.webp`) (no session open),
+b2-tenant360-viewas-validation-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-tenant360-viewas-validation-1440-light.webp`)
 (start modal). The active session view was not opened (see "Not tested").
 
 Top issues:
@@ -348,7 +348,7 @@ Top issues:
    (`_kit/StaffViewAsBanner.tsx:66-75` vs `view-as/ViewAsPartner.tsx:69-88`). One shell-level `ViewAsBar` for both kinds.
 3. **Wayfinding** (medium, S): not in the sidebar (by design), but the Topbar says "Tenants / Directory" and the
    sidebar highlights Directory while the in-page crumb says "View as partner"
-   ([b2-view-as](../shots/cis-admin/b2-view-as-1440-light.webp)).
+   (b2-view-as (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b2-view-as-1440-light.webp`)).
 4. **The partner's data is shown as raw API fields** (medium, M, from code): status, channel and role print the API
    value in a neutral badge (`ViewAsPartner.tsx:114`), plan tier and `resets_at` raw (`:144-146`); column sets guess
    keys (`pickText` over several names, `:171-199`). Staff see something close to the API, not the partner's screen.

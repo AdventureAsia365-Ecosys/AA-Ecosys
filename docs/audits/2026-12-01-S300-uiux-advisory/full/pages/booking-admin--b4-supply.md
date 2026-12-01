@@ -102,12 +102,12 @@ Batch mean **2.8**. Without the broken placeholder route the other nine pages av
 
 What is good: every list uses the kit DataTable with URL filters, CSV, saved columns and a filtered-empty state that
 says how to recover ("No suppliers match / Change the search or the filters…",
-[suppliers-empty](../shots/booking-admin/b4-suppliers-1440-light.webp) state in the axe file). Every page explains
+suppliers-empty (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-suppliers-1440-light.webp`) state in the axe file). Every page explains
 its rule in one line (maker-checker and "From CIS" ownership are named). The CIS read-only boundary is visible: a
-`FROM CIS` tag and "Edit in CIS ↗" on hotels and services ([service](../shots/booking-admin/b4-service-detail-1440-light.webp)).
+`FROM CIS` tag and "Edit in CIS ↗" on hotels and services (service (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-service-detail-1440-light.webp`)).
 The expiry window for "Contracts ending soon" comes from Pricing > Policy (`suppliers/_parts/ExpiringContracts.tsx:3-4`),
 so the threshold-in-settings rule holds. Dark mode holds
-([supplier dark](../shots/booking-admin/b4-supplier-detail-1440-dark.webp)).
+(supplier dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-detail-1440-dark.webp`)).
 
 What pulls the batch down: **two broken paths** (the rate sheet route returns a 500, and the add-on import cannot
 list suppliers). **One-click unpublish** on add-ons. **Record pages stuffed into drawers** (the hotel drawer is 2,178 px
@@ -118,9 +118,9 @@ drawers that do the same job in two different ways**.
 
 ## 1. `/suppliers` — Supplier list
 
-Roles A S C F X (`supply.read`, `rbac.ts:103`). Shots: [1440](../shots/booking-admin/b4-suppliers-1440-light.webp),
-[390](../shots/booking-admin/b4-suppliers-390-light.webp),
-[import pack drawer](../shots/booking-admin/b4-suppliers-pack-drawer-1440-light.webp). axe: shell only (8 serious
+Roles A S C F X (`supply.read`, `rbac.ts:103`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-suppliers-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-suppliers-390-light.webp`),
+import pack drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-suppliers-pack-drawer-1440-light.webp`). axe: shell only (8 serious
 nodes → AA-1199).
 
 **Top issues**
@@ -154,8 +154,8 @@ pack" sits beside it as secondary. Profile choices move to Admin → Settings.
 
 ## 2. `/suppliers/new` — Add supplier form
 
-Roles A C X (`supply.write`, `rbac.ts:99`). Shots: [1440 after empty Save](../shots/booking-admin/b4-supplier-new-invalid-1440-light.webp),
-[390](../shots/booking-admin/b4-supplier-new-390-light.webp). axe: shell only.
+Roles A C X (`supply.write`, `rbac.ts:99`). Shots: 1440 after empty Save (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-new-invalid-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-new-390-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -186,11 +186,11 @@ chosen.
 
 ## 3. `/suppliers/[id]` — Supplier detail (tabs Profile / Contracts / Rates / Bookings / Bills / Bank accounts)
 
-Roles A S C F X (`rbac.ts:104`). Shots: [profile 1440](../shots/booking-admin/b4-supplier-detail-1440-light.webp),
-[dark](../shots/booking-admin/b4-supplier-detail-1440-dark.webp), [390](../shots/booking-admin/b4-supplier-detail-390-light.webp),
-[contracts](../shots/booking-admin/b4-supplier-contracts-1440-light.webp), [rates](../shots/booking-admin/b4-supplier-rates-1440-light.webp),
-[bookings](../shots/booking-admin/b4-supplier-bookings-1440-light.webp), [bills](../shots/booking-admin/b4-supplier-bills-1440-light.webp),
-[bank](../shots/booking-admin/b4-supplier-bank-1440-light.webp), [not found](../shots/booking-admin/b4-supplier-404-1440-light.webp).
+Roles A S C F X (`rbac.ts:104`). Shots: profile 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-detail-1440-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-detail-1440-dark.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-detail-390-light.webp`),
+contracts (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-contracts-1440-light.webp`), rates (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-rates-1440-light.webp`),
+bookings (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-bookings-1440-light.webp`), bills (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-bills-1440-light.webp`),
+bank (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-bank-1440-light.webp`), not found (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-404-1440-light.webp`).
 axe: shell only; `page-has-heading-one` on the not-found state.
 
 **Top issues**
@@ -233,7 +233,7 @@ collapse into a "More" menu.
 
 ## 4. `/suppliers/[id]/edit` — Edit supplier form
 
-Roles A C X (`supply.write`, `rbac.ts:101`). Shots: [1440](../shots/booking-admin/b4-supplier-edit-1440-light.webp);
+Roles A C X (`supply.write`, `rbac.ts:101`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-supplier-edit-1440-light.webp`);
 390 capture in the axe file (2,787 px, no overflow). axe: shell only.
 
 **Top issues**
@@ -254,7 +254,7 @@ Review"). Show it before Save, because supplier facts feed contracts and payouts
 
 ## 5. `/suppliers/rate-sheets/[id]` — Rate sheet review placeholder
 
-Roles A C X (`supply.write`, `rbac.ts:100`). Shots: [500 page](../shots/booking-admin/b4-rate-sheet-500-1440-light.webp).
+Roles A C X (`supply.write`, `rbac.ts:100`). Shots: 500 page (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-rate-sheet-500-1440-light.webp`).
 axe: `document-title`, `html-has-lang` (serious); `landmark-one-main`, `region` (moderate).
 
 **Top issues**
@@ -284,9 +284,9 @@ on a 5xx.
 
 ## 6. `/hotels` — Hotels (grid / table, hotel drawer, add)
 
-Roles A S C F X (`supply.read`, `rbac.ts:105`). Shots: [grid 1440](../shots/booking-admin/b4-hotels-grid-1440-light.webp),
-[table](../shots/booking-admin/b4-hotels-table-1440-light.webp), [390](../shots/booking-admin/b4-hotels-390-light.webp),
-[drawer](../shots/booking-admin/b4-hotel-drawer-1440-light.webp). axe: shell + `aria-prohibited-attr` (3-5 nodes, also at 390) +
+Roles A S C F X (`supply.read`, `rbac.ts:105`). Shots: grid 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-hotels-grid-1440-light.webp`),
+table (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-hotels-table-1440-light.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-hotels-390-light.webp`),
+drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-hotel-drawer-1440-light.webp`). axe: shell + `aria-prohibited-attr` (3-5 nodes, also at 390) +
 `heading-order` in the drawer.
 
 **Top issues**
@@ -325,8 +325,8 @@ drawers) · Photos · Activity.
 
 ## 7. `/services` — Services list with add drawer
 
-Roles A S C F X (`supply.read`, `rbac.ts:106`). Shots: [1440](../shots/booking-admin/b4-services-1440-light.webp),
-[390](../shots/booking-admin/b4-services-390-light.webp), [add drawer](../shots/booking-admin/b4-services-add-drawer-1440-light.webp).
+Roles A S C F X (`supply.read`, `rbac.ts:106`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-services-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-services-390-light.webp`), add drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-services-add-drawer-1440-light.webp`).
 axe: shell only.
 
 **Top issues**
@@ -351,8 +351,8 @@ Type · Status · Country · "Not sellable".
 
 ## 8. `/services/[id]` — Service detail (Overview / Rates)
 
-Roles A S C F X (`rbac.ts:107`). Shots: [1440](../shots/booking-admin/b4-service-detail-1440-light.webp),
-[390](../shots/booking-admin/b4-service-detail-390-light.webp); rates tab in the axe file. axe: shell only.
+Roles A S C F X (`rbac.ts:107`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-service-detail-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-service-detail-390-light.webp`); rates tab in the axe file. axe: shell only.
 
 **Top issues**
 
@@ -377,7 +377,7 @@ than one contract), and the CIS content status with "Edit in CIS". Activity coll
 ## 9. `/stop-sales` — Stop-sales waiting for a second person
 
 Roles A S C F X (`supply.read`, `rbac.ts:127`; deciding needs `stop_sale.approve`). Shots:
-[1440](../shots/booking-admin/b4-stop-sales-1440-light.webp), [390](../shots/booking-admin/b4-stop-sales-390-light.webp).
+1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-stop-sales-1440-light.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-stop-sales-390-light.webp`).
 axe: shell only (no rows, so the empty action header did not fire).
 
 **Top issues**
@@ -401,9 +401,9 @@ decision buttons labelled with the subject ("Approve closing 12-15 Jan").
 
 ## 10. `/add-ons` — Add-on offers
 
-Roles A S C CC F (`addon.read`, `rbac.ts:129`; not X). Shots: [1440](../shots/booking-admin/b4-add-ons-1440-light.webp),
-[390](../shots/booking-admin/b4-add-ons-390-light.webp), [import drawer](../shots/booking-admin/b4-add-ons-import-drawer-1440-light.webp),
-[draft filter, empty](../shots/booking-admin/b4-add-ons-draft-empty-1440-light.webp). axe: shell + `empty-table-header`.
+Roles A S C CC F (`addon.read`, `rbac.ts:129`; not X). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-add-ons-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-add-ons-390-light.webp`), import drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-add-ons-import-drawer-1440-light.webp`),
+draft filter, empty (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b4-add-ons-draft-empty-1440-light.webp`). axe: shell + `empty-table-header`.
 
 **Top issues**
 

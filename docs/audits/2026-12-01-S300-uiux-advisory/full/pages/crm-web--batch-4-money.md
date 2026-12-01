@@ -69,7 +69,7 @@ Bookings with AA wait up to 30 s on AA, `lib/aaTariff.ts:14`, `app/(crm)/aa-book
 - **Refund Approve and Reject** post at once (`components/invoices/RefundActions.tsx:75-80`): the live run logged
   `POST /bff/refund-requests/<id>/reject` the moment Reject was pressed (aborted in the browser; nothing reached Dev).
   The optional note sits in an always-open field above both buttons
-  ([b4-payments-1440-light](../shots/crm-web/b4-payments-1440-light.webp)), so a rejection usually goes out without a
+  (b4-payments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-1440-light.webp`)), so a rejection usually goes out without a
   reason. A refund of 540.00 USD has the same click weight as a filter tab.
 - **Partner commission Approve / Cancel commission / Send back** post at once
   (`components/partners/PartnerCommissionsTable.tsx:71-88`); **Revoke** a partner link (`PartnersTable.tsx:290`) and
@@ -95,9 +95,9 @@ Six sibling pages, built at different times, each with its own answer for the sa
 | Section heading | Panel 11 px caps | Panel 11 px caps | Panel 11 px caps | kit `Section` | none | raw `h2` 17 px bold (`partners/page.tsx:56`) |
 | Money format | `formatAmount` (`lib/proposals`) | `formatMoney` (`lib/ledger`) | `formatMoney` | `formatAmount` | `formatAmount` | `formatAmount` |
 
-Evidence: [b4-bookings-1440-light-top](../shots/crm-web/b4-bookings-1440-light-top.webp) (links filter, `dl`) vs
-[b4-commissions-all-1440-light](../shots/crm-web/b4-commissions-all-1440-light.webp) (tiles, tabs) vs
-[b4-partners-1440-light](../shots/crm-web/b4-partners-1440-light.webp) (17 px `h2`). 156 inline `style={{…}}` objects
+Evidence: b4-bookings-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-bookings-1440-light-top.webp`) (links filter, `dl`) vs
+b4-commissions-all-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-commissions-all-1440-light.webp`) (tiles, tabs) vs
+b4-partners-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-1440-light.webp`) (17 px `h2`). 156 inline `style={{…}}` objects
 across the 17 page and component files of the batch, with half-step sizes 11.5 / 12.5 / 13.5 **[AA-1201]**. The CRM
 page title is its own `PageTitle` (`components/PageTitle.tsx:8-21`, Fahkwang 24 px) while the kit exports
 `PageHeader` and `Money` (`app/_kit/core/primitives.tsx`, `app/_kit/core/Money.tsx:13`); `Money` is not used once in
@@ -110,9 +110,9 @@ purpose, primary action) → a `KpiTile` strip whose tiles filter the list (need
 ### X-3. The USD-only rule is not enforced on Money inputs and shows legacy currencies as current (medium, S-M)
 
 - Shown live: VND invoices on Payments ("1,650,000 VND", "1,152,720 VND",
-  [b4-payments-1440-light](../shots/crm-web/b4-payments-1440-light.webp)), VND AA quotes on Bookings with AA
-  ("3,202,000 VND", [b4-aa-bookings-1440-light-top](../shots/crm-web/b4-aa-bookings-1440-light-top.webp)), EUR receipts on
-  Commissions ("11.00 EUR … counts as 11.96 USD", [b4-commissions-all-1440-light](../shots/crm-web/b4-commissions-all-1440-light.webp)).
+  b4-payments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-1440-light.webp`)), VND AA quotes on Bookings with AA
+  ("3,202,000 VND", b4-aa-bookings-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-bookings-1440-light-top.webp`)), EUR receipts on
+  Commissions ("11.00 EUR … counts as 11.96 USD", b4-commissions-all-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-commissions-all-1440-light.webp`)).
   Rows made before the rule may keep their currency (hidden, not dropped), but nothing marks them as legacy.
 - New entries can still pick any currency: free-text 3-letter inputs in "Record received"
   (`components/commissions/CommissionActions.tsx:131-132`) and in the partner form for a per-traveller amount
@@ -137,7 +137,7 @@ purpose, primary action) → a `KpiTile` strip whose tiles filter the list (need
 ### X-5. A busy edge answers a raw `{"error":"rate_limited"}` page (medium, S, infra)
 
 - During the first agent run the portal answered 429 with the body `{"error":"rate_limited"}` to page navigations and
-  to `/_next/static/*` chunks ([b4-edge-429-raw-json-1440](../shots/crm-web/b4-edge-429-raw-json-1440.webp)); the page
+  to `/_next/static/*` chunks (b4-edge-429-raw-json-1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-edge-429-raw-json-1440.webp`)); the page
   is a bare JSON line, no wording, no "try again". Cause here: several S300 audit lanes behind one IP. The rule is the
   WAF `CloudFrontViewerRateLimit` (`infra/AA-CIS-Infra/accounts/aa365/crm_edge.tf:60-77`, 5,000 requests per 5 minutes
   per viewer IP; body `modules/waf/main.tf:193-194`), and the variable says pages, uncached static chunks, RSC
@@ -162,9 +162,9 @@ Scores: 1 = poor … 5 = very good; n/a when the page has no such part (left out
 
 ### 1. `/payments` — Receivables (owner, agent, assistant)
 
-Evidence: [b4-payments-1440-light](../shots/crm-web/b4-payments-1440-light.webp),
-[b4-payments-390-light](../shots/crm-web/b4-payments-390-light.webp),
-[b4-payments-1440-dark](../shots/crm-web/b4-payments-1440-dark.webp); agent empty state (`ra-payments` in the JSON).
+Evidence: b4-payments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-1440-light.webp`),
+b4-payments-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-390-light.webp`),
+b4-payments-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-1440-dark.webp`); agent empty state (`ra-payments` in the JSON).
 
 | Hierarchy | Density | IA | Forms | Tables | States | A11y | Responsive | Copy | Kit | Mean |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -173,11 +173,11 @@ Evidence: [b4-payments-1440-light](../shots/crm-web/b4-payments-1440-light.webp)
 Top issues:
 1. **One-click Approve / Reject on refunds, below the fold** (X-1). The refund queue is the only part of the page that
    needs a decision, yet it sits under the paged invoice list; on a phone it starts after four invoice cards
-   ([b4-payments-390-light](../shots/crm-web/b4-payments-390-light.webp)).
+   (b4-payments-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-390-light.webp`)).
 2. **No totals on a receivables page.** Four overdue invoices and no "overdue: 1,080 USD + 2,802,720 VND" figure; the
    reader adds it up. Every sibling page has tiles (X-2).
 3. **Cramped columns at 1440:** "INV-000002" breaks into two lines and the due date into three, while the status
-   column holds a two-line sentence ([b4-payments-1440-light](../shots/crm-web/b4-payments-1440-light.webp);
+   column holds a two-line sentence (b4-payments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-payments-1440-light.webp`);
    `components/invoices/ReceivablesTable.tsx:51-54`, `:79-82`, no `nowrap` on number or date).
 4. **Refund reason is server-made English with an ISO date and an internal label:** "Trip cancelled (client request).
    Booking terms e2e-mvws8bny accepted on 2026-11-01." (`api/app/cancellation.py:463`), next to "Oct 31, 2026" style
@@ -193,8 +193,8 @@ in a `Drawer` instead of leaving the page.
 
 ### 2. `/bookings` — Booking lines across trips (all roles; totals owner and agent)
 
-Evidence: [b4-bookings-1440-light-top](../shots/crm-web/b4-bookings-1440-light-top.webp),
-[b4-bookings-390-light-top](../shots/crm-web/b4-bookings-390-light-top.webp); page height 7,596 px at 1440 and
+Evidence: b4-bookings-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-bookings-1440-light-top.webp`),
+b4-bookings-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-bookings-390-light-top.webp`); page height 7,596 px at 1440 and
 **26,479 px at 390** (axe JSON `bookings@*`).
 
 | Hierarchy | Density | IA | Forms | Tables | States | A11y | Responsive | Copy | Kit | Mean |
@@ -224,8 +224,8 @@ Status · Sell (`Money`). FX and Collect only when a row differs from the defaul
 
 ### 3. `/aa-bookings` — Bookings with AA, AA invoices, billing status (owner, agent)
 
-Evidence: [b4-aa-bookings-1440-light-top](../shots/crm-web/b4-aa-bookings-1440-light-top.webp),
-[b4-aa-bookings-390-light-overflow](../shots/crm-web/b4-aa-bookings-390-light-overflow.webp) (the shot is 539 px wide).
+Evidence: b4-aa-bookings-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-bookings-1440-light-top.webp`),
+b4-aa-bookings-390-light-overflow (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-bookings-390-light-overflow.webp`) (the shot is 539 px wide).
 
 | Hierarchy | Density | IA | Forms | Tables | States | A11y | Responsive | Copy | Kit | Mean |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -237,14 +237,14 @@ Top issues:
    `textColumns` to `ReportTable` (`app/(crm)/aa-bookings/page.tsx:102-118`; `components/reports/ReportTable.tsx:38-45`).
    Measured: with mobile emulation `window.innerWidth` = 539, so the browser shrinks the whole page to 72 %; in desktop
    mode at 390 px, 49 nowrap cells push `scrollWidth` to 539. At 1440 the same cells sit right-aligned next to a
-   left-aligned trip column ([b4-aa-bookings-1440-light-top](../shots/crm-web/b4-aa-bookings-1440-light-top.webp)).
+   left-aligned trip column (b4-aa-bookings-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-bookings-1440-light-top.webp`)).
 2. **39 of 49 rows are cancelled and each says "Not invoiced yet"**; no filter, no status badge (status is text glued
    to the item, `:110`). The answer to "what do I owe AA and what is still live" is buried.
 3. **Opaque references:** "AA booking" is the first 8 hex characters of an id (`:112`, "6ea4f8f8"); the invoice card
    prints the full `booking_id` (`:144`). Neither is a number AA staff or the agency would quote.
 4. **Hand-built parts where the kit has them:** the billing banner (`:55-70`, `role="alert"` on a server-rendered
    page, so it is announced on every load) and the invoice cards (`:126-153`) instead of a `DataTable` with `Money`.
-5. Three tiles take a full row for "48 / 0 / 0" ([b4-aa-bookings-1440-light-top](../shots/crm-web/b4-aa-bookings-1440-light-top.webp));
+5. Three tiles take a full row for "48 / 0 / 0" (b4-aa-bookings-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-bookings-1440-light-top.webp`));
    on a phone they stack into 230 px of single numbers.
 
 Redesign idea: **"My account with AA".** Header strip: billing status (Good / Warning / Past due as a `StatusBadge`),
@@ -256,8 +256,8 @@ it differs); and **Invoices** as a `DataTable` (number, kind, issued, due, total
 
 ### 4. `/aa-tariff` — AA prices (owner, agent)
 
-Evidence: [b4-aa-tariff-1440-light-top](../shots/crm-web/b4-aa-tariff-1440-light-top.webp),
-[b4-aa-tariff-390-light](../shots/crm-web/b4-aa-tariff-390-light.webp).
+Evidence: b4-aa-tariff-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-tariff-1440-light-top.webp`),
+b4-aa-tariff-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-tariff-390-light.webp`).
 
 | Hierarchy | Density | IA | Forms | Tables | States | A11y | Responsive | Copy | Kit | Mean |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -265,7 +265,7 @@ Evidence: [b4-aa-tariff-1440-light-top](../shots/crm-web/b4-aa-tariff-1440-light
 
 Top issues:
 1. **One row per group-size band repeats the tour:** "Tropical Jewels … 6 Days / Philippines · 6 days" seven times in a
-   row, only the band and price changing ([b4-aa-tariff-1440-light-top](../shots/crm-web/b4-aa-tariff-1440-light-top.webp)).
+   row, only the band and price changing (b4-aa-tariff-1440-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-aa-tariff-1440-light-top.webp`)).
    On a phone each band is a ten-field card (6,282 px for three tours). A rate sheet is read as a matrix.
 2. **"Priced tours: 3 of 844"** (`lib/aaTariff.ts:76`, `lib/i18n.ts:1568`) reads as "AA has no price for 841 tours":
    true for Dev, but the agency cannot act on it and the page does not say what to do (ask AA for a quote).
@@ -286,9 +286,9 @@ a tab or a right-hand panel.
 
 ### 5. `/commissions` — Supplier commissions (owner, agent)
 
-Evidence: [b4-commissions-all-1440-light](../shots/crm-web/b4-commissions-all-1440-light.webp),
-[b4-commissions-receive-form-1440-light](../shots/crm-web/b4-commissions-receive-form-1440-light.webp),
-[b4-commissions-390-light](../shots/crm-web/b4-commissions-390-light.webp).
+Evidence: b4-commissions-all-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-commissions-all-1440-light.webp`),
+b4-commissions-receive-form-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-commissions-receive-form-1440-light.webp`),
+b4-commissions-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-commissions-390-light.webp`).
 
 | Hierarchy | Density | IA | Forms | Tables | States | A11y | Responsive | Copy | Kit | Mean |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -300,7 +300,7 @@ reference, short amount), phone cards that keep the follow-up in view.
 Top issues:
 1. **Forms open inside the table row.** "Record received" grows the first row to about 330 px and pushes the other rows
    down; the date field reads "MM/DD/YYYY" and the currency is a free-text box (X-3)
-   ([b4-commissions-receive-form-1440-light](../shots/crm-web/b4-commissions-receive-form-1440-light.webp);
+   (b4-commissions-receive-form-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-commissions-receive-form-1440-light.webp`);
    `components/commissions/CommissionActions.tsx:126-137`).
 2. **Four equal buttons per open row** (Mark claimed, Record received, Change due date, Write off,
    `CommissionActions.tsx:55-79`); only "Record received" is filled. Write off, a loss, sits at the same level.
@@ -318,11 +318,11 @@ commissions, one `EmptyState` explaining where commissions come from replaces ti
 
 ### 6. `/partners` — Sales partners and partner commissions (names all; terms owner and agent; manage owner)
 
-Evidence: [b4-partners-1440-light](../shots/crm-web/b4-partners-1440-light.webp),
-[b4-partners-links-modal-1440-light](../shots/crm-web/b4-partners-links-modal-1440-light.webp),
-[b4-partners-add-modal-1440-light](../shots/crm-web/b4-partners-add-modal-1440-light.webp),
-[b4-partners-agent-empty-1440-light](../shots/crm-web/b4-partners-agent-empty-1440-light.webp),
-[b4-partners-390-light](../shots/crm-web/b4-partners-390-light.webp).
+Evidence: b4-partners-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-1440-light.webp`),
+b4-partners-links-modal-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-links-modal-1440-light.webp`),
+b4-partners-add-modal-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-add-modal-1440-light.webp`),
+b4-partners-agent-empty-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-agent-empty-1440-light.webp`),
+b4-partners-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-390-light.webp`).
 
 | Hierarchy | Density | IA | Forms | Tables | States | A11y | Responsive | Copy | Kit | Mean |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -335,7 +335,7 @@ Top issues:
    `trip_ref`), while every other Money table names the trip title.
 3. **The agent's empty state tells them to do what they cannot:** "No partner yet. Add the people and agencies who
    send you clients…" (`lib/i18nPartners.ts:11`) shown to an agent with no Add button
-   ([b4-partners-agent-empty-1440-light](../shots/crm-web/b4-partners-agent-empty-1440-light.webp)), followed by three
+   (b4-partners-agent-empty-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b4-partners-agent-empty-1440-light.webp`)), followed by three
    "0.00 USD" tiles and six tabs.
 4. **Hard-coded policy defaults and a free-text currency** in the partner form: rate "10" and "Pay after the trip
    (days)" 30 (`components/partners/PartnerForm.tsx:33`, `:36`), currency box (`:118-119`). Standing rule: policy values

@@ -56,7 +56,7 @@ Agent: Claude Code (read-only advisory lane). Nothing was pushed, merged, deploy
 
 | Identity | `signin.cjs` says | Live `content_studio_role` | Active tenant |
 |---|---|---|---|
-| `studio` | viewer | **owner** | Atlas & Hearth (14-character name; 3 owners, 1 editor, 2 invited viewers on Members, [b3-members-atlas-hearth](../shots/content-studio/b3-members-atlas-hearth-1440-light.webp)) |
+| `studio` | viewer | **owner** | Atlas & Hearth (14-character name; 3 owners, 1 editor, 2 invited viewers on Members, b3-members-atlas-hearth (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-atlas-hearth-1440-light.webp`)) |
 | `studio-audit` | editor in 4 audit tenants | editor | Atlas & Hearth (Audit) |
 | `studio-rehearsal` | owner | owner | E2E Pilot Rehearsal Travel |
 
@@ -91,26 +91,26 @@ Batch 2 (B2-1) showed the viewer case on Create/Publish. Account is worse becaus
 
 - **Integrations** renders the full owner UI for every role (`app/(studio)/portal/account/integrations/page.tsx`
   reads no role): as editor, two connect forms with three and two fields and "Test & Connect"
-  ([b3-integrations-editor](../shots/content-studio/b3-integrations-editor-1440-light.webp)); same for a viewer
-  ([b3-viewer-sim-integrations](../shots/content-studio/b3-viewer-sim-integrations-1440-light.webp)). The editor
+  (b3-integrations-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-editor-1440-light.webp`)); same for a viewer
+  (b3-viewer-sim-integrations (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-integrations-1440-light.webp`)). The editor
   types a WordPress application password, presses Test & Connect, and gets the raw code **`studio_role_forbidden`**
-  in a red box ([b3-integrations-editor-connect403-sim](../shots/content-studio/b3-integrations-editor-connect403-sim-1440-light.webp);
+  in a red box (b3-integrations-editor-connect403-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-editor-connect403-sim-1440-light.webp`);
   `_c/WordPressConnect.tsx:87-90` shows `body.detail` as is; `_c/FacebookConnect.tsx:104-107` the same).
 - On a connected channel, "Test connection" **discards the answer**: `retest()` awaits the POST and refreshes,
   whatever the status (`_c/WordPressConnect.tsx:172-180`; Facebook card the same pattern). For an editor the click
   looks like it worked; the health badge just does not change. "Disconnect WordPress" and "Change credentials" are
-  shown to every role ([b3-integrations-owner](../shots/content-studio/b3-integrations-owner-1440-light.webp) is the
+  shown to every role (b3-integrations-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-owner-1440-light.webp`) is the
   owner; the editor sees the same buttons on a connected tenant, code path `page.tsx:66-70`).
 - **Billing** shows "Change plan" (primary) and two "Switch" buttons to editors and viewers
-  ([b3-billing-postfix](../shots/content-studio/b3-billing-postfix-1440-light-full.webp); `_c/PlaceholderTabs.tsx:191-193`,
+  (b3-billing-postfix (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-postfix-1440-light-full.webp`); `_c/PlaceholderTabs.tsx:191-193`,
   `:265`). They open a contact dialog, not an API call, so nothing fails, but a plan change is the owner's decision.
 - **The right pattern already exists twice in this batch** and should become the kit one:
   - Trip planner: "Only the agency owner can change these settings." above the form, every field disabled, no Save
-    button for an editor ([b3-trip-planner-editor](../shots/content-studio/b3-trip-planner-editor-1440-light.webp);
+    button for an editor (b3-trip-planner-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-trip-planner-editor-1440-light.webp`);
     `lib/i18nTripPlanner.ts:11`, `components/settings/TripPlannerModuleView.tsx:206,253,260,306`);
   - Add-ons: the request form only for the owner, a sentence for the others
-    ([b3-viewer-sim-add-ons](../shots/content-studio/b3-viewer-sim-add-ons-1440-light.webp) vs
-    [b3-add-ons-owner-request-sim](../shots/content-studio/b3-add-ons-owner-request-sim-1440-light.webp);
+    (b3-viewer-sim-add-ons (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-add-ons-1440-light.webp`) vs
+    b3-add-ons-owner-request-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-owner-request-sim-1440-light.webp`);
     `_c/AccountAddOns.tsx:230-245`).
 - Do: the kit `RoleGate` / read-only banner B2-1 proposes, with an `account` capability that is owner-only, used by
   Integrations (status cards without actions, one line "Only the workspace owner can change connections"), Billing
@@ -121,7 +121,7 @@ Batch 2 (B2-1) showed the viewer case on Create/Publish. Account is worse becaus
 
 A viewer (and so every AA staff member in view-as, `apps/AA-CIS-App/api/core/view_as.py:233`) gets "Your role cannot
 see the Trip planner. Ask your agency owner." as a bare paragraph
-([b3-viewer-sim-trip-planner](../shots/content-studio/b3-viewer-sim-trip-planner-1440-light.webp);
+(b3-viewer-sim-trip-planner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-trip-planner-1440-light.webp`);
 `app/(studio)/portal/account/trip-planner/page.tsx:52-55`, `lib/studio/tripPlanner.ts:33-36` lets only owner and
 editor read). Members, Billing, Activity and Integrations all show a viewer the data. The page holds the webhook URL
 and lead route, which is a reason to hide the key and targets, not the usage and leads. Do: let a viewer read the page
@@ -132,8 +132,8 @@ section is really hidden.
 
 - Not in `ROUTES`, `NAV_GROUPS` or `EXTRA_PAGES` (`app/_kit/local/studio/portalNav.tsx:17-41`, `:65-98`, `:101-105`),
   so: the top bar shows **"Workspace /"** with an empty title at 1440 and nothing at 390
-  ([b3-trip-planner-owner](../shots/content-studio/b3-trip-planner-owner-1440-light-full.webp),
-  [b3-trip-planner-390](../shots/content-studio/b3-trip-planner-390-light-top.webp);
+  (b3-trip-planner-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-trip-planner-owner-1440-light-full.webp`),
+  b3-trip-planner-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-trip-planner-390-light-top.webp`);
   `app/_kit/local/studio/PortalTopbar.tsx:63`); the sidebar has no active item and the Account group is **collapsed**
   (same shots; the axe target-size count drops to 0 because the open-group toggle is gone); Cmd K does not find it.
 - The page draws its own second breadcrumb "Add-ons / Trip planner" (`trip-planner/page.tsx:81`), so 1440 shows two
@@ -147,9 +147,9 @@ section is really hidden.
 
 | Page | What the person sees on a failed read | Source |
 |---|---|---|
-| Billing (quota) | "Couldn't load your rewrite usage. Check your connection and try again." + Try again | `_c/PlaceholderTabs.tsx:38-49`, [b3-billing-quota-error-sim](../shots/content-studio/b3-billing-quota-error-sim-1440-light.webp) — **the model to copy** |
-| Members | "Could not load" / **"internal"** (the API's `detail`) + Retry, under the clipboard *empty* icon; "Request a change" still offered | `_c/AccountMembers.tsx:132` → `plainError`, [b3-members-error-sim](../shots/content-studio/b3-members-error-sim-1440-light.webp) |
-| Activity | "Could not load" / **"Request failed (502)"**; filters and a disabled Export CSV stay | `_c/AccountActivity.tsx:145`, [b3-activity-error-sim](../shots/content-studio/b3-activity-error-sim-1440-light.webp) |
+| Billing (quota) | "Couldn't load your rewrite usage. Check your connection and try again." + Try again | `_c/PlaceholderTabs.tsx:38-49`, b3-billing-quota-error-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-quota-error-sim-1440-light.webp`) — **the model to copy** |
+| Members | "Could not load" / **"internal"** (the API's `detail`) + Retry, under the clipboard *empty* icon; "Request a change" still offered | `_c/AccountMembers.tsx:132` → `plainError`, b3-members-error-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-error-sim-1440-light.webp`) |
+| Activity | "Could not load" / **"Request failed (502)"**; filters and a disabled Export CSV stay | `_c/AccountActivity.tsx:145`, b3-activity-error-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-activity-error-sim-1440-light.webp`) |
 | Integrations connect | the raw API `detail`, e.g. `studio_role_forbidden` | `_c/WordPressConnect.tsx:89`, B3-1 |
 
 The DataTable error slot reuses the empty-state look, so an outage reads like "nothing here". Do: `plainError` never
@@ -213,8 +213,8 @@ owner checks ("are we OK this month?") becomes one screen.
 
 ### 2. `/portal/account/settings` — Account settings (covered by the first pass; score 3.1)
 
-Shots: [b3-settings-owner](../shots/content-studio/b3-settings-owner-1440-light.webp),
-[b3-settings-390](../shots/content-studio/b3-settings-390-light.webp). axe: shell only.
+Shots: b3-settings-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-settings-owner-1440-light.webp`),
+b3-settings-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-settings-390-light.webp`). axe: shell only.
 
 New evidence only:
 1. **"Signed in to AA Partner as …, with no agency selected."** on the page of an agency that is open
@@ -222,7 +222,7 @@ New evidence only:
    chooser; here it contradicts the "Company" row right below it (medium, S).
 2. The page holds one real setting (discontinued-tour drafts, `_c/TourRetirementSettingsCard.tsx`) between two
    read-only facts cards; the Save button is shown disabled to the owner before any change (pale amber, 11 px,
-   [b3-settings-owner](../shots/content-studio/b3-settings-owner-1440-light.webp)) and the state line "Off: you are
+   b3-settings-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-settings-owner-1440-light.webp`)) and the state line "Off: you are
    told, and your site is left as it is." sits next to it like a result message (low, S).
 3. Sign out is a page section here and also in the user menu; three "contact" patterns, see B3-5.
 
@@ -233,11 +233,11 @@ cards.
 
 ### 3. `/portal/account/members` — Members (NEW, score 2.6)
 
-Shots: [b3-members-owner](../shots/content-studio/b3-members-owner-1440-light.webp),
-[b3-members-atlas-hearth](../shots/content-studio/b3-members-atlas-hearth-1440-light.webp) (6 rows),
-[b3-members-editor-no-owner](../shots/content-studio/b3-members-editor-no-owner-1440-light.webp),
-[b3-members-390](../shots/content-studio/b3-members-390-light.webp),
-[b3-members-error-sim](../shots/content-studio/b3-members-error-sim-1440-light.webp). axe: shell only.
+Shots: b3-members-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-owner-1440-light.webp`),
+b3-members-atlas-hearth (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-atlas-hearth-1440-light.webp`) (6 rows),
+b3-members-editor-no-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-editor-no-owner-1440-light.webp`),
+b3-members-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-390-light.webp`),
+b3-members-error-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-error-sim-1440-light.webp`). axe: shell only.
 
 Top issues:
 1. **People are shown as UUID fragments** (high, M): "Member 504c·f1ff·bd7d", "Member 5d6e·e12c·e763"
@@ -248,7 +248,7 @@ Top issues:
 2. **No "You" row and no role explanation on the page**: the role hint is a `title` tooltip only
    (`_c/AccountMembers.tsx:57`), not reachable by touch or keyboard (medium, S).
 3. **Full table chrome for one row**: "Columns" picker, "25 / page" and a pager on a one-member table
-   ([b3-members-owner](../shots/content-studio/b3-members-owner-1440-light.webp)) **[README Q13]**.
+   (b3-members-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-members-owner-1440-light.webp`)) **[README Q13]**.
 4. "Request a change" is the only action for every role (owner, editor, viewer alike), as a hand-styled mailto pill
    (B3-5); the explanatory paragraph under the header is longer than the table it explains.
 5. Error state leaks "internal" (B3-4).
@@ -261,11 +261,11 @@ the kit role gate, B3-1) that open the request to AA until AA-979 ships self-ser
 
 ### 4. `/portal/account/billing` — Billing (NEW, score 2.6)
 
-Shots: [b3-billing-postfix-1440-light-full](../shots/content-studio/b3-billing-postfix-1440-light-full.webp) (build
-`55eff7f8`), [b3-billing-postfix-1440-dark](../shots/content-studio/b3-billing-postfix-1440-dark.webp) (dark frame of
-the batch), [b3-billing-390-light-top](../shots/content-studio/b3-billing-390-light-top.webp),
-[b3-billing-change-plan-modal](../shots/content-studio/b3-billing-change-plan-modal-1440-light.webp), pre-fix
-[b3-billing-1440-light-full](../shots/content-studio/b3-billing-1440-light-full.webp). axe: shell only (light and dark).
+Shots: b3-billing-postfix-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-postfix-1440-light-full.webp`) (build
+`55eff7f8`), b3-billing-postfix-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-postfix-1440-dark.webp`) (dark frame of
+the batch), b3-billing-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-390-light-top.webp`),
+b3-billing-change-plan-modal (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-change-plan-modal-1440-light.webp`), pre-fix
+b3-billing-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-1440-light-full.webp`). axe: shell only (light and dark).
 
 **AA-1200 Q10 verified live:** before 13:19 the plan card showed "API CALLS / MONTH 20,000 · RATE LIMIT 300 RPM", the
 period card "API CALLS 0 / 20,000" and the API note (pre-fix shot); after the deploy all three are gone for an agency
@@ -289,7 +289,7 @@ Top issues:
    **[AA-1201]**).
 
 What works: loading skeletons per section and the quota error with Try again
-([b3-billing-quota-error-sim](../shots/content-studio/b3-billing-quota-error-sim-1440-light.webp)); the Change plan
+(b3-billing-quota-error-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-billing-quota-error-sim-1440-light.webp`)); the Change plan
 dialog is the kit `Modal` with focus trap.
 
 Redesign idea: **a statement page**. Header row: "December 2026 · $409.50 due" as the hero with "Resets 1 Jan 2027"
@@ -300,10 +300,10 @@ for the owner only. The dark-card treatment goes; the hero uses the kit accent s
 
 ### 5. `/portal/account/activity` — Activity Log (NEW, score 2.8)
 
-Shots: [b3-activity-1440-light-full](../shots/content-studio/b3-activity-1440-light-full.webp),
-[b3-activity-390-light-top](../shots/content-studio/b3-activity-390-light-top.webp),
-[b3-activity-filtered-empty](../shots/content-studio/b3-activity-filtered-empty-1440-light.webp),
-[b3-activity-error-sim](../shots/content-studio/b3-activity-error-sim-1440-light.webp). axe: shell only.
+Shots: b3-activity-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-activity-1440-light-full.webp`),
+b3-activity-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-activity-390-light-top.webp`),
+b3-activity-filtered-empty (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-activity-filtered-empty-1440-light.webp`),
+b3-activity-error-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-activity-error-sim-1440-light.webp`). axe: shell only.
 
 Top issues:
 1. **Sign-ins drown the trail** (medium, S): all 25 rows of page 1 (107 in total) are "Signed in · Content studio ·
@@ -311,7 +311,7 @@ Top issues:
    there is no "hide sign-ins" and the type filter has only three coarse values (`_c/AccountActivity.tsx:34-35`).
 2. **Low information per row**: four columns where three carry the same value on every row ("Content studio",
    "ACCOUNT", "You"); at 390 each row becomes a 160 px card with four label/value pairs, so one screen shows five
-   sign-ins ([390 shot](../shots/content-studio/b3-activity-390-light-top.webp); 127 text nodes under 12 px, JSON).
+   sign-ins (390 shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-activity-390-light-top.webp`); 127 text nodes under 12 px, JSON).
 3. **Native date inputs** "mm/dd/yyyy" (US order in an en-GB page that prints "1 Dec 2026") with a UTC note in
    small print (`_c/AccountActivity.tsx:175`, `:181`, `:200-202`). README **Q12** lists CIS and Booking; this is the
    same defect in the agency app, add it to the Q12 lint scope.
@@ -328,18 +328,18 @@ lines, no cards.
 
 ### 6. `/portal/account/add-ons` — Add-ons (NEW, score 3.1)
 
-Shots: [b3-add-ons-owner](../shots/content-studio/b3-add-ons-owner-1440-light.webp),
-[b3-add-ons-editor](../shots/content-studio/b3-add-ons-editor-1440-light.webp),
-[b3-add-ons-studio-owner-no-crm-role](../shots/content-studio/b3-add-ons-studio-owner-no-crm-role-1440-light.webp),
-[b3-add-ons-owner-request-sim](../shots/content-studio/b3-add-ons-owner-request-sim-1440-light.webp),
-[b3-viewer-sim-add-ons](../shots/content-studio/b3-viewer-sim-add-ons-1440-light.webp),
-[b3-add-ons-390](../shots/content-studio/b3-add-ons-390-light.webp). axe: shell only.
+Shots: b3-add-ons-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-owner-1440-light.webp`),
+b3-add-ons-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-editor-1440-light.webp`),
+b3-add-ons-studio-owner-no-crm-role (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-studio-owner-no-crm-role-1440-light.webp`),
+b3-add-ons-owner-request-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-owner-request-sim-1440-light.webp`),
+b3-viewer-sim-add-ons (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-add-ons-1440-light.webp`),
+b3-add-ons-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-390-light.webp`). axe: shell only.
 
 Top issues:
 1. **An owner is told "Ask your owner for CRM access."** (medium, S): the `studio` identity is the Content studio
    **owner** of Atlas & Hearth but holds no CRM role, and the line is chosen on `crmMember` only
    (`_c/AccountAddOns.tsx:197-203`, message `_c/account.messages.ts:334`),
-   [b3-add-ons-studio-owner-no-crm-role](../shots/content-studio/b3-add-ons-studio-owner-no-crm-role-1440-light.webp).
+   b3-add-ons-studio-owner-no-crm-role (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-studio-owner-no-crm-role-1440-light.webp`).
    For the owner it should say how to get a CRM seat (and the bill shows CRM seats are paid per person).
 2. **A stale decision sits under an active add-on**: "Approved on 5 Nov 2026." in a tinted status box below the
    launcher (same shot; `:218-229` shows `last_decision` whenever the state is not `requested`). Once active it is
@@ -348,7 +348,7 @@ Top issues:
    to fetch "the launcher code from the Add-ons page" (`lib/i18nTripPlanner.ts:15`), and Add-ons
    says the settings are elsewhere. Two pages for one module.
 4. No price on the cards: the bill (page 4) prices "CRM Core" per seat and "TripPlanner Hosted", the request card
-   ([request sim](../shots/content-studio/b3-add-ons-owner-request-sim-1440-light.webp)) asks the owner to request
+   (request sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-add-ons-owner-request-sim-1440-light.webp`)) asks the owner to request
    without saying what it costs; "Copy code" in uppercase **[AA-1199 Q11]**.
 
 What works: owner-only request form with a plain sentence for the others (the B3-1 model); the `requested` state
@@ -361,13 +361,13 @@ The launcher snippet and everything else about the planner move to the Trip plan
 
 ### 7. `/portal/account/integrations` — Integrations (NEW, score 2.4)
 
-Shots: [b3-integrations-owner](../shots/content-studio/b3-integrations-owner-1440-light.webp),
-[b3-integrations-owner-1440-dark](../shots/content-studio/b3-integrations-owner-1440-dark.webp),
-[b3-integrations-editor](../shots/content-studio/b3-integrations-editor-1440-light.webp),
-[b3-integrations-editor-connect403-sim](../shots/content-studio/b3-integrations-editor-connect403-sim-1440-light.webp),
-[b3-viewer-sim-integrations](../shots/content-studio/b3-viewer-sim-integrations-1440-light.webp),
-[b3-integrations-disconnect-confirm](../shots/content-studio/b3-integrations-disconnect-confirm-1440-light.webp),
-[b3-integrations-390](../shots/content-studio/b3-integrations-390-light.webp). axe: shell only.
+Shots: b3-integrations-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-owner-1440-light.webp`),
+b3-integrations-owner-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-owner-1440-dark.webp`),
+b3-integrations-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-editor-1440-light.webp`),
+b3-integrations-editor-connect403-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-editor-connect403-sim-1440-light.webp`),
+b3-viewer-sim-integrations (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-integrations-1440-light.webp`),
+b3-integrations-disconnect-confirm (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-disconnect-confirm-1440-light.webp`),
+b3-integrations-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-390-light.webp`). axe: shell only.
 
 Top issues:
 1. **Owner-only page shown to everyone** (high): editor and viewer get connect forms, Test, Change and Disconnect;
@@ -381,13 +381,13 @@ Top issues:
 5. **The Calendar card is a per-person CRM feature on an owner page** (low-medium): "Put your departures and tasks into
    your own Google or Microsoft 365 calendar. The CRM writes them…" (owner), or "You have no CRM role in this agency,
    so there is nothing to connect here" (editor without CRM,
-   [viewer-sim](../shots/content-studio/b3-viewer-sim-integrations-1440-light.webp)); "Microsoft 365 calendar — Not
+   viewer-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-integrations-1440-light.webp`)); "Microsoft 365 calendar — Not
    available yet: Adventure Asia has not finished setting this provider up" exposes AA's set-up state
    (`_c/CalendarSyncCard.tsx:1-9`).
 
 What works: per-section skeletons (`page.tsx:49-52`), the health badge from the last test, the kit `ConfirmModal`
 before Disconnect with the consequence spelled out
-([confirm shot](../shots/content-studio/b3-integrations-disconnect-confirm-1440-light.webp)).
+(confirm shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-integrations-disconnect-confirm-1440-light.webp`)).
 
 Redesign idea: **a connections list**: one kit `Section` "Publishing channels" with one row per channel (logo, name
 or Page name, health badge, "Checked 13 Nov 20:53", and for the owner a row menu Test / Change / Disconnect); a
@@ -397,10 +397,10 @@ CRM role, with unavailable providers hidden instead of explained.
 
 ### 8. `/portal/account/trip-planner` — Trip planner (NEW, score 2.8)
 
-Shots: [b3-trip-planner-owner-1440-light-full](../shots/content-studio/b3-trip-planner-owner-1440-light-full.webp),
-[b3-trip-planner-editor](../shots/content-studio/b3-trip-planner-editor-1440-light.webp),
-[b3-viewer-sim-trip-planner](../shots/content-studio/b3-viewer-sim-trip-planner-1440-light.webp),
-[b3-trip-planner-390-light-top](../shots/content-studio/b3-trip-planner-390-light-top.webp). axe: shell only.
+Shots: b3-trip-planner-owner-1440-light-full (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-trip-planner-owner-1440-light-full.webp`),
+b3-trip-planner-editor (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-trip-planner-editor-1440-light.webp`),
+b3-viewer-sim-trip-planner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-viewer-sim-trip-planner-1440-light.webp`),
+b3-trip-planner-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b3-trip-planner-390-light-top.webp`). axe: shell only.
 
 Top issues:
 1. **Orphan page** (high for findability): "Workspace /" top bar, no active nav item, collapsed Account group, not in

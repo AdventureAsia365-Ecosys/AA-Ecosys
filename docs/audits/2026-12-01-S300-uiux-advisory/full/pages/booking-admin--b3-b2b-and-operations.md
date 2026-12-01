@@ -81,7 +81,7 @@ responsiveness · Co copy · Ki kit consistency. "–" = not applicable.
 | `/billing` | 3 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | **3.5** |
 
 Batch mean **3.0**. The pages are honest and self-explaining (every header states its rule, maker-checker is named),
-loading and empty states are mostly in place, and the dark theme holds ([b3-departures-1440-dark](../shots/booking-admin/b3-departures-1440-dark.webp)).
+loading and empty states are mostly in place, and the dark theme holds (b3-departures-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-departures-1440-dark.webp`)).
 What pulls the batch down is **trust in the numbers** (a VND invoice ready to issue under the USD-only rule, 100 %
 margins on unknown costs, overdue counters inflated by rows nobody can act on), **one-click irreversible actions**,
 and **list layouts that repeat the parent object on every row** instead of grouping by it.
@@ -90,10 +90,10 @@ and **list layouts that repeat the parent object on every row** instead of group
 
 ## 1. `/agency-billing` — Agency billing (tabs Invoices / Payments to approve / Agencies / Settings)
 
-Roles A F X (`rbac.ts:139`). Shots: [1440 invoices](../shots/booking-admin/b3-agency-billing-1440-light-full.webp),
-[390](../shots/booking-admin/b3-agency-billing-390-light-top.webp),
-[Agencies tab](../shots/booking-admin/b3-agency-billing-agencies-1440-light-full.webp),
-[Settings tab](../shots/booking-admin/b3-agency-billing-settings-1440-light-full.webp). axe: shell only (8 serious
+Roles A F X (`rbac.ts:139`). Shots: 1440 invoices (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-agency-billing-1440-light-full.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-agency-billing-390-light-top.webp`),
+Agencies tab (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-agency-billing-agencies-1440-light-full.webp`),
+Settings tab (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-agency-billing-settings-1440-light-full.webp`). axe: shell only (8 serious
 nodes, AA-1199) + 4 `empty-table-header` on Settings.
 
 **Top issues**
@@ -137,10 +137,10 @@ KPI band is not repeated on it.
 
 ## 2. `/agency-billing/invoices/[ref]` — one agency invoice
 
-Roles A F X (`rbac.ts:140`). Shots: [paid 1440](../shots/booking-admin/b3-invoice-paid-1440-light.webp),
-[paid 390](../shots/booking-admin/b3-invoice-paid-390-light.webp),
-[draft VND 1440](../shots/booking-admin/b3-invoice-draft-vnd-1440-light.webp),
-[not found](../shots/booking-admin/b3-invoice-404-1440-light.webp). axe: shell + 1-2 `empty-table-header`.
+Roles A F X (`rbac.ts:140`). Shots: paid 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-invoice-paid-1440-light.webp`),
+paid 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-invoice-paid-390-light.webp`),
+draft VND 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-invoice-draft-vnd-1440-light.webp`),
+not found (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-invoice-404-1440-light.webp`). axe: shell + 1-2 `empty-table-header`.
 
 **Top issues**
 
@@ -177,10 +177,10 @@ irreversible actions (Issue, Void, Delete draft) sit in a "More" menu, each behi
 
 ## 3. `/b2b-desk` — B2B desk (tabs On request / Departures & incidents / Agency bookings)
 
-Roles A S C X (`rbac.ts:144`). Shots: [on request 1440](../shots/booking-admin/b3-b2b-desk-1440-light.webp),
-[390](../shots/booking-admin/b3-b2b-desk-390-light-top.webp),
-[departures](../shots/booking-admin/b3-b2b-desk-departures-1440-light.webp),
-[agency bookings](../shots/booking-admin/b3-b2b-desk-agency-bookings-1440-light.webp). axe: shell + 1
+Roles A S C X (`rbac.ts:144`). Shots: on request 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-b2b-desk-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-b2b-desk-390-light-top.webp`),
+departures (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-b2b-desk-departures-1440-light.webp`),
+agency bookings (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-b2b-desk-agency-bookings-1440-light.webp`). axe: shell + 1
 `empty-table-header` per tab; on the phone the bottom-nav label (AA-1199).
 
 **Top issues**
@@ -216,9 +216,9 @@ page under B2B, since it is data entry rather than a queue.
 
 ## 4. `/b2b-desk/manifest/[id]` — departure manifest
 
-Roles A S C F X (`rbac.ts:146`, `ops.read`). Shots: [1440](../shots/booking-admin/b3-manifest-1440-light.webp),
-[390](../shots/booking-admin/b3-manifest-390-light.webp),
-[not found](../shots/booking-admin/b3-manifest-404-1440-light.webp). axe: shell only.
+Roles A S C F X (`rbac.ts:146`, `ops.read`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-manifest-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-manifest-390-light.webp`),
+not found (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-manifest-404-1440-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -245,11 +245,11 @@ the KPI tiles go.
 
 ## 5. `/departures` — departure board (calendar / table, drawer)
 
-Roles A S C X (`rbac.ts:148`). Shots: [November calendar](../shots/booking-admin/b3-departures-nov-1440-light.webp),
-[December dark](../shots/booking-admin/b3-departures-1440-dark.webp),
-[390](../shots/booking-admin/b3-departures-390-light.webp),
-[table](../shots/booking-admin/b3-departures-table-1440-light.webp),
-[drawer](../shots/booking-admin/b3-departures-drawer-1440-light.webp). axe: shell only (dark: same 8 nodes).
+Roles A S C X (`rbac.ts:148`). Shots: November calendar (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-departures-nov-1440-light.webp`),
+December dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-departures-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-departures-390-light.webp`),
+table (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-departures-table-1440-light.webp`),
+drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-departures-drawer-1440-light.webp`). axe: shell only (dark: same 8 nodes).
 
 **Top issues**
 
@@ -279,9 +279,9 @@ needs (run or cancel, with the minimum and the decision date), then seats by age
 
 ## 6. `/trip-checks` — pre-departure checks
 
-Roles A S C F X (`rbac.ts:142`). Shots: [1440 top](../shots/booking-admin/b3-trip-checks-1440-light-top.webp),
-[390](../shots/booking-admin/b3-trip-checks-390-light-top.webp),
-[drawer](../shots/booking-admin/b3-trip-checks-drawer-1440-light.webp). axe: shell only.
+Roles A S C F X (`rbac.ts:142`). Shots: 1440 top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-trip-checks-1440-light-top.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-trip-checks-390-light-top.webp`),
+drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-trip-checks-drawer-1440-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -315,9 +315,9 @@ a filter. The lifecycle run log moves to Admin → Jobs.
 ## 7. `/finance` — Costs & profit (tabs Profit / Departure costs / Purchase orders)
 
 Roles A S C F X (`rbac.ts:151`; tabs by capability, `finance/_parts/FinanceView.tsx:20-28`). Shots:
-[profit 1440](../shots/booking-admin/b3-finance-1440-light-full.webp),
-[390](../shots/booking-admin/b3-finance-390-light-top.webp),
-[departure costs](../shots/booking-admin/b3-finance-departures-1440-light.webp). axe: shell only.
+profit 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-finance-1440-light-full.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-finance-390-light-top.webp`),
+departure costs (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-finance-departures-1440-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -345,9 +345,9 @@ the departure drawer on `/departures`.
 
 ## 8. `/billing` — Supplier bills
 
-Roles A S C F X (`rbac.ts:136`). Shots: [1440](../shots/booking-admin/b3-billing-1440-light.webp),
-[390](../shots/booking-admin/b3-billing-390-light.webp),
-[drawer](../shots/booking-admin/b3-billing-drawer-1440-light.webp). axe: shell + `heading-order` in the drawer.
+Roles A S C F X (`rbac.ts:136`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-billing-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-billing-390-light.webp`),
+drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b3-billing-drawer-1440-light.webp`). axe: shell + `heading-order` in the drawer.
 
 **Top issues**
 

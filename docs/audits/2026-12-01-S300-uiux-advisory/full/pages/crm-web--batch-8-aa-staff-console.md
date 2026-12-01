@@ -63,7 +63,7 @@ Agent: Claude Code (read-only advisory lane). Nothing was pushed, merged, deploy
 | Board 1440 dark, OpenStep 1440 dark | **none** |
 
 No horizontal overflow on any capture (390: the kit DataTable turns rows into cards,
-[b8-ops-390](../shots/crm-web/b8-ops-390-light.webp)). Every tab is titled "Adventure Asia Partner" (the staff console
+b8-ops-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-ops-390-light.webp`)). Every tab is titled "Adventure Asia Partner" (the staff console
 name never appears in the tab) and the first 5 Tab stops on every console page are the top bar, no skip link
 **[AA-1199 Q6]**. Google Fonts CSP error on every page **[AA-1199 Q15]**. No `loading.tsx` / `error.tsx` under
 `app/staff` (`find app/staff`: only `page.tsx` and route handlers) **[AA-1199 Q8]**; the board took 5.0 s and the
@@ -73,7 +73,7 @@ name never appears in the tab) and the first 5 Tab stops on every console page a
 
 ### X-1. Ids where people need words: trip "9f0976dc", departure and booking UUIDs (high, M)
 - The board's Trip column, the release title, the agency trips table and the trip title all show an 8-character
-  slice of a UUID: "Trip 9f0976dc" ([b8-release-1440](../shots/crm-web/b8-release-1440-light.webp);
+  slice of a UUID: "Trip 9f0976dc" (b8-release-1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-release-1440-light.webp`);
   `ops/[tenantId]/[tripId]/page.tsx:70` uses `trip_ref`, which the API fills with that slice;
   `components/staff/AgencyTrips.tsx:33` and `support/[tenantId]/trips/[tripId]/page.tsx:61` cut `trip_id.slice(0, 8)`
   themselves). The Departures column and the release summary print full Booking UUIDs in monospace
@@ -87,7 +87,7 @@ name never appears in the tab) and the first 5 Tab stops on every console page a
 
 ### X-2. Counts that read wrong: "1 times", "1 children", "Travellers 1" next to a party of 3 (medium, S)
 - "1 times" in the Opened column and "opened 1 times so far" (`lib/i18nStaff.ts:62`, `:74`), "2 adults, 1 children"
-  (`:81`) ([b8-ops-1440](../shots/crm-web/b8-ops-1440-light.webp), [b8-release-1440](../shots/crm-web/b8-release-1440-light.webp)).
+  (`:81`) (b8-ops-1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-ops-1440-light.webp`), b8-release-1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-release-1440-light.webp`)).
   The CRM already has `plural()` with `.one` keys for exactly this (`lib/i18n.ts:5773-5777`, `lib/i18nPlurals.ts`);
   the staff files call it 0 times (`grep -c "plural(" components/staff app/staff`).
 - The board says **Travellers 1** for trip `9f0976dc`; the release says **Party 2 adults, 1 children** and lists one
@@ -117,7 +117,7 @@ name never appears in the tab) and the first 5 Tab stops on every console page a
   custom amber/red `SessionBanner` (`components/staff/SessionBanner.tsx:55-71`). 10 font sizes from 11 to 18 px and
   56 raw `gap`/`padding`/`borderRadius` numbers in the staff files **[AA-1201 M1]**.
 - The "← Back" link is a block element 1408 px wide and 20 px tall (measured), so the whole row is a click target
-  and the link text sits alone at the left ([b8-support-agency-nosession](../shots/crm-web/b8-support-agency-nosession-1440-light.webp)).
+  and the link text sits alone at the left (b8-support-agency-nosession (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-agency-nosession-1440-light.webp`)).
 - Do: a kit `KeyValueList` (label/value rows, mono option, copy button) used by the three pages and by the CIS /
   Booking detail drawers that hand-roll the same thing; kit `Breadcrumb` ("Ops releases › Trip …"); kit `PageHeader`
   for the title; a kit `SessionBanner`/`Callout` tone pair if CIS view-as (AA-1157 banner) is the same pattern.
@@ -175,8 +175,8 @@ users.
 
 ### 2. `/staff/ops` — ops release board and extra-night requests (score 2.9)
 
-Shots: [b8-ops-1440-light](../shots/crm-web/b8-ops-1440-light.webp), [b8-ops-390-light](../shots/crm-web/b8-ops-390-light.webp),
-[b8-ops-1440-dark](../shots/crm-web/b8-ops-1440-dark.webp). Live data: 5 releases (2 agencies), 0 extra-night
+Shots: b8-ops-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-ops-1440-light.webp`), b8-ops-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-ops-390-light.webp`),
+b8-ops-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-ops-1440-dark.webp`). Live data: 5 releases (2 agencies), 0 extra-night
 requests. axe: shell title only.
 
 Top issues (new):
@@ -206,8 +206,8 @@ count badge and an "Open in Booking" action per request. Window values from sett
 
 ### 3. `/staff/ops/[tenantId]/[tripId]` — one ops release (score 2.9)
 
-Shots: [b8-release-1440-light](../shots/crm-web/b8-release-1440-light.webp), [b8-release-390-light](../shots/crm-web/b8-release-390-light.webp).
-Record: Lữ hành Sen Vàng, trip `9f0976dc`, 1 traveller row. Bad id → [b8-release-badid](../shots/crm-web/b8-release-badid-1440-light.webp).
+Shots: b8-release-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-release-1440-light.webp`), b8-release-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-release-390-light.webp`).
+Record: Lữ hành Sen Vàng, trip `9f0976dc`, 1 traveller row. Bad id → b8-release-badid (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-release-badid-1440-light.webp`).
 
 Top issues (new):
 1. **Title is an id and the subtitle is a privacy notice** (medium, S): "Trip 9f0976dc" / "This view is counted and
@@ -216,7 +216,7 @@ Top issues (new):
    ground team needs "2 people still missing" stated, not inferred.
 3. **Summary card mixes four kinds of facts** (low, S): agency, time zone, dates, party, completeness, two UUID rows,
    deletion date, version, and an incident link on two rows with an empty label (`page.tsx:110-119`). On 390 it is
-   one long column of 12 rows before the travellers ([b8-release-390](../shots/crm-web/b8-release-390-light.webp)).
+   one long column of 12 rows before the travellers (b8-release-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-release-390-light.webp`)).
 4. **Raw codes in the travellers table** (low, S): age band `"18_64".replace("_", "–")`, dietary / mobility / insurance
    / room codes by `replace(/_/g, " ")` (`components/staff/ReleaseTravellers.tsx:15,20,25,27`), not translated labels;
    the Vietnamese view will show English codes.
@@ -232,9 +232,9 @@ the view count move to a small "Record" footer with the audit sentence.
 
 ### 4. `/staff/support` — start support or emergency access (score 3.0)
 
-Shots: [b8-support-1440-light](../shots/crm-web/b8-support-1440-light.webp), [b8-support-390-light](../shots/crm-web/b8-support-390-light.webp),
-[b8-support-breakglass-empty-error](../shots/crm-web/b8-support-breakglass-empty-error-1440-light.webp),
-[b8-support-breakglass-confirm](../shots/crm-web/b8-support-breakglass-confirm-1440-light.webp). Live: 0 agencies grant
+Shots: b8-support-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-1440-light.webp`), b8-support-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-390-light.webp`),
+b8-support-breakglass-empty-error (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-breakglass-empty-error-1440-light.webp`),
+b8-support-breakglass-confirm (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-breakglass-confirm-1440-light.webp`). Live: 0 agencies grant
 support; the break-glass agency list has **67 options** (synthetic agencies incl. "Load Test Agency 01…").
 
 Top issues (new):
@@ -261,8 +261,8 @@ minutes (default 15, slider with the settings range) → the confirm text. Error
 
 ### 5. `/staff/support/[tenantId]` — one agency in a session (score 2.6; live without a session)
 
-Shot: [b8-support-agency-nosession-1440-light](../shots/crm-web/b8-support-agency-nosession-1440-light.webp)
-(Atlas & Hearth, no session ever). OpenStep from another site: [b8-openstep-1440-dark](../shots/crm-web/b8-openstep-1440-dark.webp).
+Shot: b8-support-agency-nosession-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-agency-nosession-1440-light.webp`)
+(Atlas & Hearth, no session ever). OpenStep from another site: b8-openstep-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-openstep-1440-dark.webp`).
 Live session view: code only (`page.tsx:73-113`).
 
 Top issues (new):
@@ -288,7 +288,7 @@ behind "All settings", then the trips table.
 
 ### 6. `/staff/support/[tenantId]/trips/[tripId]` — one trip in a session (score 2.1; live without a session)
 
-Shot: [b8-support-trip-nosession-1440-light](../shots/crm-web/b8-support-trip-nosession-1440-light.webp) (a real
+Shot: b8-support-trip-nosession-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-support-trip-nosession-1440-light.webp`) (a real
 tenant/trip pair from the board, no session). axe: `page-has-heading-one`.
 
 Top issues (new):
@@ -309,9 +309,9 @@ translated reasons and local times. Refused state: agency name in the `h1`, the 
 
 ### 7. `/staff/signed-out` — after sign-out or a failed sign-in (score 3.0)
 
-Shots: [b8-signed-out-unavailable-1440-light](../shots/crm-web/b8-signed-out-unavailable-1440-light.webp),
-[b8-signed-out-no_group-1440-light](../shots/crm-web/b8-signed-out-no_group-1440-light.webp),
-[b8-signed-out-390-light](../shots/crm-web/b8-signed-out-390-light.webp). axe: brand line 2.31:1 [AA-1199 Q3].
+Shots: b8-signed-out-unavailable-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-signed-out-unavailable-1440-light.webp`),
+b8-signed-out-no_group-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-signed-out-no_group-1440-light.webp`),
+b8-signed-out-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b8-signed-out-390-light.webp`). axe: brand line 2.31:1 [AA-1199 Q3].
 
 Top issues:
 1. **"You are signed out" for every reason** (medium, S): the `h1` is always `staff.signedOut`

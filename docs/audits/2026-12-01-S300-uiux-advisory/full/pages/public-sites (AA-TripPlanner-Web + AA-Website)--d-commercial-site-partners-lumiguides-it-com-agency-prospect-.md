@@ -68,7 +68,7 @@ Pricing is the weak page: it is the one interactive "form" on the site and the p
 
 ## 2. D1 Hero (`#top`): map, legend, ticker, motion toggle, copy button
 
-Shots: [d1-top-1440-light](../shots/site/d1-top-1440-light.webp), [d1-top-390-light](../shots/site/d1-top-390-light.webp).
+Shots: d1-top-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d1-top-1440-light.webp`), d1-top-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d1-top-390-light.webp`).
 
 Strengths (keep): one h1 with the value in plain words, two CTAs (gold primary, outline "See prices"), the copy
 button is visible on the phone too (it works: "Copied: <company-mailbox>", results `d:D1:copy`), the map is a real
@@ -100,10 +100,10 @@ on scroll-down (brand row hides, section bar stays, 48 px) and show it again on 
 
 ## 3. D2 Products (`#products`): three tabs with demos
 
-Shots: [d2-products-1440-light](../shots/site/d2-products-1440-light.webp),
-[d2-products-390-light](../shots/site/d2-products-390-light.webp),
-[d2-products-crm-played-1440-light](../shots/site/d2-products-crm-played-1440-light.webp),
-[d2-products-crm-390-light](../shots/site/d2-products-crm-390-light.webp).
+Shots: d2-products-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d2-products-1440-light.webp`),
+d2-products-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d2-products-390-light.webp`),
+d2-products-crm-played-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d2-products-crm-played-1440-light.webp`),
+d2-products-crm-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d2-products-crm-390-light.webp`).
 
 Strengths (keep): every demo is labelled "Sample data"; each one shows the product's core promise in one gesture
 (voice switch rewrites the tour; "Play: enquiry to booking" walks Emma Clarke from Enquiry to Booked and the totals
@@ -135,7 +135,7 @@ only for TripPlanner once journey S2's preconditions are met.
 
 ## 4. D3 How it works (`#how`)
 
-Shot: [d3-how-1440-light](../shots/site/d3-how-1440-light.webp).
+Shot: d3-how-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d3-how-1440-light.webp`).
 
 Top issues
 
@@ -157,10 +157,10 @@ pilot/DPA condition to one place (Founding) and link to it from stop 2 ("Pilot t
 
 ## 5. D4 Pricing (`#pricing`): plan cards and estimator
 
-Shots: [d4-pricing-1440-light](../shots/site/d4-pricing-1440-light.webp),
-[d4-pricing-1440-dark](../shots/site/d4-pricing-1440-dark.webp),
-[d4-pricing-390-light](../shots/site/d4-pricing-390-light.webp),
-[d4-pricing-estimator-yearly-founding-1440-light](../shots/site/d4-pricing-estimator-yearly-founding-1440-light.webp).
+Shots: d4-pricing-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d4-pricing-1440-light.webp`),
+d4-pricing-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d4-pricing-1440-dark.webp`),
+d4-pricing-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d4-pricing-390-light.webp`),
+d4-pricing-estimator-yearly-founding-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d4-pricing-estimator-yearly-founding-1440-light.webp`).
 
 Strengths (keep): USD only, "excluding taxes" everywhere, the estimator explains which discount applies and why
 ("The founding offer (1,422 USD) is larger than the 10% combo discount (474 USD), so the founding offer applies. They do
@@ -210,8 +210,8 @@ table, "From the Business price, on contract", with only approved differentiator
 
 ## 6. D5 Founding (`#founding`)
 
-Shots: [d5-founding-1440-light](../shots/site/d5-founding-1440-light.webp),
-[d5-founding-390-light](../shots/site/d5-founding-390-light.webp).
+Shots: d5-founding-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d5-founding-1440-light.webp`),
+d5-founding-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d5-founding-390-light.webp`).
 
 Strengths: terms come from the price file and are clear (30 % for 12 months, not on Starter, locked 12 months, no
 onboarding fee, does not stack with the combo), axe 0.
@@ -235,8 +235,8 @@ secondary "See how the pilot works" back to D3.
 
 ## 7. D6 Contact + footer (`#contact`)
 
-Shots: [d6-contact-1440-light](../shots/site/d6-contact-1440-light.webp),
-[d6-contact-390-light](../shots/site/d6-contact-390-light.webp).
+Shots: d6-contact-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d6-contact-1440-light.webp`),
+d6-contact-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d6-contact-390-light.webp`).
 
 Top issues
 
@@ -256,7 +256,7 @@ slice 5 legal links.
 
 ## 8. D7 Site 404 (`/no-such-page`)
 
-Shots: [d7-404-1440-light](../shots/site/d7-404-1440-light.webp), [d7-404-390-light](../shots/site/d7-404-390-light.webp).
+Shots: d7-404-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d7-404-1440-light.webp`), d7-404-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/site/d7-404-390-light.webp`).
 
 Strengths: true HTTP 404, own title "Page not found: Adventure Asia Partner", one h1, a clear primary "Go to the home
 page", axe 0, same header/footer and theme.

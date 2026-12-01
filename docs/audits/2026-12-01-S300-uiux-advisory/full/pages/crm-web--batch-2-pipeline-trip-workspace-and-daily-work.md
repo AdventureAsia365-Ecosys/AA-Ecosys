@@ -100,7 +100,7 @@ calendar filter links 25-101 × 18 px (13-16 per calendar page). No horizontal p
   reassigns a task on every key press ([WCAG 2.2 SC 3.2.2 On Input](https://www.w3.org/WAI/WCAG22/Understanding/on-input.html)
   covers the context-change side; here the cost is a silent data change). The board's stage moves already show an
   Undo toast (`BoardView.tsx:118-125`); these do not, and the Lost trip still offers "Waiting on" as editable
-  ([b2-assistant-trip-1440-light-header](../shots/crm-web/b2-assistant-trip-1440-light-header.webp)).
+  (b2-assistant-trip-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-assistant-trip-1440-light-header.webp`)).
 - Do: a kit `InlineSelect` that commits on close / Enter, shows "Saved · Undo" for 10 s through the kit toast (the
   board's pattern, made shared), and is read-only on closed records. Same component for every "assign" and "status"
   select across the CRM.
@@ -110,8 +110,8 @@ calendar filter links 25-101 × 18 px (13-16 per calendar page). No horizontal p
 - Calendar: the month links, "My trips / Whole agency" and the 8 kind filters are plain underlined links whose state
   is only `aria-current` (`app/(crm)/calendar/page.tsx:98-122`); the only CSS for `aria-current` targets nav items
   (`app/globals.css:54-57`). With `?scope=agency&kinds=departure,payment_due` the page looks exactly like the default
-  ([b2-owner-calendar-agency-kinds-1440-light](../shots/crm-web/b2-owner-calendar-agency-kinds-1440-light.webp) vs
-  [b2-owner-calendar-1440-light](../shots/crm-web/b2-owner-calendar-1440-light.webp)): the user cannot tell which
+  (b2-owner-calendar-agency-kinds-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-calendar-agency-kinds-1440-light.webp`) vs
+  b2-owner-calendar-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-calendar-1440-light.webp`)): the user cannot tell which
   filters are on. Pipeline uses its own `Chip` (`BoardView.tsx:322-333`, gold border when on), Tasks uses the CRM
   `FilterTabs` (`TasksBoard.tsx:208`), and the kit `SegmentedControl` / `FilterBar` patterns proposed in README **M4**
   exist for none of them.
@@ -126,7 +126,7 @@ calendar filter links 25-101 × 18 px (13-16 per calendar page). No horizontal p
   within **2 hours** (`api/app/intake/process.py:60`), morning digest at **07:00** (`api/app/workflows/tick.py:75`). The
   standing rule says every threshold is editable in admin settings. The reply window is also baked into the task
   title "Reply within 2 h" (`lib/i18n.ts:491`), which stays on a task that is **17 days** late
-  ([b2-owner-tasks-team-1440-light](../shots/crm-web/b2-owner-tasks-team-1440-light.webp)), and the digest hour into
+  (b2-owner-tasks-team-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-tasks-team-1440-light.webp`)), and the digest hour into
   "Each member gets one e-mail at 07:00" (`lib/i18nWorkflows.ts:67`).
 - Do: agency pipeline settings (Settings › Pipeline, with platform defaults in CIS admin): quiet days, Stage 2 gate,
   first-reply hours, digest hour; the web reads the gate from the board payload instead of its own copy; the task
@@ -150,9 +150,9 @@ is over the applicable columns.
 
 ### 1. `/pipeline` — the board (score 2.8)
 
-Shots: [b2-owner-pipeline-1440-light](../shots/crm-web/b2-owner-pipeline-1440-light.webp),
-[b2-owner-pipeline-390-light](../shots/crm-web/b2-owner-pipeline-390-light.webp),
-[b2-assistant-pipeline-1440-light](../shots/crm-web/b2-assistant-pipeline-1440-light.webp) (90 trips). Owner, agent
+Shots: b2-owner-pipeline-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-pipeline-1440-light.webp`),
+b2-owner-pipeline-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-pipeline-390-light.webp`),
+b2-assistant-pipeline-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-assistant-pipeline-1440-light.webp`) (90 trips). Owner, agent
 and assistant checked; `?owner=me&waiting_on=agency` also. axe: shell + `scrollable-region-focusable` (filtered).
 Already known, not repeated: chip walls, no value or column total, uppercase badges (F7, **M8**, **[AA-1199 Q11]**).
 
@@ -160,12 +160,12 @@ Top issues (new):
 1. **Moving a card needs a mouse drag** (high, S). Cards are `draggable` links (`BoardView.tsx:345-357`) and the
    column menu moves only a whole column (`:261-287`); there is no "Move to…" on a card, so keyboard, screen-reader and
    touch users must open the trip to move it. The hint "Drag a card to another column" (`lib/i18n.ts:385`) is shown on
-   phones too ([b2-owner-pipeline-390-light](../shots/crm-web/b2-owner-pipeline-390-light.webp)), where HTML5
+   phones too (b2-owner-pipeline-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-pipeline-390-light.webp`)), where HTML5
    drag-and-drop on touch is unreliable. [WCAG 2.2 SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
    asks for a single-pointer way on the same function.
 2. **Two of seven stages are off-screen with no cue** (medium, S): columns are `minmax(250px, 1fr)` in a horizontal
    scroller (`BoardView.tsx:186`); at 1440 Inquiry-Booked show, "Pre-departure" is cut, "Travelling" is hidden, and
-   nothing says so ([b2-owner-pipeline-1440-light](../shots/crm-web/b2-owner-pipeline-1440-light.webp)). Empty
+   nothing says so (b2-owner-pipeline-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-pipeline-1440-light.webp`)). Empty
    columns (Qualifying, Pre-departure) take the same 250 px as full ones.
 3. **Columns grow with the page** (medium, M): the assistant's Inquiry column holds 68 cards and the page is
    **7,956 px** tall (axe JSON `height_px`); the column headers scroll away, there is no search or sort inside the
@@ -188,11 +188,11 @@ dot instead of reply chips. List view: kit `DataTable` with the same filters, so
 
 ### 2. `/pipeline/[tripId]` — trip workspace (score 2.3)
 
-Shots: [b2-owner-trip-1440-light](../shots/crm-web/b2-owner-trip-1440-light.webp) (5,156 px),
-[b2-owner-trip-1440-light-header](../shots/crm-web/b2-owner-trip-1440-light-header.webp),
-[b2-owner-trip-1440-light-proposal-card](../shots/crm-web/b2-owner-trip-1440-light-proposal-card.webp),
-[b2-owner-trip-390-light-top](../shots/crm-web/b2-owner-trip-390-light-top.webp) (7,389 px in all),
-[b2-assistant-trip-1440-light-header](../shots/crm-web/b2-assistant-trip-1440-light-header.webp). Owner, agent and
+Shots: b2-owner-trip-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-1440-light.webp`) (5,156 px),
+b2-owner-trip-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-1440-light-header.webp`),
+b2-owner-trip-1440-light-proposal-card (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-1440-light-proposal-card.webp`),
+b2-owner-trip-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-390-light-top.webp`) (7,389 px in all),
+b2-assistant-trip-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-assistant-trip-1440-light-header.webp`). Owner, agent and
 assistant checked (agent: no owner select; assistant: no Money card, no Delete). axe: shell + 3 gold links. Already
 known: one long column (F3, **L3**), UUIDs in tag reasons (**[AA-1200 Q10]**), `window.confirm` delete (**M11**,
 `TripPanel.tsx:301`), native date inputs showing `01/13/2027` on an EN (AU) agency (F10, **M7**). Reads and silent
@@ -206,12 +206,12 @@ Top issues (new):
    "PROPOSAL" badge.
 2. **A second proposal editor under a sent proposal** (high, M): the Proposal card shows "Version 1 · SENT · 220.00
    USD · Open builder", then an empty "Proposal text (what the client reads)" box with empty Total and Deposit and
-   "Save draft" ([b2-owner-trip-1440-light-proposal-card](../shots/crm-web/b2-owner-trip-1440-light-proposal-card.webp)).
+   "Save draft" (b2-owner-trip-1440-light-proposal-card (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-1440-light-proposal-card.webp`)).
    Two ways to make a proposal on one card, one of them blank beside a 220 USD sent version; an agent cannot tell
    which one the client sees.
 3. **Overdue tasks look like any task** (medium, S): the Tasks card lists "URGENT … due 16 Nov 2026" and "Follow up …
    due 18 Nov 2026" on 1 Dec with no overdue marker or lateness
-   ([b2-owner-trip-1440-light-header](../shots/crm-web/b2-owner-trip-1440-light-header.webp)); `/tasks` files the same
+   (b2-owner-trip-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-1440-light-header.webp`)); `/tasks` files the same
    tasks under "Overdue".
 4. **Header repeats the title** (low, S): the `h1` "Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days" is
    followed by the source line "AA TOUR · Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days · Departs …"
@@ -230,9 +230,9 @@ Activity. Each tab loads on open (X-1). Phone: stepper becomes "Stage 3 of 7 · 
 
 ### 3. `/pipeline/[tripId]/proposal/[proposalId]` — day-list builder (score 2.9)
 
-Shots: [b2-owner-proposal-1440-light](../shots/crm-web/b2-owner-proposal-1440-light.webp) (sent version),
-[b2-owner-proposal-390-light](../shots/crm-web/b2-owner-proposal-390-light.webp),
-[b2-assistant-proposal-1440-light-header](../shots/crm-web/b2-assistant-proposal-1440-light-header.webp) (accepted
+Shots: b2-owner-proposal-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-proposal-1440-light.webp`) (sent version),
+b2-owner-proposal-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-proposal-390-light.webp`),
+b2-assistant-proposal-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-assistant-proposal-1440-light-header.webp`) (accepted
 version, 8 days). Owner, agent (net and margin shown) and assistant (sell only) checked. The draft state, the
 supplier / catalogue drawer and the five Save buttons were not reachable without a write (F10, **M7** cover the
 draft). axe: shell + 2 gold links; no `h1` **[AA-1199 Q6]**.
@@ -240,7 +240,7 @@ draft). axe: shell + 2 gold links; no `h1` **[AA-1199 Q6]**.
 Top issues (new):
 1. **The assistant is told about a margin it may not see** (medium, S): the header shows "Sell · Pay on arrival ·
    Deposit" (net and margin hidden for the assistant, `BuilderPage.tsx:413-414`) and then the warning "SOME ITEMS HAVE
-   NO NET COST (MARGIN INCOMPLETE)" ([b2-assistant-proposal-1440-light-header](../shots/crm-web/b2-assistant-proposal-1440-light-header.webp)):
+   NO NET COST (MARGIN INCOMPLETE)" (b2-assistant-proposal-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-assistant-proposal-1440-light-header.webp`)):
    `view.checks.warnings` is rendered for every role (`BuilderPage.tsx:424-435`, message `lib/i18n.ts:2517`). Filter
    money warnings by `seesMargin(role)` in the API, which already strips the amounts.
 2. **The first panel is a 250 px empty map with operator copy** (medium, S): "Map not set up yet. The trip map
@@ -265,7 +265,7 @@ terms) move into a "Pricing and terms" tab with one sticky "Save changes" (**M7*
 
 ### 4. `/pipeline/[tripId]/proposal/[proposalId]/text` — text proposal (score 2.9)
 
-Shots: [b2-owner-proposal-text-1440-light](../shots/crm-web/b2-owner-proposal-text-1440-light.webp); the assistant
+Shots: b2-owner-proposal-text-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-proposal-text-1440-light.webp`); the assistant
 was also checked (same layout, the "Send by e-mail" button is not solid for the assistant's accepted version). axe:
 shell + 1 gold link; no `h1` (the title is a `<strong>`, `components/proposals/TextProposalPage.tsx:145`) **[AA-1199 Q6]**.
 
@@ -292,9 +292,9 @@ Undo for 10 s as today.
 
 ### 5. `/tasks` — my tasks, team, done (score 3.0)
 
-Shots: [b2-owner-tasks-team-1440-light](../shots/crm-web/b2-owner-tasks-team-1440-light.webp),
-[b2-owner-tasks-390-light](../shots/crm-web/b2-owner-tasks-390-light.webp),
-[b2-owner-tasks-1440-dark](../shots/crm-web/b2-owner-tasks-1440-dark.webp) (dark capture of the batch). Owner (mine,
+Shots: b2-owner-tasks-team-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-tasks-team-1440-light.webp`),
+b2-owner-tasks-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-tasks-390-light.webp`),
+b2-owner-tasks-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-tasks-1440-dark.webp`) (dark capture of the batch). Owner (mine,
 team, done) and assistant checked. axe: shell + up to 13 gold trip links **[AA-1199 Q3]**. Thresholds: X-4;
 assignee selects: X-2.
 
@@ -304,7 +304,7 @@ Top issues (new):
    the newest (7 days) look the same, and the list is not grouped by person in the team view.
 2. **Rows cannot be told apart** (medium, S): the owner's three tasks read "URGENT · Adventure Asia no longer offers
    an AA tour of this trip … · Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days · 16 Nov 2026"
-   three times ([b2-owner-tasks-1440-dark](../shots/crm-web/b2-owner-tasks-1440-dark.webp)): three trips share the
+   three times (b2-owner-tasks-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-tasks-1440-dark.webp`)): three trips share the
    title and the row shows only the title. Add the client and the departure date.
 3. **An owner setting on the work list** (low, S): the "Morning digest" switch and its explanation sit between the
    tabs and the list (`TasksBoard.tsx:215-230`), for the owner only, and fix 07:00 (X-4). It belongs in Settings ›
@@ -322,8 +322,8 @@ in the page header. Done shows a 10 s Undo toast. The digest moves to Settings w
 
 ### 6. `/inbox` — unmatched conversations (score 2.9)
 
-Shots: [b2-owner-inbox-1440-light](../shots/crm-web/b2-owner-inbox-1440-light.webp) (empty),
-[b2-assistant-inbox-1440-light](../shots/crm-web/b2-assistant-inbox-1440-light.webp) (6 rows; addresses replaced,
+Shots: b2-owner-inbox-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-inbox-1440-light.webp`) (empty),
+b2-assistant-inbox-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-assistant-inbox-1440-light.webp`) (6 rows; addresses replaced,
 the phone number blurred). axe: shell only. "Open" was not pressed (an audited read); the opened state was read in
 code (`components/mail/UnmatchedInbox.tsx:60-115`).
 
@@ -331,9 +331,9 @@ Top issues (new):
 1. **Contact details in clear here, behind an audited Reveal on the trip** (medium, S): the Inbox rows show the
    sender's full e-mail address and phone number (`UnmatchedInbox.tsx:29`, `c.sender`), to an assistant, while the
    trip page shows "E-mail •••••• Reveal" and "Each reveal is recorded in the access log"
-   ([b2-owner-trip-1440-light-header](../shots/crm-web/b2-owner-trip-1440-light-header.webp)). An unknown sender has
+   (b2-owner-trip-1440-light-header (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-trip-1440-light-header.webp`)). An unknown sender has
    to be identified, so some detail is needed; the product should decide once (for example masked local part
-   "j•••@gmail.com" with Reveal, or clear only for unmatched senders) and say it on the page.
+   `j•••@gmail.com` with Reveal, or clear only for unmatched senders) and say it on the page.
 2. **"2 messages", one shown** (medium, S): "Open" shows only the first inbound message
    (`UnmatchedInbox.tsx:78`, `thread.messages.find((m) => m.direction === "in")`), so a reply in the thread is never
    visible before linking.
@@ -341,7 +341,7 @@ Top issues (new):
    (`UnmatchedInbox.tsx:93-104`, `lib/i18n.ts:1900`); the first only searches.
 4. **The page says "Mail"** (low, S): subtitle "Mail that could not be matched…" (`lib/i18n.ts:1898`) above WhatsApp
    and SMS rows. The empty state is a grey sentence, not the kit `EmptyState` (`UnmatchedInbox.tsx:128-133`), on an
-   otherwise blank page ([b2-owner-inbox-1440-light](../shots/crm-web/b2-owner-inbox-1440-light.webp)).
+   otherwise blank page (b2-owner-inbox-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-inbox-1440-light.webp`)).
 5. **No way out for noise** (low, M): no "Create client from sender", "Not a client / dismiss" or spam action; test
    probes from October still sit at the top.
 
@@ -353,9 +353,9 @@ sender), "Dismiss" (with reason, recoverable for 30 days, window an admin settin
 
 ### 7. `/calendar` — month agenda and calendar feeds (score 2.6)
 
-Shots: [b2-owner-calendar-1440-light](../shots/crm-web/b2-owner-calendar-1440-light.webp) (default),
-[b2-owner-calendar-agency-kinds-1440-light](../shots/crm-web/b2-owner-calendar-agency-kinds-1440-light.webp)
-(`?scope=agency&kinds=departure,payment_due`), [b2-owner-calendar-1440-dark](../shots/crm-web/b2-owner-calendar-1440-dark.webp).
+Shots: b2-owner-calendar-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-calendar-1440-light.webp`) (default),
+b2-owner-calendar-agency-kinds-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-calendar-agency-kinds-1440-light.webp`)
+(`?scope=agency&kinds=departure,payment_due`), b2-owner-calendar-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b2-owner-calendar-1440-dark.webp`).
 Owner, agent and assistant checked; 390 also. axe: shell only; 13-16 targets under 24 px (the filter links). Invisible
 filter state: X-3.
 

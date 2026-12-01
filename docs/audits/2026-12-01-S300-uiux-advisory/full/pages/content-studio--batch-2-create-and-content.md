@@ -101,14 +101,14 @@ axe passes these pages, but it misses the defects that matter most here; measure
   `_c/PublishPendingList.tsx`, `_c/PublishedList.tsx`, `_c/WordPressConnect.tsx`, `_c/FacebookConnect.tsx`,
   `_c/PutBackList.tsx`, `_c/RetiredPagesList.tsx` (grep). With the role set to viewer the Articles page still shows 26
   "Pick to write" and 26 "Skip topic" buttons, and Publish shows both "Publish" buttons
-  ([b2-reh-owner-publish-viewer-sim](../shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp)).
+  (b2-reh-owner-publish-viewer-sim (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp`)).
 - When CIS refuses, the page prints the `detail` field, which is the code, not the sentence. Seen (simulated with the
   exact CIS body) in three places:
-  [Articles pick](../shots/content-studio/b2-audit-editor-article-viewer-sim-1440-light-pick403.webp) (red box
+  Articles pick (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-article-viewer-sim-1440-light-pick403.webp`) (red box
   "studio_role_forbidden · Refresh", `_c/SlateTab.tsx:548`),
-  [Publish](../shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp)
+  Publish (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp`)
   (`_c/PublishPendingList.tsx:112`), and the **editor** connecting WordPress
-  ([connect](../shots/content-studio/b2-audit-editor-publish-editor-connect-sim-1440-light-connect403.webp),
+  (connect (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-publish-editor-connect-sim-1440-light-connect403.webp`),
   `_c/WordPressConnect.tsx:89`). The editor case is not a simulation of a rare role: every editor sees both connect
   forms whenever a channel is not connected, and CIS refuses `/v1/integrations` for editors (`tenant_role.py:48`).
   CIS sends a readable `message` beside the code (`tenant_role.py:126-127`) that no studio component reads; only the
@@ -125,7 +125,7 @@ axe passes these pages, but it misses the defects that matter most here; measure
 
 - **Publish** posts to the agency's live WordPress or Facebook Page on one click, with no preview and no confirm
   (`_c/PublishPendingList.tsx:196-203`); its reverse, Unpublish, has a proper kit `ConfirmModal` that names the post and
-  the consequence ([unpublish confirm](../shots/content-studio/b2-ah-owner-publish-1440-light-unpublish-confirm.webp),
+  the consequence (unpublish confirm (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-publish-1440-light-unpublish-confirm.webp`),
   `_c/PublishedList.tsx:174-193`). "Put back online" and "Move to draft" (`_c/PutBackList.tsx:69`,
   `_c/RetiredPagesList.tsx:80`) also act on one click. The asymmetry is backwards: publishing is the harder one to undo
   (a Facebook post is seen and shared before an unpublish).
@@ -139,19 +139,19 @@ axe passes these pages, but it misses the defects that matter most here; measure
 ### B2-3. Internal numbers and ids shown to the agency (medium-high, S)
 
 - **"SCORE 593" / "SCORE 5631"** badge on the standalone writer
-  ([b2-reh-owner-write-resume](../shots/content-studio/b2-reh-owner-write-resume-1440-light.webp);
+  (b2-reh-owner-write-resume (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-write-resume-1440-light.webp`);
   `_c/AngleGateWizard.tsx:216`, message `"Score {n}"` at `_c/writer.messages.ts:254`). Standing rule: tenants see
   content only, no internal scores. The file's own note says "never … score" (`_c/writer.messages.ts:214`).
 - **Raw tour ids** in the reallocation card on Social posts: "+4 ADD 69fe6398-3efe-…, 8908e6ad-…, …" in mono
-  ([b2-audit-editor-social-realloc](../shots/content-studio/b2-audit-editor-social-1440-light-realloc.webp);
+  (b2-audit-editor-social-realloc (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-social-1440-light-realloc.webp`);
   `_c/PlanningTab.tsx:179-190`, `suggestion.added.join(", ")`). Same class as first-pass F8 (UUID in a tag reason),
   new place.
 - **Raw API sentence with the id** on a bad resume link: "request_id=00000000-0000-4000-8000-… not found for this
-  tenant" ([b2-ah-owner-write-bad-id](../shots/content-studio/b2-ah-owner-write-bad-id-1440-light.webp);
+  tenant" (b2-ah-owner-write-bad-id (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-write-bad-id-1440-light.webp`);
   `_c/AngleGateWizard.tsx:435` prefers `detailOf(e)` over the written `loadFailed` message at
   `_c/writer.messages.ts:267`).
 - **Facebook Page id** as the Page's name: "Page 1322105971158088 · Working"
-  ([b2-reh-owner-publish-390](../shots/content-studio/b2-reh-owner-publish-390-light.webp);
+  (b2-reh-owner-publish-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-390-light.webp`);
   `content/content.messages.ts:14`). The Graph API returns the Page name with the token check.
 - **Pipeline words** in tenant copy: "Couldn't load the Slate — try again." (`_c/writer.messages.ts:124`; the
   Vietnamese line already says "danh sách chủ đề"), "PAA questions", "avoid-list violations" on angle cards
@@ -165,7 +165,7 @@ axe passes these pages, but it misses the defects that matter most here; measure
 
 - Publish mixes the kit `Section` (connect forms, Published table: `h2`, 15 px title) with the legacy studio `Card` +
   `CardHead` (Ready to publish: 11 px uppercase span, sticky bar) — see
-  [b2-audit-editor-publish](../shots/content-studio/b2-audit-editor-publish-1440-light.webp). Articles and Social use
+  b2-audit-editor-publish (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-publish-1440-light.webp`). Articles and Social use
   only the legacy `Card` with a page `PageHeader` above it, so the page shows a title, a subtitle, a caption
   ("ARTICLE TOPICS") and a second subtitle that repeats the first ("Ranked blog topics with measured search demand…" /
   "Blog topics people are searching for, best first…").
@@ -184,7 +184,7 @@ axe passes these pages, but it misses the defects that matter most here; measure
   "Posts about retired tours" return nothing on error (`_c/PutBackList.tsx:41`, `_c/RetiredPagesList.tsx:46`). An
   agency with live posts about a retired tour is told nothing when that read fails. Same pattern as CRM batch 1 X-1.
 - The Slate does it right: kit `EmptyState` with "Try again" when the read fails (seen live under the 429s,
-  [b2-reh-owner-article](../shots/content-studio/b2-reh-owner-article-1440-light.webp), `_c/SlateTab.tsx:343-346`).
+  b2-reh-owner-article (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-article-1440-light.webp`), `_c/SlateTab.tsx:343-346`).
 - Do: every section uses the kit pattern loading / data / inline error with Retry; "nothing" only after a successful
   read with zero rows.
 
@@ -214,8 +214,8 @@ make `/portal/create` the combined topic list of page 3's idea below.
 
 ### 2. `/portal/create/social` — Social posts (covered by the first pass; score 2.6)
 
-Shots: [b2-audit-editor-social-realloc](../shots/content-studio/b2-audit-editor-social-1440-light-realloc.webp),
-[b2-audit-editor-social-390](../shots/content-studio/b2-audit-editor-social-390-light.webp). axe: sidebar only
+Shots: b2-audit-editor-social-realloc (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-social-1440-light-realloc.webp`),
+b2-audit-editor-social-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-social-390-light.webp`). axe: sidebar only
 **[AA-1199 Q4]**. Not repeated: one primary per row and caps (first pass F12, **[AA-1199 Q11]**), ISO market codes
 **[AA-1200 Q10]**. Measured: DOMContentLoaded 0.8-2.4 s, network idle 3.6-7.0 s.
 
@@ -234,11 +234,11 @@ every decided row a link to its piece in My Content (`/portal/content?piece=`).
 
 ### 3. `/portal/create/article` — Articles (NEW, score 2.5)
 
-Shots: [b2-ah-owner-article-1440-light](../shots/content-studio/b2-ah-owner-article-1440-light.webp),
-[dark](../shots/content-studio/b2-ah-owner-article-1440-dark.webp),
-[b2-audit-editor-article-390](../shots/content-studio/b2-audit-editor-article-390-light.webp), error state
-[b2-reh-owner-article](../shots/content-studio/b2-reh-owner-article-1440-light.webp), viewer
-[pick 403](../shots/content-studio/b2-audit-editor-article-viewer-sim-1440-light-pick403.webp). axe: sidebar only, dark
+Shots: b2-ah-owner-article-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-article-1440-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-article-1440-dark.webp`),
+b2-audit-editor-article-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-article-390-light.webp`), error state
+b2-reh-owner-article (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-article-1440-light.webp`), viewer
+pick 403 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-article-viewer-sim-1440-light-pick403.webp`). axe: sidebar only, dark
 the same. Measured: DOMContentLoaded 0.5-1.8 s, network idle 2.5-9.7 s (9.7 s at 390).
 
 Top issues (new):
@@ -256,7 +256,7 @@ Top issues (new):
 3. **Chrome before content** (medium, S): page title + subtitle, then the card's caption + a second subtitle, the
    "last updated" line with an outlined UPDATE TOPICS button, the markets banner, and a tab strip with **one** tab
    ("Blog 14", `_c/SlateTab.tsx:302-337` renders the strip even when `tabs.length === 1`). At 390 the first topic starts
-   about 570 px down ([390](../shots/content-studio/b2-audit-editor-article-390-light.webp)).
+   about 570 px down (390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-article-390-light.webp`)).
 4. **14-26 identical gold primaries** "Pick to write" (first pass F12 on Social; same component here,
    `_c/SlateTab.tsx:627`), shown to viewers too (B2-1).
 
@@ -271,10 +271,10 @@ to My Content.
 
 ### 4. `/portal/create/write` — standalone writer (NEW, score 2.2)
 
-Shots: empty [b2-ah-owner-write-empty](../shots/content-studio/b2-ah-owner-write-empty-1440-light.webp), resumed
-[b2-reh-owner-write-resume](../shots/content-studio/b2-reh-owner-write-resume-1440-light.webp) and
-[390](../shots/content-studio/b2-reh-owner-write-resume-390-light.webp), bad id
-[b2-ah-owner-write-bad-id](../shots/content-studio/b2-ah-owner-write-bad-id-1440-light.webp). Real ids taken from
+Shots: empty b2-ah-owner-write-empty (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-write-empty-1440-light.webp`), resumed
+b2-reh-owner-write-resume (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-write-resume-1440-light.webp`) and
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-write-resume-390-light.webp`), bad id
+b2-ah-owner-write-bad-id (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-write-bad-id-1440-light.webp`). Real ids taken from
 `GET /api/tenant/v1/content-writing/reviews` (read only); both requests were already written, so the page opened on
 step 3. axe: sidebar only. No `h1` in any state.
 
@@ -283,7 +283,7 @@ Top issues (new):
    only the route table and the page itself (`portalNav.tsx:30,82,103`, `_c/AngleGateTab.tsx:20`); the Slate opens the
    same wizard in a drawer instead (`_c/SlateTab.tsx:357`), and it is hidden from Cmd K (`portalNav.tsx:103`). Yet the
    sidebar marks **Social Posts** active on it (`portalNav.tsx:82`, `also: [ROUTES.createWrite]`), even for a Blog
-   request ([resume shot](../shots/content-studio/b2-reh-owner-write-resume-1440-light.webp)), and the bad-id state
+   request (resume shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-write-resume-1440-light.webp`)), and the bad-id state
    sends the person to Social posts only.
 2. **Internal score and a raw error on screen** (B2-3): "SCORE 593"; "request_id=… not found for this tenant" printed
    above the generic "Nothing to write yet" empty state, so the page shows an error and an empty state at once.
@@ -304,14 +304,14 @@ real heading (the drawer title is the topic), and the score badge goes with the 
 ### 5. `/portal/content` — My Content (covered by the first pass; score 2.9)
 
 Shot: deep link with the review drawer open
-[b2-ah-owner-content-piece-drawer](../shots/content-studio/b2-ah-owner-content-piece-drawer-1440-light.webp)
+b2-ah-owner-content-piece-drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-content-piece-drawer-1440-light.webp`)
 (`?piece=` opens the drawer as designed). axe: sidebar only. Not repeated: phone filter wall (first pass F12, README
 **M4**), native date fields (README **M7/Q12**).
 
 Top issues (new):
 1. **The drawer does not say the piece is live** (medium, S): the row says PUBLISHED, but the drawer shows the text,
    Edit and three exports, with no status, no "View live post" link, no Unpublish and no publish date
-   ([drawer](../shots/content-studio/b2-ah-owner-content-piece-drawer-1440-light.webp)). Editing a live piece there gives
+   (drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-content-piece-drawer-1440-light.webp`)). Editing a live piece there gives
    no hint that the live copy will not change.
 2. **Publish lives on another page reached by a small link** (medium, S): "PUBLISH" in the page header
    (`content/page.tsx:28`) leads to `/portal/content/publish`, which is not in the sidebar (`portalNav.tsx:101-102`).
@@ -325,13 +325,13 @@ Published · Removed) and the publish actions in the row menu and in the drawer 
 ### 6. `/portal/content/publish` — Publish (NEW, score 2.2)
 
 Shots: editor, nothing connected
-[b2-audit-editor-publish](../shots/content-studio/b2-audit-editor-publish-1440-light.webp) and
-[390](../shots/content-studio/b2-audit-editor-publish-390-light.webp); owner, both connected
-[b2-reh-owner-publish-390](../shots/content-studio/b2-reh-owner-publish-390-light.webp),
-[dark](../shots/content-studio/b2-reh-owner-publish-1440-dark.webp); refusals
-[editor connect](../shots/content-studio/b2-audit-editor-publish-editor-connect-sim-1440-light-connect403.webp),
-[viewer publish](../shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp); Unpublish confirm
-[b2-ah-owner-unpublish-confirm](../shots/content-studio/b2-ah-owner-publish-1440-light-unpublish-confirm.webp). axe:
+b2-audit-editor-publish (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-publish-1440-light.webp`) and
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-publish-390-light.webp`); owner, both connected
+b2-reh-owner-publish-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-390-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-1440-dark.webp`); refusals
+editor connect (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-audit-editor-publish-editor-connect-sim-1440-light-connect403.webp`),
+viewer publish (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp`); Unpublish confirm
+b2-ah-owner-unpublish-confirm (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-publish-1440-light-unpublish-confirm.webp`). axe:
 sidebar only; focus and label defects above. Measured: network idle 2.6-8.9 s.
 
 Top issues (new):
@@ -344,9 +344,9 @@ Top issues (new):
    Account › Integrations (`account/integrations/page.tsx:17-18,72`), so there are two places to connect a channel and
    the Facebook guide points at both (page 7).
 4. **"Published" table lists removed posts** under the title "Published" (owner rehearsal: rows with status UNPUBLISHED,
-   "Removed 21 Nov 2026", [viewer sim shot](../shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp));
+   "Removed 21 Nov 2026", viewer sim shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-reh-owner-publish-viewer-sim-1440-light-publish403.webp`));
    every published row carries a red "Unpublish" button (4 red buttons on one screen,
-   [unpublish confirm shot](../shots/content-studio/b2-ah-owner-publish-1440-light-unpublish-confirm.webp)). The
+   unpublish confirm shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-publish-1440-light-unpublish-confirm.webp`)). The
    channel names in that table come from an English-only map (`_c/PublishedList.tsx:39-43`) beside the translated one
    (`_c/channelLabels`).
 5. **Silent read failures** (B2-5) and the Page id as name (B2-3).
@@ -362,8 +362,8 @@ stay as `/portal/content?status=ready`.
 
 ### 7. `/portal/help/facebook` — Facebook connection guide (NEW, score 3.1)
 
-Shots: [b2-ah-owner-help-facebook-1440](../shots/content-studio/b2-ah-owner-help-facebook-1440-light.webp),
-[390](../shots/content-studio/b2-ah-owner-help-facebook-390-light.webp). axe: sidebar only. 16 headings, one `h1`,
+Shots: b2-ah-owner-help-facebook-1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-help-facebook-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b2-ah-owner-help-facebook-390-light.webp`). axe: sidebar only. 16 headings, one `h1`,
 readable 760 px column; good structure (before you start, 7 numbered steps, a tip, common problems with Why/Fix).
 
 Top issues (new):

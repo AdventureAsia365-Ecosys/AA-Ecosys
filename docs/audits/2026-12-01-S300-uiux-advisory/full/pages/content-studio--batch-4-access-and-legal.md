@@ -50,8 +50,8 @@ Agent: Claude Code (read-only advisory lane). Nothing was pushed, merged, deploy
 
 | Identity | `signin.cjs` says | Live `content_studio_role` | Active tenant | Studio memberships on the chooser |
 |---|---|---|---|---|
-| `studio` | viewer | **owner** | Atlas & Hearth | 1 (Atlas & Hearth · Owner), [b4-select-studio](../shots/content-studio/b4-select-studio-1440-light.webp) |
-| `studio-audit` | editor in 4 audit tenants | editor | Atlas & Hearth (Audit) | **5**: Atlas & Hearth · **Owner** + the 4 "(Audit)" tenants · Editor, [b4-select-1440-light](../shots/content-studio/b4-select-1440-light.webp) |
+| `studio` | viewer | **owner** | Atlas & Hearth | 1 (Atlas & Hearth · Owner), b4-select-studio (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-studio-1440-light.webp`) |
+| `studio-audit` | editor in 4 audit tenants | editor | Atlas & Hearth (Audit) | **5**: Atlas & Hearth · **Owner** + the 4 "(Audit)" tenants · Editor, b4-select-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-1440-light.webp`) |
 | `studio-rehearsal` | owner | owner | E2E Pilot Rehearsal Travel | (not opened on the chooser) |
 
 The drift is still there and wider than S299 O2 says: the `studio` identity is an **owner**, and the `studio-audit`
@@ -64,7 +64,7 @@ identities table) should be read as code-only until one exists. For this batch r
 | Capture | Violations |
 |---|---|
 | `/portal-access/select` 1440 / 390 light, `?error=` | `color-contrast` serious 2: "Go to AA Partner" and the support address, 13.5 px `#9E6E16` on white **4.47:1** (`portal-access/AccessCard.tsx:38` `linkStyle`). See X-1: the kit token fixed this colour, these pages bypass the token |
-| `/portal-access/select` **1440 dark** | `color-contrast` serious **8**: the five "Open" buttons and "Sign out", 11 px `#F0C070` on white **1.68:1**, plus the two links. The card stays light, the kit Button turns dark ([b4-select-1440-dark](../shots/content-studio/b4-select-1440-dark.webp)); X-1 |
+| `/portal-access/select` **1440 dark** | `color-contrast` serious **8**: the five "Open" buttons and "Sign out", 11 px `#F0C070` on white **1.68:1**, plus the two links. The card stays light, the kit Button turns dark (b4-select-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-1440-dark.webp`)); X-1 |
 | `/portal-access/none` (three identities, 1440 / 390) and `?reason=unavailable` | `color-contrast` serious 1-2: "Open the CRM" / "Try again" and the support address, 4.47:1 (same cause) |
 | `/legal/partner-terms`, `/legal/privacy`, `/legal/data` (1440, 390, dark), `/terms`, `/privacy` | **none** (body links are ink + underline, `_legal/LegalPage.tsx:20`, chosen because `accentDeep` fails; comment at `:5`) |
 | `/legal/subprocessors` 1440 / 390 | `heading-order` moderate 1: the vendor cards are `h3` right under the `h1` (`_legal/LegalPage.tsx:56`); new |
@@ -90,9 +90,9 @@ overflow on any capture; one `<main>` and one `h1` on every page.
   2. **Dark mode breaks the chooser.** The card and text are fixed light (`AccessCard.tsx:15`, `:20`, `BRAND.bg` /
      `BRAND.card`), but the kit `Button` follows the theme, so on a dark system the "Open" buttons and "Sign out"
      render `#F0C070` on white, 1.68:1 (`tokens.css:162`: "on dark it must be light"),
-     [b4-select-1440-dark](../shots/content-studio/b4-select-1440-dark.webp). The legal frame avoids this by pinning
+     b4-select-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-1440-dark.webp`). The legal frame avoids this by pinning
      its article light (`LegalPage.tsx:132`, `data-theme="light"`) while its ground follows the theme
-     (`:131`, `var(--bg-primary)`): a white sheet on near-black, [b4-data-1440-dark](../shots/content-studio/b4-data-1440-dark.webp).
+     (`:131`, `var(--bg-primary)`): a white sheet on near-black, b4-data-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-data-1440-dark.webp`).
 - And a duplicate frame: the CRM already has the same "one card centred on the cream ground" as
   `components/CenteredCard.tsx` (tokens, used by 10 CRM pages incl. `/select-agency`, `/signed-out`); the studio has
   its own `AccessCard` (`portal-access/AccessCard.tsx:10-35`). Two frames in one app for the same job is a per-page
@@ -115,7 +115,7 @@ Extends CRM batch 1 X-2 with new evidence from this batch:
 
 On `/legal/data` the intro says "the Adventure Asia agency app" and the draft banner right above it says "before the
 Partner Portal leaves its development phase" (`legal.messages.ts:10`),
-[b4-data-1440-light](../shots/content-studio/b4-data-1440-light.webp). The legal documents name the service a
+b4-data-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-data-1440-light.webp`). The legal documents name the service a
 contract applies to, so the name matters more here than in the UI. Do: one product-name constant in the kit (the
 same fix CRM X-2 proposes), used by the tab titles, the frames and the legal documents' generated parts; the legal
 text itself changes through the counsel review.
@@ -164,9 +164,9 @@ no issue IDs in the rendered text, no internal scores, no currency on these page
 
 ### 1. `/portal-access/select` — agency chooser (score 2.8)
 
-Shots: [b4-select-1440-light](../shots/content-studio/b4-select-1440-light.webp),
-[b4-select-390-light](../shots/content-studio/b4-select-390-light.webp),
-[b4-select-1440-dark](../shots/content-studio/b4-select-1440-dark.webp) (dark capture of the batch),
+Shots: b4-select-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-1440-light.webp`),
+b4-select-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-390-light.webp`),
+b4-select-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-select-1440-dark.webp`) (dark capture of the batch),
 `b4-select-studio-1440-light.webp` (one membership). axe: 2 serious light, 8 serious dark (X-1). Identity
 `studio-audit`: five memberships.
 
@@ -201,10 +201,10 @@ person has a CRM agency, and the support contact. Search appears above eight row
 
 ### 2. `/portal-access/none` — no access and unavailable (score 2.8)
 
-Shots: [b4-none-audit-1440-light](../shots/content-studio/b4-none-audit-1440-light.webp) (has a CRM agency),
-[b4-none-studio-1440-light](../shots/content-studio/b4-none-studio-1440-light.webp) (no CRM agency),
-[b4-none-unavailable-1440-light](../shots/content-studio/b4-none-unavailable-1440-light.webp),
-[b4-none-unavailable-390-light](../shots/content-studio/b4-none-unavailable-390-light.webp). Signed out, the URL
+Shots: b4-none-audit-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-none-audit-1440-light.webp`) (has a CRM agency),
+b4-none-studio-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-none-studio-1440-light.webp`) (no CRM agency),
+b4-none-unavailable-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-none-unavailable-1440-light.webp`),
+b4-none-unavailable-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-none-unavailable-390-light.webp`). Signed out, the URL
 sends the visitor to the partner sign-in (checked). axe: 1-2 serious (X-1).
 
 Top issues (new):
@@ -234,8 +234,8 @@ an automatic retry after 15 s, a link to a status line. Sign out becomes a text 
 
 ### 3. `/legal/partner-terms` — draft partner terms (score 3.4)
 
-Shots: [b4-partner-terms-1440-light](../shots/content-studio/b4-partner-terms-1440-light.webp) (full page),
-[b4-partner-terms-390-light](../shots/content-studio/b4-partner-terms-390-light.webp). axe: none. `noindex, follow`
+Shots: b4-partner-terms-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-partner-terms-1440-light.webp`) (full page),
+b4-partner-terms-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-partner-terms-390-light.webp`). axe: none. `noindex, follow`
 live on all four legal pages; `/terms` 308 → here.
 
 Top issues (new):
@@ -254,7 +254,7 @@ and "Copy link to section" on hover of each heading. Footer: the full legal inde
 
 ### 4. `/legal/privacy` — draft privacy notice (score 3.5)
 
-Shots: [b4-privacy-1440-light](../shots/content-studio/b4-privacy-1440-light.webp); 390 and signed-in captures in the
+Shots: b4-privacy-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-privacy-1440-light.webp`); 390 and signed-in captures in the
 JSON (identical layout; signed in it shows no shell and no way back to the app other than "Partner login"). axe: none.
 `/privacy` 308 → here.
 
@@ -273,8 +273,8 @@ stays below unchanged.
 
 ### 5. `/legal/data` — how we handle your data (score 3.3)
 
-Shots: [b4-data-1440-light](../shots/content-studio/b4-data-1440-light.webp),
-[b4-data-1440-dark](../shots/content-studio/b4-data-1440-dark.webp) (dark ground, light sheet, X-1). axe: none.
+Shots: b4-data-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-data-1440-light.webp`),
+b4-data-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-data-1440-dark.webp`) (dark ground, light sheet, X-1). axe: none.
 
 Top issues (new):
 1. **Two names in the first two blocks** (medium, S): X-2.
@@ -294,8 +294,8 @@ then "Who may receive your data" as a link to page 6 with the count of sub-proce
 
 ### 6. `/legal/subprocessors` — sub-processor list (score 2.9)
 
-Shots: [b4-subprocessors-1440-light](../shots/content-studio/b4-subprocessors-1440-light.webp),
-[b4-subprocessors-390-light](../shots/content-studio/b4-subprocessors-390-light.webp). axe: `heading-order`
+Shots: b4-subprocessors-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-subprocessors-1440-light.webp`),
+b4-subprocessors-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/content-studio/b4-subprocessors-390-light.webp`). axe: `heading-order`
 moderate (`h1` → `h3`, `LegalPage.tsx:56`).
 
 Top issues (new):

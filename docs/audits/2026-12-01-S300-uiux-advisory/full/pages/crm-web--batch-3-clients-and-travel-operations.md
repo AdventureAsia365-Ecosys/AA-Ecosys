@@ -74,13 +74,13 @@ axe passing hides real problems that these tags do not test, measured here inste
 
 ### X-1. Raw IDs where people expect names (high, S)
 - `/departures/[ref]`: the `h1` is **"Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"**, two lines on a phone
-  ([b3-departure-1440-light](../shots/crm-web/b3-departure-1440-light.webp),
-  [b3-departure-390-light](../shots/crm-web/b3-departure-390-light.webp)); source `departure.title: "Departure {ref}"`
+  (b3-departure-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-1440-light.webp`),
+  b3-departure-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-390-light.webp`)); source `departure.title: "Departure {ref}"`
   (`lib/i18nFinance.ts:115`) fed the URL ref (`app/(crm)/departures/[ref]/page.tsx:35,53`). The departure's real name
   ("Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days · 27 Nov – 2 Dec") sits below as a 14 px `<strong>`
   (`components/travelOps/DepartureRoster.tsx:76`).
 - `/travelling` → Reach travellers: each hidden row reads **"Hidden · e2e5ac3d"**, the first 8 hex of the traveller id
-  (`components/duty/ReachList.tsx:76`) ([b3-travelling-reach-1440-light](../shots/crm-web/b3-travelling-reach-1440-light.webp)).
+  (`components/duty/ReachList.tsx:76`) (b3-travelling-reach-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-reach-1440-light.webp`)).
   Six rows of hex give the member nothing to choose by; "Hidden" + trip title + "lead / traveller 2" would.
 - `/travelling`: region **"PH · 6 travellers"** next to "Vietnam · 7 travellers": the region names are a hand list of 8
   countries (`lib/duty.ts:114-120`, `KNOWN_REGIONS` without PH) and anything else falls back to the raw code.
@@ -92,7 +92,7 @@ axe passing hides real problems that these tags do not test, measured here inste
 - The roster is fetched in the browser after the page renders; on failure it renders **nothing**:
   `if (stopped || !res.ok) return;` then `if (!view) return null;` (`DepartureRoster.tsx:43,52`). With the roster
   call faked to 500 in the browser, the page shows P&L tiles and costs and no hint that the roster, the manifest and
-  the passport warnings are missing ([b3-departure-roster-error-1440-light](../shots/crm-web/b3-departure-roster-error-1440-light.webp)).
+  the passport warnings are missing (b3-departure-roster-error-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-roster-error-1440-light.webp`)).
   While loading it is also `null`, so the roster, three tiles and the manifest (about 650 px) appear above content the
   user is already reading: the 0.22 layout shift above.
 - Same pattern on the profile's relation search, which fails into an empty result (X-3), and on the manifest download
@@ -103,7 +103,7 @@ axe passing hides real problems that these tags do not test, measured here inste
 
 ### X-3. Adding a relationship cannot work (high, S, live + code)
 - Profile → Relationships: typing "Linh" (several "Linh …" clients exist) and pressing Search shows nothing, no error
-  ([b3-client-relation-search-1440-light](../shots/crm-web/b3-client-relation-search-1440-light.webp)). The page sends
+  (b3-client-relation-search-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-relation-search-1440-light.webp`)). The page sends
   **`GET /bff/travelers?q=…` → 422** (captured, results `bffAnswers`): `findRelation()` builds
   `travelers?q=${encodeURIComponent(relQuery)}` (`components/clients/ClientProfileView.tsx:97-101`), and the API refuses
   any `q` on GET by design, "search with POST … (the term stays out of URLs)" (`api/app/routers/travellers.py:191-192`).
@@ -126,8 +126,8 @@ axe passing hides real problems that these tags do not test, measured here inste
 ### X-5. One page family, four looks (medium, M)
 - In one batch: filters as accent chips (`/clients`, `app/(crm)/clients/page.tsx:24-32`), plain underlined links
   with no visible active state (`/travelling`, `travelling/page.tsx:43-49`; only `aria-current`), kit underline tabs
-  (`/departures`, `FilterTabs`) ([b3-travelling-reach-1440-light](../shots/crm-web/b3-travelling-reach-1440-light.webp)
-  vs [b3-departures-all-1440-light](../shots/crm-web/b3-departures-all-1440-light.webp)); back links "← Back to
+  (`/departures`, `FilterTabs`) (b3-travelling-reach-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-reach-1440-light.webp`)
+  vs b3-departures-all-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departures-all-1440-light.webp`)); back links "← Back to
   clients" (profile, a 1,080 px-wide link, `ClientProfileView.tsx:106-108`) vs "← Clients" (duplicates,
   `duplicates/page.tsx:23-25`); lists as `<ul>` cards (Clients, Travelling) vs kit `DataTable` via `ReportTable`
   (Departures, roster). 86 inline `fontSize` declarations with 8 sizes (11.5-24 px) across the batch's 11 files, 15 raw
@@ -153,9 +153,9 @@ is over the applicable columns.
 
 ### 1. `/clients` — client directory (score 2.7)
 
-Shots: [b3-clients-1440-light](../shots/crm-web/b3-clients-1440-light.webp),
-[b3-clients-390-light](../shots/crm-web/b3-clients-390-light.webp),
-[b3-clients-search-empty-1440-light](../shots/crm-web/b3-clients-search-empty-1440-light.webp). axe: shell only.
+Shots: b3-clients-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-clients-1440-light.webp`),
+b3-clients-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-clients-390-light.webp`),
+b3-clients-search-empty-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-clients-search-empty-1440-light.webp`). axe: shell only.
 Already known, not repeated: bare `<ul>` without headers/sort/count, "Search" primary vs "+ New client" secondary,
 duplicates link styled as a chip (first pass **F11**, README **M8**).
 
@@ -170,8 +170,8 @@ Top issues (new):
 3. **Two filter dimensions look like one row of toggles** (medium, S): Active/Archived and Everyone/Only mine are four
    identical chips side by side, then "Duplicate clients" (a navigation link) in the same row, then a second row
    "Tag: Any tag · Ready to travel again · **Tag these**", where "Tag these" is a bulk action styled as a filter chip
-   (`page.tsx:83-119`) ([b3-clients-1440-light](../shots/crm-web/b3-clients-1440-light.webp)). It also stays offered
-   on an empty search result ([b3-clients-search-empty](../shots/crm-web/b3-clients-search-empty-1440-light.webp)),
+   (`page.tsx:83-119`) (b3-clients-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-clients-1440-light.webp`)). It also stays offered
+   on an empty search result (b3-clients-search-empty (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-clients-search-empty-1440-light.webp`)),
    where it would tag nothing.
 4. **Search is exact, and you only learn it after a miss** (medium, S): the placeholder says "Exact e-mail, phone with
    country code (+…) or whole names"; the miss says "No client matches. Search is exact: …" with no next step
@@ -190,22 +190,22 @@ whole row clickable, "1-50 of 312", bulk select → "Tag selected". On a phone: 
 
 ### 2. `/clients/[travelerId]` — client profile (score 2.2)
 
-Shots: [b3-client-1440-light](../shots/crm-web/b3-client-1440-light.webp),
-[b3-client-390-light](../shots/crm-web/b3-client-390-light.webp),
-[b3-client-1440-dark](../shots/crm-web/b3-client-1440-dark.webp),
-[b3-client-reveal-step-1440-light](../shots/crm-web/b3-client-reveal-step-1440-light.webp),
-[b3-client-edit-1440-light](../shots/crm-web/b3-client-edit-1440-light.webp),
-[b3-client-relation-search-1440-light](../shots/crm-web/b3-client-relation-search-1440-light.webp). axe: shell only;
+Shots: b3-client-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-1440-light.webp`),
+b3-client-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-390-light.webp`),
+b3-client-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-1440-dark.webp`),
+b3-client-reveal-step-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-reveal-step-1440-light.webp`),
+b3-client-edit-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-edit-1440-light.webp`),
+b3-client-relation-search-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-relation-search-1440-light.webp`). axe: shell only;
 focus loss on Reveal (axe summary). Relation search broken: X-3. Record page as one long column: README **L3**.
 
 Top issues (new):
 1. **Profile values break letter by letter** (high, S): "Relaxe / d", "Comfo / rt", "Annive / rsary", "Their / partne /
-   r", "Within / a / month" at 1440 and 390 ([b3-client-1440-light](../shots/crm-web/b3-client-1440-light.webp)). The
+   r", "Within / a / month" at 1440 and 390 (b3-client-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-1440-light.webp`)). The
    `dl` grid is `max-content 1fr` (`ClientProfileView.tsx:48`), so long terms such as "Interests (codes, comma
    separated)" take the column and the values get about 50 px, then `overflowWrap: "anywhere"` (`:443`) splits words.
    Fix: stack term over value in the panel, or `minmax(0, 45%) 1fr`, and shorten the terms.
 2. **Edit shows every field empty** (high, S): identity Edit opens 11 blank inputs, even "Name shown in lists" whose
-   value is the page title ([b3-client-edit](../shots/crm-web/b3-client-edit-1440-light.webp)); values are
+   value is the page title (b3-client-edit (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-edit-1440-light.webp`)); values are
    write-only by design (`:49`, `:166`). Nothing on the form says "leave blank to keep", and Save with nothing typed does
    nothing and says nothing (`:166-167` sends only when there are changes, no message otherwise). Nationality and
    passport country are free 2-letter text (`:181`), dates are native `type="date"` showing "mm/dd/yyyy" (`:180`, README
@@ -220,7 +220,7 @@ Top issues (new):
    reason select, `aria-label="Reveal e-mail"`, and a reveal-specific error ("Could not open. Try again" / "Hourly
    limit reached, opens again at 14:00").
 5. **What matters is at the bottom** (medium, M): order is identity (11 rows, mostly "—"), consent, profile (17 rows),
-   health, relationships, trips, documents, tags ([b3-client-390-light](../shots/crm-web/b3-client-390-light.webp):
+   health, relationships, trips, documents, tags (b3-client-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-client-390-light.webp`):
    trips at about 2,050 px of 2,631 on a phone). An agent opens a client to see their trips, open tasks and contact
    options; the empty identity rows take the first screen. The document upload form (type select, file input, Upload)
    is always open even with "No documents yet" (`components/clients/DocumentsPanel.tsx:202-237`), and Tags sits outside the 1,080 px grid in a
@@ -240,25 +240,25 @@ the header and Trips come first. This is README **L3** `RecordLayout` applied to
 
 ### 3. `/clients/duplicates` — duplicate pairs and merge (score 3.0)
 
-Shots: [b3-duplicates-confirm-1440-light](../shots/crm-web/b3-duplicates-confirm-1440-light.webp),
-[b3-duplicates-agent-1440-light](../shots/crm-web/b3-duplicates-agent-1440-light.webp),
-[b3-duplicates-390-light](../shots/crm-web/b3-duplicates-390-light.webp). axe: shell only. The dialog is the kit
+Shots: b3-duplicates-confirm-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-duplicates-confirm-1440-light.webp`),
+b3-duplicates-agent-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-duplicates-agent-1440-light.webp`),
+b3-duplicates-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-duplicates-390-light.webp`). axe: shell only. The dialog is the kit
 `Modal` (good); "MERGE" in capitals **[AA-1199 Q11]**.
 
 Top issues (new):
 1. **The owner merges blind** (high, S): each side shows only the name, trip count and date added
    (`components/onboarding/DuplicatesView.tsx:88-93`). For the agent's agency every card reads "Rehearsal Traveller ·
-   1 trip · Added Nov 14, 2026" on both sides ([b3-duplicates-agent](../shots/crm-web/b3-duplicates-agent-1440-light.webp)).
+   1 trip · Added Nov 14, 2026" on both sides (b3-duplicates-agent (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-duplicates-agent-1440-light.webp`)).
    Nothing tells which record has the e-mail, the phone, the passport, the open trip or the portal access, which is
    exactly what decides "Keep this one". Show per side: owner, contact on file (icons), last trip with date, documents
    count, portal access, and which fields differ (still no values, so the privacy model holds).
 2. **The confirm names only the survivor** (medium, S): "Linh Nguyen rv202611011 stays. The trips, notes … move to Linh
    Nguyen rv202611011, and details Linh Nguyen rv202611011 lacks are filled in." (`onb.dup.confirmBody`,
-   `lib/i18nOnboarding.ts:222`; [b3-duplicates-confirm](../shots/crm-web/b3-duplicates-confirm-1440-light.webp)).
+   `lib/i18nOnboarding.ts:222`; b3-duplicates-confirm (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-duplicates-confirm-1440-light.webp`)).
    With two identical names the dialog cannot show which one goes; give it a two-column "Keeps / Goes to trash" summary
    with the added date and trip count of each.
 3. **Clusters shown as pairs** (medium, M): four or more identical clients produce every pair (A-B, A-C, B-C …), so the
-   agent sees 6+ pairs of the same people ([b3-duplicates-agent](../shots/crm-web/b3-duplicates-agent-1440-light.webp));
+   agent sees 6+ pairs of the same people (b3-duplicates-agent (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-duplicates-agent-1440-light.webp`));
    merging one pair silently changes the others. Group into clusters ("4 clients look like the same person") with one
    "Merge into…" choice.
 4. **Non-owners learn they cannot act at the end** (low, S): "Only the agency owner merges clients." is the last line,
@@ -272,9 +272,9 @@ in; the confirm dialog repeats the Keeps / Goes summary.
 
 ### 4. `/travelling` — travelling now (score 2.7)
 
-Shots: [b3-travelling-reach-1440-light](../shots/crm-web/b3-travelling-reach-1440-light.webp),
-[b3-travelling-reach-390-light](../shots/crm-web/b3-travelling-reach-390-light.webp),
-[b3-travelling-agent-1440-light](../shots/crm-web/b3-travelling-agent-1440-light.webp). axe: shell only. Raw ids,
+Shots: b3-travelling-reach-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-reach-1440-light.webp`),
+b3-travelling-reach-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-reach-390-light.webp`),
+b3-travelling-agent-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-agent-1440-light.webp`). axe: shell only. Raw ids,
 "PH": X-1; the hard-coded 5 and windows: X-4; the window links: X-5.
 
 Top issues (new):
@@ -285,13 +285,13 @@ Top issues (new):
 2. **The page answers "which trips", not "who is where today"** (medium, M): each trip row gives dates, "Day 5" and the
    running services, but the day plan's place appears only when present (`travelling/page.tsx:82`) and is absent on
    every row live; trips titled "Việt Nam, 3 đêm" are listed under **PH** because their running service is in the
-   Philippines ([b3-travelling-reach-1440-light](../shots/crm-web/b3-travelling-reach-1440-light.webp)), with no word on
+   Philippines (b3-travelling-reach-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-reach-1440-light.webp`)), with no word on
    why. The agent's agency shows "Region not known · 1 traveller"
-   ([b3-travelling-agent](../shots/crm-web/b3-travelling-agent-1440-light.webp)).
+   (b3-travelling-agent (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-agent-1440-light.webp`)).
 3. **"Reach travellers here" is a hidden second page** (medium, S): a `<details>` per region holds the field
    checkboxes, the reason select, a full `DataTable` with a Columns button for 6 rows (README **Q13**), and the "Open"
    button only after a row is selected (`ReachList.tsx:176-184`). On a phone it is 1,100 px of controls inside the region
-   card ([b3-travelling-reach-390](../shots/crm-web/b3-travelling-reach-390-light.webp)).
+   card (b3-travelling-reach-390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-travelling-reach-390-light.webp`)).
 4. **Badges carry the status, the colour carries nothing extra** (low, S): "TRAVELLING" green, "BOOKED" blue, "MINE"
    grey, all 11 px capitals; 31 uppercase nodes on the page **[AA-1199 Q11]**.
 
@@ -304,14 +304,14 @@ asks for it) and the remaining hourly opens.
 
 ### 5. `/departures` — departure list (score 3.3)
 
-Shots: [b3-departures-all-1440-light](../shots/crm-web/b3-departures-all-1440-light.webp),
-[b3-departures-past-1440-light](../shots/crm-web/b3-departures-past-1440-light.webp),
-[b3-departures-all-390-light](../shots/crm-web/b3-departures-all-390-light.webp). axe: shell only. The best page of
+Shots: b3-departures-all-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departures-all-1440-light.webp`),
+b3-departures-past-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departures-past-1440-light.webp`),
+b3-departures-all-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departures-all-390-light.webp`). axe: shell only. The best page of
 the batch: kit tabs that keep the URL, a kit table that turns into cards at 390, short subtitle.
 
 Top issues (new):
 1. **Past departures still say "Scheduled"** (medium, S): under Past, the 13 Nov and 20 Nov departures (6-day tours,
-   ended) read "Scheduled" ([b3-departures-past](../shots/crm-web/b3-departures-past-1440-light.webp)); the 27 Nov one is
+   ended) read "Scheduled" (b3-departures-past (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departures-past-1440-light.webp`)); the 27 Nov one is
    on day 5 and also "Scheduled" while `/travelling` calls its trips "Travelling". The column shows the Booking feed
    state as is (`app/(crm)/departures/page.tsx:53`), whose vocabulary (scheduled / guaranteed / cancelled) has no
    "running" or "completed". Derive the shown status from the dates + feed state: Scheduled, Guaranteed, Running (day
@@ -332,36 +332,36 @@ details or passports. Row opens the departure.
 
 ### 6. `/departures/[ref]` — one departure: roster, manifest, costs and P&L (score 2.3)
 
-Shots: [b3-departure-1440-light](../shots/crm-web/b3-departure-1440-light.webp),
-[b3-departure-390-light](../shots/crm-web/b3-departure-390-light.webp),
-[b3-departure-1440-dark](../shots/crm-web/b3-departure-1440-dark.webp),
-[b3-departure-assistant-1440-light](../shots/crm-web/b3-departure-assistant-1440-light.webp),
-[b3-departure-addcost-1440-light](../shots/crm-web/b3-departure-addcost-1440-light.webp),
-[b3-departure-badref-1440-light](../shots/crm-web/b3-departure-badref-1440-light.webp),
-[b3-departure-roster-error-1440-light](../shots/crm-web/b3-departure-roster-error-1440-light.webp). axe: shell only;
+Shots: b3-departure-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-1440-light.webp`),
+b3-departure-390-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-390-light.webp`),
+b3-departure-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-1440-dark.webp`),
+b3-departure-assistant-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-assistant-1440-light.webp`),
+b3-departure-addcost-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-addcost-1440-light.webp`),
+b3-departure-badref-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-badref-1440-light.webp`),
+b3-departure-roster-error-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-roster-error-1440-light.webp`). axe: shell only;
 CLS 0.22. UUID title: X-1; silent roster: X-2. Money is USD everywhere (good, `formatMoney` with `base_currency`).
 
 Top issues (new):
 1. **The subtitle describes the bottom of the page** (medium, S): under the `h1`, "Costs your agency carries for the
    whole group, shared by traveller over the trips on it." (`departure.subtitle`, `lib/i18nFinance.ts:116`), then the
    roster and the manifest come first; the assistant gets a different subtitle, "Every traveller of your agency on
-   this departure." ([b3-departure-assistant](../shots/crm-web/b3-departure-assistant-1440-light.webp)). The page was
+   this departure." (b3-departure-assistant (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-assistant-1440-light.webp`)). The page was
    a P&L page (AA-1068) and the roster was put on top (AA-1070, comment `[ref]/page.tsx:5-6`) without re-titling.
 2. **The same numbers twice** (medium, S): "Travellers 3" is a tile in the roster block (`DepartureRoster.tsx:86`) and
    again in the money tiles (`[ref]/page.tsx:56`); each passport problem shows in the table's Passport column and again
    as a full-width uppercase badge "E2E S262 AA1019 1101023407: NO PASSPORT EXPIRY" (`DepartureRoster.tsx:108-114`),
    which also capitalises the traveller's name.
 3. **3 travellers, 2 roster rows** (medium, S): the roster lists 2 rows (both "(lead)") for 3 travellers
-   ([b3-departure-1440-light](../shots/crm-web/b3-departure-1440-light.webp)); the unnamed companion does not appear,
+   (b3-departure-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-1440-light.webp`)); the unnamed companion does not appear,
    and nothing says "1 traveller without details". A tour leader's list must count to the pax total.
 4. **Any ref opens an empty departure** (medium, S): `/departures/NOPE-123` shows "Departure NOPE-123", four zero
-   tiles and an active "Add a group cost" ([b3-departure-badref](../shots/crm-web/b3-departure-badref-1440-light.webp));
+   tiles and an active "Add a group cost" (b3-departure-badref (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-badref-1440-light.webp`));
    the ref pattern accepts any 1-80 characters (`[ref]/page.tsx:23`) because an agency may type its own group code. A
    mistyped link and a new own group look the same. Say which it is: "No Adventure Asia departure with this code. Start
    an own group 'NOPE-123'?" with the costs form behind that choice.
 5. **Manifest controls always armed** (low, S): the reason select and its note show even when no reason is needed (3
    travellers, no health field), and "Download CSV" is the only solid primary on the page although it is the rarest
-   action ([b3-departure-1440-light](../shots/crm-web/b3-departure-1440-light.webp)). Show the reason only when the
+   action (b3-departure-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b3-departure-1440-light.webp`)). Show the reason only when the
    chosen columns need it; make the download secondary.
 
 Redesign idea: **a departure record with three tabs.** Header: tour name, dates, derived status ("Running · day 5 of 6"),

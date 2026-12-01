@@ -71,10 +71,10 @@ These repeat across the batch, so they are fixed once (kit or `lib/`), not per p
 
 ### X-1. Money shows 2, 3, 4, 5 or 6 decimals, sometimes in one column (high for a spend area, S)
 - Calls: one Cost column prints `$0.0000` for LLM rows and `$0.00` for Jev and geocoder rows
-  ([b6-02](../shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp)). Spend "AI & data": `$30.9508`, `$0.000260`
-  per 1K tokens, `$0.0002` ([b6-05](../shots/cis-admin/b6-05-spend-ai-data-1440-light.webp)). Usage: Cost KPI
-  `$2.103`, ledger `$11.187`, `$0.4645` ([b6-06](../shots/cis-admin/b6-06-usage-1440-dark.webp)). Providers:
-  `$0.0000` beside `$0.00` in the same card ([b6-01](../shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp)).
+  (b6-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp`)). Spend "AI & data": `$30.9508`, `$0.000260`
+  per 1K tokens, `$0.0002` (b6-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-05-spend-ai-data-1440-light.webp`)). Usage: Cost KPI
+  `$2.103`, ledger `$11.187`, `$0.4645` (b6-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-06-usage-1440-dark.webp`)). Providers:
+  `$0.0000` beside `$0.00` in the same card (b6-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp`)).
 - Code: seven local formatters with their own precision: `admin/ai-gateway/ShadowReport.tsx:25` (5 dp),
   `RoutingTab.tsx:314` (5 dp), `ConnectionsPanel.tsx:370` (6 dp), `CatalogTable.tsx:38` (2 dp),
   `admin/spend/page.tsx:188-191` (4 or 6 dp, plus `fmtUsd2`), `admin/spend/costOpsUi.tsx:44`,
@@ -88,13 +88,13 @@ These repeat across the batch, so they are fixed once (kit or `lib/`), not per p
 ### X-2. Internal labels the standing rules exclude (high, S-M; partly extends [AA-1200 Q9])
 - **Account labels instead of AWS account ids** (rule: admin shows account ids, never acc1/acc2/acc3): Usage
   "Ledger and provider invoices" Account column prints `acc3`, `acc2`, `acc1`
-  ([b6-06](../shots/cis-admin/b6-06-usage-1440-dark.webp); `admin/usage/UsageExplorer.tsx:430-431` renders
+  (b6-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-06-usage-1440-dark.webp`); `admin/usage/UsageExplorer.tsx:430-431` renders
   `row.original.account` raw, while Spend runs ids through `names.short()`); Providers shows `acc2-usw2` as a
-  connection key ([b6-01](../shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp)); the Guide tab names
+  connection key (b6-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp`)); the Guide tab names
   "acc3 Bedrock (main chat account)", `gpt-6-luna@acc1` (12 text nodes, `extra.json` in the lane scratch).
-- **Issue ids through stage names**: `adhoc_aa1200` is the top row of Calls ([b6-02](../shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp));
+- **Issue ids through stage names**: `adhoc_aa1200` is the top row of Calls (b6-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp`));
   Usage grouped by model × stage and Spend's stage list show `adhoc_aa1051`, `adhoc_aa900`, `adhoc_aa1048`; a judge
-  prompt version reads `aa1048-two-step-v7` on the eval sample ([b6-11](../shots/cis-admin/b6-11-eval-item-1440-light.webp));
+  prompt version reads `aa1048-two-step-v7` on the eval sample (b6-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-11-eval-item-1440-light.webp`));
   a Dev tenant slug `aa1037-ledger-lane` heads the Spend tenant table. Root cause for the stages: the workspace rule
   that ad-hoc scripts log `stage="adhoc_<issue>"` (root `.claude/CLAUDE.md`, "Script gọi LLM chạy tay"), so every new
   script adds one. The first-pass id check only looks for `AA-\d+`; these are lower case with no dash.
@@ -103,12 +103,12 @@ These repeat across the batch, so they are fixed once (kit or `lib/`), not per p
 - **Session, ADR and migration codes**: the AI gateway Guide tab renders the engineering page
   `docs/architecture/ai-gateway.md` (`admin/ai-gateway/GuideTab.tsx:5`) with "as built on 2026-11-01 (S263),
   refreshed … (S265) … (S270 …, CIS 376)", PR "#1332", schema names and migration numbers, 18,235 px tall
-  ([b6-03](../shots/cis-admin/b6-03-ai-gateway-guide-1440-light.webp)); Writing memory "Next automatic run: off …
-  (ADR 0020 W0)" ([b6-08](../shots/cis-admin/b6-08-writing-memory-1440-light.webp)).
+  (b6-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-03-ai-gateway-guide-1440-light.webp`)); Writing memory "Next automatic run: off …
+  (ADR 0020 W0)" (b6-08 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-08-writing-memory-1440-light.webp`)).
 - **Raw snake_case codes as primary text** (first pass #19, new counts): 71 distinct codes on Budgets (setting keys
   are shown under their labels, which is fine, but enum values `hard_stop`, `alert` are the values), 42 on Route
   control, 24 on Calls, 78 on Usage by model × stage, 20 on Models; Lab gate reasons "golden_set, model_route,
-  prompt_version_mismatch" ([b6-07](../shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp)); Writing memory job line
+  prompt_version_mismatch" (b6-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp`)); Writing memory job line
   `writing_memory_r0:`, `writing_signal_fact_filter:`. `admin/lab/messages.ts:1-2` states the policy "codes … are
   shown as sent". Do: a `lib/codeLabels.ts` map (stage, writer, run kind, job kind, enum values) with human text
   first and the code in secondary mono, shared by every page here.
@@ -116,12 +116,12 @@ These repeat across the batch, so they are fixed once (kit or `lib/`), not per p
 ### X-3. Three or four layers of switching per page (medium, M; extends first pass #7 / README M3, not filed)
 - AI gateway: 9 tabs + 4 Provider views; Spend: 6 tabs + 3 views (LLM / DataForSEO / Jev) + "Group by" chips, with
   the tenant and account filters *above* the tabs; Lab stage: 4 stage tabs + 7 sub-tabs; Writing memory: 7 tabs, then
-  in Claim labels 2 sub-tabs + a 3-way segment + 4 chips ([b6-09](../shots/cis-admin/b6-09-writing-memory-claims-1440-light.webp)).
+  in Claim labels 2 sub-tabs + a 3-way segment + 4 chips (b6-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-09-writing-memory-claims-1440-light.webp`)).
 - The same facts live in several places: Jev spend and credit on AI gateway › Providers (Decisions card and Jev
   credit view), Spend › AI & data › Jev, and Jev Decisions; Releases and Metrics on each Lab stage and again in
   Writing memory; TripPlanner caps on Spend › AI & data and AI gateway › Budgets / App profiles.
 - At 390 every one of these tab rows is clipped with no scroll hint ("AWS bill | B…", "T9 so…", "Pr…",
-  [b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp)). Do: kit `Tabs` overflow menu (README M3),
+  b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`)). Do: kit `Tabs` overflow menu (README M3),
   and per page the merges proposed below (each fact has one home; the others link to it).
 
 ### X-4. Kit gaps this batch works around (medium, S)
@@ -136,12 +136,12 @@ These repeat across the batch, so they are fixed once (kit or `lib/`), not per p
   `lab/eval-runs/page.tsx:12`) **[AA-1199 Q8: kit `RouteLoading`]**.
 - One-off KPI tile: Jev Decisions draws its own `Kpi` (11 px uppercase label, 26 px value,
   `admin/decisions/page.tsx:110-117`) next to kit `KpiTile` on every other page of the batch; compare
-  [b6-12](../shots/cis-admin/b6-12-decisions-1440-light.webp) with [b6-14](../shots/cis-admin/b6-14-usage-1440-light.webp).
+  b6-12 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-12-decisions-1440-light.webp`) with b6-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-14-usage-1440-light.webp`).
 
 ### X-5. Phone length (medium, M; README M4)
 - Scroll height at 390: Writing memory 13,700 px, AI gateway 9,270, Eval runs 6,828, Usage 6,723, Spend 5,225. At
   1440: Guide tab 18,235, Route control 10,681, one eval sample 9,904. First screens at 390
-  ([b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp)): Spend spends it on date inputs and nine
+  (b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`)): Spend spends it on date inputs and nine
   account chips, Writing memory on five action buttons in three rows, AI gateway on the description and three KPI
   tiles; no page shows its main table above the fold.
 
@@ -164,11 +164,11 @@ the rest).
 
 ### G. `/admin/ai-gateway` — AI gateway (score 2.6)
 
-Shots: [b6-01 providers](../shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp),
-[b6-02 calls](../shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp),
-[b6-03 guide](../shots/cis-admin/b6-03-ai-gateway-guide-1440-light.webp),
-[b6-04 route control](../shots/cis-admin/b6-04-ai-gateway-route-control-1440-light.webp), phone in
-[b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp). axe: see table (gold links, shadow chip,
+Shots: b6-01 providers (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp`),
+b6-02 calls (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp`),
+b6-03 guide (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-03-ai-gateway-guide-1440-light.webp`),
+b6-04 route control (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-04-ai-gateway-route-control-1440-light.webp`), phone in
+b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`). axe: see table (gold links, shadow chip,
 empty headers, landmark-unique). First pass covered: 9 tabs + sub-tabs and double breadcrumb (#7, #12), the long
 "STOPS THE APP'S AI…" pill (#8), the read-only note (strength).
 
@@ -176,20 +176,20 @@ Top issues (new):
 1. **The Providers overview does not answer "what needs me".** The "Need a look 2 of 13 providers" tile is not a
    link and the two rows are not marked; the reader scans eight connection rows whose Errors/Latency cell stacks
    6-8 lines ("24 h 12 calls · 8.3 % errors p50 902 ms · p95 1.9 s 7 d 49 calls …") and finds the red "Circuit open"
-   on OpenAI by eye ([b6-01](../shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp)). The overview is
+   on OpenAI by eye (b6-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-01-ai-gateway-providers-1440-light.webp`)). The overview is
    4,250 px at 1440 with six sections (App profiles, LLM connections, Jobs an account block stopped, Decisions,
    Data providers, Guards).
 2. **Guide tab = the engineering "as built" document** (X-2): session and migration codes, schema names, account
    labels, "State on Dev (2026-11-05, S269)", 6,068 words, a card titled "How to read this page" whose only content is
-   a collapsed disclosure with the same title ([b6-03](../shots/cis-admin/b6-03-ai-gateway-guide-1440-light.webp);
+   a collapsed disclosure with the same title (b6-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-03-ai-gateway-guide-1440-light.webp`);
    `GuideTab.tsx:5-13`). Staff guidance and the architecture reference are two audiences.
 3. **Calls is a raw log, not a view** (medium): 100 rows of which about 60 are identical Jev `a3_question_scope /
    typesafe / SKIPPED / $0.00` lines; the Latency column is cut at the right edge at 1440 (needs sideways scroll);
-   mixed `$0.0000`/`$0.00` (X-1); `adhoc_aa1200` (X-2) ([b6-02](../shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp)).
+   mixed `$0.0000`/`$0.00` (X-1); `adhoc_aa1200` (X-2) (b6-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-02-ai-gateway-calls-1440-light.webp`)).
    The first load took 22.8 s to network idle once (API answered a direct call in 1.0-1.7 s later; not reproduced
    on the second pass).
 4. **Route control is a 10,681 px form with its save bar near the top** (medium): "Discard changes / REVIEW AND SAVE"
-   sit under the presets ([b6-04](../shots/cis-admin/b6-04-ai-gateway-route-control-1440-light.webp)); the 38 chain
+   sit under the presets (b6-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-04-ai-gateway-route-control-1440-light.webp`)); the 38 chain
    editors follow below, so after editing a chain the save is two screens up. The order-mode help ends with the code
    `model_first`.
 5. **Routing, Route control and Trace overlap**: Routing shows LLM availability and a read-only chain per stage,
@@ -210,23 +210,23 @@ outcome with a count, expand for rows; Batches as a filter). The staff guide bec
 
 ### S. `/admin/spend` — Spend (score 2.2)
 
-Shots: [b6-05 AI & data](../shots/cis-admin/b6-05-spend-ai-data-1440-light.webp), phone in
-[b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp); first pass shots 02, 03 (bills). axe: Tenant
+Shots: b6-05 AI & data (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-05-spend-ai-data-1440-light.webp`), phone in
+b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`); first pass shots 02, 03 (bills). axe: Tenant
 select `select-name` critical **[AA-1199 Q14]**, gold link. First pass covered: monthly bills (#6, README M10),
 native date inputs `mm/dd/yyyy` (#9, Q12), "WITHIN BUDGET" wrapping (#8).
 
 Top issues (new):
 1. **Filters sit above the tabs and mix two kinds of thing** (high, S). The Account filter is nine buttons that mix
    AWS account ids, vendors and codes: `<llm-fallback-account-id>`, `<llm-serving-account-id>`, `005097885195`, `OpenAI`, `Anthropic API`,
-   `Jev`, `Retired account`, `legacy` ([b6-05](../shots/cis-admin/b6-05-spend-ai-data-1440-light.webp);
+   `Jev`, `Retired account`, `legacy` (b6-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-05-spend-ai-data-1440-light.webp`);
    `admin/spend/page.tsx:852-878`, primary/secondary `Button`s instead of kit `ChipButton`/`FilterBar`, the Select
    restyled inline with `fontSize: 12.5, padding: "5px 8px", borderRadius: 7`). It applies to "every tab but By app",
    so it appears and disappears as the user switches tabs.
 2. **"AI & data spend" opens with TripPlanner's caps**, not with spend: the first 420 px are the TripPlanner cap card
-   and two status pills; the LLM cost KPIs start at y ≈ 1,000 ([b6-05](../shots/cis-admin/b6-05-spend-ai-data-1440-light.webp);
+   and two status pills; the LLM cost KPIs start at y ≈ 1,000 (b6-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-05-spend-ai-data-1440-light.webp`);
    `page.tsx:903-911`). The caps are a Budgets concern and are already on AI gateway › Budgets and App profiles.
 3. **The same breakdown twice**: the "Spend by tenant" table (tenant × 8 account columns, sideways scroll at 1440)
-   is followed by a "Group by Tenant → Account → Model" tree with the same numbers ([b6-05](../shots/cis-admin/b6-05-spend-ai-data-1440-light.webp)).
+   is followed by a "Group by Tenant → Account → Model" tree with the same numbers (b6-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-05-spend-ai-data-1440-light.webp`)).
 4. **Header differs from its siblings**: no in-page breadcrumb (`page.tsx:831`, AI gateway and Usage have one), date
    presets + two native date inputs + "Apply" in the action slot; at 390 they fill the first screen.
 5. **Overview forecast on day 1**: "0 of 31 days complete" and Month to date `$0.00` beside month-end forecasts of
@@ -245,8 +245,8 @@ move to AI gateway › Budgets with a link here.
 
 ### U. `/admin/usage` — Usage explorer (score 3.3, not in the first pass)
 
-Shots: [b6-14 light](../shots/cis-admin/b6-14-usage-1440-light.webp), [b6-06 dark](../shots/cis-admin/b6-06-usage-1440-dark.webp),
-phone in [b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp). axe: sidebar only.
+Shots: b6-14 light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-14-usage-1440-light.webp`), b6-06 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-06-usage-1440-dark.webp`),
+phone in b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`). axe: sidebar only.
 
 Strengths to keep: every control in the URL (`useUrlFilters`), saved views stored server side per user (the market
 pattern the README asks for, §3.1), active filters as chips with "Clear all", a bar or cell drills into Calls, CSV,
@@ -256,13 +256,13 @@ Top issues (new):
 1. **Account labels `acc1`/`acc2`/`acc3`** in the ledger table (X-2; `UsageExplorer.tsx:430-431`).
 2. **Units mixed inside one tile**: "Latency avg / p95 5007 ms / 15.2 s" (no thousands separator, ms then s;
    `lib/usageExplorer.ts:255-258` switches to seconds at 10 s); "Tokens in / out 6,350,450 / 1,121,705" wraps to two
-   lines; Cost `$2.103` (X-1) ([b6-14](../shots/cis-admin/b6-14-usage-1440-light.webp)).
+   lines; Cost `$2.103` (X-1) (b6-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-14-usage-1440-light.webp`)).
 3. **Chart axis**: the first bar (24 Nov) has no label and the last reads "2026-12-01-2026-12-01 10:00"; dates are ISO
-   while the rest of the admin writes "1 Dec 2026" ([b6-14](../shots/cis-admin/b6-14-usage-1440-light.webp);
+   while the rest of the admin writes "1 Dec 2026" (b6-14 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-14-usage-1440-light.webp`);
    `UsageExplorer.tsx:332`).
 4. **Rows without meaning**: Breakdown shows `(none)` (24 requests, $0.0035) and `unknown` (14 requests, 100 % error
    rate) with no explanation; by model × stage gives 173 rows and 78 stage codes (X-2). The table needs sideways scroll
-   at 1440 (Error rate cut, [b6-06](../shots/cis-admin/b6-06-usage-1440-dark.webp)).
+   at 1440 (Error rate cut, b6-06 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-06-usage-1440-dark.webp`)).
 5. **Saved views sit alone above the filters** (a row of their own, right-aligned) instead of at the start of the
    FilterBar where a "view" belongs; Error rate 6.3 % turns red above a **hard-coded 5 %** (`UsageExplorer.tsx:303-304`, `error_rate > 0.05`), which breaks the "every threshold editable in admin settings" rule and is not shown to the reader.
 6. States: the "not set up" message is chosen by matching the string "372" in the error text
@@ -278,7 +278,7 @@ without sideways scroll.
 
 ### L. `/admin/lab` — Writing Lab root (score 2.8)
 
-Shot: lane scratch `lab--1440-light.png` (identical to [b6-07](../shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp)).
+Shot: lane scratch `lab--1440-light.png` (identical to b6-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp`)).
 First pass covered: "A1 · master rewrite (S1)" as the h1 (#19).
 
 Top issues (new):
@@ -299,14 +299,14 @@ writer pre-filtered). Nav label "Overview"; the stage pages stay one click away.
 
 ### LS. `/admin/lab/[stage]` — one Lab stage (score 2.8)
 
-Shots: [b6-07 gate](../shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp), dark `lab-a1-gate--1440-dark` in the lane
-scratch, phone in [b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp). Checked live: a1-s1 (all 7
+Shots: b6-07 gate (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp`), dark `lab-a1-gate--1440-dark` in the lane
+scratch, phone in b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`). Checked live: a1-s1 (all 7
 tabs), t2-rewrite, t9-blog, t9-social. First pass covered: the long gate pill (#8).
 
 Top issues (new):
 1. **The gate says what is wrong but not what to do.** State "must be checked again", reasons as codes
    (`golden_set, model_route, prompt_version_mismatch`), then six KPI tiles and two release cards; no button or link
-   to the re-check ([b6-07](../shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp)). The page is read-only by design,
+   to the re-check (b6-07 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-07-lab-a1-gate-1440-light.webp`)). The page is read-only by design,
    which makes the hand-off link the primary action.
 2. **Duplicate content**: "Live release" and "Newest release" are the same release 0 with identical fields; "Releases
    by status" is a one-row table with a Columns picker (README Q13); "Live release evaluation: baseline" and
@@ -326,9 +326,9 @@ Labels, Experiments, Prompts. Releases and Metrics become links to Writing memor
 
 ### W. `/admin/lab/writing-memory` — Writing memory (score 2.5)
 
-Shots: [b6-08 signals](../shots/cis-admin/b6-08-writing-memory-1440-light.webp),
-[b6-09 claim labels](../shots/cis-admin/b6-09-writing-memory-claims-1440-light.webp), phone in
-[b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp). axe: sidebar; `empty-table-header` on Releases
+Shots: b6-08 signals (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-08-writing-memory-1440-light.webp`),
+b6-09 claim labels (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-09-writing-memory-claims-1440-light.webp`), phone in
+b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`). axe: sidebar; `empty-table-header` on Releases
 and Metrics. Checked live: all 7 tabs.
 
 Top issues (new):
@@ -338,10 +338,10 @@ Top issues (new):
    they take three rows before any content.
 2. **Status line of raw job kinds** under the KPIs: `writing_memory_r0: SUCCEEDED 25 Nov 2026, 12:43
    writing_signal_fact_filter: SUCCEEDED …` (`WritingMemory.tsx:574-580`). Tenants appear as "TENANT 9149D3C6" (an id
-   hash in an upper-case pill that wraps to two lines) rather than the tenant name ([b6-08](../shots/cis-admin/b6-08-writing-memory-1440-light.webp)).
+   hash in an upper-case pill that wraps to two lines) rather than the tenant name (b6-08 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-08-writing-memory-1440-light.webp`)).
 3. **Claim labels has four layers of controls and a bare empty state**: Review queue / Label sets, two selects, To
    review / Answered / All, four proposal chips, then "Nothing to review under these filters." as plain text, while
-   "891 of 891 answered" is the real news ([b6-09](../shots/cis-admin/b6-09-writing-memory-claims-1440-light.webp)).
+   "891 of 891 answered" is the real news (b6-09 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-09-writing-memory-claims-1440-light.webp`)).
    Use kit `EmptyState` with the done state ("Queue empty: all 891 sentences labelled") and the next step.
 4. **The cap is shown, not linked**: "cap $25.00 · $1.00 / run" reads the setting `cis.writing_memory.month_cap_usd`
    (`api/migrations/407_platform_settings_registry.sql:389`), but the tile has no link to change it, while Budgets on
@@ -358,10 +358,10 @@ everywhere.
 
 ### E. `/admin/lab/eval-runs` — Eval runs (score 3.1)
 
-Shots: [b6-10 runs](../shots/cis-admin/b6-10-eval-runs-1440-light.webp),
-[b6-11 one sample](../shots/cis-admin/b6-11-eval-item-1440-light.webp),
-[b6-15 look up](../shots/cis-admin/b6-15-eval-lookup-1440-light.webp); dark `eval-runs--1440-dark` in the lane
-scratch; phone in [b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp). Real record: run `w5-t9-r2`
+Shots: b6-10 runs (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-10-eval-runs-1440-light.webp`),
+b6-11 one sample (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-11-eval-item-1440-light.webp`),
+b6-15 look up (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-15-eval-lookup-1440-light.webp`); dark `eval-runs--1440-dark` in the lane
+scratch; phone in b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`). Real record: run `w5-t9-r2`
 (`3e79e8d8…`), sample `t9b-006`.
 
 Strengths to keep: the run → sample drill keeps `?run=` and `?item=` in the URL; the run page puts candidate and
@@ -371,11 +371,11 @@ claims highlighted, Markdown export.
 Top issues (new):
 1. **Candidate and control are stacked, not compared**: on a sample, "candidate · regenerate" is beside the source,
    "control · rejudge" starts below it after ~2,000 px; the page is 9,904 px. The output carries inline citation
-   tokens `[R:9ff1c9baf0759943]` after most sentences ([b6-11](../shots/cis-admin/b6-11-eval-item-1440-light.webp)).
+   tokens `[R:9ff1c9baf0759943]` after most sentences (b6-11 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-11-eval-item-1440-light.webp`)).
    The source pane scrolls but is not focusable (axe `scrollable-region-focusable`).
 2. **Filter row misaligned**: the Pre-registration label sits higher than Writer / Run kind because of its hint, and
-   the "Show" button is a small pill beside a 40 px input ([b6-10](../shots/cis-admin/b6-10-eval-runs-1440-light.webp));
-   same on Look up ([b6-15](../shots/cis-admin/b6-15-eval-lookup-1440-light.webp)), whose fields take raw UUIDs
+   the "Show" button is a small pill beside a 40 px input (b6-10 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-10-eval-runs-1440-light.webp`));
+   same on Look up (b6-15 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-15-eval-lookup-1440-light.webp`)), whose fields take raw UUIDs
    ("Object id", "Tour id") although the command palette can already find tours by name.
 3. **The run view keeps the list's h1**: h1 stays "Eval runs" and the breadcrumb "Writing Lab / Eval runs"; the run
    name "Run w5-t9-r2" is a section title, the UUID is printed under it (lane capture `eval-run--1440-light-tall`).
@@ -394,8 +394,8 @@ tour name or id through the shared search.
 
 ### J. `/admin/decisions` — Jev Decisions (score 2.6)
 
-Shot: [b6-12](../shots/cis-admin/b6-12-decisions-1440-light.webp); phone in
-[b6-13](../shots/cis-admin/b6-13-phone-390-light-first-screens.webp). axe: `label-title-only` serious (window select).
+Shot: b6-12 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-12-decisions-1440-light.webp`); phone in
+b6-13 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-13-phone-390-light-first-screens.webp`). axe: `label-title-only` serious (window select).
 
 Top issues (new):
 1. **Not built like its siblings** (medium, S): own `Kpi` tile (X-4), raw `fetch` in `useEffect`
@@ -407,7 +407,7 @@ Top issues (new):
    the batch deep-links its tabs.
 3. **The chart hides empty days**: "Verdicts per day, by zone" over the last 7 days draws two bars (30 Nov, 1 Dec)
    stretched across the width (`:480`, no zero fill), so a quiet week looks like two busy days
-   ([b6-12](../shots/cis-admin/b6-12-decisions-1440-light.webp)).
+   (b6-12 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b6-12-decisions-1440-light.webp`)).
 4. **The headline is missing**: 68 % of verdicts are "Grey" (no decision) and 16 % skipped; the page shows six equal
    KPI tiles and leaves that conclusion to the zone bar. "0 % — fail-open" is jargon without a tooltip.
 5. **IA**: an admin-only page about a paid provider sits in the Writing Lab group (`lib/adminIa.ts`, Writing Lab

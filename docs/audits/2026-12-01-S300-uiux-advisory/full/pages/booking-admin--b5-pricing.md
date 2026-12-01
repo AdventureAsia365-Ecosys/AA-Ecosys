@@ -26,7 +26,7 @@ with GET requests only; drawers were opened and left at their submit button. Eve
 - **Source:** AA-Booking `5d995453` (origin/main at audit start; `77637f6b` since then only changes
   `package-lock.json`), exported with `git archive`. Paths below are under `apps/AA-Booking/frontend/`, and
   `(staff)` means `app/(staff)`. The Commercial panel is **live on Dev**: admin opens it and no access-denied screen
-  appears ([b5-commercial-1440-light](../shots/booking-admin/b5-commercial-1440-light.webp)), so first-pass F1 is fixed
+  appears (b5-commercial-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-commercial-1440-light.webp`)), so first-pass F1 is fixed
   in both code and deploy.
 - **Captures:** 56. Every page and tab at 1440 light. The main pages at 390 light. `/pricing/seasons` and the
   Commercial panel at 1440 dark. 16 drawers at 1440. Playwright Chromium, locale en-US. Kept: 33 WebP files
@@ -95,7 +95,7 @@ Batch mean **3.0**. The batch has a sound base:
 - Maker-checker is real: append-only rows and a second approver.
 - `/pricing/policy` makes 66 business thresholds editable data, which meets the standing rule "every threshold
   editable in admin".
-- Dark mode holds ([b5-seasons-1440-dark](../shots/booking-admin/b5-seasons-1440-dark.webp)).
+- Dark mode holds (b5-seasons-1440-dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-seasons-1440-dark.webp`)).
 - Card mode works at 390.
 
 Three problems pull the batch down:
@@ -109,10 +109,10 @@ Three problems pull the batch down:
 ## 1. `/pricing/rules` — Pricing rules & FX (tabs Pricing rules / FX rates)
 
 Roles A C X (`rbac.ts:108`, `pricing.write`). Shots:
-[1440](../shots/booking-admin/b5-rules-1440-light.webp),
-[FX tab](../shots/booking-admin/b5-rules-fx-1440-light.webp),
-[390](../shots/booking-admin/b5-rules-390-light.webp),
-[New rule drawer](../shots/booking-admin/b5-rules-new-drawer-1440-light.webp). axe: shell only.
+1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-rules-1440-light.webp`),
+FX tab (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-rules-fx-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-rules-390-light.webp`),
+New rule drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-rules-new-drawer-1440-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -129,7 +129,7 @@ Roles A C X (`rbac.ts:108`, `pricing.write`). Shots:
 3. **Dev seed rows show issue IDs**: "AA-1029 live check" (rule note), "SYNTHETIC S248 AA-974", "AA-683", "AA-810" (FX
    source). Agency names "(AA-1030 check)" show on the tiers pages. Low, **new (data)**.
    - The UI copy is clean. These come from agent-made Dev rows.
-   - The rule "no issue IDs in UI" still fails on screen ([b5-rules-fx](../shots/booking-admin/b5-rules-fx-1440-light.webp)).
+   - The rule "no issue IDs in UI" still fails on screen (b5-rules-fx (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-rules-fx-1440-light.webp`)).
    - Rename or retire the synthetic rows. The prod seed must not carry them.
 4. Tabs inside one page with two different header buttons ("New FX rate" outline + "New rule" primary on both tabs).
    The primary should follow the tab. Low, **new**.
@@ -146,11 +146,11 @@ Roles A C X (`rbac.ts:108`, `pricing.write`). Shots:
 ## 2. `/pricing/agency-tiers` — Agency tiers (tabs Tiers / Agencies / Rate cards)
 
 Roles A S C F X (`rbac.ts:110`). Shots:
-[Tiers](../shots/booking-admin/b5-tiers-1440-light.webp),
-[Agencies](../shots/booking-admin/b5-tiers-agencies-1440-light.webp),
-[Rate cards](../shots/booking-admin/b5-tiers-cards-1440-light.webp),
-[Agencies 390](../shots/booking-admin/b5-tiers-agencies-390-light.webp),
-[New tier drawer](../shots/booking-admin/b5-tiers-new-tier-drawer-1440-light.webp). axe: shell + 1
+Tiers (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tiers-1440-light.webp`),
+Agencies (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tiers-agencies-1440-light.webp`),
+Rate cards (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tiers-cards-1440-light.webp`),
+Agencies 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tiers-agencies-390-light.webp`),
+New tier drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tiers-new-tier-drawer-1440-light.webp`). axe: shell + 1
 `empty-table-header` (Rate cards).
 
 **Top issues**
@@ -160,7 +160,7 @@ Roles A S C F X (`rbac.ts:110`). Shots:
    - The Agencies tab, two clicks away, changes the effective discount at once (`AgencyTiersView.tsx:236-241`).
 2. **The Agencies tab lists 27 rows of which 11 are suspended, test or erased.** Medium, **new**.
    - Examples: "Erased agency 9310c702", "test 1", "test nghiep", "Test agency – throwaway"
-     ([Agencies shot](../shots/booking-admin/b5-tiers-agencies-1440-light.webp)).
+     (Agencies shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tiers-agencies-1440-light.webp`)).
    - Every row, suspended ones included, has a live tier select.
    - There is no status filter and no "hide suspended" default. The table has a search box only.
    - Erased agencies (GDPR erasure) should not be offered a tier at all.
@@ -186,8 +186,8 @@ Roles A S C F X (`rbac.ts:110`). Shots:
 
 ## 3. `/pricing/agency-tiers/tariff?partner=` — One agency's tariff
 
-Roles A S C F X (`rbac.ts:112`). Shots: [1440](../shots/booking-admin/b5-tariff-1440-light.webp),
-[390](../shots/booking-admin/b5-tariff-390-light.webp). The no-partner state ("Pick an agency" with "Go to Agencies")
+Roles A S C F X (`rbac.ts:112`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tariff-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tariff-390-light.webp`). The no-partner state ("Pick an agency" with "Go to Agencies")
 is good (results key `tariff-nopartner`). axe: shell only.
 
 **Top issues**
@@ -198,7 +198,7 @@ is good (results key `tariff-nopartner`). axe: shell only.
 2. **One row per pax band, with the tour title and country repeated on 7 rows.** **J-08b**.
    - 2 tours fill 14 rows, 1,406 px.
    - At 390 each band is its own card: 7 cards per tour, about 260 px each
-     ([390 shot](../shots/booking-admin/b5-tariff-390-light.webp)).
+     (390 shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-tariff-390-light.webp`)).
 3. **No way back to the agency.** **J-08**. The topbar shows "Booking / Agency tiers" only.
 4. **"Per person" and "1 traveller: 292.21 USD" duplicate each other on every row.** The line under the price is the
    group total, which only means something from 2 travellers up. Low, **new**.
@@ -215,10 +215,10 @@ is good (results key `tariff-nopartner`). axe: shell only.
 
 ## 4. `/pricing/agency-tiers/commercial?partner=` — One agency's Commercial panel (live)
 
-Roles A S C F X (`rbac.ts:115`, #359). Shots: [1440](../shots/booking-admin/b5-commercial-1440-light.webp),
-[dark](../shots/booking-admin/b5-commercial-1440-dark.webp),
-[unknown agency](../shots/booking-admin/b5-commercial-unknown-partner-1440-light.webp),
-[New assortment rule](../shots/booking-admin/b5-commercial-new-rule-drawer-1440-light.webp). axe: shell only.
+Roles A S C F X (`rbac.ts:115`, #359). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-commercial-1440-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-commercial-1440-dark.webp`),
+unknown agency (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-commercial-unknown-partner-1440-light.webp`),
+New assortment rule (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-commercial-new-rule-drawer-1440-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -239,7 +239,7 @@ Roles A S C F X (`rbac.ts:115`, #359). Shots: [1440](../shots/booking-admin/b5-c
    - The holiday drawer on the same area already uses a country select, and the app has a tour search.
    - Same pattern as **J-13** (bank form). Medium, **new** for this form.
 3. Four names for one thing, no back link, "Tours in its tariff —". **J-08**.
-   - Live today it shows "2 priced" for the demo agency: [1440 shot](../shots/booking-admin/b5-commercial-1440-light.webp).
+   - Live today it shows "2 priced" for the demo agency: 1440 shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-commercial-1440-light.webp`).
 4. "Change the tier" links to the Agencies tab (`CommercialView.tsx:161-162`), where the tier is changed without a
    second person, although the header of this page says "Every change needs a second person". Same root as **J-01**.
 
@@ -252,10 +252,10 @@ Roles A S C F X (`rbac.ts:115`, #359). Shots: [1440](../shots/booking-admin/b5-c
 
 ## 5. `/pricing/readiness` — Price readiness
 
-Roles A S C F X (`rbac.ts:117`). Shots: [1440 top](../shots/booking-admin/b5-readiness-1440-light-top.webp),
-[390](../shots/booking-admin/b5-readiness-390-light-top.webp),
-[empty search](../shots/booking-admin/b5-readiness-empty-1440-light.webp),
-[Sale exception drawer](../shots/booking-admin/b5-readiness-sale-exception-drawer-1440-light.webp). axe: shell only.
+Roles A S C F X (`rbac.ts:117`). Shots: 1440 top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-readiness-1440-light-top.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-readiness-390-light-top.webp`),
+empty search (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-readiness-empty-1440-light.webp`),
+Sale exception drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-readiness-sale-exception-drawer-1440-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -297,9 +297,9 @@ Keep `/pricing/readiness` as a redirect to `/pricing/workbench?view=blockers` so
 ## 6. `/pricing/workbench` — Price setup
 
 Roles A S C F X; actions `trip_plan.write` (`rbac.ts:119`). Shots:
-[1440 top](../shots/booking-admin/b5-workbench-1440-light-top.webp),
-[390](../shots/booking-admin/b5-workbench-390-light-top.webp),
-[Versions drawer](../shots/booking-admin/b5-workbench-versions-drawer-1440-light.webp). axe: shell + `heading-order`
+1440 top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-workbench-1440-light-top.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-workbench-390-light-top.webp`),
+Versions drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-workbench-versions-drawer-1440-light.webp`). axe: shell + `heading-order`
 in both drawer tabs.
 
 This page is covered in depth by the first pass (**1st F4 / M6**: rows of 1-6 check lines, three links per row, KPIs
@@ -326,10 +326,10 @@ not clickable) and by journey T1 (**J-03 to J-07**: two meanings of "Ready to se
 ## 7. `/pricing/policy` — Pricing policy (tabs Parameters / Cancellation fees)
 
 Roles A S C F, not X (`rbac.ts:121`, `pricing_policy.read`). Shots:
-[1440 top](../shots/booking-admin/b5-policy-1440-light-top.webp),
-[390](../shots/booking-admin/b5-policy-390-light-top.webp),
-[Cancellation fees](../shots/booking-admin/b5-policy-cancellation-1440-light.webp),
-[Change drawer](../shots/booking-admin/b5-policy-change-drawer-1440-light.webp). axe: shell + **15
+1440 top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-policy-1440-light-top.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-policy-390-light-top.webp`),
+Cancellation fees (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-policy-cancellation-1440-light.webp`),
+Change drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-policy-change-drawer-1440-light.webp`). axe: shell + **15
 `empty-table-header`**.
 
 This page is how the standing rule "every threshold editable in admin" is met for Booking. 66 parameters, each with
@@ -379,10 +379,10 @@ an explanation, version, approver, Change and History. The problems are form and
 
 ## 8. `/pricing/seasons` — Seasons
 
-Roles A S C F X (`rbac.ts:124`). Shots: [1440](../shots/booking-admin/b5-seasons-1440-light.webp),
-[dark](../shots/booking-admin/b5-seasons-1440-dark.webp), [390](../shots/booking-admin/b5-seasons-390-light-top.webp),
-[New calendar](../shots/booking-admin/b5-seasons-new-drawer-1440-light.webp),
-[Calendar drawer](../shots/booking-admin/b5-seasons-calendar-drawer-1440-light.webp). axe: shell + `heading-order` in
+Roles A S C F X (`rbac.ts:124`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-seasons-1440-light.webp`),
+dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-seasons-1440-dark.webp`), 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-seasons-390-light-top.webp`),
+New calendar (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-seasons-new-drawer-1440-light.webp`),
+Calendar drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-seasons-calendar-drawer-1440-light.webp`). axe: shell + `heading-order` in
 the calendar drawer.
 
 1. **Calendar names come from free-text itinerary phrases.** Medium, **new (data, CIS places)**.
@@ -416,8 +416,8 @@ the calendar drawer.
 
 ## 9. `/pricing/holiday-events` — Holiday events
 
-Roles A S C F X (`rbac.ts:125`). Shots: [1440](../shots/booking-admin/b5-holiday-events-1440-light.webp),
-[390](../shots/booking-admin/b5-holiday-events-390-light.webp). axe: shell only.
+Roles A S C F X (`rbac.ts:125`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-holiday-events-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b5-holiday-events-390-light.webp`). axe: shell only.
 
 The cleanest page of the batch: one purpose, one table, a good header sentence ("entered as data each year (no
 holiday date is written in code)").

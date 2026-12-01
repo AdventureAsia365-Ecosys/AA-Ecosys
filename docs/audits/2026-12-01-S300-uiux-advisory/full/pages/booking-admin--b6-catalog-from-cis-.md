@@ -86,7 +86,7 @@ price data, which matches the data split.
 
 Console: one error on every page, the Google Fonts request blocked by the CSP (Q15 → **AA-1199**). No failed request
 except the two deliberate 404 probes. No horizontal page overflow at 390; the trip plan tab row overflows its own
-scroller at 390 ("Departu…", [390 detail](../shots/booking-admin/b6-trip-plan-390-light.webp)).
+scroller at 390 ("Departu…", 390 detail (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-390-light.webp`)).
 
 ## Scores (1-5 per page)
 
@@ -115,10 +115,10 @@ hard-coded in copy and form state, and a critical ARIA defect in the shared read
 
 ## 1. `/catalog/trip-plans` — Trip plan list (CIS catalog joined with Booking state)
 
-Roles A S C CC F X. Shots: [1440](../shots/booking-admin/b6-trip-plans-1440-light.webp),
-[390](../shots/booking-admin/b6-trip-plans-390-light.webp),
-[orphaned](../shots/booking-admin/b6-trip-plans-orphaned-1440-light.webp),
-[no match](../shots/booking-admin/b6-trip-plans-empty-1440-light.webp). axe: shell (AA-1199) + 1 `empty-table-header`.
+Roles A S C CC F X. Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plans-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plans-390-light.webp`),
+orphaned (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plans-orphaned-1440-light.webp`),
+no match (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plans-empty-1440-light.webp`). axe: shell (AA-1199) + 1 `empty-table-header`.
 
 **Top issues**
 
@@ -129,7 +129,7 @@ Roles A S C CC F X. Shots: [1440](../shots/booking-admin/b6-trip-plans-1440-ligh
    F4). Make the tiles filters and add a "Ready to sell" / "Missing prices" split.
 2. **Two different "Countries" numbers one click apart** — low, **new**. The tile says **14** (countries that have
    tours, `facets.countries.length`, `:197`); the Countries page says **24** (countries with CIS places,
-   [countries](../shots/booking-admin/b6-countries-1440-light.webp)). Label it "Countries with tours" or link it to
+   countries (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-countries-1440-light.webp`)). Label it "Countries with tours" or link it to
    the Countries page filtered the same way.
 3. **The identifying column is cut at 236 px while the row has room** — medium, extends first-pass F8 (no Linear
    issue). Title and subtitle use `max-w-[236px] truncate` (`:77`, `:80`): "Chiang Mai to Chiang Rai Moun…",
@@ -140,7 +140,7 @@ Roles A S C CC F X. Shots: [1440](../shots/booking-admin/b6-trip-plans-1440-ligh
 4. **Thumbnails are empty for most rows** — low, **new**. 40 px placeholders on 22 of the first 25 rows (1440
    shot) cost a column of width for no information. Show the image only when `photo_count > 0`, else nothing.
 5. **Orphaned view names the plan by a raw UUID** — medium, **new**. The only row reads
-   `07d2d49d-332c-4204-ab5f-310c6c2c562d` under "CIS TOUR KEY" ([orphaned](../shots/booking-admin/b6-trip-plans-orphaned-1440-light.webp));
+   `07d2d49d-332c-4204-ab5f-310c6c2c562d` under "CIS TOUR KEY" (orphaned (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plans-orphaned-1440-light.webp`));
    the tour title is gone with the CIS row, so staff cannot tell what was withdrawn. Booking should keep the last
    known title and country on its plan row (snapshot on each read) and show them; the key goes to a tooltip.
    "Reset filters" is drawn in the danger colour in this view only.
@@ -158,16 +158,16 @@ the card shows title, "5 days · Thailand", price and status only.
 ## 2. `/catalog/trip-plans/[sourceId]` — Trip plan detail
 
 Roles A S C CC F X (tabs and panels by capability, table above). Shots:
-[1440 overview](../shots/booking-admin/b6-trip-plan-1440-light.webp),
-[1440 dark](../shots/booking-admin/b6-trip-plan-1440-dark.webp),
-[390](../shots/booking-admin/b6-trip-plan-390-light.webp),
-[day by day](../shots/booking-admin/b6-trip-plan-days-1440-light.webp),
-[photos](../shots/booking-admin/b6-trip-plan-photos-1440-light.webp),
-[departures](../shots/booking-admin/b6-trip-plan-departures-1440-light.webp),
-[hotels & services](../shots/booking-admin/b6-trip-plan-components-1440-light.webp),
-[hint only](../shots/booking-admin/b6-trip-plan-hint-1440-light.webp),
-[not for sale](../shots/booking-admin/b6-trip-plan-notsellable-1440-light.webp),
-[not found](../shots/booking-admin/b6-trip-plan-404-1440-light.webp). axe: shell only; not found adds
+1440 overview (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-1440-light.webp`),
+1440 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-390-light.webp`),
+day by day (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-days-1440-light.webp`),
+photos (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-photos-1440-light.webp`),
+departures (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-departures-1440-light.webp`),
+hotels & services (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-components-1440-light.webp`),
+hint only (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-hint-1440-light.webp`),
+not for sale (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-notsellable-1440-light.webp`),
+not found (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-trip-plan-404-1440-light.webp`). axe: shell only; not found adds
 `page-has-heading-one`.
 
 **Top issues**
@@ -222,9 +222,9 @@ rate status per line). CIS content stays read-only and tagged, but second; one w
 
 ## 3. `/catalog/trip-plans/[sourceId]/commercial` — Commercial drawer over the trip plan
 
-Roles A C X (`trip_plan.write`). Shots: [1440](../shots/booking-admin/b6-commercial-1440-light.webp),
-[1440 dark](../shots/booking-admin/b6-commercial-1440-dark.webp),
-[390](../shots/booking-admin/b6-commercial-390-light.webp). axe: shell + **critical** `aria-allowed-attr` (8 nodes)
+Roles A C X (`trip_plan.write`). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-commercial-1440-light.webp`),
+1440 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-commercial-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-commercial-390-light.webp`). axe: shell + **critical** `aria-allowed-attr` (8 nodes)
 + `scrollable-region-focusable`.
 
 **Top issues**
@@ -270,10 +270,10 @@ enabled), then notes. CIS content becomes one collapsed line; immediate actions 
 ## 4. `/catalog/destinations` — Destinations (CIS places + Booking state, profile drawer)
 
 Roles A S C CC F X (edit and Deactivate: A only, `catalog.admin`). Shots:
-[1440](../shots/booking-admin/b6-destinations-1440-light.webp),
-[390](../shots/booking-admin/b6-destinations-390-light.webp),
-[drawer](../shots/booking-admin/b6-destination-drawer-1440-light.webp),
-[edit drawer](../shots/booking-admin/b6-destination-edit-1440-light.webp). axe: shell; edit drawer adds the
+1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-destinations-1440-light.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-destinations-390-light.webp`),
+drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-destination-drawer-1440-light.webp`),
+edit drawer (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-destination-edit-1440-light.webp`). axe: shell; edit drawer adds the
 critical `aria-allowed-attr` (5 nodes, `CisField`, section 3).
 
 **Top issues**
@@ -287,7 +287,7 @@ critical `aria-allowed-attr` (5 nodes, `CisField`, section 3).
    "130th Quarter"… with 0 files on every row (1440 shot). The Bhutan tab shows CIS "places" that are phrase
    fragments ("a tributary of the Mo Chhu", "below the nearby Bumdra Monastery", "beneath a ruined fortress at the
    base of Mount Jomolhari") and same-coordinate duplicates ("Black Necked Crane Center" / "Black-Necked Crane
-   Information Centre", 27.4644° N, 90.1695° E) ([country destinations](../shots/booking-admin/b6-country-destinations-1440-light.webp)).
+   Information Centre", 27.4644° N, 90.1695° E) (country destinations (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-destinations-1440-light.webp`)).
    Booking only reads them, so: default sort "Used by tours" / "Most photos", and raise the place-extraction quality
    with CIS (a CIS issue, not a Booking page fix).
 3. **"Add destination" is a primary button for a rare admin task** — low, **new**. It opens a picker of existing CIS
@@ -309,9 +309,9 @@ Booking state inline-editable (status switch + note), with "Fix in CIS ↗" next
 
 ## 5. `/catalog/countries` — Countries grid
 
-Roles A S C CC F X (edit and Deactivate: A only). Shots: [1440](../shots/booking-admin/b6-countries-1440-light.webp),
-[1440 dark](../shots/booking-admin/b6-countries-1440-dark.webp),
-[390](../shots/booking-admin/b6-countries-390-light.webp). axe: shell only.
+Roles A S C CC F X (edit and Deactivate: A only). Shots: 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-countries-1440-light.webp`),
+1440 dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-countries-1440-dark.webp`),
+390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-countries-390-light.webp`). axe: shell only.
 
 **Top issues**
 
@@ -333,7 +333,7 @@ Roles A S C CC F X (edit and Deactivate: A only). Shots: [1440](../shots/booking
    itself is **new**: hotels grid in B4 has a similar card, build one kit `MediaCard`).
 6. Phone: 8,611 CSS px for 24 cards (390 shot), each card ~330 px with a 150 px empty cover on 15 of them.
 
-Dark theme holds ([dark](../shots/booking-admin/b6-countries-1440-dark.webp)): placeholders, chips and pills keep
+Dark theme holds (dark (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-countries-1440-dark.webp`)): placeholders, chips and pills keep
 their contrast.
 
 **Redesign idea.** A **coverage table with a map**: one row per country (tours, sellable tours, places, photos,
@@ -343,12 +343,12 @@ or bar strip of tours per country. Cards only for countries with a cover photo, 
 ## 6. `/catalog/countries/[iso]` — Country detail
 
 Roles A S C CC F X (Edit country, Deactivate: A only). Shots:
-[Bhutan 1440](../shots/booking-admin/b6-country-1440-light.webp),
-[Bhutan 390](../shots/booking-admin/b6-country-390-light.webp),
-[destinations tab](../shots/booking-admin/b6-country-destinations-1440-light.webp),
-[tours tab](../shots/booking-admin/b6-country-tours-1440-light.webp),
-[Thailand](../shots/booking-admin/b6-country-th-1440-light.webp),
-[not found](../shots/booking-admin/b6-country-404-1440-light.webp). axe: shell only; not found adds
+Bhutan 1440 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-1440-light.webp`),
+Bhutan 390 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-390-light.webp`),
+destinations tab (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-destinations-1440-light.webp`),
+tours tab (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-tours-1440-light.webp`),
+Thailand (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-th-1440-light.webp`),
+not found (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b6-country-404-1440-light.webp`). axe: shell only; not found adds
 `page-has-heading-one`.
 
 **Top issues**

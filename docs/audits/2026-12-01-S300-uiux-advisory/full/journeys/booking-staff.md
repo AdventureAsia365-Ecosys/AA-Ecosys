@@ -59,12 +59,12 @@ day suggestions → "Versions" tab → close → search "Tropical" → "Open" (l
 
 | Step | Screen | Clicks | Observation |
 |---|---|---|---|
-| 1 | Dashboard, Price setup progress card | 1 | "2 of 844 tours ready to buy", tiles "Need hotels and services 841", "Ready to sell 1" ([j-ps-00](../shots/booking-admin/j-ps-00-dashboard-price-progress-1440-light.webp)) |
-| 2 | Price setup list | 1 + typing | KPIs "Trip plans 893", "Ready to sell 2", "Need hotels and services 890" ([j-ps-01](../shots/booking-admin/j-ps-01-workbench-kpis-1440-light.webp)); search narrows to 1 row |
-| 3 | Hotels & services drawer | 1 | 14 lines "Night N has no hotel (N1)", then 14 checkboxes "Night N: no hotel needed", then the day suggestions; footer button "SAVE 0 HOTEL AND SERVICE ITEM(S)" disabled ([j-ps-02](../shots/booking-admin/j-ps-02-drawer-nights-1440-light.webp)) |
-| 4 | Day suggestions | scroll | Every line "No match" with two links, "Create supplier" → `/suppliers/new` and "Hotels"/"Services" → list page ([j-ps-03](../shots/booking-admin/j-ps-03-drawer-no-match-1440-light.webp)) |
-| 5 | Versions tab | 1 | Drawer widens and its title changes from "Hotels & services · …" to "Prices · …"; "No published version", button "New draft from the prices in force" (**stop: write**) ([j-ps-04](../shots/booking-admin/j-ps-04-drawer-versions-1440-light.webp)) |
-| 6 | "Open" on a ready tour | 1 | Lands on `/catalog/trip-plans/<uuid>`; sidebar switches to Catalog (from CIS) › Trip Plans; back arrow goes to Trip plans, not to the filtered price setup ([j-ps-05](../shots/booking-admin/j-ps-05-open-lands-in-catalog-1440-light.webp)) |
+| 1 | Dashboard, Price setup progress card | 1 | "2 of 844 tours ready to buy", tiles "Need hotels and services 841", "Ready to sell 1" (j-ps-00 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-ps-00-dashboard-price-progress-1440-light.webp`)) |
+| 2 | Price setup list | 1 + typing | KPIs "Trip plans 893", "Ready to sell 2", "Need hotels and services 890" (j-ps-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-ps-01-workbench-kpis-1440-light.webp`)); search narrows to 1 row |
+| 3 | Hotels & services drawer | 1 | 14 lines "Night N has no hotel (N1)", then 14 checkboxes "Night N: no hotel needed", then the day suggestions; footer button "SAVE 0 HOTEL AND SERVICE ITEM(S)" disabled (j-ps-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-ps-02-drawer-nights-1440-light.webp`)) |
+| 4 | Day suggestions | scroll | Every line "No match" with two links, "Create supplier" → `/suppliers/new` and "Hotels"/"Services" → list page (j-ps-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-ps-03-drawer-no-match-1440-light.webp`)) |
+| 5 | Versions tab | 1 | Drawer widens and its title changes from "Hotels & services · …" to "Prices · …"; "No published version", button "New draft from the prices in force" (**stop: write**) (j-ps-04 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-ps-04-drawer-versions-1440-light.webp`)) |
+| 6 | "Open" on a ready tour | 1 | Lands on `/catalog/trip-plans/<uuid>`; sidebar switches to Catalog (from CIS) › Trip Plans; back arrow goes to Trip plans, not to the filtered price setup (j-ps-05 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-ps-05-open-lands-in-catalog-1440-light.webp`)) |
 
 Count: **4 clicks** from the dashboard to the first write (draft version). The full job for an unpriced tour then
 needs, per unmatched line: "Create supplier" (leave the page) → fill the supplier form → back to Price setup (sidebar
@@ -83,7 +83,7 @@ versions to approve"), then "Make sellable" lives on the trip plan page in anoth
 - **J-04 NEW — the drawer opens on 28 lines of night bookkeeping.** `NoHotelNights.tsx:39-43` prints one line per
   finding with the internal rule code (`({f.rule})` → "(N1)", "(N2)"), then `:73-78` one checkbox per night. On a
   15-day tour the first screen is 14 identical block lines; on the phone the first two screens
-  ([j-m-01](../shots/booking-admin/j-m-01-price-drawer-390-light.webp)). The nights form has its own save path while the
+  (j-m-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-m-01-price-drawer-390-light.webp`)). The nights form has its own save path while the
   footer button saves the items: two saves in one drawer. Footer label "SAVE 0 HOTEL AND SERVICE ITEM(S)"
   (`messages.ts:181`) is uppercase **[AA-1199 Q11]** and uses "(S)".
 - **J-05 NEW — "No match" sends the user away.** `ComponentsDrawer.tsx:315` links to `/suppliers/new`, `:318` to
@@ -120,9 +120,9 @@ Commercial panel → back → "View tariff".
 | Step | Screen | Clicks | Observation |
 |---|---|---|---|
 | 1 | Sidebar Supply → Agency tiers | 2 | Maker-checker banner; tabs Tiers / Agencies / Rate cards |
-| 2 | Agencies tab | 1 | Each row has an inline **Tier select** and two links "View tariff", "Assortment" under a column called "Commercial" ([j-at-01](../shots/booking-admin/j-at-01-agencies-inline-tier-1440-light.webp)) |
-| 3 | Assortment → Commercial panel | 1 | h1 "Commercial: E2E Pilot Rehearsal Travel", browser tab "Agency commercial terms · Booking"; "Every change needs a second person"; pending rule with "Approve" (**stop: write**); "New assortment rule" (**stop**) ([j-at-02](../shots/booking-admin/j-at-02-commercial-1440-light.webp)) |
-| 4 | View tariff | 1 (+ Back) | Currency select USD, EUR, GBP, AUD, SGD, VND ([j-at-03](../shots/booking-admin/j-at-03-tariff-currencies-1440-light.webp)) |
+| 2 | Agencies tab | 1 | Each row has an inline **Tier select** and two links "View tariff", "Assortment" under a column called "Commercial" (j-at-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-at-01-agencies-inline-tier-1440-light.webp`)) |
+| 3 | Assortment → Commercial panel | 1 | h1 "Commercial: E2E Pilot Rehearsal Travel", browser tab "Agency commercial terms · Booking"; "Every change needs a second person"; pending rule with "Approve" (**stop: write**); "New assortment rule" (**stop**) (j-at-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-at-02-commercial-1440-light.webp`)) |
+| 4 | View tariff | 1 (+ Back) | Currency select USD, EUR, GBP, AUD, SGD, VND (j-at-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-at-03-tariff-currencies-1440-light.webp`)) |
 
 **First-pass F1 is fixed live:** `/pricing/agency-tiers/commercial` opens for an admin (load to data-ready 1.3 s), so
 Dev runs AA-Booking #359 or later.
@@ -169,11 +169,11 @@ Suppliers, Checks, Activity → proposal V1 builder → Preview → Proposals li
 | Step | Screen | Clicks | Observation |
 |---|---|---|---|
 | 1 | Sidebar Sales → Trip Cases | 2 | Saved tabs All 41 / Mine / Unassigned / Pre-sale 9 / Closed 14 |
-| 2 | Case TC-000040 | 1 | Header: 4 equal secondary buttons (Assign, Edit details, Confirmation, Vouchers), 4-column phase checklist, tabs start at y ≈ 400 px ([j-tc-01](../shots/booking-admin/j-tc-01-case-header-1440-light.webp)) |
+| 2 | Case TC-000040 | 1 | Header: 4 equal secondary buttons (Assign, Edit details, Confirmation, Vouchers), 4-column phase checklist, tabs start at y ≈ 400 px (j-tc-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-tc-01-case-header-1440-light.webp`)) |
 | 3 | Proposals tab → V1 builder → Preview | 3 | "Approved: this version is locked"; preview "OPEN BUILDER" |
-| 4 | Suppliers tab | 1 | "Suppliers 3/10"; 7 lines "To request"; "GENERATE FROM APPROVED VERSION" disabled ([j-tc-02](../shots/booking-admin/j-tc-02-supplier-bookings-1440-light.webp)) |
+| 4 | Suppliers tab | 1 | "Suppliers 3/10"; 7 lines "To request"; "GENERATE FROM APPROVED VERSION" disabled (j-tc-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-tc-02-supplier-bookings-1440-light.webp`)) |
 | 5 | Row menu "…" | 1 | Mark as requested / Voucher details… / Cancel booking… (**stop: write**) |
-| 6 | Proposals list (Sales → Proposals) | 1 | 4 icon-only buttons per row ([j-tc-03](../shots/booking-admin/j-tc-03-proposals-icons-1440-light.webp)) |
+| 6 | Proposals list (Sales → Proposals) | 1 | 4 icon-only buttons per row (j-tc-03 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-tc-03-proposals-icons-1440-light.webp`)) |
 
 Count: **9 clicks** from the sidebar to the first supplier request; each further line needs the row menu and the
 item (**2 clicks**), so the 7 open lines of TC-000040 take **14 more clicks** and 7 confirmation-ref entries later.
@@ -193,7 +193,7 @@ Each tab change keeps the 400 px header, so the tab content starts below the fol
   in `cases/[code]/ProposalsTab.tsx:98`); every row's Trip column says "Custom" although the version is the catalog
   tour (j-tc-03).
 - **J-12 [1st F9] — phone:** tabs overflow with a cut "Check…" label and no scroll cue
-  ([j-m-02](../shots/booking-admin/j-m-02-case-390-light.webp)); the Suppliers tab measured 7,500 CSS px tall at 390 px.
+  (j-m-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-m-02-case-390-light.webp`)); the Suppliers tab measured 7,500 CSS px tall at 390 px.
 - Known: generic browser title "Booking · Adventure Asia" on `/cases`, the case, `/proposals`, the builder
   **[AA-1199 Q6]**; uppercase buttons "NEW PROPOSAL", "OPEN BUILDER", "GENERATE…" **[AA-1199 Q11]**; one-line stepper
   **[1st F12]**.
@@ -217,8 +217,8 @@ drawer; a supplier with a pending change (SUP-000019) for the read view.
 |---|---|---|---|
 | 1 | Sidebar Supply → Suppliers, search | 2 + typing | 1 row |
 | 2 | Supplier → Bank accounts tab | 2 | Profile tab has "Legal and payment" (method Bank transfer) but the account lives on a separate tab |
-| 3 | Enter bank account | 1 | 9 fields; "Currency (3 letters)", "Bank country (2 letters)" free text; "SEND FOR APPROVAL" (**stop: write**) ([j-sb-02](../shots/booking-admin/j-sb-02-bank-form-1440-light.webp)) |
-| 4 | Pending account (SUP-000019) | – | "Payouts to this supplier are paused until the bank account change is decided"; entered 24 Nov, still waiting on 01/12; only the business owner approves ([j-sb-01](../shots/booking-admin/j-sb-01-bank-pending-1440-light.webp)) |
+| 3 | Enter bank account | 1 | 9 fields; "Currency (3 letters)", "Bank country (2 letters)" free text; "SEND FOR APPROVAL" (**stop: write**) (j-sb-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-sb-02-bank-form-1440-light.webp`)) |
+| 4 | Pending account (SUP-000019) | – | "Payouts to this supplier are paused until the bank account change is decided"; entered 24 Nov, still waiting on 01/12; only the business owner approves (j-sb-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-sb-01-bank-pending-1440-light.webp`)) |
 
 Count: **6 clicks + 9 fields** to the send step. The control design is strong: masked number, call-back rule,
 payout pause, reason required, and the entry shows in the supplier's Recent activity and the audit log.
@@ -253,7 +253,7 @@ works (`?q=bank` → "Showing 2 entries", both bank entries).
 ### Friction
 
 - **J-15 NEW, low — raw keys in the diff and descriptions.** The change table shows field `status`, values
-  `pending → inactive` ([j-al-01](../shots/booking-admin/j-al-01-audit-diff-1440-light.webp)); a trip case entry reads
+  `pending → inactive` (j-al-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-al-01-audit-diff-1440-light.webp`)); a trip case entry reads
   "pre_departure -> on_trip (automatic: travel dates, 2026-12-01)" and a trip plan record is labelled "tour 07d2d49d".
   The Record type list (25 types) has no "Supplier bank account", so bank entries hide under "Supplier".
   "Reset filters" turns red when a filter is set (j-al-01) while other pages show it grey (j-ps-01).
@@ -277,10 +277,10 @@ Count: **2 clicks per page**, 3 pages in **2 nav groups** (Operations and B2B). 
 
 - **J-16 NEW, medium — one page, two names.** Nav B2B › "Settlement" (`ui/local/nav.tsx:85`) and topbar breadcrumb
   "Settlement" open a page whose h1 is "Agency billing"; nav "Partners" (`nav.tsx:78`) opens the same page on another
-  tab ([j-fi-02](../shots/booking-admin/j-fi-02-settlement-vs-agency-billing-1440-light.webp)). A finance person's three
+  tab (j-fi-02 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-fi-02-settlement-vs-agency-billing-1440-light.webp`)). A finance person's three
   pages sit in two groups.
 - **J-17 NEW, medium — currency (USD-only rule).** Profit shows "158.56 USD / 3,964,000 VND" for TC-000034
-  ([j-fi-01](../shots/booking-admin/j-fi-01-profit-1440-light.webp)); the November tour-settlement draft for the same
+  (j-fi-01 (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/j-fi-01-profit-1440-light.webp`)); the November tour-settlement draft for the same
   agency is "8,432,300 VND" (j-fi-02). Either VND is enabled in the CIS currency setting (then this is correct) or the
   drafts predate AA-1191; not checked against the setting in this read-only run.
 - **J-18 NEW, low — profit columns.** "Planned cost", "Billed cost" and "Best cost … From the quote" side by side

@@ -103,15 +103,15 @@ has a safe `next` (`lib/cognitoRoutes.ts:170-175` `safeNextPath`). Do: carry `ne
 
 **K-5. `KpiTile` prints raw numbers (new).** My work shows "Place cards to review **4859**" while every other count
 in the admin is grouped ("24,253", "37,362"): shot
-[b1-my-work-1440-light-full.webp](../shots/cis-admin/b1-my-work-1440-light-full.webp); `my-work/page.tsx:145`
+b1-my-work-1440-light-full.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-my-work-1440-light-full.webp`); `my-work/page.tsx:145`
 passes a number, `_kit/core/KpiTile.tsx:99-105` renders it as is. Do: `KpiTile` formats `number` values with the
 kit `useFormat` number formatter (one place, all apps).
 
 **K-6. The same queue has three numbers on screen at once (new).** The sidebar badge on AA Catalogue / Review says
 **73**; My work's tile "Review Queue: ready to review" says **25** and "Held by policy" **48** (not counted);
 Data coverage says "Written, waiting in Review Queue" **73** and "Review Queue rows pending" **80**
-([b1-my-work-1440-light-full.webp](../shots/cis-admin/b1-my-work-1440-light-full.webp),
-[b1-data-coverage-1440-light-mid.webp](../shots/cis-admin/b1-data-coverage-1440-light-mid.webp), JSON `rows`). 25 + 48
+(b1-my-work-1440-light-full.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-my-work-1440-light-full.webp`),
+b1-data-coverage-1440-light-mid.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-data-coverage-1440-light-mid.webp`), JSON `rows`). 25 + 48
 = 73, so each is right, but no label says which definition it uses. Do: one count definition per queue in
 `lib/myWork.ts` used by the nav badge and My work alike (the badge = the actionable count, 25), with "48 held by
 policy" as a secondary line.
@@ -125,8 +125,8 @@ policy" as a secondary line.
 
 ### 1. `/login` — Staff sign-in
 
-Shots: [b1-login-1440-light.webp](../shots/cis-admin/b1-login-1440-light.webp),
-[b1-login-390-light.webp](../shots/cis-admin/b1-login-390-light.webp). 23 words, one focusable element, DCL 0.96 s.
+Shots: b1-login-1440-light.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-login-1440-light.webp`),
+b1-login-390-light.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-login-390-light.webp`). 23 words, one focusable element, DCL 0.96 s.
 Legacy password form off (only the company e-mail button renders). `?error=session_expired` shows "Your session has
 ended. Please sign in again." with `role="alert"` (good, `LoginForm.tsx:142`).
 
@@ -152,7 +152,7 @@ target kept. The legacy form, if ever on, uses kit `Field` (label + error wiring
 
 Evidence (redirect trace in the JSON): without a session `/` → 307 `/admin/upload` → 307 `/login` (two hops). With the
 admin session `/` → 307 **`/admin/upload` (200)**: the admin lands on Upload (S0), not My work
-([b1-root-lands-on-upload-1440-light.webp](../shots/cis-admin/b1-root-lands-on-upload-1440-light.webp)), while `/admin`
+(b1-root-lands-on-upload-1440-light.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-root-lands-on-upload-1440-light.webp`)), while `/admin`
 → `/admin/my-work` and `/admin/dashboard` → `/admin/my-work` are right. Code: `app/page.tsx:5`
 `redirect("/admin/upload")`. Roles without Upload (viewer, customer_success, support, finance, ai_ops) take a second
 hop through `proxy.ts:185` `landingPage(subject)` (code read; those roles were not signed in). The sidebar also opens
@@ -167,8 +167,8 @@ landing-page test (`lib/rbacCaps.test.mjs`).
 
 ### 3. `/admin/my-work` — My work (landing page)
 
-Shots: [b1-my-work-1440-light-full.webp](../shots/cis-admin/b1-my-work-1440-light-full.webp),
-[b1-my-work-390-light-top.webp](../shots/cis-admin/b1-my-work-390-light-top.webp). 160 words, 4 bands, 6 tiles with work
+Shots: b1-my-work-1440-light-full.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-my-work-1440-light-full.webp`),
+b1-my-work-390-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-my-work-390-light-top.webp`). 160 words, 4 bands, 6 tiles with work
 + "Nothing waiting in 5 queues", main scroll height 1,306 px for six numbers. DCL 0.31 s. Error, empty and skeleton
 states all present (`my-work/page.tsx:40-42`, `:87-92`).
 
@@ -192,8 +192,8 @@ answers "what do I do first" in the first screen.
 
 ### 4. `/admin/overview` — Ecosystem status
 
-Shots: [b1-overview-1440-light-top.webp](../shots/cis-admin/b1-overview-1440-light-top.webp),
-[b1-overview-390-light-top.webp](../shots/cis-admin/b1-overview-390-light-top.webp); full page in the first pass
+Shots: b1-overview-1440-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-overview-1440-light-top.webp`),
+b1-overview-390-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-overview-390-light-top.webp`); full page in the first pass
 (`../../shots/cis-admin/01-overview-1440-light-full.png`). Density, change markers, incident text and phone filters
 are first pass #5 / README **M9**; not repeated. New measurements and issues:
 
@@ -221,9 +221,9 @@ of the verdict count unless "Show drills" is on.
 
 ### 5. `/admin/platform/apps` — App health
 
-Shots: [b1-app-health-1440-light-full.webp](../shots/cis-admin/b1-app-health-1440-light-full.webp),
-[b1-app-health-1440-dark-top.webp](../shots/cis-admin/b1-app-health-1440-dark-top.webp),
-[b1-app-health-390-light-top.webp](../shots/cis-admin/b1-app-health-390-light-top.webp). 509 words, 4 app cards + a
+Shots: b1-app-health-1440-light-full.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-app-health-1440-light-full.webp`),
+b1-app-health-1440-dark-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-app-health-1440-dark-top.webp`),
+b1-app-health-390-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-app-health-390-light-top.webp`). 509 words, 4 app cards + a
 Frontends card, scroll height 1,979 px (3,159 px at 390). Dark mode reads well. Skeleton, error and "refresh failed"
 states present (`AppsBoard.tsx:108-118`).
 
@@ -233,7 +233,7 @@ Top issues:
 2. Cards of very different heights in a 3-column grid: the TripPlanner card carries a 5-column stage-caps table in a
    one-third column that needs sideways scrolling ("Scroll sideways to see every column", stage cap column cut to
    "non com cap"), and the CRM card a 5-column jobs table that overflows its card
-   ([full shot](../shots/cis-admin/b1-app-health-1440-light-full.webp); `TpStageCaps.tsx`, `AppsBoard.tsx:475-492`).
+   (full shot (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-app-health-1440-light-full.webp`); `TpStageCaps.tsx`, `AppsBoard.tsx:475-492`).
 3. No headings: card titles are `<span>` (`AppsBoard.tsx:238`), so the page has an `h1` and zero `h2` (JSON `h2: []`);
    screen-reader users cannot jump between apps.
 4. Copy: "The **three** web frontends (Vercel)…" above **four** links (`platform/apps/messages.ts:91`; and at least the
@@ -254,9 +254,9 @@ nav item can go once the Overview "Now" tab ships.
 
 ### 6. `/admin/reports` — Reports
 
-Shots: [b1-reports-1440-light-full.webp](../shots/cis-admin/b1-reports-1440-light-full.webp),
-[b1-reports-drawer-1440-light.webp](../shots/cis-admin/b1-reports-drawer-1440-light.webp),
-[b1-reports-390-light-top.webp](../shots/cis-admin/b1-reports-390-light-top.webp). 66 reports, 25 rows per page,
+Shots: b1-reports-1440-light-full.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-reports-1440-light-full.webp`),
+b1-reports-drawer-1440-light.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-reports-drawer-1440-light.webp`),
+b1-reports-390-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-reports-390-light-top.webp`). 66 reports, 25 rows per page,
 5 KPI tiles, filters in the URL, DataTable with saved views, drawer with runs and rendered Markdown. DCL 0.30 s.
 In-page breadcrumb "Platform / Overview / Reports" vs Topbar "Home / Reports" is first pass #12 (README M5).
 
@@ -290,11 +290,11 @@ internals collapsed. Quick filters as chips at the top: "Due now", "Overdue", "F
 
 ### 7. `/admin/data-coverage` — Data coverage
 
-Shots: [b1-data-coverage-1440-light-top.webp](../shots/cis-admin/b1-data-coverage-1440-light-top.webp),
-[b1-data-coverage-1440-light-mid.webp](../shots/cis-admin/b1-data-coverage-1440-light-mid.webp),
-[b1-data-coverage-1440-light-end.webp](../shots/cis-admin/b1-data-coverage-1440-light-end.webp),
-[b1-data-coverage-390-light-top.webp](../shots/cis-admin/b1-data-coverage-390-light-top.webp),
-[b1-data-coverage-1440-dark-top.webp](../shots/cis-admin/b1-data-coverage-1440-dark-top.webp). Not in the first pass.
+Shots: b1-data-coverage-1440-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-data-coverage-1440-light-top.webp`),
+b1-data-coverage-1440-light-mid.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-data-coverage-1440-light-mid.webp`),
+b1-data-coverage-1440-light-end.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-data-coverage-1440-light-end.webp`),
+b1-data-coverage-390-light-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-data-coverage-390-light-top.webp`),
+b1-data-coverage-1440-dark-top.webp (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/cis-admin/b1-data-coverage-1440-dark-top.webp`). Not in the first pass.
 
 1. **Too long to find the gaps.** About 150 metric rows in 9 separate tables (+ a funnel and 6 tiles), status pills
    INFO **81**, OK **39**, GAP **18**, BACKLOG **16**, N/A 1 (JSON `badges`); 3,099 words; main scroll height

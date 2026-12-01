@@ -84,7 +84,7 @@ the kit, not per page: an action that erases, publishes legal text or changes wh
 Q7]**. Not filed (batch 5 X-3 raised the same gap on Suppliers / Services).
 
 ### X-2. Five ways to say "owner only" (medium, S, kit)
-Montage: [b7-assistant-owner-only-montage](../shots/crm-web/b7-assistant-owner-only-montage.webp) (assistant `B`).
+Montage: b7-assistant-owner-only-montage (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-assistant-owner-only-montage.webp`) (assistant `B`).
 - Muted paragraph under the title: Payments, Pricing, Agreements (`app/(crm)/settings/payments/page.tsx:50`,
   `pricing/page.tsx:30`, `agreements/page.tsx:36`).
 - Plain body-colour paragraph: Add-ons, Trip planner (`add-ons/page.tsx:32`, `add-ons/trip-planner/page.tsx:28`).
@@ -112,8 +112,8 @@ values in six sizes** (94 x 13, 44 x 12.5, 16 x 12, 3 x 13.5, 2 x 14, 1 x 11.5),
 and the max width varies per page: 820 (eight pages), 900 (`tags/page.tsx:23`), 960 (`add-ons/trip-planner/page.tsx:47`),
 980 (`data/page.tsx:46`, `access-log/page.tsx:47`). Two section-header styles sit side by side: the CRM-local
 `Panel` with an 11 px uppercase title (`components/PageTitle.tsx:26-40`) on eleven pages and the kit `Section` with a
-sentence-case title on Trip planner only ([b7-tripplanner-owner](../shots/crm-web/b7-tripplanner-owner-1440-light.webp)
-vs [b7-payments-1440-light](../shots/crm-web/b7-payments-1440-light.webp)). Success / error lines land wherever the
+sentence-case title on Trip planner only (b7-tripplanner-owner (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-tripplanner-owner-1440-light.webp`)
+vs b7-payments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-payments-1440-light.webp`)). Success / error lines land wherever the
 component put them: top of page (Payments `PaymentsView.tsx:60`, Data `DataLifecycleView.tsx:85`, Agreements
 `AgreementsView.tsx:93`), bottom of page (Cancellation `CancellationPoliciesView.tsx:75`), or inside the panel (the
 others). **[AA-1201]** covers tokens and the lint; the new evidence is the scale. Do: a kit `SettingsPage` frame
@@ -124,19 +124,19 @@ canonical kit (ADR 0016) and used by all twelve pages.
 ### X-4. USD-only rule broken by free-text currency fields (medium, S)
 - Payments "Your exchange rates" is always shown (`PaymentsView.tsx:148-191`) although the agency has exactly one
   enabled currency (`enabled_currencies: [USD]` from the probe); it offers From "USD" / To placeholder "EUR" as
-  free 3-letter text (`PaymentsView.tsx:173,177`) ([b7-payments-1440-dark-top](../shots/crm-web/b7-payments-1440-dark-top.webp)).
+  free 3-letter text (`PaymentsView.tsx:173,177`) (b7-payments-1440-dark-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-payments-1440-dark-top.webp`)).
 - Cancellation policy draft: free-text **Currency** (`CancellationPoliciesView.tsx:143-144`); visa guidance: free-text
-  fee **Currency** (`TravelSettingsView.tsx:157-158`) ([b7-travel](../shots/crm-web/b7-travel-1440-light.webp)).
+  fee **Currency** (`TravelSettingsView.tsx:157-158`) (b7-travel (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-travel-1440-light.webp`)).
 - The base-currency picker already hides itself when only one currency is enabled (`PaymentsView.tsx:88-100`), so the
   pattern exists. Do: per **[K9]**, every currency control reads the admin currency setting; with USD only, the field
   disappears and amounts carry "USD" from the kit `Money`; the FX panel shows only when two or more currencies are on.
 
 ### X-5. Internal ids and codes typed or shown instead of picked (medium, S)
 - Price rule "Only this AA tour (optional)" is a free-text box for `aa_tour_source_id`
-  (`PricingSettingsForm.tsx:178-179`) ([b7-pricing](../shots/crm-web/b7-pricing-1440-light.webp)).
+  (`PricingSettingsForm.tsx:178-179`) (b7-pricing (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-pricing-1440-light.webp`)).
 - Legal hold on a trip or client asks the owner to paste the **subject id** (`DataLifecycleView.tsx:183`) and lists
   holds by `subject_id.slice(0, 8)` (line 151); data requests ask for "Client id (optional)" and list each request by
-  an 8-character id link ("72d04ad3", [b7-data-exports-requests](../shots/crm-web/b7-data-exports-requests.webp)).
+  an 8-character id link ("72d04ad3", b7-data-exports-requests (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-data-exports-requests.webp`)).
 - Trip planner leads end with a "Lead" column of 8-character ids (`TripPlannerModuleView.tsx:401-402`).
 - Failed exports print the raw failure class: "The export failed (decrypt_denied). Start a new one."
   (`components/settings/DataPortabilityView.tsx:171`, `lib/i18n.ts:1092`; same shot).
@@ -187,7 +187,7 @@ is over the applicable columns.
 
 ### 1. `/settings/agreements` (score 2.8)
 
-Shot: [b7-agreements-1440-light](../shots/crm-web/b7-agreements-1440-light.webp). axe: shell only. 1,200 px at 1440,
+Shot: b7-agreements-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-agreements-1440-light.webp`). axe: shell only. 1,200 px at 1440,
 1,469 px at 390. Owner sees 3 versions in use and "Older versions (97)" folded.
 
 Top issues (new):
@@ -212,10 +212,10 @@ fields flagged), a preview with sample trip data, and a sticky footer "Save draf
 
 ### 2. `/settings/payments` (score 2.2)
 
-Shots: [b7-payments-1440-light](../shots/crm-web/b7-payments-1440-light.webp) (full page, 70 %),
-[b7-payments-1440-dark-top](../shots/crm-web/b7-payments-1440-dark-top.webp),
-[b7-payments-1440-light-schedule](../shots/crm-web/b7-payments-1440-light-schedule.webp),
-[b7-payments-390-light-schedule](../shots/crm-web/b7-payments-390-light-schedule.webp). axe: shell only. Nine API
+Shots: b7-payments-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-payments-1440-light.webp`) (full page, 70 %),
+b7-payments-1440-dark-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-payments-1440-dark-top.webp`),
+b7-payments-1440-light-schedule (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-payments-1440-light-schedule.webp`),
+b7-payments-390-light-schedule (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-payments-390-light-schedule.webp`). axe: shell only. Nine API
 reads per load (`payments/page.tsx:58-68`). **3,492 px at 1440, 4,912 px at 390.** Dark renders cleanly.
 
 Top issues (new):
@@ -251,7 +251,7 @@ limit move to (c) or a small *Bookings* page; FX appears only when a second curr
 
 ### 3. `/settings/pricing` (score 2.8)
 
-Shot: [b7-pricing-1440-light](../shots/crm-web/b7-pricing-1440-light.webp). axe: shell only. 1,091 px.
+Shot: b7-pricing-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-pricing-1440-light.webp`). axe: shell only. 1,091 px.
 
 Top issues (new):
 1. **"Only this AA tour" is a free-text id** (high, S): X-5.
@@ -275,7 +275,7 @@ become a compact "Defaults" section at the top with one save bar.
 
 ### 4. `/settings/cancellation` (score 2.8)
 
-Shot: [b7-cancellation-1440-light](../shots/crm-web/b7-cancellation-1440-light.webp); assistant in the montage. axe:
+Shot: b7-cancellation-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-cancellation-1440-light.webp`); assistant in the montage. axe:
 shell only. 900 px (empty state for both agencies).
 
 Top issues (new):
@@ -301,7 +301,7 @@ Discard draft. Older versions in a History fold.
 
 ### 5. `/settings/inclusions` (score 3.0)
 
-Shot: [b7-inclusions-1440-light](../shots/crm-web/b7-inclusions-1440-light.webp). axe: shell only. Both agencies had
+Shot: b7-inclusions-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-inclusions-1440-light.webp`). axe: shell only. Both agencies had
 0 lines.
 
 Top issues (new):
@@ -323,7 +323,7 @@ proposals" with a thumbnail.
 
 ### 6. `/settings/tags` (score 2.6)
 
-Shot: [b7-tags-1440-light](../shots/crm-web/b7-tags-1440-light.webp). axe: shell only. Both agencies: 0 own tags,
+Shot: b7-tags-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-tags-1440-light.webp`). axe: shell only. Both agencies: 0 own tags,
 12 trip system tags + 1 client system tag.
 
 Top issues (new):
@@ -347,7 +347,7 @@ filter.
 
 ### 7. `/settings/travel` (score 3.0)
 
-Shot: [b7-travel-1440-light](../shots/crm-web/b7-travel-1440-light.webp). axe: shell only. Both agencies: passport
+Shot: b7-travel-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-travel-1440-light.webp`). axe: shell only. Both agencies: passport
 rule 6 months, 0 visa entries.
 
 Top issues (new):
@@ -367,7 +367,7 @@ greyed and the "Adventure Asia gives no visa advice" sentence once.
 
 ### 8. `/settings/add-ons` (score 3.1)
 
-Shot: [b7-addons-1440-light](../shots/crm-web/b7-addons-1440-light.webp); pilot owner and assistant in the axe JSON.
+Shot: b7-addons-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-addons-1440-light.webp`); pilot owner and assistant in the axe JSON.
 axe: shell only.
 
 Top issues (new):
@@ -388,8 +388,8 @@ screenshot, plan / price line, state (Not added → Requested on 1 Dec, AA repli
 
 ### 9. `/settings/add-ons/trip-planner` (score 2.9)
 
-Shots: [b7-tripplanner-not-active-1440-light](../shots/crm-web/b7-tripplanner-not-active-1440-light.webp) (A),
-[b7-tripplanner-owner-1440-light](../shots/crm-web/b7-tripplanner-owner-1440-light.webp) (RO); 390 and agent in the
+Shots: b7-tripplanner-not-active-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-tripplanner-not-active-1440-light.webp`) (A),
+b7-tripplanner-owner-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-tripplanner-owner-1440-light.webp`) (RO); 390 and agent in the
 axe JSON. axe: shell only. Network idle 4.0-6.4 s (two relays: CIS and TripPlanner).
 
 Top issues (new):
@@ -415,7 +415,7 @@ planner" button that posts the same request as Add-ons.
 
 ### 10. `/settings/ai` (score 3.1)
 
-Shot: [b7-ai-1440-light](../shots/crm-web/b7-ai-1440-light.webp); voice form open and the agent / assistant views in
+Shot: b7-ai-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-ai-1440-light.webp`); voice form open and the agent / assistant views in
 the axe JSON. axe: shell only.
 
 Top issues (new):
@@ -439,10 +439,10 @@ default for returning owners, open on first visit.
 
 ### 11. `/settings/data` (score 1.9)
 
-Shots: [b7-data-1440-light](../shots/crm-web/b7-data-1440-light.webp) (full page, 55 %),
-[b7-data-trash-kind-undefined](../shots/crm-web/b7-data-trash-kind-undefined.webp),
-[b7-data-exports-requests](../shots/crm-web/b7-data-exports-requests.webp),
-[b7-data-390-light-top](../shots/crm-web/b7-data-390-light-top.webp); dark in the axe JSON. axe: **`select-name`
+Shots: b7-data-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-data-1440-light.webp`) (full page, 55 %),
+b7-data-trash-kind-undefined (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-data-trash-kind-undefined.webp`),
+b7-data-exports-requests (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-data-exports-requests.webp`),
+b7-data-390-light-top (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-data-390-light-top.webp`); dark in the axe JSON. axe: **`select-name`
 critical**, `empty-table-header`. **4,937 px at 1440 (1,318 words), 9,576 px at 390 (about 11 phone screens).**
 Network idle 7.3 s (owner).
 
@@ -479,7 +479,7 @@ banner.
 
 ### 12. `/settings/access-log` (score 2.5)
 
-Shot: [b7-accesslog-1440-light](../shots/crm-web/b7-accesslog-1440-light.webp); 390, filtered and assistant views in
+Shot: b7-accesslog-1440-light (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/crm-web/b7-accesslog-1440-light.webp`); 390, filtered and assistant views in
 the axe JSON. axe: shell only. 2,601 px for 50 entries.
 
 Top issues (new):

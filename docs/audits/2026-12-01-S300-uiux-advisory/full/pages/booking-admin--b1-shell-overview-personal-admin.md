@@ -79,8 +79,8 @@ accessibility, responsiveness, copy, kit consistency), 1-5.
 
 ### `/login` — staff sign-in (public) · score 4.0
 
-Shots: [`b1-login-1440-light.webp`](../shots/booking-admin/b1-login-1440-light.webp),
-[`b1-login-390-light.webp`](../shots/booking-admin/b1-login-390-light.webp). axe: 0 violations (1440 and 390).
+Shots: `b1-login-1440-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-login-1440-light.webp`),
+`b1-login-390-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-login-390-light.webp`). axe: 0 violations (1440 and 390).
 Load 2.2-5.7 s (fonts and background).
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -102,8 +102,8 @@ suppliers and prices"); for error reasons put the remedy as a secondary button i
 
 ### `/` Dashboard (all roles) · score 2.7
 
-Shots: [`b1-dashboard-1440-light-full.webp`](../shots/booking-admin/b1-dashboard-1440-light-full.webp) (2,070 CSS px),
-[`b1-dashboard-390-light-top.webp`](../shots/booking-admin/b1-dashboard-390-light-top.webp) (3,324 CSS px total).
+Shots: `b1-dashboard-1440-light-full.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-dashboard-1440-light-full.webp`) (2,070 CSS px),
+`b1-dashboard-390-light-top.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-dashboard-390-light-top.webp`) (3,324 CSS px total).
 axe: color-contrast 7 + target-size 1 (shell only, X2). Load 7.3 s to network idle (slowest page in the batch).
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -136,7 +136,7 @@ left "My queue" (the user's cases), right "Pipeline" with an explicit "of which 
 
 ### `/notifications` — all notifications (all roles) · score 3.1
 
-Shot: [`b1-notifications-1440-light-full.webp`](../shots/booking-admin/b1-notifications-1440-light-full.webp)
+Shot: `b1-notifications-1440-light-full.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-notifications-1440-light-full.webp`)
 (20 rows = 3,005 CSS px; 5,208 at 390). axe: shell only. Live: 86 unread.
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -166,9 +166,9 @@ record's human label (last known tour title, else "a tour no longer in the catal
 
 ### `/settings` — General / Sign-in & security / Notifications (all roles) · score 3.3
 
-Shots: [`b1-settings-general-1440-light.webp`](../shots/booking-admin/b1-settings-general-1440-light.webp),
-[`b1-settings-general-1440-dark.webp`](../shots/booking-admin/b1-settings-general-1440-dark.webp) (dark of the batch),
-[`b1-settings-notifications-1440-light.webp`](../shots/booking-admin/b1-settings-notifications-1440-light.webp).
+Shots: `b1-settings-general-1440-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-settings-general-1440-light.webp`),
+`b1-settings-general-1440-dark.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-settings-general-1440-dark.webp`) (dark of the batch),
+`b1-settings-notifications-1440-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-settings-notifications-1440-light.webp`).
 axe: **critical `aria-allowed-attr` 5 nodes (General) / 6 nodes (Security)** + shell.
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -198,9 +198,9 @@ on why). Commercial defaults as a small `<dl>` with "Change on Pricing › Polic
 
 ### `/staff` — staff list (A) · score 3.1
 
-Shots: [`b1-staff-1440-light-full.webp`](../shots/booking-admin/b1-staff-1440-light-full.webp),
-[`b1-staff-1440-dark.webp`](../shots/booking-admin/b1-staff-1440-dark.webp),
-[`b1-staff-390-light-top.webp`](../shots/booking-admin/b1-staff-390-light-top.webp) (5,655 CSS px at 390).
+Shots: `b1-staff-1440-light-full.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-staff-1440-light-full.webp`),
+`b1-staff-1440-dark.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-staff-1440-dark.webp`),
+`b1-staff-390-light-top.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-staff-390-light-top.webp`) (5,655 CSS px at 390).
 axe: shell only. Live: 20 profiles (admin 10, contracting 6, finance 2, sales 1, custom 1), 9 inactive.
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -231,9 +231,9 @@ two-line cards (name + status, role · last seen) with the menu.
 
 ### `/staff/[cisUserId]` — staff detail (own for all, any for A) · score 3.5
 
-Shots: [`b1-staff-detail-1440-light.webp`](../shots/booking-admin/b1-staff-detail-1440-light.webp),
-[`b1-staff-detail-activity-1440-light.webp`](../shots/booking-admin/b1-staff-detail-activity-1440-light.webp),
-[`b1-staff-detail-390-light.webp`](../shots/booking-admin/b1-staff-detail-390-light.webp). Record: the shared
+Shots: `b1-staff-detail-1440-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-staff-detail-1440-light.webp`),
+`b1-staff-detail-activity-1440-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-staff-detail-activity-1440-light.webp`),
+`b1-staff-detail-390-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-staff-detail-390-light.webp`). Record: the shared
 `admin` profile; also opened the E2E user's own profile. axe: shell only.
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -261,7 +261,7 @@ account card collapses into a single "Managed in CIS" line with the link. Danger
 
 ### `/roles` — custom staff roles (A reads, owner writes) · score 2.9
 
-Shot: [`b1-roles-1440-light.webp`](../shots/booking-admin/b1-roles-1440-light.webp). Viewer is admin, not owner, so
+Shot: `b1-roles-1440-light.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-roles-1440-light.webp`). Viewer is admin, not owner, so
 the editor (New role / Edit / Archive) is hidden and was reviewed from code. axe: shell only.
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
@@ -288,8 +288,8 @@ CIS can reuse the same matrix for its roles.
 
 ### `/audit-log` — audit log (A) · score 3.1
 
-Shots: [`b1-audit-log-changes-1440-light-top.webp`](../shots/booking-admin/b1-audit-log-changes-1440-light-top.webp)
-(first row expanded), [`b1-audit-log-390-light-top.webp`](../shots/booking-admin/b1-audit-log-390-light-top.webp).
+Shots: `b1-audit-log-changes-1440-light-top.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-audit-log-changes-1440-light-top.webp`)
+(first row expanded), `b1-audit-log-390-light-top.webp` (ảnh trong kho media: `docs/audits/2026-12-01-S300-uiux-advisory/full/shots/booking-admin/b1-audit-log-390-light-top.webp`).
 50 rows = 5,121 CSS px at 1440, 6,741 at 390. axe: shell only.
 
 | Hier. | Density | IA | Forms | Tables | States | A11y | Resp. | Copy | Kit |
