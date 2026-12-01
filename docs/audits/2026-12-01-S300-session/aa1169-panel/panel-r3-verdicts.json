@@ -1,0 +1,363 @@
+[
+ {
+  "sample_id": "t9b-006",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 1,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 1,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "fail",
+  "contract_count": 1,
+  "clear_count": 0,
+  "borderline_count": 3,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-008",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-013",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 2,
+  "adjudicated": false,
+  "r2_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-014",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "fail",
+    "confidence": "high",
+    "contract_text": 1,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "fail",
+    "confidence": "high",
+    "contract_text": 1,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "fail",
+  "contract_count": 1,
+  "clear_count": 0,
+  "borderline_count": 3,
+  "adjudicated": false,
+  "r2_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-019",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-020",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-024",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-025",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-028",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 3,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "fail",
+  "contract_count": 0,
+  "clear_count": 1,
+  "borderline_count": 3,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-029",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 3,
+  "adjudicated": true,
+  "r2_final_verdict": "fail",
+  "adjudication": "Split A3 fail (1 clear) / B2 pass. The hook repeats the agency's required SEO keyword and so places the Day 4 Yala safari near Colombo and the southwest coast, while the source puts Yala in the southeast. Ruled borderline: the safari is a supported Day 4 element, nothing is added (no activity, visit, timing, group form or standard), the surrounding text locates Yala in the southeast and reaches it on Days 3-4, and the wording comes from the agency's keyword (same ground as the r2 t9b-013 ruling). Close call: read by analogy with the brief's day-number rule it would be clear. Factual error in reader copy either way."
+ },
+ {
+  "sample_id": "t9b-033",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 2,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ },
+ {
+  "sample_id": "t9b-034",
+  "run": "w5-t9-r3",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r2_final_verdict": "pass"
+ }
+]

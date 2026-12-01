@@ -1,0 +1,2382 @@
+{
+ "meta": {
+  "app": "booking-admin",
+  "batch": "B5 Pricing",
+  "host": "https://booking.lumiguides.it.com",
+  "date": "2026-12-01",
+  "source": "AA-Booking origin/main 5d995453",
+  "axe": "axe-core from apps/AA-CIS-App/frontend/node_modules, tags wcag2a wcag2aa wcag21a wcag21aa best-practice, violations only",
+  "note": "Read only: every non-GET app request aborted (none attempted). Captures 09:32-09:37 and 12:5x (drawers d-*).",
+  "blocked_writes": []
+ },
+ "captures": {
+  "rules@1440-light": {
+   "route": "/pricing/rules",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing rules & FX"
+   ],
+   "tH1": 1665,
+   "tIdle": 11414,
+   "height": 900,
+   "innerScroll": 1108,
+   "hOverflow": false,
+   "words": 367,
+   "tables": 1,
+   "rows": 6,
+   "inputs": 1,
+   "buttonCount": 7,
+   "small": 19,
+   "textNodes": 100,
+   "fontSizes": [
+    "13:60",
+    "12:19",
+    "11:13",
+    "11.5:6",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "rules-fx@1440-light": {
+   "route": "/pricing/rules?tab=fx",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing rules & FX"
+   ],
+   "tH1": 601,
+   "tIdle": 3292,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 217,
+   "tables": 1,
+   "rows": 3,
+   "inputs": 1,
+   "buttonCount": 7,
+   "small": 13,
+   "textNodes": 54,
+   "fontSizes": [
+    "13:27",
+    "12:12",
+    "11:10",
+    "11.5:3",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "tiers@1440-light": {
+   "route": "/pricing/agency-tiers",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 1109,
+   "tIdle": 3008,
+   "height": 900,
+   "innerScroll": 1155,
+   "hOverflow": false,
+   "words": 250,
+   "tables": 2,
+   "rows": 6,
+   "inputs": 2,
+   "buttonCount": 11,
+   "small": 17,
+   "textNodes": 76,
+   "fontSizes": [
+    "13:42",
+    "11:14",
+    "12:14",
+    "11.5:3",
+    "15:2",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "tiers-cards@1440-light": {
+   "route": "/pricing/agency-tiers?tab=cards",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 619,
+   "tIdle": 2206,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 208,
+   "tables": 1,
+   "rows": 2,
+   "inputs": 2,
+   "buttonCount": 7,
+   "small": 10,
+   "textNodes": 40,
+   "fontSizes": [
+    "13:20",
+    "11:8",
+    "12:8",
+    "11.5:2",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(8)",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "tiers-agencies@1440-light": {
+   "route": "/pricing/agency-tiers?tab=agencies",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 961,
+   "tIdle": 5906,
+   "height": 900,
+   "innerScroll": 2166,
+   "hOverflow": false,
+   "words": 469,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 27,
+   "buttonCount": 7,
+   "small": 8,
+   "textNodes": 259,
+   "fontSizes": [
+    "13:233",
+    "12:16",
+    "11:8",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "readiness@1440-light": {
+   "route": "/pricing/readiness",
+   "variant": "1440-light",
+   "h1": [
+    "Price readiness"
+   ],
+   "tH1": 1686,
+   "tIdle": 4077,
+   "height": 900,
+   "innerScroll": 5293,
+   "hOverflow": false,
+   "words": 1514,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 5,
+   "buttonCount": 29,
+   "small": 84,
+   "textNodes": 415,
+   "fontSizes": [
+    "13:185",
+    "12:140",
+    "11.5:50",
+    "11:34",
+    "28:4",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "readiness-empty@1440-light": {
+   "route": "/pricing/readiness?q=zzzqqq",
+   "variant": "1440-light",
+   "h1": [
+    "Price readiness"
+   ],
+   "tH1": 565,
+   "tIdle": 1870,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 181,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 4,
+   "buttonCount": 3,
+   "small": 1,
+   "textNodes": 52,
+   "fontSizes": [
+    "13:36",
+    "12:8",
+    "28:4",
+    "11:1",
+    "15:1",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "workbench@1440-light": {
+   "route": "/pricing/workbench",
+   "variant": "1440-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 2448,
+   "tIdle": 5592,
+   "height": 900,
+   "innerScroll": 4210,
+   "hOverflow": false,
+   "words": 1217,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 32,
+   "buttonCount": 53,
+   "small": 31,
+   "textNodes": 380,
+   "fontSizes": [
+    "12:194",
+    "13:148",
+    "11.5:25",
+    "11:6",
+    "28:5",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "workbench-empty@1440-light": {
+   "route": "/pricing/workbench?q=zzzqqq",
+   "variant": "1440-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 623,
+   "tIdle": 1990,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 229,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 5,
+   "buttonCount": 4,
+   "small": 2,
+   "textNodes": 67,
+   "fontSizes": [
+    "13:50",
+    "12:7",
+    "28:5",
+    "11:2",
+    "15:1",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "policy@1440-light": {
+   "route": "/pricing/policy",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 609,
+   "tIdle": 2035,
+   "height": 900,
+   "innerScroll": 13503,
+   "hOverflow": false,
+   "words": 4047,
+   "tables": 15,
+   "rows": 66,
+   "inputs": 16,
+   "buttonCount": 245,
+   "small": 192,
+   "textNodes": 960,
+   "fontSizes": [
+    "12:384",
+    "13:363",
+    "11:126",
+    "11.5:66",
+    "15:16",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 15,
+     "sample": "div[data-testid=\"policy-section-quotes\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-prices\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-surcharges\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"fals",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "policy-cancellation@1440-light": {
+   "route": "/pricing/policy?tab=cancellation",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 507,
+   "tIdle": 1646,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 225,
+   "tables": 1,
+   "rows": 2,
+   "inputs": 2,
+   "buttonCount": 8,
+   "small": 7,
+   "textNodes": 32,
+   "fontSizes": [
+    "12:13",
+    "13:10",
+    "11:5",
+    "11.5:2",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(5)",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "seasons@1440-light": {
+   "route": "/pricing/seasons",
+   "variant": "1440-light",
+   "h1": [
+    "Seasons"
+   ],
+   "tH1": 984,
+   "tIdle": 2047,
+   "height": 900,
+   "innerScroll": 1934,
+   "hOverflow": false,
+   "words": 354,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 3,
+   "buttonCount": 5,
+   "small": 32,
+   "textNodes": 183,
+   "fontSizes": [
+    "13:137",
+    "11.5:25",
+    "12:9",
+    "11:7",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "holiday-events@1440-light": {
+   "route": "/pricing/holiday-events",
+   "variant": "1440-light",
+   "h1": [
+    "Holiday events"
+   ],
+   "tH1": 523,
+   "tIdle": 1743,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 115,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 4,
+   "buttonCount": 3,
+   "small": 1,
+   "textNodes": 42,
+   "fontSizes": [
+    "13:34",
+    "12:5",
+    "11:1",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "tariff-nopartner@1440-light": {
+   "route": "/pricing/agency-tiers/tariff",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tariff"
+   ],
+   "tH1": 502,
+   "tIdle": 2123,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 18,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 0,
+   "small": 0,
+   "textNodes": 4,
+   "fontSizes": [
+    "13:2",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "commercial-nopartner@1440-light": {
+   "route": "/pricing/agency-tiers/commercial",
+   "variant": "1440-light",
+   "h1": [
+    "Commercial terms"
+   ],
+   "tH1": 853,
+   "tIdle": 2408,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 19,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 0,
+   "small": 0,
+   "textNodes": 4,
+   "fontSizes": [
+    "13:2",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "commercial-bad@1440-light": {
+   "route": "/pricing/agency-tiers/commercial?partner=00000000-0000-0000-0000-000000000000",
+   "variant": "1440-light",
+   "h1": [
+    "Commercial terms"
+   ],
+   "tH1": 553,
+   "tIdle": 2269,
+   "height": 900,
+   "innerScroll": 951,
+   "hOverflow": false,
+   "words": 149,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 2,
+   "small": 1,
+   "textNodes": 27,
+   "fontSizes": [
+    "13:14",
+    "12:7",
+    "15:4",
+    "11:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [
+    "404 /api/booking/pricing/partner-assortment/00000000-0000-0000-0000-000000000000/preview",
+    "404 /api/booking/pricing/partner-tariffs/00000000-0000-0000-0000-000000000000"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "tariff@1440-light": {
+   "route": "/pricing/agency-tiers/tariff?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "1440-light",
+   "h1": [
+    "Tariff: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 1494,
+   "tIdle": 3073,
+   "height": 900,
+   "innerScroll": 1406,
+   "hOverflow": false,
+   "words": 528,
+   "tables": 1,
+   "rows": 14,
+   "inputs": 2,
+   "buttonCount": 3,
+   "small": 8,
+   "textNodes": 187,
+   "fontSizes": [
+    "13:120",
+    "12:57",
+    "11:8",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "commercial@1440-light": {
+   "route": "/pricing/agency-tiers/commercial?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "1440-light",
+   "h1": [
+    "Commercial: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 2173,
+   "tIdle": 5609,
+   "height": 900,
+   "innerScroll": 951,
+   "hOverflow": false,
+   "words": 159,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 2,
+   "small": 1,
+   "textNodes": 27,
+   "fontSizes": [
+    "13:14",
+    "12:7",
+    "15:4",
+    "11:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "rules-new@1440-light": {
+   "route": "/pricing/rules",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing rules & FX"
+   ],
+   "tH1": 1160,
+   "tIdle": 5068,
+   "height": 900,
+   "innerScroll": 1108,
+   "hOverflow": false,
+   "words": 367,
+   "tables": 1,
+   "rows": 6,
+   "inputs": 1,
+   "buttonCount": 7,
+   "small": 19,
+   "textNodes": 100,
+   "fontSizes": [
+    "13:60",
+    "12:19",
+    "11:13",
+    "11.5:6",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "tiers-new@1440-light": {
+   "route": "/pricing/agency-tiers",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 524,
+   "tIdle": 1895,
+   "height": 900,
+   "innerScroll": 1155,
+   "hOverflow": false,
+   "words": 250,
+   "tables": 2,
+   "rows": 6,
+   "inputs": 2,
+   "buttonCount": 11,
+   "small": 17,
+   "textNodes": 76,
+   "fontSizes": [
+    "13:42",
+    "11:14",
+    "12:14",
+    "11.5:3",
+    "15:2",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "policy-change@1440-light": {
+   "route": "/pricing/policy",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 559,
+   "tIdle": 2249,
+   "height": 900,
+   "innerScroll": 13503,
+   "hOverflow": false,
+   "words": 4047,
+   "tables": 15,
+   "rows": 66,
+   "inputs": 16,
+   "buttonCount": 245,
+   "small": 192,
+   "textNodes": 960,
+   "fontSizes": [
+    "12:384",
+    "13:363",
+    "11:126",
+    "11.5:66",
+    "15:16",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 15,
+     "sample": "div[data-testid=\"policy-section-quotes\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-prices\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-surcharges\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"fals",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "seasons-new@1440-light": {
+   "route": "/pricing/seasons",
+   "variant": "1440-light",
+   "h1": [
+    "Seasons"
+   ],
+   "tH1": 1289,
+   "tIdle": 2485,
+   "height": 900,
+   "innerScroll": 1934,
+   "hOverflow": false,
+   "words": 354,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 3,
+   "buttonCount": 5,
+   "small": 32,
+   "textNodes": 183,
+   "fontSizes": [
+    "13:137",
+    "11.5:25",
+    "12:9",
+    "11:7",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "holiday-new@1440-light": {
+   "route": "/pricing/holiday-events",
+   "variant": "1440-light",
+   "h1": [
+    "Holiday events"
+   ],
+   "tH1": 663,
+   "tIdle": 3098,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 115,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 4,
+   "buttonCount": 3,
+   "small": 1,
+   "textNodes": 42,
+   "fontSizes": [
+    "13:34",
+    "12:5",
+    "11:1",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "workbench-components@1440-light": {
+   "route": "/pricing/workbench",
+   "variant": "1440-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 1337,
+   "tIdle": 3926,
+   "height": 900,
+   "innerScroll": 4210,
+   "hOverflow": false,
+   "words": 1612,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 37,
+   "buttonCount": 64,
+   "small": 47,
+   "textNodes": 458,
+   "fontSizes": [
+    "12:231",
+    "13:167",
+    "11.5:35",
+    "11:12",
+    "14:5",
+    "28:5",
+    "16:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "Hotels & services \u00b7 Tropical Jewels: Bohol, Dumaguete and Siquijor \u2014 6 Days\nHote"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": "section:nth-child(3) > h3",
+     "summary": "Fix any of the following:\n  Heading order invalid"
+    }
+   ]
+  },
+  "workbench-versions@1440-light": {
+   "route": "/pricing/workbench",
+   "variant": "1440-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 1362,
+   "tIdle": 4148,
+   "height": 900,
+   "innerScroll": 4210,
+   "hOverflow": false,
+   "words": 2152,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 33,
+   "buttonCount": 61,
+   "small": 36,
+   "textNodes": 740,
+   "fontSizes": [
+    "14:338",
+    "12:203",
+    "13:155",
+    "11.5:29",
+    "11:7",
+    "28:5",
+    "16:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "Prices \u00b7 Tropical Jewels: Bohol, Dumaguete and Siquijor \u2014 6 Days\nHotels & servic"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": "section:nth-child(3) > h3",
+     "summary": "Fix any of the following:\n  Heading order invalid"
+    }
+   ]
+  },
+  "workbench-import@1440-light": {
+   "route": "/pricing/workbench",
+   "variant": "1440-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 1174,
+   "tIdle": 2191,
+   "height": 900,
+   "innerScroll": 4210,
+   "hOverflow": false,
+   "words": 1217,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 32,
+   "buttonCount": 53,
+   "small": 31,
+   "textNodes": 380,
+   "fontSizes": [
+    "12:194",
+    "13:148",
+    "11.5:25",
+    "11:6",
+    "28:5",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "readiness-exception@1440-light": {
+   "route": "/pricing/readiness",
+   "variant": "1440-light",
+   "h1": [
+    "Price readiness"
+   ],
+   "tH1": 747,
+   "tIdle": 4341,
+   "height": 900,
+   "innerScroll": 5293,
+   "hOverflow": false,
+   "words": 1514,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 5,
+   "buttonCount": 29,
+   "small": 84,
+   "textNodes": 415,
+   "fontSizes": [
+    "13:185",
+    "12:140",
+    "11.5:50",
+    "11:34",
+    "28:4",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "commercial-rule@1440-light": {
+   "route": "/pricing/agency-tiers/commercial?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "1440-light",
+   "h1": [
+    "Commercial: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 795,
+   "tIdle": 2640,
+   "height": 900,
+   "innerScroll": 951,
+   "hOverflow": false,
+   "words": 159,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 2,
+   "small": 1,
+   "textNodes": 27,
+   "fontSizes": [
+    "13:14",
+    "12:7",
+    "15:4",
+    "11:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "rules@390-light": {
+   "route": "/pricing/rules",
+   "variant": "390-light",
+   "h1": [
+    "Pricing rules & FX"
+   ],
+   "tH1": 1086,
+   "tIdle": 2615,
+   "height": 844,
+   "innerScroll": 2982,
+   "hOverflow": false,
+   "words": 435,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "buttonCount": 7,
+   "small": 62,
+   "textNodes": 143,
+   "fontSizes": [
+    "11:56",
+    "13:54",
+    "12:19",
+    "14:6",
+    "11.5:6",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "tiers@390-light": {
+   "route": "/pricing/agency-tiers",
+   "variant": "390-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 474,
+   "tIdle": 1912,
+   "height": 844,
+   "innerScroll": 2299,
+   "hOverflow": false,
+   "words": 282,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 2,
+   "buttonCount": 11,
+   "small": 35,
+   "textNodes": 94,
+   "fontSizes": [
+    "13:36",
+    "11:32",
+    "12:14",
+    "14:6",
+    "11.5:3",
+    "15:2",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "tiers-agencies@390-light": {
+   "route": "/pricing/agency-tiers?tab=agencies",
+   "variant": "390-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 472,
+   "tIdle": 1852,
+   "height": 844,
+   "innerScroll": 6804,
+   "hOverflow": false,
+   "words": 732,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 27,
+   "buttonCount": 7,
+   "small": 151,
+   "textNodes": 402,
+   "fontSizes": [
+    "13:208",
+    "11:151",
+    "14:25",
+    "12:16",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "tariff@390-light": {
+   "route": "/pricing/agency-tiers/tariff?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "390-light",
+   "h1": [
+    "Tariff: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 488,
+   "tIdle": 1860,
+   "height": 844,
+   "innerScroll": 4173,
+   "hOverflow": false,
+   "words": 631,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 2,
+   "buttonCount": 3,
+   "small": 72,
+   "textNodes": 251,
+   "fontSizes": [
+    "13:106",
+    "11:72",
+    "12:57",
+    "14:14",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "commercial@390-light": {
+   "route": "/pricing/agency-tiers/commercial?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "390-light",
+   "h1": [
+    "Commercial: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 529,
+   "tIdle": 2258,
+   "height": 844,
+   "innerScroll": 1533,
+   "hOverflow": false,
+   "words": 159,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 2,
+   "small": 1,
+   "textNodes": 27,
+   "fontSizes": [
+    "13:14",
+    "12:7",
+    "15:4",
+    "11:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "readiness@390-light": {
+   "route": "/pricing/readiness",
+   "variant": "390-light",
+   "h1": [
+    "Price readiness"
+   ],
+   "tH1": 548,
+   "tIdle": 1958,
+   "height": 844,
+   "innerScroll": 11317,
+   "hOverflow": false,
+   "words": 1867,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 5,
+   "buttonCount": 29,
+   "small": 250,
+   "textNodes": 581,
+   "fontSizes": [
+    "11:200",
+    "13:160",
+    "12:140",
+    "11.5:50",
+    "14:25",
+    "28:4",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "workbench@390-light": {
+   "route": "/pricing/workbench",
+   "variant": "390-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 466,
+   "tIdle": 1769,
+   "height": 844,
+   "innerScroll": 9012,
+   "hOverflow": false,
+   "words": 1312,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 31,
+   "buttonCount": 53,
+   "small": 102,
+   "textNodes": 451,
+   "fontSizes": [
+    "12:194",
+    "13:123",
+    "11:77",
+    "14:25",
+    "11.5:25",
+    "28:5",
+    "16:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "policy@390-light": {
+   "route": "/pricing/policy",
+   "variant": "390-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 503,
+   "tIdle": 1723,
+   "height": 844,
+   "innerScroll": 24235,
+   "hOverflow": false,
+   "words": 4338,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 16,
+   "buttonCount": 245,
+   "small": 330,
+   "textNodes": 1098,
+   "fontSizes": [
+    "12:384",
+    "13:297",
+    "11:264",
+    "14:66",
+    "11.5:66",
+    "15:16",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "seasons@390-light": {
+   "route": "/pricing/seasons",
+   "variant": "390-light",
+   "h1": [
+    "Seasons"
+   ],
+   "tH1": 626,
+   "tIdle": 1779,
+   "height": 844,
+   "innerScroll": 6154,
+   "hOverflow": false,
+   "words": 497,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "buttonCount": 5,
+   "small": 151,
+   "textNodes": 302,
+   "fontSizes": [
+    "11:126",
+    "13:112",
+    "14:25",
+    "11.5:25",
+    "12:9",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "holiday-events@390-light": {
+   "route": "/pricing/holiday-events",
+   "variant": "390-light",
+   "h1": [
+    "Holiday events"
+   ],
+   "tH1": 472,
+   "tIdle": 1690,
+   "height": 844,
+   "innerScroll": 798,
+   "hOverflow": false,
+   "words": 115,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 4,
+   "buttonCount": 3,
+   "small": 1,
+   "textNodes": 42,
+   "fontSizes": [
+    "13:34",
+    "12:5",
+    "11:1",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": []
+  },
+  "seasons@1440-dark": {
+   "route": "/pricing/seasons",
+   "variant": "1440-dark",
+   "h1": [
+    "Seasons"
+   ],
+   "tH1": 1185,
+   "tIdle": 2723,
+   "height": 900,
+   "innerScroll": 1934,
+   "hOverflow": false,
+   "words": 354,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 3,
+   "buttonCount": 5,
+   "small": 32,
+   "textNodes": 183,
+   "fontSizes": [
+    "13:137",
+    "11.5:25",
+    "12:9",
+    "11:7",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "commercial@1440-dark": {
+   "route": "/pricing/agency-tiers/commercial?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "1440-dark",
+   "h1": [
+    "Commercial: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 638,
+   "tIdle": 4674,
+   "height": 900,
+   "innerScroll": 951,
+   "hOverflow": false,
+   "words": 159,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "buttonCount": 2,
+   "small": 1,
+   "textNodes": 27,
+   "fontSizes": [
+    "13:14",
+    "12:7",
+    "15:4",
+    "11:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-rules-new@1440-light": {
+   "route": "/pricing/rules",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing rules & FX"
+   ],
+   "tH1": 1639,
+   "tIdle": 3294,
+   "height": 900,
+   "innerScroll": 1108,
+   "hOverflow": false,
+   "words": 594,
+   "tables": 1,
+   "rows": 6,
+   "inputs": 14,
+   "buttonCount": 11,
+   "small": 19,
+   "textNodes": 141,
+   "fontSizes": [
+    "13:79",
+    "12:30",
+    "11:13",
+    "14:10",
+    "11.5:6",
+    "15:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New pricing rule\n\nA rule is never edited. This adds a new row for the channel; o"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-fx-new@1440-light": {
+   "route": "/pricing/rules?tab=fx",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing rules & FX"
+   ],
+   "tH1": 498,
+   "tIdle": 1903,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 315,
+   "tables": 1,
+   "rows": 3,
+   "inputs": 7,
+   "buttonCount": 11,
+   "small": 13,
+   "textNodes": 73,
+   "fontSizes": [
+    "13:39",
+    "12:17",
+    "11:10",
+    "11.5:3",
+    "14:1",
+    "15:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New FX rate\n\nRates are dated and never edited. Supplier costs convert to USD at"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-tiers-newtier@1440-light": {
+   "route": "/pricing/agency-tiers",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 572,
+   "tIdle": 2602,
+   "height": 900,
+   "innerScroll": 1155,
+   "hOverflow": false,
+   "words": 274,
+   "tables": 2,
+   "rows": 6,
+   "inputs": 5,
+   "buttonCount": 14,
+   "small": 17,
+   "textNodes": 87,
+   "fontSizes": [
+    "13:49",
+    "12:17",
+    "11:14",
+    "11.5:3",
+    "15:2",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New tier\nCode\n*\nStable key, never changed (for example platinum).\nLabel\n*\nThe na"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-tiers-newdiscount@1440-light": {
+   "route": "/pricing/agency-tiers",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 579,
+   "tIdle": 2227,
+   "height": 900,
+   "innerScroll": 1155,
+   "hOverflow": false,
+   "words": 312,
+   "tables": 2,
+   "rows": 6,
+   "inputs": 7,
+   "buttonCount": 15,
+   "small": 17,
+   "textNodes": 92,
+   "fontSizes": [
+    "13:52",
+    "12:15",
+    "11:14",
+    "14:4",
+    "11.5:3",
+    "15:2",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New tier discount\n\nA discount is never edited. This adds a dated row for the tie"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-cards-new@1440-light": {
+   "route": "/pricing/agency-tiers?tab=cards",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 693,
+   "tIdle": 2967,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 426,
+   "tables": 1,
+   "rows": 2,
+   "inputs": 12,
+   "buttonCount": 12,
+   "small": 10,
+   "textNodes": 88,
+   "fontSizes": [
+    "13:35",
+    "14:30",
+    "12:10",
+    "11:8",
+    "11.5:2",
+    "15:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New contract rate card\n\nA rate card gives one agency its contract discount inste"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(8)",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "d-policy-change@1440-light": {
+   "route": "/pricing/policy",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 1056,
+   "tIdle": 4379,
+   "height": 900,
+   "innerScroll": 13503,
+   "hOverflow": false,
+   "words": 4220,
+   "tables": 15,
+   "rows": 66,
+   "inputs": 21,
+   "buttonCount": 250,
+   "small": 192,
+   "textNodes": 984,
+   "fontSizes": [
+    "12:397",
+    "13:372",
+    "11:126",
+    "11.5:66",
+    "15:16",
+    "28:4",
+    "14:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "Change: Tariff year starts\nWhat it controls\nThe first day of the agency tariff y"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 15,
+     "sample": "div[data-testid=\"policy-section-quotes\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-prices\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-surcharges\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"fals",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "d-policy-history@1440-light": {
+   "route": "/pricing/policy",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 549,
+   "tIdle": 4981,
+   "height": 900,
+   "innerScroll": 13503,
+   "hOverflow": false,
+   "words": 4080,
+   "tables": 15,
+   "rows": 66,
+   "inputs": 16,
+   "buttonCount": 246,
+   "small": 193,
+   "textNodes": 967,
+   "fontSizes": [
+    "12:386",
+    "13:365",
+    "11:126",
+    "11.5:67",
+    "15:16",
+    "28:4",
+    "14:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "History: Tariff year starts\nv1\nIn force\n11-01\nsince 2026-01-01\n\nQ1: the agency t"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 15,
+     "sample": "div[data-testid=\"policy-section-quotes\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-prices\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-surcharges\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"fals",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "d-policy-explain@1440-light": {
+   "route": "/pricing/policy",
+   "variant": "1440-light",
+   "h1": [
+    "Pricing policy"
+   ],
+   "tH1": 1679,
+   "tIdle": 3200,
+   "height": 900,
+   "innerScroll": 13833,
+   "hOverflow": false,
+   "words": 4163,
+   "tables": 15,
+   "rows": 66,
+   "inputs": 16,
+   "buttonCount": 246,
+   "small": 192,
+   "textNodes": 971,
+   "fontSizes": [
+    "12:395",
+    "13:363",
+    "11:126",
+    "11.5:66",
+    "15:16",
+    "28:4",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 15,
+     "sample": "div[data-testid=\"policy-section-quotes\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-prices\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5) | div[data-testid=\"policy-section-surcharges\"] > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"fals",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "d-seasons-new@1440-light": {
+   "route": "/pricing/seasons",
+   "variant": "1440-light",
+   "h1": [
+    "Seasons"
+   ],
+   "tH1": 592,
+   "tIdle": 5889,
+   "height": 900,
+   "innerScroll": 1934,
+   "hOverflow": false,
+   "words": 681,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 7,
+   "buttonCount": 8,
+   "small": 32,
+   "textNodes": 244,
+   "fontSizes": [
+    "13:144",
+    "14:53",
+    "11.5:25",
+    "12:9",
+    "11:7",
+    "28:4",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New calendar\nCalendar for\nDestination\nSupplier contract\nSearch a destination\nDes"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-holiday-new@1440-light": {
+   "route": "/pricing/holiday-events",
+   "variant": "1440-light",
+   "h1": [
+    "Holiday events"
+   ],
+   "tH1": 747,
+   "tIdle": 2116,
+   "height": 900,
+   "innerScroll": 0,
+   "hOverflow": false,
+   "words": 184,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 12,
+   "buttonCount": 8,
+   "small": 1,
+   "textNodes": 80,
+   "fontSizes": [
+    "13:47",
+    "14:22",
+    "12:7",
+    "11:1",
+    "15:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New holiday event\nCountry\n*\n\u2014\nBhutan\nCambodia\nChina\nIndia\nIndonesia\nJapan\nKyrgyz"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-comm-rule@1440-light": {
+   "route": "/pricing/agency-tiers/commercial?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "1440-light",
+   "h1": [
+    "Commercial: Adventure Asia TripPlanner demo"
+   ],
+   "tH1": 644,
+   "tIdle": 5317,
+   "height": 900,
+   "innerScroll": 951,
+   "hOverflow": false,
+   "words": 199,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 4,
+   "buttonCount": 5,
+   "small": 1,
+   "textNodes": 44,
+   "fontSizes": [
+    "13:23",
+    "12:8",
+    "14:6",
+    "15:4",
+    "11:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "New assortment rule\nApplies to\n*\nA country\nOne tour\nThe default for every other"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-comm-tier@1440-light": {
+   "route": "/pricing/agency-tiers/commercial?partner=500089e9-7697-40b5-a617-f41e9bd09caa",
+   "variant": "1440-light",
+   "h1": [
+    "Agency tiers"
+   ],
+   "tH1": 562,
+   "tIdle": 3297,
+   "height": 900,
+   "innerScroll": 2166,
+   "hOverflow": false,
+   "words": 469,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 27,
+   "buttonCount": 7,
+   "small": 8,
+   "textNodes": 259,
+   "fontSizes": [
+    "13:233",
+    "12:16",
+    "11:8",
+    "15:1",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-readiness-allow@1440-light": {
+   "route": "/pricing/readiness",
+   "variant": "1440-light",
+   "h1": [
+    "Price readiness"
+   ],
+   "tH1": 2811,
+   "tIdle": 6377,
+   "height": 900,
+   "innerScroll": 5293,
+   "hOverflow": false,
+   "words": 1583,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 8,
+   "buttonCount": 33,
+   "small": 84,
+   "textNodes": 428,
+   "fontSizes": [
+    "13:190",
+    "12:146",
+    "11.5:50",
+    "11:34",
+    "28:4",
+    "14:1",
+    "16:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "Sale exception\nNight 3 has no hotel (N1)\nNight 4 has no hotel (N1)\n\nA missing ra"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-workbench-import@1440-light": {
+   "route": "/pricing/workbench",
+   "variant": "1440-light",
+   "h1": [
+    "Price setup"
+   ],
+   "tH1": 518,
+   "tIdle": 2701,
+   "height": 900,
+   "innerScroll": 4210,
+   "hOverflow": false,
+   "words": 1275,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 33,
+   "buttonCount": 59,
+   "small": 31,
+   "textNodes": 388,
+   "fontSizes": [
+    "12:194",
+    "13:155",
+    "11.5:25",
+    "11:6",
+    "28:5",
+    "16:1",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "Import price setup workbook\n\nOne workbook for many tours: hotels and services pe"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "d-cancel-new@1440-light": {
+   "route": "/pricing/policy?tab=cancellation",
+   "variant": "1440-light",
+   "h1": [
+    "Add-ons"
+   ],
+   "tH1": 597,
+   "tIdle": 1998,
+   "height": 900,
+   "innerScroll": 1138,
+   "hOverflow": false,
+   "words": 350,
+   "tables": 1,
+   "rows": 5,
+   "inputs": 3,
+   "buttonCount": 14,
+   "small": 28,
+   "textNodes": 84,
+   "fontSizes": [
+    "13:30",
+    "12:17",
+    "11:15",
+    "11.5:13",
+    "14:6",
+    "15:2",
+    "24:1"
+   ],
+   "dialogs": [],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(6)",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    }
+   ]
+  },
+  "d-seasons-row@1440-light": {
+   "route": "/pricing/seasons",
+   "variant": "1440-light",
+   "h1": [
+    "Seasons"
+   ],
+   "tH1": 514,
+   "tIdle": 2515,
+   "height": 900,
+   "innerScroll": 1934,
+   "hOverflow": false,
+   "words": 398,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 5,
+   "buttonCount": 8,
+   "small": 36,
+   "textNodes": 201,
+   "fontSizes": [
+    "13:142",
+    "11.5:27",
+    "11:9",
+    "12:9",
+    "14:8",
+    "28:4",
+    "17:1",
+    "24:1"
+   ],
+   "dialogs": [
+    "Agra\nSeasons in 2026\n2025\n2026\n2027\n2028\nLow\n1 Jan 2026 to 31 Dec 2026\nSeason of"
+   ],
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Satisfy&display=swap' violates the follo"
+   ],
+   "apiFailed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": "section:nth-child(1) > .justify-between.flex-wrap.gap-2 > h3",
+     "summary": "Fix any of the following:\n  Heading order invalid"
+    }
+   ]
+  }
+ }
+}

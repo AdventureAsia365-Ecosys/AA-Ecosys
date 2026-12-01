@@ -1,0 +1,1167 @@
+{
+ "app": "booking-admin",
+ "batch": "B4 Supply",
+ "host": "https://booking.lumiguides.it.com",
+ "taken": "2026-12-01 (UTC+7)",
+ "source": "AA-Booking origin/main 5d995453",
+ "axe": "axe-core from apps/AA-Booking/frontend/node_modules, tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+ "blocked_writes": [],
+ "captures": {
+  "suppliers__1440__light": {
+   "url": "/suppliers",
+   "title": "Suppliers \u00b7 Booking",
+   "heightCssPx": 1693,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "suppliers__390__light": {
+   "url": "/suppliers",
+   "title": "Suppliers \u00b7 Booking",
+   "heightCssPx": 5324,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "suppliers-ending__1440__light": {
+   "url": "/suppliers?contracts=ending",
+   "title": "Suppliers \u00b7 Booking",
+   "heightCssPx": 1693,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "suppliers-empty__1440__light": {
+   "url": "/suppliers?q=ZZZ-NO-MATCH",
+   "title": "Suppliers \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "suppliers-pack__1440__light": {
+   "url": "/suppliers",
+   "title": "Suppliers \u00b7 Booking",
+   "heightCssPx": 1693,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "suppliers-rowmenu__1440__light": {
+   "url": "/suppliers",
+   "title": "Suppliers \u00b7 Booking",
+   "heightCssPx": 1693,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 0,
+   "violations": []
+  },
+  "supplier-new__1440__light": {
+   "url": "/suppliers/new",
+   "title": "New supplier \u00b7 Booking",
+   "heightCssPx": 1915,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-new__390__light": {
+   "url": "/suppliers/new",
+   "title": "New supplier \u00b7 Booking",
+   "heightCssPx": 2787,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "supplier-new-invalid__1440__light": {
+   "url": "/suppliers/new",
+   "title": "New supplier \u00b7 Booking",
+   "heightCssPx": 2004,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier__1440__light": {
+   "url": "/suppliers/SUP-000018",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 3167,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier__1440__dark": {
+   "url": "/suppliers/SUP-000018",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 3167,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier__390__light": {
+   "url": "/suppliers/SUP-000018",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 4726,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "supplier-contracts__1440__light": {
+   "url": "/suppliers/SUP-000018?tab=contracts",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-rates__1440__light": {
+   "url": "/suppliers/SUP-000018?tab=rates",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 1098,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-bookings__1440__light": {
+   "url": "/suppliers/SUP-000018?tab=bookings",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-bills__1440__light": {
+   "url": "/suppliers/SUP-000018?tab=bills",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-bank__1440__light": {
+   "url": "/suppliers/SUP-000018?tab=bank",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-404__1440__light": {
+   "url": "/suppliers/SUP-999999",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [
+    "404 GET /api/booking/suppliers/SUP-999999"
+   ],
+   "consoleErrors": 2,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "help": "Page should contain a level-one heading",
+     "samples": [
+      "html"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-edit__1440__light": {
+   "url": "/suppliers/SUP-000018/edit",
+   "title": "Edit supplier \u00b7 Booking",
+   "heightCssPx": 1959,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "supplier-edit__390__light": {
+   "url": "/suppliers/SUP-000018/edit",
+   "title": "Edit supplier \u00b7 Booking",
+   "heightCssPx": 2787,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "rate-sheet__1440__light": {
+   "url": "/suppliers/rate-sheets/any",
+   "title": "",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [
+    "500 GET /suppliers/rate-sheets/any"
+   ],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "document-title",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "Documents must have <title> element to aid in navigation",
+     "samples": [
+      "#__next_error__"
+     ]
+    },
+    {
+     "id": "html-has-lang",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "<html> element must have a lang attribute",
+     "samples": [
+      "#__next_error__"
+     ]
+    },
+    {
+     "id": "landmark-one-main",
+     "impact": "moderate",
+     "nodes": 1,
+     "help": "Document should have one main landmark",
+     "samples": [
+      "#__next_error__"
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "nodes": 3,
+     "help": "All page content should be contained by landmarks",
+     "samples": [
+      "h1",
+      "div > p",
+      "body > p"
+     ]
+    }
+   ]
+  },
+  "rate-sheet__390__light": {
+   "url": "/suppliers/rate-sheets/any",
+   "title": "",
+   "heightCssPx": 844,
+   "overflowX": false,
+   "failed": [
+    "500 GET /suppliers/rate-sheets/any"
+   ],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "document-title",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "Documents must have <title> element to aid in navigation",
+     "samples": [
+      "#__next_error__"
+     ]
+    },
+    {
+     "id": "html-has-lang",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "<html> element must have a lang attribute",
+     "samples": [
+      "#__next_error__"
+     ]
+    },
+    {
+     "id": "landmark-one-main",
+     "impact": "moderate",
+     "nodes": 1,
+     "help": "Document should have one main landmark",
+     "samples": [
+      "#__next_error__"
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "nodes": 3,
+     "help": "All page content should be contained by landmarks",
+     "samples": [
+      "h1",
+      "div > p",
+      "body > p"
+     ]
+    }
+   ]
+  },
+  "rate-sheets-bare__1440__light": {
+   "url": "/suppliers/rate-sheets",
+   "title": "Supplier \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [
+    "404 GET /api/booking/suppliers/rate-sheets"
+   ],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "hotels__1440__light": {
+   "url": "/hotels",
+   "title": "Hotels \u00b7 Booking",
+   "heightCssPx": 1545,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 3,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      "li:nth-child(2) > .flex-1.p-4.flex-col > .text-\\[13px\\].justify-between.gap-2 > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]",
+      "li:nth-child(5) > .flex-1.p-4.flex-col > .text-\\[13px\\].justify-between.gap-2 > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]",
+      "li:nth-child(8) > .flex-1.p-4.flex-col > .text-\\[13px\\].justify-between.gap-2 > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "hotels__390__light": {
+   "url": "/hotels",
+   "title": "Hotels \u00b7 Booking",
+   "heightCssPx": 3691,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 3,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      "li:nth-child(2) > .flex-1.p-4.flex-col > .text-\\[13px\\].justify-between.gap-2 > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]",
+      "li:nth-child(5) > .flex-1.p-4.flex-col > .text-\\[13px\\].justify-between.gap-2 > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]",
+      "li:nth-child(8) > .flex-1.p-4.flex-col > .text-\\[13px\\].justify-between.gap-2 > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]"
+     ]
+    }
+   ]
+  },
+  "hotels-table__1440__light": {
+   "url": "/hotels?view=table",
+   "title": "Hotels \u00b7 Booking",
+   "heightCssPx": 948,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 3,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(2) > td:nth-child(2) > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]",
+      "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(5) > td:nth-child(2) > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]",
+      "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(8) > td:nth-child(2) > .gap-0\\.5.text-warning[aria-label=\"4 stars\"]"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "hotels-drawer__1440__light": {
+   "url": "/hotels?hotel=HTL-000007",
+   "title": "Hotels \u00b7 Booking",
+   "heightCssPx": 2178,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 5,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      ".overflow-hidden.rounded-lg[data-testid=\"hotel-card\"]:nth-child(2) > .flex-1.p-4.flex-col > .justify-between.text-\\[13px\\].gap-2 > .gap-0\\.5[aria-label=\"4 stars\"][title=\"4 stars\"]",
+      ".overflow-hidden.rounded-lg[data-testid=\"hotel-card\"]:nth-child(5) > .flex-1.p-4.flex-col > .justify-between.text-\\[13px\\].gap-2 > .gap-0\\.5[aria-label=\"4 stars\"][title=\"4 stars\"]",
+      ".overflow-hidden.rounded-lg[data-testid=\"hotel-card\"]:nth-child(8) > .flex-1.p-4.flex-col > .justify-between.text-\\[13px\\].gap-2 > .gap-0\\.5[aria-label=\"4 stars\"][title=\"4 stars\"]"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "help": "Heading levels should only increase by one",
+     "samples": [
+      "section:nth-child(2) > header > h3"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "hotels-drawer__390__light": {
+   "url": "/hotels?hotel=HTL-000007",
+   "title": "Hotels \u00b7 Booking",
+   "heightCssPx": 3691,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 5,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      ".overflow-hidden.rounded-lg[data-testid=\"hotel-card\"]:nth-child(2) > .flex-1.p-4.flex-col > .justify-between.text-\\[13px\\].gap-2 > .gap-0\\.5[aria-label=\"4 stars\"][title=\"4 stars\"]",
+      ".overflow-hidden.rounded-lg[data-testid=\"hotel-card\"]:nth-child(5) > .flex-1.p-4.flex-col > .justify-between.text-\\[13px\\].gap-2 > .gap-0\\.5[aria-label=\"4 stars\"][title=\"4 stars\"]",
+      ".overflow-hidden.rounded-lg[data-testid=\"hotel-card\"]:nth-child(8) > .flex-1.p-4.flex-col > .justify-between.text-\\[13px\\].gap-2 > .gap-0\\.5[aria-label=\"4 stars\"][title=\"4 stars\"]"
+     ]
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "help": "Heading levels should only increase by one",
+     "samples": [
+      "section:nth-child(2) > header > h3"
+     ]
+    }
+   ]
+  },
+  "hotels-empty__1440__light": {
+   "url": "/hotels?q=ZZZ-NO-MATCH",
+   "title": "Hotels \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "services__1440__light": {
+   "url": "/services",
+   "title": "Services \u00b7 Booking",
+   "heightCssPx": 1560,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "services__390__light": {
+   "url": "/services",
+   "title": "Services \u00b7 Booking",
+   "heightCssPx": 6337,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "services-add__1440__light": {
+   "url": "/services",
+   "title": "Services \u00b7 Booking",
+   "heightCssPx": 1560,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "service__1440__light": {
+   "url": "/services/SVC-000015",
+   "title": "Service \u00b7 Booking",
+   "heightCssPx": 952,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "service__390__light": {
+   "url": "/services/SVC-000015",
+   "title": "Service \u00b7 Booking",
+   "heightCssPx": 1996,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "service-rates__1440__light": {
+   "url": "/services/SVC-000015?tab=rates",
+   "title": "Service \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "stop-sales__1440__light": {
+   "url": "/stop-sales",
+   "title": "Stop-sales \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "stop-sales__390__light": {
+   "url": "/stop-sales",
+   "title": "Stop-sales \u00b7 Booking",
+   "heightCssPx": 844,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "stop-sales-me__1440__light": {
+   "url": "/stop-sales?review=me",
+   "title": "Stop-sales \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "add-ons__1440__light": {
+   "url": "/add-ons",
+   "title": "Add-ons \u00b7 Booking",
+   "heightCssPx": 1138,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "help": "Table header text should not be empty",
+     "samples": [
+      "th:nth-child(6)"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "add-ons__390__light": {
+   "url": "/add-ons",
+   "title": "Add-ons \u00b7 Booking",
+   "heightCssPx": 2509,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": []
+  },
+  "add-ons-draft__1440__light": {
+   "url": "/add-ons?status=draft",
+   "title": "Add-ons \u00b7 Booking",
+   "heightCssPx": 900,
+   "overflowX": false,
+   "failed": [],
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  },
+  "add-ons-import__1440__light": {
+   "url": "/add-ons",
+   "title": "Add-ons \u00b7 Booking",
+   "heightCssPx": 1138,
+   "overflowX": false,
+   "failed": [
+    "422 GET /api/booking/suppliers?category=activity&status=active&limit=200"
+   ],
+   "consoleErrors": 2,
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "help": "Table header text should not be empty",
+     "samples": [
+      "th:nth-child(6)"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      "button[aria-controls=\"_R_b39fdb_\"]"
+     ]
+    }
+   ]
+  }
+ }
+}

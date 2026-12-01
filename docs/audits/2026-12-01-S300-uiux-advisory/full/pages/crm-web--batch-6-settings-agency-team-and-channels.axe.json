@@ -1,0 +1,1743 @@
+{
+ "meta": {
+  "host": "https://portal.lumiguides.it.com",
+  "date": "2026-12-01",
+  "run": "13:20-13:30 UTC+7, UI language forced to English (aa_crm_locale=en-US cookie)",
+  "axe": "axe-core (CIS frontend node_modules), tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+  "writes": "every non-GET aborted in the browser; the blocked-write log is empty for every run of this pass",
+  "code": "AA-Partner origin/main 55eff7f8",
+  "identities": "A = owner, Lu hanh Sen Vang (synthetic, 8 members, Twilio sandbox connected, Gmail disconnected); RO/RA = owner/agent of E2E Pilot Rehearsal Travel; B = assistant of Sen Vang"
+ },
+ "captures": {
+  "settings@1440-light": {
+   "route": "/settings",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Settings"
+   ],
+   "timing_ms": {
+    "dcl": 1208,
+    "idle": 5969
+   },
+   "doc_height": 2251,
+   "h_overflow": false,
+   "text_under_12px": 14,
+   "uppercase_nodes": 14,
+   "targets_under_24px": 23,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "team@1440-light": {
+   "route": "/settings/team",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 1630,
+    "idle": 4871
+   },
+   "doc_height": 1337,
+   "h_overflow": false,
+   "text_under_12px": 23,
+   "uppercase_nodes": 17,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(5)"
+     ]
+    }
+   ]
+  },
+  "mailbox@1440-light": {
+   "route": "/settings/mailbox",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Mailbox"
+   ],
+   "timing_ms": {
+    "dcl": 1040,
+    "idle": 4290
+   },
+   "doc_height": 1748,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "replies@1440-light": {
+   "route": "/settings/saved-replies",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Saved replies"
+   ],
+   "timing_ms": {
+    "dcl": 1350,
+    "idle": 4565
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 4,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "select[name=\"scope\"]"
+     ]
+    }
+   ]
+  },
+  "templates@1440-light": {
+   "route": "/settings/templates",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Message templates"
+   ],
+   "timing_ms": {
+    "dcl": 1380,
+    "idle": 3791
+   },
+   "doc_height": 2492,
+   "h_overflow": false,
+   "text_under_12px": 17,
+   "uppercase_nodes": 7,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "channels@1440-light": {
+   "route": "/settings/channels",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SMS and WhatsApp"
+   ],
+   "timing_ms": {
+    "dcl": 1247,
+    "idle": 3774
+   },
+   "doc_height": 2316,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 10,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "forms@1440-light": {
+   "route": "/settings/forms",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inquiry forms"
+   ],
+   "timing_ms": {
+    "dcl": 942,
+    "idle": 2962
+   },
+   "doc_height": 1332,
+   "h_overflow": false,
+   "text_under_12px": 9,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 3,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "connections@1440-light": {
+   "route": "/settings/connections",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Connections and privacy"
+   ],
+   "timing_ms": {
+    "dcl": 1398,
+    "idle": 3950
+   },
+   "doc_height": 1300,
+   "h_overflow": false,
+   "text_under_12px": 8,
+   "uppercase_nodes": 9,
+   "targets_under_24px": 10,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "import@1440-light": {
+   "route": "/settings/import",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Import clients"
+   ],
+   "timing_ms": {
+    "dcl": 1816,
+    "idle": 3695
+   },
+   "doc_height": 1845,
+   "h_overflow": false,
+   "text_under_12px": 27,
+   "uppercase_nodes": 28,
+   "targets_under_24px": 4,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "mailbox-smtp@1440-light": {
+   "route": "/settings/mailbox",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Mailbox"
+   ],
+   "timing_ms": {
+    "dcl": 2006,
+    "idle": 3873
+   },
+   "doc_height": 2205,
+   "h_overflow": false,
+   "text_under_12px": 13,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "templates-edit@1440-light": {
+   "route": "/settings/templates",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Message templates"
+   ],
+   "timing_ms": {
+    "dcl": 1811,
+    "idle": 4723
+   },
+   "doc_height": 2475,
+   "h_overflow": false,
+   "text_under_12px": 17,
+   "uppercase_nodes": 7,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "import-trips@1440-light": {
+   "route": "/settings/import",
+   "variant": "1440-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Import clients"
+   ],
+   "timing_ms": {
+    "dcl": 1642,
+    "idle": 4657
+   },
+   "doc_height": 1784,
+   "h_overflow": false,
+   "text_under_12px": 27,
+   "uppercase_nodes": 28,
+   "targets_under_24px": 4,
+   "failed_requests": [],
+   "console_errors": 1,
+   "axe": []
+  },
+  "ro-team@1440-light": {
+   "route": "/settings/team",
+   "variant": "1440-light",
+   "identity": "RO owner, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 950,
+    "idle": 4184
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 11,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(5)"
+     ]
+    }
+   ]
+  },
+  "ro-mailbox@1440-light": {
+   "route": "/settings/mailbox",
+   "variant": "1440-light",
+   "identity": "RO owner, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Mailbox"
+   ],
+   "timing_ms": {
+    "dcl": 998,
+    "idle": 3260
+   },
+   "doc_height": 1617,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-replies@1440-light": {
+   "route": "/settings/saved-replies",
+   "variant": "1440-light",
+   "identity": "RO owner, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Saved replies"
+   ],
+   "timing_ms": {
+    "dcl": 1168,
+    "idle": 5745
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 3,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "select[name=\"scope\"]"
+     ]
+    }
+   ]
+  },
+  "ro-channels@1440-light": {
+   "route": "/settings/channels",
+   "variant": "1440-light",
+   "identity": "RO owner, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SMS and WhatsApp"
+   ],
+   "timing_ms": {
+    "dcl": 1098,
+    "idle": 3077
+   },
+   "doc_height": 1244,
+   "h_overflow": false,
+   "text_under_12px": 3,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-import@1440-light": {
+   "route": "/settings/import",
+   "variant": "1440-light",
+   "identity": "RO owner, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Import clients"
+   ],
+   "timing_ms": {
+    "dcl": 957,
+    "idle": 2956
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 2,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 3,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-forms@1440-light": {
+   "route": "/settings/forms",
+   "variant": "1440-light",
+   "identity": "RO owner, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inquiry forms"
+   ],
+   "timing_ms": {
+    "dcl": 1363,
+    "idle": 3156
+   },
+   "doc_height": 1856,
+   "h_overflow": false,
+   "text_under_12px": 15,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-settings@1440-light": {
+   "route": "/settings",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Settings"
+   ],
+   "timing_ms": {
+    "dcl": 2317,
+    "idle": 5492
+   },
+   "doc_height": 2187,
+   "h_overflow": false,
+   "text_under_12px": 14,
+   "uppercase_nodes": 14,
+   "targets_under_24px": 19,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-team@1440-light": {
+   "route": "/settings/team",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 688,
+    "idle": 3376
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-channels@1440-light": {
+   "route": "/settings/channels",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SMS and WhatsApp"
+   ],
+   "timing_ms": {
+    "dcl": 882,
+    "idle": 5798
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-forms@1440-light": {
+   "route": "/settings/forms",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inquiry forms"
+   ],
+   "timing_ms": {
+    "dcl": 1216,
+    "idle": 3340
+   },
+   "doc_height": 1300,
+   "h_overflow": false,
+   "text_under_12px": 7,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-connections@1440-light": {
+   "route": "/settings/connections",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Connections and privacy"
+   ],
+   "timing_ms": {
+    "dcl": 990,
+    "idle": 2773
+   },
+   "doc_height": 1228,
+   "h_overflow": false,
+   "text_under_12px": 8,
+   "uppercase_nodes": 8,
+   "targets_under_24px": 9,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-import@1440-light": {
+   "route": "/settings/import",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Import clients"
+   ],
+   "timing_ms": {
+    "dcl": 905,
+    "idle": 3439
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-mailbox@1440-light": {
+   "route": "/settings/mailbox",
+   "variant": "1440-light",
+   "identity": "RA agent, E2E Pilot Rehearsal Travel",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Mailbox"
+   ],
+   "timing_ms": {
+    "dcl": 1772,
+    "idle": 3261
+   },
+   "doc_height": 1549,
+   "h_overflow": false,
+   "text_under_12px": 9,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-settings@1440-light": {
+   "route": "/settings",
+   "variant": "1440-light",
+   "identity": "B assistant, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Settings"
+   ],
+   "timing_ms": {
+    "dcl": 2108,
+    "idle": 6867
+   },
+   "doc_height": 2028,
+   "h_overflow": false,
+   "text_under_12px": 13,
+   "uppercase_nodes": 13,
+   "targets_under_24px": 17,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-replies@1440-light": {
+   "route": "/settings/saved-replies",
+   "variant": "1440-light",
+   "identity": "B assistant, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Saved replies"
+   ],
+   "timing_ms": {
+    "dcl": 1258,
+    "idle": 6494
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 3,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-templates@1440-light": {
+   "route": "/settings/templates",
+   "variant": "1440-light",
+   "identity": "B assistant, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Message templates"
+   ],
+   "timing_ms": {
+    "dcl": 864,
+    "idle": 2649
+   },
+   "doc_height": 2003,
+   "h_overflow": false,
+   "text_under_12px": 6,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-channels@1440-light": {
+   "route": "/settings/channels",
+   "variant": "1440-light",
+   "identity": "B assistant, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SMS and WhatsApp"
+   ],
+   "timing_ms": {
+    "dcl": 1067,
+    "idle": 4234
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-mailbox@1440-light": {
+   "route": "/settings/mailbox",
+   "variant": "1440-light",
+   "identity": "B assistant, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Mailbox"
+   ],
+   "timing_ms": {
+    "dcl": 956,
+    "idle": 3317
+   },
+   "doc_height": 1549,
+   "h_overflow": false,
+   "text_under_12px": 9,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "settings@390-light": {
+   "route": "/settings",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Settings"
+   ],
+   "timing_ms": {
+    "dcl": 1408,
+    "idle": 4994
+   },
+   "doc_height": 2476,
+   "h_overflow": false,
+   "text_under_12px": 14,
+   "uppercase_nodes": 14,
+   "targets_under_24px": 21,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "team@390-light": {
+   "route": "/settings/team",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 1329,
+    "idle": 6519
+   },
+   "doc_height": 2469,
+   "h_overflow": false,
+   "text_under_12px": 43,
+   "uppercase_nodes": 37,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "mailbox@390-light": {
+   "route": "/settings/mailbox",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Mailbox"
+   ],
+   "timing_ms": {
+    "dcl": 762,
+    "idle": 2498
+   },
+   "doc_height": 2384,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "replies@390-light": {
+   "route": "/settings/saved-replies",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Saved replies"
+   ],
+   "timing_ms": {
+    "dcl": 641,
+    "idle": 2601
+   },
+   "doc_height": 912,
+   "h_overflow": false,
+   "text_under_12px": 4,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "select[name=\"scope\"]"
+     ]
+    }
+   ]
+  },
+  "templates@390-light": {
+   "route": "/settings/templates",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Message templates"
+   ],
+   "timing_ms": {
+    "dcl": 1087,
+    "idle": 3009
+   },
+   "doc_height": 3350,
+   "h_overflow": false,
+   "text_under_12px": 17,
+   "uppercase_nodes": 7,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "channels@390-light": {
+   "route": "/settings/channels",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SMS and WhatsApp"
+   ],
+   "timing_ms": {
+    "dcl": 916,
+    "idle": 2659
+   },
+   "doc_height": 2690,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 10,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "forms@390-light": {
+   "route": "/settings/forms",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inquiry forms"
+   ],
+   "timing_ms": {
+    "dcl": 948,
+    "idle": 2936
+   },
+   "doc_height": 1592,
+   "h_overflow": false,
+   "text_under_12px": 9,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 3,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "connections@390-light": {
+   "route": "/settings/connections",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Connections and privacy"
+   ],
+   "timing_ms": {
+    "dcl": 952,
+    "idle": 3239
+   },
+   "doc_height": 1529,
+   "h_overflow": false,
+   "text_under_12px": 8,
+   "uppercase_nodes": 9,
+   "targets_under_24px": 10,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "import@390-light": {
+   "route": "/settings/import",
+   "variant": "390-light",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Import clients"
+   ],
+   "timing_ms": {
+    "dcl": 843,
+    "idle": 2553
+   },
+   "doc_height": 4360,
+   "h_overflow": false,
+   "text_under_12px": 102,
+   "uppercase_nodes": 103,
+   "targets_under_24px": 4,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": []
+  },
+  "settings@1440-dark": {
+   "route": "/settings",
+   "variant": "1440-dark",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Settings"
+   ],
+   "timing_ms": {
+    "dcl": 751,
+    "idle": 3830
+   },
+   "doc_height": 2251,
+   "h_overflow": false,
+   "text_under_12px": 14,
+   "uppercase_nodes": 14,
+   "targets_under_24px": 23,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "team@1440-dark": {
+   "route": "/settings/team",
+   "variant": "1440-dark",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 1598,
+    "idle": 5873
+   },
+   "doc_height": 1337,
+   "h_overflow": false,
+   "text_under_12px": 23,
+   "uppercase_nodes": 17,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(5)"
+     ]
+    }
+   ]
+  },
+  "channels@1440-dark": {
+   "route": "/settings/channels",
+   "variant": "1440-dark",
+   "identity": "A owner, Lữ hành Sen Vàng",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SMS and WhatsApp"
+   ],
+   "timing_ms": {
+    "dcl": 994,
+    "idle": 2807
+   },
+   "doc_height": 2316,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 10,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "console_errors": 2,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  }
+ },
+ "captures_earlier_run": {
+  "note": "From an earlier, interrupted pass of this batch (13:00-13:10, identity A in Vietnamese, code a42e67ce); kept for the captures not repeated here.",
+  "ro-forms@1440-dark": {
+   "route": "/settings/forms",
+   "variant": "1440-dark",
+   "identity": "RO owner (E2E Pilot Rehearsal Travel, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inquiry forms"
+   ],
+   "timing_ms": {
+    "dcl": 4175,
+    "idle": 6931
+   },
+   "doc_height": 1856,
+   "h_overflow": false,
+   "text_under_12px": 15,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 2,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [
+     "Save websites",
+     "Save privacy link and owner",
+     "Save websites",
+     "Save privacy link and owner",
+     "Save settings"
+    ],
+    "saveCount": 5,
+    "goldButtons": 0,
+    "panels": 4,
+    "labelsMissing": 0,
+    "h2": [
+     "PLANNING FORM AND CALL SLOTS"
+    ]
+   }
+  },
+  "mailbox-oauth-denied@1440-light": {
+   "route": "/settings/mailbox?oauth_error=denied",
+   "variant": "1440-light",
+   "identity": "A owner (Lữ hành Sen Vàng, vi)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Hộp thư"
+   ],
+   "timing_ms": {
+    "dcl": 47420,
+    "idle": 53045
+   },
+   "doc_height": 1763,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "failed_requests": [
+    "429 /settings/mailbox"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [],
+    "saveCount": 0,
+    "goldButtons": 3,
+    "panels": 5,
+    "labelsMissing": 0,
+    "h2": [
+     "HỘP THƯ CỦA BẠN",
+     "HỘP THƯ CHUNG CỦA ĐẠI LÝ",
+     "ĐỊA CHỈ CHUYỂN TIẾP",
+     "NHẬP LỊCH SỬ THƯ",
+     "AI GỬI THƯ NÀO"
+    ]
+   }
+  },
+  "import-wrongfile@1440-light": {
+   "route": "/settings/import",
+   "variant": "1440-light",
+   "identity": "A owner (Lữ hành Sen Vàng, vi)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Nhập khách hàng"
+   ],
+   "timing_ms": {
+    "dcl": 5416,
+    "idle": 9752
+   },
+   "doc_height": 1877,
+   "h_overflow": false,
+   "text_under_12px": 27,
+   "uppercase_nodes": 28,
+   "targets_under_24px": 4,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [],
+    "saveCount": 0,
+    "goldButtons": 0,
+    "panels": 2,
+    "labelsMissing": 0,
+    "h2": [
+     "1. KHÁCH HÀNG",
+     "CÁC LẦN NHẬP GẦN ĐÂY"
+    ]
+   }
+  },
+  "ro-replies-new@1440-light": {
+   "route": "/settings/saved-replies",
+   "variant": "1440-light",
+   "identity": "RO owner (E2E Pilot Rehearsal Travel, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Saved replies"
+   ],
+   "timing_ms": {
+    "dcl": 5921,
+    "idle": 7921
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 3,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "select[name=\"scope\"]"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [
+     "Save"
+    ],
+    "saveCount": 1,
+    "goldButtons": 1,
+    "panels": 2,
+    "labelsMissing": 0,
+    "h2": [
+     "SAVED REPLIES",
+     "NEW SAVED REPLY"
+    ]
+   }
+  },
+  "ro-team-invite@1440-light": {
+   "route": "/settings/team",
+   "variant": "1440-light",
+   "identity": "RO owner (E2E Pilot Rehearsal Travel, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 3876,
+    "idle": 6329
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 12,
+   "uppercase_nodes": 11,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(5)"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [],
+    "saveCount": 0,
+    "goldButtons": 1,
+    "panels": 4,
+    "labelsMissing": 0,
+    "h2": [
+     "PLAN",
+     "INVITE SOMEONE",
+     "MEMBERS",
+     "REASSIGN QUEUE"
+    ]
+   }
+  },
+  "b-team@1440-light": {
+   "route": "/settings/team",
+   "variant": "1440-light",
+   "identity": "B assistant (Lữ hành Sen Vàng, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Team & roles"
+   ],
+   "timing_ms": {
+    "dcl": 7573,
+    "idle": 12896
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [],
+    "saveCount": 0,
+    "goldButtons": 0,
+    "panels": 1,
+    "labelsMissing": 0,
+    "h2": []
+   }
+  },
+  "b-import@1440-light": {
+   "route": "/settings/import",
+   "variant": "1440-light",
+   "identity": "B assistant (Lữ hành Sen Vàng, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Import clients"
+   ],
+   "timing_ms": {
+    "dcl": 3180,
+    "idle": 8267
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [],
+    "saveCount": 0,
+    "goldButtons": 0,
+    "panels": 0,
+    "labelsMissing": 0,
+    "h2": []
+   }
+  },
+  "ra-replies@1440-light": {
+   "route": "/settings/saved-replies",
+   "variant": "1440-light",
+   "identity": "RA agent (E2E Pilot Rehearsal Travel, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Saved replies"
+   ],
+   "timing_ms": {
+    "dcl": 6982,
+    "idle": 10286
+   },
+   "doc_height": 900,
+   "h_overflow": false,
+   "text_under_12px": 3,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [
+     "Save"
+    ],
+    "saveCount": 1,
+    "goldButtons": 1,
+    "panels": 2,
+    "labelsMissing": 0,
+    "h2": [
+     "SAVED REPLIES",
+     "NEW SAVED REPLY"
+    ]
+   }
+  },
+  "ra-templates@1440-light": {
+   "route": "/settings/templates",
+   "variant": "1440-light",
+   "identity": "RA agent (E2E Pilot Rehearsal Travel, en)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Message templates"
+   ],
+   "timing_ms": {
+    "dcl": 3959,
+    "idle": 5425
+   },
+   "doc_height": 2756,
+   "h_overflow": false,
+   "text_under_12px": 7,
+   "uppercase_nodes": 7,
+   "targets_under_24px": 1,
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ],
+   "extras": {
+    "saveButtons": [],
+    "saveCount": 0,
+    "goldButtons": 0,
+    "panels": 1,
+    "labelsMissing": 0,
+    "h2": [
+     "MESSAGE TEMPLATES"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,3040 @@
+{
+ "run": "S300 full UI/UX audit, CRM web batch 2, 01/12/2026 12:53-13:20 UTC+7, https://portal.lumiguides.it.com, axe-core 4.11.3 tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa (max 8 nodes kept per rule)",
+ "identities": {
+  "RO": "owner, E2E Pilot Rehearsal Travel (synthetic)",
+  "RA": "agent, same agency",
+  "B": "assistant, Lu hanh Sen Vang (synthetic)"
+ },
+ "code": "AA-Partner origin/main a42e67ce",
+ "blocked_non_get": [
+  {
+   "request": "POST o4511499415650304.ingest.us.sentry.io",
+   "count": 35
+  }
+ ],
+ "note_rate_limit": "A first pass of the run got HTTP 429 on 13 document loads after ~22 loads in ~4 minutes; those records were discarded and re-taken with 8 s pacing (owner-calendar-1440-dark includes one 90 s wait in its timing).",
+ "captures": [
+  {
+   "label": "owner-pipeline-1440-light",
+   "who": "RO",
+   "url": "/pipeline",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 4048,
+    "idle": 9191
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pipeline"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Pipeline",
+    "H2:Inquiry",
+    "H2:Qualifying",
+    "H2:Proposal",
+    "H2:Booked",
+    "H2:Pre-departure",
+    "H2:Travelling"
+   ],
+   "height_px": 1244,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 50,
+    "11.5": 11
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 49,
+    "11.5px": 7,
+    "12px": 16,
+    "12.5px": 18,
+    "13px": 48,
+    "13.5px": 8,
+    "14px": 3,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 5,
+   "targets_sample": [
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Closed 0 · Completed 0 · Lost :1130x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 7,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 28,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-pipeline-1440-light.png"
+  },
+  {
+   "label": "owner-pipeline-me-agency-1440-light",
+   "who": "RO",
+   "url": "/pipeline?owner=me&waiting_on=agency",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2017,
+    "idle": 7700
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pipeline"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Pipeline",
+    "H2:Inquiry",
+    "H2:Qualifying",
+    "H2:Proposal",
+    "H2:Booked",
+    "H2:Pre-departure",
+    "H2:Travelling"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 2,
+    "11.5": 6
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 1,
+    "11.5px": 6,
+    "12px": 10,
+    "12.5px": 4,
+    "13px": 48,
+    "13.5px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 2,
+   "targets_sample": [
+    "summary:Closed 0 · Completed 0 · Lost :1130x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "n": 1,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"board\"]",
+       "why": "Element should have focusable content"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-pipeline-me-agency-1440-light.png"
+  },
+  {
+   "label": "owner-trip-1440-light",
+   "who": "RO",
+   "url": "/pipeline/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 3998,
+    "idle": 10383
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tropical Jewels: Bohol, Dumaguete and Si",
+    "H2:Traveller info",
+    "H2:Trip",
+    "H2:Travellers",
+    "H2:Tasks",
+    "H2:Notes",
+    "H2:Inquiry answers",
+    "H2:Documents",
+    "H2:Activity",
+    "H2:AI draft",
+    "H2:Tags",
+    "H2:Automations",
+    "H2:Proposal",
+    "H3:Day-by-day proposal (builder)",
+    "H2:Invoices",
+    "H2:Money",
+    "H3:Group departure",
+    "H3:Supplier bills",
+    "H2:AA ground operations",
+    "H2:Travel",
+    "H3:Passports",
+    "H3:Rooming list",
+    "H3:Vouchers",
+    "H3:Visas",
+    "H3:PDF documents",
+    "H2:Signed documents",
+    "H3:Booking terms",
+    "H2:Bookings",
+    "H2:Messages",
+    "H2:WhatsApp and SMS"
+   ],
+   "height_px": 5156,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 67,
+    "11.5": 10
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 66,
+    "11.5px": 5,
+    "12px": 14,
+    "12.5px": 39,
+    "13px": 120,
+    "13.5px": 17,
+    "16px": 5,
+    "18px": 1,
+    "20px": 4,
+    "24px": 1
+   },
+   "targets_under_24px": 8,
+   "targets_sample": [
+    "a:← Back to the board:1080x20",
+    "a:Tour page ↗:82x20",
+    "a:Rehearsal Traveller:130x19",
+    "input::13x13",
+    "a:AI assistant settings:127x19",
+    "a:Open builder:86x20",
+    "a:Send as text (e-mail / WhatsAp:218x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 2,
+   "native_file_inputs": 1,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Move to Qualifying",
+    "Move to Booked",
+    "Save rooming list",
+    "Send"
+   ],
+   "uppercase_text_nodes": 32,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 8,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[href=\"/settings/ai\"]",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-open\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-trip-1440-light.png"
+  },
+  {
+   "label": "owner-proposal-1440-light",
+   "who": "RO",
+   "url": "/pipeline/:id/proposal/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1582,
+    "idle": 6071
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "mains": 1,
+   "headings": [
+    "H2:Map",
+    "H2:Days",
+    "H2:Settings",
+    "H2:Included and not included",
+    "H3:Included",
+    "H3:Not included"
+   ],
+   "height_px": 1595,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 11
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 10,
+    "12px": 7,
+    "12.5px": 22,
+    "13px": 58,
+    "13.5px": 2,
+    "14px": 1,
+    "15px": 2,
+    "16px": 5,
+    "18px": 1
+   },
+   "targets_under_24px": 6,
+   "targets_sample": [
+    "a:← Back to the trip:108x18",
+    "a:Send as text (e-mail / WhatsAp:215x18",
+    "input::13x13",
+    "input:Default option:13x13",
+    "button:▸ Advanced:82x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 8,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"builder-header\"] > div > a:nth-child(1)",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-proposal-1440-light.png"
+  },
+  {
+   "label": "owner-proposal-text-1440-light",
+   "who": "RO",
+   "url": "/pipeline/:id/proposal/:id/text",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1182,
+    "idle": 8148
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "mains": 1,
+   "headings": [
+    "H2:What the client receives"
+   ],
+   "height_px": 987,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 5
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 4,
+    "12px": 4,
+    "12.5px": 7,
+    "13px": 40,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1
+   },
+   "targets_under_24px": 4,
+   "targets_sample": [
+    "a:← Back to the trip:108x18",
+    "input:text-format:13x13",
+    "input:text-format:13x13",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Send by e-mail"
+   ],
+   "uppercase_text_nodes": 5,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 6,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"text-proposal-header\"] > div:nth-child(1) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-proposal-text-1440-light.png"
+  },
+  {
+   "label": "owner-tasks-1440-light",
+   "who": "RO",
+   "url": "/tasks",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1886,
+    "idle": 10074
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tasks"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tasks",
+    "H2:Overdue (3)"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 13
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 12,
+    "12px": 2,
+    "12.5px": 11,
+    "13px": 30,
+    "13.5px": 4,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 4,
+   "targets_sample": [
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "New task"
+   ],
+   "uppercase_text_nodes": 5,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 8,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li:nth-child(1) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li:nth-child(2) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li:nth-child(3) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-tasks-1440-light.png"
+  },
+  {
+   "label": "owner-tasks-team-1440-light",
+   "who": "RO",
+   "url": "/tasks?scope=team",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 3146,
+    "idle": 6930
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tasks"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tasks",
+    "H2:Overdue (13)"
+   ],
+   "height_px": 1650,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 34
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 33,
+    "12px": 2,
+    "12.5px": 31,
+    "13px": 69,
+    "13.5px": 14,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 14,
+   "targets_sample": [
+    "a:Asia, 3 nights:82x18",
+    "a:Asia, 3 nights:82x18",
+    "a:Asia, 3 nights:82x18",
+    "a:Asia, 3 nights:82x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Asia, 3 nights:82x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Asia trip:51x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "New task"
+   ],
+   "uppercase_text_nodes": 5,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 18,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li[data-kind=\"ops_release_incomplete\"] > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li[data-kind=\"reply_inquiry\"][data-source=\"system\"]:nth-child(2) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li[data-kind=\"reply_inquiry\"][data-source=\"system\"]:nth-child(3) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-tasks-team-1440-light.png"
+  },
+  {
+   "label": "owner-tasks-done-1440-light",
+   "who": "RO",
+   "url": "/tasks?scope=done",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2818,
+    "idle": 7620
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tasks"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tasks"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 3
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 2,
+    "12px": 2,
+    "12.5px": 5,
+    "13px": 31,
+    "13.5px": 1,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "New task"
+   ],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-tasks-done-1440-light.png"
+  },
+  {
+   "label": "owner-inbox-1440-light",
+   "who": "RO",
+   "url": "/inbox",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2591,
+    "idle": 6879
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inbox"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Inbox"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 2
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 1,
+    "12px": 1,
+    "12.5px": 4,
+    "13px": 27,
+    "13.5px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-inbox-1440-light.png"
+  },
+  {
+   "label": "owner-calendar-1440-light",
+   "who": "RO",
+   "url": "/calendar",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1334,
+    "idle": 10124
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Calendar"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Calendar",
+    "H2:Subscribe in your calendar",
+    "H2:Team calendar links"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 5
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 4,
+    "12px": 1,
+    "12.5px": 12,
+    "13px": 39,
+    "13.5px": 1,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 13,
+   "targets_sample": [
+    "a:Previous month:101x20",
+    "a:Next month:73x20",
+    "a:My trips:49x20",
+    "a:Whole agency:95x20",
+    "a:Departure:67x18",
+    "a:Return:42x18",
+    "a:Payment due:86x18",
+    "a:Invoice due:76x18",
+    "a:Signatures due:99x18",
+    "a:Task:29x18",
+    "a:Call:25x18",
+    "a:AA departure:86x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Create link"
+   ],
+   "uppercase_text_nodes": 6,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-calendar-1440-light.png"
+  },
+  {
+   "label": "owner-calendar-agency-kinds-1440-light",
+   "who": "RO",
+   "url": "/calendar?scope=agency&kinds=departure,payment_due",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2154,
+    "idle": 6125
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Calendar"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Calendar",
+    "H3:3 Dec 2026",
+    "H2:Subscribe in your calendar",
+    "H2:Team calendar links"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 6
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 5,
+    "12px": 1,
+    "12.5px": 12,
+    "13px": 40,
+    "13.5px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 14,
+   "targets_sample": [
+    "a:Previous month:101x20",
+    "a:Next month:73x20",
+    "a:My trips:49x20",
+    "a:Whole agency:95x20",
+    "a:Departure:67x18",
+    "a:Return:42x18",
+    "a:Payment due:86x18",
+    "a:Invoice due:76x18",
+    "a:Signatures due:99x18",
+    "a:Task:29x18",
+    "a:Call:25x18",
+    "a:AA departure:86x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Create link"
+   ],
+   "uppercase_text_nodes": 6,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-calendar-agency-kinds-1440-light.png"
+  },
+  {
+   "label": "owner-pipeline-390-light",
+   "who": "RO",
+   "url": "/pipeline",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2315,
+    "idle": 5828
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pipeline"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Pipeline",
+    "H2:Inquiry",
+    "H2:Qualifying",
+    "H2:Proposal",
+    "H2:Booked",
+    "H2:Pre-departure",
+    "H2:Travelling"
+   ],
+   "height_px": 1366,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "11": 48,
+    "11.5": 11
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 49,
+    "11.5px": 7,
+    "12px": 16,
+    "12.5px": 18,
+    "13px": 48,
+    "13.5px": 8,
+    "14px": 3,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 5,
+   "targets_sample": [
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Closed 0 · Completed 0 · Lost :336x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 7,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 28,
+   "first_tab_stops": [
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out",
+    "a:All 7",
+    "a:Me 3",
+    "a:Client 3",
+    "a:AA 0",
+    "a:Supplier 0",
+    "a:Anyone"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [],
+   "shot": "b2-owner-pipeline-390-light.png"
+  },
+  {
+   "label": "owner-trip-390-light",
+   "who": "RO",
+   "url": "/pipeline/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2109,
+    "idle": 8304
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tropical Jewels: Bohol, Dumaguete and Si",
+    "H2:Traveller info",
+    "H2:Trip",
+    "H2:Travellers",
+    "H2:Tasks",
+    "H2:Notes",
+    "H2:Inquiry answers",
+    "H2:Documents",
+    "H2:Activity",
+    "H2:AI draft",
+    "H2:Tags",
+    "H2:Automations",
+    "H2:Proposal",
+    "H3:Day-by-day proposal (builder)",
+    "H2:Invoices",
+    "H2:Money",
+    "H3:Group departure",
+    "H3:Supplier bills",
+    "H2:AA ground operations",
+    "H2:Travel",
+    "H3:Passports",
+    "H3:Rooming list",
+    "H3:Vouchers",
+    "H3:Visas",
+    "H3:PDF documents",
+    "H2:Signed documents",
+    "H3:Booking terms",
+    "H2:Bookings",
+    "H2:Messages",
+    "H2:WhatsApp and SMS"
+   ],
+   "height_px": 7389,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "11": 65,
+    "11.5": 10
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 66,
+    "11.5px": 5,
+    "12px": 14,
+    "12.5px": 39,
+    "13px": 120,
+    "13.5px": 17,
+    "16px": 5,
+    "18px": 1,
+    "20px": 4,
+    "24px": 1
+   },
+   "targets_under_24px": 8,
+   "targets_sample": [
+    "a:← Back to the board:358x20",
+    "a:Tour page ↗:82x20",
+    "a:Rehearsal Traveller:130x19",
+    "input::13x13",
+    "a:AI assistant settings:127x19",
+    "a:Open builder:86x20",
+    "a:Send as text (e-mail / WhatsAp:218x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 2,
+   "native_file_inputs": 1,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Move to Qualifying",
+    "Move to Booked",
+    "Save rooming list",
+    "Send"
+   ],
+   "uppercase_text_nodes": 32,
+   "first_tab_stops": [
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out",
+    "a:← Back to the board",
+    "a:Tour page ↗",
+    "select:MeClientAASupplierNobody",
+    "select:UnassignedAgent 1Me",
+    "button:Move to Qualifying",
+    "button:Move to Booked"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 3,
+     "nodes": [
+      {
+       "target": "a[href=\"/settings/ai\"]",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-open\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-trip-390-light.png"
+  },
+  {
+   "label": "owner-proposal-390-light",
+   "who": "RO",
+   "url": "/pipeline/:id/proposal/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 4940,
+    "idle": 7546
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "mains": 1,
+   "headings": [
+    "H2:Map",
+    "H2:Days",
+    "H2:Settings",
+    "H2:Included and not included",
+    "H3:Included",
+    "H3:Not included"
+   ],
+   "height_px": 2381,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "11": 9
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 10,
+    "12px": 7,
+    "12.5px": 22,
+    "13px": 58,
+    "13.5px": 2,
+    "14px": 1,
+    "15px": 2,
+    "16px": 5,
+    "18px": 1
+   },
+   "targets_under_24px": 6,
+   "targets_sample": [
+    "a:← Back to the trip:108x18",
+    "a:Send as text (e-mail / WhatsAp:215x18",
+    "input::13x13",
+    "input:Default option:13x13",
+    "button:▸ Advanced:82x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 8,
+   "first_tab_stops": [
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out",
+    "a:← Back to the trip",
+    "a:Send as text (e-mail / W",
+    "button:New version from this",
+    "button:Before you go",
+    "button:Day 1 · 13 Jan 2027",
+    "button:▸ Advanced"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 2,
+     "nodes": [
+      {
+       "target": "section[data-testid=\"builder-header\"] > div > a:nth-child(1)",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-proposal-390-light.png"
+  },
+  {
+   "label": "owner-tasks-390-light",
+   "who": "RO",
+   "url": "/tasks",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 911,
+    "idle": 5710
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tasks"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tasks",
+    "H2:Overdue (3)"
+   ],
+   "height_px": 1359,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "11": 11
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 12,
+    "12px": 2,
+    "12.5px": 11,
+    "13px": 30,
+    "13.5px": 4,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "New task"
+   ],
+   "uppercase_text_nodes": 5,
+   "first_tab_stops": [
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out",
+    "button:My tasks",
+    "button:New task",
+    "button:Morning digest",
+    "button:Done",
+    "a:Tropical Jewels: Bohol, ",
+    "button:Done"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 3,
+     "nodes": [
+      {
+       "target": "li:nth-child(1) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li:nth-child(2) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "li:nth-child(3) > div:nth-child(2) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-tasks-390-light.png"
+  },
+  {
+   "label": "owner-inbox-390-light",
+   "who": "RO",
+   "url": "/inbox",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 804,
+    "idle": 3744
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inbox"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Inbox"
+   ],
+   "height_px": 844,
+   "overflow_x_px": 0,
+   "text_under_12px": {},
+   "font_sizes": {
+    "10px": 4,
+    "11px": 1,
+    "12px": 1,
+    "12.5px": 4,
+    "13px": 27,
+    "13.5px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out",
+    "a:Terms of use",
+    "body:AA PartnerE2E Pilot Rehe",
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [],
+   "shot": "b2-owner-inbox-390-light.png"
+  },
+  {
+   "label": "owner-calendar-390-light",
+   "who": "RO",
+   "url": "/calendar",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1366,
+    "idle": 4656
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Calendar"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Calendar",
+    "H2:Subscribe in your calendar",
+    "H2:Team calendar links"
+   ],
+   "height_px": 925,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "11": 3
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 4,
+    "12px": 1,
+    "12.5px": 12,
+    "13px": 39,
+    "13.5px": 1,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 13,
+   "targets_sample": [
+    "a:Previous month:101x20",
+    "a:Next month:73x20",
+    "a:My trips:49x20",
+    "a:Whole agency:95x20",
+    "a:Departure:67x18",
+    "a:Return:42x18",
+    "a:Payment due:86x18",
+    "a:Invoice due:76x18",
+    "a:Signatures due:99x18",
+    "a:Task:29x18",
+    "a:Call:25x18",
+    "a:AA departure:86x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Create link"
+   ],
+   "uppercase_text_nodes": 6,
+   "first_tab_stops": [
+    "button:Menu",
+    "button:Notifications",
+    "button:Theme: system",
+    "button:Sign out",
+    "a:Previous month",
+    "a:Next month",
+    "a:My trips",
+    "a:Whole agency",
+    "a:Departure",
+    "a:Return"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [],
+   "shot": "b2-owner-calendar-390-light.png"
+  },
+  {
+   "label": "owner-calendar-1440-dark",
+   "who": "RO",
+   "url": "/calendar",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 99703,
+    "idle": 101999
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Calendar"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Calendar",
+    "H2:Subscribe in your calendar",
+    "H2:Team calendar links"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 5
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 4,
+    "12px": 1,
+    "12.5px": 12,
+    "13px": 39,
+    "13.5px": 1,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 13,
+   "targets_sample": [
+    "a:Previous month:101x20",
+    "a:Next month:73x20",
+    "a:My trips:49x20",
+    "a:Whole agency:95x20",
+    "a:Departure:67x18",
+    "a:Return:42x18",
+    "a:Payment due:86x18",
+    "a:Invoice due:76x18",
+    "a:Signatures due:99x18",
+    "a:Task:29x18",
+    "a:Call:25x18",
+    "a:AA departure:86x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 6,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-calendar-1440-dark.png"
+  },
+  {
+   "label": "owner-tasks-1440-dark",
+   "who": "RO",
+   "url": "/tasks",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1115,
+    "idle": 5260
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tasks"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tasks",
+    "H2:Overdue (3)"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 13
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 12,
+    "12px": 2,
+    "12.5px": 11,
+    "13px": 30,
+    "13.5px": 4,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 4,
+   "targets_sample": [
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Tropical Jewels: Bohol, Dumagu:367x18",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 5,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-owner-tasks-1440-dark.png"
+  },
+  {
+   "label": "agent-pipeline-1440-light",
+   "who": "RA",
+   "url": "/pipeline",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2471,
+    "idle": 6018
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pipeline"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Pipeline",
+    "H2:Inquiry",
+    "H2:Qualifying",
+    "H2:Proposal",
+    "H2:Booked",
+    "H2:Pre-departure",
+    "H2:Travelling"
+   ],
+   "height_px": 1244,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 50,
+    "11.5": 11
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 49,
+    "11.5px": 7,
+    "12px": 16,
+    "12.5px": 18,
+    "13px": 46,
+    "13.5px": 8,
+    "14px": 3,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 5,
+   "targets_sample": [
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Closed 0 · Completed 0 · Lost :1130x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 7,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 27,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-agent-pipeline-1440-light.png"
+  },
+  {
+   "label": "agent-trip-1440-light",
+   "who": "RA",
+   "url": "/pipeline/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1651,
+    "idle": 5482
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tropical Jewels: Bohol, Dumaguete and Siquijor — 6 Days"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tropical Jewels: Bohol, Dumaguete and Si",
+    "H2:Traveller info",
+    "H2:Trip",
+    "H2:Travellers",
+    "H2:Tasks",
+    "H2:Notes",
+    "H2:Inquiry answers",
+    "H2:Documents",
+    "H2:Activity",
+    "H2:AI draft",
+    "H2:Tags",
+    "H2:Automations",
+    "H2:Proposal",
+    "H3:Day-by-day proposal (builder)",
+    "H2:Invoices",
+    "H2:Money",
+    "H3:Group departure",
+    "H3:Supplier bills",
+    "H2:AA ground operations",
+    "H2:Travel",
+    "H3:Passports",
+    "H3:Rooming list",
+    "H3:Vouchers",
+    "H3:Visas",
+    "H3:PDF documents",
+    "H2:Signed documents",
+    "H3:Booking terms",
+    "H2:Bookings",
+    "H2:Messages",
+    "H2:WhatsApp and SMS"
+   ],
+   "height_px": 5156,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 68,
+    "11.5": 10
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 67,
+    "11.5px": 5,
+    "12px": 14,
+    "12.5px": 39,
+    "13px": 115,
+    "13.5px": 17,
+    "16px": 5,
+    "18px": 1,
+    "20px": 4,
+    "24px": 1
+   },
+   "targets_under_24px": 7,
+   "targets_sample": [
+    "a:← Back to the board:1080x20",
+    "a:Tour page ↗:82x20",
+    "a:Rehearsal Traveller:130x19",
+    "input::13x13",
+    "a:Open builder:86x20",
+    "a:Send as text (e-mail / WhatsAp:218x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 2,
+   "native_file_inputs": 1,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Move to Qualifying",
+    "Move to Booked",
+    "Save rooming list",
+    "Send"
+   ],
+   "uppercase_text_nodes": 31,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 6,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-open\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-agent-trip-1440-light.png"
+  },
+  {
+   "label": "agent-proposal-1440-light",
+   "who": "RA",
+   "url": "/pipeline/:id/proposal/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2361,
+    "idle": 8649
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "mains": 1,
+   "headings": [
+    "H2:Map",
+    "H2:Days",
+    "H2:Settings",
+    "H2:Included and not included",
+    "H3:Included",
+    "H3:Not included"
+   ],
+   "height_px": 1595,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 11
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 10,
+    "12px": 7,
+    "12.5px": 22,
+    "13px": 56,
+    "13.5px": 2,
+    "14px": 1,
+    "15px": 2,
+    "16px": 5,
+    "18px": 1
+   },
+   "targets_under_24px": 6,
+   "targets_sample": [
+    "a:← Back to the trip:108x18",
+    "a:Send as text (e-mail / WhatsAp:215x18",
+    "input::13x13",
+    "input:Default option:13x13",
+    "button:▸ Advanced:82x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 7,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 6,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"builder-header\"] > div > a:nth-child(1)",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-agent-proposal-1440-light.png"
+  },
+  {
+   "label": "agent-calendar-1440-light",
+   "who": "RA",
+   "url": "/calendar",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2918,
+    "idle": 7113
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Calendar"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Calendar",
+    "H3:3 Dec 2026",
+    "H3:4 Dec 2026",
+    "H3:9 Dec 2026",
+    "H2:Subscribe in your calendar"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 4,
+    "11": 7
+   },
+   "font_sizes": {
+    "10px": 4,
+    "11px": 6,
+    "12px": 1,
+    "12.5px": 12,
+    "13px": 42,
+    "13.5px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 16,
+   "targets_sample": [
+    "a:Previous month:101x20",
+    "a:Next month:73x20",
+    "a:My trips:49x20",
+    "a:Whole agency:95x20",
+    "a:Departure:67x18",
+    "a:Return:42x18",
+    "a:Payment due:86x18",
+    "a:Invoice due:76x18",
+    "a:Signatures due:99x18",
+    "a:Task:29x18",
+    "a:Call:25x18",
+    "a:AA departure:86x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Create link"
+   ],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": null
+  },
+  {
+   "label": "assistant-pipeline-1440-light",
+   "who": "B",
+   "url": "/pipeline",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2387,
+    "idle": 6557
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pipeline"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Pipeline",
+    "H2:Inquiry",
+    "H2:Qualifying",
+    "H2:Proposal",
+    "H2:Booked",
+    "H2:Pre-departure",
+    "H2:Travelling"
+   ],
+   "height_px": 7956,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 366,
+    "11.5": 38
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 365,
+    "11.5px": 20,
+    "12px": 116,
+    "12.5px": 84,
+    "13px": 92,
+    "13.5px": 73,
+    "14px": 4,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 6,
+   "targets_sample": [
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Move trips in this column:22x14",
+    "summary:Closed 138 · Completed 12 · Lo:1130x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 72,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 132,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-pipeline-1440-light.png"
+  },
+  {
+   "label": "assistant-trip-1440-light",
+   "who": "B",
+   "url": "/pipeline/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1925,
+    "idle": 6500
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Nepal, 4 đêm"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Nepal, 4 đêm",
+    "H2:Traveller info",
+    "H2:Trip",
+    "H2:Travellers",
+    "H2:Tasks",
+    "H2:Notes",
+    "H2:Inquiry answers",
+    "H2:Documents",
+    "H2:Activity",
+    "H2:AI draft",
+    "H2:Tags",
+    "H2:Automations",
+    "H2:Proposal",
+    "H3:Day-by-day proposal (builder)",
+    "H3:Payment schedule",
+    "H3:Travellers: Stage 3 and waiver (0 %)",
+    "H2:Invoices",
+    "H2:AA ground operations",
+    "H2:Travel",
+    "H3:Passports",
+    "H3:Rooming list",
+    "H3:Vouchers",
+    "H3:Visas",
+    "H3:PDF documents",
+    "H2:Signed documents",
+    "H3:Booking terms",
+    "H2:Bookings",
+    "H2:Messages",
+    "H2:WhatsApp and SMS"
+   ],
+   "height_px": 4912,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 75,
+    "11.5": 9
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 74,
+    "11.5px": 8,
+    "12px": 9,
+    "12.5px": 53,
+    "13px": 112,
+    "13.5px": 17,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 7,
+   "targets_sample": [
+    "a:← Back to the board:1080x20",
+    "summary:Answers so far:317x18",
+    "a:E2E mx4ahsj8 Client:134x19",
+    "input::13x13",
+    "a:Open builder:86x20",
+    "a:Send as text (e-mail / WhatsAp:218x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 2,
+   "native_file_inputs": 1,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Reopen",
+    "Save rooming list",
+    "Confirm",
+    "Send"
+   ],
+   "uppercase_text_nodes": 33,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 6,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-open\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-trip-1440-light.png"
+  },
+  {
+   "label": "assistant-proposal-1440-light",
+   "who": "B",
+   "url": "/pipeline/:id/proposal/:id",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 3662,
+    "idle": 12466
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "mains": 1,
+   "headings": [
+    "H2:Map",
+    "H2:Days",
+    "H2:Settings",
+    "H2:Included and not included",
+    "H3:Included",
+    "H3:Not included"
+   ],
+   "height_px": 1699,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 11
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 10,
+    "12px": 8,
+    "12.5px": 25,
+    "13px": 58,
+    "13.5px": 2,
+    "14px": 1,
+    "15px": 2,
+    "16px": 5,
+    "18px": 1
+   },
+   "targets_under_24px": 8,
+   "targets_sample": [
+    "a:← Back to the trip:108x18",
+    "a:Send as text (e-mail / WhatsAp:215x18",
+    "input::13x13",
+    "input::13x13",
+    "input:Default option:13x13",
+    "input:Default option:13x13",
+    "button:▸ Advanced:82x20",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 7,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 6,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"builder-header\"] > div > a:nth-child(1)",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[data-testid=\"builder-send-text\"]",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-proposal-1440-light.png"
+  },
+  {
+   "label": "assistant-proposal-text-1440-light",
+   "who": "B",
+   "url": "/pipeline/:id/proposal/:id/text",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2056,
+    "idle": 8795
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "mains": 1,
+   "headings": [
+    "H2:What the client receives"
+   ],
+   "height_px": 976,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 5
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 4,
+    "12px": 4,
+    "12.5px": 8,
+    "13px": 32,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1
+   },
+   "targets_under_24px": 4,
+   "targets_sample": [
+    "a:← Back to the trip:108x18",
+    "input:text-format:13x13",
+    "input:text-format:13x13",
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"text-proposal-header\"] > div:nth-child(1) > a",
+       "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-proposal-text-1440-light.png"
+  },
+  {
+   "label": "assistant-tasks-1440-light",
+   "who": "B",
+   "url": "/tasks",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 1621,
+    "idle": 10913
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tasks"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Tasks"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 4
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 3,
+    "12px": 1,
+    "12.5px": 5,
+    "13px": 24,
+    "13.5px": 1,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "New task"
+   ],
+   "uppercase_text_nodes": 3,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-tasks-1440-light.png"
+  },
+  {
+   "label": "assistant-inbox-1440-light",
+   "who": "B",
+   "url": "/inbox",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 939,
+    "idle": 4585
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Inbox"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Inbox"
+   ],
+   "height_px": 1051,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 9
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 8,
+    "12px": 1,
+    "12.5px": 4,
+    "13px": 56,
+    "13.5px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "a:Terms of use:78x17"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [],
+   "uppercase_text_nodes": 3,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-inbox-1440-light.png"
+  },
+  {
+   "label": "assistant-calendar-1440-light",
+   "who": "B",
+   "url": "/calendar",
+   "status": 200,
+   "timing_ms": {
+    "dcl": 2211,
+    "idle": 9930
+   },
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Calendar"
+   ],
+   "mains": 1,
+   "headings": [
+    "H1:Calendar",
+    "H2:Subscribe in your calendar"
+   ],
+   "height_px": 900,
+   "overflow_x_px": 0,
+   "text_under_12px": {
+    "10": 3,
+    "11": 5
+   },
+   "font_sizes": {
+    "10px": 3,
+    "11px": 4,
+    "12px": 1,
+    "12.5px": 12,
+    "13px": 32,
+    "13.5px": 1,
+    "15px": 1,
+    "16px": 5,
+    "18px": 1,
+    "24px": 1
+   },
+   "targets_under_24px": 13,
+   "targets_sample": [
+    "a:Previous month:101x20",
+    "a:Next month:73x20",
+    "a:My trips:49x20",
+    "a:Whole agency:95x20",
+    "a:Departure:67x18",
+    "a:Return:42x18",
+    "a:Payment due:86x18",
+    "a:Invoice due:76x18",
+    "a:Signatures due:99x18",
+    "a:Task:29x18",
+    "a:Call:25x18",
+    "a:AA departure:86x18"
+   ],
+   "native_date_inputs": 0,
+   "native_file_inputs": 0,
+   "draggable": 0,
+   "solid_primary_buttons": [
+    "Create link"
+   ],
+   "uppercase_text_nodes": 4,
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "a:Pipeline",
+    "a:Clients",
+    "a:Inbox",
+    "a:Tasks",
+    "a:Travelling now",
+    "a:Calendar",
+    "a:Departures",
+    "button:Money"
+   ],
+   "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "nodes": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "why": "Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "why": "Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "shot": "b2-assistant-calendar-1440-light.png"
+  }
+ ]
+}

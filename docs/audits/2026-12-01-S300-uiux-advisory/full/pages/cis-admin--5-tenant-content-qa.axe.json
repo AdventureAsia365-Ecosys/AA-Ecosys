@@ -1,0 +1,1382 @@
+{
+ "run": "S300 full UI/UX audit, cis-admin batch 5 Tenant content QA, 01/12/2026, axe-core 4.11.3 (wcag2a/aa, wcag21a/aa), Dev E2E CIS admin (read only)",
+ "captures": {
+  "compliance-1440-light": {
+   "url": "/admin/tenant-qa/compliance",
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance"
+   ],
+   "words": 109,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "compliance-390-light": {
+   "url": "/admin/tenant-qa/compliance",
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance"
+   ],
+   "words": 103,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "a[href$=\"compliance\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "compliance-all-1440-light": {
+   "url": "/admin/tenant-qa/compliance",
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance"
+   ],
+   "words": 250,
+   "overflowX": false,
+   "tableRows": [
+    2
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "compliance-all-390-light": {
+   "url": "/admin/tenant-qa/compliance",
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance"
+   ],
+   "words": 252,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "a[href$=\"compliance\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "compliance-all-tall-1440-light": {
+   "url": "/admin/tenant-qa/compliance",
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance"
+   ],
+   "words": 250,
+   "overflowX": false,
+   "tableRows": [
+    2
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_4_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_5_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_6_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_7_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": ".aa-sidebar-group-title",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "a[href$=\"compliance\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "compliance-drawer-1440-light": {
+   "url": "/admin/tenant-qa/compliance",
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance"
+   ],
+   "words": 312,
+   "overflowX": false,
+   "tableRows": [
+    2
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-1440-dark": {
+   "url": "/admin/tenant-qa/quality",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 2982,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-1440-light": {
+   "url": "/admin/tenant-qa/quality",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 2982,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-390-light": {
+   "url": "/admin/tenant-qa/quality",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 3655,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "a[href$=\"quality\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-drawer-1440-light": {
+   "url": "/admin/tenant-qa/quality?piece=0a3bd58c-9f40-492f-aa08-7bf1c804099e",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 8757,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 4,
+     "detail": [
+      {
+       "target": "div[role=\"dialog\"] > div:nth-child(3) > div:nth-child(2) > div:nth-child(3)",
+       "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+      },
+      {
+       "target": "div:nth-child(2) > pre",
+       "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+      },
+      {
+       "target": "div:nth-child(4) > pre",
+       "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+      },
+      {
+       "target": "div:nth-child(8) > pre",
+       "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+      }
+     ]
+    }
+   ]
+  },
+  "quality-stats-1440-light": {
+   "url": "/admin/tenant-qa/quality?tab=stats",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 797,
+   "overflowX": false,
+   "tableRows": [
+    50,
+    7
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-stats-tall-1440-light": {
+   "url": "/admin/tenant-qa/quality?tab=stats",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 797,
+   "overflowX": false,
+   "tableRows": [
+    50,
+    7
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_4_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_5_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_6_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_7_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": ".aa-sidebar-group-title",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "a[href$=\"quality\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-tall-1440-light": {
+   "url": "/admin/tenant-qa/quality",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 2982,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_4_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_5_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_6_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_7_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": ".aa-sidebar-group-title",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "a[href$=\"quality\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "quality-versions-1440-light": {
+   "url": "/admin/tenant-qa/quality?tab=versions",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 1390,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_4_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_5_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_6_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_7_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": ".aa-sidebar-group-title",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "a[href$=\"quality\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  "review-log-1440-light": {
+   "url": "/admin/tenant-qa/review-log",
+   "title": "AA-CIS",
+   "h1": [
+    "Review log"
+   ],
+   "words": 1642,
+   "overflowX": false,
+   "tableRows": [
+    25,
+    45
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_4_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_5_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_6_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_7_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": ".aa-sidebar-group-title",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "a[href$=\"review-log\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "div > a[href$=\"trace\"]",
+       "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.39:1 with the surrounding text. (Minimum contrast is 3:1, link text: #1f2933, surround"
+      }
+     ]
+    }
+   ]
+  },
+  "review-log-390-light": {
+   "url": "/admin/tenant-qa/review-log",
+   "title": "AA-CIS",
+   "h1": [
+    "Review log"
+   ],
+   "words": 2106,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "a[href$=\"review-log\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      }
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "div > a[href$=\"trace\"]",
+       "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.39:1 with the surrounding text. (Minimum contrast is 3:1, link text: #1f2933, surround"
+      }
+     ]
+    }
+   ]
+  },
+  "review-log-drawer-1440-light": {
+   "url": "/admin/tenant-qa/review-log",
+   "title": "AA-CIS",
+   "h1": [
+    "Review log"
+   ],
+   "words": 1654,
+   "overflowX": false,
+   "tableRows": [
+    25,
+    45
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "detail": [
+      {
+       "target": "div > a[href$=\"trace\"]",
+       "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.39:1 with the surrounding text. (Minimum contrast is 3:1, link text: #1f2933, surround"
+      }
+     ]
+    }
+   ]
+  },
+  "root-1440-light": {
+   "url": "/admin/tenant-qa/quality",
+   "title": "AA-CIS",
+   "h1": [
+    "Content quality"
+   ],
+   "words": 2982,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "slate-1440-light": {
+   "url": "/admin/tenant-qa/slate",
+   "title": "AA-CIS",
+   "h1": [
+    "Slate"
+   ],
+   "words": 259,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "slate-tenant-1440-light": {
+   "url": "/admin/tenant-qa/slate",
+   "title": "AA-CIS",
+   "h1": [
+    "Slate"
+   ],
+   "words": 41212,
+   "overflowX": false,
+   "tableRows": [
+    803
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "trace-1440-dark": {
+   "url": "/admin/tenant-qa/trace",
+   "title": "AA-CIS",
+   "h1": [
+    "Content Trace"
+   ],
+   "words": 1953,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "trace-1440-light": {
+   "url": "/admin/tenant-qa/trace",
+   "title": "AA-CIS",
+   "h1": [
+    "Content Trace"
+   ],
+   "words": 1953,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 12,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  },
+  "trace-390-light": {
+   "url": "/admin/tenant-qa/trace",
+   "title": "AA-CIS",
+   "h1": [
+    "Content Trace"
+   ],
+   "words": 2387,
+   "overflowX": false,
+   "tableRows": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "detail": [
+      {
+       "target": "a[href$=\"trace\"] > span",
+       "ratio": 2.26,
+       "fg": "#db9628",
+       "bg": "#fbf3e3",
+       "px": 12.5
+      },
+      {
+       "target": "div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(32) > div:nth-child(2) > div:nth-child(4) > span:nth-c",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 11.5
+      },
+      {
+       "target": "div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(33) > div:nth-child(2) > div:nth-child(4) > span:nth-c",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 11.5
+      }
+     ]
+    }
+   ]
+  },
+  "trace-drawer-1440-light": {
+   "url": "/admin/tenant-qa/trace",
+   "title": "AA-CIS",
+   "h1": [
+    "Content Trace"
+   ],
+   "words": 3295,
+   "overflowX": false,
+   "tableRows": [
+    50
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 13,
+     "detail": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      },
+      {
+       "target": "button[aria-controls=\"_r_3_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 9.5
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "timings_ms": {
+  "root": {
+   "dcl": 956,
+   "idle": 6570
+  },
+  "quality": {
+   "dcl": 2125,
+   "idle": 6466
+  },
+  "trace": {
+   "dcl": 2260,
+   "idle": 5956
+  },
+  "review-log": {
+   "dcl": 504,
+   "idle": 4952
+  },
+  "slate": {
+   "dcl": 352,
+   "idle": 3045
+  },
+  "compliance": {
+   "dcl": 626,
+   "idle": 7314
+  }
+ },
+ "tab_stops_quality": [
+  "button:Adventure Asia CIS Admin \u2014 go to your st",
+  "button:Home",
+  "button:Tenants",
+  "button:AA Catalogue73",
+  "button:Tenant content QA",
+  "button:Content quality",
+  "button:Content Trace",
+  "button:Review log"
+ ]
+}

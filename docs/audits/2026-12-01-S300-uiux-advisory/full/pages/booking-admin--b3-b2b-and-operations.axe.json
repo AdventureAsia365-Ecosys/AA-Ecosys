@@ -1,0 +1,761 @@
+{
+ "app": "booking-admin",
+ "batch": "B3 B2B and operations",
+ "host": "https://booking.lumiguides.it.com",
+ "source": "AA-Booking origin/main 5d995453",
+ "taken": "2026-12-01",
+ "engine": "axe-core (apps/AA-Booking/frontend/node_modules/axe-core), tags wcag2a/2aa/21a/21aa/22aa/best-practice",
+ "identity": "E2E Booking staff (admin role, API refuses writes)",
+ "captures": {
+  "agency-billing__1440__light": {
+   "url": "/agency-billing",
+   "settle_ms": 4854,
+   "scroll_height_css_px": 2068,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "agency-billing__390__light": {
+   "url": "/agency-billing",
+   "settle_ms": 1914,
+   "scroll_height_css_px": 7381,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "agency-billing-payments__1440__light": {
+   "url": "/agency-billing?tab=payments",
+   "settle_ms": 4209,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "agency-billing-agencies__1440__light": {
+   "url": "/agency-billing?tab=agencies",
+   "settle_ms": 3073,
+   "scroll_height_css_px": 2661,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "agency-billing-settings__1440__light": {
+   "url": "/agency-billing?tab=settings",
+   "settle_ms": 4736,
+   "scroll_height_css_px": 2291,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 4,
+     "sample": "section:nth-child(1) > div > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(5)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "agency-billing-empty__1440__light": {
+   "url": "/agency-billing?q=ZZZZ-NO-MATCH",
+   "settle_ms": 1874,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "invoice-paid__1440__light": {
+   "url": "/agency-billing/invoices/AAT-2026-000003",
+   "settle_ms": 1962,
+   "scroll_height_css_px": 1126,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 2,
+     "sample": "section:nth-child(3) > div > .bk-dt > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(7)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "invoice-paid__390__light": {
+   "url": "/agency-billing/invoices/AAT-2026-000003",
+   "settle_ms": 1712,
+   "scroll_height_css_px": 1771,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "invoice-draft-vnd__1440__light": {
+   "url": "/agency-billing/invoices/5403f22f-615a-424a-b673-e6cd11193163",
+   "settle_ms": 1752,
+   "scroll_height_css_px": 1338,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(7)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "invoice-draft-saas__1440__light": {
+   "url": "/agency-billing/invoices/b108ccb1-57b2-4aaf-af04-63fb317396f9",
+   "settle_ms": 2012,
+   "scroll_height_css_px": 1373,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(7)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "invoice-404__1440__light": {
+   "url": "/agency-billing/invoices/AAT-2099-999999",
+   "settle_ms": 1843,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [
+    "404 GET /api/booking/agency-invoices/AAT-2099-999999"
+   ],
+   "violations": null
+  },
+  "b2b-desk__1440__light": {
+   "url": "/b2b-desk",
+   "settle_ms": 1877,
+   "scroll_height_css_px": 926,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(6)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "b2b-desk__390__light": {
+   "url": "/b2b-desk",
+   "settle_ms": 1854,
+   "scroll_height_css_px": 2699,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"B2B desk\"] > span"
+    }
+   ]
+  },
+  "b2b-desk-departures__1440__light": {
+   "url": "/b2b-desk?tab=departures",
+   "settle_ms": 1859,
+   "scroll_height_css_px": 1030,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(6)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "b2b-desk-agency-bookings__1440__light": {
+   "url": "/b2b-desk?tab=agency-bookings",
+   "settle_ms": 2722,
+   "scroll_height_css_px": 1329,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "sample": "th:nth-child(5)"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "manifest__1440__light": {
+   "url": "/b2b-desk/manifest/af6ca5eb-64b0-4fb4-930a-2fafbe63dc2b",
+   "settle_ms": 2495,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_539fdb_\"]"
+    }
+   ]
+  },
+  "manifest__390__light": {
+   "url": "/b2b-desk/manifest/af6ca5eb-64b0-4fb4-930a-2fafbe63dc2b",
+   "settle_ms": 3995,
+   "scroll_height_css_px": 1326,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"B2B desk\"] > span"
+    }
+   ]
+  },
+  "manifest-404__1440__light": {
+   "url": "/b2b-desk/manifest/00000000-0000-0000-0000-000000000000",
+   "settle_ms": 3476,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [
+    "404 GET /api/booking/b2b-desk/departures/00000000-0000-0000-0000-000000000000/manifest"
+   ],
+   "violations": null
+  },
+  "departures__1440__light": {
+   "url": "/departures",
+   "settle_ms": 1913,
+   "scroll_height_css_px": 974,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "departures__1440__dark": {
+   "url": "/departures",
+   "settle_ms": 1907,
+   "scroll_height_css_px": 974,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "departures__390__light": {
+   "url": "/departures",
+   "settle_ms": 3164,
+   "scroll_height_css_px": 1226,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "departures-nov__1440__light": {
+   "url": "/departures?month=2026-11",
+   "settle_ms": 2478,
+   "scroll_height_css_px": 1074,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "departures-table__1440__light": {
+   "url": "/departures?month=2026-11&view=table",
+   "settle_ms": 2865,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "departures-drawer__1440__light": {
+   "url": "/departures?departure=af6ca5eb-64b0-4fb4-930a-2fafbe63dc2b",
+   "settle_ms": 2645,
+   "scroll_height_css_px": 1212,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "trip-checks__1440__light": {
+   "url": "/trip-checks",
+   "settle_ms": 2571,
+   "scroll_height_css_px": 3142,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "trip-checks__390__light": {
+   "url": "/trip-checks",
+   "settle_ms": 2631,
+   "scroll_height_css_px": 8455,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "trip-checks-empty__1440__light": {
+   "url": "/trip-checks?q=ZZZZ-NO-MATCH",
+   "settle_ms": 1759,
+   "scroll_height_css_px": 912,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "trip-checks-drawer__1440__light": {
+   "url": "/trip-checks",
+   "settle_ms": 5021,
+   "scroll_height_css_px": 3142,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "finance__1440__light": {
+   "url": "/finance",
+   "settle_ms": 2616,
+   "scroll_height_css_px": 1556,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "finance__390__light": {
+   "url": "/finance",
+   "settle_ms": 2013,
+   "scroll_height_css_px": 5151,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "finance-profit-departures__1440__light": {
+   "url": "/finance?tab=profit&view=departures",
+   "settle_ms": 1792,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "finance-departures__1440__light": {
+   "url": "/finance?tab=departures",
+   "settle_ms": 1997,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "finance-orders__1440__light": {
+   "url": "/finance?tab=orders",
+   "settle_ms": 1818,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "billing__1440__light": {
+   "url": "/billing",
+   "settle_ms": 2073,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "billing__390__light": {
+   "url": "/billing",
+   "settle_ms": 1782,
+   "scroll_height_css_px": 1933,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "billing-drawer__1440__light": {
+   "url": "/billing?bill=BIL-000004",
+   "settle_ms": 4603,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": "section:nth-child(5) > h3"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  },
+  "billing-empty__1440__light": {
+   "url": "/billing?q=ZZZZ-NO-MATCH",
+   "settle_ms": 3620,
+   "scroll_height_css_px": 900,
+   "overflow_x": false,
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": "button[aria-controls=\"_R_339fdb_\"] > span"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": "button[aria-controls=\"_R_939fdb_\"]"
+    }
+   ]
+  }
+ }
+}

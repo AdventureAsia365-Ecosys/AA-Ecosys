@@ -1,0 +1,838 @@
+{
+ "axe": "4.14.0",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa"
+ ],
+ "taken": "2026-12-01 09:05-09:20 UTC+7",
+ "identity": "Dev E2E CIS admin (admin, read_only true)",
+ "redirects": {
+  "root_anon": [
+   {
+    "url": "/",
+    "status": 307,
+    "location": "/admin/upload"
+   },
+   {
+    "url": "/admin/upload",
+    "status": 307,
+    "location": "/login"
+   },
+   {
+    "url": "/login",
+    "status": 200,
+    "location": null
+   }
+  ],
+  "admin_anon": [
+   {
+    "url": "/admin",
+    "status": 307,
+    "location": "/login"
+   },
+   {
+    "url": "/login",
+    "status": 200,
+    "location": null
+   }
+  ],
+  "after_signin_landed": "/admin/my-work",
+  "root_signed": [
+   {
+    "url": "/",
+    "status": 307,
+    "location": "/admin/upload"
+   },
+   {
+    "url": "/admin/upload",
+    "status": 200,
+    "location": null
+   }
+  ],
+  "admin_signed": [
+   {
+    "url": "/admin",
+    "status": 307,
+    "location": "/admin/my-work"
+   },
+   {
+    "url": "/admin/my-work",
+    "status": 200,
+    "location": null
+   }
+  ],
+  "dashboard_signed": [
+   {
+    "url": "/admin/dashboard",
+    "status": 307,
+    "location": "/admin/my-work"
+   },
+   {
+    "url": "/admin/my-work",
+    "status": 200,
+    "location": null
+   }
+  ]
+ },
+ "captures": {
+  "login-1440-light": {
+   "route": "/login",
+   "landed": "/login",
+   "title": "AA-CIS",
+   "h1": [],
+   "words": 23,
+   "overflowX": false,
+   "textNodesUnder12px": 2,
+   "distinctFontSizes": 3,
+   "dclMs": 977,
+   "settledMs": 3951,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "examples": [
+      "div[data-testid=\"login-page\"] > div > div:nth-child(1) > div > div:nth-child(2)",
+      "a",
+      "div:nth-child(3)"
+     ]
+    }
+   ]
+  },
+  "login-error-1440-light": {
+   "route": "/login?error=session_expired",
+   "landed": "/login?error=session_expired",
+   "title": "AA-CIS",
+   "h1": [],
+   "words": 31,
+   "overflowX": false,
+   "textNodesUnder12px": 2,
+   "distinctFontSizes": 4,
+   "dclMs": 3529,
+   "settledMs": 7957,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "examples": [
+      "div[data-testid=\"login-page\"] > div > div:nth-child(1) > div > div:nth-child(2)",
+      "a",
+      "div:nth-child(3)"
+     ]
+    }
+   ]
+  },
+  "login-390-light": {
+   "route": "/login",
+   "landed": "/login",
+   "title": "AA-CIS",
+   "h1": [],
+   "words": 23,
+   "overflowX": false,
+   "textNodesUnder12px": 2,
+   "distinctFontSizes": 3,
+   "dclMs": 961,
+   "settledMs": 5475,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "examples": [
+      "div[data-testid=\"login-page\"] > div > div:nth-child(1) > div > div:nth-child(2)",
+      "a",
+      "div:nth-child(3)"
+     ]
+    }
+   ]
+  },
+  "root-1440-light": {
+   "route": "/",
+   "landed": "/admin/upload",
+   "title": "AA-CIS",
+   "h1": [
+    "Upload (S0)"
+   ],
+   "words": 395,
+   "overflowX": false,
+   "textNodesUnder12px": 51,
+   "distinctFontSizes": 6,
+   "dclMs": 1410,
+   "settledMs": 4092,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 21,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 7,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      "button[title=\"Review Queue\"]",
+      ".aa-topbar-search"
+     ]
+    },
+    {
+     "rule": "label",
+     "impact": "critical",
+     "nodes": 1,
+     "examples": [
+      "input[type=\"number\"]"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "examples": [
+      "section:nth-child(3) > div > div:nth-child(2) > select:nth-child(1)",
+      "select:nth-child(2)",
+      "section:nth-child(4) > div > div:nth-child(2) > select"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_2_\"]"
+     ]
+    }
+   ]
+  },
+  "my-work-1440-light": {
+   "route": "/admin/my-work",
+   "landed": "/admin/my-work",
+   "title": "AA-CIS",
+   "h1": [
+    "My work"
+   ],
+   "words": 160,
+   "overflowX": false,
+   "textNodesUnder12px": 2,
+   "distinctFontSizes": 7,
+   "dclMs": 313,
+   "settledMs": 3886,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ],
+   "fullPass": {
+    "mainScrollHeight": 1306,
+    "focusablesInMain": 9,
+    "pageLevelViolations": [
+     {
+      "rule": "color-contrast",
+      "nodes": []
+     },
+     {
+      "rule": "label-content-name-mismatch",
+      "nodes": [
+       "button[title=\"Notifications\"]",
+       "button[aria-label=\"Account menu\"]"
+      ]
+     },
+     {
+      "rule": "target-size",
+      "nodes": []
+     }
+    ]
+   }
+  },
+  "overview-1440-light": {
+   "route": "/admin/overview",
+   "landed": "/admin/overview",
+   "title": "AA-CIS",
+   "h1": [
+    "Ecosystem status"
+   ],
+   "words": 4665,
+   "overflowX": false,
+   "textNodesUnder12px": 564,
+   "distinctFontSizes": 14,
+   "dclMs": 741,
+   "settledMs": 6440,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 5,
+     "examples": [
+      "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"]",
+      "div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+      "div[data-testid=\"status-res-free_storage\"] > div[aria-hidden=\"true\"]"
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ],
+   "fullPass": {
+    "mainScrollHeight": 15952,
+    "focusablesInMain": 168,
+    "pageLevelViolations": [
+     {
+      "rule": "aria-hidden-focus",
+      "nodes": [
+       "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"]",
+       "div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+       "div[data-testid=\"status-res-free_storage\"] > div[aria-hidden=\"true\"]",
+       "div[data-testid=\"status-res-role\"] > div[aria-hidden=\"true\"]",
+       "div[data-testid=\"status-res-xid\"] > div[aria-hidden=\"true\"]"
+      ]
+     },
+     {
+      "rule": "color-contrast",
+      "nodes": []
+     },
+     {
+      "rule": "label-content-name-mismatch",
+      "nodes": [
+       "button[title=\"Notifications\"]",
+       "button[aria-label=\"Account menu\"]"
+      ]
+     },
+     {
+      "rule": "target-size",
+      "nodes": []
+     }
+    ]
+   }
+  },
+  "platform-apps-1440-light": {
+   "route": "/admin/platform/apps",
+   "landed": "/admin/platform/apps",
+   "title": "AA-CIS",
+   "h1": [
+    "Apps"
+   ],
+   "words": 509,
+   "overflowX": false,
+   "textNodesUnder12px": 25,
+   "distinctFontSizes": 8,
+   "dclMs": 2292,
+   "settledMs": 7133,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ],
+   "fullPass": {
+    "mainScrollHeight": 1979,
+    "focusablesInMain": 22,
+    "pageLevelViolations": [
+     {
+      "rule": "color-contrast",
+      "nodes": []
+     },
+     {
+      "rule": "label-content-name-mismatch",
+      "nodes": [
+       "button[title=\"Notifications\"]",
+       "button[aria-label=\"Account menu\"]"
+      ]
+     },
+     {
+      "rule": "target-size",
+      "nodes": []
+     }
+    ]
+   }
+  },
+  "reports-1440-light": {
+   "route": "/admin/reports",
+   "landed": "/admin/reports",
+   "title": "AA-CIS",
+   "h1": [
+    "Reports"
+   ],
+   "words": 659,
+   "overflowX": false,
+   "textNodesUnder12px": 120,
+   "distinctFontSizes": 7,
+   "dclMs": 301,
+   "settledMs": 4256,
+   "consoleErrors": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ],
+   "fullPass": {
+    "mainScrollHeight": 2766,
+    "focusablesInMain": 33,
+    "pageLevelViolations": [
+     {
+      "rule": "color-contrast",
+      "nodes": []
+     },
+     {
+      "rule": "label-content-name-mismatch",
+      "nodes": [
+       "button[title=\"Notifications\"]",
+       "button[aria-label=\"Account menu\"]"
+      ]
+     },
+     {
+      "rule": "target-size",
+      "nodes": []
+     }
+    ],
+    "cols": [
+     "REPORT",
+     "FAMILY",
+     "PRIORITY",
+     "SCHEDULE",
+     "AUTOMATION",
+     "STATE TODAY",
+     "LAST RUN",
+     "DUE"
+    ]
+   }
+  },
+  "data-coverage-1440-light": {
+   "route": "/admin/data-coverage",
+   "landed": "/admin/data-coverage",
+   "title": "AA-CIS",
+   "h1": [
+    "Data coverage"
+   ],
+   "words": 3099,
+   "overflowX": false,
+   "textNodesUnder12px": 272,
+   "distinctFontSizes": 6,
+   "dclMs": 526,
+   "settledMs": 9323,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ],
+   "fullPass": {
+    "mainScrollHeight": 12630,
+    "focusablesInMain": 324,
+    "pageLevelViolations": [
+     {
+      "rule": "color-contrast",
+      "nodes": []
+     },
+     {
+      "rule": "label-content-name-mismatch",
+      "nodes": [
+       "button[title=\"Notifications\"]",
+       "button[aria-label=\"Account menu\"]"
+      ]
+     },
+     {
+      "rule": "target-size",
+      "nodes": []
+     }
+    ],
+    "drill": [
+     "rgb(219, 150, 40)",
+     "rgb(219, 150, 40)"
+    ],
+    "drillCount": 145,
+    "badges": {
+     "INFO": 81,
+     "GAP": 18,
+     "OK": 39,
+     "BACKLOG": 16,
+     "N/A": 1
+    }
+   }
+  },
+  "my-work-390-light": {
+   "route": "/admin/my-work",
+   "landed": "/admin/my-work",
+   "title": "AA-CIS",
+   "h1": [
+    "My work"
+   ],
+   "words": 160,
+   "overflowX": false,
+   "textNodesUnder12px": 2,
+   "distinctFontSizes": 7,
+   "dclMs": 2016,
+   "settledMs": 5699,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"My work\"] > span:nth-child(2)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 4,
+     "examples": [
+      "button[title=\"English\"]",
+      "button[lang=\"vi\"]",
+      "button[title=\"Notifications\"]"
+     ]
+    }
+   ]
+  },
+  "overview-390-light": {
+   "route": "/admin/overview",
+   "landed": "/admin/overview",
+   "title": "AA-CIS",
+   "h1": [
+    "Ecosystem status"
+   ],
+   "words": 5370,
+   "overflowX": false,
+   "textNodesUnder12px": 1327,
+   "distinctFontSizes": 14,
+   "dclMs": 455,
+   "settledMs": 6868,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 5,
+     "examples": [
+      "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"]",
+      "div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+      "div[data-testid=\"status-res-free_storage\"] > div[aria-hidden=\"true\"]"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 4,
+     "examples": [
+      "button[title=\"English\"]",
+      "button[lang=\"vi\"]",
+      "button[title=\"Notifications\"]"
+     ]
+    }
+   ]
+  },
+  "platform-apps-390-light": {
+   "route": "/admin/platform/apps",
+   "landed": "/admin/platform/apps",
+   "title": "AA-CIS",
+   "h1": [
+    "Apps"
+   ],
+   "words": 498,
+   "overflowX": false,
+   "textNodesUnder12px": 30,
+   "distinctFontSizes": 8,
+   "dclMs": 2947,
+   "settledMs": 6199,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 4,
+     "examples": [
+      "button[title=\"English\"]",
+      "button[lang=\"vi\"]",
+      "button[title=\"Notifications\"]"
+     ]
+    }
+   ],
+   "mainScrollHeight": 3159
+  },
+  "reports-390-light": {
+   "route": "/admin/reports",
+   "landed": "/admin/reports",
+   "title": "AA-CIS",
+   "h1": [
+    "Reports"
+   ],
+   "words": 874,
+   "overflowX": false,
+   "textNodesUnder12px": 287,
+   "distinctFontSizes": 8,
+   "dclMs": 288,
+   "settledMs": 2584,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 4,
+     "examples": [
+      "button[title=\"English\"]",
+      "button[lang=\"vi\"]",
+      "button[title=\"Notifications\"]"
+     ]
+    }
+   ],
+   "mainScrollHeight": 8385
+  },
+  "data-coverage-390-light": {
+   "route": "/admin/data-coverage",
+   "landed": "/admin/data-coverage",
+   "title": "AA-CIS",
+   "h1": [
+    "Data coverage"
+   ],
+   "words": 4209,
+   "overflowX": false,
+   "textNodesUnder12px": 1194,
+   "distinctFontSizes": 7,
+   "dclMs": 347,
+   "settledMs": 3979,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 4,
+     "examples": [
+      "button[title=\"English\"]",
+      "button[lang=\"vi\"]",
+      "button[title=\"Notifications\"]"
+     ]
+    }
+   ],
+   "mainScrollHeight": 44950
+  },
+  "platform-apps-1440-dark": {
+   "route": "/admin/platform/apps",
+   "landed": "/admin/platform/apps",
+   "title": "AA-CIS",
+   "h1": [
+    "Apps"
+   ],
+   "words": 493,
+   "overflowX": false,
+   "textNodesUnder12px": 25,
+   "distinctFontSizes": 8,
+   "dclMs": 1085,
+   "settledMs": 7932,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ]
+  },
+  "data-coverage-1440-dark": {
+   "route": "/admin/data-coverage",
+   "landed": "/admin/data-coverage",
+   "title": "AA-CIS",
+   "h1": [
+    "Data coverage"
+   ],
+   "words": 3102,
+   "overflowX": false,
+   "textNodesUnder12px": 272,
+   "distinctFontSizes": 6,
+   "dclMs": 260,
+   "settledMs": 5525,
+   "consoleErrors": 1,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+     ]
+    },
+    {
+     "rule": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 6,
+     "examples": [
+      "button[data-testid=\"sidebar-logo\"]",
+      ".aa-topbar-search",
+      "button[title=\"English\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      "button[aria-controls=\"_r_0_\"]"
+     ]
+    }
+   ]
+  }
+ }
+}

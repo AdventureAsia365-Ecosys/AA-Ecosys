@@ -1,0 +1,1316 @@
+{
+ "meta": {
+  "host": "https://portal.lumiguides.it.com",
+  "taken": "2026-12-01 ~13:00-13:30 UTC+7",
+  "axe": "axe-core 4.11 (CIS frontend node_modules), tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+  "identities": "A owner + B assistant of the synthetic agency 'Lu hanh Sen Vang'; RA agent of 'E2E Pilot Rehearsal Travel'",
+  "writes": "none: every non-GET aborted except POST /clients/search (a read); the relation search is a GET",
+  "note": "captures with failed=[429 ...] are rate-limited loads from a first pass and were retaken; their axe is not used",
+  "revealFocus": {
+   "afterEnter": "BODY AA Partner\nLữ hành Sen Vàng\nOwner · Test agency\nHome\nCRM\nPipeline\nClients\nI",
+   "identityButtons": [
+    "Show",
+    "Cancel",
+    "Edit"
+   ]
+  },
+  "departureCls": {
+   "cls": 0.2187023020552019,
+   "tRosterMs": 2519
+  }
+ },
+ "captures": {
+  "clients@1440-light": {
+   "route": "/clients",
+   "variant": "1440-light",
+   "tDcl": 3252,
+   "tIdle": 7457,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Clients"
+   ],
+   "words": 698,
+   "docH": 3079,
+   "hOverflow": false,
+   "small": 3,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 51,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "clients-new@1440-light": {
+   "route": "/clients",
+   "variant": "1440-light",
+   "tDcl": 1032,
+   "tIdle": 5174,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Clients"
+   ],
+   "words": 698,
+   "docH": 3110,
+   "hOverflow": false,
+   "small": 4,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 51,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "clients-page2@1440-light": {
+   "route": "/clients?page=2",
+   "variant": "1440-light",
+   "tDcl": 5536,
+   "tIdle": 11312,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Clients"
+   ],
+   "words": 698,
+   "docH": 3079,
+   "hOverflow": false,
+   "small": 3,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 51,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "client@1440-light": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "1440-light",
+   "tDcl": 2216,
+   "tIdle": 6321,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 261,
+   "docH": 1764,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "client-reveal-step@1440-light": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "1440-light",
+   "tDcl": 1692,
+   "tIdle": 4681,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 286,
+   "docH": 1764,
+   "hOverflow": false,
+   "small": 21,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "client-edit@1440-light": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "1440-light",
+   "tDcl": 708,
+   "tIdle": 4860,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 243,
+   "docH": 1764,
+   "hOverflow": false,
+   "small": 19,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "duplicates@1440-light": {
+   "route": "/clients/duplicates",
+   "variant": "1440-light",
+   "tDcl": 1936,
+   "tIdle": 11975,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Duplicate clients"
+   ],
+   "words": 107,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 6,
+   "upper": 2,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 6,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "duplicates-confirm@1440-light": {
+   "route": "/clients/duplicates",
+   "variant": "1440-light",
+   "tDcl": 2629,
+   "tIdle": 10247,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Duplicate clients"
+   ],
+   "words": 155,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 6,
+   "upper": 3,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 7,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "travelling@1440-light": {
+   "route": "/travelling",
+   "variant": "1440-light",
+   "tDcl": 2515,
+   "tIdle": 8742,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travelling now"
+   ],
+   "words": 280,
+   "docH": 1205,
+   "hOverflow": false,
+   "small": 31,
+   "upper": 31,
+   "tables": 2,
+   "rows": 13,
+   "smallTargetCount": 42,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "travelling-reach@1440-light": {
+   "route": "/travelling",
+   "variant": "1440-light",
+   "tDcl": 4496,
+   "tIdle": 10261,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travelling now"
+   ],
+   "words": 407,
+   "docH": 1747,
+   "hOverflow": false,
+   "small": 31,
+   "upper": 31,
+   "tables": 2,
+   "rows": 13,
+   "smallTargetCount": 42,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "travelling-1@1440-light": {
+   "route": "/travelling?days=1",
+   "variant": "1440-light",
+   "tDcl": 1499,
+   "tIdle": 4916,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travelling now"
+   ],
+   "words": 244,
+   "docH": 1117,
+   "hOverflow": false,
+   "small": 29,
+   "upper": 29,
+   "tables": 2,
+   "rows": 12,
+   "smallTargetCount": 40,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "departures@1440-light": {
+   "route": "/departures",
+   "variant": "1440-light",
+   "tDcl": 2372,
+   "tIdle": 7442,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departures"
+   ],
+   "words": 72,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 5,
+   "upper": 5,
+   "tables": 1,
+   "rows": 2,
+   "smallTargetCount": 4,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "departures-all@1440-light": {
+   "route": "/departures?scope=all",
+   "variant": "1440-light",
+   "tDcl": 1980,
+   "tIdle": 9844,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departures"
+   ],
+   "words": 116,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 5,
+   "upper": 5,
+   "tables": 1,
+   "rows": 4,
+   "smallTargetCount": 6,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "departures-past@1440-light": {
+   "route": "/departures?scope=past",
+   "variant": "1440-light",
+   "tDcl": 1142,
+   "tIdle": 7140,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departures"
+   ],
+   "words": 74,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 5,
+   "upper": 5,
+   "tables": 1,
+   "rows": 2,
+   "smallTargetCount": 4,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "departure@1440-light": {
+   "route": "/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080",
+   "variant": "1440-light",
+   "tDcl": 3566,
+   "tIdle": 9379,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"
+   ],
+   "words": 255,
+   "docH": 1404,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 18,
+   "tables": 2,
+   "rows": 4,
+   "smallTargetCount": 14,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "departure-addcost@1440-light": {
+   "route": "/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080",
+   "variant": "1440-light",
+   "tDcl": 5588,
+   "tIdle": 11024,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"
+   ],
+   "words": 280,
+   "docH": 1570,
+   "hOverflow": false,
+   "small": 21,
+   "upper": 18,
+   "tables": 2,
+   "rows": 4,
+   "smallTargetCount": 14,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "departure-badref@1440-light": {
+   "route": "/departures/NOPE-123",
+   "variant": "1440-light",
+   "tDcl": 1828,
+   "tIdle": 11261,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure NOPE-123"
+   ],
+   "words": 61,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 3,
+   "upper": 2,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 1,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [
+    "404 /bff/departures/NOPE-123/roster"
+   ],
+   "axe": []
+  },
+  "client-badid@1440-light": {
+   "route": "/clients/00000000-0000-4000-8000-000000000000",
+   "variant": "1440-light",
+   "tDcl": 1165,
+   "tIdle": 6887,
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "words": 18,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 0,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 1,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "departure-roster500@1440-light": {
+   "route": "/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080",
+   "variant": "1440-light",
+   "tDcl": 3880,
+   "tIdle": 13322,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"
+   ],
+   "words": 102,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 9,
+   "upper": 8,
+   "tables": 1,
+   "rows": 2,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [
+    "500 /bff/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080/roster"
+   ],
+   "axe": []
+  },
+  "clients@390-light": {
+   "route": "/clients",
+   "variant": "390-light",
+   "tDcl": 2071,
+   "tIdle": 5300,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Clients"
+   ],
+   "words": 698,
+   "docH": 4338,
+   "hOverflow": false,
+   "small": 3,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 51,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "client@390-light": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "390-light",
+   "tDcl": 2500,
+   "tIdle": 9909,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 261,
+   "docH": 2631,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "duplicates@390-light": {
+   "route": "/clients/duplicates",
+   "variant": "390-light",
+   "tDcl": 912,
+   "tIdle": 5461,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Duplicate clients"
+   ],
+   "words": 107,
+   "docH": 1031,
+   "hOverflow": false,
+   "small": 6,
+   "upper": 2,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 6,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "travelling@390-light": {
+   "route": "/travelling",
+   "variant": "390-light",
+   "tDcl": 2214,
+   "tIdle": 7559,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travelling now"
+   ],
+   "words": 280,
+   "docH": 1475,
+   "hOverflow": false,
+   "small": 51,
+   "upper": 51,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 38,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "departures@390-light": {
+   "route": "/departures",
+   "variant": "390-light",
+   "tDcl": 5027,
+   "tIdle": 7756,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departures"
+   ],
+   "words": 76,
+   "docH": 844,
+   "hOverflow": false,
+   "small": 8,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 2,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "departure@390-light": {
+   "route": "/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080",
+   "variant": "390-light",
+   "tDcl": 1587,
+   "tIdle": 6893,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"
+   ],
+   "words": 263,
+   "docH": 2306,
+   "hOverflow": false,
+   "small": 27,
+   "upper": 25,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 13,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "travelling-reach@390-light": {
+   "route": "/travelling",
+   "variant": "390-light",
+   "tDcl": 2303,
+   "tIdle": 8078,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travelling now"
+   ],
+   "words": 421,
+   "docH": 2585,
+   "hOverflow": false,
+   "small": 51,
+   "upper": 51,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 38,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "departure@1440-dark": {
+   "route": "/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080",
+   "variant": "1440-dark",
+   "tDcl": 1810,
+   "tIdle": 9153,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"
+   ],
+   "words": 255,
+   "docH": 1404,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 18,
+   "tables": 2,
+   "rows": 4,
+   "smallTargetCount": 14,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "b-client@1440-light": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "1440-light",
+   "tDcl": 857,
+   "tIdle": 4540,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 248,
+   "docH": 1701,
+   "hOverflow": false,
+   "small": 19,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 2,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Assistant<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "b-duplicates@1440-light": {
+   "route": "/clients/duplicates",
+   "variant": "1440-light",
+   "tDcl": 5333,
+   "tIdle": 11248,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Duplicate clients"
+   ],
+   "words": 90,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 2,
+   "upper": 2,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 5,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Assistant<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "b-departure@1440-light": {
+   "route": "/departures/2d3f3d0c-f10f-44f9-8709-e7a2f5396080",
+   "variant": "1440-light",
+   "tDcl": 1527,
+   "tIdle": 8141,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure 2d3f3d0c-f10f-44f9-8709-e7a2f5396080"
+   ],
+   "words": 163,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 11,
+   "upper": 10,
+   "tables": 1,
+   "rows": 2,
+   "smallTargetCount": 11,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Assistant<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "ra-travelling@1440-light": {
+   "route": "/travelling?days=14",
+   "variant": "1440-light",
+   "tDcl": 1558,
+   "tIdle": 7020,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travelling now"
+   ],
+   "words": 58,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 8,
+   "upper": 8,
+   "tables": 1,
+   "rows": 1,
+   "smallTargetCount": 11,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Agent<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "ra-departure@1440-light": {
+   "route": "/departures/af6ca5eb-64b0-4fb4-930a-2fafbe63dc2b",
+   "variant": "1440-light",
+   "tDcl": 1480,
+   "tIdle": 4081,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departure af6ca5eb-64b0-4fb4-930a-2fafbe63dc2b"
+   ],
+   "words": 189,
+   "docH": 1226,
+   "hOverflow": false,
+   "small": 17,
+   "upper": 16,
+   "tables": 2,
+   "rows": 2,
+   "smallTargetCount": 11,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Agent<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "ra-duplicates@1440-light": {
+   "route": "/clients/duplicates",
+   "variant": "1440-light",
+   "tDcl": 792,
+   "tIdle": 3917,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Duplicate clients"
+   ],
+   "words": 172,
+   "docH": 1209,
+   "hOverflow": false,
+   "small": 6,
+   "upper": 6,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 13,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "ra-client@1440-light": {
+   "route": "/clients/ae58720d-473c-4519-83b1-e5602f529a71",
+   "variant": "1440-light",
+   "tDcl": 2398,
+   "tIdle": 4665,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "SYNTHETIC S290 Traveller"
+   ],
+   "words": 245,
+   "docH": 1570,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 2,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "clients-search-empty@1440-light": {
+   "route": "/clients?s=1",
+   "variant": "1440-light",
+   "tDcl": 0,
+   "tIdle": 6806,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Clients"
+   ],
+   "words": 72,
+   "docH": 900,
+   "hOverflow": false,
+   "small": 3,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 1,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "client-relation-search@1440-light": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "1440-light",
+   "tDcl": 0,
+   "tIdle": 1,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 261,
+   "docH": 1764,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [],
+   "bffAnswers": [
+    "GET 422 /bff/travelers?q=…",
+    "GET 200 /bff/travelers/a23036cb-b7dc-43f4-9a4a-ac49d8472118/tags"
+   ]
+  },
+  "b-clients@1440-light": {
+   "route": "/clients",
+   "variant": "1440-light",
+   "tDcl": 3040,
+   "tIdle": 6592,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Clients"
+   ],
+   "words": 686,
+   "docH": 3024,
+   "hOverflow": false,
+   "small": 2,
+   "upper": 0,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 50,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Assistant<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "departures-all@390-light": {
+   "route": "/departures?scope=all",
+   "variant": "390-light",
+   "tDcl": 959,
+   "tIdle": 3834,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Departures"
+   ],
+   "words": 130,
+   "docH": 1173,
+   "hOverflow": false,
+   "small": 16,
+   "upper": 16,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 2,
+   "issueIds": [],
+   "snake": [],
+   "cur": [],
+   "junk": [],
+   "failed": [],
+   "axe": []
+  },
+  "client@1440-dark": {
+   "route": "/clients/a23036cb-b7dc-43f4-9a4a-ac49d8472118",
+   "variant": "1440-dark",
+   "tDcl": 2604,
+   "tIdle": 12967,
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "E2E mx3y3tig Planner"
+   ],
+   "words": 261,
+   "docH": 1764,
+   "hOverflow": false,
+   "small": 20,
+   "upper": 8,
+   "tables": 0,
+   "rows": 0,
+   "smallTargetCount": 3,
+   "issueIds": [],
+   "snake": [],
+   "cur": [
+    "USD"
+   ],
+   "junk": [],
+   "failed": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "tags": "wcag2aa,wcag143",
+     "sample": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2) => <span style=\"font-size:11px;color:var(--aa-side-text2)\">Owner<!-- --> · Test agency</span>",
+      "button[aria-controls=\"_R_mcpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">CRM</span>",
+      "button[aria-controls=\"_R_ucpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Money</span>",
+      "button[aria-controls=\"_R_16cpflb_\"] > span => <span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Grow</span>"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  }
+ }
+}

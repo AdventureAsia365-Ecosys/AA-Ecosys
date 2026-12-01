@@ -1,0 +1,2879 @@
+{
+ "meta": {
+  "app": "crm-web",
+  "host": "https://portal.lumiguides.it.com",
+  "date": "2026-12-01",
+  "batch": "7 Settings: commercial, data and AI",
+  "code": "AA-Partner origin/main 55eff7f8 (git archive to the scratchpad)",
+  "axe": "axe-core (CIS frontend node_modules) tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa,best-practice; violations only; run on every capture",
+  "identities": "default A = owner of synthetic agency Lu hanh Sen Vang; prefixes b-/ra-/ro- as listed",
+  "locale": "cookie aa_crm_locale=en-AU set in the browser context (the saved A session carried vi-VN at 09:34)",
+  "writes": "every non-GET aborted in the browser; the only blocked request was the Sentry envelope POST (a client error report) on A, B and RO runs"
+ },
+ "captures": {
+  "agreements@1440-light": {
+   "route": "/settings/agreements",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Agreements"
+   ],
+   "timing_ms": {
+    "dcl": 1160,
+    "idle": 3139
+   },
+   "doc_height_px": 1200,
+   "words": 174,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:207",
+    "12.5:122",
+    "11:101",
+    "14:100",
+    "13.5:3",
+    "24:1"
+   ],
+   "text_under_12px": 101,
+   "uppercase_nodes": 100,
+   "targets_under_24px": 3,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20",
+    "SUMMARY:Older versions (97):820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [
+    "start_date",
+    "end_date"
+   ],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [
+    "Save draft"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "payments@1440-light": {
+   "route": "/settings/payments",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Payments"
+   ],
+   "timing_ms": {
+    "dcl": 991,
+    "idle": 2601
+   },
+   "doc_height_px": 3492,
+   "words": 692,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:51",
+    "11:26",
+    "12.5:19",
+    "12:9",
+    "14:4",
+    "24:1",
+    "13.5:1",
+    "11.5:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 12,
+   "targets_under_24px": 12,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20",
+    "INPUT::13x13",
+    "INPUT::13x13",
+    "INPUT::13x13",
+    "INPUT::13x17",
+    "INPUT::13x17",
+    "A:Rates By Exchange Rate API:520x17"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "BOOKING LINES",
+    "YOUR EXCHANGE RATES",
+    "HOW CLIENTS PAY YOU",
+    "ONLINE PAYMENT (VNPAY)",
+    "ONLINE BOOKING",
+    "INVOICES",
+    "RETAIL MARKUP ON AA PRODUCTS",
+    "PRICES ON MY PLANNER AND ROUNDING",
+    "PAYMENT SCHEDULE TEMPLATE"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save instructions",
+    "Save",
+    "Save invoice settings",
+    "Save markups",
+    "Save",
+    "Save template"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "pricing@1440-light": {
+   "route": "/settings/pricing",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pricing"
+   ],
+   "timing_ms": {
+    "dcl": 685,
+    "idle": 2558
+   },
+   "doc_height_px": 1091,
+   "words": 200,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:33",
+    "11:6",
+    "12.5:2",
+    "12:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 6,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "AGE BANDS AND DISCOUNT LIMIT",
+    "PRICE RULES"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save rule"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "cancellation@1440-light": {
+   "route": "/settings/cancellation",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Cancellation policy"
+   ],
+   "timing_ms": {
+    "dcl": 816,
+    "idle": 3122
+   },
+   "doc_height_px": 900,
+   "words": 79,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:9",
+    "11:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 1,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "inclusions@1440-light": {
+   "route": "/settings/inclusions",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Proposal lines"
+   ],
+   "timing_ms": {
+    "dcl": 718,
+    "idle": 3480
+   },
+   "doc_height_px": 900,
+   "words": 69,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:10",
+    "11:4",
+    "12:1",
+    "14:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 3,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20",
+    "INPUT::16x16"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "INCLUDED",
+    "NOT INCLUDED",
+    "ADD LINE"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "tags@1440-light": {
+   "route": "/settings/tags",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tags"
+   ],
+   "timing_ms": {
+    "dcl": 774,
+    "idle": 3236
+   },
+   "doc_height_px": 1112,
+   "words": 137,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:15",
+    "12.5:15",
+    "13:6",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 15,
+   "uppercase_nodes": 15,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:900x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "TRIP TAGS",
+    "CLIENT TAGS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "travel@1440-light": {
+   "route": "/settings/travel",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travel"
+   ],
+   "timing_ms": {
+    "dcl": 1200,
+    "idle": 3583
+   },
+   "doc_height_px": 963,
+   "words": 104,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:20",
+    "11:4",
+    "12:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "PASSPORT RULE",
+    "VISA GUIDANCE"
+   ],
+   "save_buttons": [
+    "Save"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "addons@1440-light": {
+   "route": "/settings/add-ons",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Add-ons"
+   ],
+   "timing_ms": {
+    "dcl": 1514,
+    "idle": 4400
+   },
+   "doc_height_px": 900,
+   "words": 82,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:6",
+    "11:3",
+    "15:2",
+    "24:1",
+    "13.5:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 3,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "Trip planner",
+    "CRM"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "tripplanner@1440-light": {
+   "route": "/settings/add-ons/trip-planner",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Trip planner"
+   ],
+   "timing_ms": {
+    "dcl": 2918,
+    "idle": 6414
+   },
+   "doc_height_px": 900,
+   "words": 47,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:4",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Add-ons:960x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ai@1440-light": {
+   "route": "/settings/ai",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "AI assistant"
+   ],
+   "timing_ms": {
+    "dcl": 655,
+    "idle": 3709
+   },
+   "doc_height_px": 1281,
+   "words": 294,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:14",
+    "11:7",
+    "12.5:3",
+    "12:2",
+    "14:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 7,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 4,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20",
+    "INPUT::16x16",
+    "A:AI-generated content in the te:265x19"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "THIS MONTH",
+    "AI ASSISTANT",
+    "HOW AI DRAFTS WORK",
+    "VOICES"
+   ],
+   "save_buttons": [
+    "Save"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "data@1440-light": {
+   "route": "/settings/data",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Data and privacy rules"
+   ],
+   "timing_ms": {
+    "dcl": 1955,
+    "idle": 7289
+   },
+   "doc_height_px": 4937,
+   "words": 1318,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:205",
+    "11:77",
+    "14:15",
+    "12:13",
+    "12.5:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 77,
+   "uppercase_nodes": 54,
+   "targets_under_24px": 11,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:980x20",
+    "A:How we handle your data:167x20",
+    "A:Sub-processors:107x20",
+    "INPUT::16x16",
+    "A:See every read in the access l:946x18",
+    "A:72d04ad3:58x18",
+    "A:d619894e:58x18"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 6,
+   "snake_case_tokens": [
+    "decrypt_denied"
+   ],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "RETENTION RULES",
+    "YOUR SETTINGS",
+    "LEGAL HOLDS",
+    "TRASH",
+    "CLIENTS ARCHIVED AFTER INACTIVITY",
+    "LAST LIFECYCLE RUNS",
+    "LEAVE AA PARTNER",
+    "AA SUPPORT ACCESS",
+    "EXPORT YOUR DATA",
+    "DATA REQUESTS FROM YOUR CLIENTS"
+   ],
+   "save_buttons": [
+    "SAVE"
+   ],
+   "unlabelled_controls": 1,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "section[data-testid=\"data-trash\"] > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(4)"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "form > select:nth-child(2)"
+     ]
+    }
+   ]
+  },
+  "accesslog@1440-light": {
+   "route": "/settings/access-log",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Access log"
+   ],
+   "timing_ms": {
+    "dcl": 881,
+    "idle": 3101
+   },
+   "doc_height_px": 2601,
+   "words": 894,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:204",
+    "11:9",
+    "12:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 9,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:980x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "accesslog-filtered@1440-light": {
+   "route": "/settings/access-log?action=view",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Access log"
+   ],
+   "timing_ms": {
+    "dcl": 751,
+    "idle": 3210
+   },
+   "doc_height_px": 2589,
+   "words": 802,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:204",
+    "11:5",
+    "12:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 5,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 13,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:980x20",
+    "A:opened a trip · reason: agreem:233x19",
+    "A:opened a trip · Name shown in :474x19",
+    "A:opened a trip · proposals, pay:339x19",
+    "A:opened a trip · reason: agreem:233x19",
+    "A:opened a trip · proposals, pay:339x19",
+    "A:opened a trip · Name shown in :474x19"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "tags-delete-confirm@1440-light": {
+   "route": "/settings/tags",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tags"
+   ],
+   "timing_ms": {
+    "dcl": 1363,
+    "idle": 3913
+   },
+   "doc_height_px": 1112,
+   "words": 137,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:15",
+    "12.5:15",
+    "13:6",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 15,
+   "uppercase_nodes": 15,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:900x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "TRIP TAGS",
+    "CLIENT TAGS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ai-voice-form@1440-light": {
+   "route": "/settings/ai",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "AI assistant"
+   ],
+   "timing_ms": {
+    "dcl": 1540,
+    "idle": 3724
+   },
+   "doc_height_px": 1542,
+   "words": 343,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:26",
+    "14:22",
+    "11:6",
+    "12:3",
+    "12.5:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 6,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 4,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20",
+    "INPUT::16x16",
+    "A:AI-generated content in the te:265x19"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "THIS MONTH",
+    "AI ASSISTANT",
+    "HOW AI DRAFTS WORK",
+    "VOICES"
+   ],
+   "save_buttons": [
+    "Save",
+    "SAVE VOICE"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-tripplanner@1440-light": {
+   "route": "/settings/add-ons/trip-planner",
+   "identity": "RO owner (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Trip planner"
+   ],
+   "timing_ms": {
+    "dcl": 2188,
+    "idle": 3992
+   },
+   "doc_height_px": 2012,
+   "words": 250,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:30",
+    "11:17",
+    "12:8",
+    "15:6",
+    "14:5",
+    "28:3",
+    "12.5:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 17,
+   "uppercase_nodes": 12,
+   "targets_under_24px": 5,
+   "small_targets_sample": [
+    "A:← Add-ons:960x20",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 5,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "Planner address",
+    "This month",
+    "Where leads go",
+    "Look and language",
+    "Webhook signing key",
+    "Leads"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-addons@1440-light": {
+   "route": "/settings/add-ons",
+   "identity": "RO owner (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Add-ons"
+   ],
+   "timing_ms": {
+    "dcl": 1773,
+    "idle": 4992
+   },
+   "doc_height_px": 900,
+   "words": 83,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:4",
+    "11:2",
+    "15:2",
+    "12.5:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:← Settings:820x20",
+    "A:Manage the Trip planner →:778x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "Trip planner",
+    "CRM"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-agreements@1440-light": {
+   "route": "/settings/agreements",
+   "identity": "RO owner (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Agreements"
+   ],
+   "timing_ms": {
+    "dcl": 1224,
+    "idle": 3683
+   },
+   "doc_height_px": 1063,
+   "words": 194,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "12.5:24",
+    "13:8",
+    "11:3",
+    "13.5:3",
+    "14:2",
+    "24:1"
+   ],
+   "text_under_12px": 3,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [
+    "start_date",
+    "end_date"
+   ],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [
+    "Save draft"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-cancellation@1440-light": {
+   "route": "/settings/cancellation",
+   "identity": "RO owner (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Cancellation policy"
+   ],
+   "timing_ms": {
+    "dcl": 1250,
+    "idle": 2878
+   },
+   "doc_height_px": 900,
+   "words": 68,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:7",
+    "11:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 1,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-data@1440-light": {
+   "route": "/settings/data",
+   "identity": "RO owner (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Data and privacy rules"
+   ],
+   "timing_ms": {
+    "dcl": 1148,
+    "idle": 4103
+   },
+   "doc_height_px": 3274,
+   "words": 792,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:111",
+    "11:15",
+    "14:15",
+    "12.5:2",
+    "12:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 15,
+   "uppercase_nodes": 19,
+   "targets_under_24px": 5,
+   "small_targets_sample": [
+    "A:← Settings:980x20",
+    "A:How we handle your data:167x20",
+    "A:Sub-processors:107x20",
+    "INPUT::16x16",
+    "A:See every read in the access l:946x18"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "RETENTION RULES",
+    "YOUR SETTINGS",
+    "LEGAL HOLDS",
+    "TRASH",
+    "CLIENTS ARCHIVED AFTER INACTIVITY",
+    "LAST LIFECYCLE RUNS",
+    "LEAVE AA PARTNER",
+    "AA SUPPORT ACCESS",
+    "EXPORT YOUR DATA",
+    "DATA REQUESTS FROM YOUR CLIENTS"
+   ],
+   "save_buttons": [
+    "SAVE"
+   ],
+   "unlabelled_controls": 1,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "form > select:nth-child(2)"
+     ]
+    }
+   ]
+  },
+  "agreements@390-light": {
+   "route": "/settings/agreements",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Agreements"
+   ],
+   "timing_ms": {
+    "dcl": 3648,
+    "idle": 5589
+   },
+   "doc_height_px": 1469,
+   "words": 174,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:207",
+    "12.5:122",
+    "11:101",
+    "14:100",
+    "13.5:3",
+    "24:1"
+   ],
+   "text_under_12px": 101,
+   "uppercase_nodes": 100,
+   "targets_under_24px": 3,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20",
+    "SUMMARY:Older versions (97):358x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [
+    "start_date",
+    "end_date"
+   ],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [
+    "Save draft"
+   ],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "payments@390-light": {
+   "route": "/settings/payments",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Payments"
+   ],
+   "timing_ms": {
+    "dcl": 1846,
+    "idle": 3596
+   },
+   "doc_height_px": 4912,
+   "words": 692,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:51",
+    "11:26",
+    "12.5:19",
+    "12:9",
+    "14:4",
+    "24:1",
+    "13.5:1",
+    "11.5:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 12,
+   "targets_under_24px": 12,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20",
+    "INPUT::13x13",
+    "INPUT::13x13",
+    "INPUT::13x13",
+    "INPUT::13x37",
+    "INPUT::13x17",
+    "A:Rates By Exchange Rate API:324x17"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "BOOKING LINES",
+    "YOUR EXCHANGE RATES",
+    "HOW CLIENTS PAY YOU",
+    "ONLINE PAYMENT (VNPAY)",
+    "ONLINE BOOKING",
+    "INVOICES",
+    "RETAIL MARKUP ON AA PRODUCTS",
+    "PRICES ON MY PLANNER AND ROUNDING",
+    "PAYMENT SCHEDULE TEMPLATE"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save instructions",
+    "Save",
+    "Save invoice settings",
+    "Save markups",
+    "Save",
+    "Save template"
+   ],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "pricing@390-light": {
+   "route": "/settings/pricing",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pricing"
+   ],
+   "timing_ms": {
+    "dcl": 746,
+    "idle": 2617
+   },
+   "doc_height_px": 1821,
+   "words": 200,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:33",
+    "11:6",
+    "12.5:2",
+    "12:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 6,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "AGE BANDS AND DISCOUNT LIMIT",
+    "PRICE RULES"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save rule"
+   ],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "cancellation@390-light": {
+   "route": "/settings/cancellation",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Cancellation policy"
+   ],
+   "timing_ms": {
+    "dcl": 1085,
+    "idle": 4250
+   },
+   "doc_height_px": 844,
+   "words": 79,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:9",
+    "11:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 1,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "tags@390-light": {
+   "route": "/settings/tags",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tags"
+   ],
+   "timing_ms": {
+    "dcl": 677,
+    "idle": 2998
+   },
+   "doc_height_px": 1162,
+   "words": 137,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:15",
+    "12.5:15",
+    "13:6",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 15,
+   "uppercase_nodes": 15,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "TRIP TAGS",
+    "CLIENT TAGS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "travel@390-light": {
+   "route": "/settings/travel",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travel"
+   ],
+   "timing_ms": {
+    "dcl": 726,
+    "idle": 2540
+   },
+   "doc_height_px": 1333,
+   "words": 104,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:20",
+    "11:4",
+    "12:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "PASSPORT RULE",
+    "VISA GUIDANCE"
+   ],
+   "save_buttons": [
+    "Save"
+   ],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "ai@390-light": {
+   "route": "/settings/ai",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "AI assistant"
+   ],
+   "timing_ms": {
+    "dcl": 877,
+    "idle": 3103
+   },
+   "doc_height_px": 1597,
+   "words": 294,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:14",
+    "11:7",
+    "12.5:3",
+    "12:2",
+    "14:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 7,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 4,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20",
+    "INPUT::16x16",
+    "A:AI-generated content in the te:265x19"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "THIS MONTH",
+    "AI ASSISTANT",
+    "HOW AI DRAFTS WORK",
+    "VOICES"
+   ],
+   "save_buttons": [
+    "Save"
+   ],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "data@390-light": {
+   "route": "/settings/data",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Data and privacy rules"
+   ],
+   "timing_ms": {
+    "dcl": 1549,
+    "idle": 4505
+   },
+   "doc_height_px": 9576,
+   "words": 1430,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:184",
+    "11:136",
+    "14:36",
+    "12:13",
+    "12.5:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 136,
+   "uppercase_nodes": 113,
+   "targets_under_24px": 11,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20",
+    "A:How we handle your data:167x20",
+    "A:Sub-processors:107x20",
+    "INPUT::16x16",
+    "A:See every read in the access l:324x18",
+    "A:72d04ad3:58x18",
+    "A:d619894e:58x18"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 6,
+   "snake_case_tokens": [
+    "decrypt_denied"
+   ],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "RETENTION RULES",
+    "YOUR SETTINGS",
+    "LEGAL HOLDS",
+    "TRASH",
+    "CLIENTS ARCHIVED AFTER INACTIVITY",
+    "LAST LIFECYCLE RUNS",
+    "LEAVE AA PARTNER",
+    "AA SUPPORT ACCESS",
+    "EXPORT YOUR DATA",
+    "DATA REQUESTS FROM YOUR CLIENTS"
+   ],
+   "save_buttons": [
+    "SAVE"
+   ],
+   "unlabelled_controls": 1,
+   "axe": [
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "form > select:nth-child(2)"
+     ]
+    }
+   ]
+  },
+  "accesslog@390-light": {
+   "route": "/settings/access-log",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Access log"
+   ],
+   "timing_ms": {
+    "dcl": 1615,
+    "idle": 4123
+   },
+   "doc_height_px": 4117,
+   "words": 813,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:204",
+    "11:5",
+    "12:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 5,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:358x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "ro-tripplanner@390-light": {
+   "route": "/settings/add-ons/trip-planner",
+   "identity": "RO owner (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Trip planner"
+   ],
+   "timing_ms": {
+    "dcl": 1074,
+    "idle": 3440
+   },
+   "doc_height_px": 3198,
+   "words": 273,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:36",
+    "13:25",
+    "14:10",
+    "12:8",
+    "15:6",
+    "28:3",
+    "12.5:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 36,
+   "uppercase_nodes": 31,
+   "targets_under_24px": 5,
+   "small_targets_sample": [
+    "A:← Add-ons:358x20",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 5,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "Planner address",
+    "This month",
+    "Where leads go",
+    "Look and language",
+    "Webhook signing key",
+    "Leads"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save"
+   ],
+   "unlabelled_controls": 0,
+   "axe": []
+  },
+  "payments@1440-dark": {
+   "route": "/settings/payments",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Payments"
+   ],
+   "timing_ms": {
+    "dcl": 1760,
+    "idle": 3443
+   },
+   "doc_height_px": 3492,
+   "words": 692,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:51",
+    "11:26",
+    "12.5:19",
+    "12:9",
+    "14:4",
+    "24:1",
+    "13.5:1",
+    "11.5:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 12,
+   "targets_under_24px": 12,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:820x20",
+    "INPUT::13x13",
+    "INPUT::13x13",
+    "INPUT::13x13",
+    "INPUT::13x17",
+    "INPUT::13x17",
+    "A:Rates By Exchange Rate API:520x17"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "BOOKING LINES",
+    "YOUR EXCHANGE RATES",
+    "HOW CLIENTS PAY YOU",
+    "ONLINE PAYMENT (VNPAY)",
+    "ONLINE BOOKING",
+    "INVOICES",
+    "RETAIL MARKUP ON AA PRODUCTS",
+    "PRICES ON MY PLANNER AND ROUNDING",
+    "PAYMENT SCHEDULE TEMPLATE"
+   ],
+   "save_buttons": [
+    "Save",
+    "Save instructions",
+    "Save",
+    "Save invoice settings",
+    "Save markups",
+    "Save",
+    "Save template"
+   ],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "data@1440-dark": {
+   "route": "/settings/data",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Data and privacy rules"
+   ],
+   "timing_ms": {
+    "dcl": 1585,
+    "idle": 3479
+   },
+   "doc_height_px": 4937,
+   "words": 1318,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:205",
+    "11:77",
+    "14:15",
+    "12:13",
+    "12.5:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 77,
+   "uppercase_nodes": 54,
+   "targets_under_24px": 11,
+   "small_targets_sample": [
+    "A:Reconnect:74x20",
+    "A:← Settings:980x20",
+    "A:How we handle your data:167x20",
+    "A:Sub-processors:107x20",
+    "INPUT::16x16",
+    "A:See every read in the access l:946x18",
+    "A:72d04ad3:58x18",
+    "A:d619894e:58x18"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 6,
+   "snake_case_tokens": [
+    "decrypt_denied"
+   ],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "RETENTION RULES",
+    "YOUR SETTINGS",
+    "LEGAL HOLDS",
+    "TRASH",
+    "CLIENTS ARCHIVED AFTER INACTIVITY",
+    "LAST LIFECYCLE RUNS",
+    "LEAVE AA PARTNER",
+    "AA SUPPORT ACCESS",
+    "EXPORT YOUR DATA",
+    "DATA REQUESTS FROM YOUR CLIENTS"
+   ],
+   "save_buttons": [
+    "SAVE"
+   ],
+   "unlabelled_controls": 1,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "section[data-testid=\"data-trash\"] > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(4)"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "form > select:nth-child(2)"
+     ]
+    }
+   ]
+  },
+  "b-agreements@1440-light": {
+   "route": "/settings/agreements",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Agreements"
+   ],
+   "timing_ms": {
+    "dcl": 1907,
+    "idle": 3764
+   },
+   "doc_height_px": 900,
+   "words": 48,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-payments@1440-light": {
+   "route": "/settings/payments",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Payments"
+   ],
+   "timing_ms": {
+    "dcl": 1425,
+    "idle": 4801
+   },
+   "doc_height_px": 900,
+   "words": 20,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-pricing@1440-light": {
+   "route": "/settings/pricing",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Pricing"
+   ],
+   "timing_ms": {
+    "dcl": 1414,
+    "idle": 3238
+   },
+   "doc_height_px": 900,
+   "words": 23,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-cancellation@1440-light": {
+   "route": "/settings/cancellation",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Cancellation policy"
+   ],
+   "timing_ms": {
+    "dcl": 1676,
+    "idle": 6684
+   },
+   "doc_height_px": 900,
+   "words": 51,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:7",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-inclusions@1440-light": {
+   "route": "/settings/inclusions",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Proposal lines"
+   ],
+   "timing_ms": {
+    "dcl": 1425,
+    "idle": 3535
+   },
+   "doc_height_px": 900,
+   "words": 34,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:3",
+    "11:2",
+    "14:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:← Settings:820x20",
+    "INPUT::16x16"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "INCLUDED",
+    "NOT INCLUDED"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-tags@1440-light": {
+   "route": "/settings/tags",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tags"
+   ],
+   "timing_ms": {
+    "dcl": 868,
+    "idle": 3577
+   },
+   "doc_height_px": 1078,
+   "words": 128,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:15",
+    "12.5:15",
+    "13:4",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 15,
+   "uppercase_nodes": 15,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:900x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "TRIP TAGS",
+    "CLIENT TAGS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-travel@1440-light": {
+   "route": "/settings/travel",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travel"
+   ],
+   "timing_ms": {
+    "dcl": 1137,
+    "idle": 3467
+   },
+   "doc_height_px": 900,
+   "words": 60,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:5",
+    "11:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "PASSPORT RULE",
+    "VISA GUIDANCE"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-addons@1440-light": {
+   "route": "/settings/add-ons",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Add-ons"
+   ],
+   "timing_ms": {
+    "dcl": 696,
+    "idle": 2324
+   },
+   "doc_height_px": 900,
+   "words": 43,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-tripplanner@1440-light": {
+   "route": "/settings/add-ons/trip-planner",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Trip planner"
+   ],
+   "timing_ms": {
+    "dcl": 946,
+    "idle": 5435
+   },
+   "doc_height_px": 900,
+   "words": 32,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Add-ons:960x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-ai@1440-light": {
+   "route": "/settings/ai",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "AI assistant"
+   ],
+   "timing_ms": {
+    "dcl": 773,
+    "idle": 2778
+   },
+   "doc_height_px": 1011,
+   "words": 202,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:12",
+    "11:6",
+    "12.5:2",
+    "12:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 6,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:← Settings:820x20",
+    "A:AI-generated content in the te:265x19"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "THIS MONTH",
+    "AI ASSISTANT",
+    "HOW AI DRAFTS WORK",
+    "VOICES"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-data@1440-light": {
+   "route": "/settings/data",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Data and privacy rules"
+   ],
+   "timing_ms": {
+    "dcl": 875,
+    "idle": 2947
+   },
+   "doc_height_px": 2050,
+   "words": 449,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:77",
+    "11:20",
+    "12:2",
+    "24:1",
+    "13.5:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 20,
+   "uppercase_nodes": 20,
+   "targets_under_24px": 4,
+   "small_targets_sample": [
+    "A:← Settings:980x20",
+    "A:How we handle your data:167x20",
+    "A:Sub-processors:107x20",
+    "A:See every read in the access l:946x18"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 1,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "RETENTION RULES",
+    "YOUR SETTINGS",
+    "TRASH",
+    "AA SUPPORT ACCESS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-accesslog@1440-light": {
+   "route": "/settings/access-log",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Access log"
+   ],
+   "timing_ms": {
+    "dcl": 857,
+    "idle": 2465
+   },
+   "doc_height_px": 900,
+   "words": 19,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:1",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:980x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-inclusions@1440-light": {
+   "route": "/settings/inclusions",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Proposal lines"
+   ],
+   "timing_ms": {
+    "dcl": 1200,
+    "idle": 3014
+   },
+   "doc_height_px": 900,
+   "words": 58,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:8",
+    "11:4",
+    "12:1",
+    "14:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:← Settings:820x20",
+    "INPUT::16x16"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "INCLUDED",
+    "NOT INCLUDED",
+    "ADD LINE"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-tripplanner@1440-light": {
+   "route": "/settings/add-ons/trip-planner",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Trip planner"
+   ],
+   "timing_ms": {
+    "dcl": 772,
+    "idle": 5293
+   },
+   "doc_height_px": 1921,
+   "words": 249,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:30",
+    "11:13",
+    "12:8",
+    "15:6",
+    "14:5",
+    "12.5:4",
+    "28:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 13,
+   "uppercase_nodes": 12,
+   "targets_under_24px": 5,
+   "small_targets_sample": [
+    "A:← Add-ons:960x20",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 5,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "Planner address",
+    "This month",
+    "Where leads go",
+    "Look and language",
+    "Webhook signing key",
+    "Leads"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-ai@1440-light": {
+   "route": "/settings/ai",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "AI assistant"
+   ],
+   "timing_ms": {
+    "dcl": 1201,
+    "idle": 2915
+   },
+   "doc_height_px": 1011,
+   "words": 202,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:12",
+    "11:6",
+    "12.5:2",
+    "12:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 6,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "small_targets_sample": [
+    "A:← Settings:820x20",
+    "A:AI-generated content in the te:265x19"
+   ],
+   "currencies_on_page": [
+    "USD"
+   ],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "THIS MONTH",
+    "AI ASSISTANT",
+    "HOW AI DRAFTS WORK",
+    "VOICES"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-cancellation@1440-light": {
+   "route": "/settings/cancellation",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Cancellation policy"
+   ],
+   "timing_ms": {
+    "dcl": 1556,
+    "idle": 3342
+   },
+   "doc_height_px": 900,
+   "words": 51,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:7",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-tags@1440-light": {
+   "route": "/settings/tags",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Tags"
+   ],
+   "timing_ms": {
+    "dcl": 1224,
+    "idle": 3005
+   },
+   "doc_height_px": 1078,
+   "words": 128,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:15",
+    "12.5:15",
+    "13:4",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 15,
+   "uppercase_nodes": 15,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:900x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "TRIP TAGS",
+    "CLIENT TAGS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-data@1440-light": {
+   "route": "/settings/data",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Data and privacy rules"
+   ],
+   "timing_ms": {
+    "dcl": 1886,
+    "idle": 4289
+   },
+   "doc_height_px": 1840,
+   "words": 399,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:65",
+    "11:8",
+    "12:1",
+    "24:1",
+    "13.5:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_nodes": 8,
+   "targets_under_24px": 4,
+   "small_targets_sample": [
+    "A:← Settings:980x20",
+    "A:How we handle your data:167x20",
+    "A:Sub-processors:107x20",
+    "A:See every read in the access l:946x18"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "RETENTION RULES",
+    "YOUR SETTINGS",
+    "TRASH",
+    "AA SUPPORT ACCESS"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-travel@1440-light": {
+   "route": "/settings/travel",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Travel"
+   ],
+   "timing_ms": {
+    "dcl": 812,
+    "idle": 5407
+   },
+   "doc_height_px": 900,
+   "words": 60,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:5",
+    "11:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [
+    "PASSPORT RULE",
+    "VISA GUIDANCE"
+   ],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-agreements@1440-light": {
+   "route": "/settings/agreements",
+   "identity": "RA agent (Pilot Rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Agreements"
+   ],
+   "timing_ms": {
+    "dcl": 667,
+    "idle": 2513
+   },
+   "doc_height_px": 900,
+   "words": 45,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:4",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "small_targets_sample": [
+    "A:← Settings:820x20"
+   ],
+   "currencies_on_page": [],
+   "raw_ids_on_page": 0,
+   "snake_case_tokens": [],
+   "junk_tokens": [],
+   "failed_requests": [],
+   "panels_h2": [],
+   "save_buttons": [],
+   "unlabelled_controls": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  }
+ }
+}

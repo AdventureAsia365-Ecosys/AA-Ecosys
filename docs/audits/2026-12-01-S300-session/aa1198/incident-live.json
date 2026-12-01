@@ -1,0 +1,11 @@
+{
+  "title": "SYNTHETIC AA-1198 live check incident 202612010227",
+  "incident_id": 1,
+  "final_status": "resolved",
+  "timeline_rows": 14,
+  "timeline_kinds": [
+    "event",
+    "update"
+  ],
+  "run": "first run 09:27 +07: declare (UI) 2xx, three API updates 200 (identified, monitoring, resolved); its drawer step missed the resolved filter. Re-recorded 09:30 with E2EOWNER_INCIDENT_ID=1 (no writes)."
+}

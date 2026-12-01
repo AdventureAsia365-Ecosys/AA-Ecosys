@@ -94,6 +94,7 @@ lỗi, chuyển dòng sang [`guards.md`](guards.md) trong cùng PR.
 
 ## Verify và "Done"
 
+- **Không viết dòng kết quả vào biên bản trước khi đọc output thật của lệnh** — README AA-1181 ghi "DRY RUN lần hai = 0" trong cùng một lệnh chạy nền bị timeout; lần chạy đó chưa hề diễn ra (S300, AA-1181). Bắt bằng: đối chiếu `.tmp-session/ecsx/*.out` theo giờ trước khi ghi số. Guard: none: judgement thứ tự ghi biên bản là thói quen, không có máy chặn được
 > 7 bài học của mục này đã thành guard (máy chặn) và được chuyển sang [`guards.md`](guards.md#verify-và-done) (S271, AA-1024).
 - **Fake của client AWS trong unit test phải kiểm tham số như botocore (min/max length, enum), không nhận mọi thứ** — S281 AA-1090: `tp_edge` gửi `SubjectAlternativeNames=[]` khi chỉ có 1 host; fake ACM chấp nhận và một test còn khoá luôn danh sách rỗng, nên CI xanh nhưng job đầu tiên trên Dev chết `ParamValidationError` (sửa ở CIS #1528). Guard: test apps/AA-CIS-App/tests/unit/test_aa1090_custom_domain.py.
 - **Test có ngày (hạn thanh toán, chính sách huỷ, lịch) tính "hôm nay" theo múi giờ của agency, không theo UTC `current_date` / `date.today()`** — từ 17:00 đến 24:00 UTC agency (Asia/Ho_Chi_Minh) đã sang ngày hôm sau, nên ngày dựng bằng UTC ngắn hơn một ngày so với `crm.v_schedule_status` và chính sách huỷ → test thanh toán / huỷ của AA-Partner đỏ theo giờ chạy (S281, AA-1067, sửa ở AA-Partner #314). Dùng `AGENCY_TZ` / `agency_today()` chung trong conftest integration. Guard: test apps/AA-Partner/api/tests/integration/conftest.py.
@@ -458,6 +459,9 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 
 ## Pipeline và chất lượng
 
+- **Test hồi quy dựng theo mẫu bài thật (panel, sample) viết bằng chữ tự đặt từ đầu, cả dòng lịch trình seed lẫn câu mẫu** — CIS #1767 Lint "Golden-set text guard: 1 hit" hai vòng liền vì guard chỉ lấy mẫu vài vân tay mỗi đoạn văn thật, sửa một câu chưa đủ; key không có bản local (chỉ là GitHub secret) (S300, AA-1169). Bắt bằng: annotation của check run (`gh api .../check-runs/<job>/annotations`) cho biết file; lọc shingle 8 từ chỉ có trong file đó để khoanh vùng. Guard: ci apps/AA-CIS-App/.github/workflows/ci.yml
+- **Script prereg writer_proof mới (r3, r4…) phải chép khối tải R1 report từ bronze `eval-reports/aa1048-v7/` và truyền `--r1-report` + `--two-step-report`** — r3 bị từ chối "power not checked: no R1 report given" (S300, AA-1169; mẫu S292 `s292_aa1169_run.py`). Bắt bằng: chạy bước `plan` (DRY, $0) trước `live`. Guard: tool apps/AA-CIS-App/services/writer_proof/runner.py
+
 - **Đo độ phủ research DFS theo đúng đơn vị research (canonical_place của Segment còn được xếp hạng; `research_coverage` / trang Data coverage), không đếm `geo.name_norm(atom.place)` trên mọi atom** — đếm sai ra "5.589 địa điểm thiếu" trong khi gap thật là 215 (S282, AA-1120 follow-up). Script đo phải tách false_gap / by_design / non_destination. Guard: none: judgement use research_coverage.measure for coverage claims.
 - **Guard AST cấm gọi phương thức trả phí phải phân biệt gọi (Call) với chỉ nhắc tên** — `research_cache.py` chỉ liệt kê tên trong sổ đăng ký call-site mà guard AA-646 vẫn đỏ (S282, AA-1120). Cách làm hiện tại: file registry vào allow-list kèm lý do. Guard: test apps/AA-CIS-App/tests/unit/test_aa779_real_first.py.
 - **Tool chọn mẫu mới (`fresh_pool --exclude-run`) phải đọc mọi dạng report (two_step lồng theo bước, r1_fire), không chỉ dạng phẳng** — S282 AA-1048 v7 phải dựng file {run_id, votes phẳng} tay. Guard: pending AA-1048 (test nested report).
@@ -620,6 +624,8 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 ## Frontend
 
 > 10 bài học của mục này đã thành guard (máy chặn) và được chuyển sang [`guards.md`](guards.md#frontend) (S271, AA-1024).
+
+- **Đổi cấp heading của một trang (h2 → h1) thì sửa luôn smoke deploy đang ghi cứng `level`** — Partner #434 đổi tiêu đề trang Brand thành h1; CI của PR xanh nhưng "Deploy Web Dev" sau merge fail ở Studio UI smoke (`e2e/smoke-portal/s268-studio-price-vi.spec.ts` còn `level: 2`) và tự rollback (S300, AA-1199). Bắt bằng: `git grep -n "level: [12]" e2e/` khi đổi heading. Guard: ci apps/AA-Partner/.github/workflows/deploy-web-dev.yml
 
 - **Form đổi setting phải theo phạm vi của setting (platform / tenant) mà API đã hỗ trợ** — form Platform › Settings thiếu ô chọn tenant nên trial per-tenant chỉ đặt được platform-wide (S280, AA-1096/AA-1077). Bắt bằng: setting `scope_kind` có `tenant` thì UI phải có "Applies to"; test helper scope options. Guard: none: judgement UI design review per form.
 - **Kịch bản UAT không chọn phần tử đầu danh sách khi fixture cũ có thể giữ chỗ; đọc mã trạng thái thay vì body sau khi trang điều hướng** — REH-08a chọn ngày đã kín, rồi body 201 rỗng (S280, AA-1086). Bắt bằng: chọn theo điều kiện (đủ chỗ), ghi danh sách vào meta; assert status code. Guard: none: judgement scenario authoring review.

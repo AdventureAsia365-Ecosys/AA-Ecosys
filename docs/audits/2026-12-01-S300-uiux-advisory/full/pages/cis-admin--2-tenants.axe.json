@@ -1,0 +1,791 @@
+{
+ "source": "S300 full audit batch 2 (Tenants), https://aa-cis.lumiguides.it.com, read-only E2E CIS admin, axe-core (wcag2a/aa, wcag21a/aa), 01/12/2026",
+ "captures": {
+  "tenants@1440-light": {
+   "url": "/admin/tenants",
+   "dcl_ms": 1285,
+   "idle_ms": 4746,
+   "title": "AA-CIS",
+   "h1": [
+    "Tenants"
+   ],
+   "words": 760,
+   "page_height": 2754,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 67,
+    "11px": 263,
+    "26px": 4,
+    "12px": 32,
+    "15px": 1,
+    "20px": 4,
+    "10.5px": 46,
+    "10px": 48
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "tenants@390-light": {
+   "url": "/admin/tenants",
+   "dcl_ms": 1206,
+   "idle_ms": 5287,
+   "title": "AA-CIS",
+   "h1": [
+    "Tenants"
+   ],
+   "words": 854,
+   "page_height": 8073,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 67,
+    "11px": 372,
+    "26px": 4,
+    "12px": 32,
+    "15px": 1,
+    "20px": 4,
+    "10.5px": 46,
+    "10px": 48
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected"
+    }
+   ]
+  },
+  "tenant360@1440-light": {
+   "url": "/admin/tenants/<id>",
+   "dcl_ms": 7350,
+   "idle_ms": 8482,
+   "title": "AA-CIS",
+   "h1": [
+    "Adventure Asia Internal"
+   ],
+   "words": 528,
+   "page_height": 1646,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 3,
+    "24px": 1,
+    "10px": 8,
+    "17px": 8,
+    "13px": 113,
+    "11px": 35
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 14,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "tenant360@390-light": {
+   "url": "/admin/tenants/<id>",
+   "dcl_ms": 1222,
+   "idle_ms": 5666,
+   "title": "AA-CIS",
+   "h1": [
+    "Adventure Asia Internal"
+   ],
+   "words": 610,
+   "page_height": 5301,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 3,
+    "24px": 1,
+    "10px": 8,
+    "17px": 8,
+    "13px": 88,
+    "11px": 130,
+    "14px": 25
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "example": "  Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 12.8pt (17px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "assignments@1440-light": {
+   "url": "/admin/tenants/assignments",
+   "dcl_ms": 4039,
+   "idle_ms": 6115,
+   "title": "AA-CIS",
+   "h1": [
+    "Assignments"
+   ],
+   "words": 351,
+   "page_height": 1736,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 13,
+    "24px": 1,
+    "13px": 67,
+    "11px": 94
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "assignments-drawer-1440-light": {
+   "url": "/admin/tenants/assignments",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Assignments"
+   ],
+   "words": 440,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 13,
+    "24px": 1,
+    "13px": 72,
+    "11px": 95,
+    "17px": 1,
+    "15px": 2,
+    "14px": 10
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "assignments@390-light": {
+   "url": "/admin/tenants/assignments",
+   "dcl_ms": 1135,
+   "idle_ms": 2724,
+   "title": "AA-CIS",
+   "h1": [
+    "Assignments"
+   ],
+   "words": 397,
+   "page_height": 4558,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 13,
+    "24px": 1,
+    "13px": 45,
+    "11px": 177,
+    "14px": 22
+   },
+   "violations": []
+  },
+  "agencies@1440-light": {
+   "url": "/admin/tenants/agencies",
+   "dcl_ms": 1581,
+   "idle_ms": 7433,
+   "title": "AA-CIS",
+   "h1": [
+    "CRM agencies"
+   ],
+   "words": 649,
+   "page_height": 2743,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 7,
+    "24px": 1,
+    "13px": 189,
+    "11px": 103
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "agencies-drawer-1440-light": {
+   "url": "/admin/tenants/agencies",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "CRM agencies"
+   ],
+   "words": 974,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 23,
+    "24px": 1,
+    "13px": 200,
+    "11px": 111,
+    "17px": 1,
+    "14px": 9,
+    "11.5px": 9,
+    "16px": 6
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "agencies@390-light": {
+   "url": "/admin/tenants/agencies",
+   "dcl_ms": 980,
+   "idle_ms": 3627,
+   "title": "AA-CIS",
+   "h1": [
+    "CRM agencies"
+   ],
+   "words": 887,
+   "page_height": 9688,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 7,
+    "24px": 1,
+    "13px": 142,
+    "11px": 332,
+    "14px": 47
+   },
+   "violations": []
+  },
+  "data-erasure@1440-light": {
+   "url": "/admin/tenants/data-erasure",
+   "dcl_ms": 1356,
+   "idle_ms": 3571,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 484,
+   "page_height": 2043,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 10,
+    "11px": 56,
+    "15px": 14,
+    "11.5px": 9,
+    "12px": 45,
+    "16px": 2,
+    "14px": 15,
+    "12.5px": 43
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "data-erasure-offboarding-1440-light": {
+   "url": "/admin/tenants/data-erasure?tab=offboarding",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 367,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 39,
+    "11px": 89,
+    "15px": 13,
+    "11.5px": 9,
+    "12px": 45,
+    "12.5px": 51,
+    "16px": 2,
+    "14px": 15
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "data-erasure-plan-1440-light": {
+   "url": "/admin/tenants/data-erasure?job=<id>&apply=<id>",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 3022,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 326,
+    "11px": 253,
+    "15px": 25,
+    "11.5px": 32,
+    "12px": 81,
+    "12.5px": 238,
+    "16px": 2,
+    "14px": 15
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "  The link has insufficient color contrast of 2.53:1 with the surrounding text. (Minimum contrast is 3:1, link text: #875d12, surrounding text: #1f2933)"
+    }
+   ]
+  },
+  "data-erasure@390-light": {
+   "url": "/admin/tenants/data-erasure",
+   "dcl_ms": 1035,
+   "idle_ms": 3340,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 524,
+   "page_height": 4967,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 10,
+    "11px": 133,
+    "15px": 14,
+    "11.5px": 9,
+    "12px": 45,
+    "16px": 2,
+    "14px": 15,
+    "12.5px": 43
+   },
+   "violations": []
+  },
+  "data-erasure-offboarding-390-light": {
+   "url": "/admin/tenants/data-erasure?tab=offboarding",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 385,
+   "page_height": 844,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 39,
+    "11px": 207,
+    "15px": 13,
+    "11.5px": 9,
+    "12px": 45,
+    "12.5px": 51,
+    "16px": 2,
+    "14px": 15
+   },
+   "violations": []
+  },
+  "data-erasure-plan-390-light": {
+   "url": "/admin/tenants/data-erasure?job=<id>&apply=<id>",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 3204,
+   "page_height": 844,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 326,
+    "11px": 513,
+    "15px": 25,
+    "11.5px": 32,
+    "12px": 81,
+    "12.5px": 238,
+    "16px": 2,
+    "14px": 15
+   },
+   "violations": [
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "  The link has insufficient color contrast of 2.53:1 with the surrounding text. (Minimum contrast is 3:1, link text: #875d12, surrounding text: #1f2933)"
+    }
+   ]
+  },
+  "data-erasure@1440-dark": {
+   "url": "/admin/tenants/data-erasure",
+   "dcl_ms": 1023,
+   "idle_ms": 4019,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 193,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 10,
+    "11px": 4,
+    "15px": 14,
+    "11.5px": 9,
+    "12px": 3,
+    "16px": 2,
+    "14px": 15,
+    "12.5px": 1
+   },
+   "violations": [
+    {
+     "rule": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "  aria-label attribute cannot be used on a div with no valid role attribute."
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected"
+    }
+   ]
+  },
+  "plans@1440-light": {
+   "url": "/admin/tenants/plans",
+   "dcl_ms": 2937,
+   "idle_ms": 6196,
+   "title": "AA-CIS",
+   "h1": [
+    "Plans & add-ons"
+   ],
+   "words": 424,
+   "page_height": 2375,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 8,
+    "24px": 1,
+    "13px": 100,
+    "11px": 61,
+    "15px": 5
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "plans-drawer-1440-light": {
+   "url": "/admin/tenants/plans",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Plans & add-ons"
+   ],
+   "words": 671,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 14,
+    "24px": 1,
+    "13px": 128,
+    "11px": 77,
+    "15px": 5,
+    "17px": 1,
+    "14px": 4
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "plans@390-light": {
+   "url": "/admin/tenants/plans",
+   "dcl_ms": 1485,
+   "idle_ms": 4284,
+   "title": "AA-CIS",
+   "h1": [
+    "Plans & add-ons"
+   ],
+   "words": 455,
+   "page_height": 5385,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 8,
+    "24px": 1,
+    "13px": 70,
+    "11px": 111,
+    "15px": 5,
+    "14px": 30
+   },
+   "violations": []
+  },
+  "view-as@1440-light": {
+   "url": "/admin/tenants/view-as",
+   "dcl_ms": 2010,
+   "idle_ms": 5131,
+   "title": "AA-CIS",
+   "h1": [
+    "View as partner"
+   ],
+   "words": 87,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 3,
+    "24px": 1,
+    "13px": 2,
+    "15px": 1,
+    "11px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "view-as@390-light": {
+   "url": "/admin/tenants/view-as",
+   "dcl_ms": 1250,
+   "idle_ms": 4700,
+   "title": "AA-CIS",
+   "h1": [
+    "View as partner"
+   ],
+   "words": 50,
+   "page_height": 844,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 3,
+    "24px": 1,
+    "13px": 2,
+    "15px": 1,
+    "11px": 1
+   },
+   "violations": []
+  },
+  "tenants-offboard-modal-1440-light": {
+   "url": "/admin/tenants",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Tenants"
+   ],
+   "words": 799,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 70,
+    "11px": 263,
+    "26px": 4,
+    "12px": 33,
+    "15px": 1,
+    "20px": 4,
+    "10.5px": 46,
+    "10px": 48,
+    "17px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    },
+    {
+     "rule": "label",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "  Element does not have an implicit (wrapped) <label>"
+    }
+   ]
+  },
+  "tenant360-partner-1440-light": {
+   "url": "/admin/tenants/<id>",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Atlas & Hearth"
+   ],
+   "words": 477,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 2,
+    "24px": 1,
+    "10px": 8,
+    "17px": 8,
+    "11px": 35,
+    "13px": 138
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 23,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "tenant360-viewas-modal-1440-light": {
+   "url": "/admin/tenants/<id>",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Atlas & Hearth"
+   ],
+   "words": 551,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 4,
+    "24px": 1,
+    "10px": 8,
+    "17px": 9,
+    "11px": 35,
+    "13px": 145,
+    "14px": 3
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 23,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "tenant360-viewas-validation-1440-light": {
+   "url": "/admin/tenants/<id>",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Atlas & Hearth"
+   ],
+   "words": 546,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 4,
+    "24px": 1,
+    "10px": 8,
+    "17px": 9,
+    "11px": 35,
+    "13px": 145,
+    "14px": 3
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 23,
+     "example": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expecte"
+    }
+   ]
+  },
+  "data-erasure-1440-dark": {
+   "url": "/admin/tenants/data-erasure",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Data erasure"
+   ],
+   "words": 484,
+   "page_height": 900,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 10,
+    "11px": 56,
+    "15px": 14,
+    "11.5px": 9,
+    "12px": 45,
+    "16px": 2,
+    "14px": 15,
+    "12.5px": 43
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected"
+    }
+   ]
+  },
+  "assignments-drawer-390-light": {
+   "url": "/admin/tenants/assignments",
+   "dcl_ms": null,
+   "idle_ms": null,
+   "title": "AA-CIS",
+   "h1": [
+    "Assignments"
+   ],
+   "words": 479,
+   "page_height": 844,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 14,
+    "24px": 1,
+    "13px": 49,
+    "11px": 180,
+    "14px": 32,
+    "17px": 1,
+    "15px": 2
+   },
+   "violations": []
+  }
+ }
+}

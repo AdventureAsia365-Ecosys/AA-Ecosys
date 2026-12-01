@@ -1,0 +1,243 @@
+<title>Quyết định cho thí điểm AA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600&family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Layout: a calm questionnaire — header with progress, a short "what exists" panel, then sections of decision cards with choices. */
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --sunk: #eeede9; --line: #dcd9d1;
+  --fg: #1c1b18; --muted: #5f5b52;
+  --gold: #db9628; --gold-text: #8a5a0b; --gold-soft: #f6ead3;
+  --ok: #2f6b3a; --ok-soft: #e1efe0; --warn: #9a4a16;
+  --display: "Fahkwang", Georgia, serif;
+  --body: "Poppins", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141310; --surface: #1c1a16; --sunk: #25231e; --line: #37342b;
+  --fg: #ede9df; --muted: #a8a397; --gold: #e2a642; --gold-text: #f0c46f; --gold-soft: #3a2e17;
+  --ok: #8fd19b; --ok-soft: #1c3221; --warn: #f0a073; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141310; --surface: #1c1a16; --sunk: #25231e; --line: #37342b;
+  --fg: #ede9df; --muted: #a8a397; --gold: #e2a642; --gold-text: #f0c46f; --gold-soft: #3a2e17;
+  --ok: #8fd19b; --ok-soft: #1c3221; --warn: #f0a073; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.65 var(--body) }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.25; margin: 0; text-wrap: balance }
+button, textarea { font: inherit }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; box-shadow: 0 0 0 5px var(--gold) }
+
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+.top-in { max-width: 900px; margin: 0 auto; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px }
+.top-in b { font-family: var(--display); font-size: 17px }
+.prog { flex: 1 1 200px; display: grid; gap: 4px; min-width: 0 }
+.prog span { font-size: 13px; color: var(--muted) }
+.bar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold) }
+
+main { max-width: 900px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px }
+.lede { display: grid; gap: 10px }
+.lede h1 { font-size: clamp(24px, 3.6vw, 32px) }
+.lede p { margin: 0; color: var(--muted); max-width: 70ch }
+.how { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; font-size: 14px }
+.how ol { margin: 0; padding-left: 20px; display: grid; gap: 4px }
+
+details.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px }
+details.panel summary { cursor: pointer; font-weight: 600 }
+.overview { display: grid; gap: 10px; margin-top: 10px }
+.overview div { display: grid; gap: 2px; font-size: 14px }
+.overview strong { font-weight: 600 }
+.closable { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px }
+
+section.sec { display: grid; gap: 14px }
+.sec-head { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 18px }
+.sec-head h2 { font-size: 22px }
+.sec-head p { margin: 0; color: var(--muted); font-size: 14px }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; min-width: 0 }
+.card.done { border-color: var(--ok) }
+.card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap }
+.card h3 { font-size: 17px; flex: 1 1 300px }
+.chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap }
+.chip.ok { background: var(--ok-soft); color: var(--ok) }
+.meta { font-size: 13px; color: var(--muted) }
+.ctx { margin: 0; font-size: 14.5px; overflow-wrap: anywhere }
+.q { margin: 0; font-weight: 600 }
+.links { margin: 0 0 6px; padding-left: 20px; font-size: 14px; display: grid; gap: 4px }
+.links a { color: var(--accent, inherit); }
+.extra { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted) }
+.opts { display: grid; gap: 8px }
+.opt { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--bg) }
+.opt:hover { border-color: var(--gold) }
+.opt input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--gold) }
+.opt.sel { border-color: var(--gold); background: var(--gold-soft) }
+.opt .lbl { font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere }
+.opt .rec { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--gold); color: #1c1b18; vertical-align: 1px }
+.opt .cons { font-size: 13.5px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere }
+.why { font-size: 13.5px; margin: 0; padding: 8px 12px; border-left: 3px solid var(--gold); background: var(--sunk); border-radius: 0 8px 8px 0 }
+.why b { color: var(--gold-text) }
+textarea { width: 100%; min-height: 70px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); color: var(--fg); resize: vertical }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.btn { background: var(--fg); color: var(--bg); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer }
+.btn[disabled] { opacity: .5; cursor: default }
+.saved { font-size: 13px; color: var(--ok) }
+.err { font-size: 13px; color: var(--warn) }
+.note { background: var(--gold-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px }
+.foot { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } .bar i { transition: width .3s ease } }
+</style>
+
+<div class="top"><div class="top-in">
+  <b>Quyết định cho thí điểm</b>
+  <div class="prog"><span id="progtext">Đang tải…</span><div class="bar"><i id="progbar"></i></div></div>
+</div></div>
+
+<main>
+  <div class="lede">
+    <h1>Các câu cần chị chốt để bắt đầu thí điểm</h1>
+    <p id="intro">Đang tải nội dung…</p>
+  </div>
+  <div class="how">
+    <strong>Cách dùng trang này</strong>
+    <ol>
+      <li>Mỗi thẻ là một quyết định: đọc phần "Hiện trạng", rồi chọn một lựa chọn.</li>
+      <li>Lựa chọn có nhãn "Đề xuất" là phương án phía kỹ thuật đề nghị, kèm lý do. Chị chọn khác cũng được.</li>
+      <li>Có thể ghi thêm ý kiến, rồi bấm "Lưu". Lựa chọn được lưu lại, phía kỹ thuật đọc và làm tiếp.</li>
+      <li>Không cần trả lời hết một lần. Câu nào chưa chắc thì để sau.</li>
+    </ol>
+  </div>
+  <div id="ro" class="note" hidden>Trang đang ở chế độ chỉ xem nên chưa lưu được lựa chọn. Hãy mở trang khi đã đăng nhập claude.ai với tài khoản được chia sẻ quyền góp ý (Contributor).</div>
+  <details class="panel" id="overview-panel"><summary>Hệ thống hiện đã có gì</summary><div class="overview" id="overview"></div></details>
+  <details class="panel" id="closable-panel"><summary>Các mục trong sheet đã xong, xong một phần, hoặc gộp vào câu hỏi khác</summary><ul class="closable" id="closable"></ul></details>
+  <div id="sections"></div>
+  <div class="foot">Trang được soạn ngày 01/12/2026 từ việc rà lại hệ thống và tài liệu. Số liệu trong từng thẻ là số đo tới ngày này.</div>
+</main>
+
+<script>
+(function () {
+  var state = { data: null, answers: {}, db: null, uid: null, canWrite: true };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function progress() {
+    if (!state.data) return;
+    var total = 0, done = 0;
+    state.data.sections.forEach(function (s) { s.decisions.forEach(function (d) { total++; if (state.answers[d.id] && state.answers[d.id].option) done++; }); });
+    document.getElementById("progtext").textContent = "Đã trả lời " + done + " / " + total + " câu";
+    document.getElementById("progbar").style.width = (total ? Math.round(100 * done / total) : 0) + "%";
+    document.querySelectorAll("[data-decision]").forEach(function (card) {
+      var a = state.answers[card.getAttribute("data-decision")];
+      var chip = card.querySelector(".chip");
+      var ans = !!(a && a.option);
+      card.classList.toggle("done", ans);
+      chip.textContent = ans ? "Đã trả lời" : "Chưa trả lời";
+      chip.classList.toggle("ok", ans);
+    });
+  }
+
+  function fillAnswer(card, d) {
+    var a = state.answers[d.id]; if (!a) return;
+    card.querySelectorAll("input[type=radio]").forEach(function (r) {
+      var on = r.value === a.option; r.checked = on; r.closest(".opt").classList.toggle("sel", on);
+    });
+    var ta = card.querySelector("textarea"); if (ta && document.activeElement !== ta && typeof a.comment === "string") ta.value = a.comment;
+    var s = card.querySelector(".saved");
+    if (s && a.at) s.textContent = "Đã lưu " + new Date(a.at).toLocaleString("vi-VN");
+  }
+
+  function card(d) {
+    var c = el("article", "card"); c.setAttribute("data-decision", d.id); c.id = "q-" + d.id;
+    var top = el("div", "card-top"); top.appendChild(el("h3", null, d.title_vi)); top.appendChild(el("span", "chip", "Chưa trả lời")); c.appendChild(top);
+    if (d.effort_for_her) c.appendChild(el("div", "meta", "Thời gian: " + d.effort_for_her));
+    var ctxL = el("div", "meta", "Hiện trạng"); ctxL.style.fontWeight = "600"; c.appendChild(ctxL);
+    c.appendChild(el("p", "ctx", d.context_vi));
+    c.appendChild(el("p", "q", d.question_vi));
+    if (d.extra_questions_vi && d.extra_questions_vi.length) {
+      var ul = el("ul", "extra"); d.extra_questions_vi.forEach(function (x) { ul.appendChild(el("li", null, x)); }); c.appendChild(ul);
+    }
+    if (d.links && d.links.length) {
+      var lk = el("ul", "links"); d.links.forEach(function (x) {
+        if (!x || typeof x.url !== "string" || x.url.indexOf("https://") !== 0) return;
+        var li = el("li"); var a = el("a", null, x.label_vi || x.url); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        li.appendChild(a); lk.appendChild(li);
+      }); if (lk.children.length) { c.appendChild(el("div", "meta", "Tài liệu liên quan")); c.appendChild(lk); }
+    }
+    var opts = el("div", "opts"); opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", d.question_vi);
+    (d.options || []).forEach(function (o, i) {
+      var lab = el("label", "opt"); var inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "opt-" + d.id; inp.value = o.key; inp.id = "opt-" + d.id + "-" + i;
+      inp.addEventListener("change", function () { opts.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("sel"); }); lab.classList.add("sel"); });
+      var body = el("div"); var l = el("div", "lbl", o.label_vi);
+      if (o.recommended) l.appendChild(el("span", "rec", "Đề xuất"));
+      body.appendChild(l); if (o.consequence_vi) body.appendChild(el("div", "cons", "Sau khi chọn: " + o.consequence_vi));
+      lab.appendChild(inp); lab.appendChild(body); opts.appendChild(lab);
+    });
+    c.appendChild(opts);
+    if (d.recommendation_reason_vi) { var w = el("p", "why"); w.appendChild(el("b", null, "Vì sao đề xuất: ")); w.appendChild(document.createTextNode(d.recommendation_reason_vi)); c.appendChild(w); }
+    var ta = document.createElement("textarea"); ta.id = "c-" + d.id; ta.placeholder = "Ý kiến thêm (không bắt buộc)"; ta.setAttribute("aria-label", "Ý kiến cho câu: " + d.title_vi);
+    c.appendChild(ta);
+    var row = el("div", "row"); var b = el("button", "btn", "Lưu"); b.type = "button"; var s = el("span", "saved"); var e = el("span", "err");
+    b.addEventListener("click", function () { save(d, c, b, e); });
+    row.appendChild(b); row.appendChild(s); row.appendChild(e); c.appendChild(row);
+    return c;
+  }
+
+  function save(d, c, b, e) {
+    e.textContent = "";
+    var picked = c.querySelector("input[type=radio]:checked");
+    var comment = c.querySelector("textarea").value.trim();
+    if (!picked && !comment) { e.textContent = "Chọn một lựa chọn hoặc ghi ý kiến trước khi lưu."; return; }
+    if (!state.db || !state.canWrite) { e.textContent = "Chưa lưu được: trang đang ở chế độ chỉ xem."; return; }
+    b.disabled = true;
+    var body = { option: picked ? picked.value : "", comment: comment, at: new Date().toISOString(), by: state.uid || "" };
+    state.db.collection("answers").doc(d.id).set(body).then(function () {
+      state.answers[d.id] = body; fillAnswer(c, d); progress();
+    }).catch(function (err) {
+      e.textContent = (err && (err.code === "permission_denied" || err.code === "not_granted")) ? "Tài khoản này chưa có quyền lưu. Cần được chia sẻ quyền góp ý." : "Chưa lưu được, thử lại sau ít phút.";
+    }).finally(function () { b.disabled = false; });
+  }
+
+  function render(data) {
+    state.data = data;
+    document.getElementById("intro").textContent = data.intro_vi || "";
+    var ov = document.getElementById("overview");
+    (data.system_overview_vi || []).forEach(function (x) { var d = el("div"); d.appendChild(el("strong", null, x.area)); d.appendChild(el("span", null, x.has_vi)); ov.appendChild(d); });
+    var cl = document.getElementById("closable");
+    (data.closable_now || []).forEach(function (x) { cl.appendChild(el("li", null, "Mục " + x.ask + ": " + (x.why_vi || x.why || ""))); });
+    var host = document.getElementById("sections");
+    data.sections.forEach(function (s, i) {
+      var sec = el("section", "sec"); sec.id = "s-" + s.id;
+      var h = el("div", "sec-head"); h.appendChild(el("h2", null, "Phần " + (i + 1) + ". " + s.title_vi)); if (s.summary_vi) h.appendChild(el("p", null, s.summary_vi));
+      sec.appendChild(h); s.decisions.forEach(function (d) { sec.appendChild(card(d)); }); host.appendChild(sec);
+    });
+    progress();
+  }
+
+  fetch("decisions.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) { render(data); connect(); })
+    .catch(function () { document.getElementById("intro").textContent = "Không tải được nội dung câu hỏi. Tải lại trang sau ít phút."; });
+
+  function connect() {
+    var timer = setTimeout(function () { if (!state.db) { document.getElementById("ro").hidden = false; } }, 10000);
+    var C = window.claude;
+    var uses = (C && typeof C.use === "function") ? [C.use("db"), C.use("user")] : [Promise.resolve(null), Promise.resolve(null)];
+    Promise.all(uses).then(function (res) {
+      var db = res[0], user = res[1];
+      if (!db) { document.getElementById("ro").hidden = false; state.canWrite = false; return; }
+      state.db = db; clearTimeout(timer);
+      if (user) {
+        user.id().then(function (id) { state.uid = id; }).catch(function () {});
+        user.can("data.write").then(function (ok) { if (ok === false) { state.canWrite = false; document.getElementById("ro").hidden = false; } }).catch(function () {});
+      }
+      db.collection("answers").onSnapshot(function (snap) {
+        snap.docs.forEach(function (doc) { var v = doc.data(); if (v) state.answers[doc.id] = v; });
+        state.data.sections.forEach(function (s) { s.decisions.forEach(function (d) { var c = document.querySelector('[data-decision="' + d.id + '"]'); if (c) fillAnswer(c, d); }); });
+        progress();
+      }, function () { document.getElementById("ro").hidden = false; });
+    }).catch(function () { document.getElementById("ro").hidden = false; state.canWrite = false; });
+  }
+})();
+</script>

@@ -1,0 +1,6 @@
+  ✘  22 [admin-routes] › tests/e2e/admin-routes/admin-routes.spec.ts:95:7 › admin-only /admin/overview (2.0s)
+  ✓  74 [admin-routes] › tests/e2e/admin-routes/admin-routes.spec.ts:151:7 › self-test: a planted error boundary is caught (2.0s)
+  1) [admin-routes] › tests/e2e/admin-routes/admin-routes.spec.ts:95:7 › admin-only /admin/overview 
+    +   "console error: Error: AA-1198 deliberate render error (admin route check proof)",
+    +   "error boundary on screen: \"Something went wrong\"",
+Admin routes on revert commit ce87d5c27: SUCCESS (PR #1761, draft, closed unmerged)

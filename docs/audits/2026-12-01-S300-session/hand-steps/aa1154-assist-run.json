@@ -1,0 +1,428 @@
+{
+ "record": {
+  "at": "2026-11-30T23:40:30.476Z",
+  "item": "check-research_month_spend",
+  "card_id": "check-research_month_spend:observe",
+  "action": "observe",
+  "status": 200,
+  "body": {
+   "run_id": 1,
+   "item_id": "check-research_month_spend",
+   "card_id": "check-research_month_spend:observe",
+   "action": "observe",
+   "incident_id": null,
+   "measures": [],
+   "check_after_min": [
+    10,
+    30
+   ],
+   "recorded_at": "2026-11-30T23:40:31.488289+00:00",
+   "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "verdict": null,
+   "checks": []
+  }
+ },
+ "reads": [
+  {
+   "at": "2026-11-30T23:40:30.960Z",
+   "runs": {
+    "runs": [
+     {
+      "run_id": 1,
+      "item_id": "check-research_month_spend",
+      "card_id": "check-research_month_spend:observe",
+      "action": "observe",
+      "playbook": "generic",
+      "risk_level": "R0",
+      "range_key": "24h",
+      "incident_id": null,
+      "predicted": [
+       {
+        "text": "The item is read again on the next refresh.",
+        "basis": "nothing is changed",
+        "confidence": "code"
+       },
+       {
+        "text": "No track record yet for this action.",
+        "basis": "0 measured outcome(s); a record is shown from 5",
+        "confidence": "not_enough_data"
+       }
+      ],
+      "measures": [],
+      "check_after_min": [
+       10,
+       30
+      ],
+      "checks": [],
+      "verdict": null,
+      "checked_at": null,
+      "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+      "recorded_at": "2026-11-30T23:40:31.488289+00:00"
+     }
+    ],
+    "check_after_min": [
+     10,
+     30
+    ],
+    "card_ttl_min": 30
+   },
+   "track": {
+    "days": 7,
+    "since": "2026-11-23T23:40:31.983121+00:00",
+    "recorded": 1,
+    "open": 1,
+    "checked": 0,
+    "hits": 0,
+    "unclear": 0,
+    "by_action": [
+     {
+      "action": "observe",
+      "title": "Do nothing now and watch",
+      "recorded": 1,
+      "checked": 0,
+      "hits": 0
+     }
+    ],
+    "text": "In the last 7 days 1 action card(s) were marked as done; none has a clear checked outcome yet."
+   }
+  },
+  {
+   "at": "2026-11-30T23:47:44.350Z",
+   "runs": {
+    "runs": [
+     {
+      "run_id": 1,
+      "item_id": "check-research_month_spend",
+      "card_id": "check-research_month_spend:observe",
+      "action": "observe",
+      "playbook": "generic",
+      "risk_level": "R0",
+      "range_key": "24h",
+      "incident_id": null,
+      "predicted": [
+       {
+        "text": "The item is read again on the next refresh.",
+        "basis": "nothing is changed",
+        "confidence": "code"
+       },
+       {
+        "text": "No track record yet for this action.",
+        "basis": "0 measured outcome(s); a record is shown from 5",
+        "confidence": "not_enough_data"
+       }
+      ],
+      "measures": [],
+      "check_after_min": [
+       10,
+       30
+      ],
+      "checks": [],
+      "verdict": null,
+      "checked_at": null,
+      "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+      "recorded_at": "2026-11-30T23:40:31.488289+00:00"
+     }
+    ],
+    "check_after_min": [
+     10,
+     30
+    ],
+    "card_ttl_min": 30
+   },
+   "track": {
+    "days": 7,
+    "since": "2026-11-23T23:47:44.883433+00:00",
+    "recorded": 1,
+    "open": 1,
+    "checked": 0,
+    "hits": 0,
+    "unclear": 0,
+    "by_action": [
+     {
+      "action": "observe",
+      "title": "Do nothing now and watch",
+      "recorded": 1,
+      "checked": 0,
+      "hits": 0
+     }
+    ],
+    "text": "In the last 7 days 1 action card(s) were marked as done; none has a clear checked outcome yet."
+   }
+  },
+  {
+   "at": "2026-11-30T23:48:17.717Z",
+   "runs": {
+    "runs": [
+     {
+      "run_id": 1,
+      "item_id": "check-research_month_spend",
+      "card_id": "check-research_month_spend:observe",
+      "action": "observe",
+      "playbook": "generic",
+      "risk_level": "R0",
+      "range_key": "24h",
+      "incident_id": null,
+      "predicted": [
+       {
+        "text": "The item is read again on the next refresh.",
+        "basis": "nothing is changed",
+        "confidence": "code"
+       },
+       {
+        "text": "No track record yet for this action.",
+        "basis": "0 measured outcome(s); a record is shown from 5",
+        "confidence": "not_enough_data"
+       }
+      ],
+      "measures": [],
+      "check_after_min": [
+       10,
+       30
+      ],
+      "checks": [],
+      "verdict": null,
+      "checked_at": null,
+      "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+      "recorded_at": "2026-11-30T23:40:31.488289+00:00"
+     }
+    ],
+    "check_after_min": [
+     10,
+     30
+    ],
+    "card_ttl_min": 30
+   },
+   "track": {
+    "days": 7,
+    "since": "2026-11-23T23:48:18.365683+00:00",
+    "recorded": 1,
+    "open": 1,
+    "checked": 0,
+    "hits": 0,
+    "unclear": 0,
+    "by_action": [
+     {
+      "action": "observe",
+      "title": "Do nothing now and watch",
+      "recorded": 1,
+      "checked": 0,
+      "hits": 0
+     }
+    ],
+    "text": "In the last 7 days 1 action card(s) were marked as done; none has a clear checked outcome yet."
+   }
+  },
+  {
+   "at": "2026-11-30T23:49:40.610Z",
+   "runs": {
+    "runs": [
+     {
+      "run_id": 1,
+      "item_id": "check-research_month_spend",
+      "card_id": "check-research_month_spend:observe",
+      "action": "observe",
+      "playbook": "generic",
+      "risk_level": "R0",
+      "range_key": "24h",
+      "incident_id": null,
+      "predicted": [
+       {
+        "text": "The item is read again on the next refresh.",
+        "basis": "nothing is changed",
+        "confidence": "code"
+       },
+       {
+        "text": "No track record yet for this action.",
+        "basis": "0 measured outcome(s); a record is shown from 5",
+        "confidence": "not_enough_data"
+       }
+      ],
+      "measures": [],
+      "check_after_min": [
+       10,
+       30
+      ],
+      "checks": [],
+      "verdict": null,
+      "checked_at": null,
+      "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+      "recorded_at": "2026-11-30T23:40:31.488289+00:00"
+     }
+    ],
+    "check_after_min": [
+     10,
+     30
+    ],
+    "card_ttl_min": 30
+   },
+   "track": {
+    "days": 7,
+    "since": "2026-11-23T23:49:42.097746+00:00",
+    "recorded": 1,
+    "open": 1,
+    "checked": 0,
+    "hits": 0,
+    "unclear": 0,
+    "by_action": [
+     {
+      "action": "observe",
+      "title": "Do nothing now and watch",
+      "recorded": 1,
+      "checked": 0,
+      "hits": 0
+     }
+    ],
+    "text": "In the last 7 days 1 action card(s) were marked as done; none has a clear checked outcome yet."
+   }
+  },
+  {
+   "at": "2026-11-30T23:57:12.159Z",
+   "runs": {
+    "runs": [
+     {
+      "run_id": 1,
+      "item_id": "check-research_month_spend",
+      "card_id": "check-research_month_spend:observe",
+      "action": "observe",
+      "playbook": "generic",
+      "risk_level": "R0",
+      "range_key": "24h",
+      "incident_id": null,
+      "predicted": [
+       {
+        "text": "The item is read again on the next refresh.",
+        "basis": "nothing is changed",
+        "confidence": "code"
+       },
+       {
+        "text": "No track record yet for this action.",
+        "basis": "0 measured outcome(s); a record is shown from 5",
+        "confidence": "not_enough_data"
+       }
+      ],
+      "measures": [],
+      "check_after_min": [
+       10,
+       30
+      ],
+      "checks": [
+       {
+        "at": "2026-11-30T23:51:46.401962+00:00",
+        "late": false,
+        "verdict": "unclear",
+        "measures": [],
+        "after_min": 10
+       }
+      ],
+      "verdict": null,
+      "checked_at": null,
+      "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+      "recorded_at": "2026-11-30T23:40:31.488289+00:00"
+     }
+    ],
+    "check_after_min": [
+     10,
+     30
+    ],
+    "card_ttl_min": 30
+   },
+   "track": {
+    "days": 7,
+    "since": "2026-11-23T23:57:12.228026+00:00",
+    "recorded": 1,
+    "open": 1,
+    "checked": 0,
+    "hits": 0,
+    "unclear": 0,
+    "by_action": [
+     {
+      "action": "observe",
+      "title": "Do nothing now and watch",
+      "recorded": 1,
+      "checked": 0,
+      "hits": 0
+     }
+    ],
+    "text": "In the last 7 days 1 action card(s) were marked as done; none has a clear checked outcome yet."
+   }
+  },
+  {
+   "at": "2026-12-01T00:17:37.599Z",
+   "runs": {
+    "runs": [
+     {
+      "run_id": 1,
+      "item_id": "check-research_month_spend",
+      "card_id": "check-research_month_spend:observe",
+      "action": "observe",
+      "playbook": "generic",
+      "risk_level": "R0",
+      "range_key": "24h",
+      "incident_id": null,
+      "predicted": [
+       {
+        "text": "The item is read again on the next refresh.",
+        "basis": "nothing is changed",
+        "confidence": "code"
+       },
+       {
+        "text": "No track record yet for this action.",
+        "basis": "0 measured outcome(s); a record is shown from 5",
+        "confidence": "not_enough_data"
+       }
+      ],
+      "measures": [],
+      "check_after_min": [
+       10,
+       30
+      ],
+      "checks": [
+       {
+        "at": "2026-11-30T23:51:46.401962+00:00",
+        "late": false,
+        "verdict": "unclear",
+        "measures": [],
+        "after_min": 10
+       },
+       {
+        "at": "2026-12-01T00:11:50.648881+00:00",
+        "late": false,
+        "verdict": "unclear",
+        "measures": [],
+        "after_min": 30
+       }
+      ],
+      "verdict": "unclear",
+      "checked_at": "2026-12-01T00:11:50.648881+00:00",
+      "recorded_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+      "recorded_at": "2026-11-30T23:40:31.488289+00:00"
+     }
+    ],
+    "check_after_min": [
+     10,
+     30
+    ],
+    "card_ttl_min": 30
+   },
+   "track": {
+    "days": 7,
+    "since": "2026-11-24T00:17:39.426306+00:00",
+    "recorded": 1,
+    "open": 0,
+    "checked": 0,
+    "hits": 0,
+    "unclear": 1,
+    "by_action": [
+     {
+      "action": "observe",
+      "title": "Do nothing now and watch",
+      "recorded": 1,
+      "checked": 0,
+      "hits": 0
+     }
+    ],
+    "text": "In the last 7 days 1 action card(s) were marked as done; none has a clear checked outcome yet."
+   }
+  }
+ ]
+}

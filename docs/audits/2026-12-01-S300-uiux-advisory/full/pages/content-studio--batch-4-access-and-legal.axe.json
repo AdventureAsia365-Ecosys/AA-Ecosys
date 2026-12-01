@@ -1,0 +1,1292 @@
+{
+ "batch": "content-studio batch 4 - access and legal",
+ "host": "https://portal.lumiguides.it.com",
+ "taken": "2026-12-01 12:52-12:55 UTC+7",
+ "code": "AA-Partner origin/main a42e67ce",
+ "axe": "axe-core 4.11.3, tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+ "captures": [
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/select",
+   "landed": "/portal-access/select",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-select-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Choose a Content studio"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "16px": 5,
+    "12px": 5,
+    "11px": 6,
+    "13.5px": 2
+   },
+   "targetsUnder24": [
+    "a:Go to AA Partner 115x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1770,
+   "networkIdleMs": 5318,
+   "tabStops": [
+    "button:Open",
+    "button:Open",
+    "button:Open",
+    "button:Open",
+    "button:Open",
+    "a:Go to AA Partner",
+    "button:Sign out",
+    "a:x@x",
+    "body:Choose a Content studioSigned ",
+    "button:Open"
+   ],
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": {
+    "/api/tenant/me": {
+     "status": 200,
+     "keys": [
+      "tenant_id",
+      "tenant_name",
+      "plan_tier",
+      "sign_in",
+      "content_studio_role"
+     ],
+     "role": "editor",
+     "tenant": "Atlas & Hearth (Audit)"
+    }
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/select",
+   "landed": "/portal-access/select",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-select-390-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Choose a Content studio"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "16px": 5,
+    "12px": 5,
+    "11px": 6,
+    "13.5px": 2
+   },
+   "targetsUnder24": [
+    "a:Go to AA Partner 115x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 844,
+   "dclMs": 1139,
+   "networkIdleMs": 4968,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/select",
+   "landed": "/portal-access/select",
+   "width": 1440,
+   "theme": "dark",
+   "status": 200,
+   "shot": "b4-select-1440-dark.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Choose a Content studio"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "16px": 5,
+    "12px": 5,
+    "11px": 6,
+    "13.5px": 2
+   },
+   "targetsUnder24": [
+    "a:Go to AA Partner 115x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1875,
+   "networkIdleMs": 5061,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "examples": [
+      {
+       "target": "li:nth-child(1) > form > button[type=\"submit\"]",
+       "summary": "  Element has insufficient color contrast of 1.68 (foreground color: #f0c070, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected"
+      },
+      {
+       "target": "li:nth-child(2) > form > button[type=\"submit\"]",
+       "summary": "  Element has insufficient color contrast of 1.68 (foreground color: #f0c070, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected"
+      },
+      {
+       "target": "li:nth-child(3) > form > button[type=\"submit\"]",
+       "summary": "  Element has insufficient color contrast of 1.68 (foreground color: #f0c070, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/select?error=1",
+   "landed": "/portal-access/select?error=1",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-select-error-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Choose a Content studio"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 3,
+    "16px": 5,
+    "12px": 5,
+    "11px": 6
+   },
+   "targetsUnder24": [
+    "a:Go to AA Partner 115x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1215,
+   "networkIdleMs": 4298,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio",
+   "path": "/portal-access/select",
+   "landed": "/portal-access/select",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-select-studio-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Choose a Content studio"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "16px": 1,
+    "12px": 1,
+    "11px": 2,
+    "13.5px": 2
+   },
+   "targetsUnder24": [
+    "a:Go to AA Partner 115x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1393,
+   "networkIdleMs": 5220,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": {
+    "/api/tenant/me": {
+     "status": 200,
+     "keys": [
+      "tenant_id",
+      "tenant_name",
+      "plan_tier",
+      "sign_in",
+      "content_studio_role"
+     ],
+     "role": "owner",
+     "tenant": "Atlas & Hearth"
+    }
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/none",
+   "landed": "/portal-access/none",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-audit-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:No Content studio access"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 4,
+    "11px": 1
+   },
+   "targetsUnder24": [
+    "a:Open the CRM 98x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1400,
+   "networkIdleMs": 4166,
+   "tabStops": [
+    "a:Open the CRM",
+    "button:Sign out",
+    "a:x@x",
+    "body:No Content studio accessSigned",
+    "a:Open the CRM",
+    "button:Sign out",
+    "a:x@x",
+    "body:No Content studio accessSigned",
+    "a:Open the CRM",
+    "button:Sign out"
+   ],
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/none",
+   "landed": "/portal-access/none",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-audit-390-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:No Content studio access"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 4,
+    "11px": 1
+   },
+   "targetsUnder24": [
+    "a:Open the CRM 98x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 844,
+   "dclMs": 964,
+   "networkIdleMs": 2857,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio",
+   "path": "/portal-access/none",
+   "landed": "/portal-access/none",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-studio-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:No Content studio access"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 2,
+    "11px": 1
+   },
+   "targetsUnder24": [
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1230,
+   "networkIdleMs": 3377,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "examples": [
+      {
+       "target": "a",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-rehearsal",
+   "path": "/portal-access/none",
+   "landed": "/portal-access/none",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-rehearsal-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:No Content studio access"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 4,
+    "11px": 1
+   },
+   "targetsUnder24": [
+    "a:Open the CRM 98x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 873,
+   "networkIdleMs": 5722,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/none?reason=unavailable",
+   "landed": "/portal-access/none?reason=unavailable",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-unavailable-1440-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Content studio unavailable"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 3,
+    "11px": 1
+   },
+   "targetsUnder24": [
+    "a:Try again 63x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 1199,
+   "networkIdleMs": 5360,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"dashboard\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "studio-audit",
+   "path": "/portal-access/none?reason=unavailable",
+   "landed": "/portal-access/none?reason=unavailable",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-unavailable-390-light.webp",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Content studio unavailable"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "13px": 2,
+    "13.5px": 3,
+    "11px": 1
+   },
+   "targetsUnder24": [
+    "a:Try again 63x20",
+    "a:x@x 142x19"
+   ],
+   "overflowX": 0,
+   "pageHeight": 844,
+   "dclMs": 553,
+   "networkIdleMs": 2538,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "examples": [
+      {
+       "target": "a[href$=\"dashboard\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      },
+      {
+       "target": "a[href=\"mailto:x@x\"]",
+       "summary": "  Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "public",
+   "path": "/portal-access/none",
+   "landed": "https://partner-auth.lumiguides.it.com/login?…",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-none-public-1440-light.webp",
+   "title": "Sign-in",
+   "h1": 0,
+   "mains": 1,
+   "headings": [
+    "H2:Sign in"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "14px": 3
+   },
+   "targetsUnder24": [],
+   "overflowX": 0,
+   "pageHeight": 900,
+   "dclMs": 2309,
+   "networkIdleMs": 2811,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": false,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": "not run"
+  },
+  {
+   "identity": "public",
+   "path": "/legal/partner-terms",
+   "landed": "/legal/partner-terms",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-partner-terms-1440-light.webp",
+   "title": "Partner terms (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Partner terms",
+    "H2:1. The service",
+    "H2:2. Your account and sign-in",
+    "H2:3. AI-generated content and acceptable use",
+    "H2:4. Publishing to your channels",
+    "H2:5. Suspension and ending the service",
+    "H2:6. Content rights",
+    "H2:7. Plans and fees",
+    "H2:8. Availability",
+    "H2:9. Liability and governing law",
+    "H2:10. Contact"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 48,
+    "17px": 10
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:x@x 157x20",
+    "a:OpenAI Usage Policies 164x20",
+    "a:AWS Acceptable Use Policy 200x20",
+    "a:x@x 157x20",
+    "a:privacy notice 106x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 3077,
+   "dclMs": 1085,
+   "networkIdleMs": 2538,
+   "tabStops": [
+    "a:x@x",
+    "a:x@x",
+    "a:Anthropic Usage Policy",
+    "a:OpenAI Usage Policies",
+    "a:AWS Acceptable Use Policy",
+    "a:x@x",
+    "a:privacy notice",
+    "a:Privacy notice",
+    "a:Partner terms",
+    "a:How we handle your data"
+   ],
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/partner-terms",
+   "landed": "/legal/partner-terms",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-partner-terms-390-light.webp",
+   "title": "Partner terms (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Partner terms",
+    "H2:1. The service",
+    "H2:2. Your account and sign-in",
+    "H2:3. AI-generated content and acceptable use",
+    "H2:4. Publishing to your channels",
+    "H2:5. Suspension and ending the service",
+    "H2:6. Content rights",
+    "H2:7. Plans and fees",
+    "H2:8. Availability",
+    "H2:9. Liability and governing law",
+    "H2:10. Contact"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 48,
+    "17px": 10
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:x@x 157x20",
+    "a:OpenAI Usage Policies 164x20",
+    "a:AWS Acceptable Use Policy 200x20",
+    "a:x@x 157x20",
+    "a:privacy notice 106x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 5504,
+   "dclMs": 630,
+   "networkIdleMs": 5060,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/privacy",
+   "landed": "/legal/privacy",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-privacy-1440-light.webp",
+   "title": "Privacy notice (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Privacy notice",
+    "H2:1. Who we are",
+    "H2:2. What we collect",
+    "H2:3. Cookies",
+    "H2:4. How we use your data",
+    "H2:5. AI processing",
+    "H2:6. Who receives your data",
+    "H2:7. Where your data is stored",
+    "H2:8. How long we keep it",
+    "H2:9. Your rights",
+    "H2:10. Data about your own customers",
+    "H2:11. Changes to this notice"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 46,
+    "17px": 11
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:adventure.asia/privacy-policy 228x20",
+    "a:x@x 157x20",
+    "a:x@x 157x20",
+    "a:partner terms 104x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 2683,
+   "dclMs": 2918,
+   "networkIdleMs": 4930,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/privacy",
+   "landed": "/legal/privacy",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-privacy-390-light.webp",
+   "title": "Privacy notice (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Privacy notice",
+    "H2:1. Who we are",
+    "H2:2. What we collect",
+    "H2:3. Cookies",
+    "H2:4. How we use your data",
+    "H2:5. AI processing",
+    "H2:6. Who receives your data",
+    "H2:7. Where your data is stored",
+    "H2:8. How long we keep it",
+    "H2:9. Your rights",
+    "H2:10. Data about your own customers",
+    "H2:11. Changes to this notice"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 46,
+    "17px": 11
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:adventure.asia/privacy-policy 228x20",
+    "a:x@x 157x20",
+    "a:x@x 157x20",
+    "a:partner terms 104x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 4530,
+   "dclMs": 1136,
+   "networkIdleMs": 4479,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/data",
+   "landed": "/legal/data",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-data-1440-light.webp",
+   "title": "How we handle your data — Adventure Asia agency app",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:How we handle your data"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 19
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:Sub-processors 120x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 1123,
+   "dclMs": 1492,
+   "networkIdleMs": 6773,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/data",
+   "landed": "/legal/data",
+   "width": 1440,
+   "theme": "dark",
+   "status": 200,
+   "shot": "b4-data-1440-dark.webp",
+   "title": "How we handle your data — Adventure Asia agency app",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:How we handle your data"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 19
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:Sub-processors 120x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 1123,
+   "dclMs": 1223,
+   "networkIdleMs": 3245,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/data",
+   "landed": "/legal/data",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-data-390-light.webp",
+   "title": "How we handle your data — Adventure Asia agency app",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:How we handle your data"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 19
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:Sub-processors 120x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 2149,
+   "dclMs": 1247,
+   "networkIdleMs": 4026,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/legal/subprocessors",
+   "landed": "/legal/subprocessors",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-subprocessors-1440-light.webp",
+   "title": "Sub-processors — Adventure Asia agency app",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Sub-processors",
+    "H3:Amazon Web Services",
+    "H3:Amazon Web Services: Amazon Bedrock",
+    "H3:Anthropic",
+    "H3:OpenAI",
+    "H3:Jev (TypeSafe)",
+    "H3:Sentry",
+    "H3:Adventure Asia's company mail provider"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 27,
+    "13px": 3,
+    "14px": 26,
+    "15px": 7
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:How we handle your data 186x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 2113,
+   "dclMs": 1074,
+   "networkIdleMs": 5295,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "examples": [
+      {
+       "target": "div[data-testid=\"legal-row-card\"]:nth-child(1) > h3",
+       "summary": "  Heading order invalid"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "public",
+   "path": "/legal/subprocessors",
+   "landed": "/legal/subprocessors",
+   "width": 390,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-subprocessors-390-light.webp",
+   "title": "Sub-processors — Adventure Asia agency app",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Sub-processors",
+    "H3:Amazon Web Services",
+    "H3:Amazon Web Services: Amazon Bedrock",
+    "H3:Anthropic",
+    "H3:OpenAI",
+    "H3:Jev (TypeSafe)",
+    "H3:Sentry",
+    "H3:Adventure Asia's company mail provider"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 27,
+    "13px": 3,
+    "14px": 26,
+    "15px": 7
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 2991,
+   "dclMs": 1275,
+   "networkIdleMs": 3944,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": [
+    {
+     "rule": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "examples": [
+      {
+       "target": "div[data-testid=\"legal-row-card\"]:nth-child(1) > h3",
+       "summary": "  Heading order invalid"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identity": "public",
+   "path": "/terms",
+   "landed": "/legal/partner-terms",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": null,
+   "title": "Partner terms (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Partner terms",
+    "H2:1. The service",
+    "H2:2. Your account and sign-in",
+    "H2:3. AI-generated content and acceptable use",
+    "H2:4. Publishing to your channels",
+    "H2:5. Suspension and ending the service",
+    "H2:6. Content rights",
+    "H2:7. Plans and fees",
+    "H2:8. Availability",
+    "H2:9. Liability and governing law",
+    "H2:10. Contact"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 48,
+    "17px": 10
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:x@x 157x20",
+    "a:OpenAI Usage Policies 164x20",
+    "a:AWS Acceptable Use Policy 200x20",
+    "a:x@x 157x20",
+    "a:privacy notice 106x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 3077,
+   "dclMs": 1116,
+   "networkIdleMs": 3500,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "public",
+   "path": "/privacy",
+   "landed": "/legal/privacy",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": null,
+   "title": "Privacy notice (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Privacy notice",
+    "H2:1. Who we are",
+    "H2:2. What we collect",
+    "H2:3. Cookies",
+    "H2:4. How we use your data",
+    "H2:5. AI processing",
+    "H2:6. Who receives your data",
+    "H2:7. Where your data is stored",
+    "H2:8. How long we keep it",
+    "H2:9. Your rights",
+    "H2:10. Data about your own customers",
+    "H2:11. Changes to this notice"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 46,
+    "17px": 11
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:adventure.asia/privacy-policy 228x20",
+    "a:x@x 157x20",
+    "a:x@x 157x20",
+    "a:partner terms 104x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 2683,
+   "dclMs": 1991,
+   "networkIdleMs": 3994,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  },
+  {
+   "identity": "studio",
+   "path": "/legal/privacy",
+   "landed": "/legal/privacy",
+   "width": 1440,
+   "theme": "light",
+   "status": 200,
+   "shot": "b4-privacy-signedin-1440-light.webp",
+   "title": "Privacy notice (draft) — Adventure Asia Partner Portal",
+   "h1": 1,
+   "mains": 1,
+   "headings": [
+    "H1:Privacy notice",
+    "H2:1. Who we are",
+    "H2:2. What we collect",
+    "H2:3. Cookies",
+    "H2:4. How we use your data",
+    "H2:5. AI processing",
+    "H2:6. Who receives your data",
+    "H2:7. Where your data is stored",
+    "H2:8. How long we keep it",
+    "H2:9. Your rights",
+    "H2:10. Data about your own customers",
+    "H2:11. Changes to this notice"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "12px": 6,
+    "13px": 3,
+    "14px": 46,
+    "17px": 11
+   },
+   "targetsUnder24": [
+    "a:x@x 150x19",
+    "a:adventure.asia/privacy-policy 228x20",
+    "a:x@x 157x20",
+    "a:x@x 157x20",
+    "a:partner terms 104x20",
+    "a:Privacy notice 85x18",
+    "a:Partner terms 80x18",
+    "a:How we handle your data 157x18",
+    "a:Sub-processors 99x18",
+    "a:Partner login 76x18"
+   ],
+   "overflowX": 0,
+   "pageHeight": 2683,
+   "dclMs": 1419,
+   "networkIdleMs": 4616,
+   "tabStops": null,
+   "writesBlocked": [],
+   "sentryEnvelopeBlocked": true,
+   "httpErrors": [],
+   "tenantMe": null,
+   "violations": []
+  }
+ ]
+}

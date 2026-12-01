@@ -1,0 +1,984 @@
+{
+ "my-work@1440-light": {
+  "route": "/admin/my-work",
+  "dom_content_loaded_ms": 326,
+  "network_idle_ms": 2160,
+  "page_title": "AA-CIS",
+  "h1": [
+   "My work"
+  ],
+  "words": 209,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Overview:ring",
+   "button:My work:ring",
+   "button:App health:ring",
+   "button:Reports:ring"
+  ],
+  "capture_error": null
+ },
+ "overview@1440-light": {
+  "route": "/admin/overview",
+  "dom_content_loaded_ms": 310,
+  "network_idle_ms": 3330,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "words": 4350,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "aria-hidden-focus",
+    "nodes": 5,
+    "sample": "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"] | div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+    "summary": "Fix all of the following:\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+   },
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Overview:ring",
+   "button:My work:ring",
+   "button:App health:ring",
+   "button:Reports:ring"
+  ],
+  "capture_error": null
+ },
+ "spend-overview@1440-light": {
+  "route": "/admin/spend",
+  "dom_content_loaded_ms": 1013,
+  "network_idle_ms": 3579,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Spend"
+  ],
+  "words": 611,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "select-name",
+    "nodes": 1,
+    "sample": "select",
+    "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue73:ring",
+   "button:Tenant content QA:ring",
+   "button:AI & spend:ring"
+  ],
+  "capture_error": null
+ },
+ "spend-bills@1440-light": {
+  "route": "/admin/spend?tab=bills",
+  "dom_content_loaded_ms": 295,
+  "network_idle_ms": 2213,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Spend"
+  ],
+  "words": 492,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue73:ring",
+   "button:Tenant content QA:ring",
+   "button:AI & spend:ring"
+  ],
+  "capture_error": null
+ },
+ "ai-gateway@1440-light": {
+  "route": "/admin/ai-gateway",
+  "dom_content_loaded_ms": 322,
+  "network_idle_ms": 4748,
+  "page_title": "AA-CIS",
+  "h1": [
+   "AI gateway"
+  ],
+  "words": 1586,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 10,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue73:ring",
+   "button:Tenant content QA:ring",
+   "button:AI & spend:ring"
+  ],
+  "capture_error": null
+ },
+ "content-workspace@1440-light": {
+  "route": "/admin/content-workspace",
+  "dom_content_loaded_ms": 259,
+  "network_idle_ms": 1885,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Content workspace"
+  ],
+  "words": 224,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 7,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue:ring",
+   "button:Upload (S0):ring",
+   "button:Content workspace:ring"
+  ],
+  "capture_error": null
+ },
+ "tenants@1440-light": {
+  "route": "/admin/tenants",
+  "dom_content_loaded_ms": 260,
+  "network_idle_ms": 2050,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Tenants"
+  ],
+  "words": 760,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 10,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:Directory:ring",
+   "button:Assignments:ring",
+   "button:CRM agencies:ring"
+  ],
+  "capture_error": null
+ },
+ "tenant360@1440-light": {
+  "route": "/admin/tenants/00000000-0000-0000-0000-000000000001",
+  "dom_content_loaded_ms": 314,
+  "network_idle_ms": 1813,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Adventure Asia Internal"
+  ],
+  "words": 528,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 14,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:Directory:ring",
+   "button:Assignments:ring",
+   "button:CRM agencies:ring"
+  ],
+  "capture_error": null
+ },
+ "lab@1440-light": {
+  "route": "/admin/lab",
+  "dom_content_loaded_ms": 476,
+  "network_idle_ms": 1523,
+  "page_title": "AA-CIS",
+  "h1": [
+   "A1 \u00b7 master rewrite (S1)"
+  ],
+  "words": 329,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue73:ring",
+   "button:Tenant content QA:ring",
+   "button:AI & spend:ring"
+  ],
+  "capture_error": null
+ },
+ "platform-settings@1440-light": {
+  "route": "/admin/platform/settings",
+  "dom_content_loaded_ms": 241,
+  "network_idle_ms": 1696,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Settings"
+  ],
+  "words": 343,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 8,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue73:ring",
+   "button:Tenant content QA:ring",
+   "button:AI & spend:ring"
+  ],
+  "capture_error": null
+ },
+ "jobs@1440-light": {
+  "route": "/admin/jobs",
+  "dom_content_loaded_ms": null,
+  "network_idle_ms": null,
+  "page_title": null,
+  "h1": null,
+  "words": null,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": null,
+  "capture_error": "Error: page.setViewportSize: viewportSize.height: expected integer, got float 1795.5"
+ },
+ "compliance@1440-light": {
+  "route": "/admin/platform/compliance",
+  "dom_content_loaded_ms": 266,
+  "network_idle_ms": 1302,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "words": 867,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 8,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [
+   "button:Adventure Asia CIS Admin \u2014 go :ring",
+   "button:Home:ring",
+   "button:Tenants:ring",
+   "button:AA Catalogue73:ring",
+   "button:Tenant content QA:ring",
+   "button:AI & spend:ring"
+  ],
+  "capture_error": null
+ },
+ "my-work@1440-dark": {
+  "route": "/admin/my-work",
+  "dom_content_loaded_ms": 267,
+  "network_idle_ms": 4965,
+  "page_title": "AA-CIS",
+  "h1": [
+   "My work"
+  ],
+  "words": 209,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "overview@1440-dark": {
+  "route": "/admin/overview",
+  "dom_content_loaded_ms": 333,
+  "network_idle_ms": 4586,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "words": 4350,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "aria-hidden-focus",
+    "nodes": 5,
+    "sample": "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"] | div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+    "summary": "Fix all of the following:\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+   },
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "spend-overview@1440-dark": {
+  "route": "/admin/spend",
+  "dom_content_loaded_ms": 810,
+  "network_idle_ms": 2859,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Spend"
+  ],
+  "words": 611,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "select-name",
+    "nodes": 1,
+    "sample": "select",
+    "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "spend-bills@1440-dark": {
+  "route": "/admin/spend?tab=bills",
+  "dom_content_loaded_ms": 354,
+  "network_idle_ms": 2022,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Spend"
+  ],
+  "words": 492,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "ai-gateway@1440-dark": {
+  "route": "/admin/ai-gateway",
+  "dom_content_loaded_ms": 286,
+  "network_idle_ms": 1380,
+  "page_title": "AA-CIS",
+  "h1": [
+   "AI gateway"
+  ],
+  "words": 1590,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "content-workspace@1440-dark": {
+  "route": "/admin/content-workspace",
+  "dom_content_loaded_ms": 336,
+  "network_idle_ms": 1649,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Content workspace"
+  ],
+  "words": 224,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 7,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "tenants@1440-dark": {
+  "route": "/admin/tenants",
+  "dom_content_loaded_ms": 267,
+  "network_idle_ms": 1149,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Tenants"
+  ],
+  "words": 760,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "tenant360@1440-dark": {
+  "route": "/admin/tenants/00000000-0000-0000-0000-000000000001",
+  "dom_content_loaded_ms": 272,
+  "network_idle_ms": 2142,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Adventure Asia Internal"
+  ],
+  "words": 528,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "lab@1440-dark": {
+  "route": "/admin/lab",
+  "dom_content_loaded_ms": 601,
+  "network_idle_ms": 1581,
+  "page_title": "AA-CIS",
+  "h1": [
+   "A1 \u00b7 master rewrite (S1)"
+  ],
+  "words": 329,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 9,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "platform-settings@1440-dark": {
+  "route": "/admin/platform/settings",
+  "dom_content_loaded_ms": 309,
+  "network_idle_ms": 1429,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Settings"
+  ],
+  "words": 343,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 8,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "jobs@1440-dark": {
+  "route": "/admin/jobs",
+  "dom_content_loaded_ms": null,
+  "network_idle_ms": null,
+  "page_title": null,
+  "h1": null,
+  "words": null,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": null,
+  "capture_error": "Error: page.setViewportSize: viewportSize.height: expected integer, got float 1795.5"
+ },
+ "compliance@1440-dark": {
+  "route": "/admin/platform/compliance",
+  "dom_content_loaded_ms": 347,
+  "network_idle_ms": 1131,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "words": 867,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 8,
+    "sample": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "my-work@390-light": {
+  "route": "/admin/my-work",
+  "dom_content_loaded_ms": 255,
+  "network_idle_ms": 1749,
+  "page_title": "AA-CIS",
+  "h1": [
+   "My work"
+  ],
+  "words": 173,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "sample": ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"My work\"] > span:nth-child(2)",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "overview@390-light": {
+  "route": "/admin/overview",
+  "dom_content_loaded_ms": 264,
+  "network_idle_ms": 3132,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "words": 4975,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "aria-hidden-focus",
+    "nodes": 5,
+    "sample": "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"] | div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+    "summary": "Fix all of the following:\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "spend-overview@390-light": {
+  "route": "/admin/spend",
+  "dom_content_loaded_ms": 970,
+  "network_idle_ms": 2838,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Spend"
+  ],
+  "words": 620,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "select-name",
+    "nodes": 1,
+    "sample": "select",
+    "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "spend-bills@390-light": {
+  "route": "/admin/spend?tab=bills",
+  "dom_content_loaded_ms": 276,
+  "network_idle_ms": 1893,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Spend"
+  ],
+  "words": 608,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "ai-gateway@390-light": {
+  "route": "/admin/ai-gateway",
+  "dom_content_loaded_ms": 306,
+  "network_idle_ms": 3612,
+  "page_title": "AA-CIS",
+  "h1": [
+   "AI gateway"
+  ],
+  "words": 1700,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "sample": "a[href$=\"console.mapbox.com/\"]",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "content-workspace@390-light": {
+  "route": "/admin/content-workspace",
+  "dom_content_loaded_ms": 271,
+  "network_idle_ms": 1585,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Content workspace"
+  ],
+  "words": 178,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "tenants@390-light": {
+  "route": "/admin/tenants",
+  "dom_content_loaded_ms": 255,
+  "network_idle_ms": 1554,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Tenants"
+  ],
+  "words": 854,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "sample": "div[data-testid=\"tenant-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-child(2) > span:nth-child(2) > div > div > div:nth-child(1) > div > span[title=\"supersede",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "tenant360@390-light": {
+  "route": "/admin/tenants/00000000-0000-0000-0000-000000000001",
+  "dom_content_loaded_ms": 330,
+  "network_idle_ms": 2360,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Adventure Asia Internal"
+  ],
+  "words": 610,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 5,
+    "sample": "div[data-testid=\"tenant360-ready\"] > div > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) | div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-chil",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "lab@390-light": {
+  "route": "/admin/lab",
+  "dom_content_loaded_ms": 466,
+  "network_idle_ms": 1347,
+  "page_title": "AA-CIS",
+  "h1": [
+   "A1 \u00b7 master rewrite (S1)"
+  ],
+  "words": 292,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "platform-settings@390-light": {
+  "route": "/admin/platform/settings",
+  "dom_content_loaded_ms": 265,
+  "network_idle_ms": 1284,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Settings"
+  ],
+  "words": 303,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "jobs@390-light": {
+  "route": "/admin/jobs",
+  "dom_content_loaded_ms": 250,
+  "network_idle_ms": 1110,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Jobs"
+  ],
+  "words": 629,
+  "horizontal_overflow": false,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "sample": ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"Jobs\"] > span:nth-child(2)",
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "compliance@390-light": {
+  "route": "/admin/platform/compliance",
+  "dom_content_loaded_ms": 303,
+  "network_idle_ms": 1631,
+  "page_title": "AA-CIS",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "words": 858,
+  "horizontal_overflow": false,
+  "axe": [],
+  "tab_order": [],
+  "capture_error": null
+ },
+ "login-1440-light": {
+  "url": "/login",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 3,
+    "s": "div[data-testid=\"login-page\"] > div > div:nth-child(1) > div > div:nth-child(2) | a",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.82 (foreground color: #8b9bb4, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast rati"
+   }
+  ]
+ },
+ "login-390-light": {
+  "url": "/login",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 3,
+    "s": "div[data-testid=\"login-page\"] > div > div:nth-child(1) > div > div:nth-child(2) | a",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.82 (foreground color: #8b9bb4, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast rati"
+   }
+  ]
+ },
+ "jobs-1440-light": {
+  "url": "/admin/jobs",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [
+   "aa-1140",
+   "aa-1140",
+   "aa-1142",
+   "aa-1140",
+   "aa-1045",
+   "aa-1042",
+   "aa-1140",
+   "aa-1140"
+  ],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 8,
+    "s": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast rat"
+   }
+  ]
+ },
+ "jobs-1440-dark": {
+  "url": "/admin/jobs",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [
+   "aa-1140",
+   "aa-1140",
+   "aa-1142",
+   "aa-1140",
+   "aa-1045",
+   "aa-1042",
+   "aa-1140",
+   "aa-1140"
+  ],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 8,
+    "s": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast rati"
+   }
+  ]
+ },
+ "jobs-390-light": {
+  "url": "/admin/jobs",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [
+   "aa-1140",
+   "aa-1140",
+   "aa-1142",
+   "aa-1140",
+   "aa-1045",
+   "aa-1042",
+   "aa-1140",
+   "aa-1140"
+  ],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"Jobs\"] > span:nth-child(2)",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ra"
+   }
+  ]
+ },
+ "overview-390-dark": {
+  "url": "/admin/overview",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "aria-hidden-focus",
+    "n": 5,
+    "s": "div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"] | div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]",
+    "m": "Fix all of the following:\n  Focusable content should have tabindex=\"-1\", be removed from the DOM, or not be hidden with aria-hidden"
+   },
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": "button[aria-label=\"Review\"] > span:nth-child(1) > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio"
+   }
+  ]
+ },
+ "tenants-390-dark": {
+  "url": "/admin/tenants",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": "button[aria-label=\"Review\"] > span:nth-child(1) > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio"
+   }
+  ]
+ },
+ "spend-bills-390-dark": {
+  "url": "/admin/spend?tab=bills",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": "button[aria-label=\"Review\"] > span:nth-child(1) > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio"
+   }
+  ]
+ },
+ "ai-gateway-390-dark": {
+  "url": "/admin/ai-gateway",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": "button[aria-label=\"Review\"] > span:nth-child(1) > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio"
+   }
+  ]
+ },
+ "tenant360-390-dark": {
+  "url": "/admin/tenants/00000000-0000-0000-0000-000000000001",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [
+   "AA-1181"
+  ],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": "button[aria-label=\"Review\"] > span:nth-child(1) > span",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio"
+   }
+  ]
+ },
+ "mywork-390-light-pre": {
+  "url": "/admin/my-work",
+  "page_title": "AA-CIS",
+  "issue_ids_seen": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "n": 1,
+    "s": ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"My work\"] > span:nth-child(2)",
+    "m": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ra"
+   }
+  ]
+ }
+}

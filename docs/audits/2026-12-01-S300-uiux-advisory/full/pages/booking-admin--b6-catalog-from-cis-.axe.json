@@ -1,0 +1,873 @@
+{
+ "source": "axe-core (apps/AA-Booking/frontend/node_modules), tags wcag2a/2aa/21a/21aa/22aa + best-practice",
+ "host": "https://booking.lumiguides.it.com",
+ "taken": "2026-12-01 ~12:50 +07",
+ "identity": "E2E Booking staff (role admin)",
+ "captures": {
+  "tp-list@1440-light": {
+   "route": "/catalog/trip-plans",
+   "h1": [
+    "Trip plans"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": "th:nth-child(7)",
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "tp-list-empty@1440-light": {
+   "route": "/catalog/trip-plans?q=ZZZZ-NO-MATCH",
+   "h1": [
+    "Trip plans"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "tp-list-orphaned@1440-light": {
+   "route": "/catalog/trip-plans?show=orphaned",
+   "h1": [
+    "Trip plans"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "tp-detail@1440-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-detail-days@1440-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275?tab=days",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-detail-photos@1440-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275?tab=photos",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-detail-departures@1440-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275?tab=departures",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-detail-components@1440-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275?tab=components",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-detail-hint@1440-light": {
+   "route": "/catalog/trip-plans/4a2411b2-6966-4ec0-a27e-84f9fad186ea",
+   "h1": [
+    "Bumdra Trek, Bhutan \u2014 7 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-detail-notsellable@1440-light": {
+   "route": "/catalog/trip-plans/a4966d23-3e6c-468e-84fb-558d284a9c3c",
+   "h1": [
+    "Agra and Jaipur Tour from Delhi \u2014 2 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-notfound@1440-light": {
+   "route": "/catalog/trip-plans/00000000-0000-0000-0000-000000000000",
+   "h1": [],
+   "hOverflow": false,
+   "consoleErrors": 2,
+   "failedRequests": [
+    "404 /api/booking/catalog/trip-plans/00000000-0000-0000-0000-000000000000"
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": "html",
+     "summary": "Fix all of the following:\n  Page must have a level-one heading"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "tp-commercial@1440-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275/commercial",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "nodes": 8,
+     "targets": ".sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(1) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(2) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(3) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(4",
+     "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-readonly=\"true\""
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": ".sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(7) > .max-h-40.overflow-y-auto.whitespace-pre-line",
+     "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1",
+    "link-in-text-block:1"
+   ]
+  },
+  "dest-list@1440-light": {
+   "route": "/catalog/destinations",
+   "h1": [
+    "Destinations"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "dest-empty@1440-light": {
+   "route": "/catalog/destinations?q=ZZZZ-NO-MATCH",
+   "h1": [
+    "Destinations"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "dest-drawer@1440-light": {
+   "route": "/catalog/destinations?place=6fd2e9d4-effe-44fb-b8dc-71dd5df1d780",
+   "h1": [
+    "Destinations"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:2"
+   ]
+  },
+  "dest-drawer-edit@1440-light": {
+   "route": "/catalog/destinations?place=6fd2e9d4-effe-44fb-b8dc-71dd5df1d780&edit=1",
+   "h1": [
+    "Destinations"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "nodes": 5,
+     "targets": ".flex-col.flex.gap-1\\.5:nth-child(1) > .px-3.min-h-10[aria-readonly=\"true\"] | .flex-col.flex.gap-1\\.5:nth-child(2) > .px-3.min-h-10[aria-readonly=\"true\"] | .flex-col.flex.gap-1\\.5:nth-child(3) > .px-3.min-h-10[aria-readonly=\"true\"] | .flex-col.flex.gap-1\\.5:nth-child(4) > .px-3.min-h-10[aria-readonl",
+     "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-readonly=\"true\""
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:2"
+   ]
+  },
+  "countries@1440-light": {
+   "route": "/catalog/countries",
+   "h1": [
+    "Countries"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:40"
+   ]
+  },
+  "country@1440-light": {
+   "route": "/catalog/countries/BT",
+   "h1": [
+    "Bhutan"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "country-dest@1440-light": {
+   "route": "/catalog/countries/BT?tab=destinations",
+   "h1": [
+    "Bhutan"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "country-tours@1440-light": {
+   "route": "/catalog/countries/BT?tab=tours",
+   "h1": [
+    "Bhutan"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "country-th@1440-light": {
+   "route": "/catalog/countries/TH",
+   "h1": [
+    "Thailand"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:2"
+   ]
+  },
+  "country-notfound@1440-light": {
+   "route": "/catalog/countries/ZZ",
+   "h1": [],
+   "hOverflow": false,
+   "consoleErrors": 2,
+   "failedRequests": [
+    "404 /api/booking/catalog/geo/countries/ZZ"
+   ],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": "html",
+     "summary": "Fix all of the following:\n  Page must have a level-one heading"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:1"
+   ]
+  },
+  "tp-list@390-light": {
+   "route": "/catalog/trip-plans",
+   "h1": [
+    "Trip plans"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [],
+   "incomplete": []
+  },
+  "tp-detail@390-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [],
+   "incomplete": [
+    "color-contrast:2",
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-commercial@390-light": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275/commercial",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "nodes": 8,
+     "targets": ".sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(1) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(2) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(3) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(4",
+     "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-readonly=\"true\""
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 2,
+     "targets": ".sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(6) > .max-h-40.overflow-y-auto.whitespace-pre-line | .sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(7) > .max-h-40.overflow-y-auto.whitespace-pre-line",
+     "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+    }
+   ],
+   "incomplete": [
+    "color-contrast:2",
+    "link-in-text-block:1"
+   ]
+  },
+  "dest-list@390-light": {
+   "route": "/catalog/destinations",
+   "h1": [
+    "Destinations"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [],
+   "incomplete": []
+  },
+  "dest-drawer@390-light": {
+   "route": "/catalog/destinations?place=6fd2e9d4-effe-44fb-b8dc-71dd5df1d780",
+   "h1": [
+    "Destinations"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [],
+   "incomplete": []
+  },
+  "countries@390-light": {
+   "route": "/catalog/countries",
+   "h1": [
+    "Countries"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [],
+   "incomplete": [
+    "color-contrast:39"
+   ]
+  },
+  "country@390-light": {
+   "route": "/catalog/countries/BT",
+   "h1": [
+    "Bhutan"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [],
+   "incomplete": []
+  },
+  "countries@1440-dark": {
+   "route": "/catalog/countries",
+   "h1": [
+    "Countries"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "color-contrast:39"
+   ]
+  },
+  "tp-detail@1440-dark": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "link-in-text-block:1"
+   ]
+  },
+  "tp-commercial@1440-dark": {
+   "route": "/catalog/trip-plans/cbfc127e-28bb-413a-9eca-1e39015aa275/commercial",
+   "h1": [
+    "Chiang Mai to Chiang Rai Mountain Cycling \u2014 5 Days"
+   ],
+   "hOverflow": false,
+   "consoleErrors": 1,
+   "failedRequests": [],
+   "violations": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "nodes": 8,
+     "targets": ".sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(1) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(2) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(3) > .min-h-10.truncate[aria-readonly=\"true\"] | .flex-col.gap-1\\.5.min-w-0:nth-child(4",
+     "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-readonly=\"true\""
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": "button[aria-controls=\"_R_339fdb_\"] > span | button[aria-controls=\"_R_539fdb_\"] > span | button[aria-controls=\"_R_739fdb_\"] > span | button[aria-controls=\"_R_939fdb_\"] > span | button[aria-controls=\"_R_b39fdb_\"] > span | button[aria-controls=\"_R_d39fdb_\"] > span | button[aria-controls=\"_R_f39fdb_\"] >",
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": ".sm\\:col-span-2.flex-col.gap-1\\.5:nth-child(7) > .max-h-40.overflow-y-auto.whitespace-pre-line",
+     "summary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": "button[aria-controls=\"_R_d39fdb_\"]",
+     "summary": "Fix any of the following:\n  Target has insufficient size (220px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ],
+   "incomplete": [
+    "link-in-text-block:1"
+   ]
+  }
+ },
+ "axe_version": "4.13.0"
+}

@@ -1,0 +1,1249 @@
+{
+ "source": "S300 full audit batch 7 (Platform: people, operations and settings), https://aa-cis.lumiguides.it.com, read-only E2E CIS admin, axe-core (wcag2a/aa, wcag21a/aa, wcag22aa), 01/12/2026",
+ "captures": {
+  "platform@1440-light": {
+   "url": "/admin/platform/staff",
+   "dcl_ms": 1591,
+   "idle_ms": 5326,
+   "title": "AA-CIS",
+   "h1": [
+    "Staff"
+   ],
+   "words": 1008,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 100,
+    "11px": 52,
+    "17px": 2,
+    "12px": 43,
+    "15px": 11,
+    "14px": 1,
+    "12.5px": 10
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "button \"Refresh\" ring=true",
+    "button \"Check now\" ring=true",
+    "input \"\" ring=true",
+    "input \"Search this table\" ring=false",
+    "button \"Columns\" ring=true",
+    "button \"CSV\" ring=true",
+    "div \"NAME CIS ROLE BOOKING ROLE CRM ROLE STAT\" ring=true",
+    "tr \"Break-glass BREAK-GLASS admin@adventure.\" ring=true",
+    "a \"Open in Booking\" ring=true",
+    "tr \"E2E CIS admin e2e-cis-admin@e2e-mail.lum\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "staff@1440-light": {
+   "url": "/admin/platform/staff",
+   "dcl_ms": 3516,
+   "idle_ms": 6233,
+   "title": "AA-CIS",
+   "h1": [
+    "Staff"
+   ],
+   "words": 1008,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 100,
+    "11px": 52,
+    "17px": 2,
+    "12px": 43,
+    "15px": 11,
+    "14px": 1,
+    "12.5px": 10
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "button \"Refresh\" ring=true",
+    "button \"Check now\" ring=true",
+    "input \"\" ring=true",
+    "input \"Search this table\" ring=false",
+    "button \"Columns\" ring=true",
+    "button \"CSV\" ring=true",
+    "div \"NAME CIS ROLE BOOKING ROLE CRM ROLE STAT\" ring=true",
+    "tr \"Break-glass BREAK-GLASS admin@adventure.\" ring=true",
+    "a \"Open in Booking\" ring=true",
+    "tr \"E2E CIS admin e2e-cis-admin@e2e-mail.lum\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "staff@390-light": {
+   "url": "/admin/platform/staff",
+   "dcl_ms": 3401,
+   "idle_ms": 8014,
+   "title": "AA-CIS",
+   "h1": [
+    "Staff"
+   ],
+   "words": 1118,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 90,
+    "11px": 122,
+    "17px": 2,
+    "12px": 43,
+    "15px": 11,
+    "14px": 11,
+    "12.5px": 10
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "section[data-testid=\"staff-role-editor\"] > div > div:nth-child(2) > span > span:nth-child(1) > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 4.21 (foreground color: #6b737e, background color: #f4f0e8, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "div:nth-child(2) > span > span:nth-child(1) > span:nth-child(2)",
+       "summary": "  Element has insufficient color contrast of 3.72 (foreground color: #78808a, background color: #f6f7f8, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"staff-role-editor\"] > div > div:nth-child(2) > span > span:nth-child(2)",
+       "summary": "  Element has insufficient color contrast of 3.09 (foreground color: #838994, background color: #f4f0e8, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "staff@1440-dark": {
+   "url": "/admin/platform/staff",
+   "dcl_ms": 1400,
+   "idle_ms": 4669,
+   "title": "AA-CIS",
+   "h1": [
+    "Staff"
+   ],
+   "words": 1008,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 100,
+    "11px": 52,
+    "17px": 2,
+    "12px": 43,
+    "15px": 11,
+    "14px": 1,
+    "12.5px": 10
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "staff-id@1440-light": {
+   "url": "/admin/platform/staff",
+   "dcl_ms": 1517,
+   "idle_ms": 9752,
+   "title": "AA-CIS",
+   "h1": [
+    "Staff"
+   ],
+   "words": 1076,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 125,
+    "11px": 55,
+    "17px": 3,
+    "12px": 43,
+    "15px": 11,
+    "14px": 1,
+    "12.5px": 12,
+    "11.5px": 1
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "body \"Adventure Asia CIS ADMIN HOME TENANTS AA\" ring=false",
+    "button \"Adventure Asia CIS ADMIN\" ring=true",
+    "button \"HOME\" ring=true",
+    "button \"TENANTS\" ring=true",
+    "button \"AA CATALOGUE 73\" ring=true",
+    "button \"TENANT CONTENT QA\" ring=true",
+    "button \"AI & SPEND\" ring=true",
+    "button \"WRITING LAB\" ring=true",
+    "button \"TRADE\" ring=true",
+    "button \"PLATFORM\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "staff-id@390-light": {
+   "url": "/admin/platform/staff/<first row id>",
+   "dcl_ms": 2961,
+   "idle_ms": 5618,
+   "title": "AA-CIS",
+   "h1": [
+    "Staff"
+   ],
+   "words": 1186,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 115,
+    "11px": 125,
+    "17px": 3,
+    "12px": 43,
+    "15px": 11,
+    "14px": 11,
+    "12.5px": 12,
+    "11.5px": 1
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "section[data-testid=\"staff-role-editor\"] > div > div:nth-child(2) > span > span:nth-child(1) > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 4.21 (foreground color: #6b737e, background color: #f4f0e8, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "div:nth-child(2) > span > span:nth-child(1) > span:nth-child(2)",
+       "summary": "  Element has insufficient color contrast of 3.72 (foreground color: #78808a, background color: #f6f7f8, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "section[data-testid=\"staff-role-editor\"] > div > div:nth-child(2) > span > span:nth-child(2)",
+       "summary": "  Element has insufficient color contrast of 3.09 (foreground color: #838994, background color: #f4f0e8, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "roles@1440-light": {
+   "url": "/admin/platform/roles",
+   "dcl_ms": 2559,
+   "idle_ms": 5542,
+   "title": "AA-CIS",
+   "h1": [
+    "Roles & permissions"
+   ],
+   "words": 847,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 364,
+    "15px": 5,
+    "12px": 91,
+    "11px": 44,
+    "11.5px": 169
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 144,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      {
+       "target": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(1) > td:nth-child(2) > span[aria-label=\"Holds\"][title=\"Holds\"]",
+       "summary": "  aria-label attribute cannot be used on a span with no valid role attribute."
+      },
+      {
+       "target": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(1) > td:nth-child(3) > span[aria-label=\"Holds\"][title=\"Holds\"]",
+       "summary": "  aria-label attribute cannot be used on a span with no valid role attribute."
+      },
+      {
+       "target": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(1) > td:nth-child(5) > span[aria-label=\"Holds\"][title=\"Holds\"]",
+       "summary": "  aria-label attribute cannot be used on a span with no valid role attribute."
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "input \"Filter roles or permissions\" ring=false",
+    "button \"Columns\" ring=true",
+    "button \"Columns\" ring=true",
+    "div \"PERMISSION ADMINISTRATOR CONTENT LEAD CO\" ring=true",
+    "button \"Columns\" ring=true",
+    "button \"Columns\" ring=true",
+    "body \"Adventure Asia CIS ADMIN HOME TENANTS AA\" ring=false",
+    "button \"Adventure Asia CIS ADMIN\" ring=true",
+    "button \"HOME\" ring=true",
+    "button \"TENANTS\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "roles@390-light": {
+   "url": "/admin/platform/roles",
+   "dcl_ms": 1090,
+   "idle_ms": 3110,
+   "title": "AA-CIS",
+   "h1": [
+    "Roles & permissions"
+   ],
+   "words": 1757,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 364,
+    "15px": 5,
+    "12px": 91,
+    "11px": 558,
+    "11.5px": 169
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 144,
+     "help": "Elements must only use permitted ARIA attributes",
+     "samples": [
+      {
+       "target": "div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-child(1) > span:nth-child(2) > span[aria-label=\"Holds\"][title=\"Holds\"]",
+       "summary": "  aria-label attribute cannot be used on a span with no valid role attribute."
+      },
+      {
+       "target": "div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-child(2) > span:nth-child(2) > span[aria-label=\"Holds\"][title=\"Holds\"]",
+       "summary": "  aria-label attribute cannot be used on a span with no valid role attribute."
+      },
+      {
+       "target": "div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-child(4) > span:nth-child(2) > span[aria-label=\"Holds\"][title=\"Holds\"]",
+       "summary": "  aria-label attribute cannot be used on a span with no valid role attribute."
+      }
+     ]
+    }
+   ],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "audit@1440-light": {
+   "url": "/admin/platform/audit",
+   "dcl_ms": 1125,
+   "idle_ms": 2930,
+   "title": "AA-CIS",
+   "h1": [
+    "Audit log"
+   ],
+   "words": 1045,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 105,
+    "11px": 62,
+    "12px": 212,
+    "12.5px": 1,
+    "11.5px": 150
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "a \"Booking audit log\" ring=true",
+    "button \"Refresh\" ring=true",
+    "select \"Staff + machine All rows\" ring=false",
+    "input \"admin:<id>\" ring=false",
+    "input \"staff.\" ring=false",
+    "input \"/admin/…\" ring=false",
+    "input \"\" ring=false",
+    "input \"\" ring=false",
+    "input \"\" ring=false",
+    "input \"\" ring=false"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "audit@390-light": {
+   "url": "/admin/platform/audit",
+   "dcl_ms": 1570,
+   "idle_ms": 7151,
+   "title": "AA-CIS",
+   "h1": [
+    "Audit log"
+   ],
+   "words": 565,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 5,
+    "11px": 56,
+    "12px": 86,
+    "12.5px": 26,
+    "11.5px": 50
+   },
+   "tabs": [],
+   "issue_ids": [],
+   "violations": [],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "jobs@1440-light": {
+   "url": "/admin/jobs",
+   "dcl_ms": 914,
+   "idle_ms": 23850,
+   "title": "AA-CIS",
+   "h1": [
+    "Jobs"
+   ],
+   "words": 437,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 185,
+    "11px": 42,
+    "12px": 95
+   },
+   "tabs": [
+    "Jobs",
+    "Queue & workers",
+    "Job kinds"
+   ],
+   "issue_ids": [
+    "aa-1140",
+    "aa-1142",
+    "aa-1045",
+    "aa-1037",
+    "aa-1028",
+    "aa-1042",
+    "aa-1002"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "button \"Refresh\" ring=true",
+    "button \"Jobs\" ring=true",
+    "button \"QUEUED 0\" ring=true",
+    "button \"RUNNING 0\" ring=true",
+    "button \"SUCCEEDED 10,962\" ring=true",
+    "button \"FAILED 11\" ring=true",
+    "button \"STOPPED (BUDGET) 0\" ring=true",
+    "button \"CANCELLED 1\" ring=true",
+    "input \"Search jobs\" ring=false",
+    "select \"All kinds segment_research tour_paa_back\" ring=false"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "alerts@1440-light": {
+   "url": "/admin/platform/alerts",
+   "dcl_ms": 3518,
+   "idle_ms": 5613,
+   "title": "AA-CIS",
+   "h1": [
+    "Alerts catalogue"
+   ],
+   "words": 10208,
+   "overflow_x": 0,
+   "font_sizes": {
+    "13px": 205,
+    "24px": 1,
+    "11px": 414,
+    "28px": 4,
+    "12px": 1051,
+    "15px": 4,
+    "16px": 1,
+    "12.5px": 260
+   },
+   "tabs": [
+    "Catalogue",
+    "Recipients"
+   ],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "button \"Refresh\" ring=true",
+    "input \"Search name, condition or component\" ring=false",
+    "select \"All apps Booking CIS Ecosystem Identity \" ring=false",
+    "select \"All types Metric alarm Metric math alarm\" ring=false",
+    "select \"All severities Page Ticket No severity\" ring=false",
+    "select \"Any state Firing Not firing\" ring=false",
+    "select \"Anywhere Settings Terraform Not editable\" ring=false",
+    "select \"All rows Gaps only\" ring=false",
+    "button \"Columns\" ring=true",
+    "button \"CSV\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "alerts@390-light": {
+   "url": "/admin/platform/alerts",
+   "dcl_ms": 1466,
+   "idle_ms": 3637,
+   "title": "AA-CIS",
+   "h1": [
+    "Alerts catalogue"
+   ],
+   "words": 11749,
+   "overflow_x": 0,
+   "font_sizes": {
+    "13px": 147,
+    "24px": 1,
+    "11px": 1444,
+    "28px": 4,
+    "12px": 1051,
+    "15px": 4,
+    "16px": 1,
+    "12.5px": 260,
+    "14px": 58
+   },
+   "tabs": [
+    "Catalogue",
+    "Recipients"
+   ],
+   "issue_ids": [],
+   "violations": [],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "alerts-recipients@1440-light": {
+   "url": "/admin/platform/alerts?tab=recipients",
+   "dcl_ms": 996,
+   "idle_ms": 6808,
+   "title": "AA-CIS",
+   "h1": [
+    "Alert recipients"
+   ],
+   "words": 83,
+   "overflow_x": 0,
+   "font_sizes": {
+    "13px": 9,
+    "24px": 1,
+    "11px": 10,
+    "15px": 2,
+    "12.5px": 4,
+    "12px": 2,
+    "13.5px": 1
+   },
+   "tabs": [
+    "Catalogue",
+    "Recipients"
+   ],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "button \"Add recipient\" ring=true",
+    "button \"Send test e-mail\" ring=true",
+    "button \"Refresh status\" ring=true",
+    "input \"Search this table\" ring=false",
+    "button \"Columns\" ring=true",
+    "summary \"History (2)\" ring=true",
+    "body \"Adventure Asia CIS ADMIN HOME TENANTS AA\" ring=false",
+    "button \"Adventure Asia CIS ADMIN\" ring=true",
+    "button \"HOME\" ring=true",
+    "button \"TENANTS\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "alerts-recipients@390-light": {
+   "url": "/admin/platform/alerts?tab=recipients",
+   "dcl_ms": 1116,
+   "idle_ms": 3431,
+   "title": "AA-CIS",
+   "h1": [
+    "Alert recipients"
+   ],
+   "words": 83,
+   "overflow_x": 0,
+   "font_sizes": {
+    "13px": 9,
+    "24px": 1,
+    "11px": 12,
+    "15px": 2,
+    "12.5px": 4,
+    "12px": 2,
+    "13.5px": 1
+   },
+   "tabs": [
+    "Catalogue",
+    "Recipients"
+   ],
+   "issue_ids": [],
+   "violations": [],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "settings@1440-light": {
+   "url": "/admin/platform/settings",
+   "dcl_ms": 940,
+   "idle_ms": 4024,
+   "title": "AA-CIS",
+   "h1": [
+    "Settings"
+   ],
+   "words": 278,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 32,
+    "12px": 43,
+    "11px": 17
+   },
+   "tabs": [
+    "Content (CIS)",
+    "TripPlanner",
+    "CRM",
+    "Booking",
+    "AI3",
+    "Billing20",
+    "Compliance readiness23",
+    "Content32",
+    "Delivery metrics22",
+    "Learn13",
+    "Tour lifecycle1",
+    "Ops91",
+    "Platform3",
+    "Publishing1",
+    "Quality23",
+    "Quality claims11",
+    "Quality detectors81",
+    "Quality modes24",
+    "Reports5",
+    "Retention13",
+    "SEO31",
+    "Spend42",
+    "Channel planning10",
+    "Tenant2",
+    "Tripplanner6"
+   ],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "button \"Content (CIS)\" ring=true",
+    "input \"Search settings\" ring=false",
+    "button \"AI3\" ring=false",
+    "button \"Columns\" ring=true",
+    "button \"Explain\" ring=true",
+    "button \"Change\" ring=true",
+    "button \"History\" ring=true",
+    "button \"Explain\" ring=true",
+    "button \"Change\" ring=true",
+    "button \"History\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "settings@390-light": {
+   "url": "/admin/platform/settings",
+   "dcl_ms": 970,
+   "idle_ms": 5284,
+   "title": "AA-CIS",
+   "h1": [
+    "Settings"
+   ],
+   "words": 291,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 32,
+    "12px": 43,
+    "11px": 24
+   },
+   "tabs": [
+    "Content (CIS)",
+    "TripPlanner",
+    "CRM",
+    "Booking",
+    "AI3",
+    "Billing20",
+    "Compliance readiness23",
+    "Content32",
+    "Delivery metrics22",
+    "Learn13",
+    "Tour lifecycle1",
+    "Ops91",
+    "Platform3",
+    "Publishing1",
+    "Quality23",
+    "Quality claims11",
+    "Quality detectors81",
+    "Quality modes24",
+    "Reports5",
+    "Retention13",
+    "SEO31",
+    "Spend42",
+    "Channel planning10",
+    "Tenant2",
+    "Tripplanner6"
+   ],
+   "issue_ids": [],
+   "violations": [],
+   "tab_stops": null,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  },
+  "compliance@1440-light": {
+   "url": "/admin/platform/compliance",
+   "dcl_ms": 3707,
+   "idle_ms": 6540,
+   "title": "AA-CIS",
+   "h1": [
+    "Compliance readiness\nDEV"
+   ],
+   "words": 800,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "11px": 46,
+    "13px": 9,
+    "12px": 105,
+    "20px": 16,
+    "15px": 9
+   },
+   "tabs": [
+    "Overview",
+    "Controls",
+    "Obligations",
+    "Exceptions",
+    "Reviews",
+    "Calendar"
+   ],
+   "issue_ids": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_0_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_1_\"] > span",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "button[aria-controls=\"_r_2_\"] > span:nth-child(1)",
+       "summary": "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_r_7_\"]",
+       "summary": "  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)"
+      }
+     ]
+    }
+   ],
+   "tab_stops": [
+    "a \"Scoring settings\" ring=true",
+    "button \"Refresh evidence\" ring=true",
+    "button \"Overview\" ring=true",
+    "button \"More information\" ring=true",
+    "button \"More information\" ring=true",
+    "button \"More information\" ring=true",
+    "button \"More information\" ring=true",
+    "button \"More information\" ring=true",
+    "button \"More information\" ring=true",
+    "button \"More information\" ring=true"
+   ],
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_api": []
+  }
+ },
+ "interactions": {
+  "tall:staff@1440": {
+   "h": 2851
+  },
+  "tall:staff@390": {
+   "h": 6521
+  },
+  "tall:roles@1440": {
+   "h": 4622
+  },
+  "tall:audit@1440": {
+   "h": 4822
+  },
+  "tall:alerts@1440": {
+   "h": 26784
+  },
+  "tall:alerts-recipients@1440": {
+   "h": 900
+  },
+  "tall:jobs@1440": {
+   "h": 1541
+  },
+  "tall:settings@1440": {
+   "h": 957
+  },
+  "tall:compliance@1440": {
+   "h": 2922
+  },
+  "tall:roles@390": {
+   "h": 21167
+  },
+  "tall:alerts@390": {
+   "h": 71262
+  },
+  "staff:empty-search": {
+   "tableTop": 1032,
+   "tail": "eir CIS role field. Only a platform owner on a company sign-in can change roles; you can read them.\nContent\nACTIVE\ncustom_content · Copied from Content Lead · 18 capabilities · 2 active accounts\nTest role S287\nARCHIVED\ncustom_test_s287 · Copied from Content Lead · 17 capabilities · 0 active accounts"
+  },
+  "staff:error": {
+   "txt": "Staff\nEvery CIS staff account and its role. The same account signs in to Booking admin. Read-only: only a platform owner can change accounts.\nRefresh\nDirectory health\nIN SYNC\nNOT READY FOR SINGLE SIGN-ON\nCheck now\nSign-in accounts last compared 30 Nov 2026, 13:23 (daily check); the findings below are as of then.\nSingle sign-on readiness: 8 of 10 active accounts have signed in with their work email (as of 1 Dec 2026, 09:11, from the staff list).\nNo work email: e2e-claude-code-viewer\nNot signed in yet: e2e-claude-code-viewer, info\nKnown E2E test accounts: allowed on Dev by the identity ADR, so n"
+  },
+  "audit:drawer": {
+   "first_15_rows_action_column": [
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request",
+    "staff.request"
+   ],
+   "ax": [
+    "color-contrast:serious:8",
+    "target-size:serious:1"
+   ]
+  },
+  "audit:phone-filters": {
+   "firstRowTop": null
+  },
+  "roles:filter": {
+   "sample": [
+    "<span data-nav-group-badge=\"true\" aria-label=\"73 in this group\" style=\"background: var(--aa-accent); color: var(--aa-on-accent); border-radius: 999px; font-size"
+   ]
+  },
+  "recipients:buttons": {
+   "btns": [
+    "Catalogue",
+    "Recipients",
+    "Add recipient",
+    "Send test e-mail",
+    "Refresh status",
+    "Columns"
+   ],
+   "txt": "Catalogue\nRecipients\nAlert recipients\nEveryone here gets every platform alert by e-mail: CloudWatch alarms (CIS, Booking, TripPlanner, shared), security alerts, cost anomalies, AWS Budgets and CIS spend e-mails.\nAdd recipient\nSend test e-mail\nRefresh status\nRecipients (topic aa-cis-dev-acp-alerts)\n0 of 10 · 10 add(s) left today · checked 1 Dec 2026, 09:11\nperson@company.example\nCONFIRMED\nBootstrap: set in Terraform (alert_email); always receives every alert and cannot be removed here.\nColumns\nNo other recipients\nAdd a recipient: AWS e-mails them a confirmation link.\nHistory (2)"
+  },
+  "settings:change": {
+   "has": true,
+   "dlg": "Change: AI gateway: hours without a call before a connection reads idle\nWhat it controls\nHow long a working AI connection keeps its green ok badge on AI gateway > Providers after its last answered call. After that it shows No recent calls and is not counted in Need a look.\nIf you raise it\nA connection used only now and then stays green longer; a connection that silently stopped answering also looks fine for longer.\nIf you lower it\nThe page tells you sooner that a connection has not been used; quiet connections show No recent calls more often.\nWhen to change it\nRaise it when connections that are only used a few times a day keep showing No recent calls; lower it when you want to notice an unused connection sooner.\nExample (at the default)\nWith the default of 6 hours, a connection whose last answered call was 7 hours ago shows No recent calls and the Need a look tile does not count it.\nShow the engineering note\nIn force now: 6 hours · Allowed: 1 – 168 hours\nNew value (hours)\n1 – 168 hours\nReason\n*\nAt least 20 characters: why the value changes and what you expect.\nEvidence link\nOptional: an eval run, a report or a ticket.\nEffective from\nLeave empty to apply it when it is approved. A future time keeps the value in force until then; a past time is refused.\nApprove it now\nCANCEL\nSAVE AND APPROVE",
+   "ax": [
+    "color-contrast:serious:8",
+    "target-size:serious:1"
+   ]
+  },
+  "settings:390-change": {
+   "ok": true
+  },
+  "jobs:drawer": {
+   "dlg": "ops_status_sample\nSUCCEEDED\nLIFECYCLE\nJob id\n5ee27dea-3217-4595-8345-c199a12fa959\nAttempt\n1/1\nReleased on shutdown\n0/3\nCreated\n1 Dec 2026, 09:06 by scheduler:aa-1140\nStarted / finished\n1 Dec 2026, 09:06 → 1 Dec 2026, 09:06\nDuration\n6s\nCOST\nTotal $0.00\nLLM $0.00 (0 calls)\nOther (DataForSEO…) $0.00\nOpen trace\nPAYLOAD\n{\n  \"bucket\": \"2026-12-01T02:05:00+00:00\",\n  \"trigger\": \"schedule\"\n}\nPROGRESS\n{\n  \"cost_stamp\": {\n    \"at\": \"2026-12-01T02:06:56.062077+00:00\",\n    \"llm_usd\": 0\n  },\n  \"attempt_started_at\": \"2026-12-01T02:06:50.353833+00:00\"\n}\nRESULT\n{\n  \"kind\": \"ops_status_sample\",\n  \"push\": {\n    "
+  },
+  "compliance:controls": {
+   "ax": [
+    "color-contrast:serious:8",
+    "target-size:serious:1"
+   ]
+  }
+ }
+}

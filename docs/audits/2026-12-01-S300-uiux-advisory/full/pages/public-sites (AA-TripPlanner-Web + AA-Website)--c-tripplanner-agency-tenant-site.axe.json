@@ -1,0 +1,1470 @@
+{
+ "batch": "C: TripPlanner agency (tenant) site",
+ "host": "https://tripplanner.lumiguides.it.com",
+ "build": "0.19.0 / d026bef",
+ "axe": "axe-core (TripPlanner frontend node_modules), tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+ "captured": "2026-12-01",
+ "captures": [
+  {
+   "id": "c1-slug-redirect-1440-light",
+   "url": "/pilot-rehearsal-01",
+   "status_chain": [
+    "307 /pilot-rehearsal-01",
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 15,
+   "targets_under_24px": 7,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c2-plan-1440-dark",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 18,
+   "targets_under_24px": 9,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#2a7691",
+    "--aa-accent-deep=#79a9b9",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#1a2d3a",
+    "--tp-band-accent=#41859c",
+    "--aa-bg=#0f141b",
+    "--aa-card=#19212c"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c2-plan-1440-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 18,
+   "targets_under_24px": 9,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c2-plan-390-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 10,
+   "targets_under_24px": 6,
+   "overflow_x": false,
+   "scroll_height": 844,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c2-plan-lead-1440-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [
+    {
+     "rule": "aria-allowed-role",
+     "impact": "minor",
+     "nodes": 5,
+     "sample": [
+      "button[aria-label=\"Day 1: Beihai Park\"]",
+      "button[aria-label=\"Day 2: hutongs\"]",
+      "button[aria-label=\"Day 3: Beijing and 1 more\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[type=\"button\"]:nth-c",
+      "div[data-sort-stop=\"1\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 72,
+   "targets_under_24px": 43,
+   "overflow_x": false,
+   "scroll_height": 1294,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [
+    "USD"
+   ],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /api/trip/addons?trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=coverage&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=suggestions&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "c2-plan-lead-390-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[type=\"button\"]:nth-c",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .hover\\:text-k-ink.text-\\[11px\\][type=\"button\"]"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 66,
+   "targets_under_24px": 36,
+   "overflow_x": false,
+   "scroll_height": 844,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [
+    "USD"
+   ],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /api/trip/addons?trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=coverage&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=suggestions&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "c2-plan-lead-errors-1440-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [
+    {
+     "rule": "aria-allowed-role",
+     "impact": "minor",
+     "nodes": 5,
+     "sample": [
+      "button[aria-label=\"Day 1: Beihai Park\"]",
+      "button[aria-label=\"Day 2: hutongs\"]",
+      "button[aria-label=\"Day 3: Beijing and 1 more\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[type=\"button\"]:nth-c",
+      "div[data-sort-stop=\"1\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 72,
+   "targets_under_24px": 43,
+   "overflow_x": false,
+   "scroll_height": 1294,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [
+    "USD"
+   ],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /api/trip/addons?trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=coverage&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=suggestions&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "c2-plan-tours-1440-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 29,
+   "targets_under_24px": 14,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c2-plan-trip-1440-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [
+    {
+     "rule": "aria-allowed-role",
+     "impact": "minor",
+     "nodes": 5,
+     "sample": [
+      "button[aria-label=\"Day 1: Beihai Park\"]",
+      "button[aria-label=\"Day 2: hutongs\"]",
+      "button[aria-label=\"Day 3: Beijing and 1 more\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep.text-\\[11px\\]:nth-ch",
+      "div[data-sort-stop=\"1\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 63,
+   "targets_under_24px": 39,
+   "overflow_x": false,
+   "scroll_height": 1294,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /api/trip/addons?trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=coverage&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=suggestions&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "c2-plan-trip-390-light",
+   "url": "/pilot-rehearsal-01/plan",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan"
+   ],
+   "final": "/pilot-rehearsal-01/plan",
+   "violations": [
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[type=\"button\"]:nth-c",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .hover\\:text-k-ink.text-\\[11px\\][type=\"button\"]"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 57,
+   "targets_under_24px": 32,
+   "overflow_x": false,
+   "scroll_height": 844,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /api/trip?resource=suggestions&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=coverage&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip/addons?trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "c3-hearth-plan-1440-dark",
+   "url": "/audit-atlas-hearth/plan",
+   "status_chain": [
+    "202 /audit-atlas-hearth/plan"
+   ],
+   "final": "/audit-atlas-hearth/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 Atlas & Hearth (Audit)",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 18,
+   "targets_under_24px": 9,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#e8a838",
+    "--aa-accent-deep=#f0c070",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#332814",
+    "--tp-band-accent=#e8a838",
+    "--aa-bg=#0f141b",
+    "--aa-card=#19212c"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c3-hearth-plan-1440-light",
+   "url": "/audit-atlas-hearth/plan",
+   "status_chain": [
+    "202 /audit-atlas-hearth/plan"
+   ],
+   "final": "/audit-atlas-hearth/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 Atlas & Hearth (Audit)",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 18,
+   "targets_under_24px": 9,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c3-hearth-plan-390-light",
+   "url": "/audit-atlas-hearth/plan",
+   "status_chain": [
+    "202 /audit-atlas-hearth/plan"
+   ],
+   "final": "/audit-atlas-hearth/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 Atlas & Hearth (Audit)",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 10,
+   "targets_under_24px": 6,
+   "overflow_x": false,
+   "scroll_height": 844,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c3-hearth-plan-trip-1440-light",
+   "url": "/audit-atlas-hearth/plan",
+   "status_chain": [
+    "202 /audit-atlas-hearth/plan"
+   ],
+   "final": "/audit-atlas-hearth/plan",
+   "violations": [
+    {
+     "rule": "aria-allowed-role",
+     "impact": "minor",
+     "nodes": 5,
+     "sample": [
+      "button[aria-label=\"Day 1: Beihai Park\"]",
+      "button[aria-label=\"Day 2: hutongs\"]",
+      "button[aria-label=\"Day 3: Beijing and 1 more\"]"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on",
+      "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep.text-\\[11px\\]:nth-ch",
+      "div[data-sort-stop=\"1\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 Atlas & Hearth (Audit)",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 63,
+   "targets_under_24px": 39,
+   "overflow_x": false,
+   "scroll_height": 1294,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /api/trip?resource=suggestions&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip?resource=coverage&trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "404 GET /api/trip/addons?trip_id=66666666-7777-4888-9999-aaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "c4-shared-1440-dark",
+   "url": "/pilot-rehearsal-01/plan/shared#v=1&s=<7 component ids>",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan/shared"
+   ],
+   "final": "/pilot-rehearsal-01/plan/shared",
+   "violations": [],
+   "title": "Shared trip \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip plan \u00b7 E2E Pilot Rehearsal Travel"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 2,
+   "overflow_x": false,
+   "scroll_height": 1263,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#2a7691",
+    "--aa-accent-deep=#79a9b9",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#1a2d3a",
+    "--tp-band-accent=#41859c",
+    "--aa-bg=#0f141b",
+    "--aa-card=#19212c"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c4-shared-1440-light",
+   "url": "/pilot-rehearsal-01/plan/shared#v=1&s=<7 component ids>",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan/shared"
+   ],
+   "final": "/pilot-rehearsal-01/plan/shared",
+   "violations": [],
+   "title": "Shared trip \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip plan \u00b7 E2E Pilot Rehearsal Travel"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 2,
+   "overflow_x": false,
+   "scroll_height": 1263,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c4-shared-390-light",
+   "url": "/pilot-rehearsal-01/plan/shared#v=1&s=<7 component ids>",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan/shared"
+   ],
+   "final": "/pilot-rehearsal-01/plan/shared",
+   "violations": [],
+   "title": "Shared trip \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip plan \u00b7 E2E Pilot Rehearsal Travel"
+   ],
+   "skip_link": [],
+   "text_under_12px": 4,
+   "targets_under_24px": 2,
+   "overflow_x": false,
+   "scroll_height": 1331,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c4-shared-empty-1440-light",
+   "url": "/pilot-rehearsal-01/plan/shared",
+   "status_chain": [
+    "202 /pilot-rehearsal-01/plan/shared"
+   ],
+   "final": "/pilot-rehearsal-01/plan/shared",
+   "violations": [],
+   "title": "Shared trip \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Trip plan \u00b7 E2E Pilot Rehearsal Travel"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 2,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c5-tour-1440-light",
+   "url": "/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "final": "/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "violations": [
+    {
+     "rule": "definition-list",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "dl"
+     ]
+    },
+    {
+     "rule": "dlitem",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dt",
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dd",
+      ".p-3.items-start.rounded-panel:nth-child(2) > .min-w-0 > dt"
+     ]
+    }
+   ],
+   "title": "China Beijing to Hong Kong: 20-Day Small-Group Tour \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "China by Sleeper Train and Gorge Trail: Beijing to Hong Kong in 20 Days"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 7,
+   "overflow_x": false,
+   "scroll_height": 5986,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c5-tour-1440-light-top",
+   "url": "/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "final": "/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "violations": [
+    {
+     "rule": "definition-list",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "dl"
+     ]
+    },
+    {
+     "rule": "dlitem",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dt",
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dd",
+      ".p-3.items-start.rounded-panel:nth-child(2) > .min-w-0 > dt"
+     ]
+    }
+   ],
+   "title": "China Beijing to Hong Kong: 20-Day Small-Group Tour \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "China by Sleeper Train and Gorge Trail: Beijing to Hong Kong in 20 Days"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 7,
+   "overflow_x": false,
+   "scroll_height": 5986,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c5-tour-390-light",
+   "url": "/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "final": "/pilot-rehearsal-01/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "violations": [
+    {
+     "rule": "definition-list",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "dl"
+     ]
+    },
+    {
+     "rule": "dlitem",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dt",
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dd",
+      ".p-3.items-start.rounded-panel:nth-child(2) > .min-w-0 > dt"
+     ]
+    }
+   ],
+   "title": "China Beijing to Hong Kong: 20-Day Small-Group Tour \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "China by Sleeper Train and Gorge Trail: Beijing to Hong Kong in 20 Days"
+   ],
+   "skip_link": [],
+   "text_under_12px": 4,
+   "targets_under_24px": 7,
+   "overflow_x": false,
+   "scroll_height": 10074,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c5-tour-hearth-1440-light-top",
+   "url": "/audit-atlas-hearth/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status_chain": [
+    "200 /audit-atlas-hearth/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "final": "/audit-atlas-hearth/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "violations": [
+    {
+     "rule": "definition-list",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "dl"
+     ]
+    },
+    {
+     "rule": "dlitem",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dt",
+      ".p-3.items-start.rounded-panel:nth-child(1) > .min-w-0 > dd",
+      ".p-3.items-start.rounded-panel:nth-child(2) > .min-w-0 > dt"
+     ]
+    }
+   ],
+   "title": "China Beijing to Hong Kong: 20-Day Cultural Journey \u00b7 Atlas & Hearth (Audit)",
+   "h1": [
+    "China from Beijing to Hong Kong: Imperial North, Yunnan Highlands & Karst South in 20 Days"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 7,
+   "overflow_x": false,
+   "scroll_height": 6233,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c6-privacy-1440-light",
+   "url": "/pilot-rehearsal-01/privacy",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/privacy"
+   ],
+   "final": "/pilot-rehearsal-01/privacy",
+   "violations": [],
+   "title": "Privacy notice (draft) \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Privacy notice"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 4,
+   "overflow_x": false,
+   "scroll_height": 2906,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 7,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c6-privacy-390-light",
+   "url": "/pilot-rehearsal-01/privacy",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/privacy"
+   ],
+   "final": "/pilot-rehearsal-01/privacy",
+   "violations": [],
+   "title": "Privacy notice (draft) \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Privacy notice"
+   ],
+   "skip_link": [],
+   "text_under_12px": 4,
+   "targets_under_24px": 4,
+   "overflow_x": false,
+   "scroll_height": 4230,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 7,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c7-terms-1440-light",
+   "url": "/pilot-rehearsal-01/terms",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/terms"
+   ],
+   "final": "/pilot-rehearsal-01/terms",
+   "violations": [],
+   "title": "Terms of use (draft) \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Terms of use"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 5,
+   "overflow_x": false,
+   "scroll_height": 1958,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 3,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c7-terms-ai-1440-light",
+   "url": "/pilot-rehearsal-01/terms#ai",
+   "status_chain": [
+    "200 /pilot-rehearsal-01/terms"
+   ],
+   "final": "/pilot-rehearsal-01/terms",
+   "violations": [],
+   "title": "Terms of use (draft) \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [
+    "Terms of use"
+   ],
+   "skip_link": [],
+   "text_under_12px": 5,
+   "targets_under_24px": 5,
+   "overflow_x": false,
+   "scroll_height": 1958,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": true,
+   "tokens": [
+    "--aa-accent=#1f6f8b",
+    "--aa-accent-deep=#14485a",
+    "--aa-on-accent=#ffffff",
+    "--aa-accent-tint=#eef6f9",
+    "--tp-band-accent=#629aae",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 3,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c8-404-1440-light",
+   "url": "/pilot-rehearsal-01/destinations",
+   "status_chain": [
+    "404 /pilot-rehearsal-01/destinations"
+   ],
+   "final": "/pilot-rehearsal-01/destinations",
+   "violations": [
+    {
+     "rule": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": [
+      "html"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [],
+   "skip_link": [],
+   "text_under_12px": 0,
+   "targets_under_24px": 0,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /pilot-rehearsal-01/destinations"
+   ]
+  },
+  {
+   "id": "c8-404-390-light",
+   "url": "/pilot-rehearsal-01/destinations",
+   "status_chain": [
+    "404 /pilot-rehearsal-01/destinations"
+   ],
+   "final": "/pilot-rehearsal-01/destinations",
+   "violations": [
+    {
+     "rule": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": [
+      "html"
+     ]
+    }
+   ],
+   "title": "Trip planner \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [],
+   "skip_link": [],
+   "text_under_12px": 0,
+   "targets_under_24px": 0,
+   "overflow_x": false,
+   "scroll_height": 844,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /pilot-rehearsal-01/destinations"
+   ]
+  },
+  {
+   "id": "c8-404-tour-1440-light",
+   "url": "/pilot-rehearsal-01/tours/no-such-tour-00000000",
+   "status_chain": [
+    "404 /pilot-rehearsal-01/tours/no-such-tour-00000000"
+   ],
+   "final": "/pilot-rehearsal-01/tours/no-such-tour-00000000",
+   "violations": [
+    {
+     "rule": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "sample": [
+      "html"
+     ]
+    }
+   ],
+   "title": "Tour \u00b7 E2E Pilot Rehearsal Travel",
+   "h1": [],
+   "skip_link": [],
+   "text_under_12px": 0,
+   "targets_under_24px": 0,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 0,
+   "adventure_asia_in_html": 0,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /pilot-rehearsal-01/tours/no-such-tour-00000000"
+   ]
+  },
+  {
+   "id": "c8-404-unknown-slug-1440-light",
+   "url": "/no-such-agency-zz/plan",
+   "status_chain": [
+    "202 /no-such-agency-zz/plan"
+   ],
+   "final": "/no-such-agency-zz/plan",
+   "violations": [],
+   "title": "Trip planner",
+   "h1": [
+    "We couldn't find that page"
+   ],
+   "skip_link": [
+    "Skip to content->#main"
+   ],
+   "text_under_12px": 2,
+   "targets_under_24px": 3,
+   "overflow_x": false,
+   "scroll_height": 1345,
+   "adventure_asia_in_text": 7,
+   "adventure_asia_in_html": 13,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": [
+    "404 GET /no-such-agency-zz/plan"
+   ]
+  },
+  {
+   "id": "c9-demo-plan-1440-light",
+   "url": "/aa-tripplanner/plan",
+   "status_chain": [
+    "202 /aa-tripplanner/plan"
+   ],
+   "final": "/aa-tripplanner/plan",
+   "violations": [],
+   "title": "Trip planner \u00b7 Adventure Asia TripPlanner demo",
+   "h1": [
+    "Trip Planner"
+   ],
+   "skip_link": [
+    "Skip to the planner->#planner-main"
+   ],
+   "text_under_12px": 18,
+   "targets_under_24px": 9,
+   "overflow_x": false,
+   "scroll_height": 900,
+   "adventure_asia_in_text": 1,
+   "adventure_asia_in_html": 22,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 0,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  },
+  {
+   "id": "c9-demo-privacy-1440-light",
+   "url": "/aa-tripplanner/privacy",
+   "status_chain": [
+    "307 /aa-tripplanner/privacy",
+    "200 /privacy"
+   ],
+   "final": "/privacy",
+   "violations": [],
+   "title": "Privacy notice (draft) \u00b7 Adventure Asia",
+   "h1": [
+    "Privacy notice"
+   ],
+   "skip_link": [
+    "Skip to content->#main"
+   ],
+   "text_under_12px": 2,
+   "targets_under_24px": 9,
+   "overflow_x": false,
+   "scroll_height": 4119,
+   "adventure_asia_in_text": 15,
+   "adventure_asia_in_html": 58,
+   "favicon": [
+    "/icon.svg?icon.2n39mv3gx4vbu.svg"
+   ],
+   "brand_style_block": false,
+   "tokens": [
+    "--aa-accent=#db9628",
+    "--aa-accent-deep=#875d12",
+    "--aa-on-accent=#1a1206",
+    "--aa-accent-tint=#fbf3e3",
+    "--tp-band-accent=#e8b865",
+    "--aa-bg=#f8f6f2",
+    "--aa-card=#fff"
+   ],
+   "to_be_confirmed": 9,
+   "currencies": [],
+   "powered_by_badge": null,
+   "failed_requests": []
+  }
+ ]
+}

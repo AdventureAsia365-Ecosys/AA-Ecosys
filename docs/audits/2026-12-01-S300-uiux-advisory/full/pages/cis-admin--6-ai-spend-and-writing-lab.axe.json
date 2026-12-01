@@ -1,0 +1,3682 @@
+{
+ "source": "S300 full audit batch 6 (AI & spend, Writing Lab), https://aa-cis.lumiguides.it.com, Dev E2E owner (CIS admin), axe-core 4.x default rule set (incl. best-practice), 01/12/2026; main_region_detail = a second axe run scoped to <main> after 3 s settle",
+ "captures": {
+  "ai-gateway@1440-light": {
+   "url": "/admin/ai-gateway",
+   "dcl_ms": 1404,
+   "idle_ms": 3669,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 1521,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:217",
+    "11:89",
+    "13:77",
+    "15:6",
+    "28:3",
+    "24:1"
+   ],
+   "text_under_12px": 89,
+   "uppercase_text_nodes": 81,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Overview",
+      "Connections",
+      "Jev credit",
+      "Credit"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "div[data-testid=\"ai-gateway-app-profiles\"] > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(8)"
+    }
+   ]
+  },
+  "ai-gateway-connections@1440-light": {
+   "url": "/admin/ai-gateway?view=connections",
+   "dcl_ms": 1650,
+   "idle_ms": 3829,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 314,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:48",
+    "11:34",
+    "13:23",
+    "24:1"
+   ],
+   "text_under_12px": 34,
+   "uppercase_text_nodes": 20,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Overview",
+      "Connections",
+      "Jev credit",
+      "Credit"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "th:nth-child(8)"
+    }
+   ]
+  },
+  "ai-gateway-routing@1440-light": {
+   "url": "/admin/ai-gateway?tab=routing",
+   "dcl_ms": 969,
+   "idle_ms": 2058,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 73,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:13",
+    "12:3",
+    "24:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_text_nodes": 0,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "aria-prohibited-attr",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix all of the following:\n  aria-label attribute cannot be used on a div with no valid role attribute.",
+     "target": "section:nth-child(15) > div > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"]"
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 13,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)\n  The link has no styling (such as underl",
+     "target": "a[href$=\"decisions\"]"
+    }
+   ]
+  },
+  "ai-gateway-controls@1440-light": {
+   "url": "/admin/ai-gateway?tab=controls",
+   "dcl_ms": 578,
+   "idle_ms": 4867,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 5696,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:701",
+    "12:323",
+    "11.5:164",
+    "11:143",
+    "13.5:59",
+    "15:4",
+    "14:2",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 307,
+   "uppercase_text_nodes": 131,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [
+    "AA-1095",
+    "AA-1079",
+    "AA-1042"
+   ],
+   "snake_case_codes": 42,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "th:nth-child(7)"
+    }
+   ]
+  },
+  "ai-gateway-models@1440-light": {
+   "url": "/admin/ai-gateway?tab=models",
+   "dcl_ms": 468,
+   "idle_ms": 1593,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 1795,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:348",
+    "13:308",
+    "11:65",
+    "11.5:50",
+    "10.5:10",
+    "15:3",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 125,
+   "uppercase_text_nodes": 60,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 20,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "landmark-unique",
+     "impact": "moderate",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable",
+     "target": "section:nth-child(2) > div > div > div[data-overflows=\"true\"][role=\"region\"][data-kit-scroll=\"\"]"
+    }
+   ]
+  },
+  "ai-gateway-budgets@1440-light": {
+   "url": "/admin/ai-gateway?tab=budgets",
+   "dcl_ms": 710,
+   "idle_ms": 6516,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 2868,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:475",
+    "12:381",
+    "11:236",
+    "15:9",
+    "28:4",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 236,
+   "uppercase_text_nodes": 202,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 71,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 24,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 6,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "div > div > div:nth-child(1) > div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > thead > tr > th:nth-child(5) | div:nth-child(4) > div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > the"
+    }
+   ]
+  },
+  "ai-gateway-calls@1440-light": {
+   "url": "/admin/ai-gateway?tab=calls",
+   "dcl_ms": 446,
+   "idle_ms": 22842,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 2210,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:761",
+    "12:322",
+    "11:213",
+    "20:4",
+    "16:1",
+    "24:1",
+    "11.5:1"
+   ],
+   "text_under_12px": 214,
+   "uppercase_text_nodes": 211,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 24,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "ai-gateway-batches@1440-light": {
+   "url": "/admin/ai-gateway?tab=batches",
+   "dcl_ms": 481,
+   "idle_ms": 1628,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 314,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:29",
+    "13:21",
+    "11:14",
+    "20:4",
+    "15:1",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 14,
+   "uppercase_text_nodes": 12,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "th:nth-child(10)"
+    }
+   ]
+  },
+  "ai-gateway-trace@1440-light": {
+   "url": "/admin/ai-gateway?tab=trace",
+   "dcl_ms": 454,
+   "idle_ms": 1634,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 1467,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:167",
+    "12.5:165",
+    "12:156",
+    "11:154",
+    "14:10",
+    "15:4",
+    "24:1"
+   ],
+   "text_under_12px": 154,
+   "uppercase_text_nodes": 152,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 26,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 2,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "th:nth-child(8) | section[data-testid=\"route-alerts\"] > div > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(7)"
+    }
+   ]
+  },
+  "ai-gateway-guide@1440-light": {
+   "url": "/admin/ai-gateway?tab=guide",
+   "dcl_ms": 708,
+   "idle_ms": 4072,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway",
+    "AI gateway (as built)"
+   ],
+   "words": 6068,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:561",
+    "12.5:282",
+    "13:218",
+    "16:154",
+    "13.5:147",
+    "11:132",
+    "14:109",
+    "11.5:37",
+    "19:11",
+    "15:7",
+    "24:2"
+   ],
+   "text_under_12px": 169,
+   "uppercase_text_nodes": 189,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [
+    "AA-1002",
+    "AA-804",
+    "AA-1017",
+    "AA-1018",
+    "AA-642"
+   ],
+   "snake_case_codes": 152,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "spend@1440-light": {
+   "url": "/admin/spend",
+   "dcl_ms": 1015,
+   "idle_ms": 5269,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 563,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:71",
+    "12:71",
+    "13:51",
+    "12.5:44",
+    "28:4",
+    "11.5:3",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 74,
+   "uppercase_text_nodes": 26,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 14,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "select"
+    }
+   ]
+  },
+  "spend-spend@1440-light": {
+   "url": "/admin/spend?tab=spend",
+   "dcl_ms": 526,
+   "idle_ms": 1088,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 208,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:16",
+    "12:14",
+    "11:12",
+    "15:1",
+    "20:1",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 12,
+   "uppercase_text_nodes": 7,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "select"
+    }
+   ]
+  },
+  "spend-dfs@1440-light": {
+   "url": "/admin/spend?tab=spend&view=dfs",
+   "dcl_ms": 955,
+   "idle_ms": 3369,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 1010,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:200",
+    "11:67",
+    "12:44",
+    "11.5:25",
+    "12.5:10",
+    "28:6",
+    "18:3",
+    "14:1",
+    "15:1",
+    "20:1",
+    "24:1"
+   ],
+   "text_under_12px": 92,
+   "uppercase_text_nodes": 51,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 17,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "section:nth-child(2) > div > div > div:nth-child(1) > select"
+    }
+   ]
+  },
+  "spend-aws@1440-light": {
+   "url": "/admin/spend?tab=aws",
+   "dcl_ms": 455,
+   "idle_ms": 5072,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 193,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:38",
+    "11:21",
+    "13:20",
+    "12.5:10",
+    "28:3",
+    "24:1"
+   ],
+   "text_under_12px": 21,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "select"
+    }
+   ]
+  },
+  "spend-apps@1440-light": {
+   "url": "/admin/spend?tab=apps",
+   "dcl_ms": 1853,
+   "idle_ms": 5424,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 313,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:31",
+    "13:30",
+    "12.5:10",
+    "18:7",
+    "11.5:7",
+    "11:6",
+    "14:2",
+    "24:1"
+   ],
+   "text_under_12px": 13,
+   "uppercase_text_nodes": 5,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "spend-statement@1440-light": {
+   "url": "/admin/spend?tab=statement",
+   "dcl_ms": 535,
+   "idle_ms": 4425,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 548,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:48",
+    "12:40",
+    "11:10",
+    "13.5:2",
+    "24:1"
+   ],
+   "text_under_12px": 10,
+   "uppercase_text_nodes": 8,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "usage@1440-light": {
+   "url": "/admin/usage",
+   "dcl_ms": 956,
+   "idle_ms": 3385,
+   "title": "AA-CIS",
+   "h1": [
+    "Usage explorer"
+   ],
+   "words": 483,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:180",
+    "12:50",
+    "11:44",
+    "20:6",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 44,
+   "uppercase_text_nodes": 31,
+   "tablists": [],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "usage-2d@1440-light": {
+   "url": "/admin/usage?group=model,stage&range=30d",
+   "dcl_ms": 658,
+   "idle_ms": 4992,
+   "title": "AA-CIS",
+   "h1": [
+    "Usage explorer"
+   ],
+   "words": 2761,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:1710",
+    "12:517",
+    "11:48",
+    "20:6",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 48,
+   "uppercase_text_nodes": 32,
+   "tablists": [],
+   "issue_ids_seen": [],
+   "snake_case_codes": 78,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab@1440-light": {
+   "url": "/admin/lab/a1-s1",
+   "dcl_ms": 1231,
+   "idle_ms": 3130,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 281,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-gate@1440-light": {
+   "url": "/admin/lab/a1-s1",
+   "dcl_ms": 762,
+   "idle_ms": 1653,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 281,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-samples@1440-light": {
+   "url": "/admin/lab/a1-s1?tab=samples",
+   "dcl_ms": 1265,
+   "idle_ms": 3526,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 468,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:162",
+    "11:61",
+    "13:43",
+    "28:4",
+    "15:1",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 61,
+   "uppercase_text_nodes": 59,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 9,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-labels@1440-light": {
+   "url": "/admin/lab/a1-s1?tab=labels",
+   "dcl_ms": 636,
+   "idle_ms": 1760,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 205,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "11:23",
+    "12:23",
+    "12.5:7",
+    "15:2",
+    "24:1"
+   ],
+   "text_under_12px": 23,
+   "uppercase_text_nodes": 21,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-experiments@1440-light": {
+   "url": "/admin/lab/a1-s1?tab=experiments",
+   "dcl_ms": 728,
+   "idle_ms": 2239,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 313,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:51",
+    "12:49",
+    "11:22",
+    "15:5",
+    "24:1"
+   ],
+   "text_under_12px": 22,
+   "uppercase_text_nodes": 20,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 3,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-prompts@1440-light": {
+   "url": "/admin/lab/a1-s1?tab=prompts",
+   "dcl_ms": 567,
+   "idle_ms": 5608,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 272,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:86",
+    "11.5:15",
+    "13:13",
+    "11:8",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 23,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 13,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-releases@1440-light": {
+   "url": "/admin/lab/a1-s1?tab=releases",
+   "dcl_ms": 550,
+   "idle_ms": 2040,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 171,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:18",
+    "12:17",
+    "13:14",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 18,
+   "uppercase_text_nodes": 15,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-metrics@1440-light": {
+   "url": "/admin/lab/a1-s1?tab=metrics",
+   "dcl_ms": 498,
+   "idle_ms": 1847,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 238,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:61",
+    "12:17",
+    "11:12",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 12,
+   "uppercase_text_nodes": 9,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-t2-gate@1440-light": {
+   "url": "/admin/lab/t2-rewrite",
+   "dcl_ms": 372,
+   "idle_ms": 1337,
+   "title": "AA-CIS",
+   "h1": [
+    "T2 · tenant rewrite"
+   ],
+   "words": 279,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-t9blog-gate@1440-light": {
+   "url": "/admin/lab/t9-blog",
+   "dcl_ms": 333,
+   "idle_ms": 5397,
+   "title": "AA-CIS",
+   "h1": [
+    "T9 · articles"
+   ],
+   "words": 277,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-t9social-gate@1440-light": {
+   "url": "/admin/lab/t9-social",
+   "dcl_ms": 651,
+   "idle_ms": 3581,
+   "title": "AA-CIS",
+   "h1": [
+    "T9 · social posts"
+   ],
+   "words": 279,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:42",
+    "12:22",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-unknown@1440-light": {
+   "url": "/admin/lab/nope",
+   "dcl_ms": 328,
+   "idle_ms": 1127,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing Lab"
+   ],
+   "words": 78,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:6",
+    "12:3",
+    "11:2",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_text_nodes": 1,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "wm-signals@1440-light": {
+   "url": "/admin/lab/writing-memory",
+   "dcl_ms": 570,
+   "idle_ms": 3957,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 2885,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:197",
+    "13:77",
+    "11:50",
+    "11.5:8",
+    "20:4",
+    "15:2",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 58,
+   "uppercase_text_nodes": 51,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "wm-candidates@1440-light": {
+   "url": "/admin/lab/writing-memory?tab=candidates",
+   "dcl_ms": 381,
+   "idle_ms": 1673,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 153,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:16",
+    "12:12",
+    "11.5:8",
+    "20:4",
+    "11:2",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 10,
+   "uppercase_text_nodes": 5,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "wm-releases@1440-light": {
+   "url": "/admin/lab/writing-memory?tab=releases",
+   "dcl_ms": 1222,
+   "idle_ms": 2521,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 532,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:75",
+    "12:70",
+    "13:51",
+    "11.5:8",
+    "20:4",
+    "15:2",
+    "12.5:2",
+    "24:1"
+   ],
+   "text_under_12px": 83,
+   "uppercase_text_nodes": 70,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "div[data-overflows=\"false\"] > table > thead > tr > th:nth-child(6)"
+    }
+   ]
+  },
+  "wm-exemplars@1440-light": {
+   "url": "/admin/lab/writing-memory?tab=exemplars",
+   "dcl_ms": 941,
+   "idle_ms": 2172,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 373,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:47",
+    "12:13",
+    "11:12",
+    "11.5:8",
+    "20:4",
+    "12.5:2",
+    "14:1",
+    "16:1",
+    "24:1"
+   ],
+   "text_under_12px": 20,
+   "uppercase_text_nodes": 16,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 6,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "wm-metrics@1440-light": {
+   "url": "/admin/lab/writing-memory?tab=metrics",
+   "dcl_ms": 467,
+   "idle_ms": 1801,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 767,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:279",
+    "11:134",
+    "12:11",
+    "11.5:8",
+    "20:5",
+    "12.5:4",
+    "14:3",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 142,
+   "uppercase_text_nodes": 26,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "div[data-overflows=\"false\"] > table > thead > tr > th:nth-child(6)"
+    }
+   ]
+  },
+  "wm-claims@1440-light": {
+   "url": "/admin/lab/writing-memory?tab=claims",
+   "dcl_ms": 364,
+   "idle_ms": 2801,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 239,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:29",
+    "12:13",
+    "11:9",
+    "11.5:8",
+    "20:4",
+    "12.5:2",
+    "24:1"
+   ],
+   "text_under_12px": 17,
+   "uppercase_text_nodes": 5,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "wm-guide@1440-light": {
+   "url": "/admin/lab/writing-memory?tab=guide",
+   "dcl_ms": 2745,
+   "idle_ms": 4347,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 6024,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13.5:254",
+    "12:41",
+    "13:29",
+    "11.5:25",
+    "16:14",
+    "12.5:10",
+    "20:4",
+    "11:2",
+    "19:1",
+    "24:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_text_nodes": 5,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 10,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-runs@1440-light": {
+   "url": "/admin/lab/eval-runs",
+   "dcl_ms": 620,
+   "idle_ms": 1690,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 528,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:166",
+    "11:35",
+    "13:28",
+    "14:13",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 35,
+   "uppercase_text_nodes": 33,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-coverage@1440-light": {
+   "url": "/admin/lab/eval-runs?tab=coverage",
+   "dcl_ms": 330,
+   "idle_ms": 1235,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 173,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:16",
+    "12.5:15",
+    "12:13",
+    "11:4",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_text_nodes": 7,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-lookup@1440-light": {
+   "url": "/admin/lab/eval-runs?tab=lookup",
+   "dcl_ms": 505,
+   "idle_ms": 2097,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 141,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:9",
+    "14:4",
+    "11:3",
+    "12:3",
+    "15:2",
+    "24:1"
+   ],
+   "text_under_12px": 3,
+   "uppercase_text_nodes": 0,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "decisions@1440-light": {
+   "url": "/admin/decisions",
+   "dcl_ms": 636,
+   "idle_ms": 2768,
+   "title": "AA-CIS",
+   "h1": [
+    "Jev Decisions"
+   ],
+   "words": 289,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:95",
+    "11:36",
+    "12:17",
+    "11.5:10",
+    "26:8",
+    "16:5",
+    "12.5:4",
+    "24:1"
+   ],
+   "text_under_12px": 46,
+   "uppercase_text_nodes": 30,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "Questions (25)",
+      "Verdicts",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 8,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "label-title-only",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix all of the following:\n  Only title used to generate label for form element",
+     "target": "select"
+    }
+   ]
+  },
+  "eval-run@1440-light": {
+   "url": "/admin/lab/eval-runs?run=3e79e8d8-6495-462d-adb8-5de4b40aa944",
+   "dcl_ms": 0,
+   "idle_ms": 5,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 318,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:76",
+    "11:52",
+    "13:19",
+    "20:5",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 52,
+   "uppercase_text_nodes": 49,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-item@1440-light": {
+   "url": "/admin/lab/eval-runs?run=3e79e8d8-6495-462d-adb8-5de4b40aa944",
+   "dcl_ms": 0,
+   "idle_ms": 2,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 318,
+   "scroll_height": null,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:76",
+    "11:52",
+    "13:19",
+    "20:5",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 52,
+   "uppercase_text_nodes": 49,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "ai-gateway@1440-light-tall": {
+   "url": "/admin/ai-gateway",
+   "dcl_ms": 3004,
+   "idle_ms": 5230,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 1520,
+   "scroll_height": 4250,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:217",
+    "11:89",
+    "13:77",
+    "15:6",
+    "28:3",
+    "24:1"
+   ],
+   "text_under_12px": 89,
+   "uppercase_text_nodes": 81,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Overview",
+      "Connections",
+      "Jev credit",
+      "Credit"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "div[data-testid=\"ai-gateway-app-profiles\"] > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(8)"
+    }
+   ]
+  },
+  "ai-gateway-controls@1440-light-tall": {
+   "url": "/admin/ai-gateway?tab=controls",
+   "dcl_ms": 428,
+   "idle_ms": 2562,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 5696,
+   "scroll_height": 10681,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:701",
+    "12:323",
+    "11.5:164",
+    "11:143",
+    "13.5:59",
+    "15:4",
+    "14:2",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 307,
+   "uppercase_text_nodes": 131,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [
+    "AA-1095",
+    "AA-1079",
+    "AA-1042"
+   ],
+   "snake_case_codes": 42,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have text that is visible to screen readers",
+     "target": "th:nth-child(7)"
+    }
+   ]
+  },
+  "ai-gateway-guide@1440-light-tall": {
+   "url": "/admin/ai-gateway?tab=guide",
+   "dcl_ms": 965,
+   "idle_ms": 4076,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway",
+    "AI gateway (as built)"
+   ],
+   "words": 6068,
+   "scroll_height": 18235,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:561",
+    "12.5:282",
+    "13:218",
+    "16:154",
+    "13.5:147",
+    "11:132",
+    "14:109",
+    "11.5:37",
+    "19:11",
+    "15:7",
+    "24:2"
+   ],
+   "text_under_12px": 169,
+   "uppercase_text_nodes": 189,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [
+    "AA-1002",
+    "AA-804",
+    "AA-1017",
+    "AA-1018",
+    "AA-642"
+   ],
+   "snake_case_codes": 152,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "ai-gateway-calls@1440-light-tall": {
+   "url": "/admin/ai-gateway?tab=calls",
+   "dcl_ms": 391,
+   "idle_ms": 2095,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 2206,
+   "scroll_height": 6477,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:758",
+    "12:323",
+    "11:213",
+    "20:4",
+    "16:1",
+    "24:1",
+    "11.5:1"
+   ],
+   "text_under_12px": 214,
+   "uppercase_text_nodes": 211,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 25,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "spend@1440-light-tall": {
+   "url": "/admin/spend",
+   "dcl_ms": 727,
+   "idle_ms": 4857,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 563,
+   "scroll_height": 2650,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:71",
+    "12:71",
+    "13:51",
+    "12.5:44",
+    "28:4",
+    "11.5:3",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 74,
+   "uppercase_text_nodes": 26,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 14,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "select"
+    }
+   ]
+  },
+  "spend-spend@1440-light-tall": {
+   "url": "/admin/spend?tab=spend",
+   "dcl_ms": 699,
+   "idle_ms": 4853,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 933,
+   "scroll_height": 5254,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:164",
+    "12.5:137",
+    "11:126",
+    "11.5:90",
+    "12:30",
+    "14.5:9",
+    "28:5",
+    "15:1",
+    "20:1",
+    "24:1"
+   ],
+   "text_under_12px": 216,
+   "uppercase_text_nodes": 65,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 44,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "select"
+    }
+   ]
+  },
+  "usage@1440-light-tall": {
+   "url": "/admin/usage",
+   "dcl_ms": 483,
+   "idle_ms": 3891,
+   "title": "AA-CIS",
+   "h1": [
+    "Usage explorer"
+   ],
+   "words": 483,
+   "scroll_height": 2288,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:180",
+    "12:50",
+    "11:44",
+    "20:6",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 44,
+   "uppercase_text_nodes": 31,
+   "tablists": [],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-gate@1440-light-tall": {
+   "url": "/admin/lab/a1-s1",
+   "dcl_ms": 370,
+   "idle_ms": 1553,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 281,
+   "scroll_height": 1267,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "wm-signals@1440-light-tall": {
+   "url": "/admin/lab/writing-memory",
+   "dcl_ms": 1795,
+   "idle_ms": 3308,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 2885,
+   "scroll_height": 4732,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:197",
+    "13:77",
+    "11:50",
+    "11.5:8",
+    "20:4",
+    "15:2",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 58,
+   "uppercase_text_nodes": 51,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-runs@1440-light-tall": {
+   "url": "/admin/lab/eval-runs",
+   "dcl_ms": 2390,
+   "idle_ms": 3465,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 528,
+   "scroll_height": 1767,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:166",
+    "11:35",
+    "13:28",
+    "14:13",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 35,
+   "uppercase_text_nodes": 33,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "decisions@1440-light-tall": {
+   "url": "/admin/decisions",
+   "dcl_ms": 362,
+   "idle_ms": 2155,
+   "title": "AA-CIS",
+   "h1": [
+    "Jev Decisions"
+   ],
+   "words": 289,
+   "scroll_height": 1508,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:95",
+    "11:36",
+    "12:17",
+    "11.5:10",
+    "26:8",
+    "16:5",
+    "12.5:4",
+    "24:1"
+   ],
+   "text_under_12px": 46,
+   "uppercase_text_nodes": 30,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "Questions (25)",
+      "Verdicts",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 8,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "label-title-only",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix all of the following:\n  Only title used to generate label for form element",
+     "target": "select"
+    }
+   ]
+  },
+  "decisions-questions@1440-light-tall": {
+   "url": "/admin/decisions?tab=questions",
+   "dcl_ms": 369,
+   "idle_ms": 1258,
+   "title": "AA-CIS",
+   "h1": [
+    "Jev Decisions"
+   ],
+   "words": 289,
+   "scroll_height": 1508,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:95",
+    "11:36",
+    "12:17",
+    "11.5:10",
+    "26:8",
+    "16:5",
+    "12.5:4",
+    "24:1"
+   ],
+   "text_under_12px": 46,
+   "uppercase_text_nodes": 30,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "Questions (25)",
+      "Verdicts",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 8,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "label-title-only",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix all of the following:\n  Only title used to generate label for form element",
+     "target": "select"
+    }
+   ]
+  },
+  "eval-run@1440-light-tall": {
+   "url": "/admin/lab/eval-runs?run=3e79e8d8-6495-462d-adb8-5de4b40aa944",
+   "dcl_ms": 630,
+   "idle_ms": 1497,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 318,
+   "scroll_height": 1527,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:76",
+    "11:52",
+    "13:19",
+    "20:5",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 52,
+   "uppercase_text_nodes": 49,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-item@1440-light-tall": {
+   "url": "/admin/lab/eval-runs?run=3e79e8d8-6495-462d-adb8-5de4b40aa944&item=c489a0f9-8178-40b5-84fe-9c58dab96efa",
+   "dcl_ms": 349,
+   "idle_ms": 3819,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 3355,
+   "scroll_height": 9904,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:20",
+    "12:13",
+    "11:12",
+    "12.5:12",
+    "11.5:7",
+    "15:4",
+    "24:1"
+   ],
+   "text_under_12px": 19,
+   "uppercase_text_nodes": 7,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    },
+    {
+     "rule": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable",
+     "target": "section[data-testid=\"eval-item-source\"] > div > div"
+    }
+   ]
+  },
+  "eval-run@390-light": {
+   "url": "/admin/lab/eval-runs?run=3e79e8d8-6495-462d-adb8-5de4b40aa944",
+   "dcl_ms": 947,
+   "idle_ms": 2845,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 402,
+   "scroll_height": 4196,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:111",
+    "12:76",
+    "13:19",
+    "20:5",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 111,
+   "uppercase_text_nodes": 108,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 2,
+   "violations": []
+  },
+  "ai-gateway@390-light": {
+   "url": "/admin/ai-gateway",
+   "dcl_ms": 2408,
+   "idle_ms": 5368,
+   "title": "AA-CIS",
+   "h1": [
+    "AI gateway"
+   ],
+   "words": 1666,
+   "scroll_height": 9270,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:217",
+    "11:165",
+    "13:60",
+    "14:17",
+    "15:6",
+    "28:3",
+    "24:1"
+   ],
+   "text_under_12px": 165,
+   "uppercase_text_nodes": 157,
+   "tablists": [
+    {
+     "tabs": [
+      "Providers",
+      "Routing",
+      "Route control",
+      "Models & trials",
+      "Budgets",
+      "Calls",
+      "Batches",
+      "Trace",
+      "Guide"
+     ],
+     "overflow": true
+    },
+    {
+     "tabs": [
+      "Overview",
+      "Connections",
+      "Jev credit",
+      "Credit"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "a[href$=\"console.mapbox.com/\"]"
+    }
+   ]
+  },
+  "spend@390-light": {
+   "url": "/admin/spend",
+   "dcl_ms": 466,
+   "idle_ms": 3565,
+   "title": "AA-CIS",
+   "h1": [
+    "Spend"
+   ],
+   "words": 607,
+   "scroll_height": 5225,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:80",
+    "12:71",
+    "12.5:44",
+    "13:43",
+    "14:9",
+    "28:4",
+    "11.5:3",
+    "24:1"
+   ],
+   "text_under_12px": 83,
+   "uppercase_text_nodes": 54,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "AI & data spend",
+      "AWS bill",
+      "By app",
+      "Monthly bills",
+      "Statement"
+     ],
+     "overflow": true
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 14,
+   "violations": [
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "example": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, re",
+     "target": "select"
+    }
+   ]
+  },
+  "usage@390-light": {
+   "url": "/admin/usage",
+   "dcl_ms": 424,
+   "idle_ms": 1786,
+   "title": "AA-CIS",
+   "h1": [
+    "Usage explorer"
+   ],
+   "words": 662,
+   "scroll_height": 6723,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:180",
+    "11:168",
+    "12:50",
+    "20:6",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 168,
+   "uppercase_text_nodes": 161,
+   "tablists": [],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": []
+  },
+  "lab-a1-gate@390-light": {
+   "url": "/admin/lab/a1-s1",
+   "dcl_ms": 300,
+   "idle_ms": 2842,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 280,
+   "scroll_height": 2205,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:7",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 7,
+   "uppercase_text_nodes": 5,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": true
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": true
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": []
+  },
+  "wm-signals@390-light": {
+   "url": "/admin/lab/writing-memory",
+   "dcl_ms": 346,
+   "idle_ms": 2048,
+   "title": "AA-CIS",
+   "h1": [
+    "Writing memory"
+   ],
+   "words": 3075,
+   "scroll_height": 13700,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:197",
+    "11:186",
+    "13:77",
+    "11.5:8",
+    "20:4",
+    "15:2",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 194,
+   "uppercase_text_nodes": 187,
+   "tablists": [
+    {
+     "tabs": [
+      "Signals",
+      "Candidates",
+      "Releases",
+      "Exemplars",
+      "Metrics",
+      "Claim labels",
+      "Guide"
+     ],
+     "overflow": true
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": []
+  },
+  "eval-runs@390-light": {
+   "url": "/admin/lab/eval-runs",
+   "dcl_ms": 589,
+   "idle_ms": 1822,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 719,
+   "scroll_height": 6828,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:202",
+    "12:166",
+    "13:28",
+    "14:13",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 202,
+   "uppercase_text_nodes": 200,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": []
+  },
+  "decisions@390-light": {
+   "url": "/admin/decisions",
+   "dcl_ms": 277,
+   "idle_ms": 11371,
+   "title": "AA-CIS",
+   "h1": [
+    "Jev Decisions"
+   ],
+   "words": 365,
+   "scroll_height": 3905,
+   "overflow_x": false,
+   "font_sizes": [
+    "11:98",
+    "13:87",
+    "12:17",
+    "11.5:10",
+    "14:8",
+    "26:8",
+    "16:5",
+    "12.5:4",
+    "24:1"
+   ],
+   "text_under_12px": 108,
+   "uppercase_text_nodes": 92,
+   "tablists": [
+    {
+     "tabs": [
+      "Overview",
+      "Questions (25)",
+      "Verdicts",
+      "Guide"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 8,
+   "violations": [
+    {
+     "rule": "label-title-only",
+     "impact": "serious",
+     "nodes": 1,
+     "example": "Fix all of the following:\n  Only title used to generate label for form element",
+     "target": "select"
+    }
+   ]
+  },
+  "usage@1440-dark": {
+   "url": "/admin/usage",
+   "dcl_ms": 1161,
+   "idle_ms": 28640,
+   "title": "AA-CIS",
+   "h1": [
+    "Usage explorer"
+   ],
+   "words": 483,
+   "scroll_height": 2288,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:180",
+    "12:50",
+    "11:44",
+    "20:6",
+    "15:3",
+    "24:1"
+   ],
+   "text_under_12px": 44,
+   "uppercase_text_nodes": 31,
+   "tablists": [],
+   "issue_ids_seen": [],
+   "snake_case_codes": 0,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "eval-runs@1440-dark": {
+   "url": "/admin/lab/eval-runs",
+   "dcl_ms": 619,
+   "idle_ms": 4053,
+   "title": "AA-CIS",
+   "h1": [
+    "Eval runs"
+   ],
+   "words": 528,
+   "scroll_height": 1767,
+   "overflow_x": false,
+   "font_sizes": [
+    "12:166",
+    "11:35",
+    "13:28",
+    "14:13",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 35,
+   "uppercase_text_nodes": 33,
+   "tablists": [
+    {
+     "tabs": [
+      "Eval runs",
+      "Lineage coverage",
+      "Look up"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 5,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  },
+  "lab-a1-gate@1440-dark": {
+   "url": "/admin/lab/a1-s1",
+   "dcl_ms": 961,
+   "idle_ms": 2281,
+   "title": "AA-CIS",
+   "h1": [
+    "A1 · master rewrite (S1)"
+   ],
+   "words": 281,
+   "scroll_height": 1267,
+   "overflow_x": false,
+   "font_sizes": [
+    "13:38",
+    "12:20",
+    "11:8",
+    "20:6",
+    "15:4",
+    "24:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "tablists": [
+    {
+     "tabs": [
+      "A1 rewrite",
+      "T2 rewrite",
+      "T9 articles",
+      "T9 social"
+     ],
+     "overflow": false
+    },
+    {
+     "tabs": [
+      "Eval gate",
+      "Samples",
+      "Labels",
+      "Experiments",
+      "Prompt versions",
+      "Releases",
+      "Metrics"
+     ],
+     "overflow": false
+    }
+   ],
+   "issue_ids_seen": [],
+   "snake_case_codes": 4,
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "example": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "target": "button[aria-controls=\"_r_0_\"] > span | button[aria-controls=\"_r_1_\"] > span | button[aria-controls=\"_r_2_\"] > span:nth-child(1)"
+    }
+   ]
+  }
+ },
+ "main_region_detail": {
+  "budgets": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": [
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(1) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/9149d3c6-fcaf-4400-8e7a-4ed5e557e146?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(2) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/b8611143-9ee9-4410-9a51-534076b78b0b?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(3) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/de3272b3-85b6-41ae-babe-f78b2254717e?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(4) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/41ea21ee-77ee-5474-bd6d-aa738d2da990?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(5) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/1d3e25e0-497a-490f-8511-c89d8d7873e4?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(6) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/bab16039-a064-517f-a99f-172b729ad3c4?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(7) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/1ac10089-63b1-405e-b848-ddce91f3ace6?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(8) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/20d07d32-ed98-405f-81d5-0c2399c9fcdf?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(9) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/7348dbd4-a6b1-489c-bb75-3a50e1cd2dbb?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(10) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/120f7e90-7e1d-4d42-ad79-191b532eca8d?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(11) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/c4e6a94f-f2f9-4ffa-9f28-18d1a7e11dc7?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     },
+     {
+      "t": "tr[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(12) > td:nth-child(1) > div > a",
+      "html": "<a href=\"/admin/tenants/692a3214-5cc2-46c6-a5ca-265389747269?tab=cost\" style=\"font-size: 12px; color: var(--aa-accent);\">Open the tenant</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     }
+    ]
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": [
+     {
+      "t": "div > div > div:nth-child(1) > div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > thead > tr > th:nth-child(5)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     },
+     {
+      "t": "div:nth-child(4) > div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > thead > tr > th:nth-child(7)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     },
+     {
+      "t": "div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > thead > tr > th:nth-child(10)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     },
+     {
+      "t": "div[data-overflows=\"true\"] > table > thead > tr > th:nth-child(10)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     },
+     {
+      "t": "ection:nth-child(6) > div > div > div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > thead > tr > th:nth-child(9)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     },
+     {
+      "t": "ection:nth-child(8) > div > div > div[data-overflows=\"false\"][data-kit-scroll=\"\"] > table > thead > tr > th:nth-child(8)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     }
+    ]
+   }
+  ],
+  "routing": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": [
+     {
+      "t": "div[data-testid=\"llm-model-row-t2_judge\"] > div[data-testid=\"llm-route-line\"] > span:nth-child(6) > span",
+      "html": "<span style=\"font-weight: 400; opacity: 0.75;\">GPT-6 Luna (Bedrock) · Bedrock <llm-serving-account-id> → <llm-fallback-account-id></span>",
+      "why": "Element has insufficient color contrast of 3.78 (foreground color: #757d88, background color: #f3f4f6, font size: 8.3pt (11px), font weight: normal). Expected c"
+     },
+     {
+      "t": "div[data-testid=\"llm-model-row-t2_brand_audit\"] > div[data-testid=\"llm-route-line\"] > span:nth-child(6) > span",
+      "html": "<span style=\"font-weight: 400; opacity: 0.75;\">GPT-6 Luna (Bedrock) · Bedrock <llm-serving-account-id> → <llm-fallback-account-id></span>",
+      "why": "Element has insufficient color contrast of 3.78 (foreground color: #757d88, background color: #f3f4f6, font size: 8.3pt (11px), font weight: normal). Expected c"
+     },
+     {
+      "t": "div[data-testid=\"llm-model-row-t7_debate_judge\"] > div[data-testid=\"llm-route-line\"] > span:nth-child(6) > span",
+      "html": "<span style=\"font-weight: 400; opacity: 0.75;\">GPT-6 Luna (Bedrock) · Bedrock <llm-serving-account-id> → <llm-fallback-account-id></span>",
+      "why": "Element has insufficient color contrast of 3.78 (foreground color: #757d88, background color: #f3f4f6, font size: 8.3pt (11px), font weight: normal). Expected c"
+     },
+     {
+      "t": "a[href$=\"decisions\"]",
+      "html": "<a href=\"/admin/decisions\" style=\"color: var(--aa-accent);\">Jev Decisions</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected c"
+     }
+    ]
+   },
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "nodes": [
+     {
+      "t": "a[href$=\"decisions\"]",
+      "html": "<a href=\"/admin/decisions\" style=\"color: var(--aa-accent);\">Jev Decisions</a>",
+      "why": "The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)"
+     }
+    ]
+   }
+  ],
+  "providers": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": [
+     {
+      "t": "a[href$=\"console.mapbox.com/\"]",
+      "html": "<a href=\"https://console.mapbox.com/\" target=\"_blank\" rel=\"noopener noreferrer\" data-testid=\"ai-gateway-usage-mapbox\" style=\"font-size: 12px",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     }
+    ]
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": [
+     {
+      "t": "ai-gateway-app-profiles\"] > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(8)",
+      "html": "<th style=\"padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aa-muted); ",
+      "why": "Element does not have text that is visible to screen readers"
+     }
+    ]
+   }
+  ],
+  "spend-spend": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": [
+     {
+      "t": "a[href$=\"apps\"]",
+      "html": "<a href=\"/admin/platform/apps\" style=\"font-size:12px;color:var(--aa-accent)\">Open the Apps board</a>",
+      "why": "Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected c"
+     }
+    ]
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": [
+     {
+      "t": "select",
+      "html": "<select class=\"aa-kit-control\" style=\"height:40px;box-sizi...\">",
+      "why": "Element does not have an implicit (wrapped) <label>"
+     }
+    ]
+   }
+  ],
+  "eval-runs": [],
+  "decisions": [
+   {
+    "id": "label-title-only",
+    "impact": "serious",
+    "nodes": [
+     {
+      "t": "select",
+      "html": "<select title=\"Time window for all ...\" class=\"aa-kit-control\" style=\"height:40px;box-sizi...\">",
+      "why": "Fix all of the following:\n  Only title used to generate label for form element"
+     }
+    ]
+   }
+  ],
+  "wm": []
+ }
+}

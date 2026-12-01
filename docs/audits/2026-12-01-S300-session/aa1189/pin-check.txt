@@ -1,0 +1,6 @@
+  SCRIPT_INPUT: db/scripts/aa1189_quote_pin_check.py
+SCRIPT plan id=97456584-bc36-4114-828b-ca06099b7805 components=0
+SCRIPT version id=7104eff6-81e0-43d8-9b03-b39c6bd5081f no=1 status=published source=staff owner_self_approved=f
+SCRIPT quote_lines partner_quotes=1 lines=1 pinned=1 pinned_to_version=1 provisional=0
+SCRIPT line quote=b9f19537-fe19-45a8-bb1f-dd2c07a7a07a service_date=2027-02-10 availability=on_request b2b_price=960.00 price_version_id=7104eff6-81e0-43d8-9b03-b39c6bd5081f provisional=f
+SCRIPT verdict pinned=true

@@ -127,21 +127,79 @@ UID:oc-020@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
-SUMMARY:OC-020 Billing transfer: the infrastructure account joins the compa
- ny organization
+SUMMARY:(done) OC-020 Billing transfer: the infrastructure account joins th
+ e company organization
 DESCRIPTION:OC-020 (deadline) · owner: tech lead · source: AA-1004\, S271
   billing transfer timeline\; S298: the reseller confirmed the move on 02/1
- 2 (billing starts 01/12)\nThe management account accepted the reseller's b
- illing transfer on 29/11 (start 01/12 00:00 UTC). The reseller moves the i
- nfrastructure account into the company organization on 02/12 (Vietnam time
- ). The agent checks health\, ECS\, RDS and Cost Explorer in the management
-  account right after.
+ 2 (billing starts 01/12)\nDone a day early (01/12\, S300): the infrastruct
+ ure account joined the company organization by direct transfer (invite\, a
+ ccept)\, OU Transitional\; apply 3\, the Drift run and the CI management a
+ pply green\; health\, ECS\, RDS and the LLM routes unchanged.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-100@ops-calendar.aa-ecosys
+DTSTAMP:20261130T000000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:OC-100 Record the reseller's November invoice and close November in
+  the monthly AWS bills
+DESCRIPTION:OC-100 (deadline) · owner: agent · source: AA-1197\, AA-1004\
+ , S300: after the move the infrastructure account's Cost Explorer no longe
+ r reads November\nThe stored November figure of the infrastructure account
+  is the estimate read before the move and can never turn final from Cost E
+ xplorer. Enter the reseller's invoice as the month's figure (needs the inv
+ oice-entry feature)\, compare\, then close November for every account and 
+ export the statement.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:OC-020 Billing transfer: the infrastructure account joins the c
- ompany organization
-TRIGGER:-P7D
+DESCRIPTION:OC-100 Record the reseller's November invoice and close Novembe
+ r in the monthly AWS bills
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-101@ops-calendar.aa-ecosys
+DTSTAMP:20261130T000000Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:OC-101 Infrastructure account sees its own costs after the move (Co
+ st Explorer\, console widget)
+DESCRIPTION:OC-101 (deadline) · owner: agent · source: AA-1004\, S300: co
+ nsole Cost and usage read Access denied right after the move\nCheck with t
+ he AA-Admin session in the infrastructure account (CLI and console widget)
+ . If still denied after about 24 h: in the management account\, Cost Manag
+ ement preferences\, Linked account access\, allow linked accounts to view 
+ Cost Explorer (and refunds and credits)\; the agent sets it through a cons
+ ole federation session (no API exists)\, then checks again.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-101 Infrastructure account sees its own costs after the move
+  (Cost Explorer\, console widget)
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-102@ops-calendar.aa-ecosys
+DTSTAMP:20261130T000000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:OC-102 Remove the infrastructure account's own trail after clean or
+ ganization-trail delivery
+DESCRIPTION:OC-102 (deadline) · owner: agent · source: AA-1004\, manageme
+ nt README §8 and §10\; S300: account joined 01/12\, organization trail l
+ ive\nSecond copy of management events costs money while both trails run. A
+ fter 7 days of clean organization-trail delivery for this account\, remove
+  the account's own trail through the CI apply role (README §8)\, then rea
+ d the CloudTrail line in Cost Explorer.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-102 Remove the infrastructure account's own trail after clea
+ n organization-trail delivery
+TRIGGER:-P2D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -502,17 +560,11 @@ UID:oc-074@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
-SUMMARY:OC-074 Switch on automatic place research effective 01/12 (Platform
-  settings)
+SUMMARY:(done) OC-074 Switch on automatic place research effective 01/12 (P
+ latform settings)
 DESCRIPTION:OC-074 (deadline) · owner: tech lead · source: AA-1122 (5 USD
   month cap)
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-074 Switch on automatic place research effective 01/12 (Plat
- form settings)
-TRIGGER:-P3D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-075@ops-calendar.aa-ecosys

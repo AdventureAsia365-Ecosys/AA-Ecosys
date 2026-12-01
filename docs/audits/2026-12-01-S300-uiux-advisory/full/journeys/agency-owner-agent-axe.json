@@ -1,0 +1,723 @@
+{
+ "note": "S300 agency owner/agent journey, axe-core 4.11.3 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa), live Dev 01/12/2026. E-mail addresses never recorded.",
+ "axe": {
+  "landing-RA-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "a[href$=\"home\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.47 (foreground color: #9e6e16, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). E"
+     }
+    ]
+   }
+  ],
+  "landing-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     }
+    ]
+   }
+  ],
+  "crm-home-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "crm-home-390-RO": [],
+  "pipeline-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "hosted-form": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "div[data-testid=\"centered-card-brand\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 15.0pt (20px), font weight: normal). Exp"
+     }
+    ]
+   }
+  ],
+  "trip-inquiry-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "builder-draft-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "builder-drawer-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "drawer-search-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "aa-tariff-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "drawer-picked-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "inbox-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "settings-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "/settings/team-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "/settings/add-ons-RO": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 5,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "studio-content-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     }
+    ]
+   },
+   {
+    "rule": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_aopknpflb_\"]",
+      "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable spa"
+     }
+    ]
+   }
+  ],
+  "studio-piece-drawer-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     }
+    ]
+   },
+   {
+    "rule": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_aopknpflb_\"]",
+      "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable spa"
+     }
+    ]
+   }
+  ],
+  "studio-aa-prices-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     }
+    ]
+   },
+   {
+    "rule": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+      "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable spa"
+     }
+    ]
+   }
+  ],
+  "studio-add-fact-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     }
+    ]
+   },
+   {
+    "rule": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+      "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable spa"
+     }
+    ]
+   }
+  ],
+  "studio-billing-RO-1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     },
+     {
+      "target": "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Exp"
+     }
+    ]
+   },
+   {
+    "rule": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "examples": [
+     {
+      "target": "button[aria-controls=\"_R_copknpflb_\"]",
+      "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable spa"
+     }
+    ]
+   }
+  ],
+  "home-RA": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 4,
+    "examples": [
+     {
+      "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     },
+     {
+      "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.5pt (10px), font weight: normal). Expe"
+     }
+    ]
+   }
+  ],
+  "builder-390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "examples": [
+     {
+      "target": "section[data-testid=\"builder-header\"] > div > a",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Ex"
+     },
+     {
+      "target": "a[href$=\"inclusions\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Ex"
+     }
+    ]
+   }
+  ],
+  "builder-drawer-390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "examples": [
+     {
+      "target": "section[data-testid=\"builder-header\"] > div > a",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Ex"
+     },
+     {
+      "target": "a[href$=\"inclusions\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Ex"
+     }
+    ]
+   }
+  ]
+ },
+ "timings_ms": [
+  {
+   "run": "j2-RO",
+   "label": "studio dashboard",
+   "url": "/portal/dashboard",
+   "dcl": 1131,
+   "idle": 5313
+  },
+  {
+   "run": "j2-RO",
+   "label": "crm home 390",
+   "url": "/home",
+   "dcl": 2023,
+   "idle": 4737
+  },
+  {
+   "run": "j3-RO",
+   "label": "home",
+   "url": "/home",
+   "dcl": 2043,
+   "idle": 6850
+  },
+  {
+   "run": "j3-RO",
+   "label": "clients",
+   "url": "/clients",
+   "dcl": 750,
+   "idle": 4480
+  },
+  {
+   "run": "j3-RO",
+   "label": "client profile",
+   "url": "/clients/ae58720d-473c-4519-83b1-e5602f529a71",
+   "dcl": 1094,
+   "idle": 5677
+  },
+  {
+   "run": "j3-RO",
+   "label": "settings forms",
+   "url": "/settings/forms",
+   "dcl": 1293,
+   "idle": 4914
+  },
+  {
+   "run": "j3-RO",
+   "label": "hosted inquiry form",
+   "url": "https://go-dev.lumiguides.it.com/c/f/shzZoFtd8knSbc22UzuOOw",
+   "dcl": 1461,
+   "idle": 3883
+  },
+  {
+   "run": "j4-RO",
+   "label": "pipeline",
+   "url": "/pipeline",
+   "dcl": 1715,
+   "idle": 4320
+  },
+  {
+   "run": "j4-RO",
+   "label": "builder draft",
+   "url": "/pipeline/bdd5098d-0f4b-4e67-aa49-b729777483bb/proposal/1c05c779-9949-47a5-b9dd-604d554e3ea0",
+   "dcl": 1855,
+   "idle": 5895
+  },
+  {
+   "run": "j4b-RO-1440",
+   "label": "builder draft",
+   "url": "/pipeline/bdd5098d-0f4b-4e67-aa49-b729777483bb/proposal/1c05c779-9949-47a5-b9dd-604d554e3ea0",
+   "dcl": 2178,
+   "idle": 6687
+  },
+  {
+   "run": "j4b-RO-1440",
+   "label": "AA prices",
+   "url": "/aa-tariff",
+   "dcl": 1507,
+   "idle": 4009
+  },
+  {
+   "run": "j4c-RO-1440",
+   "label": "builder draft",
+   "url": "/pipeline/bdd5098d-0f4b-4e67-aa49-b729777483bb/proposal/1c05c779-9949-47a5-b9dd-604d554e3ea0",
+   "dcl": 2327,
+   "idle": 6136
+  },
+  {
+   "run": "j4c-RO-1440",
+   "label": "AA prices",
+   "url": "/aa-tariff",
+   "dcl": 4162,
+   "idle": 6624
+  },
+  {
+   "run": "j5-RO",
+   "label": "home",
+   "url": "/home",
+   "dcl": 5281,
+   "idle": 10141
+  },
+  {
+   "run": "j5-RO",
+   "label": "trip (proposal stage)",
+   "url": "/pipeline/f96564b6-8cd2-4aba-ad8a-55193bd97377",
+   "dcl": 2989,
+   "idle": 7383
+  },
+  {
+   "run": "j5-RO",
+   "label": "settings",
+   "url": "/settings",
+   "dcl": 1678,
+   "idle": 10071
+  },
+  {
+   "run": "j5-RO",
+   "label": "/settings/team",
+   "url": "/settings/team",
+   "dcl": 1570,
+   "idle": 5312
+  },
+  {
+   "run": "j5-RO",
+   "label": "/settings/add-ons",
+   "url": "/settings/add-ons",
+   "dcl": 1272,
+   "idle": 4419
+  },
+  {
+   "run": "j6-RO-1440",
+   "label": "crm home",
+   "url": "/home",
+   "dcl": 2829,
+   "idle": 10053
+  },
+  {
+   "run": "j6-RO-1440",
+   "label": "my content",
+   "url": "/portal/content",
+   "dcl": 772,
+   "idle": 4071
+  },
+  {
+   "run": "j6-RO-1440",
+   "label": "studio aa prices",
+   "url": "/portal/aa-prices",
+   "dcl": 1596,
+   "idle": 5339
+  },
+  {
+   "run": "j6-RO-1440",
+   "label": "facts",
+   "url": "/portal/facts",
+   "dcl": 1364,
+   "idle": 3809
+  },
+  {
+   "run": "j6-RO-1440",
+   "label": "billing",
+   "url": "/portal/account/billing",
+   "dcl": 1800,
+   "idle": 4986
+  },
+  {
+   "run": "j7-RA",
+   "label": "bare host",
+   "url": "/portal-access/none?next=%2Fportal%2Fdashboard",
+   "dcl": 907,
+   "idle": 2808
+  },
+  {
+   "run": "j7-RA",
+   "label": "settings (agent)",
+   "url": "/settings",
+   "dcl": 1067,
+   "idle": 5044
+  },
+  {
+   "run": "j7-RA",
+   "label": "team (agent)",
+   "url": "/settings/team",
+   "dcl": 1684,
+   "idle": 3944
+  },
+  {
+   "run": "j7-RA",
+   "label": "my pipeline",
+   "url": "/pipeline?owner=me",
+   "dcl": 1210,
+   "idle": 4330
+  },
+  {
+   "run": "j8-RO-390",
+   "label": "home 390",
+   "url": "/home",
+   "dcl": 2153,
+   "idle": 4690
+  }
+ ],
+ "non_get_aborted": [
+  "POST /api/<id>/envelope/",
+  "POST o4511499415650304.ingest.us.sentry.io/api/<id>/envelope/"
+ ],
+ "non_get_allowed": []
+}

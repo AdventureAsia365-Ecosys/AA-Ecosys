@@ -1,0 +1,775 @@
+{
+ "_about": "S300 batch B probe (read-only), https://tripplanner.lumiguides.it.com, 2026-12-01, axe-core 4.13.0 tags wcag2a/2aa/21a/21aa/22aa/best-practice, Playwright 1.59.1 headless Chromium. Facts: rendered text <12px, visible targets <24px, perf (CLS/LCP/JS) from Performance API.",
+ "axe": {
+  "b1-1440": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"light\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   }
+  ],
+  "b1-1440-listbox-open": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"light\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   }
+  ],
+  "b1-390": [
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "header > nav :: <nav class=\"flex items-center gap-2 text-sm\">"
+    ]
+   }
+  ],
+  "b2-1440": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"light\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   }
+  ],
+  "b2-390-trip": [
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "header > nav :: <nav class=\"flex items-center gap-2 text-sm\">"
+    ]
+   }
+  ],
+  "b3-1440": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "nodes": 6,
+    "sample": [
+     "button[aria-label=\"Day 1: Hue\"] :: <button type=\"button\" class=\"tp-stop-marker aa-fo...\" aria-label=\"Day 1: Hue\" data-testid=\"trip-stop-marker\" data-component-ids=\"aa17ae0b-f1"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"light\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 4,
+    "sample": [
+     "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on-map\"] :: <button type=\"button\" data-testid=\"show-on-map\" class=\"aa-focus text-[11px] font-medium text-k-accent-deep\">Show on map</button>"
+    ]
+   }
+  ],
+  "b3-1440-dark": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "nodes": 6,
+    "sample": [
+     "button[aria-label=\"Day 1: Hue\"] :: <button type=\"button\" class=\"tp-stop-marker aa-fo...\" aria-label=\"Day 1: Hue\" data-testid=\"trip-stop-marker\" data-component-ids=\"aa17ae0b-f1"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"dark\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 4,
+    "sample": [
+     "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on-map\"] :: <button type=\"button\" data-testid=\"show-on-map\" class=\"aa-focus text-[11px] font-medium text-k-accent-deep\">Show on map</button>"
+    ]
+   }
+  ],
+  "b4-1440-confirm": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "nodes": 6,
+    "sample": [
+     "button[aria-label=\"Day 1: Hue\"] :: <button type=\"button\" class=\"tp-stop-marker aa-fo...\" aria-label=\"Day 1: Hue\" data-testid=\"trip-stop-marker\" data-component-ids=\"aa17ae0b-f1"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"light\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 4,
+    "sample": [
+     "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on-map\"] :: <button type=\"button\" data-testid=\"show-on-map\" class=\"aa-focus text-[11px] font-medium text-k-accent-deep\">Show on map</button>"
+    ]
+   }
+  ],
+  "b4-1440-chat": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "nodes": 6,
+    "sample": [
+     "button[aria-label=\"Day 1: Hue\"] :: <button type=\"button\" class=\"tp-stop-marker aa-fo...\" aria-label=\"Day 1: Hue\" data-testid=\"trip-stop-marker\" data-component-ids=\"aa17ae0b-f1"
+    ]
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "html :: <html lang=\"en\" data-theme=\"light\" class=\"_9rNIbG_variable WqXL7G_variable\" data-motion=\"ok\">"
+    ]
+   }
+  ],
+  "b4-390": [
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": [
+     "header > nav :: <nav class=\"flex items-center gap-2 text-sm\">"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 5,
+    "sample": [
+     "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on-map\"] :: <button type=\"button\" data-testid=\"show-on-map\" class=\"aa-focus text-[11px] font-medium text-k-accent-deep\">Show on map</button>"
+    ]
+   }
+  ],
+  "b4-390-chat": [
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 2,
+    "sample": [
+     ".tp-on-dark > nav :: <nav class=\"flex items-center gap-2 text-sm\">"
+    ]
+   }
+  ],
+  "b5-1440-light": [],
+  "b5-390-light": [],
+  "b5-1440-dark": [],
+  "b5-empty": [],
+  "privacy-1440-light": [],
+  "privacy-390-light": [],
+  "terms-1440-light": [],
+  "terms-390-light": [],
+  "terms-1440-dark": []
+ },
+ "facts": {
+  "b1-1440": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 14,
+   "smallTargets": 5,
+   "smallTargetSamples": [
+    "520x20 Search experiences",
+    "55x14 \u00a9 Mapbox",
+    "97x14 \u00a9 OpenStreetMap",
+    "99x14 Improve this map",
+    "88x23 Mapbox homepage"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b1-390": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 8,
+   "smallTargets": 4,
+   "smallTargetSamples": [
+    "207x20 Search experiences",
+    "88x23 Mapbox homepage",
+    "108x15 Powered by Geoapify",
+    "158x15 \u00a9 OpenStreetMap contributors"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b1-390-trip-tab": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 9,
+   "smallTargets": 0,
+   "smallTargetSamples": [],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b2-1440": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 32,
+   "smallTargets": 12,
+   "smallTargetSamples": [
+    "494x20 Search experiences",
+    "55x14 \u00a9 Mapbox",
+    "97x14 \u00a9 OpenStreetMap",
+    "99x14 Improve this map",
+    "88x23 Mapbox homepage",
+    "108x15 Powered by Geoapify",
+    "158x15 \u00a9 OpenStreetMap contributors",
+    "144x23 Start with this route",
+    "144x23 Start with this route",
+    "144x23 Start with this route",
+    "144x23 Start with this route",
+    "144x23 Start with this route"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b2-390-trip": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 24,
+   "smallTargets": 5,
+   "smallTargetSamples": [
+    "144x23 Start with this route",
+    "144x23 Start with this route",
+    "144x23 Start with this route",
+    "144x23 Start with this route",
+    "144x23 Start with this route"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b3-1440": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 82,
+   "smallTargets": 19,
+   "smallTargetSamples": [
+    "520x20 Search experiences",
+    "55x14 \u00a9 Mapbox",
+    "97x14 \u00a9 OpenStreetMap",
+    "99x14 Improve this map",
+    "88x23 Mapbox homepage",
+    "108x15 Powered by Geoapify",
+    "158x15 \u00a9 OpenStreetMap contributors",
+    "16x16 OK",
+    "79x17 Show on map",
+    "81x17 Activities here",
+    "70x17 + extra night",
+    "62x20 Remove"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b4-1440": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 80,
+   "smallTargets": 19,
+   "smallTargetSamples": [
+    "520x20 Search experiences",
+    "55x14 \u00a9 Mapbox",
+    "97x14 \u00a9 OpenStreetMap",
+    "99x14 Improve this map",
+    "88x23 Mapbox homepage",
+    "108x15 Powered by Geoapify",
+    "158x15 \u00a9 OpenStreetMap contributors",
+    "79x17 Show on map",
+    "81x17 Activities here",
+    "70x17 + extra night",
+    "62x20 Remove",
+    "81x17 Activities here"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b4-1440-chat": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 10,
+   "smallTargets": 7,
+   "smallTargetSamples": [
+    "520x20 Search experiences",
+    "55x14 \u00a9 Mapbox",
+    "97x14 \u00a9 OpenStreetMap",
+    "99x14 Improve this map",
+    "88x23 Mapbox homepage",
+    "108x15 Powered by Geoapify",
+    "158x15 \u00a9 OpenStreetMap contributors"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b4-390": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 75,
+   "smallTargets": 8,
+   "smallTargetSamples": [
+    "79x17 Show on map",
+    "81x17 Activities here",
+    "70x17 + extra night",
+    "62x20 Remove",
+    "81x17 Activities here",
+    "70x17 + extra night",
+    "62x20 Remove",
+    "62x20 Remove"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b3-390-explore": {
+   "title": "Trip planner \u00b7 Adventure Asia",
+   "h1": 0,
+   "skipLink": null,
+   "smallText": 9,
+   "smallTargets": 5,
+   "smallTargetSamples": [
+    "207x20 Search experiences",
+    "88x23 Mapbox homepage",
+    "108x15 Powered by Geoapify",
+    "158x15 \u00a9 OpenStreetMap contributors",
+    "16x16 OK"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "b5-1440-light": {
+   "title": "Shared trip \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": null,
+   "smallText": 4,
+   "smallTargets": 0,
+   "smallTargetSamples": [],
+   "overflowX": false,
+   "robots": "noindex, nofollow"
+  },
+  "b5-390-light": {
+   "title": "Shared trip \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": null,
+   "smallText": 2,
+   "smallTargets": 0,
+   "smallTargetSamples": [],
+   "overflowX": false,
+   "robots": "noindex, nofollow"
+  },
+  "b5-1440-dark": {
+   "title": "Shared trip \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": null,
+   "smallText": 4,
+   "smallTargets": 0,
+   "smallTargetSamples": [],
+   "overflowX": false,
+   "robots": "noindex, nofollow"
+  },
+  "b5-empty": {
+   "title": "Shared trip \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": null,
+   "smallText": 4,
+   "smallTargets": 0,
+   "smallTargetSamples": [],
+   "overflowX": false,
+   "robots": "noindex, nofollow"
+  },
+  "privacy-1440-light": {
+   "title": "Privacy notice (draft) \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": "#main",
+   "smallText": 2,
+   "smallTargets": 6,
+   "smallTargetSamples": [
+    "107x22 Destinations",
+    "58x22 Tours",
+    "109x22 How it works",
+    "40x19 Home",
+    "157x20 <company-mailbox>",
+    "174x23 <company-mailbox>"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "privacy-390-light": {
+   "title": "Privacy notice (draft) \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": "#main",
+   "smallText": 2,
+   "smallTargets": 2,
+   "smallTargetSamples": [
+    "40x19 Home",
+    "157x20 <company-mailbox>"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "terms-1440-light": {
+   "title": "Terms of use (draft) \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": "#main",
+   "smallText": 2,
+   "smallTargets": 5,
+   "smallTargetSamples": [
+    "107x22 Destinations",
+    "58x22 Tours",
+    "109x22 How it works",
+    "40x19 Home",
+    "157x20 <company-mailbox>"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "terms-390-light": {
+   "title": "Terms of use (draft) \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": "#main",
+   "smallText": 2,
+   "smallTargets": 2,
+   "smallTargetSamples": [
+    "40x19 Home",
+    "157x20 <company-mailbox>"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  },
+  "terms-1440-dark": {
+   "title": "Terms of use (draft) \u00b7 Adventure Asia",
+   "h1": 1,
+   "skipLink": "#main",
+   "smallText": 2,
+   "smallTargets": 5,
+   "smallTargetSamples": [
+    "107x22 Destinations",
+    "58x22 Tours",
+    "109x22 How it works",
+    "40x19 Home",
+    "157x20 <company-mailbox>"
+   ],
+   "overflowX": false,
+   "robots": "noindex, follow"
+  }
+ },
+ "perf": {
+  "b1-1440": {
+   "cls": 0,
+   "lcp": 708,
+   "fcp": 356,
+   "ttfb": 208,
+   "requests": 68,
+   "jsKB": 567
+  },
+  "b1-390": {
+   "cls": 0,
+   "lcp": 420,
+   "fcp": 316,
+   "ttfb": 210,
+   "requests": 58,
+   "jsKB": 567
+  },
+  "b2-1440": {
+   "cls": 0.077,
+   "lcp": 652,
+   "fcp": 316,
+   "ttfb": 212,
+   "requests": 82,
+   "jsKB": 567
+  },
+  "b3-1440": {
+   "cls": 0.015,
+   "lcp": 1744,
+   "fcp": 352,
+   "ttfb": 203,
+   "requests": 88,
+   "jsKB": 567
+  },
+  "b5-1440": {
+   "cls": 0.201,
+   "lcp": 332,
+   "fcp": 332,
+   "ttfb": 195,
+   "requests": 18,
+   "jsKB": 169
+  },
+  "privacy": {
+   "cls": 0,
+   "lcp": 628,
+   "fcp": 628,
+   "ttfb": 525,
+   "requests": 19,
+   "jsKB": 145
+  },
+  "terms": {
+   "cls": 0,
+   "lcp": 400,
+   "fcp": 400,
+   "ttfb": 232,
+   "requests": 19,
+   "jsKB": 145
+  }
+ },
+ "other": {
+  "nav:b1-1440": {
+   "statuses": [
+    202,
+    200
+   ],
+   "tTripMs": 1506
+  },
+  "kb:b1": {
+   "openAfterEnter": 1,
+   "activeAfterArrow": "BUTTON:All countries",
+   "openAfterEscape": 1,
+   "tabOrder": [
+    "A:\u00a9 Mapbox ring=outline",
+    "A:\u00a9 OpenStreetMap ring=outline",
+    "A:Improve this map ring=outline",
+    "A:Mapbox homepage ring=outline",
+    "A:Powered by Geoapify ring=outline",
+    "A:\u00a9 OpenStreetMap contributors ring=outline",
+    "BUTTON:Map ring=shadow",
+    "BUTTON:List of tours ring=shadow",
+    "BUTTON:Your trip ring=shadow",
+    "BUTTON:Plan with chat ring=shadow"
+   ]
+  },
+  "nav:b1-390": {
+   "statuses": [
+    202,
+    200
+   ],
+   "tTripMs": 1550
+  },
+  "layouts:b1-390": {
+   "first": [
+    {
+     "t": 357,
+     "asideW": 400,
+     "mobileNav": false
+    },
+    {
+     "t": 418,
+     "asideW": 390,
+     "mobileNav": true
+    },
+    {
+     "t": 527,
+     "asideW": 390,
+     "mobileNav": true
+    }
+   ],
+   "firstMobile": {
+    "t": 418,
+    "asideW": 390,
+    "mobileNav": true
+   },
+   "desktopFrames": 1
+  },
+  "nav:b2-1440": {
+   "statuses": [
+    202,
+    200
+   ],
+   "tTripMs": 3038,
+   "tRoutesMs": 6423,
+   "loadingShot": true
+  },
+  "routes:b2": [
+   "7 days Start with this route Laos to Vietnam Cycling Tour \u2014 12 Days \u00b7 day 1\u20137 Luang Prabang \u203a Kuang Si Falls \u203a Nong Khouay \u203a Nong Khiaw \u203a Muang Khua \u203a Dien Bien Phu \u203a Tuan Giao",
+   "7 days Start with this route Laos to Vietnam Cycling Tour \u2014 10 Days \u00b7 day 1\u20137 Luang Prabang \u203a Nong Khiaw \u203a Muang Khua \u203a Dien Bien Phu \u203a Tuan Giao \u203a Son La \u203a Moc Chau",
+   "7 days Start with this route Luang Prabang, Nam Et Phou Louey and Halong Bay \u2014 15 Days \u00b7 day 1\u20137 Luang Prabang \u203a Nong Khiaw \u203a Muang Haim \u203a Nam Et Phou Louey \u203a Sam Neua \u203a Pu Luong",
+   "7 days Start with this route Laos and Vietnam Cycling Tour from Luang Prabang to Hanoi \u2014 16 Days \u00b7 day 1\u20137 Luang Prabang \u203a Nong Khiaw \u203a Vieng Kham \u203a Muang Khua \u203a Dien Bien Phu \u203a Tuan Giao",
+   "7 days Start with this route Ho Chi Minh Trail Cycling \u2014 Vietnam and Laos \u00b7 day 1\u20137 Hue \u203a A Luoi \u203a Khe Sanh \u203a Xepon \u203a Tad Lo Waterfall \u203a Attapeu"
+  ],
+  "days-input:b2": {
+   "typed14": "24",
+   "afterClear": "2",
+   "typed10": "20"
+  },
+  "nav:b2-390": {
+   "statuses": [
+    202,
+    200
+   ],
+   "tTripMs": 2324
+  },
+  "nav:b3-1440": {
+   "statuses": [
+    202,
+    200,
+    200
+   ],
+   "tTripMs": 2328,
+   "tFirstDayMs": 3848
+  },
+  "panel:b3": {
+   "text": "Your trip | ~688 km by road + | 7 days | 7 | DAYS | 2 | COUNTRIES | ~688 | KM BY ROAD | Share link | Print view | A read-only link: it shows the places of this trip, nothing about you. | Start from a tour route | Built from 1 Adventure Asia tour | Ho Chi Minh Trail Cycling \u2014 Vietnam and Laos \u00b7 tour day 1\u201312 | Getting there | Fly into Siem Reap (REP), then a domestic flight, then an overland transfer (about 529 km away) to your first stop. | Drag the handle, or press the up and down arrow keys on it, to move it. Home and End move it to the start or the end. Tap the handle, or press Enter on it, for a menu of moves. | 1 | DAY 1 \u00b7 ADVENTURE | Hue | Show on map | Activities here | + extra night | Remove | 77 km \u00b7 ~2h 10m by road | 2 | DAY 2 \u00b7 ADVENTURE | Ho Chi Minh Trail | around Long Hill Pass to A Luoi town \u00b7 \u2248 30 km | Activities here | + extra night | Remove | 3 | DAY 3 \u00b7 MOUNTAIN | Long Hill Pass to A Luoi town | Show on map | Activities here | + extra night | Remove | 212 km \u00b7 ~6h 53m by road | 4 | DAY 4 \u00b7 WATERFALL | waterfalls at Tad Lo | Show on map | Activities here | + extra night | Remove | 302 km \u00b7 ~7h 10m by road | 5 | DAY 5 \u00b7 CULINARY | Dak To | Show on map | Activities here | + extra night | Remove | 96 km \u00b7 ~2h 10m by road | 6 | DAY 6 \u00b7 TEA | towards Pleiku through a wide valley of mountains and tea and coffee plantations | Show on map | Activities here | + extra n"
+  },
+  "share:href": {
+   "len": 277,
+   "head": "/plan/shared#v=1&s=aa17ae0b-f176-54cc-a0"
+  },
+  "nav:b4-1440-confirm": {
+   "tConfirm": 580
+  },
+  "confirm:b4": {
+   "insideStatus": true,
+   "focusIsInPrompt": false
+  },
+  "chat:b4": {
+   "chat": "Plan with chat | Ask for a route and the planner's AI assistant suggests one from the tours and places of this planner. Nothing changes in your trip until you apply a suggestion. | A 5-day route at an easy pace | Add a cooking class | Make my trip one day shorter | Ask about a country, a number of days or an activity | Send",
+   "draft": "A 5-day route at an easy pace"
+  },
+  "nav:b4-390": {
+   "statuses": [
+    202,
+    200
+   ],
+   "tTripMs": 2630,
+   "tFirstDayMs": 6215
+  },
+  "view:b4-390": {
+   "tripAsideVisibility": [
+    "visible"
+   ]
+  },
+  "scroll:optional": true,
+  "scroll:narration": true,
+  "narration-card:b4-390": "Day-by-day narration | \u2728 Compose | We'll pull each day's story from Adventure Asia's own tour itineraries, in your chosen order.",
+  "b5:url-len": 314,
+  "nav:b5-1440-light": {
+   "tDays": 2078
+  },
+  "b5:date-input": 1,
+  "nav:b5-390-light": {
+   "tDays": 3432
+  },
+  "nav:b5-1440-dark": {
+   "tDays": 2012
+  },
+  "b5:unknown-id-text": "SHARED TRIP | Trip plan | Print or save as PDF | Plan your own trip | These places are not offered any more | The tours in this trip are not available now. Plan a new trip to see what is. | A draft plan built from real tours. Places and timings are confirmed by the travel advisor before anything is booked.",
+  "status:privacy-1440-light": 200,
+  "legal:privacy": {
+   "charsPerLineApprox": [
+    88,
+    88,
+    86,
+    86,
+    86,
+    86,
+    88,
+    86,
+    86,
+    86
+   ],
+   "tbcCount": 10,
+   "tbcStyled": 0,
+   "hasToc": true,
+   "words": 975,
+   "sections": 12,
+   "fontBody": "16px"
+  },
+  "status:privacy-390-light": 200,
+  "status:terms-1440-light": 200,
+  "legal:terms": {
+   "charsPerLineApprox": [
+    88,
+    86,
+    86,
+    86,
+    86,
+    86,
+    86,
+    86,
+    86,
+    86
+   ],
+   "tbcCount": 5,
+   "tbcStyled": 0,
+   "hasToc": true,
+   "words": 639,
+   "sections": 9,
+   "fontBody": "16px"
+  },
+  "terms#ai": {
+   "headingTop": 112,
+   "headerBottom": 64
+  },
+  "status:terms-390-light": 200,
+  "status:terms-1440-dark": 200,
+  "panel:b3-optional-activities": "OPTIONAL ACTIVITIES THIS DAY | Tick what you would like to add; your advisor confirms it and its price in your quote. | SYNTHETIC S289 Cu Chi tunnels half day \u00b7 Where you stay | Runs Mon, Wed, Fri | SYNTHETIC S289 Mekong delta day trip \u00b7 Where you ",
+  "tab-order:b1-1440": "Tab 1-3 header (logo, AI badge, theme); 4-16 search + filters; 17 map canvas; 18-21 Mapbox attribution links; 22-23 Map/List; 24-25 side tabs; 26 route finder 'Heading to' select; 27 Days input (Find routes disabled until a country is picked). No skip link."
+ },
+ "recheck_13_25": {
+  "_about": "Re-check at ~13:25 (+07) after TripPlanner d026bef (#316) went live (GET /api/health git_sha d026bef). /plan 1440 light, fresh context.",
+  "plan_h1": [
+   "Trip Planner (sr-only)"
+  ],
+  "plan_skip_link": "Skip to the planner -> #planner-main",
+  "page-has-heading-one": "resolved on /plan (the b1-b4 axe rows above were taken on the previous build)",
+  "tab_order_first_14": [
+   "A:Skip to the planner",
+   "A:Adventure Asia Trip Planner (home)",
+   "BUTTON:ADVENTURE ASIA AI i",
+   "BUTTON:Theme",
+   "INPUT:Search experiences",
+   "BUTTON:Filters",
+   "BUTTON:All countries",
+   "BUTTON:Trekking",
+   "BUTTON:Cultural Heritage",
+   "BUTTON:Wildlife Nature",
+   "BUTTON:Water Activities",
+   "BUTTON:Culinary",
+   "BUTTON:Wellness Relaxation",
+   "BUTTON:Adventure Sport"
+  ],
+  "country_listbox": {
+   "open_after_enter": true,
+   "aria_expanded_after_escape": "true",
+   "visible_after_escape": true,
+   "arrow_down_moves_into_list": false
+  },
+  "tour_pinned_synthetic_addons": [
+   "SYNTHETIC S289 Cu Chi tunnels half day",
+   "SYNTHETIC S289 Mekong delta day trip",
+   "SYNTHETIC S289 Saigon river dinner cruise",
+   "SYNTHETIC S289 Saigon street food walk",
+   "SYNTHETIC S289 Vietnamese cooking class"
+  ],
+  "compose_button": {
+   "label": "\u2728 Compose",
+   "height_px": 26
+  }
+ }
+}

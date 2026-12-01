@@ -26,3 +26,5 @@ here; the full set goes to S3 `archive/repo-media/`.
 
 The sticky error toast is covered by the kit unit test (`frontend/lib/kitShellFrame.test.mjs`, "toasts") and needs a
 hand check on a failing write for a screenshot.
+
+The screenshot sets of the capture runs (`run-*/shots/`) are in the repo media archive (`archive/repo-media/AA-Ecosys/docs/audits/2026-12-01-S300-session/l1199/`, see `docs/ops/repo-media-archive.md`); `summary.md` and `results.json` of each run stay here.

@@ -1,0 +1,1325 @@
+{
+ "source": "S300 full audit batch 3 (AA Catalogue: pipeline and content workspace), https://aa-cis.lumiguides.it.com, read-only E2E CIS admin, axe-core (wcag2a/aa, wcag21a/aa), 01/12/2026; code AA-CIS-App origin/main 23c73bc81",
+ "captures": {
+  "atom-curation-route_hub@1440-light": {
+   "url": "/admin/atom-curation?section=route_hub",
+   "dcl_ms": 1461,
+   "idle_ms": 5400,
+   "title": "AA-CIS",
+   "h1": [
+    "Atoms & routes"
+   ],
+   "words": 8373,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 1388,
+    "12px": 5,
+    "10.5px": 6,
+    "17px": 6,
+    "12.5px": 4,
+    "11.5px": 4,
+    "11px": 77
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 109,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 2,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "atom-curation-score@1440-light": {
+   "url": "/admin/atom-curation?section=score",
+   "dcl_ms": 1202,
+   "idle_ms": 6260,
+   "title": "AA-CIS",
+   "h1": [
+    "Atoms & routes"
+   ],
+   "words": 6748,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 1353,
+    "12px": 6,
+    "10.5px": 6,
+    "17px": 6,
+    "12.5px": 4,
+    "11px": 26
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 59,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 2,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "atom-curation-segment@1440-light": {
+   "url": "/admin/atom-curation?section=segment",
+   "dcl_ms": 1336,
+   "idle_ms": 4876,
+   "title": "AA-CIS",
+   "h1": [
+    "Atoms & routes"
+   ],
+   "words": 6081,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 1156,
+    "12px": 4,
+    "10.5px": 15,
+    "17px": 6,
+    "12.5px": 4,
+    "11px": 46
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 2,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "atom-curation@1440-light": {
+   "url": "/admin/atom-curation",
+   "dcl_ms": 1100,
+   "idle_ms": 4092,
+   "title": "AA-CIS",
+   "h1": [
+    "Atoms & routes"
+   ],
+   "words": 7072,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 3,
+    "13px": 912,
+    "12px": 4,
+    "10.5px": 117,
+    "17px": 6,
+    "12.5px": 35,
+    "11.5px": 5,
+    "11px": 279,
+    "13.5px": 50
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 10,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "atom-curation@390-light": {
+   "url": "/admin/atom-curation",
+   "dcl_ms": 1172,
+   "idle_ms": 5701,
+   "title": "AA-CIS",
+   "h1": [
+    "Atoms & routes"
+   ],
+   "words": 7015,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 3,
+    "13px": 912,
+    "12px": 4,
+    "10.5px": 117,
+    "17px": 6,
+    "12.5px": 35,
+    "11.5px": 5,
+    "11px": 279,
+    "13.5px": 50
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "sample": [
+      "  Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 2.26 (foreground color: #db9628, background color: #fbf3e3, font size: 9.4pt (12.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  The link has insufficient color contrast of 2.46:1 with the surrounding text. (Minimum contrast is 3:1, link text: #db9628, surrounding text: #5a6270)"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "content-workspace-new@1440-light": {
+   "url": "/admin/content-workspace/new",
+   "dcl_ms": 1448,
+   "idle_ms": 3597,
+   "title": "AA-CIS",
+   "h1": [
+    "New hand-made tour"
+   ],
+   "words": 759,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 18,
+    "24px": 1,
+    "13px": 34,
+    "15px": 6,
+    "14px": 267,
+    "11px": 7,
+    "16px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "content-workspace-new@390-light": {
+   "url": "/admin/content-workspace/new",
+   "dcl_ms": 1171,
+   "idle_ms": 7318,
+   "title": "AA-CIS",
+   "h1": [
+    "New hand-made tour"
+   ],
+   "words": 759,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 18,
+    "24px": 1,
+    "13px": 34,
+    "15px": 6,
+    "14px": 267,
+    "11px": 7,
+    "16px": 1
+   },
+   "violations": [],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "content-workspace-tour@1440-light": {
+   "url": "/admin/content-workspace/80072396-bcd1-490c-a566-e417583237d9",
+   "dcl_ms": 1908,
+   "idle_ms": 8343,
+   "title": "AA-CIS",
+   "h1": [
+    "SYNTHETIC S300 AA-1181 Taiwan old towns and mountain lakes (live check, not real)"
+   ],
+   "words": 1008,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 32,
+    "24px": 1,
+    "11px": 10,
+    "13px": 66,
+    "15px": 9,
+    "14px": 277,
+    "16px": 3
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "content-workspace-tour@390-light": {
+   "url": "/admin/content-workspace/80072396-bcd1-490c-a566-e417583237d9",
+   "dcl_ms": 3056,
+   "idle_ms": 9554,
+   "title": "AA-CIS",
+   "h1": [
+    "SYNTHETIC S300 AA-1181 Taiwan old towns and mountain lakes (live check, not real)"
+   ],
+   "words": 1021,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 32,
+    "24px": 1,
+    "11px": 10,
+    "13px": 66,
+    "15px": 9,
+    "14px": 277,
+    "16px": 3
+   },
+   "violations": [],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "content-workspace@1440-light": {
+   "url": "/admin/content-workspace",
+   "dcl_ms": 1633,
+   "idle_ms": 8279,
+   "title": "AA-CIS",
+   "h1": [
+    "Content workspace"
+   ],
+   "words": 154,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 16,
+    "11px": 11,
+    "12px": 7
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "master-content@1440-light": {
+   "url": "/admin/master-content",
+   "dcl_ms": 1075,
+   "idle_ms": 5903,
+   "title": "AA-CIS",
+   "h1": [
+    "Master Content"
+   ],
+   "words": 625,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 68,
+    "11px": 165,
+    "28px": 3,
+    "12px": 36,
+    "15px": 20,
+    "10px": 2
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "master-content@390-light": {
+   "url": "/admin/master-content",
+   "dcl_ms": 2891,
+   "idle_ms": 5226,
+   "title": "AA-CIS",
+   "h1": [
+    "Master Content"
+   ],
+   "words": 640,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 28,
+    "11px": 238,
+    "28px": 3,
+    "12px": 36,
+    "14px": 20,
+    "16px": 20,
+    "15px": 20,
+    "10px": 2
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "review@1440-dark": {
+   "url": "/admin/review",
+   "dcl_ms": 1019,
+   "idle_ms": 5877,
+   "title": "AA-CIS",
+   "h1": [
+    "Review Queue"
+   ],
+   "words": 948,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 69,
+    "22px": 1,
+    "11px": 185,
+    "12px": 36,
+    "14px": 23,
+    "11.5px": 25,
+    "10.5px": 2,
+    "10px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": [
+      "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "review@1440-light": {
+   "url": "/admin/review",
+   "dcl_ms": 1288,
+   "idle_ms": 4239,
+   "title": "AA-CIS",
+   "h1": [
+    "Review Queue"
+   ],
+   "words": 878,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 69,
+    "22px": 1,
+    "11px": 185,
+    "12px": 36,
+    "14px": 23,
+    "11.5px": 25,
+    "10.5px": 2,
+    "10px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [
+    "prompt: Reviewer name (for the edit audit trail):"
+   ],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "review@390-light": {
+   "url": "/admin/review",
+   "dcl_ms": 964,
+   "idle_ms": 2776,
+   "title": "AA-CIS",
+   "h1": [
+    "Review Queue"
+   ],
+   "words": 1034,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 44,
+    "22px": 1,
+    "11px": 328,
+    "12px": 36,
+    "14px": 48,
+    "11.5px": 25,
+    "10.5px": 2,
+    "10px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "sample": [
+      "  Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 16.5pt (22px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "s1-rewrite@1440-light": {
+   "url": "/admin/s1-rewrite",
+   "dcl_ms": 1053,
+   "idle_ms": 3597,
+   "title": "AA-CIS",
+   "h1": [
+    "S1 Rewrite"
+   ],
+   "words": 515,
+   "overflow_x": 0,
+   "font_sizes": {
+    "11px": 58,
+    "13px": 124,
+    "12px": 43,
+    "14px": 1,
+    "24px": 1
+   },
+   "violations": [
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 5,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "s1-rewrite@390-light": {
+   "url": "/admin/s1-rewrite",
+   "dcl_ms": 2202,
+   "idle_ms": 4732,
+   "title": "AA-CIS",
+   "h1": [
+    "S1 Rewrite"
+   ],
+   "words": 602,
+   "overflow_x": 0,
+   "font_sizes": {
+    "11px": 170,
+    "13px": 104,
+    "12px": 43,
+    "14px": 21,
+    "24px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "  Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 5,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "supplier-links@1440-light": {
+   "url": "/admin/content-workspace/supplier-links",
+   "dcl_ms": 4131,
+   "idle_ms": 6621,
+   "title": "AA-CIS",
+   "h1": [
+    "Supplier links"
+   ],
+   "words": 1166,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 8,
+    "24px": 1,
+    "13px": 454,
+    "11px": 56,
+    "28px": 3,
+    "14px": 1
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "supplier-links@390-light": {
+   "url": "/admin/content-workspace/supplier-links",
+   "dcl_ms": 1212,
+   "idle_ms": 3509,
+   "title": "AA-CIS",
+   "h1": [
+    "Supplier links"
+   ],
+   "words": 1585,
+   "overflow_x": 0,
+   "font_sizes": {
+    "12px": 8,
+    "24px": 1,
+    "13px": 404,
+    "11px": 251,
+    "28px": 3,
+    "14px": 51
+   },
+   "violations": [],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "upload@1440-dark": {
+   "url": "/admin/upload",
+   "dcl_ms": 1249,
+   "idle_ms": 3227,
+   "title": "AA-CIS",
+   "h1": [
+    "Upload (S0)"
+   ],
+   "words": 395,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 52,
+    "12px": 82,
+    "11px": 51,
+    "14px": 1,
+    "16px": 2
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "label",
+     "impact": "critical",
+     "nodes": 1,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": [
+    "POST /api/auth/refresh"
+   ]
+  },
+  "upload@1440-light": {
+   "url": "/admin/upload",
+   "dcl_ms": 2115,
+   "idle_ms": 4044,
+   "title": "AA-CIS",
+   "h1": [
+    "Upload (S0)"
+   ],
+   "words": 465,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 52,
+    "12px": 82,
+    "11px": 51,
+    "14px": 1,
+    "16px": 2
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 21,
+     "sample": [
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "label",
+     "impact": "critical",
+     "nodes": 1,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  },
+  "upload@390-light": {
+   "url": "/admin/upload",
+   "dcl_ms": 936,
+   "idle_ms": 2675,
+   "title": "AA-CIS",
+   "h1": [
+    "Upload (S0)"
+   ],
+   "words": 557,
+   "overflow_x": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 32,
+    "12px": 78,
+    "11px": 139,
+    "14px": 21,
+    "16px": 2
+   },
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 14,
+     "sample": [
+      "  Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "  Element has insufficient color contrast of 2.49 (foreground color: #ffffff, background color: #db9628, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "rule": "label",
+     "impact": "critical",
+     "nodes": 1,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 3,
+     "sample": [
+      "  Element does not have an implicit (wrapped) <label>",
+      "  Element does not have an implicit (wrapped) <label>"
+     ]
+    }
+   ],
+   "browser_dialogs": [],
+   "non_get_requests": []
+  }
+ },
+ "axe_grouped_rerun": {
+  "upload@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 21,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7,
+     "#db9628 on #f8f6f2 2.31:1 9.0pt (12px)": 1,
+     "#ffffff on #db9628 2.49:1 9.0pt (12px)": 1,
+     "#db9628 on #fbf3e3 2.26:1 9.0pt (12px)": 1,
+     "#db9628 on #ffffff 2.49:1 9.0pt (12px)": 11
+    }
+   },
+   {
+    "rule": "label",
+    "impact": "critical",
+    "nodes": 1,
+    "groups": {
+     "input[type=\"number\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 3,
+    "groups": {
+     "section:nth-child(3) > div > div:nth-child(2) > select:nth-c": 1,
+     "select:nth-child(2)": 1,
+     "section:nth-child(4) > div > div:nth-child(2) > select": 1
+    }
+   }
+  ],
+  "s1-rewrite@1440": [
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 5,
+    "groups": {
+     ".aa-admin-pane-head > div > div:nth-child(1) > select": 1,
+     "div:nth-child(2) > select": 1,
+     "select:nth-child(1)": 1,
+     "section:nth-child(2) > div > div > select:nth-child(2)": 1,
+     "select:nth-child(3)": 1
+    }
+   }
+  ],
+  "review@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7,
+     "#db9628 on #f8f6f2 2.31:1 16.5pt (22px)": 1
+    }
+   }
+  ],
+  "master-content@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 3,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(3)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "atom-curation@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 10,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7,
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1,
+     "#db9628 on #ffffff 2.49:1 18.0pt (24px)": 1
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 3,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1,
+     "div:nth-child(3) > div > div:nth-child(1) > select": 1
+    }
+   }
+  ],
+  "atom-segment@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 9,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7,
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "atom-score@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 59,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7,
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1,
+     "#db9628 on #ffffff 2.49:1 9.8pt (13px)": 50
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "atom-route_hub@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 109,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7,
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1,
+     "#db9628 on #ffffff 2.49:1 9.8pt (13px)": 100
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "content-workspace@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7
+    }
+   }
+  ],
+  "cw-new@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7
+    }
+   }
+  ],
+  "cw-tour@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7
+    }
+   }
+  ],
+  "supplier-links@1440": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "groups": {
+     "[shell] #6e7681 on #1f2933 3.21:1 7.1pt (9.5px)": 7
+    }
+   }
+  ],
+  "upload@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 14,
+    "groups": {
+     "#db9628 on #f8f6f2 2.31:1 9.0pt (12px)": 1,
+     "#ffffff on #db9628 2.49:1 9.0pt (12px)": 1,
+     "#db9628 on #fbf3e3 2.26:1 9.0pt (12px)": 1,
+     "#db9628 on #ffffff 2.49:1 9.0pt (12px)": 11
+    }
+   },
+   {
+    "rule": "label",
+    "impact": "critical",
+    "nodes": 1,
+    "groups": {
+     "input[type=\"number\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 3,
+    "groups": {
+     "section:nth-child(3) > div > div:nth-child(2) > select:nth-c": 1,
+     "select:nth-child(2)": 1,
+     "section:nth-child(4) > div > div:nth-child(2) > select": 1
+    }
+   }
+  ],
+  "s1-rewrite@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "#db9628 on #ffffff 2.49:1 9.0pt (12px)": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 5,
+    "groups": {
+     ".aa-admin-pane-head > div > div:nth-child(1) > select": 1,
+     "div:nth-child(2) > select": 1,
+     "select:nth-child(1)": 1,
+     "section:nth-child(2) > div > div > select:nth-child(2)": 1,
+     "select:nth-child(3)": 1
+    }
+   }
+  ],
+  "review@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "groups": {
+     "#db9628 on #f8f6f2 2.31:1 16.5pt (22px)": 1,
+     "[shell] #db9628 on #ffffff 2.49:1 7.9pt (10.5px)": 1
+    }
+   }
+  ],
+  "master-content@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "[shell] #db9628 on #ffffff 2.49:1 7.9pt (10.5px)": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 3,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(3)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "atom-curation@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 3,
+    "groups": {
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1,
+     "#db9628 on #ffffff 2.49:1 18.0pt (24px)": 1
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 3,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1,
+     "div:nth-child(3) > div > div:nth-child(1) > select": 1
+    }
+   }
+  ],
+  "atom-segment@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "groups": {
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "atom-score@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 52,
+    "groups": {
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1,
+     "#db9628 on #ffffff 2.49:1 9.8pt (13px)": 50
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "atom-route_hub@390": [
+   {
+    "rule": "color-contrast",
+    "impact": "serious",
+    "nodes": 102,
+    "groups": {
+     "#db9628 on #f8f6f2 2.31:1 9.8pt (13px)": 1,
+     "[shell] #db9628 on #fbf3e3 2.26:1 9.4pt (12.5px)": 1,
+     "#db9628 on #ffffff 2.49:1 9.8pt (13px)": 100
+    }
+   },
+   {
+    "rule": "link-in-text-block",
+    "impact": "serious",
+    "nodes": 1,
+    "groups": {
+     "a[href$=\"trace\"]": 1
+    }
+   },
+   {
+    "rule": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "groups": {
+     "select:nth-child(2)": 1,
+     "select:nth-child(4)": 1
+    }
+   }
+  ],
+  "content-workspace@390": [],
+  "cw-new@390": [],
+  "cw-tour@390": [],
+  "supplier-links@390": []
+ },
+ "note": "axe_grouped_rerun: second axe run per page at 1440 and 390 with colour-contrast nodes grouped by colour pair; [shell] = node inside the sidebar, bottom nav or in-page sub-nav. Tour sample = first row of the Content workspace list (a deleted synthetic tour)."
+}
