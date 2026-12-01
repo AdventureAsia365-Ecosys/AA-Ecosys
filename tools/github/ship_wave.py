@@ -40,7 +40,13 @@ owner order); a held PR starts the moment its migrations are registered. A failu
 every merge of the wave that touched it; never once per PR. Which services a merge deploys comes from its diff and the
 deploy workflows' push paths (ship_deploy.SERVICES, AA-1048): CIS api+worker / admin, Booking api / admin, CRM api /
 web. A PR that touches none (docs, tests) expects no deploy and says so (S281: Partner web-only #323 timed out on the
-CRM API health while the web /healthz already served it).
+CRM API health while the web /healthz already served it). A new commit on the health endpoint is not yet a good deploy
+(S300: AA-Partner deploy-web-dev.yml put a63575c0 on ECS, then its Studio UI smoke failed and the run rolled the web
+back; the wave had already printed "live" and exited 0): once the health commit contains the merges, the tool also
+waits (same --deploy-timeout) for the service's deploy workflow run on the default branch for that commit (or the
+newest wave merge) to finish. Success: the health endpoint is read again and must still serve the merges. A failed or
+cancelled run, or a health commit gone back, is exit 6 naming the run URL (the service may have rolled back). No such
+run (a deploy that is not a GitHub workflow) keeps the health-only check with a WARN.
 
 ECS exec guard (AA-1048, in ship_merge.merge_one): a CIS PR that deploys api/worker is refused while a
 tools/ecs/ecsx.sh script runs there (fresh heartbeat on the scripts bucket), naming the run id; --allow-running-exec
@@ -56,9 +62,11 @@ apart, before giving up. Apply migrations before a tour lifecycle drill, not aft
 
 Exit: 0 all merged (and applied / deployed) | 2 usage, or a hold on a migration nothing in the wave applies and Dev
 has not registered | 3 a red check | 4 refused, merge failed, apply failed, or skipped because a dependency failed |
-5 timed out (checks, queue or deploy) | 7 held only: an apply was refused because job tables are busy (resumable; a
-real failure 1-5 anywhere in the wave wins over 7). Orchestrator only: .claude/hooks/subagent-guardrails.sh refuses any subagent
-command naming this tool (the merges run inside it). Holds no secrets.
+5 timed out (checks, queue or deploy) | 6 a deploy run of the wave failed or was cancelled, or the service went back
+to an older commit after it (--wait-deploy) | 7 held only: an apply was refused because job tables are busy
+(resumable; a real failure 1-6 anywhere in the wave wins over 7). Orchestrator only:
+.claude/hooks/subagent-guardrails.sh refuses any subagent command naming this tool (the merges run inside it). Holds
+no secrets.
 """
 
 from __future__ import annotations
@@ -109,7 +117,7 @@ IDLE_INTERVAL = 300.0  # --wait-idle: seconds between re-dispatches of a held ap
 
 
 def final_exit(codes: list[int]) -> int:
-    """A real failure (1-5) wins over a hold (EXIT_HELD), which wins over success: a hold must never hide a failure,
+    """A real failure (1-6) wins over a hold (EXIT_HELD), which wins over success: a hold must never hide a failure,
     and a held wave must not look failed."""
     real = [c for c in codes if c not in (0, EXIT_HELD)]
     if real:
@@ -709,22 +717,113 @@ def deploy_plan(runner: Runner, wave: Wave, files_of=None) -> dict[ship_deploy.S
     return plan
 
 
-def wait_deploys(runner: Runner, wave: Wave, fetch, *, timeout: float, interval: float = 30, files_of=None) -> int:
+EXIT_DEPLOY_FAILED = 6  # --wait-deploy: the deploy run failed / was cancelled, or the service went back (S300)
+DEPLOY_RUN_LIMIT = 50  # recent runs of one deploy workflow read per poll (a wave adds a handful)
+
+
+def _same_sha(a: str, b: str) -> bool:
+    return bool(a and b) and (a.startswith(b) or b.startswith(a))
+
+
+def find_deploy_run(runner: Runner, svc: ship_deploy.Service, candidates: list[str]) -> dict | None:
+    """The newest run of the service's deploy workflow on the default branch whose head is the first of `candidates`
+    (commits, in preference order) that has one: {headSha, status, conclusion, url, databaseId}. None when no
+    candidate has a run, or the repo has no such workflow (a deploy that is not a GitHub workflow). ShipError (exit 2)
+    when the run list cannot be read for another reason."""
+    wf = svc.workflow.rsplit("/", 1)[-1]
+    r = runner.run(["gh", "run", "list", "-R", slug(svc.repo), "--workflow", wf, "--branch",
+                    default_branch(svc.repo), "-L", str(DEPLOY_RUN_LIMIT), "--json",
+                    "headSha,status,conclusion,url,databaseId"], timeout=60)
+    if not r.ok:
+        text = f"{r.out}\n{r.err}".lower()
+        if "could not find any workflows" in text or "not found" in text:
+            return None
+        raise ShipError(f"cannot list the {wf} runs of {svc.repo}: {r.last_line()}", 2)
+    try:
+        runs = json.loads(r.out or "null") or []
+    except json.JSONDecodeError as e:
+        raise ShipError(f"the {wf} run list of {svc.repo} is not JSON ({e})", 2) from e
+    for sha in candidates:
+        mine = [x for x in runs if isinstance(x, dict) and _same_sha(str(x.get("headSha") or ""), sha)]
+        if mine:
+            return max(mine, key=lambda x: int(x.get("databaseId") or 0))
+    return None
+
+
+def _contains_all(runner: Runner, repo: str, shas: list[str], running: str) -> bool:
+    return bool(running) and all(contains(runner, repo, s, running) for s in shas)
+
+
+def _read_running(svc: ship_deploy.Service, fetch, what: str) -> str:
+    try:
+        return ship_deploy.running_sha(fetch(svc.url))
+    except Exception as e:  # noqa: BLE001 - report and retry until the timeout
+        log(f"deploy {what}: {svc.url} unreachable ({type(e).__name__})")
+        return ""
+
+
+def confirm_deploy_run(runner: Runner, svc: ship_deploy.Service, shas: list[str], running: str, fetch, deploy_run, *,
+                       t0: float, timeout: float, interval: float) -> int:
+    """S300: the health endpoint serves the wave's merges; now the deploy run of that commit must conclude success
+    (its post-deploy checks can still fail and roll the service back), and the health must still serve the merges
+    afterwards. No run found: WARN and the health-only result (0)."""
+    what, wf = f"{svc.repo} {svc.name}", svc.workflow.rsplit("/", 1)[-1]
+    candidates = [running] + [s for s in reversed(shas) if not _same_sha(s, running)]
+    while True:
+        try:
+            run, err = deploy_run(runner, svc, candidates), ""
+        except ShipError as e:
+            run, err = None, str(e)
+            log(f"WARN deploy {what}: {err}; reading again")
+        if run is None and not err:
+            log(f"WARN deploy {what}: no {wf} run on {default_branch(svc.repo)} for {running[:8]} or the wave's "
+                f"merges: not confirmed by a deploy run (health only)")
+            log(f"deploy {what}: live {running[:8]} contains {len(shas)} merge(s) of the wave")
+            return 0
+        status = str((run or {}).get("status") or "").lower()
+        if run is not None and status == "completed":
+            break
+        if runner.now() - t0 >= timeout:
+            where = (run or {}).get("url") or f"the {wf} run of {svc.repo}"
+            log(f"ERROR deploy {what}: {where} still {status or 'unreadable'} after {int(timeout)}s; {svc.url} "
+                f"serves {running[:8]} but the deploy is not finished (its post-deploy checks may still roll it back)")
+            return 5
+        runner.sleep(interval)
+    url, conclusion = str(run.get("url") or f"run {run.get('databaseId')}"), str(run.get("conclusion") or "").lower()
+    if conclusion != "success":
+        log(f"ERROR deploy {what}: {wf} run {url} concluded {conclusion or 'unknown'} for "
+            f"{str(run.get('headSha') or '')[:8]}: the service may have rolled back; read the run's failed job, then "
+            f"read {svc.url} again")
+        return EXIT_DEPLOY_FAILED
+    now = _read_running(svc, fetch, what)
+    if not _contains_all(runner, svc.repo, shas, now):
+        log(f"ERROR deploy {what}: {wf} run {url} succeeded but {svc.url} now serves {now[:8] or 'unknown'}, not "
+            f"{', '.join(s[:8] for s in shas)}: the service went back (rolled back or replaced); read the run and the "
+            f"ECS service events")
+        return EXIT_DEPLOY_FAILED
+    log(f"deploy {what}: live {now[:8]} contains {len(shas)} merge(s) of the wave (confirmed by {wf} run {url}: "
+        f"success)")
+    return 0
+
+
+def wait_deploys(runner: Runner, wave: Wave, fetch, *, timeout: float, interval: float = 30, files_of=None,
+                 deploy_run=None) -> int:
     """Once per deployed service the wave touched: wait until its running commit contains every merge of the wave
-    that touched it."""
+    that touched it, then (S300) until the service's deploy run for that commit concluded success and the health still
+    serves the merges (confirm_deploy_run). One --deploy-timeout budget per service covers both waits."""
+    deploy_run = deploy_run or find_deploy_run
     worst = 0
     plan = deploy_plan(runner, wave, files_of)
     for svc, shas in sorted(plan.items(), key=lambda kv: (kv[0].repo, kv[0].name)):
         repo, url, what = svc.repo, svc.url, f"{svc.repo} {svc.name}"
         t0 = runner.now()
         while True:
-            try:
-                running = ship_deploy.running_sha(fetch(url))
-            except Exception as e:  # noqa: BLE001 - report and retry until the timeout
-                running = ""
-                log(f"deploy {what}: {url} unreachable ({type(e).__name__})")
-            if running and all(contains(runner, repo, s, running) for s in shas):
-                log(f"deploy {what}: live {running[:8]} contains {len(shas)} merge(s) of the wave")
+            running = _read_running(svc, fetch, what)
+            if _contains_all(runner, repo, shas, running):
+                log(f"deploy {what}: {url} serves {running[:8]} (contains the wave's merges); checking its "
+                    f"{svc.workflow.rsplit('/', 1)[-1]} run")
+                worst = max(worst, confirm_deploy_run(runner, svc, shas, running, fetch, deploy_run, t0=t0,
+                                                      timeout=timeout, interval=interval))
                 break
             if runner.now() - t0 >= timeout:
                 log(f"ERROR deploy {what}: {url} still {running[:8] or 'unknown'} after {int(timeout)}s, not "
@@ -743,12 +842,15 @@ def help_epilog() -> str:
 
 
 def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=None,
-         fetch=ship_copy_apply.fetch_ready, restack=update_stacked_branch, rerun=rerun_failed_checks) -> int:
+         fetch=ship_copy_apply.fetch_ready, restack=update_stacked_branch, rerun=rerun_failed_checks,
+         deploy_run=find_deploy_run) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=help_epilog(),
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("targets", nargs="+", help="<Repo>#<pr>[>apply:<owner>/<NNN>,...][@after=<owner>/<NNN>|"
                                                "<Repo>#<pr>,...] (forms below)")
-    ap.add_argument("--wait-deploy", action="store_true", help="at the end, wait once per deployed app")
+    ap.add_argument("--wait-deploy", action="store_true",
+                    help="at the end, wait once per deployed service: health serves the merges, then its deploy run "
+                         "concluded success (failed / cancelled / rolled back: exit 6)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, touch nothing")
     ap.add_argument("--check-only", action="store_true", help="gate every PR, merge and apply nothing")
     ap.add_argument("--allow-deletes", action="store_true", help="accept PRs that delete files")
@@ -794,12 +896,12 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
         log(f"ERROR {e}")
         return e.code
     try:
-        return _run(a, runner, items, apply_fn, fetch, restack, rerun)
+        return _run(a, runner, items, apply_fn, fetch, restack, rerun, deploy_run)
     finally:
         release_pr_locks(locks)
 
 
-def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun) -> int:
+def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, deploy_run=find_deploy_run) -> int:
     if not a.check_only:
         warn_mfa(runner)
     if apply_fn is None:
@@ -814,7 +916,7 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun) 
     wave.run()
     codes: list[int] = []
     if a.wait_deploy and not a.check_only:
-        codes.append(wait_deploys(runner, wave, fetch, timeout=a.deploy_timeout))
+        codes.append(wait_deploys(runner, wave, fetch, timeout=a.deploy_timeout, deploy_run=deploy_run))
     log("SUMMARY")
     for it in items:
         code, msg = wave.results.get(it.tag, (4, "not run"))

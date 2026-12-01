@@ -67,6 +67,8 @@ def scripted(numbers, rec: Recorder, *, wait_for: dict | None = None, repo_of: d
 
     r.on(("--paginate",), paginate)
     r.on(("s3api", "list-objects-v2"), listing)
+    # --wait-deploy's deploy-run read (S300): by default no run is listed, so the health-only check applies (WARN).
+    r.on(("gh", "run", "list", "--workflow"), js([]))
 
     def view(n):
         def answer(argv):
@@ -427,6 +429,101 @@ class WaveTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(urls, [])
         self.assertIn("deploy AA-Partner#323: no deploy expected", out)
+
+    # --- S300: the deploy run must conclude success, not only the health show the new commit -----------------------
+
+    RUN_URL = "https://github.com/AdventureAsia365-Ecosys/AA-Partner/actions/runs/46611776047"
+
+    def _web_deploy(self, run_answers: list, reads: list[str]) -> tuple[int, FakeRunner, str]:
+        """A web-only Partner PR (#323, merged as 'a' * 40). `run_answers`: successive answers of the deploy-web-dev.yml
+        run list; `reads`: successive commits the web /healthz serves (the last repeats)."""
+        merged = "a" * 40
+        r = scripted([323], Recorder(), files={323: ["web/app/page.tsx"]})
+        r.rules.insert(0, (("gh", "api", f"repos/{ship_common.ORG}/AA-Partner/compare/{merged}...{'1' * 40}"),
+                           [js({"status": "behind"})]))
+        r.rules.insert(0, (("gh", "run", "list", "--workflow", "deploy-web-dev.yml", "--branch", "main"),
+                           list(run_answers)))
+        seq = list(reads)
+
+        def fetch(url):
+            return {"git_sha": seq.pop(0) if len(seq) > 1 else seq[0]}
+
+        code = ship_wave.main(["crm#323", "--wait-deploy", "--deploy-timeout", "600"], runner=r,
+                              apply_fn=lambda o, n: 0, fetch=fetch)
+        return code, r, self.out.getvalue()
+
+    def _run_row(self, status: str, conclusion: str | None, sha: str = "a" * 40, rid: int = 46611776047) -> dict:
+        return {"headSha": sha, "status": status, "conclusion": conclusion, "databaseId": rid,
+                "url": f"https://github.com/AdventureAsia365-Ecosys/AA-Partner/actions/runs/{rid}"}
+
+    def test_deploy_run_success_confirms_the_live_commit(self):
+        other = self._run_row("completed", "failure", sha="b" * 40, rid=46611000000)  # an older merge: ignored
+        code, r, out = self._web_deploy(
+            [js([self._run_row("in_progress", None), other]), js([self._run_row("completed", "success"), other])],
+            ["a" * 40])
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"deploy AA-Partner web: live aaaaaaaa contains 1 merge(s) of the wave (confirmed by "
+                      f"deploy-web-dev.yml run {self.RUN_URL}: success)", out)
+        self.assertEqual(len(r.called("gh", "run", "list", "--workflow")), 2)  # waited for the in-progress run
+        self.assertNotIn("WARN deploy", out)
+
+    def test_deploy_run_failure_after_the_health_went_live_is_an_error(self):
+        # S300 run 46611776047: ECS served a63575c0, then Studio UI smoke failed and the run rolled the web back.
+        code, _, out = self._web_deploy(
+            [js([self._run_row("in_progress", None)]), js([self._run_row("completed", "failure")])],
+            ["a" * 40, "a" * 40, "1" * 40])
+        self.assertEqual(code, ship_wave.EXIT_DEPLOY_FAILED, out)
+        self.assertEqual(code, 6)
+        self.assertIn(f"ERROR deploy AA-Partner web: deploy-web-dev.yml run {self.RUN_URL} concluded failure", out)
+        self.assertIn("may have rolled back", out)
+        self.assertNotIn("live aaaaaaaa contains", out)
+        self.assertIn('{"exit": 6}', out)
+
+    def test_cancelled_deploy_run_is_an_error(self):
+        code, _, out = self._web_deploy([js([self._run_row("completed", "cancelled")])], ["a" * 40])
+        self.assertEqual(code, 6, out)
+        self.assertIn("concluded cancelled", out)
+
+    def test_no_deploy_run_found_keeps_the_health_only_check_with_a_warning(self):
+        for answer in (js([self._run_row("completed", "success", sha="b" * 40)]),
+                       Result(1, "", "could not find any workflows named deploy-web-dev.yml")):
+            self.out.truncate(0)
+            self.out.seek(0)
+            code, _, out = self._web_deploy([answer], ["a" * 40])
+            self.assertEqual(code, 0, out)
+            self.assertIn("WARN deploy AA-Partner web: no deploy-web-dev.yml run on main for aaaaaaaa", out)
+            self.assertIn("deploy AA-Partner web: live aaaaaaaa contains 1 merge(s) of the wave", out)
+
+    def test_deploy_run_success_but_health_went_back_is_an_error(self):
+        code, _, out = self._web_deploy([js([self._run_row("completed", "success")])], ["a" * 40, "1" * 40])
+        self.assertEqual(code, 6, out)
+        self.assertIn(f"ERROR deploy AA-Partner web: deploy-web-dev.yml run {self.RUN_URL} succeeded but "
+                      f"{ship_deploy.service('AA-Partner', 'web').url} now serves 11111111", out)
+
+    def test_deploy_run_still_running_at_the_timeout_is_exit_5(self):
+        code, _, out = self._web_deploy([js([self._run_row("in_progress", None)])], ["a" * 40])
+        self.assertEqual(code, 5, out)
+        self.assertIn(f"ERROR deploy AA-Partner web: {self.RUN_URL} still in_progress after 600s", out)
+
+    def test_unreadable_run_list_is_read_again(self):
+        code, _, out = self._web_deploy([Result(1, "", "HTTP 502: Bad Gateway"),
+                                         js([self._run_row("completed", "success")])], ["a" * 40])
+        self.assertEqual(code, 0, out)
+        self.assertIn("HTTP 502", out)
+        self.assertIn("confirmed by deploy-web-dev.yml run", out)
+
+    def test_deploy_run_seam_is_injected_through_main(self):
+        seen = []
+
+        def deploy_run(runner, svc, candidates):
+            seen.append((svc.repo, svc.name, list(candidates)))
+            return {"headSha": candidates[0], "status": "completed", "conclusion": "failure", "url": "u://run"}
+
+        r = scripted([323], Recorder(), files={323: ["web/app/page.tsx"]})
+        code = ship_wave.main(["crm#323", "--wait-deploy"], runner=r, apply_fn=lambda o, n: 0,
+                              fetch=lambda url: {"git_sha": "a" * 40}, deploy_run=deploy_run)
+        self.assertEqual(code, 6, self.out.getvalue())
+        self.assertEqual(seen, [("AA-Partner", "web", ["a" * 40])])
 
     def test_unreadable_file_list_waits_on_every_service_of_the_repo(self):
         r = scripted([323], Recorder())
