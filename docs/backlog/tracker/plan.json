@@ -677,7 +677,7 @@
   {
    "due": "S301",
    "issue": "AA-1169",
-   "text": "S300: đọc kết quả eval r4 (job c429d1fd, prereg w5-t9-r4) + panel; đạt → Done, không đạt → quyết bước sau. r4 đang chạy — kết quả điền sau <!-- R4 -->"
+   "text": "S300: đọc kết quả eval r4 (job c429d1fd, prereg w5-t9-r4) + panel; đạt → Done, không đạt → quyết bước sau. r4 xong (run 5849edbd, 1,38 USD): contract text 0/12 (đạt), hứa hẹn rõ 1/12 (t9b-029, chưa đạt), FPY 0,25 (< 0,30) → r5"
   },
   {
    "due": "02/12",
@@ -1438,7 +1438,7 @@
     "Đóng AA-1197 (agent đóng tháng 10 bằng E2E owner, PDF seal match), AA-1157 (view-as live CIS + Booking), AA-1198 (Ecosystem status: SEV1/2, Actions cache, smoke admin; CIS #1758, CIS 509), AA-1199 (kit a11y: axe 0/116 lỗi tương phản, toast lỗi không tự tắt; CIS #1768 + kit-sync Partner #433 / Booking #368 / TP #321, Partner #434), AA-1200 (planner báo rõ từ vô nghĩa, ngưỡng trong admin, bỏ mã issue cột By của Jobs; CIS 511, copy-check CI Partner #435 / Booking #369).",
     "acc2 vào org AA 01/12 (sớm 1 ngày): checklist ngày chuyển, apply 3 local + management CI, RCP TLS + tag policy (Infra #1103). OC-025 'sau', OC-026 (cap openai-direct 10 USD), OC-030/031/032/003 (root #1095, tháng 11 acc2 269,88 USD ước tính), OC-002 release 4 app; Infra #1096 tắt detailed metrics API Gateway CIS.",
     "AA-1189: proof 1 + 3 PASS live (fix F1 #359, F2 #363, #364); còn proof 2 chủ DN tự duyệt. AA-1181: (d)(b) PASS, credit ảnh CIS #1770, bản đồ preview TP #322. AA-921 CIS 510. Nút Accept giá tham chiếu CIS #1769 (37/50).",
-    "AA-1169: chọn (b), r3 chưa đạt (contract 2/12, promise 1/12, FPY 0,25) → r4 (CIS #1771, 513, job c429d1fd): r4 đang chạy — kết quả điền sau <!-- R4 -->",
+    "AA-1169: chọn (b), r3 chưa đạt (contract 2/12, promise 1/12, FPY 0,25) → r4 (CIS #1771, 513, job c429d1fd): r4 xong (run 5849edbd, 1,38 USD): contract text 0/12 (đạt), hứa hẹn rõ 1/12 (t9b-029, chưa đạt), FPY 0,25 (< 0,30) → r5",
     "Audit hệ sinh thái + tư vấn UI/UX S300 → Linear 12 epic (AA-1202…1213) + 141 issue (AA-1214…1354, nhãn s300-audit) + 23 bổ sung phạm vi; E3 sửa UI trust + AA-1256 công cụ giá xếp S301–S302. Jira: đóng 11, gộp 3, 7 comment, PR-31 xlsx, PR-32 mới (PR mở 26 → 15)."
    ]
   },
@@ -3073,7 +3073,7 @@
    "milestone": "M2a",
    "session": "S301",
    "size": "M",
-   "next": "M2a · S300: tech lead chọn (b) — luật claim sửa (CIS #1767, CIS 512, gate F17 shadow); r3 chưa đạt (contract 2/12, promise 1/12, FPY 0,25) → r4 (CIS #1771, CIS 513, job c429d1fd, prereg w5-t9-r4): r4 đang chạy — kết quả điền sau <!-- R4 -->",
+   "next": "M2a · S300: tech lead chọn (b) — luật claim sửa (CIS #1767, CIS 512, gate F17 shadow); r3 chưa đạt (contract 2/12, promise 1/12, FPY 0,25) → r4 (CIS #1771, CIS 513, job c429d1fd, prereg w5-t9-r4): r4 xong (run 5849edbd, 1,38 USD): contract text 0/12 (đạt), hứa hẹn rõ 1/12 (t9b-029, chưa đạt), FPY 0,25 (< 0,30) → r5",
    "needs": ""
   },
   {

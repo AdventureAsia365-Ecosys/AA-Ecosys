@@ -91,7 +91,7 @@ nay (CIS #1756 0.24.0, Partner #430 0.17.0, TripPlanner #319 0.20.0) để lư�
 - **AA-1169:** [aa1169-panel/README.md](../audits/2026-12-01-S300-session/aa1169-panel/README.md) — r2: contract 0/12,
   hứa hẹn rõ 1/12 (t9b-029) → tech lead chọn (b). r3 (run `66f93c80`, 1,34 USD): contract 2/12 (writer nhắc "source",
   "seed"), hứa hẹn rõ 1/12 (t9b-028), FPY 0,25 < 0,30 → chưa đạt. r4: CIS #1771 + 513, prereg `w5-t9-r4` (12 mẫu
-  cũ, ước tối đa 2,54 USD, cap 4,8), job `c429d1fd` xếp 20:58 ICT. Kết quả r4: r4 đang chạy — kết quả điền sau <!-- R4 -->.
+  cũ, ước tối đa 2,54 USD, cap 4,8), job `c429d1fd` xếp 20:58 ICT. Kết quả r4 (run `5849edbd`, xong 21:59 ICT, 1,38 USD): non-inferior (claim lỗi/bài 2,0 vs 5,17 đối chứng), first-pass yield 0,25 (< 0,30). Panel 6 người đọc: **contract text 0/12** (đạt; r3: 2), **hứa hẹn rõ 1/12** (t9b-029: FAQ hứa thấy báo/voi khi nguồn chỉ nói công viên có chúng; chưa đạt), borderline-only 9, sạch 2. Ba lỗi r3 (006, 014, 028) đã hết. Gate replay: check từ-pipeline mới 0 câu (không bắt nhầm); 6 chặn F13_leak là luật cũ bắt câu định hướng "This guide follows days …" (r3 cũng 7/12). AA-1169 giữ In Progress; đề xuất r5 (luật nhìn thấy động vật, địa lý keyword, giữ giới từ vị trí).
 - **Giá tham chiếu:** CIS #1769, 37 nút Accept / 50 dòng (trước 0/50) ([refprice-accept](../audits/2026-12-01-S300-session/refprice-accept/README.md)).
 - **Chi phí (OC-032/031/030/003):** T11 acc2 269,88 USD ước tính (CIS lưu trước khi chuyển, chặn ghi đè yếu), tổng hệ
   thống ~335 USD; Bedrock khớp ≤ 1 %; Anthropic / OpenAI chưa đối chiếu (thiếu khoá admin).
@@ -133,7 +133,7 @@ Chi tiết: [state-snapshot.md](../audits/2026-12-01-S300-session/state-snapshot
 - Health 200: CIS (git `db1bc1c4`, ready **513**), Booking (`0d0582b2`, **bk-079**), CRM api (`55eff7f8`, **crm-092**),
   portal `/healthz` (`e6840358`), TripPlanner `/api/health` (`4a7bd9cc`). RDS available. Lambda browse / assembly / jobs
   Active, cùng CodeSha256. Bedrock acc2 6/6 model AVAILABLE + AUTHORIZED.
-- Bảng job: snapshot không đọc; job eval r4 `c429d1fd` (CIS) xếp 20:58 ICT đang chạy <!-- R4 -->. Không wave.
+- Bảng job: snapshot không đọc; job eval r4 `c429d1fd` (CIS) xếp 20:58 ICT, xong 21:59 ICT; sau đó rảnh. Không wave.
 - Head: root `521d43e5`, CIS `db1bc1c4`, Booking `f601a55b`, Partner `e6840358`, TripPlanner `4a7bd9cc`, Infra `c55c5940`.
 - PR còn mở: CIS #1756 release 0.24.0, #1709/#1710 nháp, #1467 bot; Partner #430 release 0.17.0; TripPlanner #319
   release 0.20.0; Infra #1092/#1093 dependabot (hoãn ≥ 03/12), #935 (chờ TOTP chủ DN); root #1098 (tài liệu infra sinh
@@ -144,7 +144,7 @@ Chi tiết: [state-snapshot.md](../audits/2026-12-01-S300-session/state-snapshot
 
 ## Còn lại
 
-- **AA-1169:** đọc panel r4 (cùng 12 mẫu, brief r3) <!-- R4 -->; đạt → đóng, không đạt → tech lead quyết.
+- **AA-1169:** r4 chưa đạt mục hứa hẹn (1/12) → r5 với 3 thay đổi \$0 trong mục r4 của `aa1169-panel/README.md` (luật nhìn thấy động vật, địa lý keyword, giới từ vị trí + câu định hướng theo ngày), đo lại 12 mẫu, panel đọc; tech lead quyết đóng.
 - **OC-101 (02/12):** acc2 xem Cost Explorer (CLI + SSO AA-Admin; còn Access denied → bật "Linked account access" ở acc4
   qua phiên console federation). **OC-100 (từ 04/12):** tính năng nhập hoá đơn reseller một tháng → nhập hoá đơn, so
   269,88, chốt tháng 11 mọi tài khoản, xuất statement. **OC-062 (03/12):** đọc ZAP.
