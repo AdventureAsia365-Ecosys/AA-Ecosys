@@ -1,0 +1,156 @@
+{
+ "checked": "2026-12-01",
+ "tool": "axe-core (apps/AA-TripPlanner-Web/frontend/node_modules/axe-core), tags wcag2a/aa, wcag21a/aa, wcag22aa, best-practice",
+ "results": {
+  "desktop": {
+   "home": {
+    "url": "https://tripplanner.lumiguides.it.com/",
+    "violations": []
+   },
+   "destinations": {
+    "url": "https://tripplanner.lumiguides.it.com/destinations",
+    "violations": []
+   },
+   "country": {
+    "url": "https://tripplanner.lumiguides.it.com/destinations/nepal",
+    "violations": [
+     {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "n": 1,
+      "sample": [
+       "#around"
+      ]
+     }
+    ]
+   },
+   "tour": {
+    "url": "https://tripplanner.lumiguides.it.com/tours/everest-base-camp-trek-15-days-nepal-de1eea74",
+    "violations": []
+   },
+   "plan": {
+    "url": "https://tripplanner.lumiguides.it.com/plan?country=Nepal&days=15",
+    "violations": [
+     {
+      "id": "aria-allowed-role",
+      "impact": "minor",
+      "n": 10,
+      "sample": [
+       "button[aria-label=\"Day 1: a Hindu temple\"]",
+       "button[aria-label=\"Day 2: Namche Bazar\"]"
+      ]
+     },
+     {
+      "id": "page-has-heading-one",
+      "impact": "moderate",
+      "n": 1,
+      "sample": [
+       "html"
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "n": 6,
+      "sample": [
+       "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep[data-testid=\"show-on-map\"]",
+       "div[data-sort-stop=\"0\"] > .min-w-0.flex-1 > .gap-x-3.gap-y-1.mt-1 > .font-medium.text-k-accent-deep.text-\\[11px\\]:nth-child(2)"
+      ]
+     }
+    ]
+   },
+   "shared": {
+    "url": "https://tripplanner.lumiguides.it.com/plan/shared",
+    "violations": []
+   },
+   "site": {
+    "url": "https://partners.lumiguides.it.com/",
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "n": 1,
+      "sample": [
+       ".off"
+      ]
+     }
+    ]
+   }
+  },
+  "mobile": {
+   "home": {
+    "url": "https://tripplanner.lumiguides.it.com/",
+    "violations": []
+   },
+   "destinations": {
+    "url": "https://tripplanner.lumiguides.it.com/destinations",
+    "violations": []
+   },
+   "country": {
+    "url": "https://tripplanner.lumiguides.it.com/destinations/nepal",
+    "violations": [
+     {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "n": 1,
+      "sample": [
+       "#around"
+      ]
+     }
+    ]
+   },
+   "tour": {
+    "url": "https://tripplanner.lumiguides.it.com/tours/everest-base-camp-trek-15-days-nepal-de1eea74",
+    "violations": [
+     {
+      "id": "region",
+      "impact": "moderate",
+      "n": 1,
+      "sample": [
+       ".fixed"
+      ]
+     }
+    ]
+   },
+   "plan": {
+    "url": "https://tripplanner.lumiguides.it.com/plan?country=Nepal&days=15",
+    "violations": [
+     {
+      "id": "aria-allowed-role",
+      "impact": "minor",
+      "n": 10,
+      "sample": [
+       "button[aria-label=\"Day 1: a Hindu temple\"]",
+       "button[aria-label=\"Day 2: Namche Bazar\"]"
+      ]
+     },
+     {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "n": 1,
+      "sample": [
+       "header > nav"
+      ]
+     }
+    ]
+   },
+   "shared": {
+    "url": "https://tripplanner.lumiguides.it.com/plan/shared",
+    "violations": []
+   },
+   "site": {
+    "url": "https://partners.lumiguides.it.com/",
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "n": 1,
+      "sample": [
+       ".off"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

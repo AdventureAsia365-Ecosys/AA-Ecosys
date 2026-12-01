@@ -1,0 +1,692 @@
+{
+  "generated": "2026-12-01",
+  "intro_vi": "Sheet hiện có 22 mục. Sau khi rà lại hệ thống và tài liệu, 22 mục gom thành 15 quyết định, chia 4 phần. Mỗi quyết định ghi những gì hệ thống đã có, câu cần chị trả lời, các lựa chọn và điều xảy ra sau mỗi lựa chọn, kèm một lựa chọn đề xuất và lý do. Phần lớn các số và quy tắc đã chạy trong hệ thống từ tháng 11, nên đa số câu chỉ cần 'OK như đang chạy'. Thứ tự đi theo việc giúp thí điểm bắt đầu sớm nhất. Thời điểm mời luật sư và các việc pháp lý là lựa chọn của chị. Riêng 7 mục ở cuối đã xong, đã gộp vào một quyết định, hoặc đã xong một phần (phần còn lại ghi rõ ở từng mục), nên không cần chị quyết thêm ở đó. Thời gian ghi trên trang là ước tính của phía kỹ thuật.",
+  "system_overview_vi": [
+    {
+      "area": "Điều khoản và pháp lý",
+      "has_vi": "Đã soạn: điều khoản đối tác (bản nháp v0.7, đang hiện trên cổng đại lý), quy tắc dùng AI (bản đang áp dụng), thoả thuận xử lý dữ liệu và 4 phụ lục, mẫu thông báo quyền riêng tư, hồ sơ chuyển dữ liệu ra nước ngoài (bản nháp), các điều khoản pháp lý cho thư mời thí điểm (bản nháp thư còn khoảng 15 ô trống), 16 câu hỏi cho luật sư về quy tắc AI và 8 câu hỏi về luật Việt Nam (kèm 4 tài liệu). Chưa có: tên pháp nhân, buổi luật sư xem, gói thông tin cho đại lý châu Âu, trang câu hỏi thuế cho kế toán."
+    },
+    {
+      "area": "Bảng luật áp dụng và nghĩa vụ",
+      "has_vi": "Đang chạy trong quản trị: 29 dòng 'luật nào áp dụng ở thị trường nào' (23 áp dụng, 4 dưới ngưỡng, 2 không áp dụng), mỗi dòng có nguồn chính thức và dấu 'cần luật sư xác nhận'. Kèm danh sách 60 việc phải làm theo 8 luật, trong đó 17 việc cần luật sư."
+    },
+    {
+      "area": "Thí điểm",
+      "has_vi": "Sẵn sàng cho một đại lý: chỗ thí điểm riêng, sao lưu hằng đêm, đã diễn tập khôi phục, đã chạy thử trọn vòng với đại lý giả, có quy trình đón đại lý. Chưa có: tên đại lý, ngày nhận dữ liệu thật."
+    },
+    {
+      "area": "Tour và giá bán",
+      "has_vi": "892 tour đã viết, 844 tour đang hiện trong catalogue; bán được (có giá cho đại lý) 3/892 tour, đo 30/11, trong đó 1 là tour thử. Đã nhận bảng giá thật chị gửi cho 1 tour (23/11), chưa nhập thử. Có hai cách nhập giá (nhanh và đầy đủ), tạo ngày khởi hành hàng loạt, công cụ lọc tour dễ làm giá, trang giá tham chiếu (539 gợi ý chờ chấp nhận)."
+    },
+    {
+      "area": "Điều kiện đặt tour",
+      "has_vi": "Đang chạy và sửa được, có người thứ hai duyệt: đặt cọc 30 %, bảng phí huỷ 6 mức, giữ chỗ 48 giờ cộng 72 giờ, chiết khấu 0/3/6 %, nhắc nợ và tạm ngưng khi quá hạn. Hai điều khoản (phí đoàn, giá sai) còn là bản nháp, đại lý chưa thấy."
+    },
+    {
+      "area": "Gói phần mềm và AI",
+      "has_vi": "Bảng giá 16/11 đang chạy và hiện trên trang giới thiệu (đang ẩn khỏi Google): Content Studio 149/349/699, CRM 19/29 mỗi người dùng, TripPlanner 49/99 mỗi site; hạn mức AI 15/40/80 USD mỗi tháng, báo ở 80 %, dừng ở 100 %; hệ thống của AA tự dừng gọi Anthropic khi chạm 150 USD mỗi tháng."
+    },
+    {
+      "area": "Quản lý đại lý",
+      "has_vi": "Đã xong: tạm ngưng, bật lại, ngừng hợp tác, khôi phục, tự tạm ngưng khi quá hạn thanh toán, chế độ 'xem như đại lý', một quy trình xoá dữ liệu chung có chạy thử và phê duyệt."
+    },
+    {
+      "area": "Duyệt và bảo mật",
+      "has_vi": "Tài khoản quản trị của chị dùng được từ 26/11 (CIS và Booking) và đã có dấu 'chủ doanh nghiệp'. Còn: đặt mật khẩu mới (ít nhất 16 ký tự) và cài ứng dụng mã xác thực cùng phía kỹ thuật, rồi thử tự duyệt giá. Đã có: duyệt tài khoản ngân hàng nhà cung cấp với khoá chi 24 giờ, đăng nội dung cần hai người, chủ doanh nghiệp tự duyệt giá (có ghi lại), mã xác thực cho quản trị (bật bắt buộc cho mọi tài khoản quản trị sau khi chị cài xong)."
+    },
+    {
+      "area": "Nội dung và catalogue",
+      "has_vi": "48 tour cưỡi voi đang giữ theo chính sách 08/10, 25 tour chờ duyệt nội dung; dữ liệu Nhật đã được phía kỹ thuật dọn ngày 08/10 (79 tour Nhật đang hiện trong catalogue); trang nối tour với nhà cung cấp, trang ảnh theo thư mục từng nước (162/844 tour có ảnh riêng); 12 bài blog mẫu đã được nhóm đọc bằng AI đọc (chưa có người đọc), luật viết đang sửa, sau đó đo lại."
+    },
+    {
+      "area": "Jev (TypeSafe)",
+      "has_vi": "Chỉ kiểm dữ liệu tour của Adventure Asia và các đại lý thử do Adventure Asia lập; nội dung đại lý thật chưa bao giờ đi qua Jev; hệ thống chạy đủ khi không có Jev. Tab 'Hoi chi Thu': 4/6 câu có câu trả lời; câu 4 chị ghi chưa rõ câu hỏi, câu 6 chưa nêu người liên hệ; phía kỹ thuật sẽ ghi các câu trả lời vào hệ thống."
+    },
+    {
+      "area": "Trang giới thiệu",
+      "has_vi": "Đang chạy, ẩn khỏi Google, không thu dữ liệu, không đặt cookie, nút đặt lịch demo là thư điện tử. Chưa có trang chính sách, điều khoản, cookie (việc của phía kỹ thuật, cần tên pháp nhân)."
+    }
+  ],
+  "closable_now": [
+    {
+      "ask": 2,
+      "why_vi": "Đây là việc của phía kỹ thuật: làm các trang chính sách, điều khoản, cookie và trang bảo mật dữ liệu cho trang giới thiệu. Trang không thu dữ liệu và không đặt cookie, nên các trang này ngắn. Cần tên pháp nhân (phần 2) và luật sư xem chính sách quyền riêng tư cùng bộ hồ sơ chung; trang giới thiệu vẫn ẩn khỏi Google tới khi có các trang này. Chị không cần quyết gì ở mục này."
+    },
+    {
+      "ask": 7,
+      "why_vi": "Cùng câu hỏi với mục 1 (lúc nào luật sư xem cả bộ giấy tờ). Gộp vào quyết định 'Luật sư xem bộ giấy tờ pháp lý vào lúc nào'; đóng cùng mục 1 khi chị trả lời."
+    },
+    {
+      "ask": 9,
+      "why_vi": "Chị đã dùng tài khoản quản trị từ 26/11 (CIS và Booking), và tài khoản đã có dấu 'chủ doanh nghiệp'. Phần tiếp theo (đặt mật khẩu mới, cài mã xác thực, thử tự duyệt giá) nằm ở quyết định về tài khoản quản trị ở phần 1."
+    },
+    {
+      "ask": 10,
+      "why_vi": "Duyệt tài khoản ngân hàng nhà cung cấp với khoá chi 24 giờ: chỉ chủ doanh nghiệp hoặc người phụ trách kỹ thuật (người duyệt dự phòng) làm được; phía kỹ thuật làm phần thử này. Đăng nội dung cần hai người: phía kỹ thuật làm cùng một người thật thứ hai của Adventure Asia (tài khoản nhân viên nội dung chưa đăng nhập lần nào). Chỉ phần chủ doanh nghiệp tự duyệt giá cần chính chị; chị làm được ngay, xem quyết định về tài khoản quản trị ở phần 1."
+    },
+    {
+      "ask": 13,
+      "why_vi": "Hệ thống của AA tự dừng gọi Anthropic khi chạm 150 USD mỗi tháng (đọc 01/12). Các số còn lại (hạn mức AI theo gói, chiết khấu 0/3/6 %, giá bán lẻ gợi ý, 'Powered by AA') đã gộp vào hai quyết định về bảng giá và điều kiện thương mại."
+    },
+    {
+      "ask": 21,
+      "why_vi": "Phía kỹ thuật đã dọn dữ liệu Nhật ngày 08/10 theo file Japan newtemplate chị chỉ định; ba câu hỏi gửi chị ngày 07/10 chưa có câu trả lời ghi lại của chị. Đã làm: 24 dòng Gunma là điểm tham quan nên không đưa vào catalogue; dòng tải lặp Okinawa SUP không có nhà cung cấp đã bỏ; cặp kayak Okinawa của hai nhà cung cấp giữ cả hai với tên khác nhau; hai lộ trình đi bộ trùng tên giữ cả hai với tên mới. 3 mục rất ngắn (Tomioka Silk Mill, động cơ Brunat, kayak ngắm sao Iriomote) đang hiện dạng tour 1 ngày, chưa có lịch trình. Nhật có 79 tour đang hiện trong catalogue (đo 01/12). Nếu chị muốn khác (bổ sung lịch trình cho 3 mục ngắn, ngừng hiện chúng, hoặc xử lý khác các dòng trên), ghi vào ý kiến."
+    },
+    {
+      "ask": 22,
+      "why_vi": "Trong tab 'Hoi chi Thu' (30/09–01/10), 4/6 câu có câu trả lời (câu 1, 2, 3, 5); câu 4 chị ghi chưa rõ câu hỏi, câu 6 chị ghi 'câu trả lời ở trên', chưa nêu người liên hệ. Phía kỹ thuật sẽ ghi các câu trả lời vào hệ thống. Câu 4 bỏ; câu 6 được giải quyết cùng quyết định về Jev ở phần 2."
+    }
+  ],
+  "sections": [
+    {
+      "id": "pilot",
+      "title_vi": "1. Bắt đầu thí điểm với đại lý đầu tiên",
+      "summary_vi": "Ba quyết định giúp thí điểm chạy được: chọn đại lý (hoặc thị trường), chọn cách nhập giá cho 10–20 tour, và một buổi ngắn cài mã xác thực cho tài khoản quản trị của chị, kèm thử tự duyệt giá. Thư mời chỉ ký được khi có tên pháp nhân ở phần 2.",
+      "decisions": [
+        {
+          "id": "pilot-agency",
+          "title_vi": "Đại lý thí điểm đầu tiên, gói dùng thử và hạn mức AI ghi trong thư mời",
+          "asks": [
+            14
+          ],
+          "kind": "choose",
+          "context_vi": "Hệ thống đã sẵn sàng cho đúng một đại lý thí điểm trên môi trường thử nghiệm, tối đa 8 tuần hoặc tới khi có môi trường chính thức. Phần này có sao lưu riêng hằng đêm, đã diễn tập khôi phục và đã chạy thử trọn vòng với một đại lý giả. Các điều khoản pháp lý cho thư mời thí điểm đã soạn (môi trường thử, không cam kết mức dịch vụ, tối đa 8 tuần, kèm thoả thuận xử lý dữ liệu và quy tắc dùng AI), và đã có bản nháp thư. Bản nháp còn khoảng 15 ô trống (ví dụ tên đại lý, tên pháp nhân của Adventure Asia, ngày bắt đầu, sản phẩm dùng, số tiền AI mỗi tháng, phí, e-mail hỗ trợ, trần trách nhiệm, luật áp dụng, người ký); điều khoản bảo mật chờ luật sư. Thư mời và quy tắc AI chưa được luật sư xem; thời điểm mời luật sư là lựa chọn của chị ở phần pháp lý. Hạn mức AI theo gói tính theo tháng lịch, hiện là Starter 15, Growth 40, Business 80 USD mỗi tháng (TripPlanner cộng thêm 10 hoặc 25 USD): tới 80 % thì báo, tới 100 % thì AI tạm dừng tới tháng sau, không thu thêm tiền. Đại lý thí điểm không trả tiền tới khi chạy chính thức.",
+          "question_vi": "Chị chọn đại lý nào làm thí điểm đầu tiên (tên, nước), gói nào và hạn mức AI mỗi tháng bao nhiêu?",
+          "extra_questions_vi": [
+            "Đại lý thí điểm dùng những phần nào: chỉ Content Studio, hay thêm CRM, thêm TripPlanner? (ghi vào ý kiến; thư mời và hạn mức AI phụ thuộc vào câu này)"
+          ],
+          "options": [
+            {
+              "key": "growth",
+              "label_vi": "Chọn một đại lý ngay, gói Growth, AI 40 USD mỗi tháng (ghi tên và nước của đại lý vào ý kiến)",
+              "consequence_vi": "Phía kỹ thuật điền bản nháp thư mời hiện có, bằng tiếng Việt và tiếng Anh, để chị sửa; giữ chỗ thí điểm cho đại lý đó và lập danh sách tour theo thị trường của đại lý, trong khoảng 2–3 ngày. Đại lý không trả gì trong thời gian thí điểm; tiền AI do công ty trả, tối đa 40 USD mỗi tháng; 8 tuần thường rơi vào 2–3 tháng lịch nên tối đa khoảng 80–120 USD (cộng 10 hoặc 25 USD mỗi tháng nếu dùng thêm TripPlanner). Thư mời chỉ ký được khi đã có tên pháp nhân (quyết định ở phần pháp lý).",
+              "recommended": true
+            },
+            {
+              "key": "other_plan",
+              "label_vi": "Chọn một đại lý ngay, gói hoặc số khác (ví dụ Starter 15 USD, Business 80 USD, hoặc số chị ghi)",
+              "consequence_vi": "Như phương án trên, với gói và hạn mức chị ghi. Gói Starter rẻ hơn (tối đa khoảng 30–45 USD cho 8 tuần) nhưng đại lý viết được ít bài và ít lần viết lại tour hơn; Business tối đa khoảng 160–240 USD cho 8 tuần.",
+              "recommended": false
+            },
+            {
+              "key": "market_first",
+              "label_vi": "Chọn trước thị trường (nước của đại lý), chọn đại lý sau",
+              "consequence_vi": "Phía kỹ thuật lập ngay danh sách tour và tính chi phí theo thị trường đó; thư mời chờ tên đại lý. 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "not_now",
+              "label_vi": "Chưa chọn lúc này",
+              "consequence_vi": "Mọi thứ vẫn sẵn sàng, không tốn thêm chi phí. Ngày bắt đầu thí điểm để trống. Việc chuyển hệ thống quản lý khách hàng (CRM) sang dùng thật cho đại lý và danh sách tour theo thị trường chờ tới khi có đại lý.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Ưu đãi cho đại lý sáng lập áp dụng từ gói Growth trở lên (gói Starter không có ưu đãi này), nên đại lý thí điểm dùng đúng gói sẽ bán sau này. 40 USD mỗi tháng đủ để thử các tính năng chính.",
+          "effort_for_her": "2 phút chọn; khoảng 20 phút đọc thư mời khi phía kỹ thuật gửi",
+          "allows_comment": true
+        },
+        {
+          "id": "priority-tours-prices",
+          "title_vi": "Tour ưu tiên và cách nhập giá bán cho đại lý",
+          "asks": [
+            11,
+            17
+          ],
+          "kind": "choose",
+          "context_vi": "Hiện chỉ 3/892 tour bán được cho đại lý (có giá cho đại lý, đo ngày 30/11), trong đó 1 là tour thử. Phía kỹ thuật đã nhận bảng giá thật chị gửi cho 1 tour ngày 23/11; bảng này chưa được nhập thử. Hệ thống có hai cách nhập giá. Cách nhanh: mỗi tour một bảng giá bán cho đại lý (giá mỗi khách theo số người trong đoàn), ghi rõ là giá tạm; người của AA nhập, chị chỉ gửi danh sách. Cách đầy đủ: nhập theo nhà cung cấp (hợp đồng, khách sạn, giá phòng), mỗi nhà cung cấp một file, mỗi nước một file tour. Theo câu trả lời của chị trong bảng hỏi về CRM đại lý (20/10), tour của Adventure Asia chủ yếu là tour thiết kế riêng, không có lịch khởi hành cố định; vì vậy chỉ cần giá theo số người trong đoàn. Ngày khởi hành mà hệ thống cần thì phía kỹ thuật tạo hàng loạt, chị không cần gửi. Dữ liệu kinh doanh thật được phép nhập trên môi trường thử nghiệm. Việc nối 917 tour cũ với nhà cung cấp chỉ cần khi đi theo cách đầy đủ; đi cách nhanh thì để tới khi có hợp đồng nhà cung cấp. Phía kỹ thuật đã có công cụ lọc ra các tour dễ làm giá trước.",
+          "question_vi": "Chị muốn chọn 10–20 tour ưu tiên và nhập giá theo cách nào?",
+          "options": [
+            {
+              "key": "quick",
+              "label_vi": "Cách nhanh: phía kỹ thuật đề xuất khoảng 15 tour; chị đánh dấu chọn hoặc thay tour, rồi gửi giá bán cho đại lý theo số người trong đoàn",
+              "consequence_vi": "Danh sách theo thị trường của đại lý thí điểm; nếu chưa có đại lý thì theo các nước có nhiều tour dễ làm giá nhất, hoặc nước chị ghi. Người của AA nhập giá; tour bán được ngay khi giá đã nhập và được duyệt. Giá hiện là giá tạm, sau này thay bằng giá hợp đồng. Bước duyệt giá: chị tự duyệt được ngay (tài khoản của chị đã có dấu chủ doanh nghiệp), hoặc giao một người thứ hai của Adventure Asia duyệt. Việc nối tour với nhà cung cấp để sau. 0 USD.",
+              "recommended": true
+            },
+            {
+              "key": "excel_prefill",
+              "label_vi": "Như cách nhanh, nhưng phía kỹ thuật điền sẵn giá từ file Excel gốc cho từng tour; chị chỉ xác nhận hoặc sửa",
+              "consequence_vi": "Khoảng 539 trong 844 tour đang hiện trong catalogue có giá trong file Excel (đo 01/12). Chị đỡ phải gõ giá, nhưng đây là thay đổi quy tắc hiện nay (giá trong file Excel chỉ để tham khảo, không bao giờ báo cho đại lý), nên cần chị đồng ý rõ. Các bước khác như cách nhanh. 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "full",
+              "label_vi": "Cách đầy đủ: nhập theo nhà cung cấp, rồi nối tour với nhà cung cấp",
+              "consequence_vi": "Giá chính xác nhất, tính được lãi theo chi phí thật. Bộ phận hợp đồng dùng hai gói nhập file trong Booking: gói nhà cung cấp (mỗi nhà cung cấp một file) và gói tour theo nước (tải từ trang thiết lập giá). Đổi lại, bộ phận hợp đồng mất vài ngày cho mỗi nhà cung cấp, mỗi nhà cung cấp mới cần người thứ hai kích hoạt; sau khi nhập, tour được nối với nhà cung cấp (hệ thống gợi ý nối nếu tên trong file Excel khớp). 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "wait",
+              "label_vi": "Đợi chọn xong đại lý thí điểm rồi mới chọn tour",
+              "consequence_vi": "Không làm gì thêm lúc này. Số tour bán được giữ nguyên tới khi có đại lý.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Cách nhanh đủ cho 8 tuần thí điểm và không cần chờ hợp đồng nhà cung cấp. Danh sách do phía kỹ thuật lọc sẵn, nên chị chỉ cần chọn và gửi giá.",
+          "effort_for_her": "2 phút chọn cách; sau đó khoảng 15 phút chọn tour và khoảng 5 phút gửi giá mỗi tour (ít hơn nếu chọn điền sẵn giá Excel)",
+          "allows_comment": true,
+          "links": [
+            {
+              "label_vi": "Bảng giá thật chị đã gửi cho 1 tour (Jira, 23/11)",
+              "url": "https://adventure-asia.atlassian.net/browse/PR-31"
+            },
+            {
+              "label_vi": "Booking, trang thiết lập giá: nút 'Download workbook' tải gói tour theo nước (cần đăng nhập; dùng cho cách đầy đủ)",
+              "url": "https://booking.lumiguides.it.com/pricing/workbench"
+            },
+            {
+              "label_vi": "Booking, trang nhà cung cấp: nút 'Import supplier pack' tải gói nhà cung cấp trống (cần đăng nhập; dùng cho cách đầy đủ)",
+              "url": "https://booking.lumiguides.it.com/suppliers"
+            }
+          ]
+        },
+        {
+          "id": "owner-access-session",
+          "title_vi": "Tài khoản quản trị của chị: cài mã xác thực và thử tự duyệt giá",
+          "asks": [
+            9,
+            10
+          ],
+          "kind": "action",
+          "context_vi": "Chị đã dùng tài khoản quản trị từ 26/11 (CIS và Booking), và tài khoản đã có dấu 'chủ doanh nghiệp'. Chỉ tài khoản có dấu này mới được tự duyệt giá bán cho đại lý do chính mình nhập, và mỗi lần tự duyệt đều được ghi lại để xem lại. Còn hai việc cần chính chị. (1) Đặt mật khẩu mới ít nhất 16 ký tự và cài ứng dụng mã xác thực trên điện thoại, khoảng 10 phút, cần phía kỹ thuật ngồi cùng (chia sẻ màn hình hoặc gặp trực tiếp); sau đó chị đăng nhập bằng mật khẩu và mã 6 số, không cần mã gửi qua e-mail nữa. (2) Thử tự duyệt một bản giá cho một đại lý thử; việc này làm được ngay. Phía kỹ thuật chỉ bật yêu cầu mã xác thực bắt buộc cho mọi tài khoản quản trị sau khi chị cài xong, để tài khoản của chị không bị khoá. Các bước duyệt khác trong danh sách của chị (duyệt tài khoản ngân hàng nhà cung cấp và khoá chi 24 giờ, đăng nội dung cần hai người) phía kỹ thuật làm được, không cần chị.",
+          "question_vi": "Chị muốn làm hai việc này lúc nào? Nếu làm cùng phía kỹ thuật, chị chọn thời gian nào thuận tiện?",
+          "options": [
+            {
+              "key": "full_session",
+              "label_vi": "Một buổi khoảng 30 phút: đặt mật khẩu mới, cài mã xác thực, rồi thử tự duyệt giá cho một đại lý thử (ghi thời gian thuận tiện vào ý kiến)",
+              "consequence_vi": "Không tốn tiền. Sau buổi này phía kỹ thuật bật yêu cầu mã xác thực cho mọi tài khoản quản trị và đóng phần kiểm các quy tắc duyệt; báo cáo tuần ghi 'đã kiểm bằng tài khoản chủ doanh nghiệp'. Nếu tiện, có thể làm trong tuần này.",
+              "recommended": true
+            },
+            {
+              "key": "mfa_only",
+              "label_vi": "Chỉ đặt mật khẩu mới và cài mã xác thực (khoảng 10 phút), phần thử duyệt giá để sau",
+              "consequence_vi": "Tài khoản của chị an toàn hơn ngay và yêu cầu mã xác thực bật được cho mọi tài khoản quản trị. Phần tự duyệt giá chưa được kiểm; chị thử lúc nào cũng được.",
+              "recommended": false
+            },
+            {
+              "key": "later",
+              "label_vi": "Để sau",
+              "consequence_vi": "Chị vẫn đăng nhập bằng mã gửi qua e-mail như hiện nay. Yêu cầu mã xác thực bắt buộc cho tài khoản quản trị chưa bật (bật trước khi chị cài sẽ khoá tài khoản của chị). Phần tự duyệt giá chị thử lúc nào cũng được.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Một buổi ngắn làm xong cả hai việc duy nhất cần chính chị. Các bước còn lại phía kỹ thuật tự làm, nên chị không phải quay lại lần nữa.",
+          "effort_for_her": "1 phút chọn; buổi làm khoảng 30 phút (hoặc 10 phút) có phía kỹ thuật ngồi cùng",
+          "allows_comment": true
+        }
+      ]
+    },
+    {
+      "id": "legal",
+      "title_vi": "2. Pháp lý trước khi ký với đại lý",
+      "summary_vi": "Nên trả lời câu pháp nhân trước, vì nó quyết định luật sư nước nào. Các giấy tờ đã soạn xong; chị chọn lúc nào luật sư xem, xác nhận các quy tắc khởi điểm và hai điều khoản đặt tour, và chọn có cần thoả thuận với TypeSafe không.",
+      "decisions": [
+        {
+          "id": "legal-entity",
+          "title_vi": "Pháp nhân ký hợp đồng và xuất hoá đơn cho đại lý",
+          "asks": [
+            3
+          ],
+          "kind": "choose",
+          "context_vi": "Mọi trang điều khoản, thoả thuận xử lý dữ liệu và thư mời thí điểm đang để trống tên pháp nhân. Ngày 03/11 hướng đề xuất nghiêng về pháp nhân Adventure Asia ở Úc, vì đại lý mục tiêu ở ngoài Việt Nam; nhưng hồ sơ kỹ thuật không có ghi nhận nào về một công ty Adventure Asia đang hoạt động ở Úc. Phần mềm đã có sẵn chỗ điền thông tin pháp nhân xuất hoá đơn. Trong bảng hỏi về CRM đại lý (20/10), chị ghi sẽ hỏi luật sư khi Adventure Asia chọn dùng pháp nhân ở Dubai hay ở Úc, và Adventure Asia không làm với đại lý ở Việt Nam. Câu trả lời này cũng quyết định nên mời luật sư nước nào (Việt Nam, Úc hay Dubai) ở quyết định tiếp theo.",
+          "question_vi": "Pháp nhân nào ký hợp đồng và xuất hoá đơn cho đại lý: công ty ở Úc, ở Dubai, hay công ty Việt Nam đang vận hành adventure.asia? Công ty đó đã đăng ký và đang hoạt động chưa?",
+          "options": [
+            {
+              "key": "au_existing",
+              "label_vi": "Đã có công ty ở Úc: dùng công ty đó",
+              "consequence_vi": "Chị gửi tên đầy đủ, địa chỉ đăng ký và mã số kinh doanh hoặc mã số thuế; phía kỹ thuật điền vào cài đặt hoá đơn và mọi chỗ trống trên điều khoản, thoả thuận dữ liệu và thư mời trong 1–2 ngày. Cách xuất hoá đơn trong hệ thống hiện giả định hoá đơn VAT điện tử Việt Nam do kế toán xuất; với công ty Úc, kế toán Úc cần xác nhận mẫu hoá đơn thuế và cách ghi GST trước hoá đơn đầu tiên. Các câu hỏi cho kế toán hoặc luật sư Úc (có phải đăng ký GST không, phí cho đại lý ngoài Úc có được miễn GST không, luật quyền riêng tư của Úc) gửi cùng bộ hồ sơ luật sư. Phí tư vấn do chị thoả thuận.",
+              "recommended": true,
+              "recommended_when_vi": "Nếu đã có công ty ở Úc đang hoạt động"
+            },
+            {
+              "key": "dubai",
+              "label_vi": "Dùng công ty ở Dubai (hoặc một nước khác: ghi tên nước và cho biết công ty đã đăng ký chưa)",
+              "consequence_vi": "Chị gửi tên đầy đủ, địa chỉ đăng ký và mã số đăng ký hoặc mã số thuế; phía kỹ thuật điền vào cài đặt hoá đơn và mọi chỗ trống trên điều khoản, thoả thuận dữ liệu và thư mời. Cách xuất hoá đơn trong hệ thống hiện giả định hoá đơn VAT điện tử Việt Nam do kế toán xuất; với công ty ở Dubai hoặc nước khác, kế toán ở đó cần xác nhận mẫu hoá đơn và cách ghi thuế trước hoá đơn đầu tiên. Luật sư nên là luật sư của nước đó. Phí tư vấn do chị thoả thuận.",
+              "recommended": true,
+              "recommended_when_vi": "Nếu đã có công ty ở Dubai (hoặc nước khác) đang hoạt động"
+            },
+            {
+              "key": "vn_now",
+              "label_vi": "Chưa có: dùng công ty Việt Nam đang vận hành adventure.asia cho thí điểm, sau này đổi được",
+              "consequence_vi": "Phía kỹ thuật điền thông tin công ty trong 1–2 ngày. Công ty Việt Nam chỉ là bên ký; đại lý vẫn là đại lý ở ngoài Việt Nam như chị đã ghi. Hoá đơn VAT vẫn xuất qua phần mềm hoá đơn điện tử kế toán đang dùng. Luật sư Việt Nam xem phần Luật bảo vệ dữ liệu cá nhân và hồ sơ chuyển dữ liệu ra nước ngoài (đã có bản nháp hồ sơ). Nếu sau này dùng công ty ở Úc hoặc Dubai, đổi bằng một phụ lục hợp đồng.",
+              "recommended": true,
+              "recommended_when_vi": "Nếu chưa có công ty ở Úc hay Dubai đang hoạt động"
+            },
+            {
+              "key": "au_new",
+              "label_vi": "Chưa có, nhưng muốn lập công ty mới (ở Úc, Dubai hoặc nước khác) trước khi ký với đại lý",
+              "consequence_vi": "Thời gian và chi phí lập công ty do kế toán của chị báo; phía kỹ thuật không ước được. Trong lúc chờ, thí điểm chạy trên dữ liệu mẫu và chưa ký được giấy tờ nào với đại lý.",
+              "recommended": false
+            },
+            {
+              "key": "later",
+              "label_vi": "Chưa chốt lúc này",
+              "consequence_vi": "Thí điểm vẫn chạy miễn phí trên dữ liệu mẫu, nhưng chưa ký được thư mời hay hợp đồng, các trang vẫn để trống tên pháp nhân và trang giới thiệu chưa mở cho Google tìm.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Nếu đã có công ty ở nước ngoài (Úc hoặc Dubai) đang hoạt động thì dùng công ty đó, vì đại lý mục tiêu ở ngoài Việt Nam; chọn nước nào là việc chị hỏi luật sư và kế toán. Nếu chưa có, dùng công ty Việt Nam đang hoạt động để thí điểm không phải chờ; sau này đổi được bằng một phụ lục.",
+          "effort_for_her": "2 phút chọn; sau đó gửi tên, địa chỉ và mã số của pháp nhân",
+          "allows_comment": true
+        },
+        {
+          "id": "legal-review-timing",
+          "title_vi": "Luật sư xem bộ giấy tờ pháp lý vào lúc nào",
+          "asks": [
+            1,
+            7
+          ],
+          "kind": "choose",
+          "context_vi": "Điều khoản cho đại lý (bản nháp v0.7), phần quy tắc dùng AI, thoả thuận xử lý dữ liệu và bảng 29 dòng 'luật nào áp dụng ở thị trường nào' (kèm 60 việc phải làm theo từng luật, 17 việc cần luật sư) đã soạn xong; các trang hiện dòng 'chờ luật sư xem'. Các câu hỏi cho luật sư đã viết sẵn: 16 câu về quy tắc dùng AI và 8 câu về luật Việt Nam (kèm 4 tài liệu). Hai quy tắc đang chạy là điểm khởi đầu do phía kỹ thuật đặt, chị đổi được cả hai: từ 03/11 dùng bản nháp ngay, luật sư xem sau (cách C trong sheet của chị); từ 26/11 thêm điều kiện không nhận tiền và không đưa dữ liệu thật của đại lý vào hệ thống trước khi luật sư xem hợp đồng. Dù chọn cách nào, trước khi nhận dữ liệu thật vẫn phải ký thoả thuận xử lý dữ liệu với đại lý. Nên trả lời câu pháp nhân trước, vì pháp nhân quyết định mời luật sư nước nào.",
+          "question_vi": "Chị chọn cách nào để luật sư xem bộ giấy tờ? Nếu chọn C, chị tự chọn luật sư và thời điểm.",
+          "extra_questions_vi": [
+            "Không bắt buộc: chị dự kiến đại lý thí điểm bắt đầu dùng dữ liệu thật vào khoảng ngày nào? Danh sách kiểm trước khi chạy chính thức đang để mốc dự kiến 31/12 cho việc ký thoả thuận dữ liệu với đại lý thí điểm; đây chỉ là mốc phía kỹ thuật tự đặt, chị đổi hoặc bỏ được."
+          ],
+          "options": [
+            {
+              "key": "C_strict",
+              "label_vi": "C (như đang chạy): dùng bản nháp; một luật sư xem cả bộ một lần trước khi đại lý đầu tiên đưa dữ liệu thật hoặc trả tiền",
+              "consequence_vi": "Không có gì thay đổi ngay. Đây là bản chặt hơn cách C trong sheet (sheet chỉ ghi 'trước khi đại lý trả tiền đầu tiên'). Chị chọn luật sư và thời điểm; phía kỹ thuật gom một bộ hồ sơ gửi luật sư (điều khoản, quy tắc AI, thoả thuận dữ liệu, bảng 29 dòng áp dụng luật, hai danh sách câu hỏi) trong khoảng 1 tuần sau khi chị chọn. Phí luật sư do chị thoả thuận. Trong lúc chờ, đại lý thí điểm dùng thử trên dữ liệu mẫu.",
+              "recommended": true
+            },
+            {
+              "key": "C_sheet",
+              "label_vi": "C như sheet: luật sư xem trước khi đại lý trả tiền lần đầu; dữ liệu thật được nhận sớm hơn, ngay khi đã ký thoả thuận dữ liệu với đại lý",
+              "consequence_vi": "Phía kỹ thuật bỏ điều kiện ngày 26/11 về dữ liệu thật, giữ điều kiện về tiền. Đại lý thí điểm dùng dữ liệu thật sớm hơn, trên giấy tờ chưa được luật sư xem; rủi ro đó công ty tự chịu tới khi luật sư xem. Bộ hồ sơ gom như trên.",
+              "recommended": false
+            },
+            {
+              "key": "A",
+              "label_vi": "A: dùng bản nháp làm bản chính thức, không cần luật sư",
+              "consequence_vi": "Phía kỹ thuật bỏ dòng 'chờ luật sư xem' trên các trang trong 1 ngày. Bảng 29 dòng áp dụng luật vẫn giữ dấu 'cần luật sư xác nhận'. Điều kiện ngày 26/11 là một quy tắc riêng: chị ghi rõ nếu muốn bỏ luôn. Rủi ro pháp lý do công ty tự chịu. 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "B",
+              "label_vi": "B: luật sư xem xong mới gửi bất cứ giấy tờ nào cho đại lý",
+              "consequence_vi": "Thư mời thí điểm và các điều khoản chờ tới khi luật sư xem xong; thời gian phụ thuộc lịch luật sư. Phía kỹ thuật vẫn gom hồ sơ như cách C. Phí luật sư do chị thoả thuận.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Cách C đang chạy từ 03/11, công việc không phải dừng mà rủi ro vẫn được giữ lại vì chưa nhận dữ liệu thật hay tiền trước khi luật sư xem. Luật sư chỉ cần xem một lần cho cả bộ, đỡ tốn hơn hỏi lẻ từng phần.",
+          "effort_for_her": "2 phút chọn; sau đó tự chọn luật sư và lịch hẹn",
+          "allows_comment": true,
+          "links": [
+            {
+              "label_vi": "Điều khoản đối tác, bản nháp v0.7 đang hiện trên cổng đại lý (xem không cần đăng nhập)",
+              "url": "https://portal.lumiguides.it.com/legal/partner-terms"
+            }
+          ]
+        },
+        {
+          "id": "starting-legal-rules",
+          "title_vi": "Năm quy tắc pháp lý khởi điểm",
+          "asks": [
+            4
+          ],
+          "kind": "confirm-defaults",
+          "context_vi": "Từ 03/11, hệ thống chạy theo năm quy tắc đề xuất: (1) câu cam kết 'Adventure Asia chỉ bán cho đại lý đối tác; không bán trực tiếp cho khách du lịch và không dùng dữ liệu khách của đại lý để tiếp thị'; (2) đại lý quản lý dữ liệu khách của mình, Adventure Asia chỉ xử lý theo yêu cầu của đại lý; thoả thuận xử lý dữ liệu đã soạn theo hướng này; (3) dữ liệu lưu ở Mỹ kèm hợp đồng chuyển dữ liệu chuẩn; chỉ lưu ở châu Âu khi hợp đồng yêu cầu, khi đó tốn thêm ước tính 150–250 USD mỗi tháng (chưa gồm công vận hành) và tính phí cho đại lý; (4) với đại lý ở châu Âu, đại lý vẫn là bên tổ chức tour, Adventure Asia cung cấp thông tin về tour và nhà cung cấp (gói thông tin riêng cho đại lý châu Âu chưa soạn); (5) trước hoá đơn đầu tiên cho đại lý nước ngoài, gửi kế toán một trang câu hỏi thuế; hợp đồng ghi 'giá chưa gồm thuế'; phí phần mềm và tiền tour tách hai loại hoá đơn (ghi chú thuế chưa gửi). Phía kỹ thuật soạn sẵn trang câu hỏi thuế, chị chuyển cho kế toán khi thấy tiện.",
+          "question_vi": "Chị giữ năm quy tắc này như đang chạy không?",
+          "options": [
+            {
+              "key": "ok",
+              "label_vi": "OK như đang chạy",
+              "consequence_vi": "Phía kỹ thuật ghi lại quyết định của chị; câu chữ vẫn được luật sư xem trong bộ hồ sơ chung. Chị chuyển trang câu hỏi thuế cho kế toán khi thấy tiện. Phía kỹ thuật soạn gói thông tin cho đại lý châu Âu trước khi có đại lý châu Âu đầu tiên. 0 USD.",
+              "recommended": true
+            },
+            {
+              "key": "change",
+              "label_vi": "Sửa một số điểm (ghi rõ điểm nào và sửa thành gì)",
+              "consequence_vi": "Phía kỹ thuật cập nhật thoả thuận dữ liệu, điều khoản và cài đặt theo điểm chị sửa trong vài ngày, rồi gửi chị xem lại.",
+              "recommended": false
+            },
+            {
+              "key": "after_lawyer",
+              "label_vi": "Giữ làm mặc định, chỉ xác nhận sau khi luật sư xem",
+              "consequence_vi": "Hệ thống vẫn chạy như hiện nay; mục này để mở tới khi luật sư xem xong.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Không tốn thêm chi phí và khớp với cách hệ thống đã xây. Luật sư vẫn xem câu chữ trước khi dùng với đại lý thật.",
+          "effort_for_her": "Đọc khoảng 10 phút, chọn 1 phút",
+          "allows_comment": true
+        },
+        {
+          "id": "booking-terms-clauses",
+          "title_vi": "Hai điều khoản đặt tour còn ẩn với đại lý",
+          "asks": [
+            6
+          ],
+          "kind": "choose",
+          "context_vi": "Sheet của chị hỏi điều khoản phí đoàn; phía kỹ thuật gộp thêm điều khoản giá sai vì cả hai nằm cùng một màn hình duyệt. (1) Phí đoàn: khi booking hoặc chỗ giữ của đại lý không đủ số khách tối thiểu, hoặc đại lý giữ chỗ quá hạn trả mà không dùng, Adventure Asia có thể thu phí theo từng chỗ, có báo trước số chỗ, mức phí và số tiền trước khi lập hoá đơn; không thu khi Adventure Asia tự huỷ chuyến. (2) Giá sai: khi giá đăng sai rõ ràng, Adventure Asia sửa trước khi dịch vụ bắt đầu; đại lý giữ booking theo giá mới hoặc huỷ miễn phí trong 2 ngày và được hoàn đủ. Hiện cả hai đều là bản nháp, đại lý chưa thấy; nhân viên vẫn thu được phí đoàn dù điều khoản chưa hiện cho đại lý.",
+          "question_vi": "Chị duyệt hai điều khoản như bản nháp, sửa câu chữ, hay bỏ điều khoản phí đoàn?",
+          "options": [
+            {
+              "key": "approve",
+              "label_vi": "Duyệt cả hai như bản nháp",
+              "consequence_vi": "Hai điều khoản hiện cho đại lý trong mục 'Điều kiện đặt tour với AA' của CRM. Chị nhắn OK để phía kỹ thuật bấm duyệt thay và ghi chị là người quyết; hoặc chị tự bấm nút Approve (Duyệt) trong Booking bằng tài khoản của chị. Luật sư xem lại câu chữ trong bộ hồ sơ chung. 0 USD.",
+              "recommended": true
+            },
+            {
+              "key": "edit",
+              "label_vi": "Sửa câu chữ (ghi câu mới vào ý kiến)",
+              "consequence_vi": "Phía kỹ thuật thay câu chữ trong 1 ngày; bản mới cần một lần duyệt nữa rồi mới hiện cho đại lý.",
+              "recommended": false
+            },
+            {
+              "key": "drop_fee",
+              "label_vi": "Bỏ điều khoản phí đoàn, chỉ giữ điều khoản giá sai",
+              "consequence_vi": "Phía kỹ thuật tắt luôn nút thu phí đoàn, để không thu khoản phí mà đại lý chưa được báo. Khi đoàn không đủ khách, Adventure Asia tự chịu phần thiếu.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Hai điều khoản bảo vệ Adventure Asia khi đoàn thiếu khách hoặc giá đăng nhầm, và đều báo trước cho đại lý nên công bằng. Hiện chưa có đại lý thật nên duyệt ngay không ảnh hưởng ai, và luật sư vẫn xem lại sau.",
+          "effort_for_her": "Đọc 2 đoạn ngắn, khoảng 2 phút",
+          "allows_comment": true
+        },
+        {
+          "id": "jev-agency-content",
+          "title_vi": "Nội dung của đại lý và Jev (TypeSafe)",
+          "asks": [
+            8,
+            22
+          ],
+          "kind": "choose",
+          "context_vi": "Trong tab 'Hoi chi Thu' (30/09–01/10), 4/6 câu có câu trả lời; câu 4 chị ghi chưa rõ câu hỏi, câu 6 chưa nêu người liên hệ. Phía kỹ thuật sẽ ghi các câu trả lời vào hệ thống. Câu 1 (bốn mức ngưỡng từ khoá) và câu 3 (chỉ tính một nước khi chiếm hơn 50 % số ngày tour, không tính dưới 2 ngày) sẽ được đưa thành cài đặt sửa được trên trang quản trị, hoặc phía kỹ thuật báo lại từng chỗ khác và lý do. Câu 4 bỏ. Câu 6 chị ghi 'câu trả lời ở trên', phía kỹ thuật hiểu theo câu 5 (tìm cách kiểm thay thế khi chạy thật). Nội dung của đại lý thật chưa bao giờ được gửi qua Jev; Jev chỉ dùng cho dữ liệu tour của Adventure Asia và các đại lý thử do Adventure Asia tự lập. Hệ thống vẫn kiểm bài đầy đủ khi không có Jev. Muốn gửi nội dung đại lý qua Jev thì cần thoả thuận xử lý dữ liệu với TypeSafe; việc dùng Jev kiểm sơ bộ bài của đại lý mới chạy thử (10/11), nếu dùng thì mỗi câu tốn khoảng 0,00015 USD.",
+          "question_vi": "Có cần làm thoả thuận với TypeSafe bây giờ không, và nếu có thì ai liên hệ?",
+          "options": [
+            {
+              "key": "not_now",
+              "label_vi": "Chưa cần: tiếp tục không gửi nội dung đại lý qua Jev",
+              "consequence_vi": "Mục hỏi TypeSafe và mục 6 câu hỏi Jev cùng đóng. Phía kỹ thuật ghi trong danh sách bên xử lý dữ liệu rằng Jev chỉ dùng cho nội dung của Adventure Asia (1 ngày), nên bộ hồ sơ cho luật sư gọn hơn. Khi nào việc kiểm sơ bộ bằng Jev đủ đáng để chạy thật thì đề xuất lại. 0 USD.",
+              "recommended": true
+            },
+            {
+              "key": "thu_contacts",
+              "label_vi": "Chị liên hệ TypeSafe; phía kỹ thuật soạn sẵn thư tiếng Anh",
+              "consequence_vi": "Thư nhờ TypeSafe ký thoả thuận xử lý dữ liệu và cam kết không lưu nội dung. Thoả thuận ký dưới tên pháp nhân, nên cần chốt pháp nhân trước. Ký xong, phía kỹ thuật thêm đại lý thí điểm vào danh sách được dùng Jev; bước kiểm sơ bộ bằng Jev cho bài của đại lý cần đo thêm trước khi bật chạy thật.",
+              "recommended": false
+            },
+            {
+              "key": "tech_contacts",
+              "label_vi": "Giao phía kỹ thuật liên hệ thay mặt công ty",
+              "consequence_vi": "Phía kỹ thuật gửi thư cho TypeSafe. Thoả thuận vẫn ký dưới tên pháp nhân, nên cần chốt pháp nhân trước, và người ký là chị hoặc người được chị uỷ quyền.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Không có Jev thì nội dung đại lý vẫn được kiểm đầy đủ bằng các bước hiện có, và cách này khớp câu trả lời câu 5 của chị. Làm thoả thuận bây giờ chỉ thêm việc và thêm một bên vào danh sách luật sư phải xem.",
+          "effort_for_her": "1 phút chọn",
+          "allows_comment": true,
+          "links": [
+            {
+              "label_vi": "Sheet Jev, tab 'Hoi chi Thu' (các câu trả lời của chị)",
+              "url": "https://docs.google.com/spreadsheets/d/1TufUXD3D-20pu0dk_CaN4A9B_gUNzg6v95lbwAVN1EY/edit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commercial",
+      "title_vi": "3. Giá bán và điều kiện thương mại",
+      "summary_vi": "Mọi số dưới đây đang chạy trong hệ thống và sửa được trên màn hình. Chị chỉ cần xác nhận hoặc ghi số khác.",
+      "decisions": [
+        {
+          "id": "plan-package",
+          "title_vi": "Bảng giá gói phần mềm cho đại lý",
+          "asks": [
+            12,
+            13
+          ],
+          "kind": "choose",
+          "context_vi": "Bảng ngày 04/11 (Content Studio 299 / 799 / 1.499 USD mỗi tháng) là bản đề xuất đầu tiên. Ngày 16/11 bảng này được thay bằng bảng giá thấp hơn, sau khi tính chi phí cho mỗi đại lý và so với giá thị trường. Bảng đang chạy trong hệ thống và đang hiện trên trang giới thiệu: Content Studio 149 / 349 / 699 USD mỗi tháng; Enterprise theo hợp đồng, tối thiểu 699 USD mỗi tháng; CRM 19 hoặc 29 USD mỗi người dùng (tối thiểu 3 người); TripPlanner 49 hoặc 99 USD mỗi site. Mỗi gói kèm hạn mức AI mỗi tháng: 15 / 40 / 80 USD, TripPlanner cộng thêm 10 hoặc 25 USD; hết hạn mức thì AI dừng tới tháng sau. Ưu đãi: 10 đại lý đầu tiên giảm 30 % trong 12 tháng (trừ gói Starter); trả theo năm tính 10 tháng; mua đủ ba sản phẩm giảm 10 %; các ưu đãi không cộng dồn; dùng thử 14 ngày; thí điểm miễn phí tới khi chạy chính thức; giá giữ nguyên 12 tháng cho đại lý đã ký. Dòng chữ 'Powered by AA' trên trang của đại lý mặc định tắt. Trang giới thiệu vẫn ẩn khỏi Google và chưa đại lý nào ký, nên đổi lúc này không ảnh hưởng ai.",
+          "question_vi": "Chị chọn bảng giá nào làm bảng giá chính thức khi bắt đầu bán?",
+          "options": [
+            {
+              "key": "current",
+              "label_vi": "Giữ bảng giá đang chạy, kèm hạn mức AI và các ưu đãi như trên",
+              "consequence_vi": "Không phải sửa gì; trang giới thiệu giữ nguyên. Giá được xem lại sau 12 tháng hoặc sau 3 đại lý trả tiền đầu tiên. 0 USD.",
+              "recommended": true
+            },
+            {
+              "key": "nov04",
+              "label_vi": "Quay về đầy đủ bảng ngày 04/11 (Content Studio 299 / 799 / 1.499; CRM khoảng 25–35 USD mỗi người dùng; Enterprise từ 1.499)",
+              "consequence_vi": "Phía kỹ thuật đổi giá trong trang quản trị gói (có lưu lịch sử) và cập nhật trang giới thiệu trong 1 ngày, 0 USD. Theo bảng tính, mức này hợp với đại lý Úc, châu Âu, Mỹ nhưng cao với đại lý Việt Nam và Đông Nam Á.",
+              "recommended": false
+            },
+            {
+              "key": "custom",
+              "label_vi": "Dùng số khác (ghi số cho từng gói, hạn mức AI hoặc ưu đãi vào ý kiến; ví dụ cho đại lý sáng lập dùng gói Starter khi trả theo năm)",
+              "consequence_vi": "Phía kỹ thuật nhập đúng số chị ghi và cập nhật trang giới thiệu trong 1 ngày, 0 USD; gửi lại chị bảng tóm tắt để xác nhận.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Theo bảng tính, bảng đang chạy cho lãi gộp khoảng 35–72 % khi có khoảng 10 đại lý (chưa tính lương đội sản phẩm), và vừa túi tiền đại lý Việt Nam, Đông Nam Á hơn bảng cũ. Mức 299 / 799 / 1.499 vẫn dùng được làm mốc khi đàm phán hợp đồng Enterprise với đại lý lớn.",
+          "effort_for_her": "Đọc khoảng 3 phút, chọn 1 phút",
+          "allows_comment": true
+        },
+        {
+          "id": "trade-terms",
+          "title_vi": "Điều kiện đặt tour và giá bán cho đại lý",
+          "asks": [
+            5,
+            13
+          ],
+          "kind": "confirm-defaults",
+          "context_vi": "Các điều kiện dưới đây đang chạy trong hệ thống; đại lý thấy phần chính trong khung 'Booking conditions with AA' của CRM. Mỗi số sửa được trên màn hình, có người thứ hai duyệt và lưu lịch sử. Đặt cọc 30 % khi xác nhận, phần còn lại trả 30 ngày trước khởi hành (đặt sát ngày thì trả đủ một lần). Phí huỷ: từ 31 ngày trở lên miễn phí; 22–30 ngày 10 %; 15–21 ngày 25 %; 8–14 ngày 50 %; 2–7 ngày 75 %; dưới 48 giờ 100 %; nếu Adventure Asia huỷ chuyến thì đại lý không mất phí. Bảng phí huỷ trong sheet là bản đề xuất cũ; bảng trên là bảng đang dùng. Giữ chỗ 48 giờ, gia hạn một lần thêm 72 giờ; cùng một báo giá và cùng một chuyến, đại lý giữ lại tối đa 3 lần mỗi ngày. Báo giá có hiệu lực 14 ngày (dịp lễ: 3 ngày); đoàn từ 9 khách trở lên báo giá theo yêu cầu. Chiết khấu theo hạng đại lý 0 / 3 / 6 %. Giá bán lẻ gợi ý tính bằng giá net cộng một tỷ lệ, hiện đặt 25 %. Các điều kiện khác cũng đang chạy và đi vào cùng phụ lục hợp đồng: hoá đơn thanh toán trong 14 ngày; nhắc từ ngày đầu quá hạn; quá hạn 30 ngày thì tạm dừng giữ chỗ mới và tạm ngưng tài khoản, trả xong tự mở lại; giá bán đã gồm khoảng 3 % phí thanh toán thẻ, không thu thêm khoản phí thẻ riêng. Cho nợ chỉ sau khoảng 6 tháng thanh toán tốt, có hạn mức trong hợp đồng (chính sách, xét từng đại lý). Ba điều kiện đã duyệt trong cài đặt nhưng hệ thống chưa tự áp: booking dịp lễ không hoàn tiền trong vòng 30 ngày trước khởi hành (hiện phí huỷ chỉ theo bảng trên); phụ phí khi tỷ giá biến động trên 5 %, báo trước ít nhất 20 ngày trước khởi hành, phụ phí trên 8 % thì đại lý được huỷ miễn phí; đoàn đặt cọc 25 % trước khởi hành 56 ngày (hiện mọi booking, kể cả đoàn, theo cọc 30 % ở trên).",
+          "question_vi": "Chị xác nhận các điều kiện này, hay sửa số nào?",
+          "options": [
+            {
+              "key": "confirm",
+              "label_vi": "Xác nhận toàn bộ như đang chạy",
+              "consequence_vi": "Không phải sửa số nào. Các số này đưa vào phần điều kiện thương mại của hợp đồng đại lý khi soạn hợp đồng. 0 USD. Ba điều kiện hệ thống chưa tự áp (dịp lễ, phụ phí tỷ giá, cọc đoàn) vẫn ghi vào hợp đồng; phía kỹ thuật làm phần tự áp sau.",
+              "recommended": true
+            },
+            {
+              "key": "edit",
+              "label_vi": "Sửa một vài số (ghi số mới vào ý kiến)",
+              "consequence_vi": "Phía kỹ thuật nhập số mới trong 1 ngày, có người thứ hai duyệt và lưu lịch sử; đại lý thấy số mới ngay. Booking đã xác nhận trước đó giữ điều kiện cũ. 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "with_lawyer",
+              "label_vi": "Tạm dùng như đang chạy, để luật sư xem cùng hợp đồng đại lý",
+              "consequence_vi": "Hệ thống giữ nguyên; các số được ghi là tạm thời trong hợp đồng tới khi luật sư xem xong. Chưa có đại lý thật nên không ảnh hưởng ai. Chi phí luật sư (nếu có) do chị quyết.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Đây là các số khởi điểm, phần lớn đã chạy thử trên hệ thống (phần giữ chỗ đã kiểm đủ 36/36 bước) và đổi được bất cứ lúc nào mà không phải sửa phần mềm.",
+          "effort_for_her": "Đọc khoảng 5 phút, xác nhận 1 phút (lâu hơn nếu sửa số)",
+          "allows_comment": true,
+          "extra_questions_vi": [
+            "Đoàn (từ 9 khách) đặt cọc 25 % trước khởi hành 56 ngày như cài đặt, hay 30 % khi xác nhận như khách lẻ (hệ thống đang áp 30 % cho mọi booking)? Ghi vào ý kiến nếu chị chọn khác 25 %."
+          ]
+        },
+        {
+          "id": "own-crm-api",
+          "title_vi": "Cho đại lý nối CRM riêng của họ với hệ thống đặt tour của AA",
+          "asks": [
+            5
+          ],
+          "kind": "confirm-defaults",
+          "context_vi": "Hiện đại lý xem giá, báo giá và giữ chỗ qua CRM của Adventure Asia hoặc trang giá trong Content Studio. Kết nối thẳng từ CRM riêng của đại lý (ví dụ Salesforce, HubSpot) chưa làm, và quy tắc hiện tại là chỉ mở khi có nhu cầu. Nếu làm, mỗi đại lý kết nối cần một khoá đăng nhập riêng: Adventure Asia trả khoảng 6 USD mỗi đại lý mỗi tháng, cộng một khoản nhỏ theo số lần kết nối; phía kỹ thuật báo thời gian làm khi có đại lý hỏi.",
+          "question_vi": "Giữ quy tắc hiện tại (chỉ mở khi có đại lý cụ thể yêu cầu) không?",
+          "options": [
+            {
+              "key": "on_demand",
+              "label_vi": "OK như hiện tại: chỉ mở khi có một đại lý cụ thể yêu cầu",
+              "consequence_vi": "Không tốn chi phí, không phải làm thêm. Khi có đại lý hỏi, phía kỹ thuật báo lại thời gian và chi phí để chị quyết.",
+              "recommended": true
+            },
+            {
+              "key": "open_free",
+              "label_vi": "Mở ngay cho đại lý nào cần, Adventure Asia chịu chi phí",
+              "consequence_vi": "Phía kỹ thuật bắt đầu làm ngay và báo thời gian khi bắt đầu; Adventure Asia trả khoảng 6 USD mỗi đại lý kết nối mỗi tháng.",
+              "recommended": false
+            },
+            {
+              "key": "open_paid",
+              "label_vi": "Mở ngay và thu phí đại lý (ghi mức phí hoặc gói được dùng vào ý kiến)",
+              "consequence_vi": "Như phương án trên, cộng thêm việc ghi mức phí vào bảng giá và trang giới thiệu; Adventure Asia vẫn trả nhà cung cấp khoảng 6 USD mỗi đại lý mỗi tháng.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Chưa có đại lý thật nào yêu cầu; CRM của Adventure Asia đã làm được báo giá, giữ chỗ và xem giá, nên chưa cần chi tiền và công sức cho kết nối này.",
+          "effort_for_her": "1 phút chọn",
+          "allows_comment": true
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "title_vi": "4. Nội dung, catalogue và quản lý đại lý",
+      "summary_vi": "Phần lớn đã xong hoặc đang chạy đúng như chị chọn trước đây; các câu dưới đây chủ yếu là xác nhận để đóng mục.",
+      "decisions": [
+        {
+          "id": "held-tours",
+          "title_vi": "Tour đang giữ lại (cưỡi voi) và hàng chờ duyệt nội dung",
+          "asks": [
+            16
+          ],
+          "kind": "confirm-defaults",
+          "context_vi": "48 tour có hoạt động cưỡi voi đã tự rút khỏi danh sách bán từ 11/11, đúng chính sách ngày 08/10: giữ nguyên nội dung, chờ người đọc. Ngoài ra 25 tour khác chờ duyệt vì chất lượng nội dung (Ấn Độ 18, Sri Lanka 4, Philippines 2, Nepal 1); các tour này cũng chưa bán. Đại lý không thấy các tour đang giữ. Trang việc hằng ngày của nhân viên nội dung đã hiện hai nhóm này; người duyệt được là chị hoặc tài khoản nội dung và đặt dịch vụ của Adventure Asia sau khi đăng nhập. Hiện chưa giao ai, và như vậy vẫn ổn. Không có gì bị chặn, không tốn chi phí.",
+          "question_vi": "Giữ nguyên cách đang chạy (tour chờ tới khi có người duyệt, không có hạn chót)?",
+          "options": [
+            {
+              "key": "keep",
+              "label_vi": "Giữ nguyên như hiện tại",
+              "consequence_vi": "Mục này đóng trên sheet. 48 tour vẫn không bán, 25 tour chờ nhân viên nội dung duyệt khi họ bắt đầu dùng hệ thống. 0 USD; phía kỹ thuật không làm gì thêm.",
+              "recommended": true
+            },
+            {
+              "key": "no_elephant",
+              "label_vi": "Đổi chính sách: Adventure Asia không bán tour cưỡi voi",
+              "consequence_vi": "48 tour chuyển sang ngừng bán hẳn, không cần ai đọc từng tour. Phía kỹ thuật làm trong 1 buổi, 0 USD. Đây là thay đổi so với lựa chọn ngày 08/10.",
+              "recommended": false
+            },
+            {
+              "key": "assign",
+              "label_vi": "Giao một nhân viên đọc từng tour và quyết bán hay sửa (ghi tên người vào ý kiến)",
+              "consequence_vi": "Người được giao mở trang việc hằng ngày, đọc 48 tour (khoảng 5 phút mỗi tour) và chọn đăng nguyên văn hoặc sửa tay. 0 USD.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Không có việc nào đang chờ các tour này; giữ nguyên không tốn gì và vẫn đúng lựa chọn chị đã chốt ngày 08/10.",
+          "effort_for_her": "1 phút chọn",
+          "allows_comment": true
+        },
+        {
+          "id": "tour-photos",
+          "title_vi": "Ảnh tour: ai cung cấp thư mục ảnh và nước nào trước",
+          "asks": [
+            18
+          ],
+          "kind": "choose",
+          "context_vi": "162 trong 844 tour đang hiện trong catalogue có ảnh riêng của tour (đo 01/12). Thư viện ảnh chưa có ảnh nào cho 7 nước: Ấn Độ, Nhật, Lào, Nepal, Pakistan, Thái Lan và Việt Nam, vì chưa có thư mục ảnh của các nước này. Philippines đã có thư mục nhưng ảnh chưa khớp tour nào; Sri Lanka mới có ảnh cho 2/122 tour. Ảnh là tài sản của Adventure Asia, phía kỹ thuật không tự tạo được; khi có thư mục, hệ thống đồng bộ ngay. Hai việc khác trong cùng mục không cần chị: giá tham chiếu chỉ là gợi ý nội bộ, không bao giờ là giá bán; phía kỹ thuật sửa nút chấp nhận gợi ý đang lỗi, rồi nhân viên nội dung chấp nhận 539 giá gợi ý một lần. Tour Kayak and Hike Wild Thailand hệ thống đã dùng 10 ngày; sửa ô trong file Excel gốc là tuỳ chọn, vì lần tải lên sau hệ thống sẽ báo chỗ khác để duyệt.",
+          "question_vi": "Ai ở Adventure Asia cung cấp thư mục ảnh theo nước, và làm nước nào trước?",
+          "options": [
+            {
+              "key": "pilot_first",
+              "label_vi": "Làm trước các nước của tour ưu tiên và của đại lý thí điểm; một người của Adventure Asia gửi đường dẫn thư mục ảnh (ghi tên người vào ý kiến)",
+              "consequence_vi": "Phía kỹ thuật nối từng thư mục và đồng bộ ngay trong ngày nhận, 0 USD. Các nước khác làm dần.",
+              "recommended": true
+            },
+            {
+              "key": "all_missing",
+              "label_vi": "Làm cả 7 nước còn thiếu cùng lúc",
+              "consequence_vi": "Như trên nhưng cho cả 7 nước; thời gian tuỳ người chuẩn bị ảnh. Phía kỹ thuật đồng bộ trong ngày nhận mỗi thư mục, 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "later",
+              "label_vi": "Để sau, khi có đại lý thí điểm",
+              "consequence_vi": "Không ai làm gì bây giờ. Tour thiếu ảnh vẫn hiện cho đại lý với ảnh chung theo điểm đến hoặc không ảnh. 0 USD.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Chỉ tour sắp bán mới cần ảnh, và phần này đi cùng việc chọn tour ưu tiên nên làm một lần là đủ.",
+          "effort_for_her": "1 phút chọn; giao người làm",
+          "allows_comment": true
+        },
+        {
+          "id": "writing-signoff",
+          "title_vi": "Ai xác nhận chất lượng bài viết và giọng thương hiệu",
+          "asks": [
+            19,
+            20
+          ],
+          "kind": "confirm-defaults",
+          "context_vi": "12 bài blog mẫu, viết cho ba đại lý thử do Adventure Asia tự lập, đã được sáu trợ lý AI đọc độc lập ngày 01/12 (mỗi bài hai lượt đọc, không thấy kết quả của nhau): không bài nào lộ chữ hợp đồng hay chữ nội bộ; 11/12 đạt (2 trong số đó ghi 'cần xem thêm'); 1 bài biến thông tin nền của một công viên thành điểm tham quan mà tour không có. Luật viết đang được sửa (bản sửa đã soạn, chưa đưa vào hệ thống); sau đó mới viết lại và đọc lại 12 bài, chi phí tối đa khoảng 6 USD. Bài mẫu giọng thương hiệu gửi ngày 15/10 viết cho hai thương hiệu thử do Adventure Asia tự đặt; từ 09/11 điểm giọng văn chỉ để tham khảo, và hệ thống học giọng của từng đại lý từ chính các chỗ đại lý sửa.",
+          "question_vi": "Đồng ý để nhóm đọc bằng AI là bước xác nhận chất lượng bài viết, và để đại lý thật đầu tiên góp ý giọng văn của chính họ, thay cho việc chị đọc bài mẫu?",
+          "options": [
+            {
+              "key": "ai_panel",
+              "label_vi": "Đồng ý, chị không cần đọc bài mẫu",
+              "consequence_vi": "Hai mục này đóng trên sheet. Sau lượt đo lại (tối đa khoảng 6 USD: lượt thử 1 USD và lượt đo lại 4,8 USD), nhóm đọc bằng AI đọc lại 12 bài; kết quả có trong báo cáo tuần kế tiếp. Giọng văn chỉnh theo góp ý của đại lý thí điểm.",
+              "recommended": true
+            },
+            {
+              "key": "read_blogs",
+              "label_vi": "Chị hoặc một người của Adventure Asia đọc thêm 3–4 bài sau lượt đo lại",
+              "consequence_vi": "Phía kỹ thuật gửi 3–4 bài (khoảng 20 phút đọc) sau lượt đo lại; mục đóng khi người đọc xác nhận.",
+              "recommended": false
+            },
+            {
+              "key": "read_voice",
+              "label_vi": "Chị hoặc một người của Adventure Asia đọc các bài mẫu giọng văn như kế hoạch cũ và đánh dấu câu lệch giọng",
+              "consequence_vi": "Khoảng 20–30 phút đọc. Phía kỹ thuật dùng các đánh dấu để chỉnh giọng văn, 0 USD.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Nhóm đọc bằng AI đã đọc đủ 12 bài theo tiêu chí rõ ràng, và hai thương hiệu mẫu không phải đại lý thật nên giọng văn thật chỉ đại lý tự đánh giá được.",
+          "effort_for_her": "1 phút chọn (20–30 phút đọc nếu chọn đọc)",
+          "allows_comment": true,
+          "links": [
+            {
+              "label_vi": "Bài mẫu giọng thương hiệu (file Word đính kèm trên Jira, 15/10; dùng nếu chọn đọc bài mẫu giọng văn)",
+              "url": "https://adventure-asia.atlassian.net/browse/PR-17"
+            }
+          ]
+        },
+        {
+          "id": "tenant-management-review",
+          "title_vi": "Phần quản lý đại lý (tạm ngưng, ngừng hợp tác, khôi phục)",
+          "asks": [
+            15
+          ],
+          "kind": "confirm-defaults",
+          "context_vi": "Phần quản lý đại lý đã chạy đủ trên môi trường thử nghiệm. Nhân viên tạm ngưng hoặc bật lại được một đại lý, ngừng hợp tác (khoá truy cập, dữ liệu vẫn giữ) và khôi phục; mọi thao tác đều được ghi lại. Đại lý quá hạn thanh toán 30 ngày thì tự bị tạm ngưng, trả xong tự mở lại. Nhân viên có chế độ 'xem như đại lý', chỉ xem, không sửa. Trong thời gian hợp tác, chủ đại lý tự xuất toàn bộ dữ liệu CRM được. Sau khi ngừng hợp tác, tài khoản bị khoá nên chủ đại lý chưa tự tải dữ liệu được nữa (phần mở lại việc tải trong 90 ngày chưa làm); vì vậy Adventure Asia báo chủ đại lý xuất dữ liệu trước khi ngừng hợp tác. Sau khi ngừng hợp tác, dữ liệu được giữ 30 ngày cho nội dung, đặt tour và TripPlanner, 90 ngày cho CRM, rồi xoá theo một quy trình có chạy thử và phê duyệt; khi hết 90 ngày, Adventure Asia xoá dữ liệu CRM theo lịch, mỗi vòng xoá có chạy thử và được Adventure Asia duyệt, không cần chủ đại lý bấm xác nhận. Trước lần xoá đầu tiên vẫn hoàn tác được. Thời gian 30/90 ngày là đề xuất trong bản nháp thoả thuận dữ liệu, luật sư sẽ xem lại.",
+          "question_vi": "Chị xác nhận phần quản lý đại lý như hiện có, kể cả thời gian giữ dữ liệu 30 ngày và 90 ngày trước khi xoá?",
+          "options": [
+            {
+              "key": "ok",
+              "label_vi": "Đồng ý như hiện có",
+              "consequence_vi": "Việc này đóng. Thời gian 30/90 ngày ghi là lựa chọn của chị trong bản nháp thoả thuận dữ liệu; luật sư vẫn xem lại điểm này khi chị sắp xếp buổi xem hợp đồng. 0 USD.",
+              "recommended": true
+            },
+            {
+              "key": "change_days",
+              "label_vi": "Đổi thời gian giữ dữ liệu (ghi số ngày mong muốn)",
+              "consequence_vi": "Phía kỹ thuật đổi cài đặt và sửa câu chữ trong thoả thuận, khoảng một buổi làm việc, 0 USD.",
+              "recommended": false
+            },
+            {
+              "key": "demo_first",
+              "label_vi": "Muốn xem trực tiếp trước khi xác nhận",
+              "consequence_vi": "Phía kỹ thuật hướng dẫn 15 phút trên một đại lý thử bằng chế độ 'xem như đại lý', rồi chị xác nhận.",
+              "recommended": false
+            }
+          ],
+          "recommendation_reason_vi": "Phần này đã xong và đã chạy thử trọn vòng; thời gian 30 và 90 ngày sửa được trong cài đặt, và luật sư sẽ xem lại.",
+          "effort_for_her": "1 phút chọn (15 phút nếu chọn xem trực tiếp)",
+          "allows_comment": true,
+          "links": [
+            {
+              "label_vi": "Ảnh chụp phần quản lý đại lý (Jira; xem trước nếu chọn xem trực tiếp)",
+              "url": "https://adventure-asia.atlassian.net/browse/PR-18"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

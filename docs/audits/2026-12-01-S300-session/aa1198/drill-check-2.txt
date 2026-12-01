@@ -1,0 +1,121 @@
+ecsx: started (session output not seen, normal when SSM drops it); checking the heartbeat
+{
+ "drills": [
+  {
+   "item": "drill-e15510",
+   "title": "SYNTHETIC AA-1198 push drill B (snoozed first)",
+   "bells": 0,
+   "first_bell": "None",
+   "episodes": [
+    {
+     "event_id": 15520,
+     "ended": false,
+     "title": "Watching: SEV2 SYNTHETIC push drill B (snoozed first)",
+     "notified_at": null,
+     "notifications": null,
+     "email": null,
+     "status_seen": "snoozed"
+    }
+   ]
+  },
+  {
+   "item": "drill-e15509",
+   "title": "SYNTHETIC AA-1198 push drill A (open)",
+   "bells": 1,
+   "first_bell": "2026-12-01 02:13:02.382432+00:00",
+   "episodes": [
+    {
+     "event_id": 15519,
+     "ended": false,
+     "title": "Notified: SEV2 SYNTHETIC push drill A (open)",
+     "notified_at": "2026-12-01T02:12:59.675203+00:00",
+     "notifications": 1,
+     "email": "sent",
+     "status_seen": "open"
+    }
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "finished_at": "2026-12-01 02:18:04.880484+00:00",
+   "push": "{\"blind\": [], \"floor\": \"sev2\", \"closed\": 0, \"status\": \"on\", \"created\": 0, \"verdict\": \"attention\", \"notified\": 0, \"cache_missed\": false}",
+   "push_error": null,
+   "cache": null,
+   "cache_error": null
+  },
+  {
+   "finished_at": "2026-12-01 02:13:02.549686+00:00",
+   "push": "{\"blind\": [], \"floor\": \"sev2\", \"closed\": 0, \"emails\": [\"sent\"], \"status\": \"on\", \"created\": 2, \"verdict\": \"attention\", \"notified\": 1, \"cache_missed\": false}",
+   "push_error": null,
+   "cache": null,
+   "cache_error": null
+  },
+  {
+   "finished_at": "2026-12-01 02:06:56.062077+00:00",
+   "push": "{\"blind\": [], \"floor\": \"sev2\", \"closed\": 0, \"status\": \"on\", \"created\": 0, \"verdict\": \"attention\", \"notified\": 0, \"cache_missed\": false}",
+   "push_error": null,
+   "cache": "7",
+   "cache_error": null
+  },
+  {
+   "finished_at": "2026-12-01 02:01:57.761228+00:00",
+   "push": null,
+   "push_error": null,
+   "cache": null,
+   "cache_error": null
+  }
+ ],
+ "actions_cache": [
+  {
+   "subject": "AA-Booking",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "4.543",
+   "reason": null
+  },
+  {
+   "subject": "AA-CIS-App",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "10.709",
+   "reason": null
+  },
+  {
+   "subject": "AA-CIS-Infra",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "2.515",
+   "reason": null
+  },
+  {
+   "subject": "AA-Ecosys",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "10.693",
+   "reason": null
+  },
+  {
+   "subject": "AA-Partner",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "5.461",
+   "reason": null
+  },
+  {
+   "subject": "AA-TripPlanner-Web",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "1.244",
+   "reason": null
+  },
+  {
+   "subject": "AA-Website",
+   "sampled_at": "2026-12-01 02:05:00+00:00",
+   "state": "ok",
+   "gb": "0.022",
+   "reason": null
+  }
+ ]
+}
+ecsx: rc=0 bytes=2910 (output also in /home/nghiep/projects/AA-Ecosys/.tmp-session/ecsx/20261201T022224-1036814-aa1198_drill_check.out)

@@ -93,3 +93,76 @@ place match, then nearest first (distance from the tour's places, looked up in t
 3. `GET /admin/content-workspace/photos?place=Alishan&near_country=TW&limit=24` → after the Alishan photos,
    `distance_km` ascending; the image picker of the SYNTHETIC S300 tour shows "N km from the tour" captions.
 4. "Run checks" on a hand edit whose text has the article "a" passes FORBIDDEN_WORD.
+
+## Preview map (S300 evening): FAIL, the map of a preview page can never load
+
+The "Where you go" box in `b1-…-1440-light.png` and `b3-…-1440-dark.webp` is empty with a broken-image corner icon. The
+(b) table above did not look at it. Checked from code and on the live published pages (read only: page loads, GETs). No
+new preview link was made.
+
+| Check | Result | Evidence |
+|---|---|---|
+| The preview has coordinates: CIS `services/content_workspace/preview.py:224-232` sends `lat`, `lng`, `located_by`, `precision` per place from the catalog; TripPlanner `lib/tourPreview.ts:171` passes `places` through; `routePoints` (`lib/tourMap.ts:22-33`) keeps only places with lat/lng, and the preview lists 4 numbered places, so the map URL was built | **PASS** (data is there) | `b1` place list 1–4 |
+| Why `b1`/`b3` are empty: the map is a `NearViewImage` (AA-995) that sets `src` only within 300 px of the viewport; the lane script took `fullPage` at 1440x1000 without scrolling, and the map sits about 1600 px down. Repeated on a live published tour (`/tours/taiwan-lakes-trains-and-temples-9-days-taiwan-300f1118`): before scrolling `src=null` and no Mapbox request; after scrolling Mapbox 200 `image/png`, `naturalWidth` 1600 | screenshot artefact | `s300-preview-map-1-published-loads.webp` |
+| Even when scrolled, the preview map fails: the public Mapbox token is URL-restricted. The same static-map URL: Referer `https://tripplanner.lumiguides.it.com/` → **200** image/png (107 KB); no Referer → **403**; another site's Referer → **403**. `/preview/*` sends `Referrer-Policy: no-referrer` (`frontend/next.config.mjs:68`) plus the meta `referrer: "no-referrer"` (`app/preview/tours/[token]/page.tsx:19`), so the browser sends no Referer on the map image. Live repro: the published page with that header applied on the client only → the map request goes out with `referer=(none)` and the image ends broken (`naturalWidth` 0) | **FAIL** | `s300-preview-map-2-no-referrer-403.webp` |
+
+Root cause: the AA-1181 (b) rule "the token in the URL never leaves in a Referer" was applied page-wide as
+`no-referrer`, which also strips the origin that the Mapbox token's URL restriction needs. The preview "laid out exactly
+like its public tour page" can therefore never show its map. The photos still load because they are same-origin
+(`/photo-cdn` rewrite).
+
+Proposed fix (not applied): send only the origin on the map image, which still never leaks the token path. In
+`frontend/components/site/StaticMap.tsx:39` pass `referrerPolicy="strict-origin"` to `NearViewImage` (it spreads
+`...rest` onto both the `<img>` and the `<noscript>` copy, `NearViewImage.tsx:55-66`). An element's `referrerpolicy` overrides
+the document policy. Published pages already send only the origin cross-origin (`strict-origin-when-cross-origin`,
+`next.config.mjs:37`), so they do not change. Add a test in `lib/tourPreview.test.ts` that the static map renders with
+`referrerPolicy="strict-origin"`. Another option is `strict-origin` for the whole `/preview/*` header and meta, which is
+also token-safe but broader. Also: the UI checks of a page with a map should scroll the map into view and check
+`naturalWidth > 0` before a full-page shot.
+
+## Live checks after deploy (S300 evening)
+
+1 December 2026, about 19:10 local. Read only: page loads and GETs through Playwright, signed in as the Dev-only E2E
+CIS admin (`cis-admin`, a read-only session); every non-GET request of the browser was aborted by the script (only the
+admin's own `POST /api/auth/refresh` was attempted, and refused). Live CIS API `5d73bcc3` (`/health` `git_sha`), admin
+`7a3efa24`; the lane's CIS PR (#1757, `b393a62f`) is an ancestor of both. 1440 px light.
+
+| # | Check | Result | Observation |
+|---|---|---|---|
+| 1 | Photo credit backfill (`scripts/aa1181/photo_credit_backfill.py`) | **Ran (data), output not filed** | No DRY RUN / apply output in this folder or in `.tmp-session/S300` (only the script copy and the PR body). The live data shows it ran: credits are present on photos stored before the fix, and the last `photo_sync` jobs (scheduler, 30 Nov 21:09 UTC, before the deploy) downloaded 0 files, so no sync wrote them. The run's aggregate output (rows read / credits found / written per country) should be added here. |
+| 2 | `GET /api/admin/content-workspace/photos?country=CN&limit=24` | **PASS** | 200, `available: true`, 24 items (the search limit setting caps at 24; `limit=200` also returns 24); **6 of 24 carry a non-empty `credit`**. Across the CN, Alishan and all-countries answers: 11 distinct credits (agency lines such as "… / Shutterstock", personal names, one Chinese-script credit kept intact). |
+| 3a | `GET …/photos?place=Alishan&near_country=TW&limit=24` | **PASS** | 200, 24 items: 3 Alishan photos first (`distance_km` 0), then `distance_km` ascending 2, 12, 13, 13, 15, 15, 16 ×5, 17, 18 ×3, 29, 34, 34, 34, 35, 35 (Alishan National Forest, Shizhuo, Sun Link Sea, Paiyun Lodge, Jade Mountain, Danayigu, Xitou, Jiaming Lake, Xiangyang). 7 of 24 with a credit. |
+| 3b | Image picker of the SYNTHETIC S300 AA-1181 Taiwan tour | **NOT-TESTABLE on that tour** | The tour is now retired (badge "Deleted", `state: retired`, `editable: false`, `locked: true`), so the editor is read-only and the picker buttons are not rendered (`g2-synthetic-tour-retired-readonly.webp`). Substitute, view only: an **unsaved** new-tour form (country Taiwan, day 1 place Alishan from the catalog picker, "Add photos" opened; no Create / Save, nothing sent): the library shows "N km from the tour" under each photo in the API order (none under the 0 km Alishan photos, by design), `g1-library-km-captions.webp`. **PASS** for the captions. |
+| 4 | Article "a" fix (FORBIDDEN_WORD) | **Code live: PASS; behaviour: NOT-TESTABLE read-only** | `api/routers/admin_pipeline/_revalidate.py:125` passes `parse_forbidden_words(_br.get("forbidden_words"))` (`services/content_generation/forbidden_words.py:84`, JSON text decoded to a list) in the deployed SHA. The only stored check result (`GET /admin/tours/80072396…/versions/1`: `failure_codes: []`, brand audit pass) is the lane's fifth run before the deploy, on copy that had no one-letter word, so it proves nothing about the fix. Needs one "Run checks" on a hand edit whose copy has "a" (a paid write, ~0.002 USD: the orchestrator's call). |
+
+### New finding
+
+- **F3 — a credit with a "©" written as UTF-8 in EXIF shows as "Â Neil Wade".** Live on two Jade Mountain photos
+  ("Photo: Â Neil Wade", `g1-library-km-captions.webp`). Cause: Pillow decodes EXIF ASCII tags (Artist, Copyright)
+  as Latin-1, so the UTF-8 bytes of "©" arrive as "Â©"; `_text` (`services/photos/credit.py:85-97`) only re-decodes
+  `bytes`, so the `str` from `exif.get(...)` (`credit.py:183-184`) passes through, and `clean_rights` then removes the
+  "©" and leaves "Â". Reproduced locally: an EXIF Copyright of `"© Neil Wade".encode("utf-8")` → `extract_credit` →
+  `'Â Neil Wade'`. Proposed fix (not done): in `_text`, for a `str` whose characters are all below U+0100, try
+  `value.encode("latin-1").decode("utf-8")` and keep it when it decodes (mojibake repair), plus a unit test for an
+  EXIF Artist / Copyright with "©" and an accented name; then clear the affected rows (`credit LIKE 'Â%'` or with
+  "Ã") and re-run the backfill for them (it only fills NULL credits).
+- Minor: one credit reads "Look/ age fotostock" (likely the file's own text, "Look/age fotostock" or "LOOK / age
+  fotostock"); not checked against the file.
+
+Files: `g1-library-km-captions.webp`, `g2-synthetic-tour-retired-readonly.webp`.
+
+### Preview map fix, live (S300 evening)
+
+TripPlanner #322 merged (4a7bd9cc, live `/api/health` git_sha 4a7bd9cc). The live map `<img>` and its `<noscript>`
+copy carry `referrerPolicy="strict-origin"`. Read-only check (`.tmp-session/S300/gaps/preview-map/after2.cjs`): a
+published Taiwan tour loaded normally and again with the preview's page policy forced (`Referrer-Policy: no-referrer`
+on the document): in both, the Mapbox request carried only the origin `https://tripplanner.lumiguides.it.com/`,
+answered 200, and the map image loaded (naturalWidth 1600). Before the fix the forced case had no Referer and a
+broken image. A real preview link was not created (a write), so the preview page itself was not re-shot.
+
+### Credit encoding fix, live (S300 evening)
+
+CIS #1770 merged and live (154278fc). Data repair through ECS exec (counts only): DRY RUN found 56 stored credits with
+the UTF-8-read-as-Latin-1 artefact (China 49, Taiwan 4, Philippines 2, Mongolia 1; every one with its original file);
+apply cleared 56; the credit backfill (CREDIT_APPLY=1) re-read 2,895 photos and wrote 56 credits with the fixed
+decoder (6 distinct credits, 393 rows with a credit now, 0 unreadable); a second DRY RUN of the repair finds 0.

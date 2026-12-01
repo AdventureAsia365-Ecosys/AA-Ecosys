@@ -1,0 +1,5384 @@
+[
+ {
+  "app": "cis",
+  "route": "/admin/my-work",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-my-work-1440-light.png",
+  "title": "My work · CIS admin",
+  "h1": [
+   "My work"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/overview",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-overview-1440-light.png",
+  "title": "Ecosystem status · CIS admin",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-spend-1440-light.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend?tab=bills",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-spend-tab-bills-1440-light.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(10)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/ai-gateway",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-ai-gateway-1440-light.png",
+  "title": "AI gateway · AI & spend · CIS admin",
+  "h1": [
+   "AI gateway"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/content-workspace",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-content-workspace-1440-light.png",
+  "title": "Content workspace · CIS admin",
+  "h1": [
+   "Content workspace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/tenants",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-tenants-1440-light.png",
+  "title": "Tenants · CIS admin",
+  "h1": [
+   "Tenants"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     ".aa-sidebar-group-title",
+     "tr[data-testid=\"tenant-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(1) > td:nth-child(3) > div > div > div:nth-child(1) > div > span[title=\"superseded\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(7)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     ".aa-sidebar-group-title",
+     "tr[data-testid=\"tenant-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(1) > td:nth-child(3) > div > div > div:nth-child(1) > div > span[title=\"superseded\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/lab",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-lab-1440-light.png",
+  "title": "A1 · master rewrite (S1) · Writing Lab · CIS admin",
+  "h1": [
+   "A1 · master rewrite (S1)"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/settings",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-platform-settings-1440-light.png",
+  "title": "Settings · CIS admin",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(6)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/compliance",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-platform-compliance-1440-light.png",
+  "title": "Compliance readiness Dev · CIS admin",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/jobs",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/cis-admin-jobs-1440-light.png",
+  "title": "Jobs · CIS admin",
+  "h1": [
+   "Jobs"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(9)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/my-work",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-my-work-1440-dark.png",
+  "title": "My work · CIS admin",
+  "h1": [
+   "My work"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/overview",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-overview-1440-dark.png",
+  "title": "Ecosystem status · CIS admin",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-spend-1440-dark.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend?tab=bills",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-spend-tab-bills-1440-dark.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(10)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/ai-gateway",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-ai-gateway-1440-dark.png",
+  "title": "AI gateway · AI & spend · CIS admin",
+  "h1": [
+   "AI gateway"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/content-workspace",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-content-workspace-1440-dark.png",
+  "title": "Content workspace · CIS admin",
+  "h1": [
+   "Content workspace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/tenants",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-tenants-1440-dark.png",
+  "title": "Tenants · CIS admin",
+  "h1": [
+   "Tenants"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(7)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/lab",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-lab-1440-dark.png",
+  "title": "A1 · master rewrite (S1) · Writing Lab · CIS admin",
+  "h1": [
+   "A1 · master rewrite (S1)"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-sidebar-group-title"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/settings",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-platform-settings-1440-dark.png",
+  "title": "Settings · CIS admin",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(6)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/compliance",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-platform-compliance-1440-dark.png",
+  "title": "Compliance readiness Dev · CIS admin",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/jobs",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/cis-admin-jobs-1440-dark.png",
+  "title": "Jobs · CIS admin",
+  "h1": [
+   "Jobs"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(9)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/my-work",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-my-work-390-light.png",
+  "title": "My work · CIS admin",
+  "h1": [
+   "My work"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/overview",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-overview-390-light.png",
+  "title": "Ecosystem status · CIS admin",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-spend-390-light.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend?tab=bills",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-spend-tab-bills-390-light.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/ai-gateway",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-ai-gateway-390-light.png",
+  "title": "AI gateway · AI & spend · CIS admin",
+  "h1": [
+   "AI gateway"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/content-workspace",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-content-workspace-390-light.png",
+  "title": "Content workspace · CIS admin",
+  "h1": [
+   "Content workspace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/tenants",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-tenants-390-light.png",
+  "title": "Tenants · CIS admin",
+  "h1": [
+   "Tenants"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"tenant-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-child(2) > span:nth-child(2) > div > div > div:nth-child(1) > div > span[title=\"superseded\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"tenant-row\"][data-kit-row=\"\"][data-kit-row-open=\"\"]:nth-child(2) > div:nth-child(2) > div:nth-child(2) > span:nth-child(2) > div > div > div:nth-child(1) > div > span[title=\"superseded\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/lab",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-lab-390-light.png",
+  "title": "A1 · master rewrite (S1) · Writing Lab · CIS admin",
+  "h1": [
+   "A1 · master rewrite (S1)"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/settings",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-platform-settings-390-light.png",
+  "title": "Settings · CIS admin",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/compliance",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-platform-compliance-390-light.png",
+  "title": "Compliance readiness Dev · CIS admin",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/jobs",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/cis-admin-jobs-390-light.png",
+  "title": "Jobs · CIS admin",
+  "h1": [
+   "Jobs"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/my-work",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-my-work-390-dark.png",
+  "title": "My work · CIS admin",
+  "h1": [
+   "My work"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/overview",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-overview-390-dark.png",
+  "title": "Ecosystem status · CIS admin",
+  "h1": [
+   "Ecosystem status"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-spend-390-dark.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/spend?tab=bills",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-spend-tab-bills-390-dark.png",
+  "title": "Spend · CIS admin",
+  "h1": [
+   "Spend"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/ai-gateway",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-ai-gateway-390-dark.png",
+  "title": "AI gateway · AI & spend · CIS admin",
+  "h1": [
+   "AI gateway"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/content-workspace",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-content-workspace-390-dark.png",
+  "title": "Content workspace · CIS admin",
+  "h1": [
+   "Content workspace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/tenants",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-tenants-390-dark.png",
+  "title": "Tenants · CIS admin",
+  "h1": [
+   "Tenants"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/lab",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-lab-390-dark.png",
+  "title": "A1 · master rewrite (S1) · Writing Lab · CIS admin",
+  "h1": [
+   "A1 · master rewrite (S1)"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/settings",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-platform-settings-390-dark.png",
+  "title": "Settings · CIS admin",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/platform/compliance",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-platform-compliance-390-dark.png",
+  "title": "Compliance readiness Dev · CIS admin",
+  "h1": [
+   "Compliance readiness Dev"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "cis",
+  "route": "/admin/jobs",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/cis-admin-jobs-390-dark.png",
+  "title": "Jobs · CIS admin",
+  "h1": [
+   "Jobs"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Review\"] > span:nth-child(1) > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 6.4pt (8.5px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/booking-home-1440-light.png",
+  "title": "Dashboard · Booking",
+  "h1": [
+   "Dashboard"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/workbench",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/booking-pricing-workbench-1440-light.png",
+  "title": "Price setup · Booking",
+  "h1": [
+   "Price setup"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/agency-tiers",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/booking-pricing-agency-tiers-1440-light.png",
+  "title": "Agency tiers · Booking",
+  "h1": [
+   "Agency tiers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/cases",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/booking-cases-1440-light.png",
+  "title": "Trip cases · Booking",
+  "h1": [
+   "Trip cases"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(7)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/suppliers",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/booking-suppliers-1440-light.png",
+  "title": "Suppliers · Booking",
+  "h1": [
+   "Suppliers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/audit-log",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/booking-audit-log-1440-light.png",
+  "title": "Audit log · Booking",
+  "h1": [
+   "Audit log"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/booking-home-1440-dark.png",
+  "title": "Dashboard · Booking",
+  "h1": [
+   "Dashboard"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/workbench",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/booking-pricing-workbench-1440-dark.png",
+  "title": "Price setup · Booking",
+  "h1": [
+   "Price setup"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/agency-tiers",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/booking-pricing-agency-tiers-1440-dark.png",
+  "title": "Agency tiers · Booking",
+  "h1": [
+   "Agency tiers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/cases",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/booking-cases-1440-dark.png",
+  "title": "Trip cases · Booking",
+  "h1": [
+   "Trip cases"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(7)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/suppliers",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/booking-suppliers-1440-dark.png",
+  "title": "Suppliers · Booking",
+  "h1": [
+   "Suppliers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/audit-log",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/booking-audit-log-1440-dark.png",
+  "title": "Audit log · Booking",
+  "h1": [
+   "Audit log"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/booking-home-390-light.png",
+  "title": "Dashboard · Booking",
+  "h1": [
+   "Dashboard"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"Dashboard\"] > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     ".aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"Dashboard\"] > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/workbench",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/booking-pricing-workbench-390-light.png",
+  "title": "Price setup · Booking",
+  "h1": [
+   "Price setup"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/agency-tiers",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/booking-pricing-agency-tiers-390-light.png",
+  "title": "Agency tiers · Booking",
+  "h1": [
+   "Agency tiers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/cases",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/booking-cases-390-light.png",
+  "title": "Trip cases · Booking",
+  "h1": [
+   "Trip cases"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Cases\"] > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "button[aria-label=\"Cases\"] > span"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/suppliers",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/booking-suppliers-390-light.png",
+  "title": "Suppliers · Booking",
+  "h1": [
+   "Suppliers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/audit-log",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/booking-audit-log-390-light.png",
+  "title": "Audit log · Booking",
+  "h1": [
+   "Audit log"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/booking-home-390-dark.png",
+  "title": "Dashboard · Booking",
+  "h1": [
+   "Dashboard"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/workbench",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/booking-pricing-workbench-390-dark.png",
+  "title": "Price setup · Booking",
+  "h1": [
+   "Price setup"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/pricing/agency-tiers",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/booking-pricing-agency-tiers-390-dark.png",
+  "title": "Agency tiers · Booking",
+  "h1": [
+   "Agency tiers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/cases",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/booking-cases-390-dark.png",
+  "title": "Trip cases · Booking",
+  "h1": [
+   "Trip cases"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/suppliers",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/booking-suppliers-390-dark.png",
+  "title": "Suppliers · Booking",
+  "h1": [
+   "Suppliers"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "booking",
+  "route": "/audit-log",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/booking-audit-log-390-dark.png",
+  "title": "Audit log · Booking",
+  "h1": [
+   "Audit log"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   Some page content is not contained by landmarks"
+   },
+   {
+    "id": "skip-link",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "a[href$=\"#main\"]"
+    ],
+    "summary": "Fix any of the following:   No skip link target"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-home-1440-light.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-clients-1440-light.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-pipeline-1440-light.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-inbox-1440-light.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-settings-1440-light.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.06 (foreground color: #8a929d, background color: #2a333e, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-home-1440-dark.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-clients-1440-dark.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-pipeline-1440-dark.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-inbox-1440-dark.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-settings-1440-dark.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "targets": [
+     "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 4.49 (foreground color: #8a929d, background color: #222c38, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-home-390-light.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-clients-390-light.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-pipeline-390-light.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-inbox-390-light.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-settings-390-light.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-home-390-dark.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-clients-390-dark.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-pipeline-390-dark.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-inbox-390-dark.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-settings-390-dark.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "contrast": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1,
+    "targets": [
+     "span[aria-hidden=\"true\"]"
+    ],
+    "summary": "Fix any of the following:   Element has insufficient color contrast of 2.79 (foreground color: #ffffff, background color: #f2746f, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+   }
+  ],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-dashboard-1440-light.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-content-1440-light.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(10)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-tours-1440-light.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-brand-1440-light.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "html"
+    ],
+    "summary": "Fix all of the following:   Page must have a level-one heading"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-dashboard-1440-dark.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-content-1440-dark.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(10)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-tours-1440-dark.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-brand-1440-dark.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "html"
+    ],
+    "summary": "Fix all of the following:   Page must have a level-one heading"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-dashboard-390-light.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-content-390-light.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-tours-390-light.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-brand-390-light.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "html"
+    ],
+    "summary": "Fix all of the following:   Page must have a level-one heading"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-dashboard-390-dark.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-content-390-dark.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-tours-390-dark.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-brand-390-dark.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(138, 146, 157)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "html"
+    ],
+    "summary": "Fix all of the following:   Page must have a level-one heading"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/tp-home-1440-light.png",
+  "title": "Adventure Asia — Plan a tailor-made trip in Asia",
+  "h1": [
+   "Plan your Asia adventure, tailor-made with an advisor"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(219, 150, 40)",
+   "boxShadow": "rgba(31, 41, 51, 0.22) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/destinations/vietnam",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/tp-destinations-vietnam-1440-light.png",
+  "title": "Vietnam tours and trip ideas · Adventure Asia",
+  "h1": [
+   "Vietnam"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(219, 150, 40)",
+   "boxShadow": "rgba(31, 41, 51, 0.22) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/plan?country=Vietnam",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/tp-plan-country-Vietnam-1440-light.png",
+  "title": "Trip planner · Adventure Asia",
+  "h1": [
+   "Trip Planner"
+  ],
+  "skipLink": "Skip to the planner",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to the planner",
+   "outline": "auto 1px rgb(16, 16, 16)",
+   "boxShadow": "rgba(31, 41, 51, 0.22) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/tp-home-1440-dark.png",
+  "title": "Adventure Asia — Plan a tailor-made trip in Asia",
+  "h1": [
+   "Plan your Asia adventure, tailor-made with an advisor"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(232, 168, 56)",
+   "boxShadow": "rgba(0, 0, 0, 0.55) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/destinations/vietnam",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/tp-destinations-vietnam-1440-dark.png",
+  "title": "Vietnam tours and trip ideas · Adventure Asia",
+  "h1": [
+   "Vietnam"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(232, 168, 56)",
+   "boxShadow": "rgba(0, 0, 0, 0.55) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/plan?country=Vietnam",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/tp-plan-country-Vietnam-1440-dark.png",
+  "title": "Trip planner · Adventure Asia",
+  "h1": [
+   "Trip Planner"
+  ],
+  "skipLink": "Skip to the planner",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to the planner",
+   "outline": "auto 1px rgb(16, 16, 16)",
+   "boxShadow": "rgba(0, 0, 0, 0.55) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/tp-home-390-light.png",
+  "title": "Adventure Asia — Plan a tailor-made trip in Asia",
+  "h1": [
+   "Plan your Asia adventure, tailor-made with an advisor"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(219, 150, 40)",
+   "boxShadow": "rgba(31, 41, 51, 0.22) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/destinations/vietnam",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/tp-destinations-vietnam-390-light.png",
+  "title": "Vietnam tours and trip ideas · Adventure Asia",
+  "h1": [
+   "Vietnam"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(219, 150, 40)",
+   "boxShadow": "rgba(31, 41, 51, 0.22) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/plan?country=Vietnam",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/tp-plan-country-Vietnam-390-light.png",
+  "title": "Trip planner · Adventure Asia",
+  "h1": [
+   "Trip Planner"
+  ],
+  "skipLink": "Skip to the planner",
+  "groupTitle": null,
+  "axe": [
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "header > nav"
+    ],
+    "summary": "Fix any of the following:   The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to the planner",
+   "outline": "auto 1px rgb(16, 16, 16)",
+   "boxShadow": "rgba(31, 41, 51, 0.22) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/tp-home-390-dark.png",
+  "title": "Adventure Asia — Plan a tailor-made trip in Asia",
+  "h1": [
+   "Plan your Asia adventure, tailor-made with an advisor"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(232, 168, 56)",
+   "boxShadow": "rgba(0, 0, 0, 0.55) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/destinations/vietnam",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/tp-destinations-vietnam-390-dark.png",
+  "title": "Vietnam tours and trip ideas · Adventure Asia",
+  "h1": [
+   "Vietnam"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": null,
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(232, 168, 56)",
+   "boxShadow": "rgba(0, 0, 0, 0.55) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "tp",
+  "route": "/plan?country=Vietnam",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/tp-plan-country-Vietnam-390-dark.png",
+  "title": "Trip planner · Adventure Asia",
+  "h1": [
+   "Trip Planner"
+  ],
+  "skipLink": "Skip to the planner",
+  "groupTitle": null,
+  "axe": [
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "header > nav"
+    ],
+    "summary": "Fix any of the following:   The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to the planner",
+   "outline": "auto 1px rgb(16, 16, 16)",
+   "boxShadow": "rgba(0, 0, 0, 0.55) 0px 18px 40px -12px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ }
+]

@@ -1,0 +1,190 @@
+{
+ "when": "2026-12-01 ~06:45 +07 (Dev)",
+ "step1_maker_writes_as_e2e_owner": [
+  {
+   "step": "create deny rule",
+   "request": "POST pricing/partner-assortment",
+   "status": 201,
+   "answer": {
+    "id": "e288170f-ed14-49f9-80a5-d5ef720dbc81",
+    "status": "pending",
+    "owner_self_approved": false,
+    "scope": "country",
+    "country_code": "TH",
+    "effect": "deny"
+   }
+  },
+  {
+   "step": "maker approves own rule (expect 403 own_row)",
+   "request": "POST pricing/partner-assortment/<id>/approve",
+   "status": 403,
+   "answer": {
+    "detail": "own_row",
+    "message": "maker-checker: a second person must approve a row you created"
+   }
+  },
+  {
+   "step": "create draft version",
+   "request": "POST catalog/trip-plans/<id>/price-versions",
+   "status": 201,
+   "answer": {
+    "id": "7104eff6-81e0-43d8-9b03-b39c6bd5081f",
+    "version_no": 1,
+    "label": "SYNTHETIC S300 AA-1189 hand price (live proof)",
+    "travel_from": "2027-01-01",
+    "travel_to": "2027-03-31",
+    "status": "draft",
+    "source": "staff",
+    "owner_self_approved": false,
+    "diff_sha256": null
+   }
+  },
+  {
+   "step": "save rows",
+   "request": "PUT catalog/price-versions/<id>",
+   "status": 200,
+   "answer": {
+    "id": "7104eff6-81e0-43d8-9b03-b39c6bd5081f",
+    "version_no": 1,
+    "label": "SYNTHETIC S300 AA-1189 hand price (live proof)",
+    "travel_from": "2027-01-01",
+    "travel_to": "2027-03-31",
+    "status": "draft",
+    "source": "staff",
+    "owner_self_approved": false,
+    "diff_sha256": null
+   }
+  },
+  {
+   "step": "submit",
+   "request": "POST catalog/price-versions/<id>/submit",
+   "status": 200,
+   "answer": {
+    "id": "7104eff6-81e0-43d8-9b03-b39c6bd5081f",
+    "version_no": 1,
+    "label": "SYNTHETIC S300 AA-1189 hand price (live proof)",
+    "travel_from": "2027-01-01",
+    "travel_to": "2027-03-31",
+    "status": "pending",
+    "source": "staff",
+    "owner_self_approved": false,
+    "diff_sha256": "b01399091c64f7df660e8f890aaa86aed330fbc54a06b16de1b3f2e6858f6f47"
+   }
+  },
+  {
+   "step": "maker approves own version (expect 403 maker_checker)",
+   "request": "POST catalog/price-versions/<id>/approve",
+   "status": 403,
+   "answer": {
+    "detail": "maker_checker",
+    "message": "a second person approves, rejects or withdraws a price version"
+   }
+  },
+  {
+   "step": "version now",
+   "request": "GET catalog/price-versions/<id>",
+   "status": 200,
+   "answer": {
+    "id": "7104eff6-81e0-43d8-9b03-b39c6bd5081f",
+    "version_no": 1,
+    "label": "SYNTHETIC S300 AA-1189 hand price (live proof)",
+    "travel_from": "2027-01-01",
+    "travel_to": "2027-03-31",
+    "status": "pending",
+    "source": "staff",
+    "owner_self_approved": false,
+    "diff_sha256": "b01399091c64f7df660e8f890aaa86aed330fbc54a06b16de1b3f2e6858f6f47"
+   }
+  }
+ ],
+ "probes_second_person_e2e_identities": [
+  {
+   "identity": "Dev-only E2E pricing checker (booking-contracting)",
+   "step": "staff/me",
+   "status": 200,
+   "answer": [
+    "pricing.approve",
+    "price_version.approve"
+   ]
+  },
+  {
+   "identity": "Dev-only E2E pricing checker (booking-contracting)",
+   "step": "approve deny rule",
+   "status": 403,
+   "answer": {
+    "detail": "e2e_read_only"
+   }
+  },
+  {
+   "identity": "Dev-only E2E pricing checker (booking-contracting)",
+   "step": "approve hand version",
+   "status": 403,
+   "answer": {
+    "detail": "e2e_synthetic_only"
+   }
+  },
+  {
+   "identity": "read-only E2E Booking admin",
+   "step": "staff/me",
+   "status": 200,
+   "answer": [
+    "pricing.approve",
+    "price_version.approve"
+   ]
+  },
+  {
+   "identity": "read-only E2E Booking admin",
+   "step": "approve deny rule",
+   "status": 403,
+   "answer": {
+    "detail": "e2e_read_only"
+   }
+  },
+  {
+   "identity": "read-only E2E Booking admin",
+   "step": "approve hand version",
+   "status": 403,
+   "answer": {
+    "detail": "e2e_read_only"
+   }
+  }
+ ],
+ "baseline_agency_view": {
+  "booking_preview": {
+   "mode": "all",
+   "restricted": false,
+   "catalog_tours": 844,
+   "offered_tours": 844
+  },
+  "crm_catalog_search_counts": {
+   "TH": {
+    "status": 200,
+    "n": 37
+   },
+   "LA": {
+    "status": 200,
+    "n": 45
+   },
+   "PH": {
+    "status": 200,
+    "n": 44
+   },
+   "bangkok": {
+    "status": 200,
+    "n": 8
+   }
+  },
+  "crm_product_hand_tour": {
+   "status": 404,
+   "detail": "aa_product_not_found"
+  },
+  "crm_tariff": {
+   "rows": 14,
+   "by_country": {
+    "Philippines": 7,
+    "Thailand": 7
+   }
+  },
+  "booking_self_approvals_tab_items": 0
+ }
+}

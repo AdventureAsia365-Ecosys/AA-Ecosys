@@ -1,0 +1,695 @@
+{
+ "d:axe-full": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "sample": [
+     ".off ::   Element has insufficient color contrast of 4.44 (foreground color: #d1d3d4, background color: #4c5e70, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 99
+   }
+  ]
+ },
+ "d:D1-top:facts": {
+  "height": 982,
+  "small": 44,
+  "smallSamples": [
+   "11.5px:Sample tour routes",
+   "11.5px:Illustrative, on a simplified ",
+   "9.5px:Tropic of Cancer",
+   "9.5px:100\u00b0E",
+   "9.5px:110\u00b0E",
+   "9.5px:120\u00b0E",
+   "9.5px:130\u00b0E",
+   "9.5px:140\u00b0E"
+  ],
+  "sizes": {
+   "9": 1,
+   "11": 24,
+   "12": 15,
+   "13": 6,
+   "15": 6,
+   "16": 1,
+   "18": 1,
+   "51.2": 2,
+   "18.5": 1,
+   "13.5": 2,
+   "11.5": 4,
+   "9.5": 11,
+   "12.5": 27,
+   "10.5": 4,
+   "14.5": 24
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H1:Asia tour content, a CRM and a trip planner, in yo"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "d:D1-top:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 61
+   }
+  ]
+ },
+ "d:D2-products:facts": {
+  "height": 958,
+  "small": 4,
+  "smallSamples": [
+   "11.5px:Sample data",
+   "11.5px:Catalogue",
+   "11.5px:Catalogue source",
+   "11px:youragency.com/tours/hanoi-ha-"
+  ],
+  "sizes": {
+   "11": 1,
+   "12": 7,
+   "13": 7,
+   "15": 46,
+   "16": 3,
+   "17": 1,
+   "20": 1,
+   "30": 1,
+   "48": 1,
+   "12.5": 4,
+   "16.5": 1,
+   "14.5": 4,
+   "11.5": 3,
+   "13.5": 4
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Three products, one catalogue",
+   "H3:Content Studio",
+   "H4:Hanoi & Ha Long Bay, 4 days",
+   "H5:Hanoi & Ha Long Bay, 4 days"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "d:D2-products:axe": {
+  "violations": [],
+  "incomplete": []
+ },
+ "d:D3-how:facts": {
+  "height": 819,
+  "small": 8,
+  "smallSamples": [
+   "11.5px:Stop 1",
+   "11.5px:\u00b7 First conversation",
+   "11.5px:Stop 2",
+   "11.5px:\u00b7 Set-up",
+   "11.5px:Stop 3",
+   "11.5px:\u00b7 Launch",
+   "11.5px:Stop 4",
+   "11.5px:\u00b7 Billing"
+  ],
+  "sizes": {
+   "12": 1,
+   "15": 4,
+   "17": 1,
+   "48": 1,
+   "11.5": 8,
+   "25.6": 4,
+   "12.5": 15,
+   "13.5": 1
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Your route to go-live",
+   "H3:Book a demo",
+   "H3:Start a pilot",
+   "H3:Go live",
+   "H3:Simple invoices"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "d:D3-how:axe": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "sample": [
+     ".off ::   Element has insufficient color contrast of 4.44 (foreground color: #d1d3d4, background color: #4c5e70, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 8
+   }
+  ]
+ },
+ "d:D4-pricing:facts": {
+  "height": 1339,
+  "small": 16,
+  "smallSamples": [
+   "11.5px:12 for 10",
+   "11.5px:Base plan",
+   "11px:Plan",
+   "11.5px:Starter",
+   "11.5px:Add-on, per seat",
+   "11.5px:Core",
+   "11.5px:Add-on, per site",
+   "11.5px:Hosted"
+  ],
+  "sizes": {
+   "11": 3,
+   "12": 3,
+   "13": 18,
+   "14": 11,
+   "15": 4,
+   "17": 3,
+   "24": 1,
+   "26": 4,
+   "36": 1,
+   "48": 1,
+   "50": 4,
+   "11.5": 13,
+   "13.5": 4,
+   "12.5": 8,
+   "15.5": 3,
+   "14.5": 4
+  },
+  "targets": [
+   "Contact us 79x20",
+   "INPUT 18x18"
+  ],
+  "nTargetsSmall": 2,
+  "heads": [
+   "H2:Public prices, in USD",
+   "H3:Content Studio",
+   "H3:CRM",
+   "H3:TripPlanner",
+   "H3:Enterprise",
+   "H3:Put your plan together"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "d:D4-pricing:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 9
+   }
+  ]
+ },
+ "d:D5-founding:facts": {
+  "height": 803,
+  "small": 1,
+  "smallSamples": [
+   "11.5px:Founding places"
+  ],
+  "sizes": {
+   "12": 1,
+   "14": 1,
+   "16": 11,
+   "46": 1,
+   "48": 1,
+   "13.5": 1,
+   "11.5": 1
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Join as one of our first 10 agencies"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "d:D5-founding:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 21
+   }
+  ]
+ },
+ "d:D6-contact:facts": {
+  "height": 552,
+  "small": 4,
+  "smallSamples": [
+   "11.5px:Demo request",
+   "11px:To",
+   "11px:Subject",
+   "11px:Include"
+  ],
+  "sizes": {
+   "11": 3,
+   "12": 1,
+   "14": 3,
+   "16": 2,
+   "17": 3,
+   "28": 1,
+   "54.4": 1,
+   "11.5": 1,
+   "13.5": 2
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Talk to us"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "d:D6-contact:axe": {
+  "violations": [],
+  "incomplete": []
+ },
+ "d:D2:crm-axe": {
+  "violations": [],
+  "incomplete": []
+ },
+ "d:D2:tp-axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 6
+   }
+  ]
+ },
+ "d:D7:facts": {
+  "height": 715,
+  "small": 0,
+  "smallSamples": [],
+  "sizes": {
+   "12": 2,
+   "14": 3,
+   "15": 2,
+   "18": 1,
+   "48": 1,
+   "18.5": 1,
+   "13.5": 2
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H1:This page does not exist"
+  ],
+  "liveRegions": 0,
+  "overflowX": false
+ },
+ "d:D7:axe": {
+  "violations": [],
+  "incomplete": []
+ },
+ "m:D1-top:facts": {
+  "height": 1605,
+  "small": 28,
+  "smallSamples": [
+   "11.5px:Sample tour routes",
+   "11.5px:Illustrative, on a simplified ",
+   "11.5px:Sample tours",
+   "11.5px:12 days \u00b7 Vietnam, Cambodia \u00b7 ",
+   "11px:Vietnam",
+   "11px:Thailand",
+   "11px:Cambodia",
+   "11px:Laos"
+  ],
+  "sizes": {
+   "11": 24,
+   "12": 3,
+   "13": 6,
+   "14": 5,
+   "15": 2,
+   "16": 2,
+   "18": 6,
+   "21": 5,
+   "26": 4,
+   "34.4": 2,
+   "16.5": 1,
+   "13.5": 2,
+   "11.5": 4,
+   "14.5": 24
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H1:Asia tour content, a CRM and a trip planner, in yo"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "m:D1-top:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 26
+   }
+  ]
+ },
+ "m:D2-products:facts": {
+  "height": 2061,
+  "small": 3,
+  "smallSamples": [
+   "11.5px:Sample data",
+   "11.5px:Catalogue source",
+   "11px:youragency.com/tours/hanoi-ha-"
+  ],
+  "sizes": {
+   "11": 1,
+   "12": 7,
+   "13": 7,
+   "15": 46,
+   "16": 3,
+   "17": 1,
+   "20": 1,
+   "30": 1,
+   "29.6": 1,
+   "12.5": 4,
+   "16.5": 1,
+   "14.5": 4,
+   "11.5": 2,
+   "13.5": 4
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Three products, one catalogue",
+   "H3:Content Studio",
+   "H4:Hanoi & Ha Long Bay, 4 days",
+   "H5:Hanoi & Ha Long Bay, 4 days"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "m:D2-products:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 1
+   }
+  ]
+ },
+ "m:D3-how:facts": {
+  "height": 1770,
+  "small": 8,
+  "smallSamples": [
+   "11.5px:Stop 1",
+   "11.5px:\u00b7 First conversation",
+   "11.5px:Stop 2",
+   "11.5px:\u00b7 Set-up",
+   "11.5px:Stop 3",
+   "11.5px:\u00b7 Launch",
+   "11.5px:Stop 4",
+   "11.5px:\u00b7 Billing"
+  ],
+  "sizes": {
+   "12": 1,
+   "15": 4,
+   "17": 1,
+   "29.6": 1,
+   "11.5": 8,
+   "20.8": 4,
+   "12.5": 15,
+   "13.5": 1
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Your route to go-live",
+   "H3:Book a demo",
+   "H3:Start a pilot",
+   "H3:Go live",
+   "H3:Simple invoices"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "m:D3-how:axe": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "sample": [
+     ".off ::   Element has insufficient color contrast of 4.44 (foreground color: #d1d3d4, background color: #4c5e70, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 8
+   }
+  ]
+ },
+ "m:D4-pricing:facts": {
+  "height": 3242,
+  "small": 16,
+  "smallSamples": [
+   "11.5px:12 for 10",
+   "11.5px:Base plan",
+   "11px:Plan",
+   "11.5px:Starter",
+   "11.5px:Add-on, per seat",
+   "11.5px:Core",
+   "11.5px:Add-on, per site",
+   "11.5px:Hosted"
+  ],
+  "sizes": {
+   "11": 3,
+   "12": 3,
+   "13": 18,
+   "14": 11,
+   "15": 4,
+   "17": 3,
+   "24": 1,
+   "26": 4,
+   "36": 1,
+   "44": 4,
+   "29.6": 1,
+   "11.5": 13,
+   "13.5": 4,
+   "12.5": 8,
+   "15.5": 3,
+   "14.5": 4
+  },
+  "targets": [
+   "Contact us 79x20",
+   "INPUT 18x18"
+  ],
+  "nTargetsSmall": 2,
+  "heads": [
+   "H2:Public prices, in USD",
+   "H3:Content Studio",
+   "H3:CRM",
+   "H3:TripPlanner",
+   "H3:Enterprise",
+   "H3:Put your plan together"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "m:D4-pricing:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 4
+   }
+  ]
+ },
+ "m:D5-founding:facts": {
+  "height": 1219,
+  "small": 1,
+  "smallSamples": [
+   "11.5px:Founding places"
+  ],
+  "sizes": {
+   "12": 1,
+   "14": 1,
+   "16": 11,
+   "46": 1,
+   "29.6": 1,
+   "13.5": 1,
+   "11.5": 1
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Join as one of our first 10 agencies"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "m:D5-founding:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 17
+   }
+  ]
+ },
+ "m:D6-contact:facts": {
+  "height": 828,
+  "small": 4,
+  "smallSamples": [
+   "11.5px:Demo request",
+   "11px:To",
+   "11px:Subject",
+   "11px:Include"
+  ],
+  "sizes": {
+   "11": 3,
+   "12": 1,
+   "14": 3,
+   "16": 2,
+   "17": 3,
+   "32": 1,
+   "11.5": 1,
+   "20.68": 1,
+   "13.5": 2
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Talk to us"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "m:D6-contact:axe": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 4
+   }
+  ]
+ },
+ "m:D7:facts": {
+  "height": 717,
+  "small": 0,
+  "smallSamples": [],
+  "sizes": {
+   "12": 2,
+   "14": 3,
+   "15": 2,
+   "16": 1,
+   "32": 1,
+   "16.5": 1,
+   "13.5": 2
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H1:This page does not exist"
+  ],
+  "liveRegions": 0,
+  "overflowX": false
+ },
+ "dark:D2-products:facts": {
+  "height": 958,
+  "small": 4,
+  "smallSamples": [
+   "11.5px:Sample data",
+   "11.5px:Catalogue",
+   "11.5px:Catalogue source",
+   "11px:youragency.com/tours/hanoi-ha-"
+  ],
+  "sizes": {
+   "11": 1,
+   "12": 7,
+   "13": 7,
+   "15": 46,
+   "16": 3,
+   "17": 1,
+   "20": 1,
+   "30": 1,
+   "48": 1,
+   "12.5": 4,
+   "16.5": 1,
+   "14.5": 4,
+   "11.5": 3,
+   "13.5": 4
+  },
+  "targets": [],
+  "nTargetsSmall": 0,
+  "heads": [
+   "H2:Three products, one catalogue",
+   "H3:Content Studio",
+   "H4:Hanoi & Ha Long Bay, 4 days",
+   "H5:Hanoi & Ha Long Bay, 4 days"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "dark:D2-products:axe": {
+  "violations": [],
+  "incomplete": []
+ },
+ "dark:D4-pricing:facts": {
+  "height": 1339,
+  "small": 16,
+  "smallSamples": [
+   "11.5px:12 for 10",
+   "11.5px:Base plan",
+   "11px:Plan",
+   "11.5px:Starter",
+   "11.5px:Add-on, per seat",
+   "11.5px:Core",
+   "11.5px:Add-on, per site",
+   "11.5px:Hosted"
+  ],
+  "sizes": {
+   "11": 3,
+   "12": 3,
+   "13": 18,
+   "14": 11,
+   "15": 4,
+   "17": 3,
+   "24": 1,
+   "26": 4,
+   "36": 1,
+   "48": 1,
+   "50": 4,
+   "11.5": 13,
+   "13.5": 4,
+   "12.5": 8,
+   "15.5": 3,
+   "14.5": 4
+  },
+  "targets": [
+   "Contact us 79x20",
+   "INPUT 18x18"
+  ],
+  "nTargetsSmall": 2,
+  "heads": [
+   "H2:Public prices, in USD",
+   "H3:Content Studio",
+   "H3:CRM",
+   "H3:TripPlanner",
+   "H3:Enterprise",
+   "H3:Put your plan together"
+  ],
+  "liveRegions": 12,
+  "overflowX": false
+ },
+ "_about": "S300 batch D, commercial site, axe-core (WCAG 2.0/2.1 A+AA, 2.2 AA, best practice) per section, Playwright 1.59 Chromium, 2026-12-01; d=1440 light, m=390 light, dark=1440 dark; facts = text sizes, small targets, headings per section"
+}

@@ -1,0 +1,941 @@
+{
+ "note": "S300 batch 8, CIS admin, axe-core 4.x wcag2a/2aa/21a/21aa/22aa, live Dev 01/12/2026, E2E CIS admin (read-only)",
+ "runs": {
+  "infra@1440-light": {
+   "url": "/admin/platform/infra",
+   "title": "AA-CIS",
+   "dcl_ms": 441,
+   "idle_ms": 3416,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "delivery@1440-light": {
+   "url": "/admin/platform/delivery",
+   "title": "AA-CIS",
+   "dcl_ms": 861,
+   "idle_ms": 4162,
+   "axe": [
+    {
+     "id": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 37,
+     "sample": [
+      "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ section[data-testid=\"delivery-card-tripplanner\"] > div > div > div:nth-child(1) "
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue@1440-light": {
+   "url": "/admin/platform/catalogue",
+   "title": "AA-CIS",
+   "dcl_ms": 764,
+   "idle_ms": 3962,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "ui-kit@1440-light": {
+   "url": "/admin/platform/ui-kit",
+   "title": "AA-CIS",
+   "dcl_ms": 778,
+   "idle_ms": 4341,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "api-docs@1440-light": {
+   "url": "/admin/api-docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 2823,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "data-model@1440-light": {
+   "url": "/admin/data-model",
+   "title": "AA-CIS",
+   "dcl_ms": 1353,
+   "idle_ms": 2948,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "docs@1440-light": {
+   "url": "/admin/docs",
+   "title": "AA-CIS",
+   "dcl_ms": 4556,
+   "idle_ms": 8698,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "delivery-cis@1440-light": {
+   "url": "/admin/platform/delivery?app=cis",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 4501,
+   "axe": [
+    {
+     "id": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ section[data-testid=\"delivery-app-trend\"] > div > div:nth-child(1) > div:nth-chi"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "delivery-merge-queue@1440-light": {
+   "url": "/admin/platform/delivery?app=merge-queue",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 6078,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "delivery-git-map@1440-light": {
+   "url": "/admin/platform/delivery?app=git-map",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 9487,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue-features@1440-light": {
+   "url": "/admin/platform/catalogue?tab=features",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 4435,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue-links@1440-light": {
+   "url": "/admin/platform/catalogue?tab=links",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 25495,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue-journeys@1440-light": {
+   "url": "/admin/platform/catalogue?tab=journeys",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 6516,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue-graph@1440-light": {
+   "url": "/admin/platform/catalogue?tab=graph",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 7770,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue-feature-drawer@1440-light": {
+   "url": "/admin/platform/catalogue?tab=features",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "ui-kit-DataTable@1440-light": {
+   "url": "/admin/platform/ui-kit",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "ui-kit-Gallery@1440-light": {
+   "url": "/admin/platform/ui-kit",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "ui-kit-Guide@1440-light": {
+   "url": "/admin/platform/ui-kit",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "api-docs-open@1440-light": {
+   "url": "/admin/api-docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "api-docs-search@1440-light": {
+   "url": "/admin/api-docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "data-model-detail@1440-light": {
+   "url": "/admin/data-model",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "docs-reader@1440-light": {
+   "url": "/admin/docs?path=docs%2FREADME.md",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "docs-search@1440-light": {
+   "url": "/admin/docs?path=docs%2FREADME.md",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "docs-feedback@1440-light": {
+   "url": "/admin/docs?view=feedback",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "infra@390-light": {
+   "url": "/admin/platform/infra",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 5093,
+   "axe": []
+  },
+  "delivery@390-light": {
+   "url": "/admin/platform/delivery",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 4872,
+   "axe": [
+    {
+     "id": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 37,
+     "sample": [
+      "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ section[data-testid=\"delivery-card-tripplanner\"] > div > div > div:nth-child(1) "
+     ]
+    }
+   ]
+  },
+  "catalogue@390-light": {
+   "url": "/admin/platform/catalogue",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 3430,
+   "axe": []
+  },
+  "ui-kit@390-light": {
+   "url": "/admin/platform/ui-kit",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 7157,
+   "axe": []
+  },
+  "api-docs@390-light": {
+   "url": "/admin/api-docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 3350,
+   "axe": []
+  },
+  "data-model@390-light": {
+   "url": "/admin/data-model",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 3235,
+   "axe": []
+  },
+  "docs@390-light": {
+   "url": "/admin/docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": 3857,
+   "axe": []
+  },
+  "data-model-drawer@390-light": {
+   "url": "/admin/data-model",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": []
+  },
+  "docs-reader@390-light": {
+   "url": "/admin/docs?path=docs%2FREADME.md",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": []
+  },
+  "delivery-cis@390-light": {
+   "url": "/admin/platform/delivery?app=cis",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ div:nth-child(1) > div[aria-hidden=\"true\"]"
+     ]
+    }
+   ]
+  },
+  "delivery@1440-dark": {
+   "url": "/admin/platform/delivery",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 37,
+     "sample": [
+      "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ section[data-testid=\"delivery-card-tripplanner\"] > div > div > div:nth-child(1) "
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "delivery-cis@1440-dark": {
+   "url": "/admin/platform/delivery?app=cis",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "aria-hidden-focus",
+     "impact": "serious",
+     "nodes": 4,
+     "sample": [
+      "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ section[data-testid=\"delivery-app-trend\"] > div > div:nth-child(1) > div:nth-chi"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue-graph@1440-dark": {
+   "url": "/admin/platform/catalogue?tab=graph",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "docs-reader@1440-dark": {
+   "url": "/admin/docs?path=docs%2FREADME.md",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "infra@1440-error": {
+   "url": "/admin/platform/infra",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "delivery@1440-error": {
+   "url": "/admin/platform/delivery",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "catalogue@1440-error": {
+   "url": "/admin/platform/catalogue",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "api-docs@1440-error": {
+   "url": "/admin/api-docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "data-model@1440-error": {
+   "url": "/admin/data-model",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  },
+  "docs@1440-error": {
+   "url": "/admin/docs",
+   "title": null,
+   "dcl_ms": null,
+   "idle_ms": null,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "sample": [
+      "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+     ]
+    }
+   ]
+  }
+ }
+}

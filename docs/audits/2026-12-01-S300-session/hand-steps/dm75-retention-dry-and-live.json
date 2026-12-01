@@ -1,0 +1,316 @@
+{
+ "dry": {
+  "at": "2026-11-30T23:38:57.711Z",
+  "retention_ops_sample": {
+   "enqueue_status": 200,
+   "job_id": "8bd1e633-f6ee-41a2-8f1a-34612e994bf2",
+   "status": "succeeded",
+   "created_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "finished_at": "2026-11-30T23:39:00.653295+00:00",
+   "mode": "dry_run",
+   "reason": "manual dry run",
+   "trigger": "manual",
+   "windows": {
+    "raw": 30
+   },
+   "candidates_total": 0,
+   "deleted_total": 0,
+   "limit_rows": 0,
+   "parts": [
+    {
+     "part": "raw",
+     "cursor": null,
+     "cutoff": "2026-10-31T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "archive": false,
+     "batches": 0,
+     "deleted": 0,
+     "objects": 0,
+     "candidates": 0,
+     "object_keys": [],
+     "window_days": 30,
+     "archived_rows": 0
+    }
+   ]
+  },
+  "retention_ops_event": {
+   "enqueue_status": 200,
+   "job_id": "728fbcd5-080f-485d-bc7f-e3adb8b23aa6",
+   "status": "succeeded",
+   "created_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "finished_at": "2026-11-30T23:39:10.719679+00:00",
+   "mode": "dry_run",
+   "reason": "manual dry run",
+   "trigger": "manual",
+   "windows": {
+    "closed": 30
+   },
+   "candidates_total": 0,
+   "deleted_total": 0,
+   "limit_rows": 0,
+   "parts": [
+    {
+     "part": "closed",
+     "cursor": null,
+     "cutoff": "2026-10-31T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "archive": false,
+     "batches": 0,
+     "deleted": 0,
+     "objects": 0,
+     "candidates": 0,
+     "object_keys": [],
+     "window_days": 30,
+     "archived_rows": 0
+    }
+   ]
+  },
+  "retention_ops_external_check": {
+   "enqueue_status": 200,
+   "job_id": "5154f702-5bfc-4c08-9dd3-2874e263463c",
+   "status": "succeeded",
+   "created_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "finished_at": "2026-11-30T23:39:25.744301+00:00",
+   "mode": "dry_run",
+   "reason": "manual dry run",
+   "trigger": "manual",
+   "windows": {
+    "raw": 14
+   },
+   "candidates_total": 0,
+   "deleted_total": 0,
+   "limit_rows": 0,
+   "parts": [
+    {
+     "part": "raw",
+     "cursor": null,
+     "cutoff": "2026-11-16T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "archive": false,
+     "batches": 0,
+     "deleted": 0,
+     "objects": 0,
+     "candidates": 0,
+     "object_keys": [],
+     "window_days": 14,
+     "archived_rows": 0
+    }
+   ]
+  }
+ },
+ "live": {
+  "at": "2026-11-30T23:39:41.177Z",
+  "retention_ops_sample": {
+   "approved_max_rows": 1,
+   "enqueue_status": 200,
+   "job_id": "5ac1abe7-df3b-47e8-8bd4-e6c1112c76ba",
+   "status": "succeeded",
+   "created_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "finished_at": "2026-11-30T23:39:45.854129+00:00",
+   "mode": "live",
+   "reason": "manual live run, approved max_rows",
+   "trigger": "manual",
+   "windows": {
+    "raw": 30
+   },
+   "candidates_total": 0,
+   "deleted_total": 0,
+   "limit_rows": 1,
+   "parts": [
+    {
+     "part": "raw",
+     "cursor": null,
+     "cutoff": "2026-10-31T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "archive": false,
+     "batches": 0,
+     "deleted": 0,
+     "objects": 0,
+     "candidates": 0,
+     "object_keys": [],
+     "window_days": 30,
+     "archived_rows": 0
+    }
+   ]
+  },
+  "retention_ops_event": {
+   "approved_max_rows": 1,
+   "enqueue_status": 200,
+   "job_id": "3363e41e-f3de-47c1-bf79-596997f0997b",
+   "status": "succeeded",
+   "created_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "finished_at": "2026-11-30T23:39:55.910884+00:00",
+   "mode": "live",
+   "reason": "manual live run, approved max_rows",
+   "trigger": "manual",
+   "windows": {
+    "closed": 30
+   },
+   "candidates_total": 0,
+   "deleted_total": 0,
+   "limit_rows": 1,
+   "parts": [
+    {
+     "part": "closed",
+     "cursor": null,
+     "cutoff": "2026-10-31T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "archive": false,
+     "batches": 0,
+     "deleted": 0,
+     "objects": 0,
+     "candidates": 0,
+     "object_keys": [],
+     "window_days": 30,
+     "archived_rows": 0
+    }
+   ]
+  },
+  "retention_ops_external_check": {
+   "approved_max_rows": 1,
+   "enqueue_status": 200,
+   "job_id": "ea72f043-331c-4789-a68c-fbb4fa907bd7",
+   "status": "succeeded",
+   "created_by": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+   "finished_at": "2026-11-30T23:40:05.986660+00:00",
+   "mode": "live",
+   "reason": "manual live run, approved max_rows",
+   "trigger": "manual",
+   "windows": {
+    "raw": 14
+   },
+   "candidates_total": 0,
+   "deleted_total": 0,
+   "limit_rows": 1,
+   "parts": [
+    {
+     "part": "raw",
+     "cursor": null,
+     "cutoff": "2026-11-16T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "archive": false,
+     "batches": 0,
+     "deleted": 0,
+     "objects": 0,
+     "candidates": 0,
+     "object_keys": [],
+     "window_days": 14,
+     "archived_rows": 0
+    }
+   ]
+  }
+ },
+ "after": [
+  {
+   "kind": "retention_ops_sample",
+   "scheduled_mode": "live",
+   "rows_estimate": 25786,
+   "last": {
+    "dry_run": {
+     "job_id": "8bd1e633-f6ee-41a2-8f1a-34612e994bf2",
+     "status": "succeeded",
+     "created_at": "2026-11-30T23:38:59.278382+00:00",
+     "finished_at": "2026-11-30T23:39:00.653295+00:00",
+     "mode": "dry_run",
+     "reason": "manual dry run",
+     "trigger": "manual",
+     "candidates_total": 0,
+     "deleted_total": 0,
+     "archived_total": 0,
+     "rollup_rows": 0,
+     "limit_rows": 0
+    },
+    "live": {
+     "job_id": "5ac1abe7-df3b-47e8-8bd4-e6c1112c76ba",
+     "status": "succeeded",
+     "created_at": "2026-11-30T23:39:41.713547+00:00",
+     "finished_at": "2026-11-30T23:39:45.854129+00:00",
+     "mode": "live",
+     "reason": "manual live run, approved max_rows",
+     "trigger": "manual",
+     "candidates_total": 0,
+     "deleted_total": 0,
+     "archived_total": 0,
+     "rollup_rows": 0,
+     "limit_rows": 1
+    }
+   }
+  },
+  {
+   "kind": "retention_ops_event",
+   "scheduled_mode": "live",
+   "rows_estimate": 302,
+   "last": {
+    "dry_run": {
+     "job_id": "728fbcd5-080f-485d-bc7f-e3adb8b23aa6",
+     "status": "succeeded",
+     "created_at": "2026-11-30T23:39:10.300552+00:00",
+     "finished_at": "2026-11-30T23:39:10.719679+00:00",
+     "mode": "dry_run",
+     "reason": "manual dry run",
+     "trigger": "manual",
+     "candidates_total": 0,
+     "deleted_total": 0,
+     "archived_total": 0,
+     "rollup_rows": 0,
+     "limit_rows": 0
+    },
+    "live": {
+     "job_id": "3363e41e-f3de-47c1-bf79-596997f0997b",
+     "status": "succeeded",
+     "created_at": "2026-11-30T23:39:52.654170+00:00",
+     "finished_at": "2026-11-30T23:39:55.910884+00:00",
+     "mode": "live",
+     "reason": "manual live run, approved max_rows",
+     "trigger": "manual",
+     "candidates_total": 0,
+     "deleted_total": 0,
+     "archived_total": 0,
+     "rollup_rows": 0,
+     "limit_rows": 1
+    }
+   }
+  },
+  {
+   "kind": "retention_ops_external_check",
+   "scheduled_mode": "live",
+   "rows_estimate": 4368,
+   "last": {
+    "dry_run": {
+     "job_id": "5154f702-5bfc-4c08-9dd3-2874e263463c",
+     "status": "succeeded",
+     "created_at": "2026-11-30T23:39:21.398537+00:00",
+     "finished_at": "2026-11-30T23:39:25.744301+00:00",
+     "mode": "dry_run",
+     "reason": "manual dry run",
+     "trigger": "manual",
+     "candidates_total": 0,
+     "deleted_total": 0,
+     "archived_total": 0,
+     "rollup_rows": 0,
+     "limit_rows": 0
+    },
+    "live": {
+     "job_id": "ea72f043-331c-4789-a68c-fbb4fa907bd7",
+     "status": "succeeded",
+     "created_at": "2026-11-30T23:40:03.671889+00:00",
+     "finished_at": "2026-11-30T23:40:05.986660+00:00",
+     "mode": "live",
+     "reason": "manual live run, approved max_rows",
+     "trigger": "manual",
+     "candidates_total": 0,
+     "deleted_total": 0,
+     "archived_total": 0,
+     "rollup_rows": 0,
+     "limit_rows": 1
+    }
+   }
+  }
+ ]
+}

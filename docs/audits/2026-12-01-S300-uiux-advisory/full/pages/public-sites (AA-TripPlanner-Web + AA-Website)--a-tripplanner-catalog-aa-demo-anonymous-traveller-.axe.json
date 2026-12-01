@@ -1,0 +1,669 @@
+{
+ "axe_core": "4.13.0",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+  "best-practice"
+ ],
+ "host": "https://tripplanner.lumiguides.it.com",
+ "build": "a948176 (0.19.0, /api/health)",
+ "taken": "2026-12-01",
+ "captures": [
+  {
+   "unit": "a1-home",
+   "mode": "1440-light",
+   "path": "/",
+   "status": 200,
+   "chain": [
+    "200 /"
+   ],
+   "vitals": {
+    "lcp": 1136,
+    "cls": 0,
+    "ttfb": 560,
+    "fcp": 684,
+    "transferKB": 314,
+    "requests": 30
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 5,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "Plan your Asia adventure, tailor-made with an advisor"
+   ],
+   "title": "Adventure Asia \u2014 Plan a tailor-made trip in Asia"
+  },
+  {
+   "unit": "a1-home",
+   "mode": "390-light",
+   "path": "/",
+   "status": 200,
+   "chain": [
+    "200 /"
+   ],
+   "vitals": {
+    "lcp": 476,
+    "cls": 0,
+    "ttfb": 241,
+    "fcp": 340,
+    "transferKB": 321,
+    "requests": 28
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 2,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "Plan your Asia adventure, tailor-made with an advisor"
+   ],
+   "title": "Adventure Asia \u2014 Plan a tailor-made trip in Asia"
+  },
+  {
+   "unit": "a2-destinations",
+   "mode": "1440-light",
+   "path": "/destinations",
+   "status": 200,
+   "chain": [
+    "200 /destinations"
+   ],
+   "vitals": {
+    "lcp": 308,
+    "cls": 0,
+    "ttfb": 233,
+    "fcp": 308,
+    "transferKB": 660,
+    "requests": 26
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 4,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "Destinations"
+   ],
+   "title": "Destinations \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a2-destinations",
+   "mode": "390-light",
+   "path": "/destinations",
+   "status": 200,
+   "chain": [
+    "200 /destinations"
+   ],
+   "vitals": {
+    "lcp": 308,
+    "cls": 0,
+    "ttfb": 233,
+    "fcp": 308,
+    "transferKB": 658,
+    "requests": 24
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 1,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "Destinations"
+   ],
+   "title": "Destinations \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a3-vietnam",
+   "mode": "1440-light",
+   "path": "/destinations/vietnam",
+   "status": 200,
+   "chain": [
+    "200 /destinations/vietnam"
+   ],
+   "vitals": {
+    "lcp": 316,
+    "cls": 0,
+    "ttfb": 244,
+    "fcp": 316,
+    "transferKB": 260,
+    "requests": 23
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 7,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "VIETNAM"
+   ],
+   "title": "Vietnam tours and trip ideas \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a3-vietnam",
+   "mode": "390-light",
+   "path": "/destinations/vietnam",
+   "status": 200,
+   "chain": [
+    "200 /destinations/vietnam"
+   ],
+   "vitals": {
+    "lcp": 288,
+    "cls": 0,
+    "ttfb": 223,
+    "fcp": 288,
+    "transferKB": 257,
+    "requests": 19
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 3,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "VIETNAM"
+   ],
+   "title": "Vietnam tours and trip ideas \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a4-bhutan",
+   "mode": "1440-light",
+   "path": "/destinations/bhutan",
+   "status": 200,
+   "chain": [
+    "200 /destinations/bhutan"
+   ],
+   "vitals": {
+    "lcp": 328,
+    "cls": 0,
+    "ttfb": 221,
+    "fcp": 328,
+    "transferKB": 604,
+    "requests": 25
+   },
+   "violations": [
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      "#around"
+     ],
+     "summary": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+    }
+   ],
+   "violations_after_full_scroll": [
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      "#around"
+     ],
+     "summary": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+    }
+   ],
+   "small_targets_lt24": 7,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "BHUTAN"
+   ],
+   "title": "Bhutan tours and trip ideas \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a4-bhutan",
+   "mode": "390-light",
+   "path": "/destinations/bhutan",
+   "status": 200,
+   "chain": [
+    "200 /destinations/bhutan"
+   ],
+   "vitals": {
+    "lcp": 308,
+    "cls": 0,
+    "ttfb": 228,
+    "fcp": 308,
+    "transferKB": 364,
+    "requests": 19
+   },
+   "violations": [
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      "#around"
+     ],
+     "summary": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+    }
+   ],
+   "violations_after_full_scroll": [
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      "#around"
+     ],
+     "summary": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+    }
+   ],
+   "small_targets_lt24": 4,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "BHUTAN"
+   ],
+   "title": "Bhutan tours and trip ideas \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a5-short-tour",
+   "mode": "1440-light",
+   "path": "/tours/agra-and-jaipur-tour-from-delhi-2-days-india-a4966d23",
+   "status": 200,
+   "chain": [
+    "200 /tours/agra-and-jaipur-tour-from-delhi-2-days-india-a4966d23"
+   ],
+   "vitals": {
+    "lcp": 676,
+    "cls": 0,
+    "ttfb": 602,
+    "fcp": 676,
+    "transferKB": 255,
+    "requests": 23
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 8,
+   "text_lt12px": 9,
+   "overflow_x": false,
+   "h1": [
+    "Agra and Jaipur Tour from Delhi \u2014 2 Days"
+   ],
+   "title": "Agra and Jaipur Tour from Delhi \u2014 2 Days \u2014 India \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a5-short-tour",
+   "mode": "390-light",
+   "path": "/tours/agra-and-jaipur-tour-from-delhi-2-days-india-a4966d23",
+   "status": 200,
+   "chain": [
+    "200 /tours/agra-and-jaipur-tour-from-delhi-2-days-india-a4966d23"
+   ],
+   "vitals": {
+    "lcp": 356,
+    "cls": 0,
+    "ttfb": 283,
+    "fcp": 356,
+    "transferKB": 252,
+    "requests": 19
+   },
+   "violations": [
+    {
+     "id": "region",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      ".fixed"
+     ],
+     "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+   ],
+   "violations_after_full_scroll": [
+    {
+     "id": "region",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      ".fixed"
+     ],
+     "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+   ],
+   "small_targets_lt24": 4,
+   "text_lt12px": 9,
+   "overflow_x": false,
+   "h1": [
+    "Agra and Jaipur Tour from Delhi \u2014 2 Days"
+   ],
+   "title": "Agra and Jaipur Tour from Delhi \u2014 2 Days \u2014 India \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a6-long-tour",
+   "mode": "1440-light",
+   "path": "/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status": 200,
+   "chain": [
+    "200 /tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "vitals": {
+    "lcp": 364,
+    "cls": 0,
+    "ttfb": 295,
+    "fcp": 364,
+    "transferKB": 633,
+    "requests": 24
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 8,
+   "text_lt12px": 9,
+   "overflow_x": false,
+   "h1": [
+    "China Adventure: Beijing to Hong Kong \u2014 20 Days"
+   ],
+   "title": "China Adventure: Beijing to Hong Kong \u2014 20 Days \u2014 China \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a6-long-tour",
+   "mode": "390-light",
+   "path": "/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status": 200,
+   "chain": [
+    "200 /tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "vitals": {
+    "lcp": 1272,
+    "cls": 0,
+    "ttfb": 226,
+    "fcp": 304,
+    "transferKB": 466,
+    "requests": 20
+   },
+   "violations": [
+    {
+     "id": "region",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      ".fixed"
+     ],
+     "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+   ],
+   "violations_after_full_scroll": [
+    {
+     "id": "region",
+     "impact": "moderate",
+     "n": 1,
+     "targets": [
+      ".fixed"
+     ],
+     "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+   ],
+   "small_targets_lt24": 4,
+   "text_lt12px": 9,
+   "overflow_x": false,
+   "h1": [
+    "China Adventure: Beijing to Hong Kong \u2014 20 Days"
+   ],
+   "title": "China Adventure: Beijing to Hong Kong \u2014 20 Days \u2014 China \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a6-long-tour",
+   "mode": "1440-dark",
+   "path": "/tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28",
+   "status": 200,
+   "chain": [
+    "200 /tours/china-adventure-beijing-to-hong-kong-20-days-china-35784e28"
+   ],
+   "vitals": {
+    "lcp": 324,
+    "cls": 0,
+    "ttfb": 222,
+    "fcp": 324,
+    "transferKB": 633,
+    "requests": 24
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 8,
+   "text_lt12px": 9,
+   "overflow_x": false,
+   "h1": [
+    "China Adventure: Beijing to Hong Kong \u2014 20 Days"
+   ],
+   "title": "China Adventure: Beijing to Hong Kong \u2014 20 Days \u2014 China \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a7-gone",
+   "mode": "1440-light",
+   "path": "/tours/synthetic-\u2026-07d2d49d",
+   "status": 410,
+   "chain": [
+    "410 /tours/synthetic-s300-taiwan-old-towns-and-mountain-lakes-live-check-not-real-t-07d2d49d"
+   ],
+   "vitals": {
+    "lcp": 300,
+    "cls": 0,
+    "ttfb": 273,
+    "fcp": 300,
+    "transferKB": 1,
+    "requests": 1
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 2,
+   "text_lt12px": 0,
+   "overflow_x": false,
+   "h1": [
+    "This tour is no longer offered"
+   ],
+   "title": "Tour no longer offered \u2014 Adventure Asia"
+  },
+  {
+   "unit": "a7-gone",
+   "mode": "390-light",
+   "path": "/tours/synthetic-\u2026-07d2d49d",
+   "status": 410,
+   "chain": [
+    "410 /tours/synthetic-s300-taiwan-old-towns-and-mountain-lakes-live-check-not-real-t-07d2d49d"
+   ],
+   "vitals": {
+    "lcp": 284,
+    "cls": 0,
+    "ttfb": 256,
+    "fcp": 284,
+    "transferKB": 1,
+    "requests": 1
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 2,
+   "text_lt12px": 0,
+   "overflow_x": false,
+   "h1": [
+    "This tour is no longer offered"
+   ],
+   "title": "Tour no longer offered \u2014 Adventure Asia"
+  },
+  {
+   "unit": "a7-gone",
+   "mode": "1440-dark",
+   "path": "/tours/synthetic-\u2026-07d2d49d",
+   "status": 410,
+   "chain": [
+    "410 /tours/synthetic-s300-taiwan-old-towns-and-mountain-lakes-live-check-not-real-t-07d2d49d"
+   ],
+   "vitals": {
+    "lcp": 236,
+    "cls": 0,
+    "ttfb": 213,
+    "fcp": 236,
+    "transferKB": 1,
+    "requests": 1
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 2,
+   "text_lt12px": 0,
+   "overflow_x": false,
+   "h1": [
+    "This tour is no longer offered"
+   ],
+   "title": "Tour no longer offered \u2014 Adventure Asia"
+  },
+  {
+   "unit": "a7-moved",
+   "mode": "1440-light",
+   "path": "/tours/agra-by-car-from-delhi-same-day-india-ea434fb6",
+   "status": 200,
+   "chain": [
+    "308 /tours/agra-by-car-from-delhi-same-day-india-ea434fb6",
+    "200 /tours/same-day-agra-tour-by-car-from-delhi-india-ea434fb6"
+   ],
+   "vitals": {
+    "lcp": 720,
+    "cls": 0,
+    "ttfb": 610,
+    "fcp": 720,
+    "transferKB": 257,
+    "requests": 23
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 7,
+   "text_lt12px": 9,
+   "overflow_x": false,
+   "h1": [
+    "Same Day Agra Tour by Car from Delhi"
+   ],
+   "title": "Same Day Agra Tour by Car from Delhi \u2014 India \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a8-404",
+   "mode": "1440-light",
+   "path": "/no-such-page",
+   "status": 404,
+   "chain": [
+    "404 /no-such-page"
+   ],
+   "vitals": {
+    "lcp": 464,
+    "cls": 0,
+    "ttfb": 306,
+    "fcp": 464,
+    "transferKB": 239,
+    "requests": 21
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 3,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "We couldn't find that page"
+   ],
+   "title": "Trip planner \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a8-404",
+   "mode": "390-light",
+   "path": "/no-such-page",
+   "status": 404,
+   "chain": [
+    "404 /no-such-page"
+   ],
+   "vitals": {
+    "lcp": 384,
+    "cls": 0,
+    "ttfb": 230,
+    "fcp": 384,
+    "transferKB": 237,
+    "requests": 19
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 0,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "We couldn't find that page"
+   ],
+   "title": "Trip planner \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a8-404",
+   "mode": "1440-dark",
+   "path": "/no-such-page",
+   "status": 404,
+   "chain": [
+    "404 /no-such-page"
+   ],
+   "vitals": {
+    "lcp": 380,
+    "cls": 0,
+    "ttfb": 223,
+    "fcp": 380,
+    "transferKB": 239,
+    "requests": 21
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 3,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "We couldn't find that page"
+   ],
+   "title": "Trip planner \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a8-404-dest",
+   "mode": "1440-light",
+   "path": "/destinations/atlantis",
+   "status": 404,
+   "chain": [
+    "404 /destinations/atlantis"
+   ],
+   "vitals": {
+    "lcp": 500,
+    "cls": 0,
+    "ttfb": 339,
+    "fcp": 500,
+    "transferKB": 245,
+    "requests": 22
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 3,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "We couldn't find that page"
+   ],
+   "title": "Destination \u00b7 Adventure Asia"
+  },
+  {
+   "unit": "a8-404-tour",
+   "mode": "1440-light",
+   "path": "/tours/no-such-tour-1-day-india-12345678",
+   "status": 404,
+   "chain": [
+    "404 /tours/no-such-tour-1-day-india-12345678"
+   ],
+   "vitals": {
+    "lcp": 512,
+    "cls": 0,
+    "ttfb": 322,
+    "fcp": 512,
+    "transferKB": 245,
+    "requests": 22
+   },
+   "violations": [],
+   "violations_after_full_scroll": [],
+   "small_targets_lt24": 3,
+   "text_lt12px": 2,
+   "overflow_x": false,
+   "h1": [
+    "We couldn't find that page"
+   ],
+   "title": "Tour \u00b7 Adventure Asia"
+  }
+ ]
+}

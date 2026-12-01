@@ -1,0 +1,2524 @@
+{
+ "meta": {
+  "generated": "2026-12-01",
+  "host": "https://portal.lumiguides.it.com",
+  "axe": "axe-core (CIS frontend node_modules), tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa,best-practice",
+  "note": "Compact: no page text; e-mail addresses masked. captures 13:06-13:09 on build a42e67ce; post-* and *-sim captures 13:24-13:26 on build 55eff7f8 (deployed 13:19, aa-crm-dev-web:213). viewer-sim = /api/tenant/me answered with content_studio_role=viewer in the browser only; *-error-sim = the named GET answered 500/502/503 in the browser only. Every non-GET request was aborted in the browser; none reached Dev.",
+  "identities": {
+   "studio-rehearsal": {
+    "status": 200,
+    "content_studio_role": "owner",
+    "plan": "growth"
+   },
+   "studio": {
+    "status": 200,
+    "content_studio_role": "owner",
+    "plan": "growth"
+   },
+   "studio-audit": {
+    "status": 200,
+    "content_studio_role": "editor",
+    "plan": "growth"
+   }
+  },
+  "blockedWrites_studio-rehearsal": [],
+  "blockedWrites_studio": [],
+  "blockedWrites_studio-audit": []
+ },
+ "captures": {
+  "owner-account-redirect@1440-light": {
+   "route": "/portal/account",
+   "url": "/portal/account/settings",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Account settings"
+   ],
+   "headings": [
+    "H1:Account settings"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 1590,
+   "tNetworkIdleMs": 9000,
+   "fontSizes": [
+    "11:6",
+    "13:6",
+    "11.5:6",
+    "12:2",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 12,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:View billing →:81x18",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-settings@1440-light": {
+   "route": "/portal/account/settings",
+   "url": "/portal/account/settings",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Account settings"
+   ],
+   "headings": [
+    "H1:Account settings"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 433,
+   "tNetworkIdleMs": 3119,
+   "fontSizes": [
+    "11:6",
+    "13:6",
+    "11.5:6",
+    "12:2",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 12,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:View billing →:81x18",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-members@1440-light": {
+   "route": "/portal/account/members",
+   "url": "/portal/account/members",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Members"
+   ],
+   "headings": [
+    "H1:Members"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 814,
+   "tNetworkIdleMs": 3810,
+   "fontSizes": [
+    "12:9",
+    "11:7",
+    "13:3",
+    "12.5:2",
+    "24:1"
+   ],
+   "textUnder12px": 7,
+   "uppercaseTextNodes": 7,
+   "tables": 1,
+   "rows": 1,
+   "inputs": 1,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-billing@1440-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 960,
+   "tDomContentLoadedMs": 817,
+   "tNetworkIdleMs": 5116,
+   "fontSizes": [
+    "13:16",
+    "11:14",
+    "11.5:11",
+    "14:7",
+    "10.5:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "18:2",
+    "15:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 30,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-activity@1440-light": {
+   "route": "/portal/account/activity",
+   "url": "/portal/account/activity",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Activity Log"
+   ],
+   "headings": [
+    "H1:Activity Log"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 1164,
+   "tDomContentLoadedMs": 1283,
+   "tNetworkIdleMs": 8345,
+   "fontSizes": [
+    "12:34",
+    "11:30",
+    "12.5:29",
+    "13:26",
+    "11.5:26",
+    "24:1"
+   ],
+   "textUnder12px": 56,
+   "uppercaseTextNodes": 29,
+   "tables": 1,
+   "rows": 25,
+   "inputs": 4,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-add-ons@1440-light": {
+   "route": "/portal/account/add-ons",
+   "url": "/portal/account/add-ons",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Add-ons"
+   ],
+   "headings": [
+    "H1:Add-ons",
+    "H2:CRM",
+    "H2:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 975,
+   "tNetworkIdleMs": 7355,
+   "fontSizes": [
+    "13:10",
+    "12.5:6",
+    "11:2",
+    "14:2",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "targetsUnder24px": 3,
+   "targetsUnder24pxSample": [
+    "A:Open CRM:90x20",
+    "A:Manage the Trip planner:1090x20",
+    "A:Open the planner:139x20"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-integrations@1440-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:WordPress Connection",
+    "H2:FACEBOOK PAGE",
+    "H2:Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 221,
+   "tDomContentLoadedMs": 884,
+   "tNetworkIdleMs": 3571,
+   "fontSizes": [
+    "11:8",
+    "13:7",
+    "14:4",
+    "12.5:4",
+    "12:3",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 8,
+   "uppercaseTextNodes": 5,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 4,
+   "targetsUnder24pxSample": [
+    "BUTTON:Disconnect WordPress:155x20",
+    "BUTTON:Change credentials:130x18",
+    "BUTTON:Disconnect Facebook:149x20",
+    "BUTTON:Change Page or token:145x18"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-trip-planner@1440-light": {
+   "route": "/portal/account/trip-planner",
+   "url": "/portal/account/trip-planner",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Trip planner"
+   ],
+   "headings": [
+    "H1:Trip planner",
+    "H2:Planner address",
+    "H2:This month",
+    "H2:Where leads go",
+    "H2:Look and language",
+    "H2:Webhook signing key",
+    "H2:Leads"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 1080,
+   "tDomContentLoadedMs": 1160,
+   "tNetworkIdleMs": 5094,
+   "fontSizes": [
+    "13:30",
+    "11:17",
+    "12:11",
+    "15:6",
+    "14:5",
+    "28:3",
+    "12.5:3",
+    "24:1"
+   ],
+   "textUnder12px": 17,
+   "uppercaseTextNodes": 12,
+   "tables": 1,
+   "rows": 5,
+   "inputs": 7,
+   "targetsUnder24px": 5,
+   "targetsUnder24pxSample": [
+    "A:Add-ons:56x18",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+   ]
+  },
+  "owner-activity-filter-empty@1440-light": {
+   "route": "/portal/account/activity",
+   "url": "/portal/account/activity",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Activity Log"
+   ],
+   "headings": [
+    "H1:Activity Log"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 887,
+   "tNetworkIdleMs": 6236,
+   "fontSizes": [
+    "12.5:4",
+    "12:3",
+    "11:2",
+    "13:2",
+    "15:1",
+    "24:1",
+    "11.5:1"
+   ],
+   "textUnder12px": 3,
+   "uppercaseTextNodes": 0,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-integrations-disconnect@1440-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:WordPress Connection",
+    "H2:Disconnect WordPress?",
+    "H2:FACEBOOK PAGE",
+    "H2:Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 221,
+   "tDomContentLoadedMs": 440,
+   "tNetworkIdleMs": 4028,
+   "fontSizes": [
+    "13:11",
+    "11:8",
+    "14:4",
+    "12.5:4",
+    "12:3",
+    "15:2",
+    "17:1",
+    "24:1"
+   ],
+   "textUnder12px": 8,
+   "uppercaseTextNodes": 5,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 4,
+   "targetsUnder24pxSample": [
+    "BUTTON:Disconnect WordPress:155x20",
+    "BUTTON:Change credentials:130x18",
+    "BUTTON:Disconnect Facebook:149x20",
+    "BUTTON:Change Page or token:145x18"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-billing-change-plan@1440-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 960,
+   "tDomContentLoadedMs": 837,
+   "tNetworkIdleMs": 3201,
+   "fontSizes": [
+    "13:19",
+    "11:15",
+    "11.5:12",
+    "14:8",
+    "10.5:6",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "18:2",
+    "15:1",
+    "17:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 33,
+   "uppercaseTextNodes": 13,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "BUTTON:Close:18x18",
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "tab@owner-integrations": [
+   "A:Adventure Asia\nPARTNER PORTAL:outline=solid/2px/false",
+   "A:Dashboard:outline=solid/2px/false",
+   "BUTTON:TOURS:outline=solid/2px/false",
+   "BUTTON:BRAND:outline=solid/2px/false",
+   "BUTTON:CREATE:outline=solid/2px/false",
+   "BUTTON:CONTENT:outline=solid/2px/false",
+   "BUTTON:ACCOUNT:outline=solid/2px/false",
+   "A:Billing:outline=solid/2px/false",
+   "A:Activity:outline=solid/2px/false",
+   "A:Account settings:outline=solid/2px/false",
+   "A:Members:outline=solid/2px/false",
+   "A:Add-ons:outline=solid/2px/false",
+   "A:Integrations:outline=solid/2px/false",
+   "BUTTON:APPS:outline=solid/2px/false",
+   "BUTTON:Collapse:outline=solid/2px/false",
+   "BUTTON:Search tours, content, pages…\n:outline=solid/2px/false",
+   "BUTTON:Theme: System. Switch to Light:outline=solid/2px/false",
+   "BUTTON:Notifications, 7 new:outline=solid/2px/false",
+   "BUTTON:EP\nE2E Pilot Rehearsal Travel:outline=solid/2px/false",
+   "BUTTON:Test connection:outline=solid/2px/false",
+   "BUTTON:Disconnect WordPress:outline=solid/2px/false",
+   "BUTTON:Change credentials:outline=solid/2px/false",
+   "BUTTON:Test connection:outline=solid/2px/false",
+   "BUTTON:Disconnect Facebook:outline=solid/2px/false",
+   "BUTTON:Change Page or token:outline=solid/2px/false"
+  ],
+  "viewer-settings@1440-light": {
+   "route": "/portal/account/settings",
+   "url": "/portal/account/settings",
+   "who": "viewer",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Account settings"
+   ],
+   "headings": [
+    "H1:Account settings"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 1145,
+   "tNetworkIdleMs": 5145,
+   "fontSizes": [
+    "11:6",
+    "13:6",
+    "11.5:6",
+    "12:2",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 12,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:View billing →:81x18",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-members@1440-light": {
+   "route": "/portal/account/members",
+   "url": "/portal/account/members",
+   "who": "viewer",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Members"
+   ],
+   "headings": [
+    "H1:Members"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 1103,
+   "tNetworkIdleMs": 6936,
+   "fontSizes": [
+    "12:19",
+    "11:17",
+    "13:8",
+    "12.5:2",
+    "24:1"
+   ],
+   "textUnder12px": 17,
+   "uppercaseTextNodes": 17,
+   "tables": 1,
+   "rows": 6,
+   "inputs": 1,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-add-ons@1440-light": {
+   "route": "/portal/account/add-ons",
+   "url": "/portal/account/add-ons",
+   "who": "viewer",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Add-ons"
+   ],
+   "headings": [
+    "H1:Add-ons",
+    "H2:CRM",
+    "H2:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 27,
+   "tDomContentLoadedMs": 718,
+   "tNetworkIdleMs": 4546,
+   "fontSizes": [
+    "13:9",
+    "12.5:8",
+    "11:2",
+    "14:2",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:Manage the Trip planner:1090x20",
+    "A:Open the planner:139x20"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-integrations@1440-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "viewer",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:WordPress Connection",
+    "H2:FACEBOOK PAGE",
+    "H2:Connect Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 277,
+   "tDomContentLoadedMs": 564,
+   "tNetworkIdleMs": 5245,
+   "fontSizes": [
+    "13:14",
+    "11:8",
+    "11.5:3",
+    "15:2",
+    "12.5:2",
+    "12:1",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 11,
+   "uppercaseTextNodes": 8,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 2,
+   "targetsUnder24px": 3,
+   "targetsUnder24pxSample": [
+    "BUTTON:Disconnect WordPress:155x20",
+    "BUTTON:Change credentials:130x18",
+    "A:Step-by-step guide:157x21"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [
+    "pages_show_list",
+    "pages_read_engagement",
+    "pages_manage_posts"
+   ],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-trip-planner@1440-light": {
+   "route": "/portal/account/trip-planner",
+   "url": "/portal/account/trip-planner",
+   "who": "viewer",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Trip planner"
+   ],
+   "headings": [
+    "H1:Trip planner",
+    "H2:Planner address",
+    "H2:This month",
+    "H2:Where leads go",
+    "H2:Look and language",
+    "H2:Webhook signing key",
+    "H2:Leads"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 913,
+   "tDomContentLoadedMs": 1829,
+   "tNetworkIdleMs": 5009,
+   "fontSizes": [
+    "13:15",
+    "15:7",
+    "11:6",
+    "12:5",
+    "14:5",
+    "28:3",
+    "12.5:3",
+    "24:1"
+   ],
+   "textUnder12px": 6,
+   "uppercaseTextNodes": 1,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 6,
+   "targetsUnder24px": 5,
+   "targetsUnder24pxSample": [
+    "A:Add-ons:56x18",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "editor-members@1440-light": {
+   "route": "/portal/account/members",
+   "url": "/portal/account/members",
+   "who": "editor",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Members"
+   ],
+   "headings": [
+    "H1:Members"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 1006,
+   "tNetworkIdleMs": 4367,
+   "fontSizes": [
+    "12:13",
+    "11:11",
+    "13:6",
+    "12.5:2",
+    "24:1"
+   ],
+   "textUnder12px": 11,
+   "uppercaseTextNodes": 11,
+   "tables": 1,
+   "rows": 3,
+   "inputs": 1,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "editor-billing@1440-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "editor",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 960,
+   "tDomContentLoadedMs": 1024,
+   "tNetworkIdleMs": 6685,
+   "fontSizes": [
+    "13:16",
+    "11:14",
+    "11.5:11",
+    "14:7",
+    "10.5:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "18:2",
+    "15:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 30,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "editor-add-ons@1440-light": {
+   "route": "/portal/account/add-ons",
+   "url": "/portal/account/add-ons",
+   "who": "editor",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Add-ons"
+   ],
+   "headings": [
+    "H1:Add-ons",
+    "H2:CRM",
+    "H2:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 871,
+   "tNetworkIdleMs": 6466,
+   "fontSizes": [
+    "13:9",
+    "12.5:7",
+    "11:2",
+    "14:2",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:Manage the Trip planner:1090x20",
+    "A:Open the planner:139x20"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "editor-integrations@1440-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "editor",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:Connect WordPress",
+    "H2:FACEBOOK PAGE",
+    "H2:Connect Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 468,
+   "tDomContentLoadedMs": 4288,
+   "tNetworkIdleMs": 10337,
+   "fontSizes": [
+    "13:16",
+    "11:10",
+    "11.5:3",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 13,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 5,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Step-by-step guide:157x21"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [
+    "pages_show_list",
+    "pages_read_engagement",
+    "pages_manage_posts"
+   ],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "editor-trip-planner@1440-light": {
+   "route": "/portal/account/trip-planner",
+   "url": "/portal/account/trip-planner",
+   "who": "editor",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Trip planner"
+   ],
+   "headings": [
+    "H1:Trip planner",
+    "H2:Planner address",
+    "H2:This month",
+    "H2:Where leads go",
+    "H2:Look and language",
+    "H2:Webhook signing key",
+    "H2:Leads"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 823,
+   "tDomContentLoadedMs": 495,
+   "tNetworkIdleMs": 3241,
+   "fontSizes": [
+    "13:15",
+    "15:7",
+    "12:5",
+    "14:5",
+    "12.5:4",
+    "28:3",
+    "11:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 1,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 6,
+   "targetsUnder24px": 5,
+   "targetsUnder24pxSample": [
+    "A:Add-ons:56x18",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-settings@390-light": {
+   "route": "/portal/account/settings",
+   "url": "/portal/account/settings",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Account settings"
+   ],
+   "headings": [
+    "H1:Account settings"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 193,
+   "tDomContentLoadedMs": 1115,
+   "tNetworkIdleMs": 4837,
+   "fontSizes": [
+    "11:6",
+    "13:6",
+    "11.5:6",
+    "12:2",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 12,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:View billing →:81x18",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-members@390-light": {
+   "route": "/portal/account/members",
+   "url": "/portal/account/members",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Members"
+   ],
+   "headings": [
+    "H1:Members"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 1373,
+   "tNetworkIdleMs": 9116,
+   "fontSizes": [
+    "12:9",
+    "11:6",
+    "13:2",
+    "12.5:2",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 6,
+   "uppercaseTextNodes": 6,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-billing@390-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 1771,
+   "tDomContentLoadedMs": 735,
+   "tNetworkIdleMs": 3837,
+   "fontSizes": [
+    "13:16",
+    "11:14",
+    "11.5:11",
+    "14:7",
+    "10.5:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "18:2",
+    "15:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 30,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-activity@390-light": {
+   "route": "/portal/account/activity",
+   "url": "/portal/account/activity",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Activity Log"
+   ],
+   "headings": [
+    "H1:Activity Log"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 3734,
+   "tDomContentLoadedMs": 679,
+   "tNetworkIdleMs": 6006,
+   "fontSizes": [
+    "11:101",
+    "12:34",
+    "12.5:29",
+    "13:26",
+    "11.5:26",
+    "24:1"
+   ],
+   "textUnder12px": 127,
+   "uppercaseTextNodes": 100,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 4,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-add-ons@390-light": {
+   "route": "/portal/account/add-ons",
+   "url": "/portal/account/add-ons",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Add-ons"
+   ],
+   "headings": [
+    "H1:Add-ons",
+    "H2:CRM",
+    "H2:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 397,
+   "tDomContentLoadedMs": 1649,
+   "tNetworkIdleMs": 6237,
+   "fontSizes": [
+    "13:10",
+    "12.5:6",
+    "11:2",
+    "14:2",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "targetsUnder24px": 3,
+   "targetsUnder24pxSample": [
+    "A:Open CRM:90x20",
+    "A:Manage the Trip planner:316x20",
+    "A:Open the planner:139x20"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-integrations@390-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:WordPress Connection",
+    "H2:FACEBOOK PAGE",
+    "H2:Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 399,
+   "tDomContentLoadedMs": 464,
+   "tNetworkIdleMs": 6048,
+   "fontSizes": [
+    "11:8",
+    "13:7",
+    "14:4",
+    "12.5:4",
+    "12:3",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 8,
+   "uppercaseTextNodes": 5,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 4,
+   "targetsUnder24pxSample": [
+    "BUTTON:Disconnect WordPress:155x20",
+    "BUTTON:Change credentials:130x18",
+    "BUTTON:Disconnect Facebook:149x20",
+    "BUTTON:Change Page or token:145x18"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-trip-planner@390-light": {
+   "route": "/portal/account/trip-planner",
+   "url": "/portal/account/trip-planner",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Trip planner"
+   ],
+   "headings": [
+    "H1:Trip planner",
+    "H2:Planner address",
+    "H2:This month",
+    "H2:Where leads go",
+    "H2:Look and language",
+    "H2:Webhook signing key",
+    "H2:Leads"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 2362,
+   "tDomContentLoadedMs": 889,
+   "tNetworkIdleMs": 5555,
+   "fontSizes": [
+    "11:36",
+    "13:25",
+    "12:11",
+    "14:10",
+    "15:6",
+    "28:3",
+    "12.5:3",
+    "24:1"
+   ],
+   "textUnder12px": 36,
+   "uppercaseTextNodes": 31,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 7,
+   "targetsUnder24px": 5,
+   "targetsUnder24pxSample": [
+    "A:Add-ons:56x18",
+    "A:Open:37x20",
+    "INPUT::16x16",
+    "INPUT::16x16",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-billing@1440-dark": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 960,
+   "tDomContentLoadedMs": 1042,
+   "tNetworkIdleMs": 3950,
+   "fontSizes": [
+    "13:16",
+    "11:14",
+    "11.5:11",
+    "14:7",
+    "10.5:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "18:2",
+    "15:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 30,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-integrations@1440-dark": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:WordPress Connection",
+    "H2:FACEBOOK PAGE",
+    "H2:Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 221,
+   "tDomContentLoadedMs": 547,
+   "tNetworkIdleMs": 4644,
+   "fontSizes": [
+    "11:8",
+    "13:7",
+    "14:4",
+    "12.5:4",
+    "12:3",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 8,
+   "uppercaseTextNodes": 5,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 4,
+   "targetsUnder24pxSample": [
+    "BUTTON:Disconnect WordPress:155x20",
+    "BUTTON:Change credentials:130x18",
+    "BUTTON:Disconnect Facebook:149x20",
+    "BUTTON:Change Page or token:145x18"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "editor-integrations-connect403@1440-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "editor",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:Connect WordPress",
+    "H2:FACEBOOK PAGE",
+    "H2:Connect Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 521,
+   "tDomContentLoadedMs": 1138,
+   "tNetworkIdleMs": 4575,
+   "fontSizes": [
+    "13:16",
+    "11:10",
+    "11.5:3",
+    "15:2",
+    "24:1",
+    "12.5:1"
+   ],
+   "textUnder12px": 13,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 5,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Step-by-step guide:157x21"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [
+    "studio_role_forbidden",
+    "pages_show_list",
+    "pages_read_engagement",
+    "pages_manage_posts"
+   ],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [
+    "403 POST /api/tenant/v1/integrations/wordpress"
+   ],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "aria@editor-integrations": [
+   "  - textbox \"e.g. https://yourblog.com\"",
+   "  - textbox \"e.g. your WordPress username\"",
+   "  - textbox \"xxxx xxxx xxxx xxxx xxxx xxxx\"",
+   "  - button \"Test & Connect\"",
+   "  - textbox \"e.g. 104123456789012\"",
+   "  - textbox \"e.g. EAAB…\"",
+   "  - button \"Test & Connect\""
+  ],
+  "labelclick@editor-integrations": "BODY:",
+  "post-owner-billing@1440-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 912,
+   "tDomContentLoadedMs": 756,
+   "tNetworkIdleMs": 3821,
+   "fontSizes": [
+    "13:16",
+    "11:13",
+    "11.5:10",
+    "14:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "10.5:2",
+    "15:1",
+    "18:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 25,
+   "uppercaseTextNodes": 9,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "post-owner-billing@390-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 1533,
+   "tDomContentLoadedMs": 681,
+   "tNetworkIdleMs": 4755,
+   "fontSizes": [
+    "13:16",
+    "11:13",
+    "11.5:10",
+    "14:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "10.5:2",
+    "15:1",
+    "18:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 25,
+   "uppercaseTextNodes": 9,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "post-owner-billing@1440-dark": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 912,
+   "tDomContentLoadedMs": 938,
+   "tNetworkIdleMs": 3392,
+   "fontSizes": [
+    "13:16",
+    "11:13",
+    "11.5:10",
+    "14:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "10.5:2",
+    "15:1",
+    "18:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 25,
+   "uppercaseTextNodes": 9,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "viewer-sim-settings@1440-light": {
+   "route": "/portal/account/settings",
+   "url": "/portal/account/settings",
+   "who": "viewer-sim",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Account settings"
+   ],
+   "headings": [
+    "H1:Account settings"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 15,
+   "tDomContentLoadedMs": 655,
+   "tNetworkIdleMs": 3447,
+   "fontSizes": [
+    "13:6",
+    "11.5:6",
+    "11:5",
+    "12:3",
+    "14:1",
+    "24:1"
+   ],
+   "textUnder12px": 11,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 2,
+   "targetsUnder24pxSample": [
+    "A:View billing →:81x18",
+    "INPUT::16x16"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-sim-integrations@1440-light": {
+   "route": "/portal/account/integrations",
+   "url": "/portal/account/integrations",
+   "who": "viewer-sim",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Integrations"
+   ],
+   "headings": [
+    "H1:Integrations",
+    "H2:WORDPRESS",
+    "H2:Connect WordPress",
+    "H2:FACEBOOK PAGE",
+    "H2:Connect Facebook Page",
+    "H2:CALENDAR"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 468,
+   "tDomContentLoadedMs": 702,
+   "tNetworkIdleMs": 4617,
+   "fontSizes": [
+    "13:16",
+    "11:10",
+    "11.5:3",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 13,
+   "uppercaseTextNodes": 12,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 5,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Step-by-step guide:157x21"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [
+    "pages_show_list",
+    "pages_read_engagement",
+    "pages_manage_posts"
+   ],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-sim-trip-planner@1440-light": {
+   "route": "/portal/account/trip-planner",
+   "url": "/portal/account/trip-planner",
+   "who": "viewer-sim",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Trip planner"
+   ],
+   "headings": [
+    "H1:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 526,
+   "tNetworkIdleMs": 3018,
+   "fontSizes": [
+    "12:3",
+    "13:2",
+    "24:1"
+   ],
+   "textUnder12px": 0,
+   "uppercaseTextNodes": 0,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Add-ons:56x18"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-sim-billing@1440-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "viewer-sim",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 912,
+   "tDomContentLoadedMs": 743,
+   "tNetworkIdleMs": 6915,
+   "fontSizes": [
+    "13:16",
+    "11:13",
+    "11.5:10",
+    "14:5",
+    "20:3",
+    "12.5:3",
+    "12:2",
+    "10.5:2",
+    "15:1",
+    "18:1",
+    "24:1",
+    "28:1",
+    "32:1"
+   ],
+   "textUnder12px": 25,
+   "uppercaseTextNodes": 9,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "viewer-sim-add-ons-available@1440-light": {
+   "route": "/portal/account/add-ons",
+   "url": "/portal/account/add-ons",
+   "who": "viewer-sim",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Add-ons"
+   ],
+   "headings": [
+    "H1:Add-ons",
+    "H2:CRM",
+    "H2:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 475,
+   "tNetworkIdleMs": 3081,
+   "fontSizes": [
+    "13:4",
+    "12.5:3",
+    "11:2",
+    "15:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 2,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-add-ons-available-sim@1440-light": {
+   "route": "/portal/account/add-ons",
+   "url": "/portal/account/add-ons",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Add-ons"
+   ],
+   "headings": [
+    "H1:Add-ons",
+    "H2:CRM",
+    "H2:Trip planner"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 431,
+   "tNetworkIdleMs": 2812,
+   "fontSizes": [
+    "13:6",
+    "11:2",
+    "15:2",
+    "12.5:2",
+    "24:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 3,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 1,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "axeRun": true,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "sample": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span"
+     ],
+     "summary": "Fix any of the following: Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "sample": [
+      "button[aria-controls=\"_R_copknpflb_\"]"
+     ],
+     "summary": "Fix any of the following: Target has insufficient size (208px by 20.3px, should be at least 24px by 24px) Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20.2px instead of a"
+    }
+   ]
+  },
+  "owner-members-error-sim@1440-light": {
+   "route": "/portal/account/members",
+   "url": "/portal/account/members",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Members"
+   ],
+   "headings": [
+    "H1:Members"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 441,
+   "tNetworkIdleMs": 2856,
+   "fontSizes": [
+    "12:2",
+    "13:2",
+    "12.5:2",
+    "15:1",
+    "24:1"
+   ],
+   "textUnder12px": 0,
+   "uppercaseTextNodes": 0,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [
+    "500 GET /api/tenant/v1/account/members"
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-activity-error-sim@1440-light": {
+   "route": "/portal/account/activity",
+   "url": "/portal/account/activity",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Activity Log"
+   ],
+   "headings": [
+    "H1:Activity Log"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 0,
+   "tDomContentLoadedMs": 440,
+   "tNetworkIdleMs": 3256,
+   "fontSizes": [
+    "12:4",
+    "12.5:4",
+    "13:2",
+    "11:1",
+    "15:1",
+    "24:1",
+    "11.5:1"
+   ],
+   "textUnder12px": 2,
+   "uppercaseTextNodes": 0,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 3,
+   "targetsUnder24px": 0,
+   "targetsUnder24pxSample": [],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [],
+   "junk": [],
+   "failedResponses": [
+    "502 GET /api/tenant/v1/account/activity"
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  },
+  "owner-billing-quota-error-sim@1440-light": {
+   "route": "/portal/account/billing",
+   "url": "/portal/account/billing",
+   "who": "owner",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Billing"
+   ],
+   "headings": [
+    "H1:Billing"
+   ],
+   "docOverflowX": false,
+   "mainScrollPx": 824,
+   "tDomContentLoadedMs": 467,
+   "tNetworkIdleMs": 5946,
+   "fontSizes": [
+    "13:17",
+    "11:13",
+    "11.5:10",
+    "14:4",
+    "20:3",
+    "10.5:2",
+    "12.5:2",
+    "12:1",
+    "15:1",
+    "18:1",
+    "24:1",
+    "32:1"
+   ],
+   "textUnder12px": 25,
+   "uppercaseTextNodes": 8,
+   "tables": 0,
+   "rows": 0,
+   "inputs": 0,
+   "targetsUnder24px": 1,
+   "targetsUnder24pxSample": [
+    "A:Email Adventure Asia at info@a:306x17"
+   ],
+   "issueIdsInText": [],
+   "snakeCaseInText": [],
+   "currencies": [
+    "$"
+   ],
+   "junk": [],
+   "failedResponses": [
+    "503 GET /api/tenant/v1/quota"
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: net::ERR_FAILED"
+   ],
+   "axeRun": true,
+   "axe": []
+  }
+ }
+}

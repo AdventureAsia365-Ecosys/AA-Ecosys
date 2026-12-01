@@ -1,0 +1,460 @@
+{
+ "meta": {
+  "what": "axe-core 4.x (axe.min.js from AA-CIS-App frontend node_modules) run on each page of the tech-lead-ops journey walk, tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa",
+  "when": "2026-12-01 (UTC+7 morning)",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "identity": "Dev E2E CIS admin (read-only session)",
+  "note": "Account IDs never appear in node samples. Pages captured after their data loaded unless the key ends in -loading."
+ },
+ "pages": {
+  "alerts-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "jobs-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "jobs-failed-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "job-drawer-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 9,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "job-drawer-390": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ a[data-testid=\"job-drawer-open-trace\"]",
+     "Fix any of the following: |   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ .aa-bottom-nav > button[aria-current=\"page\"][aria-label=\"Jobs\"] > span:nth-child"
+    ]
+   }
+  ],
+  "spend-overview-1440-loading": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Element does not have an implicit (wrapped) <label> @ select"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "spend-bills-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "bill-drawer-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Element should have focusable content @ div[role=\"dialog\"] > div:nth-child(3)"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "spend-statement-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "spend-statement-390": [],
+  "ai-gateway-providers-1440-loading": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "nodes": 5,
+    "sample": [
+     "Fix all of the following: |   aria-label attribute cannot be used on a div with no valid role attribute. @ div[data-testid=\"ai-gateway-app-profiles\"] > div > div[aria-label=\"Loading\"]",
+     "Fix all of the following: |   aria-label attribute cannot be used on a div with no valid role attribute. @ section:nth-child(3) > div > div > div[aria-label=\"Loading\"]"
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "ai-gateway-budgets-1440-loading": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix all of the following: |   aria-label attribute cannot be used on a div with no valid role attribute. @ div > div > div:nth-child(1) > div[aria-label=\"Loading\"]",
+     "Fix all of the following: |   aria-label attribute cannot be used on a div with no valid role attribute. @ section:nth-child(4) > div > div > div[aria-label=\"Loading\"]"
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "ai-gateway-calls-1440": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix all of the following: |   aria-label attribute cannot be used on a div with no valid role attribute. @ div:nth-child(4) > div[aria-label=\"Loading\"]"
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "usage-explorer-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "ai-gateway-budgets-390": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 15,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1 @ div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(2) > div:nth-chi",
+     "Fix any of the following: |   Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1 @ div[data-testid=\"kit-datatable-row\"][data-kit-row=\"\"]:nth-child(3) > div:nth-chi"
+    ]
+   }
+  ],
+  "settings-1440-loading": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "settings-propose-dialog-first": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "settings-390": [],
+  "my-work-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 3,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_0_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]"
+    ]
+   }
+  ],
+  "overview-1440": [
+   {
+    "id": "aria-hidden-focus",
+    "impact": "serious",
+    "nodes": 5,
+    "sample": [
+     "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ div[data-testid=\"status-res-cpu\"] > div[aria-hidden=\"true\"]",
+     "Fix all of the following: |   Focusable content should have tabindex=\"-1\" or be removed from the DOM @ div[data-testid=\"status-res-connections\"] > div[aria-hidden=\"true\"]"
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 3,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_0_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]"
+    ]
+   }
+  ],
+  "settings-key-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "settings-propose-dialog": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ],
+  "alerts-firing-1440": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": [
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_0_\"] > span",
+     "Fix any of the following: |   Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1 @ button[aria-controls=\"_r_1_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": [
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_4_\"]",
+     "Fix any of the following: |   Target has insufficient size (208px by 22.3px, should be at least 24px by 24px) @ button[aria-controls=\"_r_7_\"]"
+    ]
+   }
+  ]
+ }
+}

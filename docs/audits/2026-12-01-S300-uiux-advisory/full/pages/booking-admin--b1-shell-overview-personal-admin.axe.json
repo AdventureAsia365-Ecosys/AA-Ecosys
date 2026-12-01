@@ -1,0 +1,618 @@
+{
+ "source": "S300 full audit booking-admin batch B1, https://booking.lumiguides.it.com, read-only E2E Booking admin (e2e-booking), axe-core 4.13.0 tags wcag2a/aa, wcag21a/aa, wcag22aa, best-practice; 01/12/2026",
+ "captures": {
+  "login-1440-light": {
+   "url": "/login",
+   "load_ms": 5733,
+   "title": "Sign in \u00b7 Booking",
+   "h1": [
+    "Sign in to Booking"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": []
+  },
+  "login-1440-light-expired": {
+   "url": "/login?reason=expired",
+   "load_ms": 2191,
+   "title": "Sign in \u00b7 Booking",
+   "h1": [
+    "Sign in to Booking"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null
+  },
+  "login-390-light": {
+   "url": "/login",
+   "load_ms": 3435,
+   "title": "Sign in \u00b7 Booking",
+   "h1": [
+    "Sign in to Booking"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": []
+  },
+  "dashboard-1440-light": {
+   "url": "/",
+   "load_ms": 7332,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Dashboard"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 2070
+  },
+  "notifications-1440-light": {
+   "url": "/notifications",
+   "load_ms": 3167,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Notifications"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    }
+   ],
+   "full_css_height": 3005
+  },
+  "settings-general-1440-light": {
+   "url": "/settings",
+   "load_ms": 3061,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Settings"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "n": 5,
+     "help": "Elements must only use supported ARIA attributes",
+     "targets": [
+      ".sm\\:col-span-2:nth-child(1) > .gap-1\\.5.flex-col.flex > .min-h-11.justify-between.gap-2",
+      ".sm\\:col-span-2:nth-child(2) > .gap-1\\.5.flex-col.flex > .min-h-11.justify-between.gap-2",
+      ".sm\\:col-span-2:nth-child(3) > .gap-1\\.5.flex-col.flex > .min-h-11.justify-between.gap-2",
+      ".gap-4.grid > .gap-1\\.5.flex-col.flex:nth-child(1) > .min-h-11.justify-between.gap-2"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    }
+   ],
+   "full_css_height": 1058
+  },
+  "settings-security-1440-light": {
+   "url": "/settings?tab=security",
+   "load_ms": 2505,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Settings"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "n": 6,
+     "help": "Elements must only use supported ARIA attributes",
+     "targets": [
+      "section:nth-child(1) > .rounded-lg.p-5.sm\\:p-6 > .gap-4.grid > .gap-1\\.5.flex-col.flex:nth-child(1) > .min-h-11.justify-between.gap-2",
+      "section:nth-child(1) > .rounded-lg.p-5.sm\\:p-6 > .gap-4.grid > .gap-1\\.5.flex-col.flex:nth-child(2) > .min-h-11.justify-between.gap-2",
+      ".sm\\:grid-cols-2 > .gap-1\\.5.flex-col.flex:nth-child(1) > .min-h-11.justify-between.gap-2",
+      ".sm\\:grid-cols-2 > .gap-1\\.5.flex-col.flex:nth-child(2) > .min-h-11.justify-between.gap-2"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    }
+   ],
+   "full_css_height": 938
+  },
+  "settings-notifications-1440-light": {
+   "url": "/settings?tab=notifications",
+   "load_ms": 4688,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Settings"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    }
+   ],
+   "full_css_height": 900
+  },
+  "staff-1440-light": {
+   "url": "/staff",
+   "load_ms": 2474,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Staff"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_f39fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 1901
+  },
+  "staff-detail-1440-light": {
+   "url": "/staff/<id>",
+   "load_ms": 2919,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "<staff name>"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_f39fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 900
+  },
+  "staff-detail-cases-1440-light": {
+   "url": "/staff/<id>?tab=cases",
+   "load_ms": 2833,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "<staff name>"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null
+  },
+  "staff-detail-activity-1440-light": {
+   "url": "/staff/<id>?tab=activity",
+   "load_ms": 3151,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "<staff name>"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_f39fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 900
+  },
+  "staff-self-1440-light": {
+   "url": "/staff/<id>",
+   "load_ms": 5150,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "<staff name>"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null
+  },
+  "roles-1440-light": {
+   "url": "/roles",
+   "load_ms": 2944,
+   "title": "Roles \u00b7 Booking",
+   "h1": [
+    "Roles"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_f39fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 1016
+  },
+  "audit-log-1440-light": {
+   "url": "/audit-log",
+   "load_ms": 2950,
+   "title": "Audit log \u00b7 Booking",
+   "h1": [
+    "Audit log"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_f39fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 5121
+  },
+  "audit-log-changes-1440-light": {
+   "url": "/audit-log",
+   "load_ms": 3028,
+   "title": "Audit log \u00b7 Booking",
+   "h1": [
+    "Audit log"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 5213
+  },
+  "dashboard-390-light": {
+   "url": "/",
+   "load_ms": 5617,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Dashboard"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 3324
+  },
+  "notifications-390-light": {
+   "url": "/notifications",
+   "load_ms": 6049,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Notifications"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 5208
+  },
+  "settings-general-390-light": {
+   "url": "/settings",
+   "load_ms": 5127,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Settings"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 1489
+  },
+  "staff-390-light": {
+   "url": "/staff",
+   "load_ms": 3461,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Staff"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 5655
+  },
+  "audit-log-390-light": {
+   "url": "/audit-log",
+   "load_ms": 3983,
+   "title": "Audit log \u00b7 Booking",
+   "h1": [
+    "Audit log"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 6741
+  },
+  "roles-390-light": {
+   "url": "/roles",
+   "load_ms": 5149,
+   "title": "Roles \u00b7 Booking",
+   "h1": [
+    "Roles"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 1472
+  },
+  "staff-detail-390-light": {
+   "url": "/staff/<id>",
+   "load_ms": 4308,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "<staff name>"
+   ],
+   "overflow_x": false,
+   "console_errors": [],
+   "failed_requests": [],
+   "axe": null,
+   "full_css_height": 1488
+  },
+  "staff-1440-dark": {
+   "url": "/staff",
+   "load_ms": 9391,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Staff"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "targets": [
+      "button[aria-controls=\"_R_f39fdb_\"]"
+     ]
+    }
+   ],
+   "full_css_height": 1901
+  },
+  "settings-general-1440-dark": {
+   "url": "/settings",
+   "load_ms": 7270,
+   "title": "Booking \u00b7 Adventure Asia",
+   "h1": [
+    "Settings"
+   ],
+   "overflow_x": false,
+   "console_errors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "aria-allowed-attr",
+     "impact": "critical",
+     "n": 5,
+     "help": "Elements must only use supported ARIA attributes",
+     "targets": [
+      ".sm\\:col-span-2:nth-child(1) > .gap-1\\.5.flex-col.flex > .min-h-11.justify-between.gap-2",
+      ".sm\\:col-span-2:nth-child(2) > .gap-1\\.5.flex-col.flex > .min-h-11.justify-between.gap-2",
+      ".sm\\:col-span-2:nth-child(3) > .gap-1\\.5.flex-col.flex > .min-h-11.justify-between.gap-2",
+      ".gap-4.grid > .gap-1\\.5.flex-col.flex:nth-child(1) > .min-h-11.justify-between.gap-2"
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "targets": [
+      "button[aria-controls=\"_R_339fdb_\"] > span",
+      "button[aria-controls=\"_R_539fdb_\"] > span",
+      "button[aria-controls=\"_R_739fdb_\"] > span",
+      "button[aria-controls=\"_R_939fdb_\"] > span"
+     ]
+    }
+   ]
+  }
+ },
+ "meta": {
+  "staff_profiles": 20,
+  "roles_held": {
+   "admin": 10,
+   "sales": 1,
+   "finance": 2,
+   "contracting": 6,
+   "custom_product_ops_accounting": 1
+  },
+  "commercial_panel_live_text": "Commercial terms\nPick an agency\nOpen the Commercial panel from the Agencies tab of Agency tiers.\nGo to Agencies"
+ }
+}

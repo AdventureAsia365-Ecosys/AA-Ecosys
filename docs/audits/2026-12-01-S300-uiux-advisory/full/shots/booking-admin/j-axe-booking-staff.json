@@ -1,0 +1,368 @@
+{
+ "taken": "2026-12-01T02:25:11.525Z",
+ "host": "https://booking.lumiguides.it.com",
+ "viewport": "1440x900 light",
+ "tags": "wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa",
+ "pages": {
+  "/": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"]"
+    ]
+   }
+  ],
+  "/pricing/workbench": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "workbench components drawer": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "trip plan detail": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_d39fdb_\"]"
+    ]
+   }
+  ],
+  "/pricing/agency-tiers?tab=agencies": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "commercial": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "tariff": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "/cases": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_739fdb_\"]"
+    ]
+   }
+  ],
+  "case": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_739fdb_\"]"
+    ]
+   }
+  ],
+  "/proposals": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_739fdb_\"]"
+    ]
+   }
+  ],
+  "builder": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_739fdb_\"]"
+    ]
+   }
+  ],
+  "/suppliers": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "bank tab": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "bank form": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_b39fdb_\"]"
+    ]
+   }
+  ],
+  "audit": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_f39fdb_\"]"
+    ]
+   }
+  ],
+  "/finance": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_939fdb_\"]"
+    ]
+   }
+  ],
+  "/billing": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_939fdb_\"]"
+    ]
+   }
+  ],
+  "/agency-billing": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7,
+    "targets": [
+     "button[aria-controls=\"_R_339fdb_\"] > span",
+     "button[aria-controls=\"_R_539fdb_\"] > span",
+     "button[aria-controls=\"_R_739fdb_\"] > span"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "targets": [
+     "button[aria-controls=\"_R_539fdb_\"]"
+    ]
+   }
+  ]
+ }
+}

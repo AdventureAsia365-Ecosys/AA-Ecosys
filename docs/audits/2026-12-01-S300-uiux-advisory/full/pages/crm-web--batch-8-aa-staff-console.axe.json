@@ -1,0 +1,255 @@
+{
+ "app": "crm-web",
+ "batch": "Batch 8: AA staff console",
+ "taken": "2026-12-01 (UTC+7), portal.lumiguides.it.com, crm-staff E2E identity (crm-ops + crm-support)",
+ "engine": "axe-core 4.13.0, tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+ "not_run": [
+  "first-pass signed-out captures: the CloudFront viewer rate rule answered 429 {\"error\":\"rate_limited\"} with a default-src none CSP, so axe could not be injected; re-taken 5 minutes later (rows below)"
+ ],
+ "results": [
+  {
+   "capture": "ops-1440",
+   "path": "/staff/ops",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "ops-390",
+   "path": "/staff/ops",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "header > div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "support-1440",
+   "path": "/staff/support",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "support-breakglass-confirm",
+   "path": "/staff/support",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "header > div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "support-390",
+   "path": "/staff/support",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "release-1440",
+   "path": "/staff/ops/<uuid>/<uuid>",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "header > div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "release-390",
+   "path": "/staff/ops/<uuid>/<uuid>",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "header > div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "support-agency-1440",
+   "path": "/staff/support/<uuid>",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "support-agency-390",
+   "path": "/staff/support/<uuid>",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "support-trip-1440",
+   "path": "/staff/support/<uuid>/trips/<uuid>",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div:nth-child(1) > span:nth-child(1)",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.49 (foreground color: #db9628, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio"
+     }
+    },
+    {
+     "rule": "page-has-heading-one",
+     "impact": "moderate",
+     "nodes": 1,
+     "first": {
+      "target": "html",
+      "summary": "Fix all of the following: Page must have a level-one heading"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "signed-out-default",
+   "path": "/staff/signed-out",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div[data-testid=\"centered-card-brand\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "signed-out-failed",
+   "path": "/staff/signed-out?reason=failed",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div[data-testid=\"centered-card-brand\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "signed-out-no_group",
+   "path": "/staff/signed-out?reason=no_group",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div[data-testid=\"centered-card-brand\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "signed-out-unavailable",
+   "path": "/staff/signed-out?reason=unavailable",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div[data-testid=\"centered-card-brand\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "signed-out-390",
+   "path": "/staff/signed-out",
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "first": {
+      "target": "div[data-testid=\"centered-card-brand\"]",
+      "summary": "Fix any of the following: Element has insufficient color contrast of 2.31 (foreground color: #db9628, background color: #f8f6f2, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio"
+     }
+    }
+   ]
+  },
+  {
+   "capture": "ops-1440-dark",
+   "path": "/staff/ops",
+   "violations": []
+  },
+  {
+   "capture": "openstep-1440-dark",
+   "path": "/staff/support/<uuid>",
+   "violations": []
+  }
+ ]
+}

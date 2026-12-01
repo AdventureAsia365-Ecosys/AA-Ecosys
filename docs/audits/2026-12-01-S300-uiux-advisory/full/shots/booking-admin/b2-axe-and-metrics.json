@@ -1,0 +1,1464 @@
+{
+ "meta": {
+  "host": "https://booking.lumiguides.it.com",
+  "date": "2026-12-01",
+  "axe": "axe-core 4.13.0 (apps/AA-Booking/frontend/node_modules), tags wcag2a/aa, wcag21a/aa, wcag22aa, best-practice",
+  "identity": "read-only E2E Booking staff (role admin)",
+  "source": "AA-Booking origin/main 5d995453 (live deploy SHA not checked)"
+ },
+ "pages": {
+  "cases__1440__light": {
+   "url": "/cases",
+   "settleMs": 4097,
+   "contentHeight": 2671,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 13,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Trip cases"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 126,
+    "12px": 114,
+    "16px": 2,
+    "11px": 31,
+    "12.5px": 25,
+    "11.5px": 50
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "th:nth-child(7)",
+        "html": "<th style=\"padding: 10px 16px; ...\">"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "cases__390__light": {
+   "url": "/cases",
+   "settleMs": 2613,
+   "contentHeight": 8167,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 13,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Trip cases"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 126,
+    "12px": 114,
+    "16px": 3,
+    "12.5px": 25,
+    "11px": 150,
+    "11.5px": 50
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-label=\"Cases\"] > span",
+        "html": "<span style=\"font-size:10.5px;font-weight:600\">Cases</span>"
+       }
+      ]
+     }
+    ],
+    "incomplete": []
+   }
+  },
+  "cases-empty__1440__light": {
+   "url": "/cases?q=ZZZZ-NO-MATCH",
+   "settleMs": 3271,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 11,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Trip cases"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 27,
+    "12px": 9,
+    "16px": 2,
+    "15px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case__1440__light": {
+   "url": "/cases/TC-000040",
+   "settleMs": 2618,
+   "contentHeight": 1152,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 14,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Trip details",
+    "H2:People",
+    "H2:Agency booking",
+    "H2:Internal notes"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 4,
+    "12.5px": 1,
+    "13px": 30,
+    "11px": 9,
+    "12px": 28,
+    "15px": 4,
+    "10.5px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case__1440__dark": {
+   "url": "/cases/TC-000040",
+   "settleMs": 2156,
+   "contentHeight": 1152,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 14,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Trip details",
+    "H2:People",
+    "H2:Agency booking",
+    "H2:Internal notes"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 4,
+    "12.5px": 1,
+    "13px": 30,
+    "11px": 9,
+    "12px": 28,
+    "15px": 4,
+    "10.5px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": []
+   }
+  },
+  "case__390__light": {
+   "url": "/cases/TC-000040",
+   "settleMs": 4591,
+   "contentHeight": 2149,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 14,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Trip details",
+    "H2:People",
+    "H2:Agency booking",
+    "H2:Internal notes"
+   ],
+   "fontSizes": {
+    "20px": 1,
+    "11.5px": 4,
+    "12.5px": 1,
+    "13px": 30,
+    "11px": 9,
+    "12px": 28,
+    "15px": 4,
+    "10.5px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-label=\"Cases\"] > span",
+        "html": "<span style=\"font-size:10.5px;font-weight:600\">Cases</span>"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case-proposals__1440__light": {
+   "url": "/cases/TC-000040?tab=proposals",
+   "settleMs": 2634,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 15,
+   "smallTargets": 1,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Proposal versions"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 4,
+    "12.5px": 1,
+    "13px": 20,
+    "11px": 12,
+    "12px": 23,
+    "15px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case-suppliers__1440__light": {
+   "url": "/cases/TC-000040?tab=suppliers",
+   "settleMs": 2681,
+   "contentHeight": 2834,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 28,
+   "smallTargets": 1,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Supplier bookings Suppliers 3/10",
+    "H2:Tour components",
+    "H2:Cost vs billed"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 14,
+    "12.5px": 1,
+    "13px": 118,
+    "11px": 17,
+    "12px": 72,
+    "15px": 3,
+    "13.5px": 10
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "th:nth-child(7)",
+        "html": "<th style=\"padding: 10px 16px; ...\">"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case-checks__1440__light": {
+   "url": "/cases/TC-000040?tab=checks",
+   "settleMs": 2141,
+   "contentHeight": 1109,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 13,
+   "smallTargets": 1,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Before departure",
+    "H2:Checks2 open"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 7,
+    "12.5px": 1,
+    "13px": 24,
+    "11px": 8,
+    "12px": 28,
+    "15px": 2,
+    "13.5px": 3
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case-activity__1440__light": {
+   "url": "/cases/TC-000040?tab=activity",
+   "settleMs": 2108,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 9,
+   "smallTargets": 0,
+   "headings": [
+    "H1:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Activity"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 3,
+    "12.5px": 1,
+    "13px": 19,
+    "11px": 4,
+    "12px": 25,
+    "15px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case-b2c__1440__light": {
+   "url": "/cases/TC-000001",
+   "settleMs": 2138,
+   "contentHeight": 1587,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 5,
+   "smallTargets": 0,
+   "headings": [
+    "H1:Haa valley",
+    "H2:Trip details",
+    "H2:Inquiry",
+    "H2:Trip legs",
+    "H2:People",
+    "H2:Internal notes"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 4,
+    "12.5px": 1,
+    "13px": 40,
+    "11px": 11,
+    "12px": 30,
+    "15px": 5,
+    "10.5px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "case-404__1440__light": {
+   "url": "/cases/TC-999999",
+   "settleMs": 2040,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "failedRequests": [
+    "404 GET /api/booking/trip-cases/TC-999999"
+   ],
+   "visibleButtons": 0,
+   "smallTargets": 1,
+   "headings": [],
+   "fontSizes": {
+    "15px": 1,
+    "13px": 2
+   },
+   "axe": null
+  },
+  "builder__1440__light": {
+   "url": "/cases/TC-000040/proposals/1",
+   "settleMs": 1861,
+   "contentHeight": 1232,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 9,
+   "smallTargets": 1,
+   "headings": [
+    "H1:Proposal V1",
+    "H2:Itinerary",
+    "H2:Price",
+    "H2:Version"
+   ],
+   "fontSizes": {
+    "24px": 2,
+    "11.5px": 2,
+    "12.5px": 1,
+    "13px": 35,
+    "15px": 8,
+    "12px": 19,
+    "14px": 1,
+    "11px": 1,
+    "10.5px": 1,
+    "16px": 3
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 2
+     }
+    ]
+   }
+  },
+  "builder__390__light": {
+   "url": "/cases/TC-000040/proposals/1",
+   "settleMs": 1812,
+   "contentHeight": 2349,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 9,
+   "smallTargets": 1,
+   "headings": [
+    "H1:Proposal V1",
+    "H2:Itinerary",
+    "H2:Price",
+    "H2:Version"
+   ],
+   "fontSizes": {
+    "24px": 2,
+    "11.5px": 2,
+    "12.5px": 1,
+    "13px": 35,
+    "15px": 8,
+    "12px": 19,
+    "14px": 1,
+    "11px": 1,
+    "10.5px": 1,
+    "16px": 3
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-label=\"Cases\"] > span",
+        "html": "<span style=\"font-size:10.5px;font-weight:600\">Cases</span>"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "preview__1440__light": {
+   "url": "/cases/TC-000040/proposals/1/preview",
+   "settleMs": 2362,
+   "contentHeight": 1536,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 1,
+   "smallTargets": 1,
+   "headings": [
+    "H1:TC-000040 · Chiang Mai to Chiang Rai Mountain Cycling — 5 Da",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Overview",
+    "H2:Price"
+   ],
+   "fontSizes": {
+    "15px": 3,
+    "11.5px": 3,
+    "30px": 1,
+    "24px": 7,
+    "13px": 24,
+    "11px": 10,
+    "17px": 5,
+    "14px": 5,
+    "12px": 15,
+    "10.5px": 5,
+    "12.5px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7
+     }
+    ]
+   }
+  },
+  "preview__390__light": {
+   "url": "/cases/TC-000040/proposals/1/preview",
+   "settleMs": 4534,
+   "contentHeight": 2824,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 1,
+   "smallTargets": 1,
+   "headings": [
+    "H1:TC-000040 · Chiang Mai to Chiang Rai Mountain Cycling — 5 Da",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "H2:Overview",
+    "H2:Price"
+   ],
+   "fontSizes": {
+    "15px": 3,
+    "11.5px": 3,
+    "24px": 7,
+    "20px": 1,
+    "13px": 24,
+    "11px": 10,
+    "17px": 5,
+    "14px": 5,
+    "12px": 15,
+    "10.5px": 5,
+    "12.5px": 1
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-label=\"Cases\"] > span",
+        "html": "<span style=\"font-size:10.5px;font-weight:600\">Cases</span>"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "proposals__1440__light": {
+   "url": "/proposals",
+   "settleMs": 1798,
+   "contentHeight": 2005,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 108,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Proposals"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 136,
+    "16px": 2,
+    "12px": 60,
+    "11px": 6,
+    "12.5px": 25,
+    "11.5px": 25
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "proposals__390__light": {
+   "url": "/proposals",
+   "settleMs": 1773,
+   "contentHeight": 7122,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 108,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Proposals"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 136,
+    "16px": 3,
+    "12px": 60,
+    "12.5px": 25,
+    "11px": 125,
+    "11.5px": 25
+   },
+   "axe": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "calculator__1440__light": {
+   "url": "/pricing/calculator",
+   "settleMs": 2207,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 3,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Pricing calculator",
+    "H2:Net costs",
+    "H2:Settings",
+    "H2:Result"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 14,
+    "11px": 1,
+    "15px": 4,
+    "16px": 3,
+    "12px": 7
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "calculator__390__light": {
+   "url": "/pricing/calculator",
+   "settleMs": 1911,
+   "contentHeight": 1403,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 3,
+   "smallTargets": 1,
+   "headings": [
+    "H1:Pricing calculator",
+    "H2:Net costs",
+    "H2:Settings",
+    "H2:Result"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 14,
+    "11px": 1,
+    "15px": 4,
+    "16px": 3,
+    "12px": 7
+   },
+   "axe": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "calculator-filled__1440__light": {
+   "url": "/pricing/calculator",
+   "settleMs": 4412,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 ()",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [
+    "403 POST /api/booking/pricing/quote-preview"
+   ],
+   "visibleButtons": 3,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Pricing calculator",
+    "H2:Net costs",
+    "H2:Settings",
+    "H2:Result"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 15,
+    "11px": 1,
+    "15px": 3,
+    "16px": 3,
+    "12px": 7
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  },
+  "builder-draft__1440__light": {
+   "url": "/cases/TC-000007/proposals/1",
+   "settleMs": 6033,
+   "contentHeight": 1779,
+   "overflowX": false,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 ()",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [
+    "403 POST /api/booking/pricing/quote-preview"
+   ],
+   "visibleButtons": 11,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Proposal V1",
+    "H2:Itinerary",
+    "H2:Price",
+    "H2:Version"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "11.5px": 2,
+    "12.5px": 1,
+    "13px": 32,
+    "15px": 6,
+    "12px": 24,
+    "14px": 2,
+    "11px": 4,
+    "16px": 6
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 2
+     }
+    ]
+   }
+  },
+  "proposals-tab-draft__1440__light": {
+   "url": "/proposals?badge=draft",
+   "settleMs": 1924,
+   "contentHeight": 900,
+   "overflowX": false,
+   "consoleErrors": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600;700&family=Poppins:wght@400;500;600;700&fa"
+   ],
+   "failedRequests": [],
+   "visibleButtons": 14,
+   "smallTargets": 2,
+   "headings": [
+    "H1:Proposals"
+   ],
+   "fontSizes": {
+    "24px": 1,
+    "13px": 26,
+    "16px": 2,
+    "12px": 19,
+    "11px": 6,
+    "12.5px": 3,
+    "11.5px": 3
+   },
+   "axe": {
+    "violations": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 7,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_339fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Overview</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_539fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">B2B</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Sales</span>"
+       },
+       {
+        "target": "button[aria-controls=\"_R_939fdb_\"] > span",
+        "html": "<span style=\"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Operations</span>"
+       }
+      ]
+     },
+     {
+      "id": "target-size",
+      "impact": "serious",
+      "nodes": 1,
+      "samples": [
+       {
+        "target": "button[aria-controls=\"_R_739fdb_\"]",
+        "html": "<button type=\"button\" aria-expanded=\"true\" aria-controls=\"_R_739fdb_\" title=\"Hide Sales\" data-testid=\"nav-group-sales-togg...\" data-active=\"true\" style=\"display"
+       }
+      ]
+     }
+    ],
+    "incomplete": [
+     {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+     }
+    ]
+   }
+  }
+ }
+}

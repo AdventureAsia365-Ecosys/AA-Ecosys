@@ -1,0 +1,278 @@
+[
+ {
+  "sample_id": "t9b-006",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-008",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-013",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-014",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 4,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 4,
+    "background_doubts": 1
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-019",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-020",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-024",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-025",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-028",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-029",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 3,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-033",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ]
+ },
+ {
+  "sample_id": "t9b-034",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   }
+  ]
+ }
+]

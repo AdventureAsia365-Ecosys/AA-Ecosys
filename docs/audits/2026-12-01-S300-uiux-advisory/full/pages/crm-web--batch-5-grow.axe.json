@@ -1,0 +1,1411 @@
+{
+ "meta": {
+  "app": "crm-web",
+  "host": "https://portal.lumiguides.it.com",
+  "date": "2026-12-01",
+  "code": "AA-Partner origin/main a42e67ce",
+  "axe": "axe-core (CIS frontend node_modules) tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa,best-practice; violations only",
+  "identities": "default A = owner of synthetic agency 'Lu hanh Sen Vang'; prefixes b-/ro-/ra- as listed",
+  "writes": "every non-GET aborted in the browser; blocked list empty for all runs",
+  "note_429": "first assistant run (B) at ~13:05 UTC+7: /marketing, /suppliers, /services, /automations answered HTTP 429 with body {\"error\":\"rate_limited\"} (WAF CloudFrontViewerRateLimit, keyed by viewer address; several S300 audit lanes share this machine's address); recaptured 4 s apart, all 200"
+ },
+ "captures": {
+  "reports@1440-light": {
+   "route": "/reports",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Reports"
+   ],
+   "timing_ms": {
+    "dcl": 3728,
+    "idle": 8994
+   },
+   "doc_height_px": 4059,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:312",
+    "11:71",
+    "12:30",
+    "12.5:22",
+    "20:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 71,
+   "uppercase_nodes": 65,
+   "targets_under_24px": 26,
+   "currencies_on_page": [
+    "USD",
+    "VND"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": [
+      "div[data-testid=\"report-table-open\"] > div > div[data-overflows=\"true\"][role=\"region\"][data-kit-scroll=\"\"]"
+     ]
+    }
+   ]
+  },
+  "reports-30d-me@1440-light": {
+   "route": "/reports?period=30d&owner=me",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Reports"
+   ],
+   "timing_ms": {
+    "dcl": 2474,
+    "idle": 10097
+   },
+   "doc_height_px": 3077,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:146",
+    "11:67",
+    "12:30",
+    "12.5:20",
+    "20:5",
+    "15:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 67,
+   "uppercase_nodes": 61,
+   "targets_under_24px": 25,
+   "currencies_on_page": [
+    "USD"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": [
+      "div[data-testid=\"report-table-open\"] > div > div[data-overflows=\"true\"][role=\"region\"][data-kit-scroll=\"\"]"
+     ]
+    }
+   ]
+  },
+  "marketing@1440-light": {
+   "route": "/marketing",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Marketing"
+   ],
+   "timing_ms": {
+    "dcl": 2416,
+    "idle": 7603
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:7",
+    "12.5:5",
+    "11:4",
+    "14:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "marketing-new@1440-light": {
+   "route": "/marketing",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Marketing"
+   ],
+   "timing_ms": {
+    "dcl": 2026,
+    "idle": 5955
+   },
+   "doc_height_px": 1574,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:17",
+    "14:8",
+    "11:6",
+    "12.5:6",
+    "12:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 6,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 3,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "suppliers@1440-light": {
+   "route": "/suppliers",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Suppliers"
+   ],
+   "timing_ms": {
+    "dcl": 2890,
+    "idle": 8033
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:14",
+    "11:11",
+    "12:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 11,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(4)"
+     ]
+    }
+   ]
+  },
+  "suppliers-open@1440-light": {
+   "route": "/suppliers",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Suppliers"
+   ],
+   "timing_ms": {
+    "dcl": 4632,
+    "idle": 9491
+   },
+   "doc_height_px": 1204,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:19",
+    "11:13",
+    "12:11",
+    "12.5:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 13,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 2,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(4)"
+     ]
+    }
+   ]
+  },
+  "suppliers-add@1440-light": {
+   "route": "/suppliers",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Suppliers"
+   ],
+   "timing_ms": {
+    "dcl": 1181,
+    "idle": 4385
+   },
+   "doc_height_px": 1119,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:19",
+    "11:12",
+    "12:11",
+    "24:1",
+    "13.5:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 12,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 2,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(4)"
+     ]
+    }
+   ]
+  },
+  "services@1440-light": {
+   "route": "/services",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Services"
+   ],
+   "timing_ms": {
+    "dcl": 3157,
+    "idle": 5724
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:3",
+    "11:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 1,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "services-add@1440-light": {
+   "route": "/services",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Services"
+   ],
+   "timing_ms": {
+    "dcl": 1954,
+    "idle": 6172
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:16",
+    "14:15",
+    "11:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 3,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 2,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "library@1440-light": {
+   "route": "/library",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Library"
+   ],
+   "timing_ms": {
+    "dcl": 3926,
+    "idle": 11300
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:8",
+    "15:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 4,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "automations@1440-light": {
+   "route": "/automations",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 1535,
+    "idle": 4704
+   },
+   "doc_height_px": 2204,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:27",
+    "12:18",
+    "12.5:18",
+    "13.5:15",
+    "13:5",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "automations-preview@1440-light": {
+   "route": "/automations",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 977,
+    "idle": 3943
+   },
+   "doc_height_px": 2204,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:27",
+    "12:18",
+    "12.5:18",
+    "13.5:15",
+    "13:5",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "automations-new@1440-light": {
+   "route": "/automations",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 2377,
+    "idle": 10084
+   },
+   "doc_height_px": 2204,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "14:67",
+    "11:28",
+    "13:22",
+    "12.5:19",
+    "12:18",
+    "13.5:15",
+    "17:1",
+    "24:1"
+   ],
+   "text_under_12px": 28,
+   "uppercase_nodes": 7,
+   "targets_under_24px": 25,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "automations-bff500@1440-light": {
+   "route": "/automations",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 989,
+    "idle": 5734
+   },
+   "doc_height_px": 2184,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:27",
+    "12:18",
+    "12.5:18",
+    "13.5:15",
+    "13:4",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [
+    "500 /bff/workflows/coverage",
+    "429 /settings/mailbox",
+    "500 /bff/workflows/d8163da4-4afa-4b5b-9abd-f38b37c6ceb9/preview"
+   ],
+   "axe": []
+  },
+  "reports@390-light": {
+   "route": "/reports",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Reports"
+   ],
+   "timing_ms": {
+    "dcl": 5172,
+    "idle": 7824
+   },
+   "doc_height_px": 12208,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:265",
+    "11:213",
+    "14:47",
+    "12:30",
+    "12.5:22",
+    "20:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 213,
+   "uppercase_nodes": 211,
+   "targets_under_24px": 31,
+   "currencies_on_page": [
+    "USD",
+    "VND"
+   ],
+   "failed_requests": [],
+   "axe": []
+  },
+  "marketing@390-light": {
+   "route": "/marketing",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Marketing"
+   ],
+   "timing_ms": {
+    "dcl": 1381,
+    "idle": 4575
+   },
+   "doc_height_px": 912,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:7",
+    "12.5:5",
+    "11:4",
+    "14:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 4,
+   "uppercase_nodes": 5,
+   "targets_under_24px": 2,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "suppliers@390-light": {
+   "route": "/suppliers",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Suppliers"
+   ],
+   "timing_ms": {
+    "dcl": 776,
+    "idle": 4675
+   },
+   "doc_height_px": 1062,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:16",
+    "13:10",
+    "12:5",
+    "14:4",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 16,
+   "uppercase_nodes": 9,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "services@390-light": {
+   "route": "/services",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Services"
+   ],
+   "timing_ms": {
+    "dcl": 1028,
+    "idle": 4765
+   },
+   "doc_height_px": 844,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:3",
+    "11:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 1,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "library@390-light": {
+   "route": "/library",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Library"
+   ],
+   "timing_ms": {
+    "dcl": 1560,
+    "idle": 7057
+   },
+   "doc_height_px": 866,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:8",
+    "15:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 4,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "automations@390-light": {
+   "route": "/automations",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 2108,
+    "idle": 5693
+   },
+   "doc_height_px": 3185,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:27",
+    "12:18",
+    "12.5:18",
+    "13.5:15",
+    "13:5",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "reports@1440-dark": {
+   "route": "/reports",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Reports"
+   ],
+   "timing_ms": {
+    "dcl": 2215,
+    "idle": 5753
+   },
+   "doc_height_px": 4059,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:312",
+    "11:71",
+    "12:30",
+    "12.5:22",
+    "20:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 71,
+   "uppercase_nodes": 65,
+   "targets_under_24px": 26,
+   "currencies_on_page": [
+    "USD",
+    "VND"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": [
+      "div[data-testid=\"report-table-open\"] > div > div[data-overflows=\"true\"][role=\"region\"][data-kit-scroll=\"\"]"
+     ]
+    }
+   ]
+  },
+  "automations@1440-dark": {
+   "route": "/automations",
+   "identity": "A owner (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 851,
+    "idle": 4378
+   },
+   "doc_height_px": 2204,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:27",
+    "12:18",
+    "12.5:18",
+    "13.5:15",
+    "13:5",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 27,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 1,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-reports@1440-light": {
+   "route": "/reports",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Reports"
+   ],
+   "timing_ms": {
+    "dcl": 1560,
+    "idle": 3579
+   },
+   "doc_height_px": 3150,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:199",
+    "11:51",
+    "12:22",
+    "12.5:18",
+    "20:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 51,
+   "uppercase_nodes": 47,
+   "targets_under_24px": 20,
+   "currencies_on_page": [
+    "USD",
+    "VND"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": [
+      "div[data-testid=\"report-table-open\"] > div > div[data-overflows=\"true\"][role=\"region\"][data-kit-scroll=\"\"]"
+     ]
+    }
+   ]
+  },
+  "b-marketing@1440-light": {
+   "route": "/marketing",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Marketing"
+   ],
+   "timing_ms": {
+    "dcl": 950,
+    "idle": 3448
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:1",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-suppliers@1440-light": {
+   "route": "/suppliers",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Suppliers"
+   ],
+   "timing_ms": {
+    "dcl": 650,
+    "idle": 3667
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:8",
+    "11:7",
+    "12:5",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 7,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(3)"
+     ]
+    }
+   ]
+  },
+  "b-services@1440-light": {
+   "route": "/services",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Services"
+   ],
+   "timing_ms": {
+    "dcl": 2641,
+    "idle": 6832
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:1",
+    "24:1",
+    "13.5:1",
+    "12.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-automations@1440-light": {
+   "route": "/automations",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 2637,
+    "idle": 6368
+   },
+   "doc_height_px": 2028,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "12:18",
+    "12.5:18",
+    "13.5:15",
+    "11:7",
+    "13:4",
+    "14:1",
+    "24:1"
+   ],
+   "text_under_12px": 7,
+   "uppercase_nodes": 6,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-library@1440-light": {
+   "route": "/library",
+   "identity": "B assistant (Sen Vang)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Library"
+   ],
+   "timing_ms": {
+    "dcl": 686,
+    "idle": 3344
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:6",
+    "15:3",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 3,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-marketing@1440-light": {
+   "route": "/marketing",
+   "identity": "RO owner (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Marketing"
+   ],
+   "timing_ms": {
+    "dcl": 1822,
+    "idle": 8402
+   },
+   "doc_height_px": 907,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:4",
+    "12.5:3",
+    "11:2",
+    "15:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-automations@1440-light": {
+   "route": "/automations",
+   "identity": "RO owner (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 847,
+    "idle": 3495
+   },
+   "doc_height_px": 2189,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:21",
+    "12:17",
+    "13.5:15",
+    "12.5:15",
+    "13:3",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 21,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ro-reports@1440-light": {
+   "route": "/reports",
+   "identity": "RO owner (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Reports"
+   ],
+   "timing_ms": {
+    "dcl": 1837,
+    "idle": 4452
+   },
+   "doc_height_px": 3512,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:181",
+    "11:63",
+    "12:30",
+    "12.5:16",
+    "20:5",
+    "15:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 63,
+   "uppercase_nodes": 57,
+   "targets_under_24px": 20,
+   "currencies_on_page": [
+    "USD"
+   ],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    },
+    {
+     "id": "landmark-unique",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": [
+      "div[data-testid=\"report-table-open\"] > div > div[data-overflows=\"true\"][role=\"region\"][data-kit-scroll=\"\"]"
+     ]
+    }
+   ]
+  },
+  "ro-suppliers@1440-light": {
+   "route": "/suppliers",
+   "identity": "RO owner (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Suppliers"
+   ],
+   "timing_ms": {
+    "dcl": 1947,
+    "idle": 6820
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:5",
+    "13:3",
+    "12:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 5,
+   "uppercase_nodes": 4,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "ro-library@1440-light": {
+   "route": "/library",
+   "identity": "RO owner (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Library"
+   ],
+   "timing_ms": {
+    "dcl": 2509,
+    "idle": 10419
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:8",
+    "15:4",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 0,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 4,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "ra-automations@1440-light": {
+   "route": "/automations",
+   "identity": "RA agent (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Automations"
+   ],
+   "timing_ms": {
+    "dcl": 753,
+    "idle": 3346
+   },
+   "doc_height_px": 2058,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "12:17",
+    "13.5:15",
+    "12.5:15",
+    "13:4",
+    "11:3",
+    "15:1",
+    "24:1"
+   ],
+   "text_under_12px": 3,
+   "uppercase_nodes": 3,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-services@1440-light": {
+   "route": "/services",
+   "identity": "RA agent (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Services"
+   ],
+   "timing_ms": {
+    "dcl": 2946,
+    "idle": 8976
+   },
+   "doc_height_px": 900,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "11:1",
+    "13:1",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 1,
+   "uppercase_nodes": 0,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  },
+  "ra-marketing@1440-light": {
+   "route": "/marketing",
+   "identity": "RA agent (rehearsal)",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Marketing"
+   ],
+   "timing_ms": {
+    "dcl": 883,
+    "idle": 3612
+   },
+   "doc_height_px": 907,
+   "h_overflow": false,
+   "font_sizes_px": [
+    "13:4",
+    "12.5:3",
+    "11:2",
+    "15:2",
+    "24:1",
+    "13.5:1"
+   ],
+   "text_under_12px": 2,
+   "uppercase_nodes": 2,
+   "targets_under_24px": 0,
+   "currencies_on_page": [],
+   "failed_requests": [],
+   "axe": []
+  }
+ }
+}

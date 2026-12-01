@@ -1,0 +1,483 @@
+{
+ "_about": "S300 lane lops, D7 (capacity review 2026-12-01 R5/D7, tech lead approved 01/12): first live run of retention_tenant_api_usage (shared.tenant_api_usage, 90-day raw window, monthly rollup shared.tenant_api_usage_monthly, archive before delete). Run as the Dev-only E2E owner through POST /api/admin/job-runner/retention/run (ops.write), same route and identity as hand step 2. Counts only; no row content read. Times UTC.",
+ "latest_scheduled_dry_run_before": {
+  "read_at": "2026-12-01T01:48:37.341Z",
+  "job_id": "a8dfceb1-68d8-4717-ba8e-48a6a99bc0a1",
+  "created_at": "2026-11-30T20:59:56.158003+00:00",
+  "finished_at": "2026-11-30T21:00:05.777854+00:00",
+  "mode": "dry_run",
+  "reason": "no approved live run of this kind yet (first run is a DRY RUN)",
+  "trigger": "schedule",
+  "candidates_total": 0,
+  "rollup_pending": 0,
+  "scheduled_mode": "dry_run",
+  "rows_estimate": 244863
+ },
+ "fresh_manual_dry_run": {
+  "at": "2026-12-01T01:48:44.740Z",
+  "job_id": "dbae622e-6e32-4724-8c8e-ba4b01320422",
+  "status": "succeeded",
+  "created_at": "2026-12-01T01:48:46.808259+00:00",
+  "finished_at": "2026-12-01T01:48:49.527118+00:00",
+  "mode": "dry_run",
+  "reason": "manual dry run",
+  "trigger": "manual",
+  "windows": {
+   "raw": 90
+  },
+  "candidates_total": 0,
+  "deleted_total": 0,
+  "archived_total": 0,
+  "rollup_rows": 0,
+  "rollup_pending": 0,
+  "limit_rows": 0,
+  "previous_live_deleted": null,
+  "parts": [
+   {
+    "part": "raw",
+    "cutoff": "2026-09-02T00:00:00+00:00",
+    "window_days": 90,
+    "candidates": 0,
+    "deleted": 0,
+    "archive": true,
+    "archived_rows": 0,
+    "oldest": null,
+    "newest": null
+   }
+  ]
+ },
+ "manual_live_run": {
+  "approved_max_rows": 1,
+  "approved_max_rows_rule": "max(1, DRY RUN count 0): the route's floor",
+  "at": "2026-12-01T01:54:04.738Z",
+  "job_id": "ecc34c51-ba1f-4933-9021-ce7ab7aa7837",
+  "status": "succeeded",
+  "created_at": "2026-12-01T01:54:04.968301+00:00",
+  "finished_at": "2026-12-01T01:54:08.240828+00:00",
+  "mode": "live",
+  "reason": "manual live run, approved max_rows",
+  "trigger": "manual",
+  "windows": {
+   "raw": 90
+  },
+  "candidates_total": 0,
+  "deleted_total": 0,
+  "archived_total": 0,
+  "rollup_rows": 0,
+  "rollup_pending": 0,
+  "limit_rows": 1,
+  "previous_live_deleted": null,
+  "parts": [
+   {
+    "part": "raw",
+    "cutoff": "2026-09-02T00:00:00+00:00",
+    "window_days": 90,
+    "candidates": 0,
+    "deleted": 0,
+    "archive": true,
+    "archived_rows": 0,
+    "oldest": null,
+    "newest": null
+   }
+  ]
+ },
+ "after": {
+  "read_at": "2026-12-01T01:54:10.447Z",
+  "scheduled_mode": "live",
+  "growth_factor": 2,
+  "growth_floor_rows": 5000,
+  "run_max_rows": 200000,
+  "windows": [
+   {
+    "part": "raw",
+    "window_days": 90,
+    "archive": true
+   }
+  ],
+  "last_live_job_id": "ecc34c51-ba1f-4933-9021-ce7ab7aa7837"
+ },
+ "forecast": {
+  "method": "manual_override DRY RUNs (trigger manual_override, dry_run true: counts only, nothing written, never counts as a live run) with older_than 2026-09-16 .. 2026-11-01; rows of a day = difference of consecutive cumulative counts. A scheduled run on day D (21:00 UTC) has cutoff D - 90 days, so it deletes the rows of day D - 91.",
+  "cumulative_candidates_older_than": {
+   "2026-09-16": 0,
+   "2026-09-17": 60,
+   "2026-09-18": 681,
+   "2026-09-19": 1195,
+   "2026-09-20": 2030,
+   "2026-09-21": 2031,
+   "2026-09-22": 2620,
+   "2026-09-23": 2796,
+   "2026-09-24": 3450,
+   "2026-09-25": 3680,
+   "2026-09-26": 6296,
+   "2026-09-27": 7188,
+   "2026-09-28": 7189,
+   "2026-09-29": 7908,
+   "2026-09-30": 8654,
+   "2026-10-01": 9383,
+   "2026-10-02": 14599,
+   "2026-10-03": 19303,
+   "2026-10-04": 29727,
+   "2026-10-05": 29762,
+   "2026-10-06": 32819,
+   "2026-10-07": 37169,
+   "2026-10-08": 41794,
+   "2026-10-09": 61748,
+   "2026-10-10": 71185,
+   "2026-10-11": 88596,
+   "2026-10-12": 92159,
+   "2026-10-13": 97475,
+   "2026-10-14": 108778,
+   "2026-10-15": 117078,
+   "2026-10-16": 124431,
+   "2026-10-17": 128655,
+   "2026-10-18": 131446,
+   "2026-10-19": 133044,
+   "2026-10-20": 138015,
+   "2026-10-21": 140239,
+   "2026-10-22": 142273,
+   "2026-10-23": 146652,
+   "2026-10-24": 147809,
+   "2026-10-25": 149284,
+   "2026-10-26": 150769,
+   "2026-10-27": 152588,
+   "2026-10-28": 155526,
+   "2026-10-29": 157688,
+   "2026-10-30": 159256,
+   "2026-10-31": 161299,
+   "2026-11-01": 162782
+  },
+  "rows_per_day": [
+   {
+    "rows_of_day": "2026-09-16",
+    "rows": 60,
+    "deleted_by_scheduled_run_on": "2026-12-16"
+   },
+   {
+    "rows_of_day": "2026-09-17",
+    "rows": 621,
+    "deleted_by_scheduled_run_on": "2026-12-17"
+   },
+   {
+    "rows_of_day": "2026-09-18",
+    "rows": 514,
+    "deleted_by_scheduled_run_on": "2026-12-18"
+   },
+   {
+    "rows_of_day": "2026-09-19",
+    "rows": 835,
+    "deleted_by_scheduled_run_on": "2026-12-19"
+   },
+   {
+    "rows_of_day": "2026-09-20",
+    "rows": 1,
+    "deleted_by_scheduled_run_on": "2026-12-20"
+   },
+   {
+    "rows_of_day": "2026-09-21",
+    "rows": 589,
+    "deleted_by_scheduled_run_on": "2026-12-21"
+   },
+   {
+    "rows_of_day": "2026-09-22",
+    "rows": 176,
+    "deleted_by_scheduled_run_on": "2026-12-22"
+   },
+   {
+    "rows_of_day": "2026-09-23",
+    "rows": 654,
+    "deleted_by_scheduled_run_on": "2026-12-23"
+   },
+   {
+    "rows_of_day": "2026-09-24",
+    "rows": 230,
+    "deleted_by_scheduled_run_on": "2026-12-24"
+   },
+   {
+    "rows_of_day": "2026-09-25",
+    "rows": 2616,
+    "deleted_by_scheduled_run_on": "2026-12-25"
+   },
+   {
+    "rows_of_day": "2026-09-26",
+    "rows": 892,
+    "deleted_by_scheduled_run_on": "2026-12-26"
+   },
+   {
+    "rows_of_day": "2026-09-27",
+    "rows": 1,
+    "deleted_by_scheduled_run_on": "2026-12-27"
+   },
+   {
+    "rows_of_day": "2026-09-28",
+    "rows": 719,
+    "deleted_by_scheduled_run_on": "2026-12-28"
+   },
+   {
+    "rows_of_day": "2026-09-29",
+    "rows": 746,
+    "deleted_by_scheduled_run_on": "2026-12-29"
+   },
+   {
+    "rows_of_day": "2026-09-30",
+    "rows": 729,
+    "deleted_by_scheduled_run_on": "2026-12-30"
+   },
+   {
+    "rows_of_day": "2026-10-01",
+    "rows": 5216,
+    "deleted_by_scheduled_run_on": "2026-12-31"
+   },
+   {
+    "rows_of_day": "2026-10-02",
+    "rows": 4704,
+    "deleted_by_scheduled_run_on": "2027-01-01"
+   },
+   {
+    "rows_of_day": "2026-10-03",
+    "rows": 10424,
+    "deleted_by_scheduled_run_on": "2027-01-02"
+   },
+   {
+    "rows_of_day": "2026-10-04",
+    "rows": 35,
+    "deleted_by_scheduled_run_on": "2027-01-03"
+   },
+   {
+    "rows_of_day": "2026-10-05",
+    "rows": 3057,
+    "deleted_by_scheduled_run_on": "2027-01-04"
+   },
+   {
+    "rows_of_day": "2026-10-06",
+    "rows": 4350,
+    "deleted_by_scheduled_run_on": "2027-01-05"
+   },
+   {
+    "rows_of_day": "2026-10-07",
+    "rows": 4625,
+    "deleted_by_scheduled_run_on": "2027-01-06"
+   },
+   {
+    "rows_of_day": "2026-10-08",
+    "rows": 19954,
+    "deleted_by_scheduled_run_on": "2027-01-07"
+   },
+   {
+    "rows_of_day": "2026-10-09",
+    "rows": 9437,
+    "deleted_by_scheduled_run_on": "2027-01-08"
+   },
+   {
+    "rows_of_day": "2026-10-10",
+    "rows": 17411,
+    "deleted_by_scheduled_run_on": "2027-01-09"
+   },
+   {
+    "rows_of_day": "2026-10-11",
+    "rows": 3563,
+    "deleted_by_scheduled_run_on": "2027-01-10"
+   },
+   {
+    "rows_of_day": "2026-10-12",
+    "rows": 5316,
+    "deleted_by_scheduled_run_on": "2027-01-11"
+   },
+   {
+    "rows_of_day": "2026-10-13",
+    "rows": 11303,
+    "deleted_by_scheduled_run_on": "2027-01-12"
+   },
+   {
+    "rows_of_day": "2026-10-14",
+    "rows": 8300,
+    "deleted_by_scheduled_run_on": "2027-01-13"
+   },
+   {
+    "rows_of_day": "2026-10-15",
+    "rows": 7353,
+    "deleted_by_scheduled_run_on": "2027-01-14"
+   },
+   {
+    "rows_of_day": "2026-10-16",
+    "rows": 4224,
+    "deleted_by_scheduled_run_on": "2027-01-15"
+   },
+   {
+    "rows_of_day": "2026-10-17",
+    "rows": 2791,
+    "deleted_by_scheduled_run_on": "2027-01-16"
+   },
+   {
+    "rows_of_day": "2026-10-18",
+    "rows": 1598,
+    "deleted_by_scheduled_run_on": "2027-01-17"
+   },
+   {
+    "rows_of_day": "2026-10-19",
+    "rows": 4971,
+    "deleted_by_scheduled_run_on": "2027-01-18"
+   },
+   {
+    "rows_of_day": "2026-10-20",
+    "rows": 2224,
+    "deleted_by_scheduled_run_on": "2027-01-19"
+   },
+   {
+    "rows_of_day": "2026-10-21",
+    "rows": 2034,
+    "deleted_by_scheduled_run_on": "2027-01-20"
+   },
+   {
+    "rows_of_day": "2026-10-22",
+    "rows": 4379,
+    "deleted_by_scheduled_run_on": "2027-01-21"
+   },
+   {
+    "rows_of_day": "2026-10-23",
+    "rows": 1157,
+    "deleted_by_scheduled_run_on": "2027-01-22"
+   },
+   {
+    "rows_of_day": "2026-10-24",
+    "rows": 1475,
+    "deleted_by_scheduled_run_on": "2027-01-23"
+   },
+   {
+    "rows_of_day": "2026-10-25",
+    "rows": 1485,
+    "deleted_by_scheduled_run_on": "2027-01-24"
+   },
+   {
+    "rows_of_day": "2026-10-26",
+    "rows": 1819,
+    "deleted_by_scheduled_run_on": "2027-01-25"
+   },
+   {
+    "rows_of_day": "2026-10-27",
+    "rows": 2938,
+    "deleted_by_scheduled_run_on": "2027-01-26"
+   },
+   {
+    "rows_of_day": "2026-10-28",
+    "rows": 2162,
+    "deleted_by_scheduled_run_on": "2027-01-27"
+   },
+   {
+    "rows_of_day": "2026-10-29",
+    "rows": 1568,
+    "deleted_by_scheduled_run_on": "2027-01-28"
+   },
+   {
+    "rows_of_day": "2026-10-30",
+    "rows": 2043,
+    "deleted_by_scheduled_run_on": "2027-01-29"
+   },
+   {
+    "rows_of_day": "2026-10-31",
+    "rows": 1483,
+    "deleted_by_scheduled_run_on": "2027-01-30"
+   }
+  ],
+  "growth_rule": "scheduled run is live while candidates <= max(2 x last live deleted_total, 5000); else HELD (nothing written, admin bell) until a manual live run with an approved count",
+  "simulated_scheduled_runs": [
+   {
+    "run_on": "2026-12-16",
+    "candidates": 60,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-17",
+    "candidates": 621,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-18",
+    "candidates": 514,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-19",
+    "candidates": 835,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-20",
+    "candidates": 1,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-21",
+    "candidates": 589,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-22",
+    "candidates": 176,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-23",
+    "candidates": 654,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-24",
+    "candidates": 230,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-25",
+    "candidates": 2616,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-26",
+    "candidates": 892,
+    "allowed": 5232,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-27",
+    "candidates": 1,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-28",
+    "candidates": 719,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-29",
+    "candidates": 746,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-30",
+    "candidates": 729,
+    "allowed": 5000,
+    "mode": "live"
+   },
+   {
+    "run_on": "2026-12-31",
+    "candidates": 5216,
+    "allowed": 5000,
+    "mode": "held"
+   }
+  ],
+  "first_expected_held_run": "2026-12-31"
+ }
+}

@@ -1,0 +1,1057 @@
+{
+ "run": "S300 content-studio batch 2, 01/12/2026, axe-core 4.11.3 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa), Playwright headless Chromium; AA-Partner origin/main a42e67ce",
+ "identities": {
+  "ah-owner": "E2E studio identity (secret .../viewer) - live role owner, tenant Atlas & Hearth (drift S299 O2 confirmed)",
+  "audit-editor": "studio-audit, editor, Atlas & Hearth (Audit)",
+  "reh-owner": "studio-rehearsal, owner, E2E Pilot Rehearsal Travel",
+  "viewer": "simulated: /api/tenant/me role rewritten to viewer in the browser; refused writes answered locally with the CIS 403 body"
+ },
+ "simulated_requests": [
+  "article-viewer-sim: POST /api/tenant/v1/subjects/fbfb115c-7a59-4aa2-a47e-471fb84f4579/pick -> local 403",
+  "publish-editor-connect-sim: POST /api/tenant/v1/integrations/wordpress -> local 403",
+  "publish-viewer-sim: POST /api/tenant/v1/publish-log/7e07c0c0-9e9e-4a64-a76f-7bfc228afa24/publish -> local 403"
+ ],
+ "captures": [
+  {
+   "name": "audit-editor-social-1440-light",
+   "path": "/portal/create/social",
+   "dcl_ms": 2358,
+   "network_idle_ms": 7024,
+   "h1": [
+    "Social Posts"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "15px",
+    "16px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-social-390-light",
+   "path": "/portal/create/social",
+   "dcl_ms": 760,
+   "network_idle_ms": 3645,
+   "h1": [
+    "Social Posts"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "15px",
+    "16px",
+    "24px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-article-1440-light",
+   "path": "/portal/create/article",
+   "dcl_ms": 928,
+   "network_idle_ms": 3692,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "16px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-article-1440-light",
+   "path": "/portal/create/article",
+   "dcl_ms": 507,
+   "network_idle_ms": 3984,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "16px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "reh-owner-article-1440-light",
+   "path": "/portal/create/article",
+   "dcl_ms": 663,
+   "network_idle_ms": 2451,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11px",
+    "12.5px",
+    "13px",
+    "15px",
+    "16px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [
+    "429 GET /api/tenant/v1/tours/pool",
+    "429 GET /api/tenant/v1/notifications",
+    "429 GET /api/tenant/v1/billing",
+    "429 GET /api/studio/apps",
+    "429 GET /api/tenant/v1/tours/my-versions",
+    "429 GET /api/tenant/v1/slate",
+    "429 GET /api/tenant/me",
+    "429 GET /portal/create/social",
+    "429 GET /portal/dashboard"
+   ],
+   "error": null
+  },
+  {
+   "name": "ah-owner-article-390-light",
+   "path": "/portal/create/article",
+   "dcl_ms": 854,
+   "network_idle_ms": 9679,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "16px",
+    "24px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-article-390-light",
+   "path": "/portal/create/article",
+   "dcl_ms": 1334,
+   "network_idle_ms": 5672,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "16px",
+    "24px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-article-1440-dark",
+   "path": "/portal/create/article",
+   "dcl_ms": 1820,
+   "network_idle_ms": 6682,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "16px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-article-viewer-sim-1440-light",
+   "path": "/portal/create/article",
+   "dcl_ms": 842,
+   "network_idle_ms": 7347,
+   "h1": [
+    "Articles"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "10.5px",
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13px",
+    "14.5px",
+    "14px",
+    "16px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [
+    "403 POST /api/tenant/v1/subjects/<id>/pick"
+   ],
+   "error": null
+  },
+  {
+   "name": "ah-owner-write-empty-1440-light",
+   "path": "/portal/create/write",
+   "dcl_ms": 708,
+   "network_idle_ms": 4590,
+   "h1": [],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11px",
+    "12px",
+    "13px",
+    "15px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-write-empty-390-light",
+   "path": "/portal/create/write",
+   "dcl_ms": 582,
+   "network_idle_ms": 4887,
+   "h1": [],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11px",
+    "12px",
+    "13px",
+    "15px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-write-resume-1440-light",
+   "path": "/portal/create/write?resume_request_id=<id>",
+   "dcl_ms": 793,
+   "network_idle_ms": 5170,
+   "h1": [],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11px",
+    "12.5px",
+    "12px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "reh-owner-write-resume-1440-light",
+   "path": "/portal/create/write?resume_request_id=<id>",
+   "dcl_ms": 1729,
+   "network_idle_ms": 5175,
+   "h1": [],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11px",
+    "12.5px",
+    "12px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "reh-owner-write-resume-390-light",
+   "path": "/portal/create/write?resume_request_id=<id>",
+   "dcl_ms": 871,
+   "network_idle_ms": 6841,
+   "h1": [],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [
+    "BUTTON:2 \u00b7 Angle 69x19"
+   ],
+   "font_sizes": [
+    "11px",
+    "12.5px",
+    "12px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-write-bad-id-1440-light",
+   "path": "/portal/create/write?resume_request_id=<id>",
+   "dcl_ms": 577,
+   "network_idle_ms": 3652,
+   "h1": [],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11px",
+    "12px",
+    "13px",
+    "15px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_8opknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [
+    "404 GET /api/tenant/v1/angle-gate/requests/<id>"
+   ],
+   "error": null
+  },
+  {
+   "name": "reh-owner-publish-1440-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 905,
+   "network_idle_ms": 5736,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "reh-owner-publish-390-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 3114,
+   "network_idle_ms": 8876,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [
+    "A:Manage connections 163x19",
+    "A:Manage 75x19",
+    "A:Manage 75x19"
+   ],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15px",
+    "16px",
+    "24px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "reh-owner-publish-1440-dark",
+   "path": "/portal/content/publish",
+   "dcl_ms": 2128,
+   "network_idle_ms": 7062,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-publish-1440-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 510,
+   "network_idle_ms": 3898,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-publish-1440-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 549,
+   "network_idle_ms": 6206,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-publish-390-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 499,
+   "network_idle_ms": 2646,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [
+    "A:Step-by-step guide 157x21"
+   ],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "audit-editor-publish-editor-connect-sim-1440-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 2049,
+   "network_idle_ms": 5670,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [
+    "403 POST /api/tenant/v1/integrations/wordpress"
+   ],
+   "error": null
+  },
+  {
+   "name": "reh-owner-publish-viewer-sim-1440-light",
+   "path": "/portal/content/publish",
+   "dcl_ms": 597,
+   "network_idle_ms": 2916,
+   "h1": [
+    "Publish"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [
+    "403 POST /api/tenant/v1/publish-log/<id>/publish"
+   ],
+   "error": null
+  },
+  {
+   "name": "ah-owner-help-facebook-1440-light",
+   "path": "/portal/help/facebook",
+   "dcl_ms": 569,
+   "network_idle_ms": 2428,
+   "h1": [
+    "Connect your Facebook Page"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15.5px",
+    "15px",
+    "24px"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-help-facebook-390-light",
+   "path": "/portal/help/facebook",
+   "dcl_ms": 524,
+   "network_idle_ms": 3671,
+   "h1": [
+    "Connect your Facebook Page"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "targets_under_24px_390": [
+    "A:Back to Integrations 157x19",
+    "A:developers.facebook.com 200x19",
+    "A:My Apps 73x19",
+    "A:Graph API Explorer 143x19",
+    "A:Graph API Explorer 143x19",
+    "A:Publish 51x19"
+   ],
+   "font_sizes": [
+    "11.5px",
+    "11px",
+    "12.5px",
+    "12px",
+    "13.5px",
+    "13px",
+    "14px",
+    "15.5px",
+    "15px",
+    "24px"
+   ],
+   "axe": [],
+   "http_errors": [],
+   "error": null
+  },
+  {
+   "name": "ah-owner-content-piece-1440-light",
+   "path": "/portal/content?piece=<id>",
+   "dcl_ms": 594,
+   "network_idle_ms": 3560,
+   "h1": [
+    "My Content"
+   ],
+   "title": "Adventure Asia \u2014 Partner Portal",
+   "overflow_px": 0,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "button[aria-controls=\"_R_4opknpflb_\"] > span",
+      "button[aria-controls=\"_R_6opknpflb_\"] > span",
+      "button[aria-controls=\"_R_8opknpflb_\"] > span",
+      "button[aria-controls=\"_R_aopknpflb_\"] > span",
+      "button[aria-controls=\"_R_copknpflb_\"] > span",
+      "button[aria-controls=\"_r_0_\"] > span"
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_R_aopknpflb_\"]"
+     ]
+    }
+   ],
+   "http_errors": [],
+   "error": null
+  }
+ ]
+}

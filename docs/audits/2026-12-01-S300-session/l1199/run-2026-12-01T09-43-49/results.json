@@ -1,0 +1,994 @@
+[
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-home-1440-light.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-clients-1440-light.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-pipeline-1440-light.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-inbox-1440-light.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/crm-settings-1440-light.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-home-1440-dark.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-clients-1440-dark.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-pipeline-1440-dark.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-inbox-1440-dark.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/crm-settings-1440-dark.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-home-390-light.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-clients-390-light.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-pipeline-390-light.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-inbox-390-light.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/crm-settings-390-light.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/home",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-home-390-dark.png",
+  "title": "Welcome · Lữ hành Sen Vàng · Adventure Asia Partner",
+  "h1": [
+   "Welcome · Lữ hành Sen Vàng"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/clients",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-clients-390-dark.png",
+  "title": "Clients · Adventure Asia Partner",
+  "h1": [
+   "Clients"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/pipeline",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-pipeline-390-dark.png",
+  "title": "Pipeline · Adventure Asia Partner",
+  "h1": [
+   "Pipeline"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/inbox",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-inbox-390-dark.png",
+  "title": "Inbox · Adventure Asia Partner",
+  "h1": [
+   "Inbox"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "crm",
+  "route": "/settings",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/crm-settings-390-dark.png",
+  "title": "Settings · Adventure Asia Partner",
+  "h1": [
+   "Settings"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-dashboard-1440-light.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-content-1440-light.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(10)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-tours-1440-light.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 1440,
+  "theme": "light",
+  "shot": "shots/studio-portal-brand-1440-light.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Brand Identity"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-dashboard-1440-dark.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-content-1440-dark.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "nodes": 1,
+    "targets": [
+     "th:nth-child(10)"
+    ],
+    "summary": "Fix any of the following:   Element does not have text that is visible to screen readers"
+   }
+  ],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-tours-1440-dark.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 1440,
+  "theme": "dark",
+  "shot": "shots/studio-portal-brand-1440-dark.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Brand Identity"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-dashboard-390-light.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-content-390-light.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-tours-390-light.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 390,
+  "theme": "light",
+  "shot": "shots/studio-portal-brand-390-light.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Brand Identity"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(31, 41, 51)",
+   "boxShadow": "rgba(31, 41, 51, 0.1) 0px 6px 16px -4px, rgba(31, 41, 51, 0.06) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/dashboard",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-dashboard-390-dark.png",
+  "title": "Welcome back, Atlas & Hearth · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Welcome back, Atlas & Hearth"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/content",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-content-390-dark.png",
+  "title": "My Content · Content studio · Adventure Asia Partner",
+  "h1": [
+   "My Content"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/tours",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-tours-390-dark.png",
+  "title": "Marketplace · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Marketplace"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ },
+ {
+  "app": "studio",
+  "route": "/portal/brand",
+  "viewport": 390,
+  "theme": "dark",
+  "shot": "shots/studio-portal-brand-390-dark.png",
+  "title": "Brand Identity · Content studio · Adventure Asia Partner",
+  "h1": [
+   "Brand Identity"
+  ],
+  "skipLink": "Skip to content",
+  "groupTitle": {
+   "fontSize": "12px",
+   "color": "rgb(154, 162, 173)",
+   "letterSpacing": "0.48px"
+  },
+  "axe": [],
+  "contrast": [],
+  "firstTab": {
+   "tag": "a",
+   "text": "Skip to content",
+   "outline": "solid 2px rgb(234, 238, 244)",
+   "boxShadow": "rgba(0, 0, 0, 0.45) 0px 6px 16px -4px, rgba(0, 0, 0, 0.35) 0px 2px 4px 0px"
+  },
+  "fontRequests": [],
+  "cspErrors": []
+ }
+]

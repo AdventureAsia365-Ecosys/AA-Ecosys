@@ -170,9 +170,42 @@ items:
     owner: tech lead
     source: "AA-1004, S271 billing transfer timeline; S298: the reseller confirmed the move on 02/12 (billing starts 01/12)"
     date: 2026-12-02
+    done: 2026-12-01
     warn_days: 7
     reminder: session
-    note: "The management account accepted the reseller's billing transfer on 29/11 (start 01/12 00:00 UTC). The reseller moves the infrastructure account into the company organization on 02/12 (Vietnam time). The agent checks health, ECS, RDS and Cost Explorer in the management account right after."
+    note: "Done a day early (01/12, S300): the infrastructure account joined the company organization by direct transfer (invite, accept), OU Transitional; apply 3, the Drift run and the CI management apply green; health, ECS, RDS and the LLM routes unchanged."
+
+  - id: OC-100
+    kind: deadline
+    title: "Record the reseller's November invoice and close November in the monthly AWS bills"
+    owner: agent
+    source: "AA-1197, AA-1004, S300: after the move the infrastructure account's Cost Explorer no longer reads November"
+    window_from: 2026-12-04
+    date: 2026-12-08
+    warn_days: 3
+    reminder: session
+    note: "The stored November figure of the infrastructure account is the estimate read before the move and can never turn final from Cost Explorer. Enter the reseller's invoice as the month's figure (needs the invoice-entry feature), compare, then close November for every account and export the statement."
+
+  - id: OC-101
+    kind: deadline
+    title: "Infrastructure account sees its own costs after the move (Cost Explorer, console widget)"
+    owner: agent
+    source: "AA-1004, S300: console Cost and usage read Access denied right after the move"
+    date: 2026-12-02
+    warn_days: 1
+    reminder: session
+    note: "Check with the AA-Admin session in the infrastructure account (CLI and console widget). If still denied after about 24 h: in the management account, Cost Management preferences, Linked account access, allow linked accounts to view Cost Explorer (and refunds and credits); the agent sets it through a console federation session (no API exists), then checks again."
+
+  - id: OC-102
+    kind: deadline
+    title: "Remove the infrastructure account's own trail after clean organization-trail delivery"
+    owner: agent
+    source: "AA-1004, management README §8 and §10; S300: account joined 01/12, organization trail live"
+    window_from: 2026-12-08
+    date: 2026-12-10
+    warn_days: 2
+    reminder: session
+    note: "Second copy of management events costs money while both trails run. After 7 days of clean organization-trail delivery for this account, remove the account's own trail through the CI apply role (README §8), then read the CloudTrail line in Cost Explorer."
 
   - id: OC-021
     kind: deadline
@@ -476,6 +509,7 @@ items:
     owner: tech lead
     source: "AA-1122 (5 USD month cap)"
     date: 2026-12-01
+    done: 2026-12-01
     warn_days: 3
     reminder: session
 

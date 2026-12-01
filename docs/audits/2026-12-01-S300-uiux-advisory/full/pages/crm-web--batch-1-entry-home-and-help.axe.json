@@ -1,0 +1,1695 @@
+{
+ "source": "S300 full UI/UX audit, crm-web batch 1; axe-core 4.x tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa; portal.lumiguides.it.com 01/12/2026; e-mail addresses and page text left out",
+ "captures": [
+  {
+   "capture": "agent-commissions-1440-light",
+   "url": "/commissions",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Commissions"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 900,
+   "text_nodes_under_12px": 6,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 686,
+    "idle": 3785
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "a:Payments",
+    "a:Bookings",
+    "a:Bookings with AA",
+    "a:AA prices",
+    "a:Commissions"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "agent-home-1440-light",
+   "url": "/home",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Welcome · E2E Pilot Rehearsal Travel"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1048,
+   "text_nodes_under_12px": 15,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1231,
+    "idle": 5345
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ",
+    "button:3"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "agent-onboarding-1440-light",
+   "url": "/onboarding",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Get started"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1703,
+   "text_nodes_under_12px": 12,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 848,
+    "idle": 7816
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ",
+    "button:3"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "assistant-commissions-forbidden-1440-light",
+   "url": "/commissions",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Commissions"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 900,
+   "text_nodes_under_12px": 6,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 907,
+    "idle": 3570
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "a:Settings",
+    "a:Help & what's new",
+    "button:Search clients, trips, booking",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "assistant-commissions-forbidden-390-light",
+   "url": "/commissions",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Commissions"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 844,
+   "text_nodes_under_12px": 6,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 840,
+    "idle": 4348
+   },
+   "first_tab_stops": [],
+   "violations": []
+  },
+  {
+   "capture": "assistant-help-1440-light",
+   "url": "/help",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Help"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 3991,
+   "text_nodes_under_12px": 27,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1136,
+    "idle": 3372
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "a:Settings",
+    "a:Help & what's new",
+    "button:Search clients, trips, booking",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "assistant-home-1440-light",
+   "url": "/home",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Welcome · Lữ hành Sen Vàng"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1000,
+   "text_nodes_under_12px": 14,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 2076,
+    "idle": 5848
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "a:Settings",
+    "a:Help & what's new",
+    "button:Search clients, trips, booking",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "assistant-home-390-light",
+   "url": "/home",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Welcome · Lữ hành Sen Vàng"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1521,
+   "text_nodes_under_12px": 14,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1768,
+    "idle": 4435
+   },
+   "first_tab_stops": [],
+   "violations": []
+  },
+  {
+   "capture": "assistant-onboarding-1440-light",
+   "url": "/onboarding",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Get started"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1703,
+   "text_nodes_under_12px": 12,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1683,
+    "idle": 4046
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "a:Settings",
+    "a:Help & what's new",
+    "button:Search clients, trips, booking",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "assistant-select-agency-1440-light",
+   "url": "/select-agency?manual=1",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Choose an agency"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 489,
+    "idle": 4884
+   },
+   "first_tab_stops": [
+    "button:Open",
+    "button:Sign out",
+    "body:Adventure Asia PartnerChoose a",
+    "button:Open",
+    "button:Sign out",
+    "body:Adventure Asia PartnerChoose a",
+    "button:Open",
+    "button:Sign out"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-help-1440-light",
+   "url": "/help",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Help"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 3730,
+   "text_nodes_under_12px": 25,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1304,
+    "idle": 3944
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "button:Apps",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-help-390-light",
+   "url": "/help",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Help"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 5332,
+   "text_nodes_under_12px": 25,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1117,
+    "idle": 3234
+   },
+   "first_tab_stops": [],
+   "violations": []
+  },
+  {
+   "capture": "owner-home-1440-dark",
+   "url": "/home",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Welcome · E2E Pilot Rehearsal Travel"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1048,
+   "text_nodes_under_12px": 15,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1292,
+    "idle": 6130
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.49,
+       "fg": "#8a929d",
+       "bg": "#222c38",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-home-1440-light",
+   "url": "/home",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Welcome · E2E Pilot Rehearsal Travel"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1048,
+   "text_nodes_under_12px": 15,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1446,
+    "idle": 9068
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "button:Apps",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-home-390-light",
+   "url": "/home",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Welcome · E2E Pilot Rehearsal Travel"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1884,
+   "text_nodes_under_12px": 15,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1500,
+    "idle": 4101
+   },
+   "first_tab_stops": [],
+   "violations": []
+  },
+  {
+   "capture": "owner-join-accept-1440-light",
+   "url": "/join/accept",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Join the agency"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 619,
+    "idle": 3444
+   },
+   "first_tab_stops": [
+    "a:Go to AA Partner",
+    "body:Adventure Asia PartnerJoin the",
+    "a:Go to AA Partner",
+    "body:Adventure Asia PartnerJoin the",
+    "a:Go to AA Partner",
+    "body:Adventure Asia PartnerJoin the",
+    "a:Go to AA Partner",
+    "body:Adventure Asia PartnerJoin the"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-join-accept-studio-1440-light",
+   "url": "/join/accept?studio=activated",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Join the agency"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 479,
+    "idle": 1640
+   },
+   "first_tab_stops": [
+    "a:Open the Content studio",
+    "body:Adventure Asia PartnerJoin the",
+    "a:Open the Content studio",
+    "body:Adventure Asia PartnerJoin the",
+    "a:Open the Content studio",
+    "body:Adventure Asia PartnerJoin the",
+    "a:Open the Content studio",
+    "body:Adventure Asia PartnerJoin the"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-onboarding-1440-light",
+   "url": "/onboarding",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Get started"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1741,
+   "text_nodes_under_12px": 22,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1683,
+    "idle": 3737
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "button:Apps",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-onboarding-390-light",
+   "url": "/onboarding",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Get started"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 2106,
+   "text_nodes_under_12px": 22,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 863,
+    "idle": 3456
+   },
+   "first_tab_stops": [],
+   "violations": []
+  },
+  {
+   "capture": "owner-plan-ended-1440-light",
+   "url": "/plan-ended",
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 465,
+    "idle": 2375
+   },
+   "first_tab_stops": [
+    "a:Open the CRM",
+    "body:Adventure Asia PartnerThe CRM ",
+    "a:Open the CRM",
+    "body:Adventure Asia PartnerThe CRM ",
+    "a:Open the CRM",
+    "body:Adventure Asia PartnerThe CRM ",
+    "a:Open the CRM",
+    "body:Adventure Asia PartnerThe CRM "
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-plan-ended-390-light",
+   "url": "/plan-ended",
+   "title": "Adventure Asia Partner",
+   "h1": [],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 908,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 489,
+    "idle": 1969
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-root-1440-light",
+   "url": "/portal-access/select?next=%2Fportal%2Fdashboard",
+   "title": "Adventure Asia — Partner Portal",
+   "h1": [
+    "Choose a Content studio"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 900,
+   "text_nodes_under_12px": 3,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1035,
+    "idle": 2413
+   },
+   "first_tab_stops": [
+    "button:Open",
+    "button:Open",
+    "a:Go to AA Partner",
+    "button:Sign out",
+    "a:<company-mailbox>",
+    "body:Choose a Content studioSigned ",
+    "button:Open",
+    "button:Open"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "samples": [
+      {
+       "target": "a[href$=\"home\"]",
+       "ratio": 4.47,
+       "fg": "#9e6e16",
+       "bg": "#ffffff",
+       "px": 13.5
+      },
+      {
+       "target": "a[href=\"mailto:<company-mailbox>\"]",
+       "ratio": 4.47,
+       "fg": "#9e6e16",
+       "bg": "#ffffff",
+       "px": 13.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-section-unknown-1440-light",
+   "url": "/reportz",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "404"
+   ],
+   "main_landmarks": 2,
+   "overflow_x": false,
+   "page_height": 1119,
+   "text_nodes_under_12px": 6,
+   "timing_ms": {
+    "status": 404,
+    "dcl": 940,
+    "idle": 4567
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "button:Apps",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_r_7_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_r_8_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_r_9_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_r_a_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-section-unknown-390-light",
+   "url": "/reportz",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "404"
+   ],
+   "main_landmarks": 2,
+   "overflow_x": false,
+   "page_height": 1039,
+   "text_nodes_under_12px": 6,
+   "timing_ms": {
+    "status": 404,
+    "dcl": 1877,
+    "idle": 5672
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-select-agency-1440-light",
+   "url": "/select-agency?manual=1",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Choose an agency"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1495,
+    "idle": 4636
+   },
+   "first_tab_stops": [
+    "button:Open",
+    "button:Sign out",
+    "body:Adventure Asia PartnerChoose a",
+    "button:Open",
+    "button:Sign out",
+    "body:Adventure Asia PartnerChoose a",
+    "button:Open",
+    "button:Sign out"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-select-agency-390-light",
+   "url": "/select-agency?manual=1",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Choose an agency"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 908,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 480,
+    "idle": 1764
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-terms-1440-light",
+   "url": "/legal/terms",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Terms of use"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1085,
+   "text_nodes_under_12px": 7,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 1292,
+    "idle": 3161
+   },
+   "first_tab_stops": [
+    "a:Home",
+    "button:CRM",
+    "button:Money",
+    "button:Grow",
+    "button:Apps",
+    "a:Settings",
+    "a:Help & what's new",
+    "select:EN (AU)EN (UK)EN (US)Tiếng Việ"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 8,
+     "samples": [
+      {
+       "target": "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+       "ratio": 4.06,
+       "fg": "#8a929d",
+       "bg": "#2a333e",
+       "px": 11.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_mcpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_ucpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_16cpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "button[aria-controls=\"_R_1ecpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": 10.0
+      },
+      {
+       "target": "li:nth-child(1) > a[target=\"_blank\"][rel=\"noopener noreferrer\"]",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 13.5
+      },
+      {
+       "target": "li:nth-child(2) > a[target=\"_blank\"][rel=\"noopener noreferrer\"]",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 13.5
+      },
+      {
+       "target": "a[href$=\"aup/\"]",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 13.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "owner-terms-390-light",
+   "url": "/legal/terms",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Terms of use"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 1749,
+   "text_nodes_under_12px": 7,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 799,
+    "idle": 2839
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "li:nth-child(1) > a[target=\"_blank\"][rel=\"noopener noreferrer\"]",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 13.5
+      },
+      {
+       "target": "li:nth-child(2) > a[target=\"_blank\"][rel=\"noopener noreferrer\"]",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 13.5
+      },
+      {
+       "target": "a[href$=\"aup/\"]",
+       "ratio": 2.49,
+       "fg": "#db9628",
+       "bg": "#ffffff",
+       "px": 13.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-join-invite-1440-dark",
+   "url": "/join/invite",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Your invitation to AA Partner"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 598,
+    "idle": 2379
+   },
+   "first_tab_stops": [],
+   "violations": []
+  },
+  {
+   "capture": "public-join-invite-1440-light",
+   "url": "/join/invite",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Your invitation to AA Partner"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 2142,
+    "idle": 3160
+   },
+   "first_tab_stops": [
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-join-invite-390-light",
+   "url": "/join/invite",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Your invitation to AA Partner"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 908,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 531,
+    "idle": 2053
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-join-invite-expired-1440-light",
+   "url": "/join/invite?error=invitation_expired",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "Your invitation to AA Partner"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 555,
+    "idle": 3818
+   },
+   "first_tab_stops": [
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYour inv"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-signed-out-1440-light",
+   "url": "/signed-out",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "You are signed out"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 467,
+    "idle": 1637
+   },
+   "first_tab_stops": [
+    "a:Sign in",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYou are ",
+    "a:Sign in",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYou are ",
+    "a:Sign in",
+    "select:English (Australia) · dates li"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-signed-out-390-light",
+   "url": "/signed-out",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "You are signed out"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 908,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 509,
+    "idle": 2084
+   },
+   "first_tab_stops": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-signed-out-failed-1440-light",
+   "url": "/signed-out?reason=failed",
+   "title": "Adventure Asia Partner",
+   "h1": [
+    "You are signed out"
+   ],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 964,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 451,
+    "idle": 1764
+   },
+   "first_tab_stops": [
+    "a:Sign in",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYou are ",
+    "a:Sign in",
+    "select:English (Australia) · dates li",
+    "body:Adventure Asia PartnerYou are ",
+    "a:Sign in",
+    "select:English (Australia) · dates li"
+   ],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "div[data-testid=\"centered-card-brand\"]",
+       "ratio": 2.31,
+       "fg": "#db9628",
+       "bg": "#f8f6f2",
+       "px": 20.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "capture": "public-unknown-1440-light",
+   "url": "/login (managed login, query removed)",
+   "title": "Sign-in",
+   "h1": [],
+   "main_landmarks": 1,
+   "overflow_x": false,
+   "page_height": 900,
+   "text_nodes_under_12px": 0,
+   "timing_ms": {
+    "status": 200,
+    "dcl": 8158,
+    "idle": 8626
+   },
+   "first_tab_stops": [
+    "input:",
+    "button:Next",
+    "body:((colorModeSetting) => {\n  con",
+    "input:",
+    "button:Next",
+    "body:((colorModeSetting) => {\n  con",
+    "input:",
+    "button:Next"
+   ],
+   "violations": [
+    {
+     "rule": "axe-error",
+     "impact": "n/a",
+     "nodes": 0
+    }
+   ]
+  }
+ ]
+}

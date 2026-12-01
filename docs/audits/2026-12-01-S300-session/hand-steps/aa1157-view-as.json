@@ -1,0 +1,386 @@
+{
+ "cis": {
+  "start": {
+   "status": 201,
+   "body": {
+    "active": true,
+    "session_id": "bed9cd06-b8f8-4181-a59d-bc553f17db7d",
+    "kind": "role",
+    "view_role": "custom_content",
+    "view_label": "Content",
+    "started_at": "2026-11-30T23:41:11.344103+00:00",
+    "expires_at": "2026-11-30T23:56:11.344103+00:00",
+    "read_only": true,
+    "capabilities": [
+     "a4.unpublish",
+     "atoms.write",
+     "catalog.read",
+     "content.publish",
+     "content.read",
+     "content.write",
+     "docs.read",
+     "lab.read",
+     "learn.preview",
+     "master.admin",
+     "notifications.read",
+     "photos.write",
+     "quality.write",
+     "reference_price.read",
+     "review.act",
+     "tenant.read",
+     "tenant_content.read",
+     "wave.run"
+    ],
+    "landing": "/admin/my-work"
+   }
+  },
+  "continued": {
+   "at": "2026-11-30T23:41:58.962Z",
+   "view": {
+    "active": true,
+    "kind": "role",
+    "session_id": "bed9cd06-b8f8-4181-a59d-bc553f17db7d",
+    "view_role": "custom_content",
+    "view_label": "Content",
+    "expires_at": "2026-11-30T23:56:11.344103+00:00",
+    "read_only": true
+   },
+   "session": {
+    "role": "custom_content",
+    "read_only": true,
+    "reason": "view_as"
+   },
+   "banner": " Viewing as Content",
+   "platformRoles": 403,
+   "probe": {
+    "status": 403,
+    "body": "{\"detail\":\"view_as_read_only\"}"
+   },
+   "back": {
+    "via": "banner Back button",
+    "status": 200
+   },
+   "sessionAfter": {
+    "role": "admin",
+    "read_only": false,
+    "reason": null
+   },
+   "viewAfter": {
+    "active": false
+   },
+   "cookiesSame": true,
+   "staff.view_as_started": {
+    "status": 200,
+    "body": {
+     "rows": [
+      {
+       "id": "0fea4f31-10e1-4070-a429-ba78a7bdf822",
+       "created_at": "2026-11-30T23:41:11.344103+00:00",
+       "tenant_id": null,
+       "actor": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+       "actor_type": null,
+       "actor_name": "E2E owner (agent, Dev only)",
+       "actor_email": "e2e-owner@e2e-mail.lumiguides.it.com",
+       "action": "staff.view_as_started",
+       "resource_type": "staff_view_as_session",
+       "resource_id": "bed9cd06-b8f8-4181-a59d-bc553f17db7d",
+       "http_method": null,
+       "route": null,
+       "status": null,
+       "details": {
+        "minutes": 15,
+        "view_role": "custom_content",
+        "expires_at": "2026-11-30T23:56:11.344103+00:00",
+        "session_id": "bed9cd06-b8f8-4181-a59d-bc553f17db7d",
+        "view_label": "Content",
+        "viewer_role": "admin",
+        "capabilities": [
+         "a4.unpublish",
+         "atoms.write",
+         "catalog.read",
+         "content.publish",
+         "content.read",
+         "content.write",
+         "docs.read",
+         "lab.read",
+         "learn.preview",
+         "master.admin",
+         "notifications.read",
+         "photos.write",
+         "quality.write",
+         "reference_price.read",
+         "review.act",
+         "tenant.read",
+         "tenant_content.read",
+         "wave.run"
+        ],
+        "ended_sessions": []
+       },
+       "chain_seq": 8026,
+       "row_hash": "a35ca72b0b9c679b0ae651709259f49128f5d8e5db496fd433287fe87c2605a2"
+      }
+     ],
+     "next_cursor": null,
+     "limit": 5
+    }
+   },
+   "staff.view_as_ended": {
+    "status": 200,
+    "body": {
+     "rows": [
+      {
+       "id": "a7d1a2d8-3572-4c94-ac69-cc25e0d291e9",
+       "created_at": "2026-11-30T23:42:07.115018+00:00",
+       "tenant_id": null,
+       "actor": "admin:0059852b-35bd-4b66-8950-9bd4ccb2beb9",
+       "actor_type": null,
+       "actor_name": "E2E owner (agent, Dev only)",
+       "actor_email": "e2e-owner@e2e-mail.lumiguides.it.com",
+       "action": "staff.view_as_ended",
+       "resource_type": "staff_view_as_session",
+       "resource_id": "bed9cd06-b8f8-4181-a59d-bc553f17db7d",
+       "http_method": null,
+       "route": null,
+       "status": null,
+       "details": {
+        "cause": "ended_by_staff",
+        "view_role": "custom_content",
+        "end_reason": "ended",
+        "session_id": "bed9cd06-b8f8-4181-a59d-bc553f17db7d",
+        "session_staff": "0059852b-35bd-4b66-8950-9bd4ccb2beb9"
+       },
+       "chain_seq": 8028,
+       "row_hash": "868986b9053156f1f458f6316098ba1f33389ab4fc4710d1aa32f40860eef2ec"
+      }
+     ],
+     "next_cursor": null,
+     "limit": 5
+    }
+   }
+  }
+ },
+ "booking": {
+  "start": {
+   "status": 201,
+   "body": {
+    "active": true,
+    "target_role": "custom_product_ops_accounting",
+    "target_label": "Product, ops & accounting",
+    "expires_at": "2026-11-30T23:56:13.532247+00:00",
+    "read_only": true
+   }
+  },
+  "me": {
+   "cis_user_id": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+   "email": "e2e-owner@e2e-mail.lumiguides.it.com",
+   "name": "E2E owner (agent, Dev only)",
+   "role": "custom_product_ops_accounting",
+   "active": true,
+   "cis_role": "admin",
+   "created_at": "2026-11-23T15:05:12.909570Z",
+   "last_seen_at": "2026-11-30T23:41:05.584096Z",
+   "managed_in_directory": true,
+   "permissions": [
+    "agency_billing.read",
+    "agency_billing.write",
+    "b2b_desk.book",
+    "b2b_desk.read",
+    "b2b_desk.write",
+    "bill.read",
+    "bill.write",
+    "billing.read",
+    "billing.write",
+    "catalog.read",
+    "customer.read",
+    "customer.write",
+    "ops.read",
+    "ops.write",
+    "pricing.read",
+    "pricing.write",
+    "profit.read",
+    "staff.directory",
+    "stop_sale.write",
+    "supplier_bank.write",
+    "supply.read",
+    "supply.write",
+    "trip_case.read",
+    "trip_case.write",
+    "trip_plan.write"
+   ],
+   "preview_viewer": false,
+   "role_label": "Product, ops & accounting",
+   "view_as": {
+    "target_role": "custom_product_ops_accounting",
+    "target_label": "Product, ops & accounting",
+    "viewer_role": "admin",
+    "expires_at": "2026-11-30T23:56:13.532247+00:00"
+   },
+   "read_only": true
+  },
+  "banner": " Viewing as Product, ops & accounting",
+  "probe": {
+   "status": 403,
+   "body": "{\"detail\":\"view_as_read_only\",\"message\":\"View-as is read-only: go back to change anything.\"}"
+  },
+  "back": {
+   "status": 200,
+   "body": "{\"ended\":true}"
+  },
+  "meAfter": {
+   "role": "admin",
+   "view_as": null
+  },
+  "cookiesSame": true,
+  "audit": {
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "id": "9c94c186-c940-45a8-a627-db4bc807725d",
+      "at": "2026-11-30T23:41:20.886790Z",
+      "actor": {
+       "type": "staff",
+       "id": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+       "name": "E2E owner (agent, Dev only)"
+      },
+      "action": "staff.view_as_ended",
+      "entity_type": "staff_view_as",
+      "entity_id": "b52f8c8f-63a8-4f26-aaac-31085b53f2e9",
+      "entity_label": "View as",
+      "summary": "View-as session ended (ended)",
+      "before": null,
+      "after": {
+       "end_reason": "ended",
+       "session_id": "b52f8c8f-63a8-4f26-aaac-31085b53f2e9"
+      }
+     },
+     {
+      "id": "3456c77c-0e68-4843-ac60-c23232eb04aa",
+      "at": "2026-11-30T23:41:13.532247Z",
+      "actor": {
+       "type": "staff",
+       "id": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+       "name": "E2E owner (agent, Dev only)"
+      },
+      "action": "staff.view_as_started",
+      "entity_type": "staff_view_as",
+      "entity_id": "b52f8c8f-63a8-4f26-aaac-31085b53f2e9",
+      "entity_label": "View as",
+      "summary": "View as Product, ops & accounting started for 15 minutes (read-only)",
+      "before": null,
+      "after": {
+       "reason": "S300 hand step: check what this role sees (AA-1157)",
+       "minutes": 15,
+       "expires_at": "2026-11-30T23:56:13.532247+00:00",
+       "session_id": "b52f8c8f-63a8-4f26-aaac-31085b53f2e9",
+       "started_at": "2026-11-30T23:41:13.532247+00:00",
+       "target_role": "custom_product_ops_accounting",
+       "viewer_role": "admin",
+       "capabilities": [
+        "agency_billing.read",
+        "agency_billing.write",
+        "b2b_desk.book",
+        "b2b_desk.read",
+        "b2b_desk.write",
+        "bill.read",
+        "bill.write",
+        "billing.read",
+        "billing.write",
+        "catalog.read",
+        "customer.read",
+        "customer.write",
+        "ops.read",
+        "ops.write",
+        "pricing.read",
+        "pricing.write",
+        "profit.read",
+        "staff.directory",
+        "stop_sale.write",
+        "supplier_bank.write",
+        "supply.read",
+        "supply.write",
+        "trip_case.read",
+        "trip_case.write",
+        "trip_plan.write"
+       ],
+       "target_label": "Product, ops & accounting",
+       "ended_sessions": []
+      }
+     },
+     {
+      "id": "fa6355f1-92ee-44e6-97e5-b448d268aec7",
+      "at": "2026-11-23T15:05:24.281293Z",
+      "actor": {
+       "type": "staff",
+       "id": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+       "name": "E2E owner (agent, Dev only)"
+      },
+      "action": "staff.view_as_ended",
+      "entity_type": "staff_view_as",
+      "entity_id": "fccadd08-99a1-4e5e-ba2a-b178863c2c08",
+      "entity_label": "View as",
+      "summary": "View-as session ended (ended)",
+      "before": null,
+      "after": {
+       "end_reason": "ended",
+       "session_id": "fccadd08-99a1-4e5e-ba2a-b178863c2c08"
+      }
+     },
+     {
+      "id": "ef9b25ff-56f7-4436-b74d-58de8cd3d4d3",
+      "at": "2026-11-23T15:05:18.833409Z",
+      "actor": {
+       "type": "staff",
+       "id": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+       "name": "E2E owner (agent, Dev only)"
+      },
+      "action": "staff.view_as_started",
+      "entity_type": "staff_view_as",
+      "entity_id": "fccadd08-99a1-4e5e-ba2a-b178863c2c08",
+      "entity_label": "View as",
+      "summary": "View as Product, ops & accounting started for 30 minutes (read-only)",
+      "before": null,
+      "after": {
+       "reason": null,
+       "minutes": 30,
+       "expires_at": "2026-11-23T15:35:18.833409+00:00",
+       "session_id": "fccadd08-99a1-4e5e-ba2a-b178863c2c08",
+       "started_at": "2026-11-23T15:05:18.833409+00:00",
+       "target_role": "custom_product_ops_accounting",
+       "viewer_role": "admin",
+       "capabilities": [
+        "agency_billing.read",
+        "agency_billing.write",
+        "b2b_desk.book",
+        "b2b_desk.read",
+        "b2b_desk.write",
+        "bill.read",
+        "bill.write",
+        "billing.read",
+        "billing.write",
+        "catalog.read",
+        "customer.read",
+        "customer.write",
+        "ops.read",
+        "ops.write",
+        "pricing.read",
+        "pricing.write",
+        "profit.read",
+        "staff.directory",
+        "stop_sale.write",
+        "supply.read",
+        "supply.write",
+        "trip_case.read",
+        "trip_case.write",
+        "trip_plan.write"
+       ],
+       "target_label": "Product, ops & accounting",
+       "ended_sessions": []
+      }
+     }
+    ],
+    "next_before": null
+   }
+  }
+ }
+}

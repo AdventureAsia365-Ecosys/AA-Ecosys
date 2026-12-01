@@ -1,0 +1,1591 @@
+{
+ "source": "S300 full audit batch 4 (AA Catalogue: assets, prices, SEO, settings), https://aa-cis.lumiguides.it.com, Dev E2E owner (A10h, admin), axe-core 4.11 (wcag2a/aa, wcag21a/aa, wcag22aa, best-practice), 01/12/2026; read only (navigation, tab clicks, opening a drawer)",
+ "validity_report_ms": 29620,
+ "captures": {
+  "places@1440-light": {
+   "url": "/admin/places",
+   "dcl_ms": 1149,
+   "idle_ms": 7054,
+   "title": "AA-CIS",
+   "h1": [
+    "Places"
+   ],
+   "words": 272,
+   "page_height": 1347,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 52,
+    "11px": 7,
+    "28px": 5,
+    "12px": 13,
+    "11.5px": 44
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "tour_build",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "places-validity@1440-light": {
+   "url": "/admin/places",
+   "dcl_ms": 1192,
+   "idle_ms": 5735,
+   "title": "AA-CIS",
+   "h1": [
+    "Places"
+   ],
+   "words": 1302,
+   "page_height": 7000,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 314,
+    "11px": 110,
+    "28px": 6,
+    "12px": 64,
+    "12.5px": 4,
+    "11.5px": 2
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "both_bare",
+     13
+    ],
+    [
+     "contain_extra",
+     12
+    ],
+    [
+     "shared_object",
+     10
+    ],
+    [
+     "bare_vs_built",
+     6
+    ],
+    [
+     "geocode_fallback",
+     5
+    ],
+    [
+     "not_found",
+     4
+    ],
+    [
+     "near_duplicate",
+     2
+    ],
+    [
+     "linear_feature",
+     2
+    ],
+    [
+     "area_feature",
+     2
+    ],
+    [
+     "linear_without_shape",
+     2
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "places-merges@1440-light": {
+   "url": "/admin/places",
+   "dcl_ms": 746,
+   "idle_ms": 28428,
+   "title": "AA-CIS",
+   "h1": [
+    "Places"
+   ],
+   "words": 944,
+   "page_height": 3229,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 60,
+    "11px": 74,
+    "28px": 4,
+    "12px": 422,
+    "15px": 1,
+    "11.5px": 2
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 0,
+   "failed_requests": [],
+   "violations": null
+  },
+  "places-cards@1440-light": {
+   "url": "/admin/places/cards",
+   "dcl_ms": 2101,
+   "idle_ms": 6691,
+   "title": "AA-CIS",
+   "h1": [
+    "Place cards"
+   ],
+   "words": 3444,
+   "page_height": 7000,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 101,
+    "11px": 368,
+    "12px": 218,
+    "11.5px": 50
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "what_it_is",
+     41
+    ],
+    [
+     "auto_checked",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(5)"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "photos@1440-light": {
+   "url": "/admin/photos",
+   "dcl_ms": 855,
+   "idle_ms": 5414,
+   "title": "AA-CIS",
+   "h1": [
+    "Photos"
+   ],
+   "words": 412,
+   "page_height": 1716,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 162,
+    "12.5px": 1,
+    "11px": 38,
+    "28px": 6,
+    "12px": 21,
+    "11.5px": 14
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "section:nth-child(5) > div > div:nth-child(2) > a"
+     ],
+     "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.07:1 with the surrounding text. (Minimum contrast is 3:1, link text: #875d12, surrounding text: #33363d)\n  The link has no styling (such as underline) to distinguish "
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "select"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements th"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "photos-gallery@1440-light": {
+   "url": "/admin/photos",
+   "dcl_ms": 1079,
+   "idle_ms": 6001,
+   "title": "AA-CIS",
+   "h1": [
+    "Photos"
+   ],
+   "words": 2469,
+   "page_height": 900,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 25,
+    "12.5px": 433,
+    "11px": 364
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 2,
+     "targets": [
+      ".aa-page-header-actions > select",
+      "div:nth-child(3) > select"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements th"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "photos-folders@1440-light": {
+   "url": "/admin/photos",
+   "dcl_ms": 373,
+   "idle_ms": 2953,
+   "title": "AA-CIS",
+   "h1": [
+    "Photos"
+   ],
+   "words": 4374,
+   "page_height": 900,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 23,
+    "12.5px": 549,
+    "11px": 268,
+    "13.5px": 211
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 0,
+   "failed_requests": [],
+   "violations": null
+  },
+  "facts@1440-light": {
+   "url": "/admin/facts",
+   "dcl_ms": 408,
+   "idle_ms": 3375,
+   "title": "AA-CIS",
+   "h1": [
+    "Facts"
+   ],
+   "words": 144,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 12,
+    "24px": 1,
+    "13px": 7,
+    "11px": 8,
+    "12.5px": 8,
+    "11.5px": 1
+   },
+   "issue_ids_on_screen": [
+    "AA-529"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "facts-drawer@1440-light": {
+   "url": "/admin/facts",
+   "dcl_ms": 284,
+   "idle_ms": 2909,
+   "title": "AA-CIS",
+   "h1": [
+    "Facts"
+   ],
+   "words": 260,
+   "page_height": 900,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 21,
+    "24px": 1,
+    "13px": 10,
+    "11px": 8,
+    "12.5px": 16,
+    "11.5px": 1,
+    "16px": 1,
+    "17px": 1,
+    "13.5px": 7
+   },
+   "issue_ids_on_screen": [
+    "AA-529"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "reference-prices@1440-light": {
+   "url": "/admin/reference-prices",
+   "dcl_ms": 256,
+   "idle_ms": 2938,
+   "title": "AA-CIS",
+   "h1": [
+    "Reference prices"
+   ],
+   "words": 3044,
+   "page_height": 7000,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 20,
+    "24px": 1,
+    "13px": 51,
+    "11px": 108,
+    "20px": 5,
+    "12.5px": 1672,
+    "11.5px": 80
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [
+    "EUR",
+    "GBP",
+    "AUD",
+    "SGD",
+    "THB",
+    "VND",
+    "JPY",
+    "INR",
+    "NPR",
+    "LAK",
+    "KHR",
+    "MMK",
+    "MYR",
+    "IDR",
+    "PHP",
+    "LKR",
+    "CNY"
+   ],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "supply-content@1440-light": {
+   "url": "/admin/supply-content",
+   "dcl_ms": 407,
+   "idle_ms": 3167,
+   "title": "AA-CIS",
+   "h1": [
+    "Supply content"
+   ],
+   "words": 517,
+   "page_height": 1857,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 11,
+    "24px": 1,
+    "13px": 85,
+    "11px": 51,
+    "10.5px": 4,
+    "12.5px": 16,
+    "11.5px": 21
+   },
+   "issue_ids_on_screen": [
+    "AA-1153",
+    "AA-682",
+    "AA-682",
+    "AA-835",
+    "AA-835"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "supply-detail@1440-light": {
+   "url": "/admin/supply-content/0a6dd186-30c9-4414-ab8b-6c84ce16e5b6",
+   "dcl_ms": 679,
+   "idle_ms": 4772,
+   "title": "AA-CIS",
+   "h1": [
+    "SYNTHETIC S290 English guide (not real)"
+   ],
+   "words": 246,
+   "page_height": 1336,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 10,
+    "24px": 1,
+    "13px": 6,
+    "11px": 9,
+    "12.5px": 11,
+    "10.5px": 4,
+    "11.5px": 24
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "country_code",
+     1
+    ],
+    [
+     "destination_id",
+     1
+    ],
+    [
+     "duration_minutes",
+     1
+    ],
+    [
+     "max_group_size",
+     1
+    ],
+    [
+     "service_type",
+     1
+    ],
+    [
+     "working_title",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "aa-content@1440-light": {
+   "url": "/admin/aa-content",
+   "dcl_ms": 350,
+   "idle_ms": 3157,
+   "title": "AA-CIS",
+   "h1": [
+    "AA content (CRM)"
+   ],
+   "words": 541,
+   "page_height": 2045,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 11,
+    "24px": 1,
+    "13px": 101,
+    "11px": 58,
+    "12.5px": 32,
+    "11.5px": 25
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "aa-content-drawer@1440-light": {
+   "url": "/admin/aa-content",
+   "dcl_ms": 587,
+   "idle_ms": 3169,
+   "title": "AA-CIS",
+   "h1": [
+    "AA content (CRM)"
+   ],
+   "words": 734,
+   "page_height": 900,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 59,
+    "24px": 1,
+    "13px": 101,
+    "11px": 69,
+    "12.5px": 50,
+    "11.5px": 25,
+    "16px": 1,
+    "17px": 1,
+    "14px": 2
+   },
+   "issue_ids_on_screen": [
+    "AA-977",
+    "AA-977"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 2,
+     "targets": [
+      "section[data-testid=\"aa-content-panel-en\"] > div:nth-child(4) > div[role=\"tablist\"][aria-label=\"Text view\"]",
+      "section[data-testid=\"aa-content-panel-vi\"] > div:nth-child(4) > div[role=\"tablist\"][aria-label=\"Text view\"]"
+     ],
+     "summary": "Fix any of the following:\n  Element has children which are not allowed: button[tabindex]"
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "heading-order",
+     "impact": "moderate",
+     "nodes": 1,
+     "targets": [
+      "section[data-testid=\"aa-content-panel-en\"] > div:nth-child(1) > h3"
+     ],
+     "summary": "Fix any of the following:\n  Heading order invalid"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "seo@1440-light": {
+   "url": "/admin/seo-intelligence",
+   "dcl_ms": 329,
+   "idle_ms": 4095,
+   "title": "AA-CIS",
+   "h1": [
+    "SEO Intelligence"
+   ],
+   "words": 96,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 6,
+    "13px": 38,
+    "10px": 5,
+    "11px": 8,
+    "12px": 1
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "th:nth-child(6)"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "seo-keywords@1440-light": {
+   "url": "/admin/seo-intelligence?tab=keywords",
+   "dcl_ms": 319,
+   "idle_ms": 5247,
+   "title": "AA-CIS",
+   "h1": [
+    "SEO Intelligence"
+   ],
+   "words": 231,
+   "page_height": 900,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 82,
+    "12.5px": 1,
+    "12px": 7,
+    "11px": 55
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 0,
+   "failed_requests": [],
+   "violations": null
+  },
+  "seo-gaps@1440-light": {
+   "url": "/admin/seo-intelligence?tab=gaps",
+   "dcl_ms": 313,
+   "idle_ms": 5706,
+   "title": "AA-CIS",
+   "h1": [
+    "SEO Intelligence"
+   ],
+   "words": 3316,
+   "page_height": 7000,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 360,
+    "12px": 14,
+    "11px": 353
+   },
+   "issue_ids_on_screen": [
+    "AA-1181"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 0,
+   "failed_requests": [],
+   "violations": null
+  },
+  "seo-research@1440-light": {
+   "url": "/admin/seo-intelligence?tab=research",
+   "dcl_ms": 416,
+   "idle_ms": 7639,
+   "title": "AA-CIS",
+   "h1": [
+    "SEO Intelligence"
+   ],
+   "words": 320,
+   "page_height": 2573,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 84,
+    "12px": 27,
+    "20px": 6,
+    "15px": 7,
+    "11px": 24
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "segment_research",
+     9
+    ],
+    [
+     "tour_paa_backfill",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "empty-table-header",
+     "impact": "minor",
+     "nodes": 1,
+     "targets": [
+      "section:nth-child(4) > div > div > div[data-kit-scroll=\"\"][data-overflows=\"false\"] > table > thead > tr > th:nth-child(3)"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have text that is visible to screen readers"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "settings@1440-light": {
+   "url": "/admin/settings",
+   "dcl_ms": 995,
+   "idle_ms": 4968,
+   "title": "AA-CIS",
+   "h1": [
+    "Catalogue settings"
+   ],
+   "words": 88,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 4,
+    "11px": 4,
+    "36px": 1,
+    "14px": 1,
+    "12px": 12,
+    "16px": 6
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "flag_fix",
+     2
+    ],
+    [
+     "brand_audit",
+     2
+    ],
+    [
+     "src_name",
+     1
+    ],
+    [
+     "llm_judge",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "settings-brand@1440-light": {
+   "url": "/admin/settings?tab=brand",
+   "dcl_ms": 388,
+   "idle_ms": 3308,
+   "title": "AA-CIS",
+   "h1": [
+    "Catalogue settings"
+   ],
+   "words": 44,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 5,
+    "12px": 1,
+    "11px": 4,
+    "14px": 2
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 0,
+   "failed_requests": [],
+   "violations": null
+  },
+  "settings-seo@1440-light": {
+   "url": "/admin/settings?tab=seo",
+   "dcl_ms": 470,
+   "idle_ms": 5451,
+   "title": "AA-CIS",
+   "h1": [
+    "Catalogue settings"
+   ],
+   "words": 54,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 6,
+    "11px": 6,
+    "14px": 1,
+    "12px": 3
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "raw_tours",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #6e7681, background color: #1f2933, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "label",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "textarea"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements th"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "places@390-light": {
+   "url": "/admin/places",
+   "dcl_ms": 1006,
+   "idle_ms": 4256,
+   "title": "AA-CIS",
+   "h1": [
+    "Places"
+   ],
+   "words": 375,
+   "page_height": 4140,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 38,
+    "11px": 71,
+    "28px": 5,
+    "12px": 13,
+    "16px": 1,
+    "14px": 14,
+    "11.5px": 44
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "tour_build",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "places-cards@390-light": {
+   "url": "/admin/places/cards",
+   "dcl_ms": 334,
+   "idle_ms": 3184,
+   "title": "AA-CIS",
+   "h1": [
+    "Place cards"
+   ],
+   "words": 3639,
+   "page_height": 7000,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 51,
+    "11px": 514,
+    "12px": 218,
+    "16px": 1,
+    "14px": 50,
+    "11.5px": 50
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "what_it_is",
+     41
+    ],
+    [
+     "auto_checked",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "photos@390-light": {
+   "url": "/admin/photos",
+   "dcl_ms": 306,
+   "idle_ms": 4513,
+   "title": "AA-CIS",
+   "h1": [
+    "Photos"
+   ],
+   "words": 619,
+   "page_height": 6397,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 148,
+    "12.5px": 1,
+    "11px": 167,
+    "28px": 6,
+    "12px": 21,
+    "16px": 1,
+    "14px": 14,
+    "11.5px": 14
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "link-in-text-block",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "section:nth-child(5) > div > div:nth-child(2) > a"
+     ],
+     "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.07:1 with the surrounding text. (Minimum contrast is 3:1, link text: #875d12, surrounding text: #33363d)\n  The link has no styling (such as underline) to distinguish "
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "select"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements th"
+    }
+   ]
+  },
+  "reference-prices@390-light": {
+   "url": "/admin/reference-prices",
+   "dcl_ms": 381,
+   "idle_ms": 5130,
+   "title": "AA-CIS",
+   "h1": [
+    "Reference prices"
+   ],
+   "words": 3337,
+   "page_height": 7000,
+   "overflow_x_px": 59,
+   "font_sizes": {
+    "12px": 20,
+    "24px": 1,
+    "13px": 1,
+    "11px": 254,
+    "20px": 5,
+    "12.5px": 1672,
+    "16px": 1,
+    "14px": 50,
+    "11.5px": 80
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [
+    "EUR",
+    "GBP",
+    "AUD",
+    "SGD",
+    "THB",
+    "VND",
+    "JPY",
+    "INR",
+    "NPR",
+    "LAK",
+    "KHR",
+    "MMK",
+    "MYR",
+    "IDR",
+    "PHP",
+    "LKR",
+    "CNY"
+   ],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "supply-content@390-light": {
+   "url": "/admin/supply-content",
+   "dcl_ms": 579,
+   "idle_ms": 3536,
+   "title": "AA-CIS",
+   "h1": [
+    "Supply content"
+   ],
+   "words": 594,
+   "page_height": 4857,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 11,
+    "24px": 1,
+    "13px": 64,
+    "11px": 130,
+    "10.5px": 4,
+    "12.5px": 16,
+    "16px": 1,
+    "14px": 21,
+    "11.5px": 21
+   },
+   "issue_ids_on_screen": [
+    "AA-1153",
+    "AA-682",
+    "AA-682",
+    "AA-835",
+    "AA-835"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "seo@390-light": {
+   "url": "/admin/seo-intelligence",
+   "dcl_ms": 332,
+   "idle_ms": 3533,
+   "title": "AA-CIS",
+   "h1": [
+    "SEO Intelligence"
+   ],
+   "words": 145,
+   "page_height": 1860,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 6,
+    "13px": 32,
+    "10px": 5,
+    "11px": 27,
+    "12px": 1,
+    "16px": 1,
+    "14px": 6
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "settings@390-light": {
+   "url": "/admin/settings",
+   "dcl_ms": 323,
+   "idle_ms": 3112,
+   "title": "AA-CIS",
+   "h1": [
+    "Catalogue settings"
+   ],
+   "words": 88,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 4,
+    "11px": 4,
+    "36px": 1,
+    "14px": 1,
+    "12px": 12,
+    "16px": 6
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "flag_fix",
+     2
+    ],
+    [
+     "brand_audit",
+     2
+    ],
+    [
+     "src_name",
+     1
+    ],
+    [
+     "llm_judge",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "facts@390-light": {
+   "url": "/admin/facts",
+   "dcl_ms": 519,
+   "idle_ms": 2920,
+   "title": "AA-CIS",
+   "h1": [
+    "Facts"
+   ],
+   "words": 143,
+   "page_height": 1127,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 12,
+    "24px": 1,
+    "13px": 6,
+    "11px": 7,
+    "12.5px": 8,
+    "16px": 1,
+    "14px": 1,
+    "11.5px": 1
+   },
+   "issue_ids_on_screen": [
+    "AA-529"
+   ],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "supply-detail@390-light": {
+   "url": "/admin/supply-content/0a6dd186-30c9-4414-ab8b-6c84ce16e5b6",
+   "dcl_ms": 272,
+   "idle_ms": 3843,
+   "title": "AA-CIS",
+   "h1": [
+    "SYNTHETIC S290 English guide (not real)"
+   ],
+   "words": 246,
+   "page_height": 1716,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 10,
+    "24px": 1,
+    "13px": 6,
+    "11px": 9,
+    "12.5px": 11,
+    "10.5px": 4,
+    "11.5px": 24
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [
+    [
+     "country_code",
+     1
+    ],
+    [
+     "destination_id",
+     1
+    ],
+    [
+     "duration_minutes",
+     1
+    ],
+    [
+     "max_group_size",
+     1
+    ],
+    [
+     "service_type",
+     1
+    ],
+    [
+     "working_title",
+     1
+    ]
+   ],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": []
+  },
+  "reference-prices@1440-dark": {
+   "url": "/admin/reference-prices",
+   "dcl_ms": 961,
+   "idle_ms": 4306,
+   "title": "AA-CIS",
+   "h1": [
+    "Reference prices"
+   ],
+   "words": 3044,
+   "page_height": 7000,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "12px": 20,
+    "24px": 1,
+    "13px": 51,
+    "11px": 108,
+    "20px": 5,
+    "12.5px": 1672,
+    "11.5px": 80
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [
+    "EUR",
+    "GBP",
+    "AUD",
+    "SGD",
+    "THB",
+    "VND",
+    "JPY",
+    "INR",
+    "NPR",
+    "LAK",
+    "KHR",
+    "MMK",
+    "MYR",
+    "IDR",
+    "PHP",
+    "LKR",
+    "CNY"
+   ],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  },
+  "photos-gallery@1440-dark": {
+   "url": "/admin/photos",
+   "dcl_ms": 340,
+   "idle_ms": 3008,
+   "title": "AA-CIS",
+   "h1": [
+    "Photos"
+   ],
+   "words": 2469,
+   "page_height": 900,
+   "overflow_x_px": 0,
+   "font_sizes": {
+    "24px": 1,
+    "13px": 25,
+    "12.5px": 433,
+    "11px": 364
+   },
+   "issue_ids_on_screen": [],
+   "snake_codes_on_screen": [],
+   "non_usd_currency_codes_on_screen": [],
+   "console_errors": 1,
+   "failed_requests": [],
+   "violations": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "targets": [
+      "button[aria-controls=\"_r_0_\"] > span",
+      "button[aria-controls=\"_r_1_\"] > span",
+      "button[aria-controls=\"_r_2_\"] > span"
+     ],
+     "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6e7681, background color: #141a22, font size: 7.1pt (9.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "rule": "select-name",
+     "impact": "critical",
+     "nodes": 2,
+     "targets": [
+      ".aa-page-header-actions > select",
+      "div:nth-child(3) > select"
+     ],
+     "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements th"
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "button[aria-controls=\"_r_2_\"]"
+     ],
+     "summary": "Fix any of the following:\n  Target has insufficient size (208px by 22.3px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 22.2px instead of at least 24px."
+    }
+   ]
+  }
+ }
+}

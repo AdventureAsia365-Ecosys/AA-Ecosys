@@ -1,0 +1,942 @@
+{
+ "batch": "crm-web batch 4: Money",
+ "host": "https://portal.lumiguides.it.com",
+ "taken": "2026-12-01 12:54-13:10 UTC+7",
+ "axe": "axe-core 4.11.3, tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa best-practice",
+ "identities": {
+  "A": "owner, synthetic agency 1",
+  "B": "assistant, synthetic agency 1",
+  "RA": "agent, synthetic pilot rehearsal agency"
+ },
+ "note": "Compact: selectors and counts only, no page text or e-mail addresses. ra-* first run hit the edge rate limit (429) and was re-taken after a pause; the values below are the re-take.",
+ "captures": {
+  "payments@1440-light": {
+   "route": "/payments",
+   "identity": "A",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2606,
+   "tIdleMs": 8767,
+   "docHeightPx": 1274,
+   "words": 236,
+   "tableRows": 4,
+   "textUnder12px": 19,
+   "uppercaseText": 13,
+   "targetsUnder24px": 6,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "payments-paid@1440-light": {
+   "route": "/payments?status=paid",
+   "identity": "A",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 4744,
+   "tIdleMs": 12502,
+   "docHeightPx": 1998,
+   "words": 351,
+   "tableRows": 17,
+   "textUnder12px": 32,
+   "uppercaseText": 26,
+   "targetsUnder24px": 21,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "bookings@1440-light": {
+   "route": "/bookings",
+   "identity": "A",
+   "h1": [
+    "Bookings"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1977,
+   "tIdleMs": 11617,
+   "docHeightPx": 7596,
+   "words": 2216,
+   "tableRows": 91,
+   "textUnder12px": 102,
+   "uppercaseText": 101,
+   "targetsUnder24px": 92,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "bookings-cancelled@1440-light": {
+   "route": "/bookings?status=cancelled",
+   "identity": "A",
+   "h1": [
+    "Bookings"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1438,
+   "tIdleMs": 10457,
+   "docHeightPx": 4171,
+   "words": 1167,
+   "tableRows": 42,
+   "textUnder12px": 53,
+   "uppercaseText": 52,
+   "targetsUnder24px": 46,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "aa-bookings@1440-light": {
+   "route": "/aa-bookings",
+   "identity": "A",
+   "h1": [
+    "Bookings with AA"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2637,
+   "tIdleMs": 8941,
+   "docHeightPx": 3014,
+   "words": 1125,
+   "tableRows": 48,
+   "textUnder12px": 9,
+   "uppercaseText": 9,
+   "targetsUnder24px": 44,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "aa-tariff@1440-light": {
+   "route": "/aa-tariff",
+   "identity": "A",
+   "h1": [
+    "AA prices"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2224,
+   "tIdleMs": 5664,
+   "docHeightPx": 2298,
+   "words": 839,
+   "tableRows": 17,
+   "textUnder12px": 14,
+   "uppercaseText": 12,
+   "targetsUnder24px": 1,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "aa-tariff-eur@1440-light": {
+   "route": "/aa-tariff?currency=EUR",
+   "identity": "A",
+   "h1": [
+    "AA prices"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2867,
+   "tIdleMs": 7262,
+   "docHeightPx": 2328,
+   "words": 852,
+   "tableRows": 17,
+   "textUnder12px": 14,
+   "uppercaseText": 12,
+   "targetsUnder24px": 1,
+   "currenciesOnPage": [
+    "USD",
+    "EUR"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "commissions@1440-light": {
+   "route": "/commissions",
+   "identity": "A",
+   "h1": [
+    "Commissions"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1654,
+   "tIdleMs": 7919,
+   "docHeightPx": 900,
+   "words": 159,
+   "tableRows": 2,
+   "textUnder12px": 15,
+   "uppercaseText": 7,
+   "targetsUnder24px": 4,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "commissions-all@1440-light": {
+   "route": "/commissions?status=all",
+   "identity": "A",
+   "h1": [
+    "Commissions"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 808,
+   "tIdleMs": 7692,
+   "docHeightPx": 1516,
+   "words": 363,
+   "tableRows": 7,
+   "textUnder12px": 20,
+   "uppercaseText": 12,
+   "targetsUnder24px": 2,
+   "currenciesOnPage": [
+    "USD",
+    "EUR"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "commissions-receive@1440-light": {
+   "route": "/commissions",
+   "identity": "A",
+   "h1": [
+    "Commissions"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 632,
+   "tIdleMs": 5373,
+   "docHeightPx": 996,
+   "words": 182,
+   "tableRows": 2,
+   "textUnder12px": 13,
+   "uppercaseText": 7,
+   "targetsUnder24px": 4,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "partners@1440-light": {
+   "route": "/partners",
+   "identity": "A",
+   "h1": [
+    "Partners"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 987,
+   "tIdleMs": 8685,
+   "docHeightPx": 900,
+   "words": 120,
+   "tableRows": 2,
+   "textUnder12px": 17,
+   "uppercaseText": 12,
+   "targetsUnder24px": 3,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "partners-links@1440-light": {
+   "route": "/partners",
+   "identity": "A",
+   "h1": [
+    "Partners"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 3247,
+   "tIdleMs": 8314,
+   "docHeightPx": 900,
+   "words": 180,
+   "tableRows": 2,
+   "textUnder12px": 20,
+   "uppercaseText": 12,
+   "targetsUnder24px": 4,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "partners-add@1440-light": {
+   "route": "/partners",
+   "identity": "A",
+   "h1": [
+    "Partners"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1805,
+   "tIdleMs": 5989,
+   "docHeightPx": 900,
+   "words": 169,
+   "tableRows": 2,
+   "textUnder12px": 17,
+   "uppercaseText": 13,
+   "targetsUnder24px": 4,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 5,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "payments-refund-reject@1440-light": {
+   "route": "/payments",
+   "identity": "A",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1555,
+   "tIdleMs": 12585,
+   "docHeightPx": 1304,
+   "words": 242,
+   "tableRows": 4,
+   "textUnder12px": 19,
+   "uppercaseText": 13,
+   "targetsUnder24px": 6,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "payments@390-light": {
+   "route": "/payments",
+   "identity": "A",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 901,
+   "tIdleMs": 3637,
+   "docHeightPx": 2234,
+   "words": 250,
+   "tableRows": 0,
+   "textUnder12px": 30,
+   "uppercaseText": 24,
+   "targetsUnder24px": 6,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "bookings@390-light": {
+   "route": "/bookings",
+   "identity": "A",
+   "h1": [
+    "Bookings"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1474,
+   "tIdleMs": 5906,
+   "docHeightPx": 26479,
+   "words": 3295,
+   "tableRows": 0,
+   "textUnder12px": 821,
+   "uppercaseText": 820,
+   "targetsUnder24px": 92,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "aa-bookings@390-light": {
+   "route": "/aa-bookings",
+   "identity": "A",
+   "h1": [
+    "Bookings with AA"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 783,
+   "tIdleMs": 2912,
+   "docHeightPx": 10127,
+   "words": 1406,
+   "tableRows": 0,
+   "textUnder12px": 243,
+   "uppercaseText": 243,
+   "targetsUnder24px": 44,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "aa-tariff@390-light": {
+   "route": "/aa-tariff",
+   "identity": "A",
+   "h1": [
+    "AA prices"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 3680,
+   "tIdleMs": 7483,
+   "docHeightPx": 6282,
+   "words": 1030,
+   "tableRows": 0,
+   "textUnder12px": 125,
+   "uppercaseText": 123,
+   "targetsUnder24px": 1,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "commissions@390-light": {
+   "route": "/commissions",
+   "identity": "A",
+   "h1": [
+    "Commissions"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1066,
+   "tIdleMs": 4923,
+   "docHeightPx": 1454,
+   "words": 158,
+   "tableRows": 0,
+   "textUnder12px": 16,
+   "uppercaseText": 8,
+   "targetsUnder24px": 4,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "partners@390-light": {
+   "route": "/partners",
+   "identity": "A",
+   "h1": [
+    "Partners"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1591,
+   "tIdleMs": 5583,
+   "docHeightPx": 1524,
+   "words": 118,
+   "tableRows": 0,
+   "textUnder12px": 15,
+   "uppercaseText": 10,
+   "targetsUnder24px": 3,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "payments@1440-dark": {
+   "route": "/payments",
+   "identity": "A",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1773,
+   "tIdleMs": 6612,
+   "docHeightPx": 1274,
+   "words": 236,
+   "tableRows": 4,
+   "textUnder12px": 19,
+   "uppercaseText": 13,
+   "targetsUnder24px": 6,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "aa-bookings@1440-dark": {
+   "route": "/aa-bookings",
+   "identity": "A",
+   "h1": [
+    "Bookings with AA"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 649,
+   "tIdleMs": 2730,
+   "docHeightPx": 3014,
+   "words": 1125,
+   "tableRows": 48,
+   "textUnder12px": 9,
+   "uppercaseText": 9,
+   "targetsUnder24px": 44,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-payments@1440-light": {
+   "route": "/payments",
+   "identity": "B",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 768,
+   "tIdleMs": 3346,
+   "docHeightPx": 1016,
+   "words": 213,
+   "tableRows": 4,
+   "textUnder12px": 13,
+   "uppercaseText": 13,
+   "targetsUnder24px": 5,
+   "currenciesOnPage": [
+    "USD",
+    "VND"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "b-bookings@1440-light": {
+   "route": "/bookings",
+   "identity": "B",
+   "h1": [
+    "Bookings"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1178,
+   "tIdleMs": 3663,
+   "docHeightPx": 7329,
+   "words": 2077,
+   "tableRows": 91,
+   "textUnder12px": 101,
+   "uppercaseText": 100,
+   "targetsUnder24px": 91,
+   "currenciesOnPage": [],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "b-aa-bookings@1440-light": {
+   "route": "/aa-bookings",
+   "identity": "B",
+   "h1": [
+    "Bookings with AA"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 637,
+   "tIdleMs": 2654,
+   "docHeightPx": 900,
+   "words": 19,
+   "tableRows": 0,
+   "textUnder12px": 0,
+   "uppercaseText": 0,
+   "targetsUnder24px": 0,
+   "currenciesOnPage": [],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "b-aa-tariff@1440-light": {
+   "route": "/aa-tariff",
+   "identity": "B",
+   "h1": [
+    "AA prices"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2136,
+   "tIdleMs": 4391,
+   "docHeightPx": 900,
+   "words": 18,
+   "tableRows": 0,
+   "textUnder12px": 0,
+   "uppercaseText": 0,
+   "targetsUnder24px": 0,
+   "currenciesOnPage": [],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "b-commissions@1440-light": {
+   "route": "/commissions",
+   "identity": "B",
+   "h1": [
+    "Commissions"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 933,
+   "tIdleMs": 5582,
+   "docHeightPx": 900,
+   "words": 17,
+   "tableRows": 0,
+   "textUnder12px": 0,
+   "uppercaseText": 0,
+   "targetsUnder24px": 0,
+   "currenciesOnPage": [],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "b-partners@1440-light": {
+   "route": "/partners",
+   "identity": "B",
+   "h1": [
+    "Partners"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1833,
+   "tIdleMs": 3666,
+   "docHeightPx": 900,
+   "words": 27,
+   "tableRows": 1,
+   "textUnder12px": 3,
+   "uppercaseText": 3,
+   "targetsUnder24px": 0,
+   "currenciesOnPage": [],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-payments@1440-light": {
+   "route": "/payments",
+   "identity": "RA",
+   "h1": [
+    "Payments"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2544,
+   "tIdleMs": 11092,
+   "docHeightPx": 900,
+   "words": 31,
+   "tableRows": 0,
+   "textUnder12px": 1,
+   "uppercaseText": 1,
+   "targetsUnder24px": 0,
+   "currenciesOnPage": [],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-bookings@1440-light": {
+   "route": "/bookings",
+   "identity": "RA",
+   "h1": [
+    "Bookings"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 783,
+   "tIdleMs": 7056,
+   "docHeightPx": 900,
+   "words": 86,
+   "tableRows": 1,
+   "textUnder12px": 12,
+   "uppercaseText": 11,
+   "targetsUnder24px": 6,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-aa-bookings@1440-light": {
+   "route": "/aa-bookings",
+   "identity": "RA",
+   "h1": [
+    "Bookings with AA"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1645,
+   "tIdleMs": 6201,
+   "docHeightPx": 900,
+   "words": 80,
+   "tableRows": 1,
+   "textUnder12px": 9,
+   "uppercaseText": 9,
+   "targetsUnder24px": 1,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": []
+  },
+  "ra-commissions@1440-light": {
+   "route": "/commissions",
+   "identity": "RA",
+   "h1": [
+    "Commissions"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 2467,
+   "tIdleMs": 6300,
+   "docHeightPx": 900,
+   "words": 57,
+   "tableRows": 0,
+   "textUnder12px": 0,
+   "uppercaseText": 0,
+   "targetsUnder24px": 1,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  },
+  "ra-partners@1440-light": {
+   "route": "/partners",
+   "identity": "RA",
+   "h1": [
+    "Partners"
+   ],
+   "title": "Adventure Asia Partner",
+   "tDclMs": 1806,
+   "tIdleMs": 5958,
+   "docHeightPx": 900,
+   "words": 75,
+   "tableRows": 0,
+   "textUnder12px": 0,
+   "uppercaseText": 0,
+   "targetsUnder24px": 1,
+   "currenciesOnPage": [
+    "USD"
+   ],
+   "failedResponses": 0,
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "div[data-testid=\"crm-agency\"] > span:nth-child(2)",
+      "button[aria-controls=\"_R_mcpflb_\"] > span",
+      "button[aria-controls=\"_R_ucpflb_\"] > span",
+      "button[aria-controls=\"_R_16cpflb_\"] > span"
+     ]
+    }
+   ]
+  }
+ },
+ "extra": {
+  "aa-bookings@390 (isMobile)": "window.innerWidth 539 on a 390 px viewport: 49 nowrap cells (Item column) push the layout; desktop-mode 390: documentElement.scrollWidth 539",
+  "blocked non-GET": "POST /bff/refund-requests/<id>/reject fired by one click on Reject (no confirm step); aborted in the browser, nothing reached Dev",
+  "edge 429": "first agent run: 429 with body {\"error\":\"rate_limited\"} on page navigations and on /_next/static chunks (several audit lanes share one IP)"
+ }
+}

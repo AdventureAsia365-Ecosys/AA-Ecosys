@@ -1,0 +1,2741 @@
+{
+ "run": {
+  "date": "2026-12-01",
+  "host": "https://portal.lumiguides.it.com",
+  "axe": "axe-core (apps/AA-CIS-App/frontend/node_modules), tags wcag2a wcag2aa wcag21a wcag21aa wcag22aa",
+  "browser": "headless Chromium via tools/uat Playwright",
+  "code": "AA-Partner origin/main 55eff7f8"
+ },
+ "identities": {
+  "aowner": "studio identity (secret .../e2e-test-studio/viewer): CIS says owner of Atlas & Hearth",
+  "audit": "studio-audit: editor of Atlas & Hearth (Audit)",
+  "reh": "studio-rehearsal: owner of E2E Pilot Rehearsal Travel",
+  "viewer-sim": "aowner session with /api/tenant/me role rewritten to viewer in the browser"
+ },
+ "redirects": {
+  "/portal": "307 -> /portal/dashboard",
+  "/portal/t0-brand": "308 -> /portal/brand",
+  "/portal/t4-pool": "308 -> /portal/tours/mine",
+  "/portal/tours/marketplace": "308 -> /portal/tours?view=mine",
+  "/portal/marketplace": "308 -> /portal/tours?view=mine",
+  "finalUrl": "/portal/dashboard",
+  "ms": 964
+ },
+ "simulated_requests": [
+  "SIMULATED-403 POST /api/tenant/admin/brand-identity",
+  "SIMULATED-403 POST /api/tenant/v1/facts"
+ ],
+ "aborted_writes_to_dev": [],
+ "captures": [
+  {
+   "capture": "dashboard-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/dashboard",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Welcome back, Atlas & Hearth"
+   ],
+   "headings": [
+    "H1:Welcome back, Atlas & Hearth"
+   ],
+   "dcl_ms": 967,
+   "idle_ms": 4303,
+   "h_overflow": false,
+   "text_nodes_under_12px": 41,
+   "uppercase_text_nodes": 17,
+   "table_rows": 0,
+   "targets_under_24px": 3,
+   "targets_sample": [
+    "a:Details \u2192:57x17",
+    "a:View billing \u2192:81x17",
+    "a:View all \u2192:59x18"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "button:CREATE",
+    "button:CONTENT",
+    "button:ACCOUNT",
+    "button:APPS"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "tours-browse-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Marketplace"
+   ],
+   "headings": [
+    "H1:Marketplace"
+   ],
+   "dcl_ms": 1263,
+   "idle_ms": 9748,
+   "h_overflow": false,
+   "text_nodes_under_12px": 138,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 24,
+   "targets_sample": [
+    "input:Select Wildlife Photography To:16x16",
+    "input:Select Galle City and Countrys:16x16",
+    "input:Select Cycling Tour of Bentota:16x16",
+    "input:Select Sri Lanka Honeymoon Tou:16x16"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 9",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "tours-mineview-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours?view=mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Marketplace"
+   ],
+   "headings": [
+    "H1:Marketplace"
+   ],
+   "dcl_ms": 641,
+   "idle_ms": 2859,
+   "h_overflow": false,
+   "text_nodes_under_12px": 38,
+   "uppercase_text_nodes": 20,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 9",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "tours-mineview-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours?view=mine",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "Marketplace"
+   ],
+   "headings": [
+    "H1:Marketplace"
+   ],
+   "dcl_ms": 511,
+   "idle_ms": 2836,
+   "h_overflow": false,
+   "text_nodes_under_12px": 38,
+   "uppercase_text_nodes": 20,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 676,
+   "idle_ms": 3365,
+   "h_overflow": false,
+   "text_nodes_under_12px": 28,
+   "uppercase_text_nodes": 19,
+   "table_rows": 9,
+   "targets_under_24px": 10,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 9",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 819,
+   "idle_ms": 3430,
+   "h_overflow": false,
+   "text_nodes_under_12px": 42,
+   "uppercase_text_nodes": 33,
+   "table_rows": 0,
+   "targets_under_24px": 9,
+   "targets_sample": [
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-1440-dark",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": true,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 502,
+   "idle_ms": 2553,
+   "h_overflow": false,
+   "text_nodes_under_12px": 28,
+   "uppercase_text_nodes": 19,
+   "table_rows": 9,
+   "targets_under_24px": 10,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-filtered-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine?tour_id=",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 598,
+   "idle_ms": 5558,
+   "h_overflow": false,
+   "text_nodes_under_12px": 28,
+   "uppercase_text_nodes": 19,
+   "table_rows": 9,
+   "targets_under_24px": 10,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 9",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-drawer-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 532,
+   "idle_ms": 2586,
+   "h_overflow": false,
+   "text_nodes_under_12px": 45,
+   "uppercase_text_nodes": 27,
+   "table_rows": 9,
+   "targets_under_24px": 20,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-drawer-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 738,
+   "idle_ms": 4068,
+   "h_overflow": false,
+   "text_nodes_under_12px": 59,
+   "uppercase_text_nodes": 41,
+   "table_rows": 0,
+   "targets_under_24px": 19,
+   "targets_sample": [
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "mytours-mineopen-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/tours/mine?tour_id=<id>",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 880,
+   "idle_ms": 3371,
+   "h_overflow": false,
+   "text_nodes_under_12px": 6,
+   "uppercase_text_nodes": 5,
+   "table_rows": 1,
+   "targets_under_24px": 3,
+   "targets_sample": [
+    "a:Clear filter \u00d7:82x18",
+    "input:Select all:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "aaprices-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/aa-prices",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "AA prices for your agency"
+   ],
+   "headings": [
+    "H1:AA prices for your agency"
+   ],
+   "dcl_ms": 883,
+   "idle_ms": 3203,
+   "h_overflow": false,
+   "text_nodes_under_12px": 14,
+   "uppercase_text_nodes": 12,
+   "table_rows": 17,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 9",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "aaprices-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/aa-prices",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "AA prices for your agency"
+   ],
+   "headings": [
+    "H1:AA prices for your agency"
+   ],
+   "dcl_ms": 890,
+   "idle_ms": 3172,
+   "h_overflow": false,
+   "text_nodes_under_12px": 125,
+   "uppercase_text_nodes": 123,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "brand-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 760,
+   "idle_ms": 2676,
+   "h_overflow": false,
+   "text_nodes_under_12px": 26,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "a:Brand Identity",
+    "a:Facts",
+    "button:CREATE",
+    "button:CONTENT"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "brand-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/brand",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 1120,
+   "idle_ms": 3480,
+   "h_overflow": false,
+   "text_nodes_under_12px": 26,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "brand-history-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 560,
+   "idle_ms": 2532,
+   "h_overflow": false,
+   "text_nodes_under_12px": 38,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "facts-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 755,
+   "idle_ms": 2662,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 5,
+   "table_rows": 1,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "a:Brand Identity",
+    "a:Facts",
+    "button:CREATE",
+    "button:CONTENT"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "facts-1440-dark",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": true,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 608,
+   "idle_ms": 5272,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 5,
+   "table_rows": 1,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "facts-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/facts",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 539,
+   "idle_ms": 3288,
+   "h_overflow": false,
+   "text_nodes_under_12px": 7,
+   "uppercase_text_nodes": 4,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "facts-add-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 801,
+   "idle_ms": 2993,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "table_rows": 1,
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "button:Close:18x18"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "facts-add-390-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/facts",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 489,
+   "idle_ms": 3179,
+   "h_overflow": false,
+   "text_nodes_under_12px": 7,
+   "uppercase_text_nodes": 5,
+   "table_rows": 0,
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "button:Close:18x18"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  },
+  {
+   "capture": "facts-useown-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 508,
+   "idle_ms": 2959,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 5,
+   "table_rows": 1,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": "locator.click: Timeout 15000ms exceeded."
+  },
+  {
+   "capture": "editor-mytours-1440-light",
+   "run": "run1-13:08",
+   "note": "landed on the studio chooser (no tenant chosen in the saved state); retaken in run2"
+  },
+  {
+   "capture": "editor-facts-1440-light",
+   "run": "run1-13:08",
+   "note": "landed on the studio chooser (no tenant chosen in the saved state); retaken in run2"
+  },
+  {
+   "capture": "editor-brand-1440-light",
+   "run": "run1-13:08",
+   "note": "landed on the studio chooser (no tenant chosen in the saved state); retaken in run2"
+  },
+  {
+   "capture": "editor-aaprices-1440-light",
+   "run": "run1-13:08",
+   "note": "landed on the studio chooser (no tenant chosen in the saved state); retaken in run2"
+  },
+  {
+   "capture": "rehearsal-mytours-1440-light",
+   "run": "run1-13:08",
+   "note": "landed on the studio chooser (no tenant chosen in the saved state); retaken in run2"
+  },
+  {
+   "capture": "viewer-tours-browse-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer-sim",
+   "url": "/portal/tours",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Marketplace"
+   ],
+   "headings": [
+    "H1:Marketplace"
+   ],
+   "dcl_ms": 590,
+   "idle_ms": 8162,
+   "h_overflow": false,
+   "text_nodes_under_12px": 147,
+   "uppercase_text_nodes": 8,
+   "table_rows": 0,
+   "targets_under_24px": 25,
+   "targets_sample": [
+    "input:Select Wildlife Photography To:16x16",
+    "input:Select Galle City and Countrys:16x16",
+    "input:Select Cycling Tour of Bentota:16x16",
+    "input:Select Sri Lanka Honeymoon Tou:16x16"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-mytours-drawer-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer-sim",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 1019,
+   "idle_ms": 3746,
+   "h_overflow": false,
+   "text_nodes_under_12px": 45,
+   "uppercase_text_nodes": 27,
+   "table_rows": 9,
+   "targets_under_24px": 20,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-brand-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer-sim",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 523,
+   "idle_ms": 2826,
+   "h_overflow": false,
+   "text_nodes_under_12px": 26,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "a:Brand Identity",
+    "a:Facts",
+    "button:CREATE",
+    "button:CONTENT"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-facts-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer-sim",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 532,
+   "idle_ms": 2835,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "table_rows": 1,
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "button:Close:18x18"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-aaprices-1440-light",
+   "run": "run1-13:08",
+   "identity": "viewer-sim",
+   "url": "/portal/aa-prices",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "AA prices for your agency"
+   ],
+   "headings": [
+    "H1:AA prices for your agency"
+   ],
+   "dcl_ms": 696,
+   "idle_ms": 5869,
+   "h_overflow": false,
+   "text_nodes_under_12px": 0,
+   "uppercase_text_nodes": 0,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 9",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-dashboard-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/dashboard",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Welcome back, Atlas & Hearth (Audit)"
+   ],
+   "headings": [
+    "H1:Welcome back, Atlas & Hearth (Audit)"
+   ],
+   "dcl_ms": 583,
+   "idle_ms": 3978,
+   "h_overflow": false,
+   "text_nodes_under_12px": 39,
+   "uppercase_text_nodes": 16,
+   "table_rows": 0,
+   "targets_under_24px": 3,
+   "targets_sample": [
+    "a:Details \u2192:57x17",
+    "a:View billing \u2192:81x17",
+    "a:View all \u2192:59x18"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "button:CREATE",
+    "button:CONTENT",
+    "button:ACCOUNT",
+    "button:APPS"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-tours-mineview-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/tours?view=mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Marketplace"
+   ],
+   "headings": [
+    "H1:Marketplace"
+   ],
+   "dcl_ms": 517,
+   "idle_ms": 3077,
+   "h_overflow": false,
+   "text_nodes_under_12px": 54,
+   "uppercase_text_nodes": 28,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 13",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-mytours-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 510,
+   "idle_ms": 2870,
+   "h_overflow": false,
+   "text_nodes_under_12px": 36,
+   "uppercase_text_nodes": 23,
+   "table_rows": 13,
+   "targets_under_24px": 14,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 13",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-mytours-drawer-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 505,
+   "idle_ms": 2506,
+   "h_overflow": false,
+   "text_nodes_under_12px": 50,
+   "uppercase_text_nodes": 30,
+   "table_rows": 13,
+   "targets_under_24px": 28,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-aaprices-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/aa-prices",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "AA prices for your agency"
+   ],
+   "headings": [
+    "H1:AA prices for your agency"
+   ],
+   "dcl_ms": 612,
+   "idle_ms": 5510,
+   "h_overflow": false,
+   "text_nodes_under_12px": 14,
+   "uppercase_text_nodes": 12,
+   "table_rows": 17,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 13",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-brand-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 667,
+   "idle_ms": 4388,
+   "h_overflow": false,
+   "text_nodes_under_12px": 27,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "a:Brand Identity",
+    "a:Facts",
+    "button:CREATE",
+    "button:CONTENT"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "editor-facts-1440-light",
+   "run": "run2-13:30",
+   "identity": "audit",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 868,
+   "idle_ms": 3038,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 5,
+   "table_rows": 1,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "a:Brand Identity",
+    "a:Facts",
+    "button:CREATE",
+    "button:CONTENT"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "reh-tours-mineview-1440-light",
+   "run": "run2-13:30",
+   "identity": "reh",
+   "url": "/portal/tours?view=mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Marketplace"
+   ],
+   "headings": [
+    "H1:Marketplace"
+   ],
+   "dcl_ms": 523,
+   "idle_ms": 2872,
+   "h_overflow": false,
+   "text_nodes_under_12px": 23,
+   "uppercase_text_nodes": 12,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 5",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "reh-mytours-1440-light",
+   "run": "run2-13:30",
+   "identity": "reh",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 552,
+   "idle_ms": 2937,
+   "h_overflow": false,
+   "text_nodes_under_12px": 14,
+   "uppercase_text_nodes": 9,
+   "table_rows": 5,
+   "targets_under_24px": 6,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 5",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "reh-aaprices-1440-light",
+   "run": "run2-13:30",
+   "identity": "reh",
+   "url": "/portal/aa-prices",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "AA prices for your agency"
+   ],
+   "headings": [
+    "H1:AA prices for your agency"
+   ],
+   "dcl_ms": 670,
+   "idle_ms": 4024,
+   "h_overflow": false,
+   "text_nodes_under_12px": 14,
+   "uppercase_text_nodes": 12,
+   "table_rows": 17,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "a:Marketplace 844",
+    "a:My Tours 5",
+    "a:AA prices",
+    "button:BRAND",
+    "button:CREATE"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "reh-facts-1440-light",
+   "run": "run2-13:30",
+   "identity": "reh",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 540,
+   "idle_ms": 3314,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 5,
+   "table_rows": 1,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": [
+    "a:Adventure Asia PARTNER PORTAL",
+    "a:Dashboard",
+    "button:TOURS",
+    "button:BRAND",
+    "a:Brand Identity",
+    "a:Facts",
+    "button:CREATE",
+    "button:CONTENT"
+   ],
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "reh-brand-1440-dark",
+   "run": "run2-13:30",
+   "identity": "reh",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": true,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 538,
+   "idle_ms": 3236,
+   "h_overflow": false,
+   "text_nodes_under_12px": 16,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.8,
+       "fg": "#6e7681",
+       "bg": "#141a22",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-brand-save403-1440-light",
+   "run": "run2-13:30",
+   "identity": "viewer-sim",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 1185,
+   "idle_ms": 3438,
+   "h_overflow": false,
+   "text_nodes_under_12px": 26,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": [
+    "studio_role_forbidden"
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-facts-add403-1440-light",
+   "run": "run2-13:30",
+   "identity": "viewer-sim",
+   "url": "/portal/facts",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "Facts"
+   ],
+   "headings": [
+    "H1:Facts",
+    "H2:Your facts (0 of 200)",
+    "H2:Adventure Asia facts"
+   ],
+   "dcl_ms": 1378,
+   "idle_ms": 4014,
+   "h_overflow": false,
+   "text_nodes_under_12px": 8,
+   "uppercase_text_nodes": 6,
+   "table_rows": 1,
+   "targets_under_24px": 1,
+   "targets_sample": [
+    "button:Close:18x18"
+   ],
+   "tab_stops": null,
+   "alerts": [
+    "Your role can read facts but not change them. Ask the workspace owner."
+   ],
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "viewer-mytours-drawer-bottom-1440-light",
+   "run": "run2-13:30",
+   "identity": "viewer-sim",
+   "url": "/portal/tours/mine",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [
+    "My Tours"
+   ],
+   "headings": [
+    "H1:My Tours"
+   ],
+   "dcl_ms": 1216,
+   "idle_ms": 3600,
+   "h_overflow": false,
+   "text_nodes_under_12px": 45,
+   "uppercase_text_nodes": 27,
+   "table_rows": 9,
+   "targets_under_24px": 20,
+   "targets_sample": [
+    "input:Select all:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13",
+    "input:Select row:13x13"
+   ],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "owner-brand-bottom-1440-light",
+   "run": "run2-13:30",
+   "identity": "aowner",
+   "url": "/portal/brand",
+   "viewport": "1440x900",
+   "dark": false,
+   "h1": [],
+   "headings": [
+    "H2:Brand Identity"
+   ],
+   "dcl_ms": 1321,
+   "idle_ms": 4790,
+   "h_overflow": false,
+   "text_nodes_under_12px": 26,
+   "uppercase_text_nodes": 3,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 6,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_4opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      },
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"] > span",
+       "ratio": 3.21,
+       "fg": "#6e7681",
+       "bg": "#1f2933",
+       "px": "7.1pt (9.5px)"
+      }
+     ]
+    },
+    {
+     "rule": "target-size",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": "button[aria-controls=\"_R_6opknpflb_\"]",
+       "ratio": null,
+       "fg": null,
+       "bg": null,
+       "px": null
+      }
+     ]
+    }
+   ],
+   "action_error": null
+  },
+  {
+   "capture": "owner-aaprices-390-light-cards",
+   "run": "run2-13:30",
+   "identity": "aowner",
+   "url": "/portal/aa-prices",
+   "viewport": "390x844",
+   "dark": false,
+   "h1": [
+    "AA prices for your agency"
+   ],
+   "headings": [
+    "H1:AA prices for your agency"
+   ],
+   "dcl_ms": 2949,
+   "idle_ms": 7417,
+   "h_overflow": false,
+   "text_nodes_under_12px": 125,
+   "uppercase_text_nodes": 123,
+   "table_rows": 0,
+   "targets_under_24px": 0,
+   "targets_sample": [],
+   "tab_stops": null,
+   "alerts": null,
+   "axe": [],
+   "action_error": null
+  }
+ ]
+}
