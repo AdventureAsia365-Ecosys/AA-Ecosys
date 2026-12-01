@@ -140,7 +140,13 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   A PR that touches no deploy path (docs, tests, a migration file alone) prints "no deploy expected"; an unreadable
   file list waits on every service of its repo. `test_ship_deploy.py` compares the paths with `origin/main` of the
   local app clones, so a changed workflow filter turns that test red. A timeout names the service, its URL and its
-  workflow. `--dry-run` prints the plan; `--check-only` gates and merges nothing.
+  workflow. A new health commit is not yet a good deploy (S300: Partner `deploy-web-dev.yml` put the merge on ECS,
+  then its Studio UI smoke failed and the run rolled the web back after the wave had printed "live"): once the health
+  serves the merges, the tool waits (same `--deploy-timeout`) for that workflow's run on the default branch for the
+  served commit (or the newest wave merge) to finish, then reads the health again. A failed or cancelled run, or a
+  health gone back to an older commit, is exit 6 naming the run URL; a run still going at the timeout is exit 5; no
+  such run (a deploy that is not a GitHub workflow) keeps the health-only check with a WARN.
+  `--dry-run` prints the plan; `--check-only` gates and merges nothing.
 - `--allow-running-exec`: the ECS exec guard of `ship_merge.py` (above) runs for every CIS api/worker PR of the wave;
   a refused PR stops alone (exit 4), the rest of the wave goes on.
 - Busy job tables (S281): a contract apply refused because a job table is busy or a rerun wave is open (DM-11.4; a tour
