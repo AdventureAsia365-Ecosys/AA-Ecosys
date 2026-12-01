@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-5-grow
 title: "S300 full UI/UX audit: CRM web, batch 5 (Grow)"
-description: "Page-by-page audit of the six Grow routes of the AA-Partner CRM web (Reports, Marketing, Suppliers, Services, Library, Automations): live captures at 1440 and 390 for owner, agent and assistant, Reports and Automations in dark, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the six Grow routes of the AA-Partner CRM web (Reports, Marketing, Suppliers, Services, Library, Automations): live captures at 1440 and 390 for owner, agent and assistant, Reports and Automations in dark, axe on each, code read, scores on ten heuristics, top issues and one."
 type: report
 status: draft
 owner: nghiep

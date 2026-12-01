@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-1-entry-home-help
 title: "S300 full UI/UX audit: CRM web, batch 1 (entry, home and help)"
-description: "Page-by-page audit of the eleven entry, home and help routes of the AA-Partner CRM web (Home, Getting started, Help, terms, 404 and role states, agency chooser, invitation, signed out, plan ended): live captures at 1440 and 390 for owner, agent and assistant, one dark page, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the eleven entry, home and help routes of the AA-Partner CRM web (Home, Getting started, Help, terms, 404 and role states, agency chooser, invitation, signed out, plan ended)."
 type: report
 status: draft
 owner: nghiep

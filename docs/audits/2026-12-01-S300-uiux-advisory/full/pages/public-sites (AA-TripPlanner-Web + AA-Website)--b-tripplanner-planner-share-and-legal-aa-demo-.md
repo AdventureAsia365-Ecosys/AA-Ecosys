@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-public-sites-b-tripplanner-planner
 title: "S300 full UI/UX audit: public sites, batch B (TripPlanner planner, share and legal, AA demo)"
-description: "Page-by-page audit of the TripPlanner planner on the AA demo (empty map, route finder, tour route pinned, the ask flow and the chat tab), the read-only shared trip view and the draft privacy and terms pages: live captures at 1440 and 390, two dark captures, axe-core 4.13 with WCAG 2.2 AA on each, code read at the live build, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the TripPlanner planner on the AA demo (empty map, route finder, tour route pinned, the ask flow and the chat tab), the read-only shared trip view and the draft privacy and terms pages."
 type: report
 status: draft
 owner: nghiep

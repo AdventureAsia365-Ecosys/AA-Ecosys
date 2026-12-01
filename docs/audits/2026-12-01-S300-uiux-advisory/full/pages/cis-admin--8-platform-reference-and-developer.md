@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-cis-admin-8-platform-reference
 title: "S300 full UI/UX audit: AA-CIS admin, batch 8 (Platform: reference and developer)"
-description: "Page-by-page audit of the seven reference and developer pages of the AA-CIS admin (Infra limits, Delivery, Product map, UI kit, API Docs, Data model, Docs): live captures at 1440 and 390, dark mode, forced error states, axe on each view, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the seven reference and developer pages of the AA-CIS admin (Infra limits, Delivery, Product map, UI kit, API Docs, Data model, Docs)."
 type: report
 status: draft
 owner: nghiep

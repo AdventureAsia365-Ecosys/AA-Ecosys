@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-4-money
 title: "S300 full UI/UX audit: CRM web, batch 4 (Money)"
-description: "Page-by-page audit of the six Money routes of the AA-Partner CRM web (Payments, Bookings, Bookings with AA, AA prices, Commissions, Partners): live captures at 1440 and 390 for owner, agent and assistant, two dark pages, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the six Money routes of the AA-Partner CRM web (Payments, Bookings, Bookings with AA, AA prices, Commissions, Partners): live captures at 1440 and 390 for owner, agent and assistant, two dark pages, axe on each, code read, scores on ten heuristics, top issues and one."
 type: report
 status: draft
 owner: nghiep

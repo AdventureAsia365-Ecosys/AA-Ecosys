@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-cis-admin-4-catalogue-assets
 title: "S300 full UI/UX audit: AA-CIS admin, batch 4 (AA Catalogue: assets, prices, SEO, settings)"
-description: "Page-by-page audit of ten AA Catalogue pages of the AA-CIS admin (places, place cards, photos, facts, reference prices, supply copy list and detail, AA content, SEO Intelligence, catalogue settings): live captures at 1440 and 390, two dark pages, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of ten AA Catalogue pages of the AA-CIS admin (places, place cards, photos, facts, reference prices, supply copy list and detail, AA content, SEO Intelligence, catalogue settings)."
 type: report
 status: draft
 owner: nghiep

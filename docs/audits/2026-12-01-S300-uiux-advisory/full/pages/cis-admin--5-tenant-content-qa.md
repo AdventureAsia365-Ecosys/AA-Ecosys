@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-cis-admin-b5-tenant-qa
 title: "S300 full UI/UX audit: AA-CIS admin, batch 5 Tenant content QA"
-description: "Page-by-page UI/UX audit of the six Tenant content QA routes of the AA-CIS admin (group root, Content quality, Content Trace, Review log, Slate, Compliance): live captures at 1440 light, 390 light and 1440 dark, axe-core per capture, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page UI/UX audit of the six Tenant content QA routes of the AA-CIS admin (group root, Content quality, Content Trace, Review log, Slate, Compliance)."
 type: report
 status: draft
 owner: nghiep

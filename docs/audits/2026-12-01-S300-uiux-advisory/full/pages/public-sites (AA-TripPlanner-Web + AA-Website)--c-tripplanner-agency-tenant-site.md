@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-public-sites-c-tripplanner-agency
 title: "S300 full UI/UX audit: public sites, batch C (TripPlanner agency tenant site)"
-description: "Page-by-page audit of the agency (tenant) TripPlanner site under /{slug}: bare-slug redirect, the agency planner and its lead form, a second agency brand, the agency share view, the agency tour page, the agency draft privacy and terms, the agency 404, the demo-slug redirect and the tenant error state. Live captures at 1440 and 390, dark for the planner, axe-core with WCAG 2.2 AA, code read at the live build, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the agency (tenant) TripPlanner site under /{slug}: bare-slug redirect, the agency planner and its lead form, a second agency brand, the agency share view, the agency tour page, the agency draft privacy and terms, the agency 404, the demo-slug redirect and the tenant error."
 type: report
 status: draft
 owner: nghiep

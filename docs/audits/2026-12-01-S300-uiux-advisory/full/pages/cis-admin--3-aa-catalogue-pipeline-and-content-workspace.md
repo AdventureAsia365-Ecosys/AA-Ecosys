@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-cis-admin-3-catalogue-pipeline
 title: "S300 full UI/UX audit: AA-CIS admin, batch 3 (AA Catalogue pipeline and content workspace)"
-description: "Page-by-page audit of the nine AA Catalogue pipeline and content workspace pages of the AA-CIS admin (Upload S0, Rewrite S1, Review Queue, Master Content, Atoms and routes, Content workspace list, new tour, tour editor, supplier links): live captures at 1440 and 390, one dark page, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the nine AA Catalogue pipeline and content workspace pages of the AA-CIS admin (Upload S0, Rewrite S1, Review Queue, Master Content, Atoms and routes, Content workspace list, new tour, tour editor, supplier links)."
 type: report
 status: draft
 owner: nghiep

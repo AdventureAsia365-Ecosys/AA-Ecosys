@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-2-pipeline-trip-daily
 title: "S300 full UI/UX audit: CRM web, batch 2 (pipeline, trip workspace and daily work)"
-description: "Page-by-page audit of the seven daily-work routes of the AA-Partner CRM web (Pipeline, trip workspace, day-list proposal builder, text proposal, Tasks, Inbox, Calendar): live captures at 1440 and 390 for owner, agent and assistant, two dark pages, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the seven daily-work routes of the AA-Partner CRM web (Pipeline, trip workspace, day-list proposal builder, text proposal, Tasks, Inbox, Calendar)."
 type: report
 status: draft
 owner: nghiep

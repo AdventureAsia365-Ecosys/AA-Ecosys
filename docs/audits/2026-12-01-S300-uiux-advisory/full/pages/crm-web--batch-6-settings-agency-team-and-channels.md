@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-6-settings
 title: "S300 full UI/UX audit: CRM web, batch 6 (Settings: agency, team and channels)"
-description: "Page-by-page audit of nine AA-Partner CRM settings routes (index, Team, Mailbox, Saved replies, Message templates, SMS and WhatsApp, Inquiry forms, Connections, Import): live captures at 1440 and 390 for owner, agent and assistant, three pages in dark, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of nine AA-Partner CRM settings routes (index, Team, Mailbox, Saved replies, Message templates, SMS and WhatsApp, Inquiry forms, Connections, Import)."
 type: report
 status: draft
 owner: nghiep

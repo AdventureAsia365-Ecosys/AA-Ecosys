@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-public-sites-a-tripplanner-catalog
 title: "S300 full UI/UX audit: public sites, batch A (TripPlanner catalog, anonymous traveller)"
-description: "Page-by-page audit of the TripPlanner catalog pages on the AA demo (home, destinations, a sparse and a full country page, a short and a long tour page, the retired 410 and moved 308 tour states, the 404): live captures at 1440 and 390, two dark pages, axe-core 4.13 with WCAG 2.2 AA on each, code read at the live build, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the TripPlanner catalog pages on the AA demo (home, destinations, a sparse and a full country page, a short and a long tour page, the retired 410 and moved 308 tour states, the 404)."
 type: report
 status: draft
 owner: nghiep

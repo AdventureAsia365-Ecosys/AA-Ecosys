@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-content-studio-3-account
 title: "S300 full UI/UX audit: Content studio, batch 3 (Account)"
-description: "Page-by-page audit of the eight Account routes of the Content studio inside the AA-Partner web (redirect, account settings, members, billing, activity, add-ons, integrations, trip planner): live captures at 1440 and 390 plus one dark frame, axe on each, role checks as owner, editor and a browser-only viewer simulation, error-state simulations, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the eight Account routes of the Content studio inside the AA-Partner web (redirect, account settings, members, billing, activity, add-ons, integrations, trip planner)."
 type: report
 status: draft
 owner: nghiep

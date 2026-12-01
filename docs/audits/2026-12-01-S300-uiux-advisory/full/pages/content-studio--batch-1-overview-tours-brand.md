@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-content-studio-1-overview-tours-brand
 title: "S300 full UI/UX audit: Content studio, batch 1 (Overview, Tours, Brand)"
-description: "Page-by-page audit of the seven Overview, Tours and Brand routes of the AA-Partner Content studio (portal redirect, Dashboard, Marketplace in-my-catalog view, My Tours, AA prices, Brand Identity, Facts): live captures at 1440 and 390 as owner and editor plus a simulated viewer, dark captures, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the seven Overview, Tours and Brand routes of the AA-Partner Content studio (portal redirect, Dashboard, Marketplace in-my-catalog view, My Tours, AA prices, Brand Identity, Facts)."
 type: report
 status: draft
 owner: nghiep

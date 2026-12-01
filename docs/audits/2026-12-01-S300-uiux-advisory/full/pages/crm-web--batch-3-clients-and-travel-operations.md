@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-3-clients-travel-ops
 title: "S300 full UI/UX audit: CRM web, batch 3 (clients and travel operations)"
-description: "Page-by-page audit of the six client and travel-operations routes of the AA-Partner CRM web (Clients, client profile, duplicate clients, Travelling now, Departures, one departure): live captures at 1440 and 390 for owner, agent and assistant, dark for two pages, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the six client and travel-operations routes of the AA-Partner CRM web (Clients, client profile, duplicate clients, Travelling now, Departures, one departure)."
 type: report
 status: draft
 owner: nghiep

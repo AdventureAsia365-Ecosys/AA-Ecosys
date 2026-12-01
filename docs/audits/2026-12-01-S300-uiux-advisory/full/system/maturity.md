@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-system-maturity
 title: "S300 full UI/UX audit: design-system maturity and target visual direction"
-description: "Maturity rating (1-5) of the AA UI kit on fourteen dimensions with evidence, a comparison with Atlassian, Carbon, Polaris and Material practice, the missing kit patterns, the local duplicates to fold into the kit, and a proposed visual direction (colour roles, type, space, radius, density, data-viz palette) with token values for light and dark."
+description: "Maturity rating (1-5) of the AA UI kit on fourteen dimensions with evidence, a comparison with Atlassian, Carbon, Polaris and Material practice, the missing kit patterns, the local duplicates to fold into the kit, and a proposed visual direction (colour roles, type, space, radius, density."
 type: report
 status: draft
 owner: nghiep

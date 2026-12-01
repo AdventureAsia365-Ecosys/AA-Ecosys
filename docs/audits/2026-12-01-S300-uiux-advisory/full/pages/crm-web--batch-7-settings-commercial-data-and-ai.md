@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-7-settings-commercial-data-ai
 title: "S300 full UI/UX audit: CRM web, batch 7 (Settings: commercial, data and AI)"
-description: "Page-by-page audit of the twelve commercial, data and AI settings routes of the AA-Partner CRM web (Agreements, Payments, Pricing, Cancellation, Proposal lines, Tags, Travel, Add-ons, Trip planner, AI, Data and privacy, Access log): live captures at 1440 and 390 for owner, agent and assistant, Payments and Data in dark, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the twelve commercial, data and AI settings routes of the AA-Partner CRM web (Agreements, Payments, Pricing, Cancellation, Proposal lines, Tags, Travel, Add-ons, Trip planner, AI, Data and privacy, Access log)."
 type: report
 status: draft
 owner: nghiep

@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-content-studio-4-access-legal
 title: "S300 full UI/UX audit: Content studio, batch 4 (access and legal)"
-description: "Page-by-page audit of the six access and legal routes of the Content studio inside the AA-Partner web (agency chooser, no access and unavailable, partner terms, privacy notice, how we handle your data, sub-processors): live captures at 1440 and 390, one dark capture per frame, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the six access and legal routes of the Content studio inside the AA-Partner web (agency chooser, no access and unavailable, partner terms, privacy notice, how we handle your data, sub-processors)."
 type: report
 status: draft
 owner: nghiep

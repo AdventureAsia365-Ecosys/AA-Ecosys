@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-crm-web-8-staff-console
 title: "S300 full UI/UX audit: CRM web, batch 8 (AA staff console)"
-description: "Page-by-page audit of the seven AA staff console routes of the AA-Partner CRM web (/staff redirect, ops release board, one ops release, support and emergency access start, agency and trip in a session, staff signed out): live captures at 1440 and 390, one dark page, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the seven AA staff console routes of the AA-Partner CRM web (/staff redirect, ops release board, one ops release, support and emergency access start, agency and trip in a session, staff signed out)."
 type: report
 status: draft
 owner: nghiep

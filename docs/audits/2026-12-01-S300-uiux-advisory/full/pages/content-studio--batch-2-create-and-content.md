@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-content-studio-2-create-content
 title: "S300 full UI/UX audit: Content studio, batch 2 (Create and Content)"
-description: "Page-by-page audit of the seven Create and Content routes of the AA-Partner Content studio (create redirect, Social posts, Articles, the standalone writer, My Content, Publish, the Facebook guide): live captures at 1440 and 390 as owner and editor plus a simulated viewer, one dark page, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the seven Create and Content routes of the AA-Partner Content studio (create redirect, Social posts, Articles, the standalone writer, My Content, Publish, the Facebook guide)."
 type: report
 status: draft
 owner: nghiep

@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-cis-admin-7-platform
 title: "S300 full UI/UX audit: AA-CIS admin, batch 7 (Platform: people, operations and settings)"
-description: "Page-by-page audit of the nine Platform pages of the AA-CIS admin (group root, Staff & access with the account drawer, Roles & permissions, Audit log, Jobs, Alerts catalogue and recipients, Settings, Compliance readiness): live captures at 1440 and 390, one dark page, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the nine Platform pages of the AA-CIS admin (group root, Staff & access with the account drawer, Roles & permissions, Audit log, Jobs, Alerts catalogue and recipients, Settings, Compliance readiness)."
 type: report
 status: draft
 owner: nghiep

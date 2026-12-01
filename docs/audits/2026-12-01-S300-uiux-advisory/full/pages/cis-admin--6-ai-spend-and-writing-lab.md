@@ -1,7 +1,7 @@
 ---
 id: OPS-08-s300-uiux-full-cis-admin-6-ai-spend-writing-lab
 title: "S300 full UI/UX audit: AA-CIS admin, batch 6 (AI & spend, Writing Lab)"
-description: "Page-by-page audit of the eight AI & spend and Writing Lab pages of the AA-CIS admin (AI gateway, Spend, Usage explorer, Lab root and stages, Writing memory, Eval runs, Jev Decisions): live captures at 1440 and 390, one dark page, axe on each, code read, scores on ten heuristics, top issues and one redesign idea per page."
+description: "Page-by-page audit of the eight AI & spend and Writing Lab pages of the AA-CIS admin (AI gateway, Spend, Usage explorer, Lab root and stages, Writing memory, Eval runs, Jev Decisions)."
 type: report
 status: draft
 owner: nghiep
