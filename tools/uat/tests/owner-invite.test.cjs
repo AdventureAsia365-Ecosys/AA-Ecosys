@@ -45,11 +45,16 @@ test('accept-owner-invite: --since is required, in the past; identity limited to
   assert.throws(() => inv.parseArgs([]), /--since/);
   assert.throws(() => inv.parseArgs(['--since', 'yesterday']), /--since/);
   assert.throws(() => inv.parseArgs(['--since', new Date(Date.now() + 3_600_000).toISOString()]), /future/);
-  assert.throws(() => inv.parseArgs(['--since', since, '--identity', 'studio-audit']), /--identity must be one of studio-rehearsal/);
+  assert.throws(() => inv.parseArgs(['--since', since, '--identity', 'studio-audit']), /--identity must be one of studio-rehearsal, studio-viewer/);
+  assert.equal(inv.parseArgs(['--since', since, '--identity', 'studio-viewer']).identity, 'studio-viewer');
   assert.throws(() => inv.parseArgs(['--since', since, '--ready-min', '0']), /ready-min/);
   assert.throws(() => inv.parseArgs(['--since']), /needs a value/);
   assert.throws(() => inv.parseArgs(['--since', since, '--x']), /unknown argument/);
-  assert.deepEqual(Object.keys(inv.OWNER_INVITEES), ['studio-rehearsal']);
+  assert.deepEqual(Object.keys(inv.OWNER_INVITEES), ['studio-rehearsal', 'studio-viewer']);
+  // The viewer is the rehearsal agency's agent person, on the rehearsal agency (S300, O2).
+  const v = inv.OWNER_INVITEES['studio-viewer']();
+  assert.equal(v.secret, 'crm/dev/e2e-test-crm/pilot-rehearsal-01-agent');
+  assert.equal(v.tenantName, 'E2E Pilot Rehearsal Travel');
 });
 
 test('accept-owner-invite: the link must be the https /join page of an AA Dev host (the token goes nowhere else)', () => {

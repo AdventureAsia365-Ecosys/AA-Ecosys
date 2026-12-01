@@ -9,6 +9,13 @@
 //   node tools/uat/accept-owner-invite.cjs --since <ISO> --identity studio-rehearsal --ready-min 5
 //   node tools/uat/accept-owner-invite.cjs --since <ISO> --identity studio-rehearsal --tenant-name "E2E Lead Proof Travel"
 //
+//   node tools/uat/accept-owner-invite.cjs --since <ISO> --identity studio-viewer      the VIEWER invitation (S300, O2)
+//
+// --identity studio-viewer (S300, UI observation O2): the same claim and accept for the rehearsal agency's E2E agent
+// person, invited as a Content studio VIEWER on "E2E Pilot Rehearsal Travel" (Tenant 360 > Members > Invite, role
+// Viewer: the E2E CIS admin may send it, root ADR 0006a A10b-1). The final check (lib/signin.cjs ensureState) also
+// refuses the session unless the studio role there is "viewer".
+//
 // --tenant-name (S290, AA-1160): the invitation is for ANOTHER synthetic agency than the identity's own (the person then
 // holds two studio memberships). After the accept, the identity's own session is checked as before, and the studio
 // chooser must list --tenant-name (the new membership); nothing else changes.
@@ -23,11 +30,16 @@
 'use strict';
 const fs = require('fs');
 
-// Identities this script may accept an owner invitation for: the E2E owner of a synthetic agency only.
+// Identities this script may accept a studio invitation for: the E2E owner of a synthetic agency, and (S300) the
+// studio viewer on that same agency. Both persons already have a partner-pool account (the CRM seed's E2E users).
 const OWNER_INVITEES = {
   'studio-rehearsal': () => {
     const reh = require('./lib/rehearsal.cjs');
     return { secret: reh.secretId(), tenantName: reh.TENANT.name };
+  },
+  'studio-viewer': () => {
+    const reh = require('./lib/rehearsal.cjs');
+    return { secret: reh.viewerSecretId(), tenantName: reh.TENANT.name };
   },
 };
 // The join link must point at the AA Dev hosts: the token never goes anywhere else.

@@ -128,6 +128,7 @@ address is an invented one.
 | Administrator (admin role) | the tech lead's own Cognito session, the orchestrator through the admin route, or the A10h E2E owner (see below) | Create tenants (the rehearsal tenant, the marker pilot, the second-agency and second-pilot probes), the rehearsal agency's AI budget, the AI budget override and its removal, End pilot, the marker's soft offboard | 1, 1b, 12, 12b, Teardown 1-2 |
 | Tech lead | own Cognito session | The CRM agency seed, owner invitations, retire and restore a tour, the approval of an erasure apply | 1, 2, X2, Teardown 2 |
 | Agency owner / agent | members of `pilot-rehearsal-01` (partner pool, MFA) | Agency steps | 2-4b, 7, 8 |
+| Studio viewer (S300) | the agency's E2E agent person with a Content studio `viewer` membership on `pilot-rehearsal-01` (root `tools/uat` identity `studio-viewer`) | Viewer refusals only (UAT PRT-15); the agent's CRM steps are unchanged | none |
 | Traveller | invented name, address on `example.invalid` | Public pages | 5, 6, 8, 10 |
 
 Every E2E identity signs in with an e-mail code from the E2E mailbox. Codes for A10b, A10c, A10e and A10h land under

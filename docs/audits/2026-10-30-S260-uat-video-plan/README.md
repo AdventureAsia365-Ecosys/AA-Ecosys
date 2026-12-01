@@ -282,7 +282,8 @@ the scenario; the paid model paths are blocked. Manifest: `tools/uat/scenarios/d
 |---|---|---|
 | TripPlanner | none | TP-PUB-01, TP-02, TP-07 (browse half), TP-PUB-02 (privacy notice and terms) |
 | Agency host, public | none | PORTAL-PUB-01 |
-| Content studio | studio viewer of the E2E tenant | PRT-01 (+ My Content), PRT-03 (browse and drawer, no pick), PRT-09, PRT-10 |
+| Content studio | E2E studio user of the E2E tenant (an owner since S256, despite the secret's name) | PRT-01 (+ My Content), PRT-03 (browse and drawer, no pick), PRT-09, PRT-10 |
+| Content studio | studio viewer of the rehearsal agency (`studio-viewer`, S300: the agency's E2E agent person, role checked as viewer) | PRT-15 (AA prices, no access) |
 | CRM web | owner of the invented review agency (can write: only with `--include-writable`) | CRM-01, CRM-02 (list), CRM-05, CRM-07 (+ reports, calendar) |
 | CIS admin | E2E CIS admin (read-only) | CIS-01 (+ review queue, read), CIS-03, CIS-04 (read, no Cut / Edit), CIS-05, CIS-06 (+ Apps), CIS-08, CIS-11, CIS-12 |
 | Booking admin | E2E Booking staff (read-only) | BK-01, BK-05, BK-06, BK-07 (+ pricing rules, read), BK-08 (invoices, payments, trip checks), BK-10 |

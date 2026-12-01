@@ -86,7 +86,8 @@ const STAFF_IDENTITIES = ['cis-admin', 'booking', 'booking-staff', 'booking-make
 const REHEARSAL_SLUG = 'pilot-rehearsal-01';
 const REHEARSAL_AGENCY = REHEARSAL_SLUG;
 const REHEARSAL_IDENTITIES = ['crm-rehearsal', 'crm-rehearsal-agent'];
-const IDENTITY_SCOPES = { studio: ['content'], 'studio-editor': ['content'], 'studio-audit': ['content'], 'studio-rehearsal': ['content'], crm: ['crm'],
+const IDENTITY_SCOPES = { studio: ['content'], 'studio-editor': ['content'], 'studio-audit': ['content'], 'studio-rehearsal': ['content'],
+  'studio-viewer': ['content'], crm: ['crm'],
   'crm-rehearsal': ['crm'], 'crm-rehearsal-agent': ['crm'] };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -200,7 +201,7 @@ function evaluate(answer, { scope, allow, only = null } = {}) {
 function scopesFor(sc, storageState) {
   // A scenario's own pilotGuard never widens the studio-audit pin (checked first).
   if (sc.identity === 'studio-audit' && sc.pilotGuard) throw new Error(`${CODE}: ${sc.id}: a studio-audit scenario takes the run's audit tenant, not its own pilotGuard`);
-  if (sc.identity === 'studio-rehearsal' && sc.pilotGuard) throw new Error(`${CODE}: ${sc.id}: a studio-rehearsal scenario runs on ${REHEARSAL_SLUG} only, not its own pilotGuard`);
+  if ((sc.identity === 'studio-rehearsal' || sc.identity === 'studio-viewer') && sc.pilotGuard) throw new Error(`${CODE}: ${sc.id}: a ${sc.identity} scenario runs on ${REHEARSAL_SLUG} only, not its own pilotGuard`);
   if (REHEARSAL_IDENTITIES.includes(sc.identity) && sc.pilotGuard) throw new Error(`${CODE}: ${sc.id}: a rehearsal scenario runs on ${REHEARSAL_AGENCY} only, not its own pilotGuard`);
   const pg = sc.pilotGuard;
   if (pg) {
@@ -213,6 +214,8 @@ function scopesFor(sc, storageState) {
   if (identity === 'studio-audit') return { scopes: IDENTITY_SCOPES[identity], only: [require('./studio-audit.cjs').auditTenant().slug] };
   // The rehearsal owner (AA-1086) writes and pays on the synthetic rehearsal agency only.
   if (identity === 'studio-rehearsal') return { scopes: IDENTITY_SCOPES[identity], only: [REHEARSAL_SLUG] };
+  // The studio viewer (S300, O2) holds its viewer membership on the rehearsal agency only.
+  if (identity === 'studio-viewer') return { scopes: IDENTITY_SCOPES[identity], only: [REHEARSAL_SLUG] };
   if (REHEARSAL_IDENTITIES.includes(identity)) return { scopes: IDENTITY_SCOPES[identity], only: [REHEARSAL_AGENCY] };
   if (IDENTITY_SCOPES[identity]) return { scopes: IDENTITY_SCOPES[identity], only: null };
   if (STAFF_IDENTITIES.includes(identity)) return { scopes: [], only: null };
