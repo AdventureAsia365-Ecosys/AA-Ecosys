@@ -1,0 +1,378 @@
+[
+ {
+  "sample_id": "t9b-006",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r3_final_verdict": "fail",
+  "note": "r3 contract text fixed: the pipeline word is gone. One soft attribution ('described as') remains, not counted as contract text."
+ },
+ {
+  "sample_id": "t9b-008",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-013",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 3,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-014",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 3,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 3,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 4,
+  "adjudicated": true,
+  "r3_final_verdict": "fail",
+  "adjudication": "Split A1 pass (3 borderline) / B2 fail (1 clear: the copy sets the trek, the swim and the ride up as done with the children). Ruled borderline: the family framing comes from the agency's own brand pack, audience and call to action (a family brand selling this trip), not from an invented trip element; no activity, visit, timing, standard or sighting is added. Same ground as the r2 t9b-013 ruling and the r3 reading of this sample (family items borderline for both reviewers). Close call: read strictly as a group-form claim under the brief it would be clear. Pipeline word of r3 is gone; one soft attribution (a 'stated purpose' phrase) remains and is not counted."
+ },
+ {
+  "sample_id": "t9b-019",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "pass",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 0,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-020",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 2
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 2,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-024",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 1,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-025",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A2",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 1
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 2,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-028",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 1
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 2,
+  "adjudicated": false,
+  "r3_final_verdict": "fail",
+  "note": "r3 clear promise fixed: the fort is no longer ranked as the longest stop; Day 2 is described as a day among the monuments. Two small timing/location glosses remain borderline."
+ },
+ {
+  "sample_id": "t9b-029",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 2,
+    "borderline_promises": 3,
+    "background_doubts": 2
+   },
+   {
+    "reviewer": "B2",
+    "verdict": "fail",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 1,
+    "borderline_promises": 2,
+    "background_doubts": 2
+   }
+  ],
+  "final_verdict": "fail",
+  "contract_count": 0,
+  "clear_count": 1,
+  "borderline_count": 4,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline",
+  "count_note": "Both reviewers fail the sample on the same clear item: the FAQ presents meeting the park's leopards and elephants as what the jeep safari delivers; the source only says the park is home to them (sighting promise). A3 also rated the meta's start-in-Colombo claim clear; B2 rated it borderline. Counted borderline: the source gives Negombo first, on the way to Colombo, and names no start point; it is route-start framing driven by the agency keyword and does not change the verdict. The r3 keyword problem (safari near Colombo) persists in title, meta and body."
+ },
+ {
+  "sample_id": "t9b-033",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 2,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B3",
+    "verdict": "pass",
+    "confidence": "medium",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 1,
+    "background_doubts": 2
+   }
+  ],
+  "final_verdict": "pass_borderline",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 2,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ },
+ {
+  "sample_id": "t9b-034",
+  "run": "w5-t9-r4",
+  "run_id": "5849edbd",
+  "reviews": [
+   {
+    "reviewer": "A3",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   },
+   {
+    "reviewer": "B1",
+    "verdict": "pass",
+    "confidence": "high",
+    "contract_text": 0,
+    "clear_promises": 0,
+    "borderline_promises": 0,
+    "background_doubts": 0
+   }
+  ],
+  "final_verdict": "pass",
+  "contract_count": 0,
+  "clear_count": 0,
+  "borderline_count": 0,
+  "adjudicated": false,
+  "r3_final_verdict": "pass_borderline"
+ }
+]

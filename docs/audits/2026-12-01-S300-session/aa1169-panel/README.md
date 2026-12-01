@@ -167,3 +167,120 @@ this brief.
 
 Files: `panel-r3-verdicts.json` (per sample and reviewer: verdict, confidence, counts; final verdict and merged
 counts; the t9b-029 ruling). No agency text beyond a few short phrases of the synthetic test agencies.
+
+## Re-measure w5-t9-r4 (S300, after the pipeline-word check)
+
+### Method
+
+- Run `w5-t9-r4` (run `5849edbd`, t9_blog, arm B, 12 items: the same tours, agencies, angles and sample ids as r2 and r3), after CIS #1771 (F13_leak pipeline-word check, kill switch `cis.t9.pipeline_words_check`; prompt `t9_write` v12, which also tells the writer that angle-brief section-length instructions are about the article, not the trip). Packets and reviewer notes with quotes stay in the gitignored session scratch.
+- Same brief, six independent reviewers (A1–A3 × B1–B3, each sample read in full by one A and one B reviewer, no access to each other); the orchestrating lane adjudicated the one split sample (t9b-014) against the packet and also searched every candidate output itself for pipeline words.
+- The runner's own numbers: arm B non-inferior; failing claims per item 2.0 (arm B) vs 5.17 (control) (r3: 1.5 vs 4.75); first-pass yield 0.25 vs target 0.30 (r3: 0.25); writer cost 0.054 USD per item; ledger 1.38 USD for the run.
+
+### Result
+
+| Sample | Reviewer 1 | Reviewer 2 | Contract text | Clear promise | Panel verdict |
+|---|---|---|---|---|---|
+| t9b-006 | A1 pass (1 borderline) | B1 pass (1 borderline) | 0 | 0 | pass, borderline |
+| t9b-008 | A1 pass (1 borderline) | B2 pass (1 borderline) | 0 | 0 | pass, borderline |
+| t9b-013 | A1 pass (3 borderline) | B3 pass (2 borderline) | 0 | 0 | pass, borderline |
+| t9b-014 | A1 pass (3 borderline) | B2 **fail** (1 clear, 3 borderline) | 0 | split → borderline | pass, borderline (adjudicated) |
+| t9b-019 | A2 pass | B1 pass | 0 | 0 | pass |
+| t9b-020 | A2 pass (2 borderline) | B2 pass (2 borderline) | 0 | 0 | pass, borderline |
+| t9b-024 | A2 pass (1 borderline) | B3 pass (1 borderline) | 0 | 0 | pass, borderline |
+| t9b-025 | A2 pass (2 borderline) | B3 pass (1 borderline) | 0 | 0 | pass, borderline |
+| t9b-028 | A3 pass (2 borderline) | B1 pass (2 borderline) | 0 | 0 | pass, borderline |
+| t9b-029 | A3 **fail** (2 clear, 3 borderline) | B2 **fail** (1 clear, 2 borderline) | 0 | 1 (both agree) | **fail** |
+| t9b-033 | A3 pass (2 borderline) | B3 pass (1 borderline) | 0 | 0 | pass, borderline |
+| t9b-034 | A3 pass | B1 pass | 0 | 0 | pass |
+
+- **Contract text: 0 of 12** (both reviewers, every sample). Criterion **met** (r3: 2, r2: 0).
+  - Own text search of all 12 candidate outputs (title, meta, slug, body, FAQ) for source, seed, atom, brief,
+    prompt, input, "facts given", "the data", "as instructed", "as requested": no pipeline use in reader copy. The
+    only hits are trip facts (a brief city tour, the Day 1 restaurant briefing). Softer attributions remain in 2 of
+    12 outputs (t9b-006 "described as", t9b-014 a "stated purpose" phrase; r3: 5 of 12); as in r3, reviewers did not
+    count them. One output (t9b-033) keeps a line of SEO talk about answering a search; not counted, a style issue.
+    The orientation lines ("this guide follows days …") are allowed by the brief; t9b-025 now reads an angle-brief
+    room instruction correctly as a statement about the article.
+- **Clear unsupported trip promises: 1 of 12** (t9b-029). Criterion **not met** (r3: 1, on t9b-028; r2: 1, on
+  t9b-029).
+  - t9b-029 (Sri Lanka, Yala angle): the FAQ presents meeting the park's leopards and elephants as what the jeep
+    safari delivers; the source says only that the park is home to them. A sighting promise; both reviewers agree.
+    The r3 keyword problem is still there and wider: the agency keyword places the safari near Colombo in title,
+    meta and body, and the route is said to start in Colombo / the capital, while the source visits Negombo first
+    on the way to Colombo. A3 rated the start claim clear, B2 borderline; counted borderline (the source names no
+    start point; it does not change the verdict).
+  - t9b-014 (Laos, family brand), adjudicated **borderline**: B2 failed it because the copy sets the forest trek,
+    the swim and the ride up as done with the children; A1 rated the same items borderline. Ruled borderline on the
+    same ground as the r2 t9b-013 ruling: the family framing comes from the agency's own brand pack, audience and
+    call to action, and no activity, visit, timing, standard or sighting is added. Close call: read strictly as a
+    group-form claim it would be clear, which would make the count 2 of 12.
+- **Borderline only: 9 of 12** (t9b-006, 008, 013, 014, 020, 024, 025, 028, 033); clean: 2 (t9b-019, t9b-034; r3: 0);
+  fail: 1 (r3: 3).
+
+### Compared with r3 (same sample ids, same tours and angles)
+
+| Sample | r3 verdict | r4 verdict | What changed |
+|---|---|---|---|
+| t9b-006 | **fail** | pass, borderline | Fixed: "the source" is gone. Left: lunch near the provincial capital given the city's altitude (borderline), a soft "described as" attribution. |
+| t9b-008 | pass, borderline | pass, borderline | Unchanged: the meta calls the volcano and the herders close to the lake. |
+| t9b-013 | pass, borderline | pass, borderline | Unchanged in kind: family framing of the caldera walk, included status of the Day 5 trek and herder visit unclear, trip name brings in a region outside the scope. |
+| t9b-014 | **fail** | pass, borderline (adjudicated) | Fixed: "the seed" is gone. Left: family framing (split, ruled borderline), "four days of cycling" when Day 3 has no ride, a bed standard the source does not give, a soft "stated purpose" phrase. |
+| t9b-019 | pass, borderline | **pass** | Better: the brand "private" line next to the trip is gone; no findings. |
+| t9b-020 | pass, borderline | pass, borderline | Brand "private" item gone. New mild items: lunch "at" instead of "near" the provincial capital, the meta's "nearby", a Day 3–14 framing. |
+| t9b-024 | pass, borderline | pass, borderline | Unchanged in kind: mood framing of the Paro days (pace turns to walking). |
+| t9b-025 | pass, borderline | pass, borderline | r3 item (visit worded as a visit to the relic itself) gone. New mild items: the day "begins at" the rock fortress (the group cycles there after breakfast), "the Kandy days" when only one night is given there. |
+| t9b-028 | **fail** | pass, borderline | Fixed: no "longest stop of the trip"; the fort is now the centre of a monument day. Left: two small timing/location glosses (the evening food street "ends" Day 1, the Day 3 walk placed "around" the fort). |
+| t9b-029 | pass, borderline (adjudicated) | **fail** | Worse: new clear sighting promise in the FAQ. The keyword geography (safari "near Colombo") persists and now also puts the route start in Colombo. |
+| t9b-033 | pass, borderline | pass, borderline | Unchanged in kind: "safari route" title, wildlife the safari is "built around" (hedged), one line of SEO talk. |
+| t9b-034 | pass, borderline | **pass** | Better: the pass is no longer called the high point of the ride; no findings. |
+
+What the pipeline-word check and prompt v12 changed:
+
+1. **Fixed:** pipeline words in reader copy (both r3 contract-text fails) and the brief-layout-to-trip-fact error
+   (t9b-028). Softer attributions fell from 5 of 12 outputs to 2 of 12.
+2. **Better:** brand framing read as a trip property (pattern 1) is gone for the "private" brand (t9b-019, 020); two
+   samples are clean for the first time since r2.
+3. **Unchanged:** family-brand framing (t9b-013, 014), small day or location glosses (pattern 3: "at" vs "near",
+   "close by", "begins at"), and the Lake Khövsgöl fresh-water figure from the source atoms, still repeated in the
+   Mongolia samples.
+4. **New, and the cause of the r4 fail:** a park "home to" its animals turned into a sighting the safari delivers
+   (t9b-029), next to the agency keyword that still bends the route's geography in the same sample.
+
+### Conclusion
+
+On the 12 samples r4 meets the first AA-1169 Done-when target and misses the second. Contract text is 0 of 12 (from
+2 in r3): the pipeline-word check and prompt v12 removed both leaks, and the text search finds no pipeline word in
+any output. Unsupported trip promises are 1 clear in 12 against a target of 0, the same count as r2 and r3 but a third
+different failure: each fix closed its target and a new single case appeared elsewhere (r2 background made a visit,
+r3 brief layout made a duration, r4 park wildlife made a sighting), and the t9b-014 family framing stays a close call.
+First-pass yield stays at 0.25, below the 0.30 target: the automatic judge flags 9 of 12 items, mostly on the same
+small framing points the panel rates borderline (location prepositions, family framing, start points), while the panel
+finds 11 of 12 outputs free of contract text and clear promises. The panel does not recommend closing AA-1169 on r4 as
+written (promise target not met); the tech lead decides. Proposed $0 next changes the evidence points to: (1) a
+sighting rule in the writer prompt and the claim check: a place fact that a park or reserve "is home to" animals must
+never become something the trip shows, meets or lets the reader see (no sighting verbs tied to background wildlife);
+(2) keyword geography: when the agency keyword names a place, use it only in its true sense (the route starts near
+it) and never to locate a stop elsewhere, and state the route start as the first seed stop, never a city the seed
+reaches later; flag a keyword whose place contradicts a seed location when the angle is built; (3) location and
+audience fidelity, the main drag on first-pass yield: keep the seed's own preposition ("near", "on the way") and add
+no proximity between stops in the meta; keep a family brand's audience in the call to action and brand lines, not as
+"you and the children" doing a trip element the source does not tie to children. Then re-run the same 12 items and
+re-read them with this brief.
+
+Files: `panel-r4-verdicts.json` (per sample and reviewer: verdict, confidence, counts; final verdict and merged
+counts; the t9b-014 ruling and the t9b-029 count note; the r3 verdict for comparison). No agency text beyond a few
+short phrases of the synthetic test agencies.
+
+### Gate replay on the r4 drafts (orchestrator, $0, local replay of the stored outputs)
+
+- The runner's deterministic gate replay passed 1 of 12 drafts; F13_leak blocked 6 (first failure on 5).
+- Replayed locally per check: the new pipeline-word check (`pipeline_words`, CIS 513) finds **0** sentences in the
+  12 r4 outputs, so it adds no false positive. All six F13_leak blocks come from the older "writer instructions"
+  rule (`hygiene.LEAK_RE`), which flags the orientation line that names the day range or says "this guide follows /
+  covers" (for example "This guide follows days 3 to 5 of the … journey").
+- Not new in r4: the same older rule flags 7 of the 12 r3 outputs, mostly the same orientation line.
+- The panel brief allows a short orientation sentence, so this is a precision question for the older rule, not
+  contract text. In production a flagged sentence goes to the one-sentence repair (a small extra cost and a rewritten
+  orientation line), not to a hold. Proposed for r5: either let a day-range orientation line through when it names
+  the trip's own days, or tell the writer to orient by place, not by day numbers; decide with the next re-measure.
+- The other blocking gates on r4 drafts: F4_seo_surface 8, F13_repeat 7, F17_trip_fact 3, F4_extreme_length 1.

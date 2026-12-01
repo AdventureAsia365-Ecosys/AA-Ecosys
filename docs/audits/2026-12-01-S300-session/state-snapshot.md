@@ -69,7 +69,7 @@ không đổi từ S299.
 
 | Bảng | Trạng thái |
 |---|---|
-| `shared.job` | 1 job đang chạy: eval run AA-1169 r4 (job `c429d1fd`, CIS 513, prereg `w5-t9-r4`). <!-- R4 --> r4 đang chạy — kết quả điền sau |
+| `shared.job` | Lúc snapshot: 1 job đang chạy, eval run AA-1169 r4 (job `c429d1fd`, CIS 513, prereg `w5-t9-r4`). Xong 21:59 ICT (succeeded, 1,38 USD); sau đó bảng job rảnh |
 | `booking.job` | chỉ job định kỳ tự xếp |
 | `crm.job` | chỉ job định kỳ tự xếp (`crm_booking_sync`, `crm_heartbeat`) |
 
@@ -104,7 +104,7 @@ Release PR mới sinh sau các merge hôm nay → để lượt định kỳ tu�
 ## Cố ý để BẬT / ghi nhớ cho phiên sau
 
 - Không có wave mode / cờ wave nào đang bật.
-- Job AA-1169 r4 (`c429d1fd`) đang chạy; khi xong → panel đọc 12 mẫu như r2 / r3. <!-- R4 --> r4 đang chạy — kết quả
+- Job AA-1169 r4 (`c429d1fd`) xong 21:59 ICT; panel đã đọc 12 mẫu (kết quả: `aa1169-panel/README.md`, mục r4)
   điền sau.
 - Công tắc refresh Cost Explorer hằng ngày để mặc định (bật). Số tháng 11 của acc2 giữ ước tính CIS 269,88 USD (chốt
   chặn "câu trả lời yếu") tới khi có hoá đơn reseller (OC-100).
