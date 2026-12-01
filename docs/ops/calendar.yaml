@@ -508,7 +508,9 @@ items:
     owner: agent
     source: "AA-1158 (business owner approval first)"
     window_from: 2026-11-26
+    done: 2026-12-02
     reminder: session
+    note: "Closed S301 without the approval (tech lead decision 02/12): the payout block while pending is already proved (409, S290); both SYNTHETIC accounts withdrawn, payout lock none (docs/audits/2026-12-02-S301-session/llive)."
 
   - id: OC-074
     kind: deadline
