@@ -493,8 +493,8 @@ không cần ai khác. Rút lại một phiên bản giá đã công bố thì c
 
 **Là gì:** tình trạng giá của mọi tour và tour có vận hành được không.
 
-**Ở đâu:** **Price readiness** (Mức sẵn sàng giá, `/pricing/readiness`) và **Price setup** (Thiết lập giá,
-`/pricing/workbench`).
+**Ở đâu:** **Price setup** (Thiết lập giá, `/pricing/workbench`). Trang **Price readiness** (Mức sẵn sàng giá) cũ nay
+nằm trong đó; địa chỉ `/pricing/readiness` mở Price setup với cùng bộ lọc.
 
 **Ai:** mọi vai trò Booking trừ Content creator đều xem được.
 
@@ -505,10 +505,11 @@ không cần ai khác. Rút lại một phiên bản giá đã công bố thì c
 2. Mỗi tour có bảy mục kiểm và một **bước tiếp theo**: Add hotels & services (Thêm khách sạn & dịch vụ), Replace an
    inactive item, Load supplier rates (Nhập giá nhà cung cấp), Approve an exchange rate (Duyệt tỷ giá), Approve a
    pricing rule (Duyệt quy tắc giá), Recompute prices (Tính lại giá), Make sellable (Mở bán), Ready to sell (Sẵn sàng
-   bán).
-3. Mở **Price readiness** để xem trạng thái giá (Priced (Có giá), Priced by hand (Giá nhập tay), Missing rates (Thiếu
-   giá), Missing FX rate, No pricing rule, No components (Chưa có thành phần), Inactive component) và cột **Can
-   operate** (Vận hành được: Ready (Sẵn sàng), Warnings (Có cảnh báo), Blocked (Bị chặn), Exception (Ngoại lệ)).
+   bán). Hàng bước phía trên bảng cho biết bao nhiêu tour đang chờ ở mỗi bước; bấm một bước để chỉ xem các tour đó.
+3. Bộ lọc **Status** cho trạng thái giá (Priced (Có giá), Priced by hand (Giá nhập tay), Missing rates (Thiếu giá),
+   Missing FX rate, No pricing rule, No components (Chưa có thành phần), Inactive component); cột và bộ lọc **Can
+   operate** (Vận hành được: Ready (Sẵn sàng), Warnings (Có cảnh báo), Blocked (Bị chặn), Exception (Ngoại lệ)) cho
+   biết đại lý mua được tour hay không.
 4. **Download CSV** (Tải CSV) xuất danh sách.
 
 **Hôm nay trên Dev (23/11/2026):** 892 tour, 2 tour có giá, 0 tour "Ready" ở cột Can operate. Chưa tour nào bán trọn
@@ -624,12 +625,12 @@ tệ chi phí thì trạng thái là "Missing FX rate". USD không cần tỷ gi
 1. Ngăn kéo gợi ý các mục từ lịch trình CIS, khớp với khách sạn và dịch vụ đã có trong Booking. Một khách sạn được
    gợi ý cho một đêm khi đủ điểm: có tên trong lời tả của ngày, ở đúng địa điểm CIS của đêm, tên hoặc địa chỉ chứa
    địa điểm đó, ở cùng quốc gia với tour. Chỉ khách sạn có loại phòng mới được gợi ý. Đêm không có gợi ý hiện **No
-   match** (Không tìm thấy): thêm một khách sạn ở địa điểm CIS của đêm đó (C3), hoặc đánh dấu đêm đó không cần khách
-   sạn (bước 3).
+   match** (Không tìm thấy): **Choose existing** hoặc **Create hotel** ngay tại đó (một khách sạn ở địa điểm của đêm
+   đó; C3 có form đầy đủ), hoặc đánh dấu đêm đó không cần khách sạn (bước 3).
 2. Bấm **Accept** (Chấp nhận), **Reject** (Từ chối) hoặc **Other match** (Lựa chọn khác) cho từng gợi ý, rồi **Save
-   {n} hotel and service item(s)** (Lưu {n} khách sạn và dịch vụ).
+   {n} changes** (Lưu {n} thay đổi).
 3. Một đêm không cần khách sạn (tàu đêm, du thuyền không có loại phòng cabin): trong mục **Can agencies buy it?**
-   (Đại lý mua được không?), tick **Night N: no hotel needed** (Đêm N: không cần khách sạn), điền **Why do these
+   (Đại lý mua được không?), bấm **Mark nights that need no hotel** (Đánh dấu đêm không cần khách sạn), tick **Night N** (Đêm N), điền **Why do these
    nights need no hotel?** (Vì sao các đêm này không cần khách sạn?; ít nhất 20 ký tự), rồi bấm **Save nights** (Lưu
    các đêm). Mục này có nút lưu riêng, không lưu cùng các mục khách sạn và dịch vụ. Dấu này gỡ quy tắc N1 cho đêm đó
    và có ghi nhật ký.
@@ -789,7 +790,7 @@ phút.
 giá, N3 nhà cung cấp chưa hoạt động (chặn); N4 đổi điểm đến mà không có xe chuyển, N5 hướng dẫn viên chỉ một số ngày
 (cảnh báo).
 
-**Ở đâu:** **Price readiness**, cột **Can operate** (Vận hành được).
+**Ở đâu:** **Price setup**, cột **Can operate** (Vận hành được).
 
 **Ai:** chỉ Admin, cho ngoại lệ.
 
@@ -828,7 +829,7 @@ details** (Đổi thông tin thanh toán).
 | Content studio › Marketplace (cả hai chế độ xem) | "From $X per person" kèm "Suggested retail (RRP) for 2 travellers, not your agency's price"; **Price on request** khi không có giá | Ngay lập tức |
 | CRM › AA prices | Giá ở chung phòng đôi của đại lý theo tour, mùa và cỡ nhóm, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm, giá bán lẻ đề xuất; **On request** cho các bậc đoàn; Điều kiện đặt tour với AA | Trong khoảng 1 phút |
 | Trình soạn đề xuất CRM, mục AA | Báo giá AA trực tiếp. Giá bán thấp hơn giá công khai của AA chỉ hiện cảnh báo | Trực tiếp mỗi lần báo giá |
-| Booking | Price readiness, Price setup, View tariff | Ngay lập tức |
+| Booking | Price setup, View tariff | Ngay lập tức |
 | CIS admin | Reference prices (không bao giờ là giá bán), Data coverage | Ngay lập tức |
 
 **Lưu ý:** giá "từ" công khai vẫn hiện cả khi tour chưa mở bán. Đại lý vẫn không báo giá được tour đó.
@@ -903,7 +904,7 @@ a second person": đó là phép so sánh mong đợi.
    một khách sạn `SYNTHETIC` khác ở đó (D2), hoặc, nếu đêm đó thật sự không cần khách sạn, tick **Night N: no hotel
    needed**, điền **Why do these nights need no hotel?** (ví dụ "Synthetic test tour, overnight transfer night") rồi
    bấm **Save nights**.
-3. Bấm **Save {n} hotel and service item(s)**.
+3. Bấm **Save {n} changes**.
 
 ### D6. Giá
 
@@ -922,7 +923,7 @@ Tour chưa mở bán, nhưng giá công khai đã hiện (C16).
 ### D8. Tuỳ chọn: bán cho đại lý thử nghiệm của chủ doanh nghiệp
 
 1. Price setup → chọn tour → **Make sellable**.
-2. **Price readiness** → **Can operate** nên ghi **Ready** hoặc **Warnings** (N4 đổi khách sạn mà không có xe chuyển,
+2. **Price setup** → **Can operate** nên ghi **Ready** hoặc **Warnings** (N4 đổi khách sạn mà không có xe chuyển,
    N5 hướng dẫn viên chỉ một số ngày; đại lý vẫn mua được). Nếu ghi **Blocked**, mở **Hotels & services** của tour và
    đọc các phát hiện trong mục **Can agencies buy it?**: một đêm không có khách sạn (N1, sửa ở D5), thiếu giá (N2)
    hoặc nhà cung cấp hay mục ngưng hoạt động (N3).
@@ -939,7 +940,7 @@ Tour chưa mở bán, nhưng giá công khai đã hiện (C16).
 | 1 | Price setup → **Make not sellable** | Chủ doanh nghiệp | Tour không mở bán; biến khỏi giá AA của đại lý trong một phút |
 | 2 | Nhà cung cấp → menu dòng hợp đồng → **Expire** | Chủ doanh nghiệp | Hợp đồng hết hạn |
 | 3 | Price setup → **Recompute prices** | Chủ doanh nghiệp | Trạng thái về Missing rates hoặc No components; Marketplace không hiện giá; TripPlanner hết giá trong khoảng 30 phút |
-| 4 | **Hotels & services** → **Remove** (Bỏ) các mục giả lập → **Save {n} hotel and service item(s)**; rồi trong **Can agencies buy it?**, bỏ tick mọi **Night N: no hotel needed** → **Save nights** | Chủ doanh nghiệp | Không còn mục giả lập hay dấu thử nào trên tour |
+| 4 | **Hotels & services** → **Remove** (Bỏ) các mục giả lập → **Save {n} changes**; rồi trong **Can agencies buy it?**, **Show nights** / **Mark nights that need no hotel**, bỏ tick mọi **Night N** → **Save nights** | Chủ doanh nghiệp | Không còn mục giả lập hay dấu thử nào trên tour |
 | 5 | Ngưng hoạt động `SYNTHETIC hotel`, rồi nhà cung cấp | Chủ doanh nghiệp | Ngưng hoạt động. Nhà cung cấp còn hợp đồng hiệu lực thì không ngưng được: làm bước 2 trước |
 | 6 | Thu hồi mọi ngoại lệ **Allow sale…** | Admin | Ngoại lệ cũng tự hết sau số ngày của nó |
 | 7 | Huỷ mọi hồ sơ hoặc giữ chỗ thử của đại lý | Chủ doanh nghiệp | Các đặt chỗ nhà cung cấp của nó cũng bị huỷ |
@@ -1006,8 +1007,8 @@ Tất cả trên CIS **Platform › Staff & access** → dòng của chủ doanh
 | "Your agency is not linked to AA's agency prices…" | Đối tác Booking chưa được tạo | Chờ khoảng 5 phút |
 | Tour hiện **Price on request** trong Marketplace | Chưa có giá đã duyệt | Bình thường với phần lớn tour trên Dev |
 | Make sellable bị bỏ qua: "no approved price yet…" | Chưa có giá công bố hay phiên bản đã duyệt | C4 hoặc C8, rồi tính lại |
-| **Hotels & services** hiện **No match** cho một đêm | Không có khách sạn nào có loại phòng ở địa điểm CIS của đêm đó | Thêm một khách sạn với **City / place** đó và một loại phòng (C3), hoặc đánh dấu đêm đó không cần khách sạn |
-| Báo giá đại lý bị từ chối, "night N has no hotel" | Quy tắc vận hành N1 | Khách sạn cho mọi đêm, **Night N: no hotel needed** → **Save nights**, hoặc **Allow sale…** |
+| **Hotels & services** hiện **No match** cho một đêm | Không có khách sạn nào có loại phòng ở địa điểm CIS của đêm đó | **Choose existing** hoặc **Create hotel** ngay trong ngăn (hoặc một khách sạn với **City / place** đó và một loại phòng, C3), hoặc đánh dấu đêm đó không cần khách sạn |
+| Báo giá đại lý bị từ chối, "night N has no hotel" | Quy tắc vận hành N1 | Khách sạn cho mọi đêm, **Mark nights that need no hotel** → **Night N** → **Save nights**, hoặc **Allow sale…** |
 | Chủ doanh nghiệp không tự duyệt được tỷ giá, quy tắc, mức giảm hạng hay thay đổi chính sách của mình | Đúng thiết kế | Tech lead duyệt |
 | Không có **Approve** cho lịch mặc định do mình đề nghị | Màn hình ẩn nút | Tech lead duyệt |
 | TripPlanner vẫn hiện giá cũ | Bộ nhớ đệm trang | Chờ tối đa 30 phút |

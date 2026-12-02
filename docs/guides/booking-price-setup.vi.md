@@ -34,7 +34,7 @@ Tên nút và tên trang bên dưới là chữ tiếng Anh trên màn hình (m�
 
 Mẫu này chỉ thêm quyền. Nếu bạn đang giữ một vai trò khác trong một ứng dụng (ví dụ Booking **Sales** hoặc
 **Finance**), nút bị tắt và nêu tên vai trò đó: mỗi ứng dụng chỉ cho một vai trò mỗi người, nên chủ nền tảng đổi
-bằng tay. Booking **Sales** mở được **Price setup**, **Price readiness**, **Agency tiers**, **Pricing policy**,
+bằng tay. Booking **Sales** mở được **Price setup**, **Agency tiers**, **Pricing policy**,
 **Seasons** và **Holiday events** ở chế độ chỉ xem (không mở được **Pricing rules & FX**) và không đổi được gì.
 
 Mọi thay đổi giá cần **hai người**: bạn lập, một người thứ hai có vai trò Contracting hoặc Booking admin duyệt. Bạn
@@ -84,11 +84,14 @@ trong ngăn Commercial của tour) là một bước riêng.
 3. Với mỗi gợi ý, chọn **Accept** (Chấp nhận), chọn **Other match** (Lựa chọn khác) hoặc **Room type** (Loại
    phòng) khác, hoặc **Reject** (Từ chối). Bấm **Remove** (Bỏ) với mục sai; **Already on the tour** (Đã có trong tour)
    nghĩa là không cần làm gì.
-4. Bấm **Save N hotel and service item(s)** (Lưu N khách sạn và dịch vụ). Chưa có gì thay đổi trước khi lưu; gợi ý
+4. Bấm **Save N changes** (Lưu N thay đổi). Tour chưa thay đổi gì trước khi lưu; gợi ý
    đã từ chối sẽ hiện lại ở lần mở tour sau.
-5. **No match** (Không tìm thấy) nghĩa là Booking chưa có khách sạn hay dịch vụ đó: dùng **Create supplier**,
-   **Hotels** hoặc **Services** (hoặc, với một nhà cung cấp mới kèm mọi khách sạn và dịch vụ của họ, gói nhà cung cấp
-   bên dưới), rồi mở lại tour.
+5. **No match** (Không tìm thấy) nghĩa là không có khách sạn hay dịch vụ nào được gợi ý cho nhu cầu đó. Vẫn ở trong
+   ngăn: **Choose existing** (Chọn mục có sẵn) tìm loại phòng (cho một đêm) hoặc dịch vụ đang hoạt động theo tên hay mã;
+   **Create hotel** / **Create service** (Tạo khách sạn / Tạo dịch vụ) tạo nó trong một form nhỏ (nhà cung cấp, tên,
+   loại phòng hoặc loại dịch vụ và đơn vị, quốc gia) và thêm vào tour khi **Save**. Chỉ nhà cung cấp chưa có mới cần
+   **New supplier (new tab)** (hoặc, với một nhà cung cấp mới kèm mọi khách sạn và dịch vụ của họ, gói nhà cung cấp
+   bên dưới).
 6. Với thành phần chưa có giá: **Supply › Suppliers**, mở nhà cung cấp, **Import rate sheet**, **Download the
    template**, điền, bấm **Check**, rồi **Import as draft**. Người thứ hai công bố hợp đồng nháp.
 
@@ -405,7 +408,7 @@ Giá **Per group** không cho Booking số tiền mỗi khách, nên không dùn
 ## 9. Kiểm một tour đã mở bán
 
 1. **Price setup**: bước tiếp theo của tour là **Ready to sell**, trạng thái **Priced** (Có giá) (hoặc **Priced by
-   hand** (Giá nhập tay), với tour được báo giá từ phiên bản giá đã duyệt), và mục **Sellable** đã đạt. **Supply › Price readiness** hiện cùng trạng thái cho mọi tour.
+   hand** (Giá nhập tay), với tour được báo giá từ phiên bản giá đã duyệt), và mục **Sellable** đã đạt. Bộ lọc **Status** và **Can operate** của Price setup liệt kê mọi tour ở cùng trạng thái.
 2. **Biểu giá đại lý**: **Supply › Agency tiers**, tab **Agencies**, bấm **View tariff** ở một đại lý. Tour có
    trong danh sách với giá theo mùa và nhóm số khách. Tour đang bán mà báo giá không tính được thì nằm ở danh sách
    riêng kèm lý do.

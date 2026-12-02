@@ -822,7 +822,7 @@ features:
     summary: Pricing rules and FX with maker-checker approval, season calendars and holiday events, the calculator, the readiness check and the workbook import.
     roles: [booking-admin, contracting, finance]
     status: live
-    surface: ["page:/pricing/rules", "page:/pricing/calculator", "page:/pricing/readiness", "page:/pricing/workbench", "page:/pricing/seasons", "page:/pricing/holiday-events", "route:pricing", "route:price_versions"]
+    surface: ["page:/pricing/rules", "page:/pricing/calculator", "page:/pricing/workbench", "page:/pricing/seasons", "page:/pricing/holiday-events", "route:pricing", "route:price_versions"]
     conditions:
       settings: [booking.policy.rounding_increment_by_currency, booking.policy.provisional_uplift_pct]
     owner: finance

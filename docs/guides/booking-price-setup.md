@@ -31,7 +31,7 @@ CIS **Reference prices** page also have an EN | VI switch.
 
 The preset only adds rights. If you already hold another role in one app (for example Booking **Sales** or
 **Finance**), the button is disabled and names that role: each app gives one role per person, so the owner changes
-it by hand. Booking **Sales** can open **Price setup**, **Price readiness**, **Agency tiers**, **Pricing policy**,
+it by hand. Booking **Sales** can open **Price setup**, **Agency tiers**, **Pricing policy**,
 **Seasons** and **Holiday events** read-only (not **Pricing rules & FX**) and changes nothing.
 
 Every price change needs **two people**: you make it, a second person with Contracting or Booking admin approves it.
@@ -79,10 +79,13 @@ workbook or in the tour's Commercial drawer) is a separate step.
    entrance, activity, lunch or dinner), with **Why** and a strength (strong, likely or weak match).
 3. For each suggestion choose **Accept**, pick an **Other match** or another **Room type**, or **Reject**. **Remove**
    items that are wrong; **Already on the tour** means nothing is needed.
-4. Click **Save N hotel and service item(s)**. Nothing changes before you save; a rejected suggestion comes back
+4. Click **Save N changes**. Nothing changes on the tour before you save; a rejected suggestion comes back
    the next time you open the tour.
-5. **No match** means Booking has no such hotel or service yet: use **Create supplier**, **Hotels** or **Services**
-   (or, for a new supplier with all its hotels and services, the supplier pack below), then open the tour again.
+5. **No match** means no hotel or service was suggested for that need. Stay in the drawer: **Choose existing** searches
+   the active room types (a night) or services by name or code; **Create hotel** / **Create service** makes it in a
+   small form (supplier, name, room type or service type and unit, country) and adds it to the tour on **Save**. Only a
+   supplier that does not exist yet needs **New supplier (new tab)** (or, for a new supplier with all its hotels and
+   services, the supplier pack below).
 6. For a component without a rate: **Supply › Suppliers**, open the supplier, **Import rate sheet**, **Download the
    template**, fill it, **Check**, then **Import as draft**. A second person publishes the draft contract.
 
@@ -402,7 +405,7 @@ A **Per group** price gives Booking no per-person amount, so it cannot become a 
 
 1. **Price setup**: the tour's next step is **Ready to sell**, its status **Priced** (or **Priced by hand**, for a
    tour quoted from its approved price version), and **Sellable** is ticked.
-   **Supply › Price readiness** shows the same status for every tour.
+   The **Status** and **Can operate** filters of Price setup list every tour in the same state.
 2. **Agency tariff**: **Supply › Agency tiers**, tab **Agencies**, **View tariff** on an agency. The tour is listed
    with its price per season and group size. A sellable tour that a quote cannot price is listed apart with the reason.
 3. **TripPlanner**: the tour page shows **From $X**, the lowest suggested retail price per person for 2 travellers
