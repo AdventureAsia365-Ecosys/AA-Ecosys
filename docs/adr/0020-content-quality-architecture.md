@@ -4,6 +4,9 @@
   all on the recommended option (D1–D16 below). The wave roadmap (W0–W6) is accepted as the order of work; each paid
   step still needs its own yes (D12). **Amended S278 (12/11/2026):** pooled claim classes, see
   [Amendment (S278)](#amendment-s278-12112026-pooled-claim-classes--measure-a-pool-first-split-later).
+  **Note S302 (02/12/2026):** the writing-memory R1 record is a judge-only calibration of the pinned eval judge,
+  separate from the claim-instrument bar, see
+  [Note (S302)](#note--02122026-s302-the-writing-memory-r1-record-is-a-judge-only-calibration).
 - **Design and evidence:** the S271 writing-quality audit,
   [`docs/audits/2026-11-06-S271-writing-quality-audit/`](../audits/2026-11-06-S271-writing-quality-audit/README.md):
   `README.md` (findings, verdicts, roadmap, targets), `decisions.md` (the choices), `data/` (three pipeline audits,
@@ -210,6 +213,43 @@ precision is already measured over every fire on the writer.
   held-out item of it), which keeps it inside the 2 USD cap.
 - Code: CIS `services/ground_truth/pools.py` (declaration, checks, `calibrated_keys`) and `services/ground_truth/r1.py`
   (`pools`, `passing_pools`, `calibrated`, `pools_sha` in the record); evidence: AA-1048.
+
+## Note — 02/12/2026 (S302): the writing-memory R1 record is a judge-only calibration
+
+- **Status:** Accepted (tech lead, S302, 02/12/2026: option B of the AA-921 R1 proposal, the S302 session audit
+  `docs/audits/2026-12-02-S302-session/aa921-r1-proposal.md`).
+- **Clarifies:** the W0 freeze (S271 critic F4, "freeze writing-memory mining until R1 exists") and D7. Two checks
+  were both called "R1"; this Note names them apart. No bar is lowered.
+
+**Context.** The W0 freeze (CIS `services/writing_memory/r1_gate.py`) keeps writing memory from changing a writer's
+output (rule mining, the tenant preference-summary drafter, the first activation of a release with content) until the
+writer has an R1 record. The gate read a `shared.prompt_eval_runs` row (pipeline `writing_memory`, run kind `r1`,
+verdict `pass`) that no code wrote, and its text tied the record to the claim instrument of D7, whose bar (precision
+>= 0.90, Wilson-95 lower bound >= 0.80, n_pos >= 20 per class or pool) governs whether a gate may **hold live
+content** and had no passing record on t9_blog. Read that way, writing memory stayed frozen with no date.
+
+**Decision.**
+
+1. **Writing-memory R1** = the judge-only calibration of the eval judge that produces release evidence, on the
+   writer's human-labelled golden items: a calibrate-only run of the CIS R2 runner (`--run-kind r1 --calibrate-only`)
+   with the judge pinned to one model and one connection (no route, no fallback), every labelled item of the writer
+   (all owners), no release, no writer call. It passes when the judge agrees with the labels: Cohen's kappa >= 0.6 on
+   >= 10 labelled items with >= 3 pass and >= 3 fail labels, the same bar that decides whether an R2 run's judge
+   counts. The three numbers are platform settings an administrator may only raise (the defaults are the floors).
+   Else the record is `fail` (a measured disagreement, never a regression); a run stopped by its cap or an error is
+   `invalid`. The row keeps the kappa, the label counts, the bar in force, the judge pin and the golden set version.
+2. **What it unlocks:** the W0 freeze for that writer only (mining, preference summaries, the first activation of a
+   release with content). Every release still passes its own ladder (R2 `pass`, shadow `pass` for a rules release,
+   maker-checker approval, one human activation, the post-activation check).
+3. **What it does not unlock:** no gate holds live content on it. Holding content stays on the claim-instrument bar
+   of D7 and the S278 Amendment, unchanged.
+
+**Consequences.** Writing memory for a writer can leave the freeze after one paid calibration run of cents (cap
+0.5 USD), and stays frozen when its judge disagrees with people, which is a real finding (the t9_blog judge measured
+kappa 0.137 and then 0.000 before the S271 fixes). Follow-up, not part of this Note: the gate should accept an R1
+record only on the active golden set version and the current judge pin. Code: CIS `services/writing_memory/r2.py`,
+`judge_calibration.py`, `r1_gate.py`; the settings `cis.writing_memory.judge_min_kappa`, `judge_min_kappa_pairs`,
+`judge_min_kappa_per_label` (CIS 518).
 
 ## Consequences
 

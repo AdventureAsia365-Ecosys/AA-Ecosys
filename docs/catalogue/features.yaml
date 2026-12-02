@@ -291,7 +291,7 @@ features:
     status: live
     surface: ["page:/admin/lab/**", "route:admin_writing_memory", "route:admin_claim_labels", "route:admin_claim_shadow", "route:admin_eval_runs", "route:admin_quality_funnel", "route:admin_quality_lineage", "route:admin_quality_thresholds"]
     conditions:
-      settings: [cis.quality.pass_line, cis.writing_memory.month_cap_usd, cis.spend.instrument_eval_cap_usd]
+      settings: [cis.quality.pass_line, cis.writing_memory.month_cap_usd, cis.spend.instrument_eval_cap_usd, cis.writing_memory.judge_min_kappa, cis.writing_memory.judge_min_kappa_pairs, cis.writing_memory.judge_min_kappa_per_label, cis.writing_memory.pref_summary_enabled, cis.writing_memory.pref_min_signals, cis.writing_memory.pref_min_pieces, cis.writing_memory.pref_max_drafts_per_run]
     owner: ai_ops
   # ── AA-CIS: tenants ───────────────────────────────────────────────────────────────────────────────────────────────
   - id: CIS-F018
@@ -407,7 +407,7 @@ features:
     summary: AI and data spend per provider, app and stage, the AWS cost per app refreshed daily (with a badge when it is stale) and a month-end forecast, with the budgets the cost guard enforces - one budget per AI connection split across the apps, the spend caps in force and each app's anomaly breaker.
     roles: [admin, ai_ops, finance]
     status: live
-    surface: ["page:/admin/spend", "route:admin_budgets", "route:admin_ai_gateway_budgets", "route:admin_ai_gateway_spend"]
+    surface: ["page:/admin/spend", "route:admin_budgets", "route:admin_ai_gateway_budgets", "route:admin_ai_gateway_spend", "route:admin_aws_bills", "route:admin_aws_bill_invoices", "route:admin_cost_statement"]
     conditions:
       settings: [cis.retention.llm_call_log_days, cis.spend.ce_daily_refresh_enabled, cis.spend.ce_daily_refresh_hour_utc, cis.spend.ce_stale_after_hours, cis.llm.anomaly_breaker_mode, cis.llm.anomaly_baseline_days, cis.llm.anomaly_multiple, cis.llm.anomaly_floor_usd, cis.llm.connection_cap_mode]
     owner: finance
@@ -750,7 +750,7 @@ features:
     summary: Content staff create and edit tours by hand, tied to an AA supplier from Booking, and publish them through the same review gate as sheet tours (two-person rule when on); the Supplier links page links older tours to a supplier.
     roles: [admin, content_lead, content]
     status: live
-    surface: ["page:/admin/content-workspace", "page:/admin/content-workspace/[tourId]", "page:/admin/content-workspace/new", "page:/admin/content-workspace/supplier-links", "route:admin_content_workspace"]
+    surface: ["page:/admin/content-workspace", "page:/admin/content-workspace/[tourId]", "page:/admin/content-workspace/new", "page:/admin/content-workspace/supplier-links", "route:admin_content_workspace", "route:content_tour_preview"]
     conditions:
       settings: [cis.content.manual_tour.max_days, cis.content.manual_tour.min_inclusions, cis.content.manual_tour.min_exclusions, cis.content.manual_tour.quick_inclusions, cis.content.manual_tour.quick_exclusions, cis.content.manual_tour.tour_types, cis.content.publish_two_person, cis.content.supplier_link.bulk_max]
     depends_on: [BK-F009]
@@ -1168,7 +1168,7 @@ features:
     summary: AA tours inside the agency's trips - the AA tariff, the AA tour page, Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and Bookings with AA confirmed by Booking.
     roles: [owner, agent, traveller]
     status: live
-    surface: ["page:/aa-bookings", "page:/aa-tariff", "page:/trip/[tourId]", "route:aa"]
+    surface: ["page:/aa-bookings", "page:/aa-tariff", "page:/trip/[tourId]", "page:/portal/aa-prices", "route:aa", "route:studio_aa_prices"]
     conditions:
       entitlements: [trade.book]
       tenant_kinds: [pilot, agency]
@@ -1297,7 +1297,7 @@ features:
     summary: Members and their roles, the plan and seats, owner recovery and the agency's settings home, connections, pricing and cancellation rules.
     roles: [owner]
     status: live
-    surface: ["page:/settings", "page:/settings/team", "page:/settings/connections", "page:/settings/pricing", "page:/settings/cancellation", "route:team"]
+    surface: ["page:/settings", "page:/settings/team", "page:/settings/connections", "page:/settings/pricing", "page:/settings/cancellation", "page:/plan-ended", "route:team"]
     conditions:
       entitlements: [crm.seats]
     owner: customer_success
@@ -1491,7 +1491,7 @@ features:
     summary: The home page, destinations, a country with its tours and places, and a tour page with its from price.
     roles: [public]
     status: live
-    surface: ["page:/", "page:/destinations/**", "page:/tours/[slug]", "route:bff/browse", "route:lambda/browse"]
+    surface: ["page:/", "page:/destinations/**", "page:/tours/[slug]", "page:/preview/tours/[token]", "route:bff/browse", "route:lambda/browse"]
     conditions:
       settings: [tripplanner.rate.search_per_minute]
     owner: tech_lead
