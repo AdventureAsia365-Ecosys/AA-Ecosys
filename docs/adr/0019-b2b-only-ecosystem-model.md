@@ -335,6 +335,12 @@ Tenants are told on two channels:
 | b20 | Approve the AI-terms draft (AA-820) now; counsel reviews it before the first paying agency |
 | b21 | Light business checks: business registration, a travel licence where the agency's country requires one, a manual check of free public sanctions lists. The agency's owner at AA approves; the business owner approves exceptions |
 
+**Note (S301, 2026-12-02): interim defaults.** b1, b8, b9, b11, b12, b15, b16, b17, b19 and b20, with the price list of
+the S282 amendment below and the booking terms that run in Booking, are recorded as **interim defaults** in the
+[legal register](../legal/register.md) section (c): what the system runs today, not yet confirmed by the business owner,
+who can change any of them on the decision page. They are reviewed with the business owner before the go-live or the
+first paying agency (ops calendar OC-103, go-live gate GL-23).
+
 **Amendment (S282, 16/11/2026, tech lead decision, AA-1116): option B price list, every value data.** The tech lead
 chose option B of the S282 pricing proposal and ruled that every price, threshold, limit and policy value is data an
 administrator edits in the CIS admin, never a code literal. It replaces the starting values of b2, b3, b4, b18 and b19

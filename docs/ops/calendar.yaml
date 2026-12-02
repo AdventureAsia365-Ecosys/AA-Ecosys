@@ -40,7 +40,7 @@
 # Subset of YAML only (tools/ops/golive_gate.py parser): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-11-30
+updated: 2026-12-02
 
 items:
   # ── recurring duties ───────────────────────────────────────────────────────────────────────────────────────────
@@ -206,6 +206,17 @@ items:
     warn_days: 2
     reminder: session
     note: "Second copy of management events costs money while both trails run. After 7 days of clean organization-trail delivery for this account, remove the account's own trail through the CI apply role (README §8), then read the CloudTrail line in Cost Explorer."
+
+  - id: OC-103
+    kind: trigger
+    title: "Review every interim default with the business owner before go-live or the first paying agency"
+    owner: tech lead
+    source: "AA-1117, S301 interim defaults (legal register section (c), go-live gate GL-23)"
+    trigger: "the go-live gate date is set, or the first paying agency signs"
+    within_days: 0
+    warn_days: 7
+    reminder: session
+    note: "Interim defaults, each listed in docs/legal/register.md section (c): agency content and Jev, exit windows, held elephant-riding tours, writing sign-off by the AI reader panel, AI terms option and the obligations table, five starting legal rules, booking terms and the own-CRM connection, plan prices, commercial numbers. Evidence: each confirmed or changed by the business owner and its register row updated."
 
   - id: OC-021
     kind: deadline
