@@ -80,13 +80,13 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-012 | deadline | Vulnerability exceptions reach their expiry | dates read from the vulnerability exception register | tech lead | `register` | auto | — |
 | OC-020 | deadline | Billing transfer: the infrastructure account joins the company organization | due 2026-12-02 | tech lead | — | session | 2026-12-01 |
 | OC-100 | deadline | Record the reseller's November invoice and close November in the monthly AWS bills | from 2026-12-04, due 2026-12-08 | agent | — | session | — |
-| OC-101 | deadline | Infrastructure account sees its own costs after the move (Cost Explorer, console widget) | due 2026-12-02 | agent | — | session | — |
+| OC-101 | deadline | Infrastructure account sees its own costs after the move (Cost Explorer, console widget) | due 2026-12-03 | agent | — | session | — |
 | OC-102 | deadline | Remove the infrastructure account's own trail after clean organization-trail delivery | from 2026-12-08, due 2026-12-10 | agent | — | session | — |
 | OC-103 | trigger | Review every interim default with the business owner before go-live or the first paying agency | 0 days after: the go-live gate date is set, or the first paying agency signs | tech lead | — | session | — |
 | OC-021 | deadline | Reseller contract appendix for the billing transfer: send the six additions, then sign | due 2026-11-30 | business owner | — | session | — |
 | OC-022 | deadline | Export the infrastructure account's cost history before it leaves the reseller organization | from 2026-11-25, due 2026-11-28 | agent | `docs/audits/2026-11-25-S294-aa1004-acc2-cost-history` | session | 2026-11-25 |
 | OC-023 | deadline | Pull the November Cost Explorer figures as late as possible before the transfer | due 2026-11-30 | agent | `docs/audits/2026-11-30-S299-acc2-cost-history` | session | 2026-11-30 |
-| OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2026-11-30 | tech lead | — | session | — |
+| OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2026-12-11 | tech lead | — | session | — |
 | OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | — | session | — |
@@ -114,7 +114,7 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-072 | deadline | Measure the savepoint statement rate after the savepoint PRs (must fall to 0 per role) | from 2026-11-27 | agent | `docs/audits/2026-11-30-S299-session/c43-w49/savepoint-counts-2026-11-30.txt` | session | 2026-11-30 |
 | OC-073 | deadline | Synthetic supplier bank account approved: confirm payouts lock for 24 h, then clean up | from 2026-11-26 | agent | — | session | 2026-12-02 |
 | OC-074 | deadline | Switch on automatic place research effective 01/12 (Platform settings) | due 2026-12-01 | tech lead | — | session | 2026-12-01 |
-| OC-075 | deadline | First nightly automatic place research in December: new or stale places only, stops at the cap | from 2026-12-02 | agent | — | session | — |
+| OC-075 | deadline | First nightly automatic place research in December: new or stale places only, stops at the cap | from 2026-12-02 | agent | `docs/audits/2026-12-02-S302-session/aa1122-auto-research-proof.txt` | session | 2026-12-02 |
 | OC-076 | deadline | Pilot rehearsal marker tenant: run its live erasure through the approved erasure flow | from 2026-12-14 | tech lead | — | session | — |
 | OC-077 | deadline | Re-request Bedrock quotas on the infrastructure account in small steps | from 2026-11-15 | tech lead | — | session | — |
 | OC-078 | deadline | Re-request batch inference on the fallback LLM account once it has some on-demand history | from 2026-12-01 | tech lead | — | session | — |
