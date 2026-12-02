@@ -1,0 +1,114 @@
+{
+ "before": {
+  "SUP-000017": {
+   "http": 200,
+   "supplier": "SYNTHETIC S289 AA-1153 Lantern DMC B (live check, not real)",
+   "payout_lock": {
+    "state": "pending",
+    "until": null
+   },
+   "accounts": [
+    {
+     "id": "cc582a68-c35d-430a-9570-1eac08ac2f3b",
+     "status": "pending",
+     "bank_name": "SYNTHETIC S289 Test Bank (not real)",
+     "currency": "USD",
+     "account_masked": "\u2022\u2022\u2022\u2022 0875",
+     "entered_at": "2026-11-24T03:54:56.629971Z",
+     "closed_at": null,
+     "close_reason": null,
+     "actions": {
+      "reveal": true,
+      "approve": false,
+      "approve_self": false,
+      "reject": false,
+      "withdraw": true
+     }
+    }
+   ]
+  },
+  "SUP-000019": {
+   "http": 200,
+   "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+   "payout_lock": {
+    "state": "pending",
+    "until": null
+   },
+   "accounts": [
+    {
+     "id": "0167ac62-3bd0-40c7-8ed0-d02eaefafe9c",
+     "status": "pending",
+     "bank_name": "SYNTHETIC S290 Test Bank (not real)",
+     "currency": "USD",
+     "account_masked": "\u2022\u2022\u2022\u2022 4920",
+     "entered_at": "2026-11-24T07:43:40.223826Z",
+     "closed_at": null,
+     "close_reason": null,
+     "actions": {
+      "reveal": true,
+      "approve": false,
+      "approve_self": false,
+      "reject": false,
+      "withdraw": true
+     }
+    }
+   ]
+  }
+ },
+ "after": {
+  "SUP-000017": {
+   "http": 200,
+   "supplier": "SYNTHETIC S289 AA-1153 Lantern DMC B (live check, not real)",
+   "payout_lock": {
+    "state": "none",
+    "until": null
+   },
+   "accounts": [
+    {
+     "id": "cc582a68-c35d-430a-9570-1eac08ac2f3b",
+     "status": "withdrawn",
+     "bank_name": "SYNTHETIC S289 Test Bank (not real)",
+     "currency": "USD",
+     "account_masked": "\u2022\u2022\u2022\u2022 0875",
+     "entered_at": "2026-11-24T03:54:56.629971Z",
+     "closed_at": "2026-12-01T23:41:45.630846Z",
+     "close_reason": "SYNTHETIC S301 clean-up: test account no longer needed (OC-073)",
+     "actions": {
+      "reveal": false,
+      "approve": false,
+      "approve_self": false,
+      "reject": false,
+      "withdraw": false
+     }
+    }
+   ]
+  },
+  "SUP-000019": {
+   "http": 200,
+   "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+   "payout_lock": {
+    "state": "none",
+    "until": null
+   },
+   "accounts": [
+    {
+     "id": "0167ac62-3bd0-40c7-8ed0-d02eaefafe9c",
+     "status": "withdrawn",
+     "bank_name": "SYNTHETIC S290 Test Bank (not real)",
+     "currency": "USD",
+     "account_masked": "\u2022\u2022\u2022\u2022 4920",
+     "entered_at": "2026-11-24T07:43:40.223826Z",
+     "closed_at": "2026-12-01T23:41:54.540311Z",
+     "close_reason": "SYNTHETIC S301 clean-up: test account no longer needed (OC-073)",
+     "actions": {
+      "reveal": false,
+      "approve": false,
+      "approve_self": false,
+      "reject": false,
+      "withdraw": false
+     }
+    }
+   ]
+  }
+ }
+}

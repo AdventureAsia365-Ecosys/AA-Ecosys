@@ -1,0 +1,32 @@
+{
+ "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+ "version_num": 1,
+ "wording_has_article_a": true,
+ "failure_codes": [
+  "META_TOO_SHORT",
+  "ITINERARY_STILL_COMPRESSED"
+ ],
+ "forbidden_word_fired": false,
+ "brand_audit_status": "pass",
+ "brand_audit_codes": [],
+ "scores": {
+  "quality_score": 8,
+  "score_brand": 10,
+  "score_seo": 9.5,
+  "score_structure": 8.5,
+  "score_quality": 10
+ },
+ "revalidate_passed": false,
+ "job": {
+  "job": "f7bb8cee-e489-4872-8fb4-cb284243147c",
+  "kind": "revalidate",
+  "status": "succeeded",
+  "calls": 3,
+  "total_usd": 0.001886
+ },
+ "retired": {
+  "trash_status": 200,
+  "state": "retired",
+  "published_at": null
+ }
+}

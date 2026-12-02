@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-01",
- "synced_at": "2026-12-01T14:02Z",
- "session": "S300",
- "next_session": "S301",
+ "updated": "2026-12-02",
+ "synced_at": "2026-12-02T06:45Z",
+ "session": "S301",
+ "next_session": "S302",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -675,6 +675,16 @@
  ],
  "checks": [
   {
+   "due": "04–08/12",
+   "issue": "AA-1277",
+   "text": "S301: hoá đơn reseller T11 thật về (OC-100) → ghi lên CIS › Monthly bills, chốt tháng 11, đóng AA-1277"
+  },
+  {
+   "due": "S302",
+   "issue": "AA-1004",
+   "text": "S301: từ 03/12 — gỡ role SSO của reseller trong acc2, bật tag từ acc4, tạo lại budget/cảnh báo ở acc4, đối soát hoá đơn T11; OC-101 kiểm lại Cost Explorer acc2; OC-062 ZAP 03/12"
+  },
+  {
    "due": "S301",
    "issue": "AA-1169",
    "text": "S300: đọc kết quả eval r4 (job c429d1fd, prereg w5-t9-r4) + panel; đạt → Done, không đạt → quyết bước sau. r4 xong (run 5849edbd, 1,38 USD): contract text 0/12 (đạt), hứa hẹn rõ 1/12 (t9b-029, chưa đạt), FPY 0,25 (< 0,30) → r5"
@@ -1002,6 +1012,11 @@
  ],
  "waiting": [
   {
+   "who": "Business owner",
+   "issue": "AA-1189",
+   "text": "S301: 6 việc trên Jira PR-32 (comment 10751): pháp nhân, điều khoản phí đoàn dưới tối thiểu, buổi 30′ cài MFA + tự duyệt 1 bản giá, đánh dấu ~15 tour ưu tiên + giá, đại lý thí điểm đầu tiên + thư mời, người gửi ảnh 7 nước; trang 15 câu 0 trả lời. Mọi mặc định tạm xem lại trước prod (OC-103, GL-23)"
+  },
+  {
    "who": "Tech lead",
    "issue": "AA-1189",
    "text": "S300: proof 2 của AA-1189 chỉ chạy được trong phiên của chủ DN (một lần tự duyệt version giá tay, Booking › Pricing › Price setup › Versions › Approve (self)); sau đó người thứ hai rút lại"
@@ -1263,6 +1278,38 @@
   }
  ],
  "log": [
+  {
+   "session": "S301",
+   "date": "02/12/2026",
+   "closed": [
+    "AA-1169",
+    "AA-1181",
+    "AA-1214",
+    "AA-1215",
+    "AA-1216",
+    "AA-1217",
+    "AA-1218",
+    "AA-1219",
+    "AA-1220",
+    "AA-1222",
+    "AA-1223",
+    "AA-1224",
+    "AA-1225",
+    "AA-1226",
+    "AA-1256"
+   ],
+   "canceled": [
+    "AA-1263"
+   ],
+   "created": [],
+   "reopened": [],
+   "notes": [
+    "Epic AA-1203 UI trust fixes 12/13 live (còn AA-1221)",
+    "22 mục chờ chị Thư: 16 Done, 6 còn lại đăng PR-32; mặc định tạm + lịch xem lại trước prod (root #1105, #1108)",
+    "AA-1169 r7: FPY 0,417, 0/12 contract, 0/12 hứa hẹn; trả phí phiên ≈ 3,23 USD",
+    "Alarm CRM edge do job Visual của chính mình → Partner #450; 4 run CI đỏ đã sửa (TP #329, Partner #451, Infra #1110, tag Booking v0.19.0)"
+   ]
+  },
   {
    "session": "S300",
    "date": "01/12/2026",
@@ -3065,18 +3112,6 @@
    "needs": "Chủ DN: duyệt TK ngân hàng SUP-000019 (sau khi có TOTP)"
   },
   {
-   "id": "AA-1169",
-   "title": "[Quality] T9 blog first-pass yield ≥ 0.30 under the W5 measure",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "M2a",
-   "session": "S301",
-   "size": "M",
-   "next": "M2a · S300: tech lead chọn (b) — luật claim sửa (CIS #1767, CIS 512, gate F17 shadow); r3 chưa đạt (contract 2/12, promise 1/12, FPY 0,25) → r4 (CIS #1771, CIS 513, job c429d1fd, prereg w5-t9-r4): r4 xong (run 5849edbd, 1,38 USD): contract text 0/12 (đạt), hứa hẹn rõ 1/12 (t9b-029, chưa đạt), FPY 0,25 (< 0,30) → r5",
-   "needs": ""
-  },
-  {
    "id": "AA-1173",
    "title": "[Security] Compliance readiness phase 2–3: immutable evidence, read-only collectors (GitHub, AWS, DB), exceptions and monthly review",
    "status": "In Review",
@@ -3120,9 +3155,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "M5",
-   "session": "S301",
+   "session": "S302",
    "size": "L",
-   "next": "Prod · S300: acc2 vào org AA 01/12 (sớm 1 ngày; Billing Transfer xong 17:17 ICT), apply 3 local + management CI, RCP TLS + tag policy (Infra #1103); còn: OC-101 (02/12), OC-027/028/029 (≥03/12), OC-102 (08–10/12)",
+   "next": "Prod · S301: acc2 vào org acc4 từ 17:23 ICT 01/12; OC-101 kiểm (Cost Explorer acc2 = 0, chờ dữ liệu); từ 03/12: gỡ role SSO reseller, tag + budget từ acc4, đối soát T11",
    "needs": "",
    "due": "2026-12-02"
   },
@@ -3289,22 +3324,10 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S301",
+   "session": "S302",
    "size": "L",
-   "next": "Pricing · S300: proof 1 báo giá ghim version giá tay PASS (fix F2 Booking #363), proof 3 chặn TH + khôi phục PASS (fix F1 #359), #364 tên tour ở 'Tour left out'; còn proof 2 owner tự duyệt (chỉ phiên chủ DN)",
+   "next": "Pricing · S301: rule TH deny tạm + restore 844/844 (tech lead duyệt); còn proof 2 chủ DN tự duyệt — buổi TOTP 30′ (PR-32 mục 3)",
    "needs": "Chủ DN: một lần tự duyệt version giá tay trong phiên của chính chị (proof 2)"
-  },
-  {
-   "id": "AA-1181",
-   "title": "[CIS] Content workspace follow-ups: fact-draft refusal for hand-made tours, TripPlanner preview, place picker, impact box, images, supplier prefill",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "M-SUP",
-   "session": "S301",
-   "size": "M",
-   "next": "Content · S300: (d) facts draft + (b) preview TripPlanner PASS live; credit ảnh (f) CIS #1757 + #1770 (56 credit sửa, DRY lại = 0), O8 ảnh gần tour, bản đồ preview TripPlanner #322 live; tour SYNTHETIC đã gỡ (410); còn: một lần Run checks có chữ 'a' (~0,002 USD) rồi Done",
-   "needs": ""
   },
   {
    "id": "AA-704",
@@ -3325,9 +3348,9 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "M2a",
-   "session": "S301",
+   "session": "S302",
    "size": "M",
-   "next": "M2a · S300: CIS #1755 (CIS 510) live — tóm tắt sở thích tenant (Tenant 360 › Brand & voice); còn phần LLM + bằng chứng live",
+   "next": "M2a · S301: R2 writer-wide + đo giọng theo bản sửa của tenant live (CIS #1778); phần trả phí chặn vì writer t9_blog chưa có R1 pass (chốt S271) → S302 đề xuất R1",
    "needs": ""
   },
   {
@@ -3489,7 +3512,7 @@
   {
    "id": "AA-1209",
    "title": "[Epic] Ops and delivery — act on what we measure",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
@@ -3547,155 +3570,11 @@
    "needs": ""
   },
   {
-   "id": "AA-1214",
-   "title": "[Booking] Fix the supplier list limit that breaks activity import and departure costs",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S301",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1215",
-   "title": "[CIS] Hide write controls from read-only sessions",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S301",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1216",
-   "title": "[Booking] Confirm irreversible writes and lock frozen proposal drafts",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S301",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1217",
-   "title": "[UI kit + CIS] Add ConfirmModal v2 and undoable toast; confirm one-click state changes and drop browser prompts",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S301",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1218",
-   "title": "[CRM] Confirm or undo money, legal and delete actions in the CRM and Content studio",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1219",
-   "title": "[UI kit + Booking + CIS + CRM] One enabled-currencies hook and CurrencySelect; USD only in every currency control",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S301",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1220",
-   "title": "[CIS + CRM] Remove internal labels from staff and tenant screens",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S301",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
    "id": "AA-1221",
    "title": "[UI kit + CRM] Add card-level LoadError and make failed reads never look empty or all clear",
    "status": "Backlog",
    "priority": "High",
    "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1222",
-   "title": "[CRM] Fix adding a relationship and style the rate-limited page",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1223",
-   "title": "[TripPlanner + CIS] Keep synthetic tours out of traveller views and fix trip trust details",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1224",
-   "title": "[UI kit + TripPlanner] Remove Adventure Asia marks and gold from agency pages",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1225",
-   "title": "[Booking] Make the Figma coverage matrix true again",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "M",
-   "next": "UI · Now (audit S300, epic AA-1203)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1226",
-   "title": "[Booking] Show entity names, local times and labelled diffs in the audit log",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
    "milestone": "M-PILOT",
    "session": "S302",
    "size": "M",
@@ -4051,18 +3930,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1256",
-   "title": "[Booking] Make the price tools match hand-priced tours: next step, Sellable gates and guide text",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S301",
-   "size": "M",
-   "next": "Pricing · Now (audit S300, epic AA-1205); theo file nhập giá (docs/audits/2026-12-01-S300-session/price-intake)",
-   "needs": ""
-  },
-  {
    "id": "AA-1257",
    "title": "[Booking] Add an owner-friendly layout to the price setup workbook export",
    "status": "Backlog",
@@ -4133,18 +4000,6 @@
    "size": "",
    "next": "CRM · Next (audit S300, epic AA-1206)",
    "needs": ""
-  },
-  {
-   "id": "AA-1263",
-   "title": "[TripPlanner + CIS] Fill Vietnam place coverage so planner searches find places",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "M-R7",
-   "session": "unscheduled",
-   "size": "M",
-   "next": "R7 · Now (audit S300, epic AA-1207)",
-   "needs": "Chi phí: Cohere Embed calls for missing Vietnam places (< 1 USD)"
   },
   {
    "id": "AA-1264",
@@ -4305,13 +4160,13 @@
   {
    "id": "AA-1277",
    "title": "[Cost] Record a reseller invoice as a month's official AWS bill",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "data",
    "milestone": "M1b",
-   "session": "S301",
+   "session": "S302",
    "size": "M",
-   "next": "FinOps · Now (audit S300, epic AA-1211); OC-100: nhập hoá đơn reseller tháng 11 khi có (04–08/12), so 269,88 USD ước tính, chốt tháng 11",
+   "next": "FinOps · S301: CIS #1772/#1773 (CIS 514) live, thử bằng hoá đơn SYNTHETIC rồi rút; chờ hoá đơn reseller T11 thật 04–08/12 (OC-100) → ghi, chốt tháng",
    "needs": ""
   },
   {

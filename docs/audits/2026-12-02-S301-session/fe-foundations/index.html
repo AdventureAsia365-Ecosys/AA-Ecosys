@@ -1,0 +1,557 @@
+<title>Lộ trình Frontend AA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a field manual — sticky level rail on the left, five levels of topic sheets on the right, small live tools inside the topics they explain. */
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --sunk: #ecebe5; --line: #dcd9cf;
+  --fg: #1f2933; --muted: #5a6270; --accent: #9e6e16; --accent-soft: #f4e2c2;
+  --ok: #2e7d5b; --ok-soft: #e4f1e9; --bad: #b3261e; --bad-soft: #fbe9e7; --info: #2d4f9e; --info-soft: #e3e9f7;
+  --sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161b; --surface: #1a2027; --sunk: #222a33; --line: #313b46;
+  --fg: #e6eaee; --muted: #9aa5b1; --accent: #e3ac55; --accent-soft: #3a2c14;
+  --ok: #6fcf9d; --ok-soft: #173322; --bad: #f08a80; --bad-soft: #3d1c19; --info: #9db6f0; --info-soft: #1b2643; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161b; --surface: #1a2027; --sunk: #222a33; --line: #313b46;
+  --fg: #e6eaee; --muted: #9aa5b1; --accent: #e3ac55; --accent-soft: #3a2c14;
+  --ok: #6fcf9d; --ok-soft: #173322; --bad: #f08a80; --bad-soft: #3d1c19; --info: #9db6f0; --info-soft: #1b2643; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15.5px/1.65 var(--sans); }
+a { color: var(--accent) }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px }
+code, .mono { font-family: var(--mono); font-size: .86em }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; letter-spacing: -.02em }
+h2 { font-size: 25px; font-weight: 800; letter-spacing: -.01em }
+h3 { font-size: 17px; font-weight: 700 }
+p { margin: 0 }
+.eyebrow { font: 600 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.muted { color: var(--muted) }
+
+.page { max-width: 1220px; margin: 0 auto; padding-block: 32px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 40px }
+@media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr) } .rail { display: none } }
+
+/* rail */
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; display: grid; gap: 14px }
+.rail nav { display: grid; gap: 2px }
+.rail a { display: grid; grid-template-columns: 26px 1fr; gap: 6px; align-items: baseline; text-decoration: none; color: var(--fg);
+  padding: 6px 8px; border-radius: 8px; font-size: 14px }
+.rail a:hover { background: var(--sunk) }
+.rail a b { font: 600 12px var(--mono); color: var(--accent) }
+.rail .prog { font-size: 13px; color: var(--muted) }
+.bar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none } }
+
+main { display: grid; gap: 56px; min-width: 0 }
+
+/* header */
+header.top { display: grid; gap: 18px }
+.lede { font-size: 17px; max-width: 68ch }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px }
+.how div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px; font-size: 14px }
+.how b { font-size: 14.5px }
+
+/* level */
+.level { display: grid; gap: 18px; scroll-margin-top: 20px }
+.level-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: baseline }
+.level-no { font: 800 44px/1 var(--sans); color: var(--accent); letter-spacing: -.03em }
+.level-head p { grid-column: 2; color: var(--muted); max-width: 70ch }
+
+.topic { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; display: grid; gap: 12px; min-width: 0 }
+.topic.done { border-color: var(--ok) }
+.t-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline }
+.t-head .id { font: 600 12.5px var(--mono); color: var(--accent); margin-right: 8px }
+.got { display: inline-flex; gap: 7px; align-items: center; font-size: 13.5px; color: var(--muted); cursor: pointer; user-select: none }
+.got input { width: 17px; height: 17px; accent-color: var(--ok) }
+.what { max-width: 75ch }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px }
+.box { border-radius: 8px; padding: 11px 13px; display: grid; gap: 4px; font-size: 14px; min-width: 0 }
+.box .eyebrow { font-size: 11px }
+.why { background: var(--sunk) }
+.aa { background: var(--accent-soft) }
+.aa .eyebrow { color: var(--accent) }
+.self { border: 1px dashed var(--line); font-size: 14px; padding: 10px 13px; border-radius: 8px }
+.self summary { cursor: pointer; font-weight: 600 }
+.self p { margin-top: 6px; color: var(--muted) }
+.read { font-size: 13.5px; color: var(--muted) }
+
+/* tools */
+.tool { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 12px; background: var(--bg) }
+.tool-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center }
+.tool label { font-size: 13px; color: var(--muted); display: grid; gap: 4px }
+.tool input[type="text"] { font: 14px var(--mono); width: 120px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg) }
+.tool input[type="color"] { width: 44px; height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 2px }
+.tool select, .tool button { font: 14px var(--sans); padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg) }
+.tool button { cursor: pointer }
+.swatch { border-radius: 8px; padding: 16px; border: 1px solid var(--line); display: grid; gap: 4px }
+.swatch .big { font-size: 22px; font-weight: 700 }
+.verdicts { display: flex; flex-wrap: wrap; gap: 6px }
+.pill { font: 600 12px/1 var(--sans); padding: 5px 9px; border-radius: 999px }
+.pill.pass { background: var(--ok-soft); color: var(--ok) } .pill.fail { background: var(--bad-soft); color: var(--bad) }
+.ratio { font: 700 28px/1 var(--mono) }
+input[type="range"] { width: min(100%, 360px); accent-color: var(--accent) }
+.wait-out { display: grid; gap: 4px; font-size: 14px }
+.wait-out b { font-size: 16px }
+
+.scale { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end }
+.scale div { display: grid; gap: 4px; justify-items: center; font: 11.5px var(--mono); color: var(--muted) }
+.scale i { display: block; background: var(--accent); border-radius: 2px }
+.types { display: grid; gap: 6px }
+.types div { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; align-items: baseline }
+.types span:first-child { font: 12px var(--mono); color: var(--muted) }
+
+/* tables */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface) }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line) }
+th { font: 600 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--sunk) }
+td.k { font: 600 13px var(--mono); white-space: nowrap; color: var(--accent) }
+
+/* glossary */
+.gloss-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.gloss-tools input { font: 15px var(--sans); padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); flex: 1 1 260px; min-width: 0 }
+dl.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0 }
+dl.gloss div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; display: grid; gap: 3px; min-width: 0 }
+dl.gloss dt { font-weight: 700 }
+dl.gloss dd { margin: 0; font-size: 14px; color: var(--muted) }
+
+.plan { display: grid; gap: 10px }
+.plan div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding-top: 10px; border-top: 1px solid var(--line) }
+.plan b { font-family: var(--mono); font-size: 13px; color: var(--accent) }
+@media (max-width: 520px) { .plan div { grid-template-columns: 1fr; gap: 2px } }
+
+footer { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px }
+</style>
+
+<div class="page">
+  <aside class="rail" aria-label="Mục lục">
+    <div class="eyebrow">Lộ trình</div>
+    <nav id="rail-nav"></nav>
+    <div class="prog"><span id="prog-text">0 / 0 chủ đề đã hiểu</span><div class="bar" style="margin-top:6px"><i id="prog-bar"></i></div></div>
+    <nav>
+      <a href="#map"><b>↔</b><span>Nối với việc S301</span></a>
+      <a href="#glossary"><b>Aa</b><span>Từ điển nhanh</span></a>
+      <a href="#plan"><b>⏱</b><span>Kế hoạch 8 tuần</span></a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="eyebrow">Tài liệu học cho tech lead · 02/12/2026</div>
+      <h1>Lộ trình Frontend AA</h1>
+      <p class="lede">Những gì nằm dưới các PR giao diện mà agent đang làm cho CIS, Booking, CRM và TripPlanner: đi từ trình duyệt vẽ một trang thế nào, tới thiết kế một màn back office mà nhân viên dùng cả ngày không mệt. Mỗi chủ đề có ba phần: <b>nó là gì</b>, <b>vì sao quan trọng</b>, và <b>nó nằm ở đâu trong code của mình</b>.</p>
+      <div class="how">
+        <div><b>Đọc theo cấp</b><span class="muted">Cấp 1 đến 5, mỗi cấp dựa trên cấp trước. Đã biết thì lướt qua.</span></div>
+        <div><b>Đánh dấu "Đã hiểu"</b><span class="muted">Lưu trong trình duyệt của anh; thanh tiến độ bên trái đếm lại.</span></div>
+        <div><b>Tự kiểm</b><span class="muted">Mỗi chủ đề có một câu hỏi; bấm để xem đáp án ngắn.</span></div>
+        <div><b>Mở code thật</b><span class="muted">Đường dẫn trong ô vàng là file thật trong workspace, mở được bằng VSCode.</span></div>
+      </div>
+    </header>
+
+    <div id="levels"></div>
+
+    <section class="level" id="map" aria-labelledby="h-map">
+      <div class="level-head"><span class="level-no">↔</span><h2 id="h-map">Nối với việc đang làm trong S301</h2>
+        <p>Mỗi issue giao diện của phiên này là một bài tập thật của một chủ đề trên. Đọc chủ đề rồi mở PR tương ứng để xem nó được làm thế nào.</p></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Issue</th><th>Việc</th><th>Chủ đề</th><th>Điều nên để ý khi đọc PR</th></tr></thead>
+        <tbody id="map-rows"></tbody>
+      </table></div>
+    </section>
+
+    <section class="level" id="glossary" aria-labelledby="h-gloss">
+      <div class="level-head"><span class="level-no">Aa</span><h2 id="h-gloss">Từ điển nhanh</h2>
+        <p>Từ hay gặp trong PR, review và báo cáo của agent, giải thích bằng lời thường.</p></div>
+      <div class="gloss-tools"><label for="gloss-q" class="eyebrow">Tìm</label><input id="gloss-q" type="search" placeholder="Ví dụ: hydration, token, INP…"><span class="muted mono" id="gloss-count"></span></div>
+      <dl class="gloss" id="gloss"></dl>
+    </section>
+
+    <section class="level" id="plan" aria-labelledby="h-plan">
+      <div class="level-head"><span class="level-no">⏱</span><h2 id="h-plan">Kế hoạch 8 tuần, mỗi ngày 30–45 phút</h2>
+        <p>Học xen với việc thật: mỗi tuần chọn một PR giao diện đã merge, đọc diff với chủ đề của tuần đó.</p></div>
+      <div class="plan">
+        <div><b>Tuần 1</b><span>Cấp 1: HTML ngữ nghĩa, box model, flex/grid. Mở DevTools (F12) trên CIS admin, tab Elements, rê chuột lên một thẻ để thấy margin/padding.</span></div>
+        <div><b>Tuần 2</b><span>Cấp 1: responsive và cách trình duyệt vẽ trang. Bật chế độ thiết bị 390 px trong DevTools trên Booking admin.</span></div>
+        <div><b>Tuần 3</b><span>Cấp 2: token, thang khoảng cách và thang chữ. Đọc <code>app/_kit/core/brand.ts</code> và một trang dùng nó.</span></div>
+        <div><b>Tuần 4</b><span>Cấp 2: màu, tương phản, dark mode, trạng thái màn hình. Dùng công cụ đo tương phản trong trang này với màu kit.</span></div>
+        <div><b>Tuần 5</b><span>Cấp 3: React component, state, hook. Bài react.dev "Learn" phần 1–3; đọc <code>useConfirm</code> trong PR của AA-1218.</span></div>
+        <div><b>Tuần 6</b><span>Cấp 3: Next.js Server/Client Components, App Router, lấy dữ liệu, i18n. Đọc cấu trúc thư mục <code>frontend/app/admin/</code>.</span></div>
+        <div><b>Tuần 7</b><span>Cấp 4: accessibility, Core Web Vitals, kiểm thử. Chạy Lighthouse trên TripPlanner; cài extension axe DevTools và quét một trang CIS.</span></div>
+        <div><b>Tuần 8</b><span>Cấp 5: thứ bậc, bảng, dashboard, confirm/undo, chữ trên giao diện. Đọc lại báo cáo tư vấn UI/UX S300 với con mắt mới.</span></div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Nguồn nền: báo cáo tư vấn UI/UX S300 (<code>docs/audits/2026-12-01-S300-uiux-advisory/</code>, gồm <code>research/fe-foundations.md</code>), ADR 0016 (một design system, kit có bản sao được canh), kit gốc <code>apps/AA-CIS-App/frontend/app/_kit/core/</code>.</div>
+      <div>Đường dẫn code tính từ thư mục workspace. Số liệu AA lấy từ audit S300 (01/12/2026) và các PR S301.</div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var LV = [
+    { no: "1", id: "l1", name: "Nền web", sub: "Trình duyệt hiểu gì: HTML cho ý nghĩa, CSS cho hình dáng, JavaScript cho hành vi. Mọi thứ phía trên đều dựng trên ba thứ này.", topics: [
+      { id: "1.1", t: "HTML ngữ nghĩa", what: "Dùng thẻ đúng nghĩa của nó: <code>&lt;button&gt;</code> cho hành động, <code>&lt;a&gt;</code> cho chuyển trang, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, một <code>&lt;h1&gt;</code> mỗi trang rồi <code>h2</code>, <code>h3</code> theo thứ tự, <code>&lt;label&gt;</code> gắn với ô nhập, <code>&lt;table&gt;</code> cho dữ liệu dạng bảng.",
+        why: "Trình đọc màn hình, phím Tab, máy tìm kiếm và test tự động đều dựa vào thẻ. Một <code>&lt;div onClick&gt;</code> trông như nút nhưng không bấm được bằng bàn phím.",
+        aa: "AA-1199 (S300) thêm skip link và đúng một <code>h1</code> mỗi trang ở cả 4 app. Test Playwright của TripPlanner đếm <code>h1</code>.",
+        q: "Khi nào dùng <code>&lt;a&gt;</code>, khi nào dùng <code>&lt;button&gt;</code>?", a: "Đi tới một địa chỉ khác (có URL) là <code>&lt;a&gt;</code>; làm một việc tại chỗ (lưu, mở drawer, xoá) là <code>&lt;button&gt;</code>.",
+        read: [["MDN: HTML cơ bản", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"]] },
+      { id: "1.2", t: "CSS: box model và cascade", what: "Mỗi phần tử là một hộp: nội dung, padding (đệm trong), border (viền), margin (lề ngoài). Khi nhiều luật CSS cùng chạm một phần tử, trình duyệt chọn theo độ đặc hiệu (specificity) rồi theo thứ tự xuất hiện; đó là cascade.",
+        why: "Phần lớn lỗi \"lệch vài px\" và \"sửa chỗ này hỏng chỗ kia\" là do cascade và margin cộng dồn.",
+        aa: "Booking dùng Tailwind (class như <code>p-4</code>, <code>text-sm</code>); audit S300 đếm 829 chỗ <code>text-[Npx]</code> tự đặt cỡ, là nợ phải trả bằng token (AA-1201).",
+        q: "Vì sao nên dùng <code>gap</code> của flex/grid thay cho margin trên từng phần tử?", a: "<code>gap</code> chỉ đặt khoảng giữa các phần tử anh em, không cộng dồn hay rơi ra ngoài; margin dễ gộp hoặc nhân đôi.",
+        read: [["web.dev: Learn CSS", "https://web.dev/learn/css"]] },
+      { id: "1.3", t: "Flexbox và Grid", what: "Flexbox xếp theo một chiều (một hàng hoặc một cột) và chia chỗ trống. Grid xếp hai chiều, theo hàng và cột cùng lúc. Bố cục trang thường là grid; thanh công cụ, nhóm nút là flex.",
+        why: "Hai công cụ này thay cho mọi mẹo cũ (float, bảng làm bố cục) và là nền của responsive.",
+        aa: "Khung trang <code>PageFrame.tsx</code>, <code>ShellFrame.tsx</code> trong kit dùng grid cho sidebar + nội dung.",
+        q: "Một hàng thẻ tự xuống dòng khi màn hẹp: flex hay grid?", a: "Cả hai được; grid với <code>repeat(auto-fit, minmax(260px, 1fr))</code> cho các thẻ đều cột nhau, flex-wrap cho thẻ rộng theo nội dung.",
+        read: [["web.dev: Grid", "https://web.dev/learn/css/grid"], ["web.dev: Flexbox", "https://web.dev/learn/css/flexbox"]] },
+      { id: "1.4", t: "Responsive", what: "Một trang chạy ở mọi bề rộng: dùng đơn vị tương đối, cho hàng tự xuống dòng, đổi bố cục ở vài điểm gãy (breakpoint). Không bao giờ để cả trang cuộn ngang; chỉ bảng hay sơ đồ rộng mới cuộn trong khung riêng.",
+        why: "Nhân viên mở Booking trên điện thoại khi ở hiện trường; chủ DN duyệt trên điện thoại như anh vừa duyệt rule Thái Lan.",
+        aa: "Mọi audit giao diện chụp 1440 px và 390 px, sáng và tối (skill <code>aa-ui-verify</code>). Booking admin có <code>BottomNav</code> cho màn hẹp.",
+        q: "Màn 390 px mà một bảng 12 cột tràn ra: sửa thế nào?", a: "Bọc bảng trong một khung <code>overflow-x: auto</code>, giữ cột đầu (tên) dính, ẩn bớt cột phụ qua column picker; trang không được tràn.",
+        read: [["web.dev: Responsive design", "https://web.dev/articles/responsive-web-design-basics"]] },
+      { id: "1.5", t: "Trình duyệt vẽ trang thế nào", what: "HTML thành cây DOM, CSS thành CSSOM, ghép lại tính bố cục (layout), tô màu (paint), rồi ghép lớp (composite). JavaScript có thể chặn việc này và mỗi lần đổi kích thước phần tử là tính lại layout.",
+        why: "Giải thích vì sao trang chậm, giật hay \"nhảy\": ảnh không khai kích thước làm chữ bị đẩy xuống (layout shift).",
+        aa: "Audit S300 đo LCP/CLS của TripPlanner; bản đồ preview phải đợi ảnh có <code>naturalWidth &gt; 0</code> mới chụp (bài học S300).",
+        q: "Vì sao ảnh nên có <code>width</code>/<code>height</code> hay <code>aspect-ratio</code>?", a: "Trình duyệt giữ chỗ đúng cỡ trước khi ảnh tải xong, nên nội dung bên dưới không bị đẩy (CLS thấp).",
+        read: [["web.dev: Rendering performance", "https://web.dev/articles/rendering-performance"]] },
+      { id: "1.6", t: "JavaScript, sự kiện và gọi API", what: "JavaScript nghe sự kiện (click, gõ phím, gửi form), đổi DOM, và gọi API bằng <code>fetch</code> trả về Promise. Dữ liệu đi qua mạng dạng JSON.",
+        why: "Mọi nút Lưu, mọi bảng tải dữ liệu đều là: sự kiện, gọi API, chờ, hiện kết quả hoặc lỗi.",
+        aa: "AA-1214: picker NCC gọi <code>GET /booking/suppliers?limit=200</code> trong khi API chỉ cho tối đa 100 nên trả 422 và danh sách trống. Sửa bằng cách đọc theo trang (<code>frontend/lib/pageAll.ts</code>).",
+        q: "API trả lỗi 422 nhưng màn hình chỉ hiện danh sách trống. Sai ở đâu?", a: "Giao diện nuốt lỗi. Lỗi đọc phải hiện thành trạng thái lỗi có thông điệp, không được trông giống \"không có dữ liệu\" (AA-1221 làm việc này cho cả kit).",
+        read: [["MDN: Fetch API", "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"]] }
+    ]},
+    { no: "2", id: "l2", name: "Hệ thống thiết kế", sub: "Biến lựa chọn thiết kế thành luật có tên: token, thang, component, trạng thái. Đây là thứ làm 4 app trông như một sản phẩm.", topics: [
+      { id: "2.1", t: "Design token", what: "Giá trị thiết kế có tên: màu, cỡ chữ, khoảng cách, bo góc, bóng. Code dùng tên (<code>accentDeep</code>, <code>muted</code>) chứ không dùng giá trị trần (<code>#9E6E16</code>). Tên theo vai trò (chữ phụ, nền cảnh báo) chứ không theo sắc (vàng, tím).",
+        why: "Đổi thương hiệu hay thêm dark mode chỉ sửa một chỗ. Lint chặn được giá trị trần, nên lệch không quay lại.",
+        aa: "<code>apps/AA-CIS-App/frontend/app/_kit/core/brand.ts</code> giữ màu thương hiệu (vàng <code>#DB9628</code>, chữ <code>#33363D</code>, nền kem <code>#F8F6F2</code>). Audit S300: 0 mã hex trong 256 file admin CIS. AA-1219 làm cùng ý cho tiền tệ: một hook, một nguồn, chỉ USD.",
+        q: "Vì sao token tên <code>yellow</code> sẽ gãy khi có dark mode?", a: "Ở nền tối, chữ nhấn có thể phải là một màu sáng hơn hẳn; tên <code>yellow</code> nói sắc chứ không nói vai trò, nên không đổi giá trị theo theme được mà không nói dối.",
+        read: [["Atlassian: Design tokens", "https://atlassian.design/foundations/tokens/design-tokens"]] },
+      { id: "2.2", t: "Thang khoảng cách 4/8 px", what: "Mọi khoảng cách lấy từ một thang nhỏ: 4, 8, 12, 16, 24, 32, 48. Ô bảng, input dùng bậc nhỏ; component dùng bậc vừa; bố cục trang dùng bậc lớn.",
+        why: "Nhịp đều là thứ người xem cảm thấy là \"gọn\" dù không gọi được tên. Khoảng cách cũng là cách nhóm thông tin rẻ nhất, trước khi phải thêm viền.",
+        aa: "Đây là một phần của AA-1201 (thang chữ và khoảng cách thành token, kèm lint chỉ được giảm).",
+        q: "Hai khối liên quan nên cách nhau nhiều hay ít hơn hai khối không liên quan?", a: "Ít hơn. Gần nhau nghĩa là cùng nhóm (luật proximity của Gestalt).",
+        read: [["Atlassian: Spacing", "https://atlassian.design/foundations/spacing"]], tool: "scale" },
+      { id: "2.3", t: "Thang chữ", what: "Vài cỡ chữ cố định, mỗi cỡ có chiều cao dòng riêng: 12/16 cho chữ phụ, 14/20 cho nội dung trong component, 16/24 cho đoạn đọc dài, rồi vài cỡ tiêu đề. Một màn thường chỉ cần khoảng 3 cỡ.",
+        why: "Nhiều cỡ chữ quá thì mắt không biết đọc gì trước. Back office dùng thang \"productive\" (gọn); trang marketing dùng thang \"expressive\" (to, thay đổi theo màn).",
+        aa: "Audit S300: CIS có 20 giá trị <code>fontSize</code> khác nhau, CRM 1.873 chỗ đặt cỡ bằng số. AA-1201 đưa về token rồi codemod từng vùng.",
+        q: "Tiêu đề nhóm sidebar 9,5 px màu xám nhạt có vấn đề gì?", a: "Quá nhỏ và tương phản thấp (3,21:1); audit S300 đề nghị 11–12 px với màu chữ phụ đạt chuẩn.",
+        read: [["Carbon: Typography", "https://carbondesignsystem.com/elements/typography/overview/"]], tool: "type" },
+      { id: "2.4", t: "Màu, tương phản và dark mode", what: "Tương phản là tỉ số độ sáng giữa chữ và nền, từ 1:1 tới 21:1. Chữ thường cần ít nhất 4,5:1, chữ lớn và thành phần giao diện 3:1. Dark mode tốt không đảo màu mà dùng các tầng bề mặt: trang, thẻ, nổi, lớp phủ, mỗi tầng sáng hơn một bậc.",
+        why: "Chữ nhạt trên nền kem trông \"sang\" trên màn đẹp nhưng không đọc được dưới nắng hay với mắt kém. Màu cũng không được là tín hiệu duy nhất (người mù màu).",
+        aa: "Vàng thương hiệu <code>#DB9628</code> làm chữ trên nền trắng chỉ đạt khoảng 2,5:1; AA-1199 đổi chữ nhấn sang <code>accentDeep</code> <code>#9E6E16</code>. AA-1224 bỏ dấu Adventure Asia và màu vàng khỏi trang của đại lý (trang của họ mang thương hiệu của họ).",
+        q: "Badge \"Lỗi\" chỉ là một chấm đỏ có đủ không?", a: "Không. Thêm chữ hoặc icon, vì người mù màu đỏ-xanh không phân biệt được chấm đỏ với chấm xanh.",
+        read: [["WCAG 2.2: Contrast (Minimum)", "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"], ["Carbon: Color", "https://carbondesignsystem.com/elements/color/overview/"]], tool: "contrast" },
+      { id: "2.5", t: "Component và UI kit", what: "Component là mảnh giao diện dùng lại được (nút, bảng, drawer, modal, toast). UI kit là bộ component chung có luật dùng. Một bản gốc, các app nhận bản sao có khoá phiên bản.",
+        why: "Sửa một lần, cả 4 app hưởng; người dùng chuyển giữa CIS, Booking, CRM không phải học lại.",
+        aa: "ADR 0016: kit gốc ở <code>apps/AA-CIS-App/frontend/app/_kit/core/</code> (<code>DataTable.tsx</code>, <code>Modal.tsx</code>, <code>Drawer.tsx</code>, <code>Toast.tsx</code>, <code>RouteStates.tsx</code>…); <code>tools/kit/kit-sync.sh</code> chép sang Booking, CRM, TripPlanner; mỗi app có <code>kit.lock.json</code>; hook chặn sửa bản sao.",
+        q: "Vì sao không sửa thẳng file kit trong repo Booking cho nhanh?", a: "Bản sao sẽ lệch bản gốc; lần sync sau ghi đè mất, hoặc 4 app mỗi nơi một kiểu. Sửa ở CIS rồi sync.",
+        read: [["Atlassian: Components", "https://atlassian.design/components"]] },
+      { id: "2.6", t: "Trạng thái màn hình", what: "Mỗi vùng dữ liệu có 4–5 trạng thái phải thiết kế: đang tải, trống, lỗi, có dữ liệu, một phần. Kiểu báo chờ theo thời lượng: dưới 1 giây không hiện gì; cả trang thì skeleton đúng bố cục; một khối 2–10 giây thì spinner; trên 10 giây thì thanh tiến độ, thời gian còn lại và nút huỷ.",
+        why: "\"Không có dữ liệu\" và \"đọc lỗi\" mà trông giống nhau thì người dùng ra quyết định sai (tưởng không có booking nào).",
+        aa: "<code>RouteStates.tsx</code> trong kit; AA-1221 thêm <code>LoadError</code> ở cấp thẻ để lần đọc lỗi không bao giờ trông như trống hay \"mọi thứ ổn\".",
+        q: "Màn đếm \"0 cảnh báo\" khi API cảnh báo bị lỗi: đúng hay sai?", a: "Sai. Phải hiện \"Không đọc được cảnh báo\" kèm nút thử lại; số 0 chỉ được hiện khi đọc thành công.",
+        read: [["NN/g: Response times", "https://www.nngroup.com/articles/response-times-3-important-limits/"]], tool: "wait" },
+      { id: "2.7", t: "Form và kiểm tra dữ liệu", what: "Mỗi ô có nhãn thấy được, gợi ý định dạng, lỗi nằm ngay cạnh ô (chữ + icon), kiểm khi rời ô và xoá lỗi khi sửa, giữ dữ liệu đã nhập khi lỗi, đưa con trỏ tới lỗi đầu tiên khi bấm Gửi.",
+        why: "Form là nơi nhân viên mất thời gian nhất (giá, hợp đồng, NCC). Baymard: 31 % site không kiểm tại chỗ.",
+        aa: "<code>FormControls.tsx</code> (<code>Field</code> nối <code>aria-invalid</code>, <code>aria-describedby</code>), <code>DateField.tsx</code>. AA-1256 sửa chữ hướng dẫn công cụ giá cho khớp hành vi thật.",
+        q: "Có nên khoá nút Lưu tới khi form hợp lệ?", a: "Thường là không: người dùng không biết vì sao nút xám. Để bấm được, rồi chỉ ra lỗi và đưa con trỏ tới đó.",
+        read: [["Baymard: Inline validation", "https://baymard.com/blog/inline-form-validation"]] }
+    ]},
+    { no: "3", id: "l3", name: "React và Next.js", sub: "Cách 4 app của mình được viết: React chia giao diện thành component, Next.js lo định tuyến, render trên server và tải dữ liệu.", topics: [
+      { id: "3.1", t: "Component, props và state", what: "Component là một hàm trả về giao diện. Props là dữ liệu cha truyền xuống (chỉ đọc). State là dữ liệu component tự giữ; đổi state thì React vẽ lại phần đó.",
+        why: "Hiểu ai giữ dữ liệu nào là hiểu vì sao một màn \"không cập nhật\" hay \"vẽ lại liên tục\".",
+        aa: "<code>Drawer.tsx</code> nhận props <code>open</code>, <code>onClose</code>; trang cha giữ state drawer đang mở.",
+        q: "Hai component anh em cần cùng một dữ liệu: đặt state ở đâu?", a: "Ở component cha chung gần nhất, truyền xuống bằng props (\"lifting state up\").",
+        read: [["react.dev: Learn", "https://react.dev/learn"]] },
+      { id: "3.2", t: "Hook và custom hook", what: "Hook là hàm <code>use…</code> cho component dùng tính năng của React: <code>useState</code>, <code>useEffect</code> (chạy sau khi vẽ, ví dụ gọi API), <code>useMemo</code>. Custom hook gói một hành vi dùng lại ở nhiều màn.",
+        why: "Custom hook là cách giữ một luật ở một chỗ: mọi màn xác nhận, mọi ô chọn tiền tệ dùng chung một hook.",
+        aa: "AA-1218 thêm <code>web/components/useConfirm.tsx</code> cho CRM; AA-1217 đưa <code>useConfirm</code> + ConfirmModal v2 vào kit; AA-1219 làm một hook \"enabled currencies\" để mọi ô tiền tệ chỉ hiện USD.",
+        q: "Vì sao không gọi API thẳng trong thân component mà phải qua <code>useEffect</code> hay thư viện dữ liệu?", a: "Thân component chạy mỗi lần vẽ lại; gọi API ở đó sẽ gọi lặp vô hạn. Effect chạy sau khi vẽ và theo danh sách phụ thuộc.",
+        read: [["react.dev: Reusing logic with custom hooks", "https://react.dev/learn/reusing-logic-with-custom-hooks"]] },
+      { id: "3.3", t: "Server Component và Client Component", what: "Trong Next.js App Router, component mặc định chạy trên server: lấy dữ liệu, trả HTML, không gửi JavaScript của nó xuống máy khách. Thêm <code>\"use client\"</code> khi cần tương tác (state, click, effect). Hydration là lúc JavaScript ở trình duyệt \"gắn\" vào HTML có sẵn.",
+        why: "Ranh giới client càng nhỏ thì trang càng nhẹ và nhanh. Đọc từ server cũng giữ bí mật (token, khoá) khỏi trình duyệt.",
+        aa: "Bài học S300: <code>useT</code> (hook dịch phía client) bị gọi trong Server Component làm trang rate sheet của Booking lỗi 500; Booking #361 sửa và thêm test canh ranh giới server/client.",
+        q: "Một nút \"Copy\" nằm trong trang server: cả trang phải thành client?", a: "Không. Tách riêng nút thành một Client Component nhỏ; phần còn lại vẫn là server.",
+        read: [["Next.js: Server and Client Components", "https://nextjs.org/docs/app/getting-started/server-and-client-components"]] },
+      { id: "3.4", t: "App Router và URL là trạng thái", what: "Mỗi thư mục trong <code>app/</code> là một đường dẫn; <code>page.tsx</code> là trang, <code>layout.tsx</code> là khung bọc, <code>loading.tsx</code> và <code>error.tsx</code> là trạng thái chờ và lỗi của route. Bộ lọc, tab, trang số, bản ghi đang mở nên nằm trên URL.",
+        why: "URL mang trạng thái thì gửi link cho đồng nghiệp là thấy đúng màn đó, và nút Back hoạt động như người dùng nghĩ.",
+        aa: "Link duyệt rule anh vừa bấm (<code>/pricing/agency-tiers/commercial?partner=…</code>) là ví dụ: đại lý đang xem nằm trên URL. <code>FilterBar</code> và command palette của kit đã ghi lên URL; drawer và tab thì chưa (audit S300).",
+        q: "Vì sao mở drawer chi tiết nên đổi URL?", a: "Để gửi link tới đúng bản ghi, tải lại không mất, và Back đóng drawer thay vì rời trang.",
+        read: [["Next.js: Routing", "https://nextjs.org/docs/app/getting-started/layouts-and-pages"]] },
+      { id: "3.5", t: "Lấy dữ liệu, phân trang và BFF", what: "Trang lấy dữ liệu song song khi được, có cache và làm mới theo thời gian hoặc theo sự kiện. Danh sách lớn đọc theo trang (limit/offset hoặc cursor) và API đặt trần. BFF (backend-for-frontend) là lớp API riêng của frontend, đứng giữa trình duyệt và API thật, giữ phiên đăng nhập và token ở server.",
+        why: "Đọc hết một lần thì chậm và có thể vượt trần; đọc thiếu thì người dùng không thấy bản ghi thứ 101.",
+        aa: "AA-1214 là đúng bài này (trần 100, xin 200, ra 422). Admin CIS gọi qua route <code>/api/…</code> của chính nó; AA-1217 cho BFF gắn tên người duyệt đã xác minh vào header.",
+        q: "Picker chỉ hiện 50 dịch vụ đầu: tạm được không?", a: "Tạm được khi còn ít, nhưng phải nói rõ \"đang hiện 50 đầu\" và có ô tìm; im lặng bỏ bớt là lỗi (reviewer AA-1214 ghi lại việc này).",
+        read: [["Next.js: Fetching data", "https://nextjs.org/docs/app/getting-started/fetching-data"]] },
+      { id: "3.6", t: "Đa ngôn ngữ và định dạng", what: "Chữ giao diện nằm trong file thông điệp theo khoá, không viết cứng. Ngày, giờ, số, tiền định dạng theo locale. Bản dịch dài hơn tiếng Anh tới 200–300 % với chuỗi ngắn.",
+        why: "Nút vừa khít chữ tiếng Anh sẽ bị cắt ở tiếng Việt. Giờ hiện sai múi làm nhân viên hẹn sai.",
+        aa: "Mọi app mở tiếng Anh, tiếng Việt khi người dùng chọn. <code>Money.tsx</code>, <code>format.ts</code>, <code>DateText.tsx</code> trong kit; chỉ USD. AA-1226 cho audit log hiện giờ địa phương và tên thực thể thay cho mã.",
+        q: "Đặt bề rộng cố định cho nút theo chữ tiếng Anh có ổn không?", a: "Không; để nút co theo nội dung, cho phép xuống dòng ở nhãn dài, kiểm cả bản tiếng Việt.",
+        read: [["W3C: Text size in translation", "https://www.w3.org/International/articles/article-text-size"]] },
+      { id: "3.7", t: "Đăng nhập và phân quyền ở giao diện", what: "Giao diện ẩn những gì vai trò không bao giờ dùng, làm mờ kèm lý do những gì vai trò có thể dùng sau, nhưng ranh giới bảo mật thật luôn ở server: API tự từ chối.",
+        why: "Nút hiện ra rồi bấm bị 403 làm người dùng mất tin; nhưng chỉ ẩn nút mà server không chặn thì là lỗ bảo mật.",
+        aa: "AA-1215 ẩn nút ghi với phiên chỉ đọc (kể cả \"view as\" của AA-1157). <code>ReadOnly.tsx</code> trong kit. Tài khoản E2E bị chặn ghi ở server (anh thấy hôm nay ở #17: agent không tạo được NCC).",
+        q: "Đã ẩn nút Xoá với vai trò viewer, server có cần kiểm nữa không?", a: "Có, luôn luôn. Ai cũng gọi thẳng API được mà không cần giao diện.",
+        read: [["OWASP: Authorization", "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"]] }
+    ]},
+    { no: "4", id: "l4", name: "Chất lượng", sub: "Những thứ phân biệt một app \"chạy được\" với một app làm chuyên nghiệp: ai cũng dùng được, nhanh, có test và có rào chắn tự động.", topics: [
+      { id: "4.1", t: "Accessibility theo WCAG 2.2 AA", what: "Chuẩn sàn: tương phản 4,5:1 cho chữ và 3:1 cho thành phần; dùng được hoàn toàn bằng bàn phím; viền focus thấy được và không bị thanh dính che; vùng bấm tối thiểu 24×24 px; không chỉ dùng màu; thông báo trạng thái được trình đọc màn hình đọc mà không cướp focus.",
+        why: "Ngoài người khuyết tật, nó giúp mọi người: nắng chói, chuột hỏng, người dùng phím tắt. Đây cũng là yêu cầu pháp lý ở EU và Úc khi bán cho đại lý.",
+        aa: "AA-1199 (S300): axe báo 0 lỗi tương phản trên 116 lần quét, viền focus hai tông (<code>focus.css</code>), toast lỗi không tự tắt.",
+        q: "Toast lỗi tự biến mất sau 4 giây có vi phạm gì?", a: "Người đọc chậm hay dùng trình đọc màn hình có thể không kịp đọc; lỗi phải ở lại tới khi người dùng đóng.",
+        read: [["WCAG 2.2 Quick Reference", "https://www.w3.org/WAI/WCAG22/quickref/"]] },
+      { id: "4.2", t: "ARIA và primitive có sẵn", what: "ARIA là thuộc tính mô tả vai trò và trạng thái cho công nghệ hỗ trợ (<code>role=\"dialog\"</code>, <code>aria-expanded</code>). Luật số 1: dùng thẻ HTML đúng trước, ARIA sau. Dialog, menu, tab nên lấy từ thư viện đã làm đúng (Radix) thay vì tự viết.",
+        why: "Một dialog đúng phải giữ focus bên trong, Esc để đóng, trả focus về nút đã mở nó. Tự viết thường sót.",
+        aa: "<code>Modal.tsx</code>, <code>Drawer.tsx</code>, <code>RowMenu.tsx</code>. Lane AA-1218 kiểm: Esc chỉ đóng hộp xác nhận, không đóng luôn drawer phía dưới.",
+        q: "Sau khi đóng modal, focus nên ở đâu?", a: "Quay về đúng phần tử đã mở modal, để người dùng bàn phím không bị lạc lên đầu trang.",
+        read: [["Radix: Accessibility", "https://www.radix-ui.com/primitives/docs/overview/accessibility"]] },
+      { id: "4.3", t: "Core Web Vitals", what: "Ba chỉ số Google đo ở người dùng thật (p75): LCP (nội dung lớn nhất hiện ra) ≤ 2,5 s; INP (từ khi bấm tới khi màn đáp lại) ≤ 200 ms; CLS (mức nhảy bố cục) ≤ 0,1. Lighthouse là đo trong phòng thí nghiệm; số thật (field) mới là đích.",
+        why: "Trang công khai của đại lý (TripPlanner, trang thương mại) cần nhanh để giữ khách và lên Google; back office cần INP thấp để thao tác không ì.",
+        aa: "Audit S300 đo LCP/CLS của TripPlanner. Font tự host bằng <code>next/font</code> (<code>fonts.ts</code>), 0 request tới Google Fonts trên app (AA-1199).",
+        q: "Vì sao tự host font lại tốt hơn gọi Google Fonts?", a: "Bớt một kết nối tới máy khác, không lộ IP người dùng cho bên thứ ba, không phụ thuộc CSP mở rộng.",
+        read: [["web.dev: Web Vitals", "https://web.dev/articles/vitals"], ["web.dev: Optimize INP", "https://web.dev/articles/optimize-inp"]] },
+      { id: "4.4", t: "Kiểm thử frontend", what: "Unit test cho hàm thuần (định dạng tiền, phân trang); component test; E2E bằng Playwright điều khiển trình duyệt thật; visual test so ảnh chụp; quét accessibility bằng axe. Smoke test chạy trên bản preview trước khi merge.",
+        why: "Giao diện hỏng âm thầm: một trang lỗi 500 hay một nút biến mất không ai thấy tới khi khách gặp.",
+        aa: "AA-1214 thêm <code>pageAll.test.mjs</code> (2/7 test đỏ trên code cũ). Lane AA-1222 thêm <code>client-relation.spec.ts</code> cho E2E. Skill <code>aa-ui-verify</code> chụp 1440/390 sáng/tối, đọc console và network.",
+        q: "Test phải \"đỏ trên code cũ\" nghĩa là gì?", a: "Chứng minh test thật sự bắt được lỗi: chạy trên code chưa sửa phải hỏng, trên code đã sửa phải xanh.",
+        read: [["Playwright: Getting started", "https://playwright.dev/docs/intro"]] },
+      { id: "4.5", t: "Rào chắn bằng lint và CI", what: "Luật tự động chạy mỗi lần push: cấm mã màu trần, cấm <code>window.confirm</code>, cấm sửa bản sao kit, đếm số chỗ vi phạm cũ và chỉ cho giảm (ratchet).",
+        why: "Bài học thì quên, luật chạy trong CI thì không. Đây là cách giữ chất lượng khi agent viết nhiều code.",
+        aa: "<code>eslint-kit.mjs</code>, <code>check-kit-copy.mjs</code>; pre-push hook hôm nay chặn push vì test integration của migration chưa chạy và vì thiếu <code>node_modules</code>. CI Security Audit đỏ vì cảnh báo mới của <code>minimatch</code> (Partner #440 sửa).",
+        q: "Vì sao \"chỉ được giảm\" thay vì sửa hết 1.873 chỗ một lần?", a: "Một PR khổng lồ khó review và dễ hỏng; ratchet chặn chỗ mới ngay, chỗ cũ trả dần theo từng vùng.",
+        read: [["ESLint: Custom rules", "https://eslint.org/docs/latest/extend/custom-rules"]] },
+      { id: "4.6", t: "Bảo mật phía frontend", what: "Không chèn HTML thô từ dữ liệu (XSS); CSP giới hạn trang được tải script, ảnh từ đâu; không để bí mật trong biến <code>NEXT_PUBLIC_…</code> (chúng xuống trình duyệt); cookie phiên <code>httpOnly</code>; chính sách Referrer kiểm soát địa chỉ gửi đi.",
+        why: "Trình duyệt là môi trường của người dùng: mọi thứ gửi xuống đều coi như công khai.",
+        aa: "Bài học S300: trang <code>/preview/*</code> đặt <code>no-referrer</code> nên bản đồ Mapbox (token giới hạn theo URL) bị từ chối; TripPlanner #322 cho ảnh bản đồ <code>referrerPolicy=\"strict-origin\"</code>.",
+        q: "Đặt khoá API trả phí vào <code>NEXT_PUBLIC_API_KEY</code> có sao không?", a: "Có: ai mở DevTools cũng đọc được. Khoá trả phí ở server/BFF; khoá công khai thì giới hạn theo domain.",
+        read: [["OWASP: XSS Prevention", "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"], ["MDN: CSP", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"]] }
+    ]},
+    { no: "5", id: "l5", name: "Thiết kế sản phẩm B2B", sub: "Cấp cao nhất: làm sao để nhân viên và đại lý dùng cả ngày mà nhanh, ít sai, tin được. Đây là nơi \"đẹp\" nghĩa là ít mức nhấn, nhịp đều, trạng thái rõ.", topics: [
+      { id: "5.1", t: "Thứ bậc thị giác và mật độ", what: "Mỗi màn có một hành động chính; tối đa khoảng 3 mức nhấn (cỡ, độ đậm, tương phản). Nhóm bằng khoảng cách trước, viền sau. Mật độ (cao hàng, đệm ô) là một thiết lập của cả app, không phải cờ trên từng bảng.",
+        why: "Thử \"nheo mắt\": nhìn mờ mà vẫn thấy nút chính và con số quan trọng là đạt.",
+        aa: "Audit S300: Overview CIS 4.350 chữ, dashboard Booking khoảng 21 ô ngang hàng, trang chuyến CRM dài 5.150 px một cột; điểm \"mật độ, dễ quét\" của CIS và CRM là 2/5.",
+        q: "Đỏ và vàng nên dùng cho gì?", a: "Chỉ cho cảnh báo và lỗi. Dùng làm trang trí thì khi có cảnh báo thật, nó chìm.",
+        read: [["NN/g: Visual hierarchy", "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"]] },
+      { id: "5.2", t: "Bảng dữ liệu", what: "Bảng back office phục vụ 4 việc: tìm, so sánh, xem/sửa một dòng, thao tác nhiều dòng. Cột đầu là tên đọc được; header dính; bộ lọc đang bật hiện thành chip có \"Xoá lọc\"; chi tiết mở ở panel bên; số căn phải và cùng độ rộng chữ số.",
+        why: "Bảng là nơi nhân viên ở lâu nhất. Một bảng tốt thay được nửa số trang.",
+        aa: "<code>DataTable.tsx</code> có header dính, chọn nhiều dòng, sắp xếp, chọn cột, xuất CSV; còn thiếu chip lọc và view lưu dùng chung (đang ở <code>savedViews.ts</code>, chỉ trong trình duyệt). AA-1189 hôm nay: bảng \"Tour left out\" hiện tên tour kèm link thay cho mã.",
+        q: "Mở chi tiết một dòng: modal hay drawer?", a: "Drawer bên cạnh: vẫn thấy bảng, so sánh được, chuyển dòng nhanh. Modal để cho quyết định ngắn.",
+        read: [["NN/g: Data tables", "https://www.nngroup.com/articles/data-tables/"]] },
+      { id: "5.3", t: "Dashboard để liếc", what: "Một màn, trả lời \"hôm nay có gì cần tôi làm\". Số lượng mã hoá bằng độ dài và vị trí (cột, đường), tránh bánh, donut, đồng hồ. Trang chủ back office tốt là các hàng đợi \"cần xử lý\" chứ không phải bức tường số.",
+        why: "Mắt so độ dài chính xác hơn so góc hay diện tích nhiều lần.",
+        aa: "<code>KpiTile.tsx</code>, <code>chart.ts</code>; tracker Master plan của anh dùng Gantt + thanh tiến độ. Audit S300 đề nghị trang chủ Booking là hàng đợi (chưa xác nhận, chưa gán, chưa thu tiền).",
+        q: "Có 4 loại chi phí cần so: bánh hay cột ngang?", a: "Cột ngang, sắp giảm dần, nhãn ngay trên cột.",
+        read: [["NN/g: Dashboards", "https://www.nngroup.com/articles/dashboards-preattentive/"]] },
+      { id: "5.4", t: "Điều hướng và kiến trúc thông tin", what: "Nhóm menu theo việc người dùng làm, không theo cách hệ thống được xây. Đối tượng chính trước, phần ít dùng gom sau. Command palette (Ctrl/Cmd+K) tìm cả trang lẫn hành động; phím tắt có danh sách khám phá được.",
+        why: "Menu 55 mục thì không ai nhớ; người dùng chuyên nghiệp đi bằng bàn phím.",
+        aa: "CIS có 55 mục trong 9 nhóm; <code>CommandPalette.tsx</code> và <code>adminNav.tsx</code>. Epic AA-1204 sắp xếp lại CIS admin theo hành trình công việc.",
+        q: "Tên menu \"Webhook config\" hay \"Thông báo\"?", a: "\"Thông báo\": gọi theo thứ người dùng nhận ra, không theo cách hệ thống làm.",
+        read: [["Laws of UX: Hick's law", "https://lawsofux.com/hicks-law/"]] },
+      { id: "5.5", t: "Thao tác nguy hiểm: xác nhận, hoàn tác, người thứ hai", what: "Đảo ngược được thì làm ngay và cho Hoàn tác trên toast. Không đảo ngược được (gửi tiền, xoá, công bố pháp lý) thì hộp xác nhận nêu đúng tên đối tượng và hậu quả. Việc rủi ro cao thì cần người thứ hai duyệt (maker-checker).",
+        why: "Hộp xác nhận ở mọi chỗ làm người dùng bấm OK theo phản xạ; đặt đúng chỗ thì nó mới có tác dụng.",
+        aa: "AA-1216 (Booking), AA-1217 (ConfirmModal v2 + toast hoàn tác trong kit), AA-1218 (CRM + Content studio). Người thứ hai: rule chặn Thái Lan hôm nay do E2E nhập, anh duyệt, rồi rule khôi phục cũng phải qua anh.",
+        q: "Hoàn tác hay xác nhận cho \"Lưu trữ khách hàng\"?", a: "Hoàn tác, nếu lưu trữ khôi phục được. Xác nhận dành cho thứ không lấy lại được.",
+        read: [["NN/g: Confirmation dialogs", "https://www.nngroup.com/articles/confirmation-dialog/"]] },
+      { id: "5.6", t: "Progressive disclosure và màn cài đặt", what: "Hiện thứ hay dùng trước, \"Nâng cao\" sau một nhãn rõ; tối đa 2 tầng. Mặc định tốt để đa số không phải đổi gì.",
+        why: "Luật \"mọi ngưỡng sửa được trong admin\" của mình dễ biến Platform settings thành bức tường form nếu không chia tầng.",
+        aa: "Ngưỡng planner search (0,35 / 0,3) của AA-1200 sửa được trong Platform settings; <code>GuidePanel.tsx</code> cho trợ giúp theo ngữ cảnh.",
+        q: "Có nên làm tour giới thiệu nhiều bước khi người dùng mới vào?", a: "Thường là không: NN/g thấy người bỏ qua tutorial làm tốt tương đương. Trợ giúp đặt đúng chỗ, đúng lúc hiệu quả hơn.",
+        read: [["NN/g: Progressive disclosure", "https://www.nngroup.com/articles/progressive-disclosure/"]] },
+      { id: "5.7", t: "Chữ trên giao diện", what: "Nút nói đúng việc sẽ xảy ra (\"Duyệt rule\", rồi toast \"Đã duyệt\"). Lỗi nói chuyện gì sai và sửa thế nào. Gọi tên theo thứ người dùng biết. Không mã nội bộ, không tên kỹ thuật.",
+        why: "Chữ là một nửa giao diện. Toast anh thấy sáng nay (\"Rule approved: the agency's catalog, tariff and quotes follow it now.\") là chữ tốt: nói hậu quả.",
+        aa: "AA-1220 bỏ nhãn nội bộ khỏi màn staff và tenant; luật \"không mã AA-xxx trên giao diện\"; copy check chạy trong CI của 3 repo.",
+        q: "\"Error 422: limit exceeds MAX\" có phải thông điệp tốt cho nhân viên?", a: "Không. Viết \"Không tải được danh sách nhà cung cấp. Thử lại; nếu vẫn lỗi, báo kỹ thuật.\" và ghi chi tiết kỹ thuật vào log.",
+        read: [["NN/g: Error messages", "https://www.nngroup.com/articles/error-message-guidelines/"]] },
+      { id: "5.8", t: "Các luật UX nên thuộc", what: "10 heuristic của Nielsen (trạng thái hệ thống thấy được, ngôn ngữ người dùng, kiểm soát và thoát, nhất quán, chặn lỗi…); luật Hick (nhiều lựa chọn thì quyết chậm); Fitts (đích to và gần thì bấm nhanh); Jakob (người dùng quen cách app khác làm); ngưỡng Doherty (đáp lại dưới khoảng 400 ms thì người dùng giữ nhịp).",
+        why: "Đây là thước chấm chung để nói \"màn này chưa tốt\" một cách có lý do, như bảng điểm trong audit S300.",
+        aa: "Audit S300 dùng đúng các luật này làm phiếu chấm cho 5 app.",
+        q: "Đặt nút Xoá sát nút Lưu, cùng màu: phạm luật nào?", a: "Chặn lỗi (heuristic 5) và Fitts dùng ngược: thao tác nguy hiểm phải tách xa và khác kiểu.",
+        read: [["NN/g: 10 heuristics", "https://www.nngroup.com/articles/ten-usability-heuristics/"], ["Laws of UX", "https://lawsofux.com/"]] }
+    ]}
+  ];
+
+  var MAP = [
+    ["AA-1214", "Picker NCC trống vì xin 200 dòng khi API chỉ cho 100", "1.6, 3.5", "Hàm đọc theo trang dùng chung; test so trần frontend với trần backend; lỗi đọc hiện ra thay vì danh sách trống."],
+    ["AA-1215", "Ẩn nút ghi với phiên chỉ đọc", "3.7", "Giao diện ẩn nút, server vẫn chặn; một nguồn \"phiên này ghi được không\" cho mọi trang."],
+    ["AA-1216", "Xác nhận ghi không đảo ngược, khoá nháp proposal đã đóng băng", "5.5", "Chỗ nào dùng xác nhận, chỗ nào chỉ khoá; hộp xác nhận nêu tên đối tượng."],
+    ["AA-1217", "ConfirmModal v2 và toast hoàn tác trong kit; bỏ hộp thoại của trình duyệt", "2.5, 4.2, 5.5", "Sửa ở kit gốc CIS rồi sync sang 3 app; lint cấm <code>window.confirm</code>; Esc và focus."],
+    ["AA-1218", "Xác nhận hoặc hoàn tác cho thao tác tiền, pháp lý, xoá trong CRM và studio", "3.2, 5.5", "Một hook <code>useConfirm</code>; khi kit có v2 chỉ phải đổi hook."],
+    ["AA-1219", "Một hook tiền tệ, chỉ USD ở mọi ô", "2.1, 3.2, 3.6", "Một nguồn sự thật cho tiền tệ đang bật; tiền tệ khác ẩn bằng cài đặt chứ không xoá."],
+    ["AA-1220", "Bỏ nhãn nội bộ khỏi màn staff và tenant", "5.7", "Chữ theo ngôn ngữ người dùng; copy check trong CI."],
+    ["AA-1221", "LoadError cấp thẻ; đọc lỗi không bao giờ trông như trống", "2.6", "Bốn trạng thái của một vùng dữ liệu."],
+    ["AA-1222", "Sửa thêm relationship trong CRM, trang giới hạn tần suất có giao diện", "1.6, 4.4, 5.7", "Gửi tìm kiếm bằng POST, kết quả hiện ngay tại chỗ; trang 429 ở edge có chữ dễ hiểu."],
+    ["AA-1224", "Bỏ dấu Adventure Asia và màu vàng khỏi trang của đại lý", "2.4, 2.5", "Token thương hiệu theo tenant (white-label)."],
+    ["AA-1226", "Audit log hiện tên thực thể, giờ địa phương, diff có nhãn", "3.6, 5.2", "Định dạng thời gian theo múi; bảng dễ đọc cho người kiểm."],
+    ["AA-1201", "Thang chữ và khoảng cách thành token (S302)", "2.2, 2.3, 4.5", "Token + lint chỉ được giảm + codemod từng vùng."]
+  ];
+
+  var GLOSS = [
+    ["Token", "Giá trị thiết kế có tên (màu, cỡ, khoảng cách) mà code dùng thay cho số trần."],
+    ["UI kit", "Bộ component dùng chung có luật dùng; ở AA là bản gốc trong CIS, chép sang app khác bằng kit-sync."],
+    ["Component", "Mảnh giao diện dùng lại được, viết như một hàm trả về giao diện."],
+    ["Props", "Dữ liệu component cha truyền xuống component con; con chỉ đọc."],
+    ["State", "Dữ liệu component tự giữ; đổi state thì vẽ lại."],
+    ["Hook", "Hàm use… cho component dùng tính năng của React; custom hook gói một hành vi dùng lại."],
+    ["Server Component", "Component chạy trên server, trả HTML, không gửi JavaScript của nó xuống trình duyệt."],
+    ["\"use client\"", "Dòng đầu file đánh dấu component chạy ở trình duyệt (có state, click, effect)."],
+    ["Hydration", "Lúc JavaScript ở trình duyệt gắn vào HTML server đã gửi để trang tương tác được."],
+    ["App Router", "Cách Next.js biến thư mục trong app/ thành đường dẫn, với page, layout, loading, error."],
+    ["BFF", "Backend-for-frontend: lớp API riêng của giao diện, giữ phiên và token ở server."],
+    ["Skeleton", "Khung xám đúng hình bố cục hiện trong lúc tải, để trang không nhảy."],
+    ["Empty state", "Màn hình được thiết kế cho lúc không có dữ liệu: nói vì sao và việc tiếp theo."],
+    ["Toast", "Thông báo nhỏ nổi ở góc sau một thao tác; lỗi thì không được tự tắt."],
+    ["Drawer", "Panel trượt từ cạnh màn hình để xem hoặc sửa chi tiết mà vẫn thấy trang phía sau."],
+    ["Modal", "Hộp thoại chặn trang phía sau tới khi đóng; dành cho quyết định ngắn."],
+    ["Maker-checker", "Một người nhập, người thứ hai duyệt; dùng cho tiền, giá, quyền."],
+    ["Breakpoint", "Bề rộng màn hình mà bố cục đổi (ví dụ dưới 900 px thì ẩn sidebar)."],
+    ["Responsive", "Một trang chạy tốt ở mọi bề rộng màn hình."],
+    ["Contrast ratio", "Tỉ số độ sáng chữ/nền, 1:1 tới 21:1; chữ thường cần ít nhất 4,5:1."],
+    ["WCAG", "Chuẩn quốc tế về accessibility của W3C; mức AA là sàn thường dùng."],
+    ["ARIA", "Thuộc tính mô tả vai trò và trạng thái cho trình đọc màn hình; dùng sau HTML đúng."],
+    ["Focus ring", "Viền hiện quanh phần tử đang được chọn bằng bàn phím."],
+    ["Skip link", "Link ẩn ở đầu trang, hiện khi bấm Tab, nhảy thẳng tới nội dung chính."],
+    ["axe", "Công cụ tự quét lỗi accessibility (tương phản, nhãn, vai trò)."],
+    ["LCP", "Largest Contentful Paint: thời gian khối nội dung lớn nhất hiện ra; tốt khi ≤ 2,5 s."],
+    ["INP", "Interaction to Next Paint: thời gian từ khi bấm tới khi màn đáp lại; tốt khi ≤ 200 ms."],
+    ["CLS", "Cumulative Layout Shift: mức nhảy bố cục khi tải; tốt khi ≤ 0,1."],
+    ["CSP", "Content Security Policy: header nói trang được tải script, ảnh, font từ đâu."],
+    ["XSS", "Lỗi chèn script độc vào trang qua dữ liệu không được làm sạch."],
+    ["Playwright", "Công cụ điều khiển trình duyệt thật để test và chụp ảnh tự động."],
+    ["Visual regression", "So ảnh chụp trang với ảnh chuẩn để bắt thay đổi giao diện ngoài ý muốn."],
+    ["Lint", "Công cụ đọc code để bắt lỗi và vi phạm luật trước khi chạy."],
+    ["Ratchet", "Luật đếm số vi phạm cũ và chỉ cho con số giảm, không cho tăng."],
+    ["Pre-push hook", "Script chạy trên máy trước khi push; chặn push nếu check đỏ."],
+    ["Preview deploy", "Bản dựng tạm của một PR (Vercel) để xem và test trước khi merge."],
+    ["Design system", "Toàn bộ luật thiết kế: token, component, mẫu, chữ, cách dùng."],
+    ["Density", "Độ dày thông tin: cao hàng, đệm ô; một thiết lập cho cả app."],
+    ["Progressive disclosure", "Hiện thứ hay dùng trước, chi tiết hay nâng cao sau một bước."],
+    ["Command palette", "Ô tìm mở bằng Ctrl/Cmd+K để nhảy tới trang hoặc chạy hành động."],
+    ["i18n", "Internationalization: làm giao diện nhiều ngôn ngữ, chữ nằm trong file thông điệp."],
+    ["Locale", "Ngôn ngữ và vùng quyết định cách hiện ngày, số, tiền."],
+    ["White-label", "Giao diện mang thương hiệu của đại lý thay cho thương hiệu AA."]
+  ];
+
+  function $(id) { return document.getElementById(id) }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] }) }
+  var KEY = "aa_fe_path_done_v1", done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {} } catch (e) { done = {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)) } catch (e) {} }
+
+  function toolHtml(kind, tid) {
+    if (kind === "contrast") return '<div class="tool" aria-label="Đo tương phản">' +
+      '<div class="eyebrow">Thử ngay: đo tương phản</div>' +
+      '<div class="tool-row"><label for="c-pre-' + tid + '">Mẫu có sẵn<select id="c-pre-' + tid + '">' +
+      '<option value="#DB9628|#FFFFFF">Vàng thương hiệu trên trắng</option>' +
+      '<option value="#9E6E16|#FFFFFF">accentDeep trên trắng</option>' +
+      '<option value="#5A6270|#F8F6F2">Chữ phụ (muted) trên nền kem</option>' +
+      '<option value="#33363D|#F8F6F2">Chữ thân trên nền kem</option>' +
+      '<option value="#FFFFFF|#DB9628">Chữ trắng trên nút vàng</option>' +
+      '<option value="#1F2933|#DB9628">Chữ đậm trên nút vàng</option></select></label>' +
+      '<label for="c-fg-' + tid + '">Chữ<span class="tool-row"><input type="color" id="c-fgp-' + tid + '"><input type="text" id="c-fg-' + tid + '" spellcheck="false"></span></label>' +
+      '<label for="c-bg-' + tid + '">Nền<span class="tool-row"><input type="color" id="c-bgp-' + tid + '"><input type="text" id="c-bg-' + tid + '" spellcheck="false"></span></label></div>' +
+      '<div class="grid2"><div class="swatch" id="c-sw-' + tid + '"><span class="big">Duyệt rule</span><span>Chữ thường 15 px để thấy cảm giác đọc.</span></div>' +
+      '<div style="display:grid;gap:8px;align-content:start"><span class="ratio" id="c-ratio-' + tid + '">–</span><div class="verdicts" id="c-v-' + tid + '"></div></div></div></div>';
+    if (kind === "wait") return '<div class="tool"><div class="eyebrow">Thử ngay: chờ bao lâu thì báo thế nào</div>' +
+      '<label for="w-' + tid + '">Thời gian chờ: <b id="w-val-' + tid + '"></b></label><input type="range" id="w-' + tid + '" min="0" max="30" step="0.5" value="3">' +
+      '<div class="tool-row"><label for="w-scope-' + tid + '">Phạm vi<select id="w-scope-' + tid + '"><option value="block">Một khối trên trang</option><option value="page">Cả trang</option></select></label></div>' +
+      '<div class="wait-out" id="w-out-' + tid + '"></div></div>';
+    if (kind === "scale") return '<div class="tool"><div class="eyebrow">Thang 4/8 px</div><div class="scale">' +
+      [4, 8, 12, 16, 24, 32, 48].map(function (n) { return '<div><i style="width:' + n + 'px;height:' + n + 'px"></i>' + n + "</div>" }).join("") +
+      '</div><span class="muted" style="font-size:13px">4–12: trong ô, giữa icon và chữ · 16–24: trong component, giữa các trường · 32–48: giữa các vùng của trang</span></div>';
+    if (kind === "type") return '<div class="tool"><div class="eyebrow">Thang chữ productive (cỡ/chiều cao dòng)</div><div class="types">' +
+      [["12/16", 12, 16, "Chữ phụ: ngày tạo, ghi chú dưới ô"], ["14/20", 14, 20, "Nội dung trong bảng và form"], ["16/24", 16, 24, "Đoạn đọc dài, hướng dẫn"], ["20/28", 20, 28, "Tiêu đề vùng"], ["28/36", 28, 36, "Tiêu đề trang (h1)"]].map(function (r) {
+        return '<div><span>' + r[0] + '</span><span style="font-size:' + r[1] + "px;line-height:" + r[2] + 'px;font-weight:' + (r[1] >= 20 ? 700 : 400) + '">' + r[3] + "</span></div>";
+      }).join("") + "</div></div>";
+    return "";
+  }
+
+  function render() {
+    var total = 0;
+    $("rail-nav").innerHTML = LV.map(function (l) { return '<a href="#' + l.id + '"><b>' + l.no + "</b><span>" + esc(l.name) + "</span></a>" }).join("");
+    $("levels").innerHTML = LV.map(function (l) {
+      return '<section class="level" id="' + l.id + '" aria-labelledby="h-' + l.id + '" style="margin-bottom:56px"><div class="level-head"><span class="level-no">' + l.no + '</span><h2 id="h-' + l.id + '">' + esc(l.name) + "</h2><p>" + esc(l.sub) + "</p></div>" +
+        l.topics.map(function (t) {
+          total++;
+          var tid = t.id.replace(".", "-");
+          return '<article class="topic' + (done[t.id] ? " done" : "") + '" id="t-' + tid + '"><div class="t-head"><h3><span class="id">' + t.id + "</span>" + esc(t.t) + '</h3>' +
+            '<label class="got" for="got-' + tid + '"><input type="checkbox" id="got-' + tid + '" data-id="' + t.id + '"' + (done[t.id] ? " checked" : "") + ">Đã hiểu</label></div>" +
+            '<p class="what">' + t.what + "</p>" +
+            '<div class="grid2"><div class="box why"><span class="eyebrow">Vì sao quan trọng</span><span>' + t.why + '</span></div><div class="box aa"><span class="eyebrow">Trong code AA</span><span>' + t.aa + "</span></div></div>" +
+            (t.tool ? toolHtml(t.tool, tid) : "") +
+            '<details class="self"><summary>Tự kiểm: ' + t.q + "</summary><p>" + t.a + "</p></details>" +
+            '<div class="read">Đọc thêm: ' + t.read.map(function (r) { return '<a href="' + r[1] + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>" }).join(" · ") + "</div></article>";
+        }).join("") + "</section>";
+    }).join("");
+    $("map-rows").innerHTML = MAP.map(function (m) { return '<tr><td class="k">' + m[0] + "</td><td>" + m[1] + '</td><td class="mono">' + m[2] + "</td><td>" + m[3] + "</td></tr>" }).join("");
+    document.querySelectorAll(".got input").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        if (cb.checked) done[cb.dataset.id] = 1; else delete done[cb.dataset.id];
+        cb.closest(".topic").classList.toggle("done", cb.checked); save(); progress();
+      });
+    });
+    progress.total = total; progress();
+    wireTools(); gloss();
+  }
+  function progress() {
+    var n = Object.keys(done).length, t = progress.total || 1;
+    $("prog-text").textContent = n + " / " + t + " chủ đề đã hiểu";
+    $("prog-bar").style.width = Math.round(100 * n / t) + "%";
+  }
+
+  // contrast (WCAG relative luminance)
+  function hex(h) { h = String(h).trim().replace("#", ""); if (h.length === 3) h = h.split("").map(function (c) { return c + c }).join(""); return /^[0-9a-f]{6}$/i.test(h) ? "#" + h.toUpperCase() : null }
+  function lum(h) { var v = [1, 3, 5].map(function (i) { var c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+  function wireTools() {
+    document.querySelectorAll("select[id^='c-pre-']").forEach(function (sel) {
+      var tid = sel.id.slice(6), fg = $("c-fg-" + tid), bg = $("c-bg-" + tid), fgp = $("c-fgp-" + tid), bgp = $("c-bgp-" + tid);
+      function upd() {
+        var f = hex(fg.value), b = hex(bg.value); if (!f || !b) { $("c-ratio-" + tid).textContent = "Mã màu chưa đúng"; return }
+        fgp.value = f; bgp.value = b;
+        var sw = $("c-sw-" + tid); sw.style.color = f; sw.style.background = b;
+        var r = ratio(f, b); $("c-ratio-" + tid).textContent = r.toFixed(2).replace(".", ",") + " : 1";
+        $("c-v-" + tid).innerHTML = [["Chữ thường ≥ 4,5", r >= 4.5], ["Chữ lớn ≥ 3", r >= 3], ["Thành phần UI ≥ 3", r >= 3], ["AAA ≥ 7", r >= 7]].map(function (v) { return '<span class="pill ' + (v[1] ? "pass" : "fail") + '">' + (v[1] ? "Đạt " : "Không đạt ") + v[0] + "</span>" }).join("");
+      }
+      function pre() { var p = sel.value.split("|"); fg.value = p[0]; bg.value = p[1]; upd() }
+      sel.addEventListener("change", pre); fg.addEventListener("input", upd); bg.addEventListener("input", upd);
+      fgp.addEventListener("input", function () { fg.value = fgp.value.toUpperCase(); upd() });
+      bgp.addEventListener("input", function () { bg.value = bgp.value.toUpperCase(); upd() });
+      pre();
+    });
+    document.querySelectorAll("input[id^='w-'][type='range']").forEach(function (rg) {
+      var tid = rg.id.slice(2), scope = $("w-scope-" + tid);
+      function upd() {
+        var s = parseFloat(rg.value), page = scope.value === "page", h, d;
+        $("w-val-" + tid).textContent = String(s).replace(".", ",") + " giây";
+        if (s < 1) { h = "Không hiện gì"; d = "Dưới 1 giây người dùng không thấy là phải chờ; một spinner chớp lên lại gây rối." }
+        else if (s <= 10 && page) { h = "Skeleton đúng bố cục"; d = "Khung xám đúng chỗ bảng, thẻ, tiêu đề sẽ hiện, nên trang không nhảy khi dữ liệu về." }
+        else if (s <= 10) { h = "Spinner trong khối"; d = "Chỉ khối đang tải quay, phần còn lại của trang dùng được bình thường; giữ chỗ đúng chiều cao." }
+        else { h = "Thanh tiến độ + thời gian còn lại + nút Huỷ"; d = "Trên 10 giây người dùng sẽ làm việc khác; cho họ biết còn bao lâu và cho phép dừng (ví dụ xuất CSV lớn, chạy wave)." }
+        $("w-out-" + tid).innerHTML = "<b>" + h + '</b><span class="muted">' + d + "</span>";
+      }
+      rg.addEventListener("input", upd); scope.addEventListener("change", upd); upd();
+    });
+  }
+  function gloss() {
+    var q = ($("gloss-q").value || "").trim().toLowerCase();
+    var rows = GLOSS.filter(function (g) { return !q || (g[0] + " " + g[1]).toLowerCase().indexOf(q) >= 0 });
+    $("gloss").innerHTML = rows.length ? rows.map(function (g) { return "<div><dt>" + esc(g[0]) + "</dt><dd>" + esc(g[1]) + "</dd></div>" }).join("") : '<div><dt>Không có từ nào khớp</dt><dd>Xoá ô tìm để xem lại cả danh sách.</dd></div>';
+    $("gloss-count").textContent = rows.length + " / " + GLOSS.length;
+  }
+  $("gloss-q").addEventListener("input", gloss);
+  render();
+})();
+</script>
