@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.13"
+  version: "1.14"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -127,6 +127,16 @@ info:
     own tour rule allows it. Hotel room and service lines
     are not affected. A 1.12 reader keeps working; it should treat not_offered like tour_not_served for that agency
     (drop the tour from its offer) and filter any catalogue it caches with GET /assortment.
+    Minor 1.14 (AA-1356, nullable where it was not; Jira PR-33 rule R1: AA tours are private, FIT, no group price and
+    no condition on the number of travellers): the number of travellers never makes a line or a tariff row on_request.
+    A tour line is on_request or available from data only (a departure with seats that confirms by itself, a stop-sale,
+    a supply restriction, a provisional price); TariffItem.availability is on_request only for a provisional price.
+    QuoteRules.group_on_request_min_pax (GET /terms) becomes nullable and, like Tariff.group_on_request_min_pax, is
+    always null (kept so a 1.12 reader still finds the field). AA may stop offering fixed departures to agencies (a
+    pricing policy switch, off on Dev from bk-080): then Product.has_fixed_departures is false, GET /departures lists
+    none, no tariff row is departure_adjusted and POST /quotes refuses a line that names a departure_id with 422
+    invalid. A reader must accept a null group_on_request_min_pax (the CRM ships that change before Booking serves
+    1.14) and should not show a group-size note.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
@@ -1019,7 +1029,11 @@ components:
         tour: {$ref: "#/components/schemas/TourKey"}
         trip_plan_id: {type: string, maxLength: 64}
         sellable: {type: boolean}
-        has_fixed_departures: {type: boolean}
+        has_fixed_departures:
+          type: boolean
+          description: >-
+            The plan has an upcoming departure (GET /departures). 1.14 (AA-1356): always false while AA does not offer
+            fixed departures to agencies.
         components:
           type: array
           items: {$ref: "#/components/schemas/Component"}
@@ -1479,9 +1493,11 @@ components:
               properties:
                 quote_validity_days: {type: integer, minimum: 1, description: How long a quote holds its price.}
                 group_on_request_min_pax:
-                  type: integer
+                  type: [integer, "null"]
                   minimum: 1
-                  description: A tour line of this many travellers or more is quoted on request.
+                  description: >-
+                    Retired by 1.14 (AA-1356, AA tours are FIT): always null. Before 1.14, a tour line of this many
+                    travellers or more was quoted on request.
                 age_bands: {$ref: "#/components/schemas/AgeBands"}
           description: >-
             1.12 (AA-1188). The pricing policy values every quote follows (staff edit them on Pricing > Policy; a tour
@@ -1800,8 +1816,8 @@ components:
           type: [integer, "null"]
           minimum: 1
           description: >-
-            1.12 (AA-1188). The pricing policy's group size AA quotes on request (a band that reaches it is
-            on_request).
+            1.12 (AA-1188). The pricing policy's group size AA quoted on request. Always null since 1.14 (AA-1356: AA
+            tours are FIT, no band is on request because of its size).
         early_booking_days:
           type: [integer, "null"]
           minimum: 0
@@ -1937,8 +1953,8 @@ components:
           enum: [available, on_request]
           default: available
           description: >-
-            1.12 (AA-1188, D5). on_request when the band reaches the group size AA quotes on request (pax_max at or
-            above Tariff.group_on_request_min_pax, or an open band); show "On request". Absent = available.
+            1.12 (AA-1188, D5). on_request: show "On request". Since 1.14 (AA-1356) only a provisional price is
+            on_request, never a band because of its size. Absent = available.
         departure_adjusted:
           type: boolean
           default: false

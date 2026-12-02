@@ -831,13 +831,13 @@ features:
     module: pricing
     name: Pricing policy
     name_vi: Chính sách giá
-    summary_vi: "Mọi giá trị chính sách giá và tài chính, có phiên bản và thay đổi do hai người duyệt: hiệu lực báo giá, giữ chỗ, đặt cọc, phụ thu, lưu trữ dữ liệu. Thêm các nhóm số khách mà bảng chi phí tính giá theo, loại bữa mặc định của khách sạn và số ngày release allotment mặc định, nhắc hợp đồng nhà cung cấp sắp hết hạn (báo trước bao lâu, vai trò nào nhận e-mail), thời gian tạm dừng chi trả sau khi đổi tài khoản ngân hàng, và ngưỡng kiểm tra job."
-    summary: Every pricing and finance policy value, versioned and changed by two people. It covers quote validity, holds, deposits, surcharges and retention. It also sets the group-size price bands the cost sheet prices by, the default hotel board and allotment release days, and the supplier contract expiry reminders (how early, which roles get the e-mail). The payout pause after a bank change and the job check thresholds are set here too.
+    summary_vi: "Mọi giá trị chính sách giá và tài chính, có phiên bản và thay đổi do hai người duyệt: hiệu lực báo giá, giữ chỗ, đặt cọc, phụ thu, lưu trữ dữ liệu. Thêm các bậc giá mỗi khách theo số khách (tour riêng) mà bảng chi phí tính giá theo, loại bữa mặc định của khách sạn và số ngày release allotment mặc định, nhắc hợp đồng nhà cung cấp sắp hết hạn (báo trước bao lâu, vai trò nào nhận e-mail), thời gian tạm dừng chi trả sau khi đổi tài khoản ngân hàng, và ngưỡng kiểm tra job."
+    summary: Every pricing and finance policy value, versioned and changed by two people. It covers quote validity, holds, deposits, surcharges and retention. It also sets the per-person price bands by number of travellers (private tour) the cost sheet prices by, the default hotel board and allotment release days, and the supplier contract expiry reminders (how early, which roles get the e-mail). The payout pause after a bank change and the job check thresholds are set here too.
     roles: [booking-admin, finance]
     status: live
     surface: ["page:/pricing/policy"]
     conditions:
-      settings: [booking.policy.quote_validity_days, booking.policy.b2b_hold_hours, booking.policy.group_deposit_pct, booking.policy.surcharge_notice_days]
+      settings: [booking.policy.quote_validity_days, booking.policy.b2b_hold_hours, booking.policy.fit_full_payment_days, booking.policy.surcharge_notice_days]
     owner: finance
   - id: BK-F008
     app: booking
@@ -929,13 +929,13 @@ features:
     module: b2b
     name: B2B desk and departures
     name_vi: Bàn B2B và các chuyến khởi hành
-    summary_vi: "Các dòng chờ xác nhận và sự cố khởi hành của booking đại lý, bảng đợt khởi hành và danh sách khách mỗi đợt."
-    summary: On-request lines and departure incidents of agency bookings, the departure board and the manifest of each departure.
+    summary_vi: "Các dòng chờ xác nhận và sự cố khởi hành của booking đại lý, bảng đợt khởi hành và danh sách khách mỗi đợt. Một công tắc quyết định đại lý có thấy ngày khởi hành cố định hay không (mặc định tắt: tour AA là tour riêng)."
+    summary: On-request lines and departure incidents of agency bookings, the departure board and the manifest of each departure. One switch decides whether agencies are offered fixed departures (off by default, AA tours are private tours).
     roles: [booking-admin, sales, contracting]
     status: live
     surface: ["page:/b2b-desk/**", "page:/departures", "route:b2b_desk"]
     conditions:
-      settings: [booking.policy.b2b_on_request_answer_business_days, booking.policy.departure_decision_days_default]
+      settings: [booking.policy.b2b_on_request_answer_business_days, booking.policy.departure_decision_days_default, booking.policy.b2b_fixed_departures_offered]
     owner: tech_lead
   - id: BK-F016
     app: booking
