@@ -26,7 +26,7 @@
 # Subset of YAML only (see the tool's docstring): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-11-28
+updated: 2026-12-02
 
 items:
   - id: GL-01
@@ -287,6 +287,18 @@ items:
     due: 2026-12-31
     due_note: before the pilot letter is signed
     note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297."
+
+  - id: GL-23
+    kind: gate
+    title: "Every interim default reviewed with the business owner: each confirmed or changed, and its legal register row updated"
+    source: "S301 interim defaults (the tech lead adopted the recommended options of the business owner's decision page)"
+    proof: []
+    refs:
+      - docs/legal/register.md#c-decisions-log
+      - docs/ops/calendar.yaml
+    owner: tech lead
+    due: 2027-01-15
+    due_note: before go-live, or earlier when the first paying agency signs (ops calendar OC-103)
 
   - id: GL-18
     kind: date
