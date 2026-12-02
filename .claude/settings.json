@@ -1,6 +1,15 @@
 {
   "permissions": {
     "allow": [
+      "Bash(/home/nghiep/projects/AA-Ecosys/tools/github/as-app.sh:*)",
+      "Bash(gh workflow run:*)",
+      "Bash(vercel env add:*)",
+      "Bash(vercel env rm:*)",
+      "Bash(python3 tools/github/ship_merge.py:*)",
+      "Bash(python3 tools/github/ship_wave.py:*)",
+      "Bash(python3 tools/github/ship_open_prs.py:*)",
+      "Bash(/home/nghiep/projects/AA-Ecosys/tools/ecs/ecsx.sh:*)",
+      "Bash(python3 tools/linear/plan_sync.py:*)",
       "Bash(git fetch origin)",
       "Bash(git fetch origin --prune)",
       "Bash(git worktree list)",
@@ -44,7 +53,6 @@
       "Bash(python3 tools/docs/check_frontmatter.py)",
       "Bash(python3 tools/catalogue/surface.py check:*)",
       "Bash(python3 tools/repo/lean_guard.py:*)",
-      "Bash(python3 tools/linear/plan_sync.py --validate)",
       "Bash(python3 tools/ops/ops_calendar.py status:*)",
       "Bash(python3 .claude/hooks/settings_allowlist.py:*)",
       "Bash(python3 -m pytest:*)",

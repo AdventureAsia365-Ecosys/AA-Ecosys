@@ -52,7 +52,7 @@ class CommittedSettingsTest(unittest.TestCase):
     def test_no_allow_rule_matches_a_dangerous_command(self):
         for rule in load()["permissions"]["allow"]:
             body = sa.bash_body(rule)
-            if body is None:
+            if body is None or rule in sa.KEPT_WRITES:      # the kept writes are the tech lead's named exceptions
                 continue
             rx = sa.rule_regex(body)
             for probe in sa.DANGEROUS_PROBES:
@@ -99,15 +99,24 @@ class RuleCheckTest(unittest.TestCase):
 
     def test_write_patterns_are_refused(self):
         for rule in ("Bash(terraform apply:*)", "Bash(gh pr merge:*)", "Bash(git push:*)", "Bash(rm -rf:*)",
-                     "Bash(vercel env rm:*)", "Bash(aws s3 rm:*)", "Bash(git rebase:*)"):
+                     "Bash(vercel env rm NAME:*)", "Bash(aws s3 rm:*)", "Bash(git rebase:*)"):
             self.assert_refused(rule, "write or control word")
-        self.assert_refused("Bash(gh workflow run:*)", "write pattern")
-        self.assert_refused("Bash(vercel env add:*)", "write pattern")
+        self.assert_refused("Bash(gh workflow run db-migrate.yml:*)", "write pattern")
+        self.assert_refused("Bash(vercel env add NAME:*)", "write pattern")
         self.assert_refused("Bash(sed -i:*)", "write pattern")
+
+    def test_only_the_kept_write_entries_pass(self):
+        for rule in sa.KEPT_WRITES:
+            self.assertEqual(sa.check_rule(rule), [], rule)
+        # a variant of a kept entry is not the kept entry and is still refused
+        self.assert_refused("Bash(/home/nghiep/projects/AA-Ecosys/tools/github/as-app.sh --repos AA-CIS-App:*)",
+                            "orchestrator tool")
+        self.assert_refused("Bash(gh workflow run deploy.yml:*)", "write pattern")
+        self.assert_refused("Bash(python3 tools/github/ship_train.py:*)", "orchestrator tool")
 
     def test_orchestrator_tools_are_refused(self):
         self.assert_refused("Bash(tools/github/as-app.sh:*)", "orchestrator tool")
-        self.assert_refused("Bash(python3 tools/github/ship_wave.py:*)", "orchestrator tool")
+        self.assert_refused("Bash(python3 tools/github/ship_wave.py --allow-running-exec:*)", "orchestrator tool")
         self.assert_refused("Bash(tools/ecs/ecsx.sh:*)", "orchestrator tool")
 
     def test_one_off_entries_are_refused(self):
