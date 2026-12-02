@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-02
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256]
 lang: vi
 translation_of: docs/guides/booking-price-setup.md
 ---
@@ -64,8 +64,17 @@ Cột **Next step** (Bước tiếp theo) cho biết tour đang chờ gì:
 | **Make sellable** (Mở bán) | Chọn các tour, bấm **Make sellable** |
 | **Ready to sell** (Sẵn sàng bán) | Không còn gì phải làm |
 
-Chỉ có giá nhập tay thì tour không bao giờ thành **Ready to sell**: báo giá cho đại lý tính giá tour từ khách sạn,
-dịch vụ và giá nhà cung cấp của chúng.
+**Tour có giá nhập tay.** Tour chưa có khách sạn hay dịch vụ nhưng có một phiên bản giá đã duyệt (đã công bố) được
+báo giá cho đại lý từ phiên bản đó: giá đại lý là dòng `b2b` của phiên bản ứng với ngày đi và cỡ đoàn. Bước tiếp theo
+của tour bỏ qua các bước khách sạn và giá nhà cung cấp: **Approve a pricing rule** khi chưa có quy tắc giá đại lý đang
+áp dụng, rồi **Make sellable**, rồi **Ready to sell**. Hai mục **Hotels & services** và **Supplier rates** của tour vẫn
+đỏ vì tour chưa có; điều đó không chặn việc bán. Mọi yêu cầu của đại lý cho tour này đều ở trạng thái **on request**
+(chờ xác nhận): bộ phận điều hành xác nhận với nhà cung cấp trên bàn on-request. Cỡ đoàn hoặc ngày mà phiên bản không
+có dòng giá thì chưa báo giá được. Việc gắn tour với khách sạn và dịch vụ của nhà cung cấp làm sau cũng được; khi tour
+đã có chúng, giá tính từ chúng thay cho phiên bản.
+
+Duyệt một phiên bản giá là công bố giá, không phải mở bán tour. **Make sellable** (ở trang này, trong file Excel hoặc
+trong ngăn Commercial của tour) là một bước riêng.
 
 ## 3. Thêm khách sạn và dịch vụ từ lịch trình CIS
 
@@ -198,9 +207,9 @@ người gia hạn nó, cho mọi loại hợp đồng (khách sạn, vận chuy
 
 | Sheet | Cột | Quy tắc |
 |---|---|---|
-| **Tours** | Tour key, Sellable, và các cột của gói tour (bên dưới) | Sellable: `yes` hoặc `no`; để trống thì giữ nguyên. Tour mở bán cần có khách sạn và dịch vụ |
+| **Tours** | Tour key, Sellable, và các cột của gói tour (bên dưới) | Sellable: `yes` hoặc `no`; để trống thì giữ nguyên. Tour mở bán cần có khách sạn và dịch vụ, hoặc một phiên bản giá đã duyệt khi chưa có chúng |
 | **Components** | Tour key, Day, Hotel code + Room type, hoặc Service code, Meal plan | Mỗi dòng một mục. Tour có trong sheet này nhận đúng các mục này (các mục khác bị bỏ). **Meal plan** là gói ăn của một đêm khách sạn: `RO` chỉ phòng, `BB` phòng và ăn sáng, `HB` nửa trọn gói, `FB` trọn gói, `AI` bao trọn (ghi tên cũng được, ví dụ `Half board`). Để trống thì giữ gói ăn đêm đó đang có; đêm mới nhận `BB`. Dòng dịch vụ để trống cột này |
-| **Prices** | Tour key, Channel, Season, Peak, Valid from, Valid to, Pax min, Pax max, Currency, Price per person, Child price, Infant price, Single supplement | Xem bên dưới |
+| **Prices** | Tour key, Channel, Season, Peak, Valid from, Valid to, Pax min, Pax max, Currency, Price per person, Child price, Infant price, Single supplement, Net cost / person, Net currency | Xem bên dưới |
 | **Departures** | Tour key, Start date, Capacity, Min to operate, Sales cutoff days, Decision days before, Auto confirm, Status | Chỉ ngày mới, sau hôm nay; ngày tour đã có thì bỏ qua. Status là `scheduled` (mặc định) hoặc `guaranteed` |
 | **Room boards** | Tour key, Day, Hotel code, Room type, Meal plan | Bắt buộc cả năm cột. Gói ăn của một đêm khách sạn tour đã có (hoặc được thêm ở **Components** trong cùng file), không cần liệt kê lại cả tour ở **Components** |
 | **Departure meeting** | Tour key, Start date, Meeting point, Meeting time | Nơi và giờ đoàn tập trung của một chuyến khởi hành tour đã có (hoặc được thêm ở **Departures** trong cùng file). Để trống thì giữ nguyên |
@@ -218,6 +227,16 @@ Sheet **Prices**, mỗi dòng một nhóm số khách và một khoảng ngày:
 - **Valid from** / **Valid to**: ngày khởi hành; ngày cuối được tính.
 - **Season** là nhãn cho người đọc. **Peak** vẫn được đọc nhưng không quyết định gì: lịch mùa của tour quyết định mùa
   và phụ thu cao điểm (mục 6).
+- **Price per person** hoặc **Net cost / person**: mỗi dòng cần một trong hai.
+  - Chỉ có **Price per person**: đó là giá bán như đã nhập.
+  - **Net cost / person** là giá vốn mỗi người của nhà cung cấp. Phiên bản nháp tính giá bán từ đó theo quy tắc giá
+    của kênh (giống ô **Net cost / person** ở tab **Versions** của tour) và giữ lại giá vốn để theo dõi lợi nhuận.
+    **Net currency** là đơn vị tiền của giá vốn; để trống = **Currency** của dòng. Giá vốn bằng đơn vị tiền khác (ví
+    dụ `VND`) cần một tỷ giá đã duyệt hôm nay, và kênh cần một quy tắc giá đang áp dụng: nếu thiếu, **Check** ghi rõ
+    dòng đó.
+  - Có cả hai trên một dòng: giá bán ghi đè giá tính ra (ghi đè của bán hàng, như trên biểu mẫu).
+  - File tải về để trống **Net cost / person**: giá tính từ giá vốn không được xuất ra và vẫn giữ trên tour, trừ khi
+    một dòng của file phủ cùng ngày và cỡ đoàn.
 - Tour có trong sheet này nhận một **phiên bản giá nháp** với đúng các giá nhập tay này. Giá tính từ giá nhà cung cấp
   được giữ, trừ khi một dòng giá tay phủ cùng ngày và số khách.
 
@@ -386,7 +405,7 @@ Giá **Per group** không cho Booking số tiền mỗi khách, nên không dùn
 ## 9. Kiểm một tour đã mở bán
 
 1. **Price setup**: bước tiếp theo của tour là **Ready to sell**, trạng thái **Priced** (Có giá) (hoặc **Priced by
-   hand** (Giá nhập tay)), và mục **Sellable** đã đạt. **Supply › Price readiness** hiện cùng trạng thái cho mọi tour.
+   hand** (Giá nhập tay), với tour được báo giá từ phiên bản giá đã duyệt), và mục **Sellable** đã đạt. **Supply › Price readiness** hiện cùng trạng thái cho mọi tour.
 2. **Biểu giá đại lý**: **Supply › Agency tiers**, tab **Agencies**, bấm **View tariff** ở một đại lý. Tour có
    trong danh sách với giá theo mùa và nhóm số khách. Tour đang bán mà báo giá không tính được thì nằm ở danh sách
    riêng kèm lý do.

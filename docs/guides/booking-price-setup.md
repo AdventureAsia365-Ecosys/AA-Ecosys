@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-02
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256]
 ---
 
 # Booking price setup
@@ -61,8 +61,16 @@ The **Next step** column says what the tour waits for:
 | **Make sellable** | Select the tours, **Make sellable** |
 | **Ready to sell** | Nothing left to do |
 
-Hand prices alone never make a tour **Ready to sell**: an agency quote prices the tour from its hotels and services
-and their supplier rates.
+**A tour priced by hand.** A tour with no hotels or services but with an approved (published) price version is
+quoted to agencies from that version: the agency price is the version's `b2b` row for the travel date and group size.
+Its next step skips the hotel and rate steps: **Approve a pricing rule** while no agency rule is in force, then
+**Make sellable**, then **Ready to sell**. Its **Hotels & services** and **Supplier rates** checks stay red because it
+has none; that does not stop the sale. Every agency request for it is **on request**: ops confirm it with the
+supplier on the on-request desk. A group size or date the version has no row for cannot be quoted. Linking the tour
+to supplier hotels and services can come later; once it has them, they price it instead of the version.
+
+Approving a price version publishes the price; it does not put the tour on sale. **Make sellable** (here, in the
+workbook or in the tour's Commercial drawer) is a separate step.
 
 ## 3. Add hotels and services from the CIS itinerary
 
@@ -194,9 +202,9 @@ renew it, for every kind of contract (hotel, transport, guide, activity, ...):
 
 | Sheet | Columns | Rule |
 |---|---|---|
-| **Tours** | Tour key, Sellable, and the tour pack columns (below) | Sellable: `yes` or `no`; empty keeps it as it is. A sellable tour needs hotels and services |
+| **Tours** | Tour key, Sellable, and the tour pack columns (below) | Sellable: `yes` or `no`; empty keeps it as it is. A sellable tour needs hotels and services, or an approved price version when it has none |
 | **Components** | Tour key, Day, Hotel code + Room type, or Service code, Meal plan | One item a row. A tour listed here gets exactly these items (the rest are removed). **Meal plan** is the board of a hotel night: `RO` room only, `BB` bed and breakfast, `HB` half board, `FB` full board, `AI` all inclusive (the name works too, for example `Half board`). Empty keeps the board the night already has; a new night gets `BB`. Leave it empty on a service row |
-| **Prices** | Tour key, Channel, Season, Peak, Valid from, Valid to, Pax min, Pax max, Currency, Price per person, Child price, Infant price, Single supplement | See below |
+| **Prices** | Tour key, Channel, Season, Peak, Valid from, Valid to, Pax min, Pax max, Currency, Price per person, Child price, Infant price, Single supplement, Net cost / person, Net currency | See below |
 | **Departures** | Tour key, Start date, Capacity, Min to operate, Sales cutoff days, Decision days before, Auto confirm, Status | New dates only, after today; a date the tour already has is skipped. Status `scheduled` (default) or `guaranteed` |
 | **Room boards** | Tour key, Day, Hotel code, Room type, Meal plan | All required. The board of one hotel night the tour already has (or gets on **Components** in the same file), without listing the whole tour on **Components** |
 | **Departure meeting** | Tour key, Start date, Meeting point, Meeting time | Where and when the group meets on a departure the tour has (or gets on **Departures** in the same file). Empty keeps it as it is |
@@ -214,6 +222,16 @@ renew it, for every kind of contract (hotel, transport, guide, activity, ...):
 - **Valid from** / **Valid to**: travel dates; the last day is included.
 - **Season** is a label for people. **Peak** is still read but decides nothing: the tour's season calendar decides
   the season and the peak uplift (section 6).
+- **Price per person** or **Net cost / person**: each row needs one of them.
+  - **Price per person** alone is the selling price as typed.
+  - **Net cost / person** is the supplier's cost per person. The draft version works out the selling price from it
+    with the channel's pricing rule (the same as the **Net cost / person** cell on the tour's **Versions** tab) and
+    keeps the cost, so the margin can be followed. **Net currency** is the cost's currency; empty = the row's
+    **Currency**. A cost in another currency (for example `VND`) needs an approved exchange rate today, and the
+    channel needs a pricing rule in force: the **Check** names the row otherwise.
+  - Both on one row: the price overrides the worked-out price (a sales override, as on the form).
+  - The downloaded file leaves **Net cost / person** empty: a price worked out from a cost is not exported and stays
+    on the tour unless a row of the file covers the same dates and group size.
 - A tour listed here gets a **draft price version** with exactly these hand prices. Prices worked out from supplier
   rates stay, unless a hand row covers the same dates and group size.
 
@@ -382,8 +400,8 @@ A **Per group** price gives Booking no per-person amount, so it cannot become a 
 
 ## 9. Check that a tour is on sale
 
-1. **Price setup**: the tour's next step is **Ready to sell**, its status **Priced** (or **Priced by hand**), and
-   **Sellable** is ticked.
+1. **Price setup**: the tour's next step is **Ready to sell**, its status **Priced** (or **Priced by hand**, for a
+   tour quoted from its approved price version), and **Sellable** is ticked.
    **Supply › Price readiness** shows the same status for every tour.
 2. **Agency tariff**: **Supply › Agency tiers**, tab **Agencies**, **View tariff** on an agency. The tour is listed
    with its price per season and group size. A sellable tour that a quote cannot price is listed apart with the reason.

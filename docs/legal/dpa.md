@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem, aa-partner-portal, aa-crm-api, aa-crm-web, aa-cis-api, aa-booking-api]
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-02
 review_every_days: 30
 related: [SEC-04, SEC-04-dpa-pack, AA-1093, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-annex4, SEC-04-pilot-set, SEC-04-ai-schedule, SEC-04-dsar, AA-820]
 ---
@@ -224,8 +224,9 @@ affected processing in the meantime.
 
 **11.1** When the Agreement or a service ends, AA offboards the Agency: every service stops serving it on the same
 day ("**offboarding**", which AA can still undo until the first deletion starts). AA keeps the Agency Personal Data of
-each service, unchanged, until the end of that service's "**exit window**": **[90]** days after offboarding for the CRM
-and **[30]** days for the Content studio, Booking B2B and the Trip Planner. The Agency may export its data with the
+each service, unchanged, until the end of that service's "**exit window**": **90** days after offboarding for the CRM
+and **30** days for the Content studio, Booking B2B and the Trip Planner (a business owner's choice, set by the tech lead as
+an interim default on 2026-12-02 that the business owner can change; counsel point C7). The Agency may export its data with the
 self-serve tools during the term. During the exit window AA returns the data as 11.2 states for each service: for the
 CRM, AA offers the Agency's owner a full export of its CRM data at offboarding, and the owner can download it until the
 CRM exit window ends (**planned**, AA-1093; see the drafting note). After the exit window of a service, or earlier on
@@ -358,7 +359,7 @@ Each is also marked inline.
 | C4 | Vendor terms: AWS through a reseller; direct Anthropic and OpenAI APIs (retention, zero-retention, location); Jev | 6.3, Annex 3 |
 | C5 | Breach notice limit (24 hours proposed) and update cadence; the Vietnamese controller deadline | 8.1, 8.3 |
 | C6 | Data-subject request help period; whole-account Content studio export as a manual step | 7.2, 7.3, 11.2 |
-| C7 | Exit window lengths (CRM 90 days, other services 30 days) and deleting CRM data after the window without the owner's confirmation; retention exceptions (accounting, signed agreements, audit archive seven years) | 11.1, 11.2 |
+| C7 | Exit window lengths (CRM 90 days, other services 30 days; adopted as an interim default on 2026-12-02, register section (c)) and deleting CRM data after the window without the owner's confirmation; retention exceptions (accounting, signed agreements, audit archive seven years) | 11.1, 11.2 |
 | C8 | Backup wording after deletion | 11.3 |
 | C9 | Audit right scope and cost; no SOC 2 / ISO today | 12.2 |
 | C10 | Transfer mechanism per Agency market; SCC options; the Vietnamese cross-border dossier; APP 8; whether a Trip Planner lead sent to the Agency's own webhook or e-mail address is an onward transfer by AA (Annex 4 §4, open transfer question 1) | 10, Annex 4 |

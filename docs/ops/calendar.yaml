@@ -257,8 +257,9 @@ items:
     source: "AI gateway plan J3"
     date: 2026-12-01
     warn_days: 1
+    done: 2026-12-01
     reminder: session
-    note: "Before: done 30/11 (gateway status, failure domains, connection probe in docs/audits/2026-11-30-S299-session/oc025-before). After: still open."
+    note: "Before: done 30/11 (docs/audits/2026-11-30-S299-session/oc025-before). After: done 01/12, same as before (acc1 / acc2 / anthropic / openai ok, fallback account access_denied as known; docs/audits/2026-12-01-S300-session/oc025-after)."
 
   - id: OC-026
     kind: deadline
@@ -267,8 +268,9 @@ items:
     source: "AA-1051 (raised for November in S285)"
     date: 2026-12-01
     warn_days: 1
+    done: 2026-12-01
     reminder: session
-    note: "Read the value back on AI gateway > Budgets."
+    note: "Read the value back on AI gateway > Budgets. Done S300: cap 10 USD (v3, audit agent:S300-OC-026)."
 
   - id: OC-027
     kind: deadline
@@ -304,6 +306,7 @@ items:
     source: "AA-1026 D6, AA-804"
     window_from: 2026-12-01
     reminder: session
+    note: "S300: Bedrock matches the ledger within 1 %; the Anthropic and OpenAI invoices are not reconciled yet (no admin API key to read them). Still open."
 
   - id: OC-031
     kind: deadline
@@ -311,7 +314,9 @@ items:
     owner: agent
     source: "AA-998 (last Done-when; the account serves Bedrock again since S278)"
     window_from: 2026-12-01
+    done: 2026-12-01
     reminder: session
+    note: "Done S300: November bill of the LLM serving account 0.76 USD (Monthly bills, root #1095)."
 
   - id: OC-032
     kind: deadline
@@ -320,8 +325,9 @@ items:
     source: "AA-1197, S299 cost history report (FIN-02, data up to 29/11)"
     date: 2026-12-01
     warn_days: 0
+    done: 2026-12-01
     reminder: session
-    note: "Refresh Monthly bills, then add 29 to 30/11 to the infrastructure account cost report."
+    note: "Refresh Monthly bills, then add 29 to 30/11 to the infrastructure account cost report. Done S300 (root #1095, docs/audits/2026-12-01-S300-capacity-review): November estimate 269.88 USD stored before the move."
 
   - id: OC-033
     kind: deadline
@@ -330,8 +336,9 @@ items:
     source: "AA-1197, AA-1004 org move runbook step 1.8"
     date: 2026-12-02
     warn_days: 0
+    done: 2026-12-01
     reminder: session
-    note: "Run the refresh before the accept and record November as stored (the account loses the old Cost Explorer view after the move)."
+    note: "Run the refresh before the accept and record November as stored. Done 01/12 10:22 (org-move runbook 1.8, docs/audits/2026-12-01-S300-session/org-move)."
 
   # ── credits and vendor programmes ─────────────────────────────────────────────────────────────────────────────
   - id: OC-040
@@ -501,7 +508,9 @@ items:
     owner: agent
     source: "AA-1158 (business owner approval first)"
     window_from: 2026-11-26
+    done: 2026-12-02
     reminder: session
+    note: "Closed S301 without the approval (tech lead decision 02/12): the payout block while pending is already proved (409, S290); both SYNTHETIC accounts withdrawn, payout lock none (docs/audits/2026-12-02-S301-session/llive)."
 
   - id: OC-074
     kind: deadline
