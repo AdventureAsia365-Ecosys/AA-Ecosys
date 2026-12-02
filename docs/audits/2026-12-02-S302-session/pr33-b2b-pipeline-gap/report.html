@@ -1,0 +1,224 @@
+<title>PR-33 B2B Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an operations brief — the 11-step pipeline as a rail first, then rule-by-rule comparison, slices, owner answers. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --sunk: #eceee9; --line: #d6dad2;
+  --fg: #1b211c; --muted: #5d665e; --accent: #1f5f8b; --accent-soft: #dbe8f2;
+  --ok: #2b7a3d; --ok-soft: #dcefe0; --warn: #95600a; --warn-soft: #f6ead3;
+  --bad: #b23a2e; --bad-soft: #f7ddd9;
+  --body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a201c; --sunk: #222a25; --line: #34403a;
+  --fg: #e4ebe5; --muted: #9aa79e; --accent: #7fb6dd; --accent-soft: #1d3240;
+  --ok: #7bd08f; --ok-soft: #1b3323; --warn: #e6b25e; --warn-soft: #3a2d15;
+  --bad: #f0928a; --bad-soft: #3e1f1b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201c; --sunk: #222a25; --line: #34403a;
+  --fg: #e4ebe5; --muted: #9aa79e; --accent: #7fb6dd; --accent-soft: #1d3240;
+  --ok: #7bd08f; --ok-soft: #1b3323; --warn: #e6b25e; --warn-soft: #3a2d15;
+  --bad: #f0928a; --bad-soft: #3e1f1b; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body) }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 36px }
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance }
+h1 { font-size: clamp(24px, 3.6vw, 34px); font-weight: 700 }
+h2 { font-size: 21px; font-weight: 700 }
+h3 { font-size: 16px; font-weight: 600 }
+p { margin: 0; max-width: 70ch }
+.eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.muted { color: var(--muted) }
+.mono { font-family: var(--mono); font-size: 13px }
+section { display: grid; gap: 14px; min-width: 0 }
+header { display: grid; gap: 12px }
+.facts { display: flex; flex-wrap: wrap; gap: 8px }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0 }
+.fact b { font-size: 22px; font-variant-numeric: tabular-nums }
+.fact span { font-size: 13px; color: var(--muted) }
+
+/* rules */
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start }
+.rule .k { font: 600 13px var(--mono); color: var(--accent) }
+
+/* pipeline rail */
+.rail-scroll { overflow-x: auto; padding-bottom: 6px }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; min-width: min-content }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0 }
+.step .n { font: 600 12px var(--mono); color: var(--muted) }
+.step h3 { font-size: 14px }
+.step p { font-size: 13px; color: var(--muted) }
+.step.bad { border-top: 4px solid var(--bad) } .step.warn { border-top: 4px solid var(--warn) } .step.ok { border-top: 4px solid var(--ok) }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted) }
+.legend i { display: inline-block; width: 12px; height: 4px; vertical-align: middle; margin-right: 6px }
+
+.order { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px }
+.order > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0 }
+.order ol { margin: 0; padding-left: 20px; display: grid; gap: 4px }
+.order .now li.late { color: var(--bad) }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 14px }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line) }
+th { font: 600 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--sunk) }
+tr:last-child td { border-bottom: 0 }
+td.id { font: 500 13px var(--mono); white-space: nowrap }
+.pill { display: inline-block; white-space: nowrap; font: 600 12px/1 var(--body); padding: 4px 8px; border-radius: 999px; background: var(--sunk); color: var(--muted) }
+.pill.bad { background: var(--bad-soft); color: var(--bad) } .pill.warn { background: var(--warn-soft); color: var(--warn) } .pill.ok { background: var(--ok-soft); color: var(--ok) }
+.pill.info { background: var(--accent-soft); color: var(--accent) }
+a { color: var(--accent) }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.note { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; font-size: 14px }
+.todo { display: grid; gap: 8px; margin: 0; padding-left: 20px }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Jira PR-33 · phiên S302 · 02/12/2026</div>
+    <h1>Quy trình B2B chị Thư yêu cầu so với hệ thống hôm nay</h1>
+    <p class="muted">Chị Thư gửi PR-33 lúc 16:02 với ba luật kinh doanh và sơ đồ 11 bước. Trang này đặt từng điểm cạnh điều hệ thống đang làm, kèm việc sẽ làm và câu trả lời chị đã chọn trên trang 15 câu hỏi.</p>
+    <div class="facts">
+      <div class="fact"><b>3</b><span>luật kinh doanh</span></div>
+      <div class="fact"><b>6 / 11</b><span>bước đang thiếu hoặc sai thứ tự</span></div>
+      <div class="fact"><b>10</b><span>lát việc, issue AA-1356…1365</span></div>
+      <div class="fact"><b>13 / 15</b><span>câu chị Thư đã trả lời</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-rules">
+    <h2 id="h-rules">Ba luật chị Thư đặt ra</h2>
+    <div class="rules">
+      <div class="rule"><span class="k">R1 · Tour FIT</span><h3>Không giá đoàn, không điều kiện số khách</h3>
+        <p><b>Hôm nay:</b> đoàn từ 9 khách bị ép "on request"; còn tham số suất miễn phí (FOC) và cọc đoàn; có kênh tour ghép đoàn. Báo giá thật vẫn tính đúng từng người.</p>
+        <p><span class="pill warn">Sửa nhỏ</span> AA-1356</p></div>
+      <div class="rule"><span class="k">R2 · NCC xác nhận trước</span><h3>Nhà cung cấp xác nhận giá và chạy được, rồi đại lý mới báo khách</h3>
+        <p><b>Hôm nay:</b> ngược lại. Đại lý báo khách, khách cọc, AA xác nhận ngay, sau đó nhân viên mới bấm hỏi nhà cung cấp.</p>
+        <p><span class="pill bad">Chặn pilot</span> AA-1357, AA-1358</p></div>
+      <div class="rule"><span class="k">R3 · Giá tham khảo</span><h3>Giá AA đăng chỉ để tham khảo, giá chốt theo yêu cầu thật</h3>
+        <p><b>Hôm nay:</b> báo giá tính từ giá hợp đồng đã lưu và bị khoá thành giá chốt trước khi nhà cung cấp trả lời. Chưa có "báo giá tạm → báo giá cuối".</p>
+        <p><span class="pill bad">Chặn pilot</span> AA-1359</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-order">
+    <h2 id="h-order">Thứ tự các bước: hôm nay và chị Thư muốn</h2>
+    <div class="order">
+      <div class="now"><h3>Hôm nay</h3>
+        <ol>
+          <li>Đại lý thêm dòng AA trong CRM, hệ thống tính giá ngay từ giá hợp đồng</li>
+          <li>Đại lý gửi đề xuất cho khách ("đối tác xác nhận trong 1 ngày làm việc")</li>
+          <li>Khách chấp nhận và cọc cho đại lý</li>
+          <li>CRM gửi xác nhận sang AA, AA xác nhận ngay, không chờ ai</li>
+          <li class="late">Nhân viên AA bấm tạo đặt chỗ, lúc này mới hỏi nhà cung cấp</li>
+          <li class="late">Tiền: AA thu đại lý bằng bản nháp theo tháng</li>
+        </ol></div>
+      <div><h3>PR-33</h3>
+        <ol>
+          <li>Đại lý gửi yêu cầu (ngày, số khách, tour)</li>
+          <li>Hệ thống hỏi từng nhà cung cấp, hạn 24 giờ, có nhắc</li>
+          <li>Nhà cung cấp xác nhận (mã + văn bản) hoặc từ chối → phương án khác</li>
+          <li>Chỉ khi mọi dòng đã xác nhận: AA xác nhận cho đại lý + hoá đơn cọc</li>
+          <li>Đại lý cọc → AA cọc nhà cung cấp → đại lý trả nốt trước ~30 ngày</li>
+          <li>Trả đủ mới phát voucher → xác nhận lại T-7 → đi → đóng hồ sơ</li>
+        </ol></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rail">
+    <h2 id="h-rail">11 bước của sơ đồ, từng bước đang ở đâu</h2>
+    <div class="legend"><span><i style="background:var(--bad)"></i>Sai thứ tự hoặc thiếu cổng chặn</span><span><i style="background:var(--warn)"></i>Có một phần</span><span><i style="background:var(--ok)"></i>Đã đúng</span></div>
+    <div class="rail-scroll"><div class="rail">
+      <div class="step bad"><span class="n">0 · Onboard</span><h3>Hợp đồng, giá net</h3><p>Chưa có giá trọn gói DMC nên 840/893 tour kẹt ở "thiếu khách sạn/dịch vụ". Chưa nối NCC Booking với CIS.</p><span class="mono">AA-1360</span></div>
+      <div class="step warn"><span class="n">1 · Yêu cầu</span><h3>Từ CRM</h3><p>Có, nhưng không tự kích hoạt bước hỏi nhà cung cấp.</p><span class="mono">AA-1357</span></div>
+      <div class="step bad"><span class="n">2 · Hỏi NCC</span><h3>Mỗi NCC một yêu cầu</h3><p>Chỉ làm sau bước 4, tách mỗi đêm một dòng, không hạn 24 giờ, không nhắc nhà cung cấp.</p><span class="mono">AA-1357</span></div>
+      <div class="step warn"><span class="n">3 · NCC xác nhận</span><h3>Mã + văn bản</h3><p>Có mã xác nhận. Chưa lưu được văn bản (quy tắc DM-6.8). Từ chối là dừng, không có phương án khác.</p><span class="mono">AA-1357</span></div>
+      <div class="step bad"><span class="n">4 · Xác nhận đại lý</span><h3>Chỉ khi đủ dòng</h3><p>AA xác nhận ngay, tự đổi dòng sang "confirmed". Không có hoá đơn cọc khi xác nhận.</p><span class="mono">AA-1358 · 1361</span></div>
+      <div class="step bad"><span class="n">5 · Đại lý cọc</span><h3>Đúng hạn</h3><p>Xác nhận đi theo tiền cọc của khách cho đại lý, không phải tiền đại lý trả AA.</p><span class="mono">AA-1361</span></div>
+      <div class="step bad"><span class="n">6 · Cọc NCC</span><h3>Sau đại lý cọc</h3><p>Chi trả không kiểm đại lý đã trả. Điều khoản thanh toán NCC đã lưu nhưng chưa dùng.</p><span class="mono">AA-1362</span></div>
+      <div class="step warn"><span class="n">7 · Trả nốt</span><h3>~30 ngày trước đi</h3><p>Có điều khoản 30 ngày, nhưng rơi vào bản nháp tháng, có thể đến hạn sau ngày đi.</p><span class="mono">AA-1361</span></div>
+      <div class="step bad"><span class="n">8 · Voucher</span><h3>Chỉ khi trả đủ</h3><p>Voucher phát ra không kiểm tiền.</p><span class="mono">AA-1362 · 1363</span></div>
+      <div class="step bad"><span class="n">9 · Xác nhận lại</span><h3>T-7</h3><p>Chỉ có việc kiểm ở T-14, không chặn. Cổng trước chuyến đi còn thủng.</p><span class="mono">AA-1363</span></div>
+      <div class="step bad"><span class="n">10 · Đóng</span><h3>Khớp bill, chốt lãi</h3><p>Chưa có. Hồ sơ tự sang "completed" theo ngày.</p><span class="mono">AA-1364</span></div>
+    </div></div>
+    <p class="note">Phần lớn nguyên liệu đã có: trạng thái đặt chỗ nhà cung cấp, mã xác nhận, nhắc việc, điều khoản thanh toán và huỷ của nhà cung cấp, hoá đơn, báo cáo lãi lỗ. Cái thiếu là <b>cổng chặn giữa các bước</b> và <b>đúng thứ tự</b>.</p>
+  </section>
+
+  <section aria-labelledby="h-slices">
+    <h2 id="h-slices">10 lát việc đã tạo trên Linear (epic AA-1355)</h2>
+    <p class="muted">Lát 1–4 là điều kiện để cho đại lý thật dùng đúng PR-33. Lát 4 chạy song song với 1–3 được. Bắt đầu từ phiên S303, theo quyết định của anh.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Issue</th><th>Việc</th><th>Đại lý thấy gì khác</th><th>Cỡ</th><th>Ưu tiên</th></tr></thead>
+      <tbody>
+        <tr><td class="id">AA-1356</td><td>Dọn phần đoàn cho đúng FIT (bỏ "từ 9 khách thì on request", ẩn FOC, cọc đoàn, tour ghép đoàn)</td><td>Không còn chữ "giá đoàn"</td><td>S</td><td><span class="pill warn">Cao</span></td></tr>
+        <tr><td class="id">AA-1357</td><td>Gửi yêu cầu cho nhà cung cấp ngay khi đại lý hỏi: mỗi nhà cung cấp một yêu cầu, hạn 24 giờ, nhắc lặp</td><td>Dòng hiện "Đang chờ nhà cung cấp" kèm giờ hạn</td><td>M–L</td><td><span class="pill bad">Gấp</span></td></tr>
+        <tr><td class="id">AA-1358</td><td>Chỉ cho AA xác nhận khi mọi dòng đã được nhà cung cấp xác nhận</td><td>Không gửi khách đề xuất chốt khi còn dòng chưa xác nhận</td><td>M</td><td><span class="pill bad">Gấp</span></td></tr>
+        <tr><td class="id">AA-1359</td><td>Báo giá tạm → báo giá cuối từ giá nhà cung cấp đã xác nhận</td><td>Giá tăng thì phải bấm chấp nhận lại</td><td>M–L</td><td><span class="pill bad">Gấp</span></td></tr>
+        <tr><td class="id">AA-1360</td><td>Giá trọn gói DMC cho từng tour</td><td>Nhiều tour bán được hơn (840 tour đang kẹt)</td><td>M–L</td><td><span class="pill bad">Gấp</span></td></tr>
+        <tr><td class="id">AA-1361</td><td>Hoá đơn cọc và phần còn lại theo từng booking</td><td>Nhận hoá đơn cọc ngay khi AA xác nhận</td><td>M</td><td><span class="pill warn">Cao</span></td></tr>
+        <tr><td class="id">AA-1362</td><td>Lịch trả nhà cung cấp theo hợp đồng, chặn chi khi đại lý chưa trả</td><td>Không đổi</td><td>M</td><td><span class="pill warn">Cao</span></td></tr>
+        <tr><td class="id">AA-1363</td><td>Cổng trước chuyến đi: voucher, xác nhận lại T-7, cảnh báo 14 ngày</td><td>Voucher chỉ có khi đã trả đủ</td><td>M</td><td><span class="pill warn">Cao</span></td></tr>
+        <tr><td class="id">AA-1364</td><td>Đóng hồ sơ: khớp bill, thu đủ, chốt lãi</td><td>Không đổi</td><td>M</td><td><span class="pill">Trung bình</span></td></tr>
+        <tr><td class="id">AA-1365</td><td>Đổi và huỷ sau xác nhận: phí huỷ tự tính, đổi ngày hoặc số khách, phương án khác khi nhà cung cấp từ chối</td><td>Đổi ngày không phải huỷ rồi đặt lại</td><td>M</td><td><span class="pill">Trung bình</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">Năm câu chỉ chị Thư trả lời được, mỗi câu có mặc định để đội làm trước: giữ giá mỗi khách theo số người đi (chỉ đổi tên); không bán tour ghép đoàn trong pilot; mọi dòng cần nhà cung cấp trả lời (riêng phòng có hợp đồng còn chỗ thì coi như đã xác nhận); giá giảm áp luôn, giá tăng đại lý phải chấp nhận lại; cọc 30 %, hạn 3 ngày làm việc, quá hạn chỉ nhắc. Các câu này nằm trong nháp Jira cuối phiên.</p>
+  </section>
+
+  <section aria-labelledby="h-answers">
+    <h2 id="h-answers">Trang 15 câu hỏi: chị Thư đã chọn gì</h2>
+    <p class="muted">Chị trả lời chiều 02/12, từ 15:18 đến 16:33. <b>13/15 câu</b> có lựa chọn hoặc ý kiến; 2 câu pháp lý (khi nào luật sư xem, 5 quy tắc khởi điểm) chưa trả lời nên giữ mặc định. Chỉ 1 câu chọn đúng đề xuất kỹ thuật; phần lớn chị ghi ý kiến thay vì chọn.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Câu</th><th>Chị chọn</th><th>Ý kiến của chị</th><th>Việc tiếp</th></tr></thead>
+      <tbody>
+        <tr><td>Đại lý thí điểm đầu tiên</td><td><span class="pill info">Chưa chọn lúc này</span></td><td>—</td><td>Chưa mời đại lý; mọi thứ giữ sẵn sàng</td></tr>
+        <tr><td>Tour ưu tiên và cách nhập giá</td><td><span class="pill">Ghi ý kiến</span></td><td>Giá tour đã gồm khách sạn và ăn uống; xem lại phần này trong Booking. Giá chỉ để tham khảo, chưa phải giá chốt.</td><td>Đã kiểm với code: bảng giá cho đại lý chỉ ghi giá mỗi người, không ghi đã gồm gì → <b>AA-1369</b>; cùng AA-1360, AA-1359</td></tr>
+        <tr><td>Tài khoản quản trị: mã xác thực, tự duyệt giá</td><td><span class="pill">Ghi ý kiến</span></td><td>Settings của AA-CIS không thấy phần bảo mật hay đổi mật khẩu. Đã có Google Authenticator, cần mã QR để thêm tài khoản.</td><td><span class="pill bad">Thiếu</span> Trang "Bảo mật" tự phục vụ (đổi mật khẩu, quét QR) → <b>AA-1366</b> (S303); buổi 30 phút với chị Thư chờ anh báo tuần</td></tr>
+        <tr><td>Pháp nhân ký hợp đồng, xuất hoá đơn</td><td><span class="pill info">Chưa chốt</span></td><td>—</td><td>Giữ "pháp nhân đang xác nhận"</td></tr>
+        <tr><td>Khi nào luật sư xem</td><td><span class="pill">Chưa trả lời</span></td><td>—</td><td>Giữ mặc định</td></tr>
+        <tr><td>Năm quy tắc pháp lý khởi điểm</td><td><span class="pill">Chưa trả lời</span></td><td>—</td><td>Giữ như đang chạy</td></tr>
+        <tr><td>Hai điều khoản đặt tour đang ẩn</td><td><span class="pill">Ghi ý kiến</span></td><td>"task PR-33"</td><td>Điều khoản phí đoàn đi theo R1 (AA-1356)</td></tr>
+        <tr><td>Nội dung đại lý và Jev</td><td><span class="pill">Ghi ý kiến</span></td><td>Cần giải thích task Jira của mục này. AA không đưa thông tin đại lý cho Jev.</td><td><span class="pill ok">Đã đúng</span> Đã kiểm: danh sách đại lý gửi Jev trống; chỉ 2 tài khoản demo từng gửi, lần cuối 10/11. Giải thích trên Jira</td></tr>
+        <tr><td>Bảng giá gói phần mềm</td><td><span class="pill">Ghi ý kiến</span></td><td>Chưa áp bảng giá lúc đầu để khuyến khích dùng và có dữ liệu thật; giữ giá ngày 16/11 làm tham khảo.</td><td><span class="pill bad">Lệch</span> Hiện hệ thống <b>sẽ thu phí gói</b> mọi đại lý khi hết dùng thử (chỉ đại lý pilot được miễn) → <b>AA-1370</b> (S303): chế độ "giá chỉ tham khảo, thu 0", giữ hạn mức AI</td></tr>
+        <tr><td>Điều kiện đặt tour và giá cho đại lý</td><td><span class="pill warn">Tạm dùng, luật sư xem cùng hợp đồng</span></td><td>—</td><td>Đưa vào bộ hồ sơ cho luật sư</td></tr>
+        <tr><td>Đại lý nối CRM riêng của họ</td><td><span class="pill ok">Như hiện tại (đề xuất)</span></td><td>Tham khảo Odoo. Giá CRM tính theo số người dùng, vì một đại lý có thể có 1–3 người.</td><td><span class="pill warn">Lệch</span> CRM đã tính theo người dùng nhưng bắt tối thiểu 3 người → <b>AA-1371</b>: cho phép 1–2 người</td></tr>
+        <tr><td>Tour đang giữ (cưỡi voi)</td><td><span class="pill warn">Giao 1 nhân viên đọc từng tour</span></td><td>—</td><td>Đổi cách làm → <b>AA-1368</b>: người phụ trách + hạn cho Review Queue; cần chị cho tên người</td></tr>
+        <tr><td>Ảnh tour</td><td><span class="pill">Ghi ý kiến</span></td><td>Anh Nghiệp làm format chuẩn nhập ảnh; Trang chọn ảnh và nhập (ảnh đại diện nước, ảnh đại diện tour, ảnh nội dung).</td><td><span class="pill bad">Việc mới</span> Mẫu nhập ảnh (nước / bìa tour / ảnh nội dung) → <b>AA-1367</b></td></tr>
+        <tr><td>Ai duyệt chất lượng bài viết</td><td><span class="pill">Ghi ý kiến</span></td><td>Bản chính thức: đại lý tự đọc duyệt theo thương hiệu của họ. Bản thử: chị Thư thử và đọc duyệt.</td><td><span class="pill bad">Lệch</span> Hiện bài AI qua kiểm tra là tự lên trang TripPlanner của đại lý, không chờ đại lý duyệt → <b>AA-1372</b> (S303): đại lý bấm duyệt trước khi lên trang</td></tr>
+        <tr><td>Quản lý đại lý (tạm ngưng, ngừng, khôi phục)</td><td><span class="pill warn">Muốn xem trực tiếp trước</span></td><td>—</td><td>Một buổi demo ngắn trước khi xác nhận</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">Việc tiếp theo</h2>
+    <p class="muted">Hôm nay đã tạo 18 issue từ ý kiến của chị Thư: epic AA-1355 + AA-1356…1365 (PR-33), AA-1366…1368 và AA-1369…1372 (kiểm 4 ý kiến với code). Master plan đã xếp lại, mỗi phiên khoảng 15 điểm.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Phiên</th><th>Việc từ ý kiến chị Thư</th></tr></thead>
+      <tbody>
+        <tr><td class="id">S302 (hôm nay)</td><td>AA-1356 dọn phần đoàn cho đúng FIT (đang làm)</td></tr>
+        <tr><td class="id">S303</td><td>AA-1357 hỏi nhà cung cấp trước, AA-1360 giá trọn gói DMC, AA-1370 giá gói = 0 khi ra mắt, AA-1366 trang Bảo mật quét QR, AA-1372 đại lý duyệt nội dung</td></tr>
+        <tr><td class="id">S304</td><td>AA-1358 cổng xác nhận, AA-1359 báo giá cuối, AA-1361 hoá đơn cọc, AA-1369 bảng giá ghi rõ đã gồm gì</td></tr>
+        <tr><td class="id">S305</td><td>AA-1362 tiền nhà cung cấp, AA-1363 cổng trước chuyến đi, AA-1364 đóng hồ sơ, AA-1365 đổi/huỷ</td></tr>
+        <tr><td class="id">Sau</td><td>AA-1367 mẫu nhập ảnh, AA-1368 người phụ trách tour đang giữ, AA-1371 CRM 1–2 người dùng</td></tr>
+        <tr><td class="id">Chờ anh báo tuần</td><td>Buổi ~30 phút với chị Thư (cài TOTP, tự duyệt giá, người duyệt thứ hai), sau khi có trang Bảo mật</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="todo">
+      <li>Nháp Jira cuối phiên (anh duyệt rồi mới đăng): trả lời PR-33 kèm 5 câu có mặc định, giải thích mục Jev, hẹn buổi demo quản lý đại lý.</li>
+      <li>Giữ đóng băng nhóm "AI tự học cách viết" (TL-11) cho tới khi sửa xong giám khảo AI.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <div>Nguồn: Jira PR-33; tài liệu "AA B2B Booking Pipeline" (01/12); trang 15 câu hỏi (lưu 02/12); phân tích code Booking + CRM phiên S302.</div>
+    <div>Bản đầy đủ có dẫn chứng từng dòng code: repo gốc <span class="mono">docs/audits/2026-12-02-S302-session/pr33-b2b-pipeline-gap/README.md</span>. Bản sao yêu cầu: <span class="mono">docs/research/business-owner/</span>.</div>
+  </footer>
+</div>
