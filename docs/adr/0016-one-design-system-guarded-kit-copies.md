@@ -158,6 +158,11 @@ lockfile.
   This gives Infra's migration-copy order rule to the kit: a consumer cannot merge a core change CIS has not merged.
 - **Freshness (report only, never a gate):** a nightly CIS job plus every sync run writes
   `consumer | lock ref | CIS head | commits behind | open sync PR` to the job summary.
+  *(Update 2026-12-02, AA-1233: the table also gives the oldest unsynced core commit and its age in working days, and
+  a consumer past the sync SLA of decision 6 gets a GitHub warning "UI kit drift (<consumer>)" naming the commits and
+  files it is behind. The same warn-only job runs on every CIS pull request in `kit-consumers.yml`, outside the
+  required "Kit consumers" result; the root `tools/github/guard_runs.py` prints the nightly warnings in the
+  session-start block.)*
 - The Partner script keeps only its non-kit entries (job template, identity verifier, `lib/` BFF helpers); `_WEB_KIT`
   (`:51`), `_PORTAL_KIT` (`:59-76`) and `_brand/tokens.ts` move to the new checks.
 
@@ -184,6 +189,13 @@ lockfile.
 - Sync PRs are normal-tier PRs (ADR 0011 section 4): the orchestrating agent merges them through each repo's merge
   queue (`tools/github/mergeq.sh`; TripPlanner by `gh pr merge --squash`). Bot auto-merge is **not** granted by this
   ADR; it would change merge rights and needs the tech lead's decision after about five clean syncs.
+- **Sync SLA** *(added 2026-12-02, AA-1233; the value is UI audit S300 decision D1)*: every consumer's `main` carries
+  a CIS core release within **2 working days** (Monday to Friday, Vietnam time; public holidays are not skipped),
+  counted from the CIS `main` commit time of the oldest core change the consumer does not have. The owner is the
+  orchestrating agent that merges the sync PRs. Breaching it is a warning, never a failing check (decision 5,
+  Freshness): a red check would block unrelated CIS PRs for a merge in another repo. The number lives in one place in
+  code, `SLA_WORKING_DAYS` in CIS `.github/scripts/kit_sync_bot.py`; change it there and here together (CI has no
+  admin-editable settings store to read it from).
 - Sync PRs are frontend-only; each repo's job-busy guard (DM-11.4) must not block them. Verify the guard is
   path-scoped before relying on daily syncs. *(Update 2026-10-28: since AA-993 G5 the deploy guard blocks only on an
   open CIS wave or a deploy-blocking job kind, data standards Part C C6.3a.)*
