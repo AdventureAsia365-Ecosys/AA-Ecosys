@@ -1291,7 +1291,8 @@
     "AA-1258",
     "AA-1259",
     "AA-1260",
-    "AA-1233"
+    "AA-1233",
+    "AA-1356"
    ],
    "canceled": [],
    "created": [
@@ -5027,18 +5028,6 @@
    "session": "S303",
    "size": "",
    "next": "Pilot · epic PR-33 (luồng B2B 11 bước): lát 1–4 (AA-1357…1360) là điều kiện pilot; lát làm ở S303–S305",
-   "needs": ""
-  },
-  {
-   "id": "AA-1356",
-   "title": "[Booking + CRM] Retire group rules from FIT pricing (PR-33 R1)",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S302",
-   "size": "S",
-   "next": "Pilot · S302: kéo lên — dọn luật đoàn khỏi giá FIT (PR-33 R1)",
    "needs": ""
   },
   {
