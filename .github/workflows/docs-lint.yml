@@ -25,6 +25,7 @@ name: Docs lint
 #   - unit tests of the ops helpers tools/ops (AA-1023: ecs_rollback.sh against a scripted aws/curl, the game-day seed)
 #   - unit tests of the FinOps report tools tools/finops (AA-896, AA-1134: report draft and collector, synthetic data)
 #   - the Claude Code hooks .claude/hooks (AA-1024 G5): every hook's tests, and every hook settings.json registers exists
+#     (AA-1274: and the settings.json allow list stays short, read-only and free of one-off entries)
 #   - the lessons log (AA-1024 G22): a new or changed lesson line carries a valid Guard field
 #   - the AA Academy course files under docs/learn/ (AA-1104): shape, references, pinned source hashes (a cited
 #     section that changed turns the check red until the module owner re-pins), tiers and the allowlist
@@ -150,7 +151,8 @@ jobs:
 
       # AA-1024 G5: a broken hook regex fails open or blocks every call without anyone noticing. Offline: the hooks
       # read only the command text, temporary files and a fake /proc. Also checks that every hook command in
-      # .claude/settings.json exists, is executable and has a test.
+      # .claude/settings.json exists, is executable and has a test, and (AA-1274, test_settings_allowlist.py) that the
+      # allow list stays within its budget, holds no write, one-off or key-like entry and keeps every deny rule.
       - name: Claude hook tests
         if: ${{ !cancelled() }}
         run: |
