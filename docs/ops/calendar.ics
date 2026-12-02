@@ -164,8 +164,8 @@ UID:oc-101@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
-SUMMARY:OC-101 Infrastructure account sees its own costs after the move (Co
- st Explorer\, console widget)
+SUMMARY:(done) OC-101 Infrastructure account sees its own costs after the m
+ ove (Cost Explorer\, console widget)
 DESCRIPTION:OC-101 (deadline) · owner: agent · source: AA-1004\, S300: co
  nsole Cost and usage read Access denied right after the move\nCheck with t
  he AA-Admin session in the infrastructure account (CLI and console widget)
@@ -178,12 +178,6 @@ DESCRIPTION:OC-101 (deadline) · owner: agent · source: AA-1004\, S300: co
  ts no row for it yet (joined 01/12 17:23 ICT\; Cost Explorer fills a new m
  ember in 24-48 h) - check again 03/12.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-101 Infrastructure account sees its own costs after the move
-  (Cost Explorer\, console widget)
-TRIGGER:-P1D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-102@ops-calendar.aa-ecosys
@@ -506,7 +500,7 @@ UID:oc-065@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
-SUMMARY:opens: OC-065 Decide blocking mode for the change guard after one w
+SUMMARY:(done) OC-065 Decide blocking mode for the change guard after one w
  arn week (uncovered code commits measured)
 DESCRIPTION:OC-065 (deadline) · owner: agent · source: AA-1136 (warn mode
   since S292)
