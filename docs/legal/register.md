@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [cio, owner, engineer]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-02
 review_every_days: 90
 related: [AA-886, AA-877, AA-804, AA-839, AA-820, AA-1038, SEC-04-retention, SEC-04-dpa, SEC-04-dsar, SEC-04-packet, SEC-04-consent-query]
 ---
@@ -316,11 +316,17 @@ provider is an AA sub-processor is `[to be confirmed]` with counsel. Until then 
 
 ## (c) Decisions log
 
+The business owner's decisions on the [readiness packet](readiness-packet.md) are recorded here, one row each. A row
+marked **interim default** is a choice the tech lead adopted in place of an answer the business owner has not given
+yet; it is how the system runs today, and **the business owner can change it** at any time on the decision page.
+
 | Date | Decision | Who | Evidence |
 |---|---|---|---|
-| | | | |
-
-The business owner's decisions on the [readiness packet](readiness-packet.md) are recorded here, one row each.
+| 2026-12-02 | **Agency content and Jev (TypeSafe): not now.** No agency's content is sent to Jev, so no DPA or zero-retention agreement with TypeSafe is needed today. Jev reads AA's own catalogue content and, at most, AA's own test agencies; a real agency is put on the allowlist only after such an agreement. Proposed again when a Jev check of agency drafts is worth running in production. **Interim default; the business owner can change it.** | Tech lead (interim default) | Decision page item "Agency content and Jev", recommended option; `shared.jev_tenant_allowlist` empty on Dev (CIS admin Decisions, read 2026-12-02); [DPA Annex 3](dpa-annex-3-subprocessors.md) §1.2 Jev row; CIS `docs/calibration/owner-answers-jev-review.md` Q5, Q6 |
+| 2026-12-02 | **Agency management (suspend, offboard, restore) accepted as built**, including the exit windows of [DPA](dpa.md) 11.1: 30 days for the Content studio, Booking B2B and the Trip Planner, 90 days for the CRM, then deletion by a dry-run, approved process. Known gap kept open: the agency owner cannot download the CRM export during the exit window yet (AA-1093), so AA asks the owner to export before offboarding. Counsel still reviews the windows (DPA counsel point C7). **Interim default; the business owner can change it.** | Tech lead (interim default) | Decision page item "Agency management"; Jira PR-18 screenshots; [DPA](dpa.md) 11.1, counsel point C7 |
+| 2026-12-02 | **Elephant-riding tours stay held** under the business owner's own policy of 2026-10-08: content kept as is, off sale (48 tours since 2026-11-11) until a reviewer reads each one, no deadline. The other tours waiting in the Review Queue (25 on 2026-12-02) wait the same way. Nothing changes in the system. **Interim default; the business owner can change it.** | Tech lead (interim default) | Decision page item "Held tours"; root ADR 0020 D8 |
+| 2026-12-02 | **Writing quality sign-off by the AI reader panel.** The business owner does not need to read the sample agency blog posts or the brand-voice samples (both written for AA's fictional test brands); the AI reader panel is the sign-off step, and brand voice is tuned from the first real agency's own edits. The blog item closes only when the re-measure passes: 0 of 12 posts with an unsupported promise and at least 30 % passing on the first draft (AA-1169). **Interim default; the business owner can change it.** | Tech lead (interim default) | Decision page item "Writing quality sign-off"; AA-1169 re-measure |
+| 2026-12-02 | **The business owner's answers to the Jev review (2026-10-01) recorded** as a reviewed calibration input, with the gaps against the live floors and follow-up proposals (keyword baskets, generic questions, country by day share). Question 4 dropped (not clear); question 6 answered by the first row of this table. | Business owner (answers); tech lead (record) | CIS `docs/calibration/owner-answers-jev-review.md` |
 
 ## (d) Data-subject requests log
 
