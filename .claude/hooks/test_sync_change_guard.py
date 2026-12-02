@@ -81,6 +81,13 @@ class ClassifyTest(unittest.TestCase):
             ".tmp-session/S1-checklist.md": "ignored",
             "frontend/node_modules/x/index.js": "ignored",
             "": "ignored",
+            # AA-1136 S302: consumer copies of the CIS kit core count as nothing; the CIS canonical copy is code
+            "frontend/ui/core/Button.tsx": "other",
+            "frontend/ui/core/Button.test.tsx": "other",
+            "web/app/_kit/core/Table.tsx": "other",
+            "frontend/app/_kit/core/Table.tsx": "code",
+            "frontend/eslint.config.mjs": "code",
+            "src/frontend/ui/core/x.ts": "code",
         }
         for rel, want in cases.items():
             self.assertEqual(cg.classify(rel), want, rel)
@@ -125,6 +132,16 @@ class EvaluateTest(unittest.TestCase):
     def test_session_note_covers_the_issue(self):
         r = self.run_eval(["api/a.py", "tests/test_a.py", "docs/implementation-notes/S291-crm-perf.md"])
         self.assertEqual(r.findings, [])
+
+    def test_kit_core_copy_needs_no_note_or_test(self):
+        # an agent-run kit sync (Booking #374, Partner #444 in the S302 warn week): only consumer kit core files
+        self.assertEqual(self.run_eval(["frontend/ui/core/Button.tsx", "frontend/kit.lock.json"]).findings, [])
+        self.assertEqual(self.run_eval(["web/app/_kit/core/Table.tsx", "web/kit.lock.json"]).findings, [])
+        # a consumer file beside the copy still counts
+        self.assertEqual(self.run_eval(["frontend/ui/core/eslint-kit.mjs", "frontend/eslint.config.mjs"]).findings,
+                         ["no-test", "no-note"])
+        # the CIS canonical kit core is code like any other
+        self.assertEqual(self.run_eval(["frontend/app/_kit/core/Table.tsx"]).findings, ["no-test", "no-note"])
 
     def test_without_issue_any_note_counts(self):
         r = self.run_eval(["api/a.py", "tests/test_a.py", "docs/implementation-notes/AA-6.md"], issues=())
@@ -220,6 +237,94 @@ class CheckOnGitTest(unittest.TestCase):
                     self.assertEqual(cg.main(["check", "--repo-dir", str(self.top)]), want, mode)
 
 
+class CiTest(unittest.TestCase):
+    """`ci`: the change-guard.yml step of the child repos (S302: notes-present blocks in the four app repos)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.summary = self.dir / "summary.md"
+        env = mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def report(self, **fields) -> str:
+        p = self.dir / "guard.json"
+        p.write_text(json.dumps({"issues": ["AA-42"], "code": [], "schema": [], "tests": [], "notes": [],
+                                 "waivers": [], "findings": [], "error": "", **fields}), encoding="utf-8")
+        return str(p)
+
+    def run_ci(self, *argv: str) -> tuple[int, str]:
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = cg.main(["ci", *argv])
+        return code, out.getvalue()
+
+    def test_block_fails_on_a_missing_note(self):
+        rep = self.report(code=["api/a.py"], tests=["tests/test_a.py"], findings=["no-note"])
+        code, out = self.run_ci("--report", rep, "--guard", "notes-present", "--block")
+        self.assertEqual(code, 1)
+        self.assertTrue(out.startswith("::error title=notes-present::code changed (api/a.py)"), out)
+        self.assertIn("docs/implementation-notes/AA-42.md", out)
+        self.assertIn("### notes-present (blocks)", self.summary.read_text(encoding="utf-8"))
+
+    def test_warn_guard_never_fails(self):
+        rep = self.report(code=["api/a.py"], findings=["no-test", "no-note"])
+        code, out = self.run_ci("--report", rep, "--guard", "test-cochange")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("::warning title=test-cochange::1 code file(s) changed (api/a.py)"), out)
+        code, out = self.run_ci("--report", rep, "--guard", "notes-present")  # Infra: notes-present stays warn
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("::warning title=notes-present::"), out)
+        self.assertIn("(warn only)", self.summary.read_text(encoding="utf-8"))
+
+    def test_block_passes_without_the_finding(self):
+        rep = self.report(code=["api/a.py"], findings=["no-test"], notes=["docs/implementation-notes/AA-42.md"])
+        code, out = self.run_ci("--report", rep, "--guard", "notes-present", "--block")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("notes-present: ok (code 1, schema 0, tests 0, notes 1"), out)
+
+    def test_fail_open_when_the_check_could_not_run(self):
+        code, out = self.run_ci("--report", self.report(error="RuntimeError: git log"), "--guard", "notes-present",
+                                "--block")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("::warning title=notes-present::could not check: RuntimeError"), out)
+        for bad in ("[1, 2]", "not json"):
+            (self.dir / "bad.json").write_text(bad, encoding="utf-8")
+            code, out = self.run_ci("--report", str(self.dir / "bad.json"), "--guard", "notes-present", "--block")
+            self.assertEqual(code, 0, bad)
+            self.assertIn("could not check: no report (", out)
+        code, out = self.run_ci("--report", str(self.dir / "missing.json"), "--guard", "notes-present", "--block")
+        self.assertEqual(code, 0)
+        self.assertIn("no report (FileNotFoundError)", out)
+
+    def test_annotation_is_one_line(self):
+        rep = self.report(code=["api/100%.py", "api/b\nc.py"], findings=["no-note"])
+        code, out = self.run_ci("--report", rep, "--guard", "notes-present", "--block")
+        self.assertEqual(code, 1)
+        self.assertEqual(len(out.strip().splitlines()), 1)
+        self.assertIn("100%25.py", out)
+
+    def test_end_to_end_with_check(self):
+        top = new_repo(self.dir)
+        git(top, "checkout", "-q", "-b", "chore/aa-1217-kit-sync")
+        write(top, "frontend/ui/core/Button.tsx", "export const B = 1\n")
+        git(top, "add", "-A")
+        git(top, "commit", "-q", "-m", "chore: kit sync\n\nRefs AA-1217")
+        rep = self.dir / "check.json"
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            cg.main(["check", "--repo-dir", str(top), "--json"])
+        rep.write_text(out.getvalue(), encoding="utf-8")
+        self.assertEqual(self.run_ci("--report", str(rep), "--guard", "notes-present", "--block")[0], 0)
+        write(top, "frontend/app/page.tsx", "export const P = 1\n")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            cg.main(["check", "--repo-dir", str(top), "--json"])
+        rep.write_text(out.getvalue(), encoding="utf-8")
+        self.assertEqual(self.run_ci("--report", str(rep), "--guard", "notes-present", "--block")[0], 1)
+
+
 class MeasureTest(unittest.TestCase):
     def test_percentile(self):
         self.assertIsNone(cg.percentile([], 50))
@@ -294,12 +399,25 @@ class MeasureTest(unittest.TestCase):
             write(top, "api/c.py", "y = 2\n")
             git(top, "add", "-A")
             git(top, "commit", "-q", "-m", "chore: c\n\nRefs AA-3")  # waived by the note at that commit
+            # S302: bot commits and release-please releases are skipped, not counted as uncovered
+            write(top, "frontend/app/page.tsx", "export const P = 1\n")
+            git(top, "add", "-A")
+            git(top, "-c", "user.name=aa-ecosys-ci-bot[bot]", "commit", "-q", "-m",
+                "chore: copy cis migration 900_x (#12)")
+            write(top, "api/version.py", "VERSION = '1.2.0'\n")
+            git(top, "add", "-A")
+            git(top, "commit", "-q", "-m", "chore(main): release 1.2.0 (#13)")
+            write(top, "api/d.py")
+            git(top, "add", "-A")
+            git(top, "-c", "user.name=aa-agent[bot]", "commit", "-q", "-m",
+                "fix: d (#14)\n\nRefs AA-4")  # the orchestrator's merges are agent work: counted
             git(top, "update-ref", "refs/remotes/origin/main", "HEAD")
             out = cg.uncovered_commits(top)
-            self.assertEqual((out["code_commits"], out["uncovered"], out["rate"]), (3, 1, 0.333))
+            self.assertEqual((out["code_commits"], out["uncovered"], out["rate"]), (4, 2, 0.5))
+            self.assertEqual(out["skipped_bot_or_release"], 2)
             with contextlib.redirect_stdout(io.StringIO()) as out_text:
                 self.assertEqual(cg.main(["commits", "--repo-dir", str(top), "--json"]), 0)
-            self.assertEqual(json.loads(out_text.getvalue())["uncovered"], 1)
+            self.assertEqual(json.loads(out_text.getvalue())["uncovered"], 2)
 
 
 if __name__ == "__main__":

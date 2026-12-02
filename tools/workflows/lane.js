@@ -131,6 +131,10 @@ HARD RULES for this lane:
   docs/catalogue/features.yaml in a root PR of this lane (S291: five S290 settings turned the scheduled Catalogue run red).
 - Integration tests that sign in as cis_app: grant schema USAGE/SELECT temporarily in the test, name result columns ("AS ok") and read rows by column name.
 - Keep docs/implementation-notes/<ISSUE>.md in the repo updated (Decisions / Changed / Tradeoffs / Should know); parallel lanes on one issue use <ISSUE>-<lane>.md.
+- Change guard (AA-1136, S302: the CI check 'change guard notes-present' BLOCKS in AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web):
+  before returning, in each worktree run python3 /home/nghiep/projects/AA-Ecosys/tools/sync/change_guard.py check --repo-dir <worktree>
+  and clear each finding: update the issue's implementation note (a migration-only PR carries its note entry too), or write
+  'No note needed: <reason>' / 'No test needed: <reason>' in that note for a true chore.
 - Docs impact (AA-1132, warn only, never a gate): before returning, in each worktree run
   python3 /home/nghiep/projects/AA-Ecosys/tools/docs/doc_impact.py check --repo <AA-CIS-App|AA-Booking|AA-Partner|AA-TripPlanner-Web|AA-CIS-Infra|AA-Ecosys> --base origin/main
   (root: origin/master). Update every OPEN page of the same repo in the same PR; a root page you did not change goes to followups as

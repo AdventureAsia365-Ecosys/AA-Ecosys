@@ -2,8 +2,11 @@
 """Change guard (AA-1136 slice 1): code changed without a test change, or without an implementation-note entry.
 
 A heuristic, so it reminds and never blocks inside a session (S284 hooks advisory, section 4). Callers: the Claude Code
-Stop / SubagentStop dispatcher (`.claude/hooks/stop_dispatch.py`), later the pre-push scripts and the CI jobs
-`notes-present` / `test-cochange` of the app repos.
+Stop / SubagentStop dispatcher (`.claude/hooks/stop_dispatch.py`), the lane brief (`tools/workflows/lane.js`) and the
+CI jobs `change guard notes-present` / `change guard test-cochange` of the child repos (`.github/workflows/
+change-guard.yml`, through the `ci` command). Since S302 (tech lead, 02/12/2026) `notes-present` BLOCKS in the four app
+repos (AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web); `test-cochange` everywhere, `notes-present` in
+AA-CIS-Infra and the in-session hooks stay warn (docs/audits/2026-12-02-S302-session/aa1136-m7-warn-week.md).
 
 What it reads in one checkout (main or a lane worktree):
   - the files changed since the merge base with origin/main (origin/master in the root repo), plus the working tree
@@ -16,13 +19,21 @@ Findings:
            `No test needed: <reason>` in the issue's notes file
   no-note  a code or schema file changed (.sql .tf .tfvars .hcl) and the issue's notes file did not change (with no
            issue id: no notes file changed), and no line `No note needed: <reason>` in the notes file
+Consumer copies of the UI kit core (`frontend/ui/core/` in Booking and TripPlanner, `web/app/_kit/core/` in Partner) are
+copies of the AA-CIS-App canonical kit, never edited by hand (ADR 0016), so they count as neither code nor test; the CIS
+canonical `frontend/app/_kit/core/` is code like any other.
 
 Commands:
   check    --repo-dir DIR [--json]: the findings for one checkout. Exit 0; exit 1 on findings when AA_SYNC_HOOKS=block.
+  ci       --report FILE --guard notes-present|test-cochange [--block]: the CI step of change-guard.yml. Reads the JSON
+           of `check --json`, prints one GitHub annotation (an error when --block, else a warning) and a job-summary
+           block. Exit 1 only with --block and a finding; a missing or unreadable report passes (fail open).
   report   [--log FILE] [--since YYYY-MM-DD] [--json]: the measuring numbers of docs/implementation-notes/AA-1136.md
            from the hook log (events per hook, p50/p95 latency, errors, lane agents seen, would-remind findings).
   commits  --repo-dir DIR [--since YYYY-MM-DD] [--ref REF] [--json]: the uncovered-commit rate on the default branch
-           (code commits with no implementation-notes change and no `No note needed:` waiver).
+           (code commits with no implementation-notes change and no `No note needed:` waiver). Commits by the CI bot or
+           Dependabot (kit syncs, migration copies, test-duration refreshes) and release-please releases are skipped and
+           counted apart: nobody writes a note for them (S302 measurement, section 4).
 
 Python stdlib + git. Offline. Test: python3 .claude/hooks/test_sync_change_guard.py
 """
@@ -54,6 +65,13 @@ WAIVER = {
     "note": re.compile(r"(?im)^[\s>*_`-]*no note needed[*_`]*\s*:[*_`]*\s*(?P<reason>(?!<)\S.{2,})$"),
 }
 IGNORED = re.compile(r"(?:^|/)(?:\.tmp-session|node_modules|\.venv|venv|__pycache__|\.next|dist|build)/")
+# AA-1136 (S302): consumer copies of the CIS UI kit core, written only by tools/kit/kit-sync.sh (ADR 0016). Anchored at
+# the repo top; the CIS canonical frontend/app/_kit/core/ does not match, so a CIS kit edit still needs its note.
+KIT_COPY = re.compile(r"^(?:frontend/ui/core|web/app/_kit/core)/")
+# Commits nobody writes a note for (`commits` skips them): the CI bot's kit syncs, migration copies and release-please
+# releases, and Dependabot bumps. The orchestrator's aa-agent[bot] merges agent work and is counted.
+BOT_AUTHORS = frozenset({"aa-ecosys-ci-bot[bot]", "dependabot[bot]"})
+RELEASE_SUBJECT = re.compile(r"^chore(?:\([^)]*\))?: release\b")
 TEST = re.compile(
     r"(?:^|/)(?:tests?|__tests__|e2e)/"
     r"|(?:^|/)test_[^/]+\.(?:py|sh)$|_test\.py$|(?:^|/)conftest\.py$"
@@ -75,6 +93,8 @@ def classify(rel: str) -> str:
     rel = rel.replace("\\", "/").removeprefix("./")
     if not rel or IGNORED.search("/" + rel):
         return "ignored"
+    if KIT_COPY.match(rel):
+        return "other"
     if NOTE_FILE.match(rel):
         return "note"
     if rel.startswith("docs/") or rel.endswith(DOC_EXT):
@@ -361,18 +381,21 @@ def summarize_log(rows: list[dict]) -> dict:
 
 def uncovered_commits(top: Path | str, since: str = "", ref: str = "") -> dict:
     ref = ref or default_base(top) or "HEAD"
-    args = ["log", ref, "--no-merges", "--format=%x1e%H%x1f%B%x1f", "--name-only"]
+    args = ["log", ref, "--no-merges", "--format=%x1e%H%x1f%an%x1f%s%x1f%B%x1f", "--name-only"]
     if since:
         args.insert(2, f"--since={since}")
     out = git(top, *args)
-    code_commits, uncovered = 0, []
+    code_commits, skipped, uncovered = 0, 0, []
     for chunk in out.split("\x1e"):
         if not chunk.strip():
             continue
-        sha, body, names = (chunk.split("\x1f") + ["", ""])[:3]
+        sha, author, subject, body, names = (chunk.split("\x1f") + ["", "", "", ""])[:5]
         files = [n for n in names.split("\n") if n.strip()]
         kinds = {classify(f) for f in files}
         if not kinds & {"code", "schema"}:
+            continue
+        if author.strip() in BOT_AUTHORS or RELEASE_SUBJECT.match(subject.strip()):
+            skipped += 1
             continue
         code_commits += 1
         if "note" in kinds:
@@ -395,7 +418,66 @@ def uncovered_commits(top: Path | str, since: str = "", ref: str = "") -> dict:
         if not waived:
             uncovered.append(sha[:10])
     return {"ref": ref, "since": since, "code_commits": code_commits, "uncovered": len(uncovered),
-            "rate": round(len(uncovered) / code_commits, 3) if code_commits else None, "shas": uncovered[:50]}
+            "rate": round(len(uncovered) / code_commits, 3) if code_commits else None,
+            "skipped_bot_or_release": skipped, "shas": uncovered[:50]}
+
+
+# --- ci (the change-guard.yml step of the child repos) -------------------------------------------------------------
+
+CI_FINDING = {"notes-present": "no-note", "test-cochange": "no-test"}
+
+
+def _show(files: list[str]) -> str:
+    return ", ".join(files[:SHOWN]) + (f" (+{len(files) - SHOWN})" if len(files) > SHOWN else "")
+
+
+def ci_text(rep: dict, guard: str) -> str:
+    """The one-line finding of `guard` in a `check --json` report; "" when the guard has nothing to say."""
+    finding = CI_FINDING[guard]
+    ids = ", ".join(rep.get("issues") or []) or "no issue id in the branch name or a Refs line"
+    note = f"{NOTES_DIR}/{(rep.get('issues') or ['AA-<n>'])[0]}.md"
+    if rep.get("error"):
+        return f"could not check: {rep['error']}"
+    if finding not in (rep.get("findings") or []):
+        return ""
+    if finding == "no-note":
+        changed = (rep.get("code") or []) + (rep.get("schema") or [])
+        return (f"code changed ({_show(changed)}) and no implementation-note change ({ids}): update {note} "
+                f"(Decisions / Changed / Tradeoffs / Should know), or write 'No note needed: <reason>' there.")
+    return (f"{len(rep.get('code') or [])} code file(s) changed ({_show(rep.get('code') or [])}) and no test "
+            f"file: add or update a test, or write 'No test needed: <reason>' in {note}.")
+
+
+def ci(report_path: str, guard: str, block: bool, out=None) -> int:
+    """Annotate one guard of a CI run. Exit 1 only when `block` and the guard found something it could check."""
+    out = out or sys.stdout
+    try:
+        with open(report_path, encoding="utf-8") as fh:
+            rep = json.load(fh)
+        if not isinstance(rep, dict):
+            raise ValueError("not an object")
+    except (OSError, ValueError) as e:
+        rep = {"error": f"no report ({type(e).__name__})"}
+    text = ci_text(rep, guard)
+    fails = bool(text) and block and not rep.get("error")
+    line = text.replace("%", "%25").replace("\r", " ").replace("\n", " ")
+    if fails:
+        print(f"::error title={guard}::{line} This check blocks the merge until the note changes or the "
+              f"waiver is written.", file=out)
+    elif text:
+        print(f"::warning title={guard}::{line}", file=out)
+    else:
+        print(f"{guard}: ok (code {len(rep.get('code') or [])}, schema {len(rep.get('schema') or [])}, "
+              f"tests {len(rep.get('tests') or [])}, notes {len(rep.get('notes') or [])}, "
+              f"waivers {', '.join(rep.get('waivers') or []) or 'none'})", file=out)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        try:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(f"### {guard} ({'blocks' if block else 'warn only'})\n\n{text or 'No finding.'}\n")
+        except OSError:
+            pass
+    return 1 if fails else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -408,6 +490,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--log", default="")
     r.add_argument("--since", default="")
     r.add_argument("--json", action="store_true")
+    g = sub.add_parser("ci")
+    g.add_argument("--report", required=True)
+    g.add_argument("--guard", required=True, choices=sorted(CI_FINDING))
+    g.add_argument("--block", action="store_true")
     m = sub.add_parser("commits")
     m.add_argument("--repo-dir", default=".")
     m.add_argument("--since", default="")
@@ -419,6 +505,8 @@ def main(argv: list[str] | None = None) -> int:
         rep = check(Path(args.repo_dir).resolve())
         print(json.dumps(asdict(rep), indent=2) if args.json else (rep.message() or f"{rep.repo}: no findings"))
         return 1 if rep.findings and hookio.mode() == "block" else 0
+    if args.cmd == "ci":
+        return ci(args.report, args.guard, args.block)
     if args.cmd == "report":
         out = summarize_log(read_log(Path(args.log) if args.log else hookio.log_path(), args.since))
         if args.json:
@@ -441,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         rate = "n/a" if out["rate"] is None else f"{out['rate']:.1%}"
         print(f"{out['ref']} since {out['since'] or 'start'}: {out['uncovered']}/{out['code_commits']} code commits "
-              f"without a note ({rate})")
+              f"without a note ({rate}); {out['skipped_bot_or_release']} bot or release commit(s) skipped")
     return 0
 
 
