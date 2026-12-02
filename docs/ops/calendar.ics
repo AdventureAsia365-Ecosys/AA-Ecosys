@@ -264,35 +264,26 @@ UID:oc-025@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
-SUMMARY:OC-025 Before and after the billing transfer: re-run the daily LLM 
- probe and re-read the failure domains
+SUMMARY:(done) OC-025 Before and after the billing transfer: re-run the dai
+ ly LLM probe and re-read the failure domains
 DESCRIPTION:OC-025 (deadline) · owner: agent · source: AI gateway plan J3
- \nBefore: done 30/11 (gateway status\, failure domains\, connection probe 
- in docs/audits/2026-11-30-S299-session/oc025-before). After: still open.
+ \nBefore: done 30/11 (docs/audits/2026-11-30-S299-session/oc025-before). A
+ fter: done 01/12\, same as before (acc1 / acc2 / anthropic / openai ok\, f
+ allback account access_denied as known\; docs/audits/2026-12-01-S300-sessi
+ on/oc025-after).
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-025 Before and after the billing transfer: re-run the daily 
- LLM probe and re-read the failure domains
-TRIGGER:-P1D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-026@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
-SUMMARY:OC-026 AI gateway: set the direct OpenAI connection's monthly cap b
- ack from 25 USD to 10 USD
+SUMMARY:(done) OC-026 AI gateway: set the direct OpenAI connection's monthl
+ y cap back from 25 USD to 10 USD
 DESCRIPTION:OC-026 (deadline) · owner: agent · source: AA-1051 (raised fo
- r November in S285)\nRead the value back on AI gateway > Budgets.
+ r November in S285)\nRead the value back on AI gateway > Budgets. Done S30
+ 0: cap 10 USD (v3\, audit agent:S300-OC-026).
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-026 AI gateway: set the direct OpenAI connection's monthly c
- ap back from 25 USD to 10 USD
-TRIGGER:-P1D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-027@ops-calendar.aa-ecosys
@@ -339,7 +330,9 @@ DTEND;VALUE=DATE:20261202
 SUMMARY:opens: OC-030 Reconcile the cost ledger against the November provid
  er invoices (difference at most 5 %)
 DESCRIPTION:OC-030 (deadline) · owner: agent · source: AA-1026 D6\, AA-80
- 4
+ 4\nS300: Bedrock matches the ledger within 1 %\; the Anthropic and OpenAI 
+ invoices are not reconciled yet (no admin API key to read them). Still ope
+ n.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -347,9 +340,10 @@ UID:oc-031@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
-SUMMARY:opens: OC-031 Read the November bill of the LLM serving account
+SUMMARY:(done) OC-031 Read the November bill of the LLM serving account
 DESCRIPTION:OC-031 (deadline) · owner: agent · source: AA-998 (last Done-
- when\; the account serves Bedrock again since S278)
+ when\; the account serves Bedrock again since S278)\nDone S300: November b
+ ill of the LLM serving account 0.76 USD (Monthly bills\, root #1095).
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -357,11 +351,13 @@ UID:oc-032@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
-SUMMARY:OC-032 Re-check the November bills once 30/11 UTC is in: refresh\, 
- update the infrastructure cost report
+SUMMARY:(done) OC-032 Re-check the November bills once 30/11 UTC is in: ref
+ resh\, update the infrastructure cost report
 DESCRIPTION:OC-032 (deadline) · owner: agent · source: AA-1197\, S299 cos
  t history report (FIN-02\, data up to 29/11)\nRefresh Monthly bills\, then
-  add 29 to 30/11 to the infrastructure account cost report.
+  add 29 to 30/11 to the infrastructure account cost report. Done S300 (roo
+ t #1095\, docs/audits/2026-12-01-S300-capacity-review): November estimate 
+ 269.88 USD stored before the move.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -369,12 +365,12 @@ UID:oc-033@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
-SUMMARY:OC-033 Before the organization move is accepted: final bill refresh
-  of the infrastructure account
+SUMMARY:(done) OC-033 Before the organization move is accepted: final bill 
+ refresh of the infrastructure account
 DESCRIPTION:OC-033 (deadline) · owner: agent · source: AA-1197\, AA-1004 
  org move runbook step 1.8\nRun the refresh before the accept and record No
- vember as stored (the account loses the old Cost Explorer view after the m
- ove).
+ vember as stored. Done 01/12 10:22 (org-move runbook 1.8\, docs/audits/202
+ 6-12-01-S300-session/org-move).
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -549,10 +545,13 @@ UID:oc-073@ops-calendar.aa-ecosys
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261126
 DTEND;VALUE=DATE:20261127
-SUMMARY:opens: OC-073 Synthetic supplier bank account approved: confirm pay
+SUMMARY:(done) OC-073 Synthetic supplier bank account approved: confirm pay
  outs lock for 24 h\, then clean up
 DESCRIPTION:OC-073 (deadline) · owner: agent · source: AA-1158 (business 
- owner approval first)
+ owner approval first)\nClosed S301 without the approval (tech lead decisio
+ n 02/12): the payout block while pending is already proved (409\, S290)\; 
+ both SYNTHETIC accounts withdrawn\, payout lock none (docs/audits/2026-12-
+ 02-S301-session/llive).
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

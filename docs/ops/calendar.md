@@ -86,15 +86,15 @@ Calendar version 1, updated 2026-11-30: **66 lines** (8 recurring, 41 deadline, 
 | OC-022 | deadline | Export the infrastructure account's cost history before it leaves the reseller organization | from 2026-11-25, due 2026-11-28 | agent | `docs/audits/2026-11-25-S294-aa1004-acc2-cost-history` | session | 2026-11-25 |
 | OC-023 | deadline | Pull the November Cost Explorer figures as late as possible before the transfer | due 2026-11-30 | agent | `docs/audits/2026-11-30-S299-acc2-cost-history` | session | 2026-11-30 |
 | OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2026-11-30 | tech lead | — | session | — |
-| OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | — |
-| OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | — |
+| OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | 2026-12-01 |
+| OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | — | session | — |
 | OC-028 | deadline | After the transfer: cost allocation tags, budgets and anomaly monitors in the management account | from 2026-12-03 | agent | — | session | — |
 | OC-029 | deadline | LLM serving account: company payment card, tax code, new root password and MFA held by the company | from 2026-12-03 | tech lead | — | session | — |
 | OC-030 | deadline | Reconcile the cost ledger against the November provider invoices (difference at most 5 %) | from 2026-12-01 | agent | — | session | — |
-| OC-031 | deadline | Read the November bill of the LLM serving account | from 2026-12-01 | agent | — | session | — |
-| OC-032 | deadline | Re-check the November bills once 30/11 UTC is in: refresh, update the infrastructure cost report | due 2026-12-01 | agent | — | session | — |
-| OC-033 | deadline | Before the organization move is accepted: final bill refresh of the infrastructure account | due 2026-12-02 | agent | — | session | — |
+| OC-031 | deadline | Read the November bill of the LLM serving account | from 2026-12-01 | agent | — | session | 2026-12-01 |
+| OC-032 | deadline | Re-check the November bills once 30/11 UTC is in: refresh, update the infrastructure cost report | due 2026-12-01 | agent | — | session | 2026-12-01 |
+| OC-033 | deadline | Before the organization move is accepted: final bill refresh of the infrastructure account | due 2026-12-02 | agent | — | session | 2026-12-01 |
 | OC-040 | deadline | AWS Lift credits of the LLM serving organization expire (they never cover Claude on Bedrock) | due 2026-12-31 | tech lead | — | session | — |
 | OC-041 | deadline | Kiro for Startups credit expires | due 2026-12-31 | tech lead | — | session | — |
 | OC-042 | trigger | Anthropic API startup credit runs out or expires: Claude calls then bill on Bedrock | 0 days after: credit balance errors on the anthropic-direct connection, or the grant's expiry date once known | tech lead | — | auto | — |
@@ -111,7 +111,7 @@ Calendar version 1, updated 2026-11-30: **66 lines** (8 recurring, 41 deadline, 
 | OC-070 | deadline | First scheduled CRM end-to-end run on Dev is green, no red-run issue open | due 2026-11-28 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-071 | deadline | Booking destructive migration chain: fresh dry run, pins approved, then the ordered PRs | from 2026-11-28 | agent | `docs/sessions/2026-11-29-S298-billing-transfer-b2c-drop-sales-site.md` | session | 2026-11-29 |
 | OC-072 | deadline | Measure the savepoint statement rate after the savepoint PRs (must fall to 0 per role) | from 2026-11-27 | agent | `docs/audits/2026-11-30-S299-session/c43-w49/savepoint-counts-2026-11-30.txt` | session | 2026-11-30 |
-| OC-073 | deadline | Synthetic supplier bank account approved: confirm payouts lock for 24 h, then clean up | from 2026-11-26 | agent | — | session | — |
+| OC-073 | deadline | Synthetic supplier bank account approved: confirm payouts lock for 24 h, then clean up | from 2026-11-26 | agent | — | session | 2026-12-02 |
 | OC-074 | deadline | Switch on automatic place research effective 01/12 (Platform settings) | due 2026-12-01 | tech lead | — | session | 2026-12-01 |
 | OC-075 | deadline | First nightly automatic place research in December: new or stale places only, stops at the cap | from 2026-12-02 | agent | — | session | — |
 | OC-076 | deadline | Pilot rehearsal marker tenant: run its live erasure through the approved erasure flow | from 2026-12-14 | tech lead | — | session | — |
