@@ -485,7 +485,8 @@ without anyone else. Withdrawing a published price version needs a second person
 
 **What:** the state of every tour's price and whether it can be operated.
 
-**Where:** **Price readiness** (`/pricing/readiness`) and **Price setup** (`/pricing/workbench`).
+**Where:** **Price setup** (`/pricing/workbench`). The old **Price readiness** page is part of it now; its address
+`/pricing/readiness` opens Price setup with the same filters.
 
 **Who:** every Booking role except Content creator can read.
 
@@ -494,9 +495,11 @@ without anyone else. Withdrawing a published price version needs a second person
 1. Open **Price setup**. Read the top numbers: **Trip plans**, **Ready to sell**, **Need hotels and services**,
    **Need supplier rates**, **Provisional prices**.
 2. Each tour shows seven checks and a **next step**: Add hotels & services, Replace an inactive item, Load supplier
-   rates, Approve an exchange rate, Approve a pricing rule, Recompute prices, Make sellable, Ready to sell.
-3. Open **Price readiness** for the price status (Priced, Priced by hand, Missing rates, Missing FX rate, No pricing
-   rule, No components, Inactive component) and the **Can operate** column (Ready, Warnings, Blocked, Exception).
+   rates, Approve an exchange rate, Approve a pricing rule, Recompute prices, Make sellable, Ready to sell. The row of
+   steps above the table shows how many tours wait at each step; click a step to list only those tours.
+3. The **Status** filter gives the price status (Priced, Priced by hand, Missing rates, Missing FX rate, No pricing
+   rule, No components, Inactive component); the **Can operate** column and filter say whether agencies can buy the
+   tour (Ready, Warnings, Blocked, Exception).
 4. **Download CSV** exports the list.
 
 **Today on Dev (2026-11-23):** 892 tours, 2 priced, 0 "Ready" on Can operate. No tour is sellable to agencies end to
@@ -606,10 +609,11 @@ status is "Missing FX rate". USD needs no FX rate.
 1. The drawer suggests items from the CIS itinerary, matched against existing Booking hotels and services. A hotel is
    suggested for a night when it scores enough: named in the day's text, at the night's CIS place, the place in its
    name or address, in the tour's country. Only hotels with a room type are suggested. A night with no suggestion
-   shows **No match**: add a hotel at that night's CIS place (C3), or mark the night as needing no hotel (step 3).
-2. Click **Accept**, **Reject** or **Other match** on each suggestion, then **Save {n} hotel and service item(s)**.
+   shows **No match**: **Choose existing** or **Create hotel** right there (a hotel at that night's place, C3 has the
+   full form), or mark the night as needing no hotel (step 3).
+2. Click **Accept**, **Reject** or **Other match** on each suggestion, then **Save {n} changes**.
 3. A night that needs no hotel (a night train, a cruise without a cabin room type): in the section **Can agencies
-   buy it?**, tick **Night N: no hotel needed**, fill **Why do these nights need no hotel?** (at least 20
+   buy it?**, click **Mark nights that need no hotel**, tick **Night N**, fill **Why do these nights need no hotel?** (at least 20
    characters), and click **Save nights**. This has its own Save button; it is not saved with the items. The mark
    lifts rule N1 for that night and is audited.
 
@@ -754,7 +758,7 @@ one tour beats a whole-catalogue card, which beats the tier. A price below the f
 **What:** a tour can be sold to agencies only if it can be run. Rules: N1 a night without a hotel, N2 a missing rate,
 N3 a supplier not active (blocks); N4 a destination change without a transfer, N5 a guide on some days only (warnings).
 
-**Where:** **Price readiness**, column **Can operate**.
+**Where:** **Price setup**, column **Can operate**.
 
 **Who:** Admin only, for the exception.
 
@@ -790,7 +794,7 @@ asked for this change. Approving it yourself is recorded as a business-owner sel
 | Content studio › Marketplace (both views) | "From $X per person" with "Suggested retail (RRP) for 2 travellers, not your agency's price"; **Price on request** when there is none | At once |
 | CRM › AA prices | The agency's twin-share price per tour, season and group size, single supplement, child and infant prices, its discount, suggested retail; **On request** for the group bands; Booking conditions with AA | Within about 1 minute |
 | CRM proposal builder, AA item | A live AA quote. A sell price below AA's public price gives a warning only | Live per quote |
-| Booking | Price readiness, Price setup, View tariff | At once |
+| Booking | Price setup, View tariff | At once |
 | CIS admin | Reference prices (never a selling price), Data coverage | At once |
 
 **Gotcha:** the public "from" price shows even when the tour is not sellable. Agencies still cannot quote it.
@@ -862,7 +866,7 @@ Fix the cause, then reload the page after a minute. The tech lead doing the same
    place: add another `SYNTHETIC` hotel there (D2), or, if the night truly needs no hotel, tick **Night N: no hotel
    needed**, fill **Why do these nights need no hotel?** (for example "Synthetic test tour, overnight transfer
    night") and click **Save nights**.
-3. Click **Save {n} hotel and service item(s)**.
+3. Click **Save {n} changes**.
 
 ### D6. Price
 
@@ -881,7 +885,7 @@ The tour is not sellable yet, but the public price already shows (C16).
 ### D8. Optional: sell to the test agency
 
 1. Price setup → select the tour → **Make sellable**.
-2. **Price readiness** → **Can operate** should read **Ready** or **Warnings** (N4 a hotel move with no transfer, N5 a
+2. **Price setup** → **Can operate** should read **Ready** or **Warnings** (N4 a hotel move with no transfer, N5 a
    guide on some days only; agencies can still buy). If it reads **Blocked**, open the tour's **Hotels & services**
    and read the findings in the section **Can agencies buy it?**: a night with no hotel (N1, fix D5), a missing rate
    (N2) or an inactive supplier or item (N3).
@@ -897,7 +901,7 @@ The tour is not sellable yet, but the public price already shows (C16).
 | 1 | Price setup → **Make not sellable** | Business owner | Tour not sellable; gone from the agency's AA prices within a minute |
 | 2 | Supplier → contract row menu → **Expire** | Business owner | Contract expired |
 | 3 | Price setup → **Recompute prices** | Business owner | Status back to Missing rates or No components; Marketplace shows no price; TripPlanner clears within about 30 minutes |
-| 4 | **Hotels & services** → **Remove** the synthetic items → **Save {n} hotel and service item(s)**; then, in **Can agencies buy it?**, untick any **Night N: no hotel needed** → **Save nights** | Business owner | No synthetic item and no test mark left on the tour |
+| 4 | **Hotels & services** → **Remove** the synthetic items → **Save {n} changes**; then, in **Can agencies buy it?**, **Show nights** / **Mark nights that need no hotel**, untick any **Night N** → **Save nights** | Business owner | No synthetic item and no test mark left on the tour |
 | 5 | Deactivate `SYNTHETIC hotel`, then the supplier | Business owner | Inactive. A supplier with a contract in force cannot be deactivated: do step 2 first |
 | 6 | Revoke any **Allow sale…** exception | Admin | It also ends by itself after its days |
 | 7 | Cancel any test agency case or hold | Business owner | Its supplier bookings are cancelled too |
@@ -964,8 +968,8 @@ All on CIS **Platform › Staff & access** → the business owner's row:
 | "Your agency is not linked to AA's agency prices…" | Booking partner not created yet | Wait about 5 minutes |
 | Tour shows **Price on request** in the Marketplace | No approved price | Expected for most Dev tours |
 | Make sellable skipped: "no approved price yet…" | No published rate or approved version | C4 or C8, then recompute |
-| **Hotels & services** shows **No match** for a night | No hotel with a room type at that night's CIS place | Add a hotel with that **City / place** and a room type (C3), or mark the night as needing no hotel |
-| Agency quote refused, "night N has no hotel" | Can operate rule N1 | Hotel on every night, **Night N: no hotel needed** → **Save nights**, or **Allow sale…** |
+| **Hotels & services** shows **No match** for a night | No hotel with a room type at that night's CIS place | **Choose existing** or **Create hotel** in the drawer (or a hotel with that **City / place** and a room type, C3), or mark the night as needing no hotel |
+| Agency quote refused, "night N has no hotel" | Can operate rule N1 | Hotel on every night, **Mark nights that need no hotel** → **Night N** → **Save nights**, or **Allow sale…** |
 | The business owner cannot approve their own FX, rule, tier discount or policy change | By design | The tech lead approves |
 | No **Approve** for the business owner's own calendar default | The screen hides it | The tech lead approves |
 | TripPlanner still shows the old price | Page cache | Wait up to 30 minutes |
