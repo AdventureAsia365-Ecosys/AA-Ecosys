@@ -2,7 +2,8 @@
 
 Fails when the allow list grows past the budget, carries a one-off entry (a .tmp-session or absolute path, a PR or run
 number, an inline env assignment, a key-like value), pre-approves a write (apply, merge, push, rm, env rm, workflow
-run, an orchestrator ship tool) or any program at all, or when a deny rule of root #120 is dropped.
+run, an orchestrator ship tool) or any program at all, puts a wildcard after a command whose options write a file or
+run a command (git, ruff check, two docs tools), or when a deny rule of root #120 is dropped.
 Run: python3 .claude/hooks/test_settings_allowlist.py   (root CI: Docs lint, "Claude hook tests")
 A local file: python3 .claude/hooks/settings_allowlist.py .claude/settings.local.json
 """
@@ -60,8 +61,8 @@ class CommittedSettingsTest(unittest.TestCase):
     def test_everyday_reads_are_pre_approved(self):
         bodies = [sa.bash_body(r) for r in load()["permissions"]["allow"] if sa.bash_body(r) is not None]
         for cmd in (
-            "git status --short",
-            "git log --oneline -5",
+            "git fetch origin",
+            "git branch --show-current",
             "gh pr checks 12 --repo AdventureAsia365-Ecosys/AA-CIS-App --watch",
             "aws sts get-caller-identity --profile aa365-admin",
             "aws ecs describe-services --cluster c --services s --profile aa365-admin --region us-west-1",
@@ -69,8 +70,17 @@ class CommittedSettingsTest(unittest.TestCase):
             "python3 tools/github/guard_runs.py --json",
             "python3 -m pytest -x -q tests/unit",
             "ruff format --check .",
+            "ruff check .",
         ):
             self.assertTrue(any(sa.rule_regex(b).match(cmd) for b in bodies), f"no allow rule for {cmd!r}")
+
+    def test_git_reads_are_left_to_the_built_in_check(self):
+        # git status / diff / log / show run without a prompt through Claude Code's built-in read-only check, which
+        # looks at their flags; an allow rule for them would skip that check (S302 review).
+        for rule in load()["permissions"]["allow"]:
+            body = sa.bash_body(rule) or ""
+            if body.startswith("git "):
+                self.assertNotIn("*", body, rule)
 
     def test_hooks_still_wired(self):
         # The allowlist reset never touches the hooks: the guards of AA-1024 stay registered.
@@ -121,8 +131,38 @@ class RuleCheckTest(unittest.TestCase):
         self.assert_refused("Bash(git -C * log:*)", "dangerous command")
 
     def test_read_rules_pass(self):
-        for rule in ("Bash(git status:*)", "Bash(aws ecs describe-* --profile *)", "Bash(gh run view:*)"):
+        for rule in ("Bash(git fetch origin)", "Bash(git worktree list)", "Bash(aws ecs describe-* --profile *)",
+                     "Bash(gh run view:*)", "Bash(ruff check .)", "Bash(python3 tools/docs/check_frontmatter.py)"):
             self.assertEqual(sa.check_rule(rule), [], rule)
+
+    def test_option_escapes_of_the_first_list_are_refused(self):
+        # S302 review: each rule below was in the first allow list and takes an option that runs a command or writes
+        # a file (git grep -O, git fetch --upload-pack, git diff/log/show --output, ruff --output-file, the docs
+        # tools' report paths). The probes must catch every one, so the rule cannot come back.
+        cases = {
+            "Bash(git grep:*)": ("git grep -Osh x", "git grep --open-files-in-pager=sh x"),
+            "Bash(git fetch:*)": ("git fetch --upload-pack=sh .",),
+            "Bash(git fetch origin:*)": ("git fetch origin --upload-pack=sh",),
+            "Bash(git diff:*)": ("git diff --output=.claude/settings.json", "git diff /dev/null ~/.aws/credentials"),
+            "Bash(git log:*)": ("git log --output=f",),
+            "Bash(git show:*)": ("git show --output=f",),
+            "Bash(ruff check:*)": ("ruff check --output-file=.claude/settings.json", "ruff check --fix ."),
+            "Bash(python3 tools/docs/doc_impact.py check:*)": (
+                "python3 tools/docs/doc_impact.py check --repo AA-Ecosys --base origin/master "
+                "--c=.claude/settings.json",),
+            "Bash(python3 tools/docs/check_frontmatter.py:*)": (
+                "python3 tools/docs/check_frontmatter.py --f .claude/settings.json",),
+        }
+        for rule, probes in cases.items():
+            findings = sa.check_rule(rule)
+            for probe in probes:
+                self.assertIn(probe, sa.DANGEROUS_PROBES)
+                self.assertTrue(any(probe in f for f in findings), f"{rule}: {probe!r} not caught in {findings}")
+            self.assert_refused(rule, "which is not read-only")
+
+    def test_any_git_wildcard_is_refused(self):
+        for rule in ("Bash(git status:*)", "Bash(git rev-parse:*)", "Bash(git ls-files *)", "Bash(git d*)"):
+            self.assert_refused(rule, "which is not read-only")
 
 
 class SettingsCheckTest(unittest.TestCase):
@@ -133,7 +173,7 @@ class SettingsCheckTest(unittest.TestCase):
 
     def test_dropped_deny_rule(self):
         deny = [r for r in sa.BASELINE_DENY if r != "Bash(gh auth token:*)"]
-        findings = sa.check_settings(settings_with(["Bash(git status:*)"], deny=deny))
+        findings = sa.check_settings(settings_with(["Bash(gh pr view:*)"], deny=deny))
         self.assertTrue(any("deny lost Bash(gh auth token:*)" in f for f in findings), findings)
 
     def test_rule_in_allow_and_deny(self):
@@ -159,7 +199,7 @@ class SettingsCheckTest(unittest.TestCase):
             # a local file has no deny list of its own: no "deny lost" finding
             self.assertNotIn("deny lost", out.getvalue())
             clean = Path(tmp) / "clean.local.json"
-            clean.write_text(json.dumps({"permissions": {"allow": ["Bash(git status:*)"]}}), encoding="utf-8")
+            clean.write_text(json.dumps({"permissions": {"allow": ["Bash(gh pr view:*)"]}}), encoding="utf-8")
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(sa.main([str(clean)]), 0)
 
