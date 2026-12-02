@@ -26,6 +26,7 @@
    "page:/login",
    "page:/notifications",
    "page:/pricing/agency-tiers",
+   "page:/pricing/agency-tiers/commercial",
    "page:/pricing/agency-tiers/tariff",
    "page:/pricing/calculator",
    "page:/pricing/holiday-events",
@@ -46,7 +47,6 @@
    "page:/suppliers/[id]",
    "page:/suppliers/[id]/edit",
    "page:/suppliers/new",
-   "page:/suppliers/rate-sheets/[id]",
    "page:/trip-checks",
    "route:addons",
    "route:agency_billing",
@@ -157,11 +157,14 @@
    "route:admin_alerts_catalogue",
    "route:admin_api_docs",
    "route:admin_atoms",
+   "route:admin_aws_bill_invoices",
+   "route:admin_aws_bills",
    "route:admin_budgets",
    "route:admin_claim_labels",
    "route:admin_claim_shadow",
    "route:admin_content_quality",
    "route:admin_content_workspace",
+   "route:admin_cost_statement",
    "route:admin_crm_console",
    "route:admin_dashboard",
    "route:admin_data_coverage",
@@ -224,6 +227,7 @@
    "route:admin_writing_memory",
    "route:auth",
    "route:catalog_http",
+   "route:content_tour_preview",
    "route:learn",
    "route:tenant_account",
    "route:tenant_addons",
@@ -297,9 +301,11 @@
    "page:/pipeline/[tripId]",
    "page:/pipeline/[tripId]/proposal/[proposalId]",
    "page:/pipeline/[tripId]/proposal/[proposalId]/text",
+   "page:/plan-ended",
    "page:/portal",
    "page:/portal-access/none",
    "page:/portal-access/select",
+   "page:/portal/aa-prices",
    "page:/portal/account",
    "page:/portal/account/activity",
    "page:/portal/account/add-ons",
@@ -399,6 +405,7 @@
    "route:search",
    "route:staff",
    "route:staff_ops",
+   "route:studio_aa_prices",
    "route:studio_tripplanner",
    "route:support_access",
    "route:tags",
@@ -421,6 +428,7 @@
    "page:/destinations/[country]",
    "page:/plan",
    "page:/plan/shared",
+   "page:/preview/tours/[token]",
    "page:/privacy",
    "page:/terms",
    "page:/tours/[slug]",
@@ -889,6 +897,14 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.manual_tour.cover_required": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.manual_tour.max_day_photos": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.manual_tour.max_days": {
    "app": "cis",
    "area": "content"
@@ -901,6 +917,18 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.manual_tour.photo_search_limit": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.manual_tour.place_search_limit": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.manual_tour.preview_ttl_minutes": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.manual_tour.quick_exclusions": {
    "app": "cis",
    "area": "content"
@@ -910,6 +938,10 @@
    "area": "content"
   },
   "cis.content.manual_tour.tour_types": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.manual_tour.typed_places": {
    "app": "cis",
    "area": "content"
   },
@@ -1293,6 +1325,14 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.ops.status_actions_cache_every_minutes": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.status_actions_cache_limit_gb": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.status_burn_fast_factor": {
    "app": "cis",
    "area": "ops"
@@ -1382,6 +1422,18 @@
    "area": "ops"
   },
   "cis.ops.status_p95_warn_ms": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.status_push_clear_minutes": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.status_push_enabled": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.status_push_floor": {
    "app": "cis",
    "area": "ops"
   },
@@ -2073,6 +2125,18 @@
    "app": "cis",
    "area": "retention"
   },
+  "cis.retention.ops_event_days": {
+   "app": "cis",
+   "area": "retention"
+  },
+  "cis.retention.ops_external_check_days": {
+   "app": "cis",
+   "area": "retention"
+  },
+  "cis.retention.ops_sample_days": {
+   "app": "cis",
+   "area": "retention"
+  },
   "cis.retention.tenant_api_usage_days": {
    "app": "cis",
    "area": "retention"
@@ -2205,6 +2269,34 @@
    "app": "cis",
    "area": "platform"
   },
+  "cis.spend.aws_app_monthly_budgets_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.aws_bill_accounts": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.aws_bill_close_day": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.aws_bill_refresh_enabled": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.aws_bill_weak_answer_drop_share": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.aws_credits_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.aws_monthly_budgets_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
   "cis.spend.ce_daily_refresh_enabled": {
    "app": "cis",
    "area": "spend"
@@ -2226,6 +2318,10 @@
    "area": "spend"
   },
   "cis.spend.environment": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.fixed_plan_costs_usd": {
    "app": "cis",
    "area": "spend"
   },
@@ -2282,6 +2378,14 @@
    "area": "spend"
   },
   "cis.spend.segment_research_max_usd_per_run": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.statement_cover_tolerance_share": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.statement_cover_tolerance_usd": {
    "app": "cis",
    "area": "spend"
   },
@@ -2373,6 +2477,14 @@
    "app": "cis",
    "area": "t7"
   },
+  "cis.t9.background_descriptor_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.t9.background_visit_mode": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.t9.blog_chars_max": {
    "app": "cis",
    "area": "content"
@@ -2401,7 +2513,23 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.t9.pipeline_words_check": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.t9.place_geography_mode": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.t9.repeat_drop_near_exact": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.t9.trip_framing_mode": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.t9.wildlife_sighting_mode": {
    "app": "cis",
    "area": "content"
   },
@@ -2437,9 +2565,37 @@
    "app": "cis",
    "area": "tripplanner"
   },
+  "cis.writing_memory.judge_min_kappa": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.writing_memory.judge_min_kappa_pairs": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.writing_memory.judge_min_kappa_per_label": {
+   "app": "cis",
+   "area": "quality"
+  },
   "cis.writing_memory.month_cap_usd": {
    "app": "cis",
    "area": "spend"
+  },
+  "cis.writing_memory.pref_max_drafts_per_run": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.writing_memory.pref_min_pieces": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.writing_memory.pref_min_signals": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.writing_memory.pref_summary_enabled": {
+   "app": "cis",
+   "area": "quality"
   },
   "crm.agency_defaults.auto_archive_months": {
    "app": "crm",
@@ -2629,6 +2785,14 @@
    "app": "crm",
    "area": "payments"
   },
+  "crm.plan.lapse_grace_days": {
+   "app": "crm",
+   "area": "plan"
+  },
+  "crm.plan.renew_message": {
+   "app": "crm",
+   "area": "plan"
+  },
   "crm.platform.admin_mfa_required": {
    "app": "crm",
    "area": "platform"
@@ -2729,6 +2893,14 @@
    "app": "tripplanner",
    "area": "leads"
   },
+  "tripplanner.planner.days_max": {
+   "app": "tripplanner",
+   "area": "planner"
+  },
+  "tripplanner.planner.days_min": {
+   "app": "tripplanner",
+   "area": "planner"
+  },
   "tripplanner.prices.agency_stale_hours": {
    "app": "tripplanner",
    "area": "prices"
@@ -2760,6 +2932,14 @@
   "tripplanner.rate.signed_in_factor": {
    "app": "tripplanner",
    "area": "rate"
+  },
+  "tripplanner.search.min_similarity": {
+   "app": "tripplanner",
+   "area": "search"
+  },
+  "tripplanner.search.min_similarity_vi": {
+   "app": "tripplanner",
+   "area": "search"
   },
   "tripplanner.spend.connection_share_enforce": {
    "app": "tripplanner",
