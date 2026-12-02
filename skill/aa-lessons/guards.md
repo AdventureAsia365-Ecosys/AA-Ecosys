@@ -45,6 +45,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **`ECSX_SCRIPT_TIMEOUT` là tham số sau đường dẫn script, không phải biến môi trường** (S278 AA-1048: 2 lượt R1 trả phí bị cắt ở 3300 s) → `tools/ecs/ecsx.sh` (từ chối khi chỉ có biến môi trường)
 - **`UnblendedCost` của Cost Explorer đã trừ credit/refund vào từng service — tài khoản trả bằng credit (acc3 từ 29/10) hiện ~$0 hoặc âm cho ngày dùng thật** (S260) → `apps/AA-CIS-App/shared/aws_client/cost_explorer.py`, `apps/AA-CIS-App/tests/unit/test_aa1002_s10_budget_reconcile.py`
 - **`gh run watch` có thể treo trên run đã xong (21 phút, S252 window11) và `mergeq.sh` đợi mãi khi PR thành DIRTY** (S252) → `tools/github/ship_merge.py`
+- **Không log group CloudWatch nào được "Never expire": mọi `aws_cloudwatch_log_group` có `retention_in_days` (30 app / 365 audit), mọi Lambda có log group `/aws/lambda/<tên>` tường minh — Lambda tự tạo group không hạn lưu** (S263 `/aws/apigateway/welcome`, AA-872 nhóm execution log ~157 MB không hạn; S301 yêu cầu tech lead) → `infra/AA-CIS-Infra/tools/terraform/log_retention_guard.py` (Terraform Plan (dev); `--live` đọc tài khoản khi audit C8)
 - **WAF CommonRuleSet: link tương đối `../` trong nội dung (HTML href/src hoặc markdown) khớp `GenericLFI_BODY`, không phải XSS** (S235, S239) → `infra/AA-CIS-Infra/modules/waf/main.tf`
 - **Script ECS exec tải về `/tmp` phải tự thêm `/app` vào `sys.path`** (S252) → `tools/ecs/ecsx_runner.py`
 - **Task chạy trong process API chết khi deploy và không hiện trên trang Jobs** (n/a) → `apps/AA-CIS-App/tests/unit/test_aa650_job_runner.py`
