@@ -162,8 +162,8 @@ END:VEVENT
 BEGIN:VEVENT
 UID:oc-101@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
-DTSTART;VALUE=DATE:20261202
-DTEND;VALUE=DATE:20261203
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
 SUMMARY:OC-101 Infrastructure account sees its own costs after the move (Co
  st Explorer\, console widget)
 DESCRIPTION:OC-101 (deadline) · owner: agent · source: AA-1004\, S300: co
@@ -172,7 +172,11 @@ DESCRIPTION:OC-101 (deadline) · owner: agent · source: AA-1004\, S300: co
  . If still denied after about 24 h: in the management account\, Cost Manag
  ement preferences\, Linked account access\, allow linked accounts to view 
  Cost Explorer (and refunds and credits)\; the agent sets it through a cons
- ole federation session (no API exists)\, then checks again.
+ ole federation session (no API exists)\, then checks again. S302 (02/12): 
+ Linked account access was already on\; refunds and credits switched on\; t
+ he infrastructure account still reads 0 USD and the management account lis
+ ts no row for it yet (joined 01/12 17:23 ICT\; Cost Explorer fills a new m
+ ember in 24-48 h) - check again 03/12.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -245,12 +249,14 @@ END:VEVENT
 BEGIN:VEVENT
 UID:oc-024@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
-DTSTART;VALUE=DATE:20261130
-DTEND;VALUE=DATE:20261201
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
 SUMMARY:OC-024 LLM serving account: root e-mail moved to the company mailbo
  x\, company contact details
 DESCRIPTION:OC-024 (deadline) · owner: tech lead · source: S282 account o
- wnership switch
+ wnership switch\; AA-1291 (acc1 exit\, go/no-go 11/12)\nRe-dated S302 (tec
+ h lead 02/12): decided together with the acc1 exit\, which may make this s
+ tep moot.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -570,7 +576,7 @@ UID:oc-075@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
-SUMMARY:opens: OC-075 First nightly automatic place research in December: n
+SUMMARY:(done) OC-075 First nightly automatic place research in December: n
  ew or stale places only\, stops at the cap
 DESCRIPTION:OC-075 (deadline) · owner: agent · source: AA-1122
 TRANSP:TRANSPARENT

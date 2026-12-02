@@ -119,6 +119,13 @@
    "title": "Checklist chủ doanh nghiệp",
    "purpose": "Việc làm/duyệt của chủ DN trên CIS, Booking, CRM; ô đánh dấu A0–A5 lưu trong db (collection checklist); cần share cho chủ DN",
    "source": "private archive archive/advisory/2026-11-27-S295/bo-checklist.md"
+  },
+  {
+   "id": "VCCLTKuEbz1Ww3YVTUTaWF",
+   "url": "https://claude.ai/artifact/VCCLTKuEbz1Ww3YVTUTaWF",
+   "title": "PR-33 B2B Pipeline",
+   "purpose": "Đối chiếu yêu cầu PR-33 (3 luật, 11 bước) với Booking/CRM hôm nay, 10 lát việc AA-1356…1365, 15 câu chị Thư và issue AA-1366…1372 (S302)",
+   "source": "docs/audits/2026-12-02-S302-session/pr33-b2b-pipeline-gap/report.html"
   }
  ],
  "superseded": [

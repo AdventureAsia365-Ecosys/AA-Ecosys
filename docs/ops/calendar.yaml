@@ -191,10 +191,10 @@ items:
     title: "Infrastructure account sees its own costs after the move (Cost Explorer, console widget)"
     owner: agent
     source: "AA-1004, S300: console Cost and usage read Access denied right after the move"
-    date: 2026-12-02
+    date: 2026-12-03
     warn_days: 1
     reminder: session
-    note: "Check with the AA-Admin session in the infrastructure account (CLI and console widget). If still denied after about 24 h: in the management account, Cost Management preferences, Linked account access, allow linked accounts to view Cost Explorer (and refunds and credits); the agent sets it through a console federation session (no API exists), then checks again."
+    note: "Check with the AA-Admin session in the infrastructure account (CLI and console widget). If still denied after about 24 h: in the management account, Cost Management preferences, Linked account access, allow linked accounts to view Cost Explorer (and refunds and credits); the agent sets it through a console federation session (no API exists), then checks again. S302 (02/12): Linked account access was already on; refunds and credits switched on; the infrastructure account still reads 0 USD and the management account lists no row for it yet (joined 01/12 17:23 ICT; Cost Explorer fills a new member in 24-48 h) - check again 03/12."
 
   - id: OC-102
     kind: deadline
@@ -255,11 +255,12 @@ items:
     kind: deadline
     title: "LLM serving account: root e-mail moved to the company mailbox, company contact details"
     owner: tech lead
-    source: "S282 account ownership switch"
+    source: "S282 account ownership switch; AA-1291 (acc1 exit, go/no-go 11/12)"
     window_from: 2026-11-25
-    date: 2026-11-30
+    date: 2026-12-11
     warn_days: 3
     reminder: session
+    note: "Re-dated S302 (tech lead 02/12): decided together with the acc1 exit, which may make this step moot."
 
   - id: OC-025
     kind: deadline
@@ -540,6 +541,8 @@ items:
     source: "AA-1122"
     window_from: 2026-12-02
     reminder: session
+    done: 2026-12-02
+    evidence: docs/audits/2026-12-02-S302-session/aa1122-auto-research-proof.txt
 
   - id: OC-076
     kind: deadline

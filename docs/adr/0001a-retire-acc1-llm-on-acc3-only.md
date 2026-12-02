@@ -209,3 +209,13 @@ Note S278 by one role; everything else in Notes S278, S279 and S285 stands.
 - **Reversal.** Remove `cost_explorer_reader.tf` from `accounts/acc1-bedrock` and the acc1 statement of the acc2
   grant; the CIS bill job then shows acc1 as not configured. If acc3 serves again (Note S278 reversal) while acc1
   still pays acc3's organization, keep this role and its root: those bills are still needed.
+
+## Note — 02/12/2026 (S302): acc1 stays standalone and keeps serving Bedrock (the early-December review)
+
+The tech lead reviewed the acc1 exit (AA-1291) on 02/12/2026 and kept acc1 as it is: a standalone account outside the
+company organization, paid by card, serving Bedrock chat models to the infrastructure account through the
+cross-account invoker role. Reason: the reseller that pays the company organization through Billing Transfer cannot
+sell the Bedrock models the gateway needs (the same block that stops LLMs on the infrastructure account), so moving
+acc1 under that payer would cut the Bedrock path. The rule "only the Bedrock invoker role and the break-glass role on
+acc1" is unchanged. A separate company AI account is looked at again only when production is built. Options study:
+`docs/audits/2026-12-02-S302-session/aa1291-acc1-exit-decision.md`.

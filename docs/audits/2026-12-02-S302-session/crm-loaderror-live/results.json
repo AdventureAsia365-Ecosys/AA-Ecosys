@@ -1,0 +1,372 @@
+{
+  "started": "2026-12-02T09:46:14.987Z",
+  "normal": [
+    {
+      "key": "home",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/home",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 979,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "pipeline",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/pipeline",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 7387,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "calendar",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/calendar",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 3294,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "settings-import",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/import",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 1752,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "settings-mailbox",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/mailbox",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 1656,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "settings-team",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/team",
+      "loadErrors": [],
+      "allClear": [
+        "Nothing to reassign"
+      ],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 1244,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "settings-data",
+      "console": [],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/data",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 4844,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    },
+    {
+      "key": "automations",
+      "console": [],
+      "bff": [
+        "GET /bff/bell",
+        "GET /bff/workflows/coverage"
+      ],
+      "bad": [],
+      "url": "/automations",
+      "loadErrors": [],
+      "allClear": [
+        "Every trip has its automations"
+      ],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 2111,
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "key": "home",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/home",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 979,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "pipeline",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/pipeline",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 7387,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "calendar",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/calendar",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 3294,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "settings-import",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/import",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 1752,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "settings-mailbox",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/mailbox",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 1656,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "settings-team",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/team",
+      "loadErrors": [],
+      "allClear": [
+        "Nothing to reassign"
+      ],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 1244,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "settings-data",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell"
+      ],
+      "bad": [],
+      "url": "/settings/data",
+      "loadErrors": [],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 4844,
+      "aborted": [
+        "GET /bff/bell"
+      ]
+    },
+    {
+      "key": "automations",
+      "console": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "bff": [
+        "GET /bff/bell",
+        "GET /bff/workflows/coverage",
+        "GET /bff/workflows/coverage"
+      ],
+      "bad": [],
+      "url": "/automations",
+      "loadErrors": [
+        {
+          "testid": "workflow-coverage-error",
+          "role": "alert",
+          "text": "Could not load the trips missing an automation. Check your connection and try again. Retry",
+          "retry": true
+        }
+      ],
+      "allClear": [],
+      "overflowDoc": false,
+      "overflowMain": false,
+      "mainHeight": 2120,
+      "aborted": [
+        "GET /bff/bell",
+        "GET /bff/workflows/coverage"
+      ],
+      "desktop": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "mobile": {
+        "overflowDoc": false,
+        "overflowMain": false
+      },
+      "afterRetry": {
+        "loadErrors": 0,
+        "allClear": [
+          "Every trip has its automations"
+        ],
+        "shot": {
+          "overflowDoc": false,
+          "overflowMain": false
+        }
+      }
+    }
+  ],
+  "requestsToPortal": 829
+}
