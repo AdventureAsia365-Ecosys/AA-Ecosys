@@ -560,6 +560,10 @@
    "app": "booking",
    "area": "pricing_policy"
   },
+  "booking.policy.b2b_fixed_departures_offered": {
+   "app": "booking",
+   "area": "pricing_policy"
+  },
   "booking.policy.b2b_hold_extend_hours": {
    "app": "booking",
    "area": "pricing_policy"
@@ -612,23 +616,7 @@
    "app": "booking",
    "area": "pricing_policy"
   },
-  "booking.policy.foc_one_per_pax": {
-   "app": "booking",
-   "area": "pricing_policy"
-  },
   "booking.policy.gala_dinner_days": {
-   "app": "booking",
-   "area": "pricing_policy"
-  },
-  "booking.policy.group_deposit_days": {
-   "app": "booking",
-   "area": "pricing_policy"
-  },
-  "booking.policy.group_deposit_pct": {
-   "app": "booking",
-   "area": "pricing_policy"
-  },
-  "booking.policy.group_on_request_min_pax": {
    "app": "booking",
    "area": "pricing_policy"
   },
