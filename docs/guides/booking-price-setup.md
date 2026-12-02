@@ -83,9 +83,12 @@ workbook or in the tour's Commercial drawer) is a separate step.
    the next time you open the tour.
 5. **No match** means no hotel or service was suggested for that need. Stay in the drawer: **Choose existing** searches
    the active room types (a night) or services by name or code; **Create hotel** / **Create service** makes it in a
-   small form (supplier, name, room type or service type and unit, country) and adds it to the tour on **Save**. Only a
-   supplier that does not exist yet needs **New supplier (new tab)** (or, for a new supplier with all its hotels and
-   services, the supplier pack below).
+   small form (supplier, name, room type or service type and unit, country) and adds it to the tour on **Save**.
+   **Create hotel** / **Create service** shows only when you can also activate supply (Booking admin, Contracting): a
+   hotel or service made by anyone else starts inactive until a second person activates it, so it could not join the
+   tour yet. Without that right you see **Choose existing** and a line that says why; create the item on **Hotels** or
+   **Services** and ask a second person to activate it. Only a supplier that does not exist yet needs **New supplier
+   (new tab)** (or, for a new supplier with all its hotels and services, the supplier pack below).
 6. For a component without a rate: **Supply › Suppliers**, open the supplier, **Import rate sheet**, **Download the
    template**, fill it, **Check**, then **Import as draft**. A second person publishes the draft contract.
 

@@ -89,9 +89,12 @@ trong ngăn Commercial của tour) là một bước riêng.
 5. **No match** (Không tìm thấy) nghĩa là không có khách sạn hay dịch vụ nào được gợi ý cho nhu cầu đó. Vẫn ở trong
    ngăn: **Choose existing** (Chọn mục có sẵn) tìm loại phòng (cho một đêm) hoặc dịch vụ đang hoạt động theo tên hay mã;
    **Create hotel** / **Create service** (Tạo khách sạn / Tạo dịch vụ) tạo nó trong một form nhỏ (nhà cung cấp, tên,
-   loại phòng hoặc loại dịch vụ và đơn vị, quốc gia) và thêm vào tour khi **Save**. Chỉ nhà cung cấp chưa có mới cần
-   **New supplier (new tab)** (hoặc, với một nhà cung cấp mới kèm mọi khách sạn và dịch vụ của họ, gói nhà cung cấp
-   bên dưới).
+   loại phòng hoặc loại dịch vụ và đơn vị, quốc gia) và thêm vào tour khi **Save**. **Create hotel** / **Create
+   service** chỉ hiện khi bạn có thêm quyền kích hoạt nguồn cung (Booking admin, Contracting): khách sạn hay dịch vụ do
+   người khác tạo sẽ chưa hoạt động cho tới khi người thứ hai kích hoạt, nên chưa vào tour được. Không có quyền đó, bạn
+   thấy **Choose existing** và một dòng giải thích; hãy tạo mục ở trang **Hotels** hoặc **Services** rồi nhờ người thứ
+   hai kích hoạt. Chỉ nhà cung cấp chưa có mới cần **New supplier (new tab)** (hoặc, với một nhà cung cấp mới kèm mọi
+   khách sạn và dịch vụ của họ, gói nhà cung cấp bên dưới).
 6. Với thành phần chưa có giá: **Supply › Suppliers**, mở nhà cung cấp, **Import rate sheet**, **Download the
    template**, điền, bấm **Check**, rồi **Import as draft**. Người thứ hai công bố hợp đồng nháp.
 
