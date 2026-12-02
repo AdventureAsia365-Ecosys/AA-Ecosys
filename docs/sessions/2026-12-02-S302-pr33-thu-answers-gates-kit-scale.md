@@ -18,7 +18,7 @@
 
 AA-1122 (nghiên cứu tự động 01/12, 0,30/5 USD), AA-1291, AA-1274 (root #1110), AA-1136 (root #1112 + 5 PR con + required
 check, PR thử Booking #385 bị BLOCKED), AA-1221 + epic AA-1203 (CIS #1791, Partner #452/#455; live 3/3), AA-1258/1259/1260
-(Booking #381; live 19/19), AA-1233 (CIS #1795, root #1115).
+(Booking #381; live 19/19), AA-1233 (CIS #1795, root #1115), **AA-1356** (FIT: Booking #387 bk-080 + #388, Partner #459, root #1117; live 8/8).
 
 ## Ship nhưng chưa Done
 
@@ -54,7 +54,7 @@ E2E Dev đỏ từ S301); Partner #458 (E2E chờ deploy, chạy lại test đ�
 
 ## Còn lại / phiên sau (S303)
 
-AA-1357, AA-1360, AA-1370, AA-1366, AA-1372 + AA-1356 (lane S302 chưa ship) + AA-1111/1004/1183; OC-101 kiểm lại 03/12;
+AA-1357, AA-1360, AA-1370, AA-1366, AA-1372 + AA-1111/1004/1183; ghi ADR 0005b Q8/Q9 (luật đoàn đã retire); OC-101 kiểm lại 03/12;
 Badge kit `nowrap`; pre-push CIS chạy cả file test đã xoá (sửa selector).
 
 ## Lưu ý kỹ thuật

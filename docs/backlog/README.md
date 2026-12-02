@@ -293,7 +293,7 @@ Content and status live in the [engineering handbook §9](../engineering-handboo
 
 ## 5. Closed in S302
 
-- AA-1122 (automatic research, first December night), AA-1291 (acc1 kept as is), AA-1274 (allowlist reset + CI test), AA-1136 (notes-present blocks + required check), AA-1221 + epic AA-1203 (card-level LoadError), AA-1258 / AA-1259 / AA-1260 (Booking Price setup), AA-1233 (kit drift warning).
+- AA-1122 (automatic research, first December night), AA-1291 (acc1 kept as is), AA-1274 (allowlist reset + CI test), AA-1136 (notes-present blocks + required check), AA-1221 + epic AA-1203 (card-level LoadError), AA-1258 / AA-1259 / AA-1260 (Booking Price setup), AA-1233 (kit drift warning), AA-1356 (FIT only: group rules retired, fixed departures hidden from agencies, bk-080).
 - Created: epic AA-1355 + AA-1356…AA-1365 (PR-33), AA-1366…AA-1372 (business owner answers).
 
 ## 5. Closed in S301
