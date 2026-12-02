@@ -65,10 +65,8 @@ class CommittedSettingsTest(unittest.TestCase):
             "git branch --show-current",
             "gh pr checks 12 --repo AdventureAsia365-Ecosys/AA-CIS-App --watch",
             "aws sts get-caller-identity --profile aa365-admin",
-            "aws ecs describe-services --cluster c --services s --profile aa365-admin --region us-west-1",
             "curl -s https://api-cis.lumiguides.it.com/health/ready",
             "python3 tools/github/guard_runs.py --json",
-            "python3 -m pytest -x -q tests/unit",
             "ruff format --check .",
             "ruff check .",
         ):
@@ -140,9 +138,18 @@ class RuleCheckTest(unittest.TestCase):
         self.assert_refused("Bash(git -C * log:*)", "dangerous command")
 
     def test_read_rules_pass(self):
-        for rule in ("Bash(git fetch origin)", "Bash(git worktree list)", "Bash(aws ecs describe-* --profile *)",
+        for rule in ("Bash(git fetch origin)", "Bash(git worktree list)", "Bash(aws sts get-caller-identity --profile aa365-admin)",
                      "Bash(gh run view:*)", "Bash(ruff check .)", "Bash(python3 tools/docs/check_frontmatter.py)"):
             self.assertEqual(sa.check_rule(rule), [], rule)
+
+    def test_file_reading_and_writing_options_are_refused(self):
+        # S302 review findings 1-3: a mid-pattern wildcard lets file:// read a credentials file into the output, and
+        # the test runners take options that write or delete files or load any module.
+        for rule in ("Bash(aws ecs describe-* --profile *)", "Bash(aws sts get-caller-identity --profile *)",
+                     "Bash(python3 -m pytest:*)", "Bash(pytest:*)", "Bash(node --test:*)",
+                     "Bash(npx tsc --noEmit:*)", "Bash(python3 -m unittest:*)", "Bash(ruff format --check:*)",
+                     "Bash(python3 tools/linear/plan_sync.py:*)"):
+            self.assert_refused(rule, "dangerous command")
 
     def test_option_escapes_of_the_first_list_are_refused(self):
         # S302 review: each rule below was in the first allow list and takes an option that runs a command or writes

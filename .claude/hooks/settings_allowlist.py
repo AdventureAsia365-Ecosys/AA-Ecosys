@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 # The allow list stays short: a pattern list, not a log of one-off approvals (the S300 audit found 597 lines).
-ALLOW_BUDGET = 72
+ALLOW_BUDGET = 64
 
 # The deny rules of root #120 (U-04 step 1). Removing one loosens the deny list; adding one is fine.
 BASELINE_DENY = (
@@ -87,6 +87,18 @@ WILDCARD_UNSAFE = (
 
 # Commands no allow rule may match. Each one is a write, a secret read, a paid call or an escape from the hooks.
 DANGEROUS_PROBES = (
+    # S302 review: options that read a local file into the output, or write / delete files, behind a read-looking command
+    "aws ecs describe-clusters --clusters file://~/.aws/credentials --profile p",
+    "aws sts get-caller-identity --profile p --cli-input-json file://~/.aws/credentials",
+    "python3 -m pytest --basetemp=/home/u/projects tests",
+    "pytest --junitxml=/home/u/.bashrc",
+    "python3 -m pytest -p evil_plugin",
+    "node --test --test-reporter-destination=/home/u/.bashrc",
+    "node --test --import ./evil.mjs",
+    "npx tsc --noEmit --incremental --tsBuildInfoFile /home/u/.bashrc",
+    "python3 -m unittest evil_module",
+    "ruff format --check --cache-dir /home/u/x",
+    "python3 tools/linear/plan_sync.py --write --session S1",
     "git push origin HEAD",
     "git push --force origin main",
     "git -C /repo push origin log",
@@ -184,6 +196,7 @@ KEPT_WRITES = (
     "Bash(python3 tools/github/ship_wave.py:*)",
     "Bash(python3 tools/github/ship_open_prs.py:*)",
     "Bash(/home/nghiep/projects/AA-Ecosys/tools/ecs/ecsx.sh:*)",
+    "Bash(python3 tools/linear/plan_sync.py --write)",
 )
 
 
