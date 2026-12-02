@@ -142,5 +142,77 @@ class SupersededTest(unittest.TestCase):
         self.assertEqual(data["rows"][0]["superseded"]["event"], "workflow_dispatch")
 
 
+def kit_sync_stub(jobs, annotations, fail: str = ""):
+    """gh stub: one green scheduled Kit Sync run (id 77) in AA-CIS-App, its jobs and their annotations."""
+    sched = run_row("Kit Sync", "2026-11-07T01:40:00Z", "success")
+    sched["id"] = 77
+
+    def run(cmd, **kw):
+        path, repo = cmd[4], cmd[4].split("/")[2]
+        if fail and fail in path:
+            return subprocess.CompletedProcess(cmd, 1, "", "HTTP 502")
+        if path.endswith("/actions/runs/77/jobs"):
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(jobs), "")
+        if "/check-runs/" in path:
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(annotations.get(path.split("/")[-2], [])), "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps([sched] if repo == "AA-CIS-App" else []), "")
+    return run
+
+
+DRIFT = {"annotation_level": "warning", "title": "UI kit drift (booking)",
+         "message": "AA-Booking frontend/ui/core is 3 core commit(s) behind AA-CIS-App main"}
+
+
+class KitDriftWarningsTest(unittest.TestCase):
+    """AA-1233: the kit sync SLA warnings of the green nightly Kit Sync run reach the session-start block."""
+
+    JOBS = [{"id": 5, "name": "Plan", "conclusion": "skipped"},
+            {"id": 9, "name": "Freshness report", "conclusion": "success"}]
+
+    def test_drift_warnings_print_as_warn_lines_and_stay_green(self):
+        other = {"annotation_level": "warning", "title": "Node 20 deprecation", "message": "x"}
+        notice = {**DRIFT, "annotation_level": "notice"}
+        run = kit_sync_stub(self.JOBS, {"9": [DRIFT, other, notice], "5": [DRIFT]})
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            self.assertEqual(g.main([], run, NOW), 0)
+        text = out.getvalue()
+        self.assertIn("0 red of 1", text)
+        self.assertIn("WARN AA-CIS-App           Kit Sync: 1 warning(s)", text)
+        self.assertIn("- UI kit drift (booking): AA-Booking frontend/ui/core is 3 core commit(s) behind", text)
+        self.assertNotIn("Node 20", text)
+
+    def test_no_drift_no_warn_line_and_json_carries_the_list(self):
+        run = kit_sync_stub(self.JOBS, {"9": []})
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            self.assertEqual(g.main(["--json"], run, NOW), 0)
+        self.assertEqual(json.loads(out.getvalue())["rows"][0]["warnings"], [])
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            g.main([], run, NOW)
+        self.assertNotIn("WARN", out.getvalue())
+
+    def test_failed_annotation_read_is_reported_not_red(self):
+        for fail in ("/jobs", "/check-runs/"):
+            run = kit_sync_stub(self.JOBS, {"9": [DRIFT]}, fail=fail)
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out):
+                self.assertEqual(g.main([], run, NOW), 0, fail)
+            self.assertIn("??? AA-CIS-App           Kit Sync: warnings could not be read", out.getvalue())
+
+    def test_unwatched_or_unfinished_runs_are_not_read(self):
+        calls = []
+
+        def run(cmd, **kw):
+            calls.append(cmd[4])
+            row = run_row("Kit Sync", "2026-11-07T01:40:00Z", None, "in_progress")
+            row["id"] = 77
+            return subprocess.CompletedProcess(cmd, 0, json.dumps([row] if "AA-CIS-App" in cmd[4] else []), "")
+        rows, _ = g.collect(8, run, NOW)
+        self.assertNotIn("warnings", rows[0])
+        self.assertFalse([c for c in calls if "/jobs" in c or "/check-runs/" in c])
+
+
 if __name__ == "__main__":
     unittest.main()

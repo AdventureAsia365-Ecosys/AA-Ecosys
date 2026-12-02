@@ -11,6 +11,11 @@ A red scheduled run is superseded when a LATER green workflow_dispatch or push r
 repo's default branch (S294: Catalogue and Image Scan were reported red after a green hand dispatch had fixed them):
 the row reads "superseded (green <event> <time>)" and does not count red. A failed lookup leaves the row red.
 
+Some scheduled runs stay green but report a finding as GitHub warning annotations (WARN_WATCH): for those the latest
+scheduled run's warnings whose title starts with the watched prefix are printed as WARN lines under the table (AA-1233:
+AA-CIS-App Kit Sync, "UI kit drift (<consumer>)": a kit consumer past the kit sync SLA of root ADR 0016 decision 6).
+They never make the exit code red; a failed annotation read prints a "??? warnings" line instead.
+
     python3 tools/github/guard_runs.py                 # table; exit 1 when a latest scheduled run is red
     python3 tools/github/guard_runs.py --json
 
@@ -30,6 +35,9 @@ REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-
 RED = frozenset({"failure", "timed_out", "startup_failure", "action_required"})
 # Runs that can supersede a red scheduled run: a hand dispatch or a push to the default branch, finished green.
 SUPERSEDE_EVENTS = frozenset({"workflow_dispatch", "push"})
+# (repo, workflow name) -> title prefix of the warning annotations its latest scheduled run reports as a finding.
+WARN_WATCH = {("AA-CIS-App", "Kit Sync"): "UI kit drift"}  # AA-1233, kit sync SLA (root ADR 0016 decision 6)
+WARN_TEXT_MAX = 300
 
 
 def default_branch(repo: str) -> str:
@@ -62,7 +70,7 @@ def latest_per_workflow(runs: list[dict], since: datetime) -> list[dict]:
         if name not in seen or created > seen[name]["created_at"]:
             seen[name] = {"workflow": name, "created_at": created, "status": run.get("status"),
                           "conclusion": run.get("conclusion"), "url": run.get("html_url"),
-                          "workflow_id": run.get("workflow_id")}
+                          "workflow_id": run.get("workflow_id"), "run_id": run.get("id")}
     return list(seen.values())
 
 
@@ -90,6 +98,55 @@ def later_green(repo: str, row: dict, run=subprocess.run) -> dict | None:
     return best
 
 
+def gh_json(path: str, jq: str, run=subprocess.run):
+    """One read-only gh api call, parsed; None when gh or the JSON fails."""
+    r = run(["gh", "api", "-X", "GET", path, "--jq", jq], capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout or "null")
+    except json.JSONDecodeError:
+        return None
+
+
+def run_warnings(repo: str, run_id: int, prefix: str, run=subprocess.run) -> list[str] | None:
+    """The warning annotations of a run's jobs whose title starts with `prefix` ("title: message"), or None when a
+    read fails. An Actions job id is its check-run id; skipped jobs carry no annotations and are not read."""
+    jobs = gh_json(f"repos/{ORG}/{repo}/actions/runs/{run_id}/jobs", ".jobs", run)
+    if not isinstance(jobs, list):
+        return None
+    found = []
+    for job in jobs:
+        if job.get("conclusion") == "skipped" or not job.get("id"):
+            continue
+        notes = gh_json(f"repos/{ORG}/{repo}/check-runs/{job['id']}/annotations", ".", run)
+        if not isinstance(notes, list):
+            return None
+        found += [f"{n.get('title')}: {n.get('message') or ''}"[:WARN_TEXT_MAX] for n in notes
+                  if n.get("annotation_level") == "warning" and (n.get("title") or "").startswith(prefix)]
+    return found
+
+
+def add_warnings(repo: str, row: dict, run=subprocess.run) -> None:
+    prefix = WARN_WATCH.get((repo, row["workflow"]))
+    if prefix and row.get("status") == "completed" and row.get("run_id"):
+        row["warnings"] = run_warnings(repo, row["run_id"], prefix, run)
+
+
+def warning_lines(rows: list[dict]) -> list[str]:
+    lines = []
+    for r in rows:
+        if "warnings" not in r:
+            continue
+        if r["warnings"] is None:
+            lines.append(f"??? {r['repo']:<20} {r['workflow']}: warnings could not be read  {r['url']}")
+            continue
+        if r["warnings"]:
+            lines.append(f"WARN {r['repo']:<20} {r['workflow']}: {len(r['warnings'])} warning(s)  {r['url']}")
+            lines += [f"       - {w}" for w in r["warnings"]]
+    return lines
+
+
 def is_red(row: dict) -> bool:
     return row.get("conclusion") in RED and not row.get("superseded")
 
@@ -107,6 +164,7 @@ def collect(days: int, run=subprocess.run, now: datetime | None = None) -> tuple
                 newer = later_green(repo, row, run)
                 if newer:
                     row["superseded"] = newer
+            add_warnings(repo, row, run)
             rows.append({"repo": repo, **row})
     rows.sort(key=lambda r: (not is_red(r), r["status"] == "completed", r["repo"], r["workflow"]))
     return rows, unreadable
@@ -135,6 +193,8 @@ def main(argv: list[str] | None = None, run=subprocess.run, now: datetime | None
         for r in rows:
             mark = "RED " if is_red(r) else "    "
             print(f"{mark}{r['repo']:<20} {r['workflow'][:44]:<44} {label(r):<12} {r['created_at'][:16]}  {r['url']}")
+        for line in warning_lines(rows):
+            print(line)
         for repo in unreadable:
             print(f"??? {repo}: gh could not list its runs (login, rate limit)")
     if red:
