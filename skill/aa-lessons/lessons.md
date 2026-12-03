@@ -487,6 +487,10 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 - **Worktree dùng symlink `node_modules` của checkout chính** — sau khi main thêm dependency, `frontend_tsc` của mọi worktree fail TS2307 tới khi checkout chính `git pull` + `npm ci` (S303, AA-1366 `uqr`). Booking/Partner worktree cũng cần symlink `frontend/` / `web/node_modules`.
 - **IAM inline policy của một role tối đa 10.240 ký tự tổng** — role CIS ở 10.015 làm Terraform apply `LimitExceeded` (S303, AA-1373); gộp action vào statement có sẵn hoặc chuyển sang managed policy (AA-1374, apply local MFA). Bắt bằng: đo tổng inline (minified) trước khi thêm grant.
 
+- **Token khôi phục cho script ECS exec không được chứa `=`** — `tools/ecs/ecsx.sh` chỉ nhận `VAR=value` khớp `[A-Za-z0-9_.:,/@+-]*`, nên token base64 có padding bị từ chối đúng lúc cần revert (S303, AA-1189 lapse sen-vang; gỡ bằng bản copy script nhúng token, xoá ngay). Script sinh token revert in base64 bỏ padding. Bắt bằng: thử `ecsx.sh <revert> ORIG=<token>` khô trước bước ghi.
+- **DB Migrate `apply` không ghi `RAISE NOTICE` của migration vào log** — `db/run_migration.py` không gắn log listener, asyncpg bỏ notice; số đếm "trong NOTICE" của CIS 521 mất hẳn (S303, AA-1372). Cần số trước/sau thì chạy script đếm chỉ-đọc trước và sau apply, hoặc ghi vào bảng audit. Bắt bằng: grep 'notice' trong log run ngay sau apply.
+- **`tools/uat/lib/crm-signin.cjs` refresh lỗi `locator.fill: Element is not an <input>`** (03/12, form đăng nhập CRM đổi); phiên đã lưu vẫn dùng được — script curl bỏ bước refresh (S303). Sửa selector khi gặp lại.
+
 ## Pipeline và chất lượng
 
 - **Test hồi quy dựng theo mẫu bài thật (panel, sample) viết bằng chữ tự đặt từ đầu, cả dòng lịch trình seed lẫn câu mẫu** — CIS #1767 Lint "Golden-set text guard: 1 hit" hai vòng liền vì guard chỉ lấy mẫu vài vân tay mỗi đoạn văn thật, sửa một câu chưa đủ; key không có bản local (chỉ là GitHub secret) (S300, AA-1169). Bắt bằng: annotation của check run (`gh api .../check-runs/<job>/annotations`) cho biết file; lọc shingle 8 từ chỉ có trong file đó để khoanh vùng. Guard: ci apps/AA-CIS-App/.github/workflows/ci.yml

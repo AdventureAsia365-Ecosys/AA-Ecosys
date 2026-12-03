@@ -156,9 +156,9 @@ phần đã chạy, không nhắc lại 5 câu mặc định.
 >
 > **3. Đại lý thấy giá tour AA gồm những gì (đã chạy).** Trang AA prices trong CRM ghi ngay dưới tên tour, ví dụ "Includes: 4 nights BB". Nút "What's included" mở danh sách bao gồm / không bao gồm theo mô tả tour của AA; file CSV có thêm các cột này. Nhân viên AA có bộ lọc trong Price setup để thấy tour mà mô tả có bữa ăn hoặc khách sạn nhưng chưa dòng giá nào tính.
 >
-> **4. AA chỉ xác nhận booking khi mọi dòng cần hỏi nhà cung cấp đã được xác nhận:** đang đưa lên Dev.
+> **4. AA chỉ xác nhận booking khi mọi dòng cần hỏi nhà cung cấp đã được xác nhận (đã chạy).** Booking › B2B desk có tab "Waiting for suppliers" liệt kê các booking còn chờ nhà cung cấp, ghi tên tour, ngày đi và dòng nào đang chờ. Trang đề xuất gửi khách ghi "AA is confirming availability (not bookable yet)" cho mục AA chưa được xác nhận; khách giữ chỗ được nhưng chưa bấm chấp nhận được cho tới khi nhà cung cấp đồng ý. Đã thử 03/12 với đại lý thử.
 >
-> Ảnh theo thứ tự: (1) Supplier requests trong Booking, (2) dòng "Waiting for supplier" trong CRM của đại lý, (2b) cùng dòng sau khi nhà cung cấp đồng ý: "Supplier confirmed", (3) tour chỉ có giá trọn gói ở trạng thái Ready, (4) "What's included" trong AA prices.
+> Ảnh theo thứ tự: (1) Supplier requests trong Booking, (2) dòng "Waiting for supplier" trong CRM của đại lý, (2b) cùng dòng sau khi nhà cung cấp đồng ý: "Supplier confirmed", (3) tour chỉ có giá trọn gói ở trạng thái Ready, (4) "What's included" trong AA prices, (5) tab Waiting for suppliers, (6) trang khách khi AA đang xác nhận.
 
 **Câu → bằng chứng:**
 
@@ -174,7 +174,7 @@ phần đã chạy, không nhắc lại 5 câu mặc định.
 | Net 900, bán 1.170, chạy được | `aa-1360/ui2/out/prices.txt` (03/12): `net_amount` 900.00, `amount` 1170.00 USD, b2b, `priced` true; ảnh `s1-price-setup-components-drawer-1440.png`: "Can agencies buy it? Ready", chưa có khách sạn/dịch vụ |
 | "Includes: 4 nights BB", What's included, CSV | `aa-1369/ui/crm-tariff.json`: `includes_1440`, nội dung drawer, header CSV có `includes,cis_inclusions,cis_exclusions`; ảnh `crm-02-aa-tariff-drawer-1440.png` |
 | Bộ lọc nhân viên (bỏ câu "0 tour bị cờ": tour trọn gói thử thêm sau đó có thể bị gắn cờ, số đổi theo dữ liệu) | `aa-1369/ui/bk-workbench.json`: `by_missing.inclusions` 0, `flagged` []; ảnh `bk-01-workbench-missing-inclusions-1440.png` (bộ lọc "Inclusions priced (0)") |
-| Đang đưa lên | Lúc 16:05 ICT 03/12: Booking PR #399 còn OPEN (chưa merge); `/booking/health` git_sha `bf7ef35`. Nếu #399 merge + deploy + kiểm live trước khi đăng, đổi câu 4 thành "(đã chạy)" và thêm ảnh. |
+| Câu 4 đã chạy | Booking #399 + #400 (dbf56752, rồi 2a39e675), Partner #469 (438448c4) deploy xong; live 03/12: tab Waiting for suppliers (`aa-1358-live/shots/booking-supplier-gate-waiting-*`), trang khách confirming + accept 409 `aa_not_confirmed` (`aa-1358-crm/shots/`). Booking tự trả 409 khi xác nhận: chỉ có test tự động, nên câu không nói về lệnh xác nhận của Booking. |
 
 **Ảnh đính kèm:**
 
@@ -183,6 +183,8 @@ phần đã chạy, không nhắc lại 5 câu mặc định.
 2b. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/evidence2/shots/crm-aa-supplier-note-1440-light.png` → `crm-supplier-confirmed.png`
 3. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1360/shots2/s1-price-setup-components-drawer-1440.png` → `gia-tron-goi-ready.png`
 4. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1369/shots/crm-02-aa-tariff-drawer-1440.png` → `aa-prices-whats-included.png`
+5. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1358-live/shots/booking-supplier-gate-waiting-section-1440-light.png` → `booking-waiting-for-suppliers.png`
+6. ảnh trang khách "AA is confirming availability" trong `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1358-crm/shots/` (bản 1440) → `client-page-confirming.png`
 
 Không đính: `aa-1357/shots/bk-02-remind-now-result-*`, `bk-03-after-remind-*` (toast "You do not have access"),
 `aa-1360/shots2/s1-price-versions-drawer-1440.png` (ghi "No published version", dễ hiểu nhầm),
