@@ -1,6 +1,6 @@
 # S303: nháp Jira cuối phiên (03/12/2026)
 
-**Trạng thái: chưa đăng: chờ tech lead duyệt.** Không có comment nào được đăng lên Jira.
+**Trạng thái (19:1x ICT): A và B đã đăng (PR-27 10758, PR-23 10759); C và D không đăng, gom vào buổi họp 04/12. Xem `jira-posted.md`.**
 
 Soạn theo `skill/aa-jira-update/SKILL.md`. Đã rà Jira lúc 16:05 ICT 03/12/2026 bằng JQL
 `project in (PR, KAN, CON) AND statusCategory != Done ORDER BY updated DESC` và đọc các comment mới nhất của PR-22, PR-23,
