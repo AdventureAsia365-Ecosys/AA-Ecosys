@@ -121,6 +121,8 @@ Details decision 3 and decision 7.
   - It adds an explicit Deny on both pools for `AdminSetUserPassword`, `AdminUpdateUserAttributes`,
     `AdminLinkProviderForUser`, `AdminInitiateAuth`, `AdminRespondToAuthChallenge`, `AdminDeleteUser` and
     `AdminSetUserMFAPreference`, so a later broad grant cannot undo the exclusions.
+    (S303 note: [ADR 0006e](0006e-staff-sign-in-reset-by-admin.md) moves `AdminSetUserMFAPreference` on the WORKFORCE
+    pool from this Deny to an Allow for the staff sign-in reset; it stays denied on the EXTERNAL pool.)
   - There is no EXTERNAL grant yet.
 - **Break-glass row:** the break-glass row is read-only in the UI; every write to it answers 403.
 - **Reconcile:** the job `staff_directory_reconcile` (`shared.job`) is report-only. It calls `ListUsers` /

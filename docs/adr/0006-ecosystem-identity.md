@@ -15,6 +15,9 @@
   `cis-admin` and `booking-staff` clients may hand out `aws.cognito.signin.user.admin`, requested only on the Security
   page's step-up sign-in (staff change their own password and authenticator); decision 2's "never this scope" no
   longer holds for those two clients.
+- **Amended by:** [ADR 0006e](0006e-staff-sign-in-reset-by-admin.md) (Accepted 03/12/2026, S303, AA-1373): §3's CIS
+  task role allow-list on WORKFORCE gains `AdminSetUserMFAPreference`, used only by the Staff page's "Reset sign-in"
+  (another owner turns off a lost authenticator; reason, audited, paged).
 - **Amended by:** [ADR 0019](0019-b2b-only-ecosystem-model.md) (Accepted 2026-11-03, S265, AA-1034): the EXTERNAL traveller clients `tripplanner` and
   `booking-customer` are frozen (ADR 0019 d11). Travellers are guests who return through the tenant's CRM client-portal
   link, so Phase 4 traveller accounts are re-scoped to "access through a CRM link" (AA-1005). Staff gain the d3 roles
