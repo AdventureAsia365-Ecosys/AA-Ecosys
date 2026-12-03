@@ -1,0 +1,648 @@
+{
+ "corrections": [
+  {
+   "id": "d8",
+   "wrong": "D8 hỏi lại người phụ trách như chưa có câu trả lời; lựa chọn B (chủ doanh nghiệp tự đọc) và C (tech lead làm tạm) vẫn còn.",
+   "right": "Câu 12 (02/12) đã chọn: giao một nhân viên đọc từng tour và quyết bán hay sửa. Chuyển D8 thành xác nhận nhanh: tên nhân viên và số ngày xử lý mỗi tour (đặt trên trang cài đặt). Bỏ B, C. Thêm vào now: sổ pháp lý mục (c) ngày 02/12 vẫn ghi \"tour cưỡi voi giữ nguyên, không hạn, hệ thống không đổi\" (mặc định tạm), ngược câu 12; phía kỹ thuật sửa dòng này sau họp.",
+   "src": [
+    "docs/research/business-owner/answers-2026-12-02.md (câu 12)",
+    "docs/legal/register.md mục (c)",
+    "https://linear.app/aa-ecosys/issue/AA-1368"
+   ]
+  },
+  {
+   "id": "d4c",
+   "wrong": "D4c coi câu cọc / phí huỷ là chưa có trả lời và đề xuất A (cọc 30 %, trả trong 3 ngày làm việc) như thể không đổi gì.",
+   "right": "Thêm vào now: \"Câu 10 (02/12): dùng điều kiện như đang chạy, luật sư đọc cùng hợp đồng đại lý\" và \"Trả lời 20/10 (G4): đại lý trả theo đợt tuỳ quy định của nhà cung cấp, có thể 2–3 lần\". Điều kiện đang hiện cho đại lý (Jira PR-26, 27/11): cọc 30 % khi xác nhận, hoá đơn đến hạn sau 14 ngày. Ghi rõ ở lựa chọn A: chọn A là đổi hạn trả cọc từ 14 ngày xuống 3 ngày làm việc sau khi AA xác nhận, khung \"Booking conditions with AA\" trong CRM đổi theo. Câu thật còn lại: giữ 14 ngày (đã duyệt 02/12) hay đổi sang 3 ngày làm việc (mặc định PR-33); trả nhiều đợt theo DMC để sau.",
+   "src": [
+    "docs/research/business-owner/answers-2026-12-02.md (câu 10)",
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (G4)",
+    "https://adventure-asia.atlassian.net/browse/PR-26?focusedCommentId=10712",
+    "https://adventure-asia.atlassian.net/browse/PR-33?focusedCommentId=10753",
+    "docs/audits/2026-11-27-S296-session/jira-drafts.md",
+    "docs/audits/2026-12-02-S302-session/jira-drafts.md (PR-33 câu 5)"
+   ]
+  },
+  {
+   "id": "d4a",
+   "wrong": "D4a: (1) dòng \"phòng allotment / free sale còn chỗ và khởi hành cố định coi là đã xác nhận\" và lựa chọn B (\"thêm việc cho khách sạn có hợp đồng\") giả định AA có hợp đồng trực tiếp với khách sạn và có khởi hành cố định; (2) không nói nhịp nhắc đang chạy khác con số đã báo trên Jira.",
+   "right": "(1) Thêm vào now: \"Trả lời 20/10 (P8): AA không làm trực tiếp với nhà xe, khách sạn mà qua DMC mỗi nước; (V1) tour tailor-made, không có khởi hành cố định, AA xác nhận trong 36–48 giờ\". Công tắc bán khởi hành cố định cho đại lý đang tắt (chỉ FIT từ 02/12). Lựa chọn B ghi: \"mọi dòng đều hỏi DMC, kể cả chỗ DMC có allotment\". (2) Jira PR-33 (02/12) báo \"nhà cung cấp trả lời trong 24 giờ, hệ thống nhắc sau 12 giờ và 20 giờ\"; hệ thống đang chạy 24 / 12 / 8 / 6 (nhắc ở giờ 12, 20, 28, 36, 44, 52, tức 4 lần sau khi đã quá hạn). Thêm vào lựa chọn C: \"theo đúng Jira: tối đa 2 lần nhắc trước hạn, quá hạn thì báo nhân viên (sửa trên Pricing > Policy)\". Đề xuất cho C: theo Jira.",
+   "src": [
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (P8, V1)",
+    "apps/AA-Booking/CONTEXT.md (AA tours are FIT; supplier_request_* 24 / 12 / 8 / 6)",
+    "https://adventure-asia.atlassian.net/browse/PR-33?focusedCommentId=10753",
+    "docs/audits/2026-12-02-S302-session/jira-drafts.md (PR-33 câu 3)"
+   ]
+  },
+  {
+   "id": "d5",
+   "wrong": "D5 ghi \"ngày pilot và go-live để trống\" và \"thư pilot cần hạn mức AI\", không ghi câu trả lời và các file đã gửi.",
+   "right": "Thêm vào now: (1) câu 1 (02/12): \"Not now\", chưa chọn đại lý pilot; (2) mốc chủ doanh nghiệp nêu ngày 20/10 (T1): chiến dịch quảng cáo dự kiến tháng 2/2027, sau khi thử chạy trơn tru; (3) file 15 tour gợi ý (Trung Quốc 5, Bhutan 7, Hàn Quốc 3, đã có ảnh và giá tham khảo) đã gửi ở Jira PR-32 ngày 02/12, cột Pick? chưa ai điền; file nhập giá 844 tour gửi ở PR-31 ngày 01/12. Lựa chọn B hỏi thẳng: \"giữ tháng 2/2027 làm mốc mở bán, và đánh dấu Pick? trong file 02/12\". Dòng \"thư pilot cần hạn mức AI\" chỉ áp dụng khi có đại lý.",
+   "src": [
+    "docs/research/business-owner/answers-2026-12-02.md (câu 1)",
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (T1, T2)",
+    "docs/audits/2026-12-02-S301-session/jira-drafts.md (PR-32 mục 11)",
+    "docs/audits/2026-12-02-S301-session/l22-prep/candidate-priority-tours.xlsx",
+    "https://adventure-asia.atlassian.net/browse/PR-31",
+    "docs/ops/go-live/checklist.yaml (GL-18, GL-19)"
+   ]
+  },
+  {
+   "id": "d10",
+   "wrong": "Lựa chọn A: \"người thứ hai hôm nay là chủ doanh nghiệp, lâu dài là nhân viên nội dung và vận hành\".",
+   "right": "Nhân viên này (tài khoản info@, vai Booking \"Product, ops & accounting\") là người nhập nhà cung cấp, giá, hợp đồng, hoá đơn và không có quyền duyệt; hệ thống chặn người nhập tự duyệt. Người thứ hai duyệt việc của nhân viên này phải là người không nhập liệu. Sửa A: \"Hôm nay và trước pilot: chủ doanh nghiệp. Lâu dài: một người không nhập liệu (chủ doanh nghiệp, kế toán hoặc người mới); nhân viên content chỉ nhập.\"",
+   "src": [
+    "https://adventure-asia.atlassian.net/browse/PR-27?focusedCommentId=10691",
+    "https://adventure-asia.atlassian.net/browse/PR-25?focusedCommentId=10692",
+    "apps/AA-Booking/backend/app/auth/custom_roles.py (custom_product_ops_accounting)",
+    "docs/backlog/README.md (Waiting after S290)"
+   ]
+  },
+  {
+   "id": "d12",
+   "wrong": "Lựa chọn A \"Cấp tài khoản Booking vai Contracting cho nhân viên content\"; lựa chọn B như thể chưa có file điền sẵn.",
+   "right": "Tài khoản đã cấp từ 24/11: info@ có quyền Content ở CIS và vai \"Product, ops & accounting\" ở Booking (dựa trên Contracting, nhập được gói nhà cung cấp và gói tour, không duyệt). Việc còn thiếu là lần đăng nhập đầu (AA-1155 T12; kiểm 01/12: chưa đăng nhập). File nhập giá 844 tour đã gửi trên PR-31 ngày 01/12. Sửa A: \"nhân viên đăng nhập lần đầu (xem mục tài khoản nhân viên) rồi dùng 2 gói file\"; B: \"dùng file 01/12 trên PR-31 cho đợt đầu\".",
+   "src": [
+    "https://adventure-asia.atlassian.net/browse/PR-27?focusedCommentId=10691",
+    "https://adventure-asia.atlassian.net/browse/PR-31?focusedCommentId=10745",
+    "docs/backlog/README.md (AA-1155)",
+    "docs/audits/2026-12-01-S300-session/thu-share/page.md (E3)"
+   ]
+  },
+  {
+   "id": "d7",
+   "wrong": "\"7 nước 0 ảnh (India, Japan, Laos, Nepal, Pakistan, Thailand, Vietnam)\" khiến người đọc hiểu 7 nước này chưa có ảnh nào.",
+   "right": "Ghi: \"CIS chỉ đọc 7 thư mục chốt cứng ngày 01/10 từ cột PHOTOS bảng Jira CON. 7 nước chưa có ảnh trong CIS. Trên Jira đã có: Nepal (CON-41, thư mục 'photos nepal', tạo 25/11, xếp theo tên điểm, không chia theo tour), Nhật (KAN-54, ảnh do AA chụp, tên file IMG_xxxx); Lào (CON-31) chưa có link; Thái Lan (KAN-55) mới có sheet. Thiếu hẳn: India, Pakistan, Vietnam.\" Nạp Nepal và Nhật vào CIS là việc kỹ thuật; thư mục Nepal xếp theo điểm đến, đúng kiểu thư viện của D7-B, dùng làm ví dụ khi hỏi.",
+   "src": [
+    "apps/AA-CIS-App/services/photos/sync.py (CON_FOLDERS, dòng 40–48)",
+    "apps/AA-CIS-App/services/photos/match.py",
+    "https://adventure-asia.atlassian.net/browse/CON-41",
+    "https://adventure-asia.atlassian.net/browse/KAN-54",
+    "https://adventure-asia.atlassian.net/browse/CON-31",
+    "https://adventure-asia.atlassian.net/browse/KAN-55"
+   ]
+  },
+  {
+   "id": "d11",
+   "wrong": "D11 chỉ nói chung là CRM gọi báo giá \"binding\" / \"final\" ở một số chỗ.",
+   "right": "Chữ cụ thể trong CRM: \"Indicative: a quote is the binding price.\", \"… so the quote is the final price.\", và trong khung điều kiện \"A quote holds its price for {days} days\" / \"Báo giá giữ giá trong {days} ngày\" (Jira PR-26 ngày 27/11 đã báo \"báo giá giữ giá 14 ngày\"). Câu giữ giá 14 ngày là cam kết giá trước khi nhà cung cấp xác nhận, ngược quy tắc 3 PR-33 và D4b. Thêm vào lựa chọn A: \"giữ giá 14 ngày tính từ khi AA xác nhận\".",
+   "src": [
+    "apps/AA-Partner/web/lib/i18n.ts (dòng 1534, 1583, 1618, 4473)",
+    "https://adventure-asia.atlassian.net/browse/PR-26?focusedCommentId=10712",
+    "https://adventure-asia.atlassian.net/browse/PR-33"
+   ]
+  },
+  {
+   "id": "d1",
+   "wrong": "D1 thiếu: thông tin cần gửi sau khi chọn, phạm vi của pháp nhân (P1), và vai trò dự kiến của công ty Việt Nam.",
+   "right": "Thêm vào now: (1) \"Trả lời 20/10 (P1): một pháp nhân dùng chung cho hợp đồng đối tác và các tài khoản nền tảng (Meta, Stripe Connect, xác minh app Google)\"; (2) \"Jira KAN-62: công ty AdventureAsia Vietnam dự kiến chỉ là công ty chi phí (giám đốc địa phương, mở tài khoản ngân hàng, không dự kiến doanh thu)\": làm yếu lựa chọn C. Thêm vào unblocks: sau khi chọn cần gửi tên đầy đủ, địa chỉ đăng ký, mã số doanh nghiệp (ABN nếu là công ty Úc) (sheet #3); đăng ký Meta / Google (T3). Nếu chọn Úc: hỏi kế toán về GST và hỏi luật sư về luật quyền riêng tư Úc (Privacy Act).",
+   "src": [
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (P1, T3)",
+    "https://adventure-asia.atlassian.net/browse/KAN-62",
+    "https://docs.google.com/spreadsheets/d/191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc (Tasks #3)",
+    "docs/research/business-owner/answers-2026-12-02.md (câu 4)"
+   ]
+  },
+  {
+   "id": "d2",
+   "wrong": "Câu kèm \"luật sư soạn hợp đồng mẫu với khách sạn / DMC\"; now ghi \"hợp đồng mẫu AA ↔ khách sạn / DMC\".",
+   "right": "Đổi thành \"hợp đồng mẫu với DMC mỗi nước\" (P8, 20/10: AA không làm trực tiếp với khách sạn, nhà xe). Thêm vào now: \"T3 (20/10): thủ tục với Meta, Google chỉ làm khi luật sư đồng ý\". Hồ sơ luật sư thêm: bảo hiểm và vai trò của AA (mục mới d14), quyền nội dung (d15), 3 mốc luật Việt Nam (A16).",
+   "src": [
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (P8, T3)",
+    "docs/legal/register.md mục (c)"
+   ]
+  },
+  {
+   "id": "A1",
+   "wrong": "A1 ghi \"hạn mức AI theo gói dừng mềm\" và \"10 mặc định CRM\" rồi đề nghị \"đồng ý như đang chạy\".",
+   "right": "(1) Cấu hình đang chạy là dừng hẳn: báo ở 80 %, chạm 100 % thì lời gọi AI bị từ chối, không thu phí vượt (setting cis.billing.ai_hard_stop_default = true, ai_alert_pct_default = 80; ADR 0019 amendment S282 \"hard stop at 100 % by default\"). Chữ \"soft stop\" còn ở ADR 0019 b19 và sổ pháp lý (c): phía kỹ thuật sửa. (2) 10 câu M-OD (Jira PR-26 comment 10636, 10/11, chưa có trả lời) gồm cả câu Booking; các câu về ngày khởi hành cố định và giữ chỗ trên ngày khởi hành không còn áp dụng vì chỉ bán FIT từ 02/12; câu cổng thanh toán VNPay trước lệch với trả lời 20/10 (không làm với đại lý Việt Nam) và USD-only. Ghi: \"duyệt các câu M-OD còn áp dụng, bỏ các câu khởi hành cố định; cổng thanh toán: Stripe, VNPay chỉ bật khi có đại lý Việt Nam\". Nên tách A1 thành 2 dòng: con số kinh doanh, và M-OD.",
+   "src": [
+    "apps/AA-CIS-App/api/migrations/436_aa1116_billing_policy_settings.sql (dòng 20, 69, 71)",
+    "docs/adr/0019-b2b-only-ecosystem-model.md (b19, amendment S282)",
+    "https://adventure-asia.atlassian.net/browse/PR-26?focusedCommentId=10636",
+    "docs/audits/2026-12-01-S300-session/thu-share/templates.md (T12, §3 điểm 2, 10)",
+    "apps/AA-Booking/CONTEXT.md (AA tours are FIT)"
+   ]
+  },
+  {
+   "id": "A2",
+   "wrong": "A2 chỉ nói thư mục Drive nghiên cứu đang mở link.",
+   "right": "Kiểm 03/12: sheet \"Open asks\" đang \"ai có link cũng sửa\" (writer); thư mục \"Legal readiness packet\" (bản cũ 21/10) và \"Template bổ sung dữ liệu (27/11)\" (13 template lỗi thời) đang \"ai có link cũng bình luận\". Đề xuất: sheet chuyển sang mời theo e-mail, 2 thư mục cũ thu hẹp hoặc gỡ. Cảnh báo: thư mục ảnh tour phải giữ \"ai có link cũng xem\" vì job đồng bộ ảnh 04:00 đọc bằng Google API key; khoá thư mục ảnh là dừng đồng bộ cho tới khi ảnh chuyển vào CIS (D7-B).",
+   "src": [
+    "https://docs.google.com/spreadsheets/d/191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc",
+    "https://drive.google.com/drive/folders/1705KPzD6Hd6HLSyFSb32HP6IJImKkyhz",
+    "https://drive.google.com/drive/folders/1KVFqaRs--2XX0ovAgXPXUyFyJjIK5QOb",
+    "apps/AA-CIS-App/services/photos/drive.py (dòng 5)",
+    "docs/audits/2026-12-01-S300-session/thu-share/templates.md"
+   ]
+  },
+  {
+   "id": "A3",
+   "wrong": "A3 chỉ ghi người trực thứ hai, diễn tập, ký ISMS.",
+   "right": "Ghi rõ 3 vai của chủ doanh nghiệp: (1) người giữ quyền thứ hai: được cấp và thử quyền vào GitHub org, tài khoản AWS quản lý, nhà đăng ký tên miền, tài khoản break-glass (AA-1110); cũng là người thứ hai nhận báo động khi AA mở dữ liệu khẩn cấp (trả lời 20/10, P12: có điều khoản, báo đại lý trong 72 giờ, cần tên người thứ hai); (2) ký gói ISMS kèm chấp nhận rủi ro 8 tuần (AA-1166); (3) đồng ký rà soát quyền theo quý, lần đầu 04/01/2027 (OC-004).",
+   "src": [
+    "https://linear.app/aa-ecosys/issue/AA-1110",
+    "https://linear.app/aa-ecosys/issue/AA-1166",
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (P12)",
+    "docs/ops/calendar.yaml (OC-004)",
+    "docs/backlog/tracker/plan.json"
+   ]
+  },
+  {
+   "id": "A6",
+   "wrong": "A6: \"Cần tên người gửi\" thư mục ảnh 7 nước.",
+   "right": "Câu 13 (02/12) và Jira đã có người: nhân viên content gom và xếp ảnh từng tour (KAN-64, In Progress từ 21/04), nộp ở cột PHOTOS bảng CON (Nepal đã nộp, CON-41). Câu còn hỏi: hạn và thứ tự cho India, Pakistan, Vietnam, Lào, Thái Lan; nên gộp với A5 thành một dòng \"thứ tự nước + hạn\". Mẫu nhập ảnh ở D13.",
+   "src": [
+    "docs/research/business-owner/answers-2026-12-02.md (câu 13)",
+    "https://adventure-asia.atlassian.net/browse/KAN-64",
+    "https://adventure-asia.atlassian.net/browse/CON-41",
+    "https://adventure-asia.atlassian.net/browse/PR-32?focusedCommentId=10751"
+   ]
+  },
+  {
+   "id": "A7",
+   "wrong": "A7 chỉ nói một điều khoản nháp (\"lỗi giá\").",
+   "right": "Booking có 2 điều khoản đối tác nháp chờ chủ doanh nghiệp: price_error (lỗi giá, huỷ miễn phí trong 2 ngày, hoàn đủ) và departure_fees (phí chuyến khởi hành cố định thiếu khách tối thiểu / chỗ giữ không dùng). Đề xuất: duyệt price_error; departure_fees giữ nháp, không hiện cho đại lý, vì chỉ bán FIT và công tắc b2b_fixed_departures_offered đang tắt (câu 7: \"Task PR-33\"). Đóng sheet #6 và mục 9 của PR-32.",
+   "src": [
+    "apps/AA-Booking/CONTEXT.md (Departure fees; bk-044 price_error)",
+    "docs/research/business-owner/answers-2026-12-02.md (câu 7)",
+    "https://docs.google.com/spreadsheets/d/191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc (Tasks #6)",
+    "docs/audits/2026-12-01-S300-session/thu-share/page.md (mục C)"
+   ]
+  },
+  {
+   "id": "A9",
+   "wrong": "A9 chỉ ghi \"hạn gửi 30/11 đã qua\".",
+   "right": "Thêm: billing transfer đã có hiệu lực từ 01/12; tài khoản hạ tầng đã vào tổ chức AWS của công ty ngày 01/12 (sớm 1 ngày). Phụ lục giờ là bước hợp thức hoá sau sự việc. Việc gỡ quyền admin của reseller trong tài khoản hạ tầng (OC-027) vẫn mở. Giữ đề xuất: gửi 6 điểm rồi ký.",
+   "src": [
+    "https://linear.app/aa-ecosys/issue/AA-1004",
+    "docs/ops/calendar.yaml (OC-021, OC-027)",
+    "docs/backlog/tracker/plan.json"
+   ]
+  },
+  {
+   "id": "sheet-22",
+   "wrong": "Sheet \"Thu – Open asks\" (không phải trang họp): ghi chú dòng 2 \"chưa có câu trả lời nào\"; #5 \"cọc cho đoàn chưa chốt\"; #6, #14 Open; #11 \"bản giá nháp, cần một người duyệt\"; #12 \"giữ bảng giá gói đang chạy\"; #16 \"giữ nguyên chờ người duyệt\".",
+   "right": "Sửa trước khi chia sẻ link cùng trang họp: 13/15 câu đã trả lời chiều 02/12; #5 cọc đoàn đã bỏ (chỉ FIT); #6 → theo A7 (departure_fees giữ nháp); #11 bản giá Bhutan v1 đã công bố, chưa mở bán; #12 câu 9: phí gói = 0, bảng giá chỉ tham khảo (live 03/12); #14 câu 1 \"chưa\"; #16 câu 12: giao một nhân viên. Đếm lại tab Summary.",
+   "src": [
+    "https://docs.google.com/spreadsheets/d/191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc",
+    "docs/research/business-owner/answers-2026-12-02.md"
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "id": "d14",
+   "group": "legal",
+   "q": "Vai trò của AA khi bán tour cho đại lý (marketplace hay bên bán lại) và ai chịu bảo hiểm / trách nhiệm khi tour có sự cố",
+   "now": [
+    "Trả lời 20/10 (B1): AA không quản lý bảo hiểm; khách tự mua; khách yêu cầu mua thì đại lý chịu trách nhiệm; DMC đối tác mua bảo hiểm theo quy định; AA không điều hành, không hướng dẫn tour, \"AA là một marketplace\" (bảng 36 câu CRM).",
+    "Trả lời 20/10 (B2, D1): văn bản dùng tiếng Anh; AA không ký trực tiếp điều khoản hay waiver với khách.",
+    "Hệ thống: AA xuất hoá đơn tiền tour cho đại lý theo giá B2B và trả tiền nhà cung cấp; đại lý là bên tổ chức tour với khách (ADR 0019 b5, b12; quy tắc A8).",
+    "Điều khoản đối tác v0.7 chỉ nói về phần mềm; docs/legal chưa có điều khoản bảo hiểm, chưa có hợp đồng mẫu bán tour cho đại lý."
+   ],
+   "why": "Luật sư cần biết ai chịu trách nhiệm khi tour có sự cố trước khi soạn hợp đồng bán tour và hợp đồng với DMC; AA tự xuất hoá đơn tiền tour thì luật có thể coi AA là bên bán lại, không chỉ marketplace.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Ghi 3 quy tắc bảo hiểm 20/10 vào hợp đồng bán tour và hợp đồng mẫu với DMC; luật sư chọn cách gọi vai trò của AA",
+     "detail": "Hợp đồng DMC buộc DMC có bảo hiểm trách nhiệm theo luật nước đó."
+    },
+    {
+     "k": "B",
+     "label": "Chỉ thêm một đoạn vào điều khoản đối tác hiện có",
+     "detail": "Nhanh, nhưng điều khoản đối tác chỉ nói về phần mềm."
+    },
+    {
+     "k": "C",
+     "label": "Để luật sư đề xuất từ đầu",
+     "detail": "Luật sư không có sẵn câu trả lời 20/10."
+    }
+   ],
+   "rec": "A",
+   "advice": "Đặt câu này đầu hồ sơ luật sư C1–C14; đây là điểm \"merchant of record / trách nhiệm\" trong mục 1 của buổi họp.",
+   "unblocks": "Hợp đồng mẫu bán tour cho đại lý; hợp đồng mẫu với DMC (câu kèm D2); hồ sơ luật sư.",
+   "src": [
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (B1, B2, D1)",
+    "docs/adr/0019-b2b-only-ecosystem-model.md (b5, b12)",
+    "docs/legal/pilot-contract-set.md",
+    "apps/AA-Partner/web/app/(studio)/legal/partner-terms/terms.messages.ts"
+   ]
+  },
+  {
+   "id": "d15",
+   "group": "legal",
+   "q": "Ai sở hữu nội dung AI viết cho đại lý, đại lý dùng tour của AA theo giấy phép nào, và nội dung xử lý thế nào khi ngừng hợp tác",
+   "now": [
+    "Điều khoản đối tác v0.7 đang hiện trên cổng đại lý: \"Who owns the generated content and the licence to the catalog tours are [to be confirmed]\"; \"what happens to your content afterwards are [to be confirmed]\".",
+    "Hệ thống: bản đại lý tự sửa thắng bản AI viết sau đó; khi ngừng hợp tác dữ liệu giữ 30 ngày (CRM 90 ngày) rồi xoá (D9).",
+    "Không câu nào trong 15 câu (02/12) hay 36 câu (20/10) hỏi điểm này."
+   ],
+   "why": "Quyết định đại lý có phải gỡ bài đã đăng khi rời đi không; đây là lựa chọn kinh doanh, luật sư chỉ viết câu chữ.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Đại lý sở hữu bài đã tạo và đã đăng trên kênh của mình; AA giữ quyền dữ liệu tour gốc, cấp giấy phép dùng trong thời gian hợp tác",
+     "detail": "Ngừng hợp tác: bài đã đăng được giữ, tour thôi cập nhật."
+    },
+    {
+     "k": "B",
+     "label": "AA giữ mọi quyền, đại lý chỉ có giấy phép dùng; ngừng hợp tác thì gỡ",
+     "detail": "Chặt hơn, khó bán hơn."
+    },
+    {
+     "k": "C",
+     "label": "Để luật sư đề xuất",
+     "detail": "Đi chung bộ hồ sơ D2."
+    }
+   ],
+   "rec": "A",
+   "advice": "Chốt hướng trong buổi để luật sư viết một lần cùng điều khoản đối tác.",
+   "unblocks": "Điều khoản đối tác (hai chỗ [to be confirmed]); câu trả lời cho đại lý khi hỏi quyền nội dung.",
+   "src": [
+    "apps/AA-Partner/web/app/(studio)/legal/partner-terms/terms.messages.ts (dòng 85, 88)",
+    "docs/legal/readiness-packet.md (A.4)",
+    "docs/legal/dpa.md 11.1"
+   ]
+  },
+  {
+   "id": "d16",
+   "group": "ops",
+   "q": "Tài khoản nhân viên content và vận hành: ai dùng, dùng hộp thư chung info@ hay e-mail riêng theo tên, và đăng nhập lần đầu khi nào",
+   "now": [
+    "Từ 24/11 info@ có quyền Content ở CIS và vai Booking \"Product, ops & accounting\" (nhập, không duyệt); thư mời gửi lại 24/11 (Jira PR-27).",
+    "Kiểm 01/12: tài khoản info@ chưa đăng nhập lần nào; AA-1155 còn In Review chờ lần đăng nhập này.",
+    "info@ cũng là hộp thư nhận yêu cầu demo trên trang giới thiệu; ai mở được hộp thư cũng nhận được mã đăng nhập; nhật ký và quy tắc \"người nhập không tự duyệt\" gắn với một tài khoản.",
+    "D8, D12, D13, A6 và mục nhà cung cấp (d17) đều giao việc cho nhân viên này."
+   ],
+   "why": "Nhiều quyết định trên trang giao việc cho một người chưa vào hệ thống; tài khoản dùng chung thì không biết ai nhập, ai duyệt.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Mỗi người một e-mail theo tên; info@ chỉ nhận thư, không dùng đăng nhập; đăng nhập lần đầu ngay sau họp",
+     "detail": "Tech lead chuyển vai trò sang tài khoản mới trong khoảng 10 phút."
+    },
+    {
+     "k": "B",
+     "label": "Giữ info@ nhưng chỉ một người dùng; đăng nhập ngay sau họp",
+     "detail": "Đóng AA-1155 nhanh nhất."
+    },
+    {
+     "k": "C",
+     "label": "Chưa có người",
+     "detail": "Các việc giao nhân viên ở D8, D12, D13 chưa chạy được."
+    }
+   ],
+   "rec": "A",
+   "advice": "Chốt cùng D8 (tên người phụ trách) và D10 (người duyệt thứ hai); nếu nhiều người dùng chung info@ thì phải chuyển sang A trước dữ liệu thật.",
+   "unblocks": "AA-1155 T12; người phụ trách đứng tên cho D8, D12, D13; hồ sơ ISMS (mỗi người một tài khoản).",
+   "src": [
+    "https://adventure-asia.atlassian.net/browse/PR-27?focusedCommentId=10691",
+    "docs/backlog/README.md (Waiting after S290; AA-1155)",
+    "docs/audits/2026-12-01-S300-session/thu-share/page.md (E3)"
+   ]
+  },
+  {
+   "id": "d17",
+   "group": "pipeline",
+   "q": "Nhà cung cấp cho tour cũ: 55 hồ sơ chờ kích hoạt, 12 tour ghi nguồn là nền tảng bán (tourHQ, Tourhub, Trazy, Viator), 46 tour không ghi nhà cung cấp: ai bổ sung, và các tour này có giữ trong catalogue đại lý không",
+   "now": [
+    "02/12: tạo 55 hồ sơ nhà cung cấp từ tên provider trong sheet tour (chờ kích hoạt: chưa bán, chưa có tài khoản ngân hàng); nối 854/917 tour.",
+    "12 tour có provider là nền tảng bán, không phải nhà vận hành: tourHQ 6 (Nhật), Tourhub 4, Trazy 1, Viator 1 (Hàn Quốc); đã gắn cờ để nhân viên hợp đồng tìm nhà vận hành thật.",
+    "64 tour chưa nối: 46 không ghi provider trong Excel, 18 là tour AA tự vận hành.",
+    "Quy tắc 2 PR-33 (live 03/12): AA chỉ xác nhận khi nhà cung cấp đồng ý; tour không có nhà cung cấp thật không đi hết quy trình được."
+   ],
+   "why": "Không có nhà vận hành thật thì không hỏi giá, không trả tiền, không phát voucher được; bán lại sản phẩm của nền tảng bán có thể vướng điều khoản của nền tảng đó.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Giữ trong catalogue, chưa mở bán; nhân viên hợp đồng tìm nhà vận hành thật và kích hoạt hồ sơ theo thứ tự 15 tour ưu tiên",
+     "detail": "Cần tên người phụ trách (d16)."
+    },
+    {
+     "k": "B",
+     "label": "Tạm ẩn 12 tour nền tảng và 46 tour không nhà cung cấp khỏi catalogue đại lý",
+     "detail": "Hiện lại khi có nhà vận hành."
+    },
+    {
+     "k": "C",
+     "label": "Giữ như hiện nay, chưa giao ai",
+     "detail": "Các tour này không bán được."
+    }
+   ],
+   "rec": "A",
+   "advice": "Làm theo 15 tour ưu tiên (D5) trước, không cần kích hoạt cả 55 nhà cung cấp một lúc.",
+   "unblocks": "Kích hoạt nhà cung cấp (tài khoản ngân hàng, hợp đồng) cho tour ưu tiên; yêu cầu nhà cung cấp và giá trọn gói DMC cho tour thật; đóng sheet #17.",
+   "src": [
+    "docs/audits/2026-12-02-S301-session/jira-drafts.md (PR-25: nhà cung cấp cho tour cũ)",
+    ".tmp-session/S301/l22-suppliers/plan.json",
+    "https://docs.google.com/spreadsheets/d/191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc (Tasks #17)",
+    "docs/research/business-owner/pr33-b2b-pipeline.md"
+   ]
+  },
+  {
+   "id": "d18",
+   "group": "pipeline",
+   "q": "Bhutan Honeymoon 7 ngày (bảng giá thật ở PR-31): bổ sung mức giá thiếu và mở bán làm tour có giá nhà cung cấp thật đầu tiên",
+   "now": [
+    "Bản giá v1 đã nhập, duyệt và công bố (20/01–31/03/2027: 2 khách 2.190, 4 khách 1.770, 5–7 khách 1.745, 8 khách 1.550 USD mỗi khách); tour chưa bật mở bán.",
+    "Thiếu: đoàn 1 và 3 khách, 9+ khách, phụ thu phòng đơn, giá trẻ em; mức giá hệ thống từ 02/12 là 1, 2, 3, 4, 5–7, 8–10, 11+ khách (A10).",
+    "Bảng giá chỉ hiệu lực tới 31/03/2027; ticket không ghi tên nhà cung cấp."
+   ],
+   "why": "Tour duy nhất có giá nhà cung cấp thật; mở bán được thì chạy thử trọn quy trình PR-33 bằng dữ liệu thật.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Hỏi nhà cung cấp bổ sung 1, 3, 9+ khách, phụ thu phòng đơn, trẻ em và giá mùa sau; rồi mở bán",
+     "detail": "Cần người bên chủ doanh nghiệp liên hệ nhà cung cấp."
+    },
+    {
+     "k": "B",
+     "label": "Mở bán ngay với các mức đã có",
+     "detail": "Số khách khác: AA hỏi nhà cung cấp trước khi báo giá (quy tắc 2 PR-33)."
+    },
+    {
+     "k": "C",
+     "label": "Chờ chọn 15 tour ưu tiên (D5)",
+     "detail": "Tour giữ trạng thái chưa bán."
+    }
+   ],
+   "rec": "A",
+   "advice": "Nêu luôn tên nhà cung cấp để nối hồ sơ trong Booking; có thể làm tour mẫu cho đợt 15 tour.",
+   "unblocks": "Tour bán được đầu tiên có giá nhà cung cấp thật; thử AA-1358 / AA-1359 bằng giá thật; sheet #11 tiến tới Done.",
+   "src": [
+    "https://adventure-asia.atlassian.net/browse/PR-31",
+    "docs/audits/2026-12-02-S301-session/jira-drafts.md (PR-25, PR-31)",
+    "docs/audits/2026-12-02-S301-session/l22-prep/README.md (Row #11)",
+    "https://docs.google.com/spreadsheets/d/191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc (Tasks #11)"
+   ]
+  },
+  {
+   "id": "d19",
+   "group": "ops",
+   "q": "Tài khoản nhà cung cấp AI do chủ doanh nghiệp giữ: hạn mức chi phía nhà cung cấp, khoá chỉ đọc chi phí, người giữ admin OpenAI, nạp tiền Jev",
+   "now": [
+    "Credit Anthropic API nằm trong console do chủ doanh nghiệp quản lý; tech lead không xem được số dư; gateway AA đặt trần 150 USD/tháng.",
+    "AA-1182: cần hạn mức cứng phía nhà cung cấp (cao hơn trần gateway một chút, có cảnh báo) để chặn thiệt hại nếu lộ key; chưa làm.",
+    "AA-1279: 92 % chi phí AI tháng 11 chưa đối soát được; cần admin key chỉ đọc (Cost Report) từ console Anthropic và tên người giữ admin org OpenAI. OC-030 (đối soát hoá đơn tháng 11) đang mở.",
+    "Jev (TypeSafe) trả trước, số dư ~11 USD (chủ doanh nghiệp báo 30/11)."
+   ],
+   "why": "Lộ key thì chỉ hạn mức phía nhà cung cấp chặn được thiệt hại; không có khoá đọc thì không đối soát được chi phí AI.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Chủ doanh nghiệp làm trong buổi (~10 phút)",
+     "detail": "Đặt hạn mức Anthropic ~160 USD/tháng kèm cảnh báo; tạo admin key chỉ đọc đưa tech lead; cho biết ai giữ admin OpenAI; bật ngưỡng tự nạp cho Jev."
+    },
+    {
+     "k": "B",
+     "label": "Cấp cho tech lead quyền admin billing trên console Anthropic và Jev",
+     "detail": "Tech lead tự đặt hạn mức, tạo khoá, theo dõi số dư."
+    },
+    {
+     "k": "C",
+     "label": "Giữ như hiện nay",
+     "detail": "Chỉ có trần gateway; đối soát chi phí AI vẫn trống."
+    }
+   ],
+   "rec": "B",
+   "advice": "B ít việc cho chủ doanh nghiệp nhất và làm một lần; nếu chưa muốn cấp quyền thì làm A ngay trong buổi.",
+   "unblocks": "AA-1182 (hạn mức phía nhà cung cấp), AA-1279, OC-030.",
+   "src": [
+    "https://linear.app/aa-ecosys/issue/AA-1182",
+    "https://linear.app/aa-ecosys/issue/AA-1279",
+    "docs/ops/calendar.yaml (OC-030)",
+    "docs/legal/register.md mục (b)",
+    "docs/sessions/2026-11-30-S299-cost-bills-pricing-content.md"
+   ]
+  },
+  {
+   "id": "d20",
+   "group": "ops",
+   "q": "Tài khoản AWS phục vụ AI (Bedrock) cho cả hệ thống: thẻ thanh toán, mã số thuế, MFA và e-mail root của công ty",
+   "now": [
+    "Từ 12/11 mọi model Claude / GPT trên Bedrock chạy qua tài khoản này; tech lead chốt 02/12 giữ nguyên tài khoản và đường gọi AI (ADR 0001a Note S278; AA-1291).",
+    "Lịch ops OC-029 (mở từ 03/12): thẻ công ty, mã số thuế công ty, mật khẩu root mới và MFA do công ty giữ; OC-024: e-mail root chuyển sang hộp thư công ty, hạn 11/12.",
+    "Rủi ro đã ghi: dữ liệu pilot thật vào trước khi tài khoản có thẻ / mã số thuế / MFA công ty thì phải ghi R-06 vào ISMS.",
+    "Credit AWS Lift của tổ chức này hết hạn 31/12 và không trả tiền Claude trên Bedrock (OC-040)."
+   ],
+   "why": "Tài khoản xử lý nội dung đại lý phải đứng tên công ty trước dữ liệu thật; chỉ công ty cung cấp được thẻ và mã số thuế.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Đổi sang thẻ và mã số thuế công ty ngay, trước ngày dữ liệu pilot",
+     "detail": "Chủ doanh nghiệp đưa thẻ và mã số thuế; tech lead nhập, MFA và root cất ở nơi công ty giữ. Không đổi đường gọi AI."
+    },
+    {
+     "k": "B",
+     "label": "Giữ như hiện nay tới go-live",
+     "detail": "Chủ doanh nghiệp ký chấp nhận rủi ro R-06 trong gói ISMS (A3)."
+    },
+    {
+     "k": "C",
+     "label": "Chưa quyết",
+     "detail": "OC-029 tiếp tục treo."
+    }
+   ],
+   "rec": "A",
+   "advice": "Chỉ đổi thông tin thanh toán và thuế, không đụng cấu hình AI; làm được trong buổi cài đặt 30 phút (D10).",
+   "unblocks": "Đóng OC-029, OC-024; bỏ R-06 khỏi ISMS; hoá đơn AI đứng tên công ty.",
+   "src": [
+    "docs/ops/calendar.yaml (OC-024, OC-029, OC-040)",
+    "docs/backlog/tracker/plan.json (risk CRM AI, R-06)",
+    "docs/adr/0001a-retire-acc1-llm-on-acc3-only.md"
+   ]
+  },
+  {
+   "id": "d21",
+   "group": "ops",
+   "q": "Khung ngân sách hạ tầng prod để duyệt cùng ngày go-live",
+   "now": [
+    "ADR 0018: prod ước tính 280–410 USD/tháng khi áp các cách tiết kiệm, 410–580 USD/tháng theo giá niêm yết.",
+    "Dev: tháng 11 ~274 USD (dự báo AWS cả tháng), tháng 12 dự báo ~328 USD.",
+    "GL-01: phải có chi phí tháng prod đã đối chiếu và được duyệt trước khi dựng prod; build prod mất 3–4 tuần sau khi có ngày go-live."
+   ],
+   "why": "Đặt ngày go-live (D5) kéo theo khoản chi cố định mới hằng tháng; chủ doanh nghiệp là người trả.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Duyệt khung 280–410 USD/tháng cho prod",
+     "detail": "Tech lead mang con số đã đối chiếu trước khi dựng; vượt khung thì hỏi lại."
+    },
+    {
+     "k": "B",
+     "label": "Duyệt mức trần thấp hơn",
+     "detail": "Prod tối giản; một số mục (database nhiều vùng, NAT thứ hai) để sau."
+    },
+    {
+     "k": "C",
+     "label": "Quyết khi đặt ngày go-live",
+     "detail": ""
+    }
+   ],
+   "rec": "A",
+   "advice": "Chốt cùng D5: có khung ngân sách thì bắt đầu build prod ngay khi có ngày, không thêm một vòng duyệt.",
+   "unblocks": "GL-01; bắt đầu build prod khi D5 có ngày.",
+   "src": [
+    "docs/adr/0018-lean-aws-account-model.md (dòng 189–190)",
+    "docs/ops/go-live/checklist.yaml (GL-01, GL-18)",
+    "docs/audits/2026-11-30-S299-acc2-cost-history/README.md"
+   ]
+  },
+  {
+   "id": "d22",
+   "group": "ops",
+   "q": "Tên miền chính thức cho cổng đại lý, trang mặc định và e-mail hệ thống; đại lý có bắt buộc dùng tên miền riêng không",
+   "now": [
+    "Trả lời 20/10 (V3): chọn \"mỗi đại lý dùng tên miền riêng (đại lý tự cài đặt)\", không chọn đề xuất tên miền trung tính.",
+    "Hệ thống: tên miền riêng của đại lý chỉ có ở gói Pro; đại lý khác dùng đường /{slug} trên host chung (ADR 0019 amendment S282).",
+    "ADR 0012: tên miền prod chốt trước build prod; Dev dùng tên miền con của lumiguides.it.com.",
+    "Google / Meta cần trang chủ và chính sách quyền riêng tư trên tên miền của AA để xác minh app."
+   ],
+   "why": "Trả lời 20/10 và cách hệ thống chạy khác nhau; AA vẫn cần một tên miền cho cổng đăng nhập và e-mail hệ thống.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Một tên miền trung tính mới cho sản phẩm; đại lý muốn thì dùng tên miền riêng",
+     "detail": "Đúng như đang chạy; vài chục USD mỗi năm."
+    },
+    {
+     "k": "B",
+     "label": "Như trả lời 20/10: mọi đại lý bắt buộc dùng tên miền riêng",
+     "detail": "Phải mở tên miền riêng cho mọi gói; AA vẫn cần tên miền cho cổng và e-mail."
+    },
+    {
+     "k": "C",
+     "label": "Dùng tên miền con của adventure.asia",
+     "detail": "Không mua thêm, nhưng thương hiệu AA hiện trước khách của đại lý."
+    }
+   ],
+   "rec": "A",
+   "advice": "Chốt trước khi bắt đầu build prod; tên miền đi cùng pháp nhân D1 khi xác minh với Google / Meta.",
+   "unblocks": "Build prod (ADR 0012); xác minh app Google / Meta; trang chính sách trên tên miền chính thức.",
+   "src": [
+    "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (V3)",
+    "docs/adr/0012-environment-model.md",
+    "docs/adr/0019-b2b-only-ecosystem-model.md (amendment S282)"
+   ]
+  },
+  {
+   "id": "d23",
+   "group": "legal",
+   "q": "Thư pilot gửi đại lý: ai soạn và các cam kết chính (môi trường thử, thời hạn, hạn mức AI, mục tiêu khôi phục dữ liệu)",
+   "now": [
+    "Thư pilot là văn bản của chủ doanh nghiệp, chưa có bản nào; khung: môi trường thử, không cam kết mức dịch vụ, tối đa 8 tuần hoặc tới khi có prod, kèm hạn mức AI mỗi tháng (pilot-contract-set §1, §2).",
+    "GL-22 (trước khi ký thư): đề xuất mất dữ liệu tối đa 15 phút khi hỏng máy chủ, 24 giờ khi mất cả vùng, khôi phục trong 4 giờ; không chạy batch trả phí trong giờ làm việc của đại lý pilot.",
+    "Readiness §5: con số hạn mức AI trong thư (#8) còn mở.",
+    "Câu 1 (02/12): chưa chọn đại lý pilot."
+   ],
+   "why": "Không có thư pilot thì không có ngày dữ liệu pilot (GL-19), kể cả khi D5 đã có tháng.",
+   "options": [
+    {
+     "k": "A",
+     "label": "Tech lead soạn nháp từ §2 và số GL-22; chủ doanh nghiệp duyệt; luật sư đọc cùng bộ D2",
+     "detail": "Mục tiêu khôi phục 15 phút / 24 giờ / 4 giờ như đề xuất."
+    },
+    {
+     "k": "B",
+     "label": "Như A nhưng không ghi mục tiêu khôi phục bằng số",
+     "detail": "Chỉ ghi \"không cam kết mức dịch vụ\"; GL-22 ghi chấp nhận."
+    },
+    {
+     "k": "C",
+     "label": "Để tới khi chọn được đại lý pilot",
+     "detail": ""
+    }
+   ],
+   "rec": "A",
+   "advice": "Soạn nháp không tốn gì; đưa luôn vào hồ sơ luật sư để khỏi đọc riêng một lần nữa.",
+   "unblocks": "GL-22; readiness #8; ngày dữ liệu pilot (GL-19).",
+   "src": [
+    "docs/legal/pilot-contract-set.md (§1, §2, §5)",
+    "docs/ops/go-live/checklist.yaml (GL-19, GL-22)",
+    "docs/research/business-owner/answers-2026-12-02.md (câu 1)"
+   ]
+  }
+ ],
+ "quick": [
+  {
+   "id": "A12",
+   "text": "Biên lợi nhuận của AA trên giá B2B: 15 %, sàn 10 %, phí thẻ 3 % (giá trị seed trong Booking, ghi \"to confirm with Ms. Thư\"; trả lời 20/10 G3: \"biên AA sẽ định sau\"). Dưới sàn hệ thống chỉ cảnh báo; giảm giá hạng đại lý trừ vào biên.",
+   "rec": "Giữ 15 / 10 / 3 % (admin sửa được, có người thứ hai duyệt); có thể gộp vào A1.",
+   "src": "apps/AA-Booking/CONTEXT.md (dòng 1638, 2393) · https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (G3)"
+  },
+  {
+   "id": "A13",
+   "text": "CRM tính theo người dùng (câu 11): bỏ mức tối thiểu 3 ghế (đang seats_min = 3, đại lý 1 người vẫn tính 3 ghế; trang bán hàng ghi \"at least 3 seats\"); và định nghĩa người được tính phí (hệ thống hiện đếm cả lời mời đang chờ và trợ lý).",
+   "rec": "Tối thiểu 1 ghế; chỉ tính thành viên đang hoạt động (AA-1371).",
+   "src": "https://linear.app/aa-ecosys/issue/AA-1371 · docs/research/business-owner/answers-2026-12-02.md (câu 9, 11)"
+  },
+  {
+   "id": "A14",
+   "text": "Sổ pháp lý mục (c) vẫn ghi \"mặc định tạm\" cho các câu chủ doanh nghiệp đã trả lời 02/12 (câu 8 Jev, 9 phí gói, 10 điều kiện booking, 11 kết nối CRM riêng), và có 3 dòng ngược câu trả lời: tour bị giữ (câu 12), \"chủ doanh nghiệp không cần đọc bài mẫu\" (câu 14: trên Dev chủ doanh nghiệp tự đọc và thử), \"quản lý đại lý chấp nhận như đã làm\" (câu 15: muốn xem demo trước).",
+   "rec": "Xác nhận các câu 8, 9, 10, 11 là quyết định chính thức; tech lead sửa 3 dòng ngược câu 12, 14, 15; gửi đường vào Writing Lab / Tenant QA để đọc bài trên Dev. GL-23 chỉ còn các dòng thật sự mở.",
+   "src": "docs/legal/register.md mục (c) · docs/research/business-owner/answers-2026-12-02.md · docs/ops/go-live/checklist.yaml (GL-23)"
+  },
+  {
+   "id": "A15",
+   "text": "Danh sách bên xử lý dữ liệu AI đã khác lúc duyệt 20/10 (P9: chấp nhận AI trên tài khoản AWS thứ hai, \"cần giải thích thêm\"): từ 12/11 Claude đi Anthropic API trước, rồi Bedrock trên tài khoản AI hiện tại, rồi tài khoản dự phòng; GPT đi Bedrock trước, OpenAI API sau. Sổ pháp lý (b) chưa có dòng cho tài khoản AI hiện tại; chưa ký DPA với nhà cung cấp nào; prompt không mang thông tin nhận diện khách.",
+   "rec": "Giải thích 2 phút trong buổi, giữ như đang chạy; cập nhật sổ pháp lý (b) và DPA phụ lục 3, đưa vào hồ sơ luật sư.",
+   "src": "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (P9) · docs/legal/register.md mục (b) · docs/legal/dpa-annex-3-subprocessors.md"
+  },
+  {
+   "id": "A16",
+   "text": "3 mốc luật Việt Nam đang gán cho chủ doanh nghiệp trên lịch ops: OC-051 nghị định công nghiệp công nghệ số hiệu lực 22/12/2026 (có thêm nghĩa vụ AI không, nguồn chưa kiểm); OC-052 Luật AI 134/2025 từ 01/03/2027; OC-053 hồ sơ đánh giá chuyển dữ liệu ra nước ngoài trong 60 ngày sau dữ liệu cá nhân Việt Nam thật đầu tiên. Trả lời 20/10: AA không làm với đại lý / khách Việt Nam, nhưng nhân viên và vận hành ở Việt Nam.",
+   "rec": "Đưa cả 3 vào bộ câu hỏi luật sư (D2); chỉ luật sư kết luận \"không áp dụng\".",
+   "src": "docs/ops/calendar.yaml (OC-051, OC-052, OC-053) · docs/legal/vn-cross-border-transfer-dossier.md"
+  },
+  {
+   "id": "A17",
+   "text": "Khi chủ đại lý mất tài khoản: trả lời 20/10 (V7) là phải có xác nhận của chủ đại lý, và CRM nên có \"thêm 1 tài khoản admin\". CRM đang chạy: AA mở yêu cầu khôi phục cho một thành viên đang có, sau 14 ngày thì hoàn tất, thành viên nào cũng huỷ được, không cần chủ cũ xác nhận; CRM đã cho phép nhiều chủ.",
+   "rec": "Giữ như đang chạy, và đưa \"thêm chủ thứ hai\" vào quy trình đón đại lý (chức năng chị yêu cầu đã có).",
+   "src": "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (V7) · apps/AA-Partner/CONTEXT.md (crm-008 owner_recovery_request 14 days)"
+  },
+  {
+   "id": "A18",
+   "text": "Người xác nhận booking hằng ngày ở bàn B2B (theo dõi trả lời nhà cung cấp, xác nhận cho đại lý): trả lời 20/10 V1 là AA ops xác nhận trong 36–48 giờ, V2 chưa có tên người. Hệ thống: hạn trả lời nhà cung cấp 24 giờ, tab \"Waiting for suppliers\"; người xác nhận cần vai sales hoặc admin trong Booking.",
+   "rec": "Giao người được chọn ở D8 / d16, cấp vai sales trong Booking trước buổi thử booking đầu tiên.",
+   "src": "https://claude.ai/artifact/SJD31VTYU1YNP98fyePMNT (V1, V2) · apps/AA-Booking/CONTEXT.md · docs/audits/2026-12-01-S300-session/thu-share/page.md (E3)"
+  },
+  {
+   "id": "A19",
+   "text": "Thư mục ảnh gốc nằm trên Gmail cá nhân của nhân viên content (Sri Lanka CON-36 đang đồng bộ vào CIS, Nepal CON-41); CIS chỉ lưu bản WebP; nhân viên nghỉ hoặc xoá thư mục thì mất ảnh gốc và dấu vết nguồn ảnh mà D6 cần.",
+   "rec": "Nhân viên chuyển quyền sở hữu thư mục ảnh tour sang tài khoản công ty (vẫn được sửa); làm cùng A2.",
+   "src": "https://adventure-asia.atlassian.net/browse/CON-36 · https://adventure-asia.atlassian.net/browse/CON-41 · apps/AA-CIS-App/services/photos/sync.py"
+  },
+  {
+   "id": "A20",
+   "text": "Jira PR-14 (01/10, Backlog) xin đăng nhập Google / Facebook hoặc mã 8 số cho Admin và đại lý. Đã làm: mã 8 số qua e-mail cho nhân viên, trang Security có QR ứng dụng xác thực (03/12); đại lý đăng nhập bằng mã e-mail, bắt buộc xác thực hai bước, không có đăng nhập mạng xã hội (ADR 0006b). Ticket chưa có trả lời của chủ doanh nghiệp.",
+   "rec": "Chấp nhận mã e-mail + xác thực hai bước và đóng PR-14; thêm Google sau nếu đại lý thật yêu cầu.",
+   "src": "https://adventure-asia.atlassian.net/browse/PR-14 · docs/adr/0006b-partner-pool-and-mfa.md · docs/adr/0006-ecosystem-identity.md"
+  },
+  {
+   "id": "A21",
+   "text": "Trang thương mại partners.lumiguides.it.com (đã ghi giá tham khảo, phí gói miễn phí lúc ra mắt): bản đồ \"Each route is a tour from the catalogue\" có Myanmar, Campuchia, Indonesia, Malaysia, catalogue không có tour nào ở 4 nước này; vẫn hiện ưu đãi sáng lập 30 % trong 12 tháng dù phí gói đang 0.",
+   "rec": "Bản đồ chỉ hiện nước AA có tour; ưu đãi sáng lập giữ như giá tham khảo. Sửa trước khi bỏ noindex (chờ D1).",
+   "src": "apps/AA-Website/site/index.html (dòng 154–160, 204, 238, 454) · apps/AA-Website/content/pricing.json · docs/audits/2026-12-01-S300-session/thu-share/page.md (E1)"
+  },
+  {
+   "id": "A22",
+   "text": "Dữ liệu nguồn còn treo trong 22 mục: 3 mục Nhật quá ngắn (Tomioka Silk Mill, động cơ Brunat, kayak ngắm sao Iriomote) đang hiện như tour 1 ngày, câu hỏi 07/10 trên PR-15 chưa có trả lời (#21); ô Excel gốc của \"Kayak and Hike Wild Thailand\" chưa sửa 9 → 10 ngày, lần nạp lại có thể ghi đè (#18).",
+   "rec": "Ngừng hiện 3 mục ngắn tới khi có lịch trình; nhân viên content sửa ô Excel Kayak.",
+   "src": "docs/audits/2026-12-01-S300-session/thu-share/asks.md (#18, #21) · https://adventure-asia.atlassian.net/browse/PR-15 · https://adventure-asia.atlassian.net/browse/PR-22"
+  },
+  {
+   "id": "A23",
+   "text": "Hộp thư công ty: DreamHost giữ hộp thư adventure.asia (gồm info@, địa chỉ liên hệ pháp lý công khai); Zoho có trong sổ secret nhưng không rõ giữ hộp thư nào; quốc gia lưu trữ, DPA, thời hạn lưu đều \"to be confirmed\"; tech lead không có quyền tạo alias (privacy@, security@).",
+   "rec": "Cho biết người quản trị DreamHost và Zoho dùng làm gì; cấp quyền tạo alias cho tech lead.",
+   "src": "docs/legal/register.md mục (b) (DreamHost, Zoho) · docs/legal/dpa-annex-3-subprocessors.md"
+  }
+ ],
+ "covered_notes": [
+  "Câu 8 Jev: đã giải thích trên Jira PR-33 ngày 02/12 → không cần mục.",
+  "Giá Excel làm giá tham khảo (539 giá chờ chấp nhận): ADR 0005 quyết định 7 đã cho phép dùng làm giá \"from\" có cờ kiểm → việc nhân viên content, không cần chủ doanh nghiệp.",
+  "Nối 917 tour với DMC: đã nối 854/917 ngày 02/12 → thay bằng d17.",
+  "Câu hỏi mở Q3 của Jev (nước 2 ngày nhưng ≤ 50 %) và câu \"21 nước\": tech lead tự quyết / chưa kiểm được nguồn → bỏ.",
+  "Điều khoản phí đoàn (sheet #6): đưa vào correction A7 thay vì mục mới."
+ ]
+}

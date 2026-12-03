@@ -311,3 +311,11 @@ Dữ liệu và hợp đồng dữ liệu
 - `docs/audits/2026-12-01-S300-uiux-advisory/audit/tripplanner-and-site.md` (F6)
 
 Jira (tham chiếu, không đọc trực tiếp trong phiên soạn): PR-33 comment 10753 (5 mặc định), PR-32 comment 10751 (thư mục ảnh), PR-26 comment 10636 (mặc định CRM), PR-25 (price setup).
+
+## Trang họp (artifact) và rà soát bổ sung 03/12
+
+- Trang quyết định: https://claude.ai/artifact/GFUpbZYPJjyjGNrWxeZV4e (tiêu đề "Họp với Ms.Thư ngày 4/12/2026"; lựa chọn, ghi chú, Chốt / Hoãn lưu vào database của artifact).
+- Nguồn sinh trang: `page/` (`data.py` nội dung gốc, `overlay.py` áp kết quả rà soát, `build.py` sinh `index.html`, `links.py` đổi đường dẫn repo thành link GitHub và kiểm file còn tồn tại).
+- Rà soát 03/12 (`page/gap-items.json`, 5 agent đối chiếu 22 mục sheet "Open asks", 15 câu trả lời 02/12 + 36 câu 20/10, Jira PR/KAN/CON, vấn đề kỹ thuật): 17 bản sửa, 10 quyết định mới D14–D23, 12 xác nhận nhanh A12–A23; D8 chuyển thành xác nhận nhanh A0 (câu 12 đã trả lời).
+- Trang có 24 quyết định và 25 xác nhận nhanh; 10 mục gắn "Chốt hôm nay": D1, D14, D2, D4a, D4c, D11, D5, D7, D12, D10.
+- Sheet "Open asks" lệch với câu trả lời 02/12 ở dòng 2, #5, #6, #11, #12, #14, #16: tech lead sửa trước khi gửi link sheet.
