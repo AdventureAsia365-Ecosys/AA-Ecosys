@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.14"
+  version: "1.15"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -137,10 +137,20 @@ info:
     none, no tariff row is departure_adjusted and POST /quotes refuses a line that names a departure_id with 422
     invalid. A reader must accept a null group_on_request_min_pax (the CRM ships that change before Booking serves
     1.14) and should not show a group-size note.
+    Minor 1.15 (AA-1357, additive; Jira PR-33 pipeline steps 1 to 3): AA asks its own suppliers before the agency
+    quotes. QuoteRequest.request_suppliers (default false): when true, Booking creates one supplier request per
+    supplier for the quote's on-request parts that are not on a fixed departure (consecutive hotel nights merged), with
+    a due time and reminders set by AA's pricing policy, and reuses an open or answered request on a requote that asks
+    the same thing (so a requote never asks a supplier twice). Each QuoteLine then carries supplier_request
+    (SupplierRequestState: waiting with due_at, confirmed, price_changed, declined or not_requested); null when no
+    supplier was asked for the line. Every later change is the event line.supplier_status (line_ref, supplier_state,
+    supplier_due_at, quote_id = the quote the state belongs to; a reader applies it only while its line still holds
+    that quote). Codes, ids and a time only: the supplier's name, its net and AA's answer text never cross this API.
+    A 1.14 reader ignores the new fields and event type; a 1.14 CRM never sets request_suppliers.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -1124,6 +1134,27 @@ components:
           minItems: 1
           maxItems: 200
           items: {$ref: "#/components/schemas/QuoteLineRequest"}
+        request_suppliers:
+          type: boolean
+          default: false
+          description: >-
+            1.15 (AA-1357). Ask AA's suppliers before the agency quotes: one supplier request per supplier for the
+            on-request parts (not on a fixed departure), reused by a requote that asks the same. The CRM sets it on an
+            agency's AA line request; previews leave it off. 503 unavailable when AA's supplier request timings are
+            not set (nothing is priced or stored then).
+    SupplierRequestState:
+      type: object
+      additionalProperties: false
+      required: [state]
+      description: >-
+        1.15 (AA-1357). What AA's suppliers answered for one quoted line: waiting (due_at = when the supplier must
+        answer, the latest of the line's open requests), confirmed, price_changed (the supplier confirmed at a new
+        net; AA updates the price, a requote that asks the same reuses the request and reads price_changed again),
+        declined, or not_requested (every request withdrawn by AA). A line with several suppliers
+        reads declined if any declined, then waiting if any waits, then price_changed, then confirmed.
+      properties:
+        state: {type: string, enum: [waiting, confirmed, price_changed, declined, not_requested]}
+        due_at: {type: [string, "null"], format: date-time}
     FxLock:
       type: object
       additionalProperties: false
@@ -1165,6 +1196,13 @@ components:
           description: >-
             1.9. True when the price comes from a provisional version (the supplier's new rates are not in yet): the
             line is then always on_request and AA confirms it by hand. Absent = false.
+        supplier_request:
+          oneOf:
+            - $ref: "#/components/schemas/SupplierRequestState"
+            - type: "null"
+          description: >-
+            1.15 (AA-1357). Present when the quote asked request_suppliers: the line's supplier state; null when no
+            supplier was asked for the line (an available line, a fixed departure, or a quote without the flag).
     Quote:
       type: object
       additionalProperties: false
@@ -1631,7 +1669,8 @@ components:
           enum: [hold.expired, hold.extended, line.confirmed, line.declined, booking.cancelled, departure.guaranteed,
                  departure.cancelled, departure.incident, departure.incident_cleared, departure.time_change,
                  departure.at_risk, allotment.released, booking.created_by_aa, booking.line_reduced,
-                 booking.fee_changed, departure.updated, departure.fee_charged, tariff.published]
+                 booking.fee_changed, departure.updated, departure.fee_charged, tariff.published,
+                 line.supplier_status]
           description: >-
             1.6 (AA-1073) adds departure.at_risk (to every agency on the departure) and allotment.released (to the
             agency whose allotment was released); both name the departure_id. 1.7 (AA-1075) adds
@@ -1640,7 +1679,8 @@ components:
             adds departure.updated (the meeting point or time changed; departure_id; to every agency on the departure)
             and departure.fee_charged (AA charged the calling agency a departure fee; departure_id and fee). 1.9
             (AA-1091) adds tariff.published (AA published a new tariff version; tariff_version_id; to every agency):
-            re-read GET /tariff.
+            re-read GET /tariff. 1.15 (AA-1357) adds line.supplier_status (line_ref names the quoted line;
+            supplier_state, supplier_due_at and quote_id), to the agency whose quote asked the supplier.
         occurred_at: {type: string, format: date-time}
         hold_id: {type: [string, "null"], maxLength: 64}
         booking_id: {type: [string, "null"], maxLength: 64}
@@ -1666,6 +1706,22 @@ components:
           type: [string, "null"]
           maxLength: 64
           description: 1.9 (AA-1091). The new tariff version of tariff.published; null on every other event.
+        supplier_state:
+          type: [string, "null"]
+          enum: [waiting, confirmed, price_changed, declined, not_requested, null]
+          description: 1.15 (AA-1357). The line's supplier state for line.supplier_status; null on every other event.
+        supplier_due_at:
+          type: [string, "null"]
+          format: date-time
+          description: 1.15 (AA-1357). When the supplier must answer (supplier_state waiting only); null otherwise.
+        quote_id:
+          type: [string, "null"]
+          maxLength: 64
+          description: >-
+            1.15 (AA-1357). For line.supplier_status: the quote the state belongs to (the newest quote that carries
+            the supplier request); null on every other event. Apply the event only while the line still holds this
+            quote: an event about a quote a requote has replaced is stale (the newer quote answer already carries the
+            line's state).
     DepartureFeeCharge:
       type: object
       additionalProperties: false
