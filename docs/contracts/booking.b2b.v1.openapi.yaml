@@ -155,8 +155,9 @@ info:
     inclusions and exclusions lines of the tour (AA's tour description, split into lines); source none = a tour AA
     prices without components (only the CIS lines). The CSV adds includes, cis_inclusions and cis_exclusions (lines
     joined with " | ") as its last columns. Every QuoteLine carries warnings (LineWarning, default empty):
-    double_dinner = a hotel night on HB, FB or AI whose day also holds a priced meal service, so the travellers may get
-    two dinners; a warning only, the price is the rates' and does not change (not in price_hash). Never a net, a rate,
+    double_dinner = a hotel night on HB, FB or AI whose day also holds a priced dinner service (a meal service AA names
+    as a dinner, or one naming no meal; a breakfast or lunch service never warns), so the travellers may get two
+    dinners; a warning only, the price is the rates' and does not change (not in price_hash). Never a net, a rate,
     a supplier or a service name. A 1.15 reader ignores both (read a missing includes as unknown and warnings as
     empty).
   x-aa-contract: booking.b2b.v1
@@ -1161,7 +1162,8 @@ components:
       required: [code, date, meal_plan]
       description: >-
         1.16 (AA-1369). double_dinner: the hotel night of date is on meal_plan (HB, FB or AI, a board with dinner) and a
-        meal service is also priced that day (a tour component of the day, or another meal line of the quote), so the
+        dinner service is also priced that day (a tour component of the day, or another meal line of the quote; a meal
+        service AA names as a dinner, or one naming no meal; a breakfast or lunch service never warns), so the
         travellers may get two dinners. A warning: the price is the rates' and stays as quoted; AA checks it with its
         supplier. A reader ignores a code it does not know.
       properties:
@@ -1177,8 +1179,9 @@ components:
         the hotel nights (a room component on day n is night n, on its board, else on AA's default board; several room
         types on one day are one night) and the meal services (by kind, from AA's service) that price the tour; none: a
         tour AA prices without components, only the CIS lines. The CIS lines are AA's tour description (catalog
-        inclusions and exclusions text split at line breaks, bullets and semicolons) and stay the reference for what the
-        itinerary offers. Never a net, a rate, a supplier, a hotel or a service name.
+        inclusions and exclusions text split at line breaks, bullet characters and semicolons, never at a spaced hyphen
+        such as a route "Hanoi - Halong Bay") and stay the reference for what the itinerary offers. Never a net, a rate,
+        a supplier, a hotel or a service name.
       properties:
         source: {type: string, enum: [components, none]}
         summary:
