@@ -236,6 +236,7 @@ Buổi 30 phút gồm: chị quét mã QR cài ứng dụng xác thực cho tài
 | A6 | Ai gửi thư mục ảnh cho 7 nước chưa có | Chị cho biết người gửi | Jira PR-32 comment 10751 |
 | A7 | Điều khoản "lỗi giá" đang nháp trong Booking chờ chị duyệt (câu 7 chị ghi "Task PR-33") | Chị xem trong buổi 30 phút (Quyết định 10) | `apps/AA-Booking/CONTEXT.md`; `answers-2026-12-02.md` câu 7 |
 | A8 | Câu 6 chị chưa trả lời — 5 quy tắc pháp lý khởi điểm đang chạy: (1) AA chỉ bán cho đại lý, không bán cho khách lẻ, không dùng dữ liệu khách của đại lý để tiếp thị; (2) đại lý quản lý dữ liệu khách của mình, AA chỉ xử lý theo yêu cầu; (3) dữ liệu lưu ở Mỹ, chỉ lưu ở châu Âu khi hợp đồng đòi và có tính phí; (4) đại lý là bên tổ chức tour, AA cung cấp tour và thông tin nhà cung cấp; (5) hợp đồng ghi "giá chưa gồm thuế", gửi kế toán trang câu hỏi thuế trước hoá đơn đầu tiên cho đại lý nước ngoài, phí phần mềm và tiền tour hai loại hoá đơn | Giữ như đang chạy; luật sư đọc câu chữ cùng bộ hồ sơ (Quyết định 2) | `docs/legal/register.md` mục (c) (dòng "five starting legal rules"); ADR 0019 b1, b9, b11, b12, b17; S300 `decisions.json` |
+| A9 | Phụ lục hợp đồng với reseller AWS cho việc chuyển thanh toán (billing transfer): 6 điểm bổ sung đã soạn, hạn gửi 30/11 đã qua (lịch vận hành OC-021). Chuyển thanh toán đã chạy từ 01/12 | Chị gửi 6 điểm bổ sung cho reseller rồi ký; nếu chị muốn, anh soạn sẵn tin gửi | `docs/ops/calendar.yaml` OC-021 (AA-1004, S295) |
 
 ---
 
@@ -253,7 +254,7 @@ Buổi 30 phút gồm: chị quét mã QR cài ứng dụng xác thực cho tài
 | 8 | Nhân viên đọc tour bị giữ | A — nhân viên nội dung và vận hành (chị cho tên) | | |
 | 9 | Demo quản lý đại lý, chốt số ngày giữ dữ liệu | A — xem demo, đồng ý như đang chạy | | |
 | 10 | Buổi 30 phút + người duyệt thứ hai | A — làm ngay sau họp; hôm nay chị duyệt, lâu dài nhân viên | | |
-| A1–A8 | Phụ lục A (xác nhận nhanh) | Như bảng phụ lục A | | |
+| A1–A9 | Phụ lục A (xác nhận nhanh) | Như bảng phụ lục A | | |
 
 ---
 
