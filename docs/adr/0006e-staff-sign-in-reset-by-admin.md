@@ -5,7 +5,7 @@
 - **Scope:** AA-CIS-Infra (one IAM grant on the CIS task role, one alarm, the runbook), AA-CIS-App (the action, its API
   route, the audit row and the notice e-mail). AA-Booking links to the CIS page (no code). AA-Partner, TripPlanner, the
   PARTNER pool and the EXTERNAL pool are not affected.
-- **Amends:** [ADR 0006d](0006d-staff-self-service-security.md), alternative "A CIS endpoint calling the admin APIs"
+- **Amends:** [ADR 0006a](0006a-identity-phase1-amendments.md) IAM bullet (the WORKFORCE Deny list), [ADR 0006d](0006d-staff-self-service-security.md), alternative "A CIS endpoint calling the admin APIs"
   (rejected there for self-service) and its context sentence "reopening them is not wanted", for
   `AdminSetUserMFAPreference` on the WORKFORCE pool only. [ADR 0006](0006-ecosystem-identity.md) §3 (the CIS task role's
   WORKFORCE allow-list) gains that one action. [ADR 0006c](0006c-staff-admin-mfa.md) is unchanged.
