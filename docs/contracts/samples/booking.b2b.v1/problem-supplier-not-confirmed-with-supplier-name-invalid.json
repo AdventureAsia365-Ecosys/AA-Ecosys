@@ -1,0 +1,13 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Problem",
+  "expect": "invalid",
+  "why": "1.17 (AA-1358): an open line names its supplier state only; the supplier's name never crosses this API",
+  "payload": {
+    "error": "supplier_not_confirmed",
+    "message": "AA confirms once every supplier of the booking has confirmed; 1 line(s) still open: opt-d2-a waiting",
+    "lines": [
+      {"line_ref": "opt-d2-a", "supplier_state": "waiting", "due_at": "2028-12-02T07:00:00Z", "supplier_name": "Invented Lodge Co"}
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Problem",
+  "expect": "valid",
+  "why": "1.17 (AA-1358, Jira PR-33 step 3 to 4): AA refuses the confirm while a supplier line is open; lines names each open line with its supplier state (and the due time while waiting)",
+  "payload": {
+    "error": "supplier_not_confirmed",
+    "message": "AA confirms once every supplier of the booking has confirmed; 2 line(s) still open: opt-d2-a waiting, opt-d3-b declined",
+    "lines": [
+      {"line_ref": "opt-d2-a", "supplier_state": "waiting", "due_at": "2028-12-02T07:00:00Z"},
+      {"line_ref": "opt-d3-b", "supplier_state": "declined", "due_at": null}
+    ]
+  }
+}
