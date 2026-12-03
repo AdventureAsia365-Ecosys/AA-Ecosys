@@ -1,0 +1,119 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Tariff",
+  "expect": "valid",
+  "why": "1.16 (AA-1369): each row says what the tour's price includes: hotel nights per board, meal services and the CIS lines; a hand-priced tour carries the CIS lines only (source none)",
+  "payload": {
+    "currency": "USD",
+    "priced_on": "2026-12-03",
+    "basis": "per_person_band_min_twin_share",
+    "tier_code": "standard",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-12-03",
+      "source": "base"
+    },
+    "items": [
+      {
+        "tour": {
+          "source_system": "cis",
+          "source_id": "e1000000-0000-4000-8000-000000001369"
+        },
+        "title": "Invented Lantern Valley Trail",
+        "country": "Invented Land",
+        "duration_days": 5,
+        "season": "high",
+        "valid_from": "2027-01-01",
+        "valid_to": "2027-03-31",
+        "pax_min": 2,
+        "pax_max": 2,
+        "priced_for_pax": 2,
+        "priced_for_date": "2027-01-01",
+        "price": {
+          "amount": "1280.00",
+          "currency": "USD"
+        },
+        "price_per_person": {
+          "amount": "640.00",
+          "currency": "USD"
+        },
+        "agency_discount_pct": "0.0000",
+        "rrp_per_person": null,
+        "availability": "available",
+        "departure_adjusted": false,
+        "includes": {
+          "source": "components",
+          "summary": "4 nights BB, 2 dinners",
+          "hotel_nights": [
+            {
+              "meal_plan": "BB",
+              "nights": 4
+            }
+          ],
+          "meal_services": {
+            "breakfast": 0,
+            "lunch": 0,
+            "dinner": 2,
+            "other": 0
+          },
+          "inclusions": [
+            "Accommodation in twin share",
+            "Daily breakfast and 2 dinners",
+            "Private transfers"
+          ],
+          "exclusions": [
+            "International flights",
+            "Travel insurance"
+          ]
+        }
+      },
+      {
+        "tour": {
+          "source_system": "cis",
+          "source_id": "e1000000-0000-4000-8000-000000001370"
+        },
+        "title": "Invented Hand-priced Ramble",
+        "country": "Invented Land",
+        "duration_days": 5,
+        "season": "high",
+        "valid_from": "2027-01-01",
+        "valid_to": "2027-03-31",
+        "pax_min": 2,
+        "pax_max": 2,
+        "priced_for_pax": 2,
+        "priced_for_date": "2027-01-01",
+        "price": {
+          "amount": "1280.00",
+          "currency": "USD"
+        },
+        "price_per_person": {
+          "amount": "640.00",
+          "currency": "USD"
+        },
+        "agency_discount_pct": "0.0000",
+        "rrp_per_person": null,
+        "availability": "available",
+        "departure_adjusted": false,
+        "includes": {
+          "source": "none",
+          "summary": null,
+          "hotel_nights": [],
+          "meal_services": {
+            "breakfast": 0,
+            "lunch": 0,
+            "dinner": 0,
+            "other": 0
+          },
+          "inclusions": [
+            "Guide",
+            "Entrance fees"
+          ],
+          "exclusions": []
+        }
+      }
+    ],
+    "truncated": false
+  }
+}
