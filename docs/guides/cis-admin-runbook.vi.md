@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-ai-reports, GUIDE-04, GUIDE-01, OPS-04, AA-1020]
 known_issue: "Một số menu và bước đã đổi trong tháng 11/2026, trang này đang được sửa. Hỏi tech lead trước khi làm theo một bước."
@@ -205,6 +205,10 @@ chữ thì sửa qua bản nháp.
    cần CRM role **Agency admin** (đặt ở trang Staff, rồi đăng nhập lại) và một mã ticket; các admin khác xem được
    danh sách và mức sử dụng. Chi tiết:
    [runbook CRM](crm-runbook.vi.md), mục 3.
+3. **Đại lý duyệt nội dung tour do AI viết**: mặc định trang TripPlanner của một đại lý chỉ hiện nội dung tour do AI
+   viết sau khi đại lý duyệt trong Content studio. Muốn tắt bước này cho một đại lý (khi đại lý yêu cầu bằng văn bản),
+   mở **Platform › Settings**, khoá `cis.content.t2_requires_agency_approval`, **Applies to: One tenant**, giá trị tắt,
+   kèm lý do; thay đổi được ghi audit và có hiệu lực trong 30 giây. Nội dung đã duyệt hoặc do đại lý sửa luôn được hiện.
 
 ### Một người yêu cầu xoá dữ liệu của họ
 

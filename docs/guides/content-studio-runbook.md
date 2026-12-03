@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-crm-web, aa-cis-api]
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-crm, GUIDE-12-cis-admin, GUIDE-04, AA-1020]
 ---
@@ -69,8 +69,8 @@ the invitation was sent to, or ask Adventure Asia for an invitation.
 | Role | What it can do |
 |---|---|
 | **owner** | Everything in the studio, including **Integrations**, the **API** key and account pages |
-| **editor** | Picks tours and writes, edits and publishes content; cannot change **Integrations**, the account or webhooks |
-| **viewer** | Reads only |
+| **editor** | Picks tours and writes, edits and publishes content, approves tour text for the TripPlanner site; cannot change **Integrations**, the account or webhooks |
+| **viewer** | Reads only (cannot approve or reject tour text) |
 
 Roles are set by Adventure Asia (CIS); the **Members** page lists the tenant's members and their roles.
 
@@ -102,6 +102,20 @@ search for any page.
    this period.
 3. The rewritten version appears in **My Tours** and under **In my catalog** on Marketplace.
 
+### Approve tour text for your TripPlanner site
+
+AI-written tour text goes live on your TripPlanner site only after you approve it (Adventure Asia can switch this off
+for your agency on your written request). Your own edits and the versions you approved are always shown.
+
+1. In **My Tours** the status column shows where each version stands: **Live on my site**, **Waiting for my approval**
+   or **Not on my site** (open the tour for the reason: no TripPlanner site yet, tour paused by Adventure Asia,
+   rejected, or a newer version is shown).
+2. Open a tour that is **Waiting for my approval** and read the text. Edit and save it if you want to change the wording.
+3. In the **My TripPlanner site** panel choose **Show on my site** and confirm. The tour appears on your planner and
+   its tour page. **Reject** keeps a version off your site (or takes a live one down); you can show it again later.
+4. The Dashboard's **My Tours** card counts the tours waiting for your approval. Only the owner and editors can approve
+   or reject; every decision is listed in **Activity**.
+
 ### Write and publish content
 
 1. Open **Create › Social Posts** or **Create › Articles**, pick a tour or an angle and choose **Write**.
@@ -126,6 +140,7 @@ search for any page.
 | **Content studio unavailable** | The studio could not check your access; try again in a minute |
 | A rewrite or a post fails | Check **Billing** (quota used up?); then tell Adventure Asia with the page, time and a screenshot |
 | Publishing fails | Run the channel test in **Integrations**; reconnect the channel if the test fails |
+| A rewritten tour is not on your TripPlanner site | Open it in **My Tours**: **Waiting for my approval** means choose **Show on my site**; the panel names any other reason |
 | Lost phone or authenticator app | Ask Adventure Asia; the engineer on duty resets the second step |
 
 Partner brands contact their Adventure Asia contact. Inside Adventure Asia, the engineer on duty (during the dev
@@ -149,4 +164,5 @@ phase, the tech lead) checks **Tenants** and **Content Trace** in the CIS admin 
 Read from AA-Partner `main` on 2026-11-01: `portal/app/_kit/local/portalNav.tsx` (menu), `portal/app/portal-access/*`,
 `web/lib/i18n.ts` (`join.*` strings), `CONTEXT.md` ("Tenant portal", "Content studio invitations"); AA-CIS-App
 `CONTEXT.md` ("Tenant membership directory": studio roles) and `frontend/app/admin/tenants/messages.ts`. Decisions:
-root ADR 0010 and 0010a. Keep [content-studio-runbook.vi.md](content-studio-runbook.vi.md) in step with this page.
+root ADR 0010 and 0010a. Approving tour text (2026-12-03): AA-Partner `web/lib/studio/siteState.ts` and
+`_components/SiteState.tsx`, root ADR 0019 d10 (S303 amendment). Keep [content-studio-runbook.vi.md](content-studio-runbook.vi.md) in step with this page.

@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-ai-reports, GUIDE-04, GUIDE-01, OPS-04, AA-1020]
 known_issue: "Some menus and steps changed in November 2026 and this page is being fixed. Check a step with the tech lead before you follow it."
@@ -203,6 +203,10 @@ go live without a second person; change the wording through a draft.
 2. **Agencies (CRM)**: the partner agencies of the CRM. **Create agency**, **Invite first owner**, **Lock** and
    **Unlock** need the CRM role **Agency admin** (set on the Staff page, then sign in again) and a ticket reference;
    other admins can read the list and the usage. Details: [CRM runbook](crm-runbook.md#3-get-an-account).
+3. **Agency approval of AI tour text**: by default an agency's TripPlanner site shows AI-written tour text only after
+   the agency approves it in the Content studio. To turn this off for one agency (on its written request), open
+   **Platform › Settings**, key `cis.content.t2_requires_agency_approval`, **Applies to: One tenant**, value off, with
+   the reason; the change is audited and takes effect within 30 seconds. Approved and agency-edited text is always shown.
 
 ### A person asks for their data to be deleted
 

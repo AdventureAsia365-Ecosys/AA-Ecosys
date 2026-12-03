@@ -152,6 +152,24 @@ The S265 audit found that the codebase already has most of the pieces: tenant RL
   certificate isolation is needed, CloudFront SaaS Manager is the scale trigger, priced first. Cost about 0 USD a month
   (root audit `docs/audits/2026-11-15-S281-tp-custom-domain/`); applied only after the tech lead approves it.
 
+- **Amendment (S303, AA-1372, business owner decision 02/12/2026):** in production each agency reads and approves AI
+  content in its own brand before it goes live on its TripPlanner site. CIS 521 narrows the policy behind
+  `catalog.v_tenant_tour_v1` (contract [`catalog.tenant_tour.v1.1`](../contracts/catalog.tenant_tour.v1.1.json), same
+  columns): AI text (status ai_generated, QA passed) is served only for an agency whose value in force of the CIS
+  setting `cis.content.t2_requires_agency_approval` is `false` (bool, scope platform + tenant, default **on**, single
+  approval, every change audited, Platform › Settings "Applies to: One tenant"); the agency's approved versions and its
+  own edits are always served. Value in force = the tenant's approved value, else the platform's, else the default; a
+  missing definition or any other value means approval required (fail closed). The Content studio (AA-Partner My Tours)
+  shows each version's site state (live / waiting for my approval / not on my site, computed by CIS with the same rule)
+  and lets the owner and editors approve ("Show on my site") or reject it; a viewer gets 403, an unfinished version 409,
+  each decision one audit row. TripPlanner is unchanged. `shared.tenants.skip_hitl` stays unread (its removal is a
+  separate destructive cleanup). Existing agencies: the platform default is on for every agency from the apply; on Dev
+  the existing in-service demo agencies with a TripPlanner subscription get a tenant value `false` through the audited
+  registry right after the apply (so their demo sites keep their tours), except the E2E test agency, which keeps the
+  default for the proof; production has no agency yet, so every production agency starts with approval on. 521 refuses
+  to apply if any agency-approved or agency-edited row would leave the view, and logs per-tenant before / after counts
+  without tenant ids.
+
 **d11 Travellers are guests; leads go to the tenant (TL-11).**
 
 - A traveller is a guest (cookie) and gives an e-mail when they submit. They return through the CRM client-portal link.
