@@ -39,8 +39,11 @@ is required for the pool, which it is not (0006c decision 1).
    in. First enrolment: verify a code → set the chosen password → turn TOTP on (if that fails, the password becomes a
    random unknown one). Password change only while TOTP is on. Removal: the current password is replaced by a random
    unknown one, then TOTP goes off (if that fails, the old password is put back). Same rule as the terminal tool.
-4. **One audit row per change, through the app's own API.** CIS: `POST /auth/staff-security` verifies the step-up token
-   (without the administrator MFA check, so an administrator refused with `mfa_required` can still enrol) and writes
+   Set up vs replace is decided once, when the set-up starts, from the state before anything changed. A replace is
+   complete, and audited, the moment its first code is verified, because Cognito drops the old authenticator then.
+4. **One audit row per change, through the app's own API.** CIS: `POST /auth/staff-security` verifies the step-up token,
+   including its `aws.cognito.signin.user.admin` scope, so the everyday session token gets 403 `step_up_required`. It
+   skips the administrator MFA check, so an administrator refused with `mfa_required` can still enrol. It writes
    `acp_shared.audit_log` rows `staff.security.<event>` (`step_up`, `totp_enrolled`, `totp_reset`, `totp_removed`,
    `password_changed`, `totp_code_refused`, `password_refused`) with the outcome and short labels only: never a
    password, code or setup key. Booking writes `booking.audit_logs` the same way in its slice.
@@ -52,6 +55,11 @@ is required for the pool, which it is not (0006c decision 1).
 
 - Administrators (and any staff member) enrol, replace or remove their authenticator and change their password
   without the tech lead. The terminal tool stays for a lost phone (`--rotate`) and for anyone without a working sign-in.
+- **Setting up again after a removal is not self-service.** A removal (and a rolled-back set-up, or the tool's undo)
+  leaves a random password nobody knows. Cognito's ChangePassword then needs the previous password, and the pool keeps
+  account recovery `admin_only`, so no self-service reset exists. A self-service e-mail reset would let a staff member
+  without TOTP set a password that signs in alone. The page answers `password_unknown`, changes nothing, and points to
+  the tech lead's `staff-totp-enroll`. The Remove dialog warns about this before the removal.
 - A step-up token can also call the other self-service APIs on its own user. `UpdateUserAttributes` is limited by the
   clients' `write_attributes` (`name` only); `DeleteUser` on oneself is possible in principle, but the token never
   leaves the BFF server and the BFF calls only the five operations above. Recovery from a deleted staff user is the
