@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from data import DECISIONS, EXTRA_LINKS, GROUPS, META, PR33, QUICK  # noqa: E402
 from links import resolve  # noqa: E402
+from runbooks import build as build_runbooks  # noqa: E402
 
 for d in DECISIONS:
     links = []
@@ -23,7 +24,7 @@ for q in QUICK:
         srcs.append({"l": label, "u": url, "s": st})
     quick.append({"id": q[0], "t": q[1], "rec": q[2], "src": srcs})
 
-payload = json.dumps({"meta": META, "groups": GROUPS, "decisions": DECISIONS, "quick": quick, "pr33": PR33},
+payload = json.dumps({"meta": META, "groups": GROUPS, "decisions": DECISIONS, "quick": quick, "pr33": PR33, "runbooks": build_runbooks()},
                      ensure_ascii=False).replace("<", "\\u003c")
 
 HTML = r"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
@@ -84,6 +85,7 @@ h2.gh{font-size:24px;font-weight:800;font-stretch:118%;margin:34px 0 14px;paddin
 .opt strong{font-weight:700;font-size:15px}.opt small{display:block;color:var(--mute);font-size:14px}
 .pr{flex:none;font-size:11px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:4px;padding:1px 6px;margin-left:8px;white-space:nowrap}
 .links a,.note a{overflow-wrap:anywhere}
+.rbk{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;background:#fff}.rbk>summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:16px;list-style-position:inside}.rbk>summary small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13.5px}.rbk[open]>summary{border-bottom:1px solid var(--line)}.rbody{padding:4px 18px 14px;font-size:15px;line-height:1.55;overflow-wrap:anywhere}.rbody h3{font-size:18px;margin:18px 0 6px}.rbody h4{font-size:16px;margin:14px 0 4px}.rbody h5,.rbody h6{font-size:15px;margin:12px 0 4px}.rbody pre{background:#f4f4f4;padding:8px 10px;overflow-x:auto;font-size:13px}.rbody code{font-size:.92em;background:#f4f4f4;padding:0 3px;border-radius:3px}
 .rec{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:1px 6px;vertical-align:1px}
 .extra{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14.5px}
 textarea{width:100%;min-height:58px;font:16px/1.4 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
@@ -137,7 +139,7 @@ const $=id=>document.getElementById(id);
 $('ttl').textContent=D.meta.title;$('tt').textContent=D.meta.title;$('when').textContent=D.meta.when;$('goal').textContent=D.meta.goal;
 $('agenda').innerHTML=D.meta.agenda.map(a=>`<li>${esc(a)}</li>`).join('');
 $('before').innerHTML=D.meta.before.map(a=>`<li>${esc(a)}</li>`).join('');
-$('nav').innerHTML='<a href="#pr33">PR-33: đã làm / tiếp theo</a>'+D.groups.map(g=>`<a href="#g-${g[0]}">${esc(g[1])}</a>`).join('')+'<a href="#summary">Tóm tắt</a>';
+$('nav').innerHTML='<a href="#pr33">PR-33: đã làm / tiếp theo</a>'+D.groups.map(g=>`<a href="#g-${g[0]}">${esc(g[1])}</a>`).join('')+'<a href="#runbooks">Runbook các app</a><a href="#summary">Tóm tắt</a>';
 const link=x=>x.u&&x.u.startsWith('https://')?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.l)}</a>${x.s==='session'?' <span class="tag">(lên master cuối phiên)</span>':''}`:esc(x.l);
 const card=d=>`<article class="card" id="c-${d.id}">
 <div class="ch"><span class="id">${esc(d.id.toUpperCase())}</span><h3>${esc(d.q)}</h3>${d.prio?'<span class="pr">Chốt hôm nay</span>':''}<span class="pill" data-pill="${d.id}">Chưa xử lý</span></div>
@@ -160,6 +162,7 @@ const quickHtml=()=>`<div class="quick">${D.quick.map(q=>`<div class="qi" id="c-
 const SPL={done:'Done',live:'Live, còn việc nhỏ',shipping:'Đang ship',next:'Kế hoạch'};
 const pr33Html=`<section id="pr33"><h2 class="gh">PR-33: đã làm và việc tiếp theo</h2><p class="goal" style="margin:0 0 12px">${esc(D.pr33.intro)}</p><div class="scroll"><table class="stack p33"><thead><tr><th>Issue</th><th>Phần việc</th><th>Trạng thái</th><th>Kết quả / còn lại</th></tr></thead><tbody>${D.pr33.rows.map(r=>`<tr><td><a href="https://linear.app/aa-ecosys/issue/${esc(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a></td><td>${esc(r[1])}</td><td><span class="sp ${esc(r[2])}">${SPL[r[2]]||esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div><p class="note">Jira: <a href="https://adventure-asia.atlassian.net/browse/PR-33" target="_blank" rel="noopener">PR-33</a> · Epic: <a href="https://linear.app/aa-ecosys/issue/AA-1355" target="_blank" rel="noopener">AA-1355</a></p></section>`;
 $('main').innerHTML=pr33Html+D.groups.map(g=>`<section id="g-${g[0]}"><h2 class="gh">${esc(g[1])}</h2>${g[0]==='quick'?quickHtml():D.decisions.filter(d=>d.group===g[0]).map(card).join('')}</section>`).join('')+
+`<section id="runbooks"><h2 class="gh">Runbook các app (bản tiếng Việt, cập nhật 03/12)</h2><p class="goal" style="margin:0 0 12px">Cách vận hành hằng ngày từng app: màn hình nào, làm việc gì, kiểm gì, gặp lỗi thì làm gì. Mở từng app để đọc; bản gốc tiếng Anh và bản tiếng Việt nằm trong repo (link dưới mỗi mục).</p>${D.runbooks.map(r=>`<details class="rbk"><summary>${esc(r.label)} <small>${esc(r.title)}</small></summary><div class="rbody">${r.html}<p class="note">Nguồn: <a href="${esc(r.url)}" target="_blank" rel="noopener">bản tiếng Việt</a> · <a href="${esc(r.en)}" target="_blank" rel="noopener">bản tiếng Anh</a></p></div></details>`).join('')}</section>`+
 `<section id="summary"><h2 class="gh">Tóm tắt quyết định</h2><div class="scroll"><table class="stack" id="sum"><thead><tr><th>#</th><th>Nội dung</th><th>Chọn</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody></tbody></table></div>
 <div class="row"><button id="copy">Copy tóm tắt</button><span class="saved" id="copied"></span></div></section>`;
 const optLabel=(id,v)=>{if(!v)return '';const d=D.decisions.find(x=>x.id===id);if(d){if(v==='X')return 'Khác';const o=d.options.find(o=>o[0]===v);return o?`${v}. ${o[1]}`:v}return {ok:'Đồng ý',X:'Sửa',def:'Hoãn'}[v]||v};

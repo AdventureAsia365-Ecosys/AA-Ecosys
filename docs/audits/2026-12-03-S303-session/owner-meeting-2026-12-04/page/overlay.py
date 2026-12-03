@@ -192,4 +192,20 @@ def apply(g):
     for d in g["DECISIONS"]:
         d["prio"] = d["id"] in prio
     g["META"]["before"].insert(0, "10 mục gắn nhãn \"Chốt hôm nay\" cần quyết trong buổi; các mục khác chốt nếu còn thời gian, hoặc chị chọn sau trên chính trang này.")
+    late_updates(g)
     g["SHEET_FIXES"] = next(c for c in gap["corrections"] if c["id"] == "sheet-22")
+
+
+def late_updates(g):
+    """S303 evening: AA-1358 done, AA-1373 deployed; Jira PR-32 / PR-33 drafts held for this meeting."""
+    g["PR33"]["rows"] = [list(r) for r in g["PR33"]["rows"]]
+    for r in g["PR33"]["rows"]:
+        if r[0] == "AA-1358":
+            r[2] = "done"
+            r[3] = ("Live 03/12: Booking từ chối xác nhận khi còn dòng chờ nhà cung cấp (409 kèm dòng còn mở, kiểm bằng lệnh "
+                    "thật); trang khách ghi \"AA is confirming availability (not bookable yet)\", khách chưa bấm chấp nhận được; "
+                    "tab \"Waiting for suppliers\" ghi tên tour và ngày đi.")
+    b = g["META"]["before"]
+    b[:] = [x for x in b if not x.startswith("Đang ship:")]
+    b.insert(2, "Live thêm 03/12 tối: AA chỉ xác nhận booking khi mọi dòng nhà cung cấp đã đồng ý (AA-1358 xong); admin thứ hai reset đăng nhập cho nhân viên (code đã chạy, còn một lần thử thật).")
+    b.append("Báo cáo PR-32 (câu 3, 9, 14) và PR-33 (4 phần đã chạy) đã soạn nhưng không đăng Jira: trình bày trực tiếp trong buổi này.")
