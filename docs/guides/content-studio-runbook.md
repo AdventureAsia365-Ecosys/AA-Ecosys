@@ -109,10 +109,12 @@ for your agency on your written request). Your own edits and the versions you ap
 
 1. In **My Tours** the status column shows where each version stands: **Live on my site**, **Waiting for my approval**
    or **Not on my site** (open the tour for the reason: no TripPlanner site yet, tour paused by Adventure Asia,
-   rejected, or a newer version is shown).
+   rejected, a newer version is shown, or the version is not ready for your site yet).
 2. Open a tour that is **Waiting for my approval** and read the text. Edit and save it if you want to change the wording.
 3. In the **My TripPlanner site** panel choose **Show on my site** and confirm. The tour appears on your planner and
-   its tour page. **Reject** keeps a version off your site (or takes a live one down); you can show it again later.
+   its tour page within 30 minutes (your site refreshes its tour list every 30 minutes). **Reject** keeps a version
+   off your site (or takes a live one down within 30 minutes); you can show it again later. A version that is not
+   ready for your site yet has no **Show on my site** button.
 4. The Dashboard's **My Tours** card counts the tours waiting for your approval. Only the owner and editors can approve
    or reject; every decision is listed in **Activity**.
 
@@ -140,7 +142,7 @@ for your agency on your written request). Your own edits and the versions you ap
 | **Content studio unavailable** | The studio could not check your access; try again in a minute |
 | A rewrite or a post fails | Check **Billing** (quota used up?); then tell Adventure Asia with the page, time and a screenshot |
 | Publishing fails | Run the channel test in **Integrations**; reconnect the channel if the test fails |
-| A rewritten tour is not on your TripPlanner site | Open it in **My Tours**: **Waiting for my approval** means choose **Show on my site**; the panel names any other reason |
+| A rewritten tour is not on your TripPlanner site | Open it in **My Tours**: **Waiting for my approval** means choose **Show on my site**; the panel names any other reason. Right after you approve or reject, allow up to 30 minutes |
 | Lost phone or authenticator app | Ask Adventure Asia; the engineer on duty resets the second step |
 
 Partner brands contact their Adventure Asia contact. Inside Adventure Asia, the engineer on duty (during the dev

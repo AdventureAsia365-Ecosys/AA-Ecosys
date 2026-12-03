@@ -161,8 +161,14 @@ The S265 audit found that the codebase already has most of the pieces: tenant RL
   own edits are always served. Value in force = the tenant's approved value, else the platform's, else the default; a
   missing definition or any other value means approval required (fail closed). The Content studio (AA-Partner My Tours)
   shows each version's site state (live / waiting for my approval / not on my site, computed by CIS with the same rule)
-  and lets the owner and editors approve ("Show on my site") or reject it; a viewer gets 403, an unfinished version 409,
-  each decision one audit row. TripPlanner is unchanged. `shared.tenants.skip_hitl` stays unread (its removal is a
+  and lets the owner and editors approve ("Show on my site") or reject it; a viewer gets 403, each decision one audit
+  row. Approval adds the agency's step after AA's QA gate, never instead of it: only the agency's own edit, or AI text
+  whose T3 QA passed that is not `needs_review` and carries no policy-hold mark, can be approved; a version still being
+  written, failed, or held by AA's gate (needs_review, QA escalated or failed, a policy hold such as the elephant-riding
+  review) reads "not on my site / not ready" and approve or reject on it answers 409 `version_not_ready`, the same words
+  for both so the agency never learns the QA verdict (b4). A decision reaches the public site within TripPlanner's
+  catalogue cache lifetime (30 minutes): a decision is not a tour lifecycle event, so it does not purge that cache, and
+  the studio and the guides say "within 30 minutes". TripPlanner is unchanged. `shared.tenants.skip_hitl` stays unread (its removal is a
   separate destructive cleanup). Existing agencies: the platform default is on for every agency from the apply; on Dev
   the existing in-service demo agencies with a TripPlanner subscription get a tenant value `false` through the audited
   registry right after the apply (so their demo sites keep their tours), except the E2E test agency, which keeps the

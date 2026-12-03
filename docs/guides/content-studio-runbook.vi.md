@@ -108,10 +108,12 @@ cho đại lý của bạn khi bạn yêu cầu bằng văn bản). Bản bạn 
 
 1. Ở **My Tours**, cột trạng thái cho biết mỗi phiên bản đang ở đâu: **Live on my site**, **Waiting for my approval**
    hoặc **Not on my site** (mở tour để xem lý do: chưa có trang TripPlanner, Adventure Asia tạm dừng tour, đã từ chối,
-   hoặc trang đang hiện một phiên bản mới hơn).
+   trang đang hiện một phiên bản mới hơn, hoặc phiên bản chưa sẵn sàng để lên trang).
 2. Mở một tour đang **Waiting for my approval** và đọc nội dung. Muốn đổi câu chữ thì sửa và lưu.
 3. Ở khung **My TripPlanner site**, chọn **Show on my site** rồi xác nhận. Tour hiện trên trang lên kế hoạch và trang
-   tour của bạn. **Reject** giữ một phiên bản khỏi trang (hoặc gỡ một bản đang hiện); bạn có thể cho hiện lại sau.
+   tour của bạn trong vòng 30 phút (trang của bạn làm mới danh sách tour mỗi 30 phút). **Reject** giữ một phiên bản
+   khỏi trang (hoặc gỡ một bản đang hiện trong vòng 30 phút); bạn có thể cho hiện lại sau. Phiên bản chưa sẵn sàng để
+   lên trang thì không có nút **Show on my site**.
 4. Thẻ **My Tours** ở Dashboard đếm số tour chờ bạn duyệt. Chỉ owner và editor duyệt hoặc từ chối được; mọi quyết định
    đều có trong **Activity**.
 
@@ -137,7 +139,7 @@ cho đại lý của bạn khi bạn yêu cầu bằng văn bản). Bản bạn 
 | **Content studio unavailable** | Studio chưa kiểm được quyền của bạn; thử lại sau một phút |
 | Viết lại hoặc viết bài bị lỗi | Xem **Billing** (đã hết hạn mức?); sau đó báo Adventure Asia kèm trang, thời điểm và ảnh chụp màn hình |
 | Đăng bài bị lỗi | Chạy bài kiểm tra kênh trong **Integrations**; kết nối lại kênh nếu kiểm tra lỗi |
-| Một tour đã viết lại không hiện trên trang TripPlanner | Mở tour trong **My Tours**: **Waiting for my approval** nghĩa là chọn **Show on my site**; khung đó ghi rõ lý do khác nếu có |
+| Một tour đã viết lại không hiện trên trang TripPlanner | Mở tour trong **My Tours**: **Waiting for my approval** nghĩa là chọn **Show on my site**; khung đó ghi rõ lý do khác nếu có. Ngay sau khi duyệt hoặc từ chối, chờ tối đa 30 phút |
 | Mất điện thoại hoặc ứng dụng xác thực | Báo Adventure Asia; kỹ sư trực đặt lại bước thứ hai |
 
 Thương hiệu đối tác liên hệ người phụ trách của họ ở Adventure Asia. Bên trong Adventure Asia, kỹ sư trực (trong giai

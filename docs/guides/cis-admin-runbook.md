@@ -206,7 +206,8 @@ go live without a second person; change the wording through a draft.
 3. **Agency approval of AI tour text**: by default an agency's TripPlanner site shows AI-written tour text only after
    the agency approves it in the Content studio. To turn this off for one agency (on its written request), open
    **Platform › Settings**, key `cis.content.t2_requires_agency_approval`, **Applies to: One tenant**, value off, with
-   the reason; the change is audited and takes effect within 30 seconds. Approved and agency-edited text is always shown.
+   the reason; the change is audited and the agency's site follows within 30 minutes (TripPlanner's catalogue cache).
+   Approved and agency-edited text is always shown. Turning approval off never publishes text AA's QA holds.
 
 ### A person asks for their data to be deleted
 

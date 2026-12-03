@@ -208,7 +208,9 @@ chữ thì sửa qua bản nháp.
 3. **Đại lý duyệt nội dung tour do AI viết**: mặc định trang TripPlanner của một đại lý chỉ hiện nội dung tour do AI
    viết sau khi đại lý duyệt trong Content studio. Muốn tắt bước này cho một đại lý (khi đại lý yêu cầu bằng văn bản),
    mở **Platform › Settings**, khoá `cis.content.t2_requires_agency_approval`, **Applies to: One tenant**, giá trị tắt,
-   kèm lý do; thay đổi được ghi audit và có hiệu lực trong 30 giây. Nội dung đã duyệt hoặc do đại lý sửa luôn được hiện.
+   kèm lý do; thay đổi được ghi audit và trang của đại lý cập nhật trong vòng 30 phút (bộ nhớ đệm catalogue của
+   TripPlanner). Nội dung đã duyệt hoặc do đại lý sửa luôn được hiện. Tắt bước duyệt không bao giờ đưa lên trang nội
+   dung mà QA của AA đang giữ.
 
 ### Một người yêu cầu xoá dữ liệu của họ
 
