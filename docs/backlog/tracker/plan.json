@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-02",
- "synced_at": "2026-12-02T12:17Z",
- "session": "S302",
- "next_session": "S303",
+ "updated": "2026-12-03",
+ "synced_at": "2026-12-03T11:38Z",
+ "session": "S303",
+ "next_session": "S304",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -1278,6 +1278,27 @@
   }
  ],
  "log": [
+  {
+   "session": "S303",
+   "date": "03/12/2026",
+   "closed": [
+    "AA-1357",
+    "AA-1366",
+    "AA-1288"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1373",
+    "AA-1374"
+   ],
+   "reopened": [],
+   "notes": [
+    "Done 3: hỏi nhà cung cấp trước báo giá, trang Security (QR, mã sai bị từ chối, sidebar, hiện/ẩn mật khẩu), CIS codemod thang chữ (suppression 0)",
+    "Ship + live, còn bước của tech lead: AA-1358 (chặn xác nhận + trang khách 'confirming' + tab Waiting for suppliers), AA-1360, AA-1369, AA-1370 (hết dùng thử → active), AA-1372 (Galle duyệt hiện trên TripPlanner), AA-1373, AA-1189 (403 crm_not_entitled + trang not-found)",
+    "Hạ tầng: OC-027 AI opt-out (management apply), bộ kiểm sau khi chuyển org (AA-1004), Secret Scan policy org; IAM inline policy role CIS sát trần → AA-1374",
+    "Trang họp chị Thư 04/12 14:00: 24 quyết định (10 chốt hôm nay) + 25 xác nhận nhanh, https://claude.ai/artifact/GFUpbZYPJjyjGNrWxeZV4e"
+   ]
+  },
   {
    "session": "S302",
    "date": "02/12/2026",
@@ -3437,7 +3458,7 @@
   {
    "id": "AA-1201",
    "title": "[UI kit] Productive type and spacing scale as tokens, a lint that only shrinks, accessibility and Web Vitals checks in CI",
-   "status": "In Review",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -4227,18 +4248,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1288",
-   "title": "[CIS] Codemod CIS admin to the type and space scales",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S305",
-   "size": "",
-   "next": "S302: kéo lên — codemod shell + component dùng chung CIS admin sang thang chữ/khoảng cách kit · S305: tiếp codemod CIS admin sang thang chữ/khoảng cách (sau lát 1 của AA-1201)",
-   "needs": ""
-  },
-  {
    "id": "AA-1289",
    "title": "[Booking] Codemod Booking text sizes to the Tailwind tokens",
    "status": "Backlog",
@@ -5021,7 +5030,7 @@
   {
    "id": "AA-1355",
    "title": "[Epic] B2B booking pipeline: supplier confirms first, FIT only, final price from the supplier (PR-33)",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
@@ -5031,21 +5040,9 @@
    "needs": ""
   },
   {
-   "id": "AA-1357",
-   "title": "[Booking + CRM] Request suppliers before the agency quotes (pipeline steps 1–3)",
-   "status": "Backlog",
-   "priority": "Urgent",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S303",
-   "size": "L",
-   "next": "Pilot · S303: gửi yêu cầu NCC ngay khi đại lý hỏi — mỗi NCC một yêu cầu, hạn 24 giờ, nhắc lặp; dòng hiện \"Đang chờ nhà cung cấp\" kèm giờ hạn",
-   "needs": ""
-  },
-  {
    "id": "AA-1358",
    "title": "[Booking + CRM] Gate AA confirmation on all supplier lines (step 3 to 4)",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Urgent",
    "project": "tpbk",
    "milestone": "M-PILOT",
@@ -5069,7 +5066,7 @@
   {
    "id": "AA-1360",
    "title": "[Booking] DMC package rate per tour (pipeline step 0)",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Urgent",
    "project": "tpbk",
    "milestone": "M-PILOT",
@@ -5139,18 +5136,6 @@
    "needs": "Sau AA-1358"
   },
   {
-   "id": "AA-1366",
-   "title": "[Identity] Self-service Security page in the staff apps: change password and enrol an authenticator by QR code",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S303",
-   "size": "L",
-   "next": "Pilot · S303: trang Security trong CIS admin (rồi Booking admin): đổi mật khẩu, quét QR authenticator + mã 6 số qua BFF Cognito, ghi audit; mở đường TOTP chủ DN cho AA-1111, AA-1158, AA-1189",
-   "needs": ""
-  },
-  {
    "id": "AA-1367",
    "title": "[CIS] Standard tour photo import format: country cover, tour cover and tour body photos",
    "status": "Backlog",
@@ -5177,7 +5162,7 @@
   {
    "id": "AA-1369",
    "title": "[Booking + CRM] Show what an AA tour price includes and check CIS inclusions against priced hotels and meals",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PRICE",
@@ -5189,7 +5174,7 @@
   {
    "id": "AA-1370",
    "title": "[Billing] Launch pricing: plan fees at zero (reference only) for every agency, keep the list and AI caps",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "core",
    "milestone": "M-PILOT",
@@ -5213,7 +5198,7 @@
   {
    "id": "AA-1372",
    "title": "[CIS + Studio] Agency approval before AI tour text goes live on its TripPlanner site",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "portal",
    "milestone": "M-PILOT",
@@ -5221,6 +5206,30 @@
    "size": "L",
    "next": "Pilot · S303: đại lý duyệt text AI trước khi lên site TripPlanner — migration thu hẹp policy, công tắc theo đại lý (mặc định bật), Approve/Reject trong studio",
    "needs": ""
+  },
+  {
+   "id": "AA-1373",
+   "title": "[Identity] Reset a staff member's sign-in from Platform > Staff (second administrator, audited)",
+   "status": "In Review",
+   "priority": "High",
+   "project": "data",
+   "milestone": "later",
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1374",
+   "title": "[Infra] Make room in the CIS task role's IAM policies (inline policies at the 10,240-character limit)",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "data",
+   "milestone": "later",
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
   }
  ]
 }
