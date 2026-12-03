@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-crm-web, aa-crm-api, aa-cis-frontend]
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-content-studio, GUIDE-12-cis-admin, GUIDE-04, OPS-04, AA-1020]
 ---
@@ -16,6 +16,30 @@ related: [GUIDE-12, GUIDE-12-content-studio, GUIDE-12-cis-admin, GUIDE-04, OPS-0
 
 Part of [app access and operations](app-access-and-operations.md). A Vietnamese version of this page is
 [crm-runbook.vi.md](crm-runbook.vi.md).
+
+## What changed (03/12/2026)
+
+New between 30/11 and 03/12/2026:
+
+- **AA lines wait for AA's suppliers.** On a trip's **Bookings** panel, an AA line that AA is checking with its own
+  suppliers shows "Waiting for supplier · due <time>", then "Supplier confirmed". **Confirm with AA** goes through only
+  after the suppliers have confirmed. See [AA items and AA's suppliers](#aa-items-and-aas-suppliers).
+- **The client page shows nothing as bookable before AA confirms.** An AA item AA has not confirmed yet reads "AA is
+  confirming availability (not bookable yet)". The client can still hold their places, but can accept only once AA has
+  confirmed.
+- **AA prices say what each price includes.** Each tour on **AA prices** shows "Includes: ..." (hotel nights and meals)
+  and a **What's included** panel; the CSV file has matching columns. The proposal builder warns about a possible
+  double dinner. See [AA prices](#aa-prices-owner-and-agent).
+- **AA tours are private tours.** The AA price per person depends on how many travellers book together; there is no
+  group-size rule any more.
+- **When the CRM plan ends.** A banner shows the last open day; after it most CRM pages close with a renewal message.
+  Taking your data out, leaving AA Partner and asking to renew stay open. See
+  [When the CRM plan ends](#when-the-crm-plan-ends).
+
+Also changed since the last review of this page (01/11/2026): new menu entries (**Departures**, **Bookings with AA**,
+**AA prices**, **Partners**, **Services**), your own items on a trip are limited to flights, visas, travel insurance
+and your service fee, a search across the agency, a confirm step or **Undo** on money, legal, publish and delete
+actions, USD as the default currency, and AI reply drafts from a real AI model.
 
 ## 1. Who uses it
 
@@ -127,13 +151,22 @@ reads ops releases and may open emergency access; the **CRM platform-admin** gro
 ## 6. The menu (agency app)
 
 - **Home**: what needs you, the getting-started checklist, the last 12 months.
-- **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**.
-- **Money**: **Payments**, **Bookings**, **Commissions**.
-- **Grow**: **Reports**, **Marketing**, **Suppliers**, **Library**, **Automations**.
-- **Content studio**: **Open Content studio** (when the agency is also a tenant).
+- **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**, **Departures**.
+- **Money**: **Payments**, **Bookings**, **Bookings with AA** (owner and agent: your AA bookings, AA's invoices to you
+  and your billing status with AA), **AA prices** (owner and agent), **Commissions** (owner and agent), **Partners**
+  (sub-agents, referrers and online agencies who bring you clients, and the commission you pay them).
+- **Grow**: **Reports**, **Marketing**, **Suppliers**, **Services** (your own extras with their prices, ready to add to
+  a trip), **Library**, **Automations**.
+- **Apps**: **Open Content studio** (when the agency is also a tenant) and, for the owner, **Trip planner: request
+  add-on**.
 - **Settings** and **Help & what's new**.
 
 The app opens in English. Change the language and date format in **Settings › Language and dates**.
+
+**Search** finds clients by a whole e-mail address, a whole phone number with + and the country code, or whole name
+words, and also trips, bookings, suppliers and services (once search is switched on for your agency). Amounts use the
+currencies Adventure Asia has switched on, USD by default. Actions that move money, publish a legal text or delete
+something ask you to confirm first; some show **Undo** for a few seconds afterwards.
 
 ## 7. Day-to-day tasks
 
@@ -157,12 +190,57 @@ The app opens in English. Change the language and date format in **Settings › 
 
 1. On **Pipeline**, open the trip card. Move it through **Qualifying**, **Proposal**, **Booked**, **Pre-departure**,
    **Travelling**, **Completed** (or **Lost** / **Cancelled**).
-2. Build the proposal in the trip: days, Adventure Asia tours (live prices and holds) and your own suppliers.
+2. Build the proposal in the trip: days and Adventure Asia items (tours, hotels and extra nights, transfers, guides,
+   tickets, meals and activities, with live prices and holds). Your own items are flights, visas, travel insurance and
+   your service fee, on an **Other** block; you book them yourself and they are never sent to Adventure Asia. For hotel
+   nights before or after a tour, use **Ask AA for extra nights**.
 3. **Send to the client**. The client opens the proposal link, picks options and accepts. A change after sending
-   needs a **New version**.
+   needs a **New version**. The client cannot accept an AA item that AA has not confirmed yet (see
+   [AA items and AA's suppliers](#aa-items-and-aas-suppliers)).
 4. When the client pays: **Record payment**. Adventure Asia lines are confirmed after the deposit.
 5. **Send portal link** gives the traveller their portal: documents, flights, the agreement to sign, and the trip
    itinerary, also offline on a phone.
+
+### AA items and AA's suppliers
+
+When you quote an AA item, and again when the client holds their places, Adventure Asia asks its own suppliers (hotels,
+transport, guides) to confirm. On the trip's **Bookings** panel the AA line shows the answer under its status:
+
+| The line says | What it means |
+|---|---|
+| "Waiting for supplier · due <time>" | AA has asked its supplier; the time (in your agency's time zone) is when the supplier should answer |
+| "Supplier confirmed" | The supplier has confirmed; AA can confirm the line |
+| "Supplier confirmed at a new price: AA will update the quote" | Wait for AA's new quote; nothing to do yet |
+| "Supplier declined: ask AA for another option" | Ask your Adventure Asia contact for another option, then quote it |
+
+- **Confirm with AA** is offered only once the suppliers have confirmed (also at a new price). If AA still refuses,
+  the panel says "AA confirms once its suppliers have confirmed this line."
+- On the client's proposal page, an AA item AA has not confirmed yet reads "AA is confirming availability (not
+  bookable yet)". The client can still choose **Check availability and continue** to hold their places; the hold box
+  then says AA is confirming availability with its suppliers and that they can accept once it has. If they try to
+  accept earlier, the page tells them AA is still confirming. The page tells the client "Your agent will let you know",
+  so tell them when AA has confirmed: the item then reads "Confirmed when you pay".
+- An AA item AA cannot check with a supplier (for example a tour AA priced by hand) stays not bookable on the client
+  page. Book it for the client from the trip's **Bookings** panel.
+
+### AA prices (owner and agent)
+
+1. **Money › AA prices** lists Adventure Asia's price for your agency per tour, season and number of travellers
+   (private tour), with your agency's discount and the suggested retail price. The price per person is for a twin
+   room, with the single supplement, child and infant prices beside it. The prices are indicative: a quote is the
+   binding price. AA's booking conditions (deposit, balance, cancellation fees) are under the table.
+2. AA tours are private tours: the price per person depends on how many travellers book together. There is no group
+   price and no group-size rule.
+3. Under each tour, "Includes: 4 nights BB, 2 dinners" (for example) says which hotel nights, with their board, and
+   which meals the price covers. **What's included** opens the detail: each board spelled out (BB = bed and breakfast,
+   HB = half board, and so on), the meals, and AA's "Included" and "Not included" lists. A tour without this line shows
+   its price as before; ask Adventure Asia what it covers.
+4. **Download CSV** saves the same list as a file. Its columns `includes`, `cis_inclusions` and `cis_exclusions` hold
+   what each price includes and AA's included and not-included lines (several lines joined with " | "). **Print**
+   prints the table.
+5. In the proposal builder, when you add an AA item or choose **Refresh AA prices**, the status line may say "Possible
+   double dinner (...)": the hotel night already includes dinner and AA also prices a dinner that day. The price stays
+   as quoted and AA checks it with its supplier. The warning is not kept: it does not show again after a reload.
 
 ### Clients
 
@@ -173,8 +251,11 @@ The app opens in English. Change the language and date format in **Settings › 
 ### Money and follow-up
 
 - **Payments** and **Bookings**: what is paid, owed and booked. **Commissions** (owner and agent).
-- **Travelling now** and **Calendar**: who is away today and what is coming; the calendar can feed Google, Outlook or
-  Apple Calendar through a private link.
+- **Bookings with AA**: your AA bookings, AA's invoices to you and your billing status with AA (owner and agent).
+- **Travelling now**, **Departures** and **Calendar**: who is away today, the departures your trips travel on, and what
+  is coming; the calendar can feed Google, Outlook or Apple Calendar through a private link. Each member can also have
+  the CRM add their departures and tasks to their own Google or Microsoft 365 calendar: connect it in the Content
+  studio, **Account › Integrations**.
 - **Reports**: the agency's own numbers.
 
 ### Allow Adventure Asia support (owner)
@@ -185,6 +266,21 @@ The app opens in English. Change the language and date format in **Settings › 
 
 A red banner means **emergency access**: Adventure Asia opened it without your permission for a security, data or
 legal reason, for at most 60 minutes. The owner gets an e-mail and the banner closes by itself.
+
+### When the CRM plan ends
+
+If the agency's CRM plan ends (cancelled or not renewed), the CRM stays open for a few grace days:
+
+1. Every page shows a banner: "Your agency's CRM plan has ended. The CRM stays open until <date>.", with how to renew.
+2. After that date the CRM pages close and show "Your CRM plan has ended". Closing the CRM deletes nothing: the
+   agency's data stays as it was. Scheduled sends and calendar updates stop.
+3. On that page the owner finds **Renew the CRM** (request the CRM again; the request goes to Adventure Asia), **Take
+   your data out** (the agency export), and the steps to leave AA Partner. Each member can disconnect their own Google or Microsoft 365 calendar there. Other
+   members read "Ask your agency owner". **Open Content studio** and **Switch agency** stay available.
+4. Your clients' proposal links and inquiry forms keep working. A client's request to erase their data can still be
+   answered.
+
+When the plan is live again, the CRM opens again as before.
 
 ### Leave or delete data (owner)
 
@@ -203,6 +299,11 @@ leaving AA Partner. A request raised by Adventure Asia shows there with **Confir
 - **Staff console › Support access**: the agencies that allow support now; start a session with a ticket (one staff
   member at a time; it ends with the owner's permission or after 8 hours). Ground operations staff can open emergency
   access with a reason, a ticket and 15 to 60 minutes; names are never shown there.
+- **CRM plan end** (CIS admin › **Platform › Settings**): `crm.plan.lapse_grace_days` is how many days an agency keeps
+  the CRM after its CRM plan ended (default 7, from 0 to 90; 0 closes the CRM at once). It is a high-impact setting,
+  so a change needs a second administrator's approval; it can also be set for one agency, for example while a renewal
+  is agreed. `crm.plan.renew_message` is the renewal sentence on the banner and the closed page, in English and
+  Vietnamese. The pilot agency, and an agency that never had a live CRM plan, never lose the CRM.
 
 ## 8. When something looks wrong
 
@@ -216,6 +317,12 @@ leaving AA Partner. A request raised by Adventure Asia shows there with **Confir
 | An invitation does not arrive | Check spam; the owner sends a new invitation |
 | Staff console says your account has no access | Ask the tech lead to add you to the support or ground operations group |
 | Failed jobs on **Agencies (CRM)** or on CIS admin › **Apps** (CRM jobs) | Retry from the agency drawer; if it fails again, tell the engineer on duty |
+| An AA line still says "Waiting for supplier" after its due time | Adventure Asia's booking team follows up with the supplier; the agency asks its Adventure Asia contact |
+| "Supplier declined: ask AA for another option" | The agency asks Adventure Asia for another option and quotes it |
+| A client cannot accept: "AA is still confirming availability" | Expected until AA's suppliers confirm; the agency tells the client once the item reads "Confirmed when you pay" |
+| "Possible double dinner" in the builder | Nothing to change: the price stands as quoted and AA checks it with its supplier |
+| AA prices: "AA cannot be reached right now" | Try again in a minute; if it stays, tell the engineer on duty |
+| The grace banner, or "Your CRM plan has ended" | The owner requests the CRM again under **Renew the CRM**, or contacts Adventure Asia; an admin can give that agency more grace days on **Platform › Settings** |
 
 Agencies contact their Adventure Asia contact. Inside Adventure Asia, the engineer on duty (during the dev phase, the
 tech lead) follows [incident response](../ops/incident-response.md); the CRM encryption keys runbook is
@@ -226,9 +333,10 @@ tech lead) follows [incident response](../ops/incident-response.md); the CRM enc
 <!-- learn-tier: staff -->
 
 - You can create as many agencies as you need on Dev (for a demo, for training): **Create agency** marks every agency created on Dev as **synthetic** (test data) by itself, and the agency then has every CRM feature. The label keeps test data apart from real data: production will refuse synthetic agencies, and Dev must never hold real customer data (real names, phone numbers, passports). For a demo, invite your own e-mail as the owner, or use the ready test agency that already has sample trips, proposals, invoices and WhatsApp messages.
-- AI drafting runs a built-in stand-in, not a real model, so its texts are placeholders.
-- SMS and WhatsApp use a sandbox provider that sends nothing. Card payments by Stripe are not built yet; payments are
-  recorded by hand.
+- AI reply drafts come from a real AI model, within the agency's monthly AI budget (capped by its plan).
+- SMS and WhatsApp use a sandbox provider that sends nothing. Online payment runs on the agency's own VNPay account
+  (**Settings › Payments › Online payment (VNPay)**); on Dev it can run in a test mode that moves no money. Card
+  payments by Stripe are paused. Other payments are recorded by hand.
 - `portal.lumiguides.it.com` and the traveller host `go-dev.lumiguides.it.com` are Dev addresses; the production host
   names come with go-live.
 
@@ -236,8 +344,14 @@ tech lead) follows [incident response](../ops/incident-response.md); the CRM enc
 
 <!-- learn-tier: staff -->
 
-Read from AA-Partner `main` on 2026-11-01: `web/lib/nav.ts` (menu and role visibility), `web/lib/i18n.ts` and
-`web/lib/i18nStaff.ts` (labels), `web/app/(crm)/settings/page.tsx`, `CONTEXT.md` (sections "Web", "Tenant portal",
-"F4 roles and team", "L1 console", "AA support access L2 + break-glass L3", "AA staff console", "Domain terms");
-AA-CIS-App `frontend/app/admin/tenants/agencies/messages.ts`. Decisions: root ADR 0010, 0006b, 0008a. Keep
+Read from AA-Partner `main` on 2026-11-01, and again on 2026-12-03 (release 0.18.0): `web/lib/nav.ts` (menu and role
+visibility), `web/app/_kit/local/CrmShell.tsx` (the Apps group), `web/lib/i18n.ts`, `web/lib/i18nStaff.ts`,
+`web/lib/i18nAgencyItems.ts`, `web/lib/i18nSearch.ts` and `web/lib/i18nConfirm.ts` (labels),
+`web/app/(crm)/settings/page.tsx`, `web/components/ledger/LinesPanel.tsx` (the trip's Bookings panel),
+`web/lib/aaTariff.ts`, `web/lib/calendarSync.ts`, `api/app/plan_lapse.py`,
+`api/app/platform_settings/compiled_defaults.json` (the plan-end settings), `CONTEXT.md` (sections "Web", "Tenant
+portal", "F4 roles and team", "L1 console", "AA support access L2 + break-glass L3", "AA staff console", "Domain
+terms", "AA prices", "Booking conditions with AA") and the implementation notes of the 30/11 to 03/12 changes;
+AA-Booking `backend/app/b2b/tariff.py` (the AA prices CSV columns); AA-CIS-App
+`frontend/app/admin/tenants/agencies/messages.ts`. Decisions: root ADR 0010, 0006b, 0008a. Keep
 [crm-runbook.vi.md](crm-runbook.vi.md) in step with this page.

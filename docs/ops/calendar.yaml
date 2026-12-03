@@ -195,6 +195,8 @@ items:
     warn_days: 1
     reminder: session
     note: "Check with the AA-Admin session in the infrastructure account (CLI and console widget). If still denied after about 24 h: in the management account, Cost Management preferences, Linked account access, allow linked accounts to view Cost Explorer (and refunds and credits); the agent sets it through a console federation session (no API exists), then checks again. S302 (02/12): Linked account access was already on; refunds and credits switched on; the infrastructure account still reads 0 USD and the management account lists no row for it yet (joined 01/12 17:23 ICT; Cost Explorer fills a new member in 24-48 h) - check again 03/12."
+    done: 2026-12-03
+    evidence: "docs/audits/2026-12-03-S303-session/oc101-cost-visibility.md"
 
   - id: OC-102
     kind: deadline
@@ -452,6 +454,8 @@ items:
     date: 2026-12-03
     warn_days: 2
     reminder: session
+    done: 2026-12-03
+    evidence: "docs/audits/2026-12-03-S303-session/zap-baseline.md"
 
   - id: OC-063
     kind: trigger
@@ -480,6 +484,8 @@ items:
     source: "AA-1136 (warn mode since S292)"
     window_from: 2026-12-02
     reminder: session
+    done: 2026-12-02
+    evidence: "docs/audits/2026-12-02-S302-session/aa1136-m7-warn-week.md"
 
   # ── product and data follow-ups with a date ───────────────────────────────────────────────────────────────────
   - id: OC-070

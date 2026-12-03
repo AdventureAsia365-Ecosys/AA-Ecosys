@@ -80,7 +80,7 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-012 | deadline | Vulnerability exceptions reach their expiry | dates read from the vulnerability exception register | tech lead | `register` | auto | — |
 | OC-020 | deadline | Billing transfer: the infrastructure account joins the company organization | due 2026-12-02 | tech lead | — | session | 2026-12-01 |
 | OC-100 | deadline | Record the reseller's November invoice and close November in the monthly AWS bills | from 2026-12-04, due 2026-12-08 | agent | — | session | — |
-| OC-101 | deadline | Infrastructure account sees its own costs after the move (Cost Explorer, console widget) | due 2026-12-03 | agent | — | session | — |
+| OC-101 | deadline | Infrastructure account sees its own costs after the move (Cost Explorer, console widget) | due 2026-12-03 | agent | `docs/audits/2026-12-03-S303-session/oc101-cost-visibility.md` | session | 2026-12-03 |
 | OC-102 | deadline | Remove the infrastructure account's own trail after clean organization-trail delivery | from 2026-12-08, due 2026-12-10 | agent | — | session | — |
 | OC-103 | trigger | Review every interim default with the business owner before go-live or the first paying agency | 0 days after: the go-live gate date is set, or the first paying agency signs | tech lead | — | session | — |
 | OC-021 | deadline | Reseller contract appendix for the billing transfer: send the six additions, then sign | due 2026-11-30 | business owner | — | session | — |
@@ -105,10 +105,10 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-053 | trigger | Vietnam cross-border transfer impact assessment filed after the first real Vietnamese personal data | 60 days after: first real Vietnamese personal data lands (date recorded in the transfer dossier) | business owner | — | none | — |
 | OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-061 | deadline | Read and triage the first scheduled weekly Prowler scan | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
-| OC-062 | deadline | Read the first scheduled monthly ZAP scan and triage High findings | due 2026-12-03 | agent | — | session | — |
+| OC-062 | deadline | Read the first scheduled monthly ZAP scan and triage High findings | due 2026-12-03 | agent | `docs/audits/2026-12-03-S303-session/zap-baseline.md` | session | 2026-12-03 |
 | OC-063 | trigger | Enable GuardDuty and Backup Vault Lock on the first real pilot data day; read the usage 7 days later | 7 days after: first real pilot data date (go-live gate pilot data line), after the billing transfer | tech lead | — | session | — |
 | OC-064 | trigger | Key ceremony: every secret class rotated once before the first real pilot data | 0 days after: the pilot data date is set (go-live gate) | tech lead | — | session | — |
-| OC-065 | deadline | Decide blocking mode for the change guard after one warn week (uncovered code commits measured) | from 2026-12-02 | agent | — | session | — |
+| OC-065 | deadline | Decide blocking mode for the change guard after one warn week (uncovered code commits measured) | from 2026-12-02 | agent | `docs/audits/2026-12-02-S302-session/aa1136-m7-warn-week.md` | session | 2026-12-02 |
 | OC-070 | deadline | First scheduled CRM end-to-end run on Dev is green, no red-run issue open | due 2026-11-28 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-071 | deadline | Booking destructive migration chain: fresh dry run, pins approved, then the ordered PRs | from 2026-11-28 | agent | `docs/sessions/2026-11-29-S298-billing-transfer-b2c-drop-sales-site.md` | session | 2026-11-29 |
 | OC-072 | deadline | Measure the savepoint statement rate after the savepoint PRs (must fall to 0 per role) | from 2026-11-27 | agent | `docs/audits/2026-11-30-S299-session/c43-w49/savepoint-counts-2026-11-30.txt` | session | 2026-11-30 |
