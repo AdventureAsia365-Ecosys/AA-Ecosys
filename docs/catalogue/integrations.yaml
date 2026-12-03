@@ -108,6 +108,7 @@ integrations:
     kind: db_view
     contracts:
       - {file: catalog.tenant_tour.v1.json, version: "1"}
+      - {file: catalog.tenant_tour.v1.1.json, version: "1.1"}
     auth: SELECT on the tenant tour view granted to the TripPlanner role
     conditions:
       entitlements: [tp.hosted]
