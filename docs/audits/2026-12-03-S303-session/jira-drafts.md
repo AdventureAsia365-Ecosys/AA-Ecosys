@@ -184,7 +184,7 @@ phần đã chạy, không nhắc lại 5 câu mặc định.
 3. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1360/shots2/s1-price-setup-components-drawer-1440.png` → `gia-tron-goi-ready.png`
 4. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1369/shots/crm-02-aa-tariff-drawer-1440.png` → `aa-prices-whats-included.png`
 5. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1358-live/shots/booking-supplier-gate-waiting-section-1440-light.png` → `booking-waiting-for-suppliers.png`
-6. ảnh trang khách "AA is confirming availability" trong `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1358-crm/shots/` (bản 1440) → `client-page-confirming.png`
+6. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1358-crm/shots/client-2-confirming-1440-light-option.png` → `client-page-confirming.png` (không đính `client-3-accept-refused-*`: ảnh đó dựng bằng cách đổi câu trả lời GET trong trình duyệt thử)
 
 Không đính: `aa-1357/shots/bk-02-remind-now-result-*`, `bk-03-after-remind-*` (toast "You do not have access"),
 `aa-1360/shots2/s1-price-versions-drawer-1440.png` (ghi "No published version", dễ hiểu nhầm),
