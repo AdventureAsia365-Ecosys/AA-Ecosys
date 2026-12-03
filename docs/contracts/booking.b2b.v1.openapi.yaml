@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.15"
+  version: "1.16"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -147,10 +147,22 @@ info:
     supplier_due_at, quote_id = the quote the state belongs to; a reader applies it only while its line still holds
     that quote). Codes, ids and a time only: the supplier's name, its net and AA's answer text never cross this API.
     A 1.14 reader ignores the new fields and event type; a 1.14 CRM never sets request_suppliers.
+    Minor 1.16 (AA-1369, additive; the business owner's answer of 2026-12-02: an AA tour price already includes its
+    hotels and meals, and it is a reference for the buyer): every TariffItem carries includes (TourIncludes, the same
+    for every row of a tour): the hotel nights per board (RO, BB, HB, FB, AI; a night without its own board is on AA's
+    default board, the board a quote asks), the meal services counted by kind (breakfast, lunch, dinner, other), a one
+    line English summary ("4 nights BB, 2 dinners"; null when the tour is not priced from nights and meals) and the CIS
+    inclusions and exclusions lines of the tour (AA's tour description, split into lines); source none = a tour AA
+    prices without components (only the CIS lines). The CSV adds includes, cis_inclusions and cis_exclusions (lines
+    joined with " | ") as its last columns. Every QuoteLine carries warnings (LineWarning, default empty):
+    double_dinner = a hotel night on HB, FB or AI whose day also holds a priced meal service, so the travellers may get
+    two dinners; a warning only, the price is the rates' and does not change (not in price_hash). Never a net, a rate,
+    a supplier or a service name. A 1.15 reader ignores both (read a missing includes as unknown and warnings as
+    empty).
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1369]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -732,7 +744,8 @@ paths:
         version, its status, next_tariff_version_id, the RRP, the agency discount, the FX rate, the tours served):
         a matching If-None-Match answers 304. The CSV adds, after the 1.7 columns, tariff_version_id,
         price_version_id and provisional. Served today: the 1.9 version parts are not built (see the 1.9 note in
-        info); the CSV adds, after the 1.7 columns, the 1.12 availability and departure_adjusted.
+        info); the CSV adds, after the 1.7 columns, the 1.12 availability and departure_adjusted, then 1.16 (AA-1369)
+        includes (the summary), cis_inclusions and cis_exclusions (the CIS lines joined with " | ").
       security:
         - m2m: [booking.b2b/read]
       parameters:
@@ -1142,6 +1155,63 @@ components:
             on-request parts (not on a fixed departure), reused by a requote that asks the same. The CRM sets it on an
             agency's AA line request; previews leave it off. 503 unavailable when AA's supplier request timings are
             not set (nothing is priced or stored then).
+    LineWarning:
+      type: object
+      additionalProperties: false
+      required: [code, date, meal_plan]
+      description: >-
+        1.16 (AA-1369). double_dinner: the hotel night of date is on meal_plan (HB, FB or AI, a board with dinner) and a
+        meal service is also priced that day (a tour component of the day, or another meal line of the quote), so the
+        travellers may get two dinners. A warning: the price is the rates' and stays as quoted; AA checks it with its
+        supplier. A reader ignores a code it does not know.
+      properties:
+        code: {type: string, enum: [double_dinner]}
+        date: {type: string, format: date}
+        meal_plan: {type: string, enum: [RO, BB, HB, FB, AI]}
+    TourIncludes:
+      type: object
+      additionalProperties: false
+      required: [source, meal_services]
+      description: >-
+        1.16 (AA-1369). What an AA tour's price includes (the same block on every row of the tour). source components:
+        the hotel nights (a room component on day n is night n, on its board, else on AA's default board; several room
+        types on one day are one night) and the meal services (by kind, from AA's service) that price the tour; none: a
+        tour AA prices without components, only the CIS lines. The CIS lines are AA's tour description (catalog
+        inclusions and exclusions text split at line breaks, bullets and semicolons) and stay the reference for what the
+        itinerary offers. Never a net, a rate, a supplier, a hotel or a service name.
+      properties:
+        source: {type: string, enum: [components, none]}
+        summary:
+          type: [string, "null"]
+          maxLength: 300
+          description: One English line ("4 nights BB, 1 night HB, 2 dinners"); null without hotel nights and meals.
+        hotel_nights:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            additionalProperties: false
+            required: [meal_plan, nights]
+            properties:
+              meal_plan: {type: string, enum: [RO, BB, HB, FB, AI]}
+              nights: {type: integer, minimum: 1}
+          description: Nights per board, in the order of each board's first night.
+        meal_services:
+          type: object
+          additionalProperties: false
+          properties:
+            breakfast: {type: integer, minimum: 0, default: 0}
+            lunch: {type: integer, minimum: 0, default: 0}
+            dinner: {type: integer, minimum: 0, default: 0}
+            other: {type: integer, minimum: 0, default: 0}
+        inclusions:
+          type: array
+          maxItems: 30
+          items: {type: string, maxLength: 300}
+        exclusions:
+          type: array
+          maxItems: 30
+          items: {type: string, maxLength: 300}
     SupplierRequestState:
       type: object
       additionalProperties: false
@@ -1203,6 +1273,14 @@ components:
           description: >-
             1.15 (AA-1357). Present when the quote asked request_suppliers: the line's supplier state; null when no
             supplier was asked for the line (an available line, a fixed departure, or a quote without the flag).
+        warnings:
+          type: array
+          maxItems: 60
+          default: []
+          items: {$ref: "#/components/schemas/LineWarning"}
+          description: >-
+            1.16 (AA-1369). What AA flags on the line without changing its price (not covered by price_hash). Absent
+            = none.
     Quote:
       type: object
       additionalProperties: false
@@ -2027,6 +2105,13 @@ components:
           description: >-
             1.9. True when the row comes from a provisional version (the supplier's new rates are not in yet): a quote
             of it is on_request and AA confirms it by hand. Absent = false.
+        includes:
+          oneOf:
+            - {type: "null"}
+            - {$ref: "#/components/schemas/TourIncludes"}
+          description: >-
+            1.16 (AA-1369). What the tour's price includes (hotel nights per board, meal services, the CIS lines).
+            Absent or null = not known (a 1.15 Booking).
     AgencyInvoiceSummary:
       type: object
       additionalProperties: false

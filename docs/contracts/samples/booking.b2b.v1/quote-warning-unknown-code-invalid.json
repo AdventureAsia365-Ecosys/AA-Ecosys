@@ -1,0 +1,43 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Quote",
+  "expect": "invalid",
+  "why": "1.16 (AA-1369): a line warning is a code from the contract list with a date and a board, never free text",
+  "payload": {
+    "quote_id": "q_01HS70",
+    "currency": "USD",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-12-03",
+      "source": "base"
+    },
+    "valid_until": "2026-12-17T00:00:00Z",
+    "price_hash": "9c1d0c9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a1370",
+    "lines": [
+      {
+        "line_ref": "6f1c70",
+        "b2b_price": {
+          "amount": "640.00",
+          "currency": "USD"
+        },
+        "unit": "per_group",
+        "availability": "available",
+        "departure_id": null,
+        "warnings": [
+          {
+            "code": "note",
+            "date": "2027-01-01",
+            "meal_plan": "HB",
+            "text": "the hotel dinner is poor"
+          }
+        ]
+      }
+    ],
+    "total_b2b_price": {
+      "amount": "640.00",
+      "currency": "USD"
+    }
+  }
+}
