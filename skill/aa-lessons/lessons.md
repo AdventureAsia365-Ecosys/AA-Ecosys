@@ -92,6 +92,11 @@ lỗi, chuyển dòng sang [`guards.md`](guards.md) trong cùng PR.
 - **Gia hạn MFA khi tech lead gửi mã qua chat** — mã sống ~30 s: tech lead duyệt rõ rồi gửi mã mới, agent chạy ngay: cất `~/.aws/cli/cache/*.json` sang `.tmp-session`, `printf '<mã>\n' | aws sts get-caller-identity --profile aa365-admin`, sai thì trả cache về (S302: mã cũ/ chưa duyệt → không chạy; duyệt + mã mới → phiên 12 h). Guard: none: one-off needs the tech lead code
 - **Thư mục Drive của chủ DN để "anyone with link" + repo gốc public** — không ghi link Drive vào repo; chỉ ghi danh mục file, link để ở memory riêng (S302). Guard: none: judgement public repo writing
 
+- **Không dùng `git stash` / `stash pop` trong worktree để so với base** — stash dùng chung với checkout chính; `pop` áp nhầm stash của phiên khác (S303, lane AA-1366; gỡ bằng `git reset --merge`). Dùng `git show <rev>:<path>` hoặc `git diff origin/main...HEAD`. Bắt bằng: thấy file lạ sau `stash pop`.
+- **Worktree lane đặt dưới `.tmp-session/wt/`** — hook WT-1 chặn đường khác (S303). Bắt bằng: hook báo WT-1.
+- **Gia hạn MFA qua chat chỉ bằng `printf '<mã>\n' | aws sts get-caller-identity --profile aa365-admin`** — không đụng `~/.aws/cli/cache` (bị chặn 3 lần, S303).
+- **Brief lane phải ghi quy tắc text PR**: body chỉ nhắc mã issue có trên dòng `Refs`; mỗi PR đổi `docs/implementation-notes/<issue>.md` của mọi issue trên dòng Refs — S303: 5 PR đỏ "PR title", 3 PR đỏ "notes-present" (PR migration thiếu notes; notes giống hệt main). Sửa body bằng token App không chạy lại check → push commit mới. Bắt bằng: grep `AA-[0-9]+` trong body so với Refs trước khi mở PR.
+
 ## Thái độ làm việc (Nghiệp chốt S228 — áp dụng cho Kiro VÀ Claude Code)
 
 - **Làm trọn một việc rồi mới dừng, đừng nghỉ giữa chừng chờ xác nhận cho từng bước nhỏ** — S228: Nghiệp giao "fix hub + recompute verify"; agent fix xong lại dừng hỏi "có chạy recompute không", recompute xong lại dừng, lặp nhiều lần. Khi việc đã rõ và an toàn/đảo ngược được ($0, versioned), chạy tới khi xong (fix → merge → deploy → recompute → verify) rồi báo kết quả một lần. Chỉ dừng hỏi khi thật sự chặn (ghi dữ liệu khó đảo, phá huỷ, lệch ý định ban đầu). Bắt bằng: trước khi dừng hỏi, tự hỏi "bước này có khó đảo ngược không?" — nếu không, cứ làm tiếp.
@@ -142,6 +147,9 @@ lỗi, chuyển dòng sang [`guards.md`](guards.md) trong cùng PR.
 - Bước tay đưa tech lead phải kiểm trạng thái thật trước (gh api installations/repositories, console, CLI) — đưa bước 'cài App lên project-template' khi App đã có repo đó làm tech lead mất công (S283). Guard: none: judgement — mỗi bước tay kèm lệnh kiểm đã chạy
 - Guard nội dung hiển thị (vd. không có chữ 'Adventure Asia' trên trang đại lý) phải kiểm HTML render thật, không chỉ đồ thị import — Next 16 nhét root not-found vào payload mọi trang (S283, AA-1115, TP #273 → #274). Guard: ci apps/AA-TripPlanner-Web/frontend/scripts/check-agency-render.mjs
 - Live check gọi thẳng API TripPlanner của planner đại lý phải luôn kèm `x-tp-tenant-slug` — triệu chứng: thiếu header → chuyến ghi vào tenant demo, đọc nhầm thành "rò rỉ giữa tenant" (S289, AA-1152/AA-1160; kết luận sai đã được 3 agent bác: FORCE RLS + `app.tenant_id` giữ cách ly). Bắt bằng: ghi vào brief live check của lane (COMMON `tools/workflows/lane.js` mục live). Guard: none: judgement live brief text, no machine check.
+
+- **Step-up OAuth: `prompt=login` trên URL không đủ** — kiểm `auth_time` ở callback và API, niêm phong cookie token (AES-GCM, khoá HKDF từ secret server) vì cookie httpOnly vẫn đọc được bằng devtools (S303, AA-1366 F1/F2). Bắt bằng: test `signedInRecently` + vector seal.
+- **Đừng xin người dùng chụp màn hình bước QR / setup key** — ảnh lộ khoá TOTP vào lịch sử chat; nếu đã lộ, thay authenticator ngay (S303).
 
 ## Vận hành
 
@@ -472,6 +480,12 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 - **Runner CI bị ngắt giữa chừng trông như test đỏ** — merge queue CIS #1789 đỏ "Unit shard 4/4" nhưng log dừng ở 56%, không có FAILED → xếp hàng lại, đừng sửa test (S302). Bắt bằng: grep `FAILED|short test summary` trước khi chẩn đoán. Guard: none: judgement read the log before fixing a test
 - **Merge web/api trong lúc E2E Dev của repo đó đang chạy → test đỏ do 2 build cùng phục vụ (deployment skew)** — Partner client-proposal / client-relation đỏ khi Deploy Web Dev của kit-sync rollout giữa run (S302, Partner #458: chờ deploy ngay trước test, chạy lại test đỏ 1 lần khi có deploy chồng). Guard: none: external the AA-Partner dev_deploys.py script guards it
 - **PR Dependabot không có Actions secret → Terraform Plan đỏ cố định** (nhắc lại S293) — S302 Infra #1092/#1093 → tạo lại trên nhánh mình (#1111), kiểm SHA pin = tag upstream. Guard: none: judgement re-make the change on our branch
+
+- **Secret Scan `startup_failure` khi mở PR (từ 02/12/2026)** — GitHub chặn mặc định `pull_request_target` ở repo public; cần org Actions policy cho `.github/workflows/secret-scan.yml`, events `pull_request_target` + `merge_group` (S303, tech lead tạo). Bắt bằng: `startup_failure` trên workflow pull_request_target → kiểm policy org trước khi sửa workflow.
+- **Nhãn `api-breaking` gắn sau khi mở PR không có hiệu lực với lượt rerun** — rerun dùng payload cũ; label/close-reopen bằng token App không tạo run api-contract mới → push commit mới (S303, Booking #392). Thêm giá trị enum vào response (vd. event type mới) là breaking theo oasdiff: gắn nhãn + client plan ngay lúc mở PR.
+- **Shard unit CIS đỏ mà log không có dòng FAILED** — `gh run view --job --log` cắt log (chỉ ~1% đầu), trông như runner chết; thật ra có test fail (S303 #1810). Tải artifact `unit-shard-N` và đọc junit `failure` trước khi rerun.
+- **Worktree dùng symlink `node_modules` của checkout chính** — sau khi main thêm dependency, `frontend_tsc` của mọi worktree fail TS2307 tới khi checkout chính `git pull` + `npm ci` (S303, AA-1366 `uqr`). Booking/Partner worktree cũng cần symlink `frontend/` / `web/node_modules`.
+- **IAM inline policy của một role tối đa 10.240 ký tự tổng** — role CIS ở 10.015 làm Terraform apply `LimitExceeded` (S303, AA-1373); gộp action vào statement có sẵn hoặc chuyển sang managed policy (AA-1374, apply local MFA). Bắt bằng: đo tổng inline (minified) trước khi thêm grant.
 
 ## Pipeline và chất lượng
 
