@@ -105,7 +105,7 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-053 | trigger | Vietnam cross-border transfer impact assessment filed after the first real Vietnamese personal data | 60 days after: first real Vietnamese personal data lands (date recorded in the transfer dossier) | business owner | — | none | — |
 | OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-061 | deadline | Read and triage the first scheduled weekly Prowler scan | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
-| OC-062 | deadline | Read the first scheduled monthly ZAP scan and triage High findings | due 2026-12-03 | agent | — | session | — |
+| OC-062 | deadline | Read the first scheduled monthly ZAP scan and triage High findings | due 2026-12-03 | agent | `docs/audits/2026-12-03-S303-session/zap-baseline.md` | session | 2026-12-03 |
 | OC-063 | trigger | Enable GuardDuty and Backup Vault Lock on the first real pilot data day; read the usage 7 days later | 7 days after: first real pilot data date (go-live gate pilot data line), after the billing transfer | tech lead | — | session | — |
 | OC-064 | trigger | Key ceremony: every secret class rotated once before the first real pilot data | 0 days after: the pilot data date is set (go-live gate) | tech lead | — | session | — |
 | OC-065 | deadline | Decide blocking mode for the change guard after one warn week (uncovered code commits measured) | from 2026-12-02 | agent | `docs/audits/2026-12-02-S302-session/aa1136-m7-warn-week.md` | session | 2026-12-02 |

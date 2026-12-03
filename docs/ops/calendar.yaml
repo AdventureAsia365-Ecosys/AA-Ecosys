@@ -454,6 +454,8 @@ items:
     date: 2026-12-03
     warn_days: 2
     reminder: session
+    done: 2026-12-03
+    evidence: "docs/audits/2026-12-03-S303-session/zap-baseline.md"
 
   - id: OC-063
     kind: trigger

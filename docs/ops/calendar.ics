@@ -484,16 +484,10 @@ UID:oc-062@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
-SUMMARY:OC-062 Read the first scheduled monthly ZAP scan and triage High fi
- ndings
+SUMMARY:(done) OC-062 Read the first scheduled monthly ZAP scan and triage 
+ High findings
 DESCRIPTION:OC-062 (deadline) · owner: agent · source: AA-1111
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-062 Read the first scheduled monthly ZAP scan and triage Hig
- h findings
-TRIGGER:-P2D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-065@ops-calendar.aa-ecosys
