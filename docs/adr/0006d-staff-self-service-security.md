@@ -28,22 +28,31 @@ is required for the pool, which it is not (0006c decision 1).
    `self_service`; only `cis-admin` and `booking-staff` set it, and a precondition refuses it on any other client.
    `breakglass`, `crm-staff`, `academy-web` and every EXTERNAL client keep `openid email profile`. The CIS task role's
    Deny on the admin APIs stays.
-2. **Asked for only on a step-up.** The everyday staff session keeps `openid email profile`. The Security page starts
-   its own authorization code + PKCE sign-in with `prompt=login` (the person signs in again) and the extra scope; the
-   callback checks the scope matches the purpose both ways (an everyday session holding it is refused). The step-up
-   tokens live only in httpOnly, SameSite=Strict cookies on the BFF path `/api/auth/security` for the access token's
-   lifetime (15 minutes); they never reach a page, the generic admin proxy or the everyday API routes. Both clients are
-   confidential (client secret on the server), so no browser can redeem a code for a scoped token on its own. "Done"
-   revokes the step-up refresh token.
+2. **Asked for only on a fresh step-up.** The everyday staff session keeps `openid email profile`. The Security page
+   starts its own authorization code + PKCE sign-in with `prompt=login` and the extra scope; the callback checks the
+   scope matches the purpose both ways (an everyday session holding it is refused). `prompt=login` is only a request to
+   Cognito, so freshness is enforced on the server: the callback refuses a step-up whose ID token `auth_time` is older
+   than the sign-in transaction can live (5 minutes), and the app's API refuses a step-up token whose `auth_time` is
+   older than 20 minutes. The transaction cookie (state, nonce, PKCE verifier, purpose) is sealed with a server-only
+   key, so it can be neither read nor forged. The step-up tokens live only in httpOnly, SameSite=Strict cookies on the
+   BFF path `/api/auth/security`, **sealed** (AES-256-GCM, keys derived with HKDF from the client secret the server
+   already holds): the person's browser holds an opaque value, not a bearer token. The access token's cookie lives 15
+   minutes; the refresh token's cookie lives as long as the refresh token (12 hours) but is used only to revoke it:
+   "Done", or the next visit after the access token expired, revokes it in Cognito. The tokens never reach a page, the
+   generic admin proxy or the everyday API routes. Both clients are confidential (client secret on the server), so no
+   browser can redeem a code for a scoped token on its own.
 3. **Never a usable password without an authenticator.** MFA stays optional on the pool, so a password alone would sign
    in. First enrolment: verify a code → set the chosen password → turn TOTP on (if that fails, the password becomes a
    random unknown one). Password change only while TOTP is on. Removal: the current password is replaced by a random
    unknown one, then TOTP goes off (if that fails, the old password is put back). Same rule as the terminal tool.
    Set up vs replace is decided once, when the set-up starts, from the state before anything changed. A replace is
    complete, and audited, the moment its first code is verified, because Cognito drops the old authenticator then.
-4. **One audit row per change, through the app's own API.** CIS: `POST /auth/staff-security` verifies the step-up token,
-   including its `aws.cognito.signin.user.admin` scope, so the everyday session token gets 403 `step_up_required`. It
-   skips the administrator MFA check, so an administrator refused with `mfa_required` can still enrol. It writes
+4. **One audit row per change, through the app's own API.** CIS: `POST /auth/staff-security` accepts only calls from
+   the app server: each carries an HMAC proof over a timestamp and the exact body, keyed from the secret the server and
+   the API already share, so a person holding a step-up token cannot post their own rows. It verifies the step-up token,
+   including its `aws.cognito.signin.user.admin` scope and a recent `auth_time`, so the everyday session token gets 403
+   `step_up_required`. It skips the administrator MFA check, so an administrator refused with `mfa_required` can still
+   enrol. It writes
    `acp_shared.audit_log` rows `staff.security.<event>` (`step_up`, `totp_enrolled`, `totp_reset`, `totp_removed`,
    `password_changed`, `totp_code_refused`, `password_refused`) with the outcome and short labels only: never a
    password, code or setup key. Booking writes `booking.audit_logs` the same way in its slice.
@@ -60,10 +69,21 @@ is required for the pool, which it is not (0006c decision 1).
   account recovery `admin_only`, so no self-service reset exists. A self-service e-mail reset would let a staff member
   without TOTP set a password that signs in alone. The page answers `password_unknown`, changes nothing, and points to
   the tech lead's `staff-totp-enroll`. The Remove dialog warns about this before the removal.
-- A step-up token can also call the other self-service APIs on its own user. `UpdateUserAttributes` is limited by the
-  clients' `write_attributes` (`name` only); `DeleteUser` on oneself is possible in principle, but the token never
-  leaves the BFF server and the BFF calls only the five operations above. Recovery from a deleted staff user is the
-  usual invite.
+- **What a step-up token holder can and cannot do.** A step-up access token can call every self-service Cognito API
+  on its own user for its 15 minutes: the five above, `UpdateUserAttributes` (limited by the clients'
+  `write_attributes` to `name`), `DeleteUser` on oneself, and `SetUserMFAPreference` with TOTP off, which with a known
+  password would leave a password-only sign-in against decision 3. The tokens are therefore never handed to the
+  browser in usable form: the cookies are sealed, so neither the person nor malware reading their browser profile can
+  replay them, and only the app server, which calls only the five operations above through the flows of decision 3,
+  ever holds them in clear. What remains is the app server itself (a compromised frontend task holds the tokens of
+  step-ups in progress) and a person who obtains a token some other way (for example by intercepting the server's
+  traffic). Recovery from a deleted staff user is the usual invite.
+- **Residual freshness window.** A sign-in made within the 5 minutes before the step-up click passes the callback's
+  check even without `prompt=login`; someone at an unlocked browser in those minutes could open the page. Accepted:
+  the window is the sign-in transaction's own lifetime.
+- **Recommended follow-up, not part of this decision:** the app APIs could refuse a staff token whose `amr` has `pwd`
+  without `otp` for every staff role. That would close a password-only sign-in even if a password were ever left
+  without an authenticator. It changes every staff sign-in, so it needs its own decision.
 - Order: the Terraform change must be applied before the page is used (otherwise managed login answers
   `invalid_scope`); the app code can merge first. The AA-1111 MFA switches are not touched by this change.
 
