@@ -1,0 +1,20 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "EventPage",
+  "expect": "invalid",
+  "why": "1.15 (AA-1357): supplier_state is a fixed list, never free text",
+  "payload": {
+    "items": [
+      {
+        "event_id": "ev_1357c",
+        "cursor": "c_001359",
+        "type": "line.supplier_status",
+        "occurred_at": "2026-12-03T05:00:00Z",
+        "line_ref": "6f1c2d",
+        "supplier_state": "supplier says maybe next week",
+        "supplier_due_at": null
+      }
+    ],
+    "next_cursor": "c_001359"
+  }
+}

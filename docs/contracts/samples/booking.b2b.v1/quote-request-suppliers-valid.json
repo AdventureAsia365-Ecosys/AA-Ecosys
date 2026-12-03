@@ -1,0 +1,28 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "QuoteRequest",
+  "expect": "valid",
+  "why": "1.15 (AA-1357): the CRM asks Booking to request AA's suppliers before the agency quotes the line",
+  "payload": {
+    "proposal_ref": "crm-line:6f1c2d",
+    "proposal_version": 1,
+    "currency": "USD",
+    "request_suppliers": true,
+    "lines": [
+      {
+        "line_ref": "6f1c2d",
+        "component_id": "tp-hg-loop-4d",
+        "service_date": "2027-01-14",
+        "pax": {
+          "adult": 2
+        },
+        "rooms": [
+          {
+            "occupancy": "double",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

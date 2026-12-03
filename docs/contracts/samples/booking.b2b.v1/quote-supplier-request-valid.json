@@ -1,0 +1,50 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Quote",
+  "expect": "valid",
+  "why": "1.15 (AA-1357): an on-request line waits for its supplier until the due time; a line no supplier was asked for carries null",
+  "payload": {
+    "quote_id": "q_01HS13",
+    "currency": "USD",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-12-03",
+      "source": "base"
+    },
+    "valid_until": "2026-12-17T00:00:00Z",
+    "price_hash": "9c1d0c9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b13",
+    "lines": [
+      {
+        "line_ref": "6f1c2d",
+        "b2b_price": {
+          "amount": "1240.00",
+          "currency": "USD"
+        },
+        "unit": "per_group",
+        "availability": "on_request",
+        "departure_id": null,
+        "supplier_request": {
+          "state": "waiting",
+          "due_at": "2026-12-04T07:00:00Z"
+        }
+      },
+      {
+        "line_ref": "6f1c2e",
+        "b2b_price": {
+          "amount": "94.00",
+          "currency": "USD"
+        },
+        "unit": "per_room_night",
+        "availability": "available",
+        "departure_id": null,
+        "supplier_request": null
+      }
+    ],
+    "total_b2b_price": {
+      "amount": "1334.00",
+      "currency": "USD"
+    }
+  }
+}
