@@ -365,8 +365,8 @@ default; the business owner may change any of them, and the change applies to ne
 | Q5 | Who approves prices? | The product or operations lead approves prices; finance approves FX rates, tax rules and surcharges |
 | Q6 | Which seasons does the agency price list use? | One calendar per destination: low, high, peak, festive. Supplier contracts keep their own seasons |
 | Q7 | How are gala dinners and holiday surcharges charged? | A compulsory gala is charged at its full cost plus the standard margin; a Tet surcharge per hotel contract |
-| Q8 | Deposit and cancellation | ADR 0019 b16: 30 % at confirmation, balance 30 days before departure. Cancellation: 30–22 days 10 %, 21–15 days 25 %, 14–8 days 50 %, 7 days to 48 hours 75 %, under 48 hours 100 %. Groups: 25 % deposit 8 weeks before. Festive periods: non-refundable within 30 days |
-| Q9 | Groups of 9 travellers or more | Quoted on request in the first year; free places (FOC) per supplier contract, usually 1 per 15 |
+| Q8 | Deposit and cancellation | ADR 0019 b16: 30 % at confirmation, balance 30 days before departure. Cancellation: 30–22 days 10 %, 21–15 days 25 %, 14–8 days 50 %, 7 days to 48 hours 75 %, under 48 hours 100 %. ~~Groups: 25 % deposit 8 weeks before.~~ (retired, Note 03/12/2026 below) Festive periods: non-refundable within 30 days |
+| Q9 | Groups of 9 travellers or more | **Retired** (Note 03/12/2026 below: AA tours are FIT only, no group size). Was: quoted on request in the first year; free places (FOC) per supplier contract, usually 1 per 15 |
 | Q10 | Agency tiers | Keep three tiers, 0 / 3 / 6 % (ADR 0019 b15). A partner rate card only for large partners, with an end date and a volume commitment, reviewed yearly |
 | Q11 | Currencies | USD for foreign agencies, VND for Vietnamese agencies; FX locked at the quote with the existing buffer (ADR 0005a d3). Circular 32 and VAT are checked by a lawyer or accountant |
 | Q12 | Provisional prices when a supplier has not sent next year's rates | Allowed: last year's same-season price + 5 %, flagged, on request only. From the CIS reference price: display only, not quoted |
@@ -388,7 +388,7 @@ allowed range and refuses anything outside it; the range is the code's only boun
 | `diff_highlight_pct` | d9 | decimal | % per row | 10 | 1–50 |
 | `provisional_uplift_pct` | Q12 | decimal | % on last year's same-season price | 5 | 0–25 |
 | `provisional_cis_ref_quotable` | Q12 | boolean | — | false | true or false |
-| `group_on_request_min_pax` | Q9 | integer | travellers | 9 | 2–60 |
+| ~~`group_on_request_min_pax`~~ | Q9 | integer | travellers | 9 | 2–60; **retired** by Booking bk-080 (Note 03/12/2026 below) |
 
 The other answers are not scalar parameters; they are data Booking already has or this ADR adds: Q5 is the
 role-to-permission table (d6, Booking `CONTEXT.md`); Q6 the season calendars (d4); Q7 the compulsory surcharges of
@@ -398,6 +398,28 @@ and their buffer (ADR 0005a d3).
 
 One more parameter set is not new: the target and floor margin per channel (`booking.pricing_rules`), always a
 margin on the selling price, not a markup. The staff screens show both the margin and the equivalent markup.
+
+### Note — 03/12/2026 (S303): Q8 and Q9 answered, group rules retired (AA tours are FIT only)
+
+- **Decision (business owner, 02/12/2026, Jira PR-33 rule R1; recorded in
+  [`answers-2026-12-02.md`](../research/business-owner/answers-2026-12-02.md) row 7 and delivered as AA-1356):** every
+  AA tour is a private FIT tour. AA sells no group price and has no group size, so the group parts of Q8 and Q9 no
+  longer apply.
+- **Q8 (deposit and cancellation):** the default stands for every booking (30 % at confirmation, balance 30 days before
+  departure, the cancellation scale and the festive rule of ADR 0019 b16). The group line (25 % deposit 8 weeks before)
+  is retired; there is no separate group deposit. The booking conditions stay "as running" until the lawyer reviews them
+  with the agency contract (same answers file, row 10).
+- **Q9 (groups of 9 or more):** retired. The number of travellers never makes a quote line or a tariff row
+  `on_request`; the per-person price comes from the price bands of the pricing policy (`price_pax_bands`, labelled
+  "private tour"). Free places (FOC) are not an AA rule; a supplier contract may still carry its own.
+- **What changed in the systems:** Booking bk-080 removed the policy parameters `group_on_request_min_pax`,
+  `foc_one_per_pax`, `group_deposit_pct` and `group_deposit_days`, and added the switch `b2b_fixed_departures_offered`
+  (seeded off: agencies see no fixed departures). [`booking.b2b.v1`](../contracts/booking.b2b.v1.openapi.yaml) 1.14:
+  `QuoteRules.group_on_request_min_pax` and `Tariff.group_on_request_min_pax` are always null, `Product.has_fixed_departures`
+  is false and `GET /departures` is empty while the switch is off. Live evidence:
+  [`docs/audits/2026-12-02-S302-session/aa1356-fit-live/`](../audits/2026-12-02-S302-session/aa1356-fit-live/README.md).
+- **Delivery order item 9:** "FOC" and "group cancellation scale" leave the later list; reopening them needs a new
+  business owner decision and a new note here.
 
 ### Contract change: `booking.b2b.v1` 1.9 (additive)
 
