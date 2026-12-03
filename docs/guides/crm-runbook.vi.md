@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-crm-web, aa-crm-api, aa-cis-frontend]
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-content-studio, GUIDE-12-cis-admin, GUIDE-04, OPS-04, AA-1020]
 lang: vi
@@ -18,6 +18,28 @@ translation_of: docs/guides/crm-runbook.md
 
 Thuộc bộ [truy cập và vận hành các ứng dụng](app-access-and-operations.vi.md). Đây là bản tiếng Việt của
 [crm-runbook.md](crm-runbook.md).
+
+## Có gì thay đổi (03/12/2026)
+
+Mới trong khoảng 30/11 tới 03/12/2026:
+
+- **Dòng AA chờ nhà cung cấp của AA.** Trên khung **Bookings** của một chuyến đi, dòng AA mà AA đang hỏi nhà cung cấp
+  của mình hiện "Waiting for supplier · due <time>", rồi "Supplier confirmed". **Confirm with AA** chỉ thực hiện được
+  sau khi nhà cung cấp đã xác nhận. Xem [Mục AA và nhà cung cấp của AA](#mục-aa-và-nhà-cung-cấp-của-aa).
+- **Trang của khách không cho đặt mục nào trước khi AA xác nhận.** Một mục AA mà AA chưa xác nhận hiện "AA is
+  confirming availability (not bookable yet)". Khách vẫn giữ chỗ được, nhưng chỉ chấp nhận được khi AA đã xác nhận.
+- **Giá AA cho biết mỗi giá đã gồm những gì.** Mỗi tour trên **AA prices** hiện "Includes: ..." (đêm khách sạn và bữa
+  ăn) và một khung **What's included**; file CSV có các cột tương ứng. Trình dựng báo giá cảnh báo khả năng trùng bữa
+  tối. Xem [Giá AA](#giá-aa-owner-và-agent).
+- **Tour AA là tour riêng.** Giá AA mỗi người phụ thuộc số khách đặt cùng nhau; không còn quy tắc theo quy mô đoàn.
+- **Khi gói CRM kết thúc.** Một dải thông báo cho biết ngày cuối CRM còn mở; sau ngày đó phần lớn trang CRM đóng lại
+  kèm thông báo gia hạn. Việc lấy dữ liệu ra, rời AA Partner và xin gia hạn vẫn mở. Xem
+  [Khi gói CRM kết thúc](#khi-gói-crm-kết-thúc).
+
+Cũng thay đổi từ lần rà soát trước của trang này (01/11/2026): các mục menu mới (**Departures**, **Bookings with AA**,
+**AA prices**, **Partners**, **Services**), mục riêng của đại lý trên một chuyến đi chỉ còn vé máy bay, visa, bảo hiểm du
+lịch và phí dịch vụ của đại lý, tìm kiếm trên toàn đại lý, bước xác nhận hoặc **Undo** cho các thao tác về tiền, pháp
+lý, xuất bản và xoá, USD là tiền tệ mặc định, và nháp trả lời bằng AI từ một model AI thật.
 
 ## 1. Ai dùng
 
@@ -119,13 +141,21 @@ Nhóm nhân sự AA: **hỗ trợ đại lý** chỉ được đọc một đạ
 ## 6. Menu (ứng dụng đại lý)
 
 - **Home**: việc cần bạn xử lý, danh sách việc bắt đầu, 12 tháng qua.
-- **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**.
-- **Money**: **Payments**, **Bookings**, **Commissions**.
-- **Grow**: **Reports**, **Marketing**, **Suppliers**, **Library**, **Automations**.
-- **Content studio**: **Open Content studio** (khi đại lý cũng là tenant).
+- **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**, **Departures**.
+- **Money**: **Payments**, **Bookings**, **Bookings with AA** (owner và agent: các đặt chỗ AA của bạn, hoá đơn AA gửi
+  bạn và tình trạng thanh toán của bạn với AA), **AA prices** (owner và agent), **Commissions** (owner và agent),
+  **Partners** (đại lý con, người giới thiệu và đại lý trực tuyến mang khách tới cho bạn, và hoa hồng bạn trả họ).
+- **Grow**: **Reports**, **Marketing**, **Suppliers**, **Services** (các dịch vụ thêm của riêng bạn kèm giá, sẵn sàng
+  thêm vào chuyến đi), **Library**, **Automations**.
+- **Apps**: **Open Content studio** (khi đại lý cũng là tenant) và, với owner, **Trip planner: request add-on**.
 - **Settings** và **Help & what's new**.
 
 Ứng dụng mở bằng tiếng Anh. Đổi ngôn ngữ và định dạng ngày ở **Settings › Language and dates**.
+
+**Search** tìm khách hàng theo nguyên địa chỉ e-mail, nguyên số điện thoại có dấu + và mã quốc gia, hoặc nguyên các từ
+trong tên, và cả chuyến đi, đặt chỗ, nhà cung cấp và dịch vụ (khi tìm kiếm đã được bật cho đại lý của bạn). Số tiền dùng
+các loại tiền tệ Adventure Asia đã bật, mặc định là USD. Các thao tác chuyển tiền, xuất bản một văn bản pháp lý hoặc xoá
+một thứ gì đó sẽ hỏi bạn xác nhận trước; một số thao tác hiện **Undo** trong vài giây sau đó.
 
 ## 7. Việc hằng ngày
 
@@ -149,12 +179,56 @@ Nhóm nhân sự AA: **hỗ trợ đại lý** chỉ được đọc một đạ
 
 1. Trên **Pipeline**, mở thẻ chuyến đi. Chuyển nó qua **Qualifying**, **Proposal**, **Booked**, **Pre-departure**,
    **Travelling**, **Completed** (hoặc **Lost** / **Cancelled**).
-2. Dựng báo giá trong chuyến đi: các ngày, tour Adventure Asia (giá thực và giữ chỗ) và nhà cung cấp riêng của bạn.
+2. Dựng báo giá trong chuyến đi: các ngày và các mục Adventure Asia (tour, khách sạn và đêm thêm, đưa đón, hướng dẫn
+   viên, vé, bữa ăn và hoạt động, có giá thực và giữ chỗ). Mục riêng của bạn là vé máy bay, visa, bảo hiểm du lịch và
+   phí dịch vụ của bạn, đặt trên một khối **Other**; bạn tự đặt chúng và chúng không bao giờ được gửi tới Adventure
+   Asia. Với đêm khách sạn trước hoặc sau một tour, dùng **Ask AA for extra nights**.
 3. **Send to the client**. Khách mở đường link báo giá, chọn phương án và chấp nhận. Muốn đổi sau khi đã gửi thì cần
-   **New version**.
+   **New version**. Khách không chấp nhận được một mục AA mà AA chưa xác nhận (xem
+   [Mục AA và nhà cung cấp của AA](#mục-aa-và-nhà-cung-cấp-của-aa)).
 4. Khi khách thanh toán: **Record payment**. Các dòng tour Adventure Asia được xác nhận sau khi có tiền cọc.
 5. **Send portal link** cấp cho khách du lịch cổng của họ: giấy tờ, chuyến bay, thoả thuận cần ký, và lịch trình
    chuyến đi, xem được cả khi không có mạng trên điện thoại.
+
+### Mục AA và nhà cung cấp của AA
+
+Khi bạn báo giá một mục AA, và một lần nữa khi khách giữ chỗ, Adventure Asia hỏi các nhà cung cấp của mình (khách sạn,
+vận chuyển, hướng dẫn viên) để xác nhận. Trên khung **Bookings** của chuyến đi, dòng AA hiện câu trả lời dưới trạng thái của nó:
+
+| Dòng hiện | Ý nghĩa |
+|---|---|
+| "Waiting for supplier · due <time>" | AA đã hỏi nhà cung cấp; thời điểm (theo múi giờ của đại lý) là hạn nhà cung cấp phải trả lời |
+| "Supplier confirmed" | Nhà cung cấp đã xác nhận; AA có thể xác nhận dòng này |
+| "Supplier confirmed at a new price: AA will update the quote" | Chờ báo giá mới của AA; chưa cần làm gì |
+| "Supplier declined: ask AA for another option" | Hỏi người phụ trách của bạn ở Adventure Asia một phương án khác, rồi báo giá phương án đó |
+
+- **Confirm with AA** chỉ hiện khi nhà cung cấp đã xác nhận (kể cả xác nhận với giá mới). Nếu AA vẫn từ chối, khung
+  báo "AA confirms once its suppliers have confirmed this line."
+- Trên trang báo giá của khách, một mục AA mà AA chưa xác nhận hiện "AA is confirming availability (not bookable
+  yet)". Khách vẫn chọn được **Check availability and continue** để giữ chỗ; khi đó khung giữ chỗ báo AA đang xác nhận
+  chỗ với nhà cung cấp và khách chấp nhận được khi AA đã xác nhận xong. Nếu khách thử chấp nhận sớm hơn, trang báo AA
+  vẫn đang xác nhận. Trang báo khách "Your agent will let you know", vì vậy hãy báo khách khi AA đã xác nhận: lúc đó mục
+  hiện "Confirmed when you pay".
+- Một mục AA mà AA không hỏi nhà cung cấp được (ví dụ một tour AA tính giá bằng tay) vẫn không đặt được trên trang của
+  khách. Hãy đặt giúp khách từ khung **Bookings** của chuyến đi.
+
+### Giá AA (owner và agent)
+
+1. **Money › AA prices** liệt kê giá Adventure Asia dành cho đại lý của bạn theo tour, mùa và số khách (tour riêng), kèm
+   chiết khấu của đại lý và giá bán lẻ gợi ý. Giá mỗi người là giá ở phòng đôi, có phụ thu phòng đơn, giá trẻ em và em
+   bé bên cạnh. Giá chỉ để tham khảo: báo giá mới là giá ràng buộc. Điều kiện đặt chỗ của AA (tiền cọc, phần còn lại,
+   phí huỷ) nằm dưới bảng.
+2. Tour AA là tour riêng: giá mỗi người phụ thuộc số khách đặt cùng nhau. Không có giá đoàn và không có quy tắc theo quy
+   mô đoàn.
+3. Dưới mỗi tour, "Includes: 4 nights BB, 2 dinners" (ví dụ) cho biết giá đã gồm những đêm khách sạn nào, kèm chế độ ăn,
+   và những bữa ăn nào. **What's included** mở phần chi tiết: từng chế độ ăn viết đầy đủ (BB = phòng và bữa sáng, HB =
+   bữa sáng và bữa tối, v.v.), các bữa ăn, và danh sách "Included" và "Not included" của AA. Tour không có dòng này vẫn
+   hiện giá như trước; hãy hỏi Adventure Asia giá đó gồm những gì.
+4. **Download CSV** lưu cùng danh sách thành một file. Các cột `includes`, `cis_inclusions` và `cis_exclusions` ghi
+   những gì mỗi giá đã gồm và các dòng đã gồm / không gồm của AA (nhiều dòng nối bằng " | "). **Print** in bảng.
+5. Trong trình dựng báo giá, khi bạn thêm một mục AA hoặc chọn **Refresh AA prices**, dòng trạng thái có thể báo
+   "Possible double dinner (...)": đêm khách sạn đã gồm bữa tối và AA cũng tính một bữa tối trong ngày đó. Giá giữ nguyên
+   như đã báo và AA kiểm tra lại với nhà cung cấp. Cảnh báo không được lưu: tải lại trang thì không hiện nữa.
 
 ### Khách hàng
 
@@ -165,8 +239,12 @@ Nhóm nhân sự AA: **hỗ trợ đại lý** chỉ được đọc một đạ
 ### Tiền và theo dõi
 
 - **Payments** và **Bookings**: đã trả, còn nợ và đã đặt. **Commissions** (owner và agent).
-- **Travelling now** và **Calendar**: ai đang đi hôm nay và việc sắp tới; lịch có thể đồng bộ sang Google, Outlook hoặc
-  Apple Calendar qua một đường link riêng.
+- **Bookings with AA**: các đặt chỗ AA của bạn, hoá đơn AA gửi bạn và tình trạng thanh toán của bạn với AA (owner và
+  agent).
+- **Travelling now**, **Departures** và **Calendar**: ai đang đi hôm nay, các đoàn khởi hành mà chuyến đi của bạn tham
+  gia, và việc sắp tới; lịch có thể đồng bộ sang Google, Outlook hoặc Apple Calendar qua một đường link riêng. Mỗi thành
+  viên cũng có thể để CRM thêm đoàn khởi hành và công việc của mình vào lịch Google hoặc Microsoft 365 riêng: kết nối ở
+  Content studio, **Account › Integrations**.
 - **Reports**: số liệu riêng của đại lý.
 
 ### Cho phép bộ phận hỗ trợ Adventure Asia (owner)
@@ -177,6 +255,22 @@ Nhóm nhân sự AA: **hỗ trợ đại lý** chỉ được đọc một đạ
 
 Dải màu đỏ nghĩa là **truy cập khẩn cấp**: Adventure Asia mở nó mà không cần bạn cho phép, vì lý do bảo mật, dữ liệu
 hoặc pháp lý, trong tối đa 60 phút. Owner nhận một e-mail và dải này tự đóng.
+
+### Khi gói CRM kết thúc
+
+Nếu gói CRM của đại lý kết thúc (bị huỷ hoặc không gia hạn), CRM vẫn mở thêm vài ngày ân hạn:
+
+1. Mọi trang hiện một dải thông báo: "Your agency's CRM plan has ended. The CRM stays open until <date>.", kèm cách gia
+   hạn.
+2. Sau ngày đó các trang CRM đóng lại và hiện "Your CRM plan has ended". Đóng CRM không xoá gì: dữ liệu của đại lý giữ
+   nguyên. Các lượt gửi theo lịch và việc cập nhật lịch dừng lại.
+3. Trên trang đó owner thấy **Renew the CRM** (xin lại CRM; yêu cầu được gửi tới Adventure Asia), **Take your data out**
+   (bản xuất dữ liệu đại lý), và các bước rời AA Partner. Mỗi thành viên có thể ngắt kết nối lịch Google hoặc Microsoft
+   365 của chính mình tại đó. Các thành viên khác đọc "Ask your agency owner". **Open Content studio** và **Switch
+   agency** vẫn dùng được.
+4. Đường link báo giá và biểu mẫu yêu cầu của khách vẫn hoạt động. Yêu cầu xoá dữ liệu của một khách vẫn được trả lời.
+
+Khi gói hoạt động lại, CRM mở lại như trước.
 
 ### Rời đi hoặc xoá dữ liệu (owner)
 
@@ -193,6 +287,11 @@ liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu 
 - **Console nhân sự › Support access**: các đại lý đang cho phép hỗ trợ; bắt đầu một phiên kèm ticket (mỗi lúc một
   nhân sự; phiên kết thúc khi owner thu hồi quyền hoặc sau 8 giờ). Nhân sự điều hành mặt đất có thể mở truy cập khẩn
   cấp kèm lý do, ticket và 15 tới 60 phút; ở đó không bao giờ hiện tên.
+- **Kết thúc gói CRM** (CIS admin › **Platform › Settings**): `crm.plan.lapse_grace_days` là số ngày một đại lý còn giữ
+  CRM sau khi gói CRM kết thúc (mặc định 7, từ 0 tới 90; 0 đóng CRM ngay). Đây là cài đặt có tác động cao, nên mỗi thay
+  đổi cần một admin thứ hai duyệt; nó cũng đặt được cho riêng một đại lý, ví dụ trong lúc đang thoả thuận gia hạn.
+  `crm.plan.renew_message` là câu hướng dẫn gia hạn trên dải thông báo và trang đã đóng, bằng tiếng Anh và tiếng Việt.
+  Đại lý pilot, và đại lý chưa từng có gói CRM đang hoạt động, không bao giờ mất CRM.
 
 ## 8. Khi có gì đó sai
 
@@ -204,6 +303,12 @@ liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu 
 | Lời mời không tới | Xem thư mục spam; owner gửi một lời mời mới |
 | Console nhân sự báo tài khoản của bạn không có quyền | Nhờ tech lead thêm bạn vào nhóm hỗ trợ hoặc điều hành mặt đất |
 | Job lỗi ở **Agencies (CRM)** hoặc ở CIS admin › **Apps** (CRM jobs) | Chạy lại từ ngăn chi tiết của đại lý; nếu lại lỗi, báo kỹ sư trực |
+| Một dòng AA vẫn hiện "Waiting for supplier" sau hạn | Bộ phận đặt chỗ của Adventure Asia theo dõi với nhà cung cấp; đại lý hỏi người phụ trách của họ ở Adventure Asia |
+| "Supplier declined: ask AA for another option" | Đại lý hỏi Adventure Asia một phương án khác và báo giá phương án đó |
+| Khách không chấp nhận được: "AA is still confirming availability" | Bình thường cho tới khi nhà cung cấp của AA xác nhận; đại lý báo khách khi mục hiện "Confirmed when you pay" |
+| "Possible double dinner" trong trình dựng báo giá | Không cần đổi gì: giá giữ nguyên như đã báo và AA kiểm tra lại với nhà cung cấp |
+| AA prices: "AA cannot be reached right now" | Thử lại sau một phút; nếu vẫn vậy, báo kỹ sư trực |
+| Dải thông báo ân hạn, hoặc "Your CRM plan has ended" | Owner xin lại CRM ở **Renew the CRM**, hoặc liên hệ Adventure Asia; một admin có thể cho đại lý đó thêm ngày ân hạn ở **Platform › Settings** |
 
 Đại lý liên hệ người phụ trách của họ ở Adventure Asia. Bên trong Adventure Asia, kỹ sư trực (trong giai đoạn dev là
 tech lead) theo [ứng phó sự cố](../ops/incident-response.md); runbook khoá mã hoá của CRM là
@@ -212,16 +317,22 @@ tech lead) theo [ứng phó sự cố](../ops/incident-response.md); runbook kho
 ## 9. Lưu ý giai đoạn Dev
 
 - Trên Dev, bạn tạo được bao nhiêu đại lý cũng được (để trình diễn, để đào tạo): **Create agency** tự đánh dấu mọi đại lý tạo trên Dev là **synthetic** (dữ liệu thử), và đại lý đó dùng được đầy đủ chức năng CRM. Nhãn này để tách dữ liệu thử khỏi dữ liệu thật: bản production sẽ từ chối đại lý mang nhãn thử, và Dev không bao giờ được chứa dữ liệu khách thật (tên, số điện thoại, hộ chiếu của khách hàng thật). Để trình diễn, mời e-mail của chính bạn làm owner, hoặc dùng đại lý thử có sẵn đã có chuyến, đề xuất, hoá đơn và tin nhắn WhatsApp mẫu.
-- Soạn nháp bằng AI chạy một bộ thay thế dựng sẵn, không phải model thật, nên nội dung chỉ là chữ giữ chỗ.
-- SMS và WhatsApp dùng một nhà cung cấp sandbox không gửi gì. Thanh toán thẻ qua Stripe chưa được xây; thanh toán được
-  ghi bằng tay.
+- Nháp trả lời bằng AI đến từ một model AI thật, trong ngân sách AI hằng tháng của đại lý (có mức trần theo gói).
+- SMS và WhatsApp dùng một nhà cung cấp sandbox không gửi gì. Thanh toán trực tuyến chạy trên tài khoản VNPay của chính
+  đại lý (**Settings › Payments › Online payment (VNPay)**); trên Dev nó có thể chạy ở chế độ thử, không chuyển tiền
+  thật. Thanh toán thẻ qua Stripe đang tạm dừng. Các khoản thanh toán khác được ghi bằng tay.
 - `portal.lumiguides.it.com` và host cho khách du lịch `go-dev.lumiguides.it.com` là địa chỉ Dev; tên host production
   có khi go-live.
 
 ## Nguồn (cho người bảo trì)
 
-Đọc từ AA-Partner `main` ngày 01/11/2026: `web/lib/nav.ts` (menu và vai trò thấy gì), `web/lib/i18n.ts` và
-`web/lib/i18nStaff.ts` (nhãn), `web/app/(crm)/settings/page.tsx`, `CONTEXT.md` (các mục "Web", "Tenant portal",
-"F4 roles and team", "L1 console", "AA support access L2 + break-glass L3", "AA staff console", "Domain terms");
-AA-CIS-App `frontend/app/admin/tenants/agencies/messages.ts`. Quyết định: ADR gốc 0010, 0006b, 0008a. Giữ trang này
+Đọc từ AA-Partner `main` ngày 01/11/2026, và đọc lại ngày 03/12/2026 (bản phát hành 0.18.0): `web/lib/nav.ts` (menu
+và vai trò thấy gì), `web/app/_kit/local/CrmShell.tsx` (nhóm Apps), `web/lib/i18n.ts`, `web/lib/i18nStaff.ts`,
+`web/lib/i18nAgencyItems.ts`, `web/lib/i18nSearch.ts` và `web/lib/i18nConfirm.ts` (nhãn),
+`web/app/(crm)/settings/page.tsx`, `web/components/ledger/LinesPanel.tsx` (khung Bookings của chuyến đi),
+`web/lib/aaTariff.ts`, `web/lib/calendarSync.ts`, `api/app/plan_lapse.py`,
+`api/app/platform_settings/compiled_defaults.json` (các cài đặt kết thúc gói), `CONTEXT.md` (các mục "Web", "Tenant
+portal", "F4 roles and team", "L1 console", "AA support access L2 + break-glass L3", "AA staff console", "Domain
+terms", "AA prices", "Booking conditions with AA") và ghi chú triển khai của các thay đổi từ 30/11 tới 03/12; AA-Booking
+`backend/app/b2b/tariff.py` (các cột CSV của giá AA); AA-CIS-App `frontend/app/admin/tenants/agencies/messages.ts`. Quyết định: ADR gốc 0010, 0006b, 0008a. Giữ trang này
 khớp với [crm-runbook.md](crm-runbook.md).

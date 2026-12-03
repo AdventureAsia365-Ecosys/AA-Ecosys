@@ -1,7 +1,7 @@
 ---
 id: GUIDE-12-cis-admin
 title: Runbook CIS admin
-description: Cách nhân sự Adventure Asia vào console CIS admin, mỗi vai trò nhân sự làm được gì, các luồng nội dung hằng ngày từ upload tới Master Content, quản lý nhân sự, tenant và đại lý, và xem ở đâu khi có gì đó sai.
+description: Cách nhân sự Adventure Asia vào console CIS admin và giữ an toàn cho việc đăng nhập, mỗi vai trò nhân sự làm được gì, các luồng nội dung hằng ngày từ upload tới Master Content, quản lý nhân sự, tenant và đại lý, giá lúc ra mắt, và xem ở đâu khi có gì đó sai.
 type: how-to
 status: draft
 owner: nghiep
@@ -10,7 +10,6 @@ applies_to: [aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-ai-reports, GUIDE-04, GUIDE-01, OPS-04, AA-1020]
-known_issue: "Một số menu và bước đã đổi trong tháng 11/2026, trang này đang được sửa. Hỏi tech lead trước khi làm theo một bước."
 lang: vi
 translation_of: docs/guides/cis-admin-runbook.md
 ---
@@ -19,6 +18,32 @@ translation_of: docs/guides/cis-admin-runbook.md
 
 Thuộc bộ [truy cập và vận hành các ứng dụng](app-access-and-operations.vi.md). Đây là bản tiếng Việt của
 [cis-admin-runbook.md](cis-admin-runbook.md).
+
+## Có gì mới (03/12/2026)
+
+- **Trang Security (Bảo mật).** Mọi nhân sự giờ tự cài được ứng dụng xác thực bằng cách quét mã QR, đổi mật khẩu, thay
+  ứng dụng xác thực khi đổi điện thoại, hoặc gỡ nó. Mở **Platform › Security** trên menu, hoặc **Security** trong menu
+  tài khoản. Mỗi lần vào đều bắt đầu bằng **Confirm it's me**, và một nút hình con mắt hiện hoặc ẩn những gì bạn gõ
+  trong ô mật khẩu. Xem mục 4.
+- **Reset sign-in (Đặt lại đăng nhập).** Nếu ai đó mất điện thoại có ứng dụng xác thực, một chủ nền tảng khác bấm
+  **Reset sign-in** ở **Platform › Staff & access**. Bạn không tự đặt lại đăng nhập của chính mình được. Xem mục 7,
+  "Giúp người bị mất ứng dụng xác thực".
+- **Giá lúc ra mắt.** Đại lý dùng sản phẩm miễn phí khi cài đặt **Plan fees: charged or reference only** là
+  `reference_only` (mặc định). Bảng giá gói vẫn giữ làm giá tham khảo, tổng tiền hiện 0 và Tenant 360 hiện
+  "Free at launch". Xem mục 7, "Phí gói lúc ra mắt".
+- **Đại lý duyệt nội dung tour do AI viết.** Bật mặc định: trang TripPlanner của một đại lý chỉ hiện nội dung tour do AI
+  viết sau khi một người của đại lý duyệt. Nội dung mà các bước kiểm của AA đang giữ không bao giờ tới tay đại lý. Xem
+  mục 7.
+- **Tour bị giữ trong Review Queue.** Tour bị giữ theo chính sách cưỡi voi có huy hiệu riêng, không được bán cho tới khi
+  một người duyệt chấp thuận, và có bộ lọc riêng. Xem mục 7, "Duyệt và publish".
+- **Tour tạo tay.** Thay đổi dữ kiện của một tour đã xuất bản giờ là một bản nháp do người khác xuất bản. Trình soạn còn
+  có ảnh từ thư viện ảnh, ô chọn địa điểm từ danh mục, khung "Who this change reaches" và link xem trước trên
+  TripPlanner. Xem mục 7, "Tạo một tour bằng tay".
+- **Menu.** Menu giờ có tám nhóm (Home, Tenants, AA Catalogue, Tenant content QA, AI & spend, Writing Lab, Trade,
+  Platform), và nhiều trang đã chuyển chỗ hoặc đổi tên. Xem mục 6.
+- **Phiên chỉ đọc** không còn hiện những nút mà phiên đó không dùng được.
+- **Cỡ chữ.** Trang admin giờ dùng một thang chung cho cỡ chữ và khoảng cách. Các trang trông gọn hơn một chút; không có
+  gì hoạt động khác đi.
 
 ## 1. Ai dùng
 
@@ -37,10 +62,12 @@ nghiệp dùng nó để xem toàn bộ nền tảng. Đại lý đối tác kh�
 ## 3. Lấy tài khoản
 
 1. Xin quyền từ một chủ nền tảng (hiện là tech lead), kèm địa chỉ `@adventure.asia` và công việc bạn làm.
-2. Chủ nền tảng mở **Platform › People & access › Staff**, chọn **Add staff**, nhập tên và e-mail công việc của bạn,
-   chọn **CIS role**, chọn **Booking role** nếu bạn cũng làm việc trong Booking, và một hoặc nhiều **CRM role** nếu
-   bạn chăm sóc đại lý đối tác trong CRM.
-3. Bạn nhận được e-mail mời. Nếu sau vài phút chưa thấy, chủ nền tảng bấm **Resend invite** trên dòng của bạn.
+2. Chủ nền tảng mở **Platform › Staff & access**, chọn **Add staff**, nhập tên và e-mail công việc của bạn, rồi chọn
+   một mẫu vai trò (preset) hợp với công việc của bạn (ví dụ **Administrator**, **Business owner** hoặc
+   **Content + Product & operations**). Một preset đặt vai trò CIS, Booking và CRM của bạn trong một lần. Muốn chọn
+   từng **CIS role**, **Booking role** và **CRM role** riêng thì chủ nền tảng bấm **Show all roles**.
+3. Bạn nhận được e-mail mời. Nếu sau vài phút chưa thấy, chủ nền tảng mở dòng của bạn, rồi **Manage access**, và bấm
+   **Resend invite** (tối đa mười phút một lần và năm lần một ngày).
 
 Chỉ một chủ nền tảng đã đăng nhập bằng e-mail công ty mới thêm được tài khoản, đổi vai trò hoặc vô hiệu hoá tài khoản.
 Khi nghỉ việc: chủ nền tảng vô hiệu hoá dòng đó (không bao giờ xoá, để giữ lịch sử).
@@ -50,34 +77,80 @@ Khi nghỉ việc: chủ nền tảng vô hiệu hoá dòng đó (không bao gi�
 1. Mở `https://aa-cis.lumiguides.it.com`.
 2. Chọn **Sign in with company email**.
 3. Trên trang đăng nhập Adventure Asia, nhập địa chỉ e-mail công việc.
-4. Nhập mã dùng một lần trong e-mail. Bạn vào **My work** (Home › My work): vai trò chỉ đọc (viewer) vào Review
-   Queue, các vai trò tenant desk và AI vào trang đầu tiên của mình. Hãy bắt đầu ở My work: trang hiện việc đang chờ
-   bạn theo từng nhóm (Needs your approval, Content work, Platform, Keep an eye on), mỗi ô mở đúng danh sách mà nó
-   đếm. Hàng đợi không có việc được gộp thành một dòng.
-5. Để đăng xuất, mở menu tài khoản (chữ cái đầu tên bạn, góc trên bên phải) và chọn **Sign out**. Lần đăng nhập sau
-   sẽ hỏi mã mới.
+4. Nếu chưa có ứng dụng xác thực, nhập mã dùng một lần trong e-mail. Nếu đã có, chọn cách đăng nhập bằng mật khẩu, nhập
+   mật khẩu, rồi nhập mã 6 số từ ứng dụng; mã gửi qua e-mail không còn được đề nghị cho bạn nữa.
+5. Bạn vào **My work** (Home › My work): vai trò chỉ đọc (viewer) vào Review Queue, các vai trò tenant desk và AI vào
+   trang đầu tiên của mình. Hãy bắt đầu ở My work: trang hiện việc đang chờ bạn theo từng nhóm (Needs your approval,
+   Content work, Platform, Keep an eye on), mỗi ô mở đúng danh sách mà nó đếm. Hàng đợi không có việc được gộp thành
+   một dòng.
+6. Để đăng xuất, mở menu tài khoản (chữ cái đầu tên bạn, góc trên bên phải) và chọn **Sign out**.
 
-Phiên tự gia hạn khi bạn đang làm việc và kết thúc sau khoảng 12 giờ. Không có mật khẩu.
+Phiên tự gia hạn khi bạn đang làm việc và kết thúc sau khoảng 12 giờ.
+
+Quản trị viên cần một ứng dụng xác thực khi công ty bật quy tắc đó. Nếu trang đăng nhập báo quản trị viên phải đăng nhập
+bằng mật khẩu và mã từ ứng dụng xác thực, hãy chọn **No authenticator yet? Set one up** và làm theo các bước dưới đây.
+
+### Bảo mật đăng nhập của bạn (trang Security)
+
+Mọi vai trò nhân sự đều mở được trang Security: **Platform › Security** trên menu, hoặc **Security** trong menu tài
+khoản.
+
+1. Bấm **Confirm it's me** và đăng nhập thêm một lần trên trang Adventure Asia quen thuộc. Bạn quay lại trang Security
+   trong vài phút; trang hiện phiên bảo mật còn bao lâu. Làm xong thì bấm **Done**.
+2. Trang hiện lần đăng nhập này đã dùng gì (mã e-mail, mật khẩu, mã từ ứng dụng xác thực) và **Authenticator app** của
+   bạn đang **On** (đã bật) hay **Not set up** (chưa cài).
+
+Để cài ứng dụng xác thực:
+
+1. Bấm **Set up authenticator**.
+2. Trong ứng dụng xác thực (Google Authenticator, Microsoft Authenticator, 1Password hoặc tương tự), bấm **+** và quét
+   mã QR. Ứng dụng thêm một mục tên "AA Staff". Nếu không quét được, bấm **Copy key** và nhập khoá cài đặt vào ứng dụng.
+3. Nhập mã 6 số từ ứng dụng và bấm **Verify code**. Mã đổi sau mỗi 30 giây.
+4. Chọn một mật khẩu dài và nhập hai lần. Chỉ điền **Current password (only if you have one)** nếu bạn đã có mật khẩu
+   từ trước; nếu không thì để trống. Bấm **Turn on authenticator**.
+5. Bấm **Sign out and sign in again**, rồi đăng nhập bằng mật khẩu và mã.
+
+Các việc khác trên trang:
+
+- **Replace (new phone)**: quét và kiểm mã trên điện thoại mới. Mục trên điện thoại cũ không còn dùng được.
+- **Change password** (chỉ khi ứng dụng xác thực đang bật): nhập mật khẩu hiện tại và mật khẩu mới, rồi bấm
+  **Save password**. Mật khẩu mới dùng từ lần đăng nhập sau.
+- **Remove**: hỏi bạn xác nhận và hỏi mật khẩu hiện tại. Bạn quay lại đăng nhập bằng mã e-mail và mật khẩu không còn
+  dùng được. Muốn cài lại ứng dụng xác thực sau này thì cần tech lead giúp, vì không ai biết mật khẩu đó.
+- Mỗi ô mật khẩu có một nút hình con mắt (**Show password** / **Hide password**).
+
+Mỗi thay đổi được ghi vào **Audit log**. Các tài khoản kiểm thử tự động mở được trang này nhưng không đổi được gì ở đó.
 
 ## 5. Vai trò
 
+Mỗi người có một vai trò CIS. Các vai trò chính:
+
 | Vai trò | Làm được gì |
 |---|---|
-| **admin** | Mọi trang, gồm phần Platform (con người, ứng dụng, tenant, đại lý, job, AI và chi phí, báo cáo, tài liệu) và các trang chất lượng đầu ra của tenant. Chủ doanh nghiệp có vai trò này |
-| **reviewer** | Việc nội dung: **Upload (S0)**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **AA content (CRM)**, **Supply (Booking)**, **Facts** (chỉ đọc), **Settings** |
-| **content** | Các trang nội dung giống reviewer |
-| **viewer** | Chỉ đọc, dùng cho các bài kiểm tra tự động; không giao cho người thật |
-| **Cờ owner** | Một admin có cờ owner thì quản lý thêm tài khoản nhân sự. Hiện có: tech lead và một tài khoản khẩn cấp bị khoá |
+| **Administrator** (Quản trị viên, `admin`) | Mọi trang, gồm nhóm Platform (nhân sự, vai trò, audit, job, cảnh báo, cài đặt, tài liệu) và mọi tenant. Chủ doanh nghiệp có vai trò này |
+| **Content Lead** (Trưởng nhóm nội dung) | Việc nội dung, cộng thêm duyệt xuất bản, ảnh, atom, SEO, sửa Facts, QA nội dung tenant và Writing Lab |
+| **Content Team** (Nhóm nội dung) | Việc nội dung: **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** và các trang danh mục mà vai trò này được đọc |
+| **Tenant Content QA** (Kiểm duyệt nội dung tenant) | Các trang QA nội dung tenant, sửa Facts và Writing Lab; đọc các trang nội dung |
+| **Customer Success** (Chăm sóc khách hàng) | Các đại lý được giao cho họ (danh sách Tenants và Tenant 360 kèm các tab tiền, thành viên, xem như tenant), **Assignments**, **CRM agencies** (chỉ đọc) và **Reference prices** (sửa được) |
+| **Support** (Hỗ trợ) | Các đại lý được giao cho họ và nhóm đại lý chưa có người phụ trách: gửi lại lời mời, xem như tenant; không bao giờ thấy giá hay tiền |
+| **Finance** (Tài chính) | Tab thanh toán và gói đăng ký của mọi tenant, **Plans & add-ons**, AI & spend |
+| **AI Operations** (Vận hành AI) | AI & spend và Writing Lab; đọc các trang nội dung |
+| **Viewer (read-only)** (Người xem, chỉ đọc) | Chỉ đọc, dùng cho các bài kiểm tra tự động; không giao cho người thật |
+| **Cờ owner** | Một administrator có cờ owner thì quản lý thêm tài khoản nhân sự. Hiện có: tech lead và một tài khoản khẩn cấp bị khoá |
 
-Một số nút cần nhiều quyền hơn bản thân trang: ví dụ sửa **Facts**, publish **AA content (CRM)** và mọi thiết lập
-tenant chỉ dành cho admin. Máy chủ kiểm lại vai trò ở mỗi thay đổi.
+**Platform › Roles & permissions** (dành cho administrator) liệt kê chính xác mỗi vai trò làm được gì. Chủ nền tảng còn
+tạo được một vai trò CIS tuỳ chỉnh bằng cách sao một vai trò có sẵn rồi đánh dấu các quyền của nó (phần
+**CIS custom roles** trên trang Staff & access).
 
-Cùng tài khoản đó còn có một **Booking role** (Booking admin, Sales, Contracting, Content creator, hoặc không có) và
+Một số nút cần nhiều quyền hơn bản thân trang: ví dụ sửa **Facts**, publish **AA content** và mọi thiết lập tenant. Máy
+chủ kiểm lại vai trò ở mỗi thay đổi, và một phiên chỉ đọc không thấy nút nào mà nó không dùng được.
+
+Cùng tài khoản đó còn có một **Booking role** (Booking admin, Sales, Product & operations, Finance, hoặc không có) và
 bao nhiêu **CRM role** tuỳ ý cho việc nhân sự CRM (mặc định không có):
 
 | CRM role | Cho phép gì |
 |---|---|
-| **Agency admin** | Các nút ghi của **Agencies (CRM)**: **Create agency**, **Invite first owner**, **Lock**, **Unlock** |
+| **Agency admin** | Các nút ghi của **CRM agencies**: **Create agency**, **Invite first owner**, **Lock**, **Unlock** |
 | **Operations** | Console nhân sự CRM cho vận hành mặt đất của AA (thông tin khách được chia sẻ cho chuyến có dịch vụ AA đã xác nhận) |
 | **Support** | Console nhân sự CRM cho phiên hỗ trợ; mỗi phiên còn cần chủ đại lý cấp quyền trong CRM |
 
@@ -86,24 +159,27 @@ phút.
 
 ## 6. Menu
 
-Menu bên trái có hai phần.
+Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn chỉ thấy những trang mà vai trò của bạn được mở.
 
-- **Platform**: Overview (**Overview**, **Data coverage**, **Reports**); People & access (**Staff**, **Audit log**,
-  **Alerts**); **Apps**; Tenants (**Tenants**, **Agencies (CRM)**); Jobs (**Jobs**, **Data erasure**);
-  AI & spend (**AI providers**, **Cost Operations**, **Cost per app**, **Jev Decisions**); Developer (**API Docs**,
-  **Data model**, **Docs**).
-- **CIS Content**: Pipeline (**Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**); Assets
-  (**Photos**, **Places**, **AA content (CRM)**, **Facts**, **Supply (Booking)**); Intelligence (**Social Content**,
-  **SEO Intelligence**); Tenant output (**Content Trace**, **A4 Quality**, **Content Quality**, **Writing memory**).
+| Nhóm | Các trang |
+|---|---|
+| **Home** | **Overview**, **My work**, **App health**, **Reports**, **Data coverage** |
+| **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
+| **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
+| **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
+| **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
+| **Trade** | Các trang của Booking admin: **Booking admin**, **Agency billing**, **Agency tiers**, **B2B desk** (mở trong cùng tab) |
+| **Platform** | **Staff & access**, **Roles & permissions**, **Security**, **Audit log**, **Jobs**, **Alerts**, **Settings**, **Infra limits**, **Delivery**, **Compliance readiness**, **API Docs**, **Data model**, **Docs**, **Product map**, **UI kit** |
 
-**Settings** nằm ở cuối menu. Giao diện mở bằng tiếng Anh; đổi ngôn ngữ ở thanh trên cùng.
+Địa chỉ cũ của các trang đã chuyển vẫn mở trang mới. Giao diện mở bằng tiếng Anh; đổi ngôn ngữ ở thanh trên cùng.
 
-**Docs** (Platform › Developer) là trang đọc bộ tài liệu này: tìm hoặc lọc danh mục ở bên trái, đọc trang ở bên
-phải, và chuyển giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
+**Docs** (Platform) là trang đọc bộ tài liệu này: tìm hoặc lọc danh mục ở bên trái, đọc trang ở bên phải, và chuyển
+giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
 
 ![Trang Docs của CIS admin: danh mục tài liệu với ô tìm kiếm và bộ lọc ở bên trái, khung đọc ở bên phải](images/cis-admin-docs-reader.png)
 
-Ảnh chụp: trang **Docs** trên Dev, chụp ngày 28/10/2026.
+Ảnh chụp: trang **Docs** trên Dev, chụp ngày 28/10/2026, trước khi menu thay đổi.
 
 ## 7. Việc hằng ngày
 
@@ -120,24 +196,35 @@ Dùng khi nhà cung cấp gửi một tour qua e-mail hoặc PDF thay vì file E
 
 1. Mở **Content workspace** (Khu làm nội dung) và bấm **New tour** (Tạo tour).
 2. Điền **Thông tin cơ bản**: tên tour, nước và **nhà cung cấp AA** (chọn từ danh sách của Booking; tìm theo tên hoặc
-   mã). Nhà cung cấp chưa có trong danh sách do bộ phận hợp đồng thêm trong Booking. Không nhập dữ liệu cá nhân (tên, số
-   điện thoại hay e-mail của người).
+   mã). Khi chọn nhà cung cấp, ô nước còn trống được điền từ hồ sơ Booking của nhà cung cấp đó, hồ sơ này hiện ở dưới
+   dạng chỉ đọc. Nhà cung cấp chưa có trong danh sách do bộ phận hợp đồng thêm trong Booking. Không nhập dữ liệu cá nhân
+   (tên, số điện thoại hay e-mail của người).
 3. Bấm **Tạo tour**. Từ đây form tự lưu khi bạn gõ ("Đã lưu 10:42" dưới tiêu đề).
-4. Thêm một **thẻ ngày** cho mỗi ngày: tiêu đề, ít nhất một địa điểm, bữa ăn đã gồm, nơi ngủ và việc trong ngày. Rồi các
-   mục **Bao gồm** và **Không bao gồm** (các nút thêm nhanh giúp nhập nhanh). Các loại tour và các nút thêm nhanh là danh
-   sách quản trị viên sửa ở **Platform › Settings** (khu content).
-5. Xem khung **Trước khi xuất bản** bên phải: mọi mục phải xanh. Các mức tối thiểu (số ngày, số mục bao gồm và không
-   bao gồm) là cài đặt quản trị viên đổi ở **Platform › Settings**.
-6. Mở **Câu chữ cho khách**: câu chữ bắt đầu từ dữ kiện của bạn. Viết lại, ghi lý do, **Save draft**, rồi **Run
+4. Thêm một **thẻ ngày** cho mỗi ngày: tiêu đề, ít nhất một địa điểm, bữa ăn đã gồm, nơi ngủ và việc trong ngày. Chọn
+   từng địa điểm từ ô tìm trong danh mục; địa điểm bạn tự gõ được đánh dấu "gõ tay, không có trong danh mục" và chưa có trên
+   bản đồ cho tới khi pipeline định vị được nó. Rồi thêm các mục **Bao gồm** và **Không bao gồm** (các nút thêm nhanh
+   giúp nhập nhanh). Các loại tour và các nút thêm nhanh là danh sách quản trị viên sửa ở **Platform › Settings** (khu
+   content).
+5. Ở phần **Images**, bấm **Choose from the photo library** để chọn ảnh bìa, và **Add photos** ở mỗi ngày. Số ảnh tối
+   đa mỗi ngày là một cài đặt ở **Platform › Settings**.
+6. Xem khung **Trước khi xuất bản** bên phải: mọi mục phải xanh. Các mức tối thiểu (số ngày, số mục bao gồm và không
+   bao gồm) là cài đặt quản trị viên đổi ở **Platform › Settings**. Khung **Who this change reaches** ngay dưới đếm số
+   đại lý, trang TripPlanner và lịch trình Booking mà một lần xuất bản chạm tới. Khung này chỉ để tham khảo và không bao
+   giờ chặn việc xuất bản.
+7. Mở **Câu chữ cho khách**: câu chữ bắt đầu từ dữ kiện của bạn. Viết lại, ghi lý do, **Save draft**, rồi **Run
    checks** và khi đạt thì **Publish**. Khi bật duyệt hai người, một trưởng nhóm nội dung không viết câu chữ **hay dữ
    kiện** của tour xuất bản. Danh sách bắt buộc được kiểm ở mọi lần xuất bản, kể cả khi một lượt Rewrite (S1) hay một
    lần duyệt ở Review Queue sắp xuất bản tour: tour tạo tay chưa đủ thì vẫn chưa xuất bản.
-7. **Xem trước** hiện tour như khách đọc, ở bề rộng máy tính hoặc điện thoại. **Lịch sử** liệt kê mọi thay đổi dữ
+8. **Xem trước** hiện tour như khách đọc, ở bề rộng máy tính hoặc điện thoại. **Lịch sử** liệt kê mọi thay đổi dữ
    kiện.
+9. Để xem tour trên TripPlanner trước khi xuất bản, bấm **Make a preview link**, rồi **Open the preview on
+   TripPlanner** hoặc **Copy link**. Link dùng được trong một thời gian giới hạn (một cài đặt) và chỉ tới khi dữ kiện
+   hoặc câu chữ thay đổi. Ai có link cũng mở được, nên chỉ gửi cho người duyệt.
 
-Khi tour đã xuất bản, thay đổi dữ kiện có hiệu lực ngay khi lưu: ghi lý do rồi bấm **Lưu thay đổi**. Khi bật duyệt hai
-người, dữ kiện của tour tạo tay đã xuất bản chỉ xem ở đây, vì lưu như vậy sẽ có hiệu lực mà không có người thứ hai; câu
-chữ thì sửa qua bản nháp.
+Khi tour đã xuất bản, một thay đổi dữ kiện được lưu thành bản nháp: ghi lý do rồi bấm **Save as draft for review**.
+Khách vẫn thấy dữ kiện đã xuất bản. Khung **Draft pending review** hiện từng thay đổi bên cạnh giá trị đang xuất bản. Khi
+bật duyệt hai người, một trưởng nhóm nội dung hoặc quản trị viên không viết bản nháp bấm **Publish the draft**.
+**Discard the draft** bỏ bản nháp và giữ nguyên dữ kiện đã xuất bản.
 
 ### Gắn tour cũ với nhà cung cấp AA
 
@@ -152,7 +239,7 @@ chữ thì sửa qua bản nháp.
 
 1. Mở **Rewrite (S1)**, lọc theo nước hoặc file, và chọn tour.
 2. Kiểm **Brand Identity** và **SEO Mode** (Standard, Aggressive hoặc Minimal). Model được đặt ở
-   **AI providers › Routing**, không phải ở đây.
+   **AI gateway › Routing**, không phải ở đây.
 3. Chạy và theo dõi từng tour qua Generating content, Validating & scoring, Brand audit và Final check.
 
 > [!WARNING]
@@ -161,11 +248,18 @@ chữ thì sửa qua bản nháp.
 
 ### Duyệt và publish
 
-1. Mở **Review Queue** và giữ bộ lọc **Pending**.
+1. Mở **Review Queue** và giữ bộ lọc **Pending**. Cột **Reasons** cho biết vì sao mỗi tour bị giữ; màu của nó tách lỗi
+   về tính đúng của sản phẩm hoặc cấu trúc (đỏ) khỏi lỗi thương hiệu, văn phong hoặc SEO (vàng cam).
 2. Mở một tour và đọc bản mới so với bản nguồn. Sửa chữ ngay tại chỗ rồi bấm **Save edits**; trang sẽ yêu cầu kiểm
    lại trước khi duyệt.
 3. Chọn **Approve** để publish vào Master Content, **Reject** để không đưa vào, hoặc **Regenerate** để viết lại lần
-   nữa (một lời gọi có trả phí).
+   nữa (một lời gọi có trả phí). **Dismiss** bỏ một phiên bản lỗi đã cũ khỏi hàng đợi mà không sửa hay publish nó.
+
+Tour bị giữ theo chính sách cưỡi voi mang huy hiệu **Elephant riding policy** và **Off sale until approved**, kèm các
+trường có nhắc tới cưỡi voi. Bộ lọc **Elephant riding policy (n)** chỉ liệt kê các tour này. **Approve** đưa tour lên
+bán đúng như hiện có (giữ nguyên hoạt động cưỡi voi, không bao giờ viết lại để bỏ đi); **Reject** giữ tour không bán.
+Tour bị giữ chờ người duyệt: đại lý không bao giờ thấy nội dung như vậy trong danh sách chờ duyệt của mình, và nội dung
+đó không bao giờ hiện trên trang của đại lý.
 
 ### Đọc và xuất Master Content
 
@@ -175,46 +269,86 @@ chữ thì sửa qua bản nháp.
 
 ### Quản lý nhân sự (chỉ chủ nền tảng)
 
-1. **Staff**: thêm, đổi vai trò, vô hiệu hoá hoặc đăng xuất một người. **Open in Booking** mở cùng người đó trong
-   Booking admin. Danh sách hiện **CIS role**, **Booking role** và **CRM role** của mọi tài khoản (cả trong file CSV
-   xuất ra).
-   - Đổi vai trò: mở dòng đó, rồi **Manage access**. Chọn CIS role và Booking role, đánh dấu hoặc bỏ đánh dấu các CRM
-     role, rồi bấm **Save roles**. Thay đổi được lưu trong CIS trước, sau đó trong hệ thống đăng nhập công ty, và ghi
-     vào **Audit log**. Bạn không đổi được CIS role của chính mình; bạn tự cấp được Booking role hoặc CRM role.
-   - **Platform owner preset**: trong **Manage access**, **Apply preset** cấp Quản trị viên CIS, Booking admin và CRM
-     Agency admin trong một lần lưu (các CRM role khác giữ nguyên). Nó không biến người đó thành chủ sở hữu danh sách
-     nhân sự; việc đó vẫn là một bước riêng, có ghi lại, do tech lead làm.
+1. **Staff & access**: thêm, đổi vai trò, vô hiệu hoá hoặc đăng xuất một người. **Open in Booking** mở cùng người đó
+   trong Booking admin. Danh sách hiện **CIS role**, **Booking role** và **CRM role** của mọi tài khoản (cả trong file
+   CSV xuất ra).
+   - Đổi vai trò: mở dòng đó, rồi **Manage access**. Bấm **Apply** ở một preset, hoặc bấm **Show all roles**, chọn CIS
+     role và Booking role, đánh dấu hoặc bỏ đánh dấu các CRM role, rồi bấm **Save roles**. Thay đổi được lưu trong CIS
+     trước, sau đó trong hệ thống đăng nhập công ty, và ghi vào **Audit log**. Bạn không đổi được CIS role của chính
+     mình; bạn tự cấp được Booking role hoặc CRM role.
+   - **Preset**: **Administrator** cấp CIS Administrator, Booking admin và CRM Agency admin trong một lần lưu (các CRM
+     role khác giữ nguyên); **Business owner** cấp CIS Administrator và Booking admin. Không preset nào biến người đó
+     thành chủ sở hữu danh sách nhân sự; việc đó vẫn là một bước riêng, có ghi lại, do tech lead làm. Chủ nền tảng sửa
+     các preset ở phần **People-role presets**.
    - Nếu khi lưu báo đang chờ cập nhật đăng nhập, bấm **Retry Cognito** (hoặc **Retry Cognito sync**). Đồng bộ làm hệ
      thống đăng nhập công ty khớp đúng với dòng đó, nên một quyền CRM cấp tay ngoài trang này sẽ bị gỡ nếu dòng không
      có CRM role tương ứng: hãy đặt vai trò trên trang trước.
    - **Directory health** (đầu trang) so sánh các nhóm đăng nhập với danh sách mỗi ngày một lần hoặc khi bấm
      **Check now**; một CRM role lệch được liệt kê là một phát hiện. Các tài khoản kiểm thử tự động được phép trên Dev
      được liệt kê riêng.
-2. **Audit log**: ai đã đổi gì và khi nào.
+2. **Audit log**: ai đã đổi gì và khi nào. Lọc theo `staff.security.` để xem các thay đổi trên trang Security và các
+   lần đặt lại đăng nhập.
 3. **Alerts**: tab **Catalogue** liệt kê mọi điều kiện cảnh báo của nền tảng (alarm, rule bảo mật và database, ngân
    sách, kiểm tra trong app của CIS, Booking và CRM) kèm mức độ, ngưỡng, nơi đổi ngưỡng và trạng thái live; tab
    **Recipients** đặt ai nhận e-mail cảnh báo và ngân sách ("All alerts" hoặc "Page alerts only").
 
+### Giúp người bị mất ứng dụng xác thực
+
+Dùng khi một nhân sự mất điện thoại có ứng dụng xác thực, hoặc ứng dụng không còn chạy. Một chủ nền tảng làm việc này,
+và không bao giờ cho chính mình: hãy nhờ một chủ nền tảng khác.
+
+1. Kiểm tra trước rằng yêu cầu thật sự đến từ người này: gọi điện hoặc gặp trực tiếp, không chỉ qua e-mail hay tin
+   nhắn.
+2. Mở **Platform › Staff & access**, mở dòng của người đó, rồi **Manage access**.
+3. Bấm **Reset sign-in**. Nhập lý do ít nhất 20 ký tự; lý do được lưu vào audit log cùng tên bạn.
+4. Bấm **Reset sign-in** trong hộp thoại. Ứng dụng xác thực của họ bị tắt và họ bị đăng xuất trên mọi thiết bị. Mật khẩu
+   của họ không đổi.
+5. Người đó nhận một e-mail báo việc đã xảy ra. Nếu trang báo không có e-mail nào được gửi, hãy tự báo cho họ.
+6. Người đó đăng nhập bằng mã e-mail và cài ứng dụng xác thực mới trên trang Security (mục 4), nhập mật khẩu hiện tại ở
+   đó nếu còn nhớ. Nếu họ quên cả mật khẩu, tech lead cài lại cùng họ.
+
+Nút bị mờ với tài khoản của chính bạn, tài khoản đã vô hiệu hoá và tài khoản không có e-mail công việc. Tài khoản khẩn
+cấp (break-glass) chỉ được quản lý theo runbook riêng của nó. Nếu hộp thoại báo máy chủ này chưa được thiết lập để đặt
+lại đăng nhập, chưa có gì thay đổi: hãy báo tech lead. Nếu hộp thoại báo việc đặt lại chưa xong, bấm
+**Reset sign-in** lần nữa.
+
 ### Tenant và đại lý đối tác
 
-1. **Tenants**: **New Tenant**, rồi **Create Tenant**, tạo một thương hiệu đối tác cho Content studio. Mở một tenant
-   để xem các tab (Tours, Pipeline, Activity, API Usage, Brand, Social Content, Usage & Billing, Cost, Quality,
-   Markets, Audit, Settings). Mời thành viên tenant chưa có nút: xem
-   [runbook Content studio](content-studio-runbook.vi.md), mục 3.
-2. **Agencies (CRM)**: các đại lý đối tác của CRM. **Create agency**, **Invite first owner**, **Lock** và **Unlock**
-   cần CRM role **Agency admin** (đặt ở trang Staff, rồi đăng nhập lại) và một mã ticket; các admin khác xem được
-   danh sách và mức sử dụng. Chi tiết:
-   [runbook CRM](crm-runbook.vi.md), mục 3.
+1. **Tenants › Directory**: **New Tenant**, rồi **Create Tenant**, tạo một thương hiệu đối tác cho Content studio. Mở
+   một tenant để vào trang Tenant 360 và các tab (Tours, Activity hoặc Pipeline, API Usage, Brand & voice, Social
+   Content, Usage & Billing, Subscription, Cost, Quality, Markets, Members, Audit, Settings; mỗi vai trò chỉ thấy các tab
+   của mình). **Members** mời thành viên Content studio, gửi lại lời mời, đổi vai trò hoặc gỡ một thành viên.
+   **Tenants › Assignments** cho biết ai phụ trách đại lý nào; chỉ administrator giao việc.
+2. **Tenants › CRM agencies**: các đại lý đối tác của CRM. **Create agency**, **Invite first owner**, **Lock** và
+   **Unlock** cần CRM role **Agency admin** (đặt ở trang Staff & access, rồi đăng nhập lại) và một mã ticket; các admin
+   khác xem được danh sách và mức sử dụng. Chi tiết: [runbook CRM](crm-runbook.vi.md), mục 3.
 3. **Đại lý duyệt nội dung tour do AI viết**: mặc định trang TripPlanner của một đại lý chỉ hiện nội dung tour do AI
-   viết sau khi đại lý duyệt trong Content studio. Muốn tắt bước này cho một đại lý (khi đại lý yêu cầu bằng văn bản),
-   mở **Platform › Settings**, khoá `cis.content.t2_requires_agency_approval`, **Applies to: One tenant**, giá trị tắt,
-   kèm lý do; thay đổi được ghi audit và trang của đại lý cập nhật trong vòng 30 phút (bộ nhớ đệm catalogue của
-   TripPlanner). Nội dung đã duyệt hoặc do đại lý sửa luôn được hiện. Tắt bước duyệt không bao giờ đưa lên trang nội
-   dung mà QA của AA đang giữ.
+   viết sau khi một người của đại lý (chủ tài khoản hoặc biên tập viên) duyệt trong Content studio. Ở đó đại lý thấy
+   tour ở trạng thái "Waiting for my approval" và bấm "Show on my site". Các màn hình CIS admin không có gì thay đổi.
+   Nội dung mà các bước kiểm của AA đang giữ (ví dụ trong Review Queue) không bao giờ chờ đại lý duyệt: đại lý thấy nó
+   là chưa sẵn sàng. Muốn tắt bước duyệt cho một đại lý (khi đại lý yêu cầu bằng văn bản, hoặc cho một đại lý demo), mở
+   **Platform › Settings**, cài đặt **Agency approval before AI tour text goes live**, **Applies to: One tenant**, giá
+   trị tắt, kèm lý do. Thay đổi được ghi audit, và trang của đại lý cập nhật trong vòng 30 phút (bộ nhớ đệm catalogue
+   của TripPlanner). Nội dung đã duyệt hoặc do đại lý sửa luôn được hiện. Tắt bước duyệt không bao giờ đưa lên trang
+   nội dung mà các bước kiểm của AA đang giữ.
+
+### Phí gói lúc ra mắt
+
+Không thu phí gói lúc ra mắt (quyết định của chủ doanh nghiệp ngày 02/12/2026). Cài đặt **Plan fees: charged or
+reference only** ở **Platform › Settings** (khu billing) quyết định việc này:
+
+| Giá trị | Điều xảy ra |
+|---|---|
+| `reference_only` (mặc định) | Mọi đại lý dùng sản phẩm miễn phí. Bảng giá gói giữ làm giá tham khảo: báo giá vẫn giữ các dòng, tổng là 0, và Tenant 360 › Subscription hiện "Free at launch: list prices are reference only". Hoá đơn phần mềm nháp hằng tháng của Booking có tổng 0, mỗi dòng ghi giá niêm yết. Gói dùng thử hết hạn sẽ chuyển sang đang hoạt động, không bao giờ thành quá hạn |
+| `charge` | Bảng giá được tính tiền trở lại: hoá đơn phần mềm nháp tháng tới của mọi đại lý tính tiền gói, và gói dùng thử hết hạn mà chưa ghi nhận thanh toán sẽ thành quá hạn |
+
+Ngân sách AI và giới hạn của gói không bao giờ phụ thuộc vào cài đặt này. Chỉ chuyển sang `charge` khi chủ doanh nghiệp
+quyết định áp dụng bảng giá, và báo cho các đại lý trước. Thay đổi được đề xuất kèm lý do và được một nhân sự thứ hai
+duyệt khi chế độ duyệt hai người đang bật.
 
 ### Một người yêu cầu xoá dữ liệu của họ
 
-1. Mở **Data erasure**. Chạy DRY RUN trước và đọc những gì sẽ bị xoá.
+1. Mở **Tenants › Data erasure**. Chạy DRY RUN trước và đọc những gì sẽ bị xoá.
 2. Chỉ apply sau khi đã kiểm, theo [runbook yêu cầu dữ liệu và xoá dữ liệu](../legal/dsar-erasure-runbook.md). Chỉ
    phần CIS có nút; các ứng dụng khác làm tay theo runbook đó.
 
@@ -222,9 +356,9 @@ chữ thì sửa qua bản nháp.
 
 - **Overview**: một màn hình cho trạng thái hệ thống. **Data coverage**: số tour đếm từ lúc upload tới TripPlanner,
   Booking và CRM.
-- **Apps**: từng ứng dụng có chạy không, đang chạy commit nào (**Same commit** hay **Mismatch**), và **Deploy gate**
-  (**Safe to deploy** hay **Deploy waits**).
-- **Jobs**: việc chạy nền, đang chờ, đang chạy và lỗi, mỗi job có một ngăn chi tiết.
+- **App health**: từng ứng dụng có chạy không, đang chạy commit nào (**Same commit** hay **Mismatch**), và
+  **Deploy gate** (**Safe to deploy** hay **Deploy waits**).
+- **Jobs** (Platform): việc chạy nền, đang chờ, đang chạy và lỗi, mỗi job có một ngăn chi tiết.
 - Chi phí và báo cáo: xem [runbook nhà cung cấp AI và báo cáo](ai-providers-and-reports-runbook.vi.md).
 
 ## 8. Khi có gì đó sai
@@ -232,9 +366,12 @@ chữ thì sửa qua bản nháp.
 | Bạn thấy | Xem ở | Sau đó |
 |---|---|---|
 | Chấm đỏ trên chuông (thanh trên cùng) | Danh sách chuông: các thông báo mới nhất | Mở trang mà thông báo nêu |
-| Một trang báo lỗi hoặc trống | **Apps**: CIS có chạy không, commit của API và worker có giống nhau không? | Chụp màn hình và gửi kèm thời điểm |
-| Viết lại hoặc duyệt không tiến triển | **Jobs** (job lỗi) và **AI providers** (một nhà cung cấp không OK) | Nếu một nhà cung cấp từ chối lời gọi, báo kỹ sư trực; các job bị từ chối được đưa lại vào hàng đợi khi nhà cung cấp trả lời lại |
+| Một trang báo lỗi hoặc trống | **App health**: CIS có chạy không, commit của API và worker có giống nhau không? | Chụp màn hình và gửi kèm thời điểm |
+| Viết lại hoặc duyệt không tiến triển | **Jobs** (job lỗi) và **AI gateway** (một nhà cung cấp không OK) | Nếu một nhà cung cấp từ chối lời gọi, báo kỹ sư trực; các job bị từ chối được đưa lại vào hàng đợi khi nhà cung cấp trả lời lại |
 | Mã đăng nhập không tới hoặc trang mã từ chối bạn | Thư mục spam; chờ hai phút rồi xin mã mới | Vẫn lỗi: kỹ sư trực làm theo [playbook đăng nhập nhân sự](../ops/playbooks/cognito-login.md) |
+| Trang đăng nhập báo quản trị viên phải dùng mật khẩu và mã từ ứng dụng xác thực | Bạn chưa có ứng dụng xác thực, hoặc bạn đã dùng mã e-mail | Chọn **No authenticator yet? Set one up**, hoặc đăng nhập lại bằng cách dùng mật khẩu |
+| Bạn mất điện thoại có ứng dụng xác thực | Không cần kiểm gì | Nhờ một chủ nền tảng khác dùng **Reset sign-in** (mục 7); nếu bạn quên cả mật khẩu, nhờ tech lead |
+| Trang Security báo tài khoản của bạn có mật khẩu không ai biết | Bạn có nhớ mật khẩu hiện tại không? | Nhập nó vào ô mật khẩu hiện tại; nếu không, nhờ tech lead cài ứng dụng xác thực cùng bạn |
 | Một e-mail cảnh báo | Tên cảnh báo trong tiêu đề | Chuyển cho kỹ sư trực nếu nó vẫn ở trạng thái ALARM |
 
 Trong giai đoạn dev, tech lead là kỹ sư trực. Lỗi thông thường gửi qua Jira; lỗi khẩn nhắn trực tiếp.
@@ -242,14 +379,20 @@ Trong giai đoạn dev, tech lead là kỹ sư trực. Lỗi thông thường g�
 ## 9. Lưu ý giai đoạn Dev
 
 - Chỉ có dữ liệu thử. Tour, tenant và đại lý trên Dev là để thử nghiệm.
-- Tài khoản model chính từ chối model chat từ 29/10/2026, nên **Rewrite (S1)**, **Regenerate** và các bước kiểm tra
-  bằng AI sẽ lỗi hoặc chờ cho tới khi có lại đường gọi model. Các job bị từ chối được đưa lại vào hàng đợi từ
-  **AI providers** khi nhà cung cấp trả lời lại.
+- **Rewrite (S1)**, **Regenerate** và các bước kiểm tra bằng AI phụ thuộc vào các nhà cung cấp AI. Khi một nhà cung cấp
+  từ chối lời gọi, các bước này lỗi hoặc phải chờ; các job bị từ chối được đưa lại vào hàng đợi từ **AI gateway** khi
+  nhà cung cấp trả lời lại.
 
 ## Nguồn (cho người bảo trì)
 
-Đọc từ AA-CIS-App `main` ngày 01/11/2026: `frontend/app/_kit/adminNav.tsx` (menu), `frontend/lib/rbac.ts` (vai trò),
-`frontend/app/login/page.tsx`, các file `messages.ts` của `admin/platform/staff`, `upload`, `s1-rewrite`, `review`,
-`master-content`, `platform/apps`, `tenants`, `platform/agencies`, `_kit/Topbar.tsx` (chuông), và `CONTEXT.md`
-("Staff roles and permissions"). Thiết kế đăng nhập: ADR gốc 0006, 0006a và 0006b (nhóm nhân sự CRM). Giữ trang này
-khớp với [cis-admin-runbook.md](cis-admin-runbook.md).
+Đọc từ AA-CIS-App `main` ngày 03/12/2026: `frontend/lib/adminIa.ts` và `frontend/app/_kit/adminNav.tsx` (menu),
+`frontend/lib/rbac.ts` (vai trò và quyền), `frontend/app/login/messages.ts`, `frontend/app/security/messages.ts`,
+`frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/Topbar.tsx` (menu tài khoản, chuông), các file
+`messages.ts` của `admin/platform/staff` (cùng `reset.messages.ts`), `content-workspace`, `upload`, `s1-rewrite`,
+`review`, `master-content`, `platform/apps`, `platform/settings`, `tenants` (cùng
+`_components/commercial.messages.ts`), định nghĩa cài đặt trong `shared/settings/compiled_defaults.json`
+(`cis.billing.plan_fees_mode`, `cis.content.t2_requires_agency_approval`), `CONTEXT.md` cùng các trang
+chi tiết của nó về vai trò nhân sự và về tenancy. Câu chữ của Content studio lấy từ AA-Partner
+`web/app/(studio)/portal/_components/siteState.messages.ts`. Thiết kế đăng nhập: ADR gốc 0006, 0006a, 0006b (nhóm nhân sự
+CRM), 0006c (MFA cho quản trị viên), 0006d (trang Security) và 0006e (Reset sign-in). Giữ trang này khớp với
+[cis-admin-runbook.md](cis-admin-runbook.md).
