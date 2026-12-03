@@ -274,6 +274,10 @@ mailbox or Google account". That is too strong.
   - `X-Admin-Secret` is still required until the cutover step that makes the secret check principal-aware
     (plan C9).
   - Header trust remains for secret-only and legacy requests until then.
+  - *Update 03/12/2026 (S303, AA-1111, S295 audit SA-04):* header trust has ended. On a staff path the CIS API
+    refuses the main admin secret together with `x-admin-role` or `x-admin-user-id` (403
+    `staff_header_trust_disabled`), unless the legacy login rollback switch is on; the secret alone is the machine
+    principal on the machine routes only. The Preview credential stays capped at the viewer.
 - **BFF:** authorization code + PKCE with a confidential client. Cookies:
   - `cis_admin_token` holds the 15-minute Cognito access token. The cookie lives for the refresh window, so
     middleware can refresh.

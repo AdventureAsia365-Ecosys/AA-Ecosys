@@ -138,13 +138,14 @@ Every E2E identity signs in with an e-mail code from the E2E mailbox. Codes for 
 admin-role check of the tenant routes). The E2E identities may not make them because ADR 0006a forbids it (A10b-4: no
 E2E identity creates a tenant; A10b does not write entitlement overrides or budgets, gap G8). That is an admin-role
 rule, not a person-only rule, so in the dev phase the orchestrator may make these writes instead of the tech lead.
-It calls the admin route with the main admin secret, `x-admin-role: admin` and its own `x-admin-user-id`
-(`admin:agent-<session>-<lane>`). This is header trust: ADR 0006a keeps it for secret-only calls until the secret check
-becomes principal-aware (plan C9), and the API takes both the role and the audit actor from those headers. The audit
-rows therefore name the agent, apart from the tech lead's own rows. Each such write is DRY RUN first, saves the API
-answer in the evidence folder, and has its restore in the same run. Once Dev header trust ends, or before a
-production pilot, these rows fall back to the tech lead's own session. The approval of an erasure apply stays a
-person's act.
+Until S303 it called the admin route with the main admin secret, `x-admin-role: admin` and its own `x-admin-user-id`
+(header trust). **Header trust has ended (AA-1111, S295 audit SA-04):** the CIS API now refuses the main secret together
+with `x-admin-role` or `x-admin-user-id` with 403 `staff_header_trust_disabled`; the secret alone is the machine and
+reaches only the machine routes. These rows therefore need a verified staff session: the tech lead's own Cognito
+session in the admin web, or an agent with a Cognito access token of an administrator (never the E2E identities, see
+above). The API takes the role and the audit actor from that token, so the audit rows name the person signed in. Each
+such write is DRY RUN first, saves the API answer in the evidence folder, and has its restore in the same run. The
+approval of an erasure apply stays a person's act.
 
 ## Step 0: baseline (read only)
 
