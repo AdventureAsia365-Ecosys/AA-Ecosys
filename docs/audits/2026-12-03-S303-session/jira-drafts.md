@@ -73,9 +73,9 @@ câu trả lời 14 của chị. Comment gần nhất của PR-23 (10740, 01/12)
 > 4. Duyệt của đại lý là bước thêm, sau bước kiểm chất lượng của AA. Bài AA còn đang giữ để người xem xét (ví dụ tour theo chính sách cưỡi voi) không có nút duyệt.
 > 5. Đại lý demo đang chạy trên Dev giữ nguyên như trước, tour vẫn hiện, không phải duyệt lại.
 >
-> Đã thử 03/12 với đại lý thử Atlas & Hearth: duyệt 1 tour và từ chối 1 tour, cả hai hiện đúng trạng thái và đúng dòng trong Activity.
+> Đã thử 03/12 với đại lý thử Atlas & Hearth: duyệt rồi từ chối một tour (hiện đúng trạng thái và đúng dòng trong Activity; tour bị từ chối không có trên trang của đại lý). Duyệt thêm tour Galle lúc 17:47: tới 18:22 trang TripPlanner của đại lý hiện bài AI viết, trang của AA vẫn giữ bài gốc.
 >
-> Ảnh theo thứ tự: (1) My Tours với cột trạng thái, (2) một tour đang chờ duyệt với hai nút, (3) Activity sau khi duyệt và từ chối.
+> Ảnh theo thứ tự: (1) My Tours với cột trạng thái, (2) một tour đang chờ duyệt với hai nút, (3) Activity sau khi duyệt và từ chối, (4) trang TripPlanner của đại lý hiện bài đã duyệt.
 
 **Câu → bằng chứng:**
 
@@ -84,7 +84,7 @@ câu trả lời 14 của chị. Comment gần nhất của PR-23 (10740, 01/12)
 | Ba trạng thái | Ảnh `a1-my-tours-*` (Live on my site, Waiting for my approval); `a2-drawer-after-reject-*` (Not on my site) |
 | Show on my site / Reject | `a2-drawer-waiting-*`, `a2-after-approve-toast`, `a2-after-reject-toast`, `a2-drawer-after-approve-*` |
 | Ghi vào Activity | `a2-activity-after-reject-1440-light.png`: 13:13 "Approved a tour for my site", 13:14 "Kept a tour off my site" |
-| Trong vòng 30 phút | Toast/hộp xác nhận + runbook (TripPlanner cache tối đa 30 phút, lane AA-1372). **Lưu ý:** không có ảnh trang TripPlanner trước/sau; theo tóm tắt của agent điều phối là đã kiểm. Nếu chưa thử thật trên trang TripPlanner, sửa câu thành "theo thiết kế, thay đổi hiện trên trang trong vòng 30 phút". |
+| Trong vòng 30 phút | Live 03/12: Galle duyệt 17:47, 18:22 `/atlas-hearth/tours/galle-…` 200 với tiêu đề AI, `/tours/galle-…` của AA giữ tiêu đề gốc (`aa-1372-tp/shots`); trước khi duyệt trang đó 404. |
 | Bài AA đang giữ không có nút | Unit test (gate matrix, 409 `version_not_ready`), chưa thử live → câu viết dạng mô tả tính năng; nếu muốn chặt, thêm "(kiểm bằng test tự động)" |
 | Đại lý demo giữ nguyên | Checklist S303: "grandfather 1 đại lý demo" (CIS 521 áp Dev) |
 
@@ -93,6 +93,8 @@ câu trả lời 14 của chị. Comment gần nhất của PR-23 (10740, 01/12)
 1. `a1-my-tours-1440-light.png` → `my-tours-trang-thai.png`
 2. `a2-drawer-waiting-1440-light.png` → `tour-cho-duyet.png`
 3. `a2-activity-after-reject-1440-light.png` → `activity-duyet-tu-choi.png`
+
+4. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1372-tp/shots/` ảnh `tp-agency-galle-approved-1440-light.png` (nếu có; tên theo script orch_check_galle_tp.cjs) → `tripplanner-tour-da-duyet.png`
 
 Dự phòng (không cần đính): `a2-drawer-after-approve-1440-light.png`, `a2-drawer-after-reject-1440-light.png`, bản 390 px và nền tối cùng thư mục.
 
