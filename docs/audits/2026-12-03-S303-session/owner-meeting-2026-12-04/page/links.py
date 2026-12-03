@@ -1,6 +1,7 @@
 """Resolve repo source labels to live GitHub URLs and check each file exists on the default branch."""
 import re
 import subprocess
+from urllib.parse import urlparse
 from pathlib import Path
 
 WS = Path("/home/nghiep/projects/AA-Ecosys")
@@ -42,7 +43,7 @@ def pretty(url: str, note: str = "") -> str:
         t = "Bảng 36 câu CRM (trả lời 20/10)"
     elif "191pTSn1GuMLYZJ_FfexAQ9NZh5q1GnNqLCbdH7tqmVc" in url:
         t = "Sheet \"Open asks\""
-    elif "drive.google.com" in url:
+    elif urlparse(url).hostname == "drive.google.com":
         t = "Thư mục Google Drive"
     elif m := re.match(r"https://linear\.app/[^/]+/issue/([A-Z]+-\d+)", url):
         t = f"Linear {m.group(1)}"
