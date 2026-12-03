@@ -10,6 +10,9 @@
   `cis-admin` and `booking-staff` clients only. Builds on [ADR 0006c](0006c-staff-admin-mfa.md) (administrators sign in
   with password + TOTP); the pool rules and the per-app MFA switches of 0006c are unchanged.
 - **Related Linear:** AA-1366 (Security page), AA-1111 (administrator MFA).
+- **Amended by:** [ADR 0006e](0006e-staff-sign-in-reset-by-admin.md) (AA-1373): a second administrator turns off a
+  lost authenticator from CIS Platform › Staff, so the CIS task role may call `AdminSetUserMFAPreference` on WORKFORCE
+  (the Deny on `AdminSetUserPassword` stays).
 
 ## Context
 
