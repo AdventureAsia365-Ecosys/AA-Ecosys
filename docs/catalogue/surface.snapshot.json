@@ -760,6 +760,10 @@
    "app": "cis",
    "area": "billing"
   },
+  "cis.billing.plan_fees_mode": {
+   "app": "cis",
+   "area": "billing"
+  },
   "cis.billing.price_lock_months": {
    "app": "cis",
    "area": "billing"

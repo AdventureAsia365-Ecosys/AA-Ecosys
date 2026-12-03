@@ -381,6 +381,18 @@ above; the rows stay as the S265 record.
   session with at least one AI call in a UTC month; Enterprise and internal quotas with no number mean no quota; price
   edits stay single-admin until the first paying agency; existing Dev subscriptions get no price lock backfill.
 
+**Note (S303, 2026-12-03, business owner decision of 2026-12-02; AA-1370): launch pricing, plan fees at zero.** AA
+applies no plan price list at launch: every agency that is not internal uses the products free, so that real usage
+data can be collected, and the S282 list above stays as a reference price. The prices themselves do not change. It is a
+CIS Platform › Settings value, `cis.billing.plan_fees_mode` (`charge` | `reference_only`, default `reference_only`,
+maker-checker, audited; CIS migration 520, contract `tenant.entitlements.v1` 1.13): under `reference_only`
+`catalog.v_tenant_billing_v1.bill_free` is true for every non-internal tenant (with `bill_free_reason` `launch`; a free
+pilot stays `pilot`), the CIS quote totals 0 with the list lines kept, the Booking monthly software draft is 0.00 with
+the list price in each line ("launch, free"), an ended trial becomes active instead of past_due, and the billing tick
+never suspends for a zero total. The AI budget per plan (b19), the trial share and the per-tenant overrides are
+unchanged. The Content studio Billing card and the commercial site label the list as reference prices, free at launch.
+Switching the setting back to `charge` restores the S282 billing at the next run, with no code change.
+
 **Amendment (S285, 19/11/2026, business rule and tech lead decisions B5, B6, B9, B10, B11, T19; AA-1144): b6 is
 narrowed. All product data is Adventure Asia's and its suppliers'; agencies only use the apps.** It replaces b6 above;
 the row stays as the S265 record.

@@ -318,7 +318,7 @@ features:
     status: live
     surface: ["page:/admin/tenants/plans", "route:admin_plans", "route:admin_tenant_subscription", "route:admin_tenant_addon_requests", "route:admin_pipeline/billing"]
     conditions:
-      settings: [cis.billing.rewrite_over_quota_mode, cis.billing.enabled_currencies]
+      settings: [cis.billing.rewrite_over_quota_mode, cis.billing.enabled_currencies, cis.billing.plan_fees_mode]
     owner: finance
   - id: CIS-F020
     app: cis
