@@ -126,6 +126,13 @@
    "title": "PR-33 B2B Pipeline",
    "purpose": "Đối chiếu yêu cầu PR-33 (3 luật, 11 bước) với Booking/CRM hôm nay, 10 lát việc AA-1356…1365, 15 câu chị Thư và issue AA-1366…1372 (S302)",
    "source": "docs/audits/2026-12-02-S302-session/pr33-b2b-pipeline-gap/report.html"
+  },
+  {
+   "id": "GFUpbZYPJjyjGNrWxeZV4e",
+   "url": "https://claude.ai/artifact/GFUpbZYPJjyjGNrWxeZV4e",
+   "title": "Họp với Ms.Thư ngày 4/12/2026",
+   "purpose": "Trang quyết định cho buổi họp 04/12/2026: 24 quyết định (10 chốt hôm nay), 25 xác nhận nhanh, báo cáo PR-33; lựa chọn / ghi chú / Chốt / Hoãn lưu trong database của artifact (S303)",
+   "source": "docs/audits/2026-12-03-S303-session/owner-meeting-2026-12-04/page/"
   }
  ],
  "superseded": [
