@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.16"
+  version: "1.17"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -160,10 +160,19 @@ info:
     dinners; a warning only, the price is the rates' and does not change (not in price_hash). Never a net, a rate,
     a supplier or a service name. A 1.15 reader ignores both (read a missing includes as unknown and warnings as
     empty).
+    Minor 1.17 (AA-1358, additive; Jira PR-33 pipeline step 3 to 4: AA confirms only once its suppliers confirmed):
+    POST /holds/{hold_id}/confirm answers the new Problem error supplier_not_confirmed (409) while a line that needs a
+    supplier's yes has none: held on request, not on a fixed departure, and something AA can ask a supplier about, whose
+    supplier state on the held quote is waiting, declined, not_requested, or that the quote never asked (read as
+    not_requested). confirmed and price_changed pass. Problem.lines lists every open line (SupplierGateLine: line_ref,
+    supplier_state, due_at while waiting); codes, an id and a time, never a supplier name. Nothing is booked; ask the
+    suppliers (a requote with request_suppliers asks only what is not asked yet) and confirm again once they answered.
+    A passing confirm still answers on-request lines on_request (AA's desk accepts them, now only with the supplier's
+    yes) and lines held from AA's contracted space confirmed. A 1.16 reader treats the new code as a refused confirm.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1369]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -365,8 +374,9 @@ paths:
       summary: Turn a hold into a booking after the deposit; fixed departures confirm, others go on request
       description: >-
         Idempotent on the hold: a confirmed hold returns its booking again. 409 price_changed (hash differs from the
-        hold's quote) or tour_not_served (AA-986: a trip_plan line's tour is no longer served; AA never sells it, the
-        hold expires on its own), 410 hold_expired (expired, released, or its seats no longer fit when the confirm gets
+        hold's quote), tour_not_served (AA-986: a trip_plan line's tour is no longer served; AA never sells it, the
+        hold expires on its own) or supplier_not_confirmed (1.17, AA-1358: a supplier of a line has not confirmed;
+        lines names them), 410 hold_expired (expired, released, or its seats no longer fit when the confirm gets
         the departure locks), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
         already confirmed is kept and its replay answered even when its tour is withdrawn later.
       security:
@@ -965,12 +975,14 @@ components:
           type: string
           enum: [unauthorized, forbidden, unknown_partner, not_found, invoice_not_found, price_changed, hold_expired,
                  sold_out, rehold_limit, extend_limit, tour_not_served, credit_hold_overdue, price_not_published,
-                 not_offered, invalid, unavailable]
+                 not_offered, supplier_not_confirmed, invalid, unavailable]
           description: >-
             1.9 (AA-1091, root ADR 0005b) adds price_not_published (409 on POST /quotes: a trip_plan line's plan has
             published price versions but none covering the line's service date; line_refs names the lines). 1.13
             (AA-1189 D2) adds not_offered (409 on POST /quotes, POST /holds and POST /holds/{hold_id}/confirm: a
-            trip_plan line's tour is outside the agency's assortment; tour and reason name it).
+            trip_plan line's tour is outside the agency's assortment; tour and reason name it). 1.17 (AA-1358) adds
+            supplier_not_confirmed (409 on POST /holds/{hold_id}/confirm: a supplier of the booking has not confirmed
+            yet; lines names the open lines).
         message: {type: string, maxLength: 500}
         tour:
           $ref: "#/components/schemas/TourKey"
@@ -1002,6 +1014,22 @@ components:
           type: integer
           minimum: 0
           description: On rehold_limit, seconds until the limit resets (00:00 UTC); on unavailable, a retry hint.
+        lines:
+          type: array
+          maxItems: 200
+          items: {$ref: "#/components/schemas/SupplierGateLine"}
+          description: 1.17 (AA-1358). On supplier_not_confirmed, every line whose supplier has not confirmed.
+    SupplierGateLine:
+      type: object
+      additionalProperties: false
+      required: [line_ref, supplier_state, due_at]
+      description: >-
+        1.17 (AA-1358). One held line AA cannot confirm yet: its supplier state on the held quote (not_requested also
+        when the quote never asked) and, while waiting, when the supplier must answer. Never a supplier name or net.
+      properties:
+        line_ref: {type: string, maxLength: 64}
+        supplier_state: {type: string, enum: [waiting, declined, not_requested]}
+        due_at: {type: ["string", "null"], format: date-time}
     Money:
       type: object
       additionalProperties: false
