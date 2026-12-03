@@ -2,7 +2,7 @@
   "contract": "booking.b2b.v1",
   "schema": "EventPage",
   "expect": "valid",
-  "why": "1.15 (AA-1357): line.supplier_status names the quoted line and its supplier state (waiting with its due time, then the answer)",
+  "why": "1.15 (AA-1357): line.supplier_status names the quoted line, the quote the state belongs to and its supplier state (waiting with its due time, then the answer)",
   "payload": {
     "items": [
       {
@@ -17,7 +17,8 @@
         "incident_code": null,
         "new_start_time": null,
         "supplier_state": "waiting",
-        "supplier_due_at": "2026-12-04T07:00:00Z"
+        "supplier_due_at": "2026-12-04T07:00:00Z",
+        "quote_id": "9b2e4c1a-1357-4a57-9e57-0000000013a1"
       },
       {
         "event_id": "ev_1357b",
@@ -31,7 +32,8 @@
         "incident_code": null,
         "new_start_time": null,
         "supplier_state": "confirmed",
-        "supplier_due_at": null
+        "supplier_due_at": null,
+        "quote_id": "9b2e4c1a-1357-4a57-9e57-0000000013a1"
       }
     ],
     "next_cursor": "c_001358"

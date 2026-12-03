@@ -144,7 +144,8 @@ info:
     the same thing (so a requote never asks a supplier twice). Each QuoteLine then carries supplier_request
     (SupplierRequestState: waiting with due_at, confirmed, price_changed, declined or not_requested); null when no
     supplier was asked for the line. Every later change is the event line.supplier_status (line_ref, supplier_state,
-    supplier_due_at). Codes and a time only: the supplier's name, its net and AA's answer text never cross this API.
+    supplier_due_at, quote_id = the quote the state belongs to; a reader applies it only while its line still holds
+    that quote). Codes, ids and a time only: the supplier's name, its net and AA's answer text never cross this API.
     A 1.14 reader ignores the new fields and event type; a 1.14 CRM never sets request_suppliers.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
@@ -1147,8 +1148,9 @@ components:
       required: [state]
       description: >-
         1.15 (AA-1357). What AA's suppliers answered for one quoted line: waiting (due_at = when the supplier must
-        answer, the latest of the line's open requests), confirmed, price_changed (confirmed at a new net: requote for
-        the new price), declined, or not_requested (every request withdrawn by AA). A line with several suppliers
+        answer, the latest of the line's open requests), confirmed, price_changed (the supplier confirmed at a new
+        net; AA updates the price, a requote that asks the same reuses the request and reads price_changed again),
+        declined, or not_requested (every request withdrawn by AA). A line with several suppliers
         reads declined if any declined, then waiting if any waits, then price_changed, then confirmed.
       properties:
         state: {type: string, enum: [waiting, confirmed, price_changed, declined, not_requested]}
@@ -1678,7 +1680,7 @@ components:
             and departure.fee_charged (AA charged the calling agency a departure fee; departure_id and fee). 1.9
             (AA-1091) adds tariff.published (AA published a new tariff version; tariff_version_id; to every agency):
             re-read GET /tariff. 1.15 (AA-1357) adds line.supplier_status (line_ref names the quoted line;
-            supplier_state and supplier_due_at), to the agency whose quote asked the supplier.
+            supplier_state, supplier_due_at and quote_id), to the agency whose quote asked the supplier.
         occurred_at: {type: string, format: date-time}
         hold_id: {type: [string, "null"], maxLength: 64}
         booking_id: {type: [string, "null"], maxLength: 64}
@@ -1712,6 +1714,14 @@ components:
           type: [string, "null"]
           format: date-time
           description: 1.15 (AA-1357). When the supplier must answer (supplier_state waiting only); null otherwise.
+        quote_id:
+          type: [string, "null"]
+          maxLength: 64
+          description: >-
+            1.15 (AA-1357). For line.supplier_status: the quote the state belongs to (the newest quote that carries
+            the supplier request); null on every other event. Apply the event only while the line still holds this
+            quote: an event about a quote a requote has replaced is stale (the newer quote answer already carries the
+            line's state).
     DepartureFeeCharge:
       type: object
       additionalProperties: false
