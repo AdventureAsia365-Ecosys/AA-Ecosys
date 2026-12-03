@@ -11,6 +11,10 @@
 - **Amended by:** [ADR 0006c](0006c-staff-admin-mfa.md) (Accepted 19/11/2026, S285, AA-1111): administrators enrol TOTP
   and each staff API refuses an administrator session without it (`amr` claim, one admin-editable switch per app);
   decision 4's "TOTP used only by break-glass" no longer holds.
+- **Amended by:** [ADR 0006d](0006d-staff-self-service-security.md) (Accepted 03/12/2026, S303, AA-1366): the
+  `cis-admin` and `booking-staff` clients may hand out `aws.cognito.signin.user.admin`, requested only on the Security
+  page's step-up sign-in (staff change their own password and authenticator); decision 2's "never this scope" no
+  longer holds for those two clients.
 - **Amended by:** [ADR 0019](0019-b2b-only-ecosystem-model.md) (Accepted 2026-11-03, S265, AA-1034): the EXTERNAL traveller clients `tripplanner` and
   `booking-customer` are frozen (ADR 0019 d11). Travellers are guests who return through the tenant's CRM client-portal
   link, so Phase 4 traveller accounts are re-scoped to "access through a CRM link" (AA-1005). Staff gain the d3 roles
