@@ -94,7 +94,7 @@ câu trả lời 14 của chị. Comment gần nhất của PR-23 (10740, 01/12)
 2. `a2-drawer-waiting-1440-light.png` → `tour-cho-duyet.png`
 3. `a2-activity-after-reject-1440-light.png` → `activity-duyet-tu-choi.png`
 
-4. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1372-tp/shots/` ảnh `tp-agency-galle-approved-1440-light.png` (nếu có; tên theo script orch_check_galle_tp.cjs) → `tripplanner-tour-da-duyet.png`
+4. `/home/nghiep/projects/AA-Ecosys/.tmp-session/S303/aa-1372-tp/shots/` tp-agency-galle-approved-1440-light.png → `tripplanner-tour-da-duyet.png`
 
 Dự phòng (không cần đính): `a2-drawer-after-approve-1440-light.png`, `a2-drawer-after-reject-1440-light.png`, bản 390 px và nền tối cùng thư mục.
 
