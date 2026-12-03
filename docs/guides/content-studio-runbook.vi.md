@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-crm-web, aa-cis-api]
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-03
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-crm, GUIDE-12-cis-admin, GUIDE-04, AA-1020]
 lang: vi
@@ -68,8 +68,8 @@ Trang báo **No Content studio access** nghĩa là tài khoản chưa là thành
 | Vai trò | Làm được gì |
 |---|---|
 | **owner** | Mọi thứ trong studio, gồm **Integrations**, khoá **API** và các trang tài khoản |
-| **editor** | Chọn tour và viết, sửa, đăng nội dung; không đổi được **Integrations**, tài khoản hay webhook |
-| **viewer** | Chỉ đọc |
+| **editor** | Chọn tour và viết, sửa, đăng nội dung, duyệt nội dung tour cho trang TripPlanner; không đổi được **Integrations**, tài khoản hay webhook |
+| **viewer** | Chỉ đọc (không duyệt hay từ chối được nội dung tour) |
 
 Vai trò do Adventure Asia (CIS) đặt; trang **Members** liệt kê các thành viên của tenant và vai trò của họ.
 
@@ -101,6 +101,22 @@ Trên điện thoại, thanh dưới cùng có Dashboard, Tours, Create và Cont
    viết lại.
 3. Bản viết lại hiện ở **My Tours** và ở mục **In my catalog** của Marketplace.
 
+### Duyệt nội dung tour cho trang TripPlanner
+
+Nội dung tour do AI viết chỉ hiện trên trang TripPlanner của bạn sau khi bạn duyệt (Adventure Asia có thể tắt bước này
+cho đại lý của bạn khi bạn yêu cầu bằng văn bản). Bản bạn tự sửa và bản bạn đã duyệt luôn được hiện.
+
+1. Ở **My Tours**, cột trạng thái cho biết mỗi phiên bản đang ở đâu: **Live on my site**, **Waiting for my approval**
+   hoặc **Not on my site** (mở tour để xem lý do: chưa có trang TripPlanner, Adventure Asia tạm dừng tour, đã từ chối,
+   trang đang hiện một phiên bản mới hơn, hoặc phiên bản chưa sẵn sàng để lên trang).
+2. Mở một tour đang **Waiting for my approval** và đọc nội dung. Muốn đổi câu chữ thì sửa và lưu.
+3. Ở khung **My TripPlanner site**, chọn **Show on my site** rồi xác nhận. Tour hiện trên trang lên kế hoạch và trang
+   tour của bạn trong vòng 30 phút (trang của bạn làm mới danh sách tour mỗi 30 phút). **Reject** giữ một phiên bản
+   khỏi trang (hoặc gỡ một bản đang hiện trong vòng 30 phút); bạn có thể cho hiện lại sau. Phiên bản chưa sẵn sàng để
+   lên trang thì không có nút **Show on my site**.
+4. Thẻ **My Tours** ở Dashboard đếm số tour chờ bạn duyệt. Chỉ owner và editor duyệt hoặc từ chối được; mọi quyết định
+   đều có trong **Activity**.
+
 ### Viết và đăng nội dung
 
 1. Mở **Create › Social Posts** hoặc **Create › Articles**, chọn một tour hoặc một góc viết rồi chọn **Write**.
@@ -123,6 +139,7 @@ Trên điện thoại, thanh dưới cùng có Dashboard, Tours, Create và Cont
 | **Content studio unavailable** | Studio chưa kiểm được quyền của bạn; thử lại sau một phút |
 | Viết lại hoặc viết bài bị lỗi | Xem **Billing** (đã hết hạn mức?); sau đó báo Adventure Asia kèm trang, thời điểm và ảnh chụp màn hình |
 | Đăng bài bị lỗi | Chạy bài kiểm tra kênh trong **Integrations**; kết nối lại kênh nếu kiểm tra lỗi |
+| Một tour đã viết lại không hiện trên trang TripPlanner | Mở tour trong **My Tours**: **Waiting for my approval** nghĩa là chọn **Show on my site**; khung đó ghi rõ lý do khác nếu có. Ngay sau khi duyệt hoặc từ chối, chờ tối đa 30 phút |
 | Mất điện thoại hoặc ứng dụng xác thực | Báo Adventure Asia; kỹ sư trực đặt lại bước thứ hai |
 
 Thương hiệu đối tác liên hệ người phụ trách của họ ở Adventure Asia. Bên trong Adventure Asia, kỹ sư trực (trong giai
@@ -142,4 +159,5 @@ Thương hiệu đối tác liên hệ người phụ trách của họ ở Adve
 Đọc từ AA-Partner `main` ngày 01/11/2026: `portal/app/_kit/local/portalNav.tsx` (menu), `portal/app/portal-access/*`,
 `web/lib/i18n.ts` (các chuỗi `join.*`), `CONTEXT.md` ("Tenant portal", "Content studio invitations"); AA-CIS-App
 `CONTEXT.md` ("Tenant membership directory": vai trò studio) và `frontend/app/admin/tenants/messages.ts`. Quyết định:
-ADR gốc 0010 và 0010a. Giữ trang này khớp với [content-studio-runbook.md](content-studio-runbook.md).
+ADR gốc 0010 và 0010a. Duyệt nội dung tour (03/12/2026): AA-Partner `web/lib/studio/siteState.ts` và
+`_components/SiteState.tsx`, ADR gốc 0019 d10 (sửa đổi S303). Giữ trang này khớp với [content-studio-runbook.md](content-studio-runbook.md).
