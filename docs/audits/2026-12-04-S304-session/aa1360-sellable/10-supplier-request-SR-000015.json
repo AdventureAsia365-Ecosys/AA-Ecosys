@@ -1,0 +1,25 @@
+{
+ "code": "SR-000015",
+ "proposal_ref": "crm-line:15ef5741-7b52-45b0-997c-68cc79ba79ee",
+ "agency_name": "E2E Pilot Rehearsal Travel",
+ "supplier_name": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+ "status": "open",
+ "mail_status": "no_email",
+ "sent_at": "2026-12-04T01:32:30.051889Z",
+ "due_at": "2026-12-05T01:32:30.051889Z",
+ "first_quote_id": "8a42f0ee-3820-486b-8257-c022afb37ffc",
+ "items": [
+  {
+   "quote_id": "8a42f0ee-3820-486b-8257-c022afb37ffc",
+   "line_ref": "15ef5741-7b52-45b0-997c-68cc79ba79ee",
+   "item_no": 1,
+   "service_date": "2027-02-15",
+   "nights": 1,
+   "quantity": 2,
+   "pax": 2,
+   "net_amount": "1800.00",
+   "net_currency": "USD",
+   "description": "Package 0323168d-ad63-4003-aff7-57d7b9f7c70d: 15 Feb 2027, 2 pax, quantity 2"
+  }
+ ]
+}

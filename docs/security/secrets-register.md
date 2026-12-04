@@ -307,6 +307,7 @@ Rows by class: scheduled 74, auto 19, on incident 26, identifier 41, retired 56.
 | `api-cis.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-01-22 | — | aws |
 | `human CLI access key (source of the admin profile)` | `iam:acc2` | scheduled | 90 d | tech-lead | 2026-11-17 | 2027-02-15 | — | staff-change, suspected-leak | manual |
 | `aa-cis/dev/jwt-secret` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-01 | 2027-02-28 | — | key-ceremony, suspected-leak | manual |
+| `GitHub PAT of the MCP plugin` | `local:agent-machine` | scheduled | 90 d | tech-lead | 2026-12-04 | 2027-03-04 | — | suspected-leak | vendor-console |
 | `aa-cis/dev/rds-app-user` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-10 | 2027-03-09 | — | key-ceremony | script |
 | `tripplanner/dev/database-url` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-13 | 2027-03-12 | — | key-ceremony | script |
 | `lumiguides.it.com` | `domain:namecheap` | auto | — | registrar | — | — | 2027-04-04 | — | registrar |
@@ -390,10 +391,9 @@ Rows by class: scheduled 74, auto 19, on incident 26, identifier 41, retired 56.
 | `AA_CI_BOT_PRIVATE_KEY` | `github:AA-Partner/ci-bot` | copy of `GitHub App aa-ecosys-ci-bot` | 365 d | tech-lead | 2026-11-28 | 2027-11-28 | — | key-ceremony, suspected-leak, staff-change | manual |
 | `AA_CI_BOT_PRIVATE_KEY` | `github:AA-TripPlanner-Web/ci-bot` | copy of `GitHub App aa-ecosys-ci-bot` | 365 d | tech-lead | 2026-11-28 | 2027-11-28 | — | key-ceremony, suspected-leak, staff-change | manual |
 | `GitHub App aa-ecosys-ci-bot` | `vendor:github` | scheduled | 365 d | tech-lead | 2026-11-28 | 2027-11-28 | — | key-ceremony, suspected-leak, staff-change | manual |
+| `Notion MCP integration token` | `local:agent-machine` | scheduled | 365 d | tech-lead | 2026-12-04 | 2027-12-04 | — | suspected-leak | vendor-console |
 | `alias/crm-dev/seal` | `kms:acc2` | scheduled | 730 d | tech-lead | 2026-10-23 | 2028-10-22 | — | suspected-leak | terraform |
 | `adventure.asia` | `domain:eurodns` | auto | — | registrar | — | — | 2029-06-21 | — | registrar |
-| `GitHub PAT of the MCP plugin` | `local:agent-machine` | scheduled | 90 d | tech-lead | unknown | unknown | — | suspected-leak | vendor-console |
-| `Notion MCP integration token` | `local:agent-machine` | scheduled | 365 d | tech-lead | unknown | unknown | — | suspected-leak | vendor-console |
 | `TP_MAPBOX_PUBLIC_TOKEN` | `github:AA-TripPlanner-Web` | copy of `Mapbox public token (NEXT_PUBLIC_MAPBOX_TOKEN) + account` | — | tech-lead | 2026-11-08 | — | — | abuse, staff-change | vendor-console |
 | `key files outside the repos (secret_manager folder)` | `local:agent-machine` | on incident | — | tech-lead | unknown | — | — | key-ceremony | manual |
 | `aa-cis/dev/gdrive-photo-reader` | `secretsmanager:acc2` | on incident | — | tech-lead | 2026-10-01 | — | — | suspected-leak | vendor-console |
@@ -733,6 +733,6 @@ Read by the weekly rotation check (AA-1183 part 2), not by the drift check: Cogn
 | `lumiguides.it.com` | `domain:namecheap` | ecosystem | every Dev hostname and the ten ACM certificates | auto | **keep** | Auto-renew on at the registrar. |
 | `adventure.asia` | `domain:eurodns` | ecosystem | company domain | auto | **keep** | Company domain; holder not recorded yet. |
 | `trip-domain-test.click` | `domain:route53` | tripplanner | test domain | auto | **keep** | Route 53 auto-renew is OFF: keep-or-drop decision pending (S295 N-3). The expiry warning applies. |
-| `GitHub PAT of the MCP plugin` | `local:agent-machine` | ecosystem | GitHub MCP plugin of the agent session | scheduled 90 d | **open-item** | Stored in a shell profile file readable by other users (S295): fine-grained PAT with a hard expiry, file mode 600. |
-| `Notion MCP integration token` | `local:agent-machine` | ecosystem | Notion MCP of the agent session | scheduled 365 d | **open-item** | Plaintext in a local config file (S295); file mode 600. |
+| `GitHub PAT of the MCP plugin` | `local:agent-machine` | ecosystem | GitHub MCP plugin of the agent session | scheduled 90 d | **keep** | Stored in a shell profile file readable by other users (S295): fine-grained PAT with a hard expiry, file mode 600. |
+| `Notion MCP integration token` | `local:agent-machine` | ecosystem | Notion MCP of the agent session | scheduled 365 d | **keep** | Plaintext in a local config file (S295); file mode 600. |
 | `key files outside the repos (secret_manager folder)` | `local:agent-machine` | ecosystem | hand steps only, asked before each use | on incident | **open-item** | No long-lived plaintext copies: remove them at the key ceremony. |

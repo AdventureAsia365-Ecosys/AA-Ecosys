@@ -294,6 +294,8 @@ items:
     window_from: 2026-12-03
     reminder: session
     note: "First session on or after 03/12, never the transfer day itself (the move is on 02/12, S298). Alternate contacts (Security, Operations) were set on 29/11 (S298)."
+    done: 2026-12-04
+    evidence: docs/audits/2026-12-04-S304-session/
 
   - id: OC-028
     kind: deadline
@@ -394,6 +396,8 @@ items:
     warn_days: 7
     reminder: session
     note: "Marks are live on every surface; one live publish on a new WordPress test site is left."
+    done: 2026-12-04
+    evidence: docs/audits/2026-12-04-S304-session/oc050-wp-ai-marks/README.md
 
   - id: OC-051
     kind: deadline

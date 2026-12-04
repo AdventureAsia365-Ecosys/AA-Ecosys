@@ -1,0 +1,53 @@
+{
+ "dry_run": true,
+ "supplier": "SUP-000018",
+ "contract": {
+  "title": "SYNTHETIC S304 AA-1369 HB and dinner rates (live check, not real)",
+  "reference": null,
+  "valid_from": "2026-12-04",
+  "valid_to": "2027-06-30",
+  "currency": "USD",
+  "payment_terms": null,
+  "cancellation_policy": null
+ },
+ "rates": [
+  {
+   "sheet": "Hotel",
+   "row": 2,
+   "unit": "room_night",
+   "meal_plan": "HB",
+   "valid_from": "2026-12-04",
+   "valid_to": "2027-06-30"
+  }
+ ],
+ "checks": [],
+ "diff_added": [
+  {
+   "label": "HTL-000008 SYNTHETIC S290 hotel A night 1-2 (not real) · Double",
+   "meal_plan": "HB",
+   "valid_from": "2026-12-04",
+   "valid_to": "2027-06-30"
+  }
+ ],
+ "impact": {
+  "plans": [
+   {
+    "tour_key": "cbfc127e-…",
+    "title": "Chiang Mai to Chiang Rai Mountain Cycling — 5 Days",
+    "country": "Thailand",
+    "components": 10,
+    "components_from_sheet": 2,
+    "status": "priced",
+    "all_rated_after": true,
+    "status_after": "priced",
+    "moves_to_priced": false,
+    "components_without_rate_after": [],
+    "missing_fx_after": []
+   }
+  ],
+  "plans_total": 1,
+  "would_move_to_priced": 0,
+  "truncated": false,
+  "horizon_to": "2027-12-03"
+ }
+}

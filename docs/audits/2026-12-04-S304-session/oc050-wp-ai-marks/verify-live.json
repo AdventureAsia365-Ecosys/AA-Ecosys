@@ -1,0 +1,222 @@
+{
+  "url": "https://test-wp.lumiguides.it.com/forbidden-city-beijing-first-five-days-8661f6bc/",
+  "result": "PASS",
+  "rows": [
+    {
+      "verdict": "PASS",
+      "where": "site",
+      "mark": "S1 /wp-json/ answers 200 (an expired or wrong site redirects; lesson S273)",
+      "detail": "200"
+    },
+    {
+      "verdict": "PASS",
+      "where": "site",
+      "mark": "S2 /xmlrpc.php/ answers 403 (ALB rule)",
+      "detail": "403"
+    },
+    {
+      "verdict": "PASS",
+      "where": "site",
+      "mark": "S3 /wp-json/wp/v2/users answers 404 (no anonymous user list)",
+      "detail": "404"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "P0 post page answers 200 text/html",
+      "detail": "HTTP 200 text/html; charset=UTF-8 final=https://test-wp.lumiguides.it.com/forbidden-city-beijing-first-five-days-8661f6bc/"
+    },
+    {
+      "verdict": "INFO",
+      "where": "page",
+      "mark": "X-Robots-Tag (test site hygiene, not an AI mark)",
+      "detail": "noindex, nofollow"
+    },
+    {
+      "verdict": "INFO",
+      "where": "page",
+      "mark": "X-AI-* headers (emitted on downloads only, not on WordPress)",
+      "detail": "none (expected)"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "A1 <article data-ai-generated=\"true\">",
+      "detail": "found"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "A2 data-ai-generator",
+      "detail": "'Adventure Asia Content studio'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "A3 data-ai-generated-at (ISO 8601)",
+      "detail": "2026-11-13T13:48:04.302437+00:00"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "A4 data-ai-human-edited (true|false)",
+      "detail": "true"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "A5 data-ai-model (only when the writer model is known)",
+      "detail": "sonnet-5-5"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "B1 visible disclosure <p class=\"ai-disclosure\" data-ai-disclosure=\"true\"> inside the article",
+      "detail": "1 found"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "B2 the disclosure is the last paragraph of the article",
+      "detail": "yes"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "C1 <meta name=\"ai-generated\" content=\"true\">",
+      "detail": "'true'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "C2 <meta name=\"ai-generator\"> (= data-ai-generator)",
+      "detail": "'Adventure Asia Content studio'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "C3 <meta name=\"ai-generated-at\"> (= data-ai-generated-at)",
+      "detail": "'2026-11-13T13:48:04.302437+00:00'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "C4 <meta name=\"ai-human-edited\"> (= data attribute)",
+      "detail": "'true'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "C5 <meta name=\"ai-model\"> (= data-ai-model, both absent is fine)",
+      "detail": "'sonnet-5-5'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "page",
+      "mark": "C6 <meta name=\"digital-source-type\"> = IPTC trainedAlgorithmicMedia",
+      "detail": "'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest",
+      "mark": "R0 /wp-json/wp/v2/posts/4 answers 200 JSON",
+      "detail": "HTTP 200"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest",
+      "mark": "R1 status publish",
+      "detail": "publish"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "A1 <article data-ai-generated=\"true\">",
+      "detail": "found"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "A2 data-ai-generator",
+      "detail": "'Adventure Asia Content studio'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "A3 data-ai-generated-at (ISO 8601)",
+      "detail": "2026-11-13T13:48:04.302437+00:00"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "A4 data-ai-human-edited (true|false)",
+      "detail": "true"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "A5 data-ai-model (only when the writer model is known)",
+      "detail": "sonnet-5-5"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "B1 visible disclosure <p class=\"ai-disclosure\" data-ai-disclosure=\"true\"> inside the article",
+      "detail": "1 found"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "B2 the disclosure is the last paragraph of the article",
+      "detail": "yes"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "C1 <meta name=\"ai-generated\" content=\"true\">",
+      "detail": "'true'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "C2 <meta name=\"ai-generator\"> (= data-ai-generator)",
+      "detail": "'Adventure Asia Content studio'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "C3 <meta name=\"ai-generated-at\"> (= data-ai-generated-at)",
+      "detail": "'2026-11-13T13:48:04.302437+00:00'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "C4 <meta name=\"ai-human-edited\"> (= data attribute)",
+      "detail": "'true'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "C5 <meta name=\"ai-model\"> (= data-ai-model, both absent is fine)",
+      "detail": "'sonnet-5-5'"
+    },
+    {
+      "verdict": "PASS",
+      "where": "rest content.rendered",
+      "mark": "C6 <meta name=\"digital-source-type\"> = IPTC trainedAlgorithmicMedia",
+      "detail": "'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'"
+    },
+    {
+      "verdict": "INFO",
+      "where": "rest",
+      "mark": "D post meta ai_* (stored only when the site registered the keys; the test site does not)",
+      "detail": "none stored (expected on the test site)"
+    },
+    {
+      "verdict": "INFO",
+      "where": "rest",
+      "mark": "post link",
+      "detail": "https://test-wp.lumiguides.it.com/forbidden-city-beijing-first-five-days-8661f6bc/"
+    }
+  ]
+}

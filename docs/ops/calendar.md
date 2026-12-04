@@ -89,7 +89,7 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2026-12-11 | tech lead | — | session | — |
 | OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | 2026-12-01 |
-| OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | — | session | — |
+| OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | `docs/audits/2026-12-04-S304-session/` | session | 2026-12-04 |
 | OC-028 | deadline | After the transfer: cost allocation tags, budgets and anomaly monitors in the management account | from 2026-12-03 | agent | — | session | — |
 | OC-029 | deadline | LLM serving account: company payment card, tax code, new root password and MFA held by the company | from 2026-12-03 | tech lead | — | session | — |
 | OC-030 | deadline | Reconcile the cost ledger against the November provider invoices (difference at most 5 %) | from 2026-12-01 | agent | — | session | — |
@@ -99,7 +99,7 @@ Calendar version 1, updated 2026-12-02: **67 lines** (8 recurring, 41 deadline, 
 | OC-040 | deadline | AWS Lift credits of the LLM serving organization expire (they never cover Claude on Bedrock) | due 2026-12-31 | tech lead | — | session | — |
 | OC-041 | deadline | Kiro for Startups credit expires | due 2026-12-31 | tech lead | — | session | — |
 | OC-042 | trigger | Anthropic API startup credit runs out or expires: Claude calls then bill on Bedrock | 0 days after: credit balance errors on the anthropic-direct connection, or the grant's expiry date once known | tech lead | — | auto | — |
-| OC-050 | deadline | EU AI Act Art. 50(2): machine-readable AI marks on every published surface | due 2026-12-02 | tech lead | — | session | — |
+| OC-050 | deadline | EU AI Act Art. 50(2): machine-readable AI marks on every published surface | due 2026-12-02 | tech lead | `docs/audits/2026-12-04-S304-session/oc050-wp-ai-marks/README.md` | session | 2026-12-04 |
 | OC-051 | deadline | Vietnam digital technology industry decree takes effect: counsel confirms whether it adds AI duties | due 2026-12-22 | business owner | — | none | — |
 | OC-052 | deadline | Vietnam AI Law: systems running before 01/03/2026 must comply (transparency, AI labels) | due 2027-03-01 | business owner | — | none | — |
 | OC-053 | trigger | Vietnam cross-border transfer impact assessment filed after the first real Vietnamese personal data | 60 days after: first real Vietnamese personal data lands (date recorded in the transfer dossier) | business owner | — | none | — |
