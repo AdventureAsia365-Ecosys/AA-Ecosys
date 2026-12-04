@@ -150,6 +150,7 @@ lỗi, chuyển dòng sang [`guards.md`](guards.md) trong cùng PR.
 
 - **Step-up OAuth: `prompt=login` trên URL không đủ** — kiểm `auth_time` ở callback và API, niêm phong cookie token (AES-GCM, khoá HKDF từ secret server) vì cookie httpOnly vẫn đọc được bằng devtools (S303, AA-1366 F1/F2). Bắt bằng: test `signedInRecently` + vector seal. Guard: none: judgement thiết kế bảo mật, test nằm ở repo CIS.
 - **Đừng xin người dùng chụp màn hình bước QR / setup key** — ảnh lộ khoá TOTP vào lịch sử chat; nếu đã lộ, thay authenticator ngay (S303). Guard: none: judgement cách hướng dẫn người dùng, máy không chặn được.
+- **Comment bằng chứng Done phải mở đầu đúng `Done-evidence:` / `Done-with-scope:` (dấu hai chấm liền sau) và nhắc từng gạch Done-when** — 7 issue đóng S304 bị `done_audit.py` báo thiếu bằng chứng dù comment chi tiết đã có; viết "Done-evidence, Done-when checklist:" cũng không khớp regex (S304). Bắt bằng: `tools/linear/done_audit.py --since` ở bước chốt phiên.
 
 ## Vận hành
 
@@ -490,6 +491,11 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 - **Token khôi phục cho script ECS exec không được chứa `=`** — `tools/ecs/ecsx.sh` chỉ nhận `VAR=value` khớp `[A-Za-z0-9_.:,/@+-]*`, nên token base64 có padding bị từ chối đúng lúc cần revert (S303, AA-1189 lapse sen-vang; gỡ bằng bản copy script nhúng token, xoá ngay). Script sinh token revert in base64 bỏ padding. Bắt bằng: thử `ecsx.sh <revert> ORIG=<token>` khô trước bước ghi. Guard: none: judgement chỉ gặp với script revert tự viết.
 - **DB Migrate `apply` không ghi `RAISE NOTICE` của migration vào log** — `db/run_migration.py` không gắn log listener, asyncpg bỏ notice; số đếm "trong NOTICE" của CIS 521 mất hẳn (S303, AA-1372). Cần số trước/sau thì chạy script đếm chỉ-đọc trước và sau apply, hoặc ghi vào bảng audit. Bắt bằng: grep 'notice' trong log run ngay sau apply. Guard: none: judgement chưa có issue sửa runner, chạy script đếm riêng.
 - **`tools/uat/lib/crm-signin.cjs` refresh lỗi `locator.fill: Element is not an <input>`** (03/12, form đăng nhập CRM đổi); phiên đã lưu vẫn dùng được — script curl bỏ bước refresh (S303). Sửa selector khi gặp lại. Guard: none: one-off form đăng nhập đổi một lần.
+- **Secret Manager quá cửa sổ khôi phục vẫn còn vài giờ** — 4 secret e2e-tenant hết hạn 17:26 ICT, lúc 17:35 `describe-secret` vẫn trả về kèm `DeletedDate` (S304, OC-084). Kiểm "đã mất" ở phiên sau, không ngay giờ hết hạn. Guard: none: hành vi AWS.
+- **`PROBE_ACTOR` của `llm_connections_probe` không được có dấu cách** — ecsx chỉ nhận `VAR=value` không khoảng trắng (S304). Guard: none: ecsx đã từ chối rõ ràng.
+- **Lịch vận hành: `done` là ngày ISO và `evidence` là đường dẫn file**, sau đó chạy `ops_calendar.py render --write` + `ics --write` (S304, root #1140). Bắt bằng: check calendar của root CI.
+- **Push nhánh lane đã rebase cần `--force-with-lease`, auto mode chặn** — lane rebase lên main mới thì điều phối không push được; dặn lane merge origin/main (fast-forward) thay vì rebase khi PR đã mở (S304, AA-1359). Guard: none: brief lane.
+- **`ship_open_prs.py` từ chối PR body nêu mã AA-n ngoài dòng `Refs`** — viết mã issue khác bằng lời trong body (S304, AA-1357/1374). Bắt bằng: chính ship_open_prs (REFUSED).
 
 ## Pipeline và chất lượng
 
@@ -714,3 +720,6 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 - **Partner web: trang mới phải vào `e2e/visual/pages.ts`** — S299 AA-1189 D1: lane quên → test G16 `visualPages.test.ts` làm pre-push đỏ. Guard: test apps/AA-Partner/web/tests/visualPages.test.ts
 - **Codemod token CSS chạm `app/global-error.tsx` làm hỏng trang lỗi** — global-error không tải global styles nên `var(--aa-space-*)` rỗng, và không được import kit barrel → loại file tự render `<html>` khỏi codemod (S302, CIS #1799 review). Guard: none: external AA-CIS-App frontend/scripts/kit-scale-codemod.mjs ignore list
 - **Test thời gian cửa sổ cố định (0,3 s) flaky dưới tải CI** — chờ theo điều kiện có deadline (S302, CIS #1788). Guard: none: judgement each timing test needs its own wait
+- **Kit core có file `.d.mts` → eslint của app tiêu thụ (TripPlanner) không parse được** — thêm `**/*.d.mts` vào globalIgnores trước khi Kit Sync (S304, AA-1201, TP #337). Guard: TP eslint config.
+- **Test `noIssueIds` của Booking bắt mã AA-n trong chuỗi UI của kit** — kể cả `_about` của baseline; chuỗi người dùng thấy không chứa mã issue (S304, CIS #1815). Bắt bằng: test noIssueIds.
+- **`ensureState()` của tools/uat trả về object, không phải đường dẫn** — truyền `state.file` vào `storageState` (S304, OC-050). Guard: none: one-off script.
