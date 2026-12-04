@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.17"
+  version: "1.18"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -169,10 +169,26 @@ info:
     suppliers (a requote with request_suppliers asks only what is not asked yet) and confirm again once they answered.
     A passing confirm still answers on-request lines on_request (AA's desk accepts them, now only with the supplier's
     yes) and lines held from AA's contracted space confirmed. A 1.16 reader treats the new code as a refused confirm.
+    Minor 1.18 (AA-1359, additive; Jira PR-33 rule R3, pipeline step 3 to 4; root ADR 0023): every quote is provisional
+    until AA confirms. Once every supplier line of a held quote confirmed and one supplier confirmed at a new net,
+    Booking prices the hold's quote again from the confirmed nets with the same margin (each line keeps its own
+    price-to-net ratio; the quote's FX lock and agency discount stay): the final quote, with its own price_hash. A
+    final total at or below the provisional one (or a rise within AA's pricing policy value
+    final_quote_accept_increase_pct, seeded 0 = any rise) applies at once: the hold then holds the final quote (its
+    quote_id, price_hash and line prices are the final quote's), and a confirm presenting the provisional hash is 409
+    price_changed with the final hash. A higher one waits for the agency: Hold.final_quote.status awaiting_acceptance,
+    the confirm is 409 final_quote_not_accepted (Problem.price_hash = the final hash) until POST
+    /holds/{hold_id}/final-quote/accept (body: the final hash; the hold then holds the final quote) or POST
+    /holds/{hold_id}/final-quote/decline (the hold is released; nothing was booked, so nothing is charged; AA tells its
+    suppliers). Every Hold answer carries final_quote (FinalQuote: status, direction, provisional and final quote ids,
+    hash, both totals, each line's final price; null when the hold was never priced again) and every change is the
+    event hold.final_quote (hold_id, quote_id = the final quote, final_status). Never a net, a margin or a supplier. A
+    1.17 reader keeps working until it holds a hold priced again: then its confirm is refused (price_changed or
+    final_quote_not_accepted) until it reads the hold.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369, AA-1359]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -334,6 +350,60 @@ paths:
           description: Released (idempotent; an expired or already released hold also answers 204)
         "404": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}  # invalid: the hold is confirmed (cancel is AA-974)
+  /holds/{hold_id}/final-quote/accept:
+    parameters:
+      - $ref: "#/components/parameters/HoldId"
+    post:
+      operationId: acceptFinalQuote
+      summary: Accept AA's higher final price of a hold (1.18, AA-1359)
+      description: >-
+        The body names the final quote's hash (Hold.final_quote.price_hash). The hold then holds the final quote and
+        its answer carries the final hash, which the confirm presents. A repeat after the accept answers the hold
+        again. 409 final_quote_not_pending (no final price waits), 409 price_changed (another hash; price_hash names
+        the final one), 410 hold_expired, 422 invalid (a confirmed hold), 404 unknown hold.
+      security:
+        - m2m: [booking.b2b/hold]
+      parameters:
+        - $ref: "#/components/parameters/TenantHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AcceptFinalRequest"}
+      responses:
+        "200":
+          description: The hold, now holding the final quote
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Hold"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "410": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /holds/{hold_id}/final-quote/decline:
+    parameters:
+      - $ref: "#/components/parameters/HoldId"
+    post:
+      operationId: declineFinalQuote
+      summary: Decline AA's higher final price; the hold is released at no charge (1.18, AA-1359)
+      description: >-
+        Nothing was booked, so nothing is charged. A repeat after the decline answers the hold again. 409
+        final_quote_not_pending (no final price waits), 410 hold_expired, 422 invalid (a confirmed hold), 404 unknown
+        hold.
+      security:
+        - m2m: [booking.b2b/hold]
+      parameters:
+        - $ref: "#/components/parameters/TenantHeader"
+      responses:
+        "200":
+          description: The hold, released
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Hold"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "410": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
   /holds/{hold_id}/extend:
     parameters:
       - $ref: "#/components/parameters/HoldId"
@@ -376,7 +446,9 @@ paths:
         Idempotent on the hold: a confirmed hold returns its booking again. 409 price_changed (hash differs from the
         hold's quote), tour_not_served (AA-986: a trip_plan line's tour is no longer served; AA never sells it, the
         hold expires on its own) or supplier_not_confirmed (1.17, AA-1358: a supplier of a line has not confirmed;
-        lines names them), 410 hold_expired (expired, released, or its seats no longer fit when the confirm gets
+        lines names them) or final_quote_not_accepted (1.18, AA-1359: AA's final price is higher than the provisional
+        one and the agency has not accepted it; price_hash names the final quote), 410 hold_expired (expired, released,
+        or its seats no longer fit when the confirm gets
         the departure locks), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
         already confirmed is kept and its replay answered even when its tour is withdrawn later.
       security:
@@ -975,14 +1047,17 @@ components:
           type: string
           enum: [unauthorized, forbidden, unknown_partner, not_found, invoice_not_found, price_changed, hold_expired,
                  sold_out, rehold_limit, extend_limit, tour_not_served, credit_hold_overdue, price_not_published,
-                 not_offered, supplier_not_confirmed, invalid, unavailable]
+                 not_offered, supplier_not_confirmed, final_quote_not_accepted, final_quote_not_pending, invalid,
+                 unavailable]
           description: >-
             1.9 (AA-1091, root ADR 0005b) adds price_not_published (409 on POST /quotes: a trip_plan line's plan has
             published price versions but none covering the line's service date; line_refs names the lines). 1.13
             (AA-1189 D2) adds not_offered (409 on POST /quotes, POST /holds and POST /holds/{hold_id}/confirm: a
             trip_plan line's tour is outside the agency's assortment; tour and reason name it). 1.17 (AA-1358) adds
             supplier_not_confirmed (409 on POST /holds/{hold_id}/confirm: a supplier of the booking has not confirmed
-            yet; lines names the open lines).
+            yet; lines names the open lines). 1.18 (AA-1359) adds final_quote_not_accepted (409 on POST
+            /holds/{hold_id}/confirm: AA's higher final price waits for the agency; price_hash names the final quote)
+            and final_quote_not_pending (409 on the final-quote accept / decline: no final price waits).
         message: {type: string, maxLength: 500}
         tour:
           $ref: "#/components/schemas/TourKey"
@@ -1002,7 +1077,9 @@ components:
             country_denied, not_in_allow_list or country_unknown.
         price_hash:
           type: string
-          description: On price_changed, the new price hash to re-quote against.
+          description: >-
+            On price_changed, the new price hash to re-quote against (1.18: on a hold priced again, the final quote's
+            hash). On final_quote_not_accepted (1.18), the final quote's hash to accept.
         line_refs:
           type: array
           maxItems: 200
@@ -1453,6 +1530,48 @@ components:
           description: >-
             1.3 (AA-1037). A confirmed hold: the policy locked at confirm (basis locked, what a cancel charges by);
             any other hold: the one a confirm today would lock (basis in_force_today).
+        final_quote:
+          oneOf:
+            - $ref: "#/components/schemas/FinalQuote"
+            - type: "null"
+          description: >-
+            1.18 (AA-1359). The hold's quote priced again from its suppliers' confirmed nets; null (or absent from an
+            older Booking) when it never was.
+    FinalQuote:
+      type: object
+      additionalProperties: false
+      required: [status, direction, provisional_quote_id, quote_id, price_hash, provisional_total, total_b2b_price,
+                 lines]
+      description: >-
+        1.18 (AA-1359). The final quote of a hold: the same margin on the suppliers' confirmed nets. applied = lower,
+        equal or a rise within AA's policy value (the hold holds it already); awaiting_acceptance = higher, the agency
+        accepts or declines; accepted (the hold holds it) / declined (the hold was released). Prices only: never a
+        net, a margin or a supplier.
+      properties:
+        status: {type: string, enum: [applied, awaiting_acceptance, accepted, declined]}
+        direction: {type: string, enum: [lower, higher]}
+        provisional_quote_id: {type: string, maxLength: 64}
+        quote_id: {type: string, maxLength: 64, description: The final quote.}
+        price_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+        provisional_total: {$ref: "#/components/schemas/Money"}
+        total_b2b_price: {$ref: "#/components/schemas/Money"}
+        lines:
+          type: array
+          items: {$ref: "#/components/schemas/FinalQuoteLine"}
+        decided_at: {type: [string, "null"], format: date-time}
+    FinalQuoteLine:
+      type: object
+      additionalProperties: false
+      required: [line_ref, b2b_price]
+      properties:
+        line_ref: {type: string, maxLength: 64}
+        b2b_price: {$ref: "#/components/schemas/Money"}
+    AcceptFinalRequest:
+      type: object
+      additionalProperties: false
+      required: [price_hash]
+      properties:
+        price_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
     ExtendRequest:
       type: object
       additionalProperties: false
@@ -1779,7 +1898,7 @@ components:
                  departure.cancelled, departure.incident, departure.incident_cleared, departure.time_change,
                  departure.at_risk, allotment.released, booking.created_by_aa, booking.line_reduced,
                  booking.fee_changed, departure.updated, departure.fee_charged, tariff.published,
-                 line.supplier_status]
+                 line.supplier_status, hold.final_quote]
           description: >-
             1.6 (AA-1073) adds departure.at_risk (to every agency on the departure) and allotment.released (to the
             agency whose allotment was released); both name the departure_id. 1.7 (AA-1075) adds
@@ -1789,7 +1908,8 @@ components:
             and departure.fee_charged (AA charged the calling agency a departure fee; departure_id and fee). 1.9
             (AA-1091) adds tariff.published (AA published a new tariff version; tariff_version_id; to every agency):
             re-read GET /tariff. 1.15 (AA-1357) adds line.supplier_status (line_ref names the quoted line;
-            supplier_state, supplier_due_at and quote_id), to the agency whose quote asked the supplier.
+            supplier_state, supplier_due_at and quote_id), to the agency whose quote asked the supplier. 1.18 (AA-1359)
+            adds hold.final_quote (hold_id, quote_id = the final quote, final_status): re-read GET /holds/{hold_id}.
         occurred_at: {type: string, format: date-time}
         hold_id: {type: [string, "null"], maxLength: 64}
         booking_id: {type: [string, "null"], maxLength: 64}
@@ -1830,7 +1950,11 @@ components:
             1.15 (AA-1357). For line.supplier_status: the quote the state belongs to (the newest quote that carries
             the supplier request); null on every other event. Apply the event only while the line still holds this
             quote: an event about a quote a requote has replaced is stale (the newer quote answer already carries the
-            line's state).
+            line's state). 1.18 (AA-1359): for hold.final_quote, the final quote.
+        final_status:
+          type: [string, "null"]
+          enum: [applied, awaiting_acceptance, accepted, declined, null]
+          description: 1.18 (AA-1359). For hold.final_quote, the final quote's status; null on every other event.
     DepartureFeeCharge:
       type: object
       additionalProperties: false
