@@ -32,8 +32,10 @@ DM-3.9 là **ngoại lệ, Nghiệp duyệt**, ghi vào registry (mẫu: 8 bản
 2. **Snapshot / bản khôi phục** — RDS snapshot hoặc export, nếu có dữ liệu thật. File khôi phục ghi vào key **riêng, cố
    định** (không phải output của lần DRY RUN — chạy lại DRY RUN sẽ ghi đè). Migration có header `-- migrate: destructive`
    thì DB Migrate `apply` tự chụp `db-migrate-<key>-<run id>-<attempt>`, tag `aa:retain-until` = hôm nay + 30 ngày
-   (Lambda expiry xoá sau đó). Nếu đó là bản lưu trữ duy nhất → dời `aa:retain-until` (hoặc `aa:retain=keep`) ngay sau
-   apply và ghi id + hạn vào registry.
+   (Lambda expiry xoá sau đó). Snapshot là bản undo của lần apply, KHÔNG phải kho lưu trữ: giữ tối đa 30 ngày (trần backup
+   DM-9.7, AA-1265; Lambda chỉ tính tag `aa:retain-until` tới ngày tạo + 30, tag dài hơn vô hiệu). Dòng cần giữ lâu hơn →
+   export bảng sang S3 (DM-7.3, `archive/<table>/yyyy/mm/`) TRƯỚC khi drop và ghi key vào registry; `keep-` /
+   `aa:retain=keep` chỉ khi tech lead quyết (alarm copy-age đỏ tới khi gỡ).
 3. **SAVEPOINT** — chạy trong transaction, verify số liệu khớp DRY RUN.
 4. **COMMIT** — chỉ khi Nghiệp đồng ý.
 5. **Verify độc lập** — kết nối mới (lần chạy workflow khác), re-query catalog / đếm dòng. Không tin lại transaction cũ.

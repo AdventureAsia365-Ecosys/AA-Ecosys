@@ -85,7 +85,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    ```
 
    Expected: `creating`, then available. Manual snapshots expire after 30 days unless named `keep-…` or tagged
-   `aa:retain=keep` / `aa:retain-until=YYYY-MM-DD` (snapshot-expiry Lambda, AA-869).
+   `aa:retain=keep` / `aa:retain-until=YYYY-MM-DD` (snapshot-expiry Lambda, AA-869); a retain-until tag counts at most
+   up to the creation day + 30 days (backup ceiling, DM-9.7, AA-1265).
    Rollback: none needed.
 
 4. Write: the reviewed copy script (option A) merged on Infra `main`, then DB Migrate `mode=run-script`. All tables in

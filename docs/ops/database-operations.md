@@ -37,10 +37,15 @@ personal logins, no SSH (DM-8.8).
 ## Facts (read 2026-10-28)
 
 - `db.t4g.small`, PostgreSQL 15.17, 20 GB (storage autoscaling up to 100 GB), single-AZ, encrypted, deletion protection on, automated backups 14 days (root ADR 0019 d16),
-  PostgreSQL log export to CloudWatch (`/aws/rds/instance/aa-cis-dev-db/postgresql`, 365 days; connections and disconnections logged, D-08).
+  PostgreSQL log export to CloudWatch (`/aws/rds/instance/aa-cis-dev-db/postgresql`, 30 days since AA-1265 (365 before);
+  connections and disconnections logged, D-08; `log_error_verbosity = terse`, so no `DETAIL` line with row values).
 - Manual snapshots expire after 30 days unless named `keep-…` or tagged `aa:retain=keep` /
-  `aa:retain-until=YYYY-MM-DD` (snapshot-expiry Lambda, AA-869). A `-- migrate: destructive` migration gets a snapshot
-  from DB Migrate first (DM-9.2).
+  `aa:retain-until=YYYY-MM-DD` (snapshot-expiry Lambda, AA-869). Backup ceiling (AA-1265, data standard DM-9.7): a
+  retain-until tag counts at most up to the creation day + 30 days, and a `keep-` / `aa:retain=keep` hold is a tech
+  lead decision that keeps the copy-age alarm red. A `-- migrate: destructive` migration gets a snapshot from DB Migrate
+  first (DM-9.2); rows worth keeping longer go to S3 before the drop (DM-7.3), never into a longer snapshot.
+- Check every tenant-data copy against the ceiling (read-only): `python3 tools/terraform/backup_retention_guard.py --live --profile aa365-admin --region us-west-1`
+  from an AA-CIS-Infra checkout (exit 0 = clean).
 - Logins: since X1 S18 (2026-10-19) the CIS api + worker log in as `cis_app` (`aa-cis/dev/rds-cis-app`), and since S19
   the CIS task role is denied the master secret (`aa-cis/dev/rds`). Since X1 S22, DB Migrate (`check`, `apply`), Schema
   Dump and the isolation probe log in as `db_migrator`; only the DB Migrate modes `roles/`, `set-password` and
