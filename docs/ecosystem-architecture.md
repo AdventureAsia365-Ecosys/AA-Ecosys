@@ -154,7 +154,7 @@ flowchart TB
     CF[CloudFront: portal. agency host, go-dev. client host, partner-dev. API, img. photos, tripplanner. web]
     TPWEB[ECS Fargate: aa-tripplanner-dev-web · TripPlanner web + BFF, behind CloudFront and the ALB web ACL]
     COG[Cognito: WORKFORCE, EXTERNAL, PARTNER, M2M pools · WAF]
-    SES[SES: staff mail, CRM inbound mail]
+    SES[SES: staff mail, CRM inbound mail, DMARC reports]
     S3[(S3: bronze photos and scripts, app buckets)]
     BRE[Bedrock acc2: embeddings, CRM guardrail, candidate chat models]
     OIDC[GitHub OIDC: one role per repo and job]
