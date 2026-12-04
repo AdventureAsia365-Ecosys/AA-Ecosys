@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: catalog.tour.lifecycle.v1 (AA-CIS-App → AA-TripPlanner-Web, signed cache purge notice)
-  version: "1.0"
+  version: "1.1"
   description: >-
     CIS tells TripPlanner that a catalog key's served state changed (retired / paused / restored / superseded), so
     TripPlanner drops every cache that could still show the old state: the tour page, the destination pages, the home
@@ -20,10 +20,19 @@ info:
     breaking change is a new `contract` value accepted in parallel, as in contracts rule 2. The body has no personal
     data and no prices. The shared signature vector is pinned in AA-CIS-App
     tests/unit/test_aa987_tripplanner_purge.py and AA-TripPlanner-Web frontend/lib/catalogPurge.test.ts.
+    Minor 1.1 (AA-1372, S304; additive): a notice may carry `tenant_text[]` instead of (or with) `events[]`, one entry
+    per agency whose served tour text changed without a lifecycle event (the agency approved, rejected or edited a
+    version in the Content studio, or an administrator changed cis.content.t2_requires_agency_approval; `tenant_id`
+    null = the platform value, every agency). TripPlanner drops that agency's cache tag `tp-tenant:<tenant_id>` (null:
+    `tp-catalog`) and the agency tour route. CIS enqueues it from the same `tripplanner_purge` job kind (payload
+    `tenant_text`, key `tripplanner_purge:tenant_text:<reason>:<ref>`), best effort with no outbox and no sweep:
+    TripPlanner never serves an agency tour answer older than 30 minutes, which bounds a lost notice. A consumer must
+    accept 1.1 before the producer sends it (a 1.0 route answers 400 invalid_events, final for CIS). The PurgeResult
+    of 1.1 adds `tenants` and `reasons` and no longer requires `cdn_tags` (the Vercel CDN purge left with AA-1038).
   x-aa-contract: catalog.tour.lifecycle.v1
   x-aa-producer: AA-CIS-App
   x-aa-consumers: [AA-TripPlanner-Web]
-  x-aa-issues: [AA-987, AA-986]
+  x-aa-issues: [AA-987, AA-986, AA-1372]
 servers:
   - url: /api/revalidate
 security:
@@ -51,7 +60,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/PurgeResult"}
         "400":
-          description: Body is not a catalog.tour.lifecycle.v1 notice (final for CIS)
+          description: Body is not a catalog.tour.lifecycle.v1 notice (final for CIS; a 1.0 consumer answers it to a 1.1 tenant_text-only notice)
           content:
             application/json:
               schema: {$ref: "#/components/schemas/PurgeError"}
@@ -86,7 +95,10 @@ components:
     LifecycleNotice:
       type: object
       additionalProperties: false
-      required: [contract, events]
+      required: [contract]
+      anyOf:
+        - required: [events]
+        - required: [tenant_text]
       properties:
         contract: {const: catalog.tour.lifecycle.v1}
         events:
@@ -95,6 +107,25 @@ components:
           maxItems: 100
           description: CIS sends one event per notice today; TripPlanner accepts up to 100.
           items: {$ref: "#/components/schemas/LifecycleEvent"}
+        tenant_text:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: >-
+            1.1 (AA-1372): agencies whose served tour text changed. CIS sends one entry per notice today; TripPlanner
+            accepts up to 100.
+          items: {$ref: "#/components/schemas/TenantTextChange"}
+    TenantTextChange:
+      title: One agency whose served tour text changed (1.1)
+      type: object
+      additionalProperties: false
+      required: [tenant_id, reason]
+      properties:
+        tenant_id:
+          type: [string, "null"]
+          pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          description: The CIS tenant id (lower-case uuid); null = the platform value changed, every agency.
+        reason: {enum: [version_approved, version_rejected, version_edited, approval_setting]}
     LifecycleEvent:
       title: catalog.v_tour_lifecycle_outbox row (same columns as catalog.tour.v1.3 $defs tour_lifecycle_event)
       type: object
@@ -125,17 +156,21 @@ components:
       required: [ok, events, event_ids, kinds, purged]
       properties:
         ok: {const: true}
-        events: {type: integer, minimum: 1}
+        events: {type: integer, minimum: 0, description: "0 for a tenant_text-only notice (1.1)."}
         event_ids:
           type: array
           items: {type: integer}
         kinds:
           type: array
           items: {enum: [retired, paused, restored, superseded]}
+        tenants: {type: integer, minimum: 1, description: "1.1: the number of tenant_text entries (no tenant id)."}
+        reasons:
+          type: array
+          items: {enum: [version_approved, version_rejected, version_edited, approval_setting]}
         purged:
           type: object
           additionalProperties: false
-          required: [tags, paths, cdn_tags]
+          required: [tags, paths]
           properties:
             tags: {type: array, items: {type: string}}
             paths: {type: array, items: {type: string}}
@@ -147,5 +182,6 @@ components:
       properties:
         error:
           enum: [unauthorized, not_configured, too_large, invalid_json, invalid_body, unknown_contract, invalid_events,
-                 invalid_event_id, invalid_source_id, invalid_event, purge_failed]
+                 invalid_event_id, invalid_source_id, invalid_event, invalid_tenant_text, invalid_tenant_id,
+                 invalid_reason, purge_failed]
         step: {enum: [next, cdn]}
