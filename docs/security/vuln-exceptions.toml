@@ -233,3 +233,14 @@ reason = "api/app/messaging/signature.py: HMAC-SHA1 is the signature the messagi
 way_out = "Move to the provider's stronger signature if it offers one."
 approved_by = "tech lead"
 approved_on = 2026-11-25
+
+[[exception]]
+repo = "AA-CIS-Infra"
+id = "CVE-2026-124851"
+source = "trivy"
+package = "libzstd1"
+expires = 2026-12-05
+reason = "WordPress E2E test sidecar (test-wp, Booking admin task) during the S304 test window only (opened 04/12, closes by 05/12): the official wordpress 7.1.5-php8.4-apache image was last built on 24/11, before the Debian fix (1.5.7+dfsg-1+deb13u1); on 04/12 every apache tag still points at that build (the index digest moved, the image manifests did not). Trivy 0.70.0 linux/arm64: this is the one fixable finding at the gate severity. The site holds no customer data (ephemeral SQLite, one test application password) and runs only for the window; the flaw needs an attacker to submit zstd data to a decompressor and read its output, which WordPress does not offer."
+way_out = "The window's closing Infra PR sets both test_wp switches to false and removes the .trivyignore entry; this row goes once the closing Booking admin deploy has stopped the WordPress container (this row is merged before the window's opening Infra PR). A later window first checks for an image rebuilt with libzstd1 1.5.7+dfsg-1+deb13u1 or later."
+approved_by = "tech lead"
+approved_on = 2026-12-04
