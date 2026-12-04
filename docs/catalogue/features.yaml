@@ -610,6 +610,20 @@ features:
       settings: [cis.compliance.access_review_max_age_days, cis.compliance.applicability_review_max_age_days, cis.compliance.campaign_consent_violations_max, cis.compliance.campaign_consent_window_days, cis.compliance.ci_scan_max_age_days, cis.compliance.collector_heartbeat_hours, cis.compliance.consent_capture_max_age_days, cis.compliance.docs_overdue_max, cis.compliance.drill_max_age_days, cis.compliance.erasure_drill_max_age_days, cis.compliance.exception_max_days, cis.compliance.legal_docs_overdue_max, cis.compliance.partial_weight, cis.compliance.prowler_critical_high_max, cis.compliance.reference_scores, cis.compliance.retention_live_max_age_days, cis.compliance.retention_run_max_age_days, cis.compliance.review_max_age_days, cis.compliance.validity_hours.aws_nightly, cis.compliance.validity_hours.cis_db, cis.compliance.validity_hours.crm_ops, cis.compliance.validity_hours.prowler_weekly, cis.compliance.validity_hours.root_daily, cis.settings.two_person_approval]
     depends_on: [INF-F006]
     owner: tech_lead
+  - id: CIS-F058
+    app: cis
+    module: platform-ops
+    name: Web Vitals
+    name_vi: Tốc độ trang (Web Vitals)
+    summary_vi: "Platform › Web Vitals: phân vị 75 của LCP, INP, CLS, FCP và TTFB theo app, theo ngày và theo route của bốn app Next.js (CIS admin, Booking, Partner web, TripPlanner), đo trong trình duyệt người dùng bằng bộ báo cáo của UI kit, gửi qua máy chủ của chính mỗi app, tô màu theo ngưỡng ở trang Cài đặt; không dùng dịch vụ trả phí, không lưu dữ liệu cá nhân."
+    summary: Platform › Web Vitals - the 75th percentile of LCP, INP, CLS, FCP and TTFB per app, per day and per route of the four Next.js apps (CIS admin, Booking, partner web, TripPlanner), measured in the users' browsers by the UI kit reporter, sent through each app's own server, coloured with the thresholds on the Settings page; no paid service, no personal data.
+    roles: [admin]
+    status: beta
+    surface: ["page:/admin/platform/web-vitals", "route:web_vitals"]
+    conditions:
+      settings: [cis.web_vitals.allowed_origin_hosts, cis.web_vitals.cls_good, cis.web_vitals.cls_poor, cis.web_vitals.fcp_good_ms, cis.web_vitals.fcp_poor_ms, cis.web_vitals.inp_good_ms, cis.web_vitals.inp_poor_ms, cis.web_vitals.ingest_requests_per_minute, cis.web_vitals.lcp_good_ms, cis.web_vitals.lcp_poor_ms, cis.web_vitals.max_body_bytes, cis.web_vitals.max_metrics_per_report, cis.web_vitals.min_samples, cis.web_vitals.sample_pct, cis.web_vitals.ttfb_good_ms, cis.web_vitals.ttfb_poor_ms, cis.retention.web_vital_days]
+    depends_on: [INF-F006]
+    owner: tech_lead
   # ── AA-CIS: Content studio API (the UI lives in AA-Partner) ───────────────────────────────────────────────────────
   - id: CIS-F040
     app: cis
@@ -1592,13 +1606,13 @@ features:
   - id: TP-F008
     app: tripplanner
     module: legal
-    name: Legal pages, preview notice and health
-    name_vi: Trang pháp lý, thông báo bản xem trước và health
-    summary_vi: "Thông báo quyền riêng tư, điều khoản sử dụng và kiểm tra tình trạng; trước khi chính thức chạy, chân trang các trang của Adventure Asia ghi rõ đây là bản xem trước, yêu cầu gửi ở đây không được xử lý như yêu cầu thật, và mọi trang đề nghị công cụ tìm kiếm không lập chỉ mục."
-    summary: The privacy notice, the terms of use and the health check; until go-live the Adventure Asia site pages say in the footer that this is a preview site whose requests are not handled as real enquiries, and every page asks search engines not to index it.
+    name: Legal pages, preview notice, health and Web Vitals
+    name_vi: Trang pháp lý, thông báo bản xem trước, health và Web Vitals
+    summary_vi: "Thông báo quyền riêng tư, điều khoản sử dụng và kiểm tra tình trạng; trước khi chính thức chạy, chân trang các trang của Adventure Asia ghi rõ đây là bản xem trước, yêu cầu gửi ở đây không được xử lý như yêu cầu thật, và mọi trang đề nghị công cụ tìm kiếm không lập chỉ mục. Mỗi lượt xem trang gửi số đo tốc độ (Web Vitals) qua máy chủ của trang tới CIS (trang Platform › Web Vitals)."
+    summary: The privacy notice, the terms of use and the health check; until go-live the Adventure Asia site pages say in the footer that this is a preview site whose requests are not handled as real enquiries, and every page asks search engines not to index it. Each page view sends its speed numbers (Web Vitals) through the site's own server to CIS (page Platform › Web Vitals).
     roles: [public]
     status: live
-    surface: ["page:/privacy", "page:/terms", "route:bff/health"]
+    surface: ["page:/privacy", "page:/terms", "route:bff/health", "route:bff/web-vitals"]
     owner: business_owner
   - id: TP-F009
     app: tripplanner
