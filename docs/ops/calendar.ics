@@ -290,7 +290,7 @@ UID:oc-027@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
-SUMMARY:opens: OC-027 After the transfer: remove the reseller's admin role\
+SUMMARY:(done) OC-027 After the transfer: remove the reseller's admin role\
  , add alternate contacts\, AI opt-out policy
 DESCRIPTION:OC-027 (deadline) · owner: agent · source: AA-1004\, S271 tim
  eline and S295 (organization-wide access analyzer)\nFirst session on or af
@@ -410,19 +410,13 @@ UID:oc-050@ops-calendar.aa-ecosys
 DTSTAMP:20261202T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
-SUMMARY:OC-050 EU AI Act Art. 50(2): machine-readable AI marks on every pub
- lished surface
+SUMMARY:(done) OC-050 EU AI Act Art. 50(2): machine-readable AI marks on ev
+ ery published surface
 DESCRIPTION:OC-050 (deadline) · owner: tech lead · source: ADR 0019 d19\,
   AA-1040 (date from secondary sources\, not checked against the official t
  ext)\nMarks are live on every surface\; one live publish on a new WordPres
  s test site is left.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-050 EU AI Act Art. 50(2): machine-readable AI marks on every
-  published surface
-TRIGGER:-P7D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-051@ops-calendar.aa-ecosys
