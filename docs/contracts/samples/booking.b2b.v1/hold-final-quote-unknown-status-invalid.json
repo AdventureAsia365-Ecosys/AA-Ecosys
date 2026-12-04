@@ -2,10 +2,10 @@
   "contract": "booking.b2b.v1",
   "schema": "Hold",
   "expect": "invalid",
-  "why": "1.18 (AA-1359): the final quote status is one of applied, awaiting_acceptance, accepted, declined",
+  "why": "1.18 (AA-1359): the final quote status is applied (no acceptance step: awaiting_acceptance is not a status)",
   "payload": {
     "hold_id": "h_01HFZ4",
-    "quote_id": "q_01HFZ3",
+    "quote_id": "q_01HFZ9",
     "status": "active",
     "expires_at": "2026-12-06T03:00:00Z",
     "extended_count": 0,
@@ -14,15 +14,15 @@
         "line_ref": "opt-d2-a",
         "line_status": "on_request",
         "b2b_price": {
-          "amount": "500.00",
+          "amount": "550.00",
           "currency": "USD"
         }
       }
     ],
-    "price_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "currency": "USD",
     "final_quote": {
-      "status": "maybe",
+      "status": "awaiting_acceptance",
       "direction": "higher",
       "provisional_quote_id": "q_01HFZ3",
       "quote_id": "q_01HFZ9",
@@ -41,10 +41,13 @@
           "b2b_price": {
             "amount": "550.00",
             "currency": "USD"
+          },
+          "provisional_b2b_price": {
+            "amount": "500.00",
+            "currency": "USD"
           }
         }
-      ],
-      "decided_at": null
+      ]
     }
   }
 }

@@ -2,10 +2,10 @@
   "contract": "booking.b2b.v1",
   "schema": "Hold",
   "expect": "valid",
-  "why": "1.18 (AA-1359): a supplier confirmed at a higher net; the hold still holds the provisional quote and its final quote waits for the agency (both totals, the final hash and line prices)",
+  "why": "1.18 (AA-1359): a supplier confirmed at a higher net; the final quote applied at once (business owner decision D4b = C): the hold holds it (its hash and line prices), and final_quote reports both totals and each line's final and provisional price",
   "payload": {
     "hold_id": "h_01HFZ4",
-    "quote_id": "q_01HFZ3",
+    "quote_id": "q_01HFZ9",
     "status": "active",
     "expires_at": "2026-12-06T03:00:00Z",
     "extended_count": 0,
@@ -14,15 +14,15 @@
         "line_ref": "opt-d2-a",
         "line_status": "on_request",
         "b2b_price": {
-          "amount": "500.00",
+          "amount": "550.00",
           "currency": "USD"
         }
       }
     ],
-    "price_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "currency": "USD",
     "final_quote": {
-      "status": "awaiting_acceptance",
+      "status": "applied",
       "direction": "higher",
       "provisional_quote_id": "q_01HFZ3",
       "quote_id": "q_01HFZ9",
@@ -41,10 +41,13 @@
           "b2b_price": {
             "amount": "550.00",
             "currency": "USD"
+          },
+          "provisional_b2b_price": {
+            "amount": "500.00",
+            "currency": "USD"
           }
         }
-      ],
-      "decided_at": null
+      ]
     }
   }
 }

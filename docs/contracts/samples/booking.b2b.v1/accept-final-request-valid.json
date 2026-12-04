@@ -1,9 +1,0 @@
-{
-  "contract": "booking.b2b.v1",
-  "schema": "AcceptFinalRequest",
-  "expect": "valid",
-  "why": "1.18 (AA-1359): the agency accepts the final quote by its hash",
-  "payload": {
-    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-  }
-}

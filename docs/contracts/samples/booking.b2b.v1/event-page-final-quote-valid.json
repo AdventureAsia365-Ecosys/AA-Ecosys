@@ -2,7 +2,7 @@
   "contract": "booking.b2b.v1",
   "schema": "EventPage",
   "expect": "valid",
-  "why": "1.18 (AA-1359): hold.final_quote names the hold, the final quote and its status (waiting, then accepted); the prices are read from GET /holds",
+  "why": "1.18 (AA-1359): hold.final_quote names the hold, the final quote and its status (applied at once); the prices are read from GET /holds",
   "payload": {
     "items": [
       {
@@ -17,23 +17,9 @@
         "incident_code": null,
         "new_start_time": null,
         "quote_id": "q_01HFZ9",
-        "final_status": "awaiting_acceptance"
-      },
-      {
-        "event_id": "ev_1359b",
-        "cursor": "c_001360",
-        "type": "hold.final_quote",
-        "occurred_at": "2026-12-04T06:00:00Z",
-        "hold_id": "h_01HFZ4",
-        "booking_id": null,
-        "line_ref": null,
-        "departure_id": null,
-        "incident_code": null,
-        "new_start_time": null,
-        "quote_id": "q_01HFZ9",
-        "final_status": "accepted"
+        "final_status": "applied"
       }
     ],
-    "next_cursor": "c_001360"
+    "next_cursor": "c_001359"
   }
 }
