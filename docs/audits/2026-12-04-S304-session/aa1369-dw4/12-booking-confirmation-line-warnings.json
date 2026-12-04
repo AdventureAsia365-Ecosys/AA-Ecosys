@@ -1,0 +1,17 @@
+{
+ "trip_case_code": "TC-000048",
+ "status": "cancelled",
+ "cancelled_at": "2026-12-04T01:31:06.601706Z",
+ "start_date": "2027-01-20",
+ "end_date": "2027-01-24",
+ "agency_name": "E2E Pilot Rehearsal Travel",
+ "line_warnings": {
+  "tour": [
+   {
+    "code": "double_dinner",
+    "date": "2027-01-21",
+    "meal_plan": "HB"
+   }
+  ]
+ }
+}

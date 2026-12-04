@@ -1117,10 +1117,12 @@ class RealRegisterTest(unittest.TestCase):
         rc.assert_publishable(json.dumps(rc.due_json(report, policy)), "due json")
 
     def test_known_items_evaluate_as_expected(self):
-        """Register dates only: an unknown last rotation is red; the S295 calendar's overdue items closed in S297 are not."""
-        report = rc.evaluate(sr.load(), rc.Inventory(), rc.load_policy(), dt.date(2026, 11, 30))
+        """Register dates only: the S295 calendar's overdue items closed in S297 are not red, nor are the two local
+        tokens rotated in S304 (the last rows with an unknown rotation; the unknown-is-red rule has its own unit test)."""
+        report = rc.evaluate(sr.load(), rc.Inventory(), rc.load_policy(), dt.date(2026, 12, 4))
         red = {i.entry.key for i in report.items if i.level == rc.RED}
-        self.assertIn("local:agent-machine GitHub PAT of the MCP plugin", red)
+        self.assertNotIn("local:agent-machine GitHub PAT of the MCP plugin", red)
+        self.assertNotIn("local:agent-machine Notion MCP integration token", red)
         # Closed 28/11/2026 (S297): the three unused PATs deleted (the row keeps only the gho_ token, due 2027-01-18)
         # and the acc1 legacy static key deleted in IAM (row status deleted).
         self.assertNotIn("vendor:github GitHub personal access tokens (pqnghiep1354)", red)

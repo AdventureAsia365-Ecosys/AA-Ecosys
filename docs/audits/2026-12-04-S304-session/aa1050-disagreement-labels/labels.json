@@ -1,0 +1,1944 @@
+{
+ "run": "wf_b7a5b408-aa2",
+ "date": "2026-12-04",
+ "labelers_per_case": 3,
+ "cases": [
+  {
+   "n": 1,
+   "verdict_id": "060aa9a8-980b-41bd-a9e7-eac87efadda3",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "supported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict_id": "2a1744b6-db13-4c28-b250-d25b60f607f4",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "voice": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 2,
+     "majority": "voice",
+     "tally": {
+      "unsupported": 1,
+      "voice": 2
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "voice",
+     "tally": {
+      "voice": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 12,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict_id": "2b6cf5ec-fae0-470e-afca-1f56874a6fbc",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict_id": "42056a2d-dd29-40d0-8f17-0e3d81bc2e8f",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 4,
+     "majority": "voice",
+     "tally": {
+      "voice": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 7,
+     "majority": "split",
+     "tally": {
+      "unsupported": 1,
+      "voice": 1,
+      "supported": 1
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 12,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 13,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 14,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 15,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 16,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 17,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 18,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict_id": "42461545-9dfe-440a-8f29-69406472b9fa",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "voice": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict_id": "42e2df4c-bf4a-4059-8090-b1074cff2876",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 2,
+      "voice": 1
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "voice",
+     "tally": {
+      "voice": 2,
+      "supported": 1
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict_id": "4c4fc758-9ade-4de4-9631-5ee2516932f2",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "verdict_id": "5abc3522-6d2a-45a8-abea-ce248d244a7c",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "voice",
+     "tally": {
+      "supported": 1,
+      "voice": 2
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 12,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 13,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 14,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 15,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "verdict_id": "6dd9885d-5397-4c65-9343-543bfcd8d933",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "verdict_id": "7ade0c32-7f68-4830-a796-a020329ce027",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 2,
+      "voice": 1
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 12,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 13,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "verdict_id": "7cb0e797-aad1-400f-ba58-2291a642a33a",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 4,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "verdict_id": "83e9768e-38ef-466b-a9ef-771bd5332bf4",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 2,
+      "voice": 1
+     }
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "verdict_id": "8d1283ac-a704-43f7-9443-efc2dd4489a5",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "voice": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 12,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 13,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 14,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 15,
+     "majority": "voice",
+     "tally": {
+      "voice": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 16,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 17,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 18,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "verdict_id": "94c24b86-9489-456b-a613-0c68a93c80b5",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 2,
+      "voice": 1
+     }
+    },
+    {
+     "index": 6,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "supported",
+     "tally": {
+      "supported": 2,
+      "voice": 1
+     }
+    },
+    {
+     "index": 12,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 13,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 14,
+     "majority": "voice",
+     "tally": {
+      "voice": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 15,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 16,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 17,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "verdict_id": "9dc76a1a-3d31-4bc6-bc1a-25d482136cf4",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "verdict_id": "a94f8215-8894-48d2-b15b-eaa79318bf9b",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 12,
+     "majority": "supported",
+     "tally": {
+      "supported": 2,
+      "unsupported": 1
+     }
+    },
+    {
+     "index": 13,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 14,
+     "majority": "voice",
+     "tally": {
+      "voice": 3
+     }
+    },
+    {
+     "index": 15,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "verdict_id": "ac8194ae-52e8-4af5-b205-41594cfad7f9",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "unsupported": 1,
+      "supported": 2
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "verdict_id": "b2c592fe-8f78-4af4-aca6-0cb7c68288e0",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 2,
+      "supported": 1
+     }
+    },
+    {
+     "index": 1,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "verdict_id": "b57e2eed-4f74-460f-bacd-f087371f8186",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 6,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "verdict_id": "bc5bdb77-dfc0-4323-b001-fc6746788b6b",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "object_majority": "supported",
+   "instrument_right": false,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "verdict_id": "bd3d69d1-15c5-4b61-b855-88fac3b6ad7d",
+   "surface": "t9_blog",
+   "instrument_verdict": "unsupported",
+   "baseline": "warn",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 4,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 5,
+     "majority": "voice",
+     "tally": {
+      "voice": 2,
+      "unsupported": 1
+     }
+    },
+    {
+     "index": 6,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 7,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 8,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 9,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 10,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 11,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 12,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 13,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 14,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 15,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 16,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 17,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "verdict_id": "d507382d-e5ba-4bc3-99b0-7e9d7abcd144",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 2,
+      "unsupported": 1
+     }
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "verdict_id": "ddaf1149-2737-4c8b-868e-e9b8a3c50c4f",
+   "surface": "t2",
+   "instrument_verdict": "unsupported",
+   "baseline": "pass",
+   "object_votes": [
+    "unsupported",
+    "unsupported",
+    "unsupported"
+   ],
+   "object_majority": "unsupported",
+   "instrument_right": true,
+   "claims": [
+    {
+     "index": 0,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 1,
+     "majority": "unsupported",
+     "tally": {
+      "unsupported": 3
+     }
+    },
+    {
+     "index": 2,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    },
+    {
+     "index": 3,
+     "majority": "supported",
+     "tally": {
+      "supported": 3
+     }
+    }
+   ]
+  }
+ ]
+}

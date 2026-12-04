@@ -414,4 +414,4 @@ DECISIONS.extend([
 import overlay as _overlay  # noqa: E402
 
 _overlay.apply(globals())
-META["before"].append("Sheet \"Open asks\" lệch với câu trả lời 02/12 ở dòng 2, #5, #6, #11, #12, #14, #16: sửa trước khi gửi link sheet kèm trang này (13/15 câu đã trả lời; #5 bỏ vì chỉ FIT; #11 bản giá Bhutan v1 đã công bố; #12 phí gói = 0; #14 câu 1 \"chưa\"; #16 giao một nhân viên).")
+META["before"].append("Sheet \"Open asks\" đã sửa sáng 04/12 theo câu trả lời 02/12 (dòng 2, #5, #6, #11, #12, #14, #16; tab Summary đếm lại: còn 6 mục mở — #3, #10, #11, #14 tạm hoãn, #16 cần tên nhân viên, #18). Link sheet gửi được kèm trang này.")

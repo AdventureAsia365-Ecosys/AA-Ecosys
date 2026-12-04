@@ -120,6 +120,7 @@
    "page:/admin/platform/staff",
    "page:/admin/platform/staff/[id]",
    "page:/admin/platform/ui-kit",
+   "page:/admin/platform/web-vitals",
    "page:/admin/reference-prices",
    "page:/admin/reports",
    "page:/admin/review",
@@ -249,7 +250,8 @@
    "route:v1_progress",
    "route:v1_publish",
    "route:v1_tours",
-   "route:v1_trip_page"
+   "route:v1_trip_page",
+   "route:web_vitals"
   ],
   "crm": [
    "page:/",
@@ -435,6 +437,7 @@
    "route:bff/health",
    "route:bff/revalidate",
    "route:bff/trip",
+   "route:bff/web-vitals",
    "route:lambda/assembly",
    "route:lambda/browse",
    "route:lambda/jobs"
@@ -2136,6 +2139,10 @@
    "app": "cis",
    "area": "retention"
   },
+  "cis.retention.web_vital_days": {
+   "app": "cis",
+   "area": "retention"
+  },
   "cis.seo.aim_s1_meta_max": {
    "app": "cis",
    "area": "seo"
@@ -2559,6 +2566,78 @@
   "cis.tripplanner.custom_domain_validation_timeout_hours": {
    "app": "cis",
    "area": "tripplanner"
+  },
+  "cis.web_vitals.allowed_origin_hosts": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.cls_good": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.cls_poor": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.fcp_good_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.fcp_poor_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.ingest_global_per_minute": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.ingest_requests_per_minute": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.inp_good_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.inp_poor_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.lcp_good_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.lcp_poor_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.max_body_bytes": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.max_metrics_per_report": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.max_routes_shown": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.min_samples": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.sample_pct": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.ttfb_good_ms": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.ttfb_poor_ms": {
+   "app": "cis",
+   "area": "web_vitals"
   },
   "cis.writing_memory.judge_min_kappa": {
    "app": "cis",

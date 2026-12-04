@@ -1,0 +1,147 @@
+{
+ "AA-1373": {
+  "identity": "A10h E2E owner (e2e-owner@, Dev only)",
+  "reset_sign_in_probe": {
+   "route": "POST /admin/platform/staff/{e2e-cis-cs id}/reset-sign-in",
+   "status": 403,
+   "detail": "The E2E owner account may not reset anybody's sign-in",
+   "at": "2026-12-04T00:09Z",
+   "cognito_calls": 0,
+   "audit_rows": 0
+  }
+ },
+ "AA-1370": {
+  "identity": "A10h E2E owner (maker only, never the checker: ADR 0006a A10h D6)",
+  "two_person_approval": false,
+  "value_in_force_before": {
+   "value": "reference_only",
+   "version": 1
+  },
+  "proposal": {
+   "id": "f621f4e5-8fc1-4db6-9f5f-a7a2b7f7324d",
+   "key": "cis.billing.plan_fees_mode",
+   "value": "charge",
+   "version": 2,
+   "status": "proposed",
+   "proposed_at": "2026-12-04T00:11:27.454188+00:00",
+   "reason": "S304 AA-1370 live check: charge for a few minutes so the software invoice draft shows list prices, then back to reference_only. Proposed by the E2E owner (maker), a person approves.",
+   "self_approved": false
+  },
+  "draft_before": {
+   "invoice": "26a049fa-4c81-40c1-b43c-5eee998a6aba",
+   "tenant": "E2E Pilot Rehearsal Travel (41ea21ee-77ee-5474-bd6d-aa738d2da990)",
+   "period": "2026-12",
+   "total": "0.00",
+   "lines": [
+    "Growth (Content), December 2026: launch, free (list 349.00 USD)",
+    "CRM Core (CRM), December 2026, 3 seats: launch, free (list 57.00 USD)",
+    "TripPlanner Hosted (Trip planner), December 2026: launch, free (list 49.00 USD)"
+   ]
+  }
+ },
+ "AA-1372a": {
+  "invite": {
+   "identity": "A10b E2E CIS admin (e2e-cis-admin@)",
+   "route": "POST /admin/tenants/41ea21ee-77ee-5474-bd6d-aa738d2da990/members/invitations",
+   "status": 201,
+   "membership_id": "7fff1306-b169-4c25-b877-61a8b4d26873",
+   "role": "viewer",
+   "delivery": "sent (CRM 202)",
+   "audit": "tenant.member_invited 2026-12-04T00:12:37Z"
+  },
+  "accept": "tools/uat/accept-owner-invite.cjs --identity studio-viewer: owner_invite_accepted, studio_status activated, studio opens on E2E Pilot Rehearsal Travel",
+  "viewer_probe": {
+   "me": {
+    "status": 200,
+    "content_studio_role": "viewer",
+    "tenant_name": "E2E Pilot Rehearsal Travel"
+   },
+   "keys": [
+    "data",
+    "pagination"
+   ],
+   "versions": {
+    "status": 200,
+    "count": 5,
+    "states": {
+     "approved/live": 1,
+     "ai_generated/waiting_approval": 4
+    }
+   },
+   "target": {
+    "version_id": "27d163ed-2f16-40d3-bb5a-2514584d4d34",
+    "status": "ai_generated",
+    "site_state": "waiting_approval"
+   },
+   "approve": {
+    "status": 403,
+    "body": "{\"detail\":\"studio_role_forbidden\",\"message\":\"Your Content studio role (viewer) cannot make this change.\"}"
+   }
+  }
+ },
+ "AA-1372b": {
+  "identity": "A10h E2E owner (single-approval key, synthetic tenant only)",
+  "off": {
+   "id": "3b56cb93-1d72-405e-a542-c26bf84b9576",
+   "tenant_id": "41ea21ee-77ee-5474-bd6d-aa738d2da990",
+   "value": false,
+   "version": 1,
+   "status": "approved",
+   "effective_from": "2026-12-04T00:15:56.650895+00:00"
+  },
+  "on": {
+   "id": "f38d493b-7c11-465f-a115-856094578c4f",
+   "tenant_id": "41ea21ee-77ee-5474-bd6d-aa738d2da990",
+   "value": true,
+   "version": 2,
+   "status": "approved",
+   "effective_from": "2026-12-04T00:17:00.252293+00:00"
+  },
+  "studio_site_state_off": "5/5 live (4 ai_generated waiting -> live) at 00:16:07Z",
+  "studio_site_state_on": "1 live (approved) + 4 waiting_approval at 00:17:03Z",
+  "tripplanner_off": "2026-12-04T00:16:20Z 200 <title>Galle Cycling Tour: Cinnamon, Tea Gardens &amp; Villages · E2E Pilot Rehearsal Travel",
+  "audit_rows": [
+   {
+    "created_at": "2026-12-04T00:17:00.252293+00:00",
+    "action": "settings.value_approved",
+    "actor_name": "E2E owner (agent, Dev only)",
+    "resource_id": "cis.content.t2_requires_agency_approval@41ea21ee-77ee-5474-bd6d-aa738d2da990"
+   },
+   {
+    "created_at": "2026-12-04T00:17:00.252293+00:00",
+    "action": "settings.value_proposed",
+    "actor_name": "E2E owner (agent, Dev only)",
+    "resource_id": "cis.content.t2_requires_agency_approval@41ea21ee-77ee-5474-bd6d-aa738d2da990"
+   },
+   {
+    "created_at": "2026-12-04T00:15:56.650895+00:00",
+    "action": "settings.value_approved",
+    "actor_name": "E2E owner (agent, Dev only)",
+    "resource_id": "cis.content.t2_requires_agency_approval@41ea21ee-77ee-5474-bd6d-aa738d2da990"
+   },
+   {
+    "created_at": "2026-12-04T00:15:56.650895+00:00",
+    "action": "settings.value_proposed",
+    "actor_name": "E2E owner (agent, Dev only)",
+    "resource_id": "cis.content.t2_requires_agency_approval@41ea21ee-77ee-5474-bd6d-aa738d2da990"
+   },
+   {
+    "created_at": "2026-12-04T00:11:27.454188+00:00",
+    "action": "settings.value_proposed",
+    "actor_name": "E2E owner (agent, Dev only)",
+    "resource_id": "cis.billing.plan_fees_mode"
+   }
+  ],
+  "tripplanner_on": {
+   "first": "2026-12-04T00:17:12Z 200 <title>Galle Cycling Tour: Cinnamon, Tea Gardens &amp; Villages · E2E Pilot Rehearsal Travel",
+   "last": "2026-12-04T01:35:17Z 200 <title>Galle Cycling Tour: Cinnamon, Tea Gardens &amp; Villages · E2E Pilot Rehearsal Travel",
+   "polls": 75,
+   "other_waiting_tours_at_01:36:47Z": {
+    "china-adventure-…-35784e28": 404,
+    "wildlife-photography-…-4b9858c0": 404,
+    "tropical-jewels-…-000e3340": 404,
+    "galle-city-…-e5506b2d": 200
+   }
+  }
+ }
+}
