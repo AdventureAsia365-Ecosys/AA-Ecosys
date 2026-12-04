@@ -31,7 +31,9 @@ The change crosses two repos (Booking prices and holds, the CRM shows and decide
    **the same margin**: each line keeps its own price-to-net ratio (the rule's margin, the season uplift, the child
    share and the agency discount stay in it); the quote's FX lock stays. It has its own `price_hash`. The new net of a
    supplier request is the supplier's total for every item of the request; its change is shared over the request's
-   lines by their priced net.
+   lines by their priced net. Booking makes it after a supplier answer, when the agency places a hold on an answered
+   quote, after staff withdraw a request, and in any case just before an agency confirm (in its own transaction): the
+   suppliers can become "all confirmed" in more than one way, and a confirm never books at the provisional price then.
 3. **Lower applies at once; higher needs the agency again.** A final total at or below the provisional one applies at
    once: the hold holds the final quote. A rise above the pricing policy value `final_quote_accept_increase_pct`
    (Pricing > Policy, seeded 0 = any rise) waits: AA does not confirm until the agency accepts the final price. An
