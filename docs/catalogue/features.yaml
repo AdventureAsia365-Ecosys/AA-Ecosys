@@ -621,7 +621,7 @@ features:
     status: beta
     surface: ["page:/admin/platform/web-vitals", "route:web_vitals"]
     conditions:
-      settings: [cis.web_vitals.allowed_origin_hosts, cis.web_vitals.cls_good, cis.web_vitals.cls_poor, cis.web_vitals.fcp_good_ms, cis.web_vitals.fcp_poor_ms, cis.web_vitals.inp_good_ms, cis.web_vitals.inp_poor_ms, cis.web_vitals.ingest_requests_per_minute, cis.web_vitals.lcp_good_ms, cis.web_vitals.lcp_poor_ms, cis.web_vitals.max_body_bytes, cis.web_vitals.max_metrics_per_report, cis.web_vitals.min_samples, cis.web_vitals.sample_pct, cis.web_vitals.ttfb_good_ms, cis.web_vitals.ttfb_poor_ms, cis.retention.web_vital_days]
+      settings: [cis.web_vitals.allowed_origin_hosts, cis.web_vitals.cls_good, cis.web_vitals.cls_poor, cis.web_vitals.fcp_good_ms, cis.web_vitals.fcp_poor_ms, cis.web_vitals.inp_good_ms, cis.web_vitals.inp_poor_ms, cis.web_vitals.ingest_global_per_minute, cis.web_vitals.ingest_requests_per_minute, cis.web_vitals.lcp_good_ms, cis.web_vitals.lcp_poor_ms, cis.web_vitals.max_body_bytes, cis.web_vitals.max_metrics_per_report, cis.web_vitals.max_routes_shown, cis.web_vitals.min_samples, cis.web_vitals.sample_pct, cis.web_vitals.ttfb_good_ms, cis.web_vitals.ttfb_poor_ms, cis.retention.web_vital_days]
     depends_on: [INF-F006]
     owner: tech_lead
   # ── AA-CIS: Content studio API (the UI lives in AA-Partner) ───────────────────────────────────────────────────────

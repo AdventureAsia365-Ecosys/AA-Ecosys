@@ -2583,6 +2583,10 @@
    "app": "cis",
    "area": "web_vitals"
   },
+  "cis.web_vitals.ingest_global_per_minute": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
   "cis.web_vitals.ingest_requests_per_minute": {
    "app": "cis",
    "area": "web_vitals"
@@ -2608,6 +2612,10 @@
    "area": "web_vitals"
   },
   "cis.web_vitals.max_metrics_per_report": {
+   "app": "cis",
+   "area": "web_vitals"
+  },
+  "cis.web_vitals.max_routes_shown": {
    "app": "cis",
    "area": "web_vitals"
   },
