@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-03",
- "synced_at": "2026-12-03T11:38Z",
- "session": "S303",
- "next_session": "S304",
+ "updated": "2026-12-04",
+ "synced_at": "2026-12-04T11:08Z",
+ "session": "S304",
+ "next_session": "S305",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -675,6 +675,26 @@
  ],
  "checks": [
   {
+   "due": "≥ 08/12",
+   "issue": "AA-1004",
+   "text": "S304: 2 anomaly monitor custom (khởi động sau 01/12) đã đánh giá → OC-028 + Done"
+  },
+  {
+   "due": "≥ 05/12",
+   "issue": "AA-1185",
+   "text": "S304: báo cáo DMARC đầu tiên về hộp SES lumiguides.it.com → đọc, Done"
+  },
+  {
+   "due": "05/12",
+   "issue": "AA-1265",
+   "text": "S304: snapshot db-migrate-296 đã xoá sau lượt dọn đêm → Done"
+  },
+  {
+   "due": "S305",
+   "issue": "AA-1183",
+   "text": "S304 OC-084: 4 secret aa-cis/dev/e2e-tenant/* hết cửa sổ khôi phục 04/12 17:26 nhưng 17:35 AWS vẫn trả về (DeletedDate) → kiểm describe-secret báo ResourceNotFound, sổ đã deleted"
+  },
+  {
    "due": "04–08/12",
    "issue": "AA-1277",
    "text": "S301: hoá đơn reseller T11 thật về (OC-100) → ghi lên CIS › Monthly bills, chốt tháng 11, đóng AA-1277"
@@ -1012,6 +1032,11 @@
  ],
  "waiting": [
   {
+   "who": "Tech lead",
+   "issue": "AA-1111",
+   "text": "S304: Approve 2 đề xuất bật MFA admin — CIS Platform › Settings cis.platform.admin_mfa_required (v1) và Booking Pricing › Policy staff_admin_mfa_required (v2); sau đó agent merge Infra #935 + apply"
+  },
+  {
    "who": "Business owner",
    "issue": "AA-1189",
    "text": "S301: 6 việc trên Jira PR-32 (comment 10751): pháp nhân, điều khoản phí đoàn dưới tối thiểu, buổi 30′ cài MFA + tự duyệt 1 bản giá, đánh dấu ~15 tour ưu tiên + giá, đại lý thí điểm đầu tiên + thư mời, người gửi ảnh 7 nước; trang 15 câu 0 trả lời. Mọi mặc định tạm xem lại trước prod (OC-103, GL-23)"
@@ -1278,6 +1303,41 @@
   }
  ],
  "log": [
+  {
+   "session": "S304",
+   "date": "04/12/2026",
+   "closed": [
+    "AA-1050",
+    "AA-1360",
+    "AA-1369",
+    "AA-1370",
+    "AA-1372",
+    "AA-1373",
+    "AA-1374"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1375",
+    "AA-1376",
+    "AA-1377",
+    "AA-1378",
+    "AA-1379",
+    "AA-1380",
+    "AA-1381",
+    "AA-1382",
+    "AA-1383",
+    "AA-1384",
+    "AA-1385"
+   ],
+   "reopened": [],
+   "notes": [
+    "Họp chủ DN 04/12 14:00: 32 mục; D4b=C (giá cuối áp ngay, báo đại lý), D4c cọc theo DMC, FIT only, CRM tự xây, ảnh khớp SKU, hộp thư theo vai; Jev 11 USD",
+    "Done 7 (AA-1050 và AA-1373 Done-with-scope); AA-1183 token, OC-050 cửa sổ WP PASS 32/0; acc2 → OU NonProd (AA-1004)",
+    "AA-1359 / AA-1361 làm lại theo D4b / D4c, PR mở (Booking #403/#404/#405/#407, Partner #473/#474, root #1138/#1141), ship S305",
+    "MFA admin: mọi admin thật có TOTP; CIS + Booking switch chờ tech lead Approve; Infra #935 sẵn sàng",
+    "Trang đề xuất sau họp https://claude.ai/artifact/RXqzPuPGGL2VfYJKiPpqoS → 11 issue AA-1375…1385; Jira 3 nháp giữ sang S305"
+   ]
+  },
   {
    "session": "S303",
    "date": "03/12/2026",
@@ -3100,10 +3160,10 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S303",
+   "session": "S305",
    "size": "M",
-   "next": "Pilot · S296: bước tay P5 (PAT, token Vercel/Notion, admin:org, break-glass, key acc1 legacy) + kiểm IAM có MFA (SA-85) + CIS bỏ header trust (SA-04); MFA admin ngay khi chủ DN cài TOTP (sec-Q2/Q20) · S303: CIS bỏ header trust (SA-04) + kiểm IAM có MFA (SA-85) + cửa sổ MFA tech lead; MFA chủ DN qua trang Security (AA-1366) ở S304",
-   "needs": "Tech lead: một cửa sổ MFA ~30 phút; chủ DN: cài TOTP"
+   "next": "Pilot · S296: bước tay P5 (PAT, token Vercel/Notion, admin:org, break-glass, key acc1 legacy) + kiểm IAM có MFA (SA-85) + CIS bỏ header trust (SA-04); MFA admin ngay khi chủ DN cài TOTP (sec-Q2/Q20) · S303: CIS bỏ header trust (SA-04) + kiểm IAM có MFA (SA-85) + cửa sổ MFA tech lead; MFA chủ DN qua trang Security (AA-1366) ở S304 · S304: mọi admin thật có TOTP (chủ DN 14:55 04/12); switch CRM đã bật; E2E owner đề xuất CIS + Booking → tech lead Approve; rồi kiểm log, merge Infra #935 (geo rule staff host, đã merge main) + Terraform Apply → Done",
+   "needs": "Tech lead: Approve 2 switch (CIS settings, Booking Pricing › Policy)"
   },
   {
    "id": "AA-1182",
@@ -3148,7 +3208,7 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S303",
+   "session": "S304",
    "size": "M",
    "next": "Ops · S297: rotation_check hằng tuần live (168 dòng), key CI bot gom về env ci-bot 6 repo, sổ v2 cập nhật (root #1062); còn: rotation_check/register_check nhận tiền tố rds!db-, tech lead xoá key App cũ · S300: rotation_check / register_check nhận tiền tố rds!db-; còn tay tech lead: xoá private key cũ App aa-ecosys-ci-bot + 2 token local · S303: tech lead xoá private key cũ App aa-ecosys-ci-bot + 2 token local → Done",
    "needs": ""
@@ -3196,9 +3256,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S304",
+   "session": "S305",
    "size": "M",
-   "next": "Pilot · S297: vá NAT chạy được (swap 1 GB, 79 gói, 0 lỗi); còn: TXT DMARC report trên Cloudflare (tech lead), image scan sau 02/12, 4 câu NAT allow-list · S304: image scan sau 02/12 + TXT DMARC (tech lead) + 4 câu NAT allow-list",
+   "next": "Pilot · S297: vá NAT chạy được (swap 1 GB, 79 gói, 0 lỗi); còn: TXT DMARC report trên Cloudflare (tech lead), image scan sau 02/12, 4 câu NAT allow-list · S304: image scan sau 02/12 + TXT DMARC (tech lead) + 4 câu NAT allow-list · S304: DMARC live (Infra #1131, root #1136, dig ok, rua về SES lumiguides.it.com); S305: đọc báo cáo DMARC đầu tiên (≥ 05/12) → Done",
    "needs": "",
    "due": "2026-12-02"
   },
@@ -3221,9 +3281,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "M5",
-   "session": "S303",
+   "session": "S306",
    "size": "L",
-   "next": "S302: OC-101 acc2 tự xem chi phí sau khi vào org acc4; việc từ 03/12 phiên sau · S303: kiểm lại OC-101 (acc2 xem chi phí), gỡ role reseller (OC-027) và việc sau chuyển org ≥03/12",
+   "next": "S302: OC-101 acc2 tự xem chi phí sau khi vào org acc4; việc từ 03/12 phiên sau · S303: kiểm lại OC-101 (acc2 xem chi phí), gỡ role reseller (OC-027) và việc sau chuyển org ≥03/12 · S304: acc2 chuyển Transitional → NonProd (sau họp), profile aa365-sso, Prowler 3 region; S306: kiểm 2 anomaly monitor custom (≥ 08/12) → Done",
    "needs": "",
    "due": "2026-12-02"
   },
@@ -3274,18 +3334,6 @@
    "size": "M",
    "next": "AI · S298: scrub PII chat TripPlanner (TP #310), kind giữ cassette 30 ngày (CIS 500), ca red-team tiếng Việt (Partner #416), runner root #1073, sửa judge (TP #311, Partner #417); red-team TripPlanner 13/1 (lượt fail = judge báo nhầm) + CRM 12/12, tổng 0,0573/1 USD; retention DRY RUN 0 dòng; còn: dòng Compliance retention_live_enabled xanh khi cassette đủ 30 ngày · ≥29/12: dòng retention_live_enabled xanh khi cassette đủ 30 ngày (kind từ S298)",
    "needs": "Trigger: dòng cassette đủ 30 ngày (trần red-team 1 USD đã duyệt S298)"
-  },
-  {
-   "id": "AA-1050",
-   "title": "[Quality W4] Promote the calibrated claim instrument: shadow first, then holds only for measured classes",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "M2a",
-   "session": "S304",
-   "size": "",
-   "next": "S302: ship CIS #1709 + #1710 (gỡ t10_claims), AA-1169 đã Done · S304: chốt phần còn lại sau S302 (migration 517 + deploy nếu chưa xong) + nhãn ~30 ca bất đồng",
-   "needs": "Tech lead hoặc panel: nhãn ~30 ca bất đồng"
   },
   {
    "id": "AA-782",
@@ -3344,7 +3392,7 @@
    "milestone": "M2a",
    "session": "S305",
    "size": "L",
-   "next": "M2a · S299: phần 0 USD (nhãn brand, kappa ≥ 0,6 trên ≥ 40 cặp mỗi writer); TL-11 gỡ khi AA-1169 qua lượt đọc tay (D5)",
+   "next": "M2a · S299: phần 0 USD (nhãn brand, kappa ≥ 0,6 trên ≥ 40 cặp mỗi writer); TL-11 gỡ khi AA-1169 qua lượt đọc tay (D5) · S304: trả về (TL-11 + đo rubric cần gọi trả phí)",
    "needs": ""
   },
   {
@@ -3458,13 +3506,13 @@
   {
    "id": "AA-1201",
    "title": "[UI kit] Productive type and spacing scale as tokens, a lint that only shrinks, accessibility and Web Vitals checks in CI",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
    "session": "S305",
    "size": "L",
-   "next": "S302: lát 1 — token thang chữ/khoảng cách + lint chỉ giảm trong kit CIS · S305: lát tiếp sau lát 1 S302 (a11y + Web Vitals trong CI)",
+   "next": "S302: lát 1 — token thang chữ/khoảng cách + lint chỉ giảm trong kit CIS · S305: lát tiếp sau lát 1 S302 (a11y + Web Vitals trong CI) · S304: axe ratchet CIS #1815 merged, TP #337; S305: Kit Sync PR (Booking #406, Partner #475, TP #338) + 3 PR axe app; chuỗi Web Vitals CIS #1816 (mig 522) → copy Infra → apply → #1817 → Kit Sync → 3 PR app",
    "needs": ""
   },
   {
@@ -3986,13 +4034,13 @@
   {
    "id": "AA-1265",
    "title": "[Data] Reconcile backup retention with the 30-day erasure promise",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "data",
    "milestone": "M5",
    "session": "S305",
    "size": "M",
-   "next": "Data · Now (audit S300, epic AA-1208)",
+   "next": "Data · Now (audit S300, epic AA-1208) · S304: Infra #1128 + root #1133, Terraform Apply success; S305: kiểm snapshot 296 đã xoá (lượt dọn đêm 04→05/12) → Done",
    "needs": "Quyết định: tech lead (snapshot 296 and retention rule)"
   },
   {
@@ -5040,51 +5088,27 @@
    "needs": ""
   },
   {
-   "id": "AA-1358",
-   "title": "[Booking + CRM] Gate AA confirmation on all supplier lines (step 3 to 4)",
-   "status": "In Review",
-   "priority": "Urgent",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S304",
-   "size": "M",
-   "next": "Pilot · S304 (sau AA-1357): chỉ cho AA xác nhận khi mọi dòng đã được NCC xác nhận; không gửi đề xuất chốt khi còn dòng chưa xác nhận",
-   "needs": "Sau AA-1357"
-  },
-  {
    "id": "AA-1359",
    "title": "[Booking + CRM] Final quote from confirmed supplier nets (PR-33 R3)",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Urgent",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S304",
+   "session": "S305",
    "size": "L",
-   "next": "Pilot · S304 (sau AA-1357): báo giá tạm → báo giá cuối từ giá NCC đã xác nhận, giá tăng thì đại lý chấp nhận lại; bỏ chữ \"binding/final\" ở CRM",
-   "needs": "Sau AA-1357"
-  },
-  {
-   "id": "AA-1360",
-   "title": "[Booking] DMC package rate per tour (pipeline step 0)",
-   "status": "In Review",
-   "priority": "Urgent",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S303",
-   "size": "L",
-   "next": "Pilot · S303 (song song AA-1357): giá trọn gói DMC cho từng tour, gỡ ~840 tour kẹt \"thiếu khách sạn/dịch vụ\"; luật không tính chồng với giá theo thành phần",
+   "next": "Pilot · S304 (sau AA-1357): báo giá tạm → báo giá cuối từ giá NCC đã xác nhận, giá tăng thì đại lý chấp nhận lại; bỏ chữ \"binding/final\" ở CRM · S304: làm lại theo D4b=C (giá cuối áp ngay, báo đại lý tăng/giảm, bỏ Accept/Decline); PR Booking #403/#404, Partner #473/#474, root #1138 đã push; S305: thêm 'tăng > 8 % (chỉnh được) thì đại lý huỷ miễn phí' rồi ship root → bk-083 + crm-094 → Migration Apply → code",
    "needs": ""
   },
   {
    "id": "AA-1361",
    "title": "[Booking] Per-booking agency deposit and balance invoices (steps 4, 5, 7)",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S304",
+   "session": "S305",
    "size": "M",
-   "next": "Pricing · S304 (sau AA-1358): hoá đơn cọc và phần còn lại theo từng booking, cọc phát ngay khi AA xác nhận",
+   "next": "Pricing · S304 (sau AA-1358): hoá đơn cọc và phần còn lại theo từng booking, cọc phát ngay khi AA xác nhận · S304: làm lại theo D4c (điều khoản cọc từ hợp đồng DMC, chặt nhất, mặc định AA 3 ngày làm việc; bk-084 terms_basis); PR Booking #407 (bk-084) / #405, root #1141; S305 ship sau bk-083 (batch 083–084)",
    "needs": "Sau AA-1358"
   },
   {
@@ -5137,14 +5161,14 @@
   },
   {
    "id": "AA-1367",
-   "title": "[CIS] Standard tour photo import format: country cover, tour cover and tour body photos",
+   "title": "[CIS] Tour photos: match by tour SKU from the Drive sync, and a photo import sheet (country cover, tour cover, body)",
    "status": "Backlog",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
    "session": "S309",
    "size": "M",
-   "next": "Content · S309: định dạng import ảnh chuẩn (bìa nước, bìa tour, ảnh thân) + template + trang hướng dẫn + dry run 0 ghi + import idempotent",
+   "next": "Content · S309: định dạng import ảnh chuẩn (bìa nước, bìa tour, ảnh thân) + template + trang hướng dẫn + dry run 0 ghi + import idempotent · S304 họp D6/D7: ảnh đồng bộ từ Drive như hiện tại nhưng khớp theo tour SKU; template nhập ảnh đã gửi chủ DN",
    "needs": ""
   },
   {
@@ -5160,30 +5184,6 @@
    "needs": "Chủ DN: tên nhân viên duyệt (tạm giao tech lead)"
   },
   {
-   "id": "AA-1369",
-   "title": "[Booking + CRM] Show what an AA tour price includes and check CIS inclusions against priced hotels and meals",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S304",
-   "size": "M",
-   "next": "Pricing · S304 (sau AA-1360): tariff + CSV + trang CRM AA prices có khối \"giá gồm gì\"; workbench cờ inclusions chưa có giá; cảnh báo double dinner",
-   "needs": "Sau AA-1360 (phần giá trọn gói)"
-  },
-  {
-   "id": "AA-1370",
-   "title": "[Billing] Launch pricing: plan fees at zero (reference only) for every agency, keep the list and AI caps",
-   "status": "In Review",
-   "priority": "High",
-   "project": "core",
-   "milestone": "M-PILOT",
-   "session": "S303",
-   "size": "L",
-   "next": "Pilot · S303: cis.billing.plan_fees_mode = reference_only qua maker-checker; nháp SaaS 0,00 USD, hết trial thành active, studio + site ghi \"Free at launch\"; giữ trần AI",
-   "needs": ""
-  },
-  {
    "id": "AA-1371",
    "title": "[CRM] Per-user pricing: allow 1 or 2 seats (drop the 3-seat minimum)",
    "status": "Backlog",
@@ -5196,40 +5196,136 @@
    "needs": ""
   },
   {
-   "id": "AA-1372",
-   "title": "[CIS + Studio] Agency approval before AI tour text goes live on its TripPlanner site",
-   "status": "In Review",
+   "id": "AA-1375",
+   "title": "[CIS] Review Queue: per-day findings on the current text, with exact spans, no AI call",
+   "status": "Backlog",
    "priority": "High",
-   "project": "portal",
+   "project": "core",
    "milestone": "M-PILOT",
-   "session": "S303",
-   "size": "L",
-   "next": "Pilot · S303: đại lý duyệt text AI trước khi lên site TripPlanner — migration thu hẹp policy, công tắc theo đại lý (mặc định bật), Approve/Reject trong studio",
+   "session": "S306",
+   "size": "",
+   "next": "Họp 04/12 (chủ DN): Review Queue tách lỗi theo ngày, chỉ đúng đoạn, không gọi AI",
    "needs": ""
   },
   {
-   "id": "AA-1373",
-   "title": "[Identity] Reset a staff member's sign-in from Platform > Staff (second administrator, audited)",
-   "status": "In Review",
+   "id": "AA-1376",
+   "title": "[CIS] Review Queue: show only the days to fix, highlight the spans, edit each day in place",
+   "status": "Backlog",
    "priority": "High",
-   "project": "data",
-   "milestone": "later",
-   "session": "unscheduled",
+   "project": "portal",
+   "milestone": "M-PILOT",
+   "session": "S306",
    "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
+   "next": "Họp 04/12: chỉ hiện ngày cần sửa, tô sáng đoạn lỗi, sửa tại chỗ từng ngày",
+   "needs": ""
   },
   {
-   "id": "AA-1374",
-   "title": "[Infra] Make room in the CIS task role's IAM policies (inline policies at the 10,240-character limit)",
+   "id": "AA-1377",
+   "title": "[CIS] Review Queue: one \"Publish to Master\" for a human-edited tour, structural checks only, no AI re-validation",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "M-PILOT",
+   "session": "S306",
+   "size": "",
+   "next": "Họp 04/12: bản người sửa → Publish to Master, chỉ kiểm cấu trúc, không validate AI lại, chạy atom tiếp",
+   "needs": ""
+  },
+  {
+   "id": "AA-1378",
+   "title": "[Booking] Data check before the easier DMC price entry: tour SKU duplicates and package-only contracts",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PRICE",
+   "session": "S306",
+   "size": "",
+   "next": "Đề xuất nhập liệu dễ hơn (duyệt 04/12): kiểm dữ liệu trước (SKU trùng, hợp đồng chỉ có gói)",
+   "needs": ""
+  },
+  {
+   "id": "AA-1379",
+   "title": "[Booking] \"Package grid\" sheet per DMC: one tour per row, prefilled with that DMC's tours",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PRICE",
+   "session": "S307",
+   "size": "",
+   "next": "Sheet \"Package grid\" mỗi DMC, mỗi dòng một tour, điền sẵn tour của DMC",
+   "needs": ""
+  },
+  {
+   "id": "AA-1380",
+   "title": "[Booking] One-step approval: publishing a DMC contract activates its new package rates",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PRICE",
+   "session": "S307",
+   "size": "",
+   "next": "Một bước duyệt: publish hợp đồng DMC là kích hoạt giá gói mới",
+   "needs": ""
+  },
+  {
+   "id": "AA-1381",
+   "title": "[Booking] One-tour \"DMC package price\" form and a \"Quick add DMC\" with 5 fields",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "tpbk",
+   "milestone": "M-PRICE",
+   "session": "S307",
+   "size": "",
+   "next": "Form giá gói một tour + \"Quick add DMC\" 5 trường",
+   "needs": ""
+  },
+  {
+   "id": "AA-1382",
+   "title": "[Booking] Existing templates: dropdowns on every code column, a Read me, marked Advanced",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "tpbk",
+   "milestone": "M-PRICE",
+   "session": "S307",
+   "size": "",
+   "next": "Template hiện có: dropdown mọi cột mã, Read me, đánh dấu Advanced",
+   "needs": ""
+  },
+  {
+   "id": "AA-1383",
+   "title": "[Booking] Supplier requests: no traveller identity to DMCs; tours priced by hand also ask their operating DMC",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PILOT",
+   "session": "S306",
+   "size": "",
+   "next": "Họp D4a A+C: không gửi danh tính khách cho DMC; tour giá tay cũng hỏi DMC vận hành",
+   "needs": ""
+  },
+  {
+   "id": "AA-1384",
+   "title": "[All] Role mailboxes for system mail: admin@ technical, sales@ for agencies, info@ for DMCs",
    "status": "Backlog",
    "priority": "Medium",
    "project": "data",
-   "milestone": "later",
-   "session": "unscheduled",
+   "milestone": "M-PILOT",
+   "session": "S307",
    "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
+   "next": "Họp D16: admin@ kỹ thuật, sales@ đại lý, info@ DMC cho mail hệ thống",
+   "needs": ""
+  },
+  {
+   "id": "AA-1385",
+   "title": "[Website] Accessibility check (axe) in CI for the commercial site, the sixth app",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "crm",
+   "milestone": "later",
+   "session": "S307",
+   "size": "",
+   "next": "Trang thương mại (app thứ 6) có axe trong CI như 5 app kia",
+   "needs": ""
   }
  ]
 }

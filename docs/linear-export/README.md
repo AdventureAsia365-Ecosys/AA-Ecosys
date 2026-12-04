@@ -4,6 +4,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 
 | Issue | Title | State | Closed | Project |
 |---|---|---|---|---|
+| [AA-1005](cis-core-pipeline-llm-platform/AA-1005.md) | [Identity] Traveller Google/Facebook sign-in, Booking customer app sign-in and live abuse-limit audit | Duplicate | 2026-11-03 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1016](cis-core-pipeline-llm-platform/AA-1016.md) | [Content studio] Per-tenant AI budget: alert at 100 %, staff approval from 150 %, T9 counted in plan quota | Done | 2026-10-31 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1017](cis-core-pipeline-llm-platform/AA-1017.md) | [AI gateway] Registry v2: provider kinds, model families, stage × model params, routing UI | Done | 2026-10-31 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1018](cis-core-pipeline-llm-platform/AA-1018.md) | [AI gateway] Reliability: warm Anthropic + OpenAI paths, probes, circuit, re-queue, monthly drill | Done | 2026-10-31 | CIS Core — Pipeline, LLM & Platform |
@@ -21,6 +22,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1047](cis-core-pipeline-llm-platform/AA-1047.md) | [Quality W1] One policy registry, one FactSheet, one exit contract (report mode) for S1, T2, T9 and the eval | Done | 2026-11-08 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1048](cis-core-pipeline-llm-platform/AA-1048.md) | [Quality W2] Claim-level ground truth and calibration of the pinned claim instrument | Done | 2026-11-16 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1049](cis-core-pipeline-llm-platform/AA-1049.md) | [Quality W3] Rewire the T9, S1 and T2 control planes in place (code-composed fields, local source-aware repair, one exit) | Done | 2026-11-11 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1050](cis-core-pipeline-llm-platform/AA-1050.md) | [Quality W4] Promote the calibrated claim instrument: shadow first, then holds only for measured classes | Done | 2026-12-04 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1051](cis-core-pipeline-llm-platform/AA-1051.md) | [Quality W5] Paid writer proofs on small fixed samples (eval null run, T9, S1, T2) under the D12 caps | Done | 2026-11-20 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1052](cis-core-pipeline-llm-platform/AA-1052.md) | [Quality W6] Lineage, dormant-code cleanup and permanent change control for every writing workflow | Done | 2026-11-09 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1053](cis-core-pipeline-llm-platform/AA-1053.md) | [AI gateway] One owner for the token-budget retry and one effort rule per provider (W1 contradictions #13, #14) | Done | 2026-11-08 | CIS Core — Pipeline, LLM & Platform |
@@ -66,6 +68,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1191](cis-core-pipeline-llm-platform/AA-1191.md) | [Billing] USD only — one "Enabled currencies" setting, hide VND across CIS, Booking and Partner | Done | 2026-11-28 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1194](cis-core-pipeline-llm-platform/AA-1194.md) | [AI] LLM failover drill and Bedrock quota register — acc1 → acc3 → vendor API, playbook update | Done | 2026-11-29 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1263](cis-core-pipeline-llm-platform/AA-1263.md) | [TripPlanner + CIS] Fill Vietnam place coverage so planner searches find places | Canceled | 2026-12-02 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1370](cis-core-pipeline-llm-platform/AA-1370.md) | [Billing] Launch pricing: plan fees at zero (reference only) for every agency, keep the list and AI caps | Done | 2026-12-04 | CIS Core — Pipeline, LLM & Platform |
 | [AA-594](cis-core-pipeline-llm-platform/AA-594.md) | [EPIC] CIS Data Reset & Pipeline Rerun — giữ raw_tours, reset dẫn xuất, chạy lại S1/atom/social, verify UI | Done | 2026-10-12 | CIS Core — Pipeline, LLM & Platform |
 | [AA-628](cis-core-pipeline-llm-platform/AA-628.md) | [Future] Engagement feedback loop for T-series (rebuild on content_piece/publish_log) | Canceled | 2026-11-03 | CIS Core — Pipeline, LLM & Platform |
 | [AA-634](cis-core-pipeline-llm-platform/AA-634.md) | [RESEARCH] TypeSafe AI "Jev" (System One Model) — khảo sát toàn diện A/T-series + TripPlanner + AAA cho quyết định có cấu trúc | Done | 2026-10-15 | CIS Core — Pipeline, LLM & Platform |
@@ -206,6 +209,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1233](cis-portal-admin-tenant-ui/AA-1233.md) | [CI] Warn when a kit consumer falls behind the canonical kit | Done | 2026-12-02 | CIS Portal — Admin & Tenant UI |
 | [AA-1288](cis-portal-admin-tenant-ui/AA-1288.md) | [CIS] Codemod CIS admin to the type and space scales | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
 | [AA-1366](cis-portal-admin-tenant-ui/AA-1366.md) | [Identity] Self-service Security page in the staff apps: change password and enrol an authenticator by QR code | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
+| [AA-1372](cis-portal-admin-tenant-ui/AA-1372.md) | [CIS + Studio] Agency approval before AI tour text goes live on its TripPlanner site | Done | 2026-12-04 | CIS Portal — Admin & Tenant UI |
 | [AA-160](cis-portal-admin-tenant-ui/AA-160.md) | Notification Layer Phase 2 — EventBridge + SQS + Dispatch Lambda | Canceled | 2026-10-12 | CIS Portal — Admin & Tenant UI |
 | [AA-655](cis-portal-admin-tenant-ui/AA-655.md) | [DESIGN] One design system for the ecosystem — shared tokens + component kit (CIS Admin/Portal, TripPlanner, AA-Booking) | Duplicate | 2026-10-27 | CIS Portal — Admin & Tenant UI |
 | [AA-662](cis-portal-admin-tenant-ui/AA-662.md) | [UI kit] Shared admin/portal components — DataTable (filter, sort, columns, pagination, saved views, CSV), Drawer, Modal, PageHeader, empty/loading/error states | Done | 2026-10-05 | CIS Portal — Admin & Tenant UI |
@@ -303,6 +307,8 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1198](data-platform-schema-ops-scale/AA-1198.md) | [Ops] Ecosystem status leftovers: SEV1/2 push, Actions cache source, live incident declare, admin-only page smoke | Done | 2026-12-01 | Data Platform — Schema, Ops & Scale |
 | [AA-1274](data-platform-schema-ops-scale/AA-1274.md) | [Security] Reset the agent permission allowlist and test it in CI | Done | 2026-12-02 | Data Platform — Schema, Ops & Scale |
 | [AA-1291](data-platform-schema-ops-scale/AA-1291.md) | [Infra] Decide and carry out the acc1 exit — company-org OU with a Bedrock-only SCP, or a new AI account | Done | 2026-12-02 | Data Platform — Schema, Ops & Scale |
+| [AA-1373](data-platform-schema-ops-scale/AA-1373.md) | [Identity] Reset a staff member's sign-in from Platform > Staff (second administrator, audited) | Done | 2026-12-04 | Data Platform — Schema, Ops & Scale |
+| [AA-1374](data-platform-schema-ops-scale/AA-1374.md) | [Infra] Make room in the CIS task role's IAM policies (inline policies at the 10,240-character limit) | Done | 2026-12-04 | Data Platform — Schema, Ops & Scale |
 | [AA-751](data-platform-schema-ops-scale/AA-751.md) | [Jobs] X6 per-owner job tables (ADR 0003a): DDL template + comparison test, booking.job parity, Booking deploy guard, DB Migrate idle check, backlog-age alarms, acp_runs readers | Done | 2026-10-17 | Data Platform — Schema, Ops & Scale |
 | [AA-824](data-platform-schema-ops-scale/AA-824.md) | [Data/Ops] RDS guardrails + connection budget — storage autoscaling, parameter group, pg_stat_statements, log export, alarms, CONNECTION LIMIT per role, Lambda reserved concurrency | Done | 2026-10-15 | Data Platform — Schema, Ops & Scale |
 | [AA-825](data-platform-schema-ops-scale/AA-825.md) | [Data] Retention + rollups for log tables — llm_call_log 180 d + daily rollup, tenant_api_usage 90 d + monthly, job TTL, sargable usage view, S3 Parquet archive | Done | 2026-10-25 | Data Platform — Schema, Ops & Scale |
@@ -814,6 +820,9 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1260](tripplanner-aa-booking/AA-1260.md) | [Booking] Fold Readiness into the pricing home (3/3) | Done | 2026-12-02 | TripPlanner & AA-Booking |
 | [AA-1356](tripplanner-aa-booking/AA-1356.md) | [Booking + CRM] Retire group rules from FIT pricing (PR-33 R1) | Done | 2026-12-02 | TripPlanner & AA-Booking |
 | [AA-1357](tripplanner-aa-booking/AA-1357.md) | [Booking + CRM] Request suppliers before the agency quotes (pipeline steps 1–3) | Done | 2026-12-03 | TripPlanner & AA-Booking |
+| [AA-1358](tripplanner-aa-booking/AA-1358.md) | [Booking + CRM] Gate AA confirmation on all supplier lines (step 3 to 4) | Done | 2026-12-03 | TripPlanner & AA-Booking |
+| [AA-1360](tripplanner-aa-booking/AA-1360.md) | [Booking] DMC package rate per tour (pipeline step 0) | Done | 2026-12-04 | TripPlanner & AA-Booking |
+| [AA-1369](tripplanner-aa-booking/AA-1369.md) | [Booking + CRM] Show what an AA tour price includes and check CIS inclusions against priced hotels and meals | Done | 2026-12-04 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |

@@ -133,6 +133,13 @@
    "title": "Họp với Ms.Thư ngày 4/12/2026",
    "purpose": "Trang quyết định cho buổi họp 04/12/2026: 24 quyết định (10 chốt hôm nay), 25 xác nhận nhanh, báo cáo PR-33; lựa chọn / ghi chú / Chốt / Hoãn lưu trong database của artifact (S303)",
    "source": "docs/audits/2026-12-03-S303-session/owner-meeting-2026-12-04/page/"
+  },
+  {
+   "id": "RXqzPuPGGL2VfYJKiPpqoS",
+   "url": "https://claude.ai/artifact/RXqzPuPGGL2VfYJKiPpqoS",
+   "title": "Đề xuất sau họp 04/12",
+   "purpose": "Trang duyệt đề xuất sau buổi họp 04/12/2026: Review Queue theo ngày, nhập liệu DMC dễ hơn, D4a/D4b/D4c, hộp thư theo vai; tech lead duyệt, 11 issue tạo từ đây (S304)",
+   "source": "docs/audits/2026-12-04-S304-session/advisory/"
   }
  ],
  "superseded": [
