@@ -54,6 +54,11 @@ Không cờ wave nào để BẬT.
 | AA-CIS-Infra | 4e18a25c | #935 (WAF geo rule, chờ bật MFA admin) |
 | AA-Website | b9ed633a | không |
 
+## Lệch phát hiện lúc chốt
+
+CI Terraform Plan của `accounts/aa365` đỏ từ khi acc2 vào OU NonProd: SCP 3 chặn `events:DescribeRule` của rule
+us-east-2 `aa-sec-dev-root-forward`. Sửa ở Infra #1135 (ngoại lệ hẹp EventBridge us-east-2), apply root management.
+
 ## Secret (OC-084)
 
 4 secret `aa-cis/dev/e2e-tenant/*` hết cửa sổ khôi phục lúc 17:26 ICT; lúc 17:35 AWS vẫn trả về chúng với

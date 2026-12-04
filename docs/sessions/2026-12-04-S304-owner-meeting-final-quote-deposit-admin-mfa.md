@@ -49,6 +49,10 @@ Sửa phụ: CIS #1812 dompurify 3.5.0 (GHSA-hrxw-jjj6-2g2j chặn mọi PR CIS)
   bật từ trước (log: chủ DN refused ×3 rồi satisfied); E2E owner đã đề xuất bật CIS (`cis.platform.admin_mfa_required`
   v1) và Booking (`staff_admin_mfa_required` v2) → **chờ tech lead Approve**, rồi kiểm log, merge Infra #935 (staff
   host ra khỏi geo rule; đã merge main, 27 test xanh) + Terraform Apply.
+- **Phát hiện cuối phiên (AA-1004):** SCP 3 (vùng) gắn khi chuyển acc2 sang NonProd chặn rule EventBridge us-east-2
+  (chuyển tiếp đăng nhập root) → mọi CI Terraform Plan của aa365 đỏ từ chiều 04/12. Sửa: Infra #1135 (chỉ các action
+  rule/target EventBridge ở us-east-2, mọi service khác vẫn chặn; test guard mới; review độc lập: ship). Apply qua
+  `terraform-apply.yml root=management` (tech lead duyệt môi trường `org`), rồi chạy lại plan Infra #935.
 - **AA-1201**: Kit Sync bot PR (Booking #406, Partner #475, TP #338) + 3 PR axe app; chuỗi Web Vitals CIS #1816
   (mig 522) → copy Infra → apply → #1817 → Kit Sync → 3 PR app.
 - **Kiểm theo mốc**: OC-084 (4 secret e2e-tenant còn trong AWS lúc 17:35 dù hết hạn 17:26), AA-1265 snapshot 296 (05/12),

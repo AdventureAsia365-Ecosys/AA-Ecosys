@@ -496,6 +496,7 @@ rồi kiểm lại bằng một exec ngắn riêng; exec chỉ đọc thì chạ
 - **Lịch vận hành: `done` là ngày ISO và `evidence` là đường dẫn file**, sau đó chạy `ops_calendar.py render --write` + `ics --write` (S304, root #1140). Guard: tool tools/ops/ops_calendar.py
 - **Push nhánh lane đã rebase cần `--force-with-lease`, auto mode chặn** — lane rebase lên main mới thì điều phối không push được; dặn lane merge origin/main (fast-forward) thay vì rebase khi PR đã mở (S304, AA-1359). Guard: none: judgement cách brief lane, máy không chặn được
 - **`ship_open_prs.py` từ chối PR body nêu mã AA-n ngoài dòng `Refs`** — viết mã issue khác bằng lời trong body (S304, AA-1357/1374). Guard: tool tools/github/ship_open_prs.py
+- **Trước khi gắn SCP vùng cho một tài khoản, kiểm mọi provider alias của root Terraform của nó** — chuyển acc2 sang NonProd làm SCP 3 chặn `events:DescribeRule` của rule us-east-2 (chuyển tiếp đăng nhập root), mọi CI plan aa365 đỏ; README đã ghi điều kiện mà lượt chuyển bỏ sót (S304, AA-1004, Infra #1135). Guard: none: external test test_aa1004_scp_regions.py nằm trong repo AA-CIS-Infra
 
 ## Pipeline và chất lượng
 
