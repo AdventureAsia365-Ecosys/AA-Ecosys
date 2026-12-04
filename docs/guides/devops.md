@@ -197,7 +197,8 @@ From the live schema dump of 2026-11-28 ([DB schema reference](../architecture/d
   is on call for everything during the dev phase.
 
 Logs: `/ecs/aa-cis-dev` (api stream prefix `api/`), `/ecs/aa-booking-dev`, `/aws/lambda/<function>`. App logs are
-kept 30 days; security logs (VPC flow, WAF, ECS exec sessions, PostgreSQL) 365 days (D-09, AA-872).
+kept 30 days; security logs (ECS exec sessions, Cognito triggers) 365 days (D-09, AA-872); on Dev the VPC flow and WAF
+logs (AA-1025) and the PostgreSQL log (AA-1265, backup ceiling DM-9.7) 30 days.
 
 ```bash
 aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api --profile aa365-admin --region us-west-1 --query "services[].[serviceName,deployments[0].rolloutState,runningCount]" --output text

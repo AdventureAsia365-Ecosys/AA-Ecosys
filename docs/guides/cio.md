@@ -100,7 +100,8 @@ The only retention registry is the DM-7 table in
 
 | What | Kept |
 |---|---|
-| Security logs: VPC flow, WAF, ECS exec sessions, PostgreSQL, Cognito triggers | 365 days (D-09, AA-872; checked on acc2 2026-10-19) |
+| Security logs: ECS exec sessions, Cognito triggers | 365 days (D-09, AA-872; checked on acc2 2026-10-19) |
+| Security logs on Dev: VPC flow and WAF (S263 alert diet, AA-1025), PostgreSQL (AA-1265: it held row values, so it follows the 30-day backup ceiling) | 30 days on Dev; a prod root sets its own window |
 | Application logs (ECS, Lambda, API Gateway) | 30 days |
 | LLM call ledger | 180 days, then daily rollup |
 | Job rows | succeeded 30 days, failed 90 days |
