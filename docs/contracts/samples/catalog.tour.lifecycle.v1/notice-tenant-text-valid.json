@@ -1,0 +1,15 @@
+{
+  "contract": "catalog.tour.lifecycle.v1",
+  "schema": "LifecycleNotice",
+  "expect": "valid",
+  "why": "1.1: an agency switched its AI-text approval back on; TripPlanner drops that agency's cached tour text",
+  "payload": {
+    "contract": "catalog.tour.lifecycle.v1",
+    "tenant_text": [
+      {
+        "tenant_id": "0b6c1f7e-1a2b-4c3d-8e9f-0123456789ab",
+        "reason": "approval_setting"
+      }
+    ]
+  }
+}

@@ -168,7 +168,13 @@ The S265 audit found that the codebase already has most of the pieces: tenant RL
   review) reads "not on my site / not ready" and approve or reject on it answers 409 `version_not_ready`, the same words
   for both so the agency never learns the QA verdict (b4). A decision reaches the public site within TripPlanner's
   catalogue cache lifetime (30 minutes): a decision is not a tour lifecycle event, so it does not purge that cache, and
-  the studio and the guides say "within 30 minutes". TripPlanner is unchanged. `shared.tenants.skip_hitl` stays unread (its removal is a
+  the studio and the guides say "within 30 minutes". TripPlanner is unchanged. **S304 note:** the live check found an
+  agency tour page opened while the AI text was live still serving it 78+ minutes after approval was switched back on
+  (Next keeps a stale cached answer when its background refresh gets a 404, so the 30-minute TTL was no bound). Now a
+  decision (approve, reject, edit) and an approved change of the setting send a purge (`catalog.tour.lifecycle.v1`
+  minor 1.1 `tenant_text`, same `tripplanner_purge` job, no outbox), TripPlanner drops that agency's cache tag in
+  seconds, and it never serves an agency tour answer older than 30 minutes, so "within 30 minutes" is a real worst
+  case. `shared.tenants.skip_hitl` stays unread (its removal is a
   separate destructive cleanup). Existing agencies: the platform default is on for every agency from the apply; on Dev
   the existing in-service demo agencies with a TripPlanner subscription get a tenant value `false` through the audited
   registry right after the apply (so their demo sites keep their tours), except the E2E test agency, which keeps the

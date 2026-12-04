@@ -1,0 +1,24 @@
+{
+  "contract": "catalog.tour.lifecycle.v1",
+  "schema": "PurgeResult",
+  "expect": "valid",
+  "why": "1.1: TripPlanner's 200 to a tenant_text notice: counts and reasons only, no tenant id in the answer's summary",
+  "payload": {
+    "ok": true,
+    "events": 0,
+    "event_ids": [],
+    "kinds": [],
+    "tenants": 1,
+    "reasons": [
+      "version_rejected"
+    ],
+    "purged": {
+      "tags": [
+        "tp-tenant:0b6c1f7e-1a2b-4c3d-8e9f-0123456789ab"
+      ],
+      "paths": [
+        "/[tenant]/tours/[tour]"
+      ]
+    }
+  }
+}

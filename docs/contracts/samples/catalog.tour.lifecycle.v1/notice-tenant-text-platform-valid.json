@@ -1,0 +1,15 @@
+{
+  "contract": "catalog.tour.lifecycle.v1",
+  "schema": "LifecycleNotice",
+  "expect": "valid",
+  "why": "1.1: the platform value of the approval switch changed (tenant_id null); TripPlanner drops the whole catalog tag",
+  "payload": {
+    "contract": "catalog.tour.lifecycle.v1",
+    "tenant_text": [
+      {
+        "tenant_id": null,
+        "reason": "approval_setting"
+      }
+    ]
+  }
+}
