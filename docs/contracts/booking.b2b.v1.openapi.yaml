@@ -1490,7 +1490,7 @@ components:
         status:
           type: string
           enum: [applied]
-          description: applied (the hold holds the final quote). A later minor may add a value; read an unknown one as applied.
+          description: applied (the hold holds the final quote; the only value in 1.18).
         direction:
           type: string
           enum: [lower, higher, unchanged]
