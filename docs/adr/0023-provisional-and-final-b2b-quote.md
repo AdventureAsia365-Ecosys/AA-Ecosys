@@ -38,6 +38,9 @@ them.
    lines by their priced net. Booking makes it after a supplier answer, when the agency places a hold on an answered
    quote, after staff withdraw a request, and in any case just before an agency confirm (in its own transaction): the
    suppliers can become "all confirmed" in more than one way, and a confirm never books at the provisional price then.
+   Each supplier answer is priced in once: a hold that already holds a final quote is priced again only from an answer
+   given after that final quote was made, so the backstop, a retried confirm or a later withdraw never move a price
+   AA already reported.
 3. **It applies at once, lower or higher (D4b = C).** There is no agency acceptance step and no threshold: a rise
    applies exactly like a fall. AA reports every change to the agency: the hold answer carries the final quote (both
    totals, each line's final and provisional price, the direction) and the agency feed gets `hold.final_quote`. A
