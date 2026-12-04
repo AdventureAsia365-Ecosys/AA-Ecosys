@@ -555,10 +555,6 @@
    "app": "booking",
    "area": "pricing_policy"
   },
-  "booking.policy.agency_deposit_due_business_days": {
-   "app": "booking",
-   "area": "pricing_policy"
-  },
   "booking.policy.agency_reminder_steps_days": {
    "app": "booking",
    "area": "pricing_policy"
