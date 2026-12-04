@@ -1,0 +1,20 @@
+{
+ "aa_warnings": [],
+ "option": {
+  "tour_source_id": "cbfc127e-28bb-413a-9eca-1e39015aa275",
+  "component_id": "tp:9aa0edf9-3310-4d6f-bd4d-a330d11ef44b",
+  "component_kind": "trip_plan",
+  "departure_id": null,
+  "nights": null,
+  "unpriced": false,
+  "quote_valid_until": "2026-12-18T01:24:14.890404+00:00",
+  "quote_expired": false,
+  "from_price": "465.00",
+  "below_from_price": false,
+  "no_longer_offered": false,
+  "suggested_sell": "930.00",
+  "suggested_basis": "aa_rrp",
+  "suggested_rules": []
+ },
+ "availability": "on_request"
+}
