@@ -311,6 +311,7 @@ On 2026-10-14 that pipeline still lives in TripPlanner and is frozen:
   snapshot is a copy of the whole shared instance, tenant data included, so it is kept at most 30 days like every
   other backup copy (data standard DM-9.7, the backup ceiling of the erasure promise in DPA 11.3); the expiry function
   counts an `aa:retain-until` tag only up to the snapshot's creation day + 30. Rows worth keeping longer are exported
-  to S3 before the drop (DM-3.9, DM-7.3). The tp-018 snapshot itself was deleted in S292 (Dead Table Registry).
+  to S3 before the drop (DM-3.9, DM-7.3); an export of rows that carry tenant content joins the tenant erasure scan
+  in the same PR, or carries an expiry within the ceiling. The tp-018 snapshot itself was deleted in S292 (Dead Table Registry).
 - **Revisit** if Geoapify's terms stop allowing storage or the free tier, if the confirm rate per
   country after the trial is too low to be useful, or if a second app needs to author places.

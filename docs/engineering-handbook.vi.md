@@ -621,7 +621,7 @@ Trang bắt đầu: [mục lục vận hành](ops/README.md) (OPS-01). Hướng 
 
 | Tín hiệu | Hiện nay | Tiếp theo |
 |---|---|---|
-| Log | CloudWatch; **log bảo mật và audit 365 ngày, log ứng dụng 30 ngày** (D-09, AA-872; bảng lưu giữ DM-7) | Log JSON chỉ có request id, tenant id và job id, không PII (AA-871, U-30) |
+| Log | CloudWatch; **log bảo mật và audit 365 ngày, log ứng dụng 30 ngày** (D-09, AA-872; bảng lưu giữ DM-7; trên Dev log VPC flow, WAF và `postgresql` 30 ngày, AA-1025, AA-1265) | Log JSON chỉ có request id, tenant id và job id, không PII (AA-871, U-30) |
 | Metric và alarm | Alarm CloudWatch cho CIS 5xx và độ trễ p95, ECS, Booking, Lambda TripPlanner, RDS, job, SES, Cognito; e-mail khi **ALARM và OK** (D-20); link runbook trong mô tả alarm và một [danh mục alarm](generated/alarms.md) sinh tự động (AA-893) | Kênh thứ hai và SLO ở prod (AA-880, U-49) |
 | Lỗi | Sentry cho backend và frontend CIS (AA-870), không gửi PII | Sentry cho Booking và TripPlanner (AA-871) |
 | Uptime | Một monitor Sentry miễn phí trên CIS `/health`; Booking dựa vào alarm AWS (AA-870); Lambda ops-probe hằng ngày | — |
@@ -966,7 +966,7 @@ phiên S243 cho N-x. Khi một quyết định đã đổi một chuẩn, chuẩ
 | D-06 | Security group theo app trong đợt X1 | [ADR 0004b](adr/0004b-per-app-security-groups.md) |
 | D-07 | ECS exec vẫn là đường chuẩn, có ghi log phiên ngay | DM-8.8; ghi log cluster của Infra; [runbook ECS exec](ops/runbooks/ecs-exec-s3-mediated.md) |
 | D-08 | `log_connections` ngay, pgaudit ở prod | Parameter group RDS; AA-880 |
-| D-09 | Log bảo mật/audit 365 ngày, log app 30 ngày | Bảng lưu giữ DM-7; C4.2b (v1.1); AA-872 |
+| D-09 | Log bảo mật/audit 365 ngày, log app 30 ngày. Nhóm `postgresql` trên Dev được thay bởi AA-1265 (S304, data standards v1.18): 30 ngày, vì log từng chứa giá trị dòng (trần backup DM-9.7); vết kết nối giữ 30 ngày thay vì một năm | Bảng lưu giữ DM-7; C4.2b (v1.18); AA-872, AA-1265 |
 | D-10 | Diễn tập khôi phục ngay; kết quả: đạt trong khoảng 22 phút | [Bằng chứng diễn tập](audits/2026-10-17-S241-restore-drill/); DM-9.3 |
 | D-11 | Chưa có tính năng xoá/export; runbook thủ công khi có yêu cầu; nút bấm sau khi có đăng nhập khách hàng qua Cognito | AA-839 |
 | D-12 | Tenant pool đóng khi lỗi trên toàn hệ; giữ rollback theo từng route | C2.3g, DM-8.4, SEC-10 (v1.1); [sổ đăng ký cờ](ops/feature-flags.md) |

@@ -93,7 +93,7 @@ của [glossary.md](glossary.md); cột thứ hai là tên tiếng Việt của 
 | ECS exec, S3-mediated | ECS exec qua S3 | Chạy một script trong container CIS: tải lên S3, tạo link presign, curl vào container, chạy bằng python3. | Cách chuẩn để vào RDS riêng (D-07); mọi phiên đều được ghi log. |
 | Break-glass | Lối khẩn cấp | Một thông tin đăng nhập hay công tắc khẩn cấp, chỉ dùng khi lối thường không vào được. | User Cognito `breakglass` có TOTP; RDS master (DM-8.9). Runbook OPS-10. |
 | Observability | Khả năng quan sát | Hiểu hệ thống qua log, chỉ số và trace. | CloudWatch, Sentry (CIS, Booking, TripPlanner), các trang admin. |
-| Log retention | Thời gian giữ log | Log được giữ bao lâu. | Log bảo mật (flow, WAF, ECS exec, PostgreSQL) 365 ngày, log ứng dụng 30 ngày (D-09, AA-872). |
+| Log retention | Thời gian giữ log | Log được giữ bao lâu. | Log bảo mật (ECS exec, Cognito trigger) 365 ngày, log ứng dụng 30 ngày (D-09, AA-872); trên Dev log flow, WAF và PostgreSQL 30 ngày (AA-1025, AA-1265). |
 | SLI / SLO / SLA / error budget | Chỉ số / mục tiêu / cam kết / ngân sách lỗi | Số đo / mục tiêu / hợp đồng / phần lỗi được phép. | SLO có khi có prod đầu tiên (AA-880, U-49). |
 | RPO / RTO | Mất dữ liệu tối đa / thời gian dừng tối đa | Lượng dữ liệu mất / thời gian dừng chấp nhận được. | Mục tiêu trong DM-9.6; các lần diễn tập khôi phục trên Dev mất khoảng 22 phút (S241) và 21 phút (S249). |
 | PITR | Khôi phục theo thời điểm | Khôi phục cơ sở dữ liệu về bất kỳ thời điểm nào trong khoảng lưu giữ. | RDS Dev giữ 7 ngày; prod sẽ giữ 14 ngày (C7.2b). |

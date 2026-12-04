@@ -91,7 +91,7 @@ in the same PR that first uses it. The Vietnamese version of this page, with the
 | ECS exec, S3-mediated | Run a script inside the CIS container: upload to S3, presign, curl it in, run with python3. | The standard way to reach the private RDS (D-07); sessions are logged. |
 | Break-glass | An emergency credential or switch used only when normal access fails. | Cognito `breakglass` user with TOTP; RDS master (DM-8.9). Runbook OPS-10. |
 | Observability | Understanding the system through logs, metrics and traces. | CloudWatch, Sentry (CIS, Booking, TripPlanner), admin pages. |
-| Log retention | How long logs are kept. | Security logs (flow, WAF, ECS exec, PostgreSQL) 365 days, app logs 30 days (D-09, AA-872). |
+| Log retention | How long logs are kept. | Security logs (ECS exec, Cognito triggers) 365 days, app logs 30 days (D-09, AA-872); on Dev the flow, WAF and PostgreSQL logs 30 days (AA-1025, AA-1265). |
 | SLI / SLO / SLA / error budget | Measure / target / contract / allowed failure share. | SLOs with first prod (AA-880, U-49). |
 | RPO / RTO | Acceptable data loss / downtime. | Targets in DM-9.6; Dev restore drills took about 22 minutes (S241) and 21 minutes (S249). |
 | PITR | Restore a database to any moment in its retention window. | Dev RDS keeps 7 days; prod will keep 14 (C7.2b). |

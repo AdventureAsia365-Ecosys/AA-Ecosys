@@ -619,7 +619,7 @@ Start page: [operations index](ops/README.md) (OPS-01). Day-to-day guide: [DevOp
 
 | Signal | Today | Next |
 |---|---|---|
-| Logs | CloudWatch; **security and audit logs 365 days, application logs 30 days** (D-09, AA-872; the DM-7 retention table) | JSON logs with request id, tenant id and job id only, no PII (AA-871, U-30) |
+| Logs | CloudWatch; **security and audit logs 365 days, application logs 30 days** (D-09, AA-872; the DM-7 retention table; on Dev the VPC flow, WAF and `postgresql` logs 30 days, AA-1025, AA-1265) | JSON logs with request id, tenant id and job id only, no PII (AA-871, U-30) |
 | Metrics and alarms | CloudWatch alarms for CIS 5xx and p95 latency, ECS, Booking, TripPlanner Lambdas, RDS, jobs, SES, Cognito; e-mail on **ALARM and OK** (D-20); a runbook link in the alarm description and a generated [alarm catalog](generated/alarms.md) (AA-893) | A second channel and SLOs at prod (AA-880, U-49) |
 | Errors | Sentry for the CIS backend and frontend (AA-870), PII not sent | Sentry for Booking and TripPlanner (AA-871) |
 | Uptime | One free Sentry monitor on CIS `/health`; Booking relies on AWS alarms (AA-870); daily ops-probe Lambda | — |
@@ -960,7 +960,7 @@ S243 session record for N-x. Where a decision changed a standard, the standard i
 | D-06 | Per-app security groups in the X1 wave | [ADR 0004b](adr/0004b-per-app-security-groups.md) |
 | D-07 | ECS exec stays the standard path, with session logging now | DM-8.8; Infra cluster logging; [ECS exec runbook](ops/runbooks/ecs-exec-s3-mediated.md) |
 | D-08 | `log_connections` now, pgaudit at prod | RDS parameter group; AA-880 |
-| D-09 | Security/audit logs 365 days, app logs 30 days | DM-7 retention table; C4.2b (v1.1); AA-872 |
+| D-09 | Security/audit logs 365 days, app logs 30 days. Superseded for the `postgresql` group on Dev by AA-1265 (S304, data standards v1.18): 30 days, because the log held row values (backup ceiling DM-9.7); the connection trail is kept 30 days, not a year | DM-7 retention table; C4.2b (v1.18); AA-872, AA-1265 |
 | D-10 | Restore drill now; result: passed in about 22 minutes | [Drill evidence](audits/2026-10-17-S241-restore-drill/); DM-9.3 |
 | D-11 | No erasure/export feature yet; manual runbook on request; button after Cognito customer sign-in | AA-839 |
 | D-12 | Tenant pool fails closed globally; per-route rollback kept | C2.3g, DM-8.4, SEC-10 (v1.1); [flag register](ops/feature-flags.md) |

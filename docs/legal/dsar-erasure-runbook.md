@@ -348,7 +348,9 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    automated backups (14 days on Dev since 2026-11-06, `backup_retention_period = 14` in AA-CIS-Infra `modules/rds/main.tf`)
    still hold the erased rows and cannot be edited; they age out within 14 days of the erasure. Any other manual snapshot
    (a DB Migrate pre-apply snapshot) is gone within 30 days of its creation, and the database error log within 30 days
-   (data standard DM-9.7), so every copy is gone within 35 days of the erasure (DPA 11.3). The reply to the person can say so.
+   (data standard DM-9.7), so every copy is gone within 35 days of the erasure (DPA 11.3). The reply to the person can say so,
+   unless a snapshot is under an explicit hold (`keep-` name or `aa:retain` = `keep`, a tech lead decision for a legal
+   obligation or an incident): then the agency is told, as DPA 11.3 requires, and the reply names the hold.
 
    The hash itself: after steps 4b and 7 no `data_erasure` job row holds it (apply and `verify` strip it), and a
    traveller job that failed or was cancelled had it replaced at once (`stripped-on-failed` / `stripped-on-cancelled`),
