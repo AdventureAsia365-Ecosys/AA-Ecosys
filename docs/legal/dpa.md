@@ -1,13 +1,13 @@
 ---
 id: SEC-04-dpa-agreement
-title: "Data Processing Agreement for partner agencies (draft v0.5)"
+title: "Data Processing Agreement for partner agencies (draft v0.6)"
 description: "The Art. 28 Data Processing Agreement between Adventure Asia (processor) and a partner agency (controller) for the Content studio, the CRM and Booking B2B, with the breach notice timeline, sub-processor rules, transfers and return or deletion at the end; draft for counsel, not legal advice."
 type: reference
 status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem, aa-partner-portal, aa-crm-api, aa-crm-web, aa-cis-api, aa-booking-api]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-04
 review_every_days: 30
 related: [SEC-04, SEC-04-dpa-pack, AA-1093, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-annex4, SEC-04-pilot-set, SEC-04-ai-schedule, SEC-04-dsar, AA-820]
 ---
@@ -23,7 +23,7 @@ related: [SEC-04, SEC-04-dpa-pack, AA-1093, SEC-04-dpa-annex1, SEC-04-dpa-annex2
 
 | | |
 |---|---|
-| Version | **Draft v0.5, 2026-11-13** (AA-1093): clause 11 follows the offboarding schedule the tech lead decided on 2026-11-13: an exit window of 90 days for the CRM (after it AA erases the Agency's CRM data without a further click by the Agency's owner) and 30 days for the Content studio, Booking B2B and the Trip Planner; a full export is offered at offboarding; one erasure process across every app with a dry run, one approval and a receipt (11.4); the Trip Planner has its own row in 11.2. Annex 3 v0.5 names what serves the AI models today (Amazon Bedrock from a second AWS account held by the tech lead, the AI account behind it); Annex 1 v0.5 (§3 AI row) and Annex 4 v0.5 (§1 transfers row) follow it: the GPT stages run on Amazon Bedrock first and the OpenAI API is the last fallback. Annexes: Annex 1 v0.5, Annex 2 v0.5, Annex 3 v0.5, Annex 4 v0.5. v0.4 of 2026-11-09 (AA-820 part 2): clause 3.4 says that the AI call records keep no prompt or output text but that the CIS AI gateway keeps model replies for a short window (Annex 1 §3, Annex 2 M-20), with point C14 for counsel; the annexes follow route control version 7 (CIS 383: the OpenAI API scores and checks but no longer writes) and the Trip Planner's per-agency lead routing and traveller sign-in (Annex 1 §5). Annexes: Annex 1 v0.4, Annex 2 v0.5, Annex 3 v0.4, Annex 4 v0.4. v0.3 of 2026-11-06 (root PR #581): the pilot safeguards of clause 15.3 are in place on Dev (Annex 2 M-25), backups are 14 days (11.3), the breach timeline points to the personal-data breach branch of the incident runbook (8.3), and Annex 3 names the Anthropic API as the first path of Claude models. v0.2 of 2026-11-05 was root PR #546. Replaces the [DPA template v0.1](dpa-template.md) of 2026-10-21, whose clause 1.3 made AA the controller of travellers; ADR 0019 invariant 2 superseded that |
+| Version | **Draft v0.6, 2026-12-04** (AA-1265): clause 11.3 gives one bound for every copy AA keeps: erased data leaves the automated backups, the manual database snapshots, the older versions of stored files and the database error log within 35 days of its deletion, because each of those copies is kept at most 30 days (data standards DM-9.7, enforced by a check on the infrastructure code); the erasure receipt states erasure + 35 days. v0.5 of 2026-11-13 (AA-1093): clause 11 follows the offboarding schedule the tech lead decided on 2026-11-13: an exit window of 90 days for the CRM (after it AA erases the Agency's CRM data without a further click by the Agency's owner) and 30 days for the Content studio, Booking B2B and the Trip Planner; a full export is offered at offboarding; one erasure process across every app with a dry run, one approval and a receipt (11.4); the Trip Planner has its own row in 11.2. Annex 3 v0.5 names what serves the AI models today (Amazon Bedrock from a second AWS account held by the tech lead, the AI account behind it); Annex 1 v0.5 (§3 AI row) and Annex 4 v0.5 (§1 transfers row) follow it: the GPT stages run on Amazon Bedrock first and the OpenAI API is the last fallback. Annexes: Annex 1 v0.5, Annex 2 v0.5, Annex 3 v0.5, Annex 4 v0.5. v0.4 of 2026-11-09 (AA-820 part 2): clause 3.4 says that the AI call records keep no prompt or output text but that the CIS AI gateway keeps model replies for a short window (Annex 1 §3, Annex 2 M-20), with point C14 for counsel; the annexes follow route control version 7 (CIS 383: the OpenAI API scores and checks but no longer writes) and the Trip Planner's per-agency lead routing and traveller sign-in (Annex 1 §5). Annexes: Annex 1 v0.4, Annex 2 v0.5, Annex 3 v0.4, Annex 4 v0.4. v0.3 of 2026-11-06 (root PR #581): the pilot safeguards of clause 15.3 are in place on Dev (Annex 2 M-25), backups are 14 days (11.3), the breach timeline points to the personal-data breach branch of the incident runbook (8.3), and Annex 3 names the Anthropic API as the first path of Claude models. v0.2 of 2026-11-05 was root PR #546. Replaces the [DPA template v0.1](dpa-template.md) of 2026-10-21, whose clause 1.3 made AA the controller of travellers; ADR 0019 invariant 2 superseded that |
 | Decisions | [ADR 0019](../adr/0019-b2b-only-ecosystem-model.md) invariant 2 and b9 (agency = controller, AA = processor, on every app), b10 (contracting entity and counsel before Vietnamese or EU agencies store data), b11 (worldwide from US hosting with SCCs plus a TIA), d12 (US by default, EU cell on triggers), d16 (pilot on Dev with one agency, a pilot letter and this DPA); ADR 0008a (CRM: agency controller, AA processor) |
 | Annexes | [Annex 1: processing per app](dpa-annex-1-processing.md) · [Annex 2: security measures](dpa-annex-2-security.md) · [Annex 3: sub-processors](dpa-annex-3-subprocessors.md) · [Annex 4: transfers, SCC fill-ins and TIA](dpa-annex-4-transfers.md) |
 | Ships with | The [pilot contract set](pilot-contract-set.md): the partner-terms clauses that incorporate this DPA and the [AI Schedule v1.0](tenant-ai-schedule.md) (Anthropic Usage Policy effective 12 November 2026), the joint-controller clause and the model privacy notice for the agency |
@@ -254,14 +254,22 @@ Agency, so that the owner takes the full export during the term.*
 | **Booking B2B** (live, AA-Booking) | The Agency's own copies are in its CRM (AA lines, invoices from AA) | Booking holds no traveller identity for the Agency (DM-6.8). After the 30-day exit window AA anonymises what it holds about the Agency (planned, AA-1093): the Agency's name is replaced, free text in its trip cases and emergency-contact fields is removed, and the before / after values of its audit rows are redacted | AA's commercial and accounting records of the Agency's bookings (amounts, invoices, payments and the bill-to snapshot of issued invoices), for AA's statutory period (AA as controller, 1.4(c)) |
 | **Trip Planner** (live for an Agency that takes it, AA-TripPlanner-Web) | Nothing to return: the trip requests of the Agency's travellers were delivered to the Agency (its CRM, webhook or e-mail) when they were made, and the planner keeps a lead only until it is delivered | After the 30-day exit window AA deletes every Trip Planner row of the Agency (guest sessions, trip drafts and their events, undelivered outbox rows) (planned, AA-1093) | The Agency's AI spend totals are merged into the planner's own totals (amounts and call counts, no text and no personal data) |
 
-**11.3 Backups.** Deleted data leaves AA's automated database backups when they expire, within **14 days**, and is never
-restored into the live Services except in a disaster recovery that covers every app; after such a restore AA erases
-the data again before the Services reopen **[COUNSEL]**. The manual snapshot taken just before an erasure (11.4) is
-deleted once the erasure is verified. The CRM erasure receipt states a backup purge date of erasure + 30 days, a
-conservative bound.
+**11.3 Backups and other copies.** Deleted data leaves every backup and other copy that AA keeps within **35 days** of
+its deletion: the automated database backups expire after 14 days, a manual database snapshot is kept at most 30 days,
+an older version of a stored file is removed 30 days after it was replaced or deleted, and the database error log is
+kept 30 days; the days on top cover the daily removal runs. Deleted data is never restored into the live Services
+except in a disaster recovery that covers every app; after such a restore AA erases the data again before the
+Services reopen **[COUNSEL]**. The manual snapshot taken just before an erasure (11.4) is deleted once the erasure is
+verified. The erasure receipt states a backup purge date of erasure + 35 days.
 
 *Drafting note: automated backups are 14 days (`backup_retention_period = 14`, AA-CIS-Infra `modules/rds/main.tf`,
-PR #694, the ADR 0019 d16 option with its cost yes), applied on 2026-11-06; 7 days before. The one-agency nightly export of the pilot
+PR #694, the ADR 0019 d16 option with its cost yes), applied on 2026-11-06; 7 days before. The 35-day bound is the
+"backup ceiling" of data standard DM-9.7 (AA-1265): every copy is configured to go within 30 days (manual snapshots by
+the daily expiry function, which also caps a longer keep tag; older file versions by S3 lifecycle rules; the
+PostgreSQL error log, which since AA-1265 no longer writes the row values of a failed statement, by a 30-day log
+retention), and AA-CIS-Infra checks those windows on every infrastructure change. Records that hold no Agency content
+(the audit trail of 11.2, AWS management events, records of privileged access to the servers) keep their own windows.
+Until the CRM receipt is updated it shows erasure + 30 days. The one-agency nightly export of the pilot
 (Annex 2 M-25 item 4) is kept 7 days, in the CRM and, once its nightly run is switched on, in the Content studio.*
 
 **11.4 One process and the receipt.** One erasure process runs across every service (AA's offboarding saga;

@@ -307,5 +307,10 @@ On 2026-10-14 that pipeline still lives in TripPlanner and is frozen:
   *Done:* TripPlanner tp-018 ("drops the frozen place tables") merged on 2026-10-23 and is applied on Dev; the eight
   legacy tables are absent from the live schema dump (`docs/architecture/db-schema-reference.md`, TripPlanner
   latest tp-020).
+  *Note S304 (AA-1265):* the 180-day snapshot archive of this amendment is withdrawn for any later drop. A manual
+  snapshot is a copy of the whole shared instance, tenant data included, so it is kept at most 30 days like every
+  other backup copy (data standard DM-9.7, the backup ceiling of the erasure promise in DPA 11.3); the expiry function
+  counts an `aa:retain-until` tag only up to the snapshot's creation day + 30. Rows worth keeping longer are exported
+  to S3 before the drop (DM-3.9, DM-7.3). The tp-018 snapshot itself was deleted in S292 (Dead Table Registry).
 - **Revisit** if Geoapify's terms stop allowing storage or the free tier, if the confirm rate per
   country after the trial is too low to be useful, or if a second app needs to author places.

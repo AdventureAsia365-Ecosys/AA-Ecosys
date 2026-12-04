@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, cio]
 applies_to: [aa-booking, tripplanner-lambda, aa-cis-worker, ecosystem]
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-04
 review_every_days: 90
 last_tested: 2026-10-23
 tested_where: dev-acc2
@@ -346,7 +346,9 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
 
    Expected: `describe-db-snapshots --db-snapshot-identifier dsar-<yyyymmdd>-pre` returns `DBSnapshotNotFound`. The
    automated backups (14 days on Dev since 2026-11-06, `backup_retention_period = 14` in AA-CIS-Infra `modules/rds/main.tf`)
-   still hold the erased rows and cannot be edited; they age out within 14 days of the erasure. The reply to the person can say so.
+   still hold the erased rows and cannot be edited; they age out within 14 days of the erasure. Any other manual snapshot
+   (a DB Migrate pre-apply snapshot) is gone within 30 days of its creation, and the database error log within 30 days
+   (data standard DM-9.7), so every copy is gone within 35 days of the erasure (DPA 11.3). The reply to the person can say so.
 
    The hash itself: after steps 4b and 7 no `data_erasure` job row holds it (apply and `verify` strip it), and a
    traveller job that failed or was cancelled had it replaced at once (`stripped-on-failed` / `stripped-on-cancelled`),
@@ -365,7 +367,7 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    Expected: 0 hits in the mailbox and in Sentry. Abort: none; record what was found.
 10. **Record**: one `booking.audit_logs` row for the erasure (actor, action, entity, no personal data in `after`), a row
     in the [retention log](retention-log.md), and a reply to the person that the data is erased and that the backup
-    copies expire within 14 days.
+    copies expire within 35 days (DPA 11.3).
 
 ## 4. Tenant erasure (after offboarding): the offboarding saga
 
@@ -390,7 +392,8 @@ restored.
 | Before the first `not_before` | A CIS restore of the tenant (`/restore`) cancels the request (phase `cancelled`); nothing was erased |
 | **T0 + 30 days** (D1) | Stage 1: CIS, Booking and TripPlanner run the steps of section 4.4 together |
 | **T0 + 90 days** (D2) | Stage 2: the CRM runs the same steps for its own data, without the owner's click (the CRM18 rule changes for this AA-run path; the owner's own offboarding with its 72-hour cool-off stays as it is) |
-| Erasure + 14 days | The erased rows have left the automated RDS backups (DPA 11.3) |
+| Erasure + 14 days | The erased rows have left the automated RDS backups |
+| Erasure + 35 days | The erased rows and files have left every copy: manual snapshots (at most 30 days), older S3 object versions (30 days), the PostgreSQL error log (30 days) (DPA 11.3, data standard DM-9.7) |
 
 The windows (30 and 90 days) and the approval validity (24 hours) are CIS settings in the admin-editable settings
 registry (administrator role, audited), seeded with those defaults; CIS computes each step's `not_before`, so no app
@@ -462,7 +465,7 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
    exports inside its erase.
 10. **Receipt and clean-up.** Send the agency the receipt: per app the date, the counts, what stayed and why (Booking's
     accounting records, the audit trails, posts on the agency's own channels, D5) and the backup age-out date
-    (erasure + 14 days; the CRM receipt keeps its erasure + 30 days bound). Delete the step 5 snapshot; set the apply
+    (erasure + 35 days, DPA 11.3; the CRM receipt shows erasure + 30 days until it is updated). Delete the step 5 snapshot; set the apply
     switches back off; add a row to the [retention log](retention-log.md) (tenant id, date, stage, totals per app,
     job ids, the combined fingerprint; no tenant content). The saga marks the stage's steps `done`; the request is
     `done` when every step is.

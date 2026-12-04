@@ -60,6 +60,16 @@ One row per table, view or column that is a drop candidate, quarantined (moved t
 | `shared.pipeline_lessons` | AA-CIS-App | **candidate** (quarantine pending, CIS 316) | frozen 20/10/2026 (AA-915); code removed 30/10/2026 (AA-923 WM-34) | CIS 316 (`316_aa923_quarantine_lesson_tables.sql`, contract: move to `retired`, no grants); drop by a later CIS migration not before 14 days after the 316 apply | the AA-132 lessons loop (049): written by the shared flag_fix node with `stage = 'audit'`, read for `S1_rewrite` / `S1_editor` only, no `tenant_id`; superseded by the governed writing memory (CIS app ADR 0010) | AA-850 census 28/10/2026: 0 / 0 / 0 inserts / updates / deletes since the stats reset; DRY RUN `scripts/aa923/wm34_dry_run.py` (ECS exec, cis_app) before the 316 apply: numbers in the AA-923 Linear comment |
 | `acp_shared.acp_output_rules` | AA-CIS-App | **candidate** (quarantine pending, CIS 316) | unused since AA-603 (N7/N8 removed); code removed 30/10/2026 (AA-923 WM-34) | CIS 316 (as above) | the N8 output rules (live-only: no repo migration creates it): `/v1/rules`, `api/services/acp_post_processor.py`, `services/acp_produce/rule_adapter.py`, all removed by the AA-923 code PR | AA-850 census 28/10/2026: 0 / 0 / 0 since the stats reset; the 316 guard refuses a row of a non-platform tenant; DRY RUN as above |
 
+**Pre-drop snapshot of the AA-850 wave 1 drop (CIS 296), AA-1265.** The DB Migrate `apply` of
+`296_aa850_drop_wave1.sql` took `db-migrate-296-40681142155-1` on 28/10/2026; it carries `aa:retain-until` 2027-04-26
+(+180 days, tag `aa:reason` = `AA-850-wave1-drop`, read live on 04/12/2026) as the archive of the wave 1 tables. That broke the 30-day backup ceiling (data standard
+DM-9.7): the snapshot is a copy of the whole instance, CRM data included. AA-1265 withdraws it: the expiry function
+counts a retain-until tag only up to the creation day + 30 days, so it deletes this snapshot at its first run after
+the AA-CIS-Infra apply. The wave 1 census above found 0 rows in every table except `acp_shared.marketplace_portfolios`
+(11 rows) and `shared.tenant_brand_rules_deleted_aa404` (6 platform-tenant rows), both noted as archived before the
+drop. The status column of the wave 1 rows above still says "quarantined" (to refresh with the registry's monthly
+review).
+
 **Exception for the eight `tripplanner` place tables (tp-018), approved by the tech lead in S248 (decision d14)** (data standards README: an exception to a MUST): root ADR 0007 decision 10 says "14 days after the
 flip" (05/11/2026) and DM-3.8 / DM-3.9 ask for 14 days of `pg_stat_user_tables`, a quarantine (`ALTER … SET SCHEMA
 retired`) and an S3 archive first. On Dev these are replaced by: two DRY RUN dispatches (before and after a
