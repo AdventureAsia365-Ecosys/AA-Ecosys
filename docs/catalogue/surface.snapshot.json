@@ -2344,6 +2344,30 @@
    "app": "cis",
    "area": "spend"
   },
+  "cis.spend.llm_reconcile_billing_view_changes": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_nightly_days": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_noise_floor_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_ratio_floor_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_ratio_limit": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_tolerance_pct": {
+   "app": "cis",
+   "area": "spend"
+  },
   "cis.spend.place_backfill_max_tours": {
    "app": "cis",
    "area": "spend"

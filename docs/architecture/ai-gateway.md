@@ -271,7 +271,16 @@ error class `quota_exhausted`: the connection stops and the call is never retrie
   `llm_access_denied` (or held with `tenant_ai_budget_approval`) once their connection answers again; dry run by
   default, at most 50 per apply.
 - **Nightly reconcile:** job kind `llm_cost_reconcile` compares logged cost with the provider's figure per connection
-  and day (Bedrock from the stored Cost Explorer snapshot).
+  and day (Bedrock from the stored Cost Explorer snapshot; the Anthropic cost report and the OpenAI costs API once a
+  read-only admin key is named on the connection). AA-1279: a gap at or above
+  `cis.spend.llm_reconcile_noise_floor_usd` (0.01 USD) is ok only within `cis.spend.llm_reconcile_tolerance_pct` (5 %)
+  of the provider figure; a smaller gap is ok unless one figure is at least `cis.spend.llm_reconcile_ratio_limit` (2)
+  times the other and the gap is at least `cis.spend.llm_reconcile_ratio_floor_usd` (0.0005 USD); the nightly run re-checks `cis.spend.llm_reconcile_nightly_days` (7) days; switched-off connections write no row;
+  Guardrail units are taken off the Bedrock figure; the LLM serving account is read through its Cost Explorer reader
+  role, filtered on its own account; accounts that changed payer are listed in
+  `cis.spend.llm_reconcile_billing_view_changes`; the job result reports the share of the window's spend compared.
+  The `balance` of each vendor row of the AI providers page carries `vendor_cost` (not connected without a key, the
+  vendor's month-to-date figure, the credit left on the vendor's own figures).
 - **Usage explorer** (AA-1045): AI & spend › Usage explorer (`/admin/usage`, spend.read: admin, finance, ai_ops)
   groups requests, tokens, cost, average and p95 latency, error and fallback rates (the route trace's rung rule) by any
   one or two of source, app, product, provider, connection, model, family, stage, role, tenant, status, error class,

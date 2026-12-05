@@ -15,7 +15,13 @@ Prints, in order:
   - month-to-date spend over every connection;
   - the top 24 h error groups (stage, connection, error class), expected and circuit-open refusals left out;
   - the 24 h expected refusals (no access yet) by connection and model, on one line each;
-  - the 24 h circuit-open refusals by connection, stage and the class that opened the circuit.
+  - the 24 h circuit-open refusals by connection, stage and the class that opened the circuit;
+  - AA-1279: the vendor cost reports (Anthropic / OpenAI connections): "not connected" while no read-only admin key is
+    named on the connection (shared.llm_connection_cost_policy.usage_secret_name: checked by name only, never read),
+    else the month-to-date figure the vendor reported next to the ledger (shared.llm_cost_reconcile), and the credit
+    left on the vendor's own figures (the newest recorded balance in shared.provider_credit_topup, plus later top-ups,
+    minus what the vendor reported for the whole days after it; the CIS providers page also takes off the days the
+    vendor has not reported yet, from the ledger).
 
 Expected refusal (AA-900, S271 lane l11; the same rule as CIS shared/llm_client/expected_refusal.py): a refused row
 with error class access_denied whose deployment's access_state is access_denied (its last probe found no access) on a
@@ -112,6 +118,55 @@ WHERE l.created_at > now() - interval '24 hours' AND {CIRCUIT}
 GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 6
 """
 
+# AA-1279: the vendor connections, whether a usage key is named, and this month's stored reconcile days.
+VENDOR_SQL = """
+SELECT p.connection_key, cp.usage_secret_name IS NOT NULL AS key_named,
+       count(r.day) AS days, coalesce(sum(r.provider_usd), 0) AS vendor_mtd,
+       coalesce(sum(r.logged_usd), 0) AS logged_mtd,
+       (SELECT l.status FROM shared.llm_cost_reconcile l WHERE l.connection_key = p.connection_key
+         ORDER BY l.day DESC LIMIT 1) AS last_status
+FROM shared.llm_provider_connection p
+LEFT JOIN shared.llm_connection_cost_policy cp ON cp.connection_key = p.connection_key
+LEFT JOIN shared.llm_cost_reconcile r ON r.connection_key = p.connection_key
+     AND r.day >= date_trunc('month', now())::date AND r.status IN ('ok', 'mismatch')
+WHERE p.kind IN ('anthropic', 'openai')
+GROUP BY p.connection_key, cp.usage_secret_name
+ORDER BY p.connection_key
+"""
+
+# The credit anchor of each vendor connection (the newest balance check, else the first top-up), the top-ups after
+# it, and the vendor's reported spend for the whole days after the anchor day.
+CREDIT_SQL = """
+WITH e AS (
+    SELECT connection_key, kind, effective_at, amount_usd, id FROM shared.provider_credit_topup
+     WHERE connection_key = ANY($1::text[])),
+a AS (
+    SELECT DISTINCT ON (connection_key) connection_key, effective_at, id FROM e
+     ORDER BY connection_key, (kind = 'opening_balance') DESC,
+              CASE WHEN kind = 'opening_balance' THEN effective_at END DESC NULLS LAST, effective_at, id)
+SELECT a.connection_key, a.effective_at AS since,
+       (SELECT sum(e.amount_usd) FROM e WHERE e.connection_key = a.connection_key
+          AND (e.id = a.id OR (e.kind = 'topup' AND (e.effective_at, e.id) > (a.effective_at, a.id)))) AS recorded,
+       (SELECT coalesce(sum(r.provider_usd), 0) FROM shared.llm_cost_reconcile r
+         WHERE r.connection_key = a.connection_key AND r.day > (a.effective_at AT TIME ZONE 'UTC')::date
+           AND r.status IN ('ok', 'mismatch')) AS vendor_spent
+FROM a
+"""
+
+
+def vendor_line(r, credit) -> str:
+    """One printed line of a vendor connection (pure)."""
+    if not r["key_named"]:
+        return f"  {r['connection_key']:<18} not connected (no read-only admin key named)"
+    if not r["days"]:
+        return f"  {r['connection_key']:<18} key named, no vendor day this month yet (last {r['last_status'] or '-'})"
+    line = (f"  {r['connection_key']:<18} connected: vendor MTD {float(r['vendor_mtd']):.4f} USD vs ledger "
+            f"{float(r['logged_mtd']):.4f} USD over {r['days']} day(s)")
+    if credit and credit["recorded"] is not None:
+        left = float(credit["recorded"]) - float(credit["vendor_spent"])
+        line += f"; credit {left:.2f} USD left on vendor figures (recorded on {credit['since']:%d/%m})"
+    return line
+
 
 async def main() -> None:
     import asyncpg                     # in the container only: the offline tests import this module without it
@@ -158,6 +213,12 @@ async def main() -> None:
         for r in await c.fetch(CIRCUIT_SQL):
             print(f"  {r['connection_key'] or '-':<18} {r['stage']:<26} {r['error_class'] or '-':<18} {r['n']}",
                   flush=True)
+
+        print("== vendor cost reports (read-only admin keys; credit on the vendor's own figures)", flush=True)
+        vendors = await c.fetch(VENDOR_SQL)
+        credits = {r["connection_key"]: r for r in await c.fetch(CREDIT_SQL, [v["connection_key"] for v in vendors])}
+        for r in vendors:
+            print(vendor_line(r, credits.get(r["connection_key"])), flush=True)
     finally:
         await c.close()
 
