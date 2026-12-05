@@ -8,7 +8,7 @@
 # The key comes on stdin only (a pipe or a file redirect; typed without echo on a terminal). It is never printed, never
 # put on a command line (no argv, so not in `ps` or shell history), and only touches disk as a mode-600 file under
 # .tmp-session/ that is shredded right after the Secrets Manager call. Every AWS call runs with </dev/null and a
-# timeout, so an expired MFA session fails instead of hanging.
+# timeout, so an expired SSO or MFA session fails instead of hanging.
 set -euo pipefail
 
 usage() {
@@ -26,7 +26,7 @@ Usage: tools/llm/anthropic_key_plug_in.sh --check
            4. only when the probe answered: switch the connection on (one audited PATCH).
          A failed probe leaves the connection off (the secret stays; fix the key and run --apply again).
 
-Environment: AWS_PROFILE_NAME (default aa365-admin), CIS_API (default https://api-cis.lumiguides.it.com),
+Environment: AWS_PROFILE_NAME (default AA_AWS_PROFILE, else aa365-sso), CIS_API (default https://api-cis.lumiguides.it.com),
              PROBE_MODEL (default haiku-5-5), AUDIT_ACTOR (x-admin-user-id of the audit rows, default tech-lead),
              EXPECTED_ACCOUNT (optional 12-digit account; refused when the caller identity differs).
 EOF
@@ -39,7 +39,8 @@ case $MODE in
   *) usage >&2; exit 2 ;;
 esac
 
-PROFILE=${AWS_PROFILE_NAME:-aa365-admin}
+# AA-1004 (S305): AWS_PROFILE_NAME > AA_AWS_PROFILE > aa365-sso (Identity Center; aa365-admin = MFA fallback).
+PROFILE=${AWS_PROFILE_NAME:-${AA_AWS_PROFILE:-aa365-sso}}
 REGION=us-west-1
 API=${CIS_API:-https://api-cis.lumiguides.it.com}
 SECRET=aa-llm/dev/anthropic-direct
@@ -54,10 +55,22 @@ SCRATCH="$ROOT/.tmp-session"
 die() { echo "ABORT: $*" >&2; exit 1; }
 say() { echo "[anthropic-key] $*"; }
 awsq() { timeout 60 aws "$@" --profile "$PROFILE" --region "$REGION" </dev/null; }
+# The one command that renews the session of $PROFILE: aws sso login for an Identity Center profile, else MFA.
+renew_hint() {
+  local session
+  session=$(timeout 10 aws configure get sso_session --profile "$PROFILE" </dev/null 2>/dev/null || true)
+  if [ -n "$session" ]; then
+    echo "aws sso login --sso-session $session --no-browser"
+  elif [ -n "$(timeout 10 aws configure get sso_start_url --profile "$PROFILE" </dev/null 2>/dev/null || true)" ]; then
+    echo "aws sso login --profile $PROFILE --no-browser"
+  else
+    echo "aws sts get-caller-identity --profile $PROFILE and enter the MFA code"
+  fi
+}
 
 # ── 0. the account and the admin credential ─────────────────────────────────────────────────────────────────────
 ACCOUNT=$(awsq sts get-caller-identity --query Account --output text) \
-  || die "aws sts get-caller-identity failed (MFA expired? run: aws sts get-caller-identity --profile $PROFILE)"
+  || die "aws sts get-caller-identity failed (session of $PROFILE over? run: $(renew_hint))"
 [ -z "${EXPECTED_ACCOUNT:-}" ] || [ "$ACCOUNT" = "$EXPECTED_ACCOUNT" ] \
   || die "caller account is not EXPECTED_ACCOUNT"
 awsq secretsmanager describe-secret --secret-id aa-cis/dev/admin-secret --query Name --output text >/dev/null \

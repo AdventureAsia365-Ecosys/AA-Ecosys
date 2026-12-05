@@ -189,6 +189,7 @@
    "route:admin_pipeline/fact_drafts",
    "route:admin_pipeline/metrics",
    "route:admin_pipeline/review",
+   "route:admin_pipeline/review_days",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/tour_detail",
    "route:admin_pipeline/tours",
@@ -888,6 +889,14 @@
    "area": "compliance"
   },
   "cis.content.ai_disclosure": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.human_attest_confirm_codes": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.human_attest_publish": {
    "app": "cis",
    "area": "content"
   },
@@ -2798,6 +2807,10 @@
   "crm.campaign.max_recipients": {
    "app": "crm",
    "area": "campaigns"
+  },
+  "crm.intake.member_trip_sources": {
+   "app": "crm",
+   "area": "intake"
   },
   "crm.jobs.booking_proposal_check_every_s": {
    "app": "crm",

@@ -16,7 +16,7 @@ related: [SEC-02, SEC-03, SEC-05, SEC-06, OPS-04, OPS-10, AA-873, AA-874, AA-875
 
 One row per control. **Status** is what runs on Dev today, read live on 2026-10-19 and re-read on 2026-11-01 for the
 rows that changed since; the code and supply chain rows and the merge rights row were re-read on 2026-11-21 (AA-1162,
-GitHub API read-only: rulesets, branch protection, code scanning default setup; workflows on each default branch) (AWS read-only with `--profile aa365-admin --region us-west-1`, GitHub API read-only). The row
+GitHub API read-only: rulesets, branch protection, code scanning default setup; workflows on each default branch) (AWS read-only with `--profile aa365-sso --region us-west-1`, GitHub API read-only). The row
 links the evidence or the issue that closes the gap. This page does not repeat the work of those issues; it points at
 them.
 
@@ -63,7 +63,7 @@ open), **by decision** (not done because the tech lead decided so, with the trig
 
 | Control | What is in place | Status | Evidence / issue |
 |---|---|---|---|
-| Human AWS access with MFA | `aa365-admin` and `default` assume one Terraform-managed admin role with an MFA device (12-hour session, AA-1004). `default` points at acc2 since AA-517. Profiles: account map in `docs/onboarding.md` (AA-897). | in place | AA-517. IAM users and access keys are listed in the quarterly access review (SEC-05), not here |
+| Human AWS access with MFA | Daily: profile `aa365-sso`, the company Identity Center permission set AA-Admin (AA-1004 S305; MFA comes from the Identity Center sign-in, which must require MFA every time: the Infra policies that admit this set are applied only after that setting and a CloudTrail sign-in with MFA are verified). Fallback and break-glass: `aa365-admin` and `default` assume one Terraform-managed admin role with an MFA device (12-hour session, AA-1004). `default` points at acc2 since AA-517. Profiles: account map in `docs/onboarding.md` (AA-897). | in place | AA-517. IAM users and access keys are listed in the quarterly access review (SEC-05), not here |
 | GitHub organisation 2FA | Required for every member (organisation setting read 2026-10-19). | in place | AA-867 |
 | CI trust: main only | Every GitHub OIDC role pins the audience and an exact immutable subject of one repo. Every role whose subject is a GitHub environment (CIS deploy, Terraform apply, DB auto-apply, e2e mail reader, Booking deploy, CRM deploy, CRM scrub corpus) also requires `ref = refs/heads/main`, so "main only" does not rest on the environment's branch policy alone; TripPlanner's subject is the main ref itself; the read-only plan roles accept `pull_request` and the main ref. The Terraform apply environment is named `prod` but applies Dev; ADR 0012 (accepted S257) decision 6 renames it to `dev` before any prod role exists (AA-880, D-16). Guard: INF `tools/terraform/tests/test_aa1022_hardening.py`. | in place | AA-866, AA-1022; INF `accounts/aa365/cicd_split.tf`, `booking.tf`, `crm_app.tf`, `crm_scrub.tf` |
 | CI least privilege | Three roles: plan (read only + state lock + named secrets), apply, CIS app deploy. Bootstrap objects (the roles' own policies, OIDC provider) are applied locally with MFA. The apply role still carries ten broad AWS managed policies (one is `SecretsManagerReadWrite`: it reads every secret, the RDS master included; access review F-7), and its inline policy is at 9,559 of 10,240 characters. | partial | AA-806; INF `docs/ci-role-split.md` |
@@ -123,22 +123,22 @@ open), **by decision** (not done because the tech lead decided so, with the trig
 | Storage | Secrets Manager, one secret per role and purpose, named `<app>/<env>/<purpose>` (legacy CIS names kept). DM-8.6 requires each execution role to read only its own secrets; the register checks it. TripPlanner Lambdas read their secrets by name, not from Lambda environment values (INF #207). | in place | DM-8.6 |
 | Register | Owner, readers, rotation class per secret; orphan cleanup (4 Secrets Manager orphans deleted 19/10 with the 30-day window, 2 GitHub orphans deleted 17/10). Drift check with AWS, Lambda env, GitHub and Vercel inventories: `diff = 0` on 2026-10-20. Org-level GitHub secrets not listable with the current token. | in place | AA-878; [`secrets-register.md`](secrets-register.md) |
 | Rotation | Rotate when exposure is suspected, at go-live and after any break-glass use. No fixed 90-day cycle on Dev. | in place (by decision) | D-02, D-03, DM-8.9 |
-| Before any write | `aws sts get-caller-identity --profile aa365-admin` first (two wrong-account writes happened). | in place | DM-8.7, AA-517 |
+| Before any write | `aws sts get-caller-identity --profile aa365-sso` first (two wrong-account writes happened). | in place | DM-8.7, AA-517 |
 
 ## How to re-check
 
 Run these read-only commands when you review this page. Each costs nothing.
 
 ```bash
-aws guardduty list-detectors --profile aa365-admin --region us-west-1 --output text
-aws accessanalyzer list-analyzers --profile aa365-admin --region us-west-1 --query "analyzers[].name" --output text
-aws s3control get-public-access-block --account-id <acc2-account-id> --profile aa365-admin --region us-west-1
-aws cloudtrail describe-trails --profile aa365-admin --region us-west-1 --query "trailList[].{name:Name,multi:IsMultiRegionTrail,validation:LogFileValidationEnabled,kms:KmsKeyId}"
-aws events list-rules --name-prefix aa-sec-dev --profile aa365-admin --region us-west-1 --query "Rules[].[Name,State]" --output text
-aws ec2 describe-vpc-endpoints --profile aa365-admin --region us-west-1 --query "VpcEndpoints[].[VpcEndpointType,ServiceName,State]" --output text
-aws elasticache describe-cache-clusters --profile aa365-admin --region us-west-1 --query "CacheClusters[].{id:CacheClusterId,transit:TransitEncryptionEnabled,rest:AtRestEncryptionEnabled,auth:AuthTokenEnabled}"
-aws wafv2 list-web-acls --scope REGIONAL --profile aa365-admin --region us-west-1 --query "WebACLs[].Name" --output text
-aws logs describe-log-groups --profile aa365-admin --region us-west-1 --query "logGroups[].[logGroupName,retentionInDays]" --output text
+aws guardduty list-detectors --profile aa365-sso --region us-west-1 --output text
+aws accessanalyzer list-analyzers --profile aa365-sso --region us-west-1 --query "analyzers[].name" --output text
+aws s3control get-public-access-block --account-id <acc2-account-id> --profile aa365-sso --region us-west-1
+aws cloudtrail describe-trails --profile aa365-sso --region us-west-1 --query "trailList[].{name:Name,multi:IsMultiRegionTrail,validation:LogFileValidationEnabled,kms:KmsKeyId}"
+aws events list-rules --name-prefix aa-sec-dev --profile aa365-sso --region us-west-1 --query "Rules[].[Name,State]" --output text
+aws ec2 describe-vpc-endpoints --profile aa365-sso --region us-west-1 --query "VpcEndpoints[].[VpcEndpointType,ServiceName,State]" --output text
+aws elasticache describe-cache-clusters --profile aa365-sso --region us-west-1 --query "CacheClusters[].{id:CacheClusterId,transit:TransitEncryptionEnabled,rest:AtRestEncryptionEnabled,auth:AuthTokenEnabled}"
+aws wafv2 list-web-acls --scope REGIONAL --profile aa365-sso --region us-west-1 --query "WebACLs[].Name" --output text
+aws logs describe-log-groups --profile aa365-sso --region us-west-1 --query "logGroups[].[logGroupName,retentionInDays]" --output text
 ```
 
 Public repo content (run in each public repo after `git fetch origin main`; prints the files that hold an account ID):

@@ -49,10 +49,13 @@ Cost: 0 USD on GitHub; about 0.40 USD a month for the one Secrets Manager secret
 1. Confirm the AWS account.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Expected: the acc2 account from the [onboarding account map](../onboarding.md). Abort if it shows another account.
+   `aa365-sso` is the Identity Center profile (permission set AA-Admin; sign in once with
+   `aws sso login --sso-session aa-mgmt-sso --no-browser`). The MFA IAM-user profile `aa365-admin` still works as the
+   fallback: pass it with `--profile`, or set `AA_AWS_PROFILE=aa365-admin` for the root tools.
 
 2. Confirm your GitHub login is an org admin.
 
@@ -122,7 +125,7 @@ Rollback: the same page → **Configure** → **Uninstall** (or **Suspend** to s
 1. Store the key in Secrets Manager acc2.
 
    ```bash
-   aws secretsmanager create-secret --name aa-ecosys/github/aa-agent-app-key --description "Private key of the aa-agent GitHub App (ADR 0011, AA-901)" --secret-string file:///mnt/c/Users/<windows-user>/Downloads/<pem-file> --profile aa365-admin --region us-west-1 # WRITE
+   aws secretsmanager create-secret --name aa-ecosys/github/aa-agent-app-key --description "Private key of the aa-agent GitHub App (ADR 0011, AA-901)" --secret-string file:///mnt/c/Users/<windows-user>/Downloads/<pem-file> --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: JSON with `ARN`, `Name` and `VersionId`.
@@ -139,7 +142,7 @@ Rollback: the same page → **Configure** → **Uninstall** (or **Suspend** to s
 3. Check the secret without reading its value.
 
    ```bash
-   aws secretsmanager describe-secret --secret-id aa-ecosys/github/aa-agent-app-key --profile aa365-admin --region us-west-1 --query "{name:Name,changed:LastChangedDate}"
+   aws secretsmanager describe-secret --secret-id aa-ecosys/github/aa-agent-app-key --profile aa365-sso --region us-west-1 --query "{name:Name,changed:LastChangedDate}"
    ```
 
 4. Put the App ID into `tools/github/apps.env` in the root repo (line `agent_app_id=`) through a normal root PR. The
@@ -156,12 +159,14 @@ Rollback: the same page → **Configure** → **Uninstall** (or **Suspend** to s
    tools/github/as-app.sh -- gh api /installation/repositories --jq '.repositories[].name'
    ```
 
-   Expected: the five repo names. If it says the App has no installation, part 3 is not done.
+   Expected: the five repo names. If it says the App has no installation, part 3 is not done. The helper reads the
+   key with `key_profile` from `apps.env` (`aa365-sso`) unless `AA_AWS_PROFILE` is set. AccessDenied with a live
+   session means the secret's resource policy does not list that principal (AA-CIS-Infra, Linear AA-1004).
 
 Rollback: delete the secret (7-day recovery window) and revert the `apps.env` line.
 
 ```bash
-aws secretsmanager delete-secret --secret-id aa-ecosys/github/aa-agent-app-key --recovery-window-in-days 7 --profile aa365-admin --region us-west-1 # WRITE
+aws secretsmanager delete-secret --secret-id aa-ecosys/github/aa-agent-app-key --recovery-window-in-days 7 --profile aa365-sso --region us-west-1 # WRITE
 ```
 
 ## 5. Create, install and store `aa-ci-bot`
@@ -284,7 +289,7 @@ Trigger: a possible leak, go-live (AA-880), someone who could read it leaves (AD
 ahead).
 
 1. App settings → **Private keys** → **Generate a private key** (the old key keeps working).
-2. Store the new key: for `aa-agent`, `aws secretsmanager put-secret-value --secret-id aa-ecosys/github/aa-agent-app-key --secret-string file://<new-pem-path> --profile aa365-admin --region us-west-1 # WRITE`; for `aa-ci-bot`, `bash tools/security/ci_bot_key_consolidate.sh setup --pem <new-pem-path> --apply` (part 5 step 4).
+2. Store the new key: for `aa-agent`, `aws secretsmanager put-secret-value --secret-id aa-ecosys/github/aa-agent-app-key --secret-string file://<new-pem-path> --profile aa365-sso --region us-west-1 # WRITE`; for `aa-ci-bot`, `bash tools/security/ci_bot_key_consolidate.sh setup --pem <new-pem-path> --apply` (part 5 step 4).
 3. Verify: `tools/github/as-app.sh -- gh api /installation/repositories --jq '.repositories | length'` prints `5`
    (`aa-agent`), or re-run the release workflow (`aa-ci-bot`).
 4. Delete the old key on the App page (match the fingerprint), then shred the new `.pem`.

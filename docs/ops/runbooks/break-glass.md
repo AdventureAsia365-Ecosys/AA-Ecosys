@@ -32,7 +32,9 @@ Facts: user `admin@adventure.asia` in the WORKFORCE pool `aa-workforce-dev`, gro
 TOTP enrolled, **disabled at rest**. Its `shared.admin_users` row (`admin`) is linked to the Cognito user since the
 2026-10-19 managed-login test and has no legacy password any more (`password_hash` cleared by AA-CIS-Infra #224
 run-script, with an audit row). Secret `aa-identity/dev/breakglass` (JSON: username, password, TOTP seed, pool
-and client IDs) is readable only by the MFA admin role; every read or write sends an alert e-mail by design. Each token
+and client IDs) is readable only by the MFA admin role; every read or write sends an alert e-mail by design.
+This page keeps the IAM-user MFA profile `aa365-admin` on purpose: the daily Identity Center profile `aa365-sso` is
+not admitted to the break-glass secret (AA-1004, S305), so a lost Identity Center sign-in cannot reach it. Each token
 issued fires `aa-identity-dev-breakglass-token-issued`.
 
 ```bash

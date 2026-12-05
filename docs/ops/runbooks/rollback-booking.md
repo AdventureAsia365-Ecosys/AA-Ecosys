@@ -47,7 +47,7 @@ says `not rolled back (held by the deploy gate: ...)` (once the deploy-blocking 
 
 ## Preconditions
 
-- Access: profile `aa365-admin` (MFA session), region `us-west-1`.
+- Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback), region `us-west-1`.
 - Jobs: a rollback restarts the container like a deploy. Since AA-993 G5 the Booking deploy gate
   (`GET /booking/ops/deploy-gate`) blocks only while a retention job (`bk_retention_job`,
   `bk_retention_inbox_redact`) runs or is queued due within 15 minutes. Check `booking.job` for those kinds (a
@@ -59,7 +59,7 @@ says `not rolled back (held by the deploy gate: ...)` (once the deploy-blocking 
 - Cost: 0 USD.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -69,7 +69,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 1. Read the running revision and SHA.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-api --profile aa365-admin --region us-west-1 --query "services[0].{td:taskDefinition,r:deployments[0].rolloutState}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-api --profile aa365-sso --region us-west-1 --query "services[0].{td:taskDefinition,r:deployments[0].rolloutState}" --output table
    curl -s https://api-booking.lumiguides.it.com/booking/health
    ```
 
@@ -79,7 +79,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 2. List recent revisions with their image SHA and pick the newest one with a different, good SHA.
 
    ```bash
-   for r in $(aws ecs list-task-definitions --family-prefix aa-booking-dev-api --sort DESC --profile aa365-admin --region us-west-1 --query "taskDefinitionArns[:6]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-admin --region us-west-1 --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')"; done
+   for r in $(aws ecs list-task-definitions --family-prefix aa-booking-dev-api --sort DESC --profile aa365-sso --region us-west-1 --query "taskDefinitionArns[:6]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-sso --region us-west-1 --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')"; done
    ```
 
    Expected: lines like `aa-booking-dev-api:<rev> <40-char sha>`.
@@ -89,7 +89,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 3. Check the image still exists.
 
    ```bash
-   aws ecr describe-images --repository-name aa-booking-dev-api --image-ids imageTag=<good-sha> --profile aa365-admin --region us-west-1 --query "imageDetails[0].imagePushedAt" --output text
+   aws ecr describe-images --repository-name aa-booking-dev-api --image-ids imageTag=<good-sha> --profile aa365-sso --region us-west-1 --query "imageDetails[0].imagePushedAt" --output text
    ```
 
    Expected: a timestamp. `ImageNotFoundException`: the image expired (10-image rule); fix forward instead.
@@ -99,7 +99,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    secrets changes reach the task), which means an older revision can carry an older configuration.
 
    ```bash
-   aws ecs describe-task-definition --task-definition aa-booking-dev-api:<target-rev> --profile aa365-admin --region us-west-1 --query "taskDefinition.containerDefinitions[0].[environment[].name, secrets[].valueFrom]" --output json
+   aws ecs describe-task-definition --task-definition aa-booking-dev-api:<target-rev> --profile aa365-sso --region us-west-1 --query "taskDefinition.containerDefinitions[0].[environment[].name, secrets[].valueFrom]" --output json
    ```
 
    Expected: same names and secret references as the current revision. A difference: the tech lead decides.
@@ -108,8 +108,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 5. Point the service at the target revision and wait.
 
    ```bash
-   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-api --task-definition aa-booking-dev-api:<target-rev> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
-   aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-booking-dev-api --profile aa365-admin --region us-west-1
+   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-api --task-definition aa-booking-dev-api:<target-rev> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-booking-dev-api --profile aa365-sso --region us-west-1
    ```
 
    Expected: `IN_PROGRESS`, then the wait returns.

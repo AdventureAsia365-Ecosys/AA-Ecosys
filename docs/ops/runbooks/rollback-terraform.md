@@ -52,7 +52,7 @@ related: [OPS-01, OPS-04, OPS-02-cis, AA-866, AA-869, AA-892]
 - Read the plan of the revert PR before merging it: a revert of a `removed` or `import` block is not a clean undo.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the account map.
@@ -95,8 +95,8 @@ Expected: the acc2 account from the account map.
    whole environment, S244).
 
    ```bash
-   bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform plan -target=<resource-address> -out=/tmp/rb.tfplan'
-   bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform apply /tmp/rb.tfplan' # WRITE
+   bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform plan -target=<resource-address> -out=/tmp/rb.tfplan'
+   bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform apply /tmp/rb.tfplan' # WRITE
    ```
 
    Expected: the plan touches only the target.
@@ -106,8 +106,8 @@ Expected: the acc2 account from the account map.
    the tech lead, with no apply running. List the versions and copy the last good one back as the current object:
 
    ```bash
-   aws s3api list-object-versions --bucket aa-cis-tfstate-005097885195 --prefix dev/terraform.tfstate --profile aa365-admin --region us-west-1 --query "Versions[:5].[VersionId,LastModified,IsLatest]" --output table
-   aws s3api copy-object --bucket aa-cis-tfstate-005097885195 --key dev/terraform.tfstate --copy-source "aa-cis-tfstate-005097885195/dev/terraform.tfstate?versionId=<good-version-id>" --profile aa365-admin --region us-west-1 # WRITE
+   aws s3api list-object-versions --bucket aa-cis-tfstate-005097885195 --prefix dev/terraform.tfstate --profile aa365-sso --region us-west-1 --query "Versions[:5].[VersionId,LastModified,IsLatest]" --output table
+   aws s3api copy-object --bucket aa-cis-tfstate-005097885195 --key dev/terraform.tfstate --copy-source "aa-cis-tfstate-005097885195/dev/terraform.tfstate?versionId=<good-version-id>" --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: a new current version equal to the good one. If a crashed run left the lock file behind, plan reports

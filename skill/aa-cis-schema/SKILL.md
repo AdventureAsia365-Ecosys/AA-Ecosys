@@ -22,7 +22,7 @@ sau mỗi DB Migrate `apply` (workflow **DB Schema Dump** của AA-CIS-Infra, PR
 
 ## Truy cập DB
 
-- Chỉ acc2 (`aa365-admin`, us-west-1). RDS trong private subnet → **ECS exec + script Python (asyncpg) + S3**. Không psql
+- Chỉ acc2 (`aa365-sso`, us-west-1; `aa365-admin` = dự phòng MFA). RDS trong private subnet → **ECS exec + script Python (asyncpg) + S3**. Không psql
   local, không RDS Query Editor. Pattern + log + port-forward: `references/ecs-exec.md`.
 - **Chỉ phiên điều phối (orchestrator) chạy ECS exec.** Hook `.claude/hooks/subagent-guardrails.sh` chặn subagent gọi
   `aws ecs execute-command`; subagent chỉ soạn script + runbook rồi trả về cho điều phối chạy. Điều phối chạy script

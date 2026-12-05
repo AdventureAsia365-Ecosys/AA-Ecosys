@@ -74,7 +74,7 @@ band. Start there every day.
 1. Confirm the AWS account.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Expected: the acc2 account of the [account map](../onboarding.md). Abort if it is another account.
@@ -83,7 +83,7 @@ band. Start there every day.
 3. Check that e-mail can reach a real mailbox.
 
    ```bash
-   aws sesv2 get-account --profile aa365-admin --region us-west-1 --query ProductionAccessEnabled
+   aws sesv2 get-account --profile aa365-sso --region us-west-1 --query ProductionAccessEnabled
    ```
 
    Expected: `true`. If `false`, invitations reach only verified addresses; fix that first.

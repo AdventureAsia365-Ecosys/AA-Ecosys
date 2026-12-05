@@ -29,7 +29,7 @@ Usage: tools/ops/ecs_rollback.sh <service> --list
 --allow-config-diff   let --apply through when the target's environment names or secret references differ from
             the running revision (a Terraform change in between; the tech lead decides, runbook step 4)
 
-Environment: ROLLBACK_PROFILE (default aa365-admin), ROLLBACK_REGION (default us-west-1),
+Environment: ROLLBACK_PROFILE (default AA_AWS_PROFILE, else aa365-sso), ROLLBACK_REGION (default us-west-1),
 ROLLBACK_CLUSTER (default aa-cis-dev-cluster), ROLLBACK_LIST (revisions read, default 10),
 ROLLBACK_HEALTH_TRIES (default 12, 10 s apart).
 Exit: 0 ok (dry run printed, or applied and verified) · 1 refused or verify failed · 2 usage.
@@ -38,7 +38,8 @@ EOF
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-PROFILE="${ROLLBACK_PROFILE:-aa365-admin}"
+# AA-1004 (S305): ROLLBACK_PROFILE > AA_AWS_PROFILE > aa365-sso (Identity Center; aa365-admin = MFA fallback).
+PROFILE="${ROLLBACK_PROFILE:-${AA_AWS_PROFILE:-aa365-sso}}"
 REGION="${ROLLBACK_REGION:-us-west-1}"
 CLUSTER="${ROLLBACK_CLUSTER:-aa-cis-dev-cluster}"
 LIST_N="${ROLLBACK_LIST:-10}"

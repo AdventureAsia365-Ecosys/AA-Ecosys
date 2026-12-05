@@ -1,4 +1,6 @@
-# S304: nháp Jira (04/12/2026) — CHƯA HOÀN CHỈNH, chờ buổi họp 14:00
+# S304: nháp Jira (04/12/2026) — tech lead giữ sang S305 (chưa đăng)
+
+> Tech lead 04/12 ~18:10: "giữ nháp Jira sang phiên tiếp theo". S305 đọc lại comment mới nhất, cập nhật số liệu (AA-1359/1361 nếu đã ship, MFA admin) rồi đưa duyệt lại.
 
 Nguồn: bản nháp C/D của S303 (giữ lại cho buổi họp), cộng kết quả live sáng 04/12. Sau họp: thêm quyết định D4b, D4c,
 D11 (giá cuối, cọc) và trạng thái triển khai AA-1359 / AA-1361 vào PR-33; đọc lại comment mới nhất trên PR-32 / PR-33
@@ -24,6 +26,8 @@ bán hàng nên đặt ở đây thay vì một epic app. Hai câu còn lại ch
 > | Trang bán hàng https://partners.lumiguides.it.com | "Reference prices in USD per month… Plan fees are free at launch." |
 > | Content studio › Billing | Gói hiện "$349 / month reference price · free at launch"; bảng liệt kê giá tham khảo từng phần (Growth $349, CRM Core 3 người $57, TripPlanner $49, giảm combo 10 %), dòng "Free at launch − $409.50" (số tiền được miễn), **Monthly total $0** |
 > | Hoá đơn phí phần mềm (bản nháp trong Booking) | Tổng 0.00, dòng hoá đơn vẫn ghi giá niêm yết của gói |
+>
+> Ngày 04/12 đã thử bật thu phí rồi tắt lại (hai người duyệt): khi bật, hoá đơn nháp của đại lý thử ra đúng giá niêm yết 409,50 USD; khi tắt, về 0,00 USD. Không đại lý nào bị chuyển sang quá hạn.
 >
 > Hạn mức AI theo gói giữ nguyên (ví dụ Growth vẫn 200 lượt viết lại mỗi tháng). Trên Dev hôm nay 22 đại lý được miễn phí gói; tài khoản nội bộ của AA không đổi.
 >
@@ -102,3 +106,34 @@ Không đính: `aa-1357/shots/bk-02-remind-now-result-*`, `bk-03-after-remind-*`
 
 ---
 
+## Nháp C: PR-20 (báo cáo nền tảng) — trang thương mại là app thứ 6
+
+**Vì sao chọn:** tech lead hỏi trong phiên 04/12 vì sao chỉ nói 4 app; trang thương mại (AA-Website) chạy từ 29/11 mà
+chưa có dòng nào trên Jira. PR-20 là báo cáo nền tảng chung, không phải epic app.
+
+**Nội dung sẵn để đăng:**
+
+> @thule Cập nhật danh sách app đang chạy trên Dev: nền tảng có **6 app**.
+>
+> | App | Ai dùng | Địa chỉ |
+> |---|---|---|
+> | CIS admin | Nhân viên AA (nội dung, giá, cài đặt) | https://aa-cis.lumiguides.it.com |
+> | Content studio | Đại lý (nội dung AI của đại lý) | https://portal.lumiguides.it.com |
+> | CRM | Đại lý (khách, trip, báo giá) | https://portal.lumiguides.it.com |
+> | Booking admin | Nhân viên AA (booking, nhà cung cấp, hoá đơn) | https://booking.lumiguides.it.com |
+> | TripPlanner | Khách của đại lý (trang tour của đại lý) | https://tripplanner.lumiguides.it.com |
+> | Trang thương mại | Đại lý tìm hiểu gói Adventure Asia Partner | https://partners.lumiguides.it.com |
+>
+> Trang thương mại: chỉ tiếng Anh, giá USD, giá ghi là giá tham khảo và phí gói miễn phí lúc ra mắt (khớp CIS). Trang
+> chưa hiện trên Google cho tới khi chọn pháp nhân ký hợp đồng và luật sư đọc các trang pháp lý. Trang không thu dữ
+> liệu, không có form; nút "Request a demo" gửi e-mail tới hộp thư công ty.
+
+**Câu → bằng chứng:** `curl` 6 địa chỉ lúc ~17:45 ICT 04/12 (200; snapshot S304); runbook
+`docs/guides/commercial-site-runbook.md` (root #1143); thẻ `noindex` và chữ "Reference prices … free at launch" kiểm S303.
+
+**Ảnh đính kèm:** không.
+
+---
+
+Thứ tự đăng sau khi tech lead duyệt: đọc lại comment mới nhất trên PR-32 / PR-33 / PR-20 để không lặp; đăng bằng REST
+với token của tech lead (không qua connector); ghi link comment vào `jira-posted.md`.

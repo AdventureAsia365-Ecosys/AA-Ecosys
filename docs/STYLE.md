@@ -79,10 +79,10 @@ front-matter schema is [`templates/frontmatter.schema.json`](templates/frontmatt
 ## Commands
 
 - **AWS CLI: one command, one line.** No `\` continuation (it hangs WSL2). Put shell variables on their own line first.
-- Always pass `--profile` and `--region`. Infra commands use `--profile aa365-admin --region us-west-1`; the Bedrock
+- Always pass `--profile` and `--region`. Infra commands use `--profile aa365-sso --region us-west-1`; the Bedrock
   accounts (acc1 first since S278, acc3 behind it) use their own profiles (see the account map in
   [onboarding](onboarding.md)); acc1 holds only the Bedrock invoker role (AA-1095, root ADR 0001a Note S278).
-- The first step of every runbook is `aws sts get-caller-identity --profile aa365-admin` (AA-517: wrong-account writes).
+- The first step of every runbook is `aws sts get-caller-identity --profile aa365-sso` (AA-517: wrong-account writes).
 - End a line that changes state with `# WRITE`.
 - Placeholders are kebab-case in angle brackets, `<task-arn>`, with one sentence on where the value comes from.
 - Code fences always carry a language tag (`bash`, `sql`, `python`, `hcl`, `json`, `yaml`, `mermaid`). No `$`
@@ -92,8 +92,8 @@ front-matter schema is [`templates/frontmatter.schema.json`](templates/frontmatt
 - Never paste a secret value, a token, a real customer record or a password. Secret **names** are fine in private repos.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
-aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api --profile aa365-admin --region us-west-1 --query "services[0].deployments[0].rolloutState" --output text
+aws sts get-caller-identity --profile aa365-sso
+aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api --profile aa365-sso --region us-west-1 --query "services[0].deployments[0].rolloutState" --output text
 ```
 
 ## Resource IDs

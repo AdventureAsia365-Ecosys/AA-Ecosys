@@ -688,7 +688,7 @@ with real traffic (prod).
 - The GitHub token and the RDS master password printed in a local S240 transcript rotate at go-live (D-02, D-03);
   they are on the prod checklist (AA-880).
 - Runtime secrets live in Secrets Manager; CI gets short-lived AWS credentials through OIDC; no static keys in CI.
-- Before any secret or resource write: `aws sts get-caller-identity --profile aa365-admin` and confirm acc2 (DM-8.7).
+- Before any secret or resource write: `aws sts get-caller-identity --profile aa365-sso` and confirm acc2 (DM-8.7).
 - Environment variable names with underscores are edited by the tech lead by hand in VSCode or the console; agents
   describe the change and never generate it.
 - The managed RDS master secret comes after the X1 role split (D-04, U-41).
@@ -698,7 +698,7 @@ with real traffic (prod).
 - **Humans reach the database only through S3-mediated ECS exec** over SSM, never SSH or a public endpoint (DM-8.8,
   D-07); exec sessions are logged and kept 365 days; connection logs are on, pgaudit waits for prod (D-08). How:
   [ECS exec runbook](ops/runbooks/ecs-exec-s3-mediated.md), [database operations](ops/database-operations.md).
-- **Agents** run on the `aa365-admin` profile (D-15; N-8 kept it). Narrowing the agent's committed permission lists
+- **Agents** run on the admin profile (D-15; N-8 kept it): `aa365-sso` since AA-1004 (S305), `aa365-admin` before. Narrowing the agent's committed permission lists
   (ask/deny, the e2e secret allowlist) is folded into AA-878 (N-12). A least-privilege agent role and no static keys
   on the laptop are trigger items (U-53), not current work.
 - **Quarterly access review** (DM-8.10): roles, grants, the IAM roles that read each DB secret, Cognito workforce

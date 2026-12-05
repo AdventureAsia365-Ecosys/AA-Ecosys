@@ -107,6 +107,9 @@ class StopOpenWorkTest(unittest.TestCase):
                 "Thử 3 tour xong: tổng $0.41 (llm_call_log), 0 lỗi.\nAnh cho em chạy tiếp không?",
                 "Phiên MFA hết hạn (aws sts báo ExpiredToken).\nAnh chạy `aws sts get-caller-identity --profile "
                 "aa365-admin` rồi nhắn em làm tiếp nhé?",
+                # AA-1004 (S305): the Identity Center renew ask passes like the MFA ask
+                "Phiên SSO hết hạn.\nAnh chạy `aws sso login --sso-session aa-mgmt-sso --no-browser` rồi em làm tiếp nhé?",
+                "Anh chạy `aws sso login --profile aa365-sso` rồi em làm tiếp nhé?",
                 "DRY RUN xong: 42 dòng shared.job sẽ bị xoá (md5 pin ở trên).\nAnh cho em chạy tiếp không?",
                 "Thử 3 tour xong: tổng $0.41.\n\nAnh cho em chạy tiếp không?",
                 "Nghiệp **duyệt $1,97/tháng** cho alarm chứ? Rồi cho mình **dừng phiên** để làm 4 việc chốt nhé?",
@@ -177,6 +180,31 @@ class StopOpenWorkTest(unittest.TestCase):
             "- [ ] Tag report once the invented wave closes\n"
             "- [ ] Deploy khi migration xong\n", encoding="utf-8")
         self.assertIsNone(self.check("Shall I close the session?"))
+
+    def test_sso_renew_items_are_blocked_markers(self):
+        # AA-1004 (S305): an open item waiting on the Identity Center sign-in is a wait, like the MFA one
+        (self.root / ".tmp-session" / "S999-checklist.md").write_text(
+            "- [ ] Apply ops key policy (SSO login first)\n"
+            "- [ ] Rerun the gate check: aws sso login needed\n", encoding="utf-8")
+        self.assertIsNone(self.check("Shall I close the session?"))
+
+    def test_the_profile_name_alone_is_neither_an_ask_nor_a_wait(self):
+        # S305 review: a case-insensitive bare SSO matched the daily profile name aa365-sso ('-' is a word boundary),
+        # so a closing offer that only names the profile passed and a checklist item naming it counted as blocked
+        for text in ("Verified ECS with profile aa365-sso: api and worker same SHA.\nShall I close the session?",
+                     "Deployed with `--profile aa365-sso`, all green.\n\nAnh có muốn em làm tiếp không?",
+                     "Identity Center profile aa365-sso is the default now. I can close the session now."):
+            msg = self.check(text)
+            self.assertIsNotNone(msg, text)
+            self.assertIn("Lane review of the invented demo slice", msg)
+        (self.root / ".tmp-session" / "S999-checklist.md").write_text(
+            "- [ ] Apply ops key policy with aa365-sso\n"
+            "- [ ] Push the ECS exec fix (aa365-sso default)\n"
+            "- [ ] Check the aa365-sso session cache path in the runbook\n", encoding="utf-8")
+        msg = self.check("Shall I close the session?")
+        self.assertIsNotNone(msg)
+        for item in ("Apply ops key policy with aa365-sso", "Push the ECS exec fix", "session cache path"):
+            self.assertIn(item, msg)
 
     def test_no_open_items_or_stale_checklist_passes(self):
         (self.root / ".tmp-session" / "S999-checklist.md").write_text("- [x] all done\n- [ ] [blocked: tech lead]\n")

@@ -98,8 +98,8 @@ session scratch folder (single-line commands):
 
 ```bash
 D=/home/nghiep/projects/AA-Ecosys/.tmp-session/<session>/secrets-inventory; mkdir -p $D/gh
-aws secretsmanager list-secrets --include-planned-deletion --profile aa365-admin --region us-west-1 --output json > $D/list-secrets.json
-for f in $(aws lambda list-functions --profile aa365-admin --region us-west-1 --query 'Functions[].FunctionName' --output text); do echo "\"$f\": $(aws lambda get-function-configuration --function-name $f --profile aa365-admin --region us-west-1 --query 'keys(Environment.Variables || `{}`)' --output json),"; done | sed '$ s/,$//' | { echo '{'; cat; echo '}'; } > $D/lambda-env.json
+aws secretsmanager list-secrets --include-planned-deletion --profile aa365-sso --region us-west-1 --output json > $D/list-secrets.json
+for f in $(aws lambda list-functions --profile aa365-sso --region us-west-1 --query 'Functions[].FunctionName' --output text); do echo "\"$f\": $(aws lambda get-function-configuration --function-name $f --profile aa365-sso --region us-west-1 --query 'keys(Environment.Variables || `{}`)' --output json),"; done | sed '$ s/,$//' | { echo '{'; cat; echo '}'; } > $D/lambda-env.json
 for r in AA-CIS-App AA-Booking AA-TripPlanner-Web AA-CIS-Infra AA-Ecosys; do gh secret list -R AdventureAsia365-Ecosys/$r --json name,updatedAt > $D/gh/$r.json; done
 gh secret list -R AdventureAsia365-Ecosys/AA-CIS-App --env dev --json name,updatedAt > $D/gh/AA-CIS-App@dev.json
 gh secret list -R AdventureAsia365-Ecosys/AA-CIS-Infra --env prod --json name,updatedAt > $D/gh/AA-CIS-Infra@prod.json
@@ -250,7 +250,7 @@ Since 19/10/2026 (S243, Infra #203 + #204, AA-860; migrator rows updated for X1 
 | CIS api + worker `DATABASE_URL` | No — now `aa-cis/dev/rds-cis-app` (`cis_app`) | X1 S18 |
 | ECS execution role | No longer for the migrator `DATABASE_URL`: it injects `aa-cis/dev/db-migrator` since X1 S22 | Infra #225 |
 | DB Migrate / Schema Dump / isolation probe / Tour Liveness Gate (migrator task) | Only inside the task (`MASTER_DSN_ID`, migrator task role) for `roles/` files, `set-password` and `run-script` (the nightly DB Tour Liveness Gate is one READ_ONLY run-script, AA-986); every other file runs with the `db_migrator` login | X1 S22; probe 58/58 after S22, `sessions.master_break_glass_only` pass |
-| Humans with the MFA admin profile (`aa365-admin`) | Yes | Break-glass only (DM-8.9); prefer DB Migrate `mode=run-script` |
+| Humans with the admin profile (`aa365-sso`, or the MFA fallback `aa365-admin`) | Yes | Break-glass only (DM-8.9); prefer DB Migrate `mode=run-script` |
 | Agent ECS exec scripts | **No** | They use the container `DATABASE_URL` (`cis_app`); see `docs/ops/runbooks/ecs-exec-s3-mediated.md` |
 | CI role `aa-cis-infra-tf-apply` (any AA-CIS-Infra workflow on `main` in env `prod`: terraform-apply, db-migrate, db-schema-dump, db-isolation-probe) | **Yes** — and every other secret, `booking/*` and `tripplanner/*` included | AWS managed policy `SecretsManagerReadWrite` (one of the ten on the apply role, AA-806); the `tf_apply_boundary` boundary starts with Allow `*` and none of its Deny statements cover `secretsmanager`. Env `prod` has no GitHub protection rule; the only gate is the OIDC `ref = refs/heads/main` claim (AA-866). Open item 10, access review F-7 |
 
@@ -261,7 +261,7 @@ not apply to the apply role above.
 
 Filled in by AA-878 step M2: DRY RUN list → the tech lead OK → `delete-secret --recovery-window-in-days 30`
 → independent re-list. Restore within 30 days:
-`aws secretsmanager restore-secret --secret-id <name> --profile aa365-admin --region us-west-1`.
+`aws secretsmanager restore-secret --secret-id <name> --profile aa365-sso --region us-west-1`.
 
 | Date | Store | Name | Evidence of no consumer | Command / who | Recovery until |
 |---|---|---|---|---|---|

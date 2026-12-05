@@ -88,18 +88,18 @@ before `VpcLinkInternalAllow` / `CloudFrontOriginAllow` (AA-CIS-Infra `modules/w
    policy; `aws_route53_record.vercel_frontend["tripplanner"]` has moved to `aws_route53_record.tripplanner_web[0]` with
    ttl 300 -> 60 and the Vercel target unchanged; the cache policy `aa-tripplanner-dev-web-photos` (the photo proxy's
    cache key carries `?v=`). No destroy. The distribution takes 5-15 minutes.
-   Verify: `aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-tripplanner-dev-web --profile aa365-admin --region us-west-1 --query 'services[].[serviceName,status,desiredCount]' --output text`
-   prints `ACTIVE 0`, and `aws cloudfront list-distributions --profile aa365-admin --query "DistributionList.Items[?Aliases.Items[0]=='tripplanner.lumiguides.it.com'].[Status,DomainName]" --output text`
+   Verify: `aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-tripplanner-dev-web --profile aa365-sso --region us-west-1 --query 'services[].[serviceName,status,desiredCount]' --output text`
+   prints `ACTIVE 0`, and `aws cloudfront list-distributions --profile aa365-sso --query "DistributionList.Items[?Aliases.Items[0]=='tripplanner.lumiguides.it.com'].[Status,DomainName]" --output text`
    prints `Deployed` and the `*.cloudfront.net` name. Abort: nothing serves traffic yet; fix and re-apply.
 3a. S272 follow-up (AA-CIS-Infra PR "move TripPlanner web WAF rules into the ALB web ACL"), Terraform Apply workflow.
    Expect in the plan: 1 to add (`aws_cloudfront_function.tripplanner_web_viewer_ip[0]`), 2 to change in place
    (`module.waf.aws_wafv2_web_acl.main`: three rules added, the five older rules renumbered in the same order, one custom
    response body; `aws_cloudfront_distribution.tripplanner_web[0]`: `web_acl_id` removed, three function associations
    added), 1 to destroy (`aws_wafv2_web_acl.tripplanner_web[0]`, the CLOUDFRONT web ACL in us-east-1). Nothing else.
-   Verify: `aws wafv2 list-web-acls --scope CLOUDFRONT --region us-east-1 --profile aa365-admin --query 'WebACLs[].Name' --output text`
+   Verify: `aws wafv2 list-web-acls --scope CLOUDFRONT --region us-east-1 --profile aa365-sso --query 'WebACLs[].Name' --output text`
    no longer prints `aa-tripplanner-dev-web`, and
-   `aws wafv2 list-web-acls --scope REGIONAL --region us-west-1 --profile aa365-admin --query "WebACLs[?Name=='aa-cis-dev-waf'].Id" --output text`
-   gives the ID for `aws wafv2 get-web-acl --scope REGIONAL --region us-west-1 --name aa-cis-dev-waf --id <ID> --profile aa365-admin --query 'WebACL.Rules[].[Priority,Name]' --output text`,
+   `aws wafv2 list-web-acls --scope REGIONAL --region us-west-1 --profile aa365-sso --query "WebACLs[?Name=='aa-cis-dev-waf'].Id" --output text`
+   gives the ID for `aws wafv2 get-web-acl --scope REGIONAL --region us-west-1 --name aa-cis-dev-waf --id <ID> --profile aa365-sso --query 'WebACL.Rules[].[Priority,Name]' --output text`,
    which prints, in order: 1 `AWSManagedRulesCommonRuleSet`, 2 `TripPlannerRateLimitPerIp`, 3
    `TripPlannerRateLimitModelPaths`, 4 `TripPlannerChallengePlanner`, 5 `VpcLinkInternalAllow`, 6
    `CloudFrontOriginAllow`, 7 `RateLimit1000`, 8 `GeoBlockNonAllowed`, 9 `StaffWebRateLimit`. Abort: nothing serves
@@ -113,7 +113,7 @@ before `VpcLinkInternalAllow` / `CloudFrontOriginAllow` (AA-CIS-Infra `modules/w
    was created for the first design, delete it (nothing reads it).
 6. Merge the AA-TripPlanner-Web PR. `Deploy Web Dev` runs on main and ends "Deployed at desired count 0: scale the
    service to 1 and re-run to verify". Then:
-   `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-tripplanner-dev-web --desired-count 1 --profile aa365-admin --region us-west-1`
+   `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-tripplanner-dev-web --desired-count 1 --profile aa365-sso --region us-west-1`
    and re-run the workflow (its `verify` job goes through the distribution). Verify: green, `verify` included.
    Abort: scale back to 0; Vercel still serves the host.
 
@@ -122,7 +122,7 @@ before `VpcLinkInternalAllow` / `CloudFrontOriginAllow` (AA-CIS-Infra `modules/w
 Resolve the host to the distribution on the test client only; nothing else changes.
 
 ```bash
-CF=$(aws cloudfront list-distributions --profile aa365-admin --query "DistributionList.Items[?Aliases.Items[0]=='tripplanner.lumiguides.it.com'].DomainName" --output text)
+CF=$(aws cloudfront list-distributions --profile aa365-sso --query "DistributionList.Items[?Aliases.Items[0]=='tripplanner.lumiguides.it.com'].DomainName" --output text)
 IP=$(getent ahostsv4 "$CF" | awk 'NR==1{print $1}')
 H=tripplanner.lumiguides.it.com
 curl -s --resolve $H:443:$IP https://$H/api/health
@@ -192,8 +192,8 @@ WAF view of the test window (CloudWatch metrics of the ALB web ACL, us-west-1; t
 `ChallengeRequests`, the rate rules in `BlockedRequests`):
 
 ```bash
-for r in TripPlannerRateLimitPerIp TripPlannerRateLimitModelPaths; do echo "$r $(aws cloudwatch get-metric-statistics --namespace AWS/WAFV2 --metric-name BlockedRequests --dimensions Name=WebACL,Value=aa-cis-dev-waf Name=Region,Value=us-west-1 Name=Rule,Value=$r --start-time $(date -u -d '-3 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --region us-west-1 --profile aa365-admin --query 'Datapoints[0].Sum' --output text)"; done
-aws cloudwatch get-metric-statistics --namespace AWS/WAFV2 --metric-name ChallengeRequests --dimensions Name=WebACL,Value=aa-cis-dev-waf Name=Region,Value=us-west-1 Name=Rule,Value=TripPlannerChallengePlanner --start-time $(date -u -d '-3 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --region us-west-1 --profile aa365-admin --query 'Datapoints[0].Sum' --output text
+for r in TripPlannerRateLimitPerIp TripPlannerRateLimitModelPaths; do echo "$r $(aws cloudwatch get-metric-statistics --namespace AWS/WAFV2 --metric-name BlockedRequests --dimensions Name=WebACL,Value=aa-cis-dev-waf Name=Region,Value=us-west-1 Name=Rule,Value=$r --start-time $(date -u -d '-3 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --region us-west-1 --profile aa365-sso --query 'Datapoints[0].Sum' --output text)"; done
+aws cloudwatch get-metric-statistics --namespace AWS/WAFV2 --metric-name ChallengeRequests --dimensions Name=WebACL,Value=aa-cis-dev-waf Name=Region,Value=us-west-1 Name=Rule,Value=TripPlannerChallengePlanner --start-time $(date -u -d '-3 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --region us-west-1 --profile aa365-sso --query 'Datapoints[0].Sum' --output text
 ```
 
 Expect: blocks only from the rate test above, challenges from the curl checks and one per fresh browser context. The
@@ -219,7 +219,7 @@ acted-on requests are also in the web ACL's log `aws-waf-logs-aa-cis-dev` (30 da
 
 **A photo withdrawn from the photos CDN** (same file path and `?v=`) stays in this distribution's `/photo-cdn/*` cache
 until its max-age: the CIS photo purge invalidates the photos CDN only. Invalidate this distribution too, MFA admin:
-`aws cloudfront create-invalidation --distribution-id <tripplanner_web_edge.distribution_id> --paths "/photo-cdn/<path>*" --profile aa365-admin`
+`aws cloudfront create-invalidation --distribution-id <tripplanner_web_edge.distribution_id> --paths "/photo-cdn/<path>*" --profile aa365-sso`
 (the first 1,000 paths a month are free). Keep the trailing `*`: `v` is in this behaviour's cache key, so the edge holds
 the object as `/photo-cdn/<path>?v=<hash>`, and a path with no query and no wildcard does not match it (the command
 succeeds and the photo is still served). The wildcard covers every `?v=` variant; the exact `"/photo-cdn/<path>?v=<hash>"`

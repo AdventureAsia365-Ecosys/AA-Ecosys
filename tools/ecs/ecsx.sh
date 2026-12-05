@@ -36,7 +36,7 @@ Environment:
                       task definitions name their container "api", infra/AA-CIS-Infra/accounts/aa365/)
   ECSX_MODE           s3 | local; default s3 for aa-cis-* services, local for the others
   ECSX_TIMEOUT        seconds to wait for the result (default 900)
-  ECSX_PROFILE        AWS profile (default aa365-admin)
+  ECSX_PROFILE        AWS profile (default: AA_AWS_PROFILE, else aa365-sso, the Identity Center profile)
   ECSX_OUT_DIR        where the local copy of the output goes (default .tmp-session/ecsx/<run id>.out)
   ECSX_START_WAIT     s3 mode: seconds to wait for the runner's heartbeat before starting a lost run once (30)
 
@@ -62,7 +62,8 @@ case ${1:-} in
   "") usage >&2; exit 2 ;;
 esac
 
-P=(--profile "${ECSX_PROFILE:-aa365-admin}" --region us-west-1)
+# AA-1004 S305: Identity Center by default (no MFA prompt); AA_AWS_PROFILE switches every root tool at once.
+P=(--profile "${ECSX_PROFILE:-${AA_AWS_PROFILE:-aa365-sso}}" --region us-west-1)
 B=${ECSX_BUCKET:-aa-cis-bronze-005097885195}
 SVC=${ECSX_SERVICE:-aa-cis-dev-api}
 case $SVC in *-worker) dctr=worker ;; *) dctr=api ;; esac

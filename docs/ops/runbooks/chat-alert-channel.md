@@ -48,7 +48,7 @@ in the channel are not switched on (that would be the paid Q Developer Pro tier 
 ## A. Slack channel
 
 Preconditions: a Slack workspace owned by the company (not a personal workspace; the business owner should be a
-workspace owner too), and the tech lead is a Slack workspace admin. AWS profile `aa365-admin` with MFA.
+workspace owner too), and the tech lead is a Slack workspace admin. AWS profile `aa365-sso` (Identity Center; `aa365-admin` with MFA is the fallback).
 
 1. In Slack, create a channel for alerts (for example `#ops-alerts`; private is fine) and add the business owner.
 2. Authorise the workspace once (a browser OAuth consent; Terraform cannot do it). Open the Amazon Q Developer in chat
@@ -70,14 +70,15 @@ workspace owner too), and the tech lead is a Slack workspace admin. AWS profile 
    Expected: `Set Actions secret ...` twice. Change both rows of the
    [secrets register](../../security/secrets-register.md) from **planned** to **keep** in the next root PR.
 6. Give the Terraform apply role its chatbot permissions. The policy is a bootstrap object (CI apply cannot change
-   it), so a person applies it locally, targeted, with the MFA admin profile, from a clean checkout of AA-CIS-Infra
+   it), so a person applies it locally, targeted, with the admin profile `aa365-sso`, from a clean checkout of AA-CIS-Infra
    `main` that already has the chat channel merged. Run each line as it is (single-line commands; the credentials go
    through `env`, never a bare `export $(...)`, which prints the whole environment when the command fails, S244).
 
-   a. Sign in with MFA (enter the code when asked). Expected: the acc2 account and the MFA admin role.
+   a. Check the session (if it is over: `aws sso login --sso-session aa-mgmt-sso --no-browser`). Expected: the acc2
+      account and the Identity Center AA-Admin role.
 
       ```bash
-      aws sts get-caller-identity --profile aa365-admin
+      aws sts get-caller-identity --profile aa365-sso
       ```
 
    b. Update the checkout. Expected: `On branch main`, nothing to commit, and the file `accounts/aa365/chat_alerts.tf`
@@ -90,7 +91,7 @@ workspace owner too), and the tech lead is a Slack workspace admin. AWS profile 
    c. Initialise Terraform (it reads the S3 state backend). Expected: `Terraform has been successfully initialized!`
 
       ```bash
-      bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform init -input=false'
+      bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform init -input=false'
       ```
 
    d. Plan the one policy into a saved plan file. Terraform validates every variable even under `-target`, and
@@ -102,7 +103,7 @@ workspace owner too), and the tech lead is a Slack workspace admin. AWS profile 
       `accounts/management/README.md` section 6).
 
       ```bash
-      bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE TF_VAR_db_password=unused $(tr "\n" " " <<<"$C") terraform plan -input=false -target=aws_iam_policy.tf_apply_sec -out=/tmp/chat-sec.tfplan'
+      bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE TF_VAR_db_password=unused $(tr "\n" " " <<<"$C") terraform plan -input=false -target=aws_iam_policy.tf_apply_sec -out=/tmp/chat-sec.tfplan'
       ```
 
       Expected: `Plan: 0 to add, 1 to change, 0 to destroy.` The only change is the policy
@@ -113,11 +114,11 @@ workspace owner too), and the tech lead is a Slack workspace admin. AWS profile 
    e. Apply the saved plan (the plan file holds the inputs), then delete the plan file.
 
       ```bash
-      bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform apply -input=false /tmp/chat-sec.tfplan' # WRITE
+      bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform apply -input=false /tmp/chat-sec.tfplan' # WRITE
       rm -f /tmp/chat-sec.tfplan
       ```
 
-      Expected: `Apply complete! Resources: 0 added, 1 changed, 0 destroyed.` An MFA or `ExpiredToken` error: repeat
+      Expected: `Apply complete! Resources: 0 added, 1 changed, 0 destroyed.` An SSO, MFA or `ExpiredToken` error: repeat
       step a, then d and e.
 7. Open an AA-CIS-Infra PR that adds one line to `accounts/aa365/terraform.tfvars`: `chat_alerts_enabled = true`
    (`Refs AA-1110`). Optional second line `chat_alerts_topic = "page"` to send only the urgent alerts.
@@ -135,7 +136,7 @@ workspace owner too), and the tech lead is a Slack workspace admin. AWS profile 
      the alerts topic also gets it):
 
      ```bash
-     aws cloudwatch set-alarm-state --alarm-name aa-cis-dev-rds-cpu-high --state-value ALARM --state-reason "AA-1110 chat channel test" --profile aa365-admin --region us-west-1
+     aws cloudwatch set-alarm-state --alarm-name aa-cis-dev-rds-cpu-high --state-value ALARM --state-reason "AA-1110 chat channel test" --profile aa365-sso --region us-west-1
      ```
 
      Expected: an alarm card in Slack within about a minute; the alarm returns to `OK` at its next evaluation
@@ -146,7 +147,7 @@ workspace owner too), and the tech lead is a Slack workspace admin. AWS profile 
      action and sends no OK message; it reaches every recipient of both topics, so tell the business owner first:
 
      ```bash
-     aws cloudwatch set-alarm-state --alarm-name aa-ecosys-dev-alerts-delivery-failed --state-value ALARM --state-reason "AA-1110 chat channel test, not a delivery failure" --profile aa365-admin --region us-west-1
+     aws cloudwatch set-alarm-state --alarm-name aa-ecosys-dev-alerts-delivery-failed --state-value ALARM --state-reason "AA-1110 chat channel test, not a delivery failure" --profile aa365-sso --region us-west-1
      ```
 
      Expected: an alarm card in Slack within about a minute, and the page e-mail; the alarm returns to `OK` silently

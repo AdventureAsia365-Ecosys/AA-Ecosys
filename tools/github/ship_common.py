@@ -13,6 +13,8 @@ Python stdlib only. Every external command goes through a Runner so the tests ca
 
 from __future__ import annotations
 
+import configparser
+import hashlib
 import json
 import os
 import re
@@ -335,11 +337,102 @@ def removed_files(runner: Runner, repo: str, n: int) -> list[str]:
     return [str(x) for x in _parse_paged_arrays(r.out)]
 
 
-# --- AWS MFA session ---------------------------------------------------------------------------------------------
+# --- AWS session (Identity Center SSO by default, AA-1004 S305) ---------------------------------------------------
+
+# The tech lead works through Identity Center (permission set AA-Admin on acc2) since acc2 joined the company
+# organization: every acc2 tool defaults to the SSO profile, which renews itself from one `aws sso login` (about 8 h)
+# and never prompts for an MFA code. AA_AWS_PROFILE overrides it for every tool at once (for example aa365-admin,
+# the MFA IAM-user profile, kept as the fallback). Tool-specific variables (ECSX_PROFILE, AWS_PROFILE_LINEAR) still win.
+DEFAULT_AWS_PROFILE = "aa365-sso"
+AWS_PROFILE_ENV = "AA_AWS_PROFILE"
+DEFAULT_SSO_SESSION = "aa-mgmt-sso"
+SSO_CACHE_DIR = Path.home() / ".aws" / "sso" / "cache"  # the CLI's Identity Center sign-in cache (tests replace it)
 
 
-def sts_expiry(runner: Runner, profile: str = "aa365-admin") -> datetime | None:
-    """Expiry of the cached MFA session (12 h, role nghiep-admin-12h). Only the Expiration field is read; nothing else is kept or printed."""
+def aws_profile(specific_env: str | None = None) -> str:
+    """The acc2 CLI profile: <specific_env> if set, else AA_AWS_PROFILE, else aa365-sso."""
+    for name in (specific_env, AWS_PROFILE_ENV):
+        if name and os.environ.get(name, "").strip():
+            return os.environ[name].strip()
+    return DEFAULT_AWS_PROFILE
+
+
+def _aws_config() -> configparser.ConfigParser:
+    cfg = configparser.ConfigParser(interpolation=None)
+    path = os.environ.get("AWS_CONFIG_FILE") or str(Path.home() / ".aws" / "config")
+    try:
+        cfg.read(path, encoding="utf-8")
+    except (OSError, configparser.Error):
+        pass
+    return cfg
+
+
+def _profile_section(cfg: configparser.ConfigParser, profile: str) -> configparser.SectionProxy | None:
+    for name in (f"profile {profile}", profile):
+        if cfg.has_section(name):
+            return cfg[name]
+    return None
+
+
+def sso_session_of(profile: str) -> str | None:
+    """The sso-session name of an Identity Center profile (sso_session, or "" for a legacy sso_start_url profile);
+    None for any other profile. A profile missing from the config counts as SSO when its name ends in "-sso"."""
+    sec = _profile_section(_aws_config(), profile)
+    if sec is None:
+        return DEFAULT_SSO_SESSION if profile.endswith("-sso") else None
+    if sec.get("sso_session"):
+        return sec.get("sso_session")
+    if sec.get("sso_start_url"):
+        return ""
+    return None
+
+
+def is_sso_profile(profile: str) -> bool:
+    return sso_session_of(profile) is not None
+
+
+def renew_hint(profile: str) -> str:
+    """The one command the tech lead runs when the session of <profile> is over."""
+    session = sso_session_of(profile)
+    if session is None:
+        return f"aws sts get-caller-identity --profile {profile} and enter the MFA code"
+    if session:
+        return f"aws sso login --sso-session {session} --no-browser"
+    return f"aws sso login --profile {profile} --no-browser"
+
+
+def _parse_utc(text: object) -> datetime | None:
+    """An ISO time (a missing zone counts as UTC); None when empty or unreadable."""
+    if not text:
+        return None
+    try:
+        t = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def _sso_login_end(profile: str) -> datetime | None:
+    """End of the Identity Center sign-in behind <profile> (the CLI renews the 1 h role credentials from it until
+    then). Only the expiresAt field of the CLI's sign-in cache file is read; nothing else is kept or printed."""
+    name = sso_session_of(profile)
+    if not name:
+        return None
+    # The CLI names the cache file after the SHA-1 of the sso-session name (a file name, not a security use).
+    path = SSO_CACHE_DIR / (hashlib.sha1(name.encode(), usedforsecurity=False).hexdigest() + ".json")
+    try:
+        return _parse_utc(json.loads(path.read_text(encoding="utf-8")).get("expiresAt"))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def sts_expiry(runner: Runner, profile: str | None = None) -> datetime | None:
+    """When the session of <profile> (default aws_profile()) ends; None when it is over or unreadable.
+
+    `aws configure export-credentials` proves the session is live (it works for SSO and MFA profiles alike) and gives
+    the credentials' Expiration. For an SSO profile those are 1 h credentials the CLI renews from the sign-in, so the
+    later of the sign-in end (when the CLI cache has it) and that Expiration is returned. Only expiry fields are read; nothing else is kept or printed."""
+    profile = profile or aws_profile()
     r = runner.run(["aws", "configure", "export-credentials", "--profile", profile, "--format", "process"],
                    timeout=30)
     if not r.ok:
@@ -348,25 +441,32 @@ def sts_expiry(runner: Runner, profile: str = "aa365-admin") -> datetime | None:
         exp = json.loads(r.out).get("Expiration")
     except (json.JSONDecodeError, AttributeError):
         return None
-    if not exp:
-        return None
-    try:
-        return datetime.fromisoformat(str(exp).replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    creds_end = _parse_utc(exp)
+    if is_sso_profile(profile):
+        login_end = _sso_login_end(profile)
+        if login_end is not None:
+            # The CLI renews the credentials until the sign-in ends; the last ones still run to their own expiry.
+            return max(login_end, creds_end) if creds_end else login_end
+    return creds_end
+
+
+def _kind(profile: str) -> str:
+    return "SSO" if is_sso_profile(profile) else "MFA"
 
 
 def warn_mfa(runner: Runner, need_minutes: int = 30) -> None:
-    """as-app.sh reads the App key with the MFA session: warn before a long run that would outlive it."""
-    exp = sts_expiry(runner)
+    """as-app.sh reads the App key with the acc2 session: warn before a long run that would outlive it."""
+    profile = aws_profile()
+    kind = _kind(profile)
+    exp = sts_expiry(runner, profile)
     if exp is None:
-        log("WARN MFA session: expired or unreadable (as-app.sh will fail). "
-            "Tech lead: run aws sts get-caller-identity --profile aa365-admin and enter the code.")
+        log(f"WARN {kind} session {profile}: expired or unreadable (as-app.sh will fail). "
+            f"Tech lead: run {renew_hint(profile)}.")
         return
     left = (exp - datetime.fromtimestamp(runner.now(), tz=timezone.utc)).total_seconds() / 60
     if left < need_minutes:
-        log(f"WARN MFA session ends in {int(left)} min ({exp.astimezone().strftime('%H:%M')} local): "
-            "renew before the run needs as-app.sh again.")
+        log(f"WARN {kind} session {profile} ends in {int(left)} min ({exp.astimezone().strftime('%H:%M')} local): "
+            f"renew ({renew_hint(profile)}) before the run needs as-app.sh again.")
 
 
 def fmt_list(items: list[str], limit: int = 12) -> str:
@@ -379,25 +479,27 @@ def die(e: ShipError) -> int:
     return e.code
 
 
-def sts_expiry_line(runner: Runner, profile: str = "aa365-admin", remind_before: int = 30) -> tuple[int, str]:
+def sts_expiry_line(runner: Runner, profile: str | None = None, remind_before: int = 30) -> tuple[int, str]:
     """One line for the session start block: expiry, minutes left and when to remind the tech lead.
 
     The name says "sts", not "mfa": CodeQL reads a function named like a credential (mfa, otp, password) as a
     secret source, and printing this line is the whole point (AA-1111)."""
+    profile = profile or aws_profile()
+    kind = _kind(profile)
     exp = sts_expiry(runner, profile)
     if exp is None:
-        return 1, (f"MFA {profile}: expired or not unlocked; tech lead runs: aws sts get-caller-identity "
-                   f"--profile {profile}")
+        return 1, f"{kind} {profile}: expired or not signed in; tech lead runs: {renew_hint(profile)}"
     left = int((exp - datetime.fromtimestamp(runner.now(), tz=timezone.utc)).total_seconds() // 60)
     local = exp.astimezone()
     remind = datetime.fromtimestamp(exp.timestamp() - remind_before * 60, tz=timezone.utc).astimezone()
     utc = exp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-    return 0, (f"MFA {profile}: ends {local.strftime('%H:%M')} local ({utc}), "
+    return 0, (f"{kind} {profile}: ends {local.strftime('%H:%M')} local ({utc}), "
                f"{left} min left; remind the tech lead at {remind.strftime('%H:%M')}")
 
 
 if __name__ == "__main__":
-    # python3 tools/github/ship_common.py mfa [profile]  -> session start line (skill aa-session step 2)
+    # python3 tools/github/ship_common.py mfa [profile]  -> session start line (skill aa-session step 2);
+    # profile defaults to AA_AWS_PROFILE, else aa365-sso
     if len(sys.argv) >= 2 and sys.argv[1] == "mfa":
         code, line = sts_expiry_line(Runner(), *(sys.argv[2:3]))
         print(line)

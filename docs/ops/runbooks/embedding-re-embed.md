@@ -88,7 +88,7 @@ Decide in this order:
 ## 1. Confirm the account
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account of the [account map](../../onboarding.md#account-map). Abort on any other account.
@@ -96,7 +96,7 @@ Expected: the acc2 account of the [account map](../../onboarding.md#account-map)
 ## 2. Read the registry ($0)
 
 ```bash
-ADMIN_SECRET=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-admin --region us-west-1)
+ADMIN_SECRET=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
 curl -s https://api-cis.lumiguides.it.com/admin/job-runner/embedding-spaces -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" | python3 -m json.tool
 ```
 

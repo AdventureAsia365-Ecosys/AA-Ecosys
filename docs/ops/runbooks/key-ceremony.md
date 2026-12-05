@@ -29,6 +29,8 @@ caps, with alerts (secrets register, `on-incident` rows).
 
 ## Roles and rules
 
+- Profile: this page keeps the MFA profile `aa365-admin` on purpose. The ceremony rotates the break-glass secret,
+  which admits only the MFA admin role (AA-1004, S305); the daily profile `aa365-sso` would be refused there.
 - The tech lead runs the session with a fresh MFA session (`aws sts get-caller-identity --profile aa365-admin`); the
   orchestrating agent may run the scripted steps in the same window. Steps that need a browser (GitHub App keys,
   vendor consoles) are the tech lead's.

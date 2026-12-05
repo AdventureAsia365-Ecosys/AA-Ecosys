@@ -197,7 +197,7 @@ Class 2 of [secret rotation](../runbooks/secret-rotation.md). Low risk on Dev: o
 with it; no running service reads it. Preconditions: no `Migration Apply (expand auto-apply)` or `DB Migrate (shared
 RDS)` run in progress on AA-CIS-Infra (not between :35 and :45 past the hour).
 
-1. `aws sts get-caller-identity --profile aa365-admin`. Expected: the acc2 account from the
+1. `aws sts get-caller-identity --profile aa365-sso`. Expected: the acc2 account from the
    [account map](../../onboarding.md#account-map).
 2. The tech lead writes a new DSN with a new password into the secret `aa-cis/dev/db-migrator` in the Secrets Manager
    console (**Retrieve secret value**, **Edit**). Nobody reads or pastes the old value. Expected: a new version with

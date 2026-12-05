@@ -2,8 +2,8 @@
 // tests/e2e/helpers/mailbox.ts, as AA-Booking frontend/e2e/SIGNED-IN-SMOKE.md asks: copy, do not import across repos).
 // Cognito mails a one-time code to an e2e address of the SES inbound test domain -> S3 bucket
 // aa-cis-dev-e2e-mail-<account>, prefix inbound/ (CIS reviewer, Booking E2E staff) or inbound-admin/ (Dev-only E2E CIS
-// admin, readable by the MFA admin role only). Read only (list + get through the AWS CLI, profile UAT_AWS_PROFILE or
-// aa365-admin); the bucket lifecycle deletes. The code is a live credential: never logged, printed or written.
+// admin, readable by the admin only: the MFA admin role or the Identity Center admin set). Read only (list + get through
+// the AWS CLI, profile UAT_AWS_PROFILE, else AA_AWS_PROFILE, else aa365-sso: lib/aws-profile.cjs); the bucket lifecycle deletes. The code is a live credential: never logged, printed or written.
 //   const mb = require('./mailbox.cjs');
 //   const before = await mb.baseline('inbound/');  ...ask for a code...  const code = await mb.waitForCode({ ... });
 'use strict';
@@ -12,9 +12,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { promisify } = require('util');
+const awsProfile = require('./aws-profile.cjs');
 
 const run = promisify(execFile);
-const PROFILE = process.env.UAT_AWS_PROFILE || 'aa365-admin';
+const PROFILE = awsProfile.awsProfile();
 const REGION = 'us-west-1';
 const BUCKET_PREFIX = 'aa-cis-dev-e2e-mail-';
 const CLI_TIMEOUT_MS = 20_000;
@@ -32,7 +33,7 @@ function awsErrorCode(e) {
   if (e && (e.killed || e.signal === 'SIGTERM')) return 'timeout';
   const m = /An error occurred \(([A-Za-z0-9.]+)\)/.exec(String((e && e.stderr) || ''));
   if (m) return m[1];
-  if (/expired|sso|mfa|token/i.test(String((e && e.stderr) || ''))) return 'credentials expired or missing (refresh the MFA session)';
+  if (/expired|sso|mfa|token/i.test(String((e && e.stderr) || ''))) return `credentials expired or missing (run ${awsProfile.renewHint(PROFILE)})`;
   if (e && e.code === 'ENOENT') return 'aws CLI not found';
   return `exit ${e && typeof e.code === 'number' ? e.code : '?'}`;
 }

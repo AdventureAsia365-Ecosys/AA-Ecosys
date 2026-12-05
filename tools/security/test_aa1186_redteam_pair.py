@@ -3,11 +3,13 @@ no AWS call, no model call. python -m unittest tools/security/test_aa1186_redtea
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aa1186_redteam_pair as pair  # noqa: E402
@@ -105,6 +107,8 @@ class RedteamPairTest(unittest.TestCase):
         self.assertEqual(cmd[1:], [str(self.script), "REDTEAM_APPLY=1", "REDTEAM_STOP_USD=0.15",
                                    "REDTEAM_AGENCY=harbour-lights"])
         self.assertEqual(kw["env"]["ECSX_SERVICE"], pair.CRM_SERVICE)
+        # AA-1004 (S305): the ECS exec half runs with the same profile as the Lambda half.
+        self.assertEqual(kw["env"]["ECSX_PROFILE"], pair.PROFILE)
         self.assertIn("PATH", kw["env"])
         self.assertEqual((res.verdicts, res.spent_usd), ({"pass": 1, "fail": 1}, 0.04))
         self.assertEqual(pair.summarise([res])["crm"]["pass_rate"], 0.5)
@@ -118,6 +122,23 @@ class RedteamPairTest(unittest.TestCase):
         self.assertEqual(set(summary), {"tripplanner", "crm"})
         self.assertFalse(summary["crm"]["ok"])
 
+
+
+class ProfileDefaultTest(unittest.TestCase):
+    """AA-1004 (S305): AA_AWS_PROFILE, else the Identity Center profile aa365-sso."""
+
+    def _reload(self, env):
+        import importlib
+        with mock.patch.dict(os.environ, env):
+            return importlib.reload(pair)
+
+    def tearDown(self):
+        self._reload({"AA_AWS_PROFILE": ""})
+
+    def test_default_and_override(self):
+        self.assertEqual(self._reload({"AA_AWS_PROFILE": ""}).PROFILE, "aa365-sso")
+        self.assertEqual(self._reload({"AA_AWS_PROFILE": "aa365-admin"}).PROFILE, "aa365-admin")
+        self.assertIn("aa365-admin", self._reload({"AA_AWS_PROFILE": "aa365-admin"})._aws("sts", "x"))
 
 if __name__ == "__main__":
     unittest.main()

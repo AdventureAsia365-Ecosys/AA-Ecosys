@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import ship_common
@@ -467,6 +468,25 @@ class RunTargetsTest(unittest.TestCase):
 
 
 class MfaTest(unittest.TestCase):
+    """AA-1004 S305: the default profile is the Identity Center one (aa365-sso). Hermetic: an empty AWS config, no
+    AA_AWS_PROFILE and an empty sign-in cache, so the real ~/.aws never decides the outcome."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="ship-mfa-")
+        cfg = Path(self._tmp.name) / "config"
+        cfg.write_text("", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "AA_AWS_PROFILE"}
+        env["AWS_CONFIG_FILE"] = str(cfg)
+        self._env = mock.patch.dict(os.environ, env, clear=True)
+        self._env.start()
+        self._cache = mock.patch.object(ship_common, "SSO_CACHE_DIR", Path(self._tmp.name) / "sso")
+        self._cache.start()
+
+    def tearDown(self):
+        self._cache.stop()
+        self._env.stop()
+        self._tmp.cleanup()
+
     def test_reads_only_expiration_and_prints_no_secret(self):
         secret = "SECRETVALUE-not-to-print"
         creds = {"Version": 1, "AccessKeyId": "AKIAEXAMPLE", "SecretAccessKey": secret, "SessionToken": secret,
@@ -475,7 +495,8 @@ class MfaTest(unittest.TestCase):
         r.t = 1_793_156_400.0  # 2026-10-28T03:00:00Z: 20 minutes left
         with contextlib.redirect_stdout(io.StringIO()) as out:
             ship_common.warn_mfa(r, need_minutes=30)
-        self.assertIn("MFA session ends in 20 min", out.getvalue())
+        self.assertIn("SSO session aa365-sso ends in 20 min", out.getvalue())
+        self.assertIn("aws sso login --sso-session aa-mgmt-sso --no-browser", out.getvalue())
         self.assertNotIn(secret, out.getvalue())
         self.assertNotIn("AKIA", out.getvalue())
 
@@ -488,6 +509,11 @@ class MfaTest(unittest.TestCase):
         self.assertNotIn("x" * 20, line)
         code, line = ship_common.sts_expiry_line(FakeRunner().on(("aws",), Result(255, "", "expired")))
         self.assertEqual(code, 1)
+        self.assertIn("SSO aa365-sso: expired or not signed in", line)
+        self.assertIn("aws sso login --sso-session aa-mgmt-sso --no-browser", line)
+        code, line = ship_common.sts_expiry_line(FakeRunner().on(("aws",), Result(255, "", "expired")), "aa365-admin")
+        self.assertEqual(code, 1)
+        self.assertIn("MFA aa365-admin: expired", line)
         self.assertIn("aws sts get-caller-identity --profile aa365-admin", line)
 
     def test_expired_session_warns(self):

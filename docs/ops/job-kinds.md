@@ -33,7 +33,7 @@ There is **no general per-kind pause switch** today. Two kinds have their own en
 | Retired kind | a kind with no handler | listed in `RETIRED_KINDS`; the api sampler cancels its rows |
 
 ```bash
-aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --desired-count 0 --profile aa365-admin --region us-west-1 --query "service.desiredCount" --output text # WRITE
+aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --desired-count 0 --profile aa365-sso --region us-west-1 --query "service.desiredCount" --output text # WRITE
 ```
 
 Undo: the same command with `--desired-count 1`, then look for `job_worker_started` in `/ecs/aa-cis-dev`. Scaling the
@@ -44,7 +44,7 @@ wave raises the desired count by hand, at most 3); lowering the minimum still ke
 again. For a stop that must last, lower the minimum and put it back afterwards (until then Terraform shows drift):
 
 ```bash
-aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/aa-cis-dev-cluster/aa-cis-dev-worker --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --profile aa365-admin --region us-west-1 # WRITE
+aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/aa-cis-dev-cluster/aa-cis-dev-worker --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --profile aa365-sso --region us-west-1 # WRITE
 ```
 
 Undo: the same command with `--min-capacity 1`.
