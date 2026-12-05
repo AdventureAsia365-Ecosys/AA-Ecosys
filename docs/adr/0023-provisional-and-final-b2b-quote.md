@@ -63,7 +63,8 @@ them.
    only while the agency has not held it yet: a final quote made as the agency places its hold (`stage` at_hold) is
    simply the price it holds at. Once the hold is placed (`stage` after_hold), a rise of more than Booking's policy
    value `final_quote_free_cancel_increase_pct` (Pricing > Policy, approved by the administrator, maker-checked and
-   audited like every policy value, seeded 8 %) over the total the agency held at (`held_total`; rises add up across
+   audited like every policy value, seeded 8 %, at most 8 %: the legal maximum, which counsel may lower per market but
+   never raise) over the total the agency held at (`held_total`; rises add up across
    final quotes of one hold) still applies at once, and gives the agency a **right to cancel the booking at no
    charge**. Booking keeps the right on the final quote row with the rise and the value it was judged with, writes an
    audit row, and reports it in `Hold.final_quote.free_cancel`; once given it stays for the hold, and the cancel of the

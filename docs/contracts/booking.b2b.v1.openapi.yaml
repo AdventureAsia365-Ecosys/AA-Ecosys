@@ -1535,8 +1535,8 @@ components:
           type: [string, "null"]
           pattern: "^\\d+(\\.\\d{1,4})?$"
           description: >-
-            The Booking policy value (Pricing > Policy final_quote_free_cancel_increase_pct) a rise after the hold was
-            judged with; null when no rise after the hold was judged.
+            The Booking policy value (Pricing > Policy final_quote_free_cancel_increase_pct, 0 to 8, 8 being the legal
+            maximum) a rise after the hold was judged with; null when no rise after the hold was judged.
     FinalQuoteLine:
       type: object
       additionalProperties: false
