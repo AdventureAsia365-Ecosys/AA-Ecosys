@@ -6,6 +6,8 @@
   lower price applies, a higher one waits for the agency's acceptance), which was never shipped. The tech lead
   approved building it on 04/12/2026 (S304, AA-1359) **with a legal guard** (decision 7: free cancel above an editable
   rise after the hold, seeded 8 %), from the meeting plan of the same day (S304 advisory, item "meeting-plan").
+  **Decision 7 is superseded by the Note S305 at the end (05/12/2026, tech lead): no free-cancel right; the agency is
+  told and decides.**
 - **Amends:** [ADR 0005a](0005a-b2b-resale-warn-and-vnd.md) where it treats the quote as the binding price within its
   validity (the hold and the confirm present one `price_hash`): a hold may now hold a second quote, the final one.
 - **Respects, unchanged:** [ADR 0005](0005-pricing-and-supplier-rates.md) (one pricing formula; the supplier net never
@@ -59,7 +61,8 @@ them.
    price next to the provisional one with the change ("AA updated the price after the supplier confirmed: +/- X"),
    and the trip owner's bell rings; a builder version whose client choice AA holds shows the same notice.
 
-7. **Legal guard: free cancel above an editable rise after the hold.** The new price applies with no further right
+7. **Legal guard: free cancel above an editable rise after the hold.** *(Superseded by the Note S305 below: kept for the
+   record.)* The new price applies with no further right
    only while the agency has not held it yet: a final quote made as the agency places its hold (`stage` at_hold) is
    simply the price it holds at. Once the hold is placed (`stage` after_hold), a rise of more than Booking's policy
    value `final_quote_free_cancel_increase_pct` (Pricing > Policy, approved by the administrator, maker-checked and
@@ -99,3 +102,32 @@ advice per market. This is a design note, not legal advice: the business owner t
   supplier's own cancellation terms still apply to AA); the value is editable and audited.
 - If the business owner later wants an acceptance step back, it is a new status and route in a later minor of the
   contract, and a setting for the threshold.
+
+## Note — 05/12/2026 (S305): no free-cancel right; the agency is told and decides (supersedes decision 7)
+
+- **Rule (tech lead, 05/12/2026):** when a DMC confirms at a new net, Booking still updates the agency price at once
+  with the same AA margin (decisions 1 to 6 unchanged) and the CRM tells the agency, up or down, with the first quote
+  and the new price ("AA updated the price after the supplier confirmed: +X (first quote A, now B). Review your client
+  price."). The agency then decides what to do. There is **no free-cancel right and no percentage rule**: no "8 %"
+  wording, no threshold, no zero-fee cancel path. A cancellation after a change follows the booking's normal
+  cancellation policy and fees.
+- **Why:** the tech lead prefers the agency to decide on clear, immediate information over a percentage rule AA
+  applies for it. The package travel duty sits with the agency as organiser towards its traveller (section "Package
+  travel note"); AA's duty is to report every change at once and clearly, which decisions 3 and 6 already do. Whether
+  AA offers an agency anything beyond its normal cancellation terms is a commercial choice the business owner can make
+  later; it is not built in.
+- **What changes:** Booking stops computing and recording the right (the bk-083 columns `free_cancel` and
+  `free_cancel_above_pct` stay, unused, false / NULL; no migration) and retires the Pricing > Policy value
+  `final_quote_free_cancel_increase_pct` (its rows stay as history; the page no longer lists it). Contract
+  [booking.b2b.v1](../contracts/booking.b2b.v1.openapi.yaml) minor 1.19 deprecates `FinalQuote.free_cancel`,
+  `FinalQuote.free_cancel_above_pct` and `fee_basis.free_cancel` (still optional, never sent); `stage`, `held_total`
+  and `increase_pct` stay as information. The CRM drops the "cancel at no charge" sentence, the free-cancel bell and
+  its audit reason. The consequence "AA carries the cancellation-fee risk of a booking whose price rose above the
+  policy value" no longer holds: AA's normal cancellation terms apply. The legal register row of 2026-12-04 is
+  updated (removed, history kept).
+- **Data filter, both ways, written down** with this note: data standards
+  [02-data-management.md](../architecture/data-standards/02-data-management.md) section "B2B data filter policy"
+  (agency to DMC: no traveller identity; DMC to agency: no supplier identity, contact, notes, answer reference, net or
+  margin; the one exception is the service document after AA confirms), guarded by the contract field policy
+  (`tools/contracts/check_contracts.py`) and by tests in AA-Booking and AA-Partner.
+- **Sources:** AA-Booking and AA-Partner `docs/implementation-notes/AA-1355-no-free-cancel.md`.

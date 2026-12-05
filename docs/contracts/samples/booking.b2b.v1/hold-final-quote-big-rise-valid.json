@@ -1,0 +1,59 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Hold",
+  "expect": "valid",
+  "why": "1.19 (S305): a supplier confirmed at a net that raised AA's price 10 % after the agency placed its hold: the final quote applied at once and the agency is told (the price it held at and the change); no free-cancel field: the agency decides, a cancel follows the policy and fees",
+  "payload": {
+    "hold_id": "h_01HFZ4",
+    "quote_id": "q_01HFZ9",
+    "status": "active",
+    "expires_at": "2026-12-06T03:00:00Z",
+    "extended_count": 0,
+    "lines": [
+      {
+        "line_ref": "opt-d2-a",
+        "line_status": "on_request",
+        "b2b_price": {
+          "amount": "550.00",
+          "currency": "USD"
+        }
+      }
+    ],
+    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "currency": "USD",
+    "final_quote": {
+      "status": "applied",
+      "direction": "higher",
+      "provisional_quote_id": "q_01HFZ3",
+      "quote_id": "q_01HFZ9",
+      "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "provisional_total": {
+        "amount": "500.00",
+        "currency": "USD"
+      },
+      "total_b2b_price": {
+        "amount": "550.00",
+        "currency": "USD"
+      },
+      "lines": [
+        {
+          "line_ref": "opt-d2-a",
+          "b2b_price": {
+            "amount": "550.00",
+            "currency": "USD"
+          },
+          "provisional_b2b_price": {
+            "amount": "500.00",
+            "currency": "USD"
+          }
+        }
+      ],
+      "stage": "after_hold",
+      "held_total": {
+        "amount": "500.00",
+        "currency": "USD"
+      },
+      "increase_pct": "10"
+    }
+  }
+}

@@ -89,6 +89,10 @@ class Policy:
     # Field names the personal-data name heuristic must not flag in this contract: business data that shares a name
     # with personal data (a hotel's street address). Forbidden keys and x-pii / pii: markers still apply.
     pii_name_exempt: frozenset[str] = frozenset()
+    # (component schema, property): a forbidden field name this contract may still carry there, a reviewed exception
+    # (booking.b2b.v1: the provider's name and confirmation number on a service document after AA confirms). In a
+    # sample, the component is the sample's ``schema``.
+    exempt_fields: frozenset[tuple[str, str]] = frozenset()
     why: str = ""
 
     def write_only_pii(self, schema: str | None, prop: str) -> str | None:
@@ -126,14 +130,25 @@ POLICY: dict[str, Policy] = {
     # Fix B19: the agency price is b2b_price; the supplier net never leaves Booking. No PII crosses the API.
     # AA-1037 (1.5): the agency's own invoices never carry AA's staff note, a void / reject reason, a staff member
     # (``*_by``), a payment bank reference or document, the amount waiting for approval or the bill-to snapshot.
+    # S305 (B2B data filter policy, root data standards): DMC to agency, never the supplier's name, code, contact,
+    # notes or answer reference, nor AA's margin or markup; the one reviewed exception is a service document after AA
+    # confirms (the voucher's provider name and confirmation number, the confirmation's supplier_confirmations).
     "booking.b2b.v1": Policy(
         forbidden_keys=frozenset({"supplier_net", "staff_note", "void_reason", "reject_reason", "recorded_by",
                                   "approved_by", "rejected_by", "voided_by", "issued_by", "reference", "document_ref",
-                                  "bill_to", "waiting"}),
+                                  "bill_to", "waiting", "supplier_name", "supplier_ref", "supplier_contact",
+                                  "internal_notes", "margin"}),
         forbidden_patterns=(r"supplier_net", r"(^|_)net_cost(_|$)", r"(^|_)supplier_cost(_|$)",
-                            r"(^|_)supplier_rate(_|$)", r"_by$", r"^bill_to"),
+                            r"(^|_)supplier_rate(_|$)", r"_by$", r"^bill_to",
+                            r"^supplier(_(name|code|id|ref|reference|contact|email|phone|notes?|confirmations?))?$",
+                            r"(^|_)margins?(_|$)", r"(^|_)markups?(_|$)", r"internal_notes?", r"(^|_)dmc(_|$)",
+                            r"confirmation_ref"),
+        exempt_fields=frozenset({("BookingVouchers", "supplier"), ("BookingVouchers", "confirmation_ref"),
+                                 ("ConfirmationLine", "supplier_confirmations"),
+                                 ("BookingConfirmation", "supplier_confirmations")}),
         why="b2b_price only; supplier net cost never leaves Booking; pax counts only; an agency invoice without staff "
-            "notes, reasons, staff names, bank references, documents or the bill-to snapshot",
+            "notes, reasons, staff names, bank references, documents or the bill-to snapshot; no supplier identity, "
+            "contact, notes, answer reference or AA margin (a voucher names its provider and confirmation number)",
     ),
     # AA-682 S5 My Payments (S252 design §5, §8): the traveller's own payment requests. Never a staff member, payment
     # evidence, a bank reference or staff note, an internal note or reason, the bill-to snapshot, a net cost, a margin
@@ -282,7 +297,9 @@ POLICY: dict[str, Policy] = {
 REQUIRED_NEGATIVES: dict[str, tuple[str, ...]] = {
     "crm.ops.v1": ("trip_count", "revenue", "pii:"),
     # AA-1037 (1.5): a staff note, the bill-to snapshot and a payment's approver on an agency invoice are each refused.
-    "booking.b2b.v1": ("supplier_net", "staff_note", "bill_to", "approved_by"),
+    # S305 (B2B data filter policy): a supplier's name, its answer reference, AA's margin and a supplier's internal notes.
+    "booking.b2b.v1": ("supplier_net", "staff_note", "bill_to", "approved_by", "supplier_name", "supplier_ref", "margin",
+                       "internal_notes"),
     # AA-682 S5: a staff name, an evidence URL, a net cost, a supplier and an internal note are each refused.
     "booking.customer.v1": ("recorded_by", "evidence_url", "net_amount", "supplier_id", "notes"),
     # AA-835 S1: a supplier net amount, the supplier id, internal notes and a free photo URL are each refused.
@@ -396,12 +413,16 @@ def scan_schema_doc(name: str, doc: dict, policy: Policy) -> list[str]:
                         problems.append(f"{trail}/{prop}: {name} allows '{prop}' only as a writeOnly field tagged "
                                         f"x-pii '{cls}'")
                     continue
+                if (schema_of(trail), str(prop)) in policy.exempt_fields:
+                    continue
                 rule = key_violation(policy, str(prop))
                 if rule:
                     problems.append(f"{trail}/{prop}: field '{prop}' is not allowed in {name} ({rule}; {policy.why})")
         elif key == "required" and isinstance(value, list):
             for prop in value:
                 if not isinstance(prop, str) or policy.write_only_pii(schema_of(trail), prop) is not None:
+                    continue
+                if (schema_of(trail), prop) in policy.exempt_fields:
                     continue
                 if key_violation(policy, prop):
                     problems.append(f"{trail}: required field '{prop}' is not allowed in {name}")
@@ -424,6 +445,8 @@ def scan_payload(policy: Policy, payload: Any, schema: str | None = None) -> lis
     found: list[tuple[str, str]] = []
     for trail, key, value in walk(payload):
         if trail.count("/") == 1 and policy.write_only_pii(schema, str(key)) is not None:
+            continue
+        if (schema, str(key)) in policy.exempt_fields:
             continue
         rule = key_violation(policy, str(key))
         if rule:

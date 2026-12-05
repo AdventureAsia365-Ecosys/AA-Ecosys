@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.18"
+  version: "1.19"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -190,10 +190,23 @@ info:
     free_cancel_above_pct, the value it was judged with). Once given it stays for the hold, and the cancel of the
     booking (POST /bookings/{booking_id}/cancel) then charges no fee: fee_basis.free_cancel true. A reader without
     these optional fields keeps working; it only misses the notice.
+    Minor 1.19 (S305, tech lead decision of 2026-12-05; root ADR 0023 note S305, superseding decision 7): the legal
+    guard is removed. A final quote still applies at once, up or down, and the agency is told (provisional_total,
+    total_b2b_price, each line's provisional and final price, and as information stage, held_total and
+    increase_pct); the agency decides what to do. There is no free-cancel right: a cancellation after a final quote
+    follows the booking's cancellation policy and fees like any other. FinalQuote.free_cancel,
+    FinalQuote.free_cancel_above_pct and fee_basis.free_cancel (CancellationResult, LineReduction) are deprecated:
+    still optional in the schema so a 1.18 reader and a cached 1.18 answer stay valid, never sent by a 1.19 producer.
+    A reader must not offer a no-charge cancel on them. Data filter, both ways (root data standards, B2B data filter
+    policy): no request of this API carries a traveller's identity (party size, ages, dates, room set-up and
+    services only) and no answer, event or document carries a supplier net, AA's margin, the supplier's contact, its
+    notes or its answer reference; the one exception is a service document after AA confirms (BookingVouchers names
+    the provider and its confirmation number, the confirmation lists supplier_confirmations), which the traveller
+    presents. The field policy of tools/contracts/check_contracts.py guards it.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369, AA-1359]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369, AA-1359, AA-1355]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -1514,8 +1527,8 @@ components:
           type: string
           enum: [at_hold, after_hold]
           description: >-
-            Legal guard. at_hold: made as the agency placed the hold (the price it holds at, never a free cancel);
-            after_hold: made while the hold was live.
+            Information (1.19: no free-cancel right). at_hold: made as the agency placed the hold (the price it holds
+            at); after_hold: made while the hold was live.
         held_total:
           $ref: "#/components/schemas/Money"
           description: The total the agency held at (the reference of increase_pct).
@@ -1527,16 +1540,18 @@ components:
             when held_total is 0.
         free_cancel:
           type: boolean
+          deprecated: true
           description: >-
-            True: AA's price rose after the hold by more than free_cancel_above_pct, so the agency may cancel the
-            booking at no charge (its cancel then charges no fee). Once given it stays for the hold, even if a later
-            final quote lowers the price again. Absent reads as false.
+            Deprecated in 1.19, never sent (no free-cancel right: the agency is told and decides; a cancel follows the
+            booking's policy and fees). 1.18: true when AA's price rose after the hold above the policy value. A reader
+            ignores it.
         free_cancel_above_pct:
           type: [string, "null"]
+          deprecated: true
           pattern: "^\\d+(\\.\\d{1,4})?$"
           description: >-
-            The Booking policy value (Pricing > Policy final_quote_free_cancel_increase_pct, 0 to 8, 8 being the legal
-            maximum) a rise after the hold was judged with; null when no rise after the hold was judged.
+            Deprecated in 1.19, never sent. 1.18: the Booking policy value a rise after the hold was judged with (that
+            policy value is retired).
     FinalQuoteLine:
       type: object
       additionalProperties: false
@@ -1785,10 +1800,10 @@ components:
             fee_pct: {type: string, pattern: "^\\d+(\\.\\d{1,2})?$"}
             free_cancel:
               type: boolean
+              deprecated: true
               description: >-
-                1.18 (AA-1359 legal guard): true when the hold carries a free cancel (Hold.final_quote.free_cancel:
-                AA's price rose after the hold above Booking's policy value); the cancel then charges no fee. Always
-                false on a partial cancellation result.
+                Deprecated in 1.19, never sent: a cancel after a final quote charges the policy fee like any other.
+                1.18: true when the hold carried a free cancel. A reader ignores it.
         cancelled_at: {type: [string, "null"], format: date-time}
     ReduceRequest:
       type: object
@@ -1823,10 +1838,10 @@ components:
             fee_pct: {type: string, pattern: "^\\d+(\\.\\d{1,2})?$"}
             free_cancel:
               type: boolean
+              deprecated: true
               description: >-
-                1.18 (AA-1359 legal guard): true when the hold carries a free cancel (Hold.final_quote.free_cancel:
-                AA's price rose after the hold above Booking's policy value); the cancel then charges no fee. Always
-                false on a partial cancellation result.
+                Deprecated in 1.19, never sent: a cancel after a final quote charges the policy fee like any other.
+                1.18: true when the hold carried a free cancel. A reader ignores it.
         reduced_at: {type: [string, "null"], format: date-time}
     BookingVouchers:
       type: object
