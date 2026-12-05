@@ -140,7 +140,7 @@ Calendar version 1, updated 2026-12-05: **80 lines** (15 recurring, 47 deadline,
 | OC-081 | deadline | Dev test domain reaches its expiry (left to expire): no service may depend on it by then | due 2027-04-04 | tech lead | — | session | — |
 | OC-082 | deadline | Redirect the bare /admin path to the role's landing page instead of the sign-in page | from 2026-11-27 | agent | `docs/audits/2026-11-30-S299-session/ui/README.md` | session | 2026-11-30 |
 | OC-083 | trigger | Counsel review of the AI terms and the processing agreement pack before real pilot data | 0 days after: the pilot data date is set (go-live gate) | business owner | — | none | — |
-| OC-084 | deadline | Four retired test-tenant secrets leave their recovery window: confirm gone, register rows to deleted | due 2026-12-04 | agent | — | session | — |
+| OC-084 | deadline | Four retired test-tenant secrets leave their recovery window: confirm gone, register rows to deleted | due 2026-12-04 | agent | `docs/audits/2026-12-05-S305-session/oc084-secrets-gone.md` | session | 2026-12-05 |
 | OC-090 | automated | Daily compliance evidence collector, sealed into the evidence store | daily 02:41 UTC | agent | `check:collector_heartbeat` | auto | — |
 | OC-091 | automated | Weekly go-live gate run | Monday 02:17 UTC | agent | — | session | — |
 | OC-092 | automated | Weekly ops calendar run (this file) | Monday 02:29 UTC | agent | — | session | — |

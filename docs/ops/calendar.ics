@@ -886,16 +886,10 @@ UID:oc-084@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261204
 DTEND;VALUE=DATE:20261205
-SUMMARY:OC-084 Four retired test-tenant secrets leave their recovery window
- : confirm gone\, register rows to deleted
+SUMMARY:(done) OC-084 Four retired test-tenant secrets leave their recovery
+  window: confirm gone\, register rows to deleted
 DESCRIPTION:OC-084 (deadline) · owner: agent · source: AA-1183 (scheduled
   deletion of the e2e tenant secrets)
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-084 Four retired test-tenant secrets leave their recovery wi
- ndow: confirm gone\, register rows to deleted
-TRIGGER:-P2D
-END:VALARM
 END:VEVENT
 END:VCALENDAR

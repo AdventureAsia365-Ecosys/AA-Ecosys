@@ -784,6 +784,8 @@ items:
     date: 2026-12-04
     warn_days: 2
     reminder: session
+    done: 2026-12-05
+    evidence: "docs/audits/2026-12-05-S305-session/oc084-secrets-gone.md"
 
   # ── automated runs (listed so the calendar is complete; each has its own alarm or guard) ──────────────────────
   - id: OC-090
