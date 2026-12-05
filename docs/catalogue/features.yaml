@@ -409,7 +409,7 @@ features:
     status: live
     surface: ["page:/admin/spend", "route:admin_budgets", "route:admin_ai_gateway_budgets", "route:admin_ai_gateway_spend", "route:admin_aws_bills", "route:admin_aws_bill_invoices", "route:admin_cost_statement"]
     conditions:
-      settings: [cis.retention.llm_call_log_days, cis.spend.ce_daily_refresh_enabled, cis.spend.ce_daily_refresh_hour_utc, cis.spend.ce_stale_after_hours, cis.llm.anomaly_breaker_mode, cis.llm.anomaly_baseline_days, cis.llm.anomaly_multiple, cis.llm.anomaly_floor_usd, cis.llm.connection_cap_mode]
+      settings: [cis.retention.llm_call_log_days, cis.spend.ce_daily_refresh_enabled, cis.spend.ce_daily_refresh_hour_utc, cis.spend.ce_stale_after_hours, cis.llm.anomaly_breaker_mode, cis.llm.anomaly_baseline_days, cis.llm.anomaly_multiple, cis.llm.anomaly_floor_usd, cis.llm.connection_cap_mode, cis.spend.llm_reconcile_tolerance_pct, cis.spend.llm_reconcile_noise_floor_usd, cis.spend.llm_reconcile_nightly_days, cis.spend.llm_reconcile_billing_view_changes]
     owner: finance
   - id: CIS-F027
     app: cis
