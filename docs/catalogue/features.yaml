@@ -919,8 +919,8 @@ features:
     module: finance
     name: Agency billing
     name_vi: Thu tiền đại lý
-    summary_vi: "Hoá đơn gửi đại lý đối tác cho tour AA họ đặt, thanh toán do một người ghi và người khác duyệt, nhắc nợ và chặn khi quá hạn."
-    summary: Invoices to partner agencies for the AA tours they book, payments recorded by a maker and approved by a checker, reminders and the overdue block.
+    summary_vi: "Hoá đơn gửi đại lý đối tác cho tour AA họ đặt: mỗi booking có hoá đơn cọc phát hành ngay khi AA xác nhận và hoá đơn phần còn lại trước hạn thanh toán (đặt muộn thì một hoá đơn toàn bộ); % cọc, hạn cọc và hạn phần còn lại theo điều khoản thanh toán chặt nhất của các hợp đồng DMC tính giá booking, không có thì theo mặc định của AA; bản nháp hằng tháng giữ phí phần mềm và các khoản phí; thanh toán do một người ghi và người khác duyệt, nhắc nợ và chặn khi quá hạn, không bao giờ tự huỷ booking."
+    summary: Invoices to partner agencies for the AA tours they book. Each booking gets its deposit invoice as soon as AA confirms it and its balance invoice before the balance date (one full invoice for a late booking); the deposit %, the deposit due day and the balance date follow the strictest payment terms of the DMC contracts that priced the booking, else the AA default. The monthly drafts keep the software fee and the fees. Payments are recorded by a maker and approved by a checker, with reminders and the overdue block, and an unpaid invoice never cancels a booking.
     roles: [booking-admin, finance]
     status: live
     surface: ["page:/agency-billing/**", "route:agency_billing"]
