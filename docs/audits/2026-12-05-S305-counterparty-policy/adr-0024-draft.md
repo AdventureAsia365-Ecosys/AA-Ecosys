@@ -9,11 +9,11 @@
   5. the post-confirmation surcharge rule (20-day notice, more than 8 % gives a free cancel) is kept, and its enforcement comes later.
 
   The tech lead also asked that these business rules live in the policy and contract of **each DMC and each agency**, and not in code, with Pricing > Policy holding only the defaults.
-- **Amends:** [ADR 0023](0023-provisional-and-final-b2b-quote.md), decision 7 (it retires the free cancel above X % after the hold) and decision 3 (after a rise, a confirm that presents the old hash no longer books). The README rule says an amendment takes the next letter, so the companion **ADR 0023a** goes in the same root PR and holds the behaviour text. ADR 0024 holds the model.
+- **Amends:** [ADR 0023](../../adr/0023-provisional-and-final-b2b-quote.md), decision 7 (it retires the free cancel above X % after the hold) and decision 3 (after a rise, a confirm that presents the old hash no longer books). The README rule says an amendment takes the next letter, so the companion **ADR 0023a** goes in the same root PR and holds the behaviour text. ADR 0024 holds the model.
 - **Respects, unchanged:**
-  - [ADR 0005](0005-pricing-and-supplier-rates.md): one pricing formula, and the net and margin never leave Booking.
-  - [ADR 0005a](0005a-b2b-resale-warn-and-vnd.md) §4: AA's fee to the agency and the DMC's fee to AA stay separate.
-  - [ADR 0019](0019-b2b-only-ecosystem-model.md): AA sells to agencies, and plans and entitlements cover software access only, never commercial terms.
+  - [ADR 0005](../../adr/0005-pricing-and-supplier-rates.md): one pricing formula, and the net and margin never leave Booking.
+  - [ADR 0005a](../../adr/0005a-b2b-resale-warn-and-vnd.md) §4: AA's fee to the agency and the DMC's fee to AA stay separate.
+  - [ADR 0019](../../adr/0019-b2b-only-ecosystem-model.md): AA sells to agencies, and plans and entitlements cover software access only, never commercial terms.
   - ADR 0017 (migration flow) and data standards DM-6.1, DM-7.1 and DM-11.4.
 - **Sources:**
   - `docs/architecture/db-schema-reference.md` (dump verified to bk-082; the bk-083/084/085 objects were read from the AA-Booking migration files);
