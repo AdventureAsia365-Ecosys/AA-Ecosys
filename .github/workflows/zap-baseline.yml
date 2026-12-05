@@ -69,14 +69,23 @@ jobs:
         env:
           ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
           TARGET: ${{ matrix.target }}
+          ZAP_MAX_CHILDREN: "10"
         run: |
           set -uo pipefail
           # The image runs as the zap user, which must be able to write the reports into the mounted folder.
           mkdir -p "$RUNNER_TEMP/zap" && chmod a+rwx "$RUNNER_TEMP/zap"
           # The step shell runs with -e: capture the exit code instead of letting a WARN (2) or FAIL (1) end the step.
           rc=0
+          # AA-1267 (S305): bound the spider. Unbounded, it read the TripPlanner sitemap and opened every tour page
+          # (about 850 in 2 minutes on 03/12): each one an ISR miss on the browse Lambda, which hit its reserved
+          # concurrency (throttles), pushed the shared RDS CPU to 77-88 % and its free memory under 110 MiB (every
+          # ZAP run since 17/11 lines up with those peaks). The passive rules judge headers, cookies and page shape,
+          # which a handful of pages of each kind shows as well as all of them: no sitemap.xml, at most
+          # ZAP_MAX_CHILDREN links followed under one parent path (for example /tours/), one spider thread.
+          ZAP_SPIDER_OPTS="-config spider.parseSitemapXml=false -config spider.maxChildren=$ZAP_MAX_CHILDREN -config spider.thread=1"
           docker run --rm -v "$RUNNER_TEMP/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
-            zap-baseline.py -t "$TARGET" -m 2 -J report_json.json -w report_md.md -r report_html.html || rc=$?
+            zap-baseline.py -t "$TARGET" -m 2 -z "$ZAP_SPIDER_OPTS" \
+              -J report_json.json -w report_md.md -r report_html.html || rc=$?
           echo "zap-baseline.py exit $rc (0 clean, 1 FAIL alerts, 2 WARN alerts: triaged by a person)"
           if [ "$rc" -ge 3 ]; then echo "::error title=ZAP baseline::ZAP did not complete (exit $rc)"; exit 1; fi
           cp "$RUNNER_TEMP"/zap/report_json.json "$RUNNER_TEMP"/zap/report_html.html "$RUNNER_TEMP"/zap/report_md.md .
