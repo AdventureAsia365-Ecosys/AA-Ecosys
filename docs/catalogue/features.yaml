@@ -139,11 +139,11 @@ features:
     module: catalogue-pipeline
     name: Review queue (A2)
     name_vi: Hàng chờ duyệt (A2)
-    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người xem các ngày cần sửa (chỗ lỗi được tô), sửa từng ngày rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế."
-    summary: Tours the quality gate holds wait here for a person, who sees the days to fix with each problem highlighted, edits each day and publishes to Master after structural checks only, or approves, rejects or supersedes them.
+    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người mở từng tour trên trang riêng, xem các ngày cần sửa (chỗ lỗi được tô) cạnh ngày trong nguồn, sửa từng ngày, xem lại trước và sau rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế."
+    summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "route:admin_pipeline/review", "route:admin_pipeline/review_days", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_days", "route:v1_pipeline"]
     conditions:
       settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes]
     owner: content_lead

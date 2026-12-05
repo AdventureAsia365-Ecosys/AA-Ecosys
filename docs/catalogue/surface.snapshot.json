@@ -124,6 +124,7 @@
    "page:/admin/reference-prices",
    "page:/admin/reports",
    "page:/admin/review",
+   "page:/admin/review/[id]",
    "page:/admin/s1-rewrite",
    "page:/admin/seo-intelligence",
    "page:/admin/settings",
