@@ -246,6 +246,22 @@ class EvidenceDetailTest(unittest.TestCase):
         self.assertTrue(detail.get("truncated"))
         self.assertEqual([oc.parse_row(r)["id"] for r in detail["rows"]], ["OC-999"])   # attention lines kept
 
+    def test_done_lines_go_before_automated_and_open_lines(self):
+        """Over the budget, the done lines (history) are dropped first; the open, dated and automated lines stay."""
+        done = [_deadline(id=f"OC-{n:03d}", title=f"Invented finished duty {n} " + "d" * 30, date="2026-11-01",
+                          done="2026-11-02") for n in range(100, 190)]
+        live = [_deadline(id=f"OC-{n:03d}", title=f"Invented open duty {n}", date="2027-06-01")
+                for n in range(300, 310)]
+        with _Repo() as root:
+            _, _, detail = oc.evidence_detail(_doc(*done, *live, _automated(id="OC-400")), TODAY, root)
+        self.assertLessEqual(len(json.dumps(detail).encode()), oc.DETAIL_BUDGET)
+        self.assertTrue(detail.get("done_omitted"))
+        self.assertNotIn("automated_omitted", detail)
+        self.assertNotIn("truncated", detail)
+        ids = {oc.parse_row(r)["id"] for r in detail["rows"]}
+        self.assertEqual(ids, {it["id"] for it in live} | {"OC-400"})
+        self.assertEqual(detail["counts"]["done"], 90)   # still counted
+
 
 class IcsTest(unittest.TestCase):
     def test_feed_is_deterministic_folded_and_crlf(self):
@@ -315,10 +331,18 @@ class CommittedCalendarTest(unittest.TestCase):
         self.assertEqual(seen, set(graded))
 
     def test_detail_of_the_real_calendar_fits_without_truncation(self):
+        """On the calendar's own date, with and without the drill line, every line that is not done is on the
+        Calendar tab (done lines may be left out to fit the 8 KiB limit, never an open or dated one)."""
         doc = oc.load(REAL_ROOT)
-        _, _, detail = oc.evidence_detail(doc, date.fromisoformat(doc["updated"]), REAL_ROOT)
-        self.assertLessEqual(len(json.dumps(detail).encode()), oc.DETAIL_BUDGET)
-        self.assertNotIn("truncated", detail)
+        today = date.fromisoformat(doc["updated"])
+        for drill in (False, True):
+            _, _, detail = oc.evidence_detail(doc, today, REAL_ROOT, drill=drill)
+            self.assertLessEqual(len(json.dumps(detail).encode()), oc.DETAIL_BUDGET)
+            self.assertNotIn("truncated", detail)
+            self.assertNotIn("automated_omitted", detail)
+            shown = {oc.parse_row(r)["id"] for r in detail["rows"]}
+            expected = {ln.id for ln in oc.evaluate(doc, today, REAL_ROOT) if ln.state != "done"}
+            self.assertLessEqual(expected, shown)
 
     def test_check_command_pull_request_mode_never_fails_on_overdue_alone(self):
         out = io.StringIO()

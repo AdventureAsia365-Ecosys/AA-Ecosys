@@ -1,0 +1,644 @@
+{
+ "research": [
+  {
+   "key": "review-queue",
+   "out": {
+    "summary_vi": "Chị Thư muốn: sửa từng ngày, thấy rõ chỗ lỗi, bấm lưu là bản người sửa lên Master Content và chạy tiếp atom mà không qua AI chấm lại. Phần lớn nền móng đã có sẵn, nên làm được trong khoảng 1,5–2 phiên.\n\nĐã có:\n- Bản người sửa đi thẳng qua đường duyệt (approve) và tự lên Master.\n- Khoá \"bản người sửa\": AI viết lại sau này không được đè nếu không có người mở khoá.\n- Atom chỉ đọc lại những ngày có chữ đổi.\n- Một bộ kiểm tra cố định, không gọi AI, 0 USD (final contract) đã chạy mỗi lần lưu, nhưng mới chỉ ghi lại, chưa chặn.\n\nĐang thiếu, và đây là chỗ làm trang khó dùng:\n1. Cả lịch trình nằm trong MỘT ô chữ dài. Lỗi chỉ báo theo trường (ví dụ \"Itinerary có từ cấm\"), không theo ngày, không tô màu trong chữ.\n2. Sau khi sửa phải bấm \"Re-validate\". Bước này chạy lại AI chấm điểm và audit thương hiệu, trong đó có gọi Jev cho dòng bữa ăn. Phải đạt điểm sàn thì mới được Approve, nên người sửa hay bị kẹt vòng sửa → chờ → trượt.\n\nTôi đề xuất phương án A:\n- Trình sửa theo ngày, có tô màu chỗ lỗi và hiện ngày tương ứng của nguồn bên cạnh.\n- Một nút \"Lưu & đưa lên Master\": lưu xong là duyệt luôn, lên Master, khoá bản người sửa, atom các ngày đã đổi.\n- Chỉ chặn bằng các kiểm tra 0 USD: ngày trống, thiếu trường bắt buộc, sai số ngày hoặc thứ tự ngày, từ cấm, lỗi định dạng, xác nhận chính sách cưỡi voi.\n- Không chạy lại AI và Jev, nên đỡ được tiền Jev (chị báo còn 11 USD, tôi chưa kiểm số dư thật).\n- Mọi lần sửa ghi người sửa, thời điểm, chữ trước và sau của từng ngày.\n\nPhương án B (sau khi duyệt mới chạy AI một lần ở chế độ chỉ ghi lại, để học) để sẵn một công tắc, mặc định tắt vì tốn tiền.",
+    "current_state_vi": "Tôi đọc code trên main của AA-CIS-App ở máy (5d5f6017b, ngày 03/12; origin/main mới hơn 1 ngày). Bảng và cột lấy theo docs/architecture/db-schema-reference.md, bản dump ngày 03/12.\n\n1) Màn hình Review Queue hôm nay\n- Trang frontend/app/admin/review/page.tsx: danh sách hàng chờ, bấm một dòng mở ngăn bên phải rộng 760px (page.tsx:609-625) chứa ReviewEditor.\n- ReviewEditor.tsx:285-344: mỗi trường là một ô sửa. Toàn bộ lịch trình (aa_itineraries) là MỘT ô chữ 14 dòng font máy (ReviewEditor.tsx:335-341), bên cạnh là bản xem trước chỉ in đậm dòng \"Day N\" (ReviewEditor.tsx:112-141). Không có chữ nguồn đặt cạnh để so.\n- Lỗi chỉ hiện thành nhãn đỏ cạnh TÊN TRƯỜNG (FieldLabel, ReviewEditor.tsx:58-93; failureMap, reviewModel.ts:106-113). Không tô màu trong chữ, không biết lỗi ở ngày nào.\n- Riêng khung \"Source check\" (ClaimChecks.tsx) liệt kê từng câu Jev cho là không có trong nguồn, có ghi số ngày. Nhưng đây là danh sách tách khỏi ô sửa, không tô vào chữ.\n- Nút Approve chỉ sáng khi (page.tsx:243-251): bản chưa sửa thì điểm ≥ sàn và không còn lỗi; bản đã sửa thì phải có revalidate_passed = TRUE.\n\n2) Sửa và lưu hôm nay đi thế nào\n- Bấm Save gọi PATCH /admin/tours/{id}/generated/{gc_id} (api/routers/admin_pipeline/tour_detail.py:626-708). Lệnh này ghi đè ngay trên bản AI đang chờ duyệt (bản này chưa lên Master). Nó đánh dấu human_edited = true, reviewed_by, edited_at, và xoá revalidate_passed về NULL.\n- Chữ trước và sau của từng trường được ghi vào bảng tín hiệu viết (_record_field_edit_signals). edit_diff chỉ giữ tên trường.\n- Ngay sau đó bộ kiểm tra cố định final contract chạy ở chế độ chỉ ghi lại (tour_detail.py:706).\n\n3) Sau khi lưu: bắt buộc chạy lại AI\n- Nút Re-validate tạo job revalidate (tour_detail.py:711-750). Job chạy build_revalidation_graph (services/content_generation/graph.py:1602-1620): validate → AI chấm điểm (judge) → audit thương hiệu → human_edit_gate.\n- Audit thương hiệu có gọi LLM, và gọi Jev cho các dòng bữa ăn không có trong nguồn (brand_audit_node.py:114-135).\n- human_edit_gate (graph.py:1461-1494) chỉ cho qua khi điểm ≥ sàn, không còn mã lỗi cứng, và audit thương hiệu không ở trạng thái manual_check (riêng trường hợp chỉ bị giữ vì chính sách cưỡi voi thì được qua).\n- Approve (api/routers/v1_pipeline.py:536-700) chặn ngay trong câu lệnh UPDATE: bản đã sửa mà revalidate_passed chưa TRUE thì trả lỗi 409 (v1_pipeline.py:595-601, 621-625). Đây là chỗ người sửa bị kẹt.\n- Bản AI chưa ai sửa thì đã có lối thoát: duyệt kèm lý do (override_reason, approve_gate.py:130). Bản đã sửa thì không có lối này.\n\n4) Khi Approve thành công\n- process_export với exit \"approve\" (_publish.py:105-138) ghi gold_aa_internal.published_tours, bật master_status, gửi thay đổi sang các app khác.\n- Bản người sửa thì đặt khoá human_lock_* (human_lock.py:23-25, 132). Từ đó các lần đăng tự động (auto_publish, recompose, lambda) và job s1_rewrite đều bỏ qua tour này, AI viết lại không đè được nếu không có người mở khoá.\n- Atom chạy sau đó, theo từng ngày, có dấu vân tay mỗi ngày, nên chỉ ngày có chữ đổi mới gọi LLM lại (services/acp_contract/a3_atomize.py:440-450).\n- Đường \"bản nháp\" của AA-1146 (drafts.py:279-345) cũng bắt chạy lại kiểm tra (lỗi revalidate_required) và ghi audit_log có chữ trước/sau. Đường này dùng ở tab Rewrite (TourDraftEditor.tsx), không phải ở Review Queue.\n\n5) Lỗi được lưu ở đâu, có vị trí ngày hay đoạn chữ không\n- Mã lỗi lưu ở silver_aa_internal.quality_scores: failure_codes, issues, brand_audit_codes, brand_audit_issues, brand_audit_fields. Đều chỉ ở mức tour hoặc trường, không có ngày, không có vị trí chữ.\n- review_queue có failure_summary và escalate_detail. Với cưỡi voi, escalate_detail chỉ ghi \"ở đâu + trường\", cố ý không lưu chữ bị bắt.\n- Danh sách lỗi theo trường được tính lại trên chữ hiện tại bởi _derive_field_failures (_shared.py:633-713). Hàm này biết từ cấm là từ nào, nhưng chỉ trả về tên trường.\n- Có được số ngày:\n  - Câu Jev cho là không có nguồn: có trường, ngày và nguyên câu (grounding.sentence_units, grounding.py:114-150; API /review-queue/{id}/claims).\n  - Mã lỗi cấu trúc ngày (day_oracle.py:106-132): số ngày chỉ nằm trong dòng mô tả chữ.\n  - Máy dò cưỡi voi trả về đúng cụm chữ bị bắt (elephant_policy.scan, elephant_policy.py:217), nhưng hiện không lưu.\n- Lời nhận xét chữ tự do của AI chấm điểm và audit thương hiệu: không có vị trí.\n\n6) Lịch trình chia theo ngày thế nào\n- aa_itineraries là MỘT cột chữ, dạng \"Day N — Tiêu đề\" + đoạn văn + các dòng dữ kiện chép đúng từ nguồn (Meals:, Overnight:, Distance:… do s1_train ghép, s1_train.py:87-99).\n- Đã có sẵn hàm tách ngày, xử lý cả \"Day 4-5\": services/places/days.py:86 (parse_days).\n- Tour tạo tay trong Content workspace có thẻ từng ngày (raw_tours.manual_facts, services/content_workspace/facts.py). Có thể lấy làm mẫu giao diện.\n\n7) Bối cảnh\n- Trang họp ghi có 73 tour đang bị giữ: 48 vì cưỡi voi và 25 chờ Review Queue.\n- Backlog đã có AA-1368 (giao người duyệt + hạn xử lý, dự kiến S309) và AA-1302 (khung ReviewPanel chung).\n- Công tắc \"hai người\" cis.content.publish_two_person đang tắt trên Dev. Vai content có quyền review.act, nên đang được tự duyệt.",
+    "proposal_options": [
+     {
+      "key": "A",
+      "title_vi": "Sửa theo ngày + tô lỗi + Lưu là lên Master, chỉ chặn bằng kiểm tra 0 USD",
+      "what_vi": "1) Ngăn bên phải đổi thành thẻ từng ngày, tách bằng parse_days.\n- Dòng 'Day N — tiêu đề' cố định, người sửa không thêm hay xoá ngày được, nên không thể làm sai số ngày.\n- Thân ngày sửa được. Ngày nguồn tương ứng (src_itineraries) hiện bên cạnh, có thể thu gọn.\n- Các dòng dữ kiện (Meals/Overnight/Distance) được đánh dấu là chép từ nguồn. Nếu người sửa đổi khác nguồn thì báo vàng.\n\n2) Có một API mới tính lại lỗi trên chữ hiện tại (0 USD) và trả về {ngày, trường, vị trí bắt đầu/kết thúc, mã lỗi, lời giải thích}.\n- Chữ được tô: câu Jev cho là không có nguồn, từ cấm, cụm cưỡi voi (chỉ để hiển thị, không lưu chữ bị bắt), lỗi cấu trúc ngày.\n- Nhận xét chung của AI hiện ở đầu ngăn.\n- Mỗi thẻ ngày có số lỗi ('Ngày 3 · 2 lỗi'). Có bộ lọc 'chỉ ngày có lỗi'.\n\n3) Một nút 'Lưu & đưa lên Master', gọi API mới POST /admin/review-queue/{id}/human-approve.\n- Kiểm chữ có bị ai đổi trong lúc mình sửa không (so mã băm của chữ).\n- Ghi chữ mới, rồi chạy bộ kiểm tra cố định 0 USD ở chế độ CHẶN, gồm: ngày trống, thiếu trường bắt buộc, sai số ngày hoặc thứ tự ngày so với nguồn, từ cấm, HTML hoặc markdown hỏng, độ dài SEO. Tour cưỡi voi thì phải tick xác nhận đã đọc chính sách.\n- Ghi audit_log: ai sửa, lúc nào, chữ trước/sau của từng ngày, có chữ ký 'người xác nhận'.\n- Rồi đi đúng đường Approve hiện có (exit approve): lên Master, khoá bản người sửa, atom chỉ các ngày đã đổi.\n- Không chạy job re-validate, không gọi AI chấm điểm, audit thương hiệu hay Jev.\n- Có công tắc trên trang cài đặt để tắt hoặc bật lại cách cũ.\n\n4) Các trường khác (tên, tóm tắt, điểm nổi bật, SEO) theo cùng luật, đặt gọn phía trên.",
+      "pros_vi": "- Đúng điều chị Thư yêu cầu.\n- Hết vòng sửa → chờ 1–2 phút → trượt điểm.\n- 0 USD cho mỗi lần duyệt, không tốn Jev (đang còn 11 USD theo lời chị, chưa kiểm).\n- Dùng lại đường Approve, khoá bản người sửa và atom theo ngày đã có, nên ít code mới, ít rủi ro.\n- Tô màu và chia ngày giúp xử lý nhanh 73 tour đang bị giữ.\n- Nhật ký ghi đủ người sửa và chữ trước/sau.",
+      "cons_risks_vi": "- Bỏ lớp kiểm của AI: người sửa có thể thêm chi tiết nguồn không có, trái luật trung thành với nguồn. Giảm rủi ro bằng cách hiện ngày nguồn bên cạnh, báo vàng khi có số hoặc địa danh mới so với ngày nguồn (0 USD, không chặn), và ghi tên người xác nhận.\n- Khi bật luật hai người (lúc lên prod), người sửa không tự đưa lên được. Lúc đó nút đổi thành 'Gửi duyệt' và người thứ hai bấm Duyệt, vẫn không chạy lại AI.\n- Đây là thay đổi cổng đăng bài (rủi ro quyền và publish), nên cần agent review độc lập trước khi merge.",
+      "effort": "M-L: khoảng 1,5–2 phiên (3 PR CIS: API tìm vị trí lỗi, API lưu và duyệt, giao diện theo ngày)",
+      "cost_usd": "0 USD hạ tầng mới. Mỗi lần duyệt: 0 USD kiểm tra, chỉ còn atom LLM cho các ngày đã đổi (vài cent mỗi ngày, chưa đo). Tiết kiệm phần AI chấm lại + Jev mỗi lần sửa."
+     },
+     {
+      "key": "B",
+      "title_vi": "Như A, thêm một lượt AI chấm sau khi đã lên Master, chỉ để ghi lại",
+      "what_vi": "Giống A. Ngoài ra, sau khi bản người sửa đã lên Master, chạy một job nền gồm AI chấm điểm, audit thương hiệu và Jev ở chế độ chỉ ghi lại.\n- Kết quả không chặn, không gỡ tour, không sửa chữ.\n- Kết quả hiện ở Writing Lab và trên tour (\"AI có ý kiến khác\"), để bắt lỗi người sửa sót và để học xem writer hay sai ở đâu.\n- Bật/tắt trên trang cài đặt, mặc định TẮT cho tới khi nạp thêm Jev.",
+      "pros_vi": "- Vẫn đúng yêu cầu: người sửa không phải chờ.\n- Giữ được tín hiệu chất lượng để học, đúng hướng 'chất lượng có hệ thống'.\n- Bắt được chỗ người sửa thêm chi tiết nguồn không có.",
+      "cons_risks_vi": "- Tốn tiền mỗi lần sửa (AI chấm điểm + audit thương hiệu + Jev).\n- Jev đang còn ít: phải đặt mức trần và mặc định tắt.\n- Thêm một job và một màn hình kết quả để duy trì.",
+      "effort": "A + S (thêm khoảng 0,3 phiên)",
+      "cost_usd": "Như A, cộng khoảng vài cent mỗi tour mỗi lần sửa khi công tắc bật (chưa đo; xem shared.llm_call_log stage adhoc). Mặc định 0."
+     },
+     {
+      "key": "C",
+      "title_vi": "Tối thiểu: chỉ tô lỗi + xem theo ngày, giữ nguyên bước AI chấm lại",
+      "what_vi": "Chỉ làm phần 1 và 2 của A: thẻ từng ngày, tô lỗi, ngày nguồn bên cạnh. Lưu vẫn bằng PATCH như cũ, vẫn phải Re-validate bằng AI và đạt điểm sàn mới Approve được.",
+      "pros_vi": "- Ít đụng cổng đăng bài, rủi ro thấp nhất.\n- Trang dễ đọc và dễ sửa hơn ngay.",
+      "cons_risks_vi": "- Không giải quyết điều chị Thư than nhất: vẫn phải chờ AI chấm lại và vẫn có thể trượt sau khi đã sửa đúng.\n- Vẫn tốn LLM và Jev mỗi lần sửa.",
+      "effort": "M: khoảng 1 phiên",
+      "cost_usd": "0 USD hạ tầng; mỗi lần sửa vẫn tốn AI chấm lại + Jev như hôm nay."
+     }
+    ],
+    "recommended_key": "A",
+    "slices": [
+     {
+      "title": "[CIS] Review Queue: per-day finding locator API (day, field, span) recomputed on the current text",
+      "repos": "AA-CIS-App (api, services/quality)",
+      "size": "M",
+      "done_when": "- GET /admin/review-queue/{id}/findings returns [{day, field, start, end, code, severity, message}] covering: Jev-unsupported sentences (claims), forbidden words, elephant-riding mentions (shown only, never stored), day-structure codes mapped to their day, and SEO length at field level; judge/brand notes come back as tour-level notes.\n- It reuses parse_days and grounding.sentence_units. 0 LLM calls (unit test asserts no LLMClient use).\n- Fixture tests on 5 stored held tours, including one ranged \"Day 4-5\" heading and one elephant tour.\n- Deployed to Dev; curl 200 with the shape above on one real pending row."
+     },
+     {
+      "title": "[CIS] Review Queue: save-and-approve a human edit without AI re-validation (deterministic gate only, audit before/after)",
+      "repos": "AA-CIS-App (api, services/quality, settings); docs/context/pipeline-stages.md",
+      "size": "M-L",
+      "done_when": "- POST /admin/review-queue/{id}/human-approve exists with body {days, fields, text_sha, elephant_ack?}.\n- Stale text → 409. The deterministic final-contract subset runs in enforce mode (empty day, missing field, day count/order vs source, forbidden word, broken markup, SEO band, elephant ack) → 422 with the findings.\n- Writes the text, metadata.human_attest and an acp_shared.audit_log row (actor, before/after per day). Claims the review approved and runs process_export exit approve: human lock set, atomize job re-reads only the changed days.\n- The two-person rule is respected (when the switch is on → 403 + a 'submit for second approver' path).\n- An admin setting cis.content.human_attest_publish turns the path on/off.\n- Independent agent review before merge.\n- Dev live check on one held tour: Master updated, lock set, audit row present, 0 llm_call_log rows of stage judge/brand_audit/Jev for that version, atomize run covers only the edited day."
+     },
+     {
+      "title": "[CIS] Review Queue drawer: per-day cards with highlights, source day side by side, one 'Save & publish to Master' button",
+      "repos": "AA-CIS-App (frontend/app/admin/review, kit via CIS canonical _kit/core if a new component is needed)",
+      "size": "L",
+      "done_when": "- Each day is a card: heading read-only, body editable, fact lines marked, source day collapsible beside it, a count of findings per day, and a 'days with problems only' filter.\n- Spans are highlighted red/amber from the findings API.\n- One confirm modal (elephant tick when relevant) → human-approve. Regenerate is hidden once the person has unsaved edits.\n- EN default + VI messages; no issue IDs in the UI.\n- aa-ui-verify passes on Dev with a real held tour: screenshots at desktop/mobile × light/dark, no console errors."
+     },
+     {
+      "title": "[CIS] Human-edit safety follow-ups: per-day writing signals, regenerate guard, docs",
+      "repos": "AA-CIS-App; root docs (backlog, ADR note if the publish gate changes)",
+      "size": "S",
+      "done_when": "- Per-day writing signals (before/after) are recorded for the Writing Lab.\n- Regenerate/run-tour on a pending human-edited version asks for an explicit confirm.\n- Test: a later S1 wave skips the locked tour (human_locked).\n- pipeline-stages.md A2 section and CONTEXT.md updated in the same PR.\n- AA-1368 (assigned reviewer + due date) linked to the new flow."
+     },
+     {
+      "title": "[CIS] (Option B, off by default) post-publish advisory AI re-check of human-approved versions",
+      "repos": "AA-CIS-App (worker job, settings, Writing Lab)",
+      "size": "S",
+      "done_when": "- A background job runs judge + brand audit + grounding in report-only mode after a human-approve; its results show in the Writing Lab and on the tour.\n- It never changes status or text.\n- An admin setting holds the switch and a monthly cap, default OFF.\n- Costs are logged in shared.llm_call_log with their stage."
+     }
+    ],
+    "open_questions_vi": [
+     "Khi lên prod và bật luật 'người nhập không tự duyệt': người content sửa xong vẫn tự đưa lên Master được không, hay cần người thứ hai bấm Duyệt (vẫn không chạy AI)? Tôi đề xuất: Dev thì tự đưa lên; prod thì người thứ hai bấm.",
+     "Tour cưỡi voi: người sửa bấm 'Lưu & đưa lên' kèm tick 'đã đọc chính sách' có được tính là lần người duyệt mà chính sách yêu cầu không? Tôi đề xuất có.",
+     "Các trường khác ngoài lịch trình (tên, tóm tắt, điểm nổi bật, SEO) có theo cùng luật 'lưu là lên Master, không chạy AI' không? Tôi đề xuất có.",
+     "Có cần chạy AI chấm một lượt sau khi đã lên Master, chỉ để ghi lại và học (phương án B) không? Tôi đề xuất để công tắc tắt cho tới khi nạp thêm Jev. Số dư Jev 11 USD là theo lời chị Thư, tôi chưa kiểm số thật."
+    ],
+    "refs": [
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/frontend/app/admin/review/page.tsx:243-251 (Approve button rule), :609-625 (drawer)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/frontend/app/admin/review/ReviewEditor.tsx:58-93 (field-level error badges), :112-141 (itinerary preview), :178-236 (save + re-validate), :332-344 (single itinerary textarea)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/frontend/app/admin/review/reviewModel.ts:106-113 (failureMap: field only)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/frontend/app/admin/review/ClaimChecks.tsx (per-sentence Jev check with day)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/tour_detail.py:626-708 (PATCH in place, human_edited, revalidate reset), :706 (final contract on human_edit), :711-750 (revalidate job)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/content_generation/graph.py:1461-1494 (human_edit_gate_node), :1602-1620 (build_revalidation_graph: validate→judge→brand_audit)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/content_generation/brand_audit_node.py:114-135 (Jev called for meal lines)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/v1_pipeline.py:536-700 (approve_review; revalidate gate at :595-601, :621-625)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/quality/approve_gate.py:88-130 (blockers, override for unedited only)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/_publish.py:74-138 (two-person gate, approve_export → process_export exit approve)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/drafts.py:279-345 (draft publish: revalidate_required, audit_log before/after)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/content_generation/human_lock.py:23-25, :132 (hand-edit lock)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/acp_contract/a3_atomize.py:440-450 (per-day fingerprint atomize)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/_shared.py:633-713 (_derive_field_failures)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/content_generation/grounding.py:114-150 (sentence_units with day), :725-738 (review_units)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/places/days.py:86 (parse_days)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/quality/day_oracle.py:92-132 (day codes, day number only in detail text)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/quality/elephant_policy.py:217-237 (scan returns mention; is_policy_only_hold)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/quality/final_contract.py:505-545 (deterministic S1 contract; GROUNDING_NOT_RUN_ON_EDIT at :533)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/content_generation/s1_train.py:87-99 (fact line labels)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/core/staff_authz.py:133, :151-157, :483 (content role has review.act)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/docs/context/pipeline-stages.md:202-330 (A2 / A3 / AA-1146 rules)",
+     "/home/nghiep/projects/AA-Ecosys/docs/architecture/db-schema-reference.md:16253 (generated_content), :16309 (quality_scores), :16494 (review_queue), :12225 (published_tours)",
+     "/home/nghiep/projects/AA-Ecosys/docs/backlog/tracker/plan.json (AA-1368 assigned reviewer + due date; AA-1302 ReviewPanel)",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/meeting/payload_new.json (73 held tours: 48 elephant + 25 Review Queue)"
+    ]
+   }
+  },
+  {
+   "key": "data-entry",
+   "out": {
+    "summary_vi": "Phần này chỉ nói về template nhập liệu. Nhân viên content thấy khó vì ba lý do. Thứ nhất, đường nhập chính của pilot là giá trọn gói của DMC cho từng tour, nhưng nó nằm ở file thứ ba (bảng giá nhà cung cấp, 11 sheet). File này không có hướng dẫn, không có ô chọn sẵn và không có danh sách tour. Hai file vừa tải cho chị Thư (gói nhà cung cấp, gói tour theo nước) đều không có sheet Package. Thứ hai, người nhập phải gõ mã kỹ thuật và mã nối giữa các sheet: mã tour dạng UUID, HTL-, SVC-, SUP-, mã bữa ăn, mã kênh bán. Cả ba file Booking có 0 ô chọn sẵn. Thứ ba, mỗi file chở rất nhiều thứ mà pilot FIT không cần: khách sạn từng đêm, dịch vụ, ngày khởi hành, điểm hẹn, allotment.\n\nVới pilot, người nhập chỉ cần ba nhóm thông tin. (1) DMC: khoảng 5 trường. (2) Giá net mỗi khách theo cỡ đoàn 1, 2, 3, 4, 5–7, 8–10, 11+, cộng phụ thu phòng đơn, giá trẻ em nếu DMC có, và hiệu lực từ/đến. (3) Ảnh theo SKU.\n\nĐề xuất: làm E (B + A-lite + D).\n- B: một sheet đơn giản 'Giá trọn gói DMC' cho mỗi nước, điền sẵn danh sách tour, mỗi tour một dòng, có ô chọn sẵn. Khi nhập, hệ thống đi qua đúng đường Package đang có, tức là có Check (chạy thử không ghi gì), bản nháp, rồi người thứ hai duyệt.\n- Duyệt một lần cho cả file.\n- A-lite: một form trong Price setup để sửa giá một tour.\n- D: ảnh khớp theo SKU ở tên thư mục Drive. Phần ghi nguồn ảnh đọc tự động như hiện nay, người nhập chỉ khai các trường hợp ngoại lệ.\n\nKhông bỏ ba template cũ, chỉ chuyển chúng sang 'Nâng cao'. Không mất chi phí: không dịch vụ mới, không gọi AI. Tôi không chọn Google Sheets (C) cho giá: giá net của DMC sẽ nằm trên link chia sẻ, không biết ai sửa ô nào, và việc nhập theo lịch bỏ qua bước người xem kết quả Check.",
+    "current_state_vi": "Tôi đọc ba file trong .tmp-session/S304/templates bằng openpyxl, đọc code tạo và nhập chúng, và đọc guide. Kết quả:\n\n1) Gói nhà cung cấp (aa-supplier-pack-template.xlsx; pack_template.py:31-56, pack_sheet.py:67/107/128/140)\n- 7 sheet: Read me (11 dòng chữ dày), Supplier (21 trường), Hotels & room types (18 cột), Services (10), Rates (17), Terms (13 trường), Lists (9 danh sách mã).\n- Không có ô chọn sẵn nào. Người nhập phải mở sheet Lists rồi gõ tay mã như deposit_balance, bank_transfer hay BB/HB.\n- Có mã nối giữa các sheet: Hotel code và Service code ở Hotels/Services phải khớp chính xác ở Rates; HTL-/SVC-/SUP- là mã có sẵn trong Booking.\n- Ngày phải gõ dạng YYYY-MM-DD; thang huỷ phải gõ kiểu '60:0, 30:25, 0:100'.\n- Không có sheet Package.\n\n2) Gói tour theo nước (aa-tour-price-workbook-template.xlsx; price_import.py:101/107/139)\n- 7 sheet, 49 cột: Tours 11, Components 6, Prices 15, Departures 8, Room boards 5, Departure meeting 4, cộng 14 dòng Read me.\n- Khoá của mỗi tour là 'Tour key' = source_id của catalog. source_id lấy COALESCE(source_group_id, tour_id), tức là một chuỗi UUID 36 ký tự, không phải SKU (CIS api/migrations/225_catalog_views.sql:145-146; 258_catalog_live_source_key.sql:1-25).\n- Sheet Components có luật nguy hiểm: tour nào có trong sheet sẽ bị thay toàn bộ danh sách khách sạn/dịch vụ (booking-price-setup.md mục 4, bảng sheet).\n- Departures và Departure meeting dành cho khởi hành cố định, pilot FIT không cần.\n- File này cũng không có sheet Package.\n\n3) Bảng giá nhà cung cấp, nơi chứa giá trọn gói DMC (rate_sheet.py:111-173, 684-747; rate_sheet_package.py:1-50)\n- 11 sheet: Contract, Hotel, Transport, Guide, Entrance, Activity, Meal, Package, Seasons, Hotel children, Inventory.\n- Không có Read me, không có ô chọn sẵn, không có danh sách tour.\n- Sheet Package có 13 cột, mỗi dòng là một mức giá. Với 7 mức cỡ đoàn, cộng phụ thu phòng đơn và trẻ em, mỗi tour cần khoảng 9 dòng cho mỗi mùa. 15 tour × 2 mùa là khoảng 270 dòng, dòng nào cũng phải dán UUID tour, vì hệ thống chỉ khớp theo source_id (TOURS_SQL ở rate_sheet_package.py:39-49).\n- Guide nhập giá (docs/guides/booking-price-setup.md) chưa nói gì về Package. Package chỉ có trong booking-admin-runbook.md:29 và :230.\n\n4) Phía người duyệt\n- Nhân viên content (info@, vai không duyệt) nhập bảng giá Package. Gói mới do họ tạo ở trạng thái 'inactive' (package_rates.py:210-212). Gói chỉ nối vào tour khi đã active và có giá đã publish (package_rates.py:225-231).\n- Vậy người thứ hai phải làm 3 việc: kích hoạt DMC nếu đang chờ (55 hồ sơ đang chờ), publish hợp đồng, rồi kích hoạt từng gói, mỗi tour một gói. Với 15 tour là khoảng 17 lần bấm duyệt.\n\n5) Đã có sẵn trong app\n- Form tạo nhà cung cấp chỉ bắt buộc tên và một loại (SupplierForm.tsx:5, :174).\n- Form thêm từng giá (RateDrawer.tsx:121-174) không có cột Pax type, nên không nhập được phụ thu phòng đơn hay giá trẻ em. Form này cũng không tạo được gói DMC: gói chỉ sinh ra từ sheet Package (records.py:566-571).\n- Tab Versions có ô 'Net cost / person' để nhập giá tay cho từng tour.\n- Mọi đường nhập đều có Check chạy thử và ghi audit.\n\n6) Ảnh (aa-tour-photo-import-template.xlsx; make_photo_template.py)\n- 2 sheet, 11 cột, 2 ô chọn sẵn. Chưa có code nào đọc file này.\n- Bảng shared.place_photo không có cột loại ảnh, giấy phép, hạn dùng hay 'có người nhìn rõ mặt' (db-schema-reference.md:14433-14462).\n- CIS hiện khớp ảnh theo tên thư mục Drive bằng so gần đúng, ngưỡng 0.85 (services/photos/match.py:1-5, :26). Tên tác giả/ghi nguồn đã được đọc tự động từ thông tin nhúng trong file ảnh (services/photos/credit.py:1-20).\n- Template ghi 'Tour SKU'. SKU là cột riêng (catalog.v_tour.sku), khác 'Tour key' mà Booking dùng. Như vậy hai bên đang dùng hai mã tour khác nhau.\n\nPilot FIT thật sự cần nhập:\n- DMC: tên, nước, loại dmc, e-mail liên hệ (để tự gửi yêu cầu theo D4a), điều khoản cọc/thanh toán (theo D4c). Thông tin ngân hàng nhập riêng ở tab Bank.\n- Mỗi tour: DMC, hiệu lực từ/đến, tiền tệ, net mỗi khách cho 1/2/3/4/5–7/8–10/11+ khách, phụ thu phòng đơn, trẻ em (nếu có).\n- Ảnh bìa/ảnh trong bài theo SKU.\nMọi thứ còn lại chỉ dùng khi tách giá theo từng khách sạn/dịch vụ.",
+    "proposal_options": [
+     {
+      "key": "A",
+      "title_vi": "Form nhập trong Booking (từng tour)",
+      "what_vi": "Trên Price setup, mỗi tour có nút 'Giá trọn gói DMC'. Nút mở một khung: chọn DMC (hoặc 'Thêm DMC nhanh' với 5 trường), chọn hiệu lực, rồi điền một lưới 7 cỡ đoàn × net mỗi khách, cộng phụ thu phòng đơn và trẻ em. Lỗi hiện ngay cạnh ô. Lưu thành bản nháp và gửi người thứ hai duyệt. Bên trong vẫn gọi đúng code tạo hợp đồng và giá đang có, nên audit giữ nguyên.",
+      "pros_vi": "Ít lỗi nhất: không gõ mã, không UUID, dữ liệu kiểm ngay khi gõ. Hợp sửa một tour, và hợp chỗ người duyệt xem lại. Tận dụng các khung FormDrawer, FormField, DateField sẵn có.",
+      "cons_risks_vi": "Nhập 15 tour, rồi vài trăm tour, sẽ chậm hơn dán từ bảng giá DMC gửi qua Excel. Cần thêm đường tạo gói DMC qua API, vì hiện chỉ sheet Package tạo được gói (records.py:566-571).",
+      "effort": "M (2–3 ngày, Booking backend + UI)",
+      "cost_usd": "0"
+     },
+     {
+      "key": "B",
+      "title_vi": "Một sheet đơn giản theo nước: mỗi tour một dòng",
+      "what_vi": "Price setup lọc theo nước rồi bấm 'Tải bảng giá trọn gói DMC'. File có 1 sheet, điền sẵn SKU, tên tour và nước (khoá ô, chỉ để đọc). Cột DMC là ô chọn từ danh sách DMC. Các cột còn lại: Hiệu lực từ, Hiệu lực đến, Tiền tệ (ô chọn), Net/khách cho 1, 2, 3, 4, 5–7, 8–10, 11+ khách, Phụ thu phòng đơn, Net trẻ em, Tuổi trẻ em tối đa, Ghi chú. Có sheet hướng dẫn ngắn. Khi nhập, hệ thống tách mỗi dòng thành các dòng Package và chạy qua đường bảng giá DMC đang có: Check không ghi gì, mỗi DMC một hợp đồng nháp, người thứ hai duyệt.",
+      "pros_vi": "Mỗi tour một dòng thay vì khoảng 9 dòng; không UUID, không mã nối giữa các sheet. Khớp cách DMC gửi bảng giá (theo cỡ đoàn), nên dán thẳng được. Dùng lại toàn bộ phần kiểm tra, nháp, audit và chặn tự duyệt. Chạy được cho 15 tour ưu tiên rồi cả 844 tour.",
+      "cons_risks_vi": "Vẫn là Excel, nên vẫn có lỗi kiểu ngày sai định dạng hoặc ô dán lệch. Check giúp bắt các lỗi này. Ô chọn DMC chỉ có DMC đã có hồ sơ; DMC mới phải tạo trước (form 5 trường). Cần chắc SKU đủ và không trùng; nếu không, nhận cả SKU lẫn Tour key.",
+      "effort": "S–M (1–1.5 ngày, Booking backend + nút tải)",
+      "cost_usd": "0"
+     },
+     {
+      "key": "C",
+      "title_vi": "Google Sheets dùng chung + nhập theo lịch",
+      "what_vi": "Một Google Sheet chung cho team content. Mỗi đêm một job đọc sheet rồi nhập vào Booking.",
+      "pros_vi": "Quen tay, nhiều người sửa cùng lúc, không phải tải file lên.",
+      "cons_risks_vi": "Giá net DMC (bí mật thương mại) nằm trên một link chia sẻ, trong khi thư mục Drive hiện đang mở 'ai có link'. Phải đổi sang service account Google và giữ thêm secret. Không biết ai gõ ô nào, nên audit và chặn tự duyệt yếu đi. Nhập theo lịch bỏ qua bước người nhập xem kết quả Check; lỗi chỉ hiện sáng hôm sau. Hai nơi lưu giá dễ lệch nhau. Không khuyên dùng cho giá; có thể cân nhắc sau cho dữ liệu không nhạy cảm.",
+      "effort": "M–L (3–4 ngày + cấu hình Google)",
+      "cost_usd": "0 (Google Workspace sẵn có; thêm việc quản lý secret)"
+     },
+     {
+      "key": "D",
+      "title_vi": "Ảnh: khớp theo SKU, chỉ khai ngoại lệ",
+      "what_vi": "Giữ đồng bộ từ Google Drive như hiện nay (quyết định D6-A). Thư mục mỗi tour đặt tên bắt đầu bằng SKU (ví dụ 'BT-07 Bhutan Honeymoon'); CIS khớp đúng SKU trước, so gần đúng chỉ là phương án dự phòng. File có tên bắt đầu bằng 'cover' là ảnh bìa tour; thư mục '_country-cover' trong thư mục nước là ảnh bìa nước. Tác giả/ghi nguồn vẫn đọc tự động từ file ảnh. Chỉ ảnh mua bản quyền (có hạn dùng) hoặc ảnh có người nhìn rõ mặt mới phải khai, trên trang Photos của CIS hoặc một sheet ngắn 4 cột: tên file, giấy phép, hạn dùng, có người rõ mặt. Kéo thả ảnh trực tiếp vào CIS để sau.",
+      "pros_vi": "Team content gần như không điền gì cho ảnh của AA hoặc của nhà cung cấp. Thay template 11 cột bằng việc đặt tên thư mục. Đúng quyết định D6/D7 (khớp theo SKU).",
+      "cons_risks_vi": "Cần một migration CIS thêm cột loại ảnh, giấy phép, hạn dùng và có người rõ mặt, cùng một job gỡ ảnh khi hết hạn. Phải đổi tên các thư mục tour cũ (hệ thống có thể gợi ý tên mới). Thư mục Drive vẫn phải mở link, vì job đồng bộ đọc bằng API key.",
+      "effort": "M (2–3 ngày, CIS backend + trang Photos)",
+      "cost_usd": "0"
+     },
+     {
+      "key": "E",
+      "title_vi": "Kết hợp: B cho nhập hàng loạt + A-lite + D, template cũ chuyển sang 'Nâng cao'",
+      "what_vi": "Làm B trước cho 15 tour ưu tiên. Thêm 'duyệt một lần': người thứ hai publish hợp đồng thì các gói DMC mới trong hợp đồng đó được kích hoạt luôn, cùng một bước, có audit. Sau đó làm A-lite: form một tour trên Price setup để sửa hoặc thêm giá lẻ, kèm 'Thêm DMC nhanh' 5 trường. Song song làm D cho ảnh. Gói nhà cung cấp, gói tour và bảng giá đầy đủ vẫn giữ, nhưng ghi rõ là 'Nâng cao: tách theo khách sạn/dịch vụ', và được thêm ô chọn sẵn. Guide nhập giá có thêm mục 'Giá trọn gói DMC' (EN + VI).",
+      "pros_vi": "Lát đầu nhỏ, dùng được ngay cho pilot. Người duyệt bấm khoảng 2 lần thay vì 17. Nhập hàng loạt và sửa lẻ đều có đường dễ. Không đụng phần chặn tự duyệt hay audit. Không mất chi phí.",
+      "cons_risks_vi": "Tổng khoảng 5–6 ngày công trải qua 2 phiên. Một thời gian có hai cách nhập giá trọn gói (sheet đơn giản và bảng giá đầy đủ); cần guide nói rõ dùng cái nào.",
+      "effort": "M–L (5–6 ngày tổng, chia 5 lát)",
+      "cost_usd": "0"
+     }
+    ],
+    "recommended_key": "E",
+    "slices": [
+     {
+      "title": "S1 – Bảng giá trọn gói DMC đơn giản: một tour một dòng, tải theo nước, điền sẵn",
+      "repos": "AA-Booking (backend catalog/supply + nút tải và nhập trên Price setup), docs/guides/booking-price-setup.md + .vi.md",
+      "size": "M (1–1.5 ngày)",
+      "done_when": "Trên Dev: lọc Price setup theo Bhutan và tải được file 1 sheet điền sẵn SKU, tên, nước, có ô chọn DMC và tiền tệ. Điền 3 tour (có Bhutan Honeymoon) và bấm Check: 0 lỗi, liệt kê đúng các gói, không ghi gì. Import tạo hợp đồng nháp cho từng DMC với đủ 7 mức cỡ đoàn, phụ thu phòng đơn và trẻ em. Nhập lại cùng file không sinh trùng. Có pytest cho phần tách dòng và lỗi theo ô. Guide EN + VI có mục 'Giá trọn gói DMC'."
+     },
+     {
+      "title": "S2 – Duyệt một lần: publish hợp đồng thì kích hoạt luôn các gói DMC mới của hợp đồng",
+      "repos": "AA-Booking (suppliers/service publish, catalog/package_rates)",
+      "size": "S (0.5 ngày)",
+      "done_when": "Người thứ hai (khác người nhập) publish hợp đồng nháp từ S1: các gói inactive của hợp đồng thành active, được nối vào tour, mỗi gói có một dòng audit trong cùng giao dịch. Người nhập tự publish vẫn bị chặn (403 maker_checker). Có test, và trên Dev 3 tour chuyển sang Priced sau lần recompute."
+     },
+     {
+      "title": "S3 – Form 'Giá trọn gói DMC' cho một tour + 'Thêm DMC nhanh' 5 trường",
+      "repos": "AA-Booking (API tạo gói và giá nháp qua service code đang có; UI drawer trên Price setup dùng kit FormDrawer)",
+      "size": "M (2 ngày)",
+      "done_when": "Trên Price setup, mở một tour và nhập lưới 7 cỡ đoàn. Lỗi hiện tại ô. Lưu tạo bản nháp, người thứ hai duyệt. 'Thêm DMC nhanh' (tên, nước, e-mail, điều khoản cọc, hạn thanh toán) tạo nhà cung cấp chờ kích hoạt. UI smoke trên preview xanh, ảnh desktop/mobile, live trên Dev cho 1 tour."
+     },
+     {
+      "title": "S4 – Làm dễ ba template cũ và chuyển chúng sang 'Nâng cao'",
+      "repos": "AA-Booking (pack_template.py, price_import.py template, rate_sheet.py build_workbook), docs/guides",
+      "size": "S (0.5–1 ngày)",
+      "done_when": "Ba file tải về có ô chọn sẵn cho mọi cột dùng mã (loại, cách trả tiền, bữa ăn, kênh bán, pax type, tiền tệ, nước). Bảng giá nhà cung cấp có sheet Read me. Read me của cả ba ghi rõ 'Pilot FIT: dùng Bảng giá trọn gói DMC; file này chỉ khi tách theo khách sạn/dịch vụ'. Sheet Package nhận SKU ngoài Tour key. Test mở file và kiểm số ô chọn."
+     },
+     {
+      "title": "S5 – Ảnh khớp theo SKU, chỉ khai ngoại lệ (D6/D7, AA-1367)",
+      "repos": "AA-CIS-App (services/photos/match.py, sync.py, migration thêm cột loại ảnh/giấy phép/hạn dùng/có người rõ mặt, trang admin/photos), AA-CIS-Infra (bản copy migration)",
+      "size": "M (2–3 ngày)",
+      "done_when": "Thư mục tour có tên bắt đầu bằng SKU được khớp đúng tour, không cần so gần đúng. File 'cover*' thành ảnh bìa tour; '_country-cover' thành ảnh bìa nước. Trang Photos có ô khai giấy phép, hạn dùng và có người rõ mặt cho từng ảnh ngoại lệ, có audit. Job đồng bộ một nước trên Dev khớp 100% thư mục đã đổi tên. Ảnh hết hạn bị ẩn khỏi trang khách."
+     },
+     {
+      "title": "S6 – Dọn tài liệu và gửi file mới cho team content",
+      "repos": "repo gốc (docs/backlog, docs/audits), Drive thư mục template",
+      "size": "S (0.25 ngày)",
+      "done_when": "Bộ 13 template 27/11 trên Drive được đánh dấu superseded và chuyển vào thư mục lưu trữ. File 'Bảng giá trọn gói DMC' điền sẵn 15 tour ưu tiên và mẫu đặt tên thư mục ảnh được đưa vào nháp Jira cuối phiên cho chị Thư."
+     }
+    ],
+    "open_questions_vi": [
+     "Sheet hướng dẫn trong file mẫu có thêm bản tiếng Việt không? Đề xuất: có. Cột và chữ trong app vẫn tiếng Anh, chỉ thêm sheet 'Đọc trước' tiếng Việt cho team content.",
+     "DMC thường báo giá theo những cỡ đoàn nào? Nếu DMC không báo mức 1 hoặc 3 khách thì cột đó để trống, và tour đó không tự báo giá cho cỡ đoàn ấy (AA hỏi DMC trước). Đề xuất: giữ 7 cột 1/2/3/4/5–7/8–10/11+ và cho phép để trống.",
+     "Team content gọi tour bằng SKU trong sheet gốc. Tôi chưa kiểm SKU có đủ và không trùng cho 893 tour trên Dev (cần một lần đọc DB). Nếu thiếu, file sẽ nhận cả SKU lẫn mã tour hệ thống.",
+     "Người duyệt giá trọn gói trước pilot là chủ doanh nghiệp (theo D10-A), đúng không? Đề xuất: đúng. Từ S2 trở đi mỗi file chỉ cần một lần bấm publish."
+    ],
+    "refs": [
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/templates/aa-supplier-pack-template.xlsx",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/templates/aa-tour-price-workbook-template.xlsx",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/templates/aa-tour-photo-import-template.xlsx",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/templates/make_photo_template.py:7-45",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/meeting/decisions-2026-12-04.md (D6, D7, D12, D13, D4a, D4c, D10)",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/suppliers/pack_template.py:31-56",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/suppliers/pack_sheet.py:67,107,128,140",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/catalog/price_import.py:101,107,139",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/supply/rate_sheet.py:111-173,684-747",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/supply/rate_sheet_package.py:1-50",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/catalog/package_rates.py:1-30,174-231",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/supply/records.py:165,566-571",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/frontend/app/(staff)/suppliers/_parts/RateDrawer.tsx:121-174",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/frontend/app/(staff)/suppliers/_parts/SupplierForm.tsx:5,174",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/frontend/app/(staff)/suppliers/_parts/RateSheetDrawer.tsx:179",
+     "/home/nghiep/projects/AA-Ecosys/docs/guides/booking-price-setup.md:95,201-330",
+     "/home/nghiep/projects/AA-Ecosys/docs/guides/booking-admin-runbook.md:29,230",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/migrations/225_catalog_views.sql:145-146",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/migrations/258_catalog_live_source_key.sql:1-25",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/photos/match.py:1-5,26",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/photos/credit.py:1-20",
+     "/home/nghiep/projects/AA-Ecosys/docs/architecture/db-schema-reference.md:5503-5530,14433-14472",
+     "/home/nghiep/projects/AA-Ecosys/docs/audits/2026-12-01-S300-session/thu-share/templates.md"
+    ]
+   }
+  },
+  {
+   "key": "decisions-plan",
+   "out": {
+    "summary_vi": "Trang họp đã chốt đủ 32/32 câu. Database `meeting0412` của trang GFUpbZYPJjyjGNrWxeZV4e có 32 mục, mục nào cũng có trạng thái: 21 mục chốt (D4a, D4b, D4c, D6, D7, D9, D10, D12, D13, D15, D16, D17, D19, D22, D23, A1, A2, A7, A8, A9, A21) và 11 mục hoãn (D1, D2, D3, D5, D11, D14, D18, D20, D21, A1b, A3). Đề bài ghi \"19 chốt / 13 hoãn\" là lệch với database; con số đúng là 21/11. Riêng D20 và D21 đã chọn A nhưng vẫn đánh dấu hoãn, còn D1 chọn D (chưa quyết).\n\nĐề xuất chạy 3 làn song song (phương án C):\n- **Làn Booking**, làm lần lượt vì cùng đụng mã yêu cầu nhà cung cấp và báo giá: AA-1359, rồi AA-1361, rồi phần còn hở của D4a, rồi Reply-To cho hộp thư theo vai (D16).\n- **Làn CIS**: Review Queue sửa theo từng ngày (ý mới của chị Thư), rồi khớp ảnh theo SKU (D6/D7).\n- **Làn cấu hình / bước tay**, không cần code: nhịp nhắc nhà cung cấp (D4a-C), CRM bán theo gói agency (A1), bật MFA admin (D10), template dễ nhập hơn (D12/A2).\n\nCác phát hiện chính khi đọc code:\n1. **Thông tin khách (D4a):** Booking không lưu tên khách. E-mail gửi nhà cung cấp chỉ có tên dịch vụ, ngày, số phòng, số khách. Vậy \"lọc thông tin khách\" đã đúng theo thiết kế, chỉ cần thêm test để giữ nó luôn đúng.\n2. **Lỗ hổng lớn hơn của D4a:** tour đang bán bằng bảng giá nhập tay (price version) không có thành phần, nên hệ thống không gửi yêu cầu cho DMC nào cả. Phần lớn catalogue hiện đang định giá kiểu này.\n3. **DMC trả lời vào hộp thư không ai đọc:** e-mail gửi nhà cung cấp ghi \"Please reply to this e-mail\" nhưng gửi từ no-reply@lumiguides.it.com và không có Reply-To. Đây chính là chỗ D16 cần sửa.\n4. **Ảnh (D6/D7):** đang khớp theo tên thư mục gần giống tên tour, trong khi mã kiểu \"GB-01\" ở đầu tên thư mục lại bị cắt bỏ. Danh sách 7 thư mục Drive đang ghi cứng trong code.\n5. **Review Queue:** cả lịch trình nằm trong một ô sửa lớn. Lỗi chỉ báo theo cả trường (viền đỏ), không đánh dấu đúng câu sai. Sửa xong bắt buộc chạy kiểm lại, có gọi judge AI tốn tiền, đậu rồi mới được Approve.\n6. **A1 làm được không cần code:** bảng gói CRM đã có kiểu giá 'tenant' (theo agency). Chỉ cần đổi dữ liệu gói và sửa chữ \"per seat\" trên trang bán hàng.\n7. **Template:** không file nào có ô chọn sẵn (dropdown). Gói nhà cung cấp có 7 sheet, khoảng 50 cột, mã tham chiếu chéo giữa các sheet nên người content khó nhập.\n\nVề Jev: chị Thư báo còn 11 USD. Bỏ bước kiểm lại bằng AI sau khi người sửa tay (theo ý chị Thư) cũng giúp đỡ tốn Jev.\n\nChi phí: tất cả việc đề xuất là 0 USD tiền hạ tầng. Riêng tên miền trung tính (D22) tốn vài chục USD mỗi năm.\n\nSSO đã đăng nhập, nên các bước AWS của tech lead (ví dụ apply Infra #935) làm được khi tới lượt. Báo cáo này chỉ đọc code và dữ liệu trang họp, chưa sửa file nào.",
+    "current_state_vi": "**Trạng thái trang họp:** đã kiểm trực tiếp database `meeting0412` (32 tài liệu, lưu 14:09–15:34 ICT 04/12). Mục nào cũng có `st`: 21 'ok', 11 'def'. Mục hoãn không có lựa chọn: d2, d3, d5, d11, d14. d1 chọn D (chưa quyết). d20 và d21 chọn A nhưng vẫn hoãn.\n\n**D4a — yêu cầu gửi nhà cung cấp (AA-1357 đã Done S303).**\n- Booking tự tạo 1 yêu cầu cho mỗi nhà cung cấp, chỉ với các dòng 'on request'. Đêm khách sạn liền nhau gộp lại. Gửi e-mail qua job worker.\n  - apps/AA-Booking/backend/app/b2b/supplier_requests.py:5-11 và 292-338\n  - apps/AA-Booking/backend/app/b2b/supplier_request_mail.py:54-61\n- Nội dung e-mail chỉ có tên dịch vụ, ngày, số phòng, số khách, không có giá (supplier_request_plan.py:132-141). Booking không lưu danh tính khách (manifest.py:9-12, finance/supplier_orders.py:19-20, DM-6.8). Request từ CRM dùng model `extra=\"forbid\"` (routers/b2b.py:81-82) nên CRM không gửi lọt trường lạ.\n- **Hở 1:** tour định giá bằng price version nhập tay thì 'has no parts and asks nobody yet' (supplier_requests.py:8-9; AA-Booking/CONTEXT.md:2047-2048). Tour có giá trọn gói DMC (AA-1360) thì có hỏi (package_quote.py:22).\n- **Hở 2:** nhà cung cấp không có e-mail 'reservations' hoặc contact_email thì yêu cầu thành `no_email`, chỉ báo nhân viên gọi điện (supplier_request_mail.py:117-124 và 157-168).\n- **Nhịp nhắc hiện tại:** trả lời trong 24 giờ, nhắc lần đầu ở giờ 12, sau đó 8 giờ một lần, tối đa 6 lần. Sửa ở Pricing › Policy, có maker-checker (policy_params_supplier_requests.py:34-75).\n\n**D16 — hộp thư.**\n- Cả 4 app gửi từ một địa chỉ SES duy nhất, no-reply@lumiguides.it.com. IAM khoá bằng điều kiện `ses:FromAddress`.\n  - infra/AA-CIS-Infra/accounts/aa365/ses_variables.tf:9-16\n  - infra/AA-CIS-Infra/accounts/aa365/ses.tf:203-217\n  - modules/environment/booking.tf:370, crm_app.tf:147, modules/ecs/main.tf:48\n- Message của Booking chỉ có to, subject, text, html, không có reply_to (apps/AA-Booking/backend/app/mailer.py:47-52). CIS cũng vậy (shared/aws_client/ses_mailer.py:63).\n- E-mail gửi DMC lại bảo 'Please reply to this e-mail' (supplier_request_mail.py:91 và 109). Thư trả lời của DMC sẽ đi vào no-reply@, không ai đọc. Trên Dev chưa gặp vì thư đang chuyển hết về hộp thư nhân viên.\n- CRM gửi bằng hộp thư riêng của đại lý (apps/AA-Partner/api/app/mail/sender.py:200-250). SES chỉ có receipt rule cho CRM ingest, e2e và DMARC (accounts/aa365/crm_mail_receipt.tf, e2e_mailbox.tf:329-373).\n- admin@adventure.asia hiện là tài khoản break-glass của CIS (services/staff_reconcile.py:64-66, api/services/staff_directory.py:175).\n\n**D6/D7 — ảnh.**\n- Job photo_sync chạy 04:00 ICT. Danh sách 7 thư mục CON ghi cứng trong code (services/photos/sync.py:40-49).\n- Mỗi thư mục được khớp với tour bằng cách so tên gần giống với src_name hoặc aa_name (sync.py:225-242; services/photos/match.py:67).\n- Regex `_CODE` cắt bỏ mã kiểu 'GB-01' ở đầu tên thư mục (match.py:30).\n- Cột raw_tours.sku có sẵn (db-schema-reference.md:16429) nhưng sync chưa dùng. Chưa kiểm bao nhiêu tour có SKU (cần đọc DB live, phiên này chỉ đọc code).\n\n**Review Queue.**\n- Lịch trình nằm trong một Textarea mono duy nhất, kèm bản xem trước in đậm dòng 'Day n' (frontend/app/admin/review/ReviewEditor.tsx:112-140 và 333-342). Lỗi chỉ hiện ở mức trường: viền đỏ qua fieldBoxStyle(failed).\n- Panel claims đã có dữ liệu theo câu và theo ngày, kèm điểm Jev (ClaimChecks.tsx:4 và 31; grounding.review_units).\n- Sửa tay xong thì revalidate_passed bị đặt NULL. Approve bị chặn tới khi kiểm lại đậu (api/routers/v1_pipeline.py:590-629). Draft cũng bị chặn như vậy (admin_pipeline/drafts.py:298-302).\n- Bước kiểm lại chạy validate miễn phí và judge AI tốn tiền (services/content_generation/graph.py:1408-1440; admin_pipeline/_revalidate.py:18).\n- Đường publish 'human_publish' (atomize, segment, khoá Master) đã có sẵn (drafts.py:279-342).\n\n**A1 — CRM theo gói.**\n- shared.plan có price_unit gồm 'tenant', 'seat', 'site' (api/routers/admin_plans.py:51), cùng các cột seats_min và price_extra_seat_usd.\n- Trang bán hàng ghi 'Add-on, per seat … at least {seats_min} seats' (apps/AA-Website/site/index.html:268, 321, 473-476).\n- AA-1371 (Backlog, S313) đang định làm theo hướng 1–2 ghế, nay trái với A1.\n\n**D10 — MFA admin.**\n- CIS dùng setting `cis.platform.admin_mfa_required` (api/core/staff_mfa_settings.py:11). Trước khi bật, có log `would_refuse` cho biết ai sẽ bị chặn (staff_mfa.py:20-23).\n- Booking dùng tham số `staff_admin_mfa_required` (pricing/policy_params_security.py:29).\n- Infra #935 (staff host ra khỏi luật WAF geo) vẫn OPEN, đã kiểm bằng gh.\n\n**D12/A2 — template.**\n- Gói nhà cung cấp có 7 sheet: Supplier khoảng 21 nhãn, Hotels 18 cột, Services 10 cột, Rates 17 cột, Terms, Read me, Lists (suppliers/pack_sheet.py:58-146). Các sheet tham chiếu chéo nhau bằng mã.\n- Gói tour có Tours, Components, Prices, Departures, Room boards, Departure meeting (catalog/price_import.py:1-30).\n- Không file nào dùng DataValidation (không có dropdown).\n- Giá trọn gói DMC chỉ nhập được qua sheet 'Package' của rate sheet, chưa có form trên web (supply/rate_sheet_package.py:1 và 34).\n\n**Issue đang có:**\n- AA-1355 (epic PR-33)\n- AA-1359, AA-1361: đang sửa lại theo họp\n- AA-1360, AA-1369, AA-1372: In Review\n- AA-1362…1365: S305\n- AA-1367 (định dạng nhập ảnh, S309)\n- AA-1368 (người duyệt và hạn cho Review Queue, S309)\n- AA-1302…1304 (ReviewPanel, S311–S312)\n- AA-1371 (ghế CRM, S313)\n- AA-1111 (In Review)",
+    "proposal_options": [
+     {
+      "key": "A",
+      "title_vi": "Làm xong 2 việc PR-33 đang sửa trước, rồi mới tới D4a và hộp thư",
+      "what_vi": "Làm lần lượt trong một làn: AA-1359, rồi AA-1361, rồi D4a (tour giá nhập tay hỏi DMC), rồi Reply-To (D16). Review Queue, ảnh và template làm sau.",
+      "pros_vi": "Ít xung đột code nhất. Mỗi lần chỉ một migration bk- và một chỗ sửa trong supplier_requests và quotes.",
+      "cons_risks_vi": "Ý của chị Thư về Review Queue và template phải chờ lâu. Người content vẫn khó sửa bài và khó nhập liệu, nên việc D17 (chị nhập DMC) bị chậm theo.",
+      "effort": "Khoảng 2 phiên cho làn Booking. Các việc khác dời sang phiên sau.",
+      "cost_usd": "0"
+     },
+     {
+      "key": "B",
+      "title_vi": "Làm D4a trước, gộp vào AA-1359 vì cùng đoạn code",
+      "what_vi": "Sửa chỗ tour giá nhập tay không hỏi DMC và thêm Reply-To trước. Sau đó làm AA-1359 và AA-1361 trên nền mới.",
+      "pros_vi": "Ngay khi xong, mọi booking đều hỏi đúng DMC, kể cả các tour giá nhập tay.",
+      "cons_risks_vi": "Phải dừng hai việc đang làm dở, dễ phải rebase. D4a cần chốt DMC nào là nhà vận hành của từng tour (trip_plans.supplier_id), mà dữ liệu này lại chờ chị Thư nhập (D17).",
+      "effort": "Gần như A, cộng thêm chi phí chuyển ngữ cảnh.",
+      "cost_usd": "0"
+     },
+     {
+      "key": "C",
+      "title_vi": "3 làn song song: Booking làm lần lượt, CIS riêng một làn, cấu hình và bước tay riêng một làn (đề xuất)",
+      "what_vi": "Làn 1 (Booking, lần lượt): AA-1359, rồi AA-1361, rồi D4a hỏi DMC cho tour giá nhập tay, rồi Reply-To theo vai. Làn 2 (CIS): Review Queue sửa theo ngày, publish thẳng lên Master không chạy kiểm lại bằng AI; sau đó khớp ảnh theo SKU (D6/D7). Làn 3 (không code hoặc rất nhỏ): nhịp nhắc 24/12/8 tối đa 2 lần trên Pricing › Policy; CRM theo gói agency; bật MFA admin; template thêm dropdown và một sheet giá trọn gói đơn giản.",
+      "pros_vi": "Hai repo khác nhau nên không đụng code nhau. Ý của chị Thư (Review Queue, template) có kết quả ngay trong phiên này hoặc phiên sau. Phần lớn làn 3 xong trong ngày.",
+      "cons_risks_vi": "Cần đủ RAM cho 2–3 làn (Kiro chạy cùng thì tối đa 3 làn). Review Queue thay đổi luồng duyệt nội dung nên phải có agent review trước khi merge. Mỗi lúc chỉ một migration bk-.",
+      "effort": "Làn 1: khoảng 2 phiên. Làn 2: khoảng 1,5 phiên. Làn 3: khoảng nửa phiên, cộng bước tay của tech lead.",
+      "cost_usd": "0 (bỏ bước kiểm lại bằng AI sau khi sửa tay còn giảm tiền Jev)"
+     },
+     {
+      "key": "RQ",
+      "title_vi": "Thiết kế Review Queue theo ý chị Thư (đi kèm phương án C)",
+      "what_vi": "Tách lịch trình thành từng ngày. Ngày có lỗi được đánh dấu đỏ và tô đúng câu bị chấm sai (lấy từ dữ liệu claims đã có theo ngày và theo câu). Người content sửa thẳng từng ngày rồi bấm Lưu, bản sửa ghi đè thành version 'human', lên thẳng Master Content và chạy luôn atomize, segment, fan-out qua đường human_publish. Không gọi kiểm lại bằng AI (judge, Jev). Vẫn chạy các luật miễn phí (từ cấm, độ dài SEO, số không có trong nguồn), nhưng chỉ cảnh báo, không chặn. Ghi audit trước/sau và khoá Master. Có một công tắc trong Platform › Settings để tắt nếu cần.",
+      "pros_vi": "Đúng ý chị Thư: sửa nhanh, không phải chờ kiểm lại và không tốn Jev. Dùng lại đường publish và dữ liệu claims đã có.",
+      "cons_risks_vi": "Người sửa có thể đưa câu sai vào Master mà không có lớp AI chặn. Rủi ro này được bù bằng cảnh báo miễn phí, audit, và luật hai người (đang tắt trên Dev). Tour chính sách cưỡi voi cần quy tắc riêng: người đã duyệt thì cho lên luôn.",
+      "effort": "L, khoảng 1–1,5 phiên (API sửa theo ngày, editor mới, thay luật chặn ở v1_pipeline.py:590-629, test).",
+      "cost_usd": "0"
+     },
+     {
+      "key": "TPL",
+      "title_vi": "Làm template dễ nhập (D12/A2/D17)",
+      "what_vi": "Bước 1, ngay: thêm dropdown lấy từ sheet Lists, tô màu cột bắt buộc, cố định dòng tiêu đề, một dòng EXAMPLE mỗi sheet. Thêm file 'DMC package prices' một sheet: tour điền sẵn theo nước, mỗi dòng là một mức khách (1, 2, 3, 4, 5–7, 8–10, 11+), chỉ nhập giá net mỗi khách, phụ thu phòng đơn, ngày hiệu lực. Bước 2: trên web Booking có form 'Thêm DMC' khoảng 8 ô (tên, nước, e-mail đặt dịch vụ, % cọc, hạn cọc, hạn trả phần còn lại, mức huỷ) và bảng giá trọn gói ngay trong ngăn Price setup, dán được từ Excel.",
+      "pros_vi": "Chị Thư và người content nhập được mà không cần hiểu mã chéo giữa các sheet. Đủ dữ liệu cho D4a (e-mail DMC) và D4c (cọc theo DMC).",
+      "cons_risks_vi": "Bước 2 là giao diện mới trên Booking, cần kiểm UI. Bản 13 template cũ trên Drive phải gỡ để không ai dùng nhầm (A2).",
+      "effort": "Bước 1: S, khoảng nửa phiên. Bước 2: M, khoảng 1 phiên.",
+      "cost_usd": "0"
+     }
+    ],
+    "recommended_key": "C",
+    "slices": [
+     {
+      "title": "AA-1359 sửa lại theo D4b=C: DMC đổi giá thì áp dụng ngay, báo đại lý cả khi tăng lẫn giảm, bỏ bước đại lý chấp nhận lại (đang làm; người làm: agent)",
+      "repos": "AA-Booking, AA-Partner (CRM)",
+      "size": "M",
+      "done_when": "Live trên Dev: một yêu cầu trả lời confirmed_new_net thì giá cuối đổi ngay. CRM nhận sự kiện báo đại lý cho cả lúc tăng và lúc giảm. Không còn trạng thái chờ đại lý chấp nhận lại."
+     },
+     {
+      "title": "AA-1361 sửa lại theo D4c: % cọc và hạn cọc lấy từ điều khoản thanh toán của DMC, không có thì dùng mặc định Pricing › Policy (đang làm; người làm: agent; làm sau AA-1359)",
+      "repos": "AA-Booking",
+      "size": "M",
+      "done_when": "Hoá đơn cọc của một booking thử dùng deposit_pct và deposit_due_days trong Terms của DMC. Một DMC không có Terms thì dùng giá trị Policy. Có test cho cả hai nhánh."
+     },
+     {
+      "title": "D4a-C: đặt nhịp nhắc nhà cung cấp theo PR-33 (trả lời 24 giờ, nhắc giờ 12 và 20, quá hạn báo nhân viên). Không code, đổi supplier_request_max_reminders 6 thành 2. Người làm: agent tạo, tech lead hoặc chủ doanh nghiệp duyệt. Ghi vào epic AA-1355.",
+      "repos": "AA-Booking (dữ liệu Pricing › Policy)",
+      "size": "XS",
+      "done_when": "Giá trị mới được duyệt bằng maker-checker và có hiệu lực. Một yêu cầu thử được nhắc đúng ở giờ 12 và 20, rồi có thông báo quá hạn."
+     },
+     {
+      "title": "D4a: tour giá nhập tay (price version, không có thành phần) cũng tự hỏi DMC vận hành tour (trip_plans.supplier_id), một mục 'cả tour'. Thêm test khoá luật 'không danh tính khách trong e-mail nhà cung cấp'. Issue mới dưới AA-1355. Người làm: agent, sau AA-1361.",
+      "repos": "AA-Booking",
+      "size": "M",
+      "done_when": "Báo giá thử cho một tour giá nhập tay có DMC đang active tạo được SR- và có e-mail. Tour chưa có DMC thì báo rõ 'không có nhà cung cấp', không im lặng. Test chứng minh nội dung e-mail không có tên hay e-mail của khách."
+     },
+     {
+      "title": "D16: hộp thư hệ thống theo vai. Thêm Reply-To cho mọi e-mail: DMC trả lời về info@, thư cho đại lý trả lời về sales@, cảnh báo kỹ thuật về admin@. Ba địa chỉ là setting sửa được trên trang admin. Giữ From no-reply@ cho tới khi có tên miền chính thức (D22). Issue mới. Người làm: agent. Phụ thuộc: tech lead xác nhận 3 hộp thư có thật và ai đọc.",
+      "repos": "AA-Booking, AA-CIS-App, AA-Partner (mail hệ thống), AA-CIS-Infra (chỉ khi cần SES nhận thư)",
+      "size": "S–M",
+      "done_when": "E-mail SR- trên Dev có header Reply-To đúng địa chỉ đã cấu hình. Đổi setting thì thư sau dùng địa chỉ mới. Không còn thư nào bảo 'reply' mà trả lời lại rơi vào no-reply@."
+     },
+     {
+      "title": "Review Queue sửa theo ngày (ý chị Thư): tô câu lỗi, tách ngày bị chấm lỗi, sửa từng ngày, lưu đè lên Master, chạy atomize mà không kiểm lại bằng AI. Issue mới, liên quan AA-1302, AA-1304, AA-1368. Người làm: agent, có agent review trước khi merge.",
+      "repos": "AA-CIS-App",
+      "size": "L",
+      "done_when": "Trên Dev: mở một bài bị giữ, thấy ngày lỗi được đánh dấu và câu lỗi được tô. Sửa Day 3, bấm Lưu thì có version human mới lên Master, có job atomize, khoá Master và audit trước/sau. Không có dòng llm_call_log judge nào cho lần lưu này. Công tắc tắt thì quay về luồng kiểm lại cũ."
+     },
+     {
+      "title": "D6/D7: khớp ảnh Drive theo SKU hoặc tour id trước, rồi mới theo tên. Danh sách thư mục Drive chuyển từ code sang setting admin để thêm nước không cần deploy. Gộp vào AA-1367 cùng mẫu nhập ảnh D13. Người làm: agent.",
+      "repos": "AA-CIS-App",
+      "size": "S–M (riêng phần khớp SKU); D13 template là M",
+      "done_when": "Dry run trên 7 nước cho thấy thư mục đặt tên '<SKU> …' khớp chính xác và số ảnh đã khớp không giảm. Thêm được một thư mục nước mới từ trang admin. Ảnh đã gán tay không bị ghi đè."
+     },
+     {
+      "title": "D12/A2/D17 bước 1: template dễ nhập (dropdown, tô cột bắt buộc, dòng mẫu, file 'DMC package prices' một sheet điền sẵn tour). Rồi gửi chị Thư. Issue mới hoặc follow-up của AA-1360. Người làm: agent; tech lead gửi file.",
+      "repos": "AA-Booking",
+      "size": "S",
+      "done_when": "Tải template từ Booking thấy dropdown ở mọi cột mã. File package một sheet nhập thử qua Check (dry run) không lỗi. Bản 13 template cũ trên Drive đã gỡ hoặc ghi 'lỗi thời'."
+     },
+     {
+      "title": "D17/D12 bước 2: form 'Thêm DMC' khoảng 8 ô và bảng giá trọn gói trong ngăn Price setup (dán được từ Excel). Người làm: agent. Sau đó chị Thư nhập DMC theo danh sách 15 tour của ngày 02/12.",
+      "repos": "AA-Booking",
+      "size": "M",
+      "done_when": "Tạo được một DMC thử bằng form (vào trạng thái chờ kích hoạt, người thứ hai kích hoạt). Nhập được giá trọn gói cho một tour, có bản nháp chờ duyệt. Ảnh UI desktop và mobile sạch."
+     },
+     {
+      "title": "A1: CRM bán theo gói agency, không tính theo ghế. Đổi các gói CRM sang price_unit 'tenant' trên trang Plans (maker-checker). Sửa chữ 'per seat' trên trang bán hàng. Đổi mục tiêu AA-1371 hoặc đóng. Người làm: agent, tech lead duyệt.",
+      "repos": "AA-CIS-App (dữ liệu shared.plan), AA-Website",
+      "size": "XS–S",
+      "done_when": "Trang Plans hiện các gói CRM theo agency. Báo giá gói của một đại lý 1 người không còn bị tính 3 ghế. partners.lumiguides.it.com không còn chữ 'per seat' hay 'at least N seats'."
+     },
+     {
+      "title": "D10 / AA-1111: bật MFA admin cho CIS và Booking sau khi chị Thư đã cài authenticator. Kiểm log would_refuse (gồm cả tài khoản E2E admin). Bật cis.platform.admin_mfa_required và staff_admin_mfa_required, rồi merge và apply Infra #935. Người làm: tech lead bấm, agent kiểm.",
+      "repos": "AA-CIS-App, AA-Booking (setting), AA-CIS-Infra #935",
+      "size": "S",
+      "done_when": "Log would_refuse bằng 0 trước khi bật. Sau khi bật, một admin chưa có MFA bị từ chối 403, admin có MFA vào bình thường. UI smoke E2E vẫn xanh. Infra #935 đã merge và apply."
+     },
+     {
+      "title": "Việc nhỏ đã chốt: A2 (tech lead đổi chia sẻ Drive: sheet Open asks chỉ mời theo e-mail, 2 thư mục cũ thu hẹp, thư mục ảnh giữ nguyên); A7 (chị Thư duyệt điều khoản 'lỗi giá' trong Booking, 'phí khởi hành cố định' giữ nháp và ẩn); A8 (tech lead sửa 3 dòng sổ pháp lý GL-23); A9 (gửi 6 điểm cho reseller rồi ký phụ lục); A21 (bản đồ website chỉ hiện nước có tour, làm trước khi bỏ noindex); D22=A (tech lead chọn và mua tên miền trung tính, vài chục USD mỗi năm); D23=A (tech lead soạn nháp thư pilot, chị Thư duyệt)",
+      "repos": "Repo gốc (sổ pháp lý), AA-Website, AA-Booking (dữ liệu), Drive",
+      "size": "XS mỗi việc",
+      "done_when": "Mỗi việc có bằng chứng: ảnh chụp quyền chia sẻ Drive, điều khoản ở trạng thái published, PR root sửa GL-23, PR AA-Website bỏ Myanmar, Campuchia, Indonesia, Malaysia khỏi bản đồ, tên miền đã đăng ký."
+     }
+    ],
+    "open_questions_vi": [
+     "Số liệu trang họp: database ghi 21 mục chốt và 11 mục hoãn, không phải 19/13 như đề bài. Anh xác nhận lấy theo database nhé?",
+     "D16: ba hộp thư admin@, sales@, info@ nằm ở tên miền nào (adventure.asia hay tên miền trung tính mới của D22), có thật chưa và ai đọc? Thư DMC trả lời chỉ cần vào hộp info@, hay sau này phải tự vào Booking (cần SES nhận thư, thêm chi phí nhỏ)?",
+     "D16 chưa trả lời chuyện đăng nhập: người content còn đăng nhập bằng info@ không, hay mỗi người một e-mail theo tên (info@ chỉ để nhận thư)? admin@adventure.asia hiện là tài khoản break-glass. Dùng nó làm hộp thư kỹ thuật thì người đọc phải là tech lead.",
+     "Review Queue: bỏ hẳn mọi bước kiểm sau khi người sửa, hay giữ các luật miễn phí dưới dạng cảnh báo không chặn (đề xuất)? Tour chính sách cưỡi voi: người đã sửa và duyệt thì cho lên Master luôn được không?",
+     "D4a: tour giá nhập tay sẽ hỏi DMC vận hành tour (trip_plans.supplier_id). Anh đồng ý lấy nhà cung cấp gắn với tour làm người nhận không? Tour chưa có DMC đang active thì chặn báo giá, hay để nhân viên hỏi tay?",
+     "D6/D7: quy ước đặt tên thư mục ảnh là '<SKU> - <tên tour>'? Chưa kiểm trên DB live bao nhiêu tour có raw_tours.sku (cần một lần đọc DB).",
+     "A1: mỗi gói CRM theo agency gồm bao nhiêu người dùng (ví dụ 10 như CRM core hiện nay)? AA-1371 (1–2 ghế) đóng luôn hay đổi mục tiêu?",
+     "Template: làm cả bước 2 (form Thêm DMC và bảng giá trọn gói trên web), hay chỉ bước 1 (Excel dễ hơn) cho đợt đầu?"
+    ],
+    "refs": [
+     "Database trang họp: claude.ai artifact GFUpbZYPJjyjGNrWxeZV4e, collection meeting0412 (32 tài liệu)",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/meeting/decisions-2026-12-04.md",
+     "/home/nghiep/projects/AA-Ecosys/.tmp-session/S304/meeting/payload_new.json",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/b2b/supplier_requests.py:5-11,292-338",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/b2b/supplier_request_mail.py:54-61,84-139,157-168",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/b2b/supplier_request_plan.py:132-141",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/b2b/manifest.py:9-12",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/routers/b2b.py:81-82,124",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/CONTEXT.md:2047-2048",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/mailer.py:47-52",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/pricing/policy_params_supplier_requests.py:34-75",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/pricing/policy_params_security.py:29",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/suppliers/pack_sheet.py:58-146",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/catalog/price_import.py:1-30",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Booking/backend/app/supply/rate_sheet_package.py:1,34",
+     "/home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365/ses_variables.tf:9-16",
+     "/home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365/ses.tf:203-217",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/shared/aws_client/ses_mailer.py:10,63",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/staff_reconcile.py:64-66",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Partner/api/app/mail/sender.py:200-250",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/photos/sync.py:40-49,225-242",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/photos/match.py:30,67",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/jobs/photo_sync_job.py:1-40",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/frontend/app/admin/review/ReviewEditor.tsx:112-140,333-342",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/frontend/app/admin/review/page.tsx:7-10",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/v1_pipeline.py:590-629",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/drafts.py:279-342",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/_revalidate.py:18",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/content_generation/graph.py:1408-1440",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_plans.py:51",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-Website/site/index.html:268,321,473-476",
+     "/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/core/staff_mfa_settings.py:11",
+     "/home/nghiep/projects/AA-Ecosys/docs/architecture/db-schema-reference.md:14433-14473,16429",
+     "/home/nghiep/projects/AA-Ecosys/docs/backlog/tracker/plan.json (AA-1355, AA-1359, AA-1361, AA-1367, AA-1368, AA-1371, AA-1302..1304, AA-1111)",
+     "/home/nghiep/projects/AA-Ecosys/docs/backlog/README.md:220,234,297-304",
+     "Infra PR #935 (OPEN, chưa merge)"
+    ]
+   }
+  }
+ ],
+ "challenges": [
+  "Tôi phản biện đề xuất \"review-queue\" (phương án A) dựa trên code AA-CIS-App ở origin/main 157def500 (04/12). Các file liên quan không khác gì so với bản 5d5f6017b mà đề xuất đã đọc. Phần lớn số dòng đề xuất trích là đúng (page.tsx:243-251 và :609-625, tour_detail.py:626/706/711, graph.py:1461-1494 và :1602-1620, approve_gate.py:130, human_lock.py:23-25, elephant_policy.py:217). Dưới đây là chỗ sai, rủi ro và thiếu sót. Mọi đường dẫn tính từ /home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/.\n\n1. **[cao] Mô tả rủi ro \"bỏ lớp AI\" chưa đúng.**\n   - Hôm nay bước Re-validate cho bản người sửa KHÔNG kiểm câu với nguồn. Đồ thị chỉ có validate → judge → brand_audit → gate, không có bước grounding (services/content_generation/graph.py:1607-1620). Jev chỉ được gọi cho dòng bữa ăn (brand_audit_node.py:114-135).\n   - Vậy thứ phương án A bỏ đi chủ yếu là điểm sàn của AI chấm điểm và audit thương hiệu. Còn câu mới người sửa viết thì cả hôm nay lẫn phương án A đều không ai kiểm với nguồn.\n   - Cách sửa: trong human-approve, chỉ hỏi Jev cho các câu mới hoặc đã đổi (subject_key chưa có trong decision log; câu cũ đọc kết quả đã lưu, 0 USD). Theo ước tính trong migration 442, mỗi câu hỏi khoảng 0,002 USD, nên một lần sửa 3 câu tốn khoảng 0,006 USD. Kết quả hiện báo vàng, chỉ chặn khi Jev bác chắc chắn.\n   - 11 USD Jev đủ cho khoảng 5.000 câu hỏi, nên Jev không phải lý do tiền. Phần tốn tiền thật là AI chấm điểm. Cần kiểm số dư thật qua sổ nạp tiền Jev (migration 209), như quyết định D19 của buổi họp.\n\n2. **[cao] \"Đi đúng đường Approve hiện có\" không chạy được nếu không sửa cổng duyệt, và cổng này nằm ở 3 chỗ.**\n   - Câu UPDATE nhận duyệt chặn khi `human_edited AND revalidate_passed IS NOT TRUE` (api/routers/v1_pipeline.py:589-603).\n   - Luật y hệt có ở promote (api/routers/admin_pipeline/versions.py:73) và ở publish bản nháp (drafts.py:300).\n   - Nếu lách bằng cách ghi revalidate_passed=TRUE mà không chạy AI, trang phiên bản sẽ hiện \"Revalidate passed\" sai sự thật (versions.py:364, :570).\n   - Cách sửa: thêm dấu riêng `metadata.human_attest {by, at, text_sha}`, và một hàm chung cho cả 3 đường để luật không lệch giữa Review Queue, tab Rewrite và promote. Ghi thêm một note vào ADR 0020 trong cùng PR.\n\n3. **[cao] Duyệt một chạm làm bẩn nhãn huấn luyện Jev.**\n   - Mỗi lần Approve, hệ thống đóng dấu truth=True cho MỌI câu của bản đó (api/routers/admin_pipeline/review.py:366-401, services/content_generation/grounding.py:810-836).\n   - Với nút \"Lưu & đưa lên\", các câu đỏ người sửa không đụng tới cũng thành nhãn \"người xác nhận có nguồn\". Nhãn này dùng để hiệu chỉnh Jev (ADR 0020 D10).\n   - Cách sửa: human-approve chỉ đóng dấu câu thuộc ngày người đã mở hoặc sửa và không còn đỏ, dùng nhãn nguồn riêng (ví dụ `review_human_attest`). Phải gọi qua wrapper admin_approve_review, không gọi thẳng approve_review của v1.\n\n4. **[vừa] \"Final contract ở chế độ CHẶN\" chưa tồn tại và trái ADR.**\n   - final_contract.py:41-43 cố định `MODE = \"report\"`. Chế độ chặn chỉ bật từng mã ở W3, sau khi đo ở W2.\n   - ADR 0020 ghi: một cổng chỉ được giữ bài khi đã có số đo độ chính xác, chưa có thì chỉ cảnh báo.\n   - Cách sửa: chỉ chặn các lỗi cấu trúc chắc chắn: ngày trống, sai số hoặc thứ tự ngày so với nguồn, không đọc được tiêu đề ngày, HTML hỏng, vượt độ dài cột (seo_title 70, seo_meta 170). Từ cấm thì báo vàng kèm tick xác nhận, không chặn. Ghi amendment vào ADR 0020.\n\n5. **[vừa] Đề xuất dùng nhầm bộ tách ngày.**\n   - Đề xuất tách ngày bằng `places/days.py:86 parse_days`. Nhưng atom dùng `parse_canonical_itinerary_days` (services/content_generation/itinerary_utils.py:166, a3_atomize.py:251) và dấu vân tay tính trên tiêu đề + thân ngày (a3_atomize.py:480). Hai bộ dùng hai regex khác nhau.\n   - Hậu quả: tô màu có thể rơi sai ngày, và lời hứa \"chỉ atom lại ngày đã đổi\" có thể không đúng.\n   - Cách sửa: cả server lẫn trình sửa dùng cặp `parse_canonical_itinerary_days` / `serialize_itinerary_days` (itinerary_utils.py:166-198). Frontend gửi các ngày lên, server tự ghép lại chữ. Thêm test: tour không sửa thì ghép lại phải ra đúng từng byte như cũ.\n\n6. **[vừa] Phần chi phí còn thiếu.**\n   - Không chỉ atom chạy lại. Phần trích địa danh theo ngày dùng dấu băm của CẢ lịch trình (places/days.py:79-81, place_extract_job.py:8), nên sửa một ngày là đọc lại cả tour, và có gọi model khi luật không bắt được nơi ngủ đêm.\n   - Cách sửa: ghi \"vài cent, chưa đo\". Bước kiểm live trên Dev phải đếm shared.llm_call_log theo từng stage cho phiên bản đó.\n\n7. **[vừa] Ghi đè thẳng lên bản AI làm mất lịch sử. Có lối rẻ hơn.**\n   - PATCH ghi đè lên chính bản AI đang chờ duyệt (tour_detail.py:684-690). Chữ gốc của AI chỉ còn trong tín hiệu viết theo từng trường.\n   - Đường bản nháp AA-1146 (drafts.py, tour_draft) đã có sẵn: tạo phiên bản mới origin='human', ghi audit_log chữ trước/sau, giữ danh sách người sửa cho luật hai người.\n   - Cách sửa: Review Queue lưu bản người sửa thành một phiên bản human mới, rồi publish qua đường draft, chỉ nới luật ở drafts.py:300 theo cùng dấu xác nhận ở mục 2, rồi đóng dòng review. Như vậy bớt được một API mới, bản AI vẫn còn để Writing Lab học và để quay lại khi cần.\n\n8. **[vừa] Ước lượng lợi ích quá tay với tour cưỡi voi.**\n   - 48 trong 73 tour bị giữ là tour cưỡi voi. Chính sách chị Thư chốt (08/10) là giữ nguyên và để người duyệt, không cắt bỏ.\n   - Các tour này đã duyệt được mà không cần sửa (AA-1049; page.tsx:245; review.py:343 \"approvable\").\n   - Tô đỏ cụm chữ cưỡi voi sẽ xui người sửa xoá đi, trái chính sách.\n   - Cách sửa: hiện cụm cưỡi voi dạng thông tin trung tính (\"chính sách: giữ nguyên, chỉ xác nhận\"), không đếm là lỗi. Ghi rõ lợi ích chính rơi vào khoảng 25 tour, không phải 73.\n\n9. **[vừa] Master sẽ mang điểm cũ không khớp chữ đang chạy.**\n   - Lúc export, hệ thống lấy dòng quality_scores mới nhất của phiên bản (services/export/handler.py:626-640). Đó là điểm AI chấm cho chữ TRƯỚC khi sửa, có thể dưới sàn, và published_tours.quality_score_id trỏ vào đó.\n   - Cách sửa: đánh dấu `score_basis: pre_edit` trong metadata. Giao diện hiện nhãn \"Người duyệt xác nhận\" thay cho điểm, và loại các tour này khỏi thống kê điểm của Writing Lab và dashboard.\n\n10. **[vừa] Luật hai người và khoá bản người sửa.**\n    - review_publish_gate tính reviewed_by là người sửa (_publish.py:74-93). Vì vậy khi bật công tắc hai người, human-approve luôn bị 403.\n    - Đường \"Gửi duyệt\" cho người thứ hai là trạng thái mới, hiện chưa có review_status nào cho nó, và chưa được tính công.\n    - Khoá bản người sửa (human_lock.py:120-127) chặn mọi bản viết lại tự động sau này, kể cả khi nâng cấp writer. Duyệt càng dễ thì càng nhiều tour bị khoá chỉ vì sửa vặt.\n    - Cách sửa: hộp xác nhận nói rõ \"tour sẽ khoá khỏi AI viết lại\". Thêm bộ lọc \"tour đang khoá\" ở admin. Bật luật hai người TRƯỚC khi đường này lên prod.\n\n11. **[thấp] Công sức bị đánh giá thấp: thực tế khoảng 2,5–3 phiên, không phải 1,5–2.**\n    - Việc phải làm gồm: sửa cổng ở 3 đường, hỏi Jev cho câu đã đổi, component tô màu trong _kit/core rồi đồng bộ sang Partner (ADR 0016), giao diện EN/VI, review agent độc lập, kiểm giao diện bằng aa-ui-verify.\n    - day_oracle chỉ ghi số ngày trong dòng mô tả chữ (day_oracle.py:106-132), nên phải sửa để trả số ngày có cấu trúc.\n    - Tô màu ngay trong ô đang gõ rất khó, vì vị trí chữ trôi khi người dùng gõ. Cách sửa: tô ở bản xem chỉ đọc đặt cạnh ô sửa của từng ngày, tính lại sau một nhịp ngừng gõ hoặc khi bấm lưu.\n\n12. **[thấp] Còn hai điểm mơ hồ.**\n    - \"Cho phép highlight\" có thể là chị Thư muốn người sửa TỰ bôi để đánh dấu hoặc ghi chú, chứ không phải hệ thống tô lỗi. Nên thêm câu này vào phần câu hỏi mở.\n    - acp_shared.audit_log là sổ có chuỗi băm (chain_seq, prev_hash, row_hash). Nhét toàn văn chữ trước/sau của từng ngày vào sẽ làm sổ phình và khó xoá về sau. Cách sửa: audit_log chỉ giữ mã băm và id của tín hiệu viết; chữ đầy đủ để trong tín hiệu viết, nơi vốn đã lưu chữ trước và sau.\n",
+  "Phản biện đề xuất \"data-entry\" (phương án E). Tôi đã kiểm các file:line chính. Có 11 điểm, xếp theo mức nặng.\n\n1. **[cao] Phần ảnh (D) đi ngược quyết định D13 vừa chốt hôm nay.** Trong buổi họp, chị Thư chọn D13-A: một mẫu Excel đầy đủ cột (nước, loại ảnh, mã tour, điểm đến, tên file, nguồn, tác giả, giấy phép, hạn dùng, có người rõ mặt). Nguồn: payload_new.json, mục \"d13\"; decisions-2026-12-04.md:22. Đề xuất lại thay mẫu này bằng \"đặt tên thư mục + chỉ khai ngoại lệ\", tức là đổi một quyết định đã chốt mà không nói ra.\n   → Sửa: ghi rõ \"D thay D13-A\" và đưa thành một câu duyệt riêng cho tech lead. Nếu không duyệt thì giữ mẫu Excel của D13-A. Khi đó mẫu dùng SKU làm khoá, và các cột tác giả/nguồn được điền sẵn từ credit.py.\n\n2. **[cao] Phương án B \"một file theo nước, mỗi dòng chọn DMC\" không đi \"đúng đường Package đang có\".** Hệ thống hiện tại coi một workbook là một bảng giá của một nhà cung cấp, sinh ra một hợp đồng nháp (rate_sheet.py:1-4). B buộc phải tách file thành nhiều hợp đồng của nhiều DMC, và phải quyết định xử lý thế nào khi một DMC lỗi còn DMC khác đúng. Ngoài ra, mỗi file bị giới hạn 2000 dòng, đếm sau khi đã tách (bk migrations/072_allotment_rate_sheet_policy.sql:45; rate_sheet.py:586). Một tour cần khoảng 9 dòng mỗi mùa, nên khoảng 110 tour × 2 mùa đã vượt giới hạn và bị lỗi 422. Câu \"chạy được cả 844 tour\" là sai.\n   → Phương án rẻ hơn: tải file theo từng DMC. Hệ thống đã nối 854/917 tour với nhà cung cấp (d17), nên file có thể điền sẵn danh sách tour của DMC đó. Thêm vào bảng giá hiện có một sheet tuỳ chọn \"Package grid\" (mỗi tour một dòng, 7 cột cỡ đoàn) và để bộ đọc hiện có tự tách thành các dòng Package. Như vậy không cần endpoint mới và không phải tách file sang nhiều DMC. Nên ước lượng lại S1.\n\n3. **[cao] Ảnh có người rõ mặt và ảnh có giấy phép đang bị coi là chuyện điền một ô.** Ảnh người nhận ra được là dữ liệu cá nhân. Một ô có/không không phải là sự đồng ý của người trong ảnh. Ảnh hết hạn giấy phép chỉ bị ẩn khỏi trang của AA, nhưng có thể đã được đẩy sang kênh WordPress/Facebook của đại lý, nơi AA không gỡ được.\n   → Sửa:\n   - ảnh \"có người rõ mặt\" mặc định không cấp cho đại lý cho tới khi có bằng chứng đồng ý;\n   - thêm trường \"được phép cho đại lý đăng lại (có/không)\";\n   - ảnh mua bản quyền không được đẩy sang kênh của đại lý nếu giấy phép không cho cấp lại quyền.\n\n4. **[vừa] Gói DMC chỉ có SKU ở bản Package dùng một tài khoản, còn Thêm DMC nhanh thì chỉ dùng hộp thư chung info@.** Theo d16, info@ là hộp thư chung: ai mở được hộp thư cũng nhận được mã đăng nhập. Như vậy câu \"biết ai nhập\", và cả bước chặn tự duyệt, dựa trên một tài khoản dùng chung. Đây chính là lý do đề xuất dùng để loại Google Sheets (C).\n   → Sửa: trước khi nhập giá thật thì cấp tài khoản theo tên cho người nhập, hoặc ghi rõ đây là rủi ro đã chấp nhận.\n\n5. **[vừa] Câu hỏi mở 4 dẫn sai quyết định.** D10-A là buổi cài MFA, không phải quyết định \"người duyệt giá trọn gói là chủ doanh nghiệp\". Theo d17, chính chị Thư sẽ nhập thông tin DMC. Nếu chị vừa nhập vừa publish, hệ thống không chặn mà ghi là chủ doanh nghiệp tự duyệt (PUBLISH_FLAGGED, suppliers/service.py:763-769). Kèm S2, việc tự duyệt này sẽ tự kích hoạt luôn các gói DMC.\n   → Sửa: bỏ dẫn chiếu D10-A và hỏi thẳng tech lead \"ai là người duyệt thứ hai\". Ở S2, khi publish là chủ doanh nghiệp tự duyệt thì ghi audit owner_self_approved cho từng gói được kích hoạt.\n\n6. **[vừa] SKU chưa đủ tin cậy để làm khoá chính.**\n   - Comment ở CIS api/migrations/078_acp_contract_v_trip_registry.sql:8-10 ghi rằng SKU không chắc duy nhất và có thể rỗng.\n   - Matcher ảnh hiện cắt bỏ tiền tố mã kiểu \"GB-01\" khỏi tên thư mục (services/photos/match.py:30, :57). Vậy đã có thư mục mang mã, và đổi sang khớp SKU trước là việc nhỏ.\n   - Riêng luật \"cover*\" thì lớn: ảnh bìa hiện lấy theo địa điểm, qua chuỗi SQL của covers.py:1-16, chuỗi này dùng chung cho /v1/tours/pool và báo cáo độ phủ.\n   → Sửa: trước S1/S5, làm một bước đọc DB kiểm SKU (đếm trùng/rỗng). Khi SKU trùng thì từ chối, không đoán. Tách \"ảnh bìa từ file cover*\" thành lát riêng và ước lượng lại (S5 thực tế khoảng 3–4 ngày).\n\n7. **[vừa] Thư mục Drive mở \"ai có link\" mà sẽ chứa ảnh mua bản quyền.** Bất kỳ ai có link đều tải được bản gốc, có thể vi phạm giấy phép. Đề xuất giữ nguyên cách này vì job đồng bộ đọc bằng API key.\n   → Sửa: để ảnh có giấy phép trong một thư mục riêng không mở link, đọc bằng service account (miễn phí), hoặc tải thẳng lên CIS. Ghi việc này vào \"Should know\".\n\n8. **[vừa] Test S1 trên Bhutan Honeymoon đụng mục D18 đang hoãn.** Tour này đã có bản giá v1 đã duyệt và đã công bố (d18), và ticket không ghi tên nhà cung cấp. Một gói DMC được publish sẽ nối vào tour và trở thành nguồn giá ở lần tính lại sau (rate_sheet_package.py:17-21).\n   → Sửa: test S1/S2 bằng DMC và tour tổng hợp (e2e). Không dùng Bhutan Honeymoon cho tới khi D18 được chốt.\n\n9. **[vừa, cần kiểm] Hợp đồng chỉ có Package của một DMC có thể \"xoá\" giá khách sạn/dịch vụ của chính DMC đó.** Bước kiểm tra trước khi nhập so với hợp đồng trước của nhà cung cấp và liệt kê các giá bị xoá (supply/rate_checks.py:17, :229). Tôi chưa xác minh khi publish hợp đồng mới thì hợp đồng cũ có còn hiệu lực hay không.\n   → Sửa: đọc đường publish/hết hạn trong suppliers/service.py trước khi làm S1. Nếu hợp đồng mới thay hợp đồng cũ thì phải gộp giá Package vào hợp đồng nháp hiện có của DMC, hoặc tách loại hợp đồng \"chỉ gói\".\n\n10. **[thấp] A-lite trùng với form đã có.** Tab Versions đã có lưới giá theo kênh, cỡ đoàn và ô \"Net cost / person\" (catalog/trip-plans/_parts/PriceMatrixEditor.tsx:1-11, :126-149). Đề xuất có nhắc tới nhưng không giải thích vì sao vẫn làm form mới. Lý do thật là lưới đó không gắn với DMC, nên không tự gửi DMC (D4a) và không lấy được hạn cọc theo DMC (D4c).\n    → Sửa: ghi rõ lý do này. Làm A-lite như một chế độ \"DMC\" dùng lại các thành phần của PriceMatrixEditor; có thể bớt khoảng nửa ngày.\n\n11. **[thấp] Sai dẫn chiếu và ước lượng quá lạc quan.**\n    - records.py:566-571 là đoạn chặn sửa gói, không phải bằng chứng \"form không tạo được gói\". Bằng chứng đúng là SERVICE_TYPES không có \"package\" (supply/records.py:50, kiểm ở :462-465).\n    - S2 kích hoạt gói khi publish là an toàn về quyền, vì supplier.activate và contract.publish luôn đi cùng nhau ở admin/contracting, và vai tuỳ chỉnh không được cấp quyền duyệt (auth/staff.py:174-175; custom_roles.py:56-59). Vẫn nên thêm test khoá điều này.\n    → Sửa tổng ước lượng từ 5–6 lên khoảng 8–10 ngày công, vì: tách theo DMC hoặc làm grid, kiểm SKU, luật ảnh bìa, cột pháp lý cho ảnh, guide EN+VI, thêm test.\n\nTôi chưa kiểm vài con số trong đề xuất: 55 hồ sơ, 893 tour và độ đầy đủ của SKU cần đọc DB, mà việc này nằm ngoài phạm vi chỉ đọc file.",
+  "Phản biện đề xuất \"decisions-plan\". Tôi đã đọc lại code và trang họp, không sửa file nào. Gốc đường dẫn là /home/nghiep/projects/AA-Ecosys.\n\n**Phần đúng:** số 21 chốt / 11 hoãn khớp với decisions-2026-12-04.md. Các dòng code sau cũng đúng như đề xuất ghi: supplier_requests.py:5-11, supplier_request_mail.py:91/109/117-124, mailer.py:47-52 (không có reply_to), v1_pipeline.py:590-629, drafts.py:279-342, match.py:30, sync.py:40-49, index.html:268/321/473-476. Nhịp nhắc mặc định 24/12/8/6 khớp migration 081 dòng 32-34.\n\n1. **[cao] Bỏ kiểm lại thì bài người sửa tay không còn cổng chặn nào.**\n   - Bài đã sửa tay vốn được bỏ qua cổng approve_gate: apps/AA-CIS-App/api/routers/v1_pipeline.py:578, nhánh `elif ... not gate_row[\"human_edited\"]`.\n   - Hiện chỉ còn hai lớp giữ: cổng kiểm lại ở dòng 597 và human_edit_gate_node (services/content_generation/graph.py:1461-1487). human_edit_gate_node chặn các mã lỗi cứng (hard_block_codes) và giữ luật cưỡi voi.\n   - ADR 0007 ghi \"never publish an unsupported claim\" (graph.py:1326-1327).\n   - Sửa đề xuất:\n     - Chỉ bỏ bước judge tốn tiền (`llm_judge`).\n     - Giữ chặn bằng các luật miễn phí: validate, hard_block_codes, final_day_guard (kiểm cấu trúc ngày) và luật cưỡi voi.\n     - Lỗi mềm thì chỉ cảnh báo.\n     - Viết sửa đổi ADR trong apps/AA-CIS-App/docs/adr trước khi merge.\n\n2. **[vừa] Đề xuất nói sai về Jev và trỏ sai dòng code.**\n   - graph.py:1408-1440 là `revalidate_node` của luồng viết A1, không phải luồng kiểm lại bài người sửa.\n   - Luồng kiểm lại bài sửa tay nằm ở graph.py:1602-1621: validate → judge → brand_audit → gate. Luồng này không có bước grounding (Jev). Jev chỉ được gọi cho câu về bữa ăn trong brand_audit_node.py:114-135. Vì vậy bỏ kiểm lại gần như không tiết kiệm Jev.\n   - Rủi ro thật của mức 11 USD: hết Jev thì grounding coi như không chạy và bài bị giữ (graph.py:215, 1329-1335). Khi đó mọi bản viết mới đều dồn vào Review Queue.\n   - Sửa đề xuất: thêm một lát D19-A.\n     - Chủ doanh nghiệp bật tự nạp tiền Jev và đặt hạn mức Anthropic.\n     - Agent đọc chi tiêu Jev trong shared.llm_call_log để ước số ngày còn chạy được, rồi đặt cảnh báo.\n\n3. **[vừa] Ghi \"0 USD\" cho Review Queue là sai, và lưu từng ngày sẽ nhân số lần chạy.**\n   - Mỗi lần human_publish gọi atomize qua LLM, tốn tiền: services/acp_contract/a3_atomize.py:21.\n   - Mỗi lần publish còn đưa việc báo nguồn đổi xuống bản của đại lý (source fan-out), làm bản tenant và T9 bị coi là cũ: services/export/handler.py:567-577 và 772-774.\n   - Nếu mỗi nút \"Lưu\" theo ngày đều publish, sửa 3 ngày sẽ thành 3 lần atomize và 3 version Master.\n   - Sửa đề xuất: lưu từng ngày vào bản nháp đang mở; mỗi tour chỉ có một nút \"Publish\". Ghi rõ chi phí atomize cho mỗi lần publish.\n\n4. **[vừa] Ước công Review Queue quá thấp, và phần tô câu lỗi sẽ lệch sau khi sửa.**\n   - `aa_itineraries` là một cột text (docs/architecture/db-schema-reference.md:5041). Việc tách ngày dựa vào regex \"Day n\" (ReviewEditor.tsx:126). Dữ liệu claims và review_units là của bản cũ, nên sửa xong thì phần tô câu trỏ sai.\n   - Có hai đường cần sửa: duyệt trong Review Queue (v1_pipeline) và publish bản nháp (drafts.py:298-302). Cộng thêm công tắc, test và vòng agent review.\n   - Sửa đề xuất: ước 2–3 phiên, tách thành 2 lát:\n     - (a) Editor theo ngày và tô câu lỗi, không đổi cổng duyệt.\n     - (b) Đổi cổng duyệt, làm sau khi có ADR và agent review.\n\n5. **[cao] D4b=C có rủi ro pháp lý, nhưng đề xuất không ghi.**\n   - Chính trang họp ghi phương án C là \"Rủi ro pháp lý EU/UK\" và khuyên chọn A (payload d4b).\n   - Sửa đề xuất:\n     - Chỉ áp giá mới ngay khi báo giá của đại lý chưa được khách chấp nhận hoặc chưa giữ chỗ. Yêu cầu gửi nhà cung cấp vốn đi trước lúc đại lý báo khách (supplier_requests.py:1-4).\n     - Sau khi đã giữ chỗ: giá tăng vượt một ngưỡng (setting sửa được, ví dụ 8 %) thì đại lý được huỷ miễn phí.\n     - Ghi vào sổ pháp lý để luật sư đọc.\n\n6. **[cao] D4c: chép nguyên hạn cọc của DMC sang đại lý là sai.**\n   - Luật đã xác nhận kèm D4c: AA chỉ trả nhà cung cấp sau khi đại lý đã trả. Hạn của đại lý trùng hạn DMC thì AA trả DMC trễ.\n   - Một báo giá có nhiều DMC thì chưa có luật chọn điều khoản của DMC nào.\n   - Bẫy đơn vị:\n     - supplier_contract_terms.deposit_pct đi từ 0 đến 100 (db-schema-reference.md:3564, 3578).\n     - billing_terms.deposit_pct đi từ 0 đến 1 (dòng 1909, 1927).\n   - Điều khoản gắn theo từng hợp đồng (`supplier_contract_id`), một DMC có thể có nhiều hợp đồng.\n   - Sửa đề xuất:\n     - Hạn của đại lý = hạn DMC sớm nhất trừ N ngày đệm (N là setting trên Policy).\n     - % cọc lấy mức cao nhất trong các DMC.\n     - Có test đổi đơn vị.\n     - Không có điều khoản thì dùng Policy.\n\n7. **[vừa] D16 bị hiểu thiếu.**\n   - Câu d16 hỏi về tài khoản nhân viên (phương án A: mỗi người một e-mail, info@ chỉ nhận thư). Lựa chọn X chia hộp thư theo vai: admin@ kỹ thuật, sales@ bán hàng, info@ cho DMC.\n   - Đề xuất chỉ làm Reply-To, còn thiếu:\n     - Tài khoản và vai cho từng người: vai sales ở bàn B2B (A18), lần đăng nhập đầu của info@ (AA-1155).\n     - admin@ đang là tài khoản break-glass (staff_reconcile.py:64-66), không nên dùng làm hộp thư hằng ngày.\n     - Ai tạo sales@: tech lead không có quyền tạo alias (A23), nên đây là việc của chủ doanh nghiệp.\n   - Trên Dev thư SR- được chuyển về hộp thư nhân viên (supplier_request_mail.py:146-156). Vì vậy Reply-To phải theo môi trường, không trả lời vào info@ thật từ Dev.\n   - Hướng sau (cần hỏi chi phí trước): SES nhận thư như CRM (crm_mail_receipt.tf) để thư trả lời tự gắn vào SR-.\n\n8. **[vừa] D6=A và D7=B bị thu nhỏ còn \"khớp SKU\".**\n   - D6-A bắt buộc 4 ô: nguồn, tác giả, giấy phép, hạn dùng. Thiếu ô nào thì không đăng, và ảnh có mặt người phải có đồng ý.\n   - Khoảng 3.232 ảnh hiện không có cột giấy phép. Áp luật này thẳng tay thì ẩn hết ảnh.\n   - D7-B là thư viện ảnh theo nước → điểm.\n   - Mã \"GB-01\" có đúng là SKU hay không thì chưa kiểm (match.py:28-30).\n   - Sửa đề xuất:\n     - Thêm lát cột quyền dùng ảnh. Ảnh cũ được đánh dấu \"chờ rà quyền\", luật chỉ chặn ảnh nhập mới.\n     - Đếm (chỉ đọc) xem bao nhiêu tên thư mục khớp `raw_tours.sku` trước khi viết code.\n     - Hỏi tech lead: khớp SKU là cách tạm, hay là đích cuối.\n\n9. **[vừa] Có cách rẻ và nhanh hơn cho D12.**\n   - D12=C nghĩa là đợt đầu dùng file ngày 01/12 trên PR-31 đã điền sẵn. Ghi chú họp chỉ là \"tải sẵn 2 template rồi gửi\".\n   - Sửa đề xuất:\n     - Hôm nay chỉ tải 2 template hiện có cùng file PR-31 rồi gửi (XS).\n     - Dropdown làm sau.\n     - Form \"Thêm DMC\" chờ D17-A có người phụ trách: theo D17, nhân viên hợp đồng tìm nhà vận hành cho 15 tour ưu tiên, không phải chị Thư nhập.\n\n10. **[vừa] A1: đổi `price_unit` không chỉ là đổi dữ liệu.**\n    - View hoá đơn đọc `p.price_unit` (migrations 438:92, 444:74).\n    - Trang bán hàng sinh từ biến `crm.core_per_seat`, `crm.seats_min`, `derived.crm_core_min` (index.html:329, 476, 480).\n    - A1 nói \"chưa vội đặt mức, cho dùng thử thoải mái\".\n    - Sửa đề xuất: đặt `seats_min` = 1 và phí CRM bằng 0 trong lúc dùng thử. So bản xem trước hoá đơn trước và sau khi đổi. Chưa đổi đơn vị tính.\n\n11. **[thấp] D4a \"hỏi DMC cho cả tour\" còn thiếu thông tin.**\n    - Dòng không phải phòng chỉ ghi số khách (supplier_request_plan.py:139). DMC cần biết cách xếp phòng của cả tour.\n    - Tour cần giấy phép (Bhutan, trekking Nepal) cần tên và hộ chiếu, mà Booking không lưu (manifest.py:9-12).\n    - Sửa đề xuất:\n      - Gửi kèm cách xếp phòng lấy từ báo giá.\n      - Ghi rõ tên khách đi thẳng từ đại lý sang DMC, hoặc qua bước rooming list sau này.\n      - Đưa DMC vào danh sách bên xử lý dữ liệu (sub-processor) trong DPA.\n      - Test thêm rằng `proposal_ref` và `line_ref` không lọt vào e-mail.\n\n12. **[thấp] Thiếu lát cho các mục đã chốt mà còn việc phải làm.**\n    - A21: bản đồ trang bán hàng có 4 nước không có tour.\n    - A8/A14: sửa 3 dòng trong sổ pháp lý.\n    - A7: duyệt điều khoản \"lỗi giá\".\n    - A2: thu hẹp quyền chia sẻ sheet Open asks.\n    - D19-A: các bước trên console của chủ doanh nghiệp.\n    - D23: thư pilot.\n    - D22: mua tên miền. Đây là khoản tốn tiền, cần một chữ \"đồng ý\" riêng cho đúng mục này.\n    - D10 còn kéo theo đóng AA-1189/1158/1148 và bật các công tắc \"cần hai người\".\n    - Sửa đề xuất: thêm một làn \"đóng việc sau họp\" dạng checklist."
+ ],
+ "final": {
+  "sections": [
+   {
+    "key": "review-queue",
+    "title_vi": "Review Queue: sửa từng ngày, tô chỗ lỗi, lưu là lên Master (ý chị Thư)",
+    "situation_vi": "Hôm nay trang Review Queue khó sửa vì 3 lý do:\n- Cả lịch trình nằm trong MỘT ô chữ dài (apps/AA-CIS-App/frontend/app/admin/review/ReviewEditor.tsx:335-341). Lỗi chỉ hiện cạnh tên trường, không biết lỗi ở ngày nào, không tô vào chữ (ReviewEditor.tsx:58-93; reviewModel.ts:106-113).\n- Sửa xong bị ép bấm Re-validate. Bước này chạy validate → AI chấm điểm → audit thương hiệu → cổng (services/content_generation/graph.py:1602-1620). Phải đạt điểm sàn mới Approve được; nếu không thì API trả 409 (api/routers/v1_pipeline.py:589-603). Người sửa hay kẹt vòng sửa → chờ → trượt.\n- Bản AI chưa sửa có lối duyệt kèm lý do (approve_gate.py:130), bản người sửa thì không.\n\nNền móng đã có sẵn: bản người sửa được khoá, AI viết lại không đè (human_lock.py:23-25, 132); atom chỉ đọc lại ngày có chữ đổi (a3_atomize.py:440-450); đường bản nháp 'human' của AA-1146 đã ghi audit chữ trước/sau (drafts.py:279-345).\n\nHai điều cần nói thẳng:\n- Bỏ bước Re-validate gần như KHÔNG tiết kiệm Jev. Luồng kiểm lại không có bước kiểm câu với nguồn; Jev chỉ được gọi cho dòng bữa ăn (brand_audit_node.py:114-135). Phần tốn tiền thật là AI chấm điểm.\n- Hiện nay câu mới người sửa viết cũng không được ai kiểm với nguồn. Nên 'bỏ lớp AI' chủ yếu là bỏ điểm sàn AI, không phải bỏ lớp kiểm nguồn.\n\nBối cảnh: đang có 73 tour bị giữ (48 cưỡi voi, 25 chờ Review Queue).",
+    "options": [
+     {
+      "key": "A",
+      "title_vi": "Sửa theo ngày + tô lỗi + một nút 'Đưa lên Master', chỉ chặn bằng kiểm tra cấu trúc 0 USD (đã gộp các sửa của reviewer)",
+      "what_vi": "1) Trình sửa theo ngày:\n- Mỗi ngày một thẻ. Tiêu đề 'Day N' khoá, thân sửa được. Ngày nguồn đặt cạnh, thu gọn được.\n- Tách và ghép ngày bằng đúng bộ mà atom dùng: parse_canonical_itinerary_days / serialize_itinerary_days (services/content_generation/itinerary_utils.py:166-198), KHÔNG dùng places/days.py:86. Có test: tour không sửa thì ghép lại ra đúng từng byte.\n- Mỗi thẻ có số lỗi ('Ngày 3 · 2 lỗi') và bộ lọc 'chỉ ngày có lỗi'.\n\n2) Tô lỗi: một API mới tính lại lỗi trên chữ hiện tại, 0 USD, trả về ngày + vị trí + mã lỗi. Tô: câu Jev cho là không có nguồn, từ cấm, cụm cưỡi voi (chỉ hiển thị, không lưu), lỗi cấu trúc ngày. Nhận xét chung của AI hiện ở đầu ngăn.\n\n3) Lưu: bấm Lưu từng ngày chỉ ghi vào MỘT bản nháp 'human' mới (đường AA-1146), không ghi đè bản AI, nên vẫn giữ lịch sử. Mỗi tour chỉ có một nút 'Đưa lên Master', để sửa 3 ngày không thành 3 lần atom.\n\n4) Cổng khi đưa lên Master:\n- Chặn: ngày trống, sai số/thứ tự ngày so với nguồn, không đọc được tiêu đề ngày, HTML hỏng, vượt độ dài cột (seo_title 70, seo_meta 170), và các mã lỗi cứng hiện có (hard_block_codes).\n- Báo vàng, phải tick xác nhận: từ cấm, tour cưỡi voi.\n- Hỏi Jev CHỈ cho câu mới hoặc câu đã đổi (câu cũ đọc kết quả đã lưu). Báo vàng; chỉ chặn khi Jev bác chắc chắn.\n- Không chạy AI chấm điểm, không audit thương hiệu.\n\n5) Dấu xác nhận riêng metadata.human_attest {ai, lúc nào, mã băm chữ}. Không ghi giả revalidate_passed=TRUE (sẽ làm trang phiên bản hiện sai, versions.py:364, :570). Một hàm chung cho cả 3 chỗ đang có luật này: v1_pipeline.py:589-603, versions.py:73, drafts.py:300.\n\n6) Nhãn Jev: chỉ đóng dấu 'đúng' cho câu thuộc ngày người đã mở/sửa và không còn đỏ, nguồn nhãn riêng review_human_attest. Không đóng dấu cả bản như hôm nay (review.py:366-401; grounding.py:810-836), để không làm bẩn dữ liệu hiệu chỉnh Jev.\n\n7) Tôn trọng luật hai người: khi công tắc cis.content.publish_two_person bật, nút đổi thành 'Gửi duyệt', người thứ hai bấm Duyệt, vẫn không chạy lại AI. Có công tắc cài đặt để bật/tắt cả đường mới. Ghi note vào ADR 0020 trong cùng PR.",
+      "pros_vi": "- Đúng điều chị Thư yêu cầu: sửa từng ngày, thấy rõ lỗi, bấm là lên Master và chạy atom.\n- Hết vòng sửa → chờ → trượt điểm.\n- Vẫn còn lưới an toàn rẻ: kiểm cấu trúc, mã lỗi cứng, Jev cho câu mới.\n- Dùng lại khoá bản người sửa, atom theo ngày, đường bản nháp và audit đã có.\n- Giữ lịch sử bản AI và dữ liệu nhãn Jev sạch.\n- Giúp xử lý nhanh 73 tour đang bị giữ.",
+      "cons_vi": "- Đây là đổi cổng đăng bài (quyền + publish): cần ADR note và agent review độc lập trước khi merge.\n- Người sửa vẫn có thể viết sai mà Jev không bắt được (Jev chỉ báo vàng). Bù bằng ngày nguồn đặt cạnh, audit chữ trước/sau và tên người xác nhận.\n- Mỗi lần đưa lên Master vẫn tốn atom + trích địa danh. Phần trích địa danh băm cả lịch trình (places/days.py:79-81), nên sửa một ngày là đọc lại cả tour.\n- Công nhiều hơn ước tính đầu: phải sửa 3 chỗ cổng và thêm test.",
+      "effort": "Khoảng 2–3 phiên, chia 3 lát (API tìm lỗi; trình sửa theo ngày lưu vào bản nháp; đổi cổng duyệt)",
+      "cost_usd": "0 USD hạ tầng. Mỗi lần đưa lên Master: Jev cho câu mới/đổi khoảng 0,002 USD/câu (ước theo migration 442), cộng atom + trích địa danh, vài cent/tour (chưa đo). Bỏ hẳn tiền AI chấm điểm + audit thương hiệu mỗi lần sửa."
+     },
+     {
+      "key": "B",
+      "title_vi": "Như A, thêm một lượt AI chấm sau khi đã lên Master, chỉ để ghi lại",
+      "what_vi": "Giống A. Sau khi bản người sửa lên Master, một job nền chạy AI chấm điểm + audit thương hiệu ở chế độ chỉ ghi lại. Không chặn, không gỡ tour. Kết quả hiện ở Writing Lab ('AI có ý kiến khác'). Công tắc mặc định TẮT.",
+      "pros_vi": "- Người sửa không phải chờ.\n- Giữ tín hiệu để học writer hay sai ở đâu, đúng hướng 'chất lượng có hệ thống'.",
+      "cons_vi": "- Tốn tiền AI mỗi lần sửa khi bật.\n- Thêm một job và một màn hình kết quả phải duy trì.",
+      "effort": "A + khoảng 0,3 phiên",
+      "cost_usd": "Như A; khi bật thêm vài cent mỗi tour mỗi lần sửa (chưa đo). Mặc định 0."
+     },
+     {
+      "key": "C",
+      "title_vi": "Tối thiểu: chỉ sửa theo ngày + tô lỗi, giữ nguyên bước AI chấm lại",
+      "what_vi": "Chỉ làm phần 1 và 2 của A. Lưu vẫn như cũ, vẫn phải Re-validate và đạt điểm sàn mới Approve.",
+      "pros_vi": "- Không đụng cổng đăng bài, rủi ro thấp nhất.\n- Trang dễ đọc, dễ sửa ngay.",
+      "cons_vi": "- Không giải quyết điều chị Thư than nhất: vẫn chờ AI chấm lại và vẫn có thể trượt.\n- Vẫn tốn tiền AI chấm mỗi lần sửa.",
+      "effort": "Khoảng 1–1,5 phiên",
+      "cost_usd": "0 USD hạ tầng; mỗi lần sửa vẫn tốn AI chấm lại như hôm nay."
+     }
+    ],
+    "recommended": "A",
+    "why_vi": "A đúng yêu cầu của chị Thư và dùng lại gần hết phần đã có. Các sửa của reviewer giữ được lưới an toàn rẻ (kiểm cấu trúc, mã lỗi cứng, Jev cho câu mới), giữ lịch sử bản AI và giữ dữ liệu nhãn Jev sạch. Làm theo 2 bước: lát giao diện trước (không đổi cổng, ra mắt nhanh), lát đổi cổng sau khi có ADR note và agent review. B để sau như một công tắc nếu cần dữ liệu học.",
+    "slices": [
+     {
+      "title": "[CIS] Review Queue: per-day finding locator API, recomputed on the current text, 0 LLM",
+      "repos": "AA-CIS-App (api, services/quality)",
+      "size": "M",
+      "done_when": "- GET /admin/review-queue/{id}/findings trả [{day, field, start, end, code, severity, message}]: câu Jev cho là không có nguồn, từ cấm, cụm cưỡi voi (chỉ hiển thị, không lưu), mã cấu trúc ngày gắn đúng ngày; nhận xét AI là ghi chú mức tour.\n- Tách ngày bằng parse_canonical_itinerary_days. Unit test khẳng định không gọi LLMClient.\n- Test trên 5 tour đang bị giữ, có 1 tiêu đề 'Day 4-5' và 1 tour cưỡi voi.\n- Deploy Dev; curl 200 đúng shape trên 1 dòng thật."
+     },
+     {
+      "title": "[CIS] Review Queue drawer: per-day cards with highlights and source day side by side, saving to a human draft version (gate unchanged)",
+      "repos": "AA-CIS-App (frontend/app/admin/review, api drafts; kit qua bản CIS canonical _kit/core nếu cần component mới)",
+      "size": "L",
+      "done_when": "- Mỗi ngày một thẻ: tiêu đề khoá, thân sửa được, dòng dữ kiện được đánh dấu, ngày nguồn thu gọn bên cạnh, số lỗi mỗi ngày, bộ lọc 'chỉ ngày có lỗi'.\n- Lưu ghi vào một phiên bản origin='human' mới, không ghi đè bản AI; audit_log có chữ trước/sau theo ngày.\n- Test round-trip: tour không sửa ghép lại đúng từng byte.\n- UI smoke trên preview xanh, ảnh desktop/mobile; live trên Dev với 1 tour đang bị giữ."
+     },
+     {
+      "title": "[CIS] Human-attest publish: one 'Publish to Master' per tour, structural gate only, no AI re-validation",
+      "repos": "AA-CIS-App (api v1_pipeline, admin_pipeline/versions.py + drafts.py, services/quality, settings, docs/adr ADR 0020 note, docs/context/pipeline-stages.md)",
+      "size": "M-L",
+      "done_when": "- Một hàm cổng chung dùng cho v1_pipeline.py:589-603, versions.py:73, drafts.py:300, đọc metadata.human_attest; không ghi giả revalidate_passed.\n- Mã băm chữ cũ → 409. Lỗi cấu trúc (ngày trống, số/thứ tự ngày, tiêu đề ngày, HTML hỏng, độ dài cột) + hard_block_codes → 422 kèm vị trí. Từ cấm và cưỡi voi cần tick xác nhận.\n- Jev chỉ hỏi câu mới/đổi; nhãn 'đúng' chỉ cho câu thuộc ngày đã mở/sửa và không đỏ, nguồn review_human_attest, gọi qua admin_approve_review.\n- Luật hai người: bật thì 403 + đường 'Gửi duyệt'. Công tắc cis.content.human_attest_publish trên trang cài đặt.\n- Agent review độc lập trước merge.\n- Dev live trên 1 tour: Master cập nhật, khoá bật, có dòng audit, 0 dòng llm_call_log stage judge/brand_audit cho phiên bản đó; đếm llm_call_log theo từng stage (Jev, atom, địa danh) và ghi chi phí thật."
+     }
+    ],
+    "questions_vi": [
+     "Anh có duyệt việc bản người sửa lên Master mà không cần AI chấm điểm lại không (vẫn giữ kiểm cấu trúc và Jev cho câu mới, chỉ báo vàng)?",
+     "Từ cấm: chỉ báo vàng + tick xác nhận (đề xuất), hay chặn hẳn?",
+     "Khi bật luật hai người lúc lên prod, ai là người duyệt thứ hai cho Review Queue?",
+     "Có làm thêm B (AI chấm sau, chỉ ghi lại, mặc định tắt) không, hay để sau?"
+    ]
+   },
+   {
+    "key": "data-entry",
+    "title_vi": "Template nhập liệu: làm dễ cho người content (giá trọn gói DMC + ảnh)",
+    "situation_vi": "Người content thấy khó vì 3 lý do:\n- Đường nhập chính của pilot FIT là giá trọn gói của DMC. Nó nằm trong file thứ ba (bảng giá nhà cung cấp, 11 sheet), sheet 'Package' 13 cột, không hướng dẫn, không ô chọn sẵn, không danh sách tour (rate_sheet.py:111-173; rate_sheet_package.py:1-50). Hai file vừa gửi chị Thư (gói nhà cung cấp, gói tour theo nước) đều không có sheet này.\n- Người nhập phải gõ mã kỹ thuật: mã tour là UUID 36 ký tự (rate_sheet_package.py:39-49), HTL-/SVC-/SUP-, mã bữa ăn. Cả 3 file Booking có 0 ô chọn sẵn.\n- Mỗi tour cần khoảng 9 dòng mỗi mùa. 15 tour × 2 mùa ≈ 270 dòng, dòng nào cũng dán UUID.\n- Người duyệt phải bấm khoảng 17 lần cho 15 tour (kích hoạt DMC, publish hợp đồng, kích hoạt từng gói; package_rates.py:210-231).\n\nPilot FIT chỉ cần: DMC (khoảng 5 trường), giá net mỗi khách theo cỡ đoàn 1/2/3/4/5–7/8–10/11+, phụ thu phòng đơn, trẻ em nếu có, hiệu lực từ/đến, và ảnh theo SKU.\n\nLưu ý: buổi họp đã chốt D13-A (mẫu Excel ảnh đủ cột). Đề xuất ban đầu 'chỉ đặt tên thư mục' trái quyết định này, nên tôi giữ D13-A và làm mẫu dễ hơn.",
+    "options": [
+     {
+      "key": "E",
+      "title_vi": "Kết hợp (đề xuất, đã gộp sửa của reviewer): sheet 'Package grid' theo từng DMC + duyệt một lần + form một tour + ảnh theo SKU",
+      "what_vi": "1) Giá trọn gói, nhập hàng loạt:\n- Tải file THEO TỪNG DMC (không theo nước). Hệ thống đã nối 854/917 tour với nhà cung cấp (d17), nên file điền sẵn danh sách tour của DMC đó.\n- Thêm vào bảng giá hiện có một sheet tuỳ chọn 'Package grid': mỗi tour một dòng, SKU + tên khoá chỉ đọc, 7 cột cỡ đoàn, phụ thu phòng đơn, trẻ em, hiệu lực, tiền tệ (ô chọn). Bộ đọc hiện có tự tách thành các dòng Package.\n- Một file = một DMC = một hợp đồng nháp, đúng cách hệ thống đang làm (rate_sheet.py:1-4). Không cần endpoint mới, không vướng giới hạn 2000 dòng/file (bk 072:45; rate_sheet.py:586).\n- Vẫn có Check chạy thử, nháp, audit, chặn tự duyệt.\n\n2) Duyệt một lần: người thứ hai publish hợp đồng thì các gói mới trong hợp đồng được kích hoạt luôn, cùng một giao dịch, mỗi gói một dòng audit. Nếu người publish là chủ doanh nghiệp tự duyệt (suppliers/service.py:763-769) thì ghi audit owner_self_approved cho từng gói.\n\n3) Form một tour trên Price setup: lưới 7 cỡ đoàn, lỗi hiện tại ô, lưu nháp gửi duyệt; kèm 'Thêm DMC nhanh' 5 trường (tên, nước, e-mail đặt dịch vụ, % cọc, hạn thanh toán).\n\n4) Ba template cũ: thêm ô chọn sẵn cho mọi cột dùng mã, thêm Read me cho bảng giá, ghi rõ 'Nâng cao: chỉ khi tách theo khách sạn/dịch vụ'. Sheet Package nhận SKU ngoài Tour key. Guide EN + VI thêm mục 'Giá trọn gói DMC'.\n\n5) Ảnh (giữ D13-A):\n- Khớp thư mục theo SKU trước, so gần đúng chỉ dự phòng (match.py:30 đang cắt bỏ mã như 'GB-01', sửa nhỏ).\n- Mẫu Excel D13-A điền sẵn SKU, tên file, tác giả/nguồn đọc từ ảnh (services/photos/credit.py); người nhập chỉ điền giấy phép, hạn dùng, có người rõ mặt, được phép cho đại lý đăng lại.\n- Ảnh có người rõ mặt: mặc định KHÔNG cấp cho đại lý tới khi có bằng chứng đồng ý. Ảnh mua bản quyền: không đẩy sang kênh đại lý nếu giấy phép không cho cấp lại, để trong thư mục riêng không mở link (đọc bằng service account miễn phí, hoặc tải thẳng lên CIS).\n- Ảnh bìa từ file 'cover*' tách thành lát riêng, vì ảnh bìa hiện lấy qua chuỗi SQL dùng chung (covers.py:1-16).\n\n6) Trước khi làm: một bước đọc DB kiểm SKU (đếm trùng/rỗng; migration 078:8-10 ghi SKU có thể rỗng/trùng). SKU trùng thì từ chối, không đoán. Kiểm thêm: hợp đồng chỉ có Package có làm mất giá khách sạn/dịch vụ của chính DMC đó không. Test bằng DMC và tour e2e, KHÔNG dùng Bhutan Honeymoon (D18 đang hoãn).",
+      "pros_vi": "- Mỗi tour một dòng thay vì khoảng 9 dòng; không UUID, không mã nối giữa các sheet.\n- Khớp cách DMC gửi bảng giá theo cỡ đoàn, dán thẳng được.\n- Người duyệt bấm khoảng 2 lần thay vì 17.\n- Không đụng phần chặn tự duyệt và audit; không thêm endpoint nhập hàng loạt.\n- Giữ đúng quyết định D13-A; ảnh có giấy phép và ảnh có mặt người được bảo vệ.\n- 0 USD.",
+      "cons_vi": "- Vẫn là Excel nên vẫn có lỗi dán lệch; Check bắt được phần lớn.\n- Một thời gian có hai cách nhập giá trọn gói; guide phải nói rõ dùng cái nào.\n- Info@ là hộp thư chung (d16): 'biết ai nhập' và chặn tự duyệt đang dựa trên tài khoản dùng chung. Cần cấp tài khoản theo tên trước khi nhập giá thật, hoặc ghi rõ là rủi ro đã chấp nhận.\n- Phần ảnh cần migration CIS thêm cột giấy phép/hạn dùng/mặt người/cho đại lý dùng lại, và job ẩn ảnh hết hạn.",
+      "effort": "Khoảng 6–8 ngày công qua 2 phiên, chia 6 lát",
+      "cost_usd": "0"
+     },
+     {
+      "key": "A",
+      "title_vi": "Chỉ form nhập trên web Booking (từng tour)",
+      "what_vi": "Trên Price setup, mỗi tour có nút 'Giá trọn gói DMC' mở lưới 7 cỡ đoàn + phụ thu + trẻ em, chọn DMC hoặc 'Thêm DMC nhanh'. Lưu nháp, người thứ hai duyệt. Cần thêm đường tạo gói qua API (hiện chỉ sheet Package tạo được gói, records.py:566-571).",
+      "pros_vi": "Ít lỗi nhất, không gõ mã, kiểm ngay khi gõ. Hợp sửa một tour.",
+      "cons_vi": "Nhập 15 tour, rồi vài trăm tour, chậm hơn dán từ Excel DMC gửi.",
+      "effort": "M (2–3 ngày)",
+      "cost_usd": "0"
+     },
+     {
+      "key": "C",
+      "title_vi": "Google Sheets dùng chung + nhập theo lịch",
+      "what_vi": "Một Google Sheet chung, mỗi đêm một job đọc rồi nhập vào Booking.",
+      "pros_vi": "Quen tay, nhiều người sửa cùng lúc.",
+      "cons_vi": "Giá net DMC (bí mật thương mại) nằm trên link chia sẻ. Không biết ai gõ ô nào. Nhập theo lịch bỏ qua bước xem kết quả Check, lỗi chỉ hiện sáng hôm sau. Hai nơi lưu giá dễ lệch. Không khuyên dùng cho giá.",
+      "effort": "M–L (3–4 ngày + cấu hình Google)",
+      "cost_usd": "0 (thêm việc giữ secret service account)"
+     }
+    ],
+    "recommended": "E",
+    "why_vi": "E cho người content đường dễ nhất cho cả nhập hàng loạt lẫn sửa lẻ, dùng lại toàn bộ phần kiểm tra, nháp và audit đã có, và tôn trọng quyết định D13-A về ảnh. Đổi từ 'file theo nước' sang 'file theo DMC' giúp không phải viết endpoint mới và tránh lỗi vượt 2000 dòng. Lát đầu nhỏ, dùng được ngay cho 15 tour ưu tiên.",
+    "slices": [
+     {
+      "title": "S0 – Read-only data check: SKU duplicates/empty, and whether a package-only contract hides the same DMC's hotel/service rates",
+      "repos": "AA-Booking + CIS (đọc DB, không ghi)",
+      "size": "XS",
+      "done_when": "Có số đếm SKU trùng/rỗng trên catalog live và kết luận kiểm hợp đồng chỉ có Package (có test tái hiện nếu đúng là lỗi). Ghi kết quả vào implementation notes trước khi bắt đầu S1."
+     },
+     {
+      "title": "S1 – 'Package grid' sheet in the per-DMC rate sheet: one tour per row, prefilled with that DMC's tours",
+      "repos": "AA-Booking (supply/rate_sheet.py, rate_sheet_package.py, nút tải trên Price setup), docs/guides/booking-price-setup.md + .vi.md",
+      "size": "M (1–1,5 ngày)",
+      "done_when": "Trên Dev, tải file cho 1 DMC e2e: điền sẵn SKU, tên tour, có ô chọn tiền tệ. Điền 3 tour, Check 0 lỗi, không ghi gì. Import tạo 1 hợp đồng nháp với đủ 7 mức cỡ đoàn, phụ thu phòng đơn, trẻ em. Nhập lại không sinh trùng. Pytest cho phần tách dòng và lỗi theo ô. Guide EN + VI có mục 'Giá trọn gói DMC'."
+     },
+     {
+      "title": "S2 – One-step approval: publishing a contract activates its new DMC packages",
+      "repos": "AA-Booking (suppliers/service publish, catalog/package_rates)",
+      "size": "S (0,5 ngày)",
+      "done_when": "Người thứ hai publish hợp đồng nháp từ S1: gói inactive thành active, nối vào tour, mỗi gói một dòng audit trong cùng giao dịch. Người nhập tự publish vẫn bị 403. Chủ doanh nghiệp tự duyệt thì có audit owner_self_approved từng gói. Trên Dev 3 tour e2e chuyển sang Priced."
+     },
+     {
+      "title": "S3 – One-tour 'DMC package price' form + 'Quick add DMC' (5 fields)",
+      "repos": "AA-Booking (API tạo gói + giá nháp qua service code có sẵn; drawer trên Price setup dùng kit FormDrawer)",
+      "size": "M (2 ngày)",
+      "done_when": "Mở 1 tour, nhập lưới 7 cỡ đoàn, lỗi hiện tại ô, lưu nháp, người thứ hai duyệt. 'Thêm DMC nhanh' tạo nhà cung cấp chờ kích hoạt. UI smoke preview xanh, ảnh desktop/mobile, live Dev 1 tour e2e."
+     },
+     {
+      "title": "S4 – Old templates: dropdowns on every code column, Read me, marked 'Advanced'",
+      "repos": "AA-Booking (pack_template.py, price_import.py, rate_sheet.py build_workbook), docs/guides",
+      "size": "S (0,5–1 ngày)",
+      "done_when": "Ba file tải về có ô chọn sẵn cho loại, cách trả tiền, bữa ăn, kênh bán, pax type, tiền tệ, nước. Bảng giá có Read me. Read me cả ba ghi 'Pilot FIT: dùng Package grid'. Sheet Package nhận SKU. Test mở file và đếm ô chọn."
+     },
+     {
+      "title": "S5 – Photos: SKU-first folder match + simplified D13-A sheet + license/face/agency-reuse fields",
+      "repos": "AA-CIS-App (services/photos/match.py, sync.py, migration, trang admin/photos), AA-CIS-Infra (bản copy migration)",
+      "size": "M (2–3 ngày; ảnh bìa 'cover*' là lát riêng sau)",
+      "done_when": "Thư mục bắt đầu bằng SKU khớp đúng tour không cần so gần đúng; SKU trùng bị từ chối. Mẫu D13-A điền sẵn SKU/tên file/tác giả. Ảnh có mặt người mặc định không cấp cho đại lý; ảnh có giấy phép không cho cấp lại thì không đẩy sang kênh đại lý; ảnh hết hạn bị ẩn. Sync 1 nước trên Dev khớp 100% thư mục đã đổi tên."
+     }
+    ],
+    "questions_vi": [
+     "Ai là người duyệt thứ hai cho giá trọn gói DMC (người nhập là chị Thư hoặc info@)?",
+     "Có cấp tài khoản đăng nhập theo tên cho người nhập giá trước khi nhập giá thật không, hay chấp nhận rủi ro dùng chung info@ trong pilot?",
+     "Ảnh: giữ mẫu Excel D13-A (đề xuất, làm gọn và điền sẵn), hay đổi sang 'đặt tên thư mục + chỉ khai ngoại lệ' (cần chốt lại D13)?"
+    ]
+   },
+   {
+    "key": "meeting-plan",
+    "title_vi": "Kiểm trang họp 32 câu + kế hoạch làm các quyết định đã chốt",
+    "situation_vi": "Trang họp đã có trạng thái đủ 32/32 câu: 21 chốt, 11 hoãn (database meeting0412, lưu 14:09–15:34 ICT; .tmp-session/S304/meeting/decisions-2026-12-04.md).\n- Chốt: D4a, D4b, D4c, D6, D7, D9, D10, D12, D13, D15, D16, D17, D19, D22, D23, A1, A2, A7, A8, A9, A21.\n- Hoãn: D1 (chọn D), D2, D3, D5, D11, D14, D18, D20 (chọn A), D21 (chọn A), A1b, A3.\n- Cần anh xác nhận: D20 và D21 đã chọn A nhưng vẫn đánh dấu hoãn.\n- Sau họp anh nhắn thêm: chỉ bán FIT; CRM tự xây.\n\nPhát hiện khi đọc code:\n- D4a: Booking không lưu tên khách, e-mail gửi DMC chỉ có dịch vụ, ngày, số phòng, số khách (supplier_request_plan.py:132-141). 'Lọc thông tin khách' đã đúng, chỉ cần test giữ nó. Lỗ hổng lớn hơn: tour định giá bằng bảng giá nhập tay không hỏi DMC nào (supplier_requests.py:8-9). DMC không có e-mail thì chỉ báo nhân viên gọi (supplier_request_mail.py:117-124).\n- D16: e-mail gửi DMC ghi 'Please reply' nhưng gửi từ no-reply@, không có Reply-To (supplier_request_mail.py:91, 109; mailer.py:47-52). Thư trả lời của DMC sẽ rơi vào hộp không ai đọc.\n- D4b=C (áp giá mới ngay): chính trang họp ghi phương án này có rủi ro pháp lý EU/UK.\n- D4c (cọc theo DMC): nếu hạn của đại lý trùng hạn DMC thì AA trả DMC trễ, vì AA chỉ trả sau khi đại lý trả. Bẫy đơn vị: supplier_contract_terms.deposit_pct đi 0–100, billing_terms.deposit_pct đi 0–1.\n- D19 Jev 11 USD: chưa kiểm số dư thật. Rủi ro thật không phải Review Queue: nếu Jev hết, bước kiểm nguồn không chạy và mọi bài viết mới bị giữ, dồn vào Review Queue (graph.py:215, 1329-1335). 11 USD ≈ 5.000 câu hỏi Jev.\n- A1: bảng gói CRM đã có kiểu giá 'tenant'; chỉ cần đổi dữ liệu gói và chữ 'per seat' trên trang bán hàng (AA-Website/site/index.html:268, 321, 473-476). AA-1371 (ghế CRM) đang trái với A1.\n- D10: chị Thư đã cài authenticator; Infra #935 vẫn mở. SSO đã đăng nhập nên các bước AWS (apply #935, đọc llm_call_log, đọc DB kiểm SKU) làm được ngay.",
+    "options": [
+     {
+      "key": "C",
+      "title_vi": "3 làn song song (đề xuất, đã gộp sửa của reviewer)",
+      "what_vi": "Làn 1 – Booking, làm lần lượt (cùng đụng mã yêu cầu nhà cung cấp và báo giá):\n- AA-1359 theo D4b=C nhưng có rào pháp lý: chỉ áp giá mới ngay khi báo giá của đại lý chưa được khách chấp nhận/chưa giữ chỗ. Sau khi giữ chỗ, giá tăng quá một ngưỡng (setting sửa được, ví dụ 8%) thì đại lý được huỷ miễn phí. Báo đại lý cả khi tăng và giảm. Ghi vào sổ pháp lý cho luật sư đọc.\n- AA-1361 theo D4c: hạn cọc của đại lý = hạn DMC sớm nhất trừ N ngày đệm (N là setting trên Policy); % cọc = mức cao nhất trong các DMC của báo giá; có test đổi đơn vị 0–100 ↔ 0–1; không có điều khoản thì dùng Policy.\n- D4a: tour giá nhập tay cũng hỏi DMC vận hành tour (cần dữ liệu DMC từng tour của D17).\n- D16: Reply-To theo vai trên thư hệ thống, info@ NHẬN được thư trả lời của DMC, và tài khoản/vai theo từng người (vai sales cho bàn B2B, lần đăng nhập đầu của info@).\n\nLàn 2 – CIS: Review Queue theo mục 1 (lát giao diện trước, lát đổi cổng sau); rồi ảnh theo SKU (D6/D7, giữ D13-A).\n\nLàn 3 – Cấu hình, bước tay, việc nhỏ:\n- D19: đọc số dư thật qua sổ nạp tiền Jev (migration 209) và chi tiêu trong shared.llm_call_log, ước số ngày còn chạy được, đặt cảnh báo; chủ doanh nghiệp bật tự nạp và đặt hạn mức Anthropic.\n- D4a-C: nhịp nhắc 24h, nhắc giờ 12 và 20, tối đa 2 lần (đổi supplier_request_max_reminders 6 → 2 qua maker-checker).\n- D10: xem log would_refuse rồi bật MFA admin (AA-1111); apply Infra #935.\n- A1: đổi dữ liệu gói CRM sang 'tenant' + sửa chữ trang bán hàng; sửa lại phạm vi AA-1371.\n- D12/A2: template theo mục 2.",
+      "pros_vi": "- Hai repo khác nhau nên không đụng code nhau.\n- Ý của chị Thư (Review Queue, template) có kết quả sớm.\n- Rào pháp lý D4b và đệm hạn D4c tránh rủi ro tiền và luật ngay từ đầu.\n- Phần lớn làn 3 xong trong ngày, 0 USD.",
+      "cons_vi": "- Cần RAM cho 2–3 làn (Kiro chạy cùng thì tối đa 3).\n- Review Queue và D4b/D4c đổi luồng tiền/duyệt: cần agent review trước merge.\n- Mỗi lúc chỉ một migration bk-.\n- D4a cho tour giá nhập tay phụ thuộc dữ liệu DMC chị Thư nhập (D17).",
+      "effort": "Làn 1 khoảng 2–2,5 phiên; làn 2 khoảng 2–3 phiên (gồm ảnh); làn 3 khoảng nửa phiên + bước tay",
+      "cost_usd": "0 USD hạ tầng. Tên miền chính thức (D22) vài chục USD/năm. Nạp Jev theo quyết định của chủ doanh nghiệp."
+     },
+     {
+      "key": "A",
+      "title_vi": "Một làn lần lượt: xong AA-1359, AA-1361, D4a, D16 rồi mới tới Review Queue, ảnh, template",
+      "what_vi": "Chỉ chạy làn Booking; các việc CIS và template dời sang phiên sau.",
+      "pros_vi": "Ít xung đột nhất, dễ theo dõi.",
+      "cons_vi": "Ý của chị Thư về Review Queue và template phải chờ lâu; việc nhập DMC (D17) chậm theo.",
+      "effort": "Khoảng 2 phiên cho Booking, phần còn lại dời",
+      "cost_usd": "0"
+     },
+     {
+      "key": "B",
+      "title_vi": "Làm D4a + Reply-To trước, rồi mới làm AA-1359/AA-1361",
+      "what_vi": "Sửa chỗ tour giá nhập tay không hỏi DMC và thêm Reply-To trước, sau đó làm hai việc PR-33 trên nền mới.",
+      "pros_vi": "Mọi booking hỏi đúng DMC sớm nhất.",
+      "cons_vi": "Phải dừng hai việc đang dở, dễ rebase. D4a lại chờ dữ liệu DMC của D17.",
+      "effort": "Như A cộng chi phí chuyển ngữ cảnh",
+      "cost_usd": "0"
+     }
+    ],
+    "recommended": "C",
+    "why_vi": "C cho kết quả sớm cho cả hai yêu cầu mới của chị Thư mà không làm chậm hai việc PR-33 đang dở. Các sửa của reviewer (rào pháp lý D4b, đệm hạn và đơn vị D4c, D16 đủ phần nhận thư và tài khoản, D19 kiểm Jev thật) được gộp vào để tránh lỗi tiền và luật.",
+    "slices": [
+     {
+      "title": "D19 – Jev balance check from the top-up ledger + spend forecast + alert",
+      "repos": "AA-CIS-App (đọc DB, setting cảnh báo), không code nếu đã có trang",
+      "size": "XS",
+      "done_when": "Có số dư Jev thật (sổ nạp tiền migration 209) và chi tiêu 30 ngày từ shared.llm_call_log, số ngày còn chạy được, cảnh báo ngưỡng đặt trên admin. Báo anh số thật, không dùng con số 11 USD chưa kiểm."
+     },
+     {
+      "title": "AA-1359 rework per D4b=C with a legal guard (apply now before customer acceptance; free cancel above an editable threshold after hold)",
+      "repos": "AA-Booking, AA-Partner (CRM)",
+      "size": "M",
+      "done_when": "Live Dev: confirmed_new_net trước khi khách chấp nhận → giá cuối đổi ngay, CRM báo đại lý cả tăng lẫn giảm. Sau khi giữ chỗ, tăng quá ngưỡng setting → đại lý có quyền huỷ miễn phí. Sổ pháp lý có mục cho luật sư. Agent review trước merge."
+     },
+     {
+      "title": "AA-1361 rework per D4c: agency deposit from DMC terms with a buffer (earliest DMC due minus N days, max %), unit-safe",
+      "repos": "AA-Booking",
+      "size": "M",
+      "done_when": "Hoá đơn cọc thử dùng hạn DMC sớm nhất trừ N (setting Policy) và % cao nhất; test đổi đơn vị 0–100 ↔ 0–1; DMC không có Terms dùng Policy; báo giá nhiều DMC có test riêng."
+     },
+     {
+      "title": "D4a – manual-price tours also ask the operating DMC; keep a guard test that no guest identity is sent",
+      "repos": "AA-Booking",
+      "size": "M",
+      "done_when": "Booking thử trên tour giá nhập tay có DMC vận hành → 1 yêu cầu gửi DMC đó. Test khẳng định e-mail không chứa tên/e-mail/điện thoại khách. Tour chưa có DMC → báo nhân viên."
+     },
+     {
+      "title": "D16 – role mailboxes: Reply-To on system mail, info@ receives DMC replies, per-person staff accounts and roles",
+      "repos": "AA-Booking, AA-CIS-App (mailer), AA-CIS-Infra (SES receipt rule), AA-Partner",
+      "size": "M",
+      "done_when": "E-mail gửi DMC có Reply-To info@; một thư trả lời thử vào được hộp info@. Thư cho đại lý dùng sales@, kỹ thuật dùng admin@. Mỗi nhân viên có tài khoản và vai riêng. Terraform plan sạch, apply xong."
+     },
+     {
+      "title": "D4a-C reminder cadence (24h reply, reminders at hour 12 and 20, then overdue alert)",
+      "repos": "AA-Booking (dữ liệu Pricing › Policy)",
+      "size": "XS",
+      "done_when": "supplier_request_max_reminders = 2 được duyệt qua maker-checker; một yêu cầu thử được nhắc giờ 12 và 20 rồi báo quá hạn."
+     },
+     {
+      "title": "D10 + A1 quick wins: admin MFA on after would_refuse review, Infra #935 applied; CRM plans per agency + sales page text, AA-1371 re-scoped",
+      "repos": "AA-CIS-App, AA-Booking (setting), AA-CIS-Infra #935, AA-Partner (dữ liệu shared.plan), AA-Website",
+      "size": "S",
+      "done_when": "Log would_refuse rỗng hoặc đã xử lý, MFA admin bật cho CIS + Booking, #935 merged + applied. Gói CRM price_unit='tenant', trang bán hàng không còn 'per seat', AA-1371 cập nhật phạm vi."
+     }
+    ],
+    "questions_vi": [
+     "D20 và D21 đã chọn A nhưng vẫn hoãn: coi là đã chốt A hay còn chờ?",
+     "D4b: anh có đồng ý thêm rào pháp lý (áp giá mới ngay chỉ trước khi khách chấp nhận; sau giữ chỗ tăng quá ngưỡng thì đại lý được huỷ miễn phí) không? Ngưỡng ban đầu bao nhiêu % (đề xuất 8%)?",
+     "D4c: số ngày đệm N giữa hạn cọc của đại lý và hạn của DMC là bao nhiêu (đề xuất 3 ngày)?",
+     "D19: chủ doanh nghiệp có bật tự nạp Jev không, hay chỉ đặt cảnh báo?"
+    ]
+   }
+  ],
+  "order_vi": "S305 sáng: D19 kiểm số dư Jev thật + dự báo (SSO đã có, chỉ đọc), apply Infra #935, bật MFA admin sau khi xem would_refuse, đổi nhịp nhắc nhà cung cấp, đổi gói CRM sang 'tenant' (làn 3, nhỏ).\nS305 làn Booking: AA-1359 (D4b có rào pháp lý) rồi AA-1361 (D4c có đệm hạn, an toàn đơn vị); agent review trước merge.\nS305 làn CIS: API tìm lỗi theo ngày (0 LLM), song song bước S0 đọc DB kiểm SKU.\nS305 cuối / S306: trình sửa Review Queue theo ngày lưu vào bản nháp 'human' (chưa đổi cổng) để chị Thư dùng ngay; Package grid theo DMC (S1) + duyệt một lần (S2) cho 15 tour ưu tiên, test bằng DMC e2e.\nS306: lát đổi cổng 'Đưa lên Master' (ADR 0020 note + agent review), rồi D4a cho tour giá nhập tay và D16 hộp thư theo vai.\nS306 sau / S307: form một tour + Thêm DMC nhanh (S3), ô chọn sẵn cho template cũ (S4), ảnh theo SKU + mẫu D13-A gọn (S5); ảnh bìa 'cover*' để lát riêng sau."
+ }
+}
