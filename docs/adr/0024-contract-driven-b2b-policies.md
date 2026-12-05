@@ -137,20 +137,24 @@ After confirmation, a price can change only through the surcharge clause (20-day
     - DMC side: a new **DMC contract schedule** covering answer time, a full confirmation binding at the stated net, confirmed-net hold time, the surcharge clause mirrored back to back, cancellation, deposit/balance/credit and child policy.
     - The root repo holds templates and defaults only, never real counterparty values.
 
-10. **DMC price hold, no gap for AA** (tech lead, S305, answer to open question 2). A DMC that confirms at a new net
-    must state clearly how long it holds that net (`price_hold_hours` on its contract terms; the DMC template asks for
-    at least 48 h). The agency's hold after a price change ends at the earlier of the agency's hold-after-change hours
-    (default 48) and the DMC's stated price hold, and the CRM shows that end time. A DMC that states no hold is asked
-    again before the price is passed on. If the DMC changes the price again, the new price passes through the same way.
-    AA never absorbs a difference, never pays a supplier more than the agency confirmed, and the rule is written in the
-    DMC template, the agency Commercial Schedule and the legal register.
-11. **Data filter exception: traveller vouchers** (tech lead, S305: "the best way that causes AA no loss"). The only
-    place a service provider is named to the agency side is the traveller voucher or confirmation, because the
-    traveller presents it at check-in. It names only the place of service (hotel or service name, address, dates and
-    the venue's confirmation number when the venue needs it); never the DMC company, its net, contract terms, contact
-    or notes. The support contact and the main reference on the voucher are AA's (or the agency's). Vouchers are issued
-    only once the booking is fully paid and close to departure (a policy value, default 7 days before the first
-    service), to limit booking around AA. Data standards DM-6.11 records this as the single exception.
+### Decision 10 — DMC price hold, no gap for AA
+
+**DMC price hold, no gap for AA** (tech lead, S305, answer to open question 2). A DMC that confirms at a new net
+must state clearly how long it holds that net (`price_hold_hours` on its contract terms; the DMC template asks for
+at least 48 h). The agency's hold after a price change ends at the earlier of the agency's hold-after-change hours
+(default 48) and the DMC's stated price hold, and the CRM shows that end time. A DMC that states no hold is asked
+again before the price is passed on. If the DMC changes the price again, the new price passes through the same way.
+AA never absorbs a difference, never pays a supplier more than the agency confirmed, and the rule is written in the
+DMC template, the agency Commercial Schedule and the legal register.
+### Decision 11 — data filter exception: traveller vouchers
+
+**Data filter exception: traveller vouchers** (tech lead, S305: "the best way that causes AA no loss"). The only
+place a service provider is named to the agency side is the traveller voucher or confirmation, because the
+traveller presents it at check-in. It names only the place of service (hotel or service name, address, dates and
+the venue's confirmation number when the venue needs it); never the DMC company, its net, contract terms, contact
+or notes. The support contact and the main reference on the voucher are AA's (or the agency's). Vouchers are issued
+only once the booking is fully paid and close to departure (a policy value, default 7 days before the first
+service), to limit booking around AA. Data standards DM-6.11 records this as the single exception.
 
 ## Consequences
 
@@ -218,7 +222,7 @@ One contract-class migration, **bk-086** (AA-Booking `migrations/086_counterpart
 
 | # | Repo | Slice | Est. |
 |---|---|---|---|
-| S0 | root | this ADR + 0023a, register rows, `booking.b2b.v1` 1.19 draft | 0.5 d |
+| S0 | root | this ADR + 0023 Note S305, register rows, `booking.b2b.v1` 1.19 draft | 0.5 d |
 | S1 | Booking + Infra | bk-086, DB Migrate, schema-dump PR | 1 d |
 | S2 | Booking | registry, resolver, snapshot/basis at every call site, lint guard, explain endpoint, golden test | 2.5 d |
 | S3 | Booking | 05/12 behaviour: 48 h hold kept, free release, retire the free cancel, stale-hash 409, auto-accept | 2 d |
