@@ -233,7 +233,7 @@ test('decideWrite: reads pass, app writes only through a rule under its cap, thi
 
 test('rulesFor: each phase has its own rules, and caps counted from zero per phase', () => {
   const rules = L.writeRules({ partner: P, client: C, booking: B });
-  rules.push({ name: 'session', method: 'POST', re: new RegExp(`^${P}/auth/refresh$`), max: Infinity });
+  rules.push({ name: 'session', method: 'POST', re: new RegExp(`^${P.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/auth/refresh$`), max: Infinity });
   const pre = L.rulesFor(rules, 'preflight');
   assert.deepEqual(pre.map((r) => r.name), ['session']);
   assert.equal(L.decideWrite(pre, {}, 'POST', `${P}/bff/trips`).allow, false); // a preflight writes nothing
