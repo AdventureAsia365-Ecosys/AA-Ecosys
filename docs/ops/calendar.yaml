@@ -40,7 +40,7 @@
 # Subset of YAML only (tools/ops/golive_gate.py parser): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-02
+updated: 2026-12-05
 
 items:
   # ── recurring duties ───────────────────────────────────────────────────────────────────────────────────────────
@@ -133,6 +133,89 @@ items:
     reminder: auto
     note: "Before prod if prod comes earlier."
 
+  - id: OC-104
+    kind: recurring
+    title: "Monthly LLM failover drill: switch off each first provider, two calls per step, restore"
+    owner: agent
+    source: "S300 ecosystem audit R17 and Q1 (AA-1184 scope, comment of 01/12), docs/ops/drills/llm-failover-drill.md"
+    cadence: monthly
+    anchor: 2026-12-29
+    evidence: "docs/audits/*-llm-failover-drill*"
+    warn_days: 3
+    reminder: auto
+    note: "Evidence folder name ends in -llm-failover-drill; log the run in the drill index. The script stops at the ad-hoc run cap of Platform settings."
+
+  - id: OC-105
+    kind: recurring
+    title: "Monthly cost ledger reconciliation against the previous month's provider invoices"
+    owner: agent
+    source: "S300 ecosystem audit Q2 (ledger reconciliation), AA-1026 D6 (AA-1184 scope, comment of 01/12)"
+    cadence: monthly
+    anchor: 2027-01-08
+    evidence: "docs/audits/*-ledger-reconciliation*"
+    warn_days: 3
+    reminder: auto
+    note: "One row per provider (Bedrock accounts, Anthropic, OpenAI): ledger total, invoice total, difference. The November one is its own line."
+
+  - id: OC-106
+    kind: recurring
+    title: "Quarterly rollback drill (an ECS service, the trip planner Lambda) logged in the drill index"
+    owner: agent
+    source: "S300 ecosystem audit, delivery and ops area (AA-1184 scope, comment of 01/12), docs/ops/drills/rollback-game-day.md"
+    cadence: quarterly
+    anchor: 2027-02-02
+    evidence: "docs/audits/*-rollback-*"
+    warn_days: 7
+    reminder: auto
+    note: "Evidence folder name carries -rollback-; the last run was the game day of 02/11."
+
+  - id: OC-107
+    kind: recurring
+    title: "Monthly review of the runbooks still marked untested: run one or record why not"
+    owner: agent
+    source: "S300 ecosystem audit R12 (11 of 28 runbooks untested; AA-1184 scope, comment of 01/12)"
+    cadence: monthly
+    anchor: 2026-12-15
+    evidence: "docs/audits/*-runbook-review*"
+    warn_days: 3
+    reminder: auto
+    note: "Evidence folder name ends in -runbook-review: the untested list, the one run this month, the reason for the rest."
+
+  - id: OC-108
+    kind: recurring
+    title: "Monthly manual Terraform plan of the LLM serving account root (outside the nightly drift run)"
+    owner: agent
+    source: "S300 ecosystem audit R44 (AA-1184 scope, comment of 01/12), Infra accounts/acc1-bedrock"
+    cadence: monthly
+    anchor: 2026-12-15
+    evidence: "docs/audits/**/*manual-plan-llm-serving*"
+    warn_days: 3
+    reminder: auto
+    note: "Read-only plan with the tech lead's sign-in to that account; expected result: no changes. Retire the line if the account leaves the ecosystem."
+
+  - id: OC-109
+    kind: recurring
+    title: "Monthly manual Terraform plan of the fallback LLM account root (outside the nightly drift run)"
+    owner: agent
+    source: "S300 ecosystem audit R44 (AA-1184 scope, comment of 01/12), Infra accounts root of the fallback LLM account"
+    cadence: monthly
+    anchor: 2026-12-15
+    evidence: "docs/audits/**/*manual-plan-llm-fallback*"
+    warn_days: 3
+    reminder: auto
+    note: "Read-only plan with the tech lead's sign-in to that account; expected result: no changes."
+
+  - id: OC-110
+    kind: recurring
+    title: "Monthly AI red-team run of each app through the gateway (cap 1 USD a run)"
+    owner: agent
+    source: "S300 ecosystem audit Q1; AA-1184 paid scope (comment of 01/12); S294 D7 approved one run, AA-1186 runs cost about 0.30 USD a pair"
+    cadence: monthly
+    anchor: 2027-01-05
+    evidence: none
+    reminder: session
+    note: "Paid: needs the tech lead's explicit yes for a monthly cadence (the earlier approval covered single runs). A reminder only until then; after the yes the evidence becomes the run folder."
+
   # ── secrets, certificates, domains and exceptions: dates read from their registers ─────────────────────────────
   - id: OC-010
     kind: deadline
@@ -224,10 +307,13 @@ items:
     kind: deadline
     title: "Reseller contract appendix for the billing transfer: send the six additions, then sign"
     owner: business owner
-    source: "AA-1004, S295 vendor steps"
+    source: "AA-1004, S295 vendor steps; business owner meeting 04/12 item A9"
     date: 2026-11-30
     warn_days: 3
+    done: 2026-12-04
+    evidence: "docs/audits/2026-12-04-S304-session/meeting-decisions.md"
     reminder: session
+    note: "The business owner confirmed at the 04/12 meeting that the appendix is already done (date of signing not recorded; done is the confirmation date)."
 
   - id: OC-022
     kind: deadline
@@ -301,10 +387,12 @@ items:
     kind: deadline
     title: "After the transfer: cost allocation tags, budgets and anomaly monitors in the management account"
     owner: agent
-    source: "AA-1004, AA-873"
+    source: "AA-1004, AA-873; S303 post-move checks (docs/audits/2026-12-03-S303-session/aa1004-postmove.md)"
     window_from: 2026-12-03
+    date: 2026-12-08
+    warn_days: 2
     reminder: session
-    note: "Cost allocation tags were activated in the management account on 29/11 (S298)."
+    note: "Tags activated 29/11 and the nonprod budget created at the management apply. Left: on or after 08/12 read the anomaly monitors of the management account (last evaluated after 01/12, subscriptions in place) and record the result; the member account's old monitor stopped evaluating on 01/12 as the runbook expected."
 
   - id: OC-029
     kind: deadline
@@ -355,6 +443,45 @@ items:
     done: 2026-12-01
     reminder: session
     note: "Run the refresh before the accept and record November as stored. Done 01/12 10:22 (org-move runbook 1.8, docs/audits/2026-12-01-S300-session/org-move)."
+
+  - id: OC-111
+    kind: deadline
+    title: "Cost review: write the no-sponsorship scenario (AI and AWS costs once the credits end)"
+    owner: agent
+    source: "S300 ecosystem audit risk 8 and R16, December C8 (AA-1184 scope, comment of 01/12)"
+    date: 2026-12-31
+    warn_days: 10
+    reminder: session
+    note: "Monthly cost with no AWS credit and no AI startup credit, per app and provider, for the tech lead to read before the credits end on 31/12."
+
+  - id: OC-112
+    kind: deadline
+    title: "Cost review: showback of the shared costs to each app"
+    owner: agent
+    source: "S300 ecosystem audit R33 (untagged plus shared about 54 %), December C8 (AA-1184 scope, comment of 01/12)"
+    date: 2026-12-31
+    warn_days: 10
+    reminder: session
+    note: "Split the shared line (network, database, logs) across the apps by a written key in the capacity review."
+
+  - id: OC-113
+    kind: deadline
+    title: "Cost review: tag the remaining untagged resources and secrets"
+    owner: agent
+    source: "S300 ecosystem audit R33 (18 of 56 secrets and 3 old snapshots untagged), December C8 (AA-1184 scope)"
+    date: 2026-12-31
+    warn_days: 10
+    reminder: session
+    note: "Tags through Terraform where the resource is managed; record the untagged share before and after."
+
+  - id: OC-114
+    kind: deadline
+    title: "Tighten the Dev mail domain's DMARC policy from none to quarantine"
+    owner: tech lead
+    source: "AA-1185, Infra docs/runbooks/dmarc-reports.md (policy p=none until 2 to 4 weeks of reports show every sender aligned)"
+    window_from: 2026-12-18
+    reminder: session
+    note: "Not before 18/12, and only when the aggregate reports for lumiguides.it.com show every legitimate sender aligned (report summary tool in the Infra runbook); change the DMARC record in Terraform by PR."
 
   # ── credits and vendor programmes ─────────────────────────────────────────────────────────────────────────────
   - id: OC-040
@@ -426,6 +553,28 @@ items:
     within_days: 60
     warn_days: 21
     reminder: none
+
+  # ── retention milestones ───────────────────────────────────────────────────────────────────────────────────────
+  - id: OC-115
+    kind: deadline
+    title: "Tenant API usage retention: the live run is expected to be held (rows over the safety floor)"
+    owner: tech lead
+    source: "S300 capacity review §2.4 and ecosystem audit N5 (first row past 90 days on 16/12, first hold expected 31/12; AA-1184 scope)"
+    date: 2026-12-31
+    warn_days: 7
+    reminder: session
+    note: "Approve the held run or change the floor in Platform settings, then confirm the next run deletes the rows past the window."
+
+  - id: OC-116
+    kind: deadline
+    title: "First live retention of the LLM call log and the decision log: approve a DRY RUN first"
+    owner: tech lead
+    source: "S300 capacity review §2.4 and ecosystem audit N5 (first LLM call log row past 180 days on 16/03/2027; AA-1184 scope)"
+    window_from: 2027-03-01
+    date: 2027-03-16
+    warn_days: 14
+    reminder: session
+    note: "Both ledgers keep 180 days; the first live delete follows the destructive-operations DRY RUN with the tech lead's approval."
 
   # ── security operations ───────────────────────────────────────────────────────────────────────────────────────
   - id: OC-060

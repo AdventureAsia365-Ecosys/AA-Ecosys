@@ -7,7 +7,7 @@ X-WR-CALNAME:AA ops calendar
 X-WR-TIMEZONE:UTC
 BEGIN:VEVENT
 UID:oc-001@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:OC-001 Weekly database performance review (C4.3: top statements\, s
@@ -26,7 +26,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-002@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:OC-002 Merge the weekly release PRs of the four app repos
@@ -38,7 +38,7 @@ RRULE:FREQ=WEEKLY
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-003@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:OC-003 Monthly capacity and cost review (C8)
@@ -55,7 +55,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-004@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:OC-004 Quarterly access review\, co-signed by the business owner
@@ -69,7 +69,7 @@ RRULE:FREQ=MONTHLY;INTERVAL=3
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-005@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:OC-005 Monthly security posture review recorded on Compliance readi
@@ -81,7 +81,7 @@ RRULE:FREQ=MONTHLY
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-006@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:OC-006 Restore drill passed and logged in the drill index
@@ -94,7 +94,7 @@ RRULE:FREQ=MONTHLY;INTERVAL=3
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-007@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:OC-007 Weekly platform report for the business owner
@@ -105,7 +105,7 @@ RRULE:FREQ=WEEKLY
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-008@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20271127
 DTEND;VALUE=DATE:20271128
 SUMMARY:OC-008 Yearly Well-Architected review (six pillars\, SaaS and gener
@@ -123,8 +123,149 @@ TRIGGER:-P30D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:oc-104@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:OC-104 Monthly LLM failover drill: switch off each first provider\,
+  two calls per step\, restore
+DESCRIPTION:OC-104 (recurring) · owner: agent · source: S300 ecosystem au
+ dit R17 and Q1 (AA-1184 scope\, comment of 01/12)\, docs/ops/drills/llm-fa
+ ilover-drill.md\nEvidence folder name ends in -llm-failover-drill\; log th
+ e run in the drill index. The script stops at the ad-hoc run cap of Platfo
+ rm settings.\nEvidence: docs/audits/*-llm-failover-drill*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-104 Monthly LLM failover drill: switch off each first provid
+ er\, two calls per step\, restore
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-105@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:OC-105 Monthly cost ledger reconciliation against the previous mont
+ h's provider invoices
+DESCRIPTION:OC-105 (recurring) · owner: agent · source: S300 ecosystem au
+ dit Q2 (ledger reconciliation)\, AA-1026 D6 (AA-1184 scope\, comment of 01
+ /12)\nOne row per provider (Bedrock accounts\, Anthropic\, OpenAI): ledger
+  total\, invoice total\, difference. The November one is its own line.\nEv
+ idence: docs/audits/*-ledger-reconciliation*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-105 Monthly cost ledger reconciliation against the previous 
+ month's provider invoices
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-106@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:OC-106 Quarterly rollback drill (an ECS service\, the trip planner 
+ Lambda) logged in the drill index
+DESCRIPTION:OC-106 (recurring) · owner: agent · source: S300 ecosystem au
+ dit\, delivery and ops area (AA-1184 scope\, comment of 01/12)\, docs/ops/
+ drills/rollback-game-day.md\nEvidence folder name carries -rollback-\; the
+  last run was the game day of 02/11.\nEvidence: docs/audits/*-rollback-*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY;INTERVAL=3
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-106 Quarterly rollback drill (an ECS service\, the trip plan
+ ner Lambda) logged in the drill index
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-107@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:OC-107 Monthly review of the runbooks still marked untested: run on
+ e or record why not
+DESCRIPTION:OC-107 (recurring) · owner: agent · source: S300 ecosystem au
+ dit R12 (11 of 28 runbooks untested\; AA-1184 scope\, comment of 01/12)\nE
+ vidence folder name ends in -runbook-review: the untested list\, the one r
+ un this month\, the reason for the rest.\nEvidence: docs/audits/*-runbook-
+ review*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-107 Monthly review of the runbooks still marked untested: ru
+ n one or record why not
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-108@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:OC-108 Monthly manual Terraform plan of the LLM serving account roo
+ t (outside the nightly drift run)
+DESCRIPTION:OC-108 (recurring) · owner: agent · source: S300 ecosystem au
+ dit R44 (AA-1184 scope\, comment of 01/12)\, Infra accounts/acc1-bedrock\n
+ Read-only plan with the tech lead's sign-in to that account\; expected res
+ ult: no changes. Retire the line if the account leaves the ecosystem.\nEvi
+ dence: docs/audits/**/*manual-plan-llm-serving*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-108 Monthly manual Terraform plan of the LLM serving account
+  root (outside the nightly drift run)
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-109@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:OC-109 Monthly manual Terraform plan of the fallback LLM account ro
+ ot (outside the nightly drift run)
+DESCRIPTION:OC-109 (recurring) · owner: agent · source: S300 ecosystem au
+ dit R44 (AA-1184 scope\, comment of 01/12)\, Infra accounts root of the fa
+ llback LLM account\nRead-only plan with the tech lead's sign-in to that ac
+ count\; expected result: no changes.\nEvidence: docs/audits/**/*manual-pla
+ n-llm-fallback*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-109 Monthly manual Terraform plan of the fallback LLM accoun
+ t root (outside the nightly drift run)
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-110@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:OC-110 Monthly AI red-team run of each app through the gateway (cap
+  1 USD a run)
+DESCRIPTION:OC-110 (recurring) · owner: agent · source: S300 ecosystem au
+ dit Q1\; AA-1184 paid scope (comment of 01/12)\; S294 D7 approved one run\
+ , AA-1186 runs cost about 0.30 USD a pair\nPaid: needs the tech lead's exp
+ licit yes for a monthly cadence (the earlier approval covered single runs)
+ . A reminder only until then\; after the yes the evidence becomes the run 
+ folder.\nEvidence: none
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+END:VEVENT
+BEGIN:VEVENT
 UID:oc-020@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:(done) OC-020 Billing transfer: the infrastructure account joins th
@@ -139,7 +280,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-100@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 SUMMARY:OC-100 Record the reseller's November invoice and close November in
@@ -161,7 +302,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-101@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
 SUMMARY:(done) OC-101 Infrastructure account sees its own costs after the m
@@ -181,7 +322,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-102@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261210
 DTEND;VALUE=DATE:20261211
 SUMMARY:OC-102 Remove the infrastructure account's own trail after clean or
@@ -202,24 +343,20 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-021@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
-SUMMARY:OC-021 Reseller contract appendix for the billing transfer: send th
- e six additions\, then sign
+SUMMARY:(done) OC-021 Reseller contract appendix for the billing transfer: 
+ send the six additions\, then sign
 DESCRIPTION:OC-021 (deadline) · owner: business owner · source: AA-1004\,
-  S295 vendor steps
+  S295 vendor steps\; business owner meeting 04/12 item A9\nThe business ow
+ ner confirmed at the 04/12 meeting that the appendix is already done (date
+  of signing not recorded\; done is the confirmation date).
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-021 Reseller contract appendix for the billing transfer: sen
- d the six additions\, then sign
-TRIGGER:-P3D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-022@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261128
 DTEND;VALUE=DATE:20261129
 SUMMARY:(done) OC-022 Export the infrastructure account's cost history befo
@@ -230,7 +367,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-023@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:(done) OC-023 Pull the November Cost Explorer figures as late as po
@@ -242,7 +379,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-024@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:OC-024 LLM serving account: root e-mail moved to the company mailbo
@@ -261,7 +398,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-025@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:(done) OC-025 Before and after the billing transfer: re-run the dai
@@ -275,7 +412,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-026@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:(done) OC-026 AI gateway: set the direct OpenAI connection's monthl
@@ -287,7 +424,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-027@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
 SUMMARY:(done) OC-027 After the transfer: remove the reseller's admin role\
@@ -300,19 +437,29 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-028@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
-DTSTART;VALUE=DATE:20261203
-DTEND;VALUE=DATE:20261204
-SUMMARY:opens: OC-028 After the transfer: cost allocation tags\, budgets an
- d anomaly monitors in the management account
-DESCRIPTION:OC-028 (deadline) · owner: agent · source: AA-1004\, AA-873\n
- Cost allocation tags were activated in the management account on 29/11 (S2
- 98).
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:OC-028 After the transfer: cost allocation tags\, budgets and anoma
+ ly monitors in the management account
+DESCRIPTION:OC-028 (deadline) · owner: agent · source: AA-1004\, AA-873\;
+  S303 post-move checks (docs/audits/2026-12-03-S303-session/aa1004-postmov
+ e.md)\nTags activated 29/11 and the nonprod budget created at the manageme
+ nt apply. Left: on or after 08/12 read the anomaly monitors of the managem
+ ent account (last evaluated after 01/12\, subscriptions in place) and reco
+ rd the result\; the member account's old monitor stopped evaluating on 01/
+ 12 as the runbook expected.
 TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-028 After the transfer: cost allocation tags\, budgets and a
+ nomaly monitors in the management account
+TRIGGER:-P2D
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-029@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
 SUMMARY:opens: OC-029 LLM serving account: company payment card\, tax code\
@@ -324,7 +471,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-030@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:opens: OC-030 Reconcile the cost ledger against the November provid
@@ -337,7 +484,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-031@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:(done) OC-031 Read the November bill of the LLM serving account
@@ -348,7 +495,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-032@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:(done) OC-032 Re-check the November bills once 30/11 UTC is in: ref
@@ -362,7 +509,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-033@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:(done) OC-033 Before the organization move is accepted: final bill 
@@ -374,8 +521,78 @@ DESCRIPTION:OC-033 (deadline) · owner: agent · source: AA-1197\, AA-1004
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:oc-111@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:OC-111 Cost review: write the no-sponsorship scenario (AI and AWS c
+ osts once the credits end)
+DESCRIPTION:OC-111 (deadline) · owner: agent · source: S300 ecosystem aud
+ it risk 8 and R16\, December C8 (AA-1184 scope\, comment of 01/12)\nMonthl
+ y cost with no AWS credit and no AI startup credit\, per app and provider\
+ , for the tech lead to read before the credits end on 31/12.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-111 Cost review: write the no-sponsorship scenario (AI and A
+ WS costs once the credits end)
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-112@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:OC-112 Cost review: showback of the shared costs to each app
+DESCRIPTION:OC-112 (deadline) · owner: agent · source: S300 ecosystem aud
+ it R33 (untagged plus shared about 54 %)\, December C8 (AA-1184 scope\, co
+ mment of 01/12)\nSplit the shared line (network\, database\, logs) across 
+ the apps by a written key in the capacity review.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-112 Cost review: showback of the shared costs to each app
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-113@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:OC-113 Cost review: tag the remaining untagged resources and secret
+ s
+DESCRIPTION:OC-113 (deadline) · owner: agent · source: S300 ecosystem aud
+ it R33 (18 of 56 secrets and 3 old snapshots untagged)\, December C8 (AA-1
+ 184 scope)\nTags through Terraform where the resource is managed\; record 
+ the untagged share before and after.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-113 Cost review: tag the remaining untagged resources and se
+ crets
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-114@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:opens: OC-114 Tighten the Dev mail domain's DMARC policy from none 
+ to quarantine
+DESCRIPTION:OC-114 (deadline) · owner: tech lead · source: AA-1185\, Infr
+ a docs/runbooks/dmarc-reports.md (policy p=none until 2 to 4 weeks of repo
+ rts show every sender aligned)\nNot before 18/12\, and only when the aggre
+ gate reports for lumiguides.it.com show every legitimate sender aligned (r
+ eport summary tool in the Infra runbook)\; change the DMARC record in Terr
+ aform by PR.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:oc-040@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:OC-040 AWS Lift credits of the LLM serving organization expire (the
@@ -392,7 +609,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-041@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:OC-041 Kiro for Startups credit expires
@@ -407,7 +624,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-050@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:(done) OC-050 EU AI Act Art. 50(2): machine-readable AI marks on ev
@@ -420,7 +637,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-051@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:OC-051 Vietnam digital technology industry decree takes effect: cou
@@ -437,7 +654,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-052@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:OC-052 Vietnam AI Law: systems running before 01/03/2026 must compl
@@ -453,8 +670,48 @@ TRIGGER:-P60D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:oc-115@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:OC-115 Tenant API usage retention: the live run is expected to be h
+ eld (rows over the safety floor)
+DESCRIPTION:OC-115 (deadline) · owner: tech lead · source: S300 capacity 
+ review §2.4 and ecosystem audit N5 (first row past 90 days on 16/12\, fir
+ st hold expected 31/12\; AA-1184 scope)\nApprove the held run or change th
+ e floor in Platform settings\, then confirm the next run deletes the rows 
+ past the window.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-115 Tenant API usage retention: the live run is expected to 
+ be held (rows over the safety floor)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-116@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:OC-116 First live retention of the LLM call log and the decision lo
+ g: approve a DRY RUN first
+DESCRIPTION:OC-116 (deadline) · owner: tech lead · source: S300 capacity 
+ review §2.4 and ecosystem audit N5 (first LLM call log row past 180 days 
+ on 16/03/2027\; AA-1184 scope)\nBoth ledgers keep 180 days\; the first liv
+ e delete follows the destructive-operations DRY RUN with the tech lead's a
+ pproval.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-116 First live retention of the LLM call log and the decisio
+ n log: approve a DRY RUN first
+TRIGGER:-P14D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:oc-060@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:(done) OC-060 Trial security scans: export counts by severity\, con
@@ -465,7 +722,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-061@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:(done) OC-061 Read and triage the first scheduled weekly Prowler sc
@@ -475,7 +732,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-062@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
 SUMMARY:(done) OC-062 Read the first scheduled monthly ZAP scan and triage 
@@ -485,7 +742,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-065@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:(done) OC-065 Decide blocking mode for the change guard after one w
@@ -496,7 +753,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-070@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261128
 DTEND;VALUE=DATE:20261129
 SUMMARY:(done) OC-070 First scheduled CRM end-to-end run on Dev is green\, 
@@ -507,7 +764,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-071@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261128
 DTEND;VALUE=DATE:20261129
 SUMMARY:(done) OC-071 Booking destructive migration chain: fresh dry run\, 
@@ -518,7 +775,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-072@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261127
 DTEND;VALUE=DATE:20261128
 SUMMARY:(done) OC-072 Measure the savepoint statement rate after the savepo
@@ -530,7 +787,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-073@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261126
 DTEND;VALUE=DATE:20261127
 SUMMARY:(done) OC-073 Synthetic supplier bank account approved: confirm pay
@@ -544,7 +801,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-074@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:(done) OC-074 Switch on automatic place research effective 01/12 (P
@@ -555,7 +812,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-075@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:(done) OC-075 First nightly automatic place research in December: n
@@ -565,7 +822,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-076@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261214
 DTEND;VALUE=DATE:20261215
 SUMMARY:opens: OC-076 Pilot rehearsal marker tenant: run its live erasure t
@@ -576,7 +833,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-077@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261115
 DTEND;VALUE=DATE:20261116
 SUMMARY:opens: OC-077 Re-request Bedrock quotas on the infrastructure accou
@@ -587,7 +844,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-078@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:opens: OC-078 Re-request batch inference on the fallback LLM accoun
@@ -598,7 +855,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-081@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20270404
 DTEND;VALUE=DATE:20270405
 SUMMARY:OC-081 Dev test domain reaches its expiry (left to expire): no serv
@@ -615,7 +872,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-082@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261127
 DTEND;VALUE=DATE:20261128
 SUMMARY:(done) OC-082 Redirect the bare /admin path to the role's landing p
@@ -626,7 +883,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-084@ops-calendar.aa-ecosys
-DTSTAMP:20261202T000000Z
+DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261204
 DTEND;VALUE=DATE:20261205
 SUMMARY:OC-084 Four retired test-tenant secrets leave their recovery window
