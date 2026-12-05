@@ -1,0 +1,53 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Hold",
+  "expect": "valid",
+  "why": "1.18 (AA-1359): a supplier confirmed at a lower net; the final quote applied at once, like a higher one (direction lower)",
+  "payload": {
+    "hold_id": "h_01HFZ4",
+    "quote_id": "q_01HFZ9",
+    "status": "active",
+    "expires_at": "2026-12-06T03:00:00Z",
+    "extended_count": 0,
+    "lines": [
+      {
+        "line_ref": "opt-d2-a",
+        "line_status": "on_request",
+        "b2b_price": {
+          "amount": "470.00",
+          "currency": "USD"
+        }
+      }
+    ],
+    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "currency": "USD",
+    "final_quote": {
+      "status": "applied",
+      "direction": "lower",
+      "provisional_quote_id": "q_01HFZ3",
+      "quote_id": "q_01HFZ9",
+      "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "provisional_total": {
+        "amount": "500.00",
+        "currency": "USD"
+      },
+      "total_b2b_price": {
+        "amount": "470.00",
+        "currency": "USD"
+      },
+      "lines": [
+        {
+          "line_ref": "opt-d2-a",
+          "b2b_price": {
+            "amount": "470.00",
+            "currency": "USD"
+          },
+          "provisional_b2b_price": {
+            "amount": "500.00",
+            "currency": "USD"
+          }
+        }
+      ]
+    }
+  }
+}
