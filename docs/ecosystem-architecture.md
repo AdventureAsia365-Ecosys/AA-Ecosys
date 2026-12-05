@@ -495,7 +495,8 @@ topic after an automatic rollback on a red post-deploy verify.
 | `aa-terraform-apply` | `accounts/management/cicd.tf` (management account) | AA-CIS-Infra, `environment:org` (the tech lead as required reviewer) | Apply of the management root (boundary `aa-terraform-apply-boundary`) |
 
 Bootstrap objects (the CI roles, both boundaries, the OIDC provider, the agent session role) are applied
-locally with the MFA admin profile; CI apply cannot rewrite them (AA-CIS-Infra `CONTEXT.md`, "CI/CD and
+locally with the admin profile (`aa365-sso`, Identity Center, since AA-1004 S305; `aa365-admin` with MFA as the
+fallback); CI apply cannot rewrite them (AA-CIS-Infra `CONTEXT.md`, "CI/CD and
 OIDC"). Every new IAM role must carry the workload boundary `aa-workload-boundary`.
 
 **Safe rename rule:** widen trust to accept **both** the old and the new org (additive) **first**, rename

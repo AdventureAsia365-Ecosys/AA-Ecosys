@@ -48,7 +48,7 @@ the `deploy-smoke-red` issue. Details, refusals and the drill: [roll back any EC
 
 ## Preconditions
 
-- Access: profile `aa365-admin` (MFA session), region `us-west-1`.
+- Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback), region `us-west-1`.
 - Jobs: a rollback restarts the api and worker containers, like a deploy. The worker drains and releases running
   jobs, and the new tasks re-claim them (AA-993). Check the deploy gate first (`GET /admin/job-runner/deploy-gate`,
   admin secret): since AA-993 G5 it is unsafe only while a rerun wave is open or a deploy-blocking kind runs. If it
@@ -59,7 +59,7 @@ the `deploy-smoke-red` issue. Details, refusals and the drill: [roll back any EC
 - Cost: 0 USD.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -69,7 +69,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 1. Read the revision and image each service runs now.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker --profile aa365-admin --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker --profile aa365-sso --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}" --output table
    ```
 
    Expected: both services `COMPLETED`, api and worker on the same image SHA (step 2 shows the image).
@@ -80,7 +80,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    A deploy that reuses an image still registers a new revision, so "current minus one" can be the same build.
 
    ```bash
-   for r in $(aws ecs list-task-definitions --family-prefix aa-cis-dev-api --sort DESC --profile aa365-admin --region us-west-1 --query "taskDefinitionArns[:6]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-admin --region us-west-1 --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')"; done
+   for r in $(aws ecs list-task-definitions --family-prefix aa-cis-dev-api --sort DESC --profile aa365-sso --region us-west-1 --query "taskDefinitionArns[:6]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-sso --region us-west-1 --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')"; done
    ```
 
    Run the same line with `aa-cis-dev-worker` and pick the worker revision with the **same** `dev-<sha>` as the
@@ -92,7 +92,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 3. Check that the target image still exists in ECR.
 
    ```bash
-   aws ecr describe-images --repository-name aa-cis-dev-api --image-ids imageTag=dev-<good-sha> --profile aa365-admin --region us-west-1 --query "imageDetails[0].imagePushedAt" --output text
+   aws ecr describe-images --repository-name aa-cis-dev-api --image-ids imageTag=dev-<good-sha> --profile aa365-sso --region us-west-1 --query "imageDetails[0].imagePushedAt" --output text
    ```
 
    Expected: a timestamp. `ImageNotFoundException` means the image expired: pick a newer good revision or fix
@@ -105,7 +105,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    old revision brings the old configuration back.
 
    ```bash
-   aws ecs describe-task-definition --task-definition aa-cis-dev-api:<target-rev> --profile aa365-admin --region us-west-1 --query "taskDefinition.containerDefinitions[0].[environment[].name, secrets[].valueFrom]" --output json
+   aws ecs describe-task-definition --task-definition aa-cis-dev-api:<target-rev> --profile aa365-sso --region us-west-1 --query "taskDefinition.containerDefinitions[0].[environment[].name, secrets[].valueFrom]" --output json
    ```
 
    Expected: the same names and secret references as the current revision.
@@ -116,7 +116,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 5. Point the api at the target revision.
 
    ```bash
-   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-api --task-definition aa-cis-dev-api:<target-rev> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-api --task-definition aa-cis-dev-api:<target-rev> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
    ```
 
    Expected: `IN_PROGRESS`.
@@ -126,8 +126,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 6. Point the worker at the revision with the same image, then wait for both.
 
    ```bash
-   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --task-definition aa-cis-dev-worker:<target-rev> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
-   aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker --profile aa365-admin --region us-west-1
+   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --task-definition aa-cis-dev-worker:<target-rev> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker --profile aa365-sso --region us-west-1
    ```
 
    Expected: the wait returns with no output (it gives up after about 10 minutes with an error).
@@ -137,10 +137,10 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 7. Verify live.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker --profile aa365-admin --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker --profile aa365-sso --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}" --output table
    curl -s https://api-cis.lumiguides.it.com/health
    curl -s -o /dev/null -w "%{http_code}\n" https://api-cis.lumiguides.it.com/health/ready
-   aws logs tail /ecs/aa-cis-dev --since 10m --filter-pattern job_worker_started --profile aa365-admin --region us-west-1
+   aws logs tail /ecs/aa-cis-dev --since 10m --filter-pattern job_worker_started --profile aa365-sso --region us-west-1
    ```
 
    Expected: both `COMPLETED`; `/health` shows `"git_sha":"<good-sha>"`; `/health/ready` 200; a

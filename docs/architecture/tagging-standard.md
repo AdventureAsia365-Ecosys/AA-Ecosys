@@ -237,8 +237,8 @@ The C8 capacity review ([C8b](data-standards/03-scaling.md#c8-capacity-review-ca
 once a month, with the CIS cost bundle the cost report already collects:
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
-bash -c 'C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") python3 infra/AA-CIS-Infra/tools/finops/untagged_report.py --bundle .tmp-session/cost-<yyyy-mm>/cis.txt --month <yyyy-mm> --out .tmp-session/cost-<yyyy-mm>/untagged.md'
+aws sts get-caller-identity --profile aa365-sso
+bash -c 'C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") python3 infra/AA-CIS-Infra/tools/finops/untagged_report.py --bundle .tmp-session/cost-<yyyy-mm>/cis.txt --month <yyyy-mm> --out .tmp-session/cost-<yyyy-mm>/untagged.md'
 ```
 
 `<yyyy-mm>` is the month under review; `cis.txt` is the bundle of step 2 of the

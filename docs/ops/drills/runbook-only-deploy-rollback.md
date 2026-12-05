@@ -55,8 +55,8 @@ rule).
 
 1. A laptop with AWS CLI v2, `curl` and a browser. The operator's GitHub account has write access to `AA-Booking`
    (needed for **Run workflow**).
-2. The operator's AWS session on acc2 with MFA (profile `aa365-admin`, or the operator's Identity Center profile into
-   acc2). Every command below says `--profile aa365-admin`; replace it with your own profile name if it differs.
+2. The operator's AWS session on acc2 (profile `aa365-sso`, the operator's Identity Center profile into
+   acc2). Every command below says `--profile aa365-sso`; replace it with your own profile name if it differs.
 3. No `Deploy Admin Dev` run is in progress on AA-Booking (Actions tab, filter the workflow; nothing yellow), and no
    Booking pull request touching `frontend/` is about to merge (a merge would deploy during the drill).
 4. Open the timing table at the end of this page (copy it into the evidence `README.md`). Write every time in UTC:
@@ -69,7 +69,7 @@ rule).
 1. Check the account.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Expected: `"Account"` is the acc2 account from the [account map](../../onboarding.md#account-map). Any other
@@ -78,7 +78,7 @@ rule).
 2. Read what runs now.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-admin --region us-west-1 --query "services[0].{td:taskDefinition,desired:desiredCount,running:runningCount,rollout:deployments[0].rolloutState,deployments:length(deployments)}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-sso --region us-west-1 --query "services[0].{td:taskDefinition,desired:desiredCount,running:runningCount,rollout:deployments[0].rolloutState,deployments:length(deployments)}" --output table
    ```
 
    Expected: `desired` 1, `running` 1, `rollout` `COMPLETED`, `deployments` 1. Write the revision number at the end of
@@ -98,7 +98,7 @@ rule).
 4. List the newest revisions and their image tags (the tag is the git SHA of the build).
 
    ```bash
-   for r in $(aws ecs list-task-definitions --family-prefix aa-booking-dev-admin --sort DESC --profile aa365-admin --region us-west-1 --query "taskDefinitionArns[:8]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-admin --region us-west-1 --query "taskDefinition.containerDefinitions[?name=='booking-admin'].image | [0]" --output text | sed 's/.*://')"; done
+   for r in $(aws ecs list-task-definitions --family-prefix aa-booking-dev-admin --sort DESC --profile aa365-sso --region us-west-1 --query "taskDefinitionArns[:8]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-sso --region us-west-1 --query "taskDefinition.containerDefinitions[?name=='booking-admin'].image | [0]" --output text | sed 's/.*://')"; done
    ```
 
    Expected: eight lines `aa-booking-dev-admin:<revision> <tag>`, newest first; R0 shows S0. Pick the **rollback
@@ -109,7 +109,7 @@ rule).
 5. Check that the image of R1 is still in ECR (the repository keeps the newest 10 images).
 
    ```bash
-   aws ecr describe-images --repository-name aa-booking-dev-admin --image-ids imageTag=<S1-full-tag> --profile aa365-admin --region us-west-1 --query "imageDetails[0].imagePushedAt" --output text
+   aws ecr describe-images --repository-name aa-booking-dev-admin --image-ids imageTag=<S1-full-tag> --profile aa365-sso --region us-west-1 --query "imageDetails[0].imagePushedAt" --output text
    ```
 
    Expected: a date. `ImageNotFoundException`: pick the next older revision of step 4 and check again.
@@ -117,8 +117,8 @@ rule).
 6. Compare the configuration of R0 and R1 (names only, never values).
 
    ```bash
-   aws ecs describe-task-definition --task-definition aa-booking-dev-admin:<R0> --profile aa365-admin --region us-west-1 --query "taskDefinition.containerDefinitions[?name=='booking-admin'] | [0].[environment[].name, secrets[].name]" --output text
-   aws ecs describe-task-definition --task-definition aa-booking-dev-admin:<R1> --profile aa365-admin --region us-west-1 --query "taskDefinition.containerDefinitions[?name=='booking-admin'] | [0].[environment[].name, secrets[].name]" --output text
+   aws ecs describe-task-definition --task-definition aa-booking-dev-admin:<R0> --profile aa365-sso --region us-west-1 --query "taskDefinition.containerDefinitions[?name=='booking-admin'] | [0].[environment[].name, secrets[].name]" --output text
+   aws ecs describe-task-definition --task-definition aa-booking-dev-admin:<R1> --profile aa365-sso --region us-west-1 --query "taskDefinition.containerDefinitions[?name=='booking-admin'] | [0].[environment[].name, secrets[].name]" --output text
    ```
 
    Expected: the same names. A name only in R0 means R1 runs without it (a feature switched on later is off again
@@ -143,7 +143,7 @@ rule).
 3. Verify the new revision and build.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-admin --region us-west-1 --query "services[0].{td:taskDefinition,running:runningCount,rollout:deployments[0].rolloutState}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-sso --region us-west-1 --query "services[0].{td:taskDefinition,running:runningCount,rollout:deployments[0].rolloutState}" --output table
    curl -s https://booking.lumiguides.it.com/api/healthz
    ```
 
@@ -158,7 +158,7 @@ rule).
 1. Write the start time (**T2 start**), then point the service at R1.
 
     ```bash
-    aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-admin --task-definition aa-booking-dev-admin:<R1> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+    aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-admin --task-definition aa-booking-dev-admin:<R1> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
     ```
 
     Expected: `IN_PROGRESS`.
@@ -166,7 +166,7 @@ rule).
 2. Wait until the service is stable.
 
     ```bash
-    aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-admin --region us-west-1
+    aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-sso --region us-west-1
     ```
 
     Expected: the prompt comes back with no output (up to 10 minutes). `Waiter ServicesStable failed`: go to the abort
@@ -175,7 +175,7 @@ rule).
 3. Verify the rollback.
 
     ```bash
-    aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-admin --region us-west-1 --query "services[0].{td:taskDefinition,running:runningCount,rollout:deployments[0].rolloutState,deployments:length(deployments)}" --output table
+    aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-sso --region us-west-1 --query "services[0].{td:taskDefinition,running:runningCount,rollout:deployments[0].rolloutState,deployments:length(deployments)}" --output table
     curl -s https://booking.lumiguides.it.com/api/healthz
     curl -s -o /dev/null -w "%{http_code}\n" https://booking.lumiguides.it.com/login
     ```
@@ -191,8 +191,8 @@ rule).
 1. Write the start time (**T3 start**), then point the service back at R2.
 
     ```bash
-    aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-admin --task-definition aa-booking-dev-admin:<R2> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
-    aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-admin --region us-west-1
+    aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-admin --task-definition aa-booking-dev-admin:<R2> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+    aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-sso --region us-west-1
     ```
 
     Expected: `IN_PROGRESS`, then the wait returns with no output.
@@ -200,7 +200,7 @@ rule).
 2. Verify.
 
     ```bash
-    aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-admin --region us-west-1 --query "services[0].{td:taskDefinition,running:runningCount,rollout:deployments[0].rolloutState,deployments:length(deployments)}" --output table
+    aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-booking-dev-admin --profile aa365-sso --region us-west-1 --query "services[0].{td:taskDefinition,running:runningCount,rollout:deployments[0].rolloutState,deployments:length(deployments)}" --output table
     curl -s https://booking.lumiguides.it.com/api/healthz
     curl -s -o /dev/null -w "%{http_code}\n" https://booking.lumiguides.it.com/login
     ```

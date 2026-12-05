@@ -45,11 +45,11 @@ related: [OPS-03, OPS-03-schema, OPS-03-drills, OPS-05, AA-829, AA-892]
 
 ## Preconditions
 
-- Access: profile `aa365-admin` with an MFA session.
+- Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback).
 - The temporary instance name is free: `aa-cis-dev-db-drill-<yyyymmdd>`.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -59,7 +59,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 1. Read the restore window (read-only).
 
    ```bash
-   aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db --profile aa365-admin --region us-west-1 --query "DBInstances[0].{latest:LatestRestorableTime,retention:BackupRetentionPeriod,sng:DBSubnetGroup.DBSubnetGroupName,pg:DBParameterGroups[0].DBParameterGroupName}" --output table
+   aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db --profile aa365-sso --region us-west-1 --query "DBInstances[0].{latest:LatestRestorableTime,retention:BackupRetentionPeriod,sng:DBSubnetGroup.DBSubnetGroupName,pg:DBParameterGroups[0].DBParameterGroupName}" --output table
    ```
 
    Expected: retention 7; the restore time you want is inside the last 7 days and before `latest`.
@@ -68,7 +68,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 2. Look up the RDS security group ID (IDs stay out of docs).
 
    ```bash
-   SG=$(aws ec2 describe-security-groups --filters Name=group-name,Values=aa-cis-dev-sg-rds --profile aa365-admin --region us-west-1 --query "SecurityGroups[0].GroupId" --output text)
+   SG=$(aws ec2 describe-security-groups --filters Name=group-name,Values=aa-cis-dev-sg-rds --profile aa365-sso --region us-west-1 --query "SecurityGroups[0].GroupId" --output text)
    ```
 
    Expected: `$SG` starts with `sg-`.
@@ -78,15 +78,15 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    `--use-latest-restorable-time`.
 
    ```bash
-   aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier aa-cis-dev-db --target-db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --use-latest-restorable-time --db-instance-class db.t4g.micro --db-subnet-group-name aa-cis-dev-db-subnet-group --vpc-security-group-ids $SG --db-parameter-group-name aa-cis-dev-pg15 --no-publicly-accessible --no-multi-az --no-deletion-protection --tags Key=App,Value=shared Key=Environment,Value=dev Key=Purpose,Value=restore-drill --profile aa365-admin --region us-west-1 --query "DBInstance.DBInstanceStatus" --output text # WRITE
-   aws rds wait db-instance-available --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --profile aa365-admin --region us-west-1
+   aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier aa-cis-dev-db --target-db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --use-latest-restorable-time --db-instance-class db.t4g.micro --db-subnet-group-name aa-cis-dev-db-subnet-group --vpc-security-group-ids $SG --db-parameter-group-name aa-cis-dev-pg15 --no-publicly-accessible --no-multi-az --no-deletion-protection --tags Key=App,Value=shared Key=Environment,Value=dev Key=Purpose,Value=restore-drill --profile aa365-sso --region us-west-1 --query "DBInstance.DBInstanceStatus" --output text # WRITE
+   aws rds wait db-instance-available --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --profile aa365-sso --region us-west-1
    ```
 
    Expected: `creating`, then the wait returns (about 17 minutes in the drill). Note both times for the RTO.
    The S241 drill used the same settings (micro class, same subnet group and security group); this exact command
    line was written from them on 2026-10-19 and has not been pasted as-is yet. Tags follow DM-10.1 (`App` +
    the existing `Environment`, same values as the source instance).
-   Verify: `aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --profile aa365-admin --region us-west-1 --query "DBInstances[0].[DBInstanceStatus,Endpoint.Address]" --output text`
+   Verify: `aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --profile aa365-sso --region us-west-1 --query "DBInstances[0].[DBInstanceStatus,Endpoint.Address]" --output text`
    shows `available` and an endpoint.
    Rollback: step 5 (delete the copy).
 
@@ -106,12 +106,12 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 5. Delete the temporary instance (no final snapshot; it is a copy).
 
    ```bash
-   aws rds delete-db-instance --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --skip-final-snapshot --delete-automated-backups --profile aa365-admin --region us-west-1 --query "DBInstance.DBInstanceStatus" --output text # WRITE
-   aws rds wait db-instance-deleted --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --profile aa365-admin --region us-west-1
+   aws rds delete-db-instance --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --skip-final-snapshot --delete-automated-backups --profile aa365-sso --region us-west-1 --query "DBInstance.DBInstanceStatus" --output text # WRITE
+   aws rds wait db-instance-deleted --db-instance-identifier aa-cis-dev-db-drill-<yyyymmdd> --profile aa365-sso --region us-west-1
    ```
 
    Expected: `deleting`, then the wait returns.
-   Verify: `aws rds describe-db-instances --profile aa365-admin --region us-west-1 --query "DBInstances[].DBInstanceIdentifier" --output text`
+   Verify: `aws rds describe-db-instances --profile aa365-sso --region us-west-1 --query "DBInstances[].DBInstanceIdentifier" --output text`
    lists only `aa-cis-dev-db`.
    Rollback: none (it was a copy). Double-check the identifier before running: never the source name.
 
@@ -141,7 +141,7 @@ R0. Check that the apps connect by name. In the CIS api container (ECS exec, [pa
 R1. Read the restored instance's address (bare hostname, no port).
 
    ```bash
-   aws rds describe-db-instances --db-instance-identifier <restored-id> --profile aa365-admin --region us-west-1 --query "DBInstances[0].Endpoint.Address" --output text
+   aws rds describe-db-instances --db-instance-identifier <restored-id> --profile aa365-sso --region us-west-1 --query "DBInstances[0].Endpoint.Address" --output text
    ```
 
    Expected: a hostname ending in `.rds.amazonaws.com`.
@@ -151,12 +151,12 @@ R2. Point the CNAME at it: a targeted local apply with the override (the variabl
    port).
 
    ```bash
-   bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform apply -target=aws_route53_record.db -var db_dns_target_override=<address-from-R1>' # WRITE
+   bash -c 'cd /home/nghiep/projects/AA-Ecosys/infra/AA-CIS-Infra/accounts/aa365 && C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null) ; grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1 ; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform apply -target=aws_route53_record.db -var db_dns_target_override=<address-from-R1>' # WRITE
    ```
 
    Expected: the plan shows only `aws_route53_record.db` updated in place (its `records`), 0 to add, 0 to destroy.
-   Verify: `aws route53 list-hosted-zones-by-name --dns-name dev.internal --max-items 1 --profile aa365-admin --region us-west-1 --query "HostedZones[0].Id" --output text`, then
-   `aws route53 list-resource-record-sets --hosted-zone-id <zone-id> --profile aa365-admin --region us-west-1 --query "ResourceRecordSets[?Name=='db.dev.internal.'].ResourceRecords[0].Value" --output text`
+   Verify: `aws route53 list-hosted-zones-by-name --dns-name dev.internal --max-items 1 --profile aa365-sso --region us-west-1 --query "HostedZones[0].Id" --output text`, then
+   `aws route53 list-resource-record-sets --hosted-zone-id <zone-id> --profile aa365-sso --region us-west-1 --query "ResourceRecordSets[?Name=='db.dev.internal.'].ResourceRecords[0].Value" --output text`
    prints the R1 address.
    Rollback: the same command without `-var db_dns_target_override=...` points the name back to `aa-cis-dev-db`.
 

@@ -80,7 +80,7 @@ Kích thước: 10 `SKILL.md` 75–149 dòng; cả bộ 218 KB, trong đó `aa-l
 
 ## Lượt chéo (cross-skill)
 
-- Tên service ECS, profile (`aa365-admin` mọi lệnh), bảng job (`shared.job` / `booking.job` / `crm.job`), `Refs AA-xxx`
+- Tên service ECS, profile (`aa365-sso` mọi lệnh từ S305; trước đó `aa365-admin`), bảng job (`shared.job` / `booking.job` / `crm.job`), `Refs AA-xxx`
   (không `[AA-xxx]`/`Fixes`/`Closes`, không mã issue trong tiêu đề), luật merge (điều phối tự merge giai đoạn dev,
   subagent bị hook chặn): khớp giữa các skill sau khi sửa.
 - Prefix branch thống nhất `feat|fix|chore|docs/aa-xxx-…` (aa-ship, aa-ecosys-repos, handoff-prompt) — khớp tên

@@ -66,10 +66,10 @@ one pilot at most, unique index `tenants_one_pilot_key`; a CHECK makes it `kind`
 1. Confirm the account.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
-   Expected: account `aa365-admin` resolves to acc2 (see the account map in [onboarding](../../onboarding.md)).
+   Expected: profile `aa365-sso` resolves to acc2 (see the account map in [onboarding](../../onboarding.md)).
    Abort if it is any other account.
 
 2. Confirm the pilot slot is free. In the CIS admin, open **Platform › Tenants** and look for a "Pilot until ..."
@@ -106,7 +106,7 @@ It removes no code: the E2E exceptions stay in the code until go-live (AA-1054 m
 |---|---|---|---|
 | 1 | Tech lead | Open the CIS admin **Platform › Settings**, area **platform**, key `cis.platform.pilot_e2e_fence` (label "Pilot fence: refuse the Dev-only E2E staff accounts"). Propose `true` with a reason of at least 20 characters ("Pilot day: the pilot agency starts on Dev") and apply it. The registry records the proposal and the approval (maker-checker; a recorded self-approval while two-person approval is off). Only a real staff sign-in can do this: the E2E identities and the admin secret are refused on registry writes | The key shows `true`, source "platform", version 1 or higher |
 | 2 | Agent or tech lead | Wait one minute (CIS settings cache 30 s, Booking and CRM fence caches 30 s each), then check that the fence holds: an E2E sign-in to the CIS admin ends on `/login?error=pilot_fence`; a Booking staff call with an E2E token answers 403 `e2e_pilot_fence`; a CRM `/crm/staff/v1` call with the A10c token answers 403 `e2e_pilot_fence`. Real staff sign in as usual | The three refusals seen; the tech lead's own sign-in works |
-| 3 | Agent | AA-CIS-Infra `tools/identity/e2e_identity_fence.py` (DRY RUN, the default; profile `aa365-admin`, MFA). It lists each E2E identity by code with a masked label, whether it is in the pool and whether it is enabled. No address is printed | Every known code listed; any `unmapped` row is an E2E-domain user the trigger does not name: note it, it is disabled in step 4 too |
+| 3 | Agent | AA-CIS-Infra `tools/identity/e2e_identity_fence.py` (DRY RUN, the default; profile `aa365-sso` by default). It lists each E2E identity by code with a masked label, whether it is in the pool and whether it is enabled. No address is printed | Every known code listed; any `unmapped` row is an E2E-domain user the trigger does not name: note it, it is disabled in step 4 too |
 | 4 | Agent | The same tool with `--apply`: disables and signs out everywhere every enabled E2E user, then lists the pool again | Exit 0 and `done: every E2E user in the pool is disabled` |
 | 5 | Agent | Read-back: the DRY RUN once more | Every row in the pool reads `enabled: false` |
 | 6 | Agent | Note in the session log: the setting version, the tool output (codes and counts only) and the time | |

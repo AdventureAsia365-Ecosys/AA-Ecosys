@@ -42,8 +42,8 @@ With the Dev infrastructure profile (MFA), copy one file or a whole folder; repl
 bucket name (`terraform output` in `accounts/aa365` of the Infra repository, or the S3 console):
 
 ```bash
-aws s3 cp s3://<bucket>/archive/repo-media/AA-Ecosys/docs/audits/<folder>/<file>.png . --profile aa365-admin --region us-west-1
-aws s3 sync s3://<bucket>/archive/repo-media/AA-Ecosys/docs/AAA/figma_AAA/ ./figma_AAA --profile aa365-admin --region us-west-1
+aws s3 cp s3://<bucket>/archive/repo-media/AA-Ecosys/docs/audits/<folder>/<file>.png . --profile aa365-sso --region us-west-1
+aws s3 sync s3://<bucket>/archive/repo-media/AA-Ecosys/docs/AAA/figma_AAA/ ./figma_AAA --profile aa365-sso --region us-west-1
 ```
 
 ## New evidence

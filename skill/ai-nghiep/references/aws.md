@@ -4,7 +4,7 @@
 
 | Vai trò | Account | Region | Profile |
 |---|---|---|---|
-| App chính: ECS, RDS, S3, Lambda, API Gateway, Cognito, mọi DB query | 005097885195 (acc2) | us-west-1 | `aa365-admin` (MFA, chỉ Nghiệp) |
+| App chính: ECS, RDS, S3, Lambda, API Gateway, Cognito, mọi DB query | 005097885195 (acc2) | us-west-1 | `aa365-sso` (Identity Center AA-Admin, hằng ngày, chỉ Nghiệp); `aa365-admin` (MFA) = dự phòng / break-glass |
 | Bedrock satellite (duy nhất) | 786888028788 (acc3) | us-west-1 | `nghiep_aa365` |
 
 - Cả bốn app (CIS, TripPlanner, Booking, Partner) chạy trên acc2; prod sau này cũng ở acc2, không account mới.
@@ -12,7 +12,7 @@
 - acc1 (867490540162, profile `pqnghiep-admin`) là tài khoản CÁ NHÂN của Nghiệp, **đã gỡ khỏi hệ sinh thái** (AA-998,
   S255, ADR 0001a): không tạo resource, không deploy, không ghi secret, không route LLM vào đó; không thêm lại acc1 vào
   code, Terraform hay catalog model. Trước đây nó là Bedrock satellite fallback (role `AA-Bedrock-Invoker`, AA-296).
-- Profile `default` = acc2 (cùng role với `aa365-admin`). Trước khi tạo tài nguyên: `aws sts get-caller-identity --profile <profile>`.
+- Profile `default` = acc2 (cùng role với `aa365-admin`, đường MFA). Profile hằng ngày từ AA-1004 S305: `aa365-sso`; tool đọc `AA_AWS_PROFILE` trước. Trước khi tạo tài nguyên: `aws sts get-caller-identity --profile <profile>`.
 - Bucket script/runner: `aa-cis-bronze-005097885195`.
 - Repo gốc và Infra đang public (ADR 0014 amendment): không ghi ARN, SG/VPC ID, inventory hay giá trị secret vào repo
   app; tên secret thì xem `docs/security/secrets-register.md`.
@@ -52,6 +52,8 @@ LLM bị từ chối (`llm_access_denied`, "Error 002") → playbook `docs/ops/p
 - Kiểm trạng thái chỉ bằng lệnh đọc (`aws ecs describe-services …`, `cis-status` = trạng thái NAT instance).
 - Profile `aa365-admin` / `default` assume role `nghiep-admin-12h` (Terraform `admin_role.tf`, AA-1004, thay role tạo tay
   `nghiep-admin-8h-session`); STS hết hạn sau 12h → Nghiệp chạy `aws sts get-caller-identity --profile aa365-admin` và nhập MFA.
+  Từ S305 đó là đường dự phòng và đường break-glass (secret break-glass WORKFORCE, `acc1-admin`). Hằng ngày: `aa365-sso`
+  (Identity Center, permission set AA-Admin), hết phiên → `aws sso login --sso-session aa-mgmt-sso --no-browser`.
 - Terraform/boto3 cần credential trong env: dùng mẫu `env-no-export` trong steering `session-workflow.md`
   (không `export $(…)` trần — lệnh rỗng thì in toàn bộ env, lộ token).
 

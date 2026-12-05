@@ -30,7 +30,7 @@
 //
 // Writes on Dev (synthetic agency only; the agency name must carry E2E / Test / Synthetic / Rehearsal): one guest
 // session and trip, one lead (lead mode) or one refused chat turn. Reads: the webhook master secret (webhook only),
-// the E2E mailbox (email only), the assembly Lambda's log lines. Profile UAT_AWS_PROFILE or aa365-admin. The traveller
+// the E2E mailbox (email only), the assembly Lambda's log lines. Profile UAT_AWS_PROFILE, else AA_AWS_PROFILE, else aa365-sso (lib/aws-profile.cjs). The traveller
 // is invented (an address on .invalid). The result JSON (ids, checks, no secret) goes to --out (default
 // tools/uat/work/tp-lead-proof-<mode>-<time>.json). Exit 0 = every check passed, 1 = a failure (one-line reason).
 'use strict';
@@ -237,7 +237,7 @@ function stamp(d = new Date()) {
 
 // ── Live part (browser, AWS CLI, local listener) ─────────────────────────────────────────────────────────────────
 
-const PROFILE = process.env.UAT_AWS_PROFILE || 'aa365-admin';
+const PROFILE = require('./lib/aws-profile.cjs').awsProfile();
 const REGION = 'us-west-1';
 
 async function awsJson(args) {

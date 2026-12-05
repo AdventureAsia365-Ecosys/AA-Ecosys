@@ -23,10 +23,11 @@ Thứ tự ưu tiên khi nguồn lệch: repo > Notion trang canonical > memory 
    - Connector Notion/Linear/Jira lỗi (404, "not connected") mà `claude mcp list` báo Connected → registry của phiên đã
      cũ (hay gặp sau khi đổi tài khoản claude.ai): báo Nghiệp mở lại phiên, không debug. Không có Notion thì đọc HOT
      block từ log local.
-2. **Kiểm trạng thái thật**, so với memory (lệnh AWS một dòng, `--profile aa365-admin --region us-west-1`):
-   - STS còn hạn: `aws sts get-caller-identity --profile aa365-admin` (hết hạn → Nghiệp nhập MFA), rồi **ghi giờ hết
-     hạn phiên MFA** (~12 h, role `nghiep-admin-12h`): `python3 tools/github/ship_common.py mfa` — in giờ hết hạn, số phút còn lại và giờ nhắc
-     (hết hạn − 30′); chỉ đọc trường `Expiration`, không in key/token. Ghi dòng đó vào khối trạng thái đầu phiên và
+2. **Kiểm trạng thái thật**, so với memory (lệnh AWS một dòng, `--profile aa365-sso --region us-west-1`):
+   - STS còn hạn: `aws sts get-caller-identity --profile aa365-sso` (Identity Center, AA-1004 S305; hết phiên → Nghiệp
+     chạy `aws sso login --sso-session aa-mgmt-sso --no-browser`), rồi **ghi giờ hết hạn phiên** (~8 h sign-in SSO; CLI tự
+     gia hạn credential 1 h trong khoảng đó): `python3 tools/github/ship_common.py mfa` — in giờ hết hạn, số phút còn lại và giờ nhắc
+     (hết hạn − 30′); chỉ đọc trường hạn, không in key/token. `aa365-admin` (MFA, role `nghiep-admin-12h`) chỉ là dự phòng. Ghi dòng đó vào khối trạng thái đầu phiên và
      đầu checklist `.tmp-session/S<nnn>-checklist.md`.
    - **Không nhắc trước khi hết hạn (tech lead S285):** không đặt lời nhắc (CronCreate), không nhắc lại giờ hết hạn
      trong báo cáo tiến độ — tech lead không nhập được mã mới trước khi phiên cũ hết. Chỉ báo **một lần, khi đã hết

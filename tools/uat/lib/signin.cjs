@@ -8,7 +8,7 @@
 // Identities (skill aa-ui-verify §3 / §3a; plan docs/audits/2026-10-30-S260-uat-video-plan §1):
 //   public     no sign-in.
 //   cis-admin  Dev-only E2E CIS admin e2e-cis-admin@e2e-mail… on the CIS admin production host: managed login with an
-//              e-mail code read from the e2e mailbox prefix inbound-admin/ (MFA admin profile only). Read-only session
+//              e-mail code read from the e2e mailbox prefix inbound-admin/ (admin profile only: aa365-sso or the MFA fallback). Read-only session
 //              (the API refuses writes with 403 e2e_read_only).
 //   booking    WORKFORCE E2E staff e2e-booking@e2e-mail… (booking-admin) on the Booking admin: e-mail code from inbound/.
 //              Read-only session (403 e2e_read_only on every write).
@@ -33,7 +33,7 @@
 //              e2e-booking-staff@ (booking-sales: supplier booking request + confirm), e2e-booking-maker@ (booking-finance:
 //              record an agency payment), e2e-booking-checker@ (booking-finance: approve or reject it), each held by
 //              Booking to its own writes on synthetic agencies. Same managed login as booking; their codes land under
-//              inbound-admin/ (MFA admin profile only). They CAN write: only write-set scenarios use them. The saved
+//              inbound-admin/ (admin profile only: aa365-sso or the MFA fallback). They CAN write: only write-set scenarios use them. The saved
 //              session is kept only while staff/me answers for that same address.
 //   studio-rehearsal  the E2E OWNER of the synthetic pilot rehearsal agency pilot-rehearsal-01 (AA-1086 REH-*;
 //              lib/rehearsal.cjs): secret crm/dev/e2e-test-crm/pilot-rehearsal-01-owner (UAT_STUDIO_REHEARSAL_SECRET), same
@@ -48,7 +48,7 @@
 //              crm/dev/e2e-test-crm/pilot-rehearsal-01-owner / -agent. They CAN write; the pilot guard pins every
 //              scenario of theirs to that agency. Only the rehearsal write set (scenarios/crm/reh-*.cjs) uses them.
 //   crm-staff  The AA staff console's E2E user e2e-crm-staff@e2e-mail… (root ADR 0006a A10c, WORKFORCE groups crm-ops +
-//              crm-support) on the CRM web /staff: managed login with an e-mail code from inbound-admin/ (MFA admin
+//              crm-support) on the CRM web /staff: managed login with an e-mail code from inbound-admin/ (admin profile
 //              profile only). The CRM keeps it to synthetic agencies (403 e2e_synthetic_only elsewhere).
 // Secrets and codes are read at run time and never printed, logged or written; the state files go to
 // work/dryrun/.state-<identity>.json (chmod 600, gitignored). No screenshot or trace is ever taken here.
@@ -81,7 +81,7 @@ const STUDIO_IDENTITIES = Object.keys(STUDIO_SECRETS);
 const STAFF = {
   'cis-admin': { origin: CIS, email: 'e2e-cis-admin@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   booking: { origin: BOOKING, email: 'e2e-booking@e2e-mail.lumiguides.it.com', prefix: 'inbound/' },
-  // A10e writers (AA-Booking app/auth/e2e_staff.py E2E_WRITERS); codes in the MFA-admin-only prefix.
+  // A10e writers (AA-Booking app/auth/e2e_staff.py E2E_WRITERS); codes in the admin-only prefix.
   'booking-staff': { origin: BOOKING, email: 'e2e-booking-staff@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'booking-maker': { origin: BOOKING, email: 'e2e-booking-maker@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'booking-checker': { origin: BOOKING, email: 'e2e-booking-checker@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },

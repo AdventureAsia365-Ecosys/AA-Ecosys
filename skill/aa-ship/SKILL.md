@@ -37,7 +37,7 @@ Bài học của vùng này: `aa-lessons/lessons.md` mục "Verify và Done" + "
 - [ ] **Danh tính GitHub (ADR 0011):** push/PR/merge bằng App `aa-agent`:
   `/home/nghiep/projects/AA-Ecosys/tools/github/as-app.sh --repos <Repo> -- <git -C <worktree> push … | gh pr create …>`;
   merge CHỈ qua `ship_merge.py` / `ship_wave.py` (AA-1024: `as-app.sh` từ chối `gh pr merge` chưa qua gate, hook SHIP-1 chặn lệnh trần).
-  Cần phiên AWS MFA còn hạn (`aa365-admin`; script đọc key từ Secrets Manager) và `tools/github/apps.env` của repo gốc;
+  Cần phiên AWS còn hạn (`aa365-sso`, Identity Center, AA-1004 S305; `AA_AWS_PROFILE` đổi được; script đọc key từ Secrets Manager) và `tools/github/apps.env` của repo gốc;
   `git push` cần `gh auth setup-git` một lần. Kiểm `gh pr view <n> --json author` ra `app/aa-agent`. App
   `aa-ecosys-ci-bot` chỉ cho release-please và PR bot của Infra. Hướng dẫn: `docs/security/github-apps.md`.
 - [ ] **PR rủi ro → vòng review trước merge** (auth/quyền, migration/RLS, CI/workflow/secret, xoá dữ liệu, middleware
@@ -195,7 +195,7 @@ Bài học của vùng này: `aa-lessons/lessons.md` mục "Verify và Done" + "
 1. **Revision:** service đã đổi rollout COMPLETED; CIS api và worker cùng image SHA.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api aa-crm-dev-api aa-crm-dev-web --profile aa365-admin --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}"
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api aa-crm-dev-api aa-crm-dev-web --profile aa365-sso --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}"
    ```
 
 2. **Health:** `git_sha` = commit vừa merge và `/health/ready` 200 — CIS `api-cis…/health`, Booking

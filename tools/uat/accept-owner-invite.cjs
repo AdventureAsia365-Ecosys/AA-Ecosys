@@ -21,8 +21,8 @@
 // chooser must list --tenant-name (the new membership); nothing else changes.
 //
 // --since = a time taken just BEFORE the invitation was sent (only newer mail is read). Reads: the identity's secret
-// (Secrets Manager, in memory only) and the e2e mailbox (S3 inbound/, read only), profile UAT_AWS_PROFILE or
-// aa365-admin. Writes on Dev: the invitation claim and accept of that one person (no model call, cost $0). Same join
+// (Secrets Manager, in memory only) and the e2e mailbox (S3 inbound/, read only), profile UAT_AWS_PROFILE, else
+// AA_AWS_PROFILE, else aa365-sso. Writes on Dev: the invitation claim and accept of that one person (no model call, cost $0). Same join
 // steps as AA-Partner e2e/phase2 (claim -> sign in -> accept) but for an EXISTING account: a claim that shows a
 // one-time password means the person has no account yet, and the script stops (the CRM seed's E2E users make it; the
 // phase 2 spec is the path for a brand-new invitee). The link, the token, the address and the codes are never printed.

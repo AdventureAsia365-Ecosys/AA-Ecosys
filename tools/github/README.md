@@ -1,8 +1,12 @@
 # GitHub ship tools
 
 Orchestrator helpers for pushing, merging and migrating across the AA_Ecosys repos. Every write to GitHub goes
-through the org App `aa-agent` (`as-app.sh`, ADR 0011), which reads its key from Secrets Manager: a live MFA
-session for `aa365-admin` is needed (renew with `aws sts get-caller-identity --profile aa365-admin`). Orchestrator
+through the org App `aa-agent` (`as-app.sh`, ADR 0011), which reads its key from Secrets Manager: a live session for
+the acc2 profile is needed. That profile is `aa365-sso` (Identity Center, permission set AA-Admin, AA-1004 S305; renew
+with `aws sso login --sso-session aa-mgmt-sso --no-browser`, about 8 h, no MFA prompt). `AA_AWS_PROFILE` switches every
+root tool at once (for example `AA_AWS_PROFILE=aa365-admin`, the MFA IAM-user profile, renewed with
+`aws sts get-caller-identity --profile aa365-admin`); `ECSX_PROFILE` and `AWS_PROFILE_LINEAR` still win for their
+tools. Orchestrator
 only: these tools push, merge and dispatch inside their own subprocesses, where the subagent guardrail hook cannot see
 the command, so `.claude/hooks/subagent-guardrails.sh` refuses any subagent Bash command that names one of them
 (`ship_merge/train/copy_apply/open_prs/wave.py`, `mergeq.sh`, `dbmig.sh`, `train-lib.sh`, `as-app.sh`; the `test_ship_*.py`
@@ -29,8 +33,11 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `hygiene_issues.py sync --kind hygiene\|pins --report <json> [--apply]` | turns a `ci_hygiene.py` / `pin_freshness.py` report into one root issue per finding type (open, update, close); plan only without `--apply`. `read-failures --kind ... --report <json>` lists the failed reads (exit 3 when there is one). Run by the CI hygiene workflow |
 | `root_pin.py set <sha> --repo-dir <child> ... [--commit --refs AA-n]` / `check --repo-dir <child> ...` | the AA-Ecosys pin of the app repos' `change-guard.yml` + `spec-trace.yml` (three references, moved together): `set` rewrites them to one root commit and refuses one that is not on `origin/master` (a root PR head never reaches master: squash merge); `check` refuses differing or off-master pins. Run after the root PR merged, before the child PRs are pushed |
 
-All Python tools are stdlib only, print no token, key or credential, and warn when the MFA session ends within
-30 minutes (only the `Expiration` field of `aws configure export-credentials` is read). Run them from the main
+All Python tools are stdlib only, print no token, key or credential, and warn when the acc2 session ends within
+30 minutes: only the `Expiration` field of `aws configure export-credentials` is read and, for an SSO profile, the
+`expiresAt` field of the CLI's sign-in cache (the CLI renews the 1 h role credentials until then). The warning names
+the renew command for the profile kind (`aws sso login ...` or `aws sts get-caller-identity ...`).
+`python3 tools/github/ship_common.py mfa [profile]` prints the same line for the session start block. Run them from the main
 checkout: `python3 tools/github/<tool>.py --help`.
 
 ## ship_merge.py
@@ -54,8 +61,8 @@ checkout: `python3 tools/github/<tool>.py --help`.
   `api/version.py` and `api/migrations/**`) is refused (exit 4) while a `tools/ecs/ecsx.sh` S3-mode script runs in
   `aa-cis-dev-api` / `-worker`: a heartbeat `scripts/out/<run id>.txt.running` on the scripts bucket younger than 120 s
   with no `.done` (the same rule as the CIS deploy gate, `shared/jobs/exec_heartbeat.py`). The refusal names the run id.
-  The read is one `aws s3api list-objects-v2` (profile `ECSX_PROFILE`, default `aa365-admin`; bucket `ECSX_BUCKET`, else
-  the default in `tools/ecs/ecsx.sh`); an unreadable listing (expired MFA) refuses too. `--allow-running-exec` merges
+  The read is one `aws s3api list-objects-v2` (profile `ECSX_PROFILE`, else `AA_AWS_PROFILE`, else `aa365-sso`; bucket
+  `ECSX_BUCKET`, else the default in `tools/ecs/ecsx.sh`); an unreadable listing (session over) refuses too. `--allow-running-exec` merges
   anyway: the tech lead's call, printed as a WARN line and appended to `.tmp-session/ship-overrides.jsonl`; the CIS
   deploy guard still blocks the roll until the script ends or is overridden in Deploy Dev. Gap: Booking and CRM runs use
   the ecsx local mode (output in the container's `/tmp`, nothing outside), so no tool can see them and they are not

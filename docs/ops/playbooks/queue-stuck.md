@@ -61,8 +61,8 @@ AA-993 G5 a busy queue no longer blocks a deploy: only an open rerun wave or a d
 2. Is a worker alive?
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-worker --profile aa365-admin --region us-west-1 --query "services[0].{desired:desiredCount,running:runningCount,r:deployments[0].rolloutState}" --output table
-   aws logs tail /ecs/aa-cis-dev --since 30m --log-stream-name-prefix worker --filter-pattern '?job_worker_started ?ERROR ?Traceback' --profile aa365-admin --region us-west-1
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-worker --profile aa365-sso --region us-west-1 --query "services[0].{desired:desiredCount,running:runningCount,r:deployments[0].rolloutState}" --output table
+   aws logs tail /ecs/aa-cis-dev --since 30m --log-stream-name-prefix worker --filter-pattern '?job_worker_started ?ERROR ?Traceback' --profile aa365-sso --region us-west-1
    ```
 
    - `running` 0 or crash loop: fix the worker first (a bad deploy: [rollback-cis](../runbooks/rollback-cis.md)).

@@ -65,6 +65,9 @@ class CommittedSettingsTest(unittest.TestCase):
             "git branch --show-current",
             "gh pr checks 12 --repo AdventureAsia365-Ecosys/AA-CIS-App --watch",
             "aws sts get-caller-identity --profile aa365-admin",
+            # AA-1004 (S305): the daily Identity Center profile and its one-line renew.
+            "aws sts get-caller-identity --profile aa365-sso",
+            "aws sso login --sso-session aa-mgmt-sso --no-browser",
             "curl -s https://api-cis.lumiguides.it.com/health/ready",
             "python3 tools/github/guard_runs.py --json",
             "ruff format --check .",
@@ -139,6 +142,8 @@ class RuleCheckTest(unittest.TestCase):
 
     def test_read_rules_pass(self):
         for rule in ("Bash(git fetch origin)", "Bash(git worktree list)", "Bash(aws sts get-caller-identity --profile aa365-admin)",
+                     "Bash(aws sts get-caller-identity --profile aa365-sso)",
+                     "Bash(aws sso login --sso-session aa-mgmt-sso --no-browser)",
                      "Bash(gh run view:*)", "Bash(ruff check .)", "Bash(python3 tools/docs/check_frontmatter.py)"):
             self.assertEqual(sa.check_rule(rule), [], rule)
 

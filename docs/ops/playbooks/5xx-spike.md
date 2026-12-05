@@ -45,7 +45,7 @@ Also: a Sentry issue (free plan), or a person reporting a broken page. Exact con
    curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries"
    curl -s -o /dev/null -w "%{http_code}\n" https://partner-dev.lumiguides.it.com/crm/health
    curl -s -o /dev/null -w "%{http_code}\n" https://portal.lumiguides.it.com/api/healthz
-   aws cloudwatch describe-alarms --state-value ALARM --profile aa365-admin --region us-west-1 --query "MetricAlarms[?!starts_with(AlarmName, 'TargetTracking')].[AlarmName,StateUpdatedTimestamp]" --output table
+   aws cloudwatch describe-alarms --state-value ALARM --profile aa365-sso --region us-west-1 --query "MetricAlarms[?!starts_with(AlarmName, 'TargetTracking')].[AlarmName,StateUpdatedTimestamp]" --output table
    ```
 
    Expected: `200` from each, and readiness JSON from Booking (checked 2026-10-28). One app failing points at that app;
@@ -56,7 +56,7 @@ Also: a Sentry issue (free plan), or a person reporting a broken page. Exact con
 2. Was there a deploy in the last hour? If yes, that is the first suspect.
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api aa-crm-dev-api aa-crm-dev-web --profile aa365-admin --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState,since:deployments[0].createdAt}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api aa-crm-dev-api aa-crm-dev-web --profile aa365-sso --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState,since:deployments[0].createdAt}" --output table
    ```
 
    Also: `gh run list -R AdventureAsia365-Ecosys/<repo> -L 5` for app repos and for AA-CIS-Infra (a Terraform apply can
@@ -65,10 +65,10 @@ Also: a Sentry issue (free plan), or a person reporting a broken page. Exact con
 3. Read the errors.
 
    ```bash
-   aws logs tail /ecs/aa-cis-dev --since 15m --filter-pattern '?ERROR ?Traceback ?"status=5"' --profile aa365-admin --region us-west-1
-   aws logs tail /ecs/aa-booking-dev --since 15m --filter-pattern '?ERROR ?Traceback' --profile aa365-admin --region us-west-1
-   aws logs tail /ecs/aa-crm-dev --since 15m --filter-pattern '?ERROR ?Traceback' --profile aa365-admin --region us-west-1
-   aws logs tail /aws/lambda/aa-tripplanner-dev-browse --since 15m --filter-pattern '?ERROR ?Task' --profile aa365-admin --region us-west-1
+   aws logs tail /ecs/aa-cis-dev --since 15m --filter-pattern '?ERROR ?Traceback ?"status=5"' --profile aa365-sso --region us-west-1
+   aws logs tail /ecs/aa-booking-dev --since 15m --filter-pattern '?ERROR ?Traceback' --profile aa365-sso --region us-west-1
+   aws logs tail /ecs/aa-crm-dev --since 15m --filter-pattern '?ERROR ?Traceback' --profile aa365-sso --region us-west-1
+   aws logs tail /aws/lambda/aa-tripplanner-dev-browse --since 15m --filter-pattern '?ERROR ?Task' --profile aa365-sso --region us-west-1
    ```
 
 ## Decide

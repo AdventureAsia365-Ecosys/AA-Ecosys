@@ -47,7 +47,7 @@ store (a week where AWS or GitHub could not be read leaves those issues open); i
 
 ## Preconditions
 
-- Access: profile `aa365-admin` with MFA. Values are typed or pasted by the tech lead in the console, or generated
+- Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback); class 4 (break-glass) needs `aa365-admin` with MFA by design. Values are typed or pasted by the tech lead in the console, or generated
   and written by a tool that never prints them. Agents never read a value (`get-secret-value` is not used in any
   step).
 - A rotation restarts the consumers, and a restart interrupts the jobs that run (they are retried). Deploys no longer
@@ -55,7 +55,7 @@ store (a week where AWS or GitHub could not be read leaves those issues open); i
   open or a deploy-blocking job kind runs. Check it before restarting ECS services.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -72,15 +72,15 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 3. Restart the consumers so they read the new value:
 
    ```bash
-   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-api --force-new-deployment --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
-   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --force-new-deployment --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
-   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-admin --force-new-deployment --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-api --force-new-deployment --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --force-new-deployment --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-admin --force-new-deployment --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
    ```
 
 4. Verify: rollout `COMPLETED`, `/health/ready` 200, an admin page that uses the key works; for `jwt-secret` every
    staff and tenant session is logged out (expected).
 5. Rollback: restore the previous version as current (console: **Versions**, or
-   `aws secretsmanager update-secret-version-stage --secret-id <name> --version-stage AWSCURRENT --move-to-version-id <previous-version-id> --remove-from-version-id <new-version-id> --profile aa365-admin --region us-west-1`),
+   `aws secretsmanager update-secret-version-stage --secret-id <name> --version-stage AWSCURRENT --move-to-version-id <previous-version-id> --remove-from-version-id <new-version-id> --profile aa365-sso --region us-west-1`),
    then restart again. Vendor keys: re-enable the old key at the vendor if it was revoked.
 6. Revoke the old value at the source once the new one works (vendor keys).
 
@@ -115,7 +115,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 
 - `tools/identity/workforce_bootstrap.py breakglass-init` in AA-CIS-Infra writes a new password and TOTP seed with
   `PutSecretValue` only (it never reads the old value). The secret's resource policy allows only the MFA admin role, and
-  any access sends an alert by design. See [break-glass](break-glass.md).
+  any access sends an alert by design: run it with `--profile aa365-admin` (the tool's default for this command). See [break-glass](break-glass.md).
 
 ### 5. TripPlanner edge key (`tripplanner/dev/api-key`)
 
