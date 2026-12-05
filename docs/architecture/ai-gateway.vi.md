@@ -277,9 +277,10 @@ throttle.
   thử, tối đa 50 mỗi lần áp.
 - **Đối soát hằng đêm:** job kind `llm_cost_reconcile` so chi phí đã ghi với con số của nhà cung cấp theo connection và
   ngày (Bedrock lấy từ bản chụp Cost Explorer đã lưu; báo cáo chi phí của Anthropic và Costs API của OpenAI khi
-  connection đã ghi tên một khoá admin chỉ đọc). AA-1279: chênh dưới `cis.spend.llm_reconcile_noise_floor_usd`
-  (0,01 USD) là khớp, còn lại chỉ khớp khi trong `cis.spend.llm_reconcile_tolerance_pct` (5 %) của số nhà cung cấp;
-  lượt ban đêm kiểm lại `cis.spend.llm_reconcile_nightly_days` (7) ngày; connection đã tắt không ghi dòng; phí
+  connection đã ghi tên một khoá admin chỉ đọc). AA-1279: chênh từ `cis.spend.llm_reconcile_noise_floor_usd`
+  (0,01 USD) trở lên chỉ khớp khi trong `cis.spend.llm_reconcile_tolerance_pct` (5 %) của số nhà cung cấp; chênh nhỏ
+  hơn là khớp, trừ khi một số lớn gấp ít nhất `cis.spend.llm_reconcile_ratio_limit` (2) lần số kia và chênh từ
+  `cis.spend.llm_reconcile_ratio_floor_usd` (0,0005 USD) trở lên; lượt ban đêm kiểm lại `cis.spend.llm_reconcile_nightly_days` (7) ngày; connection đã tắt không ghi dòng; phí
   Guardrail được trừ khỏi số Bedrock; tài khoản phục vụ LLM được đọc qua role đọc Cost Explorer của nó, lọc theo chính
   tài khoản đó; tài khoản đã đổi bên trả tiền được liệt kê trong `cis.spend.llm_reconcile_billing_view_changes`; kết
   quả job báo tỉ lệ chi phí của khoảng thời gian đã được đối chiếu. Khối `balance` của mỗi dòng nhà cung cấp trên trang
