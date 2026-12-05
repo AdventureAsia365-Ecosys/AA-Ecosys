@@ -254,7 +254,6 @@ record only on the active golden set version and the current judge pin. Code: CI
 `judge_calibration.py`, `r1_gate.py`; the settings `cis.writing_memory.judge_min_kappa`, `judge_min_kappa_pairs`,
 `judge_min_kappa_per_label` (CIS 518).
 
-
 ## Note — 05/12/2026 (S305): a human-edited tour goes live on the person's attestation
 
 - **Status:** Accepted (tech lead, S304 decision page of 04/12/2026: option A of the Review Queue decision, with the
