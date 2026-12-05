@@ -5,8 +5,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), 'b2b-e2e-test-'));
+process.env.UAT_B2B_STATE_FILE = path.join(SCRATCH, 'state.json');
 const L = require('../lib/b2b-e2e.cjs');
-const { codeOf, findKey } = require('../b2b-e2e.cjs');
+const { codeOf, findKey, Run } = require('../b2b-e2e.cjs');
 
 const P = 'https://portal.example-lumi.lumiguides.it.com';
 const C = 'https://go.example-lumi.lumiguides.it.com';
@@ -47,6 +53,16 @@ test('run tags count up per day; the lead is invented; the trip plan chains the 
   assert.equal(L.nextRun('b2b20261204-9', day), 'b2b20261205-1');
   const t = L.traveller('b2b20261205-1');
   assert.ok(L.inventedAddress(t.email));
+  assert.equal(t.phone, '+442079460000'); // Ofcom drama range 020 7946 0000-0999
+  assert.equal(L.traveller('b2b20261205-1', 1007).phone, '+442079460007');
+  assert.notEqual(L.traveller('b2b20261205-1', 1).email, t.email); // a retry is a new address too
+  assert.ok(L.inventedPhone(t.phone) && L.inventedPhone(L.traveller('x', 999).phone));
+  assert.ok(!L.inventedPhone('+442079461000') && !L.inventedPhone('+84912345678') && !L.inventedPhone(null));
+  assert.equal(L.phoneSeed(41, 'b2b20261205-1'), 41);
+  assert.equal(L.phoneSeed(1041, 'b2b20261205-1'), 41);
+  const seeded = L.phoneSeed(undefined, 'b2b20261205-2');
+  assert.ok(Number.isInteger(seeded) && seeded >= 0 && seeded < 1000);
+  assert.equal(L.phoneSeed(null, 'b2b20261205-2'), seeded); // no state kept: the same run tag, the same seed
   assert.ok(!L.inventedAddress('someone@example.com'));
   assert.ok(!L.inventedAddress('a@b.invalid c@d.invalid'));
   assert.deepEqual(L.tripPlan('2026-12-05', 120, 5, 4), { start: '2027-04-04', end: '2027-04-12', contractDay: 1, handDay: 6, days: 9 });
@@ -156,6 +172,10 @@ test('findIdentity: the traveller in a supplier-side payload, case-insensitive, 
   assert.deepEqual(L.findIdentity({ items: [{ description: '2 adults, 5 nights, Lantern Lodge' }] }, person), []);
   const hit = L.findIdentity({ items: [{ description: `Guest ${person.name.toUpperCase()}` }, { note: person.email.split('@')[0] }] }, person);
   assert.deepEqual(hit.map((h) => h.path), ['$.items[0].description', '$.items[1].note']);
+  // the phone, whatever its formatting
+  const phoned = L.findIdentity({ a: 'call +44 20 7946 0000', b: 'tel 020-7946-0000', c: 'ref 7946', d: 'pax 2' }, person);
+  assert.deepEqual(phoned.map((h) => h.path), ['$.a', '$.b']);
+  assert.deepEqual(L.findIdentity({ a: '+44 20 7946 0001' }, person), []);
 });
 
 test('checkFinal: applied, higher, change = contract line x 20 % (same margin), with the fallbacks', () => {
@@ -196,9 +216,9 @@ test('decideWrite: reads pass, app writes only through a rule under its cap, thi
   const rules = L.writeRules({ partner: P, client: C, booking: B });
   const counts = {};
   assert.equal(L.decideWrite(rules, counts, 'GET', `${P}/bff/trips/${TRIP}`).allow, true);
-  assert.equal(L.decideWrite(rules, counts, 'POST', `${P}/bff/trips`).rule, 'trip');
+  for (let i = 0; i < L.DEFAULTS.phoneTries; i++) assert.equal(L.decideWrite(rules, counts, 'POST', `${P}/bff/trips`).rule, 'trip');
   const again = L.decideWrite(rules, counts, 'POST', `${P}/bff/trips`);
-  assert.equal(again.allow, false); // one trip per run
+  assert.equal(again.allow, false); // a retry only after a duplicate phone, never more
   assert.match(again.reason, /cap/);
   assert.equal(L.decideWrite(rules, counts, 'DELETE', `${P}/bff/trips/${TRIP}`).allow, false); // method matters
   assert.equal(L.decideWrite(rules, counts, 'POST', `${P}/bff/members`).allow, false);
@@ -209,6 +229,99 @@ test('decideWrite: reads pass, app writes only through a rule under its cap, thi
   assert.equal(L.decideWrite(rules, counts, 'POST', 'https://telemetry.example.net/collect').allow, true);
   assert.equal(L.decideWrite(rules, counts, 'POST', 'not a url').allow, false);
   assert.equal(L.decideWrite(rules, counts, 'PATCH', `${P}/bff/proposals/${PID}/options/${OPT_C}?x=1`).rule, 'option_sell');
+});
+
+test('rulesFor: each phase has its own rules, and caps counted from zero per phase', () => {
+  const rules = L.writeRules({ partner: P, client: C, booking: B });
+  rules.push({ name: 'session', method: 'POST', re: new RegExp(`^${P}/auth/refresh$`), max: Infinity });
+  const pre = L.rulesFor(rules, 'preflight');
+  assert.deepEqual(pre.map((r) => r.name), ['session']);
+  assert.equal(L.decideWrite(pre, {}, 'POST', `${P}/bff/trips`).allow, false); // a preflight writes nothing
+  const clean = L.rulesFor(rules, 'cleanup');
+  assert.deepEqual(clean.map((r) => r.name).sort(), [...L.CLEANUP_RULES].sort());
+  assert.equal(L.decideWrite(clean, {}, 'POST', `${P}/bff/trips`).allow, false); // a cleanup never creates
+  assert.equal(L.decideWrite(clean, {}, 'POST', `${P}/bff/invoices/${PID}/payments`).allow, false);
+  assert.equal(L.rulesFor(rules, 'pipeline'), rules);
+  // the cleanup of an earlier run used the one proposal withdraw; this run's own cleanup (a new phase) still has it
+  const earlier = {};
+  assert.equal(L.decideWrite(clean, earlier, 'POST', `${P}/bff/proposals/${PID}/withdraw`).allow, true);
+  assert.equal(L.decideWrite(clean, earlier, 'POST', `${P}/bff/proposals/${PID}/withdraw`).allow, false);
+  assert.equal(L.decideWrite(clean, {}, 'POST', `${P}/bff/proposals/${PID}/withdraw`).allow, true);
+});
+
+test('run state: a fresh state per run, earlier runs carried until clean, cleaned_at only without leftovers', () => {
+  const prev = { run: 'b2b20261205-1', phone_seq: 12, trip_id: TRIP, proposal_id: PID, booking_invoice: 'AAT-2026-000123',
+    crm_invoice_id: OPT_C, booking_id: SUP_C, requests: ['SR-000101'], answers: [{ code: 'SR-000101' }], options: {},
+    cleaned_at: '2026-12-05T02:00:00Z', unclean: [], updated_at: '2026-12-05T02:00:01Z' };
+  const fresh = L.startRunState(prev, { run: 'b2b20261205-2', booked: false });
+  assert.deepEqual(fresh, { unclean: [], phone_seq: 12, run: 'b2b20261205-2', booked: false, cleaned_at: null, cleanup_leftovers: [] });
+  // the earlier run was never cleaned: it is carried, with its own ids, and nothing of it sits at the top level
+  const owed = L.startRunState({ ...prev, cleaned_at: null }, { run: 'b2b20261205-2' });
+  assert.equal(owed.booking_invoice, undefined);
+  assert.equal(owed.unclean.length, 1);
+  assert.equal(owed.unclean[0].booking_invoice, 'AAT-2026-000123');
+  assert.equal(owed.unclean[0].phone_seq, undefined);
+  assert.deepEqual(L.cleanupQueue(owed).map((x) => x.run), ['b2b20261205-1', 'b2b20261205-2']);
+  assert.deepEqual(L.cleanupQueue(fresh).map((x) => x.run), ['b2b20261205-2']);
+  assert.deepEqual(L.cleanupQueue(null), []);
+  // a cleanup with leftovers keeps the run owed; a clean one sets cleaned_at and drops it
+  const now = '2026-12-05T05:00:00Z';
+  const stuck = L.afterCleanup(owed, 'b2b20261205-2', ['SR-000102 still open'], now);
+  assert.equal(stuck.cleaned_at, null);
+  assert.deepEqual(stuck.cleanup_leftovers, ['SR-000102 still open']);
+  assert.deepEqual(L.cleanupQueue(stuck).map((x) => x.run), ['b2b20261205-1', 'b2b20261205-2']);
+  const earlierStuck = L.afterCleanup(stuck, 'b2b20261205-1', ['trip 1c2d3e4f still at proposal'], now);
+  assert.deepEqual(earlierStuck.unclean[0].cleanup_leftovers, ['trip 1c2d3e4f still at proposal']);
+  const done = L.afterCleanup(L.afterCleanup(earlierStuck, 'b2b20261205-1', [], now), 'b2b20261205-2', [], now);
+  assert.equal(done.cleaned_at, now);
+  assert.deepEqual(done.unclean, []);
+  assert.deepEqual(L.cleanupQueue(done), []);
+});
+
+/** A Run with stubbed app calls (no browser): `withdrawFails` makes the proposal withdraw throw like a guard abort. */
+function stubRun({ withdrawFails }) {
+  const run = new Run({ mode: 'run' });
+  run.crm = { PARTNER: P, CLIENT: C, BOOKING: B };
+  run.rules = L.writeRules({ partner: P, client: C, booking: B });
+  run.setPhase('preflight');
+  run.owner = {};
+  run.staff = {};
+  run.calls = [];
+  run.bffRaw = async (method, p) => {
+    run.calls.push(`${method} ${p}`);
+    if (method === 'GET') return { status: 200, data: { trip: { stage: 'proposal' } } };
+    if (p.endsWith('/withdraw') && withdrawFails) throw new TypeError('Failed to fetch');
+    return { status: 200, data: {} };
+  };
+  run.bkOk = async () => ({ items: [sr('SR-000101', SUP_C, 'SYNTHETIC Lantern DMC'), sr('SR-000102', SUP_H, 'SYNTHETIC Ember DMC', { status: 'answered' })] });
+  run.bk = async (page, method, p) => { run.calls.push(`${method} ${p}`); return { status: 200, data: {} }; };
+  return run;
+}
+
+test('cleanup: one refused call never skips the other steps; leftovers keep the run owed until a clean retry', async () => {
+  const quiet = console.log;
+  console.log = () => {};
+  try {
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify({ run: 'b2b20261205-1', trip_id: TRIP, proposal_id: PID, cleaned_at: null }));
+    const first = stubRun({ withdrawFails: true });
+    await first.cleanupAll();
+    assert.ok(first.calls.includes(`POST trips/${TRIP}/stage`), 'the Lost move still runs');
+    assert.ok(first.calls.includes('POST b2b-desk/supplier-requests/SR-000101/withdraw'), 'the open request is still withdrawn');
+    assert.ok(!first.calls.includes('POST b2b-desk/supplier-requests/SR-000102/withdraw')); // answered: left alone
+    let st = JSON.parse(fs.readFileSync(process.env.UAT_B2B_STATE_FILE, 'utf8'));
+    assert.equal(st.cleaned_at, null);
+    assert.match(st.cleanup_leftovers[0], /withdraw the proposal/);
+    assert.deepEqual(first.writes.map((w) => w.phase), ['preflight', 'cleanup b2b20261205-1']);
+    // the retry (a later --run or --cleanup) finds the run still owed and closes it
+    const second = stubRun({ withdrawFails: false });
+    await second.cleanupAll();
+    st = JSON.parse(fs.readFileSync(process.env.UAT_B2B_STATE_FILE, 'utf8'));
+    assert.ok(st.cleaned_at);
+    assert.deepEqual(L.cleanupQueue(st), []);
+    assert.equal(second.checks.find((c) => c.id === 'cleanup-b2b20261205-1').ok, true);
+  } finally {
+    console.log = quiet;
+  }
 });
 
 test('report helpers: verdict, summary, redaction and the error readers', () => {
@@ -232,3 +345,5 @@ test('report helpers: verdict, summary, redaction and the error readers', () => 
   assert.deepEqual(findKey({ detail: { extra: [{ override_reasons: ['info_by_phone'] }] } }, 'override_reasons'), ['info_by_phone']);
   assert.equal(findKey({ a: 1 }, 'b'), undefined);
 });
+
+test.after(() => fs.rmSync(SCRATCH, { recursive: true, force: true }));

@@ -3,12 +3,13 @@
 //
 //   node tools/uat/b2b-e2e.cjs --check   --contract-tour <id> --hand-tour <id>   sign-ins, guards and tour checks; no write
 //   node tools/uat/b2b-e2e.cjs --run     --contract-tour <id> --hand-tour <id>   the whole pipeline, then the cleanup
-//   node tools/uat/b2b-e2e.cjs --cleanup                                          clean the last recorded run only
+//   node tools/uat/b2b-e2e.cjs --cleanup                                          clean every run still owing a cleanup
 //   (tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json)
 //
 // On the synthetic agency "E2E Pilot Rehearsal Travel" (pilot-rehearsal-01; the pilot guard pins the owner's session
 // to it) and synthetic suppliers only (Booking's SYNTHETIC mark), the run makes and checks, in order:
-//   1  an agency lead and its trip (POST /bff/trips: an invented client on .invalid, contact consent recorded);
+//   1  an agency lead and its trip (POST /bff/trips: an invented client on .invalid with an Ofcom drama phone number,
+//      contact consent recorded);
 //   2  a day-by-day proposal with two AA tours: a contract-priced one (its parts priced from supplier rates) and one
 //      priced by hand with an operating DMC, published and sent (the client link is kept in a 600 file, never printed);
 //   3  the hold (the client page's "Check availability", POST /crm/public/v1/proposal/hold: the B2B hold AA places for
@@ -24,13 +25,18 @@
 //   7  no supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in ANY
 //      agency-facing JSON the run received (every /bff/ and client-host answer, walked leaf by leaf) or on the
 //      agency's and the client's pages;
-//   8  the client accepts (UI), the agency raises, issues and records the deposit; the trip is booked and
-//      crm_booking_sync confirms the hold (AA lines confirmed, the agency's AA bookings list says confirmed);
+//   8  the client accepts (UI, typing the lead's name), the agency raises, issues and records the deposit; the trip is
+//      booked and crm_booking_sync confirms the hold (AA lines confirmed, the agency's AA bookings list says
+//      confirmed); then the traveller filter again: no name, address or phone in any supplier request (every status)
+//      or its items, the supplier gate's holds, or Booking's confirmation and vouchers of the booking;
 //   9  Booking issued the per-booking deposit invoice today, with terms from the DMC contract or the AA default
-//      (finance read; screenshot of the invoice and of the B2B desk's supplier requests);
+//      (finance read; screenshot of the invoice and of the B2B desk's supplier requests, filter "All", with the
+//      answered request on it);
 //  10  the cleanup: the booked trip is cancelled (charge waived, nothing refunded twice) and its unpaid invoice voided;
 //      a trip that never booked is marked Lost; any open supplier request is withdrawn. A run that stopped half way is
-//      cleaned the same way, and the next --run first cleans a run that was never cleaned (safe to re-run).
+//      cleaned the same way. Each step is best effort (one refused call does not skip the others) and each cleanup
+//      counts its writes from zero. A run with leftovers stays owed in the state (`unclean`, with what is left) and
+//      the next --run first retries it (safe to re-run); each run starts from a fresh state.
 // Output: work/b2b-e2e/<UTC stamp>/report.json (one check per step, ids and amounts only) and its screenshots; the
 // console prints the same checks. Exit 0 PASS | 2 FAIL | 5 REFUSED (a guard stopped it before any write) | 3 egress
 // not VN | 4 RAM low | 1 usage / runner error.
@@ -45,7 +51,8 @@ const L = require('./lib/b2b-e2e.cjs');
 
 const HERE = __dirname;
 const WORK = path.join(HERE, 'work', 'b2b-e2e');
-const STATE = path.join(WORK, 'state.json');
+// UAT_B2B_STATE_FILE: the unit tests' scratch state (never set on a real run).
+const STATE = process.env.UAT_B2B_STATE_FILE || path.join(WORK, 'state.json');
 const SECRETS = path.join(WORK, '.secrets.json');
 const HANDOFF = path.join(WORK, 'handoff.json');
 const BOOKING_API = (process.env.UAT_BOOKING_API || 'https://api-booking.lumiguides.it.com').replace(/\/+$/, '');
@@ -72,16 +79,23 @@ function readJson(file) {
 }
 
 function ensureWork() {
-  fs.mkdirSync(WORK, { recursive: true, mode: 0o700 });
-  fs.chmodSync(WORK, 0o700);
+  for (const dir of new Set([WORK, path.dirname(STATE)])) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    fs.chmodSync(dir, 0o700);
+  }
 }
 
-/** Merge `patch` into the run state (ids, dates and amounts only; never a name, an address or a link). */
-function saveState(patch) {
+/** Write the whole run state (ids, dates and amounts only; never a name, an address, a phone or a link). */
+function writeState(state) {
   ensureWork();
-  const s = { ...(readJson(STATE) || {}), ...patch, updated_at: new Date().toISOString() };
+  const s = { ...state, updated_at: new Date().toISOString() };
   fs.writeFileSync(STATE, JSON.stringify(s, null, 2));
   return s;
+}
+
+/** Merge `patch` into this run's state (a new run starts from L.startRunState, never from the earlier run's keys). */
+function saveState(patch) {
+  return writeState({ ...(readJson(STATE) || {}), ...patch });
 }
 
 function saveLink(link, proposalId) {
@@ -154,6 +168,7 @@ class Run {
     this.leftovers = [];
     this.blocked = [];
     this.counts = {};
+    this.writes = []; // [{ phase, counts }]: each phase counts against the write caps from zero
     this.agencyPayloads = []; // every JSON answer of the agency host /bff/ and the client host public API
     this.pageTexts = []; // the text of the agency's and the client's screens the run opened
     this.screens = [];
@@ -174,6 +189,13 @@ class Run {
     if (!this.note(id, step, ok, detail)) throw new Stop(`${id}: ${L.redact(detail)}`);
   }
 
+  /** Start a phase of writes: its own rules (L.rulesFor) and caps counted from zero. */
+  setPhase(name, label = name) {
+    this.activeRules = L.rulesFor(this.rules, name);
+    this.counts = {};
+    this.writes.push({ phase: label, counts: this.counts });
+  }
+
   // ── browser ──
   async open() {
     const { chromium } = require('@playwright/test');
@@ -188,13 +210,14 @@ class Run {
     for (const host of [this.crm.PARTNER, this.crm.BOOKING]) {
       this.rules.push({ name: 'session', method: 'POST', re: new RegExp(`^${esc(host)}/(?:api/)?auth/refresh(?:[?#]|$)`), max: Infinity });
     }
+    this.setPhase('preflight');
   }
 
   async context(storageState) {
     const ctx = await this.browser.newContext({ viewport: DESKTOP, locale: 'en-US', ...(storageState ? { storageState } : {}) });
     await ctx.route('**/*', (route) => {
       const req = route.request();
-      const d = L.decideWrite(this.rules, this.counts, req.method(), req.url());
+      const d = L.decideWrite(this.activeRules, this.counts, req.method(), req.url());
       if (d.allow) return route.continue();
       if (!/web-?vitals|monitoring|_vercel|sentry/i.test(req.url())) this.blocked.push(`${req.method()} ${L.safeUrl(req.url())} (${d.reason})`);
       return route.abort('blockedbyclient');
@@ -353,21 +376,31 @@ class Run {
     const o = this.opts;
     const prev = readJson(STATE) || {};
     const run = L.nextRun(prev.run);
-    const person = L.traveller(run);
-    if (!L.inventedAddress(person.email)) throw new Stop('the lead address is not invented', { refused: true });
-    this.person = person;
-    this.s = saveState({ run, created_at: new Date().toISOString(), cleaned_at: null, contract_tour: o.contractTour,
-      hand_tour: o.handTour, trip_id: null, proposal_id: null, booked: false });
+    // A fresh state: nothing of the earlier run (its invoices, requests, answers) can be mistaken for this run's; the
+    // runs still owing a cleanup are carried in `unclean`.
+    this.s = writeState(L.startRunState(prev, { run, created_at: new Date().toISOString(), contract_tour: o.contractTour,
+      hand_tour: o.handTour, booked: false }));
     this.run = run;
     const todayIct = L.dayIn(new Date());
     const plan = L.tripPlan(todayIct, o.daysAhead, this.tours.contract.days, this.tours.hand.days);
 
-    // 1. the agency lead and its trip
-    const trip = await this.bff('POST', 'trips', {
-      contact_consent: true, client: { display_name: person.name, email: person.email },
-      title: `E2E B2B pipeline ${run}`, start_date: plan.start, end_date: plan.end, adults: L.DEFAULTS.adults, party_type: 'couple',
-    });
-    this.s = saveState({ trip_id: trip.trip_id, traveler_id: trip.traveler_id });
+    // 1. the agency lead and its trip (a drama phone the CRM already knows answers 409 duplicate_traveler: next one)
+    let seq = L.phoneSeed(prev.phone_seq, run);
+    let person;
+    let trip;
+    for (let attempt = 1; ; attempt++, seq++) {
+      person = L.traveller(run, seq);
+      if (!L.inventedAddress(person.email) || !L.inventedPhone(person.phone)) throw new Stop('the lead is not invented', { refused: true });
+      const r = await this.bffRaw('POST', 'trips', {
+        contact_consent: true, client: { display_name: person.name, email: person.email, phone: person.phone },
+        title: `E2E B2B pipeline ${run}`, start_date: plan.start, end_date: plan.end, adults: L.DEFAULTS.adults, party_type: 'couple',
+      });
+      if (r.status < 300) { trip = r.data; break; }
+      const dup = r.status === 409 && JSON.stringify(r.data || '').includes('duplicate_traveler');
+      if (!dup || attempt >= L.DEFAULTS.phoneTries) throw new Error(`POST /bff/trips answered ${r.status} ${codeOf(r.data)}`.trim());
+    }
+    this.person = person;
+    this.s = saveState({ trip_id: trip.trip_id, traveler_id: trip.traveler_id, phone_seq: (seq + 1) % 1000 });
     const t = await this.bff('GET', `trips/${trip.trip_id}`);
     const party = t.party || [];
     this.must('lead-trip', '1', t.trip && t.trip.stage === 'inquiry' && t.trip.owner_member_id === this.me.member_id && party.length === 1,
@@ -439,7 +472,7 @@ class Run {
       rq.problems.length ? rq.problems.join('; ') : `${srs.length} request(s), one per DMC, all synthetic, both tours asked`);
     const identity = [...L.findIdentity(srs, person), ...L.findIdentity(details, person)];
     this.note('requests-no-identity', '4', !identity.length,
-      identity.length ? `traveller identity at ${identity.slice(0, 5).map((x) => x.path).join(', ')}` : 'no traveller name, address or phone in the requests or their items');
+      identity.length ? `traveller identity at ${identity.slice(0, 5).map((x) => x.path).join(', ')}` : 'no traveller name, address or phone in the requests or their items (before acceptance)');
     const mail = [...new Set(srs.map((r) => r.mail_status))].join(', ');
     this.note('requests-mail', '4', true, `mail ${mail}; the e-mail carries the request code, the due time and these item texts only`, { warn: true });
     if (rq.problems.length) throw new Stop('the supplier requests are not as expected: nothing is answered');
@@ -525,6 +558,7 @@ class Run {
     this.s = saveState({ booking_id: row ? row.booking_id : null });
     this.must('hold-confirmed', '8', row && row.status === 'confirmed',
       `${lines.length} AA line(s) confirmed; the agency's AA bookings list says ${row ? row.status : 'nothing'}`);
+    await this.identityAfterConfirm(pid, row.booking_id);
     await this.owner.goto(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}`, { waitUntil: 'domcontentloaded' });
     await this.owner.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     await this.pageText(this.owner, 'crm trip');
@@ -544,16 +578,50 @@ class Run {
     await this.finance.goto(`${this.crm.BOOKING}/agency-billing/invoices/${encodeURIComponent(invoice.number)}`, { waitUntil: 'domcontentloaded' });
     await this.finance.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     await this.shot(this.finance, '03-booking-deposit-invoice', this.finance.getByText(invoice.number).first());
-    await this.staff.goto(`${this.crm.BOOKING}/b2b-desk?tab=supplier-requests`, { waitUntil: 'domcontentloaded' });
+    // The tab lists open requests unless told otherwise (?requests=open|overdue|answered|all); both are answered now.
+    await this.staff.goto(`${this.crm.BOOKING}/b2b-desk?tab=supplier-requests&requests=all`, { waitUntil: 'domcontentloaded' });
     await this.staff.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     const deskRow = this.staff.getByText(last.code).first();
-    const deskShown = await deskRow.isVisible().catch(() => false);
+    const deskShown = await deskRow.waitFor({ state: 'visible', timeout: 20_000 }).then(() => true).catch(() => false);
     await this.shot(this.staff, '02-booking-b2b-desk-supplier-requests', deskShown ? deskRow : null);
-    this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk lists ${last.code}` : `${last.code} is not on the desk's default filter (answered requests may sit under another filter)`, { warn: true });
+    this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk (filter All) lists ${last.code}` : `${last.code} is not on the B2B desk under the filter All`);
 
     // 7 (again): every agency-facing answer of the whole run
     await this.leakCheck('no-leak-run', '7');
     this.finished = true;
+  }
+
+  /**
+   * The customer-data filter after the client accepted (the lead's name typed) and AA confirmed the hold: the run's
+   * invented name, address and phone must be nowhere on the supplier side. Every supplier request (all statuses) and
+   * each of this proposal's request details decide; the supplier gate's holds and Booking's confirmation and vouchers
+   * of the booking decide when readable (an unreadable one is a warning naming it).
+   */
+  async identityAfterConfirm(pid, bookingId) {
+    const sources = [];
+    const unread = [];
+    const all = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500');
+    sources.push({ what: 'supplier requests', body: all });
+    for (const r of (all.items || []).filter((x) => x && x.proposal_ref === L.proposalRef(pid))) {
+      sources.push({ what: r.code, body: await this.bkOk(this.staff, 'GET', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}`) });
+    }
+    const more = [['supplier gate', 'b2b-desk/supplier-gate?blocked=false']];
+    if (bookingId) {
+      const ref = encodeURIComponent(bookingId);
+      more.push(['booking confirmation', `b2b-desk/bookings/${ref}/confirmation?format=json`], ['vouchers', `b2b-desk/bookings/${ref}/vouchers?format=json`]);
+    } else {
+      unread.push('booking confirmation and vouchers (no AA booking id)');
+    }
+    for (const [what, p] of more) {
+      const r = await this.bk(this.staff, 'GET', p);
+      if (r.status === 200 && r.data && typeof r.data === 'object') sources.push({ what, body: r.data });
+      else unread.push(`${what} (${r.status} ${codeOf(r.data)})`.replace(' )', ')'));
+    }
+    const hits = sources.flatMap((x) => L.findIdentity(x.body, this.person).map((h) => `${x.what} ${h.path}`));
+    if (unread.length) this.note('identity-sources-unread', '8', false, `not read: ${unread.join(', ')}`, { warn: true });
+    this.must('requests-no-identity-after-confirm', '8', !hits.length, hits.length
+      ? `traveller identity on the supplier side: ${hits.slice(0, 5).join(', ')}${hits.length > 5 ? ` (+${hits.length - 5})` : ''}`
+      : `no traveller name, address or phone in ${sources.map((x) => x.what).join(', ')}`);
   }
 
   async move(to) {
@@ -617,14 +685,57 @@ class Run {
   }
 
   // ── cleanup: whatever the run (or an earlier one) made ──
+
+  /**
+   * Clean every run still owing a cleanup (`only`: that run alone), each in its own write phase. The state records the
+   * outcome: cleaned_at only when nothing is left; otherwise the run stays owed with its leftovers.
+   */
+  async cleanupAll({ only = null } = {}) {
+    for (const s of L.cleanupQueue(readJson(STATE))) {
+      if (only && s.run !== only) continue;
+      // This run's cleanup (or a --cleanup) decides the verdict; an earlier run's leftovers on a --run only warn (they
+      // stay owed and are retried), so one stuck leftover does not fail every later rehearsal.
+      const deciding = s.run === this.run || this.opts.mode === 'cleanup';
+      this.cleanupWarn = !deciding;
+      let left;
+      try {
+        left = await this.cleanup(s);
+      } catch (e) { // cleanup() catches its own steps; this is the last net
+        left = [`cleanup stopped: ${L.redact(e.message || e)}`];
+        this.leftovers.push(`${s.run}: ${left[0]}`);
+      }
+      writeState(L.afterCleanup(readJson(STATE), s.run, left, new Date().toISOString()));
+      this.note(s.run === this.run ? 'cleanup' : `cleanup-${s.run}`, 'C', !left.length,
+        left.length ? `${s.run}: left ${left.join('; ')} (the next --run or --cleanup retries it)` : `${s.run} cleaned`,
+        { warn: !deciding });
+    }
+  }
+
+  /** Clean one run; returns what is left ([] = clean). One failed or refused call never skips the other steps. */
   async cleanup(s) {
-    if (!s || !s.run || s.cleaned_at) return;
+    if (!s || !s.run || s.cleaned_at) return [];
     console.log(`cleanup of ${s.run}`);
+    this.setPhase('cleanup', `cleanup ${s.run}`);
+    const left = [];
+    const keep = (msg) => {
+      const m = L.redact(msg);
+      left.push(m);
+      this.leftovers.push(`${s.run}: ${m}`);
+    };
+    const step = async (what, fn) => {
+      try {
+        return await fn();
+      } catch (e) {
+        keep(`${what}: ${e.message || e}`);
+        return undefined;
+      }
+    };
     if (!this.owner) await this.startOwner();
     let stage = null;
     if (s.trip_id) {
-      const t = await this.bffRaw('GET', `trips/${s.trip_id}`);
-      stage = t.status === 200 ? t.data.trip.stage : null;
+      const t = await step('read the trip', () => this.bffRaw('GET', `trips/${s.trip_id}`));
+      if (t && t.status === 200) stage = t.data.trip.stage;
+      else if (t && t.status !== 404) keep(`trip ${s.trip_id.slice(0, 8)} not readable (${t.status} ${codeOf(t.data)})`);
     }
     if (stage && ['booked', 'pre_departure'].includes(stage)) {
       const payments = [];
@@ -634,42 +745,58 @@ class Run {
       }
       const body = { cancel_reason_code: 'other', charge: { mode: 'waive', reason: 'Synthetic B2B pipeline rehearsal: cleanup' },
         refunds: payments.map((id) => ({ payment_id: id, amount: '0' })) };
-      await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=true`, body);
-      await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body);
-      let asked = Date.now();
-      stage = await poll(async () => {
-        const st = (await this.bff('GET', `trips/${s.trip_id}`)).trip.stage;
-        if (st === 'cancelled') return { done: true, value: st };
-        if (Date.now() - asked > 90_000) { // still waiting for Booking: ask it again (card R), not on every poll
-          asked = Date.now();
-          await this.bffRaw('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body);
-        }
-        return { why: st };
-      }, WAIT.cleanup, 'the trip cancelled').catch((e) => { this.leftovers.push(L.redact(e.message)); return 'cancelling'; });
-      this.note('cleanup-cancel', 'C', stage === 'cancelled', `trip ${stage}`);
+      const asked0 = await step('cancel the trip', async () => {
+        await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=true`, body);
+        await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body);
+        return true;
+      });
+      if (asked0) {
+        let asked = Date.now();
+        stage = await poll(async () => {
+          const st = (await this.bff('GET', `trips/${s.trip_id}`)).trip.stage;
+          if (st === 'cancelled') return { done: true, value: st };
+          if (Date.now() - asked > 90_000) { // still waiting for Booking: ask it again (card R), not on every poll
+            asked = Date.now();
+            await this.bffRaw('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body).catch(() => null);
+          }
+          return { why: st };
+        }, WAIT.cleanup, 'the trip cancelled').catch((e) => { keep(e.message); return 'cancelling'; });
+      }
+      this.note('cleanup-cancel', 'C', stage === 'cancelled', `${s.run}: trip ${stage}`, { warn: this.cleanupWarn });
     } else if (stage && !['lost', 'cancelled'].includes(stage)) {
-      if (s.proposal_id) await this.bffRaw('POST', `proposals/${s.proposal_id}/withdraw`);
-      const r = await this.bffRaw('POST', `trips/${s.trip_id}/stage`, { to: 'lost', lost_reason: 'other' });
-      this.note('cleanup-lost', 'C', r.status < 300, r.status < 300 ? 'trip marked Lost' : `the Lost move answered ${r.status} ${codeOf(r.data)}`);
-      if (r.status >= 300) this.leftovers.push(`trip ${s.trip_id.slice(0, 8)} still at ${stage}`);
+      if (s.proposal_id) {
+        await step('withdraw the proposal', async () => {
+          const w = await this.bffRaw('POST', `proposals/${s.proposal_id}/withdraw`);
+          // 404/409: nothing sent to withdraw (a draft) or already withdrawn
+          if (w.status >= 300 && ![404, 409].includes(w.status)) throw new Error(`answered ${w.status} ${codeOf(w.data)}`);
+        });
+      }
+      const r = await step('mark the trip Lost', () => this.bffRaw('POST', `trips/${s.trip_id}/stage`, { to: 'lost', lost_reason: 'other' }));
+      const ok = !!r && r.status < 300;
+      this.note('cleanup-lost', 'C', ok, `${s.run}: ${ok ? 'trip marked Lost' : r ? `the Lost move answered ${r.status} ${codeOf(r.data)}` : 'the Lost move did not go through'}`,
+        { warn: this.cleanupWarn });
+      if (r && r.status >= 300) keep(`trip ${s.trip_id.slice(0, 8)} still at ${stage}`);
     }
     if (s.proposal_id) {
-      if (!this.staff) await this.startStaff();
-      const list = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500');
-      for (const r of L.requestsFor(list.items, s.proposal_id).filter((x) => x.status === 'open')) {
-        const w = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/withdraw`);
-        if (w.status >= 300) this.leftovers.push(`${r.code} still open (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
+      if (!this.staff) await step('staff sign-in', () => this.startStaff());
+      const list = this.staff ? await step('list the supplier requests', () => this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500')) : null;
+      for (const r of L.requestsFor((list && list.items) || [], s.proposal_id).filter((x) => x.status === 'open')) {
+        await step(`withdraw ${r.code}`, async () => {
+          const w = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/withdraw`);
+          if (w.status >= 300) throw new Error(`${r.code} still open (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
+        });
       }
     }
     if (s.booking_invoice) {
-      if (!this.finance) await this.startFinance();
-      const voided = await poll(async () => {
+      if (!this.finance) await step('finance sign-in', () => this.startFinance());
+      const voided = this.finance ? await poll(async () => {
         const inv = await this.bkOk(this.finance, 'GET', `agency-invoices/${encodeURIComponent(s.booking_invoice)}`);
         return inv.status === 'void' ? { done: true, value: true } : { why: inv.status };
-      }, WAIT.cleanup, 'the deposit invoice voided').catch((e) => { this.leftovers.push(L.redact(e.message)); return false; });
-      this.note('cleanup-invoice', 'C', voided, voided ? `${s.booking_invoice} voided by the cancellation` : `${s.booking_invoice} is not void`);
+      }, WAIT.cleanup, 'the deposit invoice voided').catch((e) => { keep(e.message); return false; }) : false;
+      this.note('cleanup-invoice', 'C', voided, voided ? `${s.booking_invoice} voided by the cancellation` : `${s.booking_invoice} is not void`,
+        { warn: this.cleanupWarn });
     }
-    saveState({ cleaned_at: new Date().toISOString() });
+    return left;
   }
 
   report(verdict, extra = {}) {
@@ -677,7 +804,7 @@ class Run {
     const r = { run: this.run || (readJson(STATE) || {}).run || null, mode: this.opts.mode, verdict, started_at: this.startedAt,
       finished_at: new Date().toISOString(), tours: { contract: this.opts.contractTour, hand: this.opts.handTour },
       shas: this.shas, checks: this.checks, screenshots: this.screens, blocked_writes: this.blocked, leftovers: this.leftovers,
-      writes: this.counts, ...extra };
+      writes: this.writes, ...extra };
     fs.writeFileSync(path.join(this.out, 'report.json'), `${JSON.stringify(r, null, 2)}\n`);
     console.log(L.renderSummary(r));
     console.log(`report: ${path.relative(process.cwd(), path.join(this.out, 'report.json'))}`);
@@ -707,7 +834,7 @@ async function main() {
     run.shas = { start: await run.health() };
     await run.startOwner();
     if (opts.mode === 'cleanup') {
-      await run.cleanup(readJson(STATE));
+      await run.cleanupAll();
       run.finished = true;
     } else {
       await run.startStaff();
@@ -716,14 +843,12 @@ async function main() {
       if (opts.mode === 'check') {
         run.finished = true;
       } else {
-        await run.cleanup(readJson(STATE)); // an earlier run that never cleaned up
+        await run.cleanupAll(); // the earlier runs still owing a cleanup, each with its own write caps
+        run.setPhase('pipeline');
         try {
           await run.pipeline();
         } finally {
-          await run.cleanup(readJson(STATE)).catch((e) => {
-            run.leftovers.push(`cleanup stopped: ${L.redact(e.message)}`);
-            run.note('cleanup', 'C', false, e.message);
-          });
+          if (run.run) await run.cleanupAll({ only: run.run });
         }
       }
     }
@@ -751,4 +876,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { codeOf, findKey };
+module.exports = { codeOf, findKey, Run };

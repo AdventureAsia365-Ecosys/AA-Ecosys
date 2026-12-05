@@ -18,6 +18,7 @@ const DEFAULTS = Object.freeze({
   adults: 2,
   newNetPct: 20, // technical-constant: the "confirmed at a new net" answer is the request's priced net + 20 %
   sellMarkupPct: 25, // technical-constant: the agency's client price over AA's price in this rehearsal
+  phoneTries: 4, // technical-constant: invented phones tried when the CRM already knows one (409 duplicate_traveler)
   staff: 'booking-staff', // the Booking E2E staff writer that records the supplier answers (root ADR 0006a A10e)
   finance: 'booking-maker', // the Booking E2E finance reader of the agency invoices (agency_billing.read)
   owner: 'crm-rehearsal', // the agency owner (lib/signin.cjs)
@@ -87,9 +88,34 @@ function nextRun(prev, now = new Date()) {
   return `b2b${day}-${n}`;
 }
 
-/** The invented lead of one run: a name nobody has and an address on the reserved .invalid domain. */
-function traveller(run) {
-  return { name: `E2E Pipeline Lead ${run}`, email: `pipeline-lead.${run}@example.invalid` };
+// Ofcom reserves the London numbers 020 7946 0000-0999 for drama: they reach nobody, and the CRM's phone check
+// (libphonenumber is_valid_number) accepts them, unlike the 07700 900xxx drama mobiles.
+const INVENTED_PHONE = /^\+442079460\d{3}$/;
+
+/**
+ * The invented lead of one run: a name nobody has, an address on the reserved .invalid domain and a drama phone
+ * number (`seq` picks one of the 1000; the CRM refuses a phone or an address it already knows (409
+ * duplicate_traveler), so each run takes the next and a refused create tries the one after).
+ */
+function traveller(run, seq = 0) {
+  const n = ((Math.trunc(Number(seq) || 0) % 1000) + 1000) % 1000;
+  // the index is in the address too: a state lost on the same day repeats the run tag, and a known address is a
+  // duplicate as well
+  const k = String(n).padStart(3, '0');
+  return { name: `E2E Pipeline Lead ${run}`, email: `pipeline-lead.${run}.${k}@example.invalid`, phone: `+442079460${k}` };
+}
+
+/** True for one of the drama phone numbers traveller() hands out. */
+function inventedPhone(phone) {
+  return INVENTED_PHONE.test(String(phone || ''));
+}
+
+/** The first phone index of a run: the next after the last one used, or (no state kept) one derived from the run tag. */
+function phoneSeed(prevSeq, run) {
+  if (Number.isInteger(prevSeq) && prevSeq >= 0) return prevSeq % 1000;
+  let h = 2166136261;
+  for (const ch of String(run || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h % 1000;
 }
 
 /** True for one e-mail address on a domain that never reaches a person (*.invalid). */
@@ -303,13 +329,17 @@ function findTextLeaks(text, forbidden) {
 }
 
 /**
- * The traveller's identity in a supplier-side payload (a request, its items, the e-mail text): [{ path }]. Matched
- * case-insensitively on the name, the address and the address's local part.
+ * The traveller's identity in a supplier-side payload (a request, its items, the e-mail text, a voucher): [{ path }].
+ * Matched case-insensitively on the name, the address and the address's local part, and on the phone's last ten
+ * digits whatever its formatting ("+44 20 7946 0123", "020-7946-0123").
  */
 function findIdentity(payload, person) {
   const needles = [person.name, person.email, String(person.email || '').split('@')[0], person.phone]
     .filter((s) => typeof s === 'string' && s.trim().length >= 4).map((s) => s.toLowerCase());
-  return leaves(payload).filter((l) => typeof l.value === 'string' && needles.some((n) => l.value.toLowerCase().includes(n)))
+  const digits = String(person.phone || '').replace(/\D/g, '');
+  const national = digits.length >= 10 ? digits.slice(-10) : null;
+  return leaves(payload).filter((l) => typeof l.value === 'string'
+    && (needles.some((n) => l.value.toLowerCase().includes(n)) || (national && l.value.replace(/\D/g, '').includes(national))))
     .map((l) => ({ path: l.path }));
 }
 
@@ -398,7 +428,8 @@ function writeRules({ partner, client, booking }) {
   const pub = (name, p, max) => ({ name, method: 'POST', re: new RegExp(`^${esc(client)}/crm/public/v1/${p}(?:[?#]|$)`), max });
   const bk = (name, p, max) => ({ name, method: 'POST', re: new RegExp(`^${esc(booking)}/api/booking/${p}(?:[?#]|$)`), max });
   return [
-    bff('trip', 'POST', 'trips', 1),
+    // a second try only after a 409 duplicate_traveler (the invented phone already on file): nothing was created
+    bff('trip', 'POST', 'trips', DEFAULTS.phoneTries),
     bff('stage', 'POST', `trips/${U}/stage`, 6),
     bff('builder', 'POST', `trips/${U}/builder`, 1),
     bff('settings', 'PATCH', `proposals/${U}/builder`, 3),
@@ -418,6 +449,18 @@ function writeRules({ partner, client, booking }) {
     bk('answer', 'b2b-desk/supplier-requests/SR-\\d{3,9}/answer', 6),
     bk('sr_withdraw', 'b2b-desk/supplier-requests/SR-\\d{3,9}/withdraw', 6),
   ];
+}
+
+// The writes a cleanup may make (plus the session refresh); a preflight makes none. Each phase (the preflight, the
+// pipeline, the cleanup of one run) counts against the caps from zero, so the cleanup of an earlier run never eats the
+// caps of this run's pipeline or of its own cleanup.
+const CLEANUP_RULES = ['stage', 'withdraw', 'cancel', 'sr_withdraw', 'session'];
+
+/** The rules of one phase: 'preflight' (session upkeep only), 'cleanup' (CLEANUP_RULES) or 'pipeline' (all). */
+function rulesFor(rules, phase) {
+  if (phase === 'pipeline') return rules;
+  const names = phase === 'cleanup' ? CLEANUP_RULES : ['session'];
+  return rules.filter((r) => names.includes(r.name));
 }
 
 const READS = ['GET', 'HEAD', 'OPTIONS'];
@@ -450,6 +493,55 @@ function safeUrl(url) {
   } catch {
     return '<url>';
   }
+}
+
+// ── run state (tools/uat/work/b2b-e2e/state.json: ids, dates and amounts only) ─────────────────────────────────────
+
+// Kept from one run to the next; every other key belongs to one run and starts empty.
+const PERSISTENT_KEYS = ['phone_seq'];
+
+/** The per-run part of a state (no list of earlier runs, no persistent key). */
+function perRunOf(state) {
+  const out = { ...(state || {}) };
+  for (const k of ['unclean', 'updated_at', ...PERSISTENT_KEYS]) delete out[k];
+  return out;
+}
+
+/** The runs a cleanup still owes: the earlier runs left with leftovers, then the last run if it was never cleaned. */
+function cleanupQueue(state) {
+  const s = state || {};
+  const q = (s.unclean || []).filter((x) => x && x.run);
+  if (s.run && !s.cleaned_at && !q.some((x) => x.run === s.run)) q.push(perRunOf(s));
+  return q;
+}
+
+/**
+ * The state a new run starts from: the persistent keys, the runs still owing a cleanup (carried, so a later run retries
+ * them) and this run's own fields; nothing else of the earlier run survives.
+ */
+function startRunState(prev, fields) {
+  const p = prev || {};
+  const out = { unclean: cleanupQueue(p) };
+  for (const k of PERSISTENT_KEYS) if (p[k] !== undefined) out[k] = p[k];
+  return { ...out, ...fields, cleaned_at: null, cleanup_leftovers: [] };
+}
+
+/**
+ * The state after one run's cleanup: clean (no leftover) -> cleaned_at set and the run dropped from `unclean`;
+ * leftovers -> the run stays owed, with what is left, so the next --run or --cleanup retries it.
+ */
+function afterCleanup(state, run, leftovers, nowIso) {
+  const s = { ...(state || {}) };
+  const clean = !leftovers.length;
+  if (s.run === run) {
+    s.cleaned_at = clean ? nowIso : null;
+    s.cleanup_leftovers = leftovers;
+  }
+  s.unclean = (s.unclean || []).flatMap((x) => {
+    if (x.run !== run) return [x];
+    return clean ? [] : [{ ...x, cleanup_leftovers: leftovers, cleanup_tried_at: nowIso }];
+  });
+  return s;
 }
 
 // ── report ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -488,8 +580,9 @@ function redact(text) {
 
 module.exports = {
   UUID, AGENCY, DEFAULTS, SYNTHETIC_SUPPLY_MARK, AGENCY_FORBIDDEN_KEYS, EXIT, USAGE,
-  parseArgs, dayIn, nextRun, traveller, inventedAddress, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
+  parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
   checkPlanSuppliers,
   proposalRef, requestsFor, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
-  checkFinal, pickDepositInvoice, checkInvoice, writeRules, decideWrite, safeUrl, check, verdict, renderSummary, redact,
+  checkFinal, pickDepositInvoice, checkInvoice, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
+  PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
 };

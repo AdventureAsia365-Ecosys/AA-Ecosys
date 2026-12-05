@@ -343,22 +343,23 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
 
 | Step | What is checked |
 |---|---|
-| 1 | The agency lead and its trip: an invented client on `.invalid`, at Inquiry, then Proposal |
+| 1 | The agency lead and its trip: an invented client (an address on `.invalid`, a phone from the Ofcom drama range 020 7946 0xxx), at Inquiry, then Proposal |
 | 2 | A builder proposal with both tours, quoted live by AA, priced, published and sent |
 | 3 | The hold (the client page's "Check availability") |
-| 4 | Booking's supplier requests: exactly one per DMC, every supplier synthetic, both tours asked, no traveller name, address or phone in a request or its items (the e-mail is built from the same fields) |
+| 4 | Booking's supplier requests: exactly one per DMC, every supplier synthetic, both tours asked, no traveller name, address or phone in a request or its items (the e-mail is built from the same fields), before acceptance |
 | 5 | The E2E staff writer records "confirmed" for the hand-priced tour's DMC and "confirmed at a new net" (+20 %) for the contract tour's; the last answer makes a final quote |
 | 6 | The CRM: AA's final price applied (provisional to final, direction higher, the change equal to the contract line x 20 %: same margin), the price update notice on the builder and in the owner's bell |
 | 7 | No supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in any agency-facing JSON of the run (every BFF and client-host answer, leaf by leaf) or on the agency's and the client's screens |
-| 8 | The client accepts; the agency records the deposit; the trip is booked and `crm_booking_sync` confirms the hold |
-| 9 | Booking's per-booking deposit invoice, issued today, with terms from the DMC contract or the AA default |
-| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; a trip that never booked is marked Lost; open supplier requests are withdrawn |
+| 8 | The client accepts (typing the lead's name); the agency records the deposit; the trip is booked and `crm_booking_sync` confirms the hold. Then the customer-data filter again, as a deciding check: no traveller name, address or phone in any supplier request (every status) or its items, in the supplier gate's holds, or in Booking's confirmation and vouchers of the booking (one it cannot read is a warning naming it) |
+| 9 | Booking's per-booking deposit invoice, issued today, with terms from the DMC contract or the AA default; the B2B desk's supplier requests (filter All) list the answered request |
+| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; a trip that never booked is marked Lost; open supplier requests are withdrawn. Each step is best effort and each run's cleanup counts its writes from zero |
 
 PASS = exit 0 and the last line `B2B E2E PASS: <n>/<n> checks passed`. The report (`report.json`, ids and amounts only)
 and three screenshots (the agency's price update notice, the Booking B2B desk, the deposit invoice) go to
 `tools/uat/work/b2b-e2e/<time>/`. The run never asserts a free cancellation (that guard is being removed). A run that
-stopped half way is cleaned at its end; the next `--run` first cleans a run that was never cleaned, and
-`--cleanup` cleans the last recorded run alone.
+stopped half way is cleaned at its end. Each run starts from a fresh state; a run whose cleanup left something stays
+owed in `state.json` (`unclean`, with what is left), the next `--run` first retries it (its leftovers only warn there)
+and `--cleanup` retries every owed run (its leftovers fail).
 
 ## LLM spend cap
 
