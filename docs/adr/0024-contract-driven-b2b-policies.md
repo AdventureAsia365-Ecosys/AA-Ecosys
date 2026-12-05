@@ -1,6 +1,6 @@
 # ADR 0024: Contract-driven B2B policies per DMC and per agency, with global defaults
 
-- **Status:** **Accepted** 05/12/2026 (S305, tech lead: open questions 1–4 answered yes, with question 2 changed: AA carries no gap, see decision 10). Nothing is built yet; slices follow under the B2B pipeline epic.
+- **Status:** **Accepted** 05/12/2026 (S305, tech lead: open questions 1–4 answered yes, with question 2 changed: AA carries no gap, see decision 12). Nothing is built yet; slices follow under the B2B pipeline epic.
 - **Origin:** tech lead decisions of 05/12/2026 on the B2B price-change questions:
   1. the final DMC price applies at once with the same AA margin, and the agency is notified;
   2. there is no free-cancel right before confirmation;
@@ -25,7 +25,7 @@
 
 ## Context
 
-**Where the B2B rules live today**
+### Where the B2B rules live today
 
 - **Global only.** Every `booking.pricing_policy` value is the same for all agencies and DMCs. That covers:
   - hold 48 h, extension 72 h, at most one extension, the re-hold limit;
@@ -47,7 +47,7 @@
   3. **No agency contract template.** No agency Commercial Schedule exists. Partner terms v0.7 §7 reads "[to be confirmed]".
   4. **No DMC contract template.**
 
-**Price change after a DMC confirms (the tech lead's question)**
+### Price change after a DMC confirms (the tech lead's question)
 
 Before AA confirms, the agency holds a quote, not a booking, so nothing has to be cancelled. ADR 0023 applies the final price at once. Decision 2 removes the free cancel above 8 %. Decision 3 makes releasing the hold the agency's way out: the hold stays at least 48 h after the change, and releasing it is free.
 
@@ -127,17 +127,24 @@ After confirmation, a price can change only through the surcharge clause (20-day
 | Margin, peak uplift, card fee | AA-internal | per channel; never shown, never in a contract |
 | Tier discount / rate card | Agency agreement | rate card > tier (existing) |
 
-10. **What the agency sees** (`booking.b2b.v1` 1.19, an additive minor).
-    - `GET /terms` returns only that agency's resolved, agency-visible values: hold rules, hold-after-change hours, quote rules, deposit/balance, its own cancellation schedule, the surcharge values (with `enforced: false`), and per-value `scope` = agreement | standard.
-    - Hold payloads and `hold.final_quote` carry `hold_kept_until`, plus the new 409 code.
-    - Never exposed: DMC terms, net, margin, basis internals, tier codes.
-    - The CRM keeps no copy. `AaTermsPanel` shows the values and the "free release until …" notice, and drops the free-cancel badge.
-11. **Contract documents.**
-    - Agency side: the master agency terms (one text, `partner_terms_clause`) plus a **Commercial Schedule per agency**, rendered from the resolved values. Its hash is stored on the approved change. An agency with no signed schedule is under "AA standard terms", which are the defaults.
-    - DMC side: a new **DMC contract schedule** covering answer time, a full confirmation binding at the stated net, confirmed-net hold time, the surcharge clause mirrored back to back, cancellation, deposit/balance/credit and child policy.
-    - The root repo holds templates and defaults only, never real counterparty values.
+### Decision 10 — what the agency sees
 
-### Decision 10 — DMC price hold, no gap for AA
+**What the agency sees** (`booking.b2b.v1` 1.19, an additive minor).
+
+- `GET /terms` returns only that agency's resolved, agency-visible values: hold rules, hold-after-change hours, quote rules, deposit/balance, its own cancellation schedule, the surcharge values (with `enforced: false`), and per-value `scope` = agreement | standard.
+- Hold payloads and `hold.final_quote` carry `hold_kept_until`, plus the new 409 code.
+- Never exposed: DMC terms, net, margin, basis internals, tier codes.
+- The CRM keeps no copy. `AaTermsPanel` shows the values and the "free release until …" notice, and drops the free-cancel badge.
+
+### Decision 11 — contract documents
+
+**Contract documents.**
+
+- Agency side: the master agency terms (one text, `partner_terms_clause`) plus a **Commercial Schedule per agency**, rendered from the resolved values. Its hash is stored on the approved change. An agency with no signed schedule is under "AA standard terms", which are the defaults.
+- DMC side: a new **DMC contract schedule** covering answer time, a full confirmation binding at the stated net, confirmed-net hold time, the surcharge clause mirrored back to back, cancellation, deposit/balance/credit and child policy.
+- The root repo holds templates and defaults only, never real counterparty values.
+
+### Decision 12 — DMC price hold, no gap for AA
 
 **DMC price hold, no gap for AA** (tech lead, S305, answer to open question 2). A DMC that confirms at a new net
 must state clearly how long it holds that net (`price_hold_hours` on its contract terms; the DMC template asks for
@@ -146,7 +153,8 @@ at least 48 h). The agency's hold after a price change ends at the earlier of th
 again before the price is passed on. If the DMC changes the price again, the new price passes through the same way.
 AA never absorbs a difference, never pays a supplier more than the agency confirmed, and the rule is written in the
 DMC template, the agency Commercial Schedule and the legal register.
-### Decision 11 — data filter exception: traveller vouchers
+
+### Decision 13 — data filter exception: traveller vouchers
 
 **Data filter exception: traveller vouchers** (tech lead, S305: "the best way that causes AA no loss"). The only
 place a service provider is named to the agency side is the traveller voucher or confirmation, because the
@@ -162,7 +170,7 @@ service), to limit booking around AA. Data standards DM-6.11 records this as the
 - Day one changes nothing. A golden test asserts that the resolved values equal today's for every agency and contract.
 - Per-agency billing terms gain maker-checker, which closes today's gap.
 - Every hold, quote, final quote, supplier request and cancellation records which contract, agency agreement or default set each value. Disputes and counsel review can trace it.
-- AA carries no price gap: the agency's hold after a price change never outlasts the DMC's stated price hold (decision 10). For the other back-to-back mismatches (notice, cancellation fees) the warnings make them visible; the DMC and agency templates are written so that the DMC terms always cover what AA grants the agency.
+- AA carries no price gap: the agency's hold after a price change never outlasts the DMC's stated price hold (decision 12). For the other back-to-back mismatches (notice, cancellation fees) the warnings make them visible; the DMC and agency templates are written so that the DMC terms always cover what AA grants the agency.
 - `booking.b2b.v1` 1.19 and the CRM must ship in one wave, because of the 409 change.
 - More configuration surfaces. This is mitigated by adding columns only for rules that are actually negotiated, by "overridden for N agencies / contracts" on Pricing > Policy, and by a read-only explain endpoint and page ("what does agency X get for tour Y on date Z").
 
@@ -180,10 +188,10 @@ Three designs were compared by an independent judge. Scores out of 60: D0 46, D1
 - **D2, generic rule-set table.**
   - What it is: one append-only `counterparty_policy` row per rule value, with an events table and a registry.
   - Why not:
-    - the agency cancellation tiers would sit as untyped JSON outside `cancellation_policies`, so they cannot be pinned through `cancellation_policy_id`;
-    - it has two homes for some keys;
-    - "no owner self-approval" can block a team of 3;
-    - its hold extension on a price change writes `extend_reason = 'price_change'`, which `b2b_holds_extend_chk` refuses.
+- the agency cancellation tiers would sit as untyped JSON outside `cancellation_policies`, so they cannot be pinned through `cancellation_policy_id`;
+- it has two homes for some keys;
+- "no owner self-approval" can block a team of 3;
+- its hold extension on a price change writes `extend_reason = 'price_change'`, which `b2b_holds_extend_chk` refuses.
   - Grafted: the stale-hash 409, dated changes (`valid_from`), the registry, the explain endpoint, and the DMC confirmed-net hold warning.
 - **Fixes the judge found before building:**
   - the 48 h hold must not use the extension fields;
@@ -236,7 +244,7 @@ Total about 13 engineer-days. Pilot critical path: S1 → S2 → S3 → S6.
 ## Open questions
 
 1. **Tier layer.** Should tiers also carry terms (agency > tier > default)? Proposal: not for the pilot. Tiers keep only the discount. Add it later with its own grant.
-2. **DMC holds a new net for less than 48 h.** Decided (tech lead, S305): AA bears no gap. See decision 10.
+2. **DMC holds a new net for less than 48 h.** Decided (tech lead, S305): AA bears no gap. See decision 12.
 3. **Owner self-approval.** Proposal: allowed and flagged during the dev and pilot phase, and replaced by tech-lead approval at the first paying tenant.
 4. **For counsel (GL-16):**
    - 8 % per market;
