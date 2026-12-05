@@ -63,7 +63,7 @@ sau khi đổi tài khoản). Số liệu cuối phiên lấy từ `docs/audits/
 
 ## Jira
 
-Chưa đăng: 3 nháp S304 (PR-32, PR-33, PR-20) + nội dung S305 gom sang S306 theo lời tech lead (cùng chuỗi ngày làm việc).
+Đã đăng 05/12 ~19:4x sau khi tech lead duyệt: PR-33 (10760), PR-22 (10761), PR-26 (10762), PR-32 (10763), PR-20 (10764) — `docs/audits/2026-12-05-S305-session/jira-drafts.md`.
 
 ## Lưu ý kỹ thuật
 
