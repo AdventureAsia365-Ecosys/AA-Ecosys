@@ -34,7 +34,8 @@ khác trên acc1. acc1 giữ độc lập (ngoài org acc4) tới khi tech lead 
 Always verify: aws sts get-caller-identity --profile aa365-sso (hết phiên: `aws sso login --sso-session aa-mgmt-sso --no-browser`)
 
 **Profile vận hành acc2 = `aa365-sso`** từ AA-1004 (S305, 05/12/2026): Identity Center, permission set AA-Admin, một lần
-`aws sso login` dùng ~8 h, không hỏi mã MFA. Mọi tool đọc `AA_AWS_PROFILE` trước, mặc định `aa365-sso`. `aa365-admin`
+`aws sso login` dùng ~8 h; CLI không hỏi mã MFA, MFA nằm ở bước đăng nhập trình duyệt của Identity Center (phải bật
+"MFA mỗi lần đăng nhập" trên tài khoản quản lý; Infra chỉ apply các policy cho AA-Admin sau khi kiểm thấy đã bật). Mọi tool đọc `AA_AWS_PROFILE` trước, mặc định `aa365-sso`. `aa365-admin`
 (IAM user `nghiep-admin` + MFA → role `nghiep-admin-12h`) giữ làm đường dự phòng và là đường DUY NHẤT tới các chỗ
 break-glass theo thiết kế: secret break-glass WORKFORCE, role break-glass acc1 (`acc1-admin`), role break-glass CRM sau này.
 

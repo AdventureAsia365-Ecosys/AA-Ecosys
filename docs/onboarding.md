@@ -94,7 +94,9 @@ passkey, never SMS (AA-867).
 2. The tech lead gives you an Identity Center user of the company organization with a permission set on acc2. Name the
    acc2 profile **`aa365-sso`** (`sso_session = aa-mgmt-sso`, `region = us-west-1`): every doc, skill and script uses
    that name, and the tools read `AA_AWS_PROFILE` first. Sign in once a day with
-   `aws sso login --sso-session aa-mgmt-sso --no-browser` (Identity Center asks for MFA). The IAM-user profile
+   `aws sso login --sso-session aa-mgmt-sso --no-browser`. The CLI asks for no code; MFA is the Identity Center browser
+   sign-in, which the company Identity Center must require every time (the AA-1004 Infra policies that admit this
+   permission set are applied only after that is verified). The IAM-user profile
    `aa365-admin` (MFA) is the tech lead's fallback and break-glass path only (AA-1004, S305).
 3. Check it:
 

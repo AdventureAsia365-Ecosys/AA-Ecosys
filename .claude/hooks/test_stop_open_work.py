@@ -188,6 +188,24 @@ class StopOpenWorkTest(unittest.TestCase):
             "- [ ] Rerun the gate check: aws sso login needed\n", encoding="utf-8")
         self.assertIsNone(self.check("Shall I close the session?"))
 
+    def test_the_profile_name_alone_is_neither_an_ask_nor_a_wait(self):
+        # S305 review: a case-insensitive bare SSO matched the daily profile name aa365-sso ('-' is a word boundary),
+        # so a closing offer that only names the profile passed and a checklist item naming it counted as blocked
+        for text in ("Verified ECS with profile aa365-sso: api and worker same SHA.\nShall I close the session?",
+                     "Deployed with `--profile aa365-sso`, all green.\n\nAnh có muốn em làm tiếp không?",
+                     "Identity Center profile aa365-sso is the default now. I can close the session now."):
+            msg = self.check(text)
+            self.assertIsNotNone(msg, text)
+            self.assertIn("Lane review of the invented demo slice", msg)
+        (self.root / ".tmp-session" / "S999-checklist.md").write_text(
+            "- [ ] Apply ops key policy with aa365-sso\n"
+            "- [ ] Push the ECS exec fix (aa365-sso default)\n"
+            "- [ ] Check the aa365-sso session cache path in the runbook\n", encoding="utf-8")
+        msg = self.check("Shall I close the session?")
+        self.assertIsNotNone(msg)
+        for item in ("Apply ops key policy with aa365-sso", "Push the ECS exec fix", "session cache path"):
+            self.assertIn(item, msg)
+
     def test_no_open_items_or_stale_checklist_passes(self):
         (self.root / ".tmp-session" / "S999-checklist.md").write_text("- [x] all done\n- [ ] [blocked: tech lead]\n")
         self.assertIsNone(self.check("Shall I close the session?"))
