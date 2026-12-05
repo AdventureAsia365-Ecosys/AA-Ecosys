@@ -252,12 +252,17 @@ bật duyệt hai người, một trưởng nhóm nội dung hoặc quản trị
    về tính đúng của sản phẩm hoặc cấu trúc (đỏ) khỏi lỗi thương hiệu, văn phong hoặc SEO (vàng cam).
 2. Mở một tour. Chỉ các ngày cần sửa trong lịch trình được hiện, mỗi chỗ lỗi được tô kèm lý do (**Must fix**,
    **Confirm** hoặc **Check**); **Show all days** mở các ngày còn lại, và **Source day** hiện đoạn nguồn của ngày đó.
+   Các dòng nền xám là dòng thông tin chép từ ngày trong nguồn (bữa ăn, nơi nghỉ, quãng đường): giữ nguyên như vậy.
    Sửa phần chữ dưới tiêu đề mỗi ngày (tiêu đề giữ nguyên), ghi lý do rồi bấm **Save edits**: bản sửa thành một bản
-   sửa riêng, bản AI viết vẫn được giữ.
+   sửa riêng, bản AI viết vẫn được giữ. Phần chữ trên Ngày 1 có ô riêng (**Before Day 1**); khi không đọc được tiêu đề
+   ngày nào, cả lịch trình là một ô (**Whole itinerary**): bắt đầu mỗi ngày trên một dòng riêng, như
+   "Day 1 — Arrival", rồi lưu.
 3. Bấm **Publish to Master** để đưa bản sửa lên: chỉ chạy bước kiểm cấu trúc (không ngày nào trống, đủ các ngày của
    nguồn, tiêu đề đọc được, không hỏng mã trang, độ dài SEO), không chạy lại AI và không có điểm sàn. Tick các xác nhận
-   trang yêu cầu (từ cấm, cưỡi voi, dòng bữa ăn hoặc giờ cụ thể mà nguồn không ghi). Khi cài đặt **Publish a
-   human-edited tour without AI re-validation** đang tắt, bấm **Run checks** trước.
+   trang yêu cầu (cưỡi voi, và từ cấm hoặc dòng bữa ăn, giờ cụ thể mà nguồn không ghi). Những điểm nào được xác nhận
+   bằng tick là cài đặt **Points a person may confirm when publishing an edited tour**: điểm nào quản trị viên đã bỏ
+   khỏi danh sách đó sẽ hiện là **Must fix**. Khi cài đặt **Publish a human-edited tour without AI re-validation** đang
+   tắt, bấm **Run checks** trước.
 4. Với tour không sửa, chọn **Approve** để publish nguyên bản vào Master Content, **Reject** để không đưa vào, hoặc
    **Regenerate** để viết lại lần nữa (một lời gọi có trả phí). **Dismiss** bỏ một phiên bản lỗi đã cũ khỏi hàng đợi
    mà không sửa hay publish nó.

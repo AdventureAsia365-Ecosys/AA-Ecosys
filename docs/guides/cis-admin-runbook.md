@@ -252,12 +252,17 @@ draft**. **Discard the draft** drops the draft and keeps the published facts.
    colours separate product-truth or structure problems (red) from brand, style or SEO problems (amber).
 2. Open a tour. Only the itinerary days to fix are shown, each problem highlighted with its reason (**Must fix**,
    **Confirm** or **Check**); **Show all days** opens the rest, and **Source day** shows the source text of that day.
-   Edit the text under each day heading (the heading stays as it is), say why, and press **Save edits**: your edits
-   become an edited copy, the AI text is kept.
+   Lines on a grey background are fact lines copied from the source day (meals, overnight, distance): keep them as
+   written. Edit the text under each day heading (the heading stays as it is), say why, and press **Save edits**: your
+   edits become an edited copy, the AI text is kept. Text above Day 1 has its own box (**Before Day 1**); when no day
+   heading can be read, the whole itinerary is one box (**Whole itinerary**): start each day on its own line, like
+   "Day 1 — Arrival", and save.
 3. Press **Publish to Master** to put your edited copy live: only structural checks run (no empty day, the days of the
    source, readable headings, no broken markup, the SEO lengths), no AI re-check and no score floor. Tick the
-   confirmations it asks for (forbidden words, elephant riding, meal or clock lines the source does not state). When
-   the setting **Publish a human-edited tour without AI re-validation** is off, press **Run checks** first.
+   confirmations it asks for (elephant riding, and forbidden words or meal or clock lines the source does not state).
+   Which of those a tick may clear is the setting **Points a person may confirm when publishing an edited tour**: a
+   point an administrator took off that list shows as **Must fix** instead. When the setting **Publish a human-edited
+   tour without AI re-validation** is off, press **Run checks** first.
 4. For a tour you do not edit, choose **Approve** to publish it to Master Content as it is, **Reject** to keep it out,
    or **Regenerate** to rewrite it again (a paid call). **Dismiss** drops a stale failed version from the queue without
    editing or publishing it.

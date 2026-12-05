@@ -273,9 +273,10 @@ only about meal lines). What it bought was an AI score floor over a person's jud
 1. A human-edited version goes live on the person's **attestation**: the publish runs checks that cost nothing and
    refuses the version (422, with the day and position of each problem) for an empty day, a source day missing, days
    out of order, an unreadable day heading, broken markup, the SEO column lengths and the validator's other hard-block
-   codes re-measured on the text; the person ticks a confirmation for forbidden words, elephant riding (the policy's
-   human review) and a meal or clock line the source does not back. No AI judge, no brand audit, no score floor, no
-   Jev call at publish.
+   codes re-measured on the text; the person ticks a confirmation for elephant riding (the policy's human review,
+   always a tick) and, while the CIS setting `cis.content.human_attest_confirm_codes` lists them (default: all), for
+   forbidden words and a meal or clock line the source does not back; a point the setting leaves out blocks like a
+   structural problem. No AI judge, no brand audit, no score floor, no Jev call at publish.
 2. The attestation is recorded on the version (`metadata.human_attest`: who, when, a hash of the text, the confirmed
    codes, the review it came from) and in the audit trail with the before / after text of each changed day. It never
    sets `revalidate_passed` (that flag keeps meaning "the AI checks passed"). A text changed after the attestation
@@ -292,7 +293,7 @@ name on the version are the compensation. Follow-ups, not part of this Note: Jev
 warning only; per-sentence ground-truth labels from an attested publish (a separate label source, so calibration data
 stays clean); an optional record-only AI score after publish (option B, off by default). Code: CIS
 `services/quality/review_days.py`, `services/quality/human_attest.py`, `api/routers/admin_pipeline/review_days.py`,
-`drafts.py`; the setting (CIS 523).
+`drafts.py`; the two settings (CIS 523).
 
 ## Consequences
 

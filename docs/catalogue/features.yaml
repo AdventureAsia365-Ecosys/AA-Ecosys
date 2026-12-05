@@ -145,7 +145,7 @@ features:
     status: live
     surface: ["page:/admin/review", "route:admin_pipeline/review", "route:admin_pipeline/review_days", "route:v1_pipeline"]
     conditions:
-      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish]
+      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes]
     owner: content_lead
   - id: CIS-F006
     app: cis

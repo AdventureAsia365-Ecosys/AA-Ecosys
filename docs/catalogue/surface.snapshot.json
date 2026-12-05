@@ -892,6 +892,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.human_attest_confirm_codes": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.human_attest_publish": {
    "app": "cis",
    "area": "content"
