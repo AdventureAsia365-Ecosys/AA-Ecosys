@@ -250,10 +250,17 @@ draft**. **Discard the draft** drops the draft and keeps the published facts.
 
 1. Open **Review Queue** and keep the **Pending** filter. The **Reasons** column says why each tour is held; its
    colours separate product-truth or structure problems (red) from brand, style or SEO problems (amber).
-2. Open a tour and read the new version against the source. Fix text in place and press **Save edits**; the page
-   asks you to validate again before you approve.
-3. Choose **Approve** to publish it to Master Content, **Reject** to keep it out, or **Regenerate** to rewrite it again
-   (a paid call). **Dismiss** drops a stale failed version from the queue without editing or publishing it.
+2. Open a tour. Only the itinerary days to fix are shown, each problem highlighted with its reason (**Must fix**,
+   **Confirm** or **Check**); **Show all days** opens the rest, and **Source day** shows the source text of that day.
+   Edit the text under each day heading (the heading stays as it is), say why, and press **Save edits**: your edits
+   become an edited copy, the AI text is kept.
+3. Press **Publish to Master** to put your edited copy live: only structural checks run (no empty day, the days of the
+   source, readable headings, no broken markup, the SEO lengths), no AI re-check and no score floor. Tick the
+   confirmations it asks for (forbidden words, elephant riding, meal or clock lines the source does not state). When
+   the setting **Publish a human-edited tour without AI re-validation** is off, press **Run checks** first.
+4. For a tour you do not edit, choose **Approve** to publish it to Master Content as it is, **Reject** to keep it out,
+   or **Regenerate** to rewrite it again (a paid call). **Dismiss** drops a stale failed version from the queue without
+   editing or publishing it.
 
 Tours held by the elephant riding policy carry the badge **Elephant riding policy** and **Off sale until approved**,
 with the fields where the ride was found. The filter **Elephant riding policy (n)** lists only them. **Approve** puts
