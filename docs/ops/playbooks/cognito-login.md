@@ -41,9 +41,9 @@ password login is off since AA-816 S2 (2026-10-22) ([legacy login flag](../runbo
 ## Steps (one person)
 
 ```bash
-POOL=$(aws cognito-idp list-user-pools --max-results 20 --profile aa365-admin --region us-west-1 --query "UserPools[?Name=='aa-workforce-dev'].Id" --output text)
-aws cognito-idp admin-get-user --user-pool-id $POOL --username <their-email> --profile aa365-admin --region us-west-1 --query "{enabled:Enabled,status:UserStatus,mfa:UserMFASettingList}" --output json
-aws cognito-idp admin-list-groups-for-user --user-pool-id $POOL --username <their-email> --profile aa365-admin --region us-west-1 --query "Groups[].GroupName" --output text
+POOL=$(aws cognito-idp list-user-pools --max-results 20 --profile aa365-sso --region us-west-1 --query "UserPools[?Name=='aa-workforce-dev'].Id" --output text)
+aws cognito-idp admin-get-user --user-pool-id $POOL --username <their-email> --profile aa365-sso --region us-west-1 --query "{enabled:Enabled,status:UserStatus,mfa:UserMFASettingList}" --output json
+aws cognito-idp admin-list-groups-for-user --user-pool-id $POOL --username <their-email> --profile aa365-sso --region us-west-1 --query "Groups[].GroupName" --output text
 ```
 
 | Finding | Cause and fix |
@@ -52,7 +52,7 @@ aws cognito-idp admin-list-groups-for-user --user-pool-id $POOL --username <thei
 | `enabled: false` | Disabled on the Staff page (left the company, or by mistake). Owner re-enables on the Staff page. |
 | No group | The pre token trigger refuses ("Not authorised for AA staff sign-in"). Set the role on the Staff page (it writes the Cognito group). |
 | Signed in at Cognito but the admin answers 401/403 | No active `admin_users` row, or the row is bound to another `sub` (never rebound automatically, ADR 0006a A7). Owner fixes it on the Staff page; the reconcile job lists such drift. |
-| No code e-mail | Check spam; then SES: [SES bounce](../runbooks/ses-bounce.md) step 2 (is the address suppressed?) and `aws sesv2 get-account --profile aa365-admin --region us-west-1 --query EnforcementStatus` (expect `HEALTHY`). |
+| No code e-mail | Check spam; then SES: [SES bounce](../runbooks/ses-bounce.md) step 2 (is the address suppressed?) and `aws sesv2 get-account --profile aa365-sso --region us-west-1 --query EnforcementStatus` (expect `HEALTHY`). |
 | The break-glass user | It never gets an e-mail code (TOTP enrolled, probe 2026-10-19); it uses password + TOTP ([break-glass](../runbooks/break-glass.md)). |
 
 ## Steps (everyone)
@@ -60,7 +60,7 @@ aws cognito-idp admin-list-groups-for-user --user-pool-id $POOL --username <thei
 1. Is the managed login up? `curl -s -o /dev/null -w "%{http_code}\n" https://staff-auth.lumiguides.it.com/login` and
    the Cognito service health in the AWS Health dashboard. Expected: `400` (the page answers, but the request has no
    client parameters; checked 2026-10-28). A 5xx or no answer means the managed login is down.
-2. Trigger errors: `aws logs tail /aws/lambda/aa-identity-dev-workforce-pre-token --since 30m --profile aa365-admin --region us-west-1`.
+2. Trigger errors: `aws logs tail /aws/lambda/aa-identity-dev-workforce-pre-token --since 30m --profile aa365-sso --region us-west-1`.
    A broken trigger release: roll back its Terraform change ([rollback-terraform](../runbooks/rollback-terraform.md)).
 3. The custom domain fails but Cognito works: the tech lead points the BFF back at the pool's prefix domain with the
    workforce-domain override (`COGNITO_WORKFORCE_DOMAIN` on the `aa-cis-dev-admin` / `aa-booking-dev-admin` task

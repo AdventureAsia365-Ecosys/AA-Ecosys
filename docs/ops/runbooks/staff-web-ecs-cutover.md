@@ -58,17 +58,17 @@ the switch it judges each browser's real IP:
 1. Infra apply in the order of AA-CIS-Infra `docs/implementation-notes/AA-911-staff-ecs.md` (bootstrap targets with
    the MFA admin profile, then the Terraform Apply workflow).
    Expect: no destroy in either plan; the TTL of `aa-cis.` and `booking.` goes to 60 (switch window). Verify:
-   `aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-admin aa-booking-dev-admin --profile aa365-admin --region us-west-1 --query 'services[].[serviceName,status,desiredCount]' --output text`
-   prints both `ACTIVE 0`, and `aws acm list-certificates --region us-west-1 --profile aa365-admin --query "CertificateSummaryList[?DomainName=='*.lumiguides.it.com'].Status" --output text`
+   `aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-admin aa-booking-dev-admin --profile aa365-sso --region us-west-1 --query 'services[].[serviceName,status,desiredCount]' --output text`
+   prints both `ACTIVE 0`, and `aws acm list-certificates --region us-west-1 --profile aa365-sso --query "CertificateSummaryList[?DomainName=='*.lumiguides.it.com'].Status" --output text`
    prints `ISSUED`. Abort: nothing serves traffic yet; fix the plan and re-apply.
 2. `python3 tools/identity/staff_web_secret.py --apply` (AA-CIS-Infra, MFA admin).
    Expect: two lines `"action": "written"`. Verify: a re-run prints `"unchanged"` twice.
 3. GitHub environment `dev` of AA-CIS-App and AA-Booking: variables `STAFF_WEB_ENABLED=true` and `STAFF_WEB_ALB_DNS`
-   (the ALB DNS name: `aws elbv2 describe-load-balancers --names aa-cis-dev-alb --profile aa365-admin --region us-west-1 --query 'LoadBalancers[0].DNSName' --output text`).
+   (the ALB DNS name: `aws elbv2 describe-load-balancers --names aa-cis-dev-alb --profile aa365-sso --region us-west-1 --query 'LoadBalancers[0].DNSName' --output text`).
 4. Dispatch `Deploy Admin Dev` in each repo (independent; any order).
    Expect: each run ends "Deployed at desired count 0: scale the service to 1 and re-run to verify". Then scale both:
-   `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-admin --desired-count 1 --profile aa365-admin --region us-west-1`
-   `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-admin --desired-count 1 --profile aa365-admin --region us-west-1`
+   `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-admin --desired-count 1 --profile aa365-sso --region us-west-1`
+   `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-booking-dev-admin --desired-count 1 --profile aa365-sso --region us-west-1`
    and re-run both deploys (each verifies through the ALB). Verify: both runs green, `verify` job included.
    Abort: scale back to 0; Vercel still serves both hosts.
 
@@ -77,7 +77,7 @@ the switch it judges each browser's real IP:
 Resolve the two names to the ALB on the test client only; nothing else changes.
 
 ```bash
-ALB=$(aws elbv2 describe-load-balancers --names aa-cis-dev-alb --profile aa365-admin --region us-west-1 --query 'LoadBalancers[0].DNSName' --output text)
+ALB=$(aws elbv2 describe-load-balancers --names aa-cis-dev-alb --profile aa365-sso --region us-west-1 --query 'LoadBalancers[0].DNSName' --output text)
 IP=$(getent ahostsv4 "$ALB" | awk 'NR==1{print $1}')
 curl -s --resolve aa-cis.lumiguides.it.com:443:$IP https://aa-cis.lumiguides.it.com/api/healthz
 curl -s --resolve booking.lumiguides.it.com:443:$IP https://booking.lumiguides.it.com/api/healthz
@@ -102,7 +102,7 @@ detail page of the admin nav (both apps) and leave them for 10 minutes so pollin
 anywhere. Then read the WAF blocks of that window:
 
 ```bash
-aws logs filter-log-events --log-group-name aws-waf-logs-aa-cis-dev --start-time $(( ($(date +%s) - 1800) * 1000 )) --filter-pattern '{ $.action = "BLOCK" }' --profile aa365-admin --region us-west-1 --query 'events[].message' --output text | grep -E 'aa-cis\.lumiguides|booking\.lumiguides' | grep -oE '"terminatingRuleId":"[A-Za-z0-9]+"' | sort | uniq -c
+aws logs filter-log-events --log-group-name aws-waf-logs-aa-cis-dev --start-time $(( ($(date +%s) - 1800) * 1000 )) --filter-pattern '{ $.action = "BLOCK" }' --profile aa365-sso --region us-west-1 --query 'events[].message' --output text | grep -E 'aa-cis\.lumiguides|booking\.lumiguides' | grep -oE '"terminatingRuleId":"[A-Za-z0-9]+"' | sort | uniq -c
 ```
 
 Expect: no line (the log keeps only acted-on requests). A `StaffWebRateLimit` count means the limit is too low for
@@ -126,7 +126,7 @@ real use: raise `staff_web_rate_limit` (AA-CIS-Infra PR) before the switch. Scre
 5. WAF watch, 30 minutes after the switch and again the next working day: the blocked counts of the three IP rules,
 
    ```bash
-   for r in RateLimit1000 StaffWebRateLimit GeoBlockNonAllowed; do echo "$r $(aws cloudwatch get-metric-statistics --namespace AWS/WAFV2 --metric-name BlockedRequests --dimensions Name=WebACL,Value=aa-cis-dev-waf Name=Region,Value=us-west-1 Name=Rule,Value=$r --start-time $(date -u -d '-24 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 86400 --statistics Sum --profile aa365-admin --region us-west-1 --query 'Datapoints[0].Sum' --output text)"; done
+   for r in RateLimit1000 StaffWebRateLimit GeoBlockNonAllowed; do echo "$r $(aws cloudwatch get-metric-statistics --namespace AWS/WAFV2 --metric-name BlockedRequests --dimensions Name=WebACL,Value=aa-cis-dev-waf Name=Region,Value=us-west-1 Name=Rule,Value=$r --start-time $(date -u -d '-24 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 86400 --statistics Sum --profile aa365-sso --region us-west-1 --query 'Datapoints[0].Sum' --output text)"; done
    ```
 
    and the log query of section 2 for the two hosts (which rule, which country). Expect: no block on a staff host

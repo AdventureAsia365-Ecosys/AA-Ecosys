@@ -124,6 +124,7 @@
    "page:/admin/reference-prices",
    "page:/admin/reports",
    "page:/admin/review",
+   "page:/admin/review/[id]",
    "page:/admin/s1-rewrite",
    "page:/admin/seo-intelligence",
    "page:/admin/settings",
@@ -189,6 +190,7 @@
    "route:admin_pipeline/fact_drafts",
    "route:admin_pipeline/metrics",
    "route:admin_pipeline/review",
+   "route:admin_pipeline/review_days",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/tour_detail",
    "route:admin_pipeline/tours",
@@ -888,6 +890,14 @@
    "area": "compliance"
   },
   "cis.content.ai_disclosure": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.human_attest_confirm_codes": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.human_attest_publish": {
    "app": "cis",
    "area": "content"
   },
@@ -2335,6 +2345,30 @@
    "app": "cis",
    "area": "spend"
   },
+  "cis.spend.llm_reconcile_billing_view_changes": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_nightly_days": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_noise_floor_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_ratio_floor_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_ratio_limit": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.llm_reconcile_tolerance_pct": {
+   "app": "cis",
+   "area": "spend"
+  },
   "cis.spend.place_backfill_max_tours": {
    "app": "cis",
    "area": "spend"
@@ -2798,6 +2832,10 @@
   "crm.campaign.max_recipients": {
    "app": "crm",
    "area": "campaigns"
+  },
+  "crm.intake.member_trip_sources": {
+   "app": "crm",
+   "area": "intake"
   },
   "crm.jobs.booking_proposal_check_every_s": {
    "app": "crm",

@@ -691,7 +691,7 @@ nghĩa khi có traffic thật (prod).
 - Token GitHub và mật khẩu RDS master bị in ra trong một transcript local ở S240 sẽ được xoay khi go-live (D-02, D-03);
   chúng nằm trong checklist prod (AA-880).
 - Secret lúc chạy nằm trong Secrets Manager; CI nhận credential AWS ngắn hạn qua OIDC; không có key tĩnh trong CI.
-- Trước mọi lần ghi secret hay tài nguyên: `aws sts get-caller-identity --profile aa365-admin` và xác nhận acc2
+- Trước mọi lần ghi secret hay tài nguyên: `aws sts get-caller-identity --profile aa365-sso` và xác nhận acc2
   (DM-8.7).
 - Tên biến môi trường có dấu gạch dưới do tech lead tự tay sửa trong VSCode hoặc console; agent mô tả thay đổi và
   không bao giờ tự sinh ra nó.
@@ -702,7 +702,7 @@ nghĩa khi có traffic thật (prod).
 - **Người chỉ vào database qua ECS exec trung gian S3** trên SSM, không bao giờ SSH hay endpoint public (DM-8.8, D-07);
   phiên exec được ghi log và giữ 365 ngày; log kết nối đã bật, pgaudit chờ tới prod (D-08). Cách làm:
   [runbook ECS exec](ops/runbooks/ecs-exec-s3-mediated.md), [vận hành database](ops/database-operations.md).
-- **Agent** chạy với profile `aa365-admin` (D-15; N-8 giữ nguyên). Việc thu hẹp danh sách quyền đã commit của agent
+- **Agent** chạy với profile admin (D-15; N-8 giữ nguyên): `aa365-sso` từ AA-1004 (S305), trước đó `aa365-admin`. Việc thu hẹp danh sách quyền đã commit của agent
   (ask/deny, allowlist secret e2e) được gộp vào AA-878 (N-12). Role agent tối thiểu quyền và bỏ key tĩnh trên laptop
   là mục theo điều kiện (U-53), không phải việc hiện tại.
 - **Review quyền truy cập theo quý** (DM-8.10): role, grant, các IAM role đọc từng secret DB, người dùng Cognito

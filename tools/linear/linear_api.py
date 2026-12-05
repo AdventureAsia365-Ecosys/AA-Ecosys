@@ -17,18 +17,30 @@ API = "https://api.linear.app/graphql"
 SECRET_ID = "aa-ecosys/ops/linear-api-key"
 
 
+def aws_profile() -> str:
+    """AWS_PROFILE_LINEAR, else AA_AWS_PROFILE, else aa365-sso (Identity Center, AA-1004 S305; same order as
+    tools/github/ship_common.aws_profile)."""
+    for name in ("AWS_PROFILE_LINEAR", "AA_AWS_PROFILE"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return "aa365-sso"
+
+
 def api_key() -> str:
     key = os.environ.get("LINEAR_API_KEY", "").strip()
     if key:
         return key
     r = subprocess.run(
         ["aws", "secretsmanager", "get-secret-value", "--secret-id", SECRET_ID, "--query", "SecretString",
-         "--output", "text", "--profile", os.environ.get("AWS_PROFILE_LINEAR", "aa365-admin"), "--region", "us-west-1"],
+         "--output", "text", "--profile", aws_profile(), "--region", "us-west-1"],
         capture_output=True, text=True, stdin=subprocess.DEVNULL,
     )
     key = r.stdout.strip()
     if r.returncode != 0 or not key:
-        sys.exit(f"cannot read {SECRET_ID} (aws exit {r.returncode}); unlock MFA or set LINEAR_API_KEY")
+        sys.exit(f"cannot read {SECRET_ID} (aws exit {r.returncode}, profile {aws_profile()}); sign in again "
+                 f"(SSO profile: aws sso login --sso-session aa-mgmt-sso --no-browser; MFA profile: aws sts "
+                 f"get-caller-identity --profile <profile>) or set LINEAR_API_KEY")
     return key
 
 

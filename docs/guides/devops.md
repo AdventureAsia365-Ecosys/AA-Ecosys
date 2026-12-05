@@ -23,7 +23,7 @@ Actions and Terraform. After this page you know how each app reaches Dev, which 
 runbook lives and what to check every day, week and month. Exact steps live in the runbooks; this page only routes
 you to them.
 
-First get your access from [Onboarding](../onboarding.md) (account map, AWS profile with MFA, single-line CLI).
+First get your access from [Onboarding](../onboarding.md) (account map, AWS profile `aa365-sso`, single-line CLI).
 
 ## Environments
 
@@ -201,8 +201,8 @@ kept 30 days; security logs (ECS exec sessions, Cognito triggers) 365 days (D-09
 logs (AA-1025) and the PostgreSQL log (AA-1265, backup ceiling DM-9.7) 30 days.
 
 ```bash
-aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api --profile aa365-admin --region us-west-1 --query "services[].[serviceName,deployments[0].rolloutState,runningCount]" --output text
-aws cloudwatch describe-alarms --state-value ALARM --profile aa365-admin --region us-west-1 --query "MetricAlarms[].AlarmName" --output text
+aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api --profile aa365-sso --region us-west-1 --query "services[].[serviceName,deployments[0].rolloutState,runningCount]" --output text
+aws cloudwatch describe-alarms --state-value ALARM --profile aa365-sso --region us-west-1 --query "MetricAlarms[].AlarmName" --output text
 ```
 
 ## Database access

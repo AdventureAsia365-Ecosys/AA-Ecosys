@@ -452,7 +452,7 @@ FIX = {
     "ZSH-1": "The Bash tool runs zsh, which does not split an unquoted $VAR. Use `for x in ${=VAR}`, a real array "
              "(`A=(a b)`), or wrap the loop in `bash -c '...'` / a bash script.",
     "ENV-1": "When the inner command fails or prints nothing, `export` prints the whole environment (tokens "
-             "included). Use: C=$(aws configure export-credentials --profile aa365-admin --format env-no-export "
+             "included). Use: C=$(aws configure export-credentials --profile aa365-sso --format env-no-export "
              "</dev/null); grep -q '^AWS_ACCESS_KEY_ID=' <<<\"$C\" || exit 1; env -u AWS_PROFILE "
              "$(tr '\\n' ' ' <<<\"$C\") <command>  (inside bash -c).",
     "RAM-1": "Wait for a lane's heavy step to finish (or stop a stale one with TaskStop) and run it then; a lane runs "

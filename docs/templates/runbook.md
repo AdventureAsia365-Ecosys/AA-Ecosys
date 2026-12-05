@@ -36,7 +36,7 @@ related: []
 
 <!-- kit:skip -->
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../onboarding.md#account-map).

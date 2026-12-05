@@ -35,7 +35,7 @@ Rules and budgets: [FinOps process](../finops.md).
 1. Confirm the account.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Expected: the acc2 account (account map in `docs/onboarding.md`). Abort on any other account.
@@ -153,8 +153,8 @@ The first run on real data was the October 2026 report
   month and the month before, grouped by `SERVICE` and `USAGE_TYPE` and filtered to the flagged services; one DAILY
   read of the report month, filtered to the usage types that moved. The S248 11-request script is not needed for
   this.
-- **The MFA session can expire in the middle of the run.** Plan the Cost Explorer reads in one window right after
-  `aws sts get-caller-identity`; a read that stops at the MFA prompt is not sent and costs nothing.
+- **The AWS session can expire in the middle of the run.** Plan the Cost Explorer reads in one window right after
+  `aws sts get-caller-identity`; a read that stops at an MFA or SSO prompt is not sent and costs nothing.
 
 ## The first report (October 2026)
 

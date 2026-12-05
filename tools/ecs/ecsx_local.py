@@ -297,7 +297,8 @@ def main(argv: list[str]) -> int:
     bad = [kv for kv in a.env if not VAR_RE.match(kv)]
     if bad:
         raise SystemExit(f"ecsx: bad VAR=value: {bad[0]}")
-    aws = Aws(a.task, a.container, os.environ.get("ECSX_PROFILE", "aa365-admin"))
+    # ECSX_PROFILE, else AA_AWS_PROFILE, else the Identity Center profile (AA-1004 S305), as in ecsx's shell side.
+    aws = Aws(a.task, a.container, os.environ.get("ECSX_PROFILE") or os.environ.get("AA_AWS_PROFILE") or "aa365-sso")
     offset = 0
     if a.resume is None:
         script_path = Path(a.script or "")

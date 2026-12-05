@@ -139,13 +139,13 @@ features:
     module: catalogue-pipeline
     name: Review queue (A2)
     name_vi: Hàng chờ duyệt (A2)
-    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người đọc các nhận định rồi duyệt, từ chối hoặc thay thế."
-    summary: Tours the quality gate holds wait here for a person, who reads the claims, approves, rejects or supersedes them.
+    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người mở từng tour trên trang riêng, xem các ngày cần sửa (chỗ lỗi được tô) cạnh ngày trong nguồn, sửa từng ngày, xem lại trước và sau rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế."
+    summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "route:admin_pipeline/review", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_days", "route:v1_pipeline"]
     conditions:
-      settings: [cis.quality.review_score_band_low]
+      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes]
     owner: content_lead
   - id: CIS-F006
     app: cis
@@ -409,7 +409,7 @@ features:
     status: live
     surface: ["page:/admin/spend", "route:admin_budgets", "route:admin_ai_gateway_budgets", "route:admin_ai_gateway_spend", "route:admin_aws_bills", "route:admin_aws_bill_invoices", "route:admin_cost_statement"]
     conditions:
-      settings: [cis.retention.llm_call_log_days, cis.spend.ce_daily_refresh_enabled, cis.spend.ce_daily_refresh_hour_utc, cis.spend.ce_stale_after_hours, cis.llm.anomaly_breaker_mode, cis.llm.anomaly_baseline_days, cis.llm.anomaly_multiple, cis.llm.anomaly_floor_usd, cis.llm.connection_cap_mode]
+      settings: [cis.retention.llm_call_log_days, cis.spend.ce_daily_refresh_enabled, cis.spend.ce_daily_refresh_hour_utc, cis.spend.ce_stale_after_hours, cis.llm.anomaly_breaker_mode, cis.llm.anomaly_baseline_days, cis.llm.anomaly_multiple, cis.llm.anomaly_floor_usd, cis.llm.connection_cap_mode, cis.spend.llm_reconcile_tolerance_pct, cis.spend.llm_reconcile_noise_floor_usd, cis.spend.llm_reconcile_ratio_limit, cis.spend.llm_reconcile_ratio_floor_usd, cis.spend.llm_reconcile_nightly_days, cis.spend.llm_reconcile_billing_view_changes]
     owner: finance
   - id: CIS-F027
     app: cis
@@ -919,8 +919,8 @@ features:
     module: finance
     name: Agency billing
     name_vi: Thu tiền đại lý
-    summary_vi: "Hoá đơn gửi đại lý đối tác cho tour AA họ đặt, thanh toán do một người ghi và người khác duyệt, nhắc nợ và chặn khi quá hạn."
-    summary: Invoices to partner agencies for the AA tours they book, payments recorded by a maker and approved by a checker, reminders and the overdue block.
+    summary_vi: "Hoá đơn gửi đại lý đối tác cho tour AA họ đặt: mỗi booking có hoá đơn cọc phát hành ngay khi AA xác nhận và hoá đơn phần còn lại trước hạn thanh toán (đặt muộn thì một hoá đơn toàn bộ); % cọc, hạn cọc và hạn phần còn lại theo điều khoản thanh toán chặt nhất của các hợp đồng DMC tính giá booking, không có thì theo mặc định của AA; bản nháp hằng tháng giữ phí phần mềm và các khoản phí; thanh toán do một người ghi và người khác duyệt, nhắc nợ và chặn khi quá hạn, không bao giờ tự huỷ booking."
+    summary: Invoices to partner agencies for the AA tours they book. Each booking gets its deposit invoice as soon as AA confirms it and its balance invoice before the balance date (one full invoice for a late booking); the deposit %, the deposit due day and the balance date follow the strictest payment terms of the DMC contracts that priced the booking, else the AA default. The monthly drafts keep the software fee and the fees. Payments are recorded by a maker and approved by a checker, with reminders and the overdue block, and an unpaid invoice never cancels a booking.
     roles: [booking-admin, finance]
     status: live
     surface: ["page:/agency-billing/**", "route:agency_billing"]
@@ -1088,6 +1088,8 @@ features:
     roles: [owner, agent, assistant]
     status: live
     surface: ["page:/pipeline", "page:/pipeline/[tripId]", "page:/tasks", "page:/automations", "route:pipeline", "route:workflows"]
+    conditions:
+      settings: [crm.intake.member_trip_sources]
     owner: tech_lead
   - id: CRM-F006
     app: crm

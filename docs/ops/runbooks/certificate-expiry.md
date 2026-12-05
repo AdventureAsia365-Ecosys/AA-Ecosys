@@ -40,8 +40,8 @@ forwarded to it) on the alerts topic, severity ticket. The register lists every 
 Take the certificate ARN and region from the e-mail, then (single-line commands):
 
 ```bash
-aws acm describe-certificate --certificate-arn <arn> --region <region> --profile aa365-admin --query 'Certificate.{Domain:DomainName,NotAfter:NotAfter,Status:Status,Renewal:RenewalSummary,InUseBy:InUseBy,Eligible:RenewalEligibility}' --output json
-aws acm describe-certificate --certificate-arn <arn> --region <region> --profile aa365-admin --query 'Certificate.DomainValidationOptions[].ResourceRecord' --output table
+aws acm describe-certificate --certificate-arn <arn> --region <region> --profile aa365-sso --query 'Certificate.{Domain:DomainName,NotAfter:NotAfter,Status:Status,Renewal:RenewalSummary,InUseBy:InUseBy,Eligible:RenewalEligibility}' --output json
+aws acm describe-certificate --certificate-arn <arn> --region <region> --profile aa365-sso --query 'Certificate.DomainValidationOptions[].ResourceRecord' --output table
 ```
 
 - `RenewalEligibility` `INELIGIBLE` with an empty `InUseBy`: nothing uses the certificate, ACM does not renew it. If

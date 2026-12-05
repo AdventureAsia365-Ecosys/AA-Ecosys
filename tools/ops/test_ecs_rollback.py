@@ -112,11 +112,12 @@ class EcsRollbackTest(unittest.TestCase):
             (bin_dir / name).chmod(0o755)
         (self.dir / "calls").write_text("")
 
-    def run_tool(self, state, *args):
+    def run_tool(self, state, *args, extra_env=None):
         (self.dir / "state.json").write_text(json.dumps(state))
         (self.dir / "calls").write_text("")
-        env = {**os.environ, "PATH": f"{self.dir / 'bin'}:{os.environ['PATH']}", "FAKE_DIR": str(self.dir),
-               "ROLLBACK_SLEEP_S": "0", "ROLLBACK_HEALTH_TRIES": "2"}
+        base = {k: v for k, v in os.environ.items() if k not in ("ROLLBACK_PROFILE", "AA_AWS_PROFILE")}
+        env = {**base, "PATH": f"{self.dir / 'bin'}:{os.environ['PATH']}", "FAKE_DIR": str(self.dir),
+               "ROLLBACK_SLEEP_S": "0", "ROLLBACK_HEALTH_TRIES": "2", **(extra_env or {})}
         r = subprocess.run(["bash", str(SCRIPT), *args], env=env, capture_output=True, text=True, timeout=60)
         return r, (self.dir / "calls").read_text(), json.loads((self.dir / "state.json").read_text())
 
@@ -141,7 +142,7 @@ class EcsRollbackTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(f"target:   aa-booking-dev-api:12  image tag {SHA_B}", r.stdout)
         self.assertIn("command (WRITE):  aws ecs update-service --cluster aa-cis-dev-cluster --service "
-                      "aa-booking-dev-api --task-definition aa-booking-dev-api:12 --profile aa365-admin "
+                      "aa-booking-dev-api --task-definition aa-booking-dev-api:12 --profile aa365-sso "
                       "--region us-west-1", r.stdout)
         self.assertIn("way back (WRITE): aws ecs update-service --cluster aa-cis-dev-cluster --service "
                       "aa-booking-dev-api --task-definition aa-booking-dev-api:14", r.stdout)
@@ -169,8 +170,20 @@ class EcsRollbackTest(unittest.TestCase):
         r, calls, _ = self.run_tool(booking_state(), "aa-booking-dev-api", "--previous")
         for line in calls.splitlines():
             if not line.startswith("curl"):
-                self.assertIn("--profile aa365-admin", line)
+                self.assertIn("--profile aa365-sso", line)
                 self.assertIn("--region us-west-1", line)
+
+    def test_profile_order_rollback_then_aa_aws_profile_then_sso(self):
+        # AA-1004 (S305): ROLLBACK_PROFILE > AA_AWS_PROFILE > aa365-sso; the printed commands name the profile in use.
+        for extra, want in (({"AA_AWS_PROFILE": "aa365-admin"}, "aa365-admin"),
+                            ({"AA_AWS_PROFILE": "aa365-admin", "ROLLBACK_PROFILE": "x-profile"}, "x-profile")):
+            with self.subTest(env=extra):
+                r, calls, _ = self.run_tool(booking_state(), "aa-booking-dev-api", "--previous", extra_env=extra)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn(f"--profile {want} --region us-west-1", r.stdout)
+                for line in calls.splitlines():
+                    if not line.startswith("curl"):
+                        self.assertIn(f"--profile {want}", line)
 
     def test_to_sha_accepts_a_short_prefix_and_cis_dev_tags(self):
         r, _, _ = self.run_tool(booking_state(), "aa-booking-dev-api", "--to-sha", SHA_A[:9])

@@ -77,7 +77,7 @@ Sau khi đăng nhập, cả hai ứng dụng mở trang **My work** (Việc củ
 1. Xác nhận tài khoản AWS.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Kết quả mong đợi: tài khoản acc2 trong [bảng tài khoản](../onboarding.md). Dừng lại nếu là tài khoản khác.
@@ -87,7 +87,7 @@ Sau khi đăng nhập, cả hai ứng dụng mở trang **My work** (Việc củ
 3. Kiểm e-mail gửi được tới hộp thư thật.
 
    ```bash
-   aws sesv2 get-account --profile aa365-admin --region us-west-1 --query ProductionAccessEnabled
+   aws sesv2 get-account --profile aa365-sso --region us-west-1 --query ProductionAccessEnabled
    ```
 
    Mong đợi: `true`. Nếu `false`, lời mời chỉ tới được các địa chỉ đã xác minh; sửa việc đó trước.

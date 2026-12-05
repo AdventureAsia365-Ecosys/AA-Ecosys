@@ -99,11 +99,13 @@ def aggregate(rows: list[dict]) -> dict:
     return out
 
 
-def insights_query(start: datetime, end: datetime) -> str:
+def insights_query(start: datetime, end: datetime, profile: str | None = None) -> str:
+    """The one-line Insights command for the operator; profile defaults to AA_AWS_PROFILE, else aa365-sso (AA-1004)."""
+    profile = profile or os.environ.get("AA_AWS_PROFILE", "").strip() or "aa365-sso"
     events = "|".join(FAILED_EVENTS)
     return (f"aws logs start-query --log-group-names {LOG_GROUPS} --start-time {int(start.timestamp())} "
             f"--end-time {int(end.timestamp())} --query-string \"filter @message like /{events}/ | stats count() as n\" "
-            f"--profile aa365-admin --region us-west-1")
+            f"--profile {profile} --region us-west-1")
 
 
 def total_label(failures: int | None) -> str:

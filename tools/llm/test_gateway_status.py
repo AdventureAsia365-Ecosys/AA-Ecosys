@@ -26,8 +26,15 @@ class _Conn:
     def __init__(self):
         self.seen = []
 
-    async def fetch(self, sql):
+    async def fetch(self, sql, *args):
         self.seen.append(sql)
+        if sql is gs.VENDOR_SQL:
+            return [{"connection_key": "probe-vendor-a", "key_named": False, "days": 0, "vendor_mtd": 0,
+                     "logged_mtd": 1.5, "last_status": "not_configured"},
+                    {"connection_key": "probe-vendor-b", "key_named": True, "days": 4, "vendor_mtd": 2.0,
+                     "logged_mtd": 2.1, "last_status": "ok"}]
+        if sql is gs.CREDIT_SQL:
+            return [{"connection_key": "probe-vendor-b", "recorded": 50.0, "since": AT, "vendor_spent": 7.5}]
         if sql is gs.CONNECTIONS_SQL:
             return [{"connection_key": "probe-decide", "enabled": True, "access_state": "ok", "last_probe_at": AT,
                      "monthly_budget_usd": None, "mtd": 0.5, "ok24": 16085, "err24": 20, "exp24": 0,
@@ -82,6 +89,15 @@ class GatewayStatusTest(unittest.TestCase):
         self.assertIn("16085 ok / 20 err / 0 expected / 4997 circuit-open", out)
         self.assertIn("== 24h circuit-open refusals", out)
         self.assertIn(gs.CIRCUIT_SQL, conn.seen)
+        self.assertIn("probe-vendor-a     not connected (no read-only admin key named)", out)
+        self.assertIn("vendor MTD 2.0000 USD vs ledger 2.1000 USD over 4 day(s); credit 42.50 USD left", out)
+
+    def test_the_vendor_queries_read_names_and_figures_only(self):
+        """AA-1279: the usage key is checked by name (IS NOT NULL), never selected; only ok / mismatch days count."""
+        self.assertIn("usage_secret_name IS NOT NULL AS key_named", gs.VENDOR_SQL)
+        self.assertNotIn("cp.usage_secret_name,", gs.VENDOR_SQL)
+        self.assertIn("r.status IN ('ok', 'mismatch')", gs.VENDOR_SQL)
+        self.assertIn("r.status IN ('ok', 'mismatch')", gs.CREDIT_SQL)
 
 
 if __name__ == "__main__":

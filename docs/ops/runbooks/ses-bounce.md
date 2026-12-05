@@ -49,7 +49,7 @@ complaint rate and can pause sending at 10 % / 0.5 %. A pause stops staff sign-i
    `ses:configuration-set`; a set appears only after it has sent mail - on 2026-10-28 all three):
 
    ```bash
-   aws cloudwatch get-metric-statistics --namespace AWS/SES --metric-name Reputation.BounceRate --dimensions Name=ses:configuration-set,Value=aa-email-dev-workforce --start-time $(date -u -d '-1 day' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 3600 --statistics Maximum --profile aa365-admin --region us-west-1 --query "Datapoints[].Maximum" --output text
+   aws cloudwatch get-metric-statistics --namespace AWS/SES --metric-name Reputation.BounceRate --dimensions Name=ses:configuration-set,Value=aa-email-dev-workforce --start-time $(date -u -d '-1 day' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 3600 --statistics Maximum --profile aa365-sso --region us-west-1 --query "Datapoints[].Maximum" --output text
    ```
 
    Repeat with `aa-email-dev-transactional` and `aa-email-dev-external` (and `Reputation.ComplaintRate`).
@@ -60,7 +60,7 @@ complaint rate and can pause sending at 10 % / 0.5 %. A pause stops staff sign-i
 2. See which addresses SES now suppresses.
 
    ```bash
-   aws sesv2 list-suppressed-destinations --profile aa365-admin --region us-west-1 --query "SuppressedDestinationSummaries[].[EmailAddress,Reason,LastUpdateTime]" --output table
+   aws sesv2 list-suppressed-destinations --profile aa365-sso --region us-west-1 --query "SuppressedDestinationSummaries[].[EmailAddress,Reason,LastUpdateTime]" --output table
    ```
 
    Expected: the addresses that bounced hard or complained. Do not paste them into issues (personal data); write counts
@@ -70,11 +70,11 @@ complaint rate and can pause sending at 10 % / 0.5 %. A pause stops staff sign-i
 3. For live details while it is happening, subscribe your e-mail to the feedback topic for the investigation.
 
    ```bash
-   aws sns subscribe --topic-arn $(aws sns list-topics --profile aa365-admin --region us-west-1 --query "Topics[?ends_with(TopicArn, ':aa-email-dev-feedback')].TopicArn" --output text) --protocol email --notification-endpoint <your-work-email> --profile aa365-admin --region us-west-1 # WRITE
+   aws sns subscribe --topic-arn $(aws sns list-topics --profile aa365-sso --region us-west-1 --query "Topics[?ends_with(TopicArn, ':aa-email-dev-feedback')].TopicArn" --output text) --protocol email --notification-endpoint <your-work-email> --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: a confirmation e-mail; after confirming, one e-mail per bounce or complaint event.
-   Rollback: `aws sns unsubscribe --subscription-arn <arn from list-subscriptions-by-topic> --profile aa365-admin --region us-west-1`
+   Rollback: `aws sns unsubscribe --subscription-arn <arn from list-subscriptions-by-topic> --profile aa365-sso --region us-west-1`
    when done (do not leave a personal subscription behind; it is outside Terraform).
 
 4. Stop the source.
@@ -92,8 +92,8 @@ complaint rate and can pause sending at 10 % / 0.5 %. A pause stops staff sign-i
 5. Watch the alarm return to `OK` (the rate is a rolling reputation metric; it can take a day).
 
    ```bash
-   aws cloudwatch describe-alarms --alarm-names aa-email-dev-bounce-rate aa-email-dev-complaint-rate --profile aa365-admin --region us-west-1 --query "MetricAlarms[].[AlarmName,StateValue,StateUpdatedTimestamp]" --output text
-   aws sesv2 get-account --profile aa365-admin --region us-west-1 --query "{status:EnforcementStatus,send:SendingEnabled}" --output json
+   aws cloudwatch describe-alarms --alarm-names aa-email-dev-bounce-rate aa-email-dev-complaint-rate --profile aa365-sso --region us-west-1 --query "MetricAlarms[].[AlarmName,StateValue,StateUpdatedTimestamp]" --output text
+   aws sesv2 get-account --profile aa365-sso --region us-west-1 --query "{status:EnforcementStatus,send:SendingEnabled}" --output json
    ```
 
    Expected: `OK`; `EnforcementStatus` `HEALTHY`.

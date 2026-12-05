@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ship_common import ROOT, Runner, ShipError, log, slug
+from ship_common import ROOT, Runner, ShipError, aws_profile, log, renew_hint, slug
 
 HERE = Path(__file__).resolve().parent
 ECSX_SH = HERE.parent / "ecs" / "ecsx.sh"
@@ -180,7 +180,8 @@ def exec_bucket() -> str:
 
 
 def exec_profile() -> str:
-    return os.environ.get("ECSX_PROFILE", "aa365-admin")
+    """ECSX_PROFILE, else AA_AWS_PROFILE, else aa365-sso (the same profile tools/ecs uses)."""
+    return aws_profile("ECSX_PROFILE")
 
 
 def _parse_time(text: str) -> datetime | None:
@@ -258,8 +259,8 @@ def exec_guard(runner: Runner, repo: str, n: int, *, allow: bool = False) -> Non
             log(f"WARN {tag}: {ALLOW_FLAG} (tech lead's call): merging although {what}")
             _record_override(repo, n, what, runner.now())
             return
-        raise ShipError(f"{tag} REFUSED: {what} (renew the MFA session: aws sts get-caller-identity --profile "
-                        f"{exec_profile()}; or {ALLOW_FLAG}, the tech lead's call)", 4) from e
+        raise ShipError(f"{tag} REFUSED: {what} (renew the session: {renew_hint(exec_profile())}; "
+                        f"or {ALLOW_FLAG}, the tech lead's call)", 4) from e
     if not runs:
         return
     names = ", ".join(f"{x['run_id']} (heartbeat {x['age_s']}s ago)" for x in runs)

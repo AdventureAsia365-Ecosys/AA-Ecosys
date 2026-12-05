@@ -23,7 +23,8 @@ lets the next stop through, so it never loops. The block text says never to star
 else that needs a yes because of it.
 
 Blocked markers (the item waits on someone, a date or another step, so it does not count): [blocked ...], chờ / wait /
-waiting, hẹn / ≥<date>, MFA, paid-approval, "tech lead" / "Nghiệp duyệt", Jira draft approval, and dependency waits
+waiting, hẹn / ≥<date>, MFA, an SSO renew (aws sso login, SSO login / session / hết hạn; never the
+profile name aa365-sso), paid-approval, "tech lead" / "Nghiệp duyệt", Jira draft approval, and dependency waits
 (sau khi / sau / chỉ khi / khi ... xong / after / once / until). Reversibility stays judgement.
 
 Failure: anything unreadable passes (exit 0). Test: python3 .claude/hooks/test_stop_open_work.py
@@ -68,13 +69,22 @@ OFFER_PROPOSAL = re.compile(
     r"wrapping up|stop|stopping) (?:the|this) session\b[^.?!]*[.!]?"
     rf"|(?:đề xuất|đề nghị|xin phép)\s+(?:\w+\s+){{0,2}}{_CLOSE_VI}[^?!]{{0,80}}[.!]?"
     r")\s*$")
-# A choice the user must make: a paid run (any cost figure), MFA / an AWS session, a DRY RUN or a delete, an approval,
+# A choice the user must make: a paid run (any cost figure), MFA / SSO / an AWS session, a DRY RUN or a delete, an approval,
 # a new issue (the Linear rule asks first), or labelled options. Anywhere in the last 3 paragraphs or 15 lines, the
 # message is never blocked (S272 replay: "Thử 3 tour xong: tổng $0.41.\nAnh cho em chạy tiếp không?" was blocked when only the
 # last line was read).
+# The Identity Center renew wording (AA-1004, S305). Never a bare "SSO": with (?i) a bare \bSSO\b matches the daily
+# profile name aa365-sso (the '-' is a word boundary), so every status line and checklist item naming the profile
+# would count as an approval ask or a blocked item (S305 review). The bare word is upper case only, never after '-'
+# or a word character, and only with a renew / expiry word next to it.
+_SSO_RENEW = (r"aws sso login|--sso-session|phiên (?-i:SSO)|"
+              r"(?<![-\w])(?-i:SSO)\s+(?:login|log.?in|sign.?in|session|token|đăng nhập|hết hạn|expired|expiry)")
 APPROVAL_ASK = re.compile(
     r"(?i)\bpaid\b|\bUSD\b|\$\s*\d|\d\s*\$|\bcosts? (?:about|around|roughly|~|\$|\d)|chi phí|\btốn\b|trả (?:phí|tiền)|/tháng|per month|"
     r"\bMFA\b|aws sts|get-caller-identity|nhập mã|ExpiredToken|\bSTS\b|phiên AWS|AWS session|"
+    # AA-1004 (S305): the Identity Center renew ask counts like the MFA ask; never the bare profile name (_SSO_RENEW)
+    + _SSO_RENEW + r"|(?:đăng nhập|sign (?:back )?in to|log (?:back )?in to) (?:lại )?Identity Center|"
+    r"Identity Center (?:sign.?in|login|đăng nhập)|"
     r"DRY.?RUN|\bxoá|\bxóa|\bdelete|\bdestroy|\bdrop\b|\btruncate|\bpurge|"
     r"\bduyệt|approv|đồng ý|cho phép|\bconsent|"
     r"tạo (?:một |1 |các |\d+ )?issue|(?:create|open) (?:a |an |the |\d+ )?(?:new )?issue|"
@@ -117,7 +127,8 @@ def is_offer_to_stop(text: str) -> bool:
 
 
 BLOCKED = re.compile(
-    r"(?i)\[blocked|\bblocked\b|\bchờ\b|\bwait(?:ing)?\b|\bhẹn\b|≥\s*\d|>=\s*\d|\bMFA\b|paid-approval|tech lead|"
+    r"(?i)\[blocked|\bblocked\b|\bchờ\b|\bwait(?:ing)?\b|\bhẹn\b|≥\s*\d|>=\s*\d|\bMFA\b|" + _SSO_RENEW + r"|"
+    r"paid-approval|tech lead|"
     r"Nghiệp (?:duyệt|nhập|chốt|nhắn|bật)|duyệt Jira|Jira draft|"
     # a dependency wait: the item is due only after another step (S272: "Push l5 CIS ... chỉ khi lane CIS đã xong")
     r"sau khi|\bsau\b|chỉ khi|\bkhi\b.*\bxong\b|\bafter\b|\bonce\b|\buntil\b")

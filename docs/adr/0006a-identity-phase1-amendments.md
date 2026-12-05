@@ -26,7 +26,9 @@
   lets the maker link its synthetic hotel to a second synthetic supplier and enter a desk booking of that hotel's rooms
   on a synthetic agency, for the hotel-contract live check; A10e-6 (24/11/2026, S290) lets the pricing checker decide
   the E2E owner's group-size band changes and lets the pair enter and approve supplier bills of the synthetic supplier
-  on a synthetic agency's trip case, for the band-change and payout live checks. A11 and A12 (22/10/2026,
+  on a synthetic agency's trip case, for the band-change and payout live checks; A10e-7 (05/12/2026, S305) lets the
+  staff identity and the maker record a supplier's answer to a booking request of the maker's synthetic supplier on a
+  synthetic agency, for the full B2B pipeline E2E (supplier answer to final quote). A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
@@ -727,7 +729,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-6) (AA-1054).
+  and A10e (with A10e-1 to A10e-7) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1024,6 +1026,32 @@ mailbox or Google account". That is too strong.
   `e2e_staff_finance.py` and the tests (`tests/unit/test_aa1087_e2e_writers.py` lists them), deploy. Faster stop on
   Dev: remove the "Pricing team" preset from the maker, disable the checker, or clear `is_canary` on the synthetic
   tenants. The synthetic bills stay as Dev data (approved, unpaid).
+
+##### A10e-7. Amendment: the staff identity and the pricing maker record a synthetic supplier's answer (05/12/2026, S305)
+
+- **Status:** Accepted (05/12/2026, tech lead, S305: "test the full E2E and verify it thoroughly"); built by the
+  orchestrated lane l16 under the dev-phase merge rule. It widens auth, so an independent review runs before merge.
+- **Why.** The full B2B pipeline E2E (quote with supplier requests, hold, a supplier answer at a new net, the final
+  quote, the agency notice in the CRM, confirm or cancel) needs a supplier answer, which only staff record on the B2B
+  desk. No E2E identity had that route on its allow-list, so every run waited for a person.
+- **Scope, enforced by AA-Booking** (Dev only, exact groups, all before the staff row sync or the route; allow-list in
+  `backend/app/auth/e2e_staff.py`, body check in `e2e_staff_bodies.py`, record check in `e2e_staff_supply.py`):
+  POST `/booking/b2b-desk/supplier-requests/{ref}/answer` (id or `SR-` code) for the A10e staff identity
+  (`booking-sales`) and the A10e-2 pricing maker (`contracting`). Body: the route's own fields only, a confirm with a
+  `supplier_ref` starting `SYNTHETIC`, a decline with none (else 403 `e2e_read_only`). Record: the request's supplier
+  is the maker's synthetic supply (created by the maker, name still starting `SYNTHETIC`, the A10e-3 rule) AND its
+  agency is synthetic in CIS (`catalog.v_tenant_account_v1.is_synthetic`), one query; anything else, an unknown or
+  malformed reference or a database error is 403 `e2e_synthetic_only`. No route-scoped grant (`sales` and
+  `contracting` hold `b2b_desk.write`). Withdraw and remind stay 403 `e2e_read_only`.
+- **Exposure added.** Whoever reads the code can, on Dev, record an answer (and so move the price of a synthetic
+  agency's hold through the final quote) for the maker's synthetic supplier only. No real supplier, agency or price is
+  reachable.
+- **Audit and detection:** the route is unchanged: `supplier_requests.answered_by` and its audit row name the
+  identity's staff key; `booking_e2e_write_allowed identity=booking_staff|pricing_maker route=…`, refusals
+  `booking_e2e_writer_refused … reason=body | not_synthetic | not_allowlisted`.
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the write from both allow-lists, its body and
+  record checks and their tests, deploy. Faster stop on Dev: disable the identities or clear `is_canary` on the
+  synthetic tenants.
 
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
@@ -1326,3 +1354,5 @@ all off at once).
   `db/scripts/aa1176_e2e_owner_row.py`, `docs/implementation-notes/AA-1176-e2e-owner.md`.
 - A10e-6 (AA-1175 / AA-1158): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`,
   `e2e_staff_finance.py`, `docs/implementation-notes/AA-1175-e2e-a10e6.md`.
+- A10e-7 (S305): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_supply.py`,
+  `docs/implementation-notes/AA-1355-e2e-supplier-answer.md`.

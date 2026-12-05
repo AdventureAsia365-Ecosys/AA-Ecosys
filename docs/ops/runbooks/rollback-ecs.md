@@ -115,7 +115,7 @@ Facts that shape the procedure:
 
 ## Preconditions
 
-- Access: profile `aa365-admin` (MFA session), region `us-west-1`. Orchestrator or tech lead only: agent lanes cannot
+- Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback), region `us-west-1`. Orchestrator or tech lead only: agent lanes cannot
   run writes against AWS.
 - Jobs: a rollback restarts the container like a deploy. The worker drains and releases running jobs, the new task
   re-claims them (AA-993). Check the app's deploy gate before step 5
@@ -125,7 +125,7 @@ Facts that shape the procedure:
 - Cost: 0 USD.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -145,7 +145,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    Without the helper, the same listing in one line:
 
    ```bash
-   for r in $(aws ecs list-task-definitions --family-prefix <service> --sort DESC --profile aa365-admin --region us-west-1 --query "taskDefinitionArns[:8]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-admin --region us-west-1 --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')"; done
+   for r in $(aws ecs list-task-definitions --family-prefix <service> --sort DESC --profile aa365-sso --region us-west-1 --query "taskDefinitionArns[:8]" --output text); do echo "${r##*/} $(aws ecs describe-task-definition --task-definition $r --profile aa365-sso --region us-west-1 --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')"; done
    ```
 
 2. Pick the target: the commit before the bad PR (`git log --oneline origin/main` in the app repo), as `--to-sha`, or
@@ -187,8 +187,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    Without the helper (same effect):
 
    ```bash
-   aws ecs update-service --cluster aa-cis-dev-cluster --service <service> --task-definition <service>:<revision> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
-   aws ecs wait services-stable --cluster aa-cis-dev-cluster --services <service> --profile aa365-admin --region us-west-1
+   aws ecs update-service --cluster aa-cis-dev-cluster --service <service> --task-definition <service>:<revision> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+   aws ecs wait services-stable --cluster aa-cis-dev-cluster --services <service> --profile aa365-sso --region us-west-1
    ```
 
 6. Verify live with the health row of the table above, plus the readiness endpoint where there is one.
@@ -201,7 +201,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    Expected: the commit field equals the target SHA; ready answers 200 with `"db":"ok"` (the CRM API:
    `/crm/health/ready`; CIS: `/health/ready`). An old build must still accept the newer schema; if readiness fails on
    the schema, roll forward instead.
-   CIS worker: `aws logs tail /ecs/aa-cis-dev --since 10m --filter-pattern job_worker_started --profile aa365-admin --region us-west-1`
+   CIS worker: `aws logs tail /ecs/aa-cis-dev --since 10m --filter-pattern job_worker_started --profile aa365-sso --region us-west-1`
    shows a line from the new task. CIS api and worker must end on the **same** image: run step 5 for the other
    service with `--to-sha` of the same commit.
    Rollback: step 5's way back.

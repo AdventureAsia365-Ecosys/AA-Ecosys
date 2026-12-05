@@ -132,7 +132,7 @@ address is an invented one.
 | Traveller | invented name, address on `example.invalid` | Public pages | 5, 6, 8, 10 |
 
 Every E2E identity signs in with an e-mail code from the E2E mailbox. Codes for A10b, A10c, A10e and A10h land under
-`inbound-admin/`, which only the MFA admin role reads, so these runs are agent-only and never CI.
+`inbound-admin/`, which only the admin reads (the MFA admin role or the Identity Center admin set, profile `aa365-sso`), so these runs are agent-only and never CI.
 
 **Administrator.** The rows marked "Administrator" are admin-role writes on existing CIS routes (`tenant.write` and the
 admin-role check of the tenant routes). The E2E identities may not make them because ADR 0006a forbids it (A10b-4: no
@@ -149,11 +149,11 @@ approval of an erasure apply stays a person's act.
 
 ## Step 0: baseline (read only)
 
-1. `aws sts get-caller-identity --profile aa365-admin` (expected: acc2, see [onboarding](../../onboarding.md)).
+1. `aws sts get-caller-identity --profile aa365-sso` (expected: acc2, see [onboarding](../../onboarding.md)).
 2. Every ECS service of `aa-cis-dev-cluster` runs the image of its repo's `main`:
 
    ```bash
-   aws ecs list-services --cluster aa-cis-dev-cluster --profile aa365-admin --region us-west-1 --output text
+   aws ecs list-services --cluster aa-cis-dev-cluster --profile aa365-sso --region us-west-1 --output text
    ```
 
 3. The job tables are idle and no wave is open: CIS `/admin/job-runner/summary` and `/admin/waves`; the Booking,

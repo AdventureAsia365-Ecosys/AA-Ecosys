@@ -91,7 +91,7 @@ and the work item, nowhere else. After the erasure it matches no row.
 1. Run the account check first.
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Expected: acc2 (see the account map in [onboarding](../onboarding.md)). Abort on any other account.
@@ -175,7 +175,7 @@ and the work item, nowhere else. After the erasure it matches no row.
    hash with the staff and alert-recipient e-mail columns. It takes the hash only; the API refuses an address.
 
    ```bash
-   A=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-admin --region us-west-1)
+   A=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
    curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "x-admin-secret: $A" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"subject":"traveller","email_sha256":"<64-hex-characters>"}'
    ```
 
@@ -267,7 +267,7 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    the person's data, so it never takes the `keep-` prefix and is deleted in step 8 once the erasure is verified.
 
    ```bash
-   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier dsar-<yyyymmdd>-pre --profile aa365-admin --region us-west-1 # WRITE
+   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier dsar-<yyyymmdd>-pre --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: status `creating`, then `available`. Rollback: this snapshot is the rollback for the next step.
@@ -310,13 +310,13 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
 5. **Cognito EXTERNAL user**, if one exists. Travellers can sign in to TripPlanner with an e-mail code (EXTERNAL
    pool, AA-908), so expect one when the lookup found a `tp_traveller_accounts` row (Booking's own traveller sign-in,
    `customer_identities`, was dropped by bk-045).
-   The pool id comes from `aws cognito-idp list-user-pools --max-results 20 --profile aa365-admin --region us-west-1`.
+   The pool id comes from `aws cognito-idp list-user-pools --max-results 20 --profile aa365-sso --region us-west-1`.
    Cognito filters on the plain address, so type it at the prompt only: never in a script or file, and clear it from
    the shell history afterwards.
 
    ```bash
-   aws cognito-idp list-users --user-pool-id <external-pool-id> --filter "email = \"<the-requester-address>\"" --profile aa365-admin --region us-west-1
-   aws cognito-idp admin-delete-user --user-pool-id <external-pool-id> --username <username-from-list-users> --profile aa365-admin --region us-west-1 # WRITE
+   aws cognito-idp list-users --user-pool-id <external-pool-id> --filter "email = \"<the-requester-address>\"" --profile aa365-sso --region us-west-1
+   aws cognito-idp admin-delete-user --user-pool-id <external-pool-id> --username <username-from-list-users> --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: `list-users` returns 0 or 1 user; after the delete it returns 0.
@@ -341,7 +341,7 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
 8. **Delete the pre-erasure snapshot** once step 7 passes, so no manual copy of the person's data remains.
 
    ```bash
-   aws rds delete-db-snapshot --db-snapshot-identifier dsar-<yyyymmdd>-pre --profile aa365-admin --region us-west-1 # WRITE
+   aws rds delete-db-snapshot --db-snapshot-identifier dsar-<yyyymmdd>-pre --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: `describe-db-snapshots --db-snapshot-identifier dsar-<yyyymmdd>-pre` returns `DBSnapshotNotFound`. The
@@ -426,7 +426,7 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
 
 ### 4.4 The saga, step by step (one stage)
 
-1. **Account check.** `aws sts get-caller-identity --profile aa365-admin` → acc2. Abort on any other account.
+1. **Account check.** `aws sts get-caller-identity --profile aa365-sso` → acc2. Abort on any other account.
 2. **The request.** The CIS admin erasure tab of the tenant (Tenant 360, planned) shows the request: phase, round,
    each step's `not_before` and status. Expected: phase `dry_run` and the stage's steps `active` once their
    `not_before` passed. Abort: `is_pilot` true, or on Dev `is_synthetic` false → stop, it is refused by design.
@@ -442,7 +442,7 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
 5. **Snapshot** (destructive-ops.md step 2), one for the stage:
 
    ```bash
-   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier tenant-erase-<yyyymmdd>-pre --profile aa365-admin --region us-west-1 # WRITE
+   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier tenant-erase-<yyyymmdd>-pre --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: `available`. It holds the tenant's data: no `keep-` prefix, deleted in step 10.
@@ -502,13 +502,13 @@ deleted.
 
 These are the CIS steps the saga runs (and section 4.7 runs alone today). The steps refer to each other by number.
 
-1. **Account check.** `aws sts get-caller-identity --profile aa365-admin` → acc2. Abort on any other account.
+1. **Account check.** `aws sts get-caller-identity --profile aa365-sso` → acc2. Abort on any other account.
 2. **Offboarded?** The tenant shows "offboarded" on `/admin/tenants` (include inactive). If not, offboard it first
    (`POST /admin/tenants/{id}/offboard`, a reason is required) and wait for the retention window.
 3. **DRY RUN.**
 
    ```bash
-   A=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-admin --region us-west-1)
+   A=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
    curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "x-admin-secret: $A" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"subject":"tenant","tenant_id":"<tenant uuid>"}'
    curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "x-admin-secret: $A" -H "x-admin-role: admin"
    ```
@@ -530,7 +530,7 @@ These are the CIS steps the saga runs (and section 4.7 runs alone today). The st
 5. **Snapshot** (destructive-ops.md step 2):
 
    ```bash
-   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier tenant-erase-<yyyymmdd>-pre --profile aa365-admin --region us-west-1 # WRITE
+   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier tenant-erase-<yyyymmdd>-pre --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: `available`. It holds the tenant's data: no `keep-` prefix, deleted in step 10.
@@ -557,17 +557,17 @@ These are the CIS steps the saga runs (and section 4.7 runs alone today). The st
 8. **Outside the database** (only after step 7 succeeded):
 
    ```bash
-   aws s3 rm s3://aa-cis-bronze-005097885195/raw-inbox/<tenant uuid>/ --recursive --profile aa365-admin --region us-west-1 # WRITE
-   aws s3 rm s3://aa-cis-bronze-005097885195/brand-identity/<tenant uuid>/ --recursive --profile aa365-admin --region us-west-1 # WRITE
-   aws secretsmanager delete-secret --secret-id acp/cms/<tenant uuid> --recovery-window-in-days 7 --profile aa365-admin --region us-west-1 # WRITE
-   aws secretsmanager delete-secret --secret-id acp/social/<tenant uuid> --recovery-window-in-days 7 --profile aa365-admin --region us-west-1 # WRITE
+   aws s3 rm s3://aa-cis-bronze-005097885195/raw-inbox/<tenant uuid>/ --recursive --profile aa365-sso --region us-west-1 # WRITE
+   aws s3 rm s3://aa-cis-bronze-005097885195/brand-identity/<tenant uuid>/ --recursive --profile aa365-sso --region us-west-1 # WRITE
+   aws secretsmanager delete-secret --secret-id acp/cms/<tenant uuid> --recovery-window-in-days 7 --profile aa365-sso --region us-west-1 # WRITE
+   aws secretsmanager delete-secret --secret-id acp/social/<tenant uuid> --recovery-window-in-days 7 --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Run only the lines whose object the DRY RUN listed. Then remove each key of the DRY RUN's
    `s3_refs[].outside_keys` (the bucket is the one in the key when it starts with `s3://`, else the bronze bucket):
 
    ```bash
-   aws s3 rm s3://<bucket>/<key> --profile aa365-admin --region us-west-1 # WRITE
+   aws s3 rm s3://<bucket>/<key> --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: `aws s3 ls` of each prefix and key prints nothing; `describe-secret` shows `DeletedDate`.

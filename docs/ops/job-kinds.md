@@ -33,7 +33,7 @@ There is **no general per-kind pause switch** today. Two kinds have their own en
 | Retired kind | a kind with no handler | listed in `RETIRED_KINDS`; the api sampler cancels its rows |
 
 ```bash
-aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --desired-count 0 --profile aa365-admin --region us-west-1 --query "service.desiredCount" --output text # WRITE
+aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-worker --desired-count 0 --profile aa365-sso --region us-west-1 --query "service.desiredCount" --output text # WRITE
 ```
 
 Undo: the same command with `--desired-count 1`, then look for `job_worker_started` in `/ecs/aa-cis-dev`. Scaling the
@@ -44,7 +44,7 @@ wave raises the desired count by hand, at most 3); lowering the minimum still ke
 again. For a stop that must last, lower the minimum and put it back afterwards (until then Terraform shows drift):
 
 ```bash
-aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/aa-cis-dev-cluster/aa-cis-dev-worker --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --profile aa365-admin --region us-west-1 # WRITE
+aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/aa-cis-dev-cluster/aa-cis-dev-worker --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --profile aa365-sso --region us-west-1 # WRITE
 ```
 
 Undo: the same command with `--min-capacity 1`.
@@ -247,6 +247,7 @@ Notes (hand-written; a kind missing here has no note):
 | `bk_ops_reminders` | ops reminders (AA-682) |
 | `bk_retention_job` | retention |
 | `bk_retention_inbox_redact` | retention |
+| `bk_booking_invoices` | AA-1361, bk-084: per-booking agency deposit / balance / full invoices, issued by the job; queued by the confirm (key per hold) and once a day. Terms: the strictest payment terms of the supplier contracts that priced the booking, else the AA default (business owner decision D4c); never cancels a booking |
 | `bk_tenant_erase` | AA-1093, bk-057: the Booking step of the offboarding erasure saga; reads `catalog.v_tenant_erasure_v1`, DRY RUN plan hash, apply anonymises the agency (money rows and the bill-to snapshot kept) only with the approved hash, writes `booking.tenant_erasure_log` (report view `booking.v_tenant_erasure_report_v1`); blocks a deploy while an apply runs |
 
 The retired B2C kinds (`bk_inquiry_pull`, `bk_inquiry_process`, `bk_notify_email`) have no handler any more and a leftover row is cancelled by the worker. Since AA-1134 `bk_inquiry_pull` is no longer in `DEPLOY_GATE_EXEMPT`: a leftover row would show in the deploy-gate counts as information only (it is not a deploy-blocking kind).

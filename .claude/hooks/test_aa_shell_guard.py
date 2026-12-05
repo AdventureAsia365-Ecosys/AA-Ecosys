@@ -117,6 +117,11 @@ class EnvTest(unittest.TestCase):
         self.assertEqual(rule("bash -c 'export $(aws configure export-credentials --format env-no-export)'"), "ENV-1")
         self.assertEqual(rule("export `cat x`"), "ENV-1")
 
+    def test_fix_names_the_identity_center_profile(self):
+        # AA-1004 (S305): agents copy this one-liner verbatim, so it names the daily profile, not the MFA fallback.
+        self.assertIn("export-credentials --profile aa365-sso --format env-no-export", g.FIX["ENV-1"])
+        self.assertNotIn("aa365-admin", g.FIX["ENV-1"])
+
     def test_near_misses_pass(self):
         for cmd in ("export FOO=1", "export PATH=\"$HOME/.nvm/bin:$PATH\"", "grep -n 'export $(' x",
                     "C=$(aws configure export-credentials --format env-no-export </dev/null); env -u AWS_PROFILE "
@@ -310,6 +315,7 @@ class EcsExecTest(unittest.TestCase):
         for cmd in (
             "aws ecs execute-command --cluster c --task $T --container api --interactive --command \"sh -c 'x'\"",
             "aws --profile aa365-admin --region us-west-1 ecs execute-command --cluster c --task t --command ls",
+            "aws --profile aa365-sso --region us-west-1 ecs execute-command --cluster c --task t --command ls",
             "timeout 90 aws ecs execute-command --cluster c --task t --command ls --profile p",
             "bash -c 'aws ecs execute-command --cluster c --task t --command ls'",
             "AA_RAM_OVERRIDE=1 aws ecs execute-command --cluster c --task t --command ls",

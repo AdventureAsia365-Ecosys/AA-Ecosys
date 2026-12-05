@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.17"
+  version: "1.19"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -169,10 +169,44 @@ info:
     suppliers (a requote with request_suppliers asks only what is not asked yet) and confirm again once they answered.
     A passing confirm still answers on-request lines on_request (AA's desk accepts them, now only with the supplier's
     yes) and lines held from AA's contracted space confirmed. A 1.16 reader treats the new code as a refused confirm.
+    Minor 1.18 (AA-1359, additive; Jira PR-33 rule R3, pipeline step 3 to 4; root ADR 0023): every quote is provisional
+    until AA confirms. Once every supplier line of a held quote confirmed and one supplier confirmed at a new net,
+    Booking prices the hold's quote again from the confirmed nets with the same margin (each line keeps its own
+    price-to-net ratio; the quote's FX lock and agency discount stay): the final quote, with its own price_hash. The
+    final quote applies at once, whether its total is lower or higher (business owner decision D4b of 2026-12-04:
+    AA applies a supplier's price change at once and reports it to the agency, both when it rises and when it falls;
+    there is no acceptance step). The hold then holds the final quote (its quote_id, price_hash and line prices are the
+    final quote's). A confirm presenting the provisional quote's hash still books, at the final quote; any other hash
+    that is not the hold's is 409 price_changed. Every Hold answer carries final_quote (FinalQuote: status applied,
+    direction lower / higher / unchanged, provisional and final quote ids, hash, both totals, each line's final price
+    and its provisional price; null when the hold was never priced again) and every final quote is the event
+    hold.final_quote (hold_id, quote_id = the final quote, final_status applied): the agency re-reads the hold and
+    tells its own traveller. Never a net, a margin or a supplier. A 1.17 reader keeps working: its confirm with the
+    hash it holds books at the final price. Legal guard (tech lead, same meeting plan; root ADR 0023 decision 7): a
+    final quote made as the agency places its hold (stage at_hold) is the price it holds at. Once the hold is placed
+    (stage after_hold), a rise of more than Booking's policy value final_quote_free_cancel_increase_pct (Pricing >
+    Policy, administrator, seeded 8) over the total the agency held at (held_total) still applies at once but gives
+    the agency a right to cancel at no charge: FinalQuote.free_cancel true (with increase_pct and
+    free_cancel_above_pct, the value it was judged with). Once given it stays for the hold, and the cancel of the
+    booking (POST /bookings/{booking_id}/cancel) then charges no fee: fee_basis.free_cancel true. A reader without
+    these optional fields keeps working; it only misses the notice.
+    Minor 1.19 (S305, tech lead decision of 2026-12-05; root ADR 0023 note S305, superseding decision 7): the legal
+    guard is removed. A final quote still applies at once, up or down, and the agency is told (provisional_total,
+    total_b2b_price, each line's provisional and final price, and as information stage, held_total and
+    increase_pct); the agency decides what to do. There is no free-cancel right: a cancellation after a final quote
+    follows the booking's cancellation policy and fees like any other. FinalQuote.free_cancel,
+    FinalQuote.free_cancel_above_pct and fee_basis.free_cancel (CancellationResult, LineReduction) are deprecated:
+    still optional in the schema so a 1.18 reader and a cached 1.18 answer stay valid, never sent by a 1.19 producer.
+    A reader must not offer a no-charge cancel on them. Data filter, both ways (root data standards, B2B data filter
+    policy): no request of this API carries a traveller's identity (party size, ages, dates, room set-up and
+    services only) and no answer, event or document carries a supplier net, AA's margin, the supplier's contact, its
+    notes or its answer reference; the one exception is a service document after AA confirms (BookingVouchers names
+    the provider and its confirmation number, the confirmation lists supplier_confirmations), which the traveller
+    presents. The field policy of tools/contracts/check_contracts.py guards it.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369, AA-1359, AA-1355]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -374,7 +408,8 @@ paths:
       summary: Turn a hold into a booking after the deposit; fixed departures confirm, others go on request
       description: >-
         Idempotent on the hold: a confirmed hold returns its booking again. 409 price_changed (hash differs from the
-        hold's quote), tour_not_served (AA-986: a trip_plan line's tour is no longer served; AA never sells it, the
+        hold's quote; 1.18: the hash of a provisional quote a final quote of the hold replaced is taken as the hold's,
+        the booking is at the final price), tour_not_served (AA-986: a trip_plan line's tour is no longer served; AA never sells it, the
         hold expires on its own) or supplier_not_confirmed (1.17, AA-1358: a supplier of a line has not confirmed;
         lines names them), 410 hold_expired (expired, released, or its seats no longer fit when the confirm gets
         the departure locks), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
@@ -1002,7 +1037,9 @@ components:
             country_denied, not_in_allow_list or country_unknown.
         price_hash:
           type: string
-          description: On price_changed, the new price hash to re-quote against.
+          description: >-
+            On price_changed, the new price hash to re-quote against (1.18: on a hold priced again, the final quote's
+            hash).
         line_refs:
           type: array
           maxItems: 200
@@ -1453,6 +1490,78 @@ components:
           description: >-
             1.3 (AA-1037). A confirmed hold: the policy locked at confirm (basis locked, what a cancel charges by);
             any other hold: the one a confirm today would lock (basis in_force_today).
+        final_quote:
+          oneOf:
+            - $ref: "#/components/schemas/FinalQuote"
+            - type: "null"
+          description: >-
+            1.18 (AA-1359). The hold's quote priced again from its suppliers' confirmed nets, applied at once; null (or
+            absent from an older Booking) when it never was.
+    FinalQuote:
+      type: object
+      additionalProperties: false
+      required: [status, direction, provisional_quote_id, quote_id, price_hash, provisional_total, total_b2b_price,
+                 lines]
+      description: >-
+        1.18 (AA-1359). The final quote of a hold: the same margin on the suppliers' confirmed nets. It applied at once
+        whichever way the price moved (business owner decision D4b = C): the hold holds it already. Show the agency
+        the final price next to the provisional one. Prices only: never a net, a margin or a supplier.
+      properties:
+        status:
+          type: string
+          enum: [applied]
+          description: applied (the hold holds the final quote; the only value in 1.18).
+        direction:
+          type: string
+          enum: [lower, higher, unchanged]
+          description: The final total against the provisional one.
+        provisional_quote_id: {type: string, maxLength: 64}
+        quote_id: {type: string, maxLength: 64, description: The final quote.}
+        price_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+        provisional_total: {$ref: "#/components/schemas/Money"}
+        total_b2b_price: {$ref: "#/components/schemas/Money"}
+        lines:
+          type: array
+          items: {$ref: "#/components/schemas/FinalQuoteLine"}
+        stage:
+          type: string
+          enum: [at_hold, after_hold]
+          description: >-
+            Information (1.19: no free-cancel right). at_hold: made as the agency placed the hold (the price it holds
+            at); after_hold: made while the hold was live.
+        held_total:
+          $ref: "#/components/schemas/Money"
+          description: The total the agency held at (the reference of increase_pct).
+        increase_pct:
+          type: [string, "null"]
+          pattern: "^-?\\d+(\\.\\d{1,4})?$"
+          description: >-
+            after_hold: (total_b2b_price - held_total) / held_total x 100, rounded up to 4 places; null at_hold or
+            when held_total is 0.
+        free_cancel:
+          type: boolean
+          deprecated: true
+          description: >-
+            Deprecated in 1.19, never sent (no free-cancel right: the agency is told and decides; a cancel follows the
+            booking's policy and fees). 1.18: true when AA's price rose after the hold above the policy value. A reader
+            ignores it.
+        free_cancel_above_pct:
+          type: [string, "null"]
+          deprecated: true
+          pattern: "^\\d+(\\.\\d{1,4})?$"
+          description: >-
+            Deprecated in 1.19, never sent. 1.18: the Booking policy value a rise after the hold was judged with (that
+            policy value is retired).
+    FinalQuoteLine:
+      type: object
+      additionalProperties: false
+      required: [line_ref, b2b_price]
+      properties:
+        line_ref: {type: string, maxLength: 64}
+        b2b_price: {$ref: "#/components/schemas/Money"}
+        provisional_b2b_price:
+          $ref: "#/components/schemas/Money"
+          description: The line's price in the provisional quote (absent when that quote did not price the line).
     ExtendRequest:
       type: object
       additionalProperties: false
@@ -1689,6 +1798,12 @@ components:
             policy_id: {type: string, maxLength: 64}
             days_before_departure: {type: integer}
             fee_pct: {type: string, pattern: "^\\d+(\\.\\d{1,2})?$"}
+            free_cancel:
+              type: boolean
+              deprecated: true
+              description: >-
+                Deprecated in 1.19, never sent: a cancel after a final quote charges the policy fee like any other.
+                1.18: true when the hold carried a free cancel. A reader ignores it.
         cancelled_at: {type: [string, "null"], format: date-time}
     ReduceRequest:
       type: object
@@ -1721,6 +1836,12 @@ components:
             policy_id: {type: string, maxLength: 64}
             days_before_departure: {type: integer}
             fee_pct: {type: string, pattern: "^\\d+(\\.\\d{1,2})?$"}
+            free_cancel:
+              type: boolean
+              deprecated: true
+              description: >-
+                Deprecated in 1.19, never sent: a cancel after a final quote charges the policy fee like any other.
+                1.18: true when the hold carried a free cancel. A reader ignores it.
         reduced_at: {type: [string, "null"], format: date-time}
     BookingVouchers:
       type: object
@@ -1779,7 +1900,7 @@ components:
                  departure.cancelled, departure.incident, departure.incident_cleared, departure.time_change,
                  departure.at_risk, allotment.released, booking.created_by_aa, booking.line_reduced,
                  booking.fee_changed, departure.updated, departure.fee_charged, tariff.published,
-                 line.supplier_status]
+                 line.supplier_status, hold.final_quote]
           description: >-
             1.6 (AA-1073) adds departure.at_risk (to every agency on the departure) and allotment.released (to the
             agency whose allotment was released); both name the departure_id. 1.7 (AA-1075) adds
@@ -1789,7 +1910,9 @@ components:
             and departure.fee_charged (AA charged the calling agency a departure fee; departure_id and fee). 1.9
             (AA-1091) adds tariff.published (AA published a new tariff version; tariff_version_id; to every agency):
             re-read GET /tariff. 1.15 (AA-1357) adds line.supplier_status (line_ref names the quoted line;
-            supplier_state, supplier_due_at and quote_id), to the agency whose quote asked the supplier.
+            supplier_state, supplier_due_at and quote_id), to the agency whose quote asked the supplier. 1.18 (AA-1359)
+            adds hold.final_quote (hold_id, quote_id = the final quote, final_status): AA applied a final price; re-read
+            GET /holds/{hold_id} and tell the traveller.
         occurred_at: {type: string, format: date-time}
         hold_id: {type: [string, "null"], maxLength: 64}
         booking_id: {type: [string, "null"], maxLength: 64}
@@ -1830,7 +1953,11 @@ components:
             1.15 (AA-1357). For line.supplier_status: the quote the state belongs to (the newest quote that carries
             the supplier request); null on every other event. Apply the event only while the line still holds this
             quote: an event about a quote a requote has replaced is stale (the newer quote answer already carries the
-            line's state).
+            line's state). 1.18 (AA-1359): for hold.final_quote, the final quote.
+        final_status:
+          type: [string, "null"]
+          enum: [applied, null]
+          description: 1.18 (AA-1359). For hold.final_quote, the final quote's status (applied); null on every other event.
     DepartureFeeCharge:
       type: object
       additionalProperties: false
