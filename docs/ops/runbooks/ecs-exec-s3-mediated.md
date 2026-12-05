@@ -69,13 +69,16 @@ both live since 2026-10-19; step 0 shows the secret the api task definition inje
 
 ## Preconditions
 
-- Access: profile `aa365-admin` (MFA session), region `us-west-1`; the Session Manager plugin installed locally.
+- Access: profile `aa365-sso` (Identity Center, permission set AA-Admin; sign in with
+  `aws sso login --sso-session aa-mgmt-sso --no-browser`, no MFA prompt), region `us-west-1`; the Session Manager
+  plugin installed locally. The MFA profile `aa365-admin` remains the fallback. `tools/ecs/ecsx.sh` uses `ECSX_PROFILE`,
+  else `AA_AWS_PROFILE`, else `aa365-sso`.
 - The api service has a running task (`desiredCount` 1 or more).
 - Every exec session is logged to `/ecs/aa-cis-dev/exec-sessions` (365 days, D-07). Say why in the session log.
 - Cost: 0 USD (a few S3 requests).
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -85,7 +88,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 0. See which DB login the container uses (read-only).
 
    ```bash
-   aws ecs describe-task-definition --task-definition aa-cis-dev-api --profile aa365-admin --region us-west-1 --query "taskDefinition.containerDefinitions[0].secrets[?name=='DATABASE_URL'].valueFrom" --output text
+   aws ecs describe-task-definition --task-definition aa-cis-dev-api --profile aa365-sso --region us-west-1 --query "taskDefinition.containerDefinitions[0].secrets[?name=='DATABASE_URL'].valueFrom" --output text
    ```
 
    Expected: a secret ARN ending in `aa-cis/dev/rds-cis-app-…` (S18 and later). `aa-cis/dev/rds-…` alone would mean
@@ -117,10 +120,10 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    several flags, so keep flags literal.
 
    ```bash
-   aws s3 cp /home/nghiep/projects/AA-Ecosys/.tmp-session/script.py s3://aa-cis-bronze-005097885195/scripts/script.py --profile aa365-admin --region us-west-1
-   URL=$(aws s3 presign s3://aa-cis-bronze-005097885195/scripts/script.py --profile aa365-admin --region us-west-1 --expires-in 300)
-   TASK_ARN=$(aws ecs list-tasks --cluster aa-cis-dev-cluster --service-name aa-cis-dev-api --profile aa365-admin --region us-west-1 --query 'taskArns[0]' --output text)
-   aws ecs execute-command --cluster aa-cis-dev-cluster --task $TASK_ARN --container api --interactive --command "sh -c 'curl -s \"$URL\" -o /tmp/s.py && python3 /tmp/s.py && echo DONE'" --profile aa365-admin --region us-west-1
+   aws s3 cp /home/nghiep/projects/AA-Ecosys/.tmp-session/script.py s3://aa-cis-bronze-005097885195/scripts/script.py --profile aa365-sso --region us-west-1
+   URL=$(aws s3 presign s3://aa-cis-bronze-005097885195/scripts/script.py --profile aa365-sso --region us-west-1 --expires-in 300)
+   TASK_ARN=$(aws ecs list-tasks --cluster aa-cis-dev-cluster --service-name aa-cis-dev-api --profile aa365-sso --region us-west-1 --query 'taskArns[0]' --output text)
+   aws ecs execute-command --cluster aa-cis-dev-cluster --task $TASK_ARN --container api --interactive --command "sh -c 'curl -s \"$URL\" -o /tmp/s.py && python3 /tmp/s.py && echo DONE'" --profile aa365-sso --region us-west-1
    ```
 
    Expected: `DONE`. `execute-command` can hang for up to about 120 seconds: run it in the background and wait for
@@ -131,9 +134,9 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 3. Fetch the result, then delete both objects (the `scripts/` prefix has no lifecycle rule, so files stay forever).
 
    ```bash
-   aws s3 cp s3://aa-cis-bronze-005097885195/scripts/result.json /home/nghiep/projects/AA-Ecosys/.tmp-session/result.json --profile aa365-admin --region us-west-1
-   aws s3 rm s3://aa-cis-bronze-005097885195/scripts/script.py --profile aa365-admin --region us-west-1 # WRITE
-   aws s3 rm s3://aa-cis-bronze-005097885195/scripts/result.json --profile aa365-admin --region us-west-1 # WRITE
+   aws s3 cp s3://aa-cis-bronze-005097885195/scripts/result.json /home/nghiep/projects/AA-Ecosys/.tmp-session/result.json --profile aa365-sso --region us-west-1
+   aws s3 rm s3://aa-cis-bronze-005097885195/scripts/script.py --profile aa365-sso --region us-west-1 # WRITE
+   aws s3 rm s3://aa-cis-bronze-005097885195/scripts/result.json --profile aa365-sso --region us-west-1 # WRITE
    ```
 
    Expected: the JSON locally, nothing left under `scripts/` from this run.
@@ -193,12 +196,12 @@ it inside the VPC, and it follows a restore or replacement of the instance, so t
 The CNAME points at `aa-cis-dev-db`, and since the AA-829 DSN switch (2026-10-23) every DSN secret names the same
 host. Fallback, only if the name does not resolve (private zone missing): the RDS
 endpoint from
-`aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db --profile aa365-admin --region us-west-1 --query "DBInstances[0].Endpoint.Address" --output text`.
+`aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db --profile aa365-sso --region us-west-1 --query "DBInstances[0].Endpoint.Address" --output text`.
 
 ```bash
 TASK_ID=$(echo $TASK_ARN | cut -d'/' -f3)
-RUNTIME_ID=$(aws ecs describe-tasks --cluster aa-cis-dev-cluster --tasks $TASK_ARN --profile aa365-admin --region us-west-1 --query 'tasks[0].containers[0].runtimeId' --output text)
-aws ssm start-session --target "ecs:aa-cis-dev-cluster_${TASK_ID}_${RUNTIME_ID}" --document-name AWS-StartPortForwardingSessionToRemoteHost --parameters "{\"host\":[\"db.dev.internal\"],\"portNumber\":[\"5432\"],\"localPortNumber\":[\"15432\"]}" --profile aa365-admin --region us-west-1
+RUNTIME_ID=$(aws ecs describe-tasks --cluster aa-cis-dev-cluster --tasks $TASK_ARN --profile aa365-sso --region us-west-1 --query 'tasks[0].containers[0].runtimeId' --output text)
+aws ssm start-session --target "ecs:aa-cis-dev-cluster_${TASK_ID}_${RUNTIME_ID}" --document-name AWS-StartPortForwardingSessionToRemoteHost --parameters "{\"host\":[\"db.dev.internal\"],\"portNumber\":[\"5432\"],\"localPortNumber\":[\"15432\"]}" --profile aa365-sso --region us-west-1
 ```
 
 DBeaver: `localhost:15432`, database `aa_cis_dev`, the login the task uses (see step 0), SSL mode `require` (the RDS

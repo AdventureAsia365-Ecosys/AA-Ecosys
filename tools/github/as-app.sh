@@ -12,7 +12,8 @@
 # openssl, finds the org installation, mints a 1-hour installation token (optionally narrowed to --repos) and runs
 # the command with that token in GH_TOKEN. The token and the key are never printed or written to disk.
 #
-# Config: tools/github/apps.env (non-secret IDs). Needs: aws (MFA session for the profile), openssl, curl, python3.
+# Config: tools/github/apps.env (non-secret IDs). Needs: aws (a live session for the profile: key_profile, default
+# aa365-sso, the Identity Center profile; AA_AWS_PROFILE overrides it), openssl, curl, python3.
 # Setup and rotation: docs/security/github-apps.md. Subagents stay blocked by the guardrail hook whatever token
 # they hold: this helper changes the identity, not the permission to push or merge.
 set -euo pipefail
@@ -26,7 +27,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --repos) repos="${2:?--repos needs a comma-separated list}"; shift 2 ;;
     --) shift; break ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "as-app: unknown option $1 (put the command after --)" >&2; exit 2 ;;
   esac
 done
@@ -76,7 +77,14 @@ fi
 
 b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 
-key="$(aws secretsmanager get-secret-value --secret-id "$agent_key_secret" --query SecretString --output text --profile "$key_profile" --region "$key_region" </dev/null)" || { echo "as-app: cannot read $agent_key_secret (MFA expired? run: aws sts get-caller-identity --profile $key_profile)" >&2; exit 1; }
+key_profile="${AA_AWS_PROFILE:-$key_profile}"
+renew_hint() {
+  local s
+  s="$(aws configure get sso_session --profile "$key_profile" </dev/null 2>/dev/null || true)"
+  if [ -n "$s" ]; then echo "aws sso login --sso-session $s --no-browser"
+  else echo "aws sts get-caller-identity --profile $key_profile (MFA code)"; fi
+}
+key="$(aws secretsmanager get-secret-value --secret-id "$agent_key_secret" --query SecretString --output text --profile "$key_profile" --region "$key_region" </dev/null)" || { echo "as-app: cannot read $agent_key_secret with profile $key_profile (session over? run: $(renew_hint))" >&2; exit 1; }
 case "$key" in *"PRIVATE KEY-----"*) ;; *) echo "as-app: $agent_key_secret does not hold a PEM private key" >&2; exit 1 ;; esac
 
 now=$(date +%s)

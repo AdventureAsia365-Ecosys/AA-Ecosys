@@ -5,7 +5,7 @@ archive and auto-archive waits at least a month, so closed issues are exported h
 the API (S245, 20/10/2026). Never delete issues to free space: deleted issues and their evidence comments
 are gone after 30 days.
 
-| Step | Command (from the AA-Ecosys root, MFA profile unlocked) |
+| Step | Command (from the AA-Ecosys root, acc2 session live: `aa365-sso` by default, `AA_AWS_PROFILE` or `AWS_PROFILE_LINEAR` override it) |
 |---|---|
 | Export every Done / Canceled issue with comments to `docs/linear-export/` | `python3 tools/linear/linear_export.py` |
 | See what would be archived (dry run) | `python3 tools/linear/linear_export.py --archive` |
