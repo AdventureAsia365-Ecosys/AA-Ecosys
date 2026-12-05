@@ -4,7 +4,8 @@
   "when the DMC changes its price, apply it at once and report it to the agency, both when it rises and when it
   falls". It replaces the default A posted earlier on Jira PR-33 (question 4 of the PR-33 pipeline gap analysis: a
   lower price applies, a higher one waits for the agency's acceptance), which was never shipped. The tech lead
-  approved building it on 04/12/2026 (S304, AA-1359).
+  approved building it on 04/12/2026 (S304, AA-1359) **with a legal guard** (decision 7: free cancel above an editable
+  rise after the hold, seeded 8 %), from the meeting plan of the same day (S304 advisory, item "meeting-plan").
 - **Amends:** [ADR 0005a](0005a-b2b-resale-warn-and-vnd.md) where it treats the quote as the binding price within its
   validity (the hold and the confirm present one `price_hash`): a hold may now hold a second quote, the final one.
 - **Respects, unchanged:** [ADR 0005](0005-pricing-and-supplier-rates.md) (one pricing formula; the supplier net never
@@ -12,7 +13,9 @@
   price), data standards DM-6.8 (no agency or traveller name in supplier data) and DM-7.1 (retention row before the
   migration copy).
 - **Sources:** gap analysis [PR-33 pipeline](../audits/2026-12-02-S302-session/pr33-b2b-pipeline-gap/README.md) §2.3
-  and §4 question 4; the business owner meeting of 04/12/2026 (decision D4b); contract
+  and §4 question 4; the business owner meeting of 04/12/2026 (decision D4b,
+  [meeting record](../audits/2026-12-04-S304-session/meeting-decisions.md)); the legal register
+  ([register](../legal/register.md) section (c), row of 2026-12-04); contract
   [booking.b2b.v1](../contracts/booking.b2b.v1.openapi.yaml) minor 1.18; AA-Booking
   `docs/implementation-notes/AA-1359.md`, AA-Partner `docs/implementation-notes/AA-1359.md`.
 
@@ -41,8 +44,8 @@ them.
    Each supplier answer is priced in once: a hold that already holds a final quote is priced again only from an answer
    given after that final quote was made, so the backstop, a retried confirm or a later withdraw never move a price
    AA already reported.
-3. **It applies at once, lower or higher (D4b = C).** There is no agency acceptance step and no threshold: a rise
-   applies exactly like a fall. AA reports every change to the agency: the hold answer carries the final quote (both
+3. **It applies at once, lower or higher (D4b = C).** There is no agency acceptance step: a rise applies exactly like
+   a fall (the legal guard of decision 7 adds a right to cancel, never a step before the price applies). AA reports every change to the agency: the hold answer carries the final quote (both
    totals, each line's final and provisional price, the direction) and the agency feed gets `hold.final_quote`. A
    confirm presenting the provisional hash books at the final quote, so the agency is never sent back for a price it
    does not decide.
@@ -56,6 +59,18 @@ them.
    price next to the provisional one with the change ("AA updated the price after the supplier confirmed: +/- X"),
    and the trip owner's bell rings; a builder version whose client choice AA holds shows the same notice.
 
+7. **Legal guard: free cancel above an editable rise after the hold.** The new price applies with no further right
+   only while the agency has not held it yet: a final quote made as the agency places its hold (`stage` at_hold) is
+   simply the price it holds at. Once the hold is placed (`stage` after_hold), a rise of more than Booking's policy
+   value `final_quote_free_cancel_increase_pct` (Pricing > Policy, approved by the administrator, maker-checked and
+   audited like every policy value, seeded 8 %) over the total the agency held at (`held_total`; rises add up across
+   final quotes of one hold) still applies at once, and gives the agency a **right to cancel the booking at no
+   charge**. Booking keeps the right on the final quote row with the rise and the value it was judged with, writes an
+   audit row, and reports it in `Hold.final_quote.free_cancel`; once given it stays for the hold, and the cancel of the
+   booking then charges no fee (`fee_basis.free_cancel`). The CRM shows the right on the AA line and the builder row
+   and rings the trip owner's bell once. The agency is told of every change, up or down, as before. The right has no
+   response window and does not cover a partial cancellation: both are open points for counsel (legal register).
+
 ## Package travel note (EU / UK)
 
 Under the EU Package Travel Directive and the UK Package Travel Regulations, the organiser of a package is the party
@@ -63,8 +78,12 @@ that sells it to the traveller. In AA's B2B model that is the agency (ADR 0019: 
 its client price and contracts with the traveller). The rules on price changes after the contract (the right to
 revise only as the contract allows, the traveller's right to withdraw above a set rise) therefore bind the agency
 towards its traveller, not AA towards the agency. AA's duty here is to report every change to the agency at once and
-clearly, which decision 3 and 6 do; the agency informs its traveller under its own terms. This is a design note, not
-legal advice: the business owner takes the legal question to counsel.
+clearly, which decision 3 and 6 do; the agency informs its traveller under its own terms. Because the agency faces
+its traveller's right to withdraw when a package price rises by more than 8 % (the figure of the EU directive and
+the UK regulations), decision 7 mirrors it towards the agency: AA does not leave the agency carrying a cancellation
+fee for a booking its traveller may leave free of charge. The 8 % is a policy value, not code, so it follows counsel's
+advice per market. This is a design note, not legal advice: the business owner takes the legal question to counsel
+(legal register, row of 2026-12-04).
 
 ## Consequences
 
@@ -75,5 +94,7 @@ legal advice: the business owner takes the legal question to counsel.
 - A staff desk booking (AA staff keying a booking for an agency, AA-1075) is not re-priced: staff set that price
   under their own override and approval rules.
 - Booking keeps a record per hold (`booking.b2b_final_quotes`, append-only) of both totals and the direction.
+- AA carries the cancellation-fee risk of a booking whose price rose above the policy value after the hold (the
+  supplier's own cancellation terms still apply to AA); the value is editable and audited.
 - If the business owner later wants an acceptance step back, it is a new status and route in a later minor of the
   contract, and a setting for the threshold.

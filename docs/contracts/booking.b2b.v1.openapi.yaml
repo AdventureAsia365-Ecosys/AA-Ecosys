@@ -182,7 +182,14 @@ info:
     and its provisional price; null when the hold was never priced again) and every final quote is the event
     hold.final_quote (hold_id, quote_id = the final quote, final_status applied): the agency re-reads the hold and
     tells its own traveller. Never a net, a margin or a supplier. A 1.17 reader keeps working: its confirm with the
-    hash it holds books at the final price.
+    hash it holds books at the final price. Legal guard (tech lead, same meeting plan; root ADR 0023 decision 7): a
+    final quote made as the agency places its hold (stage at_hold) is the price it holds at. Once the hold is placed
+    (stage after_hold), a rise of more than Booking's policy value final_quote_free_cancel_increase_pct (Pricing >
+    Policy, administrator, seeded 8) over the total the agency held at (held_total) still applies at once but gives
+    the agency a right to cancel at no charge: FinalQuote.free_cancel true (with increase_pct and
+    free_cancel_above_pct, the value it was judged with). Once given it stays for the hold, and the cancel of the
+    booking (POST /bookings/{booking_id}/cancel) then charges no fee: fee_basis.free_cancel true. A reader without
+    these optional fields keeps working; it only misses the notice.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
@@ -1503,6 +1510,33 @@ components:
         lines:
           type: array
           items: {$ref: "#/components/schemas/FinalQuoteLine"}
+        stage:
+          type: string
+          enum: [at_hold, after_hold]
+          description: >-
+            Legal guard. at_hold: made as the agency placed the hold (the price it holds at, never a free cancel);
+            after_hold: made while the hold was live.
+        held_total:
+          $ref: "#/components/schemas/Money"
+          description: The total the agency held at (the reference of increase_pct).
+        increase_pct:
+          type: [string, "null"]
+          pattern: "^-?\\d+(\\.\\d{1,4})?$"
+          description: >-
+            after_hold: (total_b2b_price - held_total) / held_total x 100, rounded up to 4 places; null at_hold or
+            when held_total is 0.
+        free_cancel:
+          type: boolean
+          description: >-
+            True: AA's price rose after the hold by more than free_cancel_above_pct, so the agency may cancel the
+            booking at no charge (its cancel then charges no fee). Once given it stays for the hold, even if a later
+            final quote lowers the price again. Absent reads as false.
+        free_cancel_above_pct:
+          type: [string, "null"]
+          pattern: "^\\d+(\\.\\d{1,4})?$"
+          description: >-
+            The Booking policy value (Pricing > Policy final_quote_free_cancel_increase_pct) a rise after the hold was
+            judged with; null when no rise after the hold was judged.
     FinalQuoteLine:
       type: object
       additionalProperties: false
@@ -1749,6 +1783,12 @@ components:
             policy_id: {type: string, maxLength: 64}
             days_before_departure: {type: integer}
             fee_pct: {type: string, pattern: "^\\d+(\\.\\d{1,2})?$"}
+            free_cancel:
+              type: boolean
+              description: >-
+                1.18 (AA-1359 legal guard): true when the hold carries a free cancel (Hold.final_quote.free_cancel:
+                AA's price rose after the hold above Booking's policy value); the cancel then charges no fee. Always
+                false on a partial cancellation result.
         cancelled_at: {type: [string, "null"], format: date-time}
     ReduceRequest:
       type: object
@@ -1781,6 +1821,12 @@ components:
             policy_id: {type: string, maxLength: 64}
             days_before_departure: {type: integer}
             fee_pct: {type: string, pattern: "^\\d+(\\.\\d{1,2})?$"}
+            free_cancel:
+              type: boolean
+              description: >-
+                1.18 (AA-1359 legal guard): true when the hold carries a free cancel (Hold.final_quote.free_cancel:
+                AA's price rose after the hold above Booking's policy value); the cancel then charges no fee. Always
+                false on a partial cancellation result.
         reduced_at: {type: [string, "null"], format: date-time}
     BookingVouchers:
       type: object
