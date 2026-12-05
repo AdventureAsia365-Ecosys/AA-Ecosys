@@ -507,8 +507,10 @@ def parse_row(row: str) -> dict:
 
 
 def _fit(detail: dict) -> None:
-    """Keep the detail under the budget: shorten the titles of the lines that need no attention, then drop the
-    automated lines (counted in ``counts``), then keep only the lines that need attention (``truncated``)."""
+    """Keep the detail under the budget: shorten the titles of the lines that need no attention, then drop the done
+    lines (``done_omitted``; history, counted in ``counts``), then the automated lines (``automated_omitted``, also
+    counted), then keep only the lines that need attention (``truncated``). The open, dated and recurring lines are the
+    last to go: they are what the Calendar tab is for."""
     rows = [parse_row(r) for r in detail["rows"]]
 
     def pack() -> None:
@@ -521,6 +523,10 @@ def _fit(detail: dict) -> None:
         if r["state"] not in ATTENTION and len(r["title"]) > 48:
             r["title"] = r["title"][:47] + "…"
             pack()
+    if _size(detail) > DETAIL_BUDGET:
+        rows = [r for r in rows if r["state"] != "done"]
+        detail["done_omitted"] = True
+        pack()
     if _size(detail) > DETAIL_BUDGET:
         rows = [r for r in rows if r["kind"] != KIND_CODES["automated"]]
         detail["automated_omitted"] = True
