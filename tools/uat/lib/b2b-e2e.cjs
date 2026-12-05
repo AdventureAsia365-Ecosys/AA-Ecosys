@@ -1,0 +1,588 @@
+// Pure parts of the B2B booking pipeline rehearsal (AA-1355, tools/uat/b2b-e2e.cjs): arguments, the synthetic guards,
+// the supplier request checks, the leak walkers over the agency-facing JSON, the final price ("same margin") check, the
+// per-booking deposit invoice pick, the write allow-list and the report. No browser, no network, no AWS: unit tests in
+// tools/uat/tests/b2b-e2e.test.cjs. Every name and amount the tests use is invented.
+'use strict';
+
+const UUID_SRC = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const UUID = new RegExp(`^${UUID_SRC}$`, 'i');
+const TOUR_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+// Booking marks every synthetic supply record by its name (AA-Booking app/auth/e2e_staff_bodies.py
+// SYNTHETIC_SUPPLY_MARK): the E2E staff may answer only for those suppliers, and this run asks no one else.
+const SYNTHETIC_SUPPLY_MARK = 'SYNTHETIC';
+// The synthetic rehearsal agency (root docs/ops/runbooks/pilot-rehearsal.md, Fixtures; lib/rehearsal-admin.cjs).
+const AGENCY = Object.freeze({ slug: 'pilot-rehearsal-01', name: 'E2E Pilot Rehearsal Travel', id: '41ea21ee-77ee-5474-bd6d-aa738d2da990' });
+// The run's test parameters (not product settings: what this rehearsal records, never what the app enforces).
+const DEFAULTS = Object.freeze({
+  daysAhead: 120, // technical-constant: the trip starts this far out, so the deposit invoice is not a late "full" one
+  adults: 2,
+  newNetPct: 20, // technical-constant: the "confirmed at a new net" answer is the request's priced net + 20 %
+  sellMarkupPct: 25, // technical-constant: the agency's client price over AA's price in this rehearsal
+  phoneTries: 4, // technical-constant: invented phones tried when the CRM already knows one (409 duplicate_traveler)
+  staff: 'booking-staff', // the Booking E2E staff writer that records the supplier answers (root ADR 0006a A10e)
+  finance: 'booking-maker', // the Booking E2E finance reader of the agency invoices (agency_billing.read)
+  owner: 'crm-rehearsal', // the agency owner (lib/signin.cjs)
+});
+const STAFF_IDENTITIES = ['booking-staff', 'booking-maker', 'booking-checker'];
+const MODES = ['--run', '--check', '--cleanup'];
+
+const USAGE = [
+  'usage: node tools/uat/b2b-e2e.cjs --run|--check|--cleanup [--contract-tour <id>] [--hand-tour <id>]',
+  '       [--days-ahead <n>] [--staff <identity>] [--finance <identity>] [--out <dir>] [--skip-egress-check]',
+  '  tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json',
+  '         { "contract_tour": "<id>", "hand_tour": "<id>" }',
+].join('\n');
+
+function parseArgs(argv, env = process.env, handoff = {}) {
+  const out = { mode: null, contractTour: null, handTour: null, daysAhead: DEFAULTS.daysAhead, staff: DEFAULTS.staff,
+    finance: DEFAULTS.finance, out: null, skipEgress: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const val = () => {
+      if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
+      return argv[++i];
+    };
+    if (MODES.includes(a)) {
+      if (out.mode) throw new Error(`one mode only (${MODES.join(', ')})`);
+      out.mode = a.slice(2);
+    } else if (a === '--contract-tour') out.contractTour = val().trim();
+    else if (a === '--hand-tour') out.handTour = val().trim();
+    else if (a === '--days-ahead') out.daysAhead = Number(val());
+    else if (a === '--staff') out.staff = val();
+    else if (a === '--finance') out.finance = val();
+    else if (a === '--out') out.out = val();
+    else if (a === '--skip-egress-check') out.skipEgress = true;
+    else throw new Error(`unknown argument ${a}\n${USAGE}`);
+  }
+  if (!out.mode) throw new Error(USAGE);
+  out.contractTour = out.contractTour || String(env.UAT_B2B_CONTRACT_TOUR || handoff.contract_tour || '').trim() || null;
+  out.handTour = out.handTour || String(env.UAT_B2B_HAND_TOUR || handoff.hand_tour || '').trim() || null;
+  if (out.mode !== 'cleanup') {
+    for (const [flag, v] of [['--contract-tour', out.contractTour], ['--hand-tour', out.handTour]]) {
+      if (!v) throw new Error(`${flag} is required (a tour the synthetic agency can quote; see the usage)\n${USAGE}`);
+      if (!TOUR_ID.test(v)) throw new Error(`${flag} is not a tour id`);
+    }
+    if (out.contractTour === out.handTour) throw new Error('--contract-tour and --hand-tour must be two different tours');
+  }
+  if (!(Number.isInteger(out.daysAhead) && out.daysAhead >= 30 && out.daysAhead <= 330)) {
+    throw new Error('--days-ahead must be a whole number of days between 30 and 330');
+  }
+  for (const [flag, v] of [['--staff', out.staff], ['--finance', out.finance]]) {
+    if (!STAFF_IDENTITIES.includes(v)) throw new Error(`${flag} must be one of ${STAFF_IDENTITIES.join(', ')}`);
+  }
+  return out;
+}
+
+// ── run identity and the invented traveller ─────────────────────────────────────────────────────────────────────────
+
+/** yyyymmdd of a date in a time zone (the synthetic agency runs on Asia/Ho_Chi_Minh). */
+function dayIn(date, tz = 'Asia/Ho_Chi_Minh') {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+/** The next run tag after `prev` ("b2b20261205-1", "b2b20261205-2", ...). */
+function nextRun(prev, now = new Date()) {
+  const day = dayIn(now).replace(/-/g, '');
+  const m = /^b2b(\d{8})-(\d+)$/.exec(String(prev || ''));
+  const n = m && m[1] === day ? Number(m[2]) + 1 : 1;
+  return `b2b${day}-${n}`;
+}
+
+// Ofcom reserves the London numbers 020 7946 0000-0999 for drama: they reach nobody, and the CRM's phone check
+// (libphonenumber is_valid_number) accepts them, unlike the 07700 900xxx drama mobiles.
+const INVENTED_PHONE = /^\+442079460\d{3}$/;
+
+/**
+ * The invented lead of one run: a name nobody has, an address on the reserved .invalid domain and a drama phone
+ * number (`seq` picks one of the 1000; the CRM refuses a phone or an address it already knows (409
+ * duplicate_traveler), so each run takes the next and a refused create tries the one after).
+ */
+function traveller(run, seq = 0) {
+  const n = ((Math.trunc(Number(seq) || 0) % 1000) + 1000) % 1000;
+  // the index is in the address too: a state lost on the same day repeats the run tag, and a known address is a
+  // duplicate as well
+  const k = String(n).padStart(3, '0');
+  return { name: `E2E Pipeline Lead ${run}`, email: `pipeline-lead.${run}.${k}@example.invalid`, phone: `+442079460${k}` };
+}
+
+/** True for one of the drama phone numbers traveller() hands out. */
+function inventedPhone(phone) {
+  return INVENTED_PHONE.test(String(phone || ''));
+}
+
+/** The first phone index of a run: the next after the last one used, or (no state kept) one derived from the run tag. */
+function phoneSeed(prevSeq, run) {
+  if (Number.isInteger(prevSeq) && prevSeq >= 0) return prevSeq % 1000;
+  let h = 2166136261;
+  for (const ch of String(run || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h % 1000;
+}
+
+/** True for one e-mail address on a domain that never reaches a person (*.invalid). */
+function inventedAddress(addr) {
+  const m = /^[^@\s]+@([^@\s]+)$/.exec(String(addr || '').trim().toLowerCase());
+  return !!m && /(^|\.)invalid$/.test(m[1]);
+}
+
+/** ISO date `n` days after `iso` (UTC arithmetic on a calendar date). */
+function addDays(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * The trip plan: the contract-priced tour from day 1, the hand-priced tour the day after it ends.
+ * { start, end, contractDay: 1, handDay, days } (days = the trip's day count).
+ */
+function tripPlan(todayIso, daysAhead, contractDays, handDays) {
+  if (!(contractDays >= 1 && handDays >= 1)) throw new Error('a tour without a number of days cannot be planned');
+  const start = addDays(todayIso, daysAhead);
+  const days = contractDays + handDays;
+  return { start, end: addDays(start, days - 1), contractDay: 1, handDay: contractDays + 1, days };
+}
+
+// ── synthetic guards ────────────────────────────────────────────────────────────────────────────────────────────────
+
+const isSynthetic = (name) => typeof name === 'string' && name.trim().toUpperCase().startsWith(SYNTHETIC_SUPPLY_MARK);
+
+/**
+ * The AA product as the agency's CRM sees it (GET /bff/aa/products/<id>): FIT (no fixed departures), with a trip plan
+ * component and a number of days. Returns { componentId, days, title } or throws the reason.
+ */
+function checkProduct(what, prod) {
+  if (!prod || typeof prod !== 'object') throw new Error(`${what}: no AA product answer`);
+  if (prod.has_fixed_departures) throw new Error(`${what}: the tour runs on fixed departures; this rehearsal needs a FIT tour (PR-33)`);
+  const tp = (prod.components || []).find((c) => c && c.kind === 'trip_plan' && /^tp:/.test(String(c.component_id || '')));
+  if (!tp) throw new Error(`${what}: the tour has no trip plan component`);
+  const tour = prod.tour || {};
+  const days = Number(tour.duration_days);
+  if (!(days >= 1)) throw new Error(`${what}: the CRM's AA catalogue gives the tour no number of days`);
+  return { componentId: tp.component_id, days, title: String(tour.title || '') };
+}
+
+/**
+ * The name of a trip plan component (GET /booking/catalog/trip-plans/<id>/components item): its label without the
+ * leading record code ("HTL-000002 SYNTHETIC Lodge · SYNTHETIC Double" -> "SYNTHETIC Lodge · SYNTHETIC Double").
+ */
+function componentName(c) {
+  if (!c || typeof c !== 'object') return null;
+  if (c.hotel_name || c.service_title) return c.hotel_name || c.service_title;
+  return typeof c.label === 'string' ? c.label.replace(/^[A-Z]{3}-\d+\s+/, '') : null;
+}
+
+/** The ready DMC packages of a tour among GET /booking/services?q=<tour> rows (AA-1360: one service per DMC and tour). */
+function packagesOf(services, tourId) {
+  return ((services && services.items) || []).filter((x) => x && x.service_type === 'package' && x.source_id === tourId && x.status === 'active');
+}
+
+/**
+ * Booking's view of the tour's suppliers (staff reads: GET /booking/catalog/trip-plans/<id>, its /components and the
+ * tour's DMC package services), before anything is asked. hand: the plan's operating DMC must be set and synthetic.
+ * contract: the plan's supplier (if any), every hotel / service component and every DMC package must be synthetic,
+ * and at least one must be known. Returns { ok, reason, supplier } (supplier: the DMC as { id, code, name }, or null
+ * for a tour priced from several suppliers' components).
+ */
+function checkPlanSuppliers(kind, plan, components, packages = []) {
+  const planSupplier = plan && plan.supplier && typeof plan.supplier === 'object' ? plan.supplier : null;
+  if (kind === 'hand') {
+    if (!planSupplier) return { ok: false, reason: 'the hand-priced tour has no operating DMC in Booking (trip plan supplier)', supplier: null };
+    if (!isSynthetic(planSupplier.name)) return { ok: false, reason: `the hand-priced tour's DMC ${planSupplier.code || '?'} is not a synthetic supplier`, supplier: planSupplier };
+    return { ok: true, reason: null, supplier: planSupplier };
+  }
+  const items = (components && components.items) || [];
+  const named = items.map(componentName);
+  if (named.some((n) => !isSynthetic(n))) {
+    return { ok: false, reason: `the contract tour has ${named.filter((n) => !isSynthetic(n)).length} component(s) not on synthetic supply`, supplier: planSupplier };
+  }
+  const pkgs = (packages || []).map((x) => ({ id: x.supplier_id, code: x.supplier_code, name: x.supplier_name }));
+  const bad = pkgs.find((x) => !isSynthetic(x.name));
+  if (bad) return { ok: false, reason: `the contract tour's DMC package is from ${bad.code || '?'}, not a synthetic supplier`, supplier: bad };
+  if (planSupplier && !isSynthetic(planSupplier.name)) return { ok: false, reason: `the contract tour's supplier ${planSupplier.code || '?'} is not synthetic`, supplier: planSupplier };
+  if (!planSupplier && !items.length && !pkgs.length) return { ok: false, reason: 'the contract tour has neither components nor a DMC package in Booking', supplier: null };
+  return { ok: true, reason: null, supplier: pkgs.length === 1 ? pkgs[0] : planSupplier };
+}
+
+// ── supplier requests ───────────────────────────────────────────────────────────────────────────────────────────────
+
+const proposalRef = (pid) => `crm-proposal:${pid}`;
+
+/** The live (not cancelled) supplier requests of one proposal from GET /supplier-requests?status=all rows. */
+function requestsFor(rows, pid) {
+  return (rows || []).filter((r) => r && r.proposal_ref === proposalRef(pid) && r.status !== 'cancelled');
+}
+
+/**
+ * The checks of step "supplier requests created": exactly one live request per supplier, every supplier synthetic,
+ * each AA option asked, and the hand-priced tour's request asks nothing of the contract tour (its one new net could not
+ * be split). `details` = { <code>: GET /supplier-requests/<code> }. Returns { problems, hand, contract } where hand is
+ * the request of the hand option and contract the requests that ask the contract option.
+ */
+function checkRequests(srs, details, { contractOptionId, handOptionId }) {
+  const problems = [];
+  const bySupplier = new Map();
+  for (const r of srs) bySupplier.set(r.supplier_id, (bySupplier.get(r.supplier_id) || 0) + 1);
+  for (const [sid, n] of bySupplier) if (n > 1) problems.push(`supplier ${String(sid).slice(0, 8)} has ${n} live requests (expected exactly one per DMC)`);
+  for (const r of srs) if (!isSynthetic(r.supplier_name)) problems.push(`request ${r.code} is for a supplier that is not synthetic`);
+  const asks = (r, opt) => ((details[r.code] && details[r.code].items) || []).some((it) => it.line_ref === opt);
+  const hand = srs.filter((r) => asks(r, handOptionId));
+  const contract = srs.filter((r) => asks(r, contractOptionId));
+  if (!srs.length) problems.push('no supplier request was created for the proposal');
+  if (!contract.length) problems.push('no supplier request asks the contract-priced tour');
+  if (hand.length !== 1) problems.push(`the hand-priced tour is asked by ${hand.length} request(s) (expected exactly one, to its DMC)`);
+  if (hand.length === 1 && contract.some((r) => r.code === hand[0].code)) {
+    problems.push(`${hand[0].code} asks both tours (same DMC): pick tours with different DMCs`);
+  }
+  return { problems, hand: hand[0] || null, contract };
+}
+
+/** The "confirmed at a new net" amount: the request's priced nets + pct %, rounded half up to cents, one currency. */
+function newNet(items, pct = DEFAULTS.newNetPct) {
+  const priced = (items || []).filter((it) => it.net_amount !== null && it.net_amount !== undefined);
+  if (!priced.length || priced.length !== (items || []).length) throw new Error('the contract request has an item without a priced net');
+  const currencies = [...new Set(priced.map((it) => String(it.net_currency || '').toUpperCase()))];
+  if (currencies.length !== 1 || !/^[A-Z]{3}$/.test(currencies[0])) throw new Error('the contract request mixes currencies or has none');
+  const cents = priced.reduce((s, it) => s + Math.round(Number(it.net_amount) * 100), 0);
+  const raised = Math.round((cents * (100 + pct)) / 100);
+  return { amount: (raised / 100).toFixed(2), currency: currencies[0], before: (cents / 100).toFixed(2) };
+}
+
+// ── leak walkers ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Every leaf of a JSON value: [{ path, key, value }]. */
+function leaves(value, path = '$', key = null, out = []) {
+  if (Array.isArray(value)) value.forEach((v, i) => leaves(v, `${path}[${i}]`, key, out));
+  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) leaves(v, `${path}.${k}`, k, out);
+  else out.push({ path, key, value });
+  return out;
+}
+
+/** Every key of a JSON value with its path: [{ path, key }]. */
+function keys(value, path = '$', out = []) {
+  if (Array.isArray(value)) value.forEach((v, i) => keys(v, `${path}[${i}]`, out));
+  else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      out.push({ path: `${path}.${k}`, key: k });
+      keys(v, `${path}.${k}`, out);
+    }
+  }
+  return out;
+}
+
+// Booking-internal field names that never belong in an agency-facing answer (booking.b2b.v1: "never to the agency:
+// a net, a margin or a supplier"). Agency-side names (the agency's own margin, its own suppliers) are not here.
+const AGENCY_FORBIDDEN_KEYS = ['supplier_ref', 'supplier_code', 'new_net_amount', 'new_net_currency', 'net_cost_usd',
+  'supplier_rate_ids', 'card_fee', 'terms_basis', 'first_quote_id', 'aa_margin', 'markup_pct'];
+const MONEY = /^-?\d+\.\d{2,4}$/;
+const MONEY_KEY = /(amount|price|total|net|sell|cost|deposit|balance|change)/i;
+
+/** A leaf that carries a money value: a decimal string, or a number under a money-like key. */
+function moneyOf(leaf) {
+  if (typeof leaf.value === 'string' && MONEY.test(leaf.value.trim())) return Math.round(Number(leaf.value) * 100);
+  if (typeof leaf.value === 'number' && Number.isFinite(leaf.value) && leaf.key && MONEY_KEY.test(leaf.key)) return Math.round(leaf.value * 100);
+  return null;
+}
+
+/**
+ * What an agency-facing payload must never carry, from the supplier side of this run: the suppliers' ids, names and
+ * codes, the request codes, the supplier references typed in, and the supplier nets (asked and new). Amounts below
+ * 1.00 are left out (too common to mean anything).
+ */
+function forbiddenFrom({ requests = [], details = {}, suppliers = [], refs = [] }) {
+  const strings = new Set();
+  const amounts = new Set();
+  const add = (s) => { if (typeof s === 'string' && s.trim().length >= 4) strings.add(s.trim()); };
+  const money = (v) => {
+    if (v === null || v === undefined || v === '') return;
+    const c = Math.round(Number(v) * 100);
+    if (Number.isFinite(c) && c >= 100) amounts.add(c);
+  };
+  for (const r of requests) {
+    add(r.supplier_id); add(r.supplier_name); add(r.code); add(r.supplier_ref); money(r.new_net_amount);
+    for (const it of (details[r.code] && details[r.code].items) || []) money(it.net_amount);
+  }
+  for (const s of suppliers) if (s) { add(s.id); add(s.code); add(s.name); }
+  for (const x of refs) add(x);
+  return { strings: [...strings], amounts: [...amounts] };
+}
+
+/**
+ * The supplier-side data found in one agency-facing payload: [{ path, kind }] (kind: key | text | amount). The value
+ * itself is never returned (it may be a supplier's name): the path and the kind are enough to look it up.
+ */
+function findLeaks(payload, forbidden) {
+  const found = [];
+  for (const k of keys(payload)) if (AGENCY_FORBIDDEN_KEYS.includes(k.key)) found.push({ path: k.path, kind: 'key' });
+  for (const leaf of leaves(payload)) {
+    if (typeof leaf.value === 'string') {
+      if (forbidden.strings.some((s) => leaf.value.includes(s))) found.push({ path: leaf.path, kind: 'text' });
+    }
+    const m = moneyOf(leaf);
+    if (m !== null && forbidden.amounts.includes(m)) found.push({ path: leaf.path, kind: 'amount' });
+  }
+  return found;
+}
+
+/** findLeaks() over page text (a CRM or client screen): the strings only (amounts on screen are formatted). */
+function findTextLeaks(text, forbidden) {
+  return forbidden.strings.filter((s) => String(text || '').includes(s)).length;
+}
+
+/**
+ * The traveller's identity in a supplier-side payload (a request, its items, the e-mail text, a voucher): [{ path }].
+ * Matched case-insensitively on the name, the address and the address's local part, and on the phone's last ten
+ * digits whatever its formatting ("+44 20 7946 0123", "020-7946-0123").
+ */
+function findIdentity(payload, person) {
+  const needles = [person.name, person.email, String(person.email || '').split('@')[0], person.phone]
+    .filter((s) => typeof s === 'string' && s.trim().length >= 4).map((s) => s.toLowerCase());
+  const digits = String(person.phone || '').replace(/\D/g, '');
+  const national = digits.length >= 10 ? digits.slice(-10) : null;
+  return leaves(payload).filter((l) => typeof l.value === 'string'
+    && (needles.some((n) => l.value.toLowerCase().includes(n)) || (national && l.value.replace(/\D/g, '').includes(national))))
+    .map((l) => ({ path: l.path }));
+}
+
+// ── the final price ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+const cents = (v) => (v === null || v === undefined || v === '' ? null : Math.round(Number(v) * 100));
+
+/**
+ * AA's final price of the hold (GET /bff/proposals/<id>/aa-final-quote) against the provisional line prices the
+ * builder showed: applied, higher, and the change is the contract line's price x pct % (same margin: each line keeps
+ * its price / net ratio, AA-Booking app/b2b/final_quote.py), within the rounding of one line. When the provisional
+ * total does not split into the two lines, only the direction and a change of at most pct % of the total are checked.
+ * Returns { ok, problems, expected, mapped }.
+ */
+function checkFinal(view, { contractLine, handLine, pct = DEFAULTS.newNetPct }) {
+  const problems = [];
+  if (!view || view.status !== 'applied') problems.push(`final quote status ${view ? view.status : 'none'} (expected applied)`);
+  if (view && view.direction !== 'higher') problems.push(`direction ${view ? view.direction : '-'} (expected higher)`);
+  const total = cents(view && view.b2b_total);
+  const first = cents(view && view.b2b_provisional_total);
+  const change = cents(view && view.b2b_change);
+  if (total === null || first === null || change === null) {
+    problems.push('the final quote answer has no totals (owner read expected)');
+    return { ok: false, problems, expected: null, mapped: false };
+  }
+  if (total - first !== change) problems.push('b2b_change is not b2b_total - b2b_provisional_total');
+  const c = cents(contractLine);
+  const h = cents(handLine);
+  const mapped = c !== null && h !== null && Math.abs(c + h - first) <= 100;
+  let expected = null;
+  if (mapped) {
+    expected = Math.round((c * pct) / 100);
+    const tolerance = Math.max(100, Math.round(c * 0.005)); // technical-constant: one line rounded up (round_line)
+    if (Math.abs(change - expected) > tolerance) {
+      problems.push(`change ${(change / 100).toFixed(2)} is not the contract line x ${pct} % (${(expected / 100).toFixed(2)} +/- ${(tolerance / 100).toFixed(2)})`);
+    }
+  } else if (!(change > 0 && change <= Math.ceil((first * pct) / 100) + 100)) {
+    problems.push(`change ${(change / 100).toFixed(2)} is outside (0, ${pct} % of the provisional total]`);
+  }
+  return { ok: !problems.length, problems, expected: expected === null ? null : (expected / 100).toFixed(2), mapped };
+}
+
+// ── the per-booking deposit invoice ─────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The per-booking deposit invoice of the booking among GET /booking/agency-invoices rows (null when none). `ids` = the
+ * ids the agency side knows the booking by (its AA booking id, the hold id): an invoice matches on its booking id
+ * (the trip case) or its source hold.
+ */
+function pickDepositInvoice(items, ids) {
+  const want = new Set((ids || []).filter(Boolean).map((x) => String(x).toLowerCase()));
+  const mine = (items || []).filter((i) => i && i.source_hold_id
+    && (want.has(String(i.booking_id || '').toLowerCase()) || want.has(String(i.source_hold_id).toLowerCase())));
+  return mine.find((i) => i.booking_role === 'deposit' && i.status !== 'void') || null;
+}
+
+/**
+ * The checks of a per-booking deposit invoice: issued, today (UTC or the ops day), terms from the DMC contract or
+ * the AA default, a due date not before the issue day. Returns the problems ([] = fine).
+ */
+function checkInvoice(inv, todays) {
+  if (!inv) return ['no per-booking deposit invoice for the booking'];
+  const problems = [];
+  if (inv.status !== 'issued' && inv.status !== 'paid') problems.push(`status ${inv.status} (expected issued)`);
+  if (!todays.includes(String(inv.issued_on || ''))) problems.push(`issued on ${inv.issued_on || '-'} (expected today)`);
+  const basis = inv.terms_basis || null;
+  if (!basis || !['dmc', 'aa_default', 'mixed'].includes(basis.source) || !String(basis.label || '').trim()) {
+    problems.push('the invoice names no terms (DMC contract or AA default)');
+  }
+  if (!inv.due_date || String(inv.due_date) < String(inv.issued_on || '')) problems.push('the due date is before the issue day');
+  if (!/^AAT-\d{4}-\d{6}$/.test(String(inv.number || ''))) problems.push('the invoice has no tour settlement number');
+  return problems;
+}
+
+// ── writes this run may make ────────────────────────────────────────────────────────────────────────────────────────
+
+const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+/**
+ * The write allow-list of a run: [{ name, method, re, max }]. Any other write to an app host is aborted by the browser
+ * guard; a rule's max is per run (a retry never creates, sends or pays twice).
+ */
+function writeRules({ partner, client, booking }) {
+  const U = UUID_SRC;
+  const bff = (name, method, p, max) => ({ name, method, re: new RegExp(`^${esc(partner)}/bff/${p}(?:[?#]|$)`), max });
+  const pub = (name, p, max) => ({ name, method: 'POST', re: new RegExp(`^${esc(client)}/crm/public/v1/${p}(?:[?#]|$)`), max });
+  const bk = (name, p, max) => ({ name, method: 'POST', re: new RegExp(`^${esc(booking)}/api/booking/${p}(?:[?#]|$)`), max });
+  return [
+    // a second try only after a 409 duplicate_traveler (the invented phone already on file): nothing was created
+    bff('trip', 'POST', 'trips', DEFAULTS.phoneTries),
+    bff('stage', 'POST', `trips/${U}/stage`, 6),
+    bff('builder', 'POST', `trips/${U}/builder`, 1),
+    bff('settings', 'PATCH', `proposals/${U}/builder`, 3),
+    bff('block', 'POST', `proposals/${U}/days/${U}/blocks`, 2),
+    bff('block_default', 'PATCH', `proposals/${U}/blocks/${U}`, 2),
+    bff('aa_option', 'POST', `proposals/${U}/blocks/${U}/aa-options`, 2),
+    bff('option_sell', 'PATCH', `proposals/${U}/options/${U}`, 2),
+    bff('publish', 'POST', `proposals/${U}/publish`, 1),
+    bff('send', 'POST', `proposals/${U}/send`, 1),
+    bff('withdraw', 'POST', `proposals/${U}/withdraw`, 1),
+    bff('invoice', 'POST', `trips/${U}/invoices`, 1),
+    bff('issue', 'POST', `invoices/${U}/issue`, 1),
+    bff('payment', 'POST', `invoices/${U}/payments`, 1),
+    bff('cancel', 'POST', `trips/${U}/cancel`, 8), // dry run, run, and a re-ask every 90 s while Booking cancels
+    pub('hold', 'proposal/hold', 2),
+    pub('accept', 'proposal/accept', 1),
+    bk('answer', 'b2b-desk/supplier-requests/SR-\\d{3,9}/answer', 6),
+    bk('sr_withdraw', 'b2b-desk/supplier-requests/SR-\\d{3,9}/withdraw', 6),
+  ];
+}
+
+// The writes a cleanup may make (plus the session refresh); a preflight makes none. Each phase (the preflight, the
+// pipeline, the cleanup of one run) counts against the caps from zero, so the cleanup of an earlier run never eats the
+// caps of this run's pipeline or of its own cleanup.
+const CLEANUP_RULES = ['stage', 'withdraw', 'cancel', 'sr_withdraw', 'session'];
+
+/** The rules of one phase: 'preflight' (session upkeep only), 'cleanup' (CLEANUP_RULES) or 'pipeline' (all). */
+function rulesFor(rules, phase) {
+  if (phase === 'pipeline') return rules;
+  const names = phase === 'cleanup' ? CLEANUP_RULES : ['session'];
+  return rules.filter((r) => names.includes(r.name));
+}
+
+const READS = ['GET', 'HEAD', 'OPTIONS'];
+const FIRST_PARTY = /(^|\.)lumiguides\.it\.com$/;
+
+/**
+ * The guard's decision on one browser request: { allow, rule, reason }. Reads pass; a write to a non-app host passes
+ * (third-party beacons are not this run's data); a write to an app host passes only through a rule under its max,
+ * and counts against it (`counts` is mutated).
+ */
+function decideWrite(rules, counts, method, url) {
+  const m = String(method || 'GET').toUpperCase();
+  if (READS.includes(m)) return { allow: true, rule: null, reason: 'read' };
+  let host;
+  try { host = new URL(url).hostname; } catch { return { allow: false, rule: null, reason: 'unparsable url' }; }
+  if (!FIRST_PARTY.test(host)) return { allow: true, rule: null, reason: 'third party' };
+  const rule = rules.find((r) => r.method === m && r.re.test(url));
+  if (!rule) return { allow: false, rule: null, reason: 'not on the allow-list' };
+  const n = (counts[rule.name] || 0) + 1;
+  if (n > rule.max) return { allow: false, rule: rule.name, reason: `over the run's cap (${rule.max})` };
+  counts[rule.name] = n;
+  return { allow: true, rule: rule.name, reason: 'allowed' };
+}
+
+/** A URL for a log line: ids and link tokens folded ("<id>", "<token>"), no query string. */
+function safeUrl(url) {
+  try {
+    const u = new URL(url);
+    return `${u.host}${u.pathname}`.replace(new RegExp(UUID_SRC, 'gi'), '<id>').replace(/[A-Za-z0-9_-]{40,}/g, '<token>');
+  } catch {
+    return '<url>';
+  }
+}
+
+// ── run state (tools/uat/work/b2b-e2e/state.json: ids, dates and amounts only) ─────────────────────────────────────
+
+// Kept from one run to the next; every other key belongs to one run and starts empty.
+const PERSISTENT_KEYS = ['phone_seq'];
+
+/** The per-run part of a state (no list of earlier runs, no persistent key). */
+function perRunOf(state) {
+  const out = { ...(state || {}) };
+  for (const k of ['unclean', 'updated_at', ...PERSISTENT_KEYS]) delete out[k];
+  return out;
+}
+
+/** The runs a cleanup still owes: the earlier runs left with leftovers, then the last run if it was never cleaned. */
+function cleanupQueue(state) {
+  const s = state || {};
+  const q = (s.unclean || []).filter((x) => x && x.run);
+  if (s.run && !s.cleaned_at && !q.some((x) => x.run === s.run)) q.push(perRunOf(s));
+  return q;
+}
+
+/**
+ * The state a new run starts from: the persistent keys, the runs still owing a cleanup (carried, so a later run retries
+ * them) and this run's own fields; nothing else of the earlier run survives.
+ */
+function startRunState(prev, fields) {
+  const p = prev || {};
+  const out = { unclean: cleanupQueue(p) };
+  for (const k of PERSISTENT_KEYS) if (p[k] !== undefined) out[k] = p[k];
+  return { ...out, ...fields, cleaned_at: null, cleanup_leftovers: [] };
+}
+
+/**
+ * The state after one run's cleanup: clean (no leftover) -> cleaned_at set and the run dropped from `unclean`;
+ * leftovers -> the run stays owed, with what is left, so the next --run or --cleanup retries it.
+ */
+function afterCleanup(state, run, leftovers, nowIso) {
+  const s = { ...(state || {}) };
+  const clean = !leftovers.length;
+  if (s.run === run) {
+    s.cleaned_at = clean ? nowIso : null;
+    s.cleanup_leftovers = leftovers;
+  }
+  s.unclean = (s.unclean || []).flatMap((x) => {
+    if (x.run !== run) return [x];
+    return clean ? [] : [{ ...x, cleanup_leftovers: leftovers, cleanup_tried_at: nowIso }];
+  });
+  return s;
+}
+
+// ── report ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** One check row: { id, step, ok, detail, warn }. `warn` marks a check that does not decide the verdict. */
+function check(id, step, ok, detail = '', { warn = false } = {}) {
+  return { id, step, ok: !!ok, warn: !!warn, detail: String(detail || '') };
+}
+
+/** PASS when every deciding check passed and the run reached its end; else FAIL (or REFUSED for a guard stop). */
+function verdict(checks, { finished, refused = false }) {
+  if (refused) return 'REFUSED';
+  const failed = checks.filter((c) => !c.ok && !c.warn);
+  return finished && !failed.length ? 'PASS' : 'FAIL';
+}
+
+const EXIT = { PASS: 0, FAIL: 2, REFUSED: 5 };
+
+/** The console summary: one line per check, then the verdict. Never a name, an address or a token. */
+function renderSummary(report) {
+  const lines = report.checks.map((c) => `${c.ok ? 'ok  ' : c.warn ? 'warn' : 'FAIL'} ${c.id.padEnd(28)} ${c.detail}`.trimEnd());
+  const n = report.checks.filter((c) => !c.warn).length;
+  const passed = report.checks.filter((c) => c.ok && !c.warn).length;
+  lines.push(`B2B E2E ${report.verdict}: ${passed}/${n} checks passed (run ${report.run || '-'})`);
+  return lines.join('\n');
+}
+
+/** A one-line error text with addresses, link tokens and ids folded (safe for the console and the report). */
+function redact(text) {
+  return String(text || '').split('\n')[0]
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '<address>')
+    .replace(/[A-Za-z0-9_-]{40,}/g, '<token>')
+    .replace(new RegExp(UUID_SRC, 'gi'), (m) => `${m.slice(0, 8)}…`)
+    .slice(0, 300);
+}
+
+module.exports = {
+  UUID, AGENCY, DEFAULTS, SYNTHETIC_SUPPLY_MARK, AGENCY_FORBIDDEN_KEYS, EXIT, USAGE,
+  parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
+  checkPlanSuppliers,
+  proposalRef, requestsFor, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
+  checkFinal, pickDepositInvoice, checkInvoice, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
+  PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
+};

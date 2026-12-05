@@ -1,0 +1,879 @@
+// The B2B booking pipeline, end to end on Dev, by one agent alone (AA-1355; Jira PR-33 pipeline steps 1-7; root
+// docs/ops/runbooks/pilot-rehearsal.md "B2B pipeline rehearsal"). Synthetic data only, $0 (no LLM, no paid API).
+//
+//   node tools/uat/b2b-e2e.cjs --check   --contract-tour <id> --hand-tour <id>   sign-ins, guards and tour checks; no write
+//   node tools/uat/b2b-e2e.cjs --run     --contract-tour <id> --hand-tour <id>   the whole pipeline, then the cleanup
+//   node tools/uat/b2b-e2e.cjs --cleanup                                          clean every run still owing a cleanup
+//   (tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json)
+//
+// On the synthetic agency "E2E Pilot Rehearsal Travel" (pilot-rehearsal-01; the pilot guard pins the owner's session
+// to it) and synthetic suppliers only (Booking's SYNTHETIC mark), the run makes and checks, in order:
+//   1  an agency lead and its trip (POST /bff/trips: an invented client on .invalid with an Ofcom drama phone number,
+//      contact consent recorded);
+//   2  a day-by-day proposal with two AA tours: a contract-priced one (its parts priced from supplier rates) and one
+//      priced by hand with an operating DMC, published and sent (the client link is kept in a 600 file, never printed);
+//   3  the hold (the client page's "Check availability", POST /crm/public/v1/proposal/hold: the B2B hold AA places for
+//      the agency's proposal);
+//   4  Booking's supplier requests: exactly one per DMC, every supplier synthetic, both tours asked, and no traveller
+//      name, address or phone anywhere in a request or its items (the e-mail is built from the same fields);
+//   5  the E2E staff writer records "confirmed" for the hand-priced tour's DMC and "confirmed at a new net" (+20 %) for
+//      the contract tour's (POST /api/booking/b2b-desk/supplier-requests/<SR>/answer); the last answer makes a final
+//      quote;
+//   6  the CRM: AA's final price applied (provisional -> final, direction higher, the change = the contract line x 20 %:
+//      same margin), the price update notice on the builder and in the owner's bell (screenshot); no free-cancel check
+//      (that guard is being removed, tech lead decision of 05/12/2026);
+//   7  no supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in ANY
+//      agency-facing JSON the run received (every /bff/ and client-host answer, walked leaf by leaf) or on the
+//      agency's and the client's pages;
+//   8  the client accepts (UI, typing the lead's name), the agency raises, issues and records the deposit; the trip is
+//      booked and crm_booking_sync confirms the hold (AA lines confirmed, the agency's AA bookings list says
+//      confirmed); then the traveller filter again: no name, address or phone in any supplier request (every status)
+//      or its items, the supplier gate's holds, or Booking's confirmation and vouchers of the booking;
+//   9  Booking issued the per-booking deposit invoice today, with terms from the DMC contract or the AA default
+//      (finance read; screenshot of the invoice and of the B2B desk's supplier requests, filter "All", with the
+//      answered request on it);
+//  10  the cleanup: the booked trip is cancelled (charge waived, nothing refunded twice) and its unpaid invoice voided;
+//      a trip that never booked is marked Lost; any open supplier request is withdrawn. A run that stopped half way is
+//      cleaned the same way. Each step is best effort (one refused call does not skip the others) and each cleanup
+//      counts its writes from zero. A run with leftovers stays owed in the state (`unclean`, with what is left) and
+//      the next --run first retries it (safe to re-run); each run starts from a fresh state.
+// Output: work/b2b-e2e/<UTC stamp>/report.json (one check per step, ids and amounts only) and its screenshots; the
+// console prints the same checks. Exit 0 PASS | 2 FAIL | 5 REFUSED (a guard stopped it before any write) | 3 egress
+// not VN | 4 RAM low | 1 usage / runner error.
+// Before: bash tools/uat/setup.sh once; VPN off (Vercel challenges VPN IPs); an acc2 AWS session (lib/aws-profile.cjs;
+// the staff sign-in codes are read from the E2E mailbox). The supplier answer needs the E2E staff permission for
+// synthetic suppliers (AA-Booking, root ADR 0006a A10e); --staff picks the writer (default booking-staff).
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const L = require('./lib/b2b-e2e.cjs');
+
+const HERE = __dirname;
+const WORK = path.join(HERE, 'work', 'b2b-e2e');
+// UAT_B2B_STATE_FILE: the unit tests' scratch state (never set on a real run).
+const STATE = process.env.UAT_B2B_STATE_FILE || path.join(WORK, 'state.json');
+const SECRETS = path.join(WORK, '.secrets.json');
+const HANDOFF = path.join(WORK, 'handoff.json');
+const BOOKING_API = (process.env.UAT_BOOKING_API || 'https://api-booking.lumiguides.it.com').replace(/\/+$/, '');
+const DESKTOP = { width: 1440, height: 900 };
+// How long the run waits for each asynchronous step (technical-constant: test timeouts, not product settings). The
+// CRM's crm_booking_sync runs every minute and is nudged on most asks.
+const WAIT = { requests: 120_000, final: 300_000, confirmed: 360_000, invoice: 300_000, cleanup: 360_000, poll: 5_000 };
+
+class Stop extends Error {
+  constructor(message, { refused = false } = {}) {
+    super(message);
+    this.refused = refused;
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function ensureWork() {
+  for (const dir of new Set([WORK, path.dirname(STATE)])) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    fs.chmodSync(dir, 0o700);
+  }
+}
+
+/** Write the whole run state (ids, dates and amounts only; never a name, an address, a phone or a link). */
+function writeState(state) {
+  ensureWork();
+  const s = { ...state, updated_at: new Date().toISOString() };
+  fs.writeFileSync(STATE, JSON.stringify(s, null, 2));
+  return s;
+}
+
+/** Merge `patch` into this run's state (a new run starts from L.startRunState, never from the earlier run's keys). */
+function saveState(patch) {
+  return writeState({ ...(readJson(STATE) || {}), ...patch });
+}
+
+function saveLink(link, proposalId) {
+  ensureWork();
+  fs.writeFileSync(SECRETS, JSON.stringify({ client_link: link, proposal_id: proposalId }), { mode: 0o600 });
+  fs.chmodSync(SECRETS, 0o600);
+}
+
+function clientLink(proposalId) {
+  const v = readJson(SECRETS) || {};
+  return v.client_link && v.proposal_id === proposalId ? v.client_link : null;
+}
+
+function egress() {
+  try {
+    return execFileSync('curl', ['-s', '--max-time', '10', 'https://ipinfo.io/country'], { encoding: 'utf8' }).trim();
+  } catch {
+    return '';
+  }
+}
+
+function availableMb() {
+  const m = /MemAvailable:\s+(\d+) kB/.exec(fs.readFileSync('/proc/meminfo', 'utf8'));
+  return m ? Math.floor(Number(m[1]) / 1024) : Infinity;
+}
+
+async function poll(fn, timeoutMs, what, every = WAIT.poll) {
+  const until = Date.now() + timeoutMs;
+  let last;
+  for (;;) {
+    last = await fn();
+    if (last && last.done) return last.value;
+    if (Date.now() > until) throw new Error(`${what}: not reached after ${Math.round(timeoutMs / 1000)} s (${last && last.why ? last.why : 'no answer'})`);
+    await sleep(every);
+  }
+}
+
+/** The error code of an app answer ({ detail: { error } }, { error }, or a string detail). */
+function codeOf(data) {
+  if (!data || typeof data !== 'object') return '';
+  const d = data.detail;
+  if (d && typeof d === 'object') return String(d.error || d.code || '');
+  return String(data.error || (typeof d === 'string' ? d : '') || '');
+}
+
+/** The first value of `key` anywhere in a JSON answer (the 409 bodies nest their lists differently). */
+function findKey(v, key) {
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      const f = findKey(x, key);
+      if (f !== undefined) return f;
+    }
+  } else if (v && typeof v === 'object') {
+    if (key in v) return v[key];
+    for (const x of Object.values(v)) {
+      const f = findKey(x, key);
+      if (f !== undefined) return f;
+    }
+  }
+  return undefined;
+}
+
+// ── the run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+class Run {
+  constructor(opts) {
+    this.opts = opts;
+    this.crm = require('./lib/crm-signin.cjs');
+    this.checks = [];
+    this.leftovers = [];
+    this.blocked = [];
+    this.counts = {};
+    this.writes = []; // [{ phase, counts }]: each phase counts against the write caps from zero
+    this.agencyPayloads = []; // every JSON answer of the agency host /bff/ and the client host public API
+    this.pageTexts = []; // the text of the agency's and the client's screens the run opened
+    this.screens = [];
+    this.forbidden = { strings: [], amounts: [] };
+    this.refs = [];
+    this.pending = []; // the response captures still reading their body
+    this.out = path.resolve(opts.out || path.join(WORK, new Date().toISOString().replace(/[:.]/g, '-')));
+  }
+
+  note(id, step, ok, detail, opts) {
+    const c = L.check(id, step, ok, L.redact(detail), opts);
+    this.checks.push(c);
+    console.log(`${c.ok ? 'ok  ' : c.warn ? 'warn' : 'FAIL'} ${id} ${c.detail}`.trimEnd());
+    return c.ok;
+  }
+
+  must(id, step, ok, detail) {
+    if (!this.note(id, step, ok, detail)) throw new Stop(`${id}: ${L.redact(detail)}`);
+  }
+
+  /** Start a phase of writes: its own rules (L.rulesFor) and caps counted from zero. */
+  setPhase(name, label = name) {
+    this.activeRules = L.rulesFor(this.rules, name);
+    this.counts = {};
+    this.writes.push({ phase: label, counts: this.counts });
+  }
+
+  // ── browser ──
+  async open() {
+    const { chromium } = require('@playwright/test');
+    if (availableMb() < 2000) {
+      console.error(`RAM too low (${availableMb()} MB available)`);
+      process.exit(4);
+    }
+    this.browser = await chromium.launch({ headless: true });
+    this.rules = L.writeRules({ partner: this.crm.PARTNER, client: this.crm.CLIENT, booking: this.crm.BOOKING });
+    // Session upkeep is not data: the shells' token refresh goes through (any number of times).
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+    for (const host of [this.crm.PARTNER, this.crm.BOOKING]) {
+      this.rules.push({ name: 'session', method: 'POST', re: new RegExp(`^${esc(host)}/(?:api/)?auth/refresh(?:[?#]|$)`), max: Infinity });
+    }
+    this.setPhase('preflight');
+  }
+
+  async context(storageState) {
+    const ctx = await this.browser.newContext({ viewport: DESKTOP, locale: 'en-US', ...(storageState ? { storageState } : {}) });
+    await ctx.route('**/*', (route) => {
+      const req = route.request();
+      const d = L.decideWrite(this.activeRules, this.counts, req.method(), req.url());
+      if (d.allow) return route.continue();
+      if (!/web-?vitals|monitoring|_vercel|sentry/i.test(req.url())) this.blocked.push(`${req.method()} ${L.safeUrl(req.url())} (${d.reason})`);
+      return route.abort('blockedbyclient');
+    });
+    const capture = async (res) => {
+      const u = res.url();
+      const agency = u.startsWith(`${this.crm.PARTNER}/bff/`) || u.startsWith(`${this.crm.CLIENT}/crm/public/v1/`);
+      if (!agency || !/json/.test(res.headers()['content-type'] || '')) return;
+      try {
+        this.agencyPayloads.push({ url: L.safeUrl(u), body: await res.json() });
+      } catch { /* a body already gone (redirect, aborted): nothing to walk */ }
+    };
+    ctx.on('response', (res) => { this.pending.push(capture(res)); });
+    return ctx;
+  }
+
+  async signIn(who) {
+    const { ensureState } = require('./lib/signin.cjs');
+    return (await ensureState(who)).file;
+  }
+
+  async startOwner() {
+    const pilotGuard = require('./lib/pilot-guard.cjs');
+    const file = await this.signIn(L.DEFAULTS.owner);
+    const v = await pilotGuard.checkState(file, pilotGuard.scopesFor({ id: 'b2b-e2e', identity: L.DEFAULTS.owner }, file));
+    if (!v.ok) throw new Stop(`pilot guard: ${v.reason}`, { refused: true });
+    this.ownerCtx = await this.context(file);
+    this.owner = await this.ownerCtx.newPage();
+    await this.owner.goto(`${this.crm.PARTNER}/pipeline`, { waitUntil: 'domcontentloaded' });
+    const me = await this.bff('GET', 'me');
+    if (me.tenant_id !== L.AGENCY.id) throw new Stop('pilot guard: the owner session is not on the synthetic rehearsal agency', { refused: true });
+    if (me.member_role !== 'owner') throw new Stop(`the rehearsal identity is ${me.member_role}, not the owner`, { refused: true });
+    this.me = me;
+    this.note('guard-agency', 'pre', true, `${pilotGuard.describeVerdict(v)}; owner of ${L.AGENCY.slug}`);
+  }
+
+  async startStaff() {
+    this.staffCtx = await this.context(await this.signIn(this.opts.staff));
+    this.staff = await this.staffCtx.newPage();
+    await this.staff.goto(`${this.crm.BOOKING}/`, { waitUntil: 'domcontentloaded' });
+  }
+
+  async startFinance() {
+    this.financeCtx = await this.context(await this.signIn(this.opts.finance));
+    this.finance = await this.financeCtx.newPage();
+    await this.finance.goto(`${this.crm.BOOKING}/`, { waitUntil: 'domcontentloaded' });
+  }
+
+  async close() {
+    await Promise.allSettled(this.pending || []);
+    if (this.browser) await this.browser.close().catch(() => {});
+  }
+
+  // ── app calls ──
+  async bffRaw(method, p, body) {
+    return this.crm.bffCall(this.owner, method, p, body);
+  }
+
+  async bff(method, p, body, ok = (s) => s < 300) {
+    const r = await this.bffRaw(method, p, body);
+    if (!ok(r.status)) {
+      throw new Error(`${method} /bff/${p.split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>')} answered ${r.status} ${codeOf(r.data)}`.trim());
+    }
+    return r.data;
+  }
+
+  /** A staff call through the Booking admin's BFF (/api/booking/<p>) from a signed-in staff page. */
+  async bk(page, method, p, body) {
+    const r = await page.evaluate(async ({ method, p, body }) => {
+      const res = await fetch(`/api/booking/${p}`, {
+        method,
+        headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: 'same-origin',
+      });
+      const text = await res.text();
+      let data = text;
+      try { data = JSON.parse(text); } catch { /* not JSON */ }
+      return { status: res.status, data };
+    }, { method, p, body });
+    return r;
+  }
+
+  async bkOk(page, method, p, body) {
+    const r = await this.bk(page, method, p, body);
+    if (r.status >= 300) throw new Error(`${method} /api/booking/${p.split('?')[0]} answered ${r.status} ${codeOf(r.data)}`.trim());
+    return r.data;
+  }
+
+  async view() {
+    return this.bff('GET', `proposals/${this.s.proposal_id}/builder`);
+  }
+
+  async shot(page, name, locator) {
+    fs.mkdirSync(this.out, { recursive: true });
+    const file = path.join(this.out, `${name}.png`);
+    if (locator) await locator.scrollIntoViewIfNeeded().catch(() => {});
+    await page.screenshot({ path: file, fullPage: false });
+    this.screens.push(path.relative(path.join(HERE, '..', '..'), file));
+    return file;
+  }
+
+  async pageText(page, what) {
+    const text = await page.evaluate(() => document.body.innerText).catch(() => '');
+    this.pageTexts.push({ what, text });
+    return text;
+  }
+
+  async health() {
+    const out = {};
+    for (const [app, url] of [['crm-api', `${this.crm.PARTNER}/crm/health`], ['booking-api', `${BOOKING_API}/booking/health`]]) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { Accept: 'application/json' } });
+        out[app] = (await res.json()).git_sha || null;
+      } catch {
+        out[app] = null;
+      }
+    }
+    return out;
+  }
+
+  // ── preflight: no write ──
+  async preflight() {
+    const o = this.opts;
+    this.tours = {};
+    for (const [kind, id] of [['contract', o.contractTour], ['hand', o.handTour]]) {
+      let prod;
+      try {
+        prod = await this.bff('GET', `aa/products/${encodeURIComponent(id)}?currency=USD`);
+      } catch (e) {
+        throw new Stop(`${kind} tour ${id}: the agency cannot quote it (${L.redact(e.message)})`, { refused: true });
+      }
+      let t;
+      try {
+        t = L.checkProduct(`${kind} tour ${id}`, prod);
+      } catch (e) {
+        throw new Stop(e.message, { refused: true });
+      }
+      const plan = await this.bk(this.staff, 'GET', `catalog/trip-plans/${encodeURIComponent(id)}`);
+      if (plan.status !== 200) throw new Stop(`supplier guard: Booking's trip plan of ${id} could not be read (${plan.status} ${codeOf(plan.data)})`, { refused: true });
+      const comps = await this.bk(this.staff, 'GET', `catalog/trip-plans/${encodeURIComponent(id)}/components`);
+      const services = kind === 'contract' ? await this.bk(this.staff, 'GET', `services?q=${encodeURIComponent(id)}&limit=25`) : null;
+      const packages = services && services.status === 200 ? L.packagesOf(services.data, id) : [];
+      const verdict = L.checkPlanSuppliers(kind, plan.data, comps.status === 200 ? comps.data : { items: [] }, packages);
+      if (!verdict.ok) throw new Stop(`supplier guard: ${verdict.reason}`, { refused: true });
+      this.tours[kind] = { id, ...t, supplier: verdict.supplier };
+      this.note(`tour-${kind}`, 'pre', true, `${id}: FIT, ${t.days} day(s), suppliers synthetic${verdict.supplier ? ` (DMC ${verdict.supplier.code || '?'})` : ''}`);
+    }
+    const hand = this.tours.hand.supplier;
+    const contract = this.tours.contract.supplier;
+    if (hand && contract && hand.id === contract.id) throw new Stop('the two tours have the same DMC: pick tours with different DMCs', { refused: true });
+  }
+
+  // ── the pipeline ──
+  async pipeline() {
+    const o = this.opts;
+    const prev = readJson(STATE) || {};
+    const run = L.nextRun(prev.run);
+    // A fresh state: nothing of the earlier run (its invoices, requests, answers) can be mistaken for this run's; the
+    // runs still owing a cleanup are carried in `unclean`.
+    this.s = writeState(L.startRunState(prev, { run, created_at: new Date().toISOString(), contract_tour: o.contractTour,
+      hand_tour: o.handTour, booked: false }));
+    this.run = run;
+    const todayIct = L.dayIn(new Date());
+    const plan = L.tripPlan(todayIct, o.daysAhead, this.tours.contract.days, this.tours.hand.days);
+
+    // 1. the agency lead and its trip (a drama phone the CRM already knows answers 409 duplicate_traveler: next one)
+    let seq = L.phoneSeed(prev.phone_seq, run);
+    let person;
+    let trip;
+    for (let attempt = 1; ; attempt++, seq++) {
+      person = L.traveller(run, seq);
+      if (!L.inventedAddress(person.email) || !L.inventedPhone(person.phone)) throw new Stop('the lead is not invented', { refused: true });
+      const r = await this.bffRaw('POST', 'trips', {
+        contact_consent: true, client: { display_name: person.name, email: person.email, phone: person.phone },
+        title: `E2E B2B pipeline ${run}`, start_date: plan.start, end_date: plan.end, adults: L.DEFAULTS.adults, party_type: 'couple',
+      });
+      if (r.status < 300) { trip = r.data; break; }
+      const dup = r.status === 409 && JSON.stringify(r.data || '').includes('duplicate_traveler');
+      if (!dup || attempt >= L.DEFAULTS.phoneTries) throw new Error(`POST /bff/trips answered ${r.status} ${codeOf(r.data)}`.trim());
+    }
+    this.person = person;
+    this.s = saveState({ trip_id: trip.trip_id, traveler_id: trip.traveler_id, phone_seq: (seq + 1) % 1000 });
+    const t = await this.bff('GET', `trips/${trip.trip_id}`);
+    const party = t.party || [];
+    this.must('lead-trip', '1', t.trip && t.trip.stage === 'inquiry' && t.trip.owner_member_id === this.me.member_id && party.length === 1,
+      `trip ${trip.trip_id.slice(0, 8)} at ${t.trip && t.trip.stage}, owned by the owner, ${party.length} traveller(s), ${plan.days} day(s) from ${plan.start}`);
+    for (const to of ['qualifying', 'proposal']) await this.move(to);
+    this.must('stage-proposal', '1', (await this.bff('GET', `trips/${trip.trip_id}`)).trip.stage === 'proposal', 'trip at Proposal');
+
+    // 2. the proposal: two AA tours, priced, published and sent
+    const created = await this.bff('POST', `trips/${trip.trip_id}/builder`, { currency: 'USD' });
+    this.s = saveState({ proposal_id: created.proposal_id });
+    const options = {};
+    for (const [kind, dayNo] of [['contract', plan.contractDay], ['hand', plan.handDay]]) {
+      let v = await this.view();
+      const day = v.days.find((d) => d.day_no === dayNo);
+      if (!day) throw new Error(`the builder has no day ${dayNo}`);
+      await this.bff('POST', `proposals/${v.proposal_id}/days/${day.proposal_day_id}/blocks`,
+        { seq: v.edit_seq, title: kind === 'contract' ? 'Adventure Asia tour (contract rates)' : 'Adventure Asia tour (priced by hand)', type: 'activity' });
+      v = await this.view();
+      const block = v.days.find((d) => d.day_no === dayNo).blocks.find((b) => b.type === 'activity' && !b.options.length);
+      const tour = this.tours[kind];
+      await this.bff('POST', `proposals/${v.proposal_id}/blocks/${block.option_block_id}/aa-options`,
+        { seq: v.edit_seq, tour_source_id: tour.id, component_id: tour.componentId, component_kind: 'trip_plan' });
+      v = await this.view();
+      const opt = v.days.flatMap((d) => d.blocks).find((b) => b.option_block_id === block.option_block_id).options[0];
+      this.must(`quote-${kind}`, '2', opt && opt.source === 'aa' && opt.net_amount !== null && opt.net_amount !== undefined,
+        `${tour.id}: AA quoted ${opt ? `${opt.net_amount} ${v.currency} (${opt.availability})` : 'nothing'}`);
+      const sell = (Math.ceil(Number(opt.net_amount) * (100 + L.DEFAULTS.sellMarkupPct) / 100)).toFixed(2);
+      await this.bff('PATCH', `proposals/${v.proposal_id}/options/${opt.option_id}`, { seq: v.edit_seq, sell_amount: sell });
+      v = await this.view();
+      const b = v.days.flatMap((d) => d.blocks).find((x) => x.option_block_id === block.option_block_id);
+      if (!b.default_option_id) await this.bff('PATCH', `proposals/${v.proposal_id}/blocks/${b.option_block_id}`, { seq: v.edit_seq, default_option_id: opt.option_id });
+      options[kind] = { option_id: opt.option_id, net: opt.net_amount, sell };
+    }
+    this.s = saveState({ options });
+    let v = await this.view();
+    if (v.checks.blocking.includes('balance_due_on_required')) {
+      await this.bff('PATCH', `proposals/${v.proposal_id}/builder`, { seq: v.edit_seq, balance_due_on: L.addDays(plan.start, -30) });
+      v = await this.view();
+    }
+    this.must('publishable', '2', v.checks.publishable, v.checks.blocking.length ? `blocking: ${v.checks.blocking.join(', ')}` : 'nothing blocks Publish');
+    await this.bff('POST', `proposals/${v.proposal_id}/publish`, { seq: v.edit_seq });
+    const sent = await this.bff('POST', `proposals/${v.proposal_id}/send`);
+    if (!/^\/c\/p\/[A-Za-z0-9_-]{30,}$/.test(String(sent.link_path || ''))) throw new Error('the send gave no client link');
+    saveLink(`${this.crm.CLIENT}${sent.link_path}`, v.proposal_id);
+    this.must('sent', '2', sent.status === 'sent', `version ${v.version} published and sent; client link kept (600 file)`);
+
+    // 3. the hold
+    this.clientCtx = await this.context(null);
+    this.client = await this.clientCtx.newPage();
+    await this.client.goto(clientLink(v.proposal_id), { waitUntil: 'domcontentloaded' });
+    await this.client.waitForURL(`${this.crm.CLIENT}/c/p`, { timeout: 30_000 });
+    await this.crm.paceClientWrite();
+    const hold = await this.clientFetch('POST', 'proposal/hold');
+    this.must('hold', '3', hold.status === 200 && ['held', 'not_needed'].includes(hold.data && hold.data.outcome),
+      `hold answered ${hold.status} ${(hold.data && hold.data.outcome) || codeOf(hold.data)}`);
+
+    // 4. the supplier requests
+    const pid = v.proposal_id;
+    const srs = await poll(async () => {
+      const list = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500');
+      const mine = L.requestsFor(list.items, pid);
+      return mine.length ? { done: true, value: mine } : { why: 'no request yet' };
+    }, WAIT.requests, 'supplier requests');
+    const details = {};
+    for (const r of srs) details[r.code] = await this.bkOk(this.staff, 'GET', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}`);
+    this.s = saveState({ requests: srs.map((r) => r.code) });
+    const rq = L.checkRequests(srs, details, { contractOptionId: options.contract.option_id, handOptionId: options.hand.option_id });
+    this.note('requests-one-per-dmc', '4', !rq.problems.length,
+      rq.problems.length ? rq.problems.join('; ') : `${srs.length} request(s), one per DMC, all synthetic, both tours asked`);
+    const identity = [...L.findIdentity(srs, person), ...L.findIdentity(details, person)];
+    this.note('requests-no-identity', '4', !identity.length,
+      identity.length ? `traveller identity at ${identity.slice(0, 5).map((x) => x.path).join(', ')}` : 'no traveller name, address or phone in the requests or their items (before acceptance)');
+    const mail = [...new Set(srs.map((r) => r.mail_status))].join(', ');
+    this.note('requests-mail', '4', true, `mail ${mail}; the e-mail carries the request code, the due time and these item texts only`, { warn: true });
+    if (rq.problems.length) throw new Stop('the supplier requests are not as expected: nothing is answered');
+
+    // 5. the staff answers: hand confirmed, contract at a new net (the last answer makes the final quote)
+    const last = rq.contract[0];
+    const raise = L.newNet(details[last.code].items);
+    const answers = [];
+    for (const r of [...srs.filter((x) => x.code !== last.code), last]) {
+      const ref = `E2E-${run}-${r.code}`;
+      this.refs.push(ref);
+      const body = r.code === last.code
+        ? { outcome: 'confirmed_new_net', supplier_ref: ref, new_net_amount: raise.amount, new_net_currency: raise.currency }
+        : { outcome: 'confirmed', supplier_ref: ref };
+      const a = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/answer`, body);
+      if (a.status >= 300) {
+        throw new Stop(`the staff answer of ${r.code} answered ${a.status} ${codeOf(a.data)} (is the E2E permission for synthetic suppliers deployed?)`);
+      }
+      answers.push({ code: r.code, outcome: body.outcome, status: a.data.status, final_quotes: a.data.final_quotes });
+    }
+    this.s = saveState({ answers });
+    const fin = answers[answers.length - 1];
+    this.must('answers', '5', answers.every((a) => a.status === a.outcome) && fin.final_quotes >= 1,
+      `${answers.map((a) => `${a.code} ${a.status}`).join(', ')}; new net ${raise.before} -> ${raise.amount} ${raise.currency} (+${L.DEFAULTS.newNetPct} %); final quotes made: ${fin.final_quotes}`);
+    const after = L.requestsFor((await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500')).items, pid);
+    this.forbidden = L.forbiddenFrom({ requests: after, details, suppliers: [this.tours.hand.supplier, this.tours.contract.supplier], refs: this.refs });
+
+    // 6. the final price in the CRM, the notice and the bell
+    const finalView = await poll(async () => {
+      const fq = await this.bff('GET', `proposals/${pid}/aa-final-quote`);
+      return fq.status === 'applied' && fq.b2b_total ? { done: true, value: fq } : { why: `status ${fq.status}` };
+    }, WAIT.final, 'AA final price in the CRM');
+    const fc = L.checkFinal(finalView, { contractLine: options.contract.net, handLine: options.hand.net });
+    this.note('final-quote', '6', fc.ok, fc.ok
+      ? `provisional ${finalView.b2b_provisional_total} -> final ${finalView.b2b_total} ${finalView.currency} (${finalView.direction}, change ${finalView.b2b_change}${fc.expected ? `, expected ${fc.expected}: same margin` : ''})`
+      : fc.problems.join('; '));
+    const bell = await poll(async () => {
+      const b = await this.bff('GET', 'bell');
+      const item = (b.items || []).find((i) => i.name === 'proposal.aa_final_quote' && i.trip_id === this.s.trip_id);
+      return item ? { done: true, value: item } : { why: 'no bell line yet' };
+    }, 120_000, 'the owner bell').catch(() => null);
+    this.note('notice-bell', '6', !!bell, bell ? 'the owner\'s bell has "AA updated the price" for the trip' : 'no bell line for the final price');
+    await this.owner.goto(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}/proposal/${pid}`, { waitUntil: 'domcontentloaded' });
+    const notice = this.owner.getByTestId('builder-aa-final');
+    const shown = await notice.waitFor({ state: 'visible', timeout: 30_000 }).then(() => true).catch(() => false);
+    const state = shown ? await notice.getAttribute('data-state') : null;
+    await this.shot(this.owner, '01-crm-price-update-notice', shown ? notice : null);
+    await this.pageText(this.owner, 'crm builder');
+    this.note('notice-builder', '6', shown && state === 'higher', shown ? `the builder shows the price update notice (${state})` : 'no price update notice on the builder');
+
+    // 7. no supplier data reached the agency so far
+    await this.leakCheck('no-leak-quote', '7');
+
+    // 8. the client accepts; the deposit; the hold confirmed
+    await poll(async () => {
+      const cur = await this.view();
+      const aa = cur.days.flatMap((d) => d.blocks).flatMap((b) => b.options).filter((x) => x.source === 'aa');
+      return aa.length === 2 && aa.every((x) => x.availability === 'instant') ? { done: true, value: aa } : { why: aa.map((x) => x.availability).join('/') };
+    }, WAIT.final, 'AA confirmed both tours to the agency');
+    this.note('aa-confirmed-options', '8', true, 'both AA items are bookable (every supplier confirmed)');
+    await this.accept();
+    const life = await this.bff('GET', `trips/${this.s.trip_id}/lifecycle`);
+    const dep = (life.schedule || []).find((x) => x.kind === 'deposit' && x.proposal_id === pid);
+    if (!dep) throw new Error('the accepted version has no deposit row');
+    const inv = await this.bff('POST', `trips/${this.s.trip_id}/invoices`, { schedule_id: dep.schedule_id });
+    this.s = saveState({ crm_invoice_id: inv.invoice_id });
+    let cur = await this.bff('GET', `invoices/${inv.invoice_id}`);
+    if (cur.status === 'draft') await this.bff('POST', `invoices/${inv.invoice_id}/issue`);
+    cur = await this.bff('GET', `invoices/${inv.invoice_id}`);
+    const amount = cur.balance_amount && Number(cur.balance_amount) > 0 ? cur.balance_amount : cur.total_amount;
+    await this.bff('POST', `invoices/${inv.invoice_id}/payments`, { amount, method: 'bank_transfer', received_on: todayIct, reference: `TRF-${run}` });
+    cur = await this.bff('GET', `invoices/${inv.invoice_id}`);
+    const stage = (await this.bff('GET', `trips/${this.s.trip_id}`)).trip.stage;
+    this.s = saveState({ booked: ['booked', 'pre_departure'].includes(stage) });
+    this.must('deposit', '8', cur.status === 'paid' && this.s.booked, `deposit ${amount} ${cur.currency} recorded, invoice ${cur.status}, trip ${stage}`);
+    const lines = await poll(async () => {
+      const r = await this.bff('GET', `trips/${this.s.trip_id}/lines`);
+      const aa = (r.lines || []).filter((l) => l.supplier_kind === 'aa' || l.aa);
+      return aa.length && aa.every((l) => l.status === 'confirmed') ? { done: true, value: aa } : { why: aa.map((l) => `${l.status}/${(l.aa && l.aa.sub_status) || '-'}`).join(', ') || 'no AA line yet' };
+    }, WAIT.confirmed, 'AA confirms the hold (crm_booking_sync)');
+    const bookings = await this.bff('GET', 'aa-bookings');
+    const row = (bookings.bookings || []).find((b) => b.trip_id === this.s.trip_id) || null;
+    this.s = saveState({ booking_id: row ? row.booking_id : null });
+    this.must('hold-confirmed', '8', row && row.status === 'confirmed',
+      `${lines.length} AA line(s) confirmed; the agency's AA bookings list says ${row ? row.status : 'nothing'}`);
+    await this.identityAfterConfirm(pid, row.booking_id);
+    await this.owner.goto(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}`, { waitUntil: 'domcontentloaded' });
+    await this.owner.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    await this.pageText(this.owner, 'crm trip');
+
+    // 9. Booking's per-booking deposit invoice
+    const holdId = (lines.find((l) => l.aa && (l.aa.hold_id || l.aa.bk_hold_id)) || { aa: {} }).aa;
+    const invoice = await poll(async () => {
+      const page = await this.bkOk(this.finance, 'GET', `agency-invoices?kind=settlement&status=all&tenant_id=${L.AGENCY.id}&limit=200`);
+      const found = L.pickDepositInvoice(page.items, [this.s.booking_id, holdId.hold_id, holdId.bk_hold_id]);
+      return found ? { done: true, value: found } : { why: 'no per-booking deposit invoice yet' };
+    }, WAIT.invoice, 'the deposit invoice');
+    this.s = saveState({ booking_invoice: invoice.number });
+    const now = new Date();
+    const problems = L.checkInvoice(invoice, [now.toISOString().slice(0, 10), L.dayIn(now)]);
+    this.note('deposit-invoice', '9', !problems.length, problems.length ? problems.join('; ')
+      : `${invoice.number} issued ${invoice.issued_on}, due ${invoice.due_date}, ${invoice.total} ${invoice.currency}, terms: ${invoice.terms_basis.source === 'aa_default' ? 'AA default' : 'DMC contract'}`);
+    await this.finance.goto(`${this.crm.BOOKING}/agency-billing/invoices/${encodeURIComponent(invoice.number)}`, { waitUntil: 'domcontentloaded' });
+    await this.finance.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    await this.shot(this.finance, '03-booking-deposit-invoice', this.finance.getByText(invoice.number).first());
+    // The tab lists open requests unless told otherwise (?requests=open|overdue|answered|all); both are answered now.
+    await this.staff.goto(`${this.crm.BOOKING}/b2b-desk?tab=supplier-requests&requests=all`, { waitUntil: 'domcontentloaded' });
+    await this.staff.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    const deskRow = this.staff.getByText(last.code).first();
+    const deskShown = await deskRow.waitFor({ state: 'visible', timeout: 20_000 }).then(() => true).catch(() => false);
+    await this.shot(this.staff, '02-booking-b2b-desk-supplier-requests', deskShown ? deskRow : null);
+    this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk (filter All) lists ${last.code}` : `${last.code} is not on the B2B desk under the filter All`);
+
+    // 7 (again): every agency-facing answer of the whole run
+    await this.leakCheck('no-leak-run', '7');
+    this.finished = true;
+  }
+
+  /**
+   * The customer-data filter after the client accepted (the lead's name typed) and AA confirmed the hold: the run's
+   * invented name, address and phone must be nowhere on the supplier side. Every supplier request (all statuses) and
+   * each of this proposal's request details decide; the supplier gate's holds and Booking's confirmation and vouchers
+   * of the booking decide when readable (an unreadable one is a warning naming it).
+   */
+  async identityAfterConfirm(pid, bookingId) {
+    const sources = [];
+    const unread = [];
+    const all = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500');
+    sources.push({ what: 'supplier requests', body: all });
+    for (const r of (all.items || []).filter((x) => x && x.proposal_ref === L.proposalRef(pid))) {
+      sources.push({ what: r.code, body: await this.bkOk(this.staff, 'GET', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}`) });
+    }
+    const more = [['supplier gate', 'b2b-desk/supplier-gate?blocked=false']];
+    if (bookingId) {
+      const ref = encodeURIComponent(bookingId);
+      more.push(['booking confirmation', `b2b-desk/bookings/${ref}/confirmation?format=json`], ['vouchers', `b2b-desk/bookings/${ref}/vouchers?format=json`]);
+    } else {
+      unread.push('booking confirmation and vouchers (no AA booking id)');
+    }
+    for (const [what, p] of more) {
+      const r = await this.bk(this.staff, 'GET', p);
+      if (r.status === 200 && r.data && typeof r.data === 'object') sources.push({ what, body: r.data });
+      else unread.push(`${what} (${r.status} ${codeOf(r.data)})`.replace(' )', ')'));
+    }
+    const hits = sources.flatMap((x) => L.findIdentity(x.body, this.person).map((h) => `${x.what} ${h.path}`));
+    if (unread.length) this.note('identity-sources-unread', '8', false, `not read: ${unread.join(', ')}`, { warn: true });
+    this.must('requests-no-identity-after-confirm', '8', !hits.length, hits.length
+      ? `traveller identity on the supplier side: ${hits.slice(0, 5).join(', ')}${hits.length > 5 ? ` (+${hits.length - 5})` : ''}`
+      : `no traveller name, address or phone in ${sources.map((x) => x.what).join(', ')}`);
+  }
+
+  async move(to) {
+    let r = await this.bffRaw('POST', `trips/${this.s.trip_id}/stage`, { to });
+    if (r.status === 409) {
+      const reasons = findKey(r.data, 'override_reasons');
+      if (Array.isArray(reasons) && reasons.length) {
+        const pick = reasons.includes('info_by_phone') ? 'info_by_phone' : reasons[0];
+        r = await this.bffRaw('POST', `trips/${this.s.trip_id}/stage`, { to, override_reason: pick });
+      }
+    }
+    if (r.status >= 300) throw new Error(`the move to ${to} answered ${r.status} ${codeOf(r.data)}`);
+  }
+
+  async clientFetch(method, p) {
+    return this.client.evaluate(async ({ method, p }) => {
+      const res = await fetch(`/crm/public/v1/${p}`, { method, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      let data = null;
+      try { data = await res.json(); } catch { /* not JSON */ }
+      return { status: res.status, data };
+    }, { method, p });
+  }
+
+  /** The client accepts on the client page, as a person would: rooms, terms (when the agency has them), name. */
+  async accept() {
+    const page = this.client;
+    await poll(async () => {
+      await page.goto(`${this.crm.CLIENT}/c/p`, { waitUntil: 'domcontentloaded' });
+      const box = page.getByTestId('client-hold');
+      await box.waitFor({ state: 'attached', timeout: 20_000 }).catch(() => {});
+      const st = await box.getAttribute('data-status').catch(() => null);
+      return st === 'active' ? { done: true, value: st } : { why: `hold box ${st}` };
+    }, WAIT.final, 'the client page offers the acceptance', 15_000); // client-host reads are rate limited per address
+    await this.pageText(page, 'client page');
+    const form = page.getByTestId('client-accept-form');
+    await form.scrollIntoViewIfNeeded();
+    const rooms = form.getByTestId('client-rooms').locator('input');
+    if (await rooms.count()) await rooms.first().check();
+    const terms = form.locator('input[name="accept_terms"]');
+    if (await terms.count()) await terms.check();
+    await form.locator('input[name="full_name"]').fill(this.person.name);
+    await this.crm.paceClientWrite();
+    await page.getByTestId('client-accept').click();
+    const ok = await page.getByTestId('client-accepted').waitFor({ state: 'visible', timeout: 30_000 }).then(() => true).catch(() => false);
+    const err = ok ? '' : await page.getByTestId('client-error').textContent().catch(() => '');
+    this.must('client-accept', '8', ok, ok ? 'the client accepted the proposal' : `not accepted: ${String(err || '').trim().slice(0, 120)}`);
+  }
+
+  async leakCheck(id, step) {
+    await Promise.allSettled(this.pending);
+    const found = [];
+    for (const p of this.agencyPayloads) for (const f of L.findLeaks(p.body, this.forbidden)) found.push(`${p.url} ${f.path} (${f.kind})`);
+    for (const t of this.pageTexts) {
+      const n = L.findTextLeaks(t.text, this.forbidden);
+      if (n) found.push(`${t.what}: ${n} supplier value(s) on screen`);
+    }
+    const kinds = `${this.forbidden.strings.length} supplier value(s), ${this.forbidden.amounts.length} supplier net(s)`;
+    this.note(id, step, !found.length, found.length
+      ? `supplier data reached the agency: ${found.slice(0, 6).join('; ')}${found.length > 6 ? ` (+${found.length - 6})` : ''}`
+      : `${this.agencyPayloads.length} agency-facing answer(s) and ${this.pageTexts.length} screen(s) walked: none of ${kinds}`);
+  }
+
+  // ── cleanup: whatever the run (or an earlier one) made ──
+
+  /**
+   * Clean every run still owing a cleanup (`only`: that run alone), each in its own write phase. The state records the
+   * outcome: cleaned_at only when nothing is left; otherwise the run stays owed with its leftovers.
+   */
+  async cleanupAll({ only = null } = {}) {
+    for (const s of L.cleanupQueue(readJson(STATE))) {
+      if (only && s.run !== only) continue;
+      // This run's cleanup (or a --cleanup) decides the verdict; an earlier run's leftovers on a --run only warn (they
+      // stay owed and are retried), so one stuck leftover does not fail every later rehearsal.
+      const deciding = s.run === this.run || this.opts.mode === 'cleanup';
+      this.cleanupWarn = !deciding;
+      let left;
+      try {
+        left = await this.cleanup(s);
+      } catch (e) { // cleanup() catches its own steps; this is the last net
+        left = [`cleanup stopped: ${L.redact(e.message || e)}`];
+        this.leftovers.push(`${s.run}: ${left[0]}`);
+      }
+      writeState(L.afterCleanup(readJson(STATE), s.run, left, new Date().toISOString()));
+      this.note(s.run === this.run ? 'cleanup' : `cleanup-${s.run}`, 'C', !left.length,
+        left.length ? `${s.run}: left ${left.join('; ')} (the next --run or --cleanup retries it)` : `${s.run} cleaned`,
+        { warn: !deciding });
+    }
+  }
+
+  /** Clean one run; returns what is left ([] = clean). One failed or refused call never skips the other steps. */
+  async cleanup(s) {
+    if (!s || !s.run || s.cleaned_at) return [];
+    console.log(`cleanup of ${s.run}`);
+    this.setPhase('cleanup', `cleanup ${s.run}`);
+    const left = [];
+    const keep = (msg) => {
+      const m = L.redact(msg);
+      left.push(m);
+      this.leftovers.push(`${s.run}: ${m}`);
+    };
+    const step = async (what, fn) => {
+      try {
+        return await fn();
+      } catch (e) {
+        keep(`${what}: ${e.message || e}`);
+        return undefined;
+      }
+    };
+    if (!this.owner) await this.startOwner();
+    let stage = null;
+    if (s.trip_id) {
+      const t = await step('read the trip', () => this.bffRaw('GET', `trips/${s.trip_id}`));
+      if (t && t.status === 200) stage = t.data.trip.stage;
+      else if (t && t.status !== 404) keep(`trip ${s.trip_id.slice(0, 8)} not readable (${t.status} ${codeOf(t.data)})`);
+    }
+    if (stage && ['booked', 'pre_departure'].includes(stage)) {
+      const payments = [];
+      if (s.crm_invoice_id) {
+        const inv = await this.bff('GET', `invoices/${s.crm_invoice_id}`).catch(() => null);
+        for (const p of (inv && inv.payments) || []) if (p.payment_id && (!p.entry_kind || p.entry_kind === 'payment')) payments.push(p.payment_id);
+      }
+      const body = { cancel_reason_code: 'other', charge: { mode: 'waive', reason: 'Synthetic B2B pipeline rehearsal: cleanup' },
+        refunds: payments.map((id) => ({ payment_id: id, amount: '0' })) };
+      const asked0 = await step('cancel the trip', async () => {
+        await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=true`, body);
+        await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body);
+        return true;
+      });
+      if (asked0) {
+        let asked = Date.now();
+        stage = await poll(async () => {
+          const st = (await this.bff('GET', `trips/${s.trip_id}`)).trip.stage;
+          if (st === 'cancelled') return { done: true, value: st };
+          if (Date.now() - asked > 90_000) { // still waiting for Booking: ask it again (card R), not on every poll
+            asked = Date.now();
+            await this.bffRaw('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body).catch(() => null);
+          }
+          return { why: st };
+        }, WAIT.cleanup, 'the trip cancelled').catch((e) => { keep(e.message); return 'cancelling'; });
+      }
+      this.note('cleanup-cancel', 'C', stage === 'cancelled', `${s.run}: trip ${stage}`, { warn: this.cleanupWarn });
+    } else if (stage && !['lost', 'cancelled'].includes(stage)) {
+      if (s.proposal_id) {
+        await step('withdraw the proposal', async () => {
+          const w = await this.bffRaw('POST', `proposals/${s.proposal_id}/withdraw`);
+          // 404/409: nothing sent to withdraw (a draft) or already withdrawn
+          if (w.status >= 300 && ![404, 409].includes(w.status)) throw new Error(`answered ${w.status} ${codeOf(w.data)}`);
+        });
+      }
+      const r = await step('mark the trip Lost', () => this.bffRaw('POST', `trips/${s.trip_id}/stage`, { to: 'lost', lost_reason: 'other' }));
+      const ok = !!r && r.status < 300;
+      this.note('cleanup-lost', 'C', ok, `${s.run}: ${ok ? 'trip marked Lost' : r ? `the Lost move answered ${r.status} ${codeOf(r.data)}` : 'the Lost move did not go through'}`,
+        { warn: this.cleanupWarn });
+      if (r && r.status >= 300) keep(`trip ${s.trip_id.slice(0, 8)} still at ${stage}`);
+    }
+    if (s.proposal_id) {
+      if (!this.staff) await step('staff sign-in', () => this.startStaff());
+      const list = this.staff ? await step('list the supplier requests', () => this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500')) : null;
+      for (const r of L.requestsFor((list && list.items) || [], s.proposal_id).filter((x) => x.status === 'open')) {
+        await step(`withdraw ${r.code}`, async () => {
+          const w = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/withdraw`);
+          if (w.status >= 300) throw new Error(`${r.code} still open (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
+        });
+      }
+    }
+    if (s.booking_invoice) {
+      if (!this.finance) await step('finance sign-in', () => this.startFinance());
+      const voided = this.finance ? await poll(async () => {
+        const inv = await this.bkOk(this.finance, 'GET', `agency-invoices/${encodeURIComponent(s.booking_invoice)}`);
+        return inv.status === 'void' ? { done: true, value: true } : { why: inv.status };
+      }, WAIT.cleanup, 'the deposit invoice voided').catch((e) => { keep(e.message); return false; }) : false;
+      this.note('cleanup-invoice', 'C', voided, voided ? `${s.booking_invoice} voided by the cancellation` : `${s.booking_invoice} is not void`,
+        { warn: this.cleanupWarn });
+    }
+    return left;
+  }
+
+  report(verdict, extra = {}) {
+    fs.mkdirSync(this.out, { recursive: true });
+    const r = { run: this.run || (readJson(STATE) || {}).run || null, mode: this.opts.mode, verdict, started_at: this.startedAt,
+      finished_at: new Date().toISOString(), tours: { contract: this.opts.contractTour, hand: this.opts.handTour },
+      shas: this.shas, checks: this.checks, screenshots: this.screens, blocked_writes: this.blocked, leftovers: this.leftovers,
+      writes: this.writes, ...extra };
+    fs.writeFileSync(path.join(this.out, 'report.json'), `${JSON.stringify(r, null, 2)}\n`);
+    console.log(L.renderSummary(r));
+    console.log(`report: ${path.relative(process.cwd(), path.join(this.out, 'report.json'))}`);
+    return r;
+  }
+}
+
+async function main() {
+  const opts = L.parseArgs(process.argv.slice(2), process.env, readJson(HANDOFF) || {});
+  if (!fs.existsSync(path.join(HERE, 'node_modules', '@playwright', 'test'))) {
+    console.error('STOP: run bash tools/uat/setup.sh first');
+    return 1;
+  }
+  if (!opts.skipEgress) {
+    const country = egress();
+    if (country !== 'VN') {
+      console.error(`STOP: public IP country is '${country}', not VN (Vercel blocks VPN IPs). Turn the VPN off.`);
+      return 3;
+    }
+  }
+  const run = new Run(opts);
+  run.startedAt = new Date().toISOString();
+  let verdict = 'FAIL';
+  let error = null;
+  try {
+    await run.open();
+    run.shas = { start: await run.health() };
+    await run.startOwner();
+    if (opts.mode === 'cleanup') {
+      await run.cleanupAll();
+      run.finished = true;
+    } else {
+      await run.startStaff();
+      await run.startFinance();
+      await run.preflight();
+      if (opts.mode === 'check') {
+        run.finished = true;
+      } else {
+        await run.cleanupAll(); // the earlier runs still owing a cleanup, each with its own write caps
+        run.setPhase('pipeline');
+        try {
+          await run.pipeline();
+        } finally {
+          if (run.run) await run.cleanupAll({ only: run.run });
+        }
+      }
+    }
+    run.shas.end = await run.health();
+    if (run.shas.start && run.shas.end && JSON.stringify(run.shas.start) !== JSON.stringify(run.shas.end)) {
+      run.note('no-deploy-during-run', 'post', false, 'an app was deployed during the run: run it again');
+    }
+    verdict = L.verdict(run.checks, { finished: run.finished });
+  } catch (e) {
+    error = L.redact(e.message || e);
+    verdict = L.verdict(run.checks, { finished: false, refused: e instanceof Stop && e.refused });
+    console.error(`stopped: ${error}`);
+  } finally {
+    await run.close();
+  }
+  if (run.blocked.length) console.log(`writes the guard refused: ${run.blocked.join(', ')}`);
+  run.report(verdict, error ? { error } : {});
+  return L.EXIT[verdict];
+}
+
+if (require.main === module) {
+  main().then((rc) => { process.exitCode = rc; }).catch((e) => {
+    console.error(L.redact(e.message || e));
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { codeOf, findKey, Run };
