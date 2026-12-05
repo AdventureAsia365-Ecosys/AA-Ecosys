@@ -22,7 +22,7 @@
 
 | Vai trò | Account | Region | Profile |
 |---|---|---|---|
-| **Acc2 — hạ tầng chính** (RDS/ECS/S3/Lambda thật, DUY NHẤT chứa hạ tầng) | 005097885195 | us-west-1 | `aa365-admin` |
+| **Acc2 — hạ tầng chính** (RDS/ECS/S3/Lambda thật, DUY NHẤT chứa hạ tầng) | 005097885195 | us-west-1 | `aa365-sso` (hằng ngày, Identity Center AA-Admin); `aa365-admin` = IAM user + MFA, chỉ dự phòng / break-glass |
 | **Acc3 — LLM satellite (dự phòng)** (Bedrock chat models; AWS chặn 7 model ở cấp tài khoản từ 29/10 → xếp sau acc1 từ S278) | 786888028788 | us-west-1 | `nghiep_aa365` |
 | Acc1 — tài khoản CÁ NHÂN của Nghiệp, **ĐÃ GỠ khỏi hệ sinh thái** (AA-998, S255); từ 11/11/2026 (S277) là management/payer của org chứa acc3; **từ 12/11/2026 (S278, AA-1095) phục vụ Bedrock LLM** qua đúng 1 role `AA1-Bedrock-Invoker` (root Terraform `accounts/acc1-bedrock`), ngoài ra KHÔNG workload (ADR 0001a, Note S277 + Note S278); đường vào dự phòng: profile `acc1-admin` | 867490540162 | — | `pqnghiep-admin` (SSO, Identity Center ap-southeast-1); acc3 qua SSO: `acc3-sso` |
 
@@ -31,9 +31,14 @@ acc3 → OpenAI API) + các model Bedrock native acc2 đang dùng hôm nay (vd. 
 Trên acc1 chỉ có role gọi Bedrock (và role break-glass `AA-BreakGlass-Admin`): KHÔNG tạo resource, data, secret hay workload
 khác trên acc1. acc1 giữ độc lập (ngoài org acc4) tới khi tech lead xem lại đầu tháng 12.
 
-Always verify: aws sts get-caller-identity --profile aa365-admin
+Always verify: aws sts get-caller-identity --profile aa365-sso (hết phiên: `aws sso login --sso-session aa-mgmt-sso --no-browser`)
 
-**`default` CLI profile = acc2** since AA-517 (02/09/2026) — trước đó `default` trỏ acc1 bằng
+**Profile vận hành acc2 = `aa365-sso`** từ AA-1004 (S305, 05/12/2026): Identity Center, permission set AA-Admin, một lần
+`aws sso login` dùng ~8 h, không hỏi mã MFA. Mọi tool đọc `AA_AWS_PROFILE` trước, mặc định `aa365-sso`. `aa365-admin`
+(IAM user `nghiep-admin` + MFA → role `nghiep-admin-12h`) giữ làm đường dự phòng và là đường DUY NHẤT tới các chỗ
+break-glass theo thiết kế: secret break-glass WORKFORCE, role break-glass acc1 (`acc1-admin`), role break-glass CRM sau này.
+
+**`default` CLI profile = acc2** since AA-517 (02/09/2026; vẫn là đường MFA, không phải profile hằng ngày từ S305) — trước đó `default` trỏ acc1 bằng
 static key, là nguyên nhân gốc của 2 lần ghi nhầm Secrets Manager (22/05, 25/08/2026). Đã đổi
 `default` để assume cùng role với `aa365-admin` (dùng chung STS cache 12h, role `nghiep-admin-12h` từ S273). Key acc1 cũ đổi tên
 `[acc1-legacy-default]` trong `~/.aws/credentials`; không dùng cho việc hệ sinh thái (AA-998: access key tĩnh đã Inactive).

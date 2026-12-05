@@ -47,7 +47,7 @@ public repo; read it with `aws sts get-caller-identity --profile aa-mgmt`.
 
 | Name | AWS account ID | Region | CLI profile | Holds | Notes |
 |---|---|---|---|---|---|
-| **acc2** - main | 005097885195 | us-west-1 | `aa365-admin` (also `default`) | Everything: VPC, RDS, ECS, Lambda, API Gateway, S3, Cognito, SES, alarms, budgets | Member account under a reseller (TrueIDC); Bedrock chat models are blocked here, Cohere embeddings are allowed |
+| **acc2** - main | 005097885195 | us-west-1 | `aa365-sso` (Identity Center; `aa365-admin` / `default` = IAM user + MFA fallback and break-glass) | Everything: VPC, RDS, ECS, Lambda, API Gateway, S3, Cognito, SES, alarms, budgets | Member account under a reseller (TrueIDC); Bedrock chat models are blocked here, Cohere embeddings are allowed |
 | **acc3** - LLM satellite (behind acc1 since 2026-11-12, while AWS refuses models here) | 786888028788 | us-west-1 | `nghiep_aa365` | Role `AA3-Bedrock-Invoker`, Bedrock batch roles, Cost Explorer reader `AA3-CostExplorer-Reader`, budget `aa3-llm-monthly-total` and cost anomaly alerts | Terraform root `accounts/acc3-bedrock/`, applied by a human |
 
 History: acc1 (a personal account, ID 867490540162, profile `pqnghiep-admin`) was removed from the ecosystem on
@@ -74,7 +74,7 @@ Prod does not exist yet. It will be a separate RDS instance in its own AWS accou
 
 | # | Account | What for | Granted by | Check it works |
 |---|---|---|---|---|
-| 1 | **AWS acc2** (IAM identity + MFA) | CLI reads, ECS exec, Terraform plan | Tech lead | `aws sts get-caller-identity --profile aa365-admin` prints the acc2 ID |
+| 1 | **AWS acc2** (Identity Center user, MFA at sign-in) | CLI reads, ECS exec, Terraform plan | Tech lead | `aws sts get-caller-identity --profile aa365-sso` prints the acc2 ID |
 | 2 | AWS acc3 | Only for the Bedrock satellite Terraform root `accounts/acc3-bedrock/` | Tech lead, rarely needed | `aws sts get-caller-identity --profile nghiep_aa365` prints the acc3 ID |
 | 3 | **GitHub** org `AdventureAsia365-Ecosys` | Code, PRs, CI | Tech lead (org owner) | You can push branches to `AA-Ecosys`, `AA-CIS-Infra` and the four app repos (`AA-CIS-App`, `AA-Booking`, `AA-TripPlanner-Web`, `AA-Partner`). The app repos are public; the root repo is public for now (ADR 0014 amendment) |
 | 4 | **CIS staff account** (Cognito WORKFORCE) | Admin console, Booking admin | An owner, on CIS admin → Platform → Staff | The invite e-mail arrives; "Sign in with company email" works |
@@ -91,31 +91,34 @@ passkey, never SMS (AA-867).
 ## Set up the AWS CLI
 
 1. Install AWS CLI v2 inside WSL2 (Ubuntu), not in Windows.
-2. The tech lead gives you an IAM identity with MFA on acc2. Name the profile that assumes your role **`aa365-admin`**:
-   every doc, skill and script uses that name. Use `region = us-west-1`.
+2. The tech lead gives you an Identity Center user of the company organization with a permission set on acc2. Name the
+   acc2 profile **`aa365-sso`** (`sso_session = aa-mgmt-sso`, `region = us-west-1`): every doc, skill and script uses
+   that name, and the tools read `AA_AWS_PROFILE` first. Sign in once a day with
+   `aws sso login --sso-session aa-mgmt-sso --no-browser` (Identity Center asks for MFA). The IAM-user profile
+   `aa365-admin` (MFA) is the tech lead's fallback and break-glass path only (AA-1004, S305).
 3. Check it:
 
    ```bash
-   aws sts get-caller-identity --profile aa365-admin
+   aws sts get-caller-identity --profile aa365-sso
    ```
 
    Expected: `"Account"` is the acc2 ID in the [account map](#account-map). Anything else: stop and fix the profile.
-4. Terraform and boto3 need the MFA session as environment variables. Never run a bare `export $(…)`: if the inner
+4. Terraform and boto3 need the session as environment variables. Never run a bare `export $(…)`: if the inner
    command fails or prints nothing, `export` prints your whole environment, tokens included (S244). Run the tool
    through `env` instead, inside `bash -c`, and stop when the credentials are missing:
 
    ```bash
-   bash -c 'C=$(aws configure export-credentials --profile aa365-admin --format env-no-export </dev/null); grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform plan'
+   bash -c 'C=$(aws configure export-credentials --profile aa365-sso --format env-no-export </dev/null); grep -q "^AWS_ACCESS_KEY_ID=" <<<"$C" || exit 1; env -u AWS_PROFILE $(tr "\n" " " <<<"$C") terraform plan'
    ```
 
-   Expected: the plan runs. If the MFA session has expired, run `aws sts get-caller-identity --profile aa365-admin`,
-   type the MFA code, and try again.
+   Expected: the plan runs. If the session has expired, run `aws sso login --sso-session aa-mgmt-sso --no-browser`
+   and try again.
 
 Rules that bite on day one (full list in [STYLE](STYLE.md#commands)):
 
 - **One AWS CLI command per line.** A `\` line continuation hangs WSL2.
 - Always pass `--profile` and `--region`.
-- Run `aws sts get-caller-identity --profile aa365-admin` before any command that creates or changes something.
+- Run `aws sts get-caller-identity --profile aa365-sso` before any command that creates or changes something.
 - Never print a secret value (`get-secret-value`) into a terminal you share, a chat or a file. Secret **names** are fine.
 - Reach the database only through the S3-mediated ECS exec pattern over SSM, never SSH and never a public endpoint
   (`skill/aa-cis-schema`, data standards DM-8.8).

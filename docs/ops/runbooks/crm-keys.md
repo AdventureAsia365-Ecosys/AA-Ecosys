@@ -58,7 +58,7 @@ anomaly alarm uses the standard CloudWatch alarm e-mail).
 2. Read the event in CloudTrail (the e-mail time ± 15 minutes; `kms.amazonaws.com` events stay 90 days).
 
    ```bash
-   aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=kms.amazonaws.com --start-time $(date -u -d '-2 hour' +%FT%TZ) --profile aa365-admin --region us-west-1 --query "Events[].[EventTime,EventName,Username,Resources[0].ResourceName]" --output table
+   aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=kms.amazonaws.com --start-time $(date -u -d '-2 hour' +%FT%TZ) --profile aa365-sso --region us-west-1 --query "Events[].[EventTime,EventName,Username,Resources[0].ResourceName]" --output table
    ```
 
    Expected: the event of the e-mail, with the principal. A `Username` that is not a known admin session or the CRM task
@@ -67,7 +67,7 @@ anomaly alarm uses the standard CloudWatch alarm e-mail).
 3. Compare the live key policy with Terraform (any difference = the policy was changed outside a reviewed apply).
 
    ```bash
-   aws kms get-key-policy --key-id alias/crm-dev/data --policy-name default --profile aa365-admin --region us-west-1 --query Policy --output text
+   aws kms get-key-policy --key-id alias/crm-dev/data --policy-name default --profile aa365-sso --region us-west-1 --query Policy --output text
    ```
 
    Then run a read-only `terraform plan` of `accounts/aa365` with `-target=module.environment.aws_kms_key.crm_data` (same for `crm_ingest`,
@@ -78,7 +78,7 @@ anomaly alarm uses the standard CloudWatch alarm e-mail).
    agency's data becomes unreadable when it ends).
 
    ```bash
-   aws kms cancel-key-deletion --key-id alias/crm-dev/data --profile aa365-admin --region us-west-1
+   aws kms cancel-key-deletion --key-id alias/crm-dev/data --profile aa365-sso --region us-west-1
    ```
 
    Then `aws kms enable-key` (a cancelled deletion leaves the key disabled) and re-apply Terraform locally with MFA.
@@ -101,7 +101,7 @@ anomaly alarm uses the standard CloudWatch alarm e-mail).
 1. Read who decrypted, from the alarm's log group (CloudTrail events copied by EventBridge, kept 365 days):
 
    ```bash
-   aws logs filter-log-events --log-group-name /aws/events/aa-crm-dev-kms-decrypt --start-time $(date -u -d '-2 hour' +%s000) --profile aa365-admin --region us-west-1 --query "events[].message" --output text
+   aws logs filter-log-events --log-group-name /aws/events/aa-crm-dev-kms-decrypt --start-time $(date -u -d '-2 hour' +%s000) --profile aa365-sso --region us-west-1 --query "events[].message" --output text
    ```
 
    Expected: `detail.userIdentity` of almost every event is the CRM task role. Count by
@@ -130,7 +130,7 @@ The AA-CIS-Infra workflow **CRM Key Policy Diff** compares each key's live polic
 After any change to the rules (read-only, EventBridge evaluates sample events against the live patterns):
 
 ```bash
-python3 tools/terraform/crm_kms_alarm_check.py --profile aa365-admin --region us-west-1 --env dev
+python3 tools/terraform/crm_kms_alarm_check.py --profile aa365-sso --region us-west-1 --env dev
 ```
 
 Run it from the AA-CIS-Infra checkout. Expected: every line `ok`, `0 failed`.

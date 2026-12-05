@@ -31,11 +31,11 @@ the GitHub web UI, the AWS console or one-line AWS CLI commands.
 | Need | Where it comes from | Check |
 |---|---|---|
 | A GitHub account in the organization `AdventureAsia365-Ecosys` with write access to the app repos and AA-CIS-Infra | the organization owner; recorded in the [access register](../security/access-register.md) | open a repo's **Actions** tab and see **Run workflow** |
-| The AWS admin profile on acc2 with MFA (`aa365-admin`) | the account map in [onboarding](../onboarding.md#account-map); the management account's Identity Center for the second key-holder | `aws sts get-caller-identity --profile aa365-admin` |
+| The AWS admin profile on acc2 (`aa365-sso`, Identity Center; `aa365-admin` with MFA for the break-glass secret) | the account map in [onboarding](../onboarding.md#account-map); the management account's Identity Center for the second key-holder | `aws sts get-caller-identity --profile aa365-sso` |
 | AWS CLI v2 and `curl`; `gh` CLI is optional | your laptop (WSL2 on Windows) | `aws --version` |
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../onboarding.md#account-map). Stop if it is any other account.
@@ -67,7 +67,7 @@ means a person followed the page alone. Only a runbook-only run proves this page
 2. Note what runs now, so you can go back. One line per service you will touch:
 
    ```bash
-   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api aa-crm-dev-api aa-crm-dev-web --profile aa365-admin --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}" --output table
+   aws ecs describe-services --cluster aa-cis-dev-cluster --services aa-cis-dev-api aa-cis-dev-worker aa-booking-dev-api aa-crm-dev-api aa-crm-dev-web --profile aa365-sso --region us-west-1 --query "services[].{n:serviceName,td:taskDefinition,r:deployments[0].rolloutState}" --output table
    ```
 
    Expected: every service `COMPLETED`. Write the task-definition revisions down; they are your way back.
@@ -126,7 +126,7 @@ forward, so an older build must work on the newer schema.
 The ECS rollback is one line when you know the revision from [Before any write](#before-any-write):
 
 ```bash
-aws ecs update-service --cluster aa-cis-dev-cluster --service <service> --task-definition <service>:<previous-revision> --profile aa365-admin --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
+aws ecs update-service --cluster aa-cis-dev-cluster --service <service> --task-definition <service>:<previous-revision> --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
 ```
 
 `<service>` is the ECS service name from the table in [Deploy](#deploy-a-change); `<previous-revision>` is the

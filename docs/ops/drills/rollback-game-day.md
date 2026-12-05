@@ -45,7 +45,7 @@ S241 and are not repeated.
 - Time every write with `date -u +%FT%TZ` before and after; the helper also prints the seconds to stable.
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -92,22 +92,22 @@ on one function.
 1. Baseline: the running code hash and the zip versions.
 
    ```bash
-   aws lambda get-function-configuration --function-name aa-tripplanner-dev-browse --profile aa365-admin --region us-west-1 --query "[CodeSha256,LastModified]" --output text
-   aws s3api list-object-versions --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --prefix browse.zip --profile aa365-admin --region us-west-1 --query "Versions[:3].[VersionId,LastModified,IsLatest]" --output text
+   aws lambda get-function-configuration --function-name aa-tripplanner-dev-browse --profile aa365-sso --region us-west-1 --query "[CodeSha256,LastModified]" --output text
+   aws s3api list-object-versions --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --prefix browse.zip --profile aa365-sso --region us-west-1 --query "Versions[:3].[VersionId,LastModified,IsLatest]" --output text
    ```
 
    Note `<newest-version-id>` (`True`) and `<previous-version-id>` (the next row). Its metadata `code-sha256` is the
    hash to expect:
 
    ```bash
-   aws s3api head-object --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --key browse.zip --version-id <previous-version-id> --profile aa365-admin --region us-west-1 --query "Metadata" --output json
+   aws s3api head-object --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --key browse.zip --version-id <previous-version-id> --profile aa365-sso --region us-west-1 --query "Metadata" --output json
    ```
 
 2. Back:
 
    ```bash
-   aws lambda update-function-code --function-name aa-tripplanner-dev-browse --s3-bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --s3-key browse.zip --s3-object-version <previous-version-id> --publish --profile aa365-admin --region us-west-1 --query "[Version,CodeSha256]" --output text # WRITE
-   aws lambda wait function-updated --function-name aa-tripplanner-dev-browse --profile aa365-admin --region us-west-1
+   aws lambda update-function-code --function-name aa-tripplanner-dev-browse --s3-bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --s3-key browse.zip --s3-object-version <previous-version-id> --publish --profile aa365-sso --region us-west-1 --query "[Version,CodeSha256]" --output text # WRITE
+   aws lambda wait function-updated --function-name aa-tripplanner-dev-browse --profile aa365-sso --region us-west-1
    curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries"
    ```
 
@@ -117,7 +117,7 @@ on one function.
 4. Alarm check (both alarms `OK` within 10 minutes):
 
    ```bash
-   aws cloudwatch describe-alarms --alarm-names aa-tripplanner-dev-browse-errors aa-tripplanner-dev-assembly-errors --profile aa365-admin --region us-west-1 --query "MetricAlarms[].[AlarmName,StateValue]" --output text
+   aws cloudwatch describe-alarms --alarm-names aa-tripplanner-dev-browse-errors aa-tripplanner-dev-assembly-errors --profile aa365-sso --region us-west-1 --query "MetricAlarms[].[AlarmName,StateValue]" --output text
    ```
 
 Pass: both moves publish the expected hash and browse answers 200 after each.

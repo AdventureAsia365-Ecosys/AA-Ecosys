@@ -157,7 +157,7 @@ features (the S243 guide, `docs/audits/2026-10-19-S243-sdlc-docs-versioning/READ
 | Actor | Does | Guard |
 |---|---|---|
 | Tech lead | Writes or approves the issue (DoR), ADRs, spend, prod decisions, deploy-gate overrides | - |
-| Claude Code (main session) | Picks work, gates, merges and deploys on Dev (D-13 dev phase), Terraform, DB Migrate | Steering + skills; runs on `aa365-admin` (D-15) |
+| Claude Code (main session) | Picks work, gates, merges and deploys on Dev (D-13 dev phase), Terraform, DB Migrate | Steering + skills; runs on the admin profile `aa365-sso` (D-15; AA-1004) |
 | Kiro / subagents | Code, tests, commits on a branch | `.claude/hooks/subagent-guardrails.sh` deny-list: no push, merge, apply or secret writes |
 | `kiro-reviewer` | Reviews risky PRs (auth, migration, CI/secret, delete) | `kiro-delegate` skill |
 | CI | Required checks | Branch protection on the four app repos |

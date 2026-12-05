@@ -59,7 +59,7 @@ Read statically from AA-CIS-Infra main at `8422045d` (tools/docs/repo_facts.py).
 <!-- /gen -->
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -80,8 +80,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 3. Snapshot the live instance by hand (run-script takes none).
 
    ```bash
-   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier aa-cis-dev-db-pre-restore-<yyyymmdd> --profile aa365-admin --region us-west-1 --query "DBSnapshot.Status" --output text # WRITE
-   aws rds wait db-snapshot-available --db-snapshot-identifier aa-cis-dev-db-pre-restore-<yyyymmdd> --profile aa365-admin --region us-west-1
+   aws rds create-db-snapshot --db-instance-identifier aa-cis-dev-db --db-snapshot-identifier aa-cis-dev-db-pre-restore-<yyyymmdd> --profile aa365-sso --region us-west-1 --query "DBSnapshot.Status" --output text # WRITE
+   aws rds wait db-snapshot-available --db-snapshot-identifier aa-cis-dev-db-pre-restore-<yyyymmdd> --profile aa365-sso --region us-west-1
    ```
 
    Expected: `creating`, then available. Manual snapshots expire after 30 days unless named `keep-…` or tagged

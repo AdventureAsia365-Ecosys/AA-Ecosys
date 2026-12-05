@@ -124,7 +124,7 @@ memory > a skill. Report the mismatch; do not fix it silently.
 ## WSL notes
 
 - Work under `/home/<you>/projects/AA-Ecosys`, never `\\wsl.localhost\...`.
-- **AWS CLI: one line per command**, always with `--profile aa365-admin --region us-west-1`. A `\` continuation
+- **AWS CLI: one line per command**, always with `--profile aa365-sso --region us-west-1`. A `\` continuation
   hangs WSL2.
 - Waiting for CI or a deploy: wait a sensible time (CI 3-5 min, ECS 2-5 min, Vercel 1-2 min), then check once;
   prefer `gh pr checks <n> --watch`.
@@ -132,7 +132,7 @@ memory > a skill. Report the mismatch; do not fix it silently.
 
 ## Day 1 checklist
 
-- [ ] All accounts in [onboarding](../onboarding.md#accounts-you-need) work; `aws sts get-caller-identity --profile aa365-admin` shows acc2.
+- [ ] All accounts in [onboarding](../onboarding.md#accounts-you-need) work; `aws sts get-caller-identity --profile aa365-sso` shows acc2.
 - [ ] The root repo cloned as `~/projects/AA-Ecosys`, with the five app and Infra repos cloned inside it.
 - [ ] Read: ecosystem architecture §1-§4, [STYLE](../STYLE.md), [glossary](../glossary.md).
 - [ ] Signed in to the CIS admin with your company e-mail code.

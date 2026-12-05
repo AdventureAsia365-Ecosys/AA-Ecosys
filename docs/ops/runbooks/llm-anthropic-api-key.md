@@ -62,7 +62,7 @@ month. The probe costs under 0.001 USD; the secret about 0.40 USD a month.
   one mode-600 key file that step 2 shreds.
 - The CIS migration 335 is applied on Dev (`shared.schema_versions` has `335`) and the api / worker run the same
   image (`/health` 200).
-- An MFA session for `aa365-admin` that lasts the run: `aws sts get-caller-identity --profile aa365-admin`.
+- A live session for `aa365-sso` (Identity Center; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`): `aws sts get-caller-identity --profile aa365-sso`.
 - Who runs it: the orchestrating session or the tech lead. Subagents are blocked by
   `.claude/hooks/subagent-guardrails.sh` (AWS write and audited admin writes).
 
@@ -75,13 +75,13 @@ tools/llm/anthropic_key_plug_in.sh --check
 Expected:
 
 ```text
-[anthropic-key] account: the CIS account (profile aa365-admin)
+[anthropic-key] account: the CIS account (profile aa365-sso)
 [anthropic-key] connection anthropic-direct: kind=anthropic secret=aa-llm/dev/anthropic-direct problems=0 enabled=False budget=150.0 hard_stop=True alert=80
 [anthropic-key] secret aa-llm/dev/anthropic-direct does not exist yet
 [anthropic-key] check done (no write)
 ```
 
-Abort when the script stops with `ABORT:`: the line says what is wrong (MFA expired, another account, a connection
+Abort when the script stops with `ABORT:`: the line says what is wrong (session expired, another account, a connection
 that names another secret or has a policy problem). `EXPECTED_ACCOUNT=<acc2 account ID>` adds an exact account check.
 
 ## 2. Plug in, probe, switch on (one command)
@@ -148,14 +148,14 @@ Switch the connection off (every stage returns to its AWS deployments within 5 m
 API again):
 
 ```bash
-ADMIN_SECRET=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-admin --region us-west-1)
+ADMIN_SECRET=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
 curl -s -X PATCH https://api-cis.lumiguides.it.com/admin/llm-connections/anthropic-direct -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" -H "x-admin-user-id: tech-lead" -H "content-type: application/json" -d '{"enabled": false}'  # WRITE
 unset ADMIN_SECRET
 ```
 
 The Connections tab of `/admin/ai-gateway` has the same switch. The secret can stay: a disabled connection never
 reads it. Remove it only when the key is retired:
-`aws secretsmanager delete-secret --secret-id aa-llm/dev/anthropic-direct --profile aa365-admin --region us-west-1  # WRITE`
+`aws secretsmanager delete-secret --secret-id aa-llm/dev/anthropic-direct --profile aa365-sso --region us-west-1  # WRITE`
 (30-day recovery window).
 
 ## Rotate the key

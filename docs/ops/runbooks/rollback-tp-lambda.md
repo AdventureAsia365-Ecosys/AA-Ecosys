@@ -51,7 +51,7 @@ related: [OPS-02-vercel, OPS-04, AA-703, AA-869, AA-892]
 ## Preconditions
 
 ```bash
-aws sts get-caller-identity --profile aa365-admin
+aws sts get-caller-identity --profile aa365-sso
 ```
 
 Expected: the acc2 account from the [account map](../../onboarding.md#account-map).
@@ -66,7 +66,7 @@ Path B (by hand, when CI is slow or broken):
 1. Find the last good code hash. List the recent published versions:
 
    ```bash
-   aws lambda list-versions-by-function --function-name aa-tripplanner-dev-browse --profile aa365-admin --region us-west-1 --query "Versions[-4:].[Version,LastModified,CodeSha256]" --output table
+   aws lambda list-versions-by-function --function-name aa-tripplanner-dev-browse --profile aa365-sso --region us-west-1 --query "Versions[-4:].[Version,LastModified,CodeSha256]" --output table
    ```
 
    Expected: the newest version is the bad deploy; note the `CodeSha256` of the one before it.
@@ -76,13 +76,13 @@ Path B (by hand, when CI is slow or broken):
 2. Find the matching S3 object version of each zip (same time as that Lambda version):
 
    ```bash
-   aws s3api list-object-versions --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --prefix browse.zip --profile aa365-admin --region us-west-1 --query "Versions[:4].[VersionId,LastModified,IsLatest]" --output table
+   aws s3api list-object-versions --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --prefix browse.zip --profile aa365-sso --region us-west-1 --query "Versions[:4].[VersionId,LastModified,IsLatest]" --output table
    ```
 
    Run it again with `--prefix assembly.zip`. Confirm a candidate version by its metadata:
 
    ```bash
-   aws s3api head-object --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --key browse.zip --version-id <browse-version-id> --profile aa365-admin --region us-west-1 --query "Metadata" --output json
+   aws s3api head-object --bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --key browse.zip --version-id <browse-version-id> --profile aa365-sso --region us-west-1 --query "Metadata" --output json
    ```
 
    Expected: the second row (not `IsLatest`) is the previous deploy; its `code-sha256` equals the hash from step 1
@@ -92,10 +92,10 @@ Path B (by hand, when CI is slow or broken):
 3. Point each function at the previous zip and publish.
 
    ```bash
-   aws lambda update-function-code --function-name aa-tripplanner-dev-browse --s3-bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --s3-key browse.zip --s3-object-version <browse-version-id> --publish --profile aa365-admin --region us-west-1 --query "[Version,CodeSha256]" --output text # WRITE
-   aws lambda update-function-code --function-name aa-tripplanner-dev-assembly --s3-bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --s3-key assembly.zip --s3-object-version <assembly-version-id> --publish --profile aa365-admin --region us-west-1 --query "[Version,CodeSha256]" --output text # WRITE
-   aws lambda wait function-updated --function-name aa-tripplanner-dev-browse --profile aa365-admin --region us-west-1
-   aws lambda wait function-updated --function-name aa-tripplanner-dev-assembly --profile aa365-admin --region us-west-1
+   aws lambda update-function-code --function-name aa-tripplanner-dev-browse --s3-bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --s3-key browse.zip --s3-object-version <browse-version-id> --publish --profile aa365-sso --region us-west-1 --query "[Version,CodeSha256]" --output text # WRITE
+   aws lambda update-function-code --function-name aa-tripplanner-dev-assembly --s3-bucket aa-tripplanner-dev-lambda-artifacts-005097885195 --s3-key assembly.zip --s3-object-version <assembly-version-id> --publish --profile aa365-sso --region us-west-1 --query "[Version,CodeSha256]" --output text # WRITE
+   aws lambda wait function-updated --function-name aa-tripplanner-dev-browse --profile aa365-sso --region us-west-1
+   aws lambda wait function-updated --function-name aa-tripplanner-dev-assembly --profile aa365-sso --region us-west-1
    ```
 
    Expected: a new version number whose `CodeSha256` equals the hash from step 1.
@@ -108,7 +108,7 @@ Path B (by hand, when CI is slow or broken):
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries"
-aws cloudwatch describe-alarms --alarm-names aa-tripplanner-dev-browse-errors aa-tripplanner-dev-assembly-errors --profile aa365-admin --region us-west-1 --query "MetricAlarms[].[AlarmName,StateValue]" --output text
+aws cloudwatch describe-alarms --alarm-names aa-tripplanner-dev-browse-errors aa-tripplanner-dev-assembly-errors --profile aa365-sso --region us-west-1 --query "MetricAlarms[].[AlarmName,StateValue]" --output text
 ```
 
 Expected: 200 (the response lists countries with `component_count`); both alarms `OK` within 10 minutes.
