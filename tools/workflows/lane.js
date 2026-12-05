@@ -67,6 +67,8 @@ HARD RULES for this lane:
   tsc --noEmit + lint for frontends). RAM is shared by up to 3 heavy lanes: never a full parallel test suite, at most one next build at a time,
   NODE_OPTIONS=--max-old-space-size=2048 for node builds. Scratch (local Postgres, temp files) only under <scratchpad>/${L.key}-*.
 - Test fixtures use invented names and places only, never text copied from the DB, audits or prompts (CI golden-set text guard; there is no key locally).
+- Never accept or re-stamp a change-control lock yourself (CIS change_control.lock.json, any --accept run): that is the orchestrator's or
+  tech lead's step. Prepare the evidence (parity output, diff) and name the accept command under "live steps for the orchestrator".
 - Every LLM record_call passes **billed_fields(resp) (shared/llm_client/call_log.py; gateway AST guard test_aa1002_s6_billed_fields).
 - Migrations: take the next free number on the owner main (hint: ${mig}); classify expand (header "-- migrate: expand") vs contract per ADR 0017.
   If you renumber, find every use with git grep '<old>_' (a word-boundary regex misses "<old>_name"). Booking bk-, Partner crm-, TripPlanner tp- likewise.
