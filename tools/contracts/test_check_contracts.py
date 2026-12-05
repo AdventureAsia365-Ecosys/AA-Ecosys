@@ -37,6 +37,37 @@ class Policy(unittest.TestCase):
         self.assertEqual(cc.key_violation(p, "supplier_net_amount"), "supplier_net")
         self.assertIsNone(cc.key_violation(p, "b2b_price"))
 
+    def test_booking_never_carries_supplier_identity_notes_or_margin(self) -> None:
+        """S305 B2B data filter policy, DMC to agency: no supplier name, code, contact, notes, answer reference, AA
+        margin or markup in any booking.b2b.v1 answer, event or document."""
+        p = cc.POLICY["booking.b2b.v1"]
+        for key, rule in (("supplier_name", "supplier_name"), ("supplier_ref", "supplier_ref"),
+                          ("supplier_contact", "supplier_contact"), ("internal_notes", "internal_notes"),
+                          ("margin", "margin"), ("margin_applied", "margin"), ("target_margin", "margin")):
+            self.assertEqual(cc.key_violation(p, key), rule, key)
+        for key in ("supplier", "supplier_code", "supplier_id", "supplier_email", "supplier_phone", "supplier_notes",
+                    "supplier_reference", "dmc_notes", "markup_pct", "confirmation_ref", "supplier_confirmations"):
+            self.assertIsNotNone(cc.key_violation(p, key), key)
+        for key in ("supplier_state", "supplier_due_at", "supplier_request", "request_suppliers", "line_ref",
+                    "proposal_ref", "b2b_price", "free_cancel", "increase_pct", "held_total"):
+            self.assertIsNone(cc.key_violation(p, key), key)
+
+    def test_booking_exempts_only_the_service_document_fields(self) -> None:
+        """The reviewed exception: a voucher names its provider and confirmation number; nowhere else."""
+        p = cc.POLICY["booking.b2b.v1"]
+        voucher = {"type": "object", "required": ["supplier"],
+                   "properties": {"supplier": {"type": "object", "properties": {"name": {"type": "string"}}},
+                                  "confirmation_ref": {"type": "string"}}}
+        ok = {"components": {"schemas": {"BookingVouchers": {"properties": {"vouchers": {"items": voucher}}}}}}
+        bad = {"components": {"schemas": {"Hold": {"properties": {"lines": {"items": voucher}}}}}}
+        self.assertEqual(cc.scan_schema_doc("booking.b2b.v1", ok, p), [])
+        self.assertEqual(len(cc.scan_schema_doc("booking.b2b.v1", bad, p)), 3)  # two fields and the required name
+        payload = {"vouchers": [{"supplier": {"name": "Invented Lodge"}, "confirmation_ref": "INV-1"}]}
+        self.assertEqual(cc.scan_payload(p, payload, "BookingVouchers"), [])
+        hits = cc.scan_payload(p, payload, "Hold")
+        self.assertEqual(len(hits), 2)  # the supplier object and the confirmation number, outside the voucher
+        self.assertTrue(any("'supplier'" in msg for _, msg in hits) and any("confirmation_ref" in m for _, m in hits))
+
     def test_membership_allows_online_id_only(self) -> None:
         p = cc.POLICY["tenant.membership.v1"]
         ok = {"components": {"schemas": {"I": {"properties": {"sub": {"type": "string", "x-pii": "online_id"}}}}}}

@@ -1,8 +1,8 @@
 {
   "contract": "booking.b2b.v1",
   "schema": "Hold",
-  "expect": "valid",
-  "why": "1.18 (AA-1359) legal guard: a supplier confirmed at a net that raised AA's price 10 % after the agency placed its hold, above Booking's policy value of 8 %: the final quote applied at once and gives the agency a free cancel",
+  "expect": "invalid",
+  "why": "1.19 (S305, B2B data filter policy): the supplier who confirmed the new net is never named to the agency",
   "payload": {
     "hold_id": "h_01HFZ4",
     "quote_id": "q_01HFZ9",
@@ -45,7 +45,8 @@
           "provisional_b2b_price": {
             "amount": "500.00",
             "currency": "USD"
-          }
+          },
+          "supplier_name": "Invented Saffron Bay Lodge Co"
         }
       ],
       "stage": "after_hold",
@@ -53,9 +54,8 @@
         "amount": "500.00",
         "currency": "USD"
       },
-      "increase_pct": "10",
-      "free_cancel": true,
-      "free_cancel_above_pct": "8"
+      "increase_pct": "10"
     }
-  }
+  },
+  "rule": "supplier_name"
 }

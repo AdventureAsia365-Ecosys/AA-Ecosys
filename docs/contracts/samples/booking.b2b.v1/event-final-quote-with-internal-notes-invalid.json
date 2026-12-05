@@ -1,0 +1,27 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "EventPage",
+  "expect": "invalid",
+  "why": "1.19 (S305, B2B data filter policy): a supplier's internal notes (AA's view of the DMC) never reach the agency",
+  "payload": {
+    "items": [
+      {
+        "event_id": "ev_1359a",
+        "cursor": "c_001359",
+        "type": "hold.final_quote",
+        "occurred_at": "2026-12-04T05:00:00Z",
+        "hold_id": "h_01HFZ4",
+        "booking_id": null,
+        "line_ref": null,
+        "departure_id": null,
+        "incident_code": null,
+        "new_start_time": null,
+        "quote_id": "q_01HFZ9",
+        "final_status": "applied",
+        "internal_notes": "Invented note: slow to answer"
+      }
+    ],
+    "next_cursor": "c_001359"
+  },
+  "rule": "internal_notes"
+}

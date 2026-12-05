@@ -2,7 +2,7 @@
   "contract": "booking.b2b.v1",
   "schema": "Hold",
   "expect": "invalid",
-  "why": "1.18 (AA-1359) legal guard: stage is at_hold or after_hold only",
+  "why": "1.18 (AA-1359): stage is at_hold or after_hold only (information since 1.19)",
   "payload": {
     "hold_id": "h_01HFZ4",
     "quote_id": "q_01HFZ9",
@@ -53,9 +53,7 @@
         "amount": "500.00",
         "currency": "USD"
       },
-      "increase_pct": "10",
-      "free_cancel": true,
-      "free_cancel_above_pct": "8"
+      "increase_pct": "10"
     }
   }
 }
