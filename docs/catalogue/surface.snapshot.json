@@ -2799,6 +2799,10 @@
    "app": "crm",
    "area": "campaigns"
   },
+  "crm.intake.member_trip_sources": {
+   "app": "crm",
+   "area": "intake"
+  },
   "crm.jobs.booking_proposal_check_every_s": {
    "app": "crm",
    "area": "jobs"

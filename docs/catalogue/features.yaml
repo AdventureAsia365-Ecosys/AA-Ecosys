@@ -1088,6 +1088,8 @@ features:
     roles: [owner, agent, assistant]
     status: live
     surface: ["page:/pipeline", "page:/pipeline/[tripId]", "page:/tasks", "page:/automations", "route:pipeline", "route:workflows"]
+    conditions:
+      settings: [crm.intake.member_trip_sources]
     owner: tech_lead
   - id: CRM-F006
     app: crm
