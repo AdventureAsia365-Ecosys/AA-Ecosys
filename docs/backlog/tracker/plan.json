@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-04",
- "synced_at": "2026-12-04T11:08Z",
- "session": "S304",
- "next_session": "S305",
+ "updated": "2026-12-05",
+ "synced_at": "2026-12-05T12:00Z",
+ "session": "S305",
+ "next_session": "S306",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -3156,14 +3156,14 @@
   {
    "id": "AA-1111",
    "title": "[Security] Pre-pilot identity hardening: workforce admin MFA, access review, account guards, ZAP baseline",
-   "status": "In Review",
+   "status": "Done",
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
    "session": "S305",
    "size": "M",
    "next": "Pilot · S296: bước tay P5 (PAT, token Vercel/Notion, admin:org, break-glass, key acc1 legacy) + kiểm IAM có MFA (SA-85) + CIS bỏ header trust (SA-04); MFA admin ngay khi chủ DN cài TOTP (sec-Q2/Q20) · S303: CIS bỏ header trust (SA-04) + kiểm IAM có MFA (SA-85) + cửa sổ MFA tech lead; MFA chủ DN qua trang Security (AA-1366) ở S304 · S304: mọi admin thật có TOTP (chủ DN 14:55 04/12); switch CRM đã bật; E2E owner đề xuất CIS + Booking → tech lead Approve; rồi kiểm log, merge Infra #935 (geo rule staff host, đã merge main) + Terraform Apply → Done",
-   "needs": "Tech lead: Approve 2 switch (CIS settings, Booking Pricing › Policy)"
+   "needs": ""
   },
   {
    "id": "AA-1182",
@@ -3204,11 +3204,11 @@
   {
    "id": "AA-1183",
    "title": "[Ops] Secrets register v2 with rotation dates and a weekly rotation and expiry check",
-   "status": "In Review",
+   "status": "Done",
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S304",
+   "session": "S305",
    "size": "M",
    "next": "Ops · S297: rotation_check hằng tuần live (168 dòng), key CI bot gom về env ci-bot 6 repo, sổ v2 cập nhật (root #1062); còn: rotation_check/register_check nhận tiền tố rds!db-, tech lead xoá key App cũ · S300: rotation_check / register_check nhận tiền tố rds!db-; còn tay tech lead: xoá private key cũ App aa-ecosys-ci-bot + 2 token local · S303: tech lead xoá private key cũ App aa-ecosys-ci-bot + 2 token local → Done",
    "needs": ""
@@ -3252,7 +3252,7 @@
   {
    "id": "AA-1185",
    "title": "[Security] S295 audit sweep — zero-cost edge, mail, public-repo and network fixes",
-   "status": "In Review",
+   "status": "Done",
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
@@ -3283,7 +3283,7 @@
    "milestone": "M5",
    "session": "S306",
    "size": "L",
-   "next": "S302: OC-101 acc2 tự xem chi phí sau khi vào org acc4; việc từ 03/12 phiên sau · S303: kiểm lại OC-101 (acc2 xem chi phí), gỡ role reseller (OC-027) và việc sau chuyển org ≥03/12 · S304: acc2 chuyển Transitional → NonProd (sau họp), profile aa365-sso, Prowler 3 region; S306: kiểm 2 anomaly monitor custom (≥ 08/12) → Done",
+   "next": "S302: OC-101 acc2 tự xem chi phí sau khi vào org acc4; việc từ 03/12 phiên sau · S303: kiểm lại OC-101 (acc2 xem chi phí), gỡ role reseller (OC-027) và việc sau chuyển org ≥03/12 · S304: acc2 chuyển Transitional → NonProd (sau họp), profile aa365-sso, Prowler 3 region; S306: kiểm 2 anomaly monitor custom (≥ 08/12) → Done · S305: acc2 dùng SSO aa365-sso, Identity Center MFA ALWAYS_ON; S306: 2 anomaly monitor (≥ 08/12) → Done",
    "needs": "",
    "due": "2026-12-02"
   },
@@ -3302,11 +3302,11 @@
   {
    "id": "AA-1184",
    "title": "[Ops] One ops calendar — calendar.yaml, overdue lines red on Compliance readiness, .ics feed",
-   "status": "In Review",
+   "status": "Done",
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S304",
+   "session": "S305",
    "size": "M",
    "next": "Ops · S297: lịch ops 61 dòng + tab Calendar + .ics live, check xanh sau sổ secret; còn: tech lead import .ics vào Google Calendar → Done · S304: tech lead import .ics vào Google Calendar → Done",
    "needs": ""
@@ -3434,14 +3434,14 @@
   {
    "id": "AA-921",
    "title": "[Writing memory] Pinned example sets and tenant preference summaries",
-   "status": "In Review",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "core",
-   "milestone": "M2a",
-   "session": "S304",
+   "milestone": "parked",
+   "session": "parked",
    "size": "M",
-   "next": "S302: tech lead duyệt R1 (calibrate-only, kappa ≥0,6) + phần trả phí ≤7,5 USD; dừng ở bước trượt đầu tiên · S304: chốt R1 (≤7,5 USD) nếu S302 chưa xong",
-   "needs": ""
+   "next": "Parked · S305: dừng phần trả phí tới pilot (tech lead); chẩn đoán + rubric nháp lưu trong comment Linear",
+   "needs": "Mở lại khi đại lý pilot đã sửa ~20–30 bài thật; rồi 1 lượt R1 ≤ 0,5 USD"
   },
   {
    "id": "AA-1000",
@@ -3510,9 +3510,9 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S305",
+   "session": "S306",
    "size": "L",
-   "next": "S302: lát 1 — token thang chữ/khoảng cách + lint chỉ giảm trong kit CIS · S305: lát tiếp sau lát 1 S302 (a11y + Web Vitals trong CI) · S304: axe ratchet CIS #1815 merged, TP #337; S305: Kit Sync PR (Booking #406, Partner #475, TP #338) + 3 PR axe app; chuỗi Web Vitals CIS #1816 (mig 522) → copy Infra → apply → #1817 → Kit Sync → 3 PR app",
+   "next": "S302: lát 1 — token thang chữ/khoảng cách + lint chỉ giảm trong kit CIS · S305: lát tiếp sau lát 1 S302 (a11y + Web Vitals trong CI) · S304: axe ratchet CIS #1815 merged, TP #337; S305: Kit Sync PR (Booking #406, Partner #475, TP #338) + 3 PR axe app; chuỗi Web Vitals CIS #1816 (mig 522) → copy Infra → apply → #1817 → Kit Sync → 3 PR app · S305: Web Vitals 4 app live; S306: token/lint/axe → Done",
    "needs": ""
   },
   {
@@ -3626,13 +3626,13 @@
   {
    "id": "AA-1212",
    "title": "[Epic] AI quality, cost and provider resilience",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "core",
    "milestone": "M1b",
-   "session": "S305",
+   "session": "S306",
    "size": "",
-   "next": "Gateway · epic audit S300 (nhãn s300-audit): AI quality, cost and provider resilience",
+   "next": "Gateway · epic audit S300 (nhãn s300-audit): AI quality, cost and provider resilience · S305: thí nghiệm theo acc1-first (CIS #1826)",
    "needs": ""
   },
   {
@@ -4010,7 +4010,7 @@
   {
    "id": "AA-1262",
    "title": "[CRM] Let members create trips with a New trip drawer",
-   "status": "Backlog",
+   "status": "Done",
    "priority": "High",
    "project": "crm",
    "milestone": "CRM-after-R3",
@@ -4058,13 +4058,13 @@
   {
    "id": "AA-1267",
    "title": "[Data] Restore RDS memory headroom — 02:00Z load, cis-tenant catalog read, TripPlanner browse",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "data",
    "milestone": "M5",
-   "session": "S305",
+   "session": "S306",
    "size": "M",
-   "next": "Data · Now (audit S300, epic AA-1208)",
+   "next": "Data · Now (audit S300, epic AA-1208) · S305: browse p95 177 ms; pgss max chờ reboot; S306: đo v_tour_place sau reboot, quyết t4g.medium sau 1 tuần",
    "needs": "Chi phí: t4g.medium ~+30 USD/month only if the trigger fires; state the cost and get an explicit yes"
   },
   {
@@ -4190,14 +4190,14 @@
   {
    "id": "AA-1279",
    "title": "[LLM] Make AI cost reconciliation trustworthy and cover Anthropic and OpenAI",
-   "status": "Backlog",
+   "status": "Done",
    "priority": "High",
    "project": "core",
    "milestone": "M1b",
    "session": "S305",
    "size": "M",
    "next": "Gateway · Now (audit S300, epic AA-1212)",
-   "needs": "Quyết định: business owner (Anthropic Cost Report needs an admin key from the startup-credit console she holds); name who holds the OpenAI org admin"
+   "needs": ""
   },
   {
    "id": "AA-1280",
@@ -5078,19 +5078,19 @@
   {
    "id": "AA-1355",
    "title": "[Epic] B2B booking pipeline: supplier confirms first, FIT only, final price from the supplier (PR-33)",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S303",
+   "session": "S306",
    "size": "",
-   "next": "Pilot · epic PR-33 (luồng B2B 11 bước): lát 1–4 (AA-1357…1360) là điều kiện pilot; lát làm ở S303–S305",
+   "next": "Pilot · epic PR-33 (luồng B2B 11 bước): lát 1–4 (AA-1357…1360) là điều kiện pilot; lát làm ở S303–S305 · S305: ADR 0024 Accepted, B2B desk UX phase 1 (Booking #417); S306+: các lát triển khai ADR 0024",
    "needs": ""
   },
   {
    "id": "AA-1359",
    "title": "[Booking + CRM] Final quote from confirmed supplier nets (PR-33 R3)",
-   "status": "In Progress",
+   "status": "Done",
    "priority": "Urgent",
    "project": "tpbk",
    "milestone": "M-PILOT",
@@ -5102,25 +5102,25 @@
   {
    "id": "AA-1361",
    "title": "[Booking] Per-booking agency deposit and balance invoices (steps 4, 5, 7)",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S305",
+   "session": "S306",
    "size": "M",
-   "next": "Pricing · S304 (sau AA-1358): hoá đơn cọc và phần còn lại theo từng booking, cọc phát ngay khi AA xác nhận · S304: làm lại theo D4c (điều khoản cọc từ hợp đồng DMC, chặt nhất, mặc định AA 3 ngày làm việc; bk-084 terms_basis); PR Booking #407 (bk-084) / #405, root #1141; S305 ship sau bk-083 (batch 083–084)",
+   "next": "Pricing · S304 (sau AA-1358): hoá đơn cọc và phần còn lại theo từng booking, cọc phát ngay khi AA xác nhận · S304: làm lại theo D4c (điều khoản cọc từ hợp đồng DMC, chặt nhất, mặc định AA 3 ngày làm việc; bk-084 terms_basis); PR Booking #407 (bk-084) / #405, root #1141; S305 ship sau bk-083 (batch 083–084) · S305: bk-084 + #405 deployed, contract 1.19; S306: chuyến thử B2B đầy đủ (root tool b2b-e2e --run, fixture tour định giá tay + DMC giả lập) → Done",
    "needs": "Sau AA-1358"
   },
   {
    "id": "AA-1362",
    "title": "[Booking] Supplier payment schedule and payout gate (steps 6, 8)",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S305",
+   "session": "S306",
    "size": "M",
-   "next": "Pricing · S305: lịch trả NCC theo hợp đồng, chặn chi khi đại lý chưa trả",
+   "next": "Pricing · S305: lịch trả NCC theo hợp đồng, chặn chi khi đại lý chưa trả · S305: bk-086 (chỉ hợp đồng nháp) + #414 deployed; S306: chứng minh cổng chi trên chuyến thử → Done",
    "needs": "Sau AA-1361"
   },
   {
@@ -5198,11 +5198,11 @@
   {
    "id": "AA-1375",
    "title": "[CIS] Review Queue: per-day findings on the current text, with exact spans, no AI call",
-   "status": "Backlog",
+   "status": "Done",
    "priority": "High",
    "project": "core",
    "milestone": "M-PILOT",
-   "session": "S306",
+   "session": "S305",
    "size": "",
    "next": "Họp 04/12 (chủ DN): Review Queue tách lỗi theo ngày, chỉ đúng đoạn, không gọi AI",
    "needs": ""
@@ -5210,11 +5210,11 @@
   {
    "id": "AA-1376",
    "title": "[CIS] Review Queue: show only the days to fix, highlight the spans, edit each day in place",
-   "status": "Backlog",
+   "status": "Done",
    "priority": "High",
    "project": "portal",
    "milestone": "M-PILOT",
-   "session": "S306",
+   "session": "S305",
    "size": "",
    "next": "Họp 04/12: chỉ hiện ngày cần sửa, tô sáng đoạn lỗi, sửa tại chỗ từng ngày",
    "needs": ""
@@ -5222,11 +5222,11 @@
   {
    "id": "AA-1377",
    "title": "[CIS] Review Queue: one \"Publish to Master\" for a human-edited tour, structural checks only, no AI re-validation",
-   "status": "Backlog",
+   "status": "Done",
    "priority": "High",
    "project": "core",
    "milestone": "M-PILOT",
-   "session": "S306",
+   "session": "S305",
    "size": "",
    "next": "Họp 04/12: bản người sửa → Publish to Master, chỉ kiểm cấu trúc, không validate AI lại, chạy atom tiếp",
    "needs": ""
@@ -5294,13 +5294,13 @@
   {
    "id": "AA-1383",
    "title": "[Booking] Supplier requests: no traveller identity to DMCs; tours priced by hand also ask their operating DMC",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
    "session": "S306",
    "size": "",
-   "next": "Họp D4a A+C: không gửi danh tính khách cho DMC; tour giá tay cũng hỏi DMC vận hành",
+   "next": "Họp D4a A+C: không gửi danh tính khách cho DMC; tour giá tay cũng hỏi DMC vận hành · S305: guard + nhắc 12/20 h live 9/9; S306: tour định giá tay gửi đúng 1 yêu cầu (chuyến thử) → Done",
    "needs": ""
   },
   {
