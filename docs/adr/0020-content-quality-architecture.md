@@ -7,6 +7,9 @@
   **Note S302 (02/12/2026):** the writing-memory R1 record is a judge-only calibration of the pinned eval judge,
   separate from the claim-instrument bar, see
   [Note (S302)](#note--02122026-s302-the-writing-memory-r1-record-is-a-judge-only-calibration).
+  **Note S305 (05/12/2026):** a tour version a person edited in the Review Queue goes to Master on the person's
+  attestation after structural checks only, see
+  [Note (S305)](#note--05122026-s305-a-human-edited-tour-goes-live-on-the-persons-attestation).
 - **Design and evidence:** the S271 writing-quality audit,
   [`docs/audits/2026-11-06-S271-writing-quality-audit/`](../audits/2026-11-06-S271-writing-quality-audit/README.md):
   `README.md` (findings, verdicts, roadmap, targets), `decisions.md` (the choices), `data/` (three pipeline audits,
@@ -250,6 +253,46 @@ kappa 0.137 and then 0.000 before the S271 fixes). Follow-up, not part of this N
 record only on the active golden set version and the current judge pin. Code: CIS `services/writing_memory/r2.py`,
 `judge_calibration.py`, `r1_gate.py`; the settings `cis.writing_memory.judge_min_kappa`, `judge_min_kappa_pairs`,
 `judge_min_kappa_per_label` (CIS 518).
+
+
+## Note — 05/12/2026 (S305): a human-edited tour goes live on the person's attestation
+
+- **Status:** Accepted (tech lead, S304 decision page of 04/12/2026: option A of the Review Queue decision, with the
+  note "no two-person approval"; business owner request at the owner meeting of the same day). Issues AA-1375,
+  AA-1376, AA-1377; advisory `docs/audits/2026-12-04-S304-session/advisory/` (section `review-queue`).
+- **Clarifies:** "one exit contract" for a version a person wrote. D-series gates still decide what an AI writer may
+  publish on its own; they no longer stand between a person's correction and Master.
+
+**Context.** A version a person edited reached Master only after a passing re-validation (CIS AA-234: the AI judge,
+the brand audit and Jev ran again and the score had to clear the floor). Editors looped (fix, wait, fail again), and
+the loop did not buy a source check of the new sentences: the re-validation path does not ground them (Jev is asked
+only about meal lines). What it bought was an AI score floor over a person's judgement.
+
+**Decision.**
+
+1. A human-edited version goes live on the person's **attestation**: the publish runs checks that cost nothing and
+   refuses the version (422, with the day and position of each problem) for an empty day, a source day missing, days
+   out of order, an unreadable day heading, broken markup, the SEO column lengths and the validator's other hard-block
+   codes re-measured on the text; the person ticks a confirmation for forbidden words, elephant riding (the policy's
+   human review) and a meal or clock line the source does not back. No AI judge, no brand audit, no score floor, no
+   Jev call at publish.
+2. The attestation is recorded on the version (`metadata.human_attest`: who, when, a hash of the text, the confirmed
+   codes, the review it came from) and in the audit trail with the before / after text of each changed day. It never
+   sets `revalidate_passed` (that flag keeps meaning "the AI checks passed"). A text changed after the attestation
+   needs a new one (409 stale text).
+3. One rule for every publish route (Review Queue approve, promote, draft publish): a passing re-validation, or a valid
+   attestation while the CIS switch `cis.content.human_attest_publish` is on (default on, maker-checker). Off brings
+   back the re-validation gate everywhere.
+4. The hand-edit lock, the per-day re-atomize and the two-person switch (`cis.content.publish_two_person`) are
+   unchanged; no new second-approver step is added.
+
+**Consequences.** Held tours can be fixed and published in one sitting at no AI cost per edit. New sentences a person
+writes are not source-checked at publish; the source day shown beside each card, the per-day audit and the person's
+name on the version are the compensation. Follow-ups, not part of this Note: Jev on new or changed sentences as a
+warning only; per-sentence ground-truth labels from an attested publish (a separate label source, so calibration data
+stays clean); an optional record-only AI score after publish (option B, off by default). Code: CIS
+`services/quality/review_days.py`, `services/quality/human_attest.py`, `api/routers/admin_pipeline/review_days.py`,
+`drafts.py`; the setting (CIS 523).
 
 ## Consequences
 
