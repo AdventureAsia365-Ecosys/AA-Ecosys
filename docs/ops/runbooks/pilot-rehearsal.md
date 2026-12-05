@@ -317,6 +317,49 @@ The agency name passed with `--agency` must be the planner's exact name and carr
    `tenant_sessions_cap` for the tenant (and, the first time in the month, the agency notice `ai.allowance_used`, shown
    in the studio bell). Remove the override afterwards.
 
+### X5: the B2B booking pipeline, end to end (AA-1355)
+
+One script, `tools/uat/b2b-e2e.cjs` (pure parts in `tools/uat/lib/b2b-e2e.cjs`, unit tests
+`tools/uat/tests/b2b-e2e.test.cjs`), walks the B2B pipeline of the business owner's PR-33 on `pilot-rehearsal-01`
+with synthetic suppliers only, and proves each step with a check. It costs 0 USD (no model, no paid API) and needs no
+state from the other UAT scenarios: it makes its own lead, trip and proposal.
+
+Fixtures (once): two FIT tours the agency can quote (no fixed departures), on two different synthetic DMCs (supplier
+names start with `SYNTHETIC`, the mark Booking's E2E staff rules read):
+
+- a **contract-priced** tour: priced from supplier rates (hotel / service components of synthetic supply, or a DMC
+  package rate). On Dev, `0323168d-ad63-4003-aff7-57d7b9f7c70d` (DMC package of `SUP-000019`, sellable since S304);
+- a **hand-priced** tour: an approved price list version that covers the trip dates, sellable, with its operating DMC
+  (the trip plan's supplier) set to another synthetic DMC.
+
+Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`) and the VPN off:
+
+1. `node tools/uat/b2b-e2e.cjs --check --contract-tour <id> --hand-tour <id>`: the sign-ins (agency owner, Booking E2E
+   staff writer, Booking E2E finance reader), the pilot guard and the supplier guard; it writes nothing. REFUSED (exit
+   5) names the fixture that is missing.
+2. `node tools/uat/b2b-e2e.cjs --run --contract-tour <id> --hand-tour <id>` (or the env `UAT_B2B_CONTRACT_TOUR` /
+   `UAT_B2B_HAND_TOUR`, or `tools/uat/work/b2b-e2e/handoff.json`): about 15-25 minutes, most of it waiting for
+   `crm_booking_sync` and Booking's jobs.
+
+| Step | What is checked |
+|---|---|
+| 1 | The agency lead and its trip: an invented client on `.invalid`, at Inquiry, then Proposal |
+| 2 | A builder proposal with both tours, quoted live by AA, priced, published and sent |
+| 3 | The hold (the client page's "Check availability") |
+| 4 | Booking's supplier requests: exactly one per DMC, every supplier synthetic, both tours asked, no traveller name, address or phone in a request or its items (the e-mail is built from the same fields) |
+| 5 | The E2E staff writer records "confirmed" for the hand-priced tour's DMC and "confirmed at a new net" (+20 %) for the contract tour's; the last answer makes a final quote |
+| 6 | The CRM: AA's final price applied (provisional to final, direction higher, the change equal to the contract line x 20 %: same margin), the price update notice on the builder and in the owner's bell |
+| 7 | No supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in any agency-facing JSON of the run (every BFF and client-host answer, leaf by leaf) or on the agency's and the client's screens |
+| 8 | The client accepts; the agency records the deposit; the trip is booked and `crm_booking_sync` confirms the hold |
+| 9 | Booking's per-booking deposit invoice, issued today, with terms from the DMC contract or the AA default |
+| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; a trip that never booked is marked Lost; open supplier requests are withdrawn |
+
+PASS = exit 0 and the last line `B2B E2E PASS: <n>/<n> checks passed`. The report (`report.json`, ids and amounts only)
+and three screenshots (the agency's price update notice, the Booking B2B desk, the deposit invoice) go to
+`tools/uat/work/b2b-e2e/<time>/`. The run never asserts a free cancellation (that guard is being removed). A run that
+stopped half way is cleaned at its end; the next `--run` first cleans a run that was never cleaned, and
+`--cleanup` cleans the last recorded run alone.
+
 ## LLM spend cap
 
 Cap 10 USD, estimate 2-4 USD (system audit S278, section 4). The infrastructure cost does not change.
