@@ -8,7 +8,7 @@
 //
 // Identities (plan docs/audits/2026-10-31-S261-crm-progress-video-plan §3): A and B sign in through the partner pool's
 // managed login with password + authenticator; the secret crm/dev/e2e-test-crm/sen-vang-<role> is read at run time
-// with profile aa365-admin and never printed, logged or written. The storageState goes to
+// with the admin profile (lib/aws-profile.cjs: UAT_AWS_PROFILE, AA_AWS_PROFILE, aa365-sso) and never printed, logged or written. The storageState goes to
 // work/crm/.state-<who>.json (chmod 600, gitignored) and is reused while the CRM still accepts it.
 // C (the traveller) signs in on the client host with the one-time code; on Dev the code is echoed in the page hint
 // (portal-hint), which the scenarios blur with TRAVELLER_MASK. readMailCode() reads a code from the e2e mailbox
@@ -19,11 +19,12 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const awsProfile = require('./aws-profile.cjs');
 
 const PARTNER = (process.env.UAT_CRM_PARTNER || 'https://portal.lumiguides.it.com').replace(/\/+$/, '');
 const CLIENT = (process.env.UAT_CRM_CLIENT || 'https://go-dev.lumiguides.it.com').replace(/\/+$/, '');
 const BOOKING = (process.env.UAT_BOOKING || 'https://booking.lumiguides.it.com').replace(/\/+$/, '');
-const PROFILE = process.env.UAT_AWS_PROFILE || 'aa365-admin';
+const PROFILE = awsProfile.awsProfile();
 const REGION = 'us-west-1';
 const WORK = path.join(__dirname, '..', 'work', 'crm');
 const IDENTITIES = {
@@ -58,7 +59,7 @@ function creds(who) {
 
 /**
  * { email, password, totpSecret } of a partner-pool e2e user from its Secrets Manager JSON (read only, profile
- * UAT_AWS_PROFILE or aa365-admin). Also used by lib/signin.cjs for the Content studio user. Never printed.
+ * UAT_AWS_PROFILE, else AA_AWS_PROFILE, else aa365-sso). Also used by lib/signin.cjs for the Content studio user. Never printed.
  */
 function secretCreds(secretId) {
   let raw;
@@ -84,7 +85,7 @@ function secretCreds(secretId) {
 function secretError(secretId, text) {
   if (/ResourceNotFoundException/.test(text)) return `secret ${secretId} does not exist (identity not enrolled yet)`;
   if (/AccessDenied/.test(text)) return `access denied reading secret ${secretId}`;
-  if (/ExpiredToken|expired|MFA|mfa/.test(text)) return `AWS session expired: run aws sts get-caller-identity --profile ${PROFILE} (MFA)`;
+  if (/ExpiredToken|expired|MFA|mfa|SSO|sso/.test(text)) return `AWS session expired: run ${awsProfile.renewHint(PROFILE)}`;
   return `could not read secret ${secretId}`;
 }
 

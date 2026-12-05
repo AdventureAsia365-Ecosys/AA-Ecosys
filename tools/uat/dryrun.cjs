@@ -21,7 +21,8 @@
 //                                                               write; every write aborted), $0
 // Output: <out>/results.md (the table to copy to docs/audits/<date>-S<nnn>-uat-dry-run/), results.json, results.tsv.
 // Before: bash tools/uat/setup.sh once; egress VN (VPN off; Vercel challenges VPN IPs); for cis-admin / booking a fresh
-// MFA session of the admin profile (the code mail is read from the e2e mailbox), aws sts get-caller-identity.
+// session of the admin profile aa365-sso (the code mail is read from the e2e mailbox): aws sts get-caller-identity,
+// renewed with aws sso login --sso-session aa-mgmt-sso --no-browser.
 // RAM guard before each Chromium: >= 2500 MB available, waits 2 min up to 5 times.
 // Pilot guard (AA-855, lib/pilot-guard.cjs): after each identity signs in, its tenant / agency is read through the app's
 // own API; a tenant outside the synthetic allow-list (or any pilot marker) blocks every scenario of that identity, and

@@ -68,13 +68,15 @@ OFFER_PROPOSAL = re.compile(
     r"wrapping up|stop|stopping) (?:the|this) session\b[^.?!]*[.!]?"
     rf"|(?:đề xuất|đề nghị|xin phép)\s+(?:\w+\s+){{0,2}}{_CLOSE_VI}[^?!]{{0,80}}[.!]?"
     r")\s*$")
-# A choice the user must make: a paid run (any cost figure), MFA / an AWS session, a DRY RUN or a delete, an approval,
+# A choice the user must make: a paid run (any cost figure), MFA / SSO / an AWS session, a DRY RUN or a delete, an approval,
 # a new issue (the Linear rule asks first), or labelled options. Anywhere in the last 3 paragraphs or 15 lines, the
 # message is never blocked (S272 replay: "Thử 3 tour xong: tổng $0.41.\nAnh cho em chạy tiếp không?" was blocked when only the
 # last line was read).
 APPROVAL_ASK = re.compile(
     r"(?i)\bpaid\b|\bUSD\b|\$\s*\d|\d\s*\$|\bcosts? (?:about|around|roughly|~|\$|\d)|chi phí|\btốn\b|trả (?:phí|tiền)|/tháng|per month|"
     r"\bMFA\b|aws sts|get-caller-identity|nhập mã|ExpiredToken|\bSTS\b|phiên AWS|AWS session|"
+    # AA-1004 (S305): the Identity Center renew ask (profile aa365-sso) counts like the MFA ask
+    r"aws sso login|\bSSO\b|Identity Center|sso.session|"
     r"DRY.?RUN|\bxoá|\bxóa|\bdelete|\bdestroy|\bdrop\b|\btruncate|\bpurge|"
     r"\bduyệt|approv|đồng ý|cho phép|\bconsent|"
     r"tạo (?:một |1 |các |\d+ )?issue|(?:create|open) (?:a |an |the |\d+ )?(?:new )?issue|"
@@ -117,7 +119,8 @@ def is_offer_to_stop(text: str) -> bool:
 
 
 BLOCKED = re.compile(
-    r"(?i)\[blocked|\bblocked\b|\bchờ\b|\bwait(?:ing)?\b|\bhẹn\b|≥\s*\d|>=\s*\d|\bMFA\b|paid-approval|tech lead|"
+    r"(?i)\[blocked|\bblocked\b|\bchờ\b|\bwait(?:ing)?\b|\bhẹn\b|≥\s*\d|>=\s*\d|\bMFA\b|\bSSO\b|aws sso login|"
+    r"paid-approval|tech lead|"
     r"Nghiệp (?:duyệt|nhập|chốt|nhắn|bật)|duyệt Jira|Jira draft|"
     # a dependency wait: the item is due only after another step (S272: "Push l5 CIS ... chỉ khi lane CIS đã xong")
     r"sau khi|\bsau\b|chỉ khi|\bkhi\b.*\bxong\b|\bafter\b|\bonce\b|\buntil\b")

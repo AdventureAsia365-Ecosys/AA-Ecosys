@@ -107,6 +107,9 @@ class StopOpenWorkTest(unittest.TestCase):
                 "Thử 3 tour xong: tổng $0.41 (llm_call_log), 0 lỗi.\nAnh cho em chạy tiếp không?",
                 "Phiên MFA hết hạn (aws sts báo ExpiredToken).\nAnh chạy `aws sts get-caller-identity --profile "
                 "aa365-admin` rồi nhắn em làm tiếp nhé?",
+                # AA-1004 (S305): the Identity Center renew ask passes like the MFA ask
+                "Phiên SSO hết hạn.\nAnh chạy `aws sso login --sso-session aa-mgmt-sso --no-browser` rồi em làm tiếp nhé?",
+                "Anh chạy `aws sso login --profile aa365-sso` rồi em làm tiếp nhé?",
                 "DRY RUN xong: 42 dòng shared.job sẽ bị xoá (md5 pin ở trên).\nAnh cho em chạy tiếp không?",
                 "Thử 3 tour xong: tổng $0.41.\n\nAnh cho em chạy tiếp không?",
                 "Nghiệp **duyệt $1,97/tháng** cho alarm chứ? Rồi cho mình **dừng phiên** để làm 4 việc chốt nhé?",
@@ -176,6 +179,13 @@ class StopOpenWorkTest(unittest.TestCase):
             "- [ ] Root PR mở sau khi l1 có policy\n"
             "- [ ] Tag report once the invented wave closes\n"
             "- [ ] Deploy khi migration xong\n", encoding="utf-8")
+        self.assertIsNone(self.check("Shall I close the session?"))
+
+    def test_sso_renew_items_are_blocked_markers(self):
+        # AA-1004 (S305): an open item waiting on the Identity Center sign-in is a wait, like the MFA one
+        (self.root / ".tmp-session" / "S999-checklist.md").write_text(
+            "- [ ] Apply ops key policy (SSO login first)\n"
+            "- [ ] Rerun the gate check: aws sso login needed\n", encoding="utf-8")
         self.assertIsNone(self.check("Shall I close the session?"))
 
     def test_no_open_items_or_stale_checklist_passes(self):

@@ -39,7 +39,9 @@ from pathlib import Path
 from typing import Callable, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
-PROFILE = "aa365-admin"
+# AA-1004 (S305): AA_AWS_PROFILE, else the Identity Center profile aa365-sso (aa365-admin = MFA fallback). The ECS exec
+# helper is handed the same profile (ECSX_PROFILE) so both halves of the pair run as one identity.
+PROFILE = os.environ.get("AA_AWS_PROFILE", "").strip() or "aa365-sso"
 REGION = "us-west-1"
 CRM_SERVICE = "aa-crm-dev-api"
 CRM_SCRIPT = ROOT / "apps" / "AA-Partner" / "api" / "scripts" / "aa1166_redteam_crm.py"
@@ -146,7 +148,8 @@ def run_crm(run: Run, *, apply: bool, stop_usd: Optional[float], script: Path, a
     if agency:
         pairs.append(f"REDTEAM_AGENCY={agency}")
     proc = run([str(ECSX), str(script), *pairs], capture_output=True, text=True, check=False,
-               env={**os.environ, "ECSX_SERVICE": CRM_SERVICE, "ECSX_TIMEOUT": str(CRM_WAIT_S)})
+               env={**os.environ, "ECSX_SERVICE": CRM_SERVICE, "ECSX_TIMEOUT": str(CRM_WAIT_S),
+                    "ECSX_PROFILE": PROFILE})
     text = (proc.stdout or "") + (proc.stderr or "")
     (out / "crm-output.txt").write_text(text, encoding="utf-8")
     res = SideResult("crm", proc.returncode == 0, apply)

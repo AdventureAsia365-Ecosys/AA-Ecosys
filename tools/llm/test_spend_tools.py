@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 
 import cost_estimate as ce
@@ -77,6 +79,21 @@ class SpendTest(unittest.TestCase):
         for sql in (sb.SQL, ce.SQL, ce.TOURS_SQL):
             for col in ("tenant_id", "quality_signal", "request_id", "prompt_hash", "content_piece_id"):
                 self.assertNotIn(col, sql)
+
+
+class InsightsQueryProfileTest(unittest.TestCase):
+    """AA-1004 (S305): the printed Insights command names AA_AWS_PROFILE, else the Identity Center profile."""
+
+    def test_default_is_the_sso_profile(self):
+        with mock.patch.dict(os.environ, {"AA_AWS_PROFILE": ""}):
+            cmd = sb.insights_query(NOW, NOW)
+        self.assertIn("--profile aa365-sso --region us-west-1", cmd)
+        self.assertNotIn("aa365-admin", cmd)
+
+    def test_env_and_argument_override(self):
+        with mock.patch.dict(os.environ, {"AA_AWS_PROFILE": "aa365-admin"}):
+            self.assertIn("--profile aa365-admin ", sb.insights_query(NOW, NOW))
+            self.assertIn("--profile x-profile ", sb.insights_query(NOW, NOW, profile="x-profile"))
 
 
 class EstimateTest(unittest.TestCase):

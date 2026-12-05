@@ -43,6 +43,8 @@
       "Bash(ruff check)",
       "Bash(ruff check .)",
       "Bash(aws sts get-caller-identity --profile aa365-admin)",
+      "Bash(aws sts get-caller-identity --profile aa365-sso)",
+      "Bash(aws sso login --sso-session aa-mgmt-sso --no-browser)",
       "Bash(python3 tools/linear/plan_sync.py --validate)",
       "Bash(python3 tools/linear/plan_sync.py --write)",
       "Bash(ruff format --check .)"
