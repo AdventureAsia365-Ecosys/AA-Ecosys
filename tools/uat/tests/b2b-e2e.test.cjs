@@ -401,3 +401,212 @@ test('report helpers: verdict, summary, redaction and the error readers', () => 
 });
 
 test.after(() => fs.rmSync(SCRATCH, { recursive: true, force: true }));
+
+// ── AA-1362 step 10: the supplier payout gate; step 6: the notice where the bell leads and on the builder page ─────
+
+const CASE = '6b7c8d9e-0f1a-4b2c-9d4e-5f6071829304';
+const SB1 = '7c8d9e0f-1a2b-4c3d-8e5f-607182930415';
+const SB2 = '8d9e0f1a-2b3c-4d4e-9f60-718293041526';
+const sb = (id, supplierId, status, extra = {}) => ({ id, code: `SB-0000${id.slice(0, 2)}`, supplier_id: supplierId, status, ...extra });
+// The fields Booking lets the E2E pricing maker send on a bill (AA-Booking app/auth/e2e_staff_bodies.py bill_body_ok,
+// root ADR 0006a A10e-6): copied here so a body change that Booking would refuse (403 e2e_read_only) fails a test.
+const BILL_FIELDS = ['amount', 'bill_number', 'currency', 'due_date', 'issue_date', 'lines', 'supplier_id', 'trip_case'];
+
+test('pickBillable: the contract DMC first, a live booking, confirmed before requested before pending', () => {
+  assert.equal(L.pickBillable([], [SUP_C, SUP_H]), null);
+  assert.equal(L.pickBillable([sb(SB1, SUP_C, 'cancelled')], [SUP_C]), null);
+  const items = [sb(SB1, SUP_H, 'pending'), sb(SB2, SUP_C, 'pending'), sb(CASE, SUP_C, 'requested')];
+  assert.deepEqual(L.pickBillable(items, [SUP_C, SUP_H]), { supplierId: SUP_C, booking: items[2] });
+  assert.deepEqual(L.pickBillable([items[0]], [SUP_C, SUP_H]), { supplierId: SUP_H, booking: items[0] }); // the hand DMC
+  assert.equal(L.pickBillable(items, [null, undefined]), null);
+  const why = L.whyNoBillable({ items: [sb(SB1, SUP_H, 'cancelled')], unbooked_items: [{ skip_reason: 'line_not_confirmed' }, { skip_reason: null }] });
+  assert.match(why, /1 supplier booking\(s\), 0 live.*not booked: line_not_confirmed/);
+});
+
+test('billBody: exactly the shape Booking lets the E2E pricing maker send, marked, one line adding up', () => {
+  const body = L.billBody({ run: 'b2b20261206-9', supplierId: SUP_C, caseRef: CASE, today: '2026-12-06',
+    line: { id: SB1, net_amount: '2160.5', net_currency: 'usd' } });
+  assert.deepEqual(Object.keys(body).sort(), BILL_FIELDS);
+  assert.ok(body.bill_number.startsWith(L.SYNTHETIC_SUPPLY_MARK));
+  assert.equal(body.bill_number, 'SYNTHETIC-E2E-b2b20261206-9');
+  assert.deepEqual(body.lines, [{ supplier_booking_id: SB1, amount: '2160.50' }]);
+  assert.equal(body.amount, '2160.50');
+  assert.equal(body.currency, 'USD');
+  assert.equal(body.due_date, L.addDays('2026-12-06', L.DEFAULTS.billDueDays));
+  assert.ok(!('notes' in body) && !('bill_kind' in body)); // a full bill: the payout waits for the full agency payment
+  assert.equal(L.billBody({ run: 'r', supplierId: SUP_C, caseRef: CASE, today: '2026-12-06', line: { id: SB1, net_amount: null } }).amount, '1.00');
+  assert.equal(L.billBody({ run: 'r', supplierId: SUP_C, caseRef: CASE, today: '2026-12-06', line: { id: SB1, net_amount: '1500000.00', net_currency: 'VND' } }).amount, '1500000');
+});
+
+test('payoutProbe: the whole bill by transfer, dated past the day Booking accepts (refused after the gate)', () => {
+  const p = L.payoutProbe({ amount: '10.00', today: '2026-12-30' });
+  assert.deepEqual(Object.keys(p).sort(), ['amount', 'method', 'paid_on']);
+  assert.equal(p.method, 'bank_transfer');
+  assert.equal(p.paid_on, L.addDays('2026-12-30', L.DEFAULTS.payoutProbeDaysAhead));
+  assert.ok(L.DEFAULTS.payoutProbeDaysAhead > 1); // AA-Booking app/ops/supplier_bills.py MAX_FUTURE_DAYS = 1
+});
+
+test('checkPayoutGate: blocked for the unpaid agency balance, Pay off, the attempt refused 409 with the reason', () => {
+  const blocked = { payout_gate: { state: 'blocked', need: 'balance', reason: 'agency_balance_unpaid', holds: [{ hold_id: 'h1' }] }, actions: { pay: false } };
+  assert.deepEqual(L.checkPayoutGate(blocked, { status: 409, code: 'agency_balance_unpaid' }), { ok: true, problems: [] });
+  const open = { payout_gate: { state: 'open', need: 'balance', reason: null, holds: [{ hold_id: 'h1' }] }, actions: { pay: true } };
+  const r = L.checkPayoutGate(open, { status: 422, code: 'invalid_paid_on' });
+  assert.equal(r.ok, false);
+  assert.match(r.problems.join('; '), /gate open.*reason -.*still offers Pay.*let the payout attempt through/);
+  assert.match(L.checkPayoutGate(blocked, { status: 201, code: '' }).problems.join(), /RECORDED/);
+  assert.match(L.checkPayoutGate(blocked, { status: 409, code: 'agency_deposit_unpaid' }).problems.join(), /409 agency_deposit_unpaid \(expected 409 agency_balance_unpaid\)/);
+  assert.match(L.checkPayoutGate({ actions: {} }, null).problems.join('; '), /no payout gate.*answered nothing/);
+  assert.match(L.checkPayoutGate({ ...blocked, payout_gate: { ...blocked.payout_gate, holds: [] } }, { status: 409, code: 'agency_balance_unpaid' }).problems.join(), /names no agency booking/);
+});
+
+test('noticeVerdict: shown with the direction its live read gave', () => {
+  assert.deepEqual(L.noticeVerdict(true, 'higher', 'the builder page'), { ok: true, detail: 'the builder page shows the price update notice (higher)' });
+  assert.equal(L.noticeVerdict(true, 'applied', 'x').ok, false); // the amounts were never read
+  assert.deepEqual(L.noticeVerdict(false, null, "the trip's builder row"), { ok: false, detail: "no price update notice on the trip's builder row" });
+});
+
+test('decideWrite: step 10 makes one of each write on Booking, the cleanup only voids and cancels', () => {
+  const rules = L.writeRules({ partner: P, client: C, booking: B });
+  const counts = {};
+  const bk = (p) => L.decideWrite(rules, counts, 'POST', `${B}/api/booking/${p}`);
+  assert.equal(bk(`trip-cases/${CASE}/supplier-bookings/generate`).rule, 'sb_generate');
+  assert.equal(bk(`trip-cases/${CASE}/supplier-bookings/generate`).allow, false); // once per run
+  assert.equal(bk(`supplier-bookings/${SB1}/request`).rule, 'sb_request');
+  assert.equal(bk(`supplier-bookings/${SB1}/confirm`).rule, 'sb_confirm');
+  assert.equal(bk('supplier-bills').rule, 'bill');
+  assert.equal(bk('supplier-bills').allow, false);
+  assert.equal(bk('supplier-bills/BIL-000042/approve').rule, 'bill_approve');
+  assert.equal(bk('supplier-bills/BIL-000042/payouts').rule, 'payout_probe');
+  assert.equal(bk('supplier-bills/BIL-000042/payouts').allow, false); // one attempt
+  assert.equal(bk('supplier-bills/BIL-000042/early-payout').allow, false);
+  assert.equal(bk(`trip-cases/${CASE}/supplier-bookings`).allow, false); // no booking by hand
+  assert.equal(bk(`supplier-bookings/${SB1}/decline`).allow, false);
+  const clean = L.rulesFor(rules, 'cleanup');
+  for (const name of ['payout_void', 'bill_cancel', 'sb_cancel']) assert.ok(clean.some((r) => r.name === name), name);
+  for (const name of ['sb_generate', 'bill', 'bill_approve', 'payout_probe']) assert.ok(!clean.some((r) => r.name === name), name);
+  assert.equal(L.decideWrite(clean, {}, 'POST', `${B}/api/booking/supplier-payouts/SPO-000007/void`).rule, 'payout_void');
+});
+
+/** A run whose Booking calls are answered by `answer(who, method, path, body, headers)`; every call is recorded. */
+function stubBooking(answer) {
+  const run = new Run({ mode: 'run' });
+  run.crm = { PARTNER: P, CLIENT: C, BOOKING: B };
+  run.run = 'b2b20261206-9';
+  run.s = { run: run.run, booking_id: CASE };
+  run.tours = { contract: { supplier: { id: SUP_C } }, hand: { supplier: { id: SUP_H } } };
+  run.staff = { who: 'booking-staff', goto: async () => {}, getByTestId: () => ({ first: () => ({ waitFor: async () => { throw new Error('none'); } }) }) };
+  run.shot = async () => {};
+  run.calls = [];
+  run.bookingPage = async (who) => ({ ...run.staff, who });
+  run.bk = async (page, method, p, body, headers) => {
+    run.calls.push({ who: page.who, method, p, body, headers });
+    return answer(page.who, method, p, body, headers);
+  };
+  run.bkOk = async (page, method, p, body, headers) => {
+    const r = await run.bk(page, method, p, body, headers);
+    if (r.status >= 300) throw new Error(`${method} ${p} answered ${r.status}`);
+    return r.data;
+  };
+  return run;
+}
+
+function bookingAnswers({ gate = 'blocked', probe = 409 } = {}) {
+  return (who, method, p, body) => {
+    const ok = (data, status = 200) => ({ status, data });
+    if (p === `trip-cases/${CASE}/supplier-bookings`) return ok({ trip_case: { id: CASE, channel: 'b2b' }, items: [] });
+    if (p.endsWith('/generate')) return ok({ created: 2, items: [sb(SB1, SUP_H, 'pending'), sb(SB2, SUP_C, 'pending')] });
+    if (p.endsWith('/request')) return ok(sb(SB2, SUP_C, 'requested'));
+    if (p.endsWith('/confirm')) return ok(sb(SB2, SUP_C, 'confirmed', { confirmation_ref: body.confirmation_ref }));
+    if (p.startsWith('supplier-bills/billable')) return ok({ items: [{ id: SB2, net_amount: '2160.00', net_currency: 'USD' }] });
+    if (p === 'supplier-bills') return ok({ code: 'BIL-000042', status: 'received' }, 201);
+    if (p.endsWith('/approve')) return ok({ code: 'BIL-000042', status: 'approved' });
+    if (p === 'supplier-bills/BIL-000042' && method === 'GET') {
+      return ok({ code: 'BIL-000042', payout_gate: { state: gate, need: 'balance', reason: gate === 'blocked' ? 'agency_balance_unpaid' : null,
+        holds: [{ hold_id: 'h1', trip_case_code: 'TC-000077' }] }, actions: { pay: gate !== 'blocked' } });
+    }
+    if (p.endsWith('/payouts')) {
+      return probe === 409 ? { status: 409, data: { detail: { error: 'agency_balance_unpaid' } } }
+        : { status: 422, data: { detail: { error: 'invalid_paid_on' } } };
+    }
+    return { status: 404, data: { detail: 'not stubbed' } };
+  };
+}
+
+test('payoutGate: Generate, request + confirm, the maker\'s bill, the checker\'s approval, then the refused payout', async () => {
+  const quiet = console.log;
+  console.log = () => {};
+  try {
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify({ run: 'b2b20261206-9' }));
+    const run = stubBooking(bookingAnswers());
+    await run.payoutGate();
+    const writes = run.calls.filter((c) => c.method === 'POST').map((c) => `${c.who} ${c.p}`);
+    assert.deepEqual(writes, [
+      `booking-owner trip-cases/${CASE}/supplier-bookings/generate`,
+      `booking-staff supplier-bookings/${SB2}/request`,
+      `booking-staff supplier-bookings/${SB2}/confirm`,
+      'booking-pricing-maker supplier-bills',
+      'booking-pricing-checker supplier-bills/BIL-000042/approve',
+      'booking-owner supplier-bills/BIL-000042/payouts',
+    ]);
+    const bill = run.calls.find((c) => c.p === 'supplier-bills');
+    assert.deepEqual(Object.keys(bill.body).sort(), BILL_FIELDS);
+    assert.equal(bill.body.supplier_id, SUP_C); // the contract tour's DMC
+    assert.deepEqual(bill.body.lines, [{ supplier_booking_id: SB2, amount: '2160.00' }]);
+    assert.match(bill.headers['Idempotency-Key'], /^b2b-e2e-b2b20261206-9-bill$/);
+    const confirm = run.calls.find((c) => c.p.endsWith('/confirm'));
+    assert.ok(confirm.body.confirmation_ref.startsWith('SYNTHETIC-E2E-b2b20261206-9-'));
+    assert.ok(run.forbidden.strings.includes(confirm.body.confirmation_ref) && run.forbidden.strings.includes(bill.body.bill_number));
+    const ids = Object.fromEntries(run.checks.map((c) => [c.id, c]));
+    assert.equal(ids['payout-booking'].ok, true);
+    assert.equal(ids['payout-bill'].ok, true);
+    assert.equal(ids['payout-gate'].ok, true);
+    assert.match(ids['payout-gate'].detail, /BIL-000042: gate blocked \(agency_balance_unpaid, needs the agency's balance\); the payout attempt was refused 409 agency_balance_unpaid/);
+    const st = JSON.parse(fs.readFileSync(process.env.UAT_B2B_STATE_FILE, 'utf8'));
+    assert.deepEqual(st.payout, { case: CASE, bookings: [SB1, SB2], booking_id: SB2, bill: 'BIL-000042' });
+  } finally {
+    console.log = quiet;
+  }
+});
+
+test('payoutGate: a gate that lets the payout through fails the check (the far paid-on day stops the payout)', async () => {
+  const quiet = console.log;
+  console.log = () => {};
+  try {
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify({ run: 'b2b20261206-9' }));
+    const run = stubBooking(bookingAnswers({ gate: 'open', probe: 422 }));
+    await run.payoutGate();
+    const gate = run.checks.find((c) => c.id === 'payout-gate');
+    assert.equal(gate.ok, false);
+    assert.match(gate.detail, /gate open .*let the payout attempt through/);
+  } finally {
+    console.log = quiet;
+  }
+});
+
+test('cleanupPayout: a live payout voided, the bill cancelled, the confirmed supplier booking cancelled', async () => {
+  const quiet = console.log;
+  console.log = () => {};
+  try {
+    const bill = { code: 'BIL-000042', status: 'approved', payouts: [{ code: 'SPO-000007', state: 'live' }, { code: 'SPO-000006', state: 'void' }] };
+    const run = stubBooking((who, method, p) => {
+      if (p === 'supplier-bills/BIL-000042') return { status: 200, data: bill };
+      if (p.endsWith('/void')) return { status: 200, data: {} };
+      if (p === 'supplier-bills/BIL-000042/cancel') return { status: 200, data: { ...bill, status: 'cancelled' } };
+      if (p === `supplier-bookings/${SB2}` && method === 'GET') return { status: 200, data: sb(SB2, SUP_C, 'confirmed') };
+      if (p === `supplier-bookings/${SB2}/cancel`) return { status: 200, data: sb(SB2, SUP_C, 'cancelled') };
+      return { status: 404, data: {} };
+    });
+    const left = [];
+    const step = async (what, fn) => { try { return await fn(); } catch (e) { left.push(`${what}: ${e.message}`); return undefined; } };
+    await run.cleanupPayout({ run: 'b2b20261206-9', payout: { case: CASE, booking_id: SB2, bill: 'BIL-000042' } }, step);
+    assert.deepEqual(left, []);
+    const writes = run.calls.filter((c) => c.method === 'POST').map((c) => `${c.who} ${c.p}`);
+    assert.deepEqual(writes, ['booking-owner supplier-payouts/SPO-000007/void', 'booking-owner supplier-bills/BIL-000042/cancel',
+      `booking-owner supplier-bookings/${SB2}/cancel`]);
+    assert.ok(run.calls.filter((c) => c.method === 'POST').every((c) => /^Synthetic B2B pipeline rehearsal/.test(c.body.reason)));
+    assert.match(run.checks.find((c) => c.id === 'cleanup-bill').detail, /payout SPO-000007 voided, BIL-000042 cancelled/);
+    assert.equal(run.checks.find((c) => c.id === 'cleanup-supplier-booking').ok, true);
+  } finally {
+    console.log = quiet;
+  }
+});
