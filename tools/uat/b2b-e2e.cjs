@@ -483,7 +483,7 @@ class Run {
     const raise = L.newNet(details[last.code].items);
     const answers = [];
     for (const r of [...srs.filter((x) => x.code !== last.code), last]) {
-      const ref = `E2E-${run}-${r.code}`;
+      const ref = `SYNTHETIC-E2E-${run}-${r.code}`; // Booking A10e-7: an E2E answer's supplier_ref must start with SYNTHETIC
       this.refs.push(ref);
       const body = r.code === last.code
         ? { outcome: 'confirmed_new_net', supplier_ref: ref, new_net_amount: raise.amount, new_net_currency: raise.currency }
