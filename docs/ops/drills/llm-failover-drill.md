@@ -6,10 +6,10 @@ type: how-to
 status: active
 owner: nghiep
 audience: [engineer, devops, cto, agent]
-applies_to: [aa-cis-api, aa-cis-worker]
+applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
 last_reviewed: 2026-11-29
 review_every_days: 90
-related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, AA-1194, AA-1095, AA-1018, AA-1042]
+related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, AA-1194, AA-1095, AA-1018, AA-1042, AA-1280]
 ---
 
 # LLM failover drill
@@ -27,8 +27,9 @@ The AI gateway gives each route family an ordered list of providers (route-contr
 | GPT models | Bedrock on acc1 | Bedrock on acc3 (the fallback LLM account) | OpenAI API: the model's "twin" catalog row on `openai-direct` |
 
 This drill proves, per family, that the gateway moves to the next hop when a hop is switched off, and that every
-switch goes back afterwards (Well-Architected REL12, AA-1194). It is a CIS-only drill: the CRM and TripPlanner have
-their own LLM paths and never read the CIS connection registry.
+switch goes back afterwards (Well-Architected REL12, AA-1194). The CRM and TripPlanner have their own LLM paths and
+never read the CIS connection registry, so each has its own drill; one driver runs the three (see
+[Three apps](#three-apps-cis-tripplanner-crm) below).
 
 How it switches a hop off: the admin's connection switch (AI providers > Connections, `set_enabled`, audited as
 `llm_connection_changed`). There is no per-deployment switch (Note S278), so switching off `acc1` takes acc1 away from
@@ -140,6 +141,34 @@ known refusal, re-opened by the drill (no new access problem). Total 0.000358 US
 
 Restored: yes / no. Circuit alert on acc3: fired / already open / none. Then set this page's `status` and the playbook's
 `last_tested` (`tested_where: drill`).
+
+## Three apps: CIS, TripPlanner, CRM
+
+[`tools/llm/aa1280_failover_drill.py`](../../../tools/llm/aa1280_failover_drill.py) (AA-1280) runs the CIS drill above,
+the TripPlanner drill and the CRM drill in one go and writes one summary and one results table for the three apps.
+The TripPlanner and CRM drills switch nothing shared: each step leaves the earlier hops out of the request's (or the
+run's) own copy of the route, so there is nothing to restore.
+
+| App | Route drilled | Hop 0 | Hop 1 | Where it runs | Ledger stage |
+|---|---|---|---|---|---|
+| TripPlanner | the planning chat's route (`tp_plan_chat`, borrowed from `tp_compose`) | acc3 (the fallback account) | acc1 (the LLM serving account) | assembly Lambda, direct invoke `{"failover_drill": {...}}` | `adhoc_aa1280_drill_tp` (`shared.llm_call_log`) |
+| CRM | the draft reply's route (`crm_draft_reply`) | Claude Haiku on acc1 | Amazon Nova Lite on the CRM's own connection | `api/scripts/aa1280_failover_drill_crm.py` in the CRM API container | `crm_adhoc_aa1280_drill` (`crm.llm_call`) |
+
+Steps (orchestrator or tech lead; the subagent hooks refuse ECS exec and the Lambda invoke):
+
+1. `python3 tools/llm/aa1280_failover_drill.py plan`, then the dry run
+   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill`.
+   Expected: CIS as in step 1 above; TripPlanner hops acc3 then acc1 with no blockers (or acc1 alone, with acc3 listed
+   under `not_drilled`, when acc3's circuit is open after its refusals: the run then drills acc1 alone); CRM hops acc1
+   then its own connection with no blockers.
+2. Paid run, budgets stated by the operator:
+   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02`.
+   Expected: every step `pass`, total below 0.05 USD. TripPlanner step 0 is `refused` while acc3 refuses at account
+   level: every attempt on acc3 was a refusal and acc1 answered in the same request (the case the acc1 hop exists
+   for), then step 1 passes on acc1 and the app is `ok`. `moved` (acc3 failed another way and acc1 answered) is not ok.
+   TripPlanner calls the `us.` twin of each `global.` profile (root ADR 0009 decision 10), so its acc1 step also proves
+   the `us.` profiles answer there.
+3. CIS steps 4 and 5 above (registry cache, ledger). Paste the driver's `report.md` into the results below.
 
 ## Probe before and after the billing transfer (OC-025)
 

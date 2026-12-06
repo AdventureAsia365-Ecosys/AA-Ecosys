@@ -38,5 +38,7 @@ Nguồn sự thật: `infra/AA-CIS-Infra/.claude/CLAUDE.md` + `docs/`. Quy trìn
   `run-script` (`db/scripts/`). Runbook: `docs/ops/runbooks/db-migrate.md` (repo gốc).
 - Terraform Apply không có guard job: apply roll ECS service / task def / Lambda → kiểm bảng job rảnh trước (`aa-ship`).
 - Bedrock satellite IAM: role invoker và batch trên acc3 trust ECS task role (và role Lambda TripPlanner) của acc2;
-  ExternalId riêng. acc1 không còn trong hệ sinh thái (AA-998). Policy assume ở `aa-cis-dev-ecs-assume-bedrock-invoker` (`bedrock_satellite_assume.tf`, khác
+  ExternalId riêng. Trên acc1 chỉ có role `AA1-Bedrock-Invoker` (S278): trust task role CIS, task role CRM (AA-1138) và
+  role Lambda TripPlanner (AA-1280, `tripplanner_llm_acc1.tf`), mỗi bên một ExternalId; CRM và TripPlanner gọi qua
+  profile `us.` (`crm_us_models`, `tp_us_models`), CIS qua `global.`. Policy assume ở `aa-cis-dev-ecs-assume-bedrock-invoker` (`bedrock_satellite_assume.tf`, khác
   `aa-cis-dev-ecs-task-policy`).
