@@ -288,6 +288,33 @@ class TerraformTest(unittest.TestCase):
         fake = Fake(gh={self.runs: drift_runs("failure")})
         self.assertEqual(s.check_terraform(fake)[0]["level"], "UNKNOWN")   # annotations not readable
 
+    def test_failed_plan_is_never_in_sync(self):
+        # drift_report.py: a plan that fails (AccessDenied, provider error) carries only a "check failed" annotation.
+        fake = Fake(gh={
+            self.runs: drift_runs("failure", "success"),
+            f"{self.base}/actions/runs/900/jobs": [{"id": 1, "conclusion": "failure", "name": "drift (envs/dev)"}],
+            f"{self.base}/check-runs/1/annotations": [
+                {"annotation_level": "failure", "title": "Terraform drift check failed",
+                 "message": "`envs/dev`: plan exit 1 (AccessDenied on an invented call)"},
+                {"annotation_level": "failure", "title": "Terraform plan failed",
+                 "message": "`accounts/sample`: plan exit 1 (provider error)"}],
+        })
+        out = s.check_terraform(fake)
+        self.assertEqual([x["level"] for x in out], ["RED", "RED"])
+        self.assertTrue(out[0]["text"].startswith("Terraform accounts/sample: drift check failed"))
+        self.assertIn("Terraform envs/dev: drift check failed, drift unknown (plan exit 1 (AccessDenied", out[1]["text"])
+        self.assertFalse(any("every root in sync" in x["text"] for x in out))
+
+    def test_failed_run_without_annotation_is_unknown(self):
+        fake = Fake(gh={
+            self.runs: drift_runs("failure"),
+            f"{self.base}/actions/runs/900/jobs": [{"id": 1, "conclusion": "failure"}],
+            f"{self.base}/check-runs/1/annotations": [{"annotation_level": "failure", "title": "Other", "message": "x"}],
+        })
+        out = s.check_terraform(fake)
+        self.assertEqual([x["level"] for x in out], ["UNKNOWN"])
+        self.assertIn("failed without a drift result", out[0]["text"])
+
 
 class DeliveryTest(unittest.TestCase):
     path = f"repos/{ORG}/AA-Ecosys/actions/workflows/delivery-metrics.yml/runs?branch=master&status=success&per_page=10"

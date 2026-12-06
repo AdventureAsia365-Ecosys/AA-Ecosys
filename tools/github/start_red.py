@@ -82,6 +82,9 @@ MIGRATION_FILE = re.compile(r"^(\d{3,4})_.+\.sql$")
 TF_DRIFT_WORKFLOW = "terraform-drift.yml"
 TF_DRIFT_TITLE = "Terraform drift"
 TF_DRIFT_MSG = re.compile(r"^(?P<root>.+?): plan not empty \((?P<n>\d+) change\(s\), (?P<m>\d+) changed outside Terraform\)")
+# drift_report.py writes these when the plan itself failed (AccessDenied, provider error, bad input): drift unknown.
+TF_CHECK_FAILED_TITLES = ("Terraform drift check failed", "Terraform plan failed")
+TF_ROOT_MSG = re.compile(r"^(?P<root>[^:]+?): (?P<why>.*)$", re.S)
 DELIVERY_WORKFLOW = "delivery-metrics.yml"
 CRON_RE = re.compile(r"""cron:\s*["']([^"']+)["']""")
 
@@ -444,12 +447,14 @@ def check_migrations(ref: str, run: Run, now: datetime, grace: float) -> list[di
 
 # --- Terraform drift (AA-CIS-Infra) ---------------------------------------------------------------------------------
 
-def drift_counts(run_id: int, run: Run) -> dict[str, tuple[int, int]] | None:
-    """{root: (planned changes, changed outside Terraform)} from a Terraform Drift run's annotations, or None."""
+def drift_counts(run_id: int, run: Run) -> tuple[dict[str, tuple[int, int]], dict[str, str]] | None:
+    """From a Terraform Drift run's annotations: ({root: (planned changes, changed outside Terraform)},
+    {root: why the check failed}), or None when the annotations cannot be read."""
     jobs = gh_json(f"repos/{ORG}/AA-CIS-Infra/actions/runs/{run_id}/jobs", ".jobs", run)
     if not isinstance(jobs, list):
         return None
-    out: dict[str, tuple[int, int]] = {}
+    counts: dict[str, tuple[int, int]] = {}
+    failed: dict[str, str] = {}
     for job in jobs:
         if job.get("conclusion") == "skipped" or not job.get("id"):
             continue
@@ -457,12 +462,16 @@ def drift_counts(run_id: int, run: Run) -> dict[str, tuple[int, int]] | None:
         if not isinstance(notes, list):
             return None
         for n in notes:
-            if n.get("title") != TF_DRIFT_TITLE:
-                continue
-            m = TF_DRIFT_MSG.match(n.get("message") or "")
-            if m:
-                out[m.group("root").strip("`")] = (int(m.group("n")), int(m.group("m")))
-    return out
+            msg = n.get("message") or ""
+            if n.get("title") == TF_DRIFT_TITLE:
+                m = TF_DRIFT_MSG.match(msg)
+                if m:
+                    counts[m.group("root").strip("`")] = (int(m.group("n")), int(m.group("m")))
+            elif n.get("title") in TF_CHECK_FAILED_TITLES:
+                m = TF_ROOT_MSG.match(msg)
+                root = (m.group("root") if m else job.get("name") or "?").strip("`")
+                failed[root] = (m.group("why") if m else msg).strip()[:200] or "no message"
+    return counts, failed
 
 
 def check_terraform(run: Run) -> list[dict]:
@@ -474,25 +483,35 @@ def check_terraform(run: Run) -> list[dict]:
             and r.get("conclusion") in ("success", "failure")][:2]
     if not done:
         return [line("terraform", "UNKNOWN", "no finished Terraform Drift run on main")]
-    latest = drift_counts(done[0]["id"], run) if done[0]["conclusion"] == "failure" else {}
-    if latest is None:
-        return [line("terraform", "UNKNOWN", "Terraform Drift annotations not read", done[0].get("html_url"))]
+    url = done[0].get("html_url")
+    parsed = drift_counts(done[0]["id"], run) if done[0]["conclusion"] == "failure" else ({}, {})
+    if parsed is None:
+        return [line("terraform", "UNKNOWN", "Terraform Drift annotations not read", url)]
+    latest, failed = parsed
     when = str(done[0].get("created_at"))[:16]
     out = [line("terraform", "RED", f"Terraform {root}: the plan of main is not empty ({n} change(s), {m} changed "
                                     f"outside Terraform; drift run {when}Z): apply main if the code is right "
-                                    "(merged but not applied), else fix the code or revert the manual change",
-                done[0].get("html_url"))
+                                    "(merged but not applied), else fix the code or revert the manual change", url)
            for root, (n, m) in sorted(latest.items()) if n or m]
+    out += [line("terraform", "RED", f"Terraform {root}: drift check failed, drift unknown ({why}; drift run {when}Z): "
+                                     "fix the access or provider error and rerun Terraform Drift", url)
+            for root, why in sorted(failed.items())]
     if len(done) > 1:
-        before = drift_counts(done[1]["id"], run) if done[1]["conclusion"] == "failure" else {}
+        prev_parsed = drift_counts(done[1]["id"], run) if done[1]["conclusion"] == "failure" else ({}, {})
+        before = prev_parsed[0] if prev_parsed is not None else None
         for root, (_, m) in sorted(latest.items()):
             prev = (before or {}).get(root, (0, 0))[1]
             if before is not None and m > prev:
                 out.append(line("terraform", "RED", f"Terraform {root}: changes outside Terraform growing {prev} -> {m} "
-                                                    "since the run before", done[0].get("html_url")))
-    if not out:
-        out.append(line("terraform", "INFO", f"Terraform drift: every root in sync (run {when}Z)"))
-    return out
+                                                    "since the run before", url))
+    if out:
+        return out
+    if done[0]["conclusion"] == "failure":
+        # A red run with no drift and no check-failed annotation (a setup step failed, or every root read 0/0):
+        # never a silent pass.
+        return [line("terraform", "UNKNOWN", f"Terraform Drift run {when}Z failed without a drift result; read the run",
+                     url)]
+    return [line("terraform", "INFO", f"Terraform drift: every root in sync (run {when}Z)")]
 
 
 # --- Delivery metrics data age ---------------------------------------------------------------------------------------
