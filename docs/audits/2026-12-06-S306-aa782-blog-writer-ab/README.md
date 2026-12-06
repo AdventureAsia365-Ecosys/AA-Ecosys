@@ -98,6 +98,17 @@ projected production cost (its first-draft cost x production writer calls per bl
 3. Report: the verdict, cost per stage (writer, panel), total and per blog for each arm, from the ledger; the result
    goes below and on the Linear issue.
 
-## Result
+## Result (06/12/2026, run `0b4157c26ec3` on the CIS worker)
 
-Not run yet.
+| Criterion (pre-registered) | A: Sonnet 5.5 | B: Haiku 5.5 | Pass |
+|---|---|---|---|
+| Light (panel label "light edit" or better), higher is better | 3 / 8 | 2 / 8 | no (B must be ≥ A) |
+| Held by the deterministic T10 gate on the first draft | 8 / 8 | 7 / 8 | yes (B ≤ A + 1) |
+| Mean first-draft writer cost per blog (ledger) | 0.0538 USD | 0.0141 USD | yes (B ≤ 0.06) |
+
+**Verdict: no_go.** No route change is proposed.
+
+- Run cost (stage `adhoc_aa782`): 0.617 USD — writers 0.543 (Sonnet 8 calls 0.430, Haiku 14 calls 0.113), panel 0.075 (GPT-6 Luna on the LLM serving account, 64 calls). Cap 1.50 USD.
+- Re-baselined production blog cost (ledger, last 30 days, 79 blogs): writer 0.0788 USD mean (median 0.0752), 1.80 writer calls per blog, whole job 0.0933 USD per blog.
+- Observation: the first-draft gate held 8 of 8 Sonnet drafts and 7 of 8 Haiku drafts. Blog quality in production comes from the repair and rewrite passes, so the next lever is first-pass gate yield, not a cheaper writer.
+- A first attempt at 07:21Z never started (the worker was redeployed by a merge wave; 0 calls, 0 USD).
