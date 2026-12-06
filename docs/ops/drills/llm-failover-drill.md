@@ -151,7 +151,7 @@ run's) own copy of the route, so there is nothing to restore.
 
 | App | Route drilled | Hop 0 | Hop 1 | Where it runs | Ledger stage |
 |---|---|---|---|---|---|
-| TripPlanner | the planning chat's route (`tp_plan_chat`, borrowed from `tp_compose`) | Bedrock on acc3 | Bedrock on acc1 | assembly Lambda, direct invoke `{"failover_drill": {...}}` | `adhoc_aa1280_drill_tp` (`shared.llm_call_log`) |
+| TripPlanner | the planning chat's route (`tp_plan_chat`, borrowed from `tp_compose`) | acc3 (the fallback account) | acc1 (the LLM serving account) | assembly Lambda, direct invoke `{"failover_drill": {...}}` | `adhoc_aa1280_drill_tp` (`shared.llm_call_log`) |
 | CRM | the draft reply's route (`crm_draft_reply`) | Claude Haiku on acc1 | Amazon Nova Lite on the CRM's own connection | `api/scripts/aa1280_failover_drill_crm.py` in the CRM API container | `crm_adhoc_aa1280_drill` (`crm.llm_call`) |
 
 Steps (orchestrator or tech lead; the subagent hooks refuse ECS exec and the Lambda invoke):
