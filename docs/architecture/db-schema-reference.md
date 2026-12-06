@@ -1,15 +1,15 @@
 # AA-Ecosys DB Schema Reference (live dump)
 
-<!-- schema-fingerprint: adb143273a17bb9e041ea7497239f98b6be272be70625344d1661489d68d4d76 -->
+<!-- schema-fingerprint: 05af7b2d0b83371bfd7eb78a863d9b27e2fa1ea2093b9f44e8419d423010a221 -->
 
-**Verified:** 2026-12-05 12:40 UTC — live catalog dump of the shared RDS (`aa-cis-dev-db`, `aa-cis/dev/rds`, acc2, us-west-1, PostgreSQL 15.17). Latest migration per owner: CIS **524**, TripPlanner **tp-037**, Booking **bk-086**, CRM **crm-095** (719 versions registered).
+**Verified:** 2026-12-06 06:02 UTC — live catalog dump of the shared RDS (`aa-cis-dev-db`, `aa-cis/dev/rds`, acc2, us-west-1, PostgreSQL 15.17). Latest migration per owner: CIS **524**, TripPlanner **tp-037**, Booking **bk-086**, CRM **crm-095** (719 versions registered).
 
 > **Generated file — do not edit by hand** (data standards DM-3.1). It is the single source of truth for table/column names, owners, grants and RLS across CIS, TripPlanner and Booking (one RDS, one schema per owner; ownership rules: `docs/database/schema-ownership.md`). Read it before introspecting columns. AA-CIS-Infra `.github/workflows/db-schema-dump.yml` regenerates it after every DB Migrate apply and every night (`db/schema_dump.py` in a one-off ECS task, then `db/gen_schema_reference.py`) and opens a PR here when the structure changed.
-> Source: AA-CIS-Infra DB Schema Dump (nightly), https://github.com/AdventureAsia365-Ecosys/AA-CIS-Infra/actions/runs/47520743263
+> Source: AA-CIS-Infra DB Schema Dump (manual), https://github.com/AdventureAsia365-Ecosys/AA-CIS-Infra/actions/runs/47615792462
 
 **ERD:** [one Mermaid diagram per schema](erd/README.md) (keys and foreign keys), generated from the same dump by AA-CIS-Infra `db/gen_erd.py` (AA-894).
 
-**Totals:** 15 schemas (0 empty: none), 591 tables/views, 1636 indexes, 751 FKs, 332 RLS policy(ies), 255 functions, 13 enums. Database size 2.4 GB, max_connections 181. RLS catalogue guard: 1 unallowlisted violation(s) (see *RLS catalogue guard (X2)*). DM-6.1 tags: 445 tagged column(s), 70 untagged candidate(s).
+**Totals:** 15 schemas (0 empty: none), 591 tables/views, 1636 indexes, 751 FKs, 332 RLS policy(ies), 255 functions, 13 enums. Database size 2.4 GB, max_connections 181. RLS catalogue guard: 0 unallowlisted violation(s) (see *RLS catalogue guard (X2)*). DM-6.1 tags: 445 tagged column(s), 70 untagged candidate(s).
 
 ## Conventions
 - Column format: `name type` — `NN` suffix = NOT NULL. Types are `format_type()` output (`character varying(64)`, `text[]`, `vector(1024)`, enums schema-qualified). A ` · pii:<class>` / ` · conf:<class>` suffix is the column's data standards DM-6.1 tag (its comment starts with it), `(also …)` = further tags named in the same comment; see *Personal and confidential data tags (DM-6.1)*.
@@ -23,11 +23,11 @@
 |---|---|---|---|---|
 | `acp_contract` | cis_owner | 17 | 675 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
 | `acp_deliver` | cis_owner | 1 | 40 kB | aa_app_user: USAGE; cis_app: USAGE |
-| `acp_shared` | cis_owner | 33 | 76.6 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
-| `booking` | bk_owner | 132 | 22.5 MB | booking: USAGE; cis_app: USAGE; tripplanner: USAGE |
+| `acp_shared` | cis_owner | 33 | 78.8 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
+| `booking` | bk_owner | 132 | 22.6 MB | booking: USAGE; cis_app: USAGE; tripplanner: USAGE |
 | `catalog` | cis_owner | 42 |  | aa_app_user: USAGE; booking: USAGE; catalog_owner: USAGE; tripplanner: USAGE |
 | `compliance` | cis_owner | 9 | 1.2 MB | cis_app: USAGE |
-| `crm` | crm_owner | 161 | 140.9 MB | crm_ai_reader: USAGE; crm_app: USAGE; crm_eraser: USAGE; crm_insights: USAGE; crm_support_reader: USAGE |
+| `crm` | crm_owner | 161 | 141.6 MB | crm_ai_reader: USAGE; crm_app: USAGE; crm_eraser: USAGE; crm_insights: USAGE; crm_support_reader: USAGE |
 | `geo` | cis_owner | 18 | 357 MB | catalog_owner: USAGE; cis_app: USAGE |
 | `gold_aa_internal` | cis_owner | 9 | 8.6 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
 | `learn` | cis_owner | 9 | 400 kB | cis_app: USAGE |
@@ -35,7 +35,7 @@
 | `retired` | cis_owner | 2 | 72 kB |  |
 | `shared` | cis_owner | 124 | 1.1 GB | aa_app_user: USAGE; bk_owner: USAGE; booking: USAGE; catalog_owner: USAGE; cis_app: USAGE; crm_owner: USAGE; tp_owner: USAGE; tripplanner: USAGE |
 | `silver_aa_internal` | cis_owner | 10 | 31 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
-| `tripplanner` | tp_owner | 23 | 10.8 MB | cis_app: USAGE; tripplanner: USAGE |
+| `tripplanner` | tp_owner | 23 | 11.1 MB | cis_app: USAGE; tripplanner: USAGE |
 
 ## `acp_contract` (17 objects)
 
@@ -473,7 +473,7 @@ miss_reason text
 - grant `catalog_owner`: SELECT
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `acp_shared.audit_log` (table, ~11727 rows, 8.9 MB)
+### `acp_shared.audit_log` (table, ~12376 rows, 9 MB)
 ```
 id uuid NN
 tenant_id character varying(50)
@@ -830,7 +830,7 @@ recorded_at timestamp with time zone NN
 - check `ops_assist_run_verdict_chk`: `CHECK (((verdict IS NULL) OR (verdict = ANY (ARRAY['hit'::text, 'miss'::text, 'unclear'::text]))))`
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `acp_shared.ops_event` (table, ~556 rows, 472 kB)
+### `acp_shared.ops_event` (table, ~565 rows, 472 kB)
 ```
 event_id bigint NN
 occurred_at timestamp with time zone NN
@@ -865,7 +865,7 @@ updated_at timestamp with time zone NN
 - check `ops_event_title_chk`: `CHECK (((char_length(title) >= 1) AND (char_length(title) <= 300)))`
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `acp_shared.ops_external_check` (table, ~7800 rows, 2.6 MB)
+### `acp_shared.ops_external_check` (table, ~8248 rows, 2.8 MB)
 ```
 check_id bigint NN
 checked_at timestamp with time zone NN
@@ -950,7 +950,7 @@ note text · pii:free_text
 - check `ops_incident_update_values_chk`: `CHECK ((((from_value IS NULL) OR (char_length(from_value) <= 64)) AND ((to_value IS NULL) OR (char_length(to_value) <= 64))))`
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `acp_shared.ops_sample` (table, ~42722 rows, 25.7 MB)
+### `acp_shared.ops_sample` (table, ~44919 rows, 27.4 MB)
 ```
 sample_id bigint NN
 sampled_at timestamp with time zone NN
@@ -1222,7 +1222,7 @@ auto_draft boolean NN
 - policy `tour_retirement_policy_cis_app_all` (PERMISSIVE ALL TO cis_app): USING `true` WITH CHECK `true`
 - policy `tour_retirement_policy_cis_owner_all` (PERMISSIVE ALL TO cis_owner): USING `true` WITH CHECK `true`
 
-### `acp_shared.web_vital_sample` (table, ~2768 rows, 1 MB)
+### `acp_shared.web_vital_sample` (table, ~3074 rows, 1.2 MB)
 ```
 sample_id bigint NN
 received_at timestamp with time zone NN
@@ -1491,7 +1491,7 @@ owner_self_approved boolean NN
 - trigger `agency_payment_set_updated_at`: BEFORE UPDATE ON booking.agency_payment FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 - trigger `agency_payment_settle`: AFTER UPDATE OF status ON booking.agency_payment FOR EACH ROW EXECUTE FUNCTION booking.agency_payment_settle()
 
-### `booking.audit_logs` (table, ~1145 rows, 1.1 MB)
+### `booking.audit_logs` (table, ~1145 rows, 1.2 MB)
 ```
 id uuid NN
 actor_type text NN
@@ -2599,7 +2599,7 @@ updated_at timestamp with time zone NN
 - check `invoice_sequence_year_chk`: `CHECK (((year >= 2020) AND (year <= 2999)))`
 - grant `booking`: INSERT, SELECT, UPDATE
 
-### `booking.job` (table, ~12431 rows, 10.8 MB)
+### `booking.job` (table, ~12474 rows, 10.9 MB)
 ```
 id uuid NN
 kind text NN
@@ -2650,7 +2650,7 @@ read_at timestamp with time zone NN
 - index `notification_reads_staff_idx`: btree (cis_user_id, read_at DESC)
 - grant `booking`: DELETE, INSERT, SELECT
 
-### `booking.notifications` (table, ~217 rows, 216 kB)
+### `booking.notifications` (table, ~217 rows, 256 kB)
 ```
 id uuid NN
 recipient_type text NN
@@ -3910,7 +3910,7 @@ trip_plan_id uuid
 - check `supplier_request_items_text_chk`: `CHECK (((length(description) >= 1) AND (length(description) <= 500)))`
 - grant `booking`: INSERT, SELECT
 
-### `booking.supplier_requests` (table, ~31 rows, 184 kB)
+### `booking.supplier_requests` (table, ~36 rows, 184 kB)
 ```
 id uuid NN
 code text NN
@@ -4541,7 +4541,7 @@ season_code text
 - check `trip_plan_prices_validity_chk`: `CHECK ((valid_to >= valid_from))`
 - grant `booking`: DELETE, INSERT, SELECT
 
-### `booking.trip_plans` (table, ~892 rows, 536 kB)
+### `booking.trip_plans` (table, ~892 rows, 544 kB)
 ```
 id uuid NN
 source_system text NN
@@ -5917,7 +5917,7 @@ updated_at timestamp with time zone NN
 - check `control_title_check`: `CHECK (((char_length(title) >= 3) AND (char_length(title) <= 160)))`
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `compliance.evidence` (table, ~269 rows, 408 kB)
+### `compliance.evidence` (table, ~336 rows, 416 kB)
 ```
 evidence_id bigint NN
 source text NN
@@ -6645,7 +6645,7 @@ object_ids text[] NN
 - trigger `audit_event_check_at`: BEFORE INSERT ON crm.audit_event_p202611 FOR EACH ROW EXECUTE FUNCTION crm.audit_event_check_at()
 - trigger `audit_event_no_truncate`: BEFORE TRUNCATE ON crm.audit_event_p202611 FOR EACH STATEMENT EXECUTE FUNCTION crm.reject_append_only_change()
 
-### `crm.audit_event_p202612` (table, ~43239 rows, 28.5 MB)
+### `crm.audit_event_p202612` (table, ~43239 rows, 28.6 MB)
 ```
 event_id uuid NN
 tenant_id uuid NN
@@ -6793,7 +6793,7 @@ object_ids text[] NN
 - trigger `audit_event_check_at`: BEFORE INSERT ON crm.audit_event_p202703 FOR EACH ROW EXECUTE FUNCTION crm.audit_event_check_at()
 - trigger `audit_event_no_truncate`: BEFORE TRUNCATE ON crm.audit_event_p202703 FOR EACH STATEMENT EXECUTE FUNCTION crm.reject_append_only_change()
 
-### `crm.audit_export_manifest` (table, ~48052 rows, 30.4 MB)
+### `crm.audit_export_manifest` (table, ~48052 rows, 31 MB)
 ```
 manifest_id uuid NN
 tenant_id uuid NN
@@ -7480,7 +7480,7 @@ purge_after timestamp with time zone
 - trigger `commission_set_updated_at`: BEFORE UPDATE ON crm.commission FOR EACH ROW EXECUTE FUNCTION crm.set_updated_at()
 - trigger `commission_status_transition`: BEFORE UPDATE OF status ON crm.commission FOR EACH ROW EXECUTE FUNCTION crm.enforce_status_transition()
 
-### `crm.consent` (table, ~1320 rows, 528 kB)
+### `crm.consent` (table, ~1320 rows, 536 kB)
 ```
 consent_id uuid NN
 tenant_id uuid NN
@@ -8330,7 +8330,7 @@ purge_after timestamp with time zone
 - trigger `invoice_sequence_set_updated_at`: BEFORE UPDATE ON crm.invoice_sequence FOR EACH ROW EXECUTE FUNCTION crm.set_updated_at()
 - trigger `invoice_sequence_step`: BEFORE UPDATE ON crm.invoice_sequence FOR EACH ROW EXECUTE FUNCTION crm.guard_invoice_sequence()
 
-### `crm.job` (table, ~21205 rows, 18.3 MB)
+### `crm.job` (table, ~21177 rows, 18.3 MB)
 ```
 id uuid NN
 kind text NN
@@ -8403,7 +8403,7 @@ purge_after timestamp with time zone
 - trigger `legal_hold_set_updated_at`: BEFORE UPDATE ON crm.legal_hold FOR EACH ROW EXECUTE FUNCTION crm.set_updated_at()
 - trigger `legal_hold_status_transition`: BEFORE UPDATE OF status ON crm.legal_hold FOR EACH ROW EXECUTE FUNCTION crm.enforce_status_transition()
 
-### `crm.lifecycle_run` (table, ~1933 rows, 976 kB)
+### `crm.lifecycle_run` (table, ~1933 rows, 1000 kB)
 ```
 run_id uuid NN
 tenant_id uuid NN
@@ -10227,7 +10227,7 @@ created_by text NN
 - trigger `signature_event_append_only`: BEFORE DELETE OR UPDATE ON crm.signature_event FOR EACH ROW EXECUTE FUNCTION crm.ledger_append_only()
 - trigger `signature_event_no_truncate`: BEFORE TRUNCATE ON crm.signature_event FOR EACH STATEMENT EXECUTE FUNCTION crm.ledger_append_only()
 
-### `crm.signature_request` (table, ~96 rows, 320 kB)
+### `crm.signature_request` (table, ~96 rows, 328 kB)
 ```
 request_id uuid NN
 tenant_id uuid NN
@@ -11339,7 +11339,7 @@ purge_after timestamp with time zone
 - policy `tenant_isolation` (PERMISSIVE ALL TO crm_ai_reader, crm_app, crm_eraser, crm_insights, crm_owner, crm_support_reader): USING `(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)` WITH CHECK `(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)`
 - trigger `trip_commitment_set_updated_at`: BEFORE UPDATE ON crm.trip_commitment FOR EACH ROW EXECUTE FUNCTION crm.set_updated_at()
 
-### `crm.trip_party` (table, ~528 rows, 296 kB)
+### `crm.trip_party` (table, ~528 rows, 304 kB)
 ```
 trip_party_id uuid NN
 tenant_id uuid NN
@@ -12860,7 +12860,7 @@ is_business_owner boolean NN
 - check `admin_users_role_not_alias_chk`: `CHECK ((role <> 'reviewer'::shared.admin_role))`
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `shared.ai_usage_hourly` (table, ~5143 rows, 2.5 MB)
+### `shared.ai_usage_hourly` (table, ~5143 rows, 4.1 MB)
 ```
 hour timestamp with time zone NN
 source text NN
@@ -12993,7 +12993,7 @@ superseded_at timestamp with time zone
 - trigger `aws_bill_invoice_guard_trg`: BEFORE INSERT OR DELETE OR UPDATE ON shared.aws_bill_invoice FOR EACH ROW EXECUTE FUNCTION shared.aws_bill_invoice_guard()
 - trigger `aws_bill_invoice_no_truncate_trg`: BEFORE TRUNCATE ON shared.aws_bill_invoice FOR EACH STATEMENT EXECUTE FUNCTION shared.aws_bill_no_truncate()
 
-### `shared.aws_bill_line` (table, ~445 rows, 208 kB)
+### `shared.aws_bill_line` (table, ~447 rows, 208 kB)
 ```
 line_id bigint NN
 bill_id bigint NN
@@ -13133,7 +13133,7 @@ details jsonb NN
 - policy `claim_shadow_verdict_cis_owner_all` (PERMISSIVE ALL TO cis_owner): USING `true` WITH CHECK `true`
 - policy `tenant_isolation` (PERMISSIVE ALL TO aa_app_user): USING `(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)` WITH CHECK `(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)`
 
-### `shared.cost_explorer_app_snapshot` (table, ~46365 rows, 11.7 MB)
+### `shared.cost_explorer_app_snapshot` (table, ~46365 rows, 11.8 MB)
 ```
 id uuid NN
 account_id text NN
@@ -13151,7 +13151,7 @@ fetched_at timestamp with time zone NN
 - index `cost_explorer_app_snapshot_pkey` PRIMARY KEY: UNIQUE btree (id)
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `shared.cost_explorer_snapshot` (table, ~3199 rows, 2 MB)
+### `shared.cost_explorer_snapshot` (table, ~3465 rows, 2 MB)
 ```
 id uuid NN
 account_id text NN
@@ -13732,7 +13732,7 @@ added_by text NN
 - index `jev_tenant_allowlist_pkey` PRIMARY KEY: UNIQUE btree (tenant_id)
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `shared.job` (table, ~13577 rows, 33 MB)
+### `shared.job` (table, ~14324 rows, 33.1 MB)
 ```
 id uuid NN
 kind text NN
@@ -13793,7 +13793,7 @@ git_sha text
 - index `job_worker_pkey` PRIMARY KEY: UNIQUE btree (worker_id)
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `shared.kpi_daily` (table, ~545 rows, 176 kB)
+### `shared.kpi_daily` (table, ~545 rows, 192 kB)
 ```
 kpi_id text NN
 day date NN
@@ -16704,7 +16704,7 @@ received_at timestamp with time zone NN
 - check `agency_prices_scope_chk`: `CHECK ((scope ~ '^tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'::text))`
 - grant `tripplanner`: DELETE, INSERT, SELECT, UPDATE
 
-### `tripplanner.ai_rate_counter` (table, ~28458 rows, 8.9 MB)
+### `tripplanner.ai_rate_counter` (table, ~29350 rows, 9.2 MB)
 ```
 key_hash text NN
 window_start timestamp with time zone NN
@@ -18198,321 +18198,321 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 |---|---|---|---|---|---|---|---|
 | `acp_contract.atom_embedding` | 28654 | 455.9 MB | 559 | 295560 | 26166 / 0 / 0 | 0 | 2026-11-09 17:57 |
 | `acp_contract.atom_matches` | 39077 | 11.1 MB | 45 | 140639 | 33358 / 80807 / 0 | 978 | 2026-11-10 13:12 |
-| `acp_contract.atom_ranking` | 88794 | 67.1 MB | 39298 | 278617 | 16555643 / 16475399 / 16499357 | 0 | 2026-12-05 08:56 |
-| `acp_contract.atom_segment` | 11482 | 3.9 MB | 16426 | 32779587 | 21825 / 201950 / 13355 | 307 | 2026-11-16 17:24 |
-| `acp_contract.atom_segment_alias` | 1012 | 352 kB | 24417 | 228047 | 2288 / 231879 / 1489 | 136 | 2026-10-25 07:52 |
-| `acp_contract.atom_segment_member` | 17401 | 7.8 MB | 15917 | 2966300 | 56814 / 471 / 44278 | 533 | 2026-11-11 00:36 |
+| `acp_contract.atom_ranking` | 88794 | 67.1 MB | 39312 | 281382 | 16555643 / 16475399 / 16499357 | 0 | 2026-12-05 08:56 |
+| `acp_contract.atom_segment` | 11482 | 3.9 MB | 16442 | 32985026 | 21825 / 201950 / 13355 | 307 | 2026-11-16 17:24 |
+| `acp_contract.atom_segment_alias` | 1012 | 352 kB | 24474 | 228055 | 2288 / 231879 / 1489 | 136 | 2026-10-25 07:52 |
+| `acp_contract.atom_segment_member` | 17401 | 7.8 MB | 15964 | 2980833 | 56814 / 471 / 44278 | 533 | 2026-11-11 00:36 |
 | `acp_contract.atomize_day_fingerprint` | 17010 | 3 MB | 58 | 18711 | 13636 / 53 / 0 | 3 | 2026-10-25 06:38 |
 | `acp_contract.hub` | 93 | 152 kB | 2777 | 14323 | 81 / 3039 / 774 | 49 | 2026-11-11 10:07 |
 | `acp_contract.place_keyword` | 18915 | 5.6 MB | 148 | 49428 | 19810 / 0 / 233 | 0 | 2026-11-16 08:05 |
 | `acp_contract.question_embedding` | 6948 | 57 MB | 137 | 6184 | 6049 / 0 / 0 | 0 | 2026-11-16 08:30 |
-| `acp_contract.route` | 11896 | 6.8 MB | 1582 | 9630800 | 11365 / 10502 / 0 | 551 | 2026-10-27 07:15 |
+| `acp_contract.route` | 11896 | 6.8 MB | 1582 | 9632915 | 11365 / 10502 / 0 | 551 | 2026-10-27 07:15 |
 | `acp_contract.search_demand` | 110783 | 17.5 MB | 6590 | 163988 | 109477 / 6111 / 0 | 219 | 2026-11-09 23:05 |
 | `acp_contract.search_volume_monthly` | 4152 | 760 kB | 13 | 4152 | 4152 / 0 / 0 | 0 | 2026-12-01 17:55 |
-| `acp_contract.segment_research_log` | 43869 | 5.6 MB | 8994 | 93752 | 43382 / 946 / 0 | 245 | 2026-11-16 08:17 |
-| `acp_contract.tour_atoms` | 55799 | 32.3 MB | 93338 | 29987352 | 44611 / 37741 / 0 | 743 | 2026-11-11 00:36 |
-| `acp_deliver.tenant_tour_pages` | 0 | 40 kB | 396807 | 0 | 0 / 0 / 0 | 0 |  |
+| `acp_contract.segment_research_log` | 43869 | 5.6 MB | 9012 | 93752 | 43382 / 946 / 0 | 245 | 2026-11-16 08:17 |
+| `acp_contract.tour_atoms` | 55799 | 32.3 MB | 93799 | 30177257 | 44611 / 37741 / 0 | 743 | 2026-11-11 00:36 |
+| `acp_deliver.tenant_tour_pages` | 0 | 40 kB | 400388 | 0 | 0 / 0 / 0 | 0 |  |
 | `acp_shared.acp_quota_ledger` |  | 56 kB | 21 | 54 | 9 / 0 / 2 | 2 |  |
-| `acp_shared.angle_gate_option` | 360 | 776 kB | 10238 | 11012614 | 393 / 396 / 0 | 47 | 2026-11-12 07:51 |
-| `acp_shared.angle_gate_request` | 125 | 240 kB | 91294 | 10960846 | 136 / 461 / 0 | 51 | 2026-11-12 01:28 |
-| `acp_shared.atom_place_card` | 27230 | 4 MB | 19543 | 19215688 | 28010 / 325 / 0 | 245 | 2026-10-26 13:34 |
-| `acp_shared.audit_log` | 11727 | 8.9 MB | 683 | 28250 | 12338 / 0 / 0 | 18 | 2026-12-02 01:13 |
-| `acp_shared.content_compliance_flag` |  | 128 kB | 53 | 13522 | 4 / 6 / 0 | 6 |  |
+| `acp_shared.angle_gate_option` | 360 | 776 kB | 10264 | 11118430 | 393 / 396 / 0 | 47 | 2026-11-12 07:51 |
+| `acp_shared.angle_gate_request` | 125 | 240 kB | 91706 | 11073968 | 136 / 461 / 0 | 51 | 2026-11-12 01:28 |
+| `acp_shared.atom_place_card` | 27230 | 4 MB | 19547 | 19459098 | 28010 / 325 / 0 | 245 | 2026-10-26 13:34 |
+| `acp_shared.audit_log` | 12376 | 9 MB | 692 | 28393 | 12473 / 0 / 0 | 18 | 2026-12-02 01:13 |
+| `acp_shared.content_compliance_flag` |  | 128 kB | 53 | 13754 | 4 / 6 / 0 | 6 |  |
 | `acp_shared.content_label` |  | 64 kB | 19 | 59 | 3 / 0 / 1 | 1 |  |
-| `acp_shared.content_piece` | 458 | 16.3 MB | 26449 | 1538708 | 469 / 960 / 0 | 27 | 2026-11-13 00:55 |
+| `acp_shared.content_piece` | 458 | 16.3 MB | 26514 | 1556728 | 469 / 960 / 0 | 27 | 2026-11-13 00:55 |
 | `acp_shared.content_piece_label` |  | 48 kB | 73 | 31383 | 1 / 0 / 0 | 0 |  |
-| `acp_shared.debate_brand_fit_cache` | 2256 | 1.2 MB | 1083 | 20046 | 3942 / 0 / 1651 | 0 | 2026-11-13 13:45 |
+| `acp_shared.debate_brand_fit_cache` | 2256 | 1.2 MB | 1083 | 20172 | 3942 / 0 / 1651 | 0 | 2026-11-13 13:45 |
 | `acp_shared.docs_feedback` |  | 64 kB | 7 | 2 | 1 / 1 / 0 | 1 |  |
 | `acp_shared.fact_sheet` | 161 | 2.6 MB | 25 | 761 | 198 / 0 / 0 | 0 |  |
-| `acp_shared.facts` |  | 64 kB | 115 | 27283 | 2 / 4 / 2 | 6 |  |
-| `acp_shared.ops_alert_ack` |  | 64 kB | 1566 | 1572 | 5 / 2 / 0 | 2 |  |
-| `acp_shared.ops_assist_run` |  | 96 kB | 191 | 2940 | 1 / 2 / 0 | 2 |  |
-| `acp_shared.ops_event` | 556 | 472 kB | 3709 | 45281 | 563 / 2932 / 0 | 38 | 2026-12-04 03:44 |
-| `acp_shared.ops_external_check` | 7800 | 2.6 MB | 1563 | 75417 | 8008 / 0 / 0 | 0 | 2026-12-04 09:18 |
+| `acp_shared.facts` |  | 64 kB | 115 | 27347 | 2 / 4 / 2 | 6 |  |
+| `acp_shared.ops_alert_ack` |  | 64 kB | 1775 | 1781 | 5 / 2 / 0 | 2 |  |
+| `acp_shared.ops_assist_run` |  | 96 kB | 192 | 3148 | 1 / 2 / 0 | 2 |  |
+| `acp_shared.ops_event` | 565 | 472 kB | 3918 | 48554 | 570 / 3076 / 0 | 47 | 2026-12-04 03:44 |
+| `acp_shared.ops_external_check` | 8248 | 2.8 MB | 1772 | 81046 | 8576 / 0 / 0 | 0 | 2026-12-04 09:18 |
 | `acp_shared.ops_incident` |  | 64 kB | 124 | 18 | 1 / 3 / 0 | 3 |  |
 | `acp_shared.ops_incident_update` |  | 48 kB | 2 | 3 | 7 / 0 / 0 | 0 |  |
-| `acp_shared.ops_sample` | 42722 | 25.7 MB | 3002 | 74919 | 43550 / 0 / 0 | 0 | 2026-12-04 12:13 |
+| `acp_shared.ops_sample` | 44919 | 27.4 MB | 3211 | 81714 | 46373 / 0 / 0 | 0 | 2026-12-04 12:13 |
 | `acp_shared.ops_saved_view` |  | 48 kB | 2 | 202 | 3 / 0 / 3 | 3 |  |
-| `acp_shared.place_card` | 4842 | 4.5 MB | 34303 | 21767230 | 4878 / 4290 / 18 | 59 | 2026-11-09 15:08 |
-| `acp_shared.place_card_alias` | 18503 | 3.2 MB | 1539 | 107063 | 19234 / 20 / 0 | 2 | 2026-10-26 15:22 |
+| `acp_shared.place_card` | 4842 | 4.5 MB | 34394 | 22065455 | 4878 / 4290 / 18 | 59 | 2026-11-09 15:08 |
+| `acp_shared.place_card_alias` | 18503 | 3.2 MB | 1540 | 107231 | 19234 / 20 / 0 | 2 | 2026-10-26 15:22 |
 | `acp_shared.place_card_miss` | 1321 | 528 kB | 1117 | 22004 | 1391 / 139 / 73 | 116 | 2026-10-26 15:04 |
-| `acp_shared.publish_log` | 18 | 144 kB | 574127 | 1043923 | 25 / 49 / 0 | 14 | 2026-11-13 14:06 |
-| `acp_shared.quarter_plan` | 6 | 88 kB | 11109 | 182 | 0 / 0 / 0 | 0 |  |
-| `acp_shared.quarter_plan_version` | 0 | 112 kB | 10988 | 182 | 0 / 0 / 0 | 0 |  |
-| `acp_shared.subject` | 4427 | 3.4 MB | 15222 | 51891 | 9111 / 14251 / 4684 | 293 | 2026-12-03 04:06 |
-| `acp_shared.tenant_config` |  | 32 kB | 51 | 2933 | 3 / 0 / 3 | 3 |  |
+| `acp_shared.publish_log` | 18 | 144 kB | 584037 | 1058827 | 25 / 49 / 0 | 14 | 2026-11-13 14:06 |
+| `acp_shared.quarter_plan` | 6 | 88 kB | 11135 | 182 | 0 / 0 / 0 | 0 |  |
+| `acp_shared.quarter_plan_version` | 0 | 112 kB | 11014 | 182 | 0 / 0 / 0 | 0 |  |
+| `acp_shared.subject` | 4427 | 3.4 MB | 15224 | 52269 | 9111 / 14568 / 4684 | 0 | 2026-12-06 05:30 |
+| `acp_shared.tenant_config` |  | 32 kB | 51 | 2946 | 3 / 0 / 3 | 3 |  |
 | `acp_shared.tenant_tour_notice` |  | 112 kB | 130 | 110 | 22 / 12 / 0 | 22 |  |
-| `acp_shared.tour_retirement_policy` |  | 16 kB | 685 | 0 | 0 / 0 / 0 | 0 |  |
-| `acp_shared.web_vital_sample` | 2768 | 1 MB | 44 | 2813 | 2797 / 0 / 0 | 0 | 2026-12-05 12:01 |
-| `acp_shared.year_plan` |  | 40 kB | 31 | 10978 | 0 / 0 / 0 | 0 |  |
-| `booking.addon_offer_places` |  | 48 kB | 4 | 390315 | 5 / 0 / 0 | 0 |  |
-| `booking.addon_offers` |  | 64 kB | 41 | 927223 | 5 / 15 / 0 | 15 |  |
-| `booking.agency_invoice` | 33 | 200 kB | 963 | 4001 | 37 / 68 / 0 | 17 |  |
-| `booking.agency_invoice_line` | 87 | 96 kB | 204 | 54 | 112 / 0 / 24 | 25 |  |
-| `booking.agency_invoice_reminder` |  | 48 kB | 2 | 53 | 1 / 0 / 0 | 0 |  |
-| `booking.agency_payment` |  | 80 kB | 32 | 2504 | 4 / 4 / 0 | 4 |  |
-| `booking.audit_logs` | 1145 | 1.1 MB | 264 | 1546 | 1199 / 4 / 0 | 41 |  |
-| `booking.b2b_cancellations` |  | 80 kB | 46 | 1707 | 12 / 0 / 0 | 0 |  |
+| `acp_shared.tour_retirement_policy` |  | 16 kB | 691 | 0 | 0 / 0 / 0 | 0 |  |
+| `acp_shared.web_vital_sample` | 3074 | 1.2 MB | 44 | 3175 | 3157 / 0 / 0 | 0 | 2026-12-05 12:01 |
+| `acp_shared.year_plan` |  | 40 kB | 31 | 11004 | 0 / 0 / 0 | 0 |  |
+| `booking.addon_offer_places` |  | 48 kB | 4 | 411691 | 5 / 0 / 0 | 0 |  |
+| `booking.addon_offers` |  | 64 kB | 41 | 1207212 | 5 / 15 / 0 | 15 |  |
+| `booking.agency_invoice` | 33 | 200 kB | 1007 | 4001 | 38 / 69 / 0 | 19 |  |
+| `booking.agency_invoice_line` | 87 | 96 kB | 250 | 54 | 113 / 0 / 24 | 26 |  |
+| `booking.agency_invoice_reminder` |  | 48 kB | 2 | 55 | 2 / 0 / 0 | 0 |  |
+| `booking.agency_payment` |  | 80 kB | 39 | 2506 | 4 / 4 / 0 | 4 |  |
+| `booking.audit_logs` | 1145 | 1.2 MB | 264 | 1548 | 1207 / 4 / 0 | 41 |  |
+| `booking.b2b_cancellations` |  | 80 kB | 46 | 1733 | 12 / 0 / 0 | 0 |  |
 | `booking.b2b_desk_bookings` |  | 120 kB | 91 | 745 | 12 / 0 / 0 | 0 |  |
 | `booking.b2b_final_quotes` |  | 80 kB | 4 | 127 | 1 / 0 / 0 | 0 |  |
-| `booking.b2b_hold_lines` | 182 | 152 kB | 10415 | 33331 | 203 / 39 / 0 | 34 |  |
-| `booking.b2b_holds` | 193 | 280 kB | 121358 | 41857 | 204 / 201 / 0 | 16 | 2026-12-03 10:31 |
-| `booking.b2b_line_reductions` |  | 56 kB | 178 | 468 | 0 / 0 / 0 | 0 |  |
-| `booking.b2b_partners` |  | 64 kB | 11151 | 119055 | 28 / 20 / 0 | 4 |  |
-| `booking.b2b_quote_line_parts` | 2074 | 816 kB | 19 | 1233 | 2074 / 0 / 0 | 0 | 2026-12-02 09:20 |
-| `booking.b2b_quote_lines` | 486 | 392 kB | 5271 | 13064 | 523 / 0 / 0 | 0 |  |
-| `booking.b2b_quotes` | 487 | 360 kB | 538 | 5805 | 524 / 0 / 0 | 0 |  |
+| `booking.b2b_hold_lines` | 182 | 152 kB | 10425 | 33963 | 203 / 39 / 0 | 34 |  |
+| `booking.b2b_holds` | 193 | 280 kB | 123471 | 42436 | 204 / 203 / 0 | 18 | 2026-12-03 10:31 |
+| `booking.b2b_line_reductions` |  | 56 kB | 178 | 471 | 0 / 0 / 0 | 0 |  |
+| `booking.b2b_partners` |  | 64 kB | 11378 | 121807 | 28 / 20 / 0 | 4 |  |
+| `booking.b2b_quote_line_parts` | 2074 | 816 kB | 19 | 1250 | 2074 / 0 / 0 | 0 | 2026-12-02 09:20 |
+| `booking.b2b_quote_lines` | 486 | 392 kB | 5281 | 13163 | 523 / 0 / 0 | 0 |  |
+| `booking.b2b_quotes` | 487 | 360 kB | 540 | 5951 | 524 / 0 / 0 | 0 |  |
 | `booking.billing_entity` |  | 64 kB | 96 | 15 | 2 / 1 / 0 | 1 |  |
 | `booking.billing_entity_change` |  | 64 kB | 3 | 271 | 1 / 1 / 0 | 1 |  |
-| `booking.billing_terms` |  | 64 kB | 315 | 22278 | 2 / 0 / 0 | 0 |  |
+| `booking.billing_terms` |  | 64 kB | 318 | 22756 | 2 / 0 / 0 | 0 |  |
 | `booking.cancellation_policies` |  | 48 kB | 867 | 863 | 2 / 0 / 0 | 0 |  |
-| `booking.countries` |  | 32 kB | 2290 | 1366 | 21 / 0 / 0 | 0 |  |
+| `booking.countries` |  | 32 kB | 2365 | 1381 | 21 / 0 / 0 | 0 |  |
 | `booking.country_profiles` |  | 24 kB | 57 | 27 | 0 / 0 / 0 | 0 |  |
-| `booking.departure_allotments` |  | 64 kB | 1899 | 2382 | 0 / 0 / 0 | 0 |  |
-| `booking.departure_costs` |  | 56 kB | 70795 | 808 | 0 / 0 / 0 | 0 |  |
+| `booking.departure_allotments` |  | 64 kB | 1902 | 2383 | 0 / 0 / 0 | 0 |  |
+| `booking.departure_costs` |  | 56 kB | 72897 | 808 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_fees` |  | 32 kB | 5 | 194 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_incidents` |  | 64 kB | 9 | 877 | 2 / 1 / 0 | 2 |  |
 | `booking.departure_price_adjustments` |  | 48 kB | 7 | 1677 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_staff` |  | 40 kB | 4 | 25 | 0 / 0 / 0 | 0 |  |
-| `booking.departures` |  | 64 kB | 1075 | 28151 | 7 / 1 / 0 | 1 |  |
+| `booking.departures` |  | 64 kB | 1088 | 28236 | 7 / 1 / 0 | 1 |  |
 | `booking.destination_profiles` |  | 16 kB | 82 | 185244 | 0 / 0 / 0 | 0 |  |
 | `booking.entity_media` |  | 64 kB | 46 | 776 | 2 / 2 / 0 | 2 |  |
-| `booking.fx_rates` |  | 48 kB | 110511 | 19 | 3 / 0 / 0 | 0 |  |
-| `booking.holiday_events` |  | 24 kB | 65365 | 141 | 0 / 0 / 0 | 0 |  |
+| `booking.fx_rates` |  | 48 kB | 118499 | 19 | 3 / 0 / 0 | 0 |  |
+| `booking.holiday_events` |  | 24 kB | 67467 | 146 | 0 / 0 / 0 | 0 |  |
 | `booking.hotel_child_policies` |  | 64 kB | 4 | 40 | 2 / 0 / 0 | 0 |  |
 | `booking.hotel_room_type_aliases` |  | 32 kB | 3 | 74 | 0 / 0 / 0 | 0 |  |
-| `booking.hotel_room_types` |  | 48 kB | 3235 | 118671 | 9 / 0 / 0 | 1 |  |
-| `booking.hotel_supplier_links` |  | 72 kB | 13 | 109874 | 9 / 0 / 0 | 0 |  |
-| `booking.hotels` |  | 144 kB | 1788 | 18882 | 9 / 15 / 0 | 16 |  |
-| `booking.inbox_cursor` | 2 | 64 kB | 164555 | 19872 | 2 / 19772 / 0 | 35 | 2026-11-03 07:02 |
-| `booking.inbox_events` | 71 | 240 kB | 595914 | 40572 | 76 / 81 / 0 | 5 | 2026-11-11 06:16 |
+| `booking.hotel_room_types` |  | 48 kB | 3315 | 126828 | 9 / 0 / 0 | 1 |  |
+| `booking.hotel_supplier_links` |  | 72 kB | 13 | 118006 | 9 / 0 / 0 | 0 |  |
+| `booking.hotels` |  | 144 kB | 1864 | 19039 | 9 / 15 / 0 | 16 |  |
+| `booking.inbox_cursor` | 2 | 64 kB | 166657 | 19872 | 2 / 19772 / 0 | 35 | 2026-11-03 07:02 |
+| `booking.inbox_events` | 71 | 240 kB | 630858 | 42099 | 76 / 81 / 0 | 5 | 2026-11-11 06:16 |
 | `booking.invoice_sequence` |  | 32 kB | 1 | 7 | 2 / 5 / 0 | 5 |  |
-| `booking.job` | 12431 | 10.8 MB | 19481 | 5154385 | 32654 / 65365 / 19950 | 160 | 2026-12-05 08:30 |
-| `booking.notification_reads` |  | 24 kB | 10 | 49308 | 0 / 0 / 0 | 0 |  |
-| `booking.notifications` | 217 | 216 kB | 7199 | 1202 | 224 / 3 / 0 | 6 |  |
+| `booking.job` | 12474 | 10.9 MB | 19488 | 5226011 | 33026 / 66109 / 20308 | 156 | 2026-12-06 02:25 |
+| `booking.notification_reads` |  | 24 kB | 10 | 49318 | 0 / 0 / 0 | 0 |  |
+| `booking.notifications` | 217 | 256 kB | 7211 | 1380 | 267 / 3 / 0 | 6 |  |
 | `booking.ops_files` |  | 128 kB | 58 | 129 | 1 / 1 / 0 | 1 |  |
 | `booking.ops_transitions` |  | 32 kB | 4 | 68 | 20 / 0 / 8 | 8 |  |
-| `booking.outbox` | 87 | 160 kB | 333088 | 107532 | 107 / 103 / 0 | 53 | 2026-11-14 11:53 |
-| `booking.partner_assortment_rules` |  | 48 kB | 12803 | 1879 | 4 / 0 / 0 | 0 |  |
-| `booking.partner_price_approvals` | 5 | 80 kB | 18561 | 3072 | 9 / 0 / 0 | 0 |  |
-| `booking.partner_rate_cards` |  | 64 kB | 81 | 11526 | 2 / 0 / 0 | 0 |  |
+| `booking.outbox` | 87 | 160 kB | 333835 | 116565 | 109 / 105 / 0 | 55 | 2026-11-14 11:53 |
+| `booking.partner_assortment_rules` |  | 48 kB | 13156 | 1953 | 4 / 0 / 0 | 0 |  |
+| `booking.partner_price_approvals` | 5 | 80 kB | 19134 | 3072 | 9 / 0 / 0 | 0 |  |
+| `booking.partner_rate_cards` |  | 64 kB | 81 | 11672 | 2 / 0 / 0 | 0 |  |
 | `booking.partner_terms_clause` |  | 48 kB | 59 | 2 | 2 / 0 / 0 | 0 |  |
-| `booking.partner_tier_discounts` |  | 48 kB | 145 | 6758 | 3 / 0 / 0 | 0 |  |
+| `booking.partner_tier_discounts` |  | 48 kB | 145 | 6904 | 3 / 0 / 0 | 0 |  |
 | `booking.partner_tiers` |  | 32 kB | 150 | 3468 | 3 / 0 / 0 | 0 |  |
-| `booking.policy_approvals` | 6 | 80 kB | 104500 | 56 | 12 / 0 / 1 | 1 |  |
+| `booking.policy_approvals` | 6 | 80 kB | 107121 | 56 | 12 / 0 / 1 | 1 |  |
 | `booking.policy_row_closures` |  | 40 kB | 119 | 9 | 0 / 0 / 0 | 0 |  |
-| `booking.price_list_version_rows` | 180 | 96 kB | 674 | 0 | 211 / 0 / 24 | 24 |  |
-| `booking.price_list_versions` |  | 120 kB | 67669 | 2696 | 14 / 22 / 0 | 17 |  |
-| `booking.pricing_policy` | 51 | 120 kB | 16762 | 21463 | 78 / 0 / 0 | 0 |  |
-| `booking.pricing_policy_events` | 132 | 104 kB | 52466 | 404 | 156 / 0 / 0 | 0 |  |
-| `booking.pricing_rules` |  | 48 kB | 196 | 4526 | 7 / 0 / 1 | 1 |  |
+| `booking.price_list_version_rows` | 180 | 96 kB | 693 | 0 | 213 / 0 / 24 | 24 |  |
+| `booking.price_list_versions` |  | 120 kB | 69777 | 2781 | 15 / 23 / 0 | 18 |  |
+| `booking.pricing_policy` | 51 | 120 kB | 17595 | 22625 | 78 / 0 / 0 | 0 |  |
+| `booking.pricing_policy_events` | 132 | 104 kB | 55401 | 404 | 156 / 0 / 0 | 0 |  |
+| `booking.pricing_rules` |  | 48 kB | 196 | 4700 | 7 / 0 / 1 | 1 |  |
 | `booking.rate_sheet_imports` |  | 96 kB | 5 | 35 | 9 / 0 / 0 | 0 |  |
 | `booking.retired_b2c_record` |  | 32 kB | 1 | 14 | 10 / 0 / 0 | 0 |  |
-| `booking.season_calendars` | 317 | 168 kB | 67241 | 2872 | 329 / 0 / 0 | 0 |  |
-| `booking.season_ranges` |  | 32 kB | 65673 | 31089 | 0 / 0 / 0 | 0 |  |
-| `booking.season_sync_checks` | 242 | 104 kB | 2092 | 4658 | 242 / 242 / 1 | 43 | 2026-12-01 16:30 |
-| `booking.services` | 17 | 176 kB | 8282 | 5694 | 21 / 5 / 0 | 7 |  |
-| `booking.settings` |  | 64 kB | 48 | 1429 | 23 / 21 / 0 | 6 |  |
-| `booking.staff_assignments` |  | 64 kB | 383 | 29811 | 1 / 0 / 0 | 0 |  |
-| `booking.staff_role` |  | 32 kB | 105 | 149 | 1 / 0 / 0 | 0 |  |
-| `booking.staff_role_capability` |  | 32 kB | 88 | 75 | 25 / 0 / 0 | 0 |  |
-| `booking.staff_users` | 20 | 64 kB | 29254 | 184377 | 28 / 376 / 0 | 19 |  |
+| `booking.season_calendars` | 317 | 168 kB | 69433 | 2889 | 329 / 0 / 0 | 0 |  |
+| `booking.season_ranges` |  | 32 kB | 67785 | 31260 | 0 / 0 / 0 | 0 |  |
+| `booking.season_sync_checks` | 242 | 104 kB | 2232 | 4938 | 242 / 242 / 1 | 43 | 2026-12-01 16:30 |
+| `booking.services` | 17 | 176 kB | 9112 | 5694 | 21 / 5 / 0 | 7 |  |
+| `booking.settings` |  | 64 kB | 48 | 1512 | 23 / 21 / 0 | 6 |  |
+| `booking.staff_assignments` |  | 64 kB | 383 | 29816 | 1 / 0 / 0 | 0 |  |
+| `booking.staff_role` |  | 32 kB | 106 | 149 | 1 / 0 / 0 | 0 |  |
+| `booking.staff_role_capability` |  | 32 kB | 88 | 76 | 25 / 0 / 0 | 0 |  |
+| `booking.staff_users` | 20 | 64 kB | 29405 | 184386 | 28 / 378 / 0 | 21 |  |
 | `booking.supplier_bank_account` |  | 72 kB | 12 | 121 | 2 / 2 / 0 | 2 |  |
 | `booking.supplier_bill_items` |  | 64 kB | 19 | 1245 | 5 / 0 / 0 | 2 |  |
-| `booking.supplier_bills` |  | 216 kB | 535 | 1994 | 4 / 5 / 0 | 6 |  |
-| `booking.supplier_bookings` | 4 | 320 kB | 4072 | 1496 | 21 / 22 / 0 | 29 |  |
+| `booking.supplier_bills` |  | 216 kB | 535 | 2033 | 4 / 5 / 0 | 6 |  |
+| `booking.supplier_bookings` | 4 | 320 kB | 4080 | 1496 | 21 / 22 / 0 | 29 |  |
 | `booking.supplier_contract_seasons` |  | 24 kB | 2 | 31 | 0 / 0 / 0 | 0 |  |
-| `booking.supplier_contract_terms` |  | 32 kB | 5 | 33 | 1 / 0 / 0 | 1 |  |
-| `booking.supplier_contracts` | 12 | 64 kB | 298404 | 32496 | 20 / 62 / 0 | 29 |  |
+| `booking.supplier_contract_terms` |  | 32 kB | 5 | 38 | 1 / 0 / 0 | 1 |  |
+| `booking.supplier_contracts` | 12 | 64 kB | 315717 | 32810 | 20 / 62 / 0 | 29 |  |
 | `booking.supplier_orders` |  | 40 kB | 89 | 366 | 0 / 0 / 0 | 0 |  |
-| `booking.supplier_payouts` |  | 168 kB | 24 | 200 | 3 / 1 / 0 | 4 |  |
+| `booking.supplier_payouts` |  | 168 kB | 24 | 203 | 3 / 1 / 0 | 4 |  |
 | `booking.supplier_profile_option` |  | 48 kB | 37 | 31 | 15 / 0 / 0 | 0 |  |
-| `booking.supplier_rates` |  | 112 kB | 165916 | 1042279 | 45 / 0 / 0 | 7 |  |
-| `booking.supplier_request_items` | 71 | 112 kB | 295 | 214 | 81 / 0 / 0 | 0 |  |
-| `booking.supplier_requests` | 31 | 184 kB | 9240 | 5714 | 36 / 212 / 0 | 14 | 2026-12-05 08:14 |
-| `booking.suppliers` | 66 | 224 kB | 42084 | 318890 | 76 / 12 / 0 | 17 |  |
-| `booking.supply_restrictions` |  | 80 kB | 372 | 867798 | 4 / 0 / 0 | 2 |  |
-| `booking.tax_rule` |  | 48 kB | 56 | 90 | 1 / 0 / 0 | 0 |  |
-| `booking.tenant_erasure_log` |  | 96 kB | 15 | 6465 | 10 / 0 / 0 | 0 |  |
-| `booking.trip_case_checks` | 52 | 160 kB | 2259 | 849 | 113 / 2 / 0 | 20 |  |
+| `booking.supplier_rates` |  | 112 kB | 170387 | 1134766 | 45 / 0 / 0 | 7 |  |
+| `booking.supplier_request_items` | 71 | 112 kB | 332 | 214 | 81 / 0 / 0 | 0 |  |
+| `booking.supplier_requests` | 36 | 184 kB | 13610 | 5714 | 36 / 292 / 0 | 4 | 2026-12-06 04:32 |
+| `booking.suppliers` | 66 | 224 kB | 42358 | 341710 | 76 / 12 / 0 | 17 |  |
+| `booking.supply_restrictions` |  | 80 kB | 377 | 910550 | 4 / 0 / 0 | 2 |  |
+| `booking.tax_rule` |  | 48 kB | 57 | 92 | 1 / 0 / 0 | 0 |  |
+| `booking.tenant_erasure_log` |  | 96 kB | 15 | 6674 | 10 / 0 / 0 | 0 |  |
+| `booking.trip_case_checks` | 52 | 160 kB | 2276 | 849 | 113 / 2 / 0 | 20 |  |
 | `booking.trip_case_countries` |  | 40 kB | 11 | 5881 | 3 / 0 / 0 | 0 |  |
-| `booking.trip_case_legs` | 8 | 64 kB | 7909 | 117 | 14 / 8 / 0 | 8 |  |
+| `booking.trip_case_legs` | 8 | 64 kB | 7919 | 117 | 14 / 8 / 0 | 8 |  |
 | `booking.trip_case_part_waivers` |  | 40 kB | 4 | 1100 | 0 / 0 / 0 | 0 |  |
-| `booking.trip_case_status_history` | 51 | 104 kB | 3076 | 132 | 109 / 0 / 0 | 17 |  |
-| `booking.trip_case_status_transitions` |  | 32 kB | 9 | 435 | 34 / 0 / 14 | 14 |  |
-| `booking.trip_case_version_itinerary` | 36 | 136 kB | 3278 | 1665 | 50 / 17 / 0 | 6 |  |
-| `booking.trip_case_versions` | 22 | 112 kB | 8831 | 6633 | 37 / 44 / 0 | 47 |  |
-| `booking.trip_cases` | 41 | 176 kB | 23058 | 5777 | 48 / 74 / 0 | 27 | 2026-11-13 00:07 |
-| `booking.trip_plan_billing_terms` |  | 56 kB | 3 | 921 | 1 / 0 / 0 | 0 |  |
-| `booking.trip_plan_components` | 16 | 48 kB | 128505 | 21266 | 63 / 0 / 41 | 41 |  |
+| `booking.trip_case_status_history` | 51 | 104 kB | 3285 | 132 | 111 / 0 / 0 | 17 |  |
+| `booking.trip_case_status_transitions` |  | 32 kB | 9 | 437 | 34 / 0 / 14 | 14 |  |
+| `booking.trip_case_version_itinerary` | 36 | 136 kB | 3291 | 1699 | 50 / 17 / 0 | 6 |  |
+| `booking.trip_case_versions` | 22 | 112 kB | 8844 | 6667 | 37 / 44 / 0 | 47 |  |
+| `booking.trip_cases` | 41 | 176 kB | 23554 | 5835 | 48 / 76 / 0 | 29 | 2026-11-13 00:07 |
+| `booking.trip_plan_billing_terms` |  | 56 kB | 3 | 924 | 1 / 0 / 0 | 0 |  |
+| `booking.trip_plan_components` | 16 | 48 kB | 132595 | 21266 | 63 / 0 / 41 | 41 |  |
 | `booking.trip_plan_operable_overrides` |  | 96 kB | 135 | 32758 | 1 / 1 / 0 | 1 |  |
 | `booking.trip_plan_price_history` | 973 | 352 kB | 139 | 103 | 1001 / 913 / 0 | 143 | 2026-11-24 06:57 |
-| `booking.trip_plan_prices` | 88 | 128 kB | 55868 | 1889 | 1001 / 0 / 913 | 14 | 2026-12-04 01:08 |
-| `booking.trip_plans` | 892 | 536 kB | 104223 | 2760194 | 893 / 1357 / 0 | 61 | 2026-11-18 09:15 |
+| `booking.trip_plan_prices` | 88 | 128 kB | 58886 | 1889 | 1001 / 0 / 913 | 14 | 2026-12-04 01:08 |
+| `booking.trip_plans` | 892 | 544 kB | 106628 | 2844559 | 893 / 1358 / 0 | 62 | 2026-11-18 09:15 |
 | `booking.version_item_costs` | 4 | 64 kB | 464 | 19 | 37 / 0 / 1 | 3 |  |
 | `compliance.applicability` |  | 80 kB | 26 | 0 | 29 / 0 / 0 | 0 |  |
 | `compliance.control` | 61 | 104 kB | 146 | 973 | 61 / 48 / 0 | 46 |  |
-| `compliance.evidence` | 269 | 408 kB | 283 | 858 | 331 / 0 / 0 | 0 |  |
+| `compliance.evidence` | 336 | 416 kB | 283 | 863 | 336 / 0 / 0 | 0 |  |
 | `compliance.exception` |  | 64 kB | 20 | 225 | 1 / 1 / 0 | 1 |  |
 | `compliance.framework` |  | 32 kB | 121 | 168 | 19 / 0 / 0 | 0 |  |
 | `compliance.requirement` | 253 | 120 kB | 550 | 771 | 306 / 0 / 0 | 0 |  |
 | `compliance.requirement_mapping` | 465 | 200 kB | 143 | 0 | 864 / 0 / 399 | 0 | 2026-11-23 07:21 |
-| `compliance.review` |  | 24 kB | 12 | 12 | 0 / 0 / 0 | 0 |  |
+| `compliance.review` |  | 24 kB | 12 | 13 | 0 / 0 / 0 | 0 |  |
 | `compliance.score_snapshot` | 54 | 224 kB | 82 | 508 | 54 / 450 / 0 | 0 | 2026-12-05 07:16 |
-| `crm.aa_cancel_case` |  | 88 kB | 5 | 10562 | 2 / 0 / 0 | 0 |  |
-| `crm.aa_catalog_state` | 1 | 64 kB | 10676 | 1 | 1 / 9189 / 0 | 3 | 2026-12-05 12:00 |
-| `crm.aa_catalog_tour` | 893 | 6.9 MB | 10280 | 436544 | 893 / 420529 / 0 | 0 | 2026-12-05 12:00 |
-| `crm.aa_content` | 25 | 232 kB | 5727 | 2768 | 25 / 22591 / 0 | 49 | 2026-12-05 09:00 |
+| `crm.aa_cancel_case` |  | 88 kB | 5 | 10598 | 2 / 0 / 0 | 0 |  |
+| `crm.aa_catalog_state` | 1 | 64 kB | 10874 | 1 | 1 / 9360 / 0 | 0 | 2026-12-06 06:00 |
+| `crm.aa_catalog_tour` | 893 | 6.9 MB | 10471 | 445968 | 893 / 428557 / 0 | 0 | 2026-12-06 06:00 |
+| `crm.aa_content` | 25 | 232 kB | 5817 | 2786 | 25 / 23041 / 0 | 34 | 2026-12-06 03:00 |
 | `crm.aa_departure_state` |  | 64 kB | 3 | 160 | 1 / 0 / 0 | 0 |  |
 | `crm.aa_extra_night_request` |  | 40 kB | 4 | 1239 | 0 / 0 / 0 | 0 |  |
-| `crm.aa_invoice_cache` |  | 48 kB | 2 | 2882 | 2 / 24 / 0 | 24 |  |
-| `crm.aa_request` | 386 | 344 kB | 2501810 | 689349 | 406 / 732 / 0 | 35 | 2026-12-04 04:12 |
+| `crm.aa_invoice_cache` |  | 48 kB | 2 | 2913 | 2 / 24 / 0 | 24 |  |
+| `crm.aa_request` | 386 | 344 kB | 2501810 | 757843 | 406 / 732 / 0 | 35 | 2026-12-04 04:12 |
 | `crm.agency_service` |  | 80 kB | 5 | 325 | 2 / 0 / 2 | 2 |  |
 | `crm.agency_service_tier` |  | 32 kB | 3 | 104 | 0 / 0 / 0 | 0 |  |
-| `crm.agency_supplier` | 144 | 136 kB | 18737 | 4984 | 157 / 112 / 1 | 50 | 2026-11-30 10:57 |
-| `crm.agreement_doc` | 247 | 224 kB | 27828 | 26681 | 250 / 469 / 0 | 18 | 2026-12-05 10:19 |
+| `crm.agency_supplier` | 144 | 136 kB | 18867 | 4988 | 158 / 113 / 1 | 51 | 2026-11-30 10:57 |
+| `crm.agreement_doc` | 247 | 224 kB | 27836 | 26780 | 253 / 475 / 0 | 24 | 2026-12-05 10:19 |
 | `crm.ai_draft` | 51 | 144 kB | 6 | 37 | 51 / 2 / 0 | 2 |  |
 | `crm.audit_event` |  | 0 B | 0 | 0 | 0 / 0 / 0 | 0 |  |
-| `crm.audit_event_legacy` | 11563 | 8 MB | 288 | 7458 | 12034 / 0 / 0 | 0 | 2026-10-31 18:46 |
-| `crm.audit_event_p202611` | 33744 | 22.1 MB | 275 | 87309 | 34980 / 0 / 0 | 0 | 2026-11-30 07:15 |
-| `crm.audit_event_p202612` | 43239 | 28.5 MB | 183 | 17956 | 43926 / 0 / 0 | 0 | 2026-12-05 06:23 |
+| `crm.audit_event_legacy` | 11563 | 8 MB | 290 | 7458 | 12034 / 0 / 0 | 0 | 2026-10-31 18:46 |
+| `crm.audit_event_p202611` | 33744 | 22.1 MB | 278 | 87309 | 34980 / 0 / 0 | 0 | 2026-11-30 07:15 |
+| `crm.audit_event_p202612` | 43239 | 28.6 MB | 186 | 20621 | 44221 / 0 / 0 | 0 | 2026-12-05 06:23 |
 | `crm.audit_event_p202701` |  | 32 kB | 15 | 5084 | 0 / 0 / 0 | 0 |  |
 | `crm.audit_event_p202702` |  | 32 kB | 3 | 4804 | 0 / 0 / 0 | 0 |  |
 | `crm.audit_event_p202703` |  | 32 kB | 3 | 2371 | 0 / 0 / 0 | 0 |  |
-| `crm.audit_export_manifest` | 48052 | 30.4 MB | 27 | 98082 | 48052 / 0 / 0 | 0 | 2026-11-30 09:16 |
-| `crm.audit_export_tenant` | 65 | 64 kB | 276710 | 600 | 65 / 50031 / 0 | 40 | 2026-12-04 07:16 |
-| `crm.booking_feed_state` | 2 | 48 kB | 2787998 | 973 | 2 / 90480 / 0 | 16 |  |
-| `crm.booking_line` | 229 | 448 kB | 1635352 | 4338519 | 237 / 358 / 0 | 47 | 2026-12-03 05:34 |
-| `crm.booking_line_money` | 489 | 288 kB | 199859 | 145428 | 495 / 0 / 0 | 0 |  |
+| `crm.audit_export_manifest` | 48052 | 31 MB | 27 | 100357 | 49157 / 0 / 0 | 0 | 2026-11-30 09:16 |
+| `crm.audit_export_tenant` | 65 | 64 kB | 282800 | 600 | 65 / 51201 / 0 | 20 | 2026-12-05 19:16 |
+| `crm.booking_feed_state` | 2 | 48 kB | 2853537 | 973 | 2 / 92561 / 0 | 29 |  |
+| `crm.booking_line` | 229 | 448 kB | 1635409 | 4430670 | 237 / 358 / 0 | 47 | 2026-12-03 05:34 |
+| `crm.booking_line_money` | 489 | 288 kB | 199862 | 148578 | 495 / 0 / 0 | 0 |  |
 | `crm.booking_line_voucher` |  | 80 kB | 4 | 67 | 1 / 0 / 0 | 0 |  |
-| `crm.calendar_connection` |  | 40 kB | 4 | 14530 | 0 / 0 / 0 | 0 |  |
-| `crm.calendar_feed` |  | 80 kB | 4 | 1899 | 8 / 9 / 0 | 9 |  |
-| `crm.campaign` |  | 104 kB | 5 | 28517 | 2 / 2 / 1 | 3 |  |
+| `crm.calendar_connection` |  | 40 kB | 4 | 15628 | 0 / 0 / 0 | 0 |  |
+| `crm.calendar_feed` |  | 80 kB | 4 | 1913 | 8 / 9 / 0 | 9 |  |
+| `crm.campaign` |  | 104 kB | 5 | 29615 | 2 / 2 / 1 | 3 |  |
 | `crm.campaign_recipient` |  | 128 kB | 8 | 239 | 15 / 15 / 0 | 15 |  |
-| `crm.campaign_suppression` |  | 32 kB | 3 | 212 | 0 / 0 / 0 | 0 |  |
-| `crm.cancellation_charge` | 51 | 96 kB | 235 | 33462 | 55 / 0 / 0 | 0 |  |
+| `crm.campaign_suppression` |  | 32 kB | 3 | 215 | 0 / 0 / 0 | 0 |  |
+| `crm.cancellation_charge` | 51 | 96 kB | 235 | 33978 | 55 / 0 / 0 | 0 |  |
 | `crm.cancellation_policy` |  | 40 kB | 4 | 489 | 0 / 0 / 0 | 0 |  |
 | `crm.cancellation_policy_tier` |  | 32 kB | 3 | 18 | 0 / 0 / 0 | 0 |  |
-| `crm.channel_account` |  | 80 kB | 10 | 16863 | 1 / 14 / 0 | 14 |  |
-| `crm.channel_template` | 3 | 80 kB | 1557 | 419 | 3 / 105 / 0 | 15 |  |
-| `crm.client_link` | 711 | 672 kB | 2494 | 35821 | 714 / 2086 / 0 | 100 | 2026-12-03 10:14 |
-| `crm.commission` |  | 112 kB | 6 | 68218 | 7 / 13 / 0 | 13 |  |
-| `crm.consent` | 1320 | 528 kB | 267 | 9403 | 1424 / 0 / 6 | 0 | 2026-12-04 02:00 |
-| `crm.conversation` | 27 | 120 kB | 107802 | 23210 | 28 / 71 / 0 | 45 |  |
+| `crm.channel_account` |  | 80 kB | 10 | 17006 | 1 / 14 / 0 | 14 |  |
+| `crm.channel_template` | 3 | 80 kB | 1558 | 422 | 3 / 108 / 0 | 18 |  |
+| `crm.client_link` | 711 | 672 kB | 2497 | 36238 | 714 / 2086 / 0 | 100 | 2026-12-03 10:14 |
+| `crm.commission` |  | 112 kB | 6 | 70651 | 7 / 13 / 0 | 13 |  |
+| `crm.consent` | 1320 | 536 kB | 267 | 9591 | 1434 / 0 / 6 | 0 | 2026-12-04 02:00 |
+| `crm.conversation` | 27 | 120 kB | 109688 | 23498 | 28 / 71 / 0 | 45 |  |
 | `crm.data_request` |  | 80 kB | 4 | 297 | 26 / 20 / 0 | 20 |  |
-| `crm.departure_cost` |  | 32 kB | 3 | 33794 | 0 / 0 / 0 | 0 |  |
+| `crm.departure_cost` |  | 32 kB | 3 | 34311 | 0 / 0 / 0 | 0 |  |
 | `crm.discount_approval` |  | 80 kB | 4 | 85 | 2 / 2 / 0 | 2 |  |
-| `crm.dispatch_attempt` | 583 | 264 kB | 867 | 1069 | 588 / 588 / 0 | 50 | 2026-12-04 04:16 |
-| `crm.dispatch_queue` | 722 | 456 kB | 3127 | 17988 | 754 / 1054 / 0 | 118 | 2026-12-03 10:37 |
-| `crm.document` | 23 | 120 kB | 10538 | 5133 | 23 / 3 / 0 | 3 |  |
-| `crm.entitlement_feed_state` | 1 | 64 kB | 77321 | 1 | 1 / 23686 / 0 | 2 | 2026-12-05 12:34 |
+| `crm.dispatch_attempt` | 583 | 264 kB | 867 | 1081 | 588 / 588 / 0 | 50 | 2026-12-04 04:16 |
+| `crm.dispatch_queue` | 722 | 456 kB | 3209 | 18446 | 754 / 1054 / 0 | 118 | 2026-12-03 10:37 |
+| `crm.document` | 23 | 120 kB | 10885 | 5133 | 23 / 3 / 0 | 3 |  |
+| `crm.entitlement_feed_state` | 1 | 64 kB | 79120 | 1 | 1 / 24225 / 0 | 31 | 2026-12-06 05:02 |
 | `crm.erasure_request` |  | 56 kB | 16 | 204 | 1 / 0 / 0 | 0 |  |
-| `crm.export_job` | 17 | 128 kB | 4566 | 161 | 17 / 615 / 0 | 43 |  |
-| `crm.form_definition` | 53 | 176 kB | 8 | 1534 | 56 / 0 / 1 | 1 |  |
-| `crm.form_submission` | 933 | 1.1 MB | 7526 | 407302 | 964 / 576 / 3 | 30 | 2026-12-05 07:53 |
-| `crm.fx_rate_override` |  | 24 kB | 8 | 2171 | 0 / 0 / 0 | 0 |  |
-| `crm.fx_rate_platform` | 840 | 208 kB | 1232 | 1667 | 903 / 0 / 0 | 0 |  |
-| `crm.inbox_events` | 53 | 80 kB | 16 | 143 | 61 / 0 / 0 | 0 |  |
+| `crm.export_job` | 17 | 128 kB | 4569 | 161 | 17 / 615 / 0 | 43 |  |
+| `crm.form_definition` | 53 | 176 kB | 8 | 1546 | 56 / 0 / 1 | 1 |  |
+| `crm.form_submission` | 933 | 1.1 MB | 7721 | 414664 | 968 / 580 / 3 | 34 | 2026-12-05 07:53 |
+| `crm.fx_rate_override` |  | 24 kB | 8 | 2192 | 0 / 0 / 0 | 0 |  |
+| `crm.fx_rate_platform` | 840 | 208 kB | 1250 | 1690 | 924 / 0 / 0 | 0 |  |
+| `crm.inbox_events` | 53 | 80 kB | 18 | 145 | 63 / 0 / 0 | 0 |  |
 | `crm.incident_flag` |  | 80 kB | 4 | 4757 | 1 / 1 / 0 | 1 |  |
 | `crm.inclusion_item` |  | 80 kB | 4 | 2881 | 4 / 1 / 4 | 5 |  |
 | `crm.ingest_address` |  | 64 kB | 38 | 96 | 2 / 0 / 0 | 0 |  |
-| `crm.intake_form` | 53 | 80 kB | 6544 | 1110 | 57 / 0 / 1 | 1 |  |
-| `crm.integration_credential` | 3 | 80 kB | 11818 | 2822 | 4 / 110 / 1 | 4 |  |
-| `crm.invoice` | 18 | 192 kB | 5394647 | 53572 | 25 / 122 / 0 | 15 | 2026-11-01 02:34 |
-| `crm.invoice_line` |  | 80 kB | 5 | 1102 | 33 / 0 / 0 | 0 |  |
+| `crm.intake_form` | 53 | 80 kB | 6596 | 1110 | 57 / 0 / 1 | 1 |  |
+| `crm.integration_credential` | 3 | 80 kB | 11903 | 2822 | 4 / 112 / 1 | 6 |  |
+| `crm.invoice` | 18 | 192 kB | 5522297 | 54712 | 25 / 122 / 0 | 15 | 2026-11-01 02:34 |
+| `crm.invoice_line` |  | 80 kB | 5 | 1143 | 33 / 0 / 0 | 0 |  |
 | `crm.invoice_sequence` |  | 32 kB | 1 | 53 | 2 / 22 / 0 | 22 |  |
-| `crm.job` | 21205 | 18.3 MB | 18031 | 14571830 | 342738 / 685489 / 321496 | 350 | 2026-12-05 12:20 |
-| `crm.legal_hold` |  | 24 kB | 151 | 30345 | 0 / 0 / 0 | 0 |  |
-| `crm.lifecycle_run` | 1933 | 976 kB | 16 | 137 | 1959 / 0 / 0 | 0 | 2026-11-23 19:03 |
-| `crm.llm_app_profile` |  | 32 kB | 2 | 21711 | 1 / 1 / 0 | 1 |  |
-| `crm.llm_call` | 173 | 176 kB | 1466 | 8046 | 185 / 0 / 0 | 0 |  |
+| `crm.job` | 21177 | 18.3 MB | 18038 | 14873689 | 349406 / 698825 / 328205 | 292 | 2026-12-06 05:48 |
+| `crm.legal_hold` |  | 24 kB | 151 | 30668 | 0 / 0 / 0 | 0 |  |
+| `crm.lifecycle_run` | 1933 | 1000 kB | 16 | 137 | 2023 / 0 / 0 | 0 | 2026-11-23 19:03 |
+| `crm.llm_app_profile` |  | 32 kB | 2 | 21993 | 1 / 1 / 0 | 1 |  |
+| `crm.llm_call` | 173 | 176 kB | 1466 | 8174 | 185 / 0 / 0 | 0 |  |
 | `crm.llm_connection_share` |  | 32 kB | 56 | 30 | 6 / 0 / 0 | 0 |  |
 | `crm.llm_stage_profile` |  | 32 kB | 2 | 151 | 3 / 0 / 0 | 0 |  |
 | `crm.llm_stage_route` |  | 32 kB | 46 | 152 | 9 / 3 / 0 | 3 |  |
 | `crm.llm_usage_daily` | 15 | 32 kB | 892 | 408 | 17 / 168 / 0 | 12 |  |
 | `crm.mail_import` |  | 32 kB | 39 | 37 | 4 / 18 / 0 | 18 |  |
-| `crm.meeting_slot` | 81 | 144 kB | 3456 | 1015 | 89 / 79 / 0 | 23 | 2026-12-02 08:12 |
-| `crm.member` | 68 | 136 kB | 13135273 | 21360 | 70 / 4 / 0 | 0 |  |
-| `crm.member_invitation` |  | 80 kB | 840 | 91934 | 12 / 19 / 0 | 20 |  |
-| `crm.membership_feed_state` | 1 | 64 kB | 280581 | 1 | 1 / 134432 / 0 | 45 | 2026-12-05 12:19 |
-| `crm.membership_inbox` |  | 48 kB | 8 | 2092 | 41 / 0 / 1 | 1 |  |
-| `crm.message` | 50 | 248 kB | 43284 | 19113 | 65 / 52 / 11 | 6 | 2026-11-01 01:15 |
+| `crm.meeting_slot` | 81 | 144 kB | 3595 | 1015 | 90 / 79 / 0 | 23 | 2026-12-02 08:12 |
+| `crm.member` | 68 | 136 kB | 13277234 | 21484 | 70 / 4 / 0 | 0 |  |
+| `crm.member_invitation` |  | 80 kB | 847 | 92405 | 12 / 19 / 0 | 20 |  |
+| `crm.membership_feed_state` | 1 | 64 kB | 285451 | 1 | 1 / 136759 / 0 | 26 | 2026-12-06 05:50 |
+| `crm.membership_inbox` |  | 48 kB | 8 | 2156 | 41 / 0 / 1 | 1 |  |
+| `crm.message` | 50 | 248 kB | 43903 | 19188 | 65 / 52 / 11 | 6 | 2026-11-01 01:15 |
 | `crm.message_delivery` |  | 48 kB | 2 | 51 | 1 / 2 / 0 | 2 |  |
-| `crm.message_template` |  | 112 kB | 10 | 1065 | 10 / 0 / 0 | 0 |  |
-| `crm.messaging_connection` |  | 96 kB | 5 | 3791 | 1 / 4 / 0 | 4 |  |
-| `crm.metric_event` | 570 | 504 kB | 7896 | 2596 | 570 / 0 / 0 | 0 |  |
-| `crm.note` | 126 | 112 kB | 10920 | 396 | 144 / 0 / 0 | 0 |  |
-| `crm.ops_release` |  | 152 kB | 6 | 100258 | 6 / 20 / 0 | 6 |  |
-| `crm.option` | 922 | 864 kB | 12745 | 38022984 | 987 / 85 / 3 | 10 |  |
-| `crm.option_block` | 1877 | 1.1 MB | 1046 | 20671 | 1911 / 739 / 0 | 48 | 2026-12-02 04:32 |
+| `crm.message_template` |  | 112 kB | 10 | 1072 | 10 / 0 / 0 | 0 |  |
+| `crm.messaging_connection` |  | 96 kB | 5 | 3852 | 1 / 4 / 0 | 4 |  |
+| `crm.metric_event` | 570 | 504 kB | 7957 | 2637 | 570 / 0 / 0 | 0 |  |
+| `crm.note` | 126 | 112 kB | 11119 | 396 | 145 / 0 / 0 | 0 |  |
+| `crm.ops_release` |  | 152 kB | 6 | 102568 | 6 / 20 / 0 | 6 |  |
+| `crm.option` | 922 | 864 kB | 12748 | 39284143 | 987 / 85 / 3 | 10 |  |
+| `crm.option_block` | 1877 | 1.1 MB | 1049 | 20718 | 1911 / 739 / 0 | 48 | 2026-12-02 04:32 |
 | `crm.option_price` |  | 80 kB | 4 | 8275 | 18 / 0 / 1 | 3 |  |
-| `crm.option_rule` | 0 | 112 kB | 3097 | 7608 | 77 / 0 / 0 | 26 | 2026-12-02 07:04 |
-| `crm.otp_challenge` | 4 | 152 kB | 94559 | 1132 | 163 / 423 / 149 | 28 | 2026-12-04 11:00 |
-| `crm.owner_recovery_request` |  | 24 kB | 34 | 13514 | 0 / 0 / 0 | 0 |  |
-| `crm.partner_commission` |  | 96 kB | 5 | 37697 | 1 / 0 / 0 | 0 |  |
-| `crm.payment` | 52 | 184 kB | 58187 | 318 | 94 / 0 / 0 | 0 |  |
-| `crm.payment_provider_account` |  | 48 kB | 1049 | 223 | 5 / 12 / 0 | 12 |  |
-| `crm.payment_schedule` | 385 | 376 kB | 17210 | 67115 | 393 / 161 / 0 | 13 | 2026-12-05 03:24 |
+| `crm.option_rule` | 0 | 112 kB | 3138 | 7608 | 77 / 0 / 0 | 26 | 2026-12-02 07:04 |
+| `crm.otp_challenge` | 4 | 152 kB | 96890 | 1132 | 163 / 423 / 155 | 34 | 2026-12-04 11:00 |
+| `crm.owner_recovery_request` |  | 24 kB | 34 | 13588 | 0 / 0 / 0 | 0 |  |
+| `crm.partner_commission` |  | 96 kB | 5 | 38213 | 1 / 0 / 0 | 0 |  |
+| `crm.payment` | 52 | 184 kB | 58849 | 318 | 94 / 0 / 0 | 0 |  |
+| `crm.payment_provider_account` |  | 48 kB | 1057 | 224 | 5 / 12 / 0 | 12 |  |
+| `crm.payment_schedule` | 385 | 376 kB | 17218 | 68477 | 393 / 161 / 0 | 13 | 2026-12-05 03:24 |
 | `crm.payment_session` |  | 80 kB | 4 | 41 | 3 / 2 / 0 | 2 |  |
-| `crm.placeholder_map` |  | 64 kB | 1050 | 7 | 19 / 0 / 19 | 19 |  |
-| `crm.prep_pack_selection` |  | 48 kB | 11 | 5037 | 0 / 0 / 0 | 0 |  |
-| `crm.profile_history` |  | 24 kB | 34 | 2628 | 0 / 0 / 0 | 0 |  |
-| `crm.proposal` | 354 | 656 kB | 92399 | 3565315 | 361 / 3881 / 0 | 55 | 2026-12-05 06:23 |
-| `crm.proposal_day` | 1905 | 1.2 MB | 806 | 19959 | 1953 / 664 / 0 | 74 | 2026-12-02 02:01 |
+| `crm.placeholder_map` |  | 64 kB | 1068 | 7 | 19 / 0 / 19 | 19 |  |
+| `crm.prep_pack_selection` |  | 48 kB | 11 | 5078 | 0 / 0 / 0 | 0 |  |
+| `crm.profile_history` |  | 24 kB | 34 | 2722 | 0 / 0 / 0 | 0 |  |
+| `crm.proposal` | 354 | 656 kB | 92468 | 3776371 | 361 / 3881 / 0 | 55 | 2026-12-05 06:23 |
+| `crm.proposal_day` | 1905 | 1.2 MB | 806 | 20000 | 1953 / 664 / 0 | 74 | 2026-12-02 02:01 |
 | `crm.proposal_inclusion` | 951 | 672 kB | 330 | 3376 | 981 / 0 / 0 | 0 |  |
-| `crm.public_booking_attempt` |  | 96 kB | 5 | 39374 | 11 / 21 / 0 | 0 |  |
-| `crm.refund_request` |  | 96 kB | 5 | 7765 | 4 / 2 / 0 | 2 |  |
+| `crm.public_booking_attempt` |  | 96 kB | 5 | 40472 | 11 / 21 / 0 | 0 |  |
+| `crm.refund_request` |  | 96 kB | 5 | 7806 | 4 / 2 / 0 | 2 |  |
 | `crm.retail_price_rule` |  | 64 kB | 3 | 1332 | 1 / 0 / 0 | 0 |  |
-| `crm.room_assignment` |  | 80 kB | 4 | 4900 | 4 / 0 / 4 | 4 |  |
+| `crm.room_assignment` |  | 80 kB | 4 | 4990 | 4 / 0 / 4 | 4 |  |
 | `crm.sales_partner` |  | 64 kB | 3 | 4808 | 1 / 0 / 0 | 0 |  |
 | `crm.sales_partner_link` |  | 80 kB | 5 | 3801 | 1 / 0 / 0 | 0 |  |
-| `crm.sales_partner_otp` |  | 48 kB | 5 | 70402 | 0 / 0 / 0 | 0 |  |
+| `crm.sales_partner_otp` |  | 48 kB | 5 | 72598 | 0 / 0 / 0 | 0 |  |
 | `crm.saved_reply` |  | 48 kB | 40 | 4923 | 10 / 0 / 9 | 9 |  |
-| `crm.selection` | 106 | 176 kB | 2404 | 3731 | 146 / 0 / 0 | 0 |  |
+| `crm.selection` | 106 | 176 kB | 2411 | 3846 | 146 / 0 / 0 | 0 |  |
 | `crm.setting_definition` | 44 | 88 kB | 44 | 74 | 67 / 9 / 0 | 9 |  |
-| `crm.setting_value` |  | 96 kB | 193 | 112393 | 9 / 11 / 0 | 11 |  |
-| `crm.signature_event` | 105 | 608 kB | 721 | 9301 | 145 / 0 / 0 | 0 |  |
-| `crm.signature_request` | 96 | 320 kB | 9908 | 22150 | 105 / 206 / 0 | 26 | 2026-12-03 10:35 |
-| `crm.status_transition` | 183 | 88 kB | 7862 | 262 | 237 / 0 / 0 | 0 |  |
-| `crm.studio_invitation` |  | 96 kB | 50 | 115 | 12 / 34 / 0 | 34 |  |
-| `crm.supplier_bill` |  | 40 kB | 4 | 4377 | 0 / 0 / 0 | 0 |  |
+| `crm.setting_value` |  | 96 kB | 193 | 115651 | 9 / 11 / 0 | 11 |  |
+| `crm.signature_event` | 105 | 608 kB | 815 | 9406 | 145 / 0 / 0 | 0 |  |
+| `crm.signature_request` | 96 | 328 kB | 10097 | 22336 | 105 / 209 / 0 | 29 | 2026-12-03 10:35 |
+| `crm.status_transition` | 183 | 88 kB | 7872 | 262 | 237 / 0 / 0 | 0 |  |
+| `crm.studio_invitation` |  | 96 kB | 51 | 115 | 12 / 34 / 0 | 34 |  |
+| `crm.supplier_bill` |  | 40 kB | 4 | 4378 | 0 / 0 / 0 | 0 |  |
 | `crm.supplier_bill_line` |  | 40 kB | 4 | 1231 | 0 / 0 / 0 | 0 |  |
 | `crm.supplier_manifest_export` |  | 48 kB | 2 | 24 | 5 / 0 / 4 | 4 |  |
-| `crm.support_grant` |  | 64 kB | 4 | 41823 | 4 / 4 / 0 | 4 |  |
-| `crm.support_session` |  | 96 kB | 5 | 12099 | 3 / 4 / 0 | 4 |  |
-| `crm.tag` | 767 | 352 kB | 3 | 667803 | 808 / 0 / 15 | 15 |  |
-| `crm.tag_link` | 608 | 520 kB | 20755 | 68454 | 871 / 366 / 258 | 6 | 2026-12-01 07:00 |
-| `crm.task` | 1377 | 736 kB | 13536 | 659548 | 1428 / 1083 / 3 | 65 | 2026-12-05 05:46 |
-| `crm.tenant` | 58 | 72 kB | 104718 | 13126625 | 65 / 20 / 0 | 13 |  |
-| `crm.tenant_entitlement` |  | 32 kB | 8 | 2572937 | 10 / 24 / 1 | 25 |  |
-| `crm.tenant_erasure_feed_state` | 1 | 64 kB | 29692 | 14841 | 1 / 14837 / 0 | 42 | 2026-11-16 12:48 |
-| `crm.tenant_erasure_report` |  | 80 kB | 4 | 14871 | 3 / 3 / 0 | 3 |  |
-| `crm.tenant_erasure_saga` |  | 64 kB | 14844 | 34 | 8 / 8 / 0 | 8 |  |
-| `crm.tenant_key` |  | 96 kB | 9 | 4356 | 25 / 4 / 0 | 4 |  |
-| `crm.tenant_settings` | 63 | 64 kB | 292053 | 35839 | 64 / 256 / 1 | 4 |  |
-| `crm.terms_acceptance` | 219 | 528 kB | 2600 | 9501 | 241 / 0 / 0 | 0 |  |
-| `crm.tour_retired_flag` |  | 144 kB | 6 | 6348 | 21 / 21 / 0 | 21 |  |
-| `crm.traveler` | 886 | 1.1 MB | 22318 | 1509748 | 935 / 248 / 4 | 133 | 2026-10-31 10:17 |
-| `crm.traveler_access` | 102 | 160 kB | 23260 | 21503 | 105 / 250 / 0 | 7 | 2026-12-05 06:26 |
-| `crm.traveler_flight` |  | 96 kB | 5 | 3552 | 12 / 0 / 0 | 0 |  |
-| `crm.traveler_health` |  | 24 kB | 2673 | 3515 | 0 / 0 / 0 | 0 |  |
-| `crm.traveler_profile` | 904 | 456 kB | 2455 | 19281 | 935 / 2236 / 4 | 98 |  |
-| `crm.traveler_relation` | 70 | 128 kB | 4899 | 603 | 107 / 108 / 0 | 4 | 2026-12-05 11:32 |
-| `crm.trip` | 579 | 616 kB | 56181 | 2041914 | 588 / 7362 / 3 | 53 | 2026-12-05 08:31 |
-| `crm.trip_cancellation` | 101 | 208 kB | 522 | 18068 | 126 / 3 / 0 | 3 |  |
-| `crm.trip_commitment` | 310 | 264 kB | 210 | 2674 | 355 / 223 / 0 | 10 |  |
-| `crm.trip_party` | 528 | 296 kB | 1097 | 6097 | 603 / 13 / 4 | 7 |  |
-| `crm.trip_stage_history` | 2103 | 824 kB | 60796 | 442096 | 2216 / 0 / 3 | 0 | 2026-12-01 06:35 |
-| `crm.trip_traveler` | 570 | 320 kB | 114393 | 1414514 | 603 / 106 / 4 | 12 |  |
-| `crm.visa_application` |  | 96 kB | 5 | 37406 | 1 / 1 / 1 | 2 |  |
+| `crm.support_grant` |  | 64 kB | 4 | 42115 | 4 / 4 / 0 | 4 |  |
+| `crm.support_session` |  | 96 kB | 5 | 12172 | 3 / 4 / 0 | 4 |  |
+| `crm.tag` | 767 | 352 kB | 3 | 695554 | 808 / 0 / 15 | 15 |  |
+| `crm.tag_link` | 608 | 520 kB | 20778 | 72895 | 871 / 366 / 258 | 6 | 2026-12-01 07:00 |
+| `crm.task` | 1377 | 736 kB | 13628 | 680590 | 1433 / 1083 / 3 | 65 | 2026-12-05 05:46 |
+| `crm.tenant` | 58 | 72 kB | 105151 | 13273886 | 65 / 20 / 0 | 13 |  |
+| `crm.tenant_entitlement` |  | 32 kB | 8 | 2641906 | 10 / 24 / 1 | 25 |  |
+| `crm.tenant_erasure_feed_state` | 1 | 64 kB | 30736 | 15363 | 1 / 15359 / 0 | 25 | 2026-11-16 12:48 |
+| `crm.tenant_erasure_report` |  | 80 kB | 4 | 15393 | 3 / 3 / 0 | 3 |  |
+| `crm.tenant_erasure_saga` |  | 64 kB | 15366 | 34 | 8 / 8 / 0 | 8 |  |
+| `crm.tenant_key` |  | 96 kB | 9 | 4439 | 25 / 4 / 0 | 4 |  |
+| `crm.tenant_settings` | 63 | 64 kB | 298370 | 36939 | 64 / 258 / 1 | 4 |  |
+| `crm.terms_acceptance` | 219 | 528 kB | 2694 | 9670 | 241 / 0 / 0 | 0 |  |
+| `crm.tour_retired_flag` |  | 144 kB | 6 | 6384 | 21 / 21 / 0 | 21 |  |
+| `crm.traveler` | 886 | 1.1 MB | 22338 | 1539105 | 943 / 250 / 4 | 135 | 2026-10-31 10:17 |
+| `crm.traveler_access` | 102 | 160 kB | 23485 | 21683 | 105 / 250 / 0 | 7 | 2026-12-05 06:26 |
+| `crm.traveler_flight` |  | 96 kB | 5 | 3642 | 12 / 0 / 0 | 0 |  |
+| `crm.traveler_health` |  | 24 kB | 2767 | 3609 | 0 / 0 / 0 | 0 |  |
+| `crm.traveler_profile` | 904 | 456 kB | 2455 | 19391 | 943 / 2240 / 4 | 95 |  |
+| `crm.traveler_relation` | 70 | 128 kB | 5067 | 611 | 110 / 111 / 0 | 8 | 2026-12-05 11:32 |
+| `crm.trip` | 579 | 616 kB | 56415 | 2071073 | 592 / 7370 / 3 | 53 | 2026-12-05 08:31 |
+| `crm.trip_cancellation` | 101 | 208 kB | 522 | 18140 | 126 / 3 / 0 | 3 |  |
+| `crm.trip_commitment` | 310 | 264 kB | 210 | 2756 | 355 / 223 / 0 | 10 |  |
+| `crm.trip_party` | 528 | 304 kB | 1097 | 6342 | 607 / 13 / 4 | 7 |  |
+| `crm.trip_stage_history` | 2103 | 824 kB | 61841 | 449066 | 2220 / 0 / 3 | 0 | 2026-12-01 06:35 |
+| `crm.trip_traveler` | 570 | 320 kB | 114393 | 1432891 | 607 / 106 / 4 | 12 |  |
+| `crm.visa_application` |  | 96 kB | 5 | 38504 | 1 / 1 / 1 | 2 |  |
 | `crm.visa_checklist_item` |  | 64 kB | 3 | 35 | 3 / 1 / 3 | 4 |  |
 | `crm.visa_template` |  | 64 kB | 3 | 49 | 1 / 0 / 1 | 1 |  |
 | `crm.voice_profile` |  | 64 kB | 3 | 89 | 1 / 0 / 1 | 1 |  |
-| `crm.workflow_rule` |  | 80 kB | 4 | 56346 | 1 / 0 / 0 | 0 |  |
-| `crm.workflow_run` |  | 120 kB | 7 | 53430 | 5 / 5 / 0 | 5 |  |
+| `crm.workflow_rule` |  | 80 kB | 4 | 57605 | 1 / 0 / 0 | 0 |  |
+| `crm.workflow_run` |  | 120 kB | 7 | 54663 | 5 / 5 / 0 | 5 |  |
 | `geo.component_redirect` | 104 | 104 kB | 935 | 20663 | 130 / 0 / 1 | 1 |  |
-| `geo.geocode_call` | 158 | 88 kB | 4780 | 9307 | 183 / 3 / 0 | 0 |  |
-| `geo.graph_build` | 3 | 160 kB | 8967104 | 11751967 | 104 / 207 / 101 | 0 | 2026-12-05 07:52 |
+| `geo.geocode_call` | 158 | 88 kB | 5025 | 9749 | 184 / 3 / 0 | 0 |  |
+| `geo.graph_build` | 3 | 160 kB | 8967104 | 11945924 | 104 / 207 / 101 | 0 | 2026-12-05 07:52 |
 | `geo.graph_edge` | 7192 | 3.2 MB | 123 | 7 | 188003 / 0 / 180811 | 0 | 2026-12-05 07:52 |
 | `geo.graph_node` | 4481 | 2.9 MB | 153 | 150 | 117954 / 0 / 113473 | 0 | 2026-12-05 07:52 |
 | `geo.place_dedupe_country` |  | 16 kB | 94 | 0 | 0 / 0 / 0 | 0 |  |
@@ -18521,20 +18521,20 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `geo.place_outlier` |  | 32 kB | 292 | 2042 | 3 / 0 / 1 | 1 |  |
 | `geo.place_pair_verdict` |  | 24 kB | 1063 | 0 | 0 / 0 / 0 | 0 |  |
 | `geo.place_shape` | 297 | 1.8 MB | 21354 | 27854 | 300 / 560 / 0 | 47 | 2026-11-09 16:32 |
-| `geo.tour_build` | 892 | 1.1 MB | 2719 | 34339 | 893 / 2085 / 0 | 60 | 2026-10-28 07:23 |
-| `geo.tour_day` | 6993 | 2.9 MB | 9492 | 203145 | 16966 / 2336 / 9970 | 466 | 2026-11-09 16:50 |
+| `geo.tour_build` | 892 | 1.1 MB | 2722 | 34351 | 893 / 2085 / 0 | 60 | 2026-10-28 07:23 |
+| `geo.tour_day` | 6993 | 2.9 MB | 9492 | 211182 | 16966 / 2336 / 9970 | 466 | 2026-11-09 16:50 |
 | `geo.tour_junction` | 162858 | 53.3 MB | 1363 | 1 | 3871666 / 0 / 3708808 | 0 | 2026-12-05 07:52 |
 | `geo.tour_leg` | 75798 | 58.5 MB | 3207 | 110 | 2098350 / 0 / 2022552 | 0 | 2026-12-05 07:52 |
-| `geo.tour_place` | 13387 | 220.6 MB | 18631 | 17229625 | 32959 / 8296 / 19569 | 960 | 2026-11-09 23:00 |
-| `geo.tour_segment` | 1029 | 1.7 MB | 205237 | 13592583 | 24091 / 0 / 23062 | 0 | 2026-12-05 07:52 |
-| `geo.tour_stop` | 16665 | 7.6 MB | 6361 | 7632 | 436723 / 0 / 420058 | 0 | 2026-12-05 07:52 |
-| `gold_aa_internal.aa_content_item` | 28 | 48 kB | 7249 | 12314 | 31 / 31 / 0 | 3 |  |
-| `gold_aa_internal.aa_content_version` | 28 | 144 kB | 5274 | 168267 | 34 / 31 / 0 | 34 |  |
-| `gold_aa_internal.content_exports` |  | 24 kB | 14485 | 0 | 0 / 0 / 0 | 0 |  |
-| `gold_aa_internal.published_tours` | 892 | 6.8 MB | 408594 | 40332248 | 498 / 2396 / 0 | 110 | 2026-11-10 00:26 |
-| `gold_aa_internal.tenant_tour_versions` | 165 | 1.4 MB | 183611 | 400407 | 166 / 715 / 1 | 56 | 2026-11-19 11:19 |
-| `gold_aa_internal.tour_lifecycle_event` | 64 | 144 kB | 149811120 | 25956502 | 83 / 0 / 0 | 14 |  |
-| `gold_aa_internal.webhook_deliveries` |  | 24 kB | 14506 | 0 | 0 / 0 / 0 | 0 |  |
+| `geo.tour_place` | 13387 | 220.6 MB | 18637 | 17440158 | 32959 / 8296 / 19569 | 960 | 2026-11-09 23:00 |
+| `geo.tour_segment` | 1029 | 1.7 MB | 205237 | 13786294 | 24091 / 0 / 23062 | 0 | 2026-12-05 07:52 |
+| `geo.tour_stop` | 16665 | 7.6 MB | 6364 | 7666 | 436723 / 0 / 420058 | 0 | 2026-12-05 07:52 |
+| `gold_aa_internal.aa_content_item` | 28 | 48 kB | 7285 | 12386 | 31 / 31 / 0 | 3 |  |
+| `gold_aa_internal.aa_content_version` | 28 | 144 kB | 5310 | 168339 | 34 / 31 / 0 | 34 |  |
+| `gold_aa_internal.content_exports` |  | 24 kB | 14515 | 0 | 0 / 0 / 0 | 0 |  |
+| `gold_aa_internal.published_tours` | 892 | 6.8 MB | 411611 | 40557485 | 498 / 2396 / 0 | 110 | 2026-11-10 00:26 |
+| `gold_aa_internal.tenant_tour_versions` | 165 | 1.4 MB | 184876 | 412600 | 166 / 715 / 1 | 56 | 2026-11-19 11:19 |
+| `gold_aa_internal.tour_lifecycle_event` | 64 | 144 kB | 150202343 | 25956502 | 83 / 0 / 0 | 14 |  |
+| `gold_aa_internal.webhook_deliveries` |  | 24 kB | 14536 | 0 | 0 / 0 / 0 | 0 |  |
 | `learn.certificate` |  | 64 kB | 22 | 53 | 1 / 0 / 0 | 0 |  |
 | `learn.content_review_item` |  | 24 kB | 2 | 0 | 0 / 0 / 0 | 0 |  |
 | `learn.enrollment` |  | 48 kB | 18 | 36 | 1 / 1 / 0 | 1 |  |
@@ -18548,75 +18548,75 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `retired.acp_output_rules` |  | 48 kB | 46 | 0 | 0 / 0 / 0 | 0 |  |
 | `retired.pipeline_lessons` |  | 24 kB | 9 | 1960 | 0 / 0 / 0 | 0 |  |
 | `shared.admin_users` | 15 | 96 kB | 146171 | 75345 | 13 / 3284 / 4 | 29 |  |
-| `shared.ai_usage_hourly` | 5143 | 2.5 MB | 66 | 18672 | 57783 / 0 / 52640 | 431 | 2026-12-05 09:03 |
+| `shared.ai_usage_hourly` | 5143 | 4.1 MB | 66 | 20308 | 63108 / 0 / 57925 | 124 | 2026-12-05 21:02 |
 | `shared.ai_usage_saved_view` |  | 48 kB | 2 | 43 | 1 / 0 / 1 | 1 |  |
-| `shared.alert_recipient` | 2 | 56 kB | 41387 | 152 | 2 / 4937 / 0 | 18 |  |
+| `shared.alert_recipient` | 2 | 56 kB | 42224 | 152 | 2 / 4937 / 0 | 18 |  |
 | `shared.aws_bill_invoice` |  | 64 kB | 19 | 30 | 1 / 1 / 0 | 1 |  |
-| `shared.aws_bill_line` | 445 | 208 kB | 47 | 111 | 1021 / 0 / 576 | 0 | 2026-12-05 01:04 |
-| `shared.aws_bill_month` | 24 | 72 kB | 1136 | 1757 | 24 / 37 / 0 | 8 |  |
+| `shared.aws_bill_line` | 447 | 208 kB | 47 | 127 | 1080 / 0 / 633 | 57 | 2026-12-05 01:04 |
+| `shared.aws_bill_month` | 24 | 72 kB | 1323 | 1757 | 24 / 40 / 0 | 11 |  |
 | `shared.aws_bill_pdf` |  | 32 kB | 1 | 23 | 4 / 0 / 0 | 0 |  |
 | `shared.claim_shadow_verdict` |  | 232 kB | 20 | 123 | 24 / 0 / 0 | 0 |  |
-| `shared.cost_explorer_app_snapshot` | 46365 | 11.7 MB | 422 | 2069 | 47439 / 0 / 0 | 0 | 2026-11-29 01:02 |
-| `shared.cost_explorer_snapshot` | 3199 | 2 MB | 1668 | 9500 | 20501 / 0 / 19367 | 24 | 2026-12-03 21:00 |
+| `shared.cost_explorer_app_snapshot` | 46365 | 11.8 MB | 422 | 2249 | 47794 / 0 / 0 | 0 | 2026-11-29 01:02 |
+| `shared.cost_explorer_snapshot` | 3465 | 2 MB | 1731 | 12569 | 20729 / 0 / 19445 | 102 | 2026-12-03 21:00 |
 | `shared.countries` | 249 | 128 kB | 14388 | 15839 | 249 / 7 / 0 | 6 |  |
 | `shared.decision_cache_hits_daily` | 382 | 136 kB | 673 | 31251 | 382 / 30818 / 0 | 9 | 2026-11-08 14:14 |
-| `shared.decision_log` | 665918 | 591.8 MB | 763 | 5731909 | 663321 / 8 / 695728 | 5 | 2026-11-10 06:11 |
-| `shared.decision_question` | 5 | 72 kB | 19431 | 724 | 1 / 20 / 0 | 3 |  |
-| `shared.destinations` | 8200 | 9.7 MB | 287113 | 179583128 | 7228 / 18943 / 0 | 22 | 2026-11-01 01:22 |
-| `shared.dfs_balance_snapshot` | 72 | 584 kB | 6 | 2943 | 66 / 0 / 0 | 0 |  |
-| `shared.dfs_call_log` | 2934 | 1.4 MB | 2141 | 25039 | 1130 / 0 / 0 | 0 |  |
+| `shared.decision_log` | 665918 | 591.8 MB | 763 | 5752650 | 663321 / 8 / 695728 | 5 | 2026-11-10 06:11 |
+| `shared.decision_question` | 5 | 72 kB | 19437 | 724 | 1 / 20 / 0 | 3 |  |
+| `shared.destinations` | 8200 | 9.7 MB | 288218 | 180783363 | 7228 / 18943 / 0 | 22 | 2026-11-01 01:22 |
+| `shared.dfs_balance_snapshot` | 72 | 584 kB | 6 | 2944 | 66 / 0 / 0 | 0 |  |
+| `shared.dfs_call_log` | 2934 | 1.4 MB | 2141 | 25864 | 1130 / 0 / 0 | 0 |  |
 | `shared.embedding_column` |  | 64 kB | 207 | 25 | 5 / 0 / 0 | 0 |  |
 | `shared.embedding_space` |  | 32 kB | 199 | 30 | 2 / 0 / 0 | 0 |  |
-| `shared.entitlement_feature` |  | 32 kB | 30362 | 1677676 | 28 / 2 / 0 | 2 |  |
+| `shared.entitlement_feature` |  | 32 kB | 30856 | 1723507 | 28 / 2 / 0 | 2 |  |
 | `shared.eval_claim_label` | 6031 | 6.3 MB | 110 | 9310 | 6293 / 0 / 0 | 0 | 2026-11-09 21:21 |
 | `shared.eval_claim_proposal` | 417 | 488 kB | 3 | 18531 | 417 / 0 / 0 | 0 |  |
 | `shared.eval_claim_relabel` |  | 80 kB | 15 | 463 | 5 / 0 / 0 | 0 |  |
 | `shared.eval_golden_item` | 834 | 10.7 MB | 1111 | 7698 | 837 / 0 / 0 | 3 |  |
-| `shared.eval_golden_set` |  | 176 kB | 23 | 7093 | 9 / 5 / 0 | 8 |  |
+| `shared.eval_golden_set` |  | 176 kB | 23 | 7178 | 9 / 5 / 0 | 8 |  |
 | `shared.eval_golden_split` | 500 | 168 kB | 578 | 870 | 500 / 0 / 0 | 0 |  |
 | `shared.eval_item_result` | 1330 | 2.3 MB | 301 | 4270 | 1405 / 0 / 0 | 0 | 2026-12-01 09:34 |
-| `shared.jev_credit_topup` |  | 48 kB | 2945 | 3 | 3 / 0 / 0 | 0 |  |
-| `shared.jev_tenant_allowlist` |  | 32 kB | 16471 | 4923 | 6 / 0 / 9 | 9 |  |
-| `shared.job` | 13577 | 33 MB | 31650 | 13948210 | 21284 / 120971 / 7704 | 10 | 2026-12-05 12:26 |
-| `shared.job_worker` | 58 | 296 kB | 131824 | 1427342 | 945 / 343828 / 948 | 6 | 2026-12-05 12:38 |
-| `shared.kpi_daily` | 545 | 176 kB | 2069 | 664 | 560 / 0 / 0 | 0 |  |
-| `shared.llm_app_profile` |  | 32 kB | 155351 | 10713 | 4 / 7 / 0 | 7 |  |
-| `shared.llm_call_daily` |  | 48 kB | 7403 | 13489 | 5 / 0 / 0 | 0 |  |
-| `shared.llm_call_log` | 541743 | 329.7 MB | 22589 | 35501449 | 430712 / 0 / 200 | 200 | 2026-11-19 19:26 |
-| `shared.llm_capacity_limit` |  | 32 kB | 150829 | 2 | 1 / 0 / 1 | 1 |  |
-| `shared.llm_cassette` | 28393 | 38.5 MB | 14 | 46 | 29029 / 0 / 0 | 0 | 2026-12-01 14:28 |
-| `shared.llm_connection_budget` |  | 48 kB | 1285 | 34 | 10 / 0 / 0 | 0 |  |
-| `shared.llm_connection_cost_policy` |  | 32 kB | 2931 | 12 | 4 / 1 / 0 | 1 |  |
-| `shared.llm_cost_reconcile` | 200 | 184 kB | 130 | 918 | 260 / 601 / 60 | 0 | 2026-12-05 09:41 |
-| `shared.llm_model_alias` |  | 48 kB | 11409 | 3 | 3 / 0 / 0 | 0 |  |
-| `shared.llm_model_catalog` | 33 | 144 kB | 19211 | 1751 | 22 / 1106 / 0 | 35 | 2026-11-14 04:02 |
-| `shared.llm_model_deployment` | 57 | 112 kB | 24518 | 818 | 57 / 1427 / 0 | 34 | 2026-11-14 05:04 |
+| `shared.jev_credit_topup` |  | 48 kB | 2981 | 3 | 3 / 0 / 0 | 0 |  |
+| `shared.jev_tenant_allowlist` |  | 32 kB | 16477 | 4923 | 6 / 0 / 9 | 9 |  |
+| `shared.job` | 14324 | 33.1 MB | 32094 | 13998459 | 21768 / 122467 / 7824 | 98 | 2026-12-06 04:02 |
+| `shared.job_worker` | 58 | 296 kB | 132452 | 1445860 | 945 / 347976 / 948 | 8 | 2026-12-06 06:00 |
+| `shared.kpi_daily` | 545 | 192 kB | 2278 | 681 | 575 / 0 / 0 | 0 |  |
+| `shared.llm_app_profile` |  | 32 kB | 158949 | 10922 | 4 / 7 / 0 | 7 |  |
+| `shared.llm_call_daily` |  | 48 kB | 7499 | 13630 | 5 / 0 / 0 | 0 |  |
+| `shared.llm_call_log` | 541743 | 329.7 MB | 22595 | 35506782 | 430753 / 0 / 200 | 200 | 2026-11-19 19:26 |
+| `shared.llm_capacity_limit` |  | 32 kB | 154149 | 2 | 1 / 0 / 1 | 1 |  |
+| `shared.llm_cassette` | 28393 | 38.5 MB | 14 | 48 | 29056 / 0 / 0 | 0 | 2026-12-01 14:28 |
+| `shared.llm_connection_budget` |  | 48 kB | 1345 | 34 | 10 / 0 / 0 | 0 |  |
+| `shared.llm_connection_cost_policy` |  | 32 kB | 2993 | 12 | 4 / 1 / 0 | 1 |  |
+| `shared.llm_cost_reconcile` | 200 | 184 kB | 134 | 956 | 265 / 631 / 68 | 18 | 2026-12-05 09:41 |
+| `shared.llm_model_alias` |  | 48 kB | 11623 | 3 | 3 / 0 / 0 | 0 |  |
+| `shared.llm_model_catalog` | 33 | 144 kB | 19509 | 1784 | 22 / 1139 / 0 | 33 | 2026-11-14 04:02 |
+| `shared.llm_model_deployment` | 57 | 112 kB | 24975 | 822 | 57 / 1468 / 0 | 29 | 2026-11-14 05:04 |
 | `shared.llm_model_family` |  | 32 kB | 2 | 44 | 7 / 0 / 0 | 0 |  |
-| `shared.llm_provider_connection` | 11 | 72 kB | 27809 | 1045 | 11 / 433 / 0 | 15 |  |
-| `shared.llm_provider_health` | 46 | 64 kB | 26766 | 4518 | 46 / 4446 / 0 | 9 |  |
-| `shared.llm_role_config` | 40 | 80 kB | 50023 | 11752 | 24 / 294 / 6 | 42 | 2026-11-04 12:25 |
-| `shared.llm_route_config_version` |  | 120 kB | 1651 | 248 | 11 / 0 / 0 | 0 |  |
-| `shared.llm_route_policy` |  | 16 kB | 7531 | 0 | 0 / 0 / 0 | 0 |  |
-| `shared.llm_route_settings` |  | 32 kB | 4484 | 165506 | 1 / 10 / 0 | 10 |  |
+| `shared.llm_provider_connection` | 11 | 72 kB | 28353 | 1051 | 11 / 443 / 0 | 25 |  |
+| `shared.llm_provider_health` | 46 | 64 kB | 27075 | 4567 | 46 / 4495 / 0 | 7 |  |
+| `shared.llm_role_config` | 40 | 80 kB | 50571 | 11752 | 24 / 294 / 6 | 42 | 2026-11-04 12:25 |
+| `shared.llm_route_config_version` |  | 120 kB | 1860 | 249 | 11 / 0 / 0 | 0 |  |
+| `shared.llm_route_policy` |  | 16 kB | 7687 | 0 | 0 / 0 / 0 | 0 |  |
+| `shared.llm_route_settings` |  | 32 kB | 4569 | 165550 | 1 / 10 / 0 | 10 |  |
 | `shared.llm_shadow_log` | 5882 | 12 MB | 21 | 477 | 3335 / 0 / 0 | 0 | 2026-10-08 07:37 |
 | `shared.membership_plans` |  | 48 kB | 20917 | 33997 | 0 / 0 / 0 | 0 |  |
-| `shared.notifications` | 325 | 472 kB | 89080 | 87033 | 370 / 306 / 0 | 2 | 2026-11-30 10:19 |
+| `shared.notifications` | 325 | 472 kB | 89507 | 88693 | 374 / 306 / 0 | 2 | 2026-11-30 10:19 |
 | `shared.pipeline_jobs` | 523 | 480 kB | 62 | 22 | 0 / 0 / 0 | 0 |  |
-| `shared.pipeline_runs` | 46 | 208 kB | 14324 | 25129 | 4 / 1782 / 0 | 35 |  |
-| `shared.place_photo` | 3232 | 4.2 MB | 590781 | 229366681 | 0 / 151114 / 0 | 0 | 2026-12-04 21:11 |
-| `shared.plan` |  | 64 kB | 30758 | 85229 | 10 / 20 / 0 | 20 |  |
-| `shared.plan_feature` | 75 | 48 kB | 2650721 | 96 | 83 / 4 / 2 | 2 |  |
-| `shared.prompt_eval_runs` | 42 | 272 kB | 5816 | 3040 | 75 / 29 / 1 | 25 |  |
+| `shared.pipeline_runs` | 46 | 208 kB | 14329 | 25154 | 4 / 1782 / 0 | 35 |  |
+| `shared.place_photo` | 3232 | 4.2 MB | 593817 | 231776789 | 0 / 154346 / 0 | 0 | 2026-12-05 21:11 |
+| `shared.plan` |  | 64 kB | 31386 | 86280 | 10 / 20 / 0 | 20 |  |
+| `shared.plan_feature` | 75 | 48 kB | 2719696 | 96 | 83 / 4 / 2 | 2 |  |
+| `shared.prompt_eval_runs` | 42 | 272 kB | 5901 | 3040 | 75 / 29 / 1 | 25 |  |
 | `shared.prompt_version` | 52 | 80 kB | 333 | 114 | 78 / 0 / 0 | 0 |  |
-| `shared.provider_credit_topup` |  | 48 kB | 2 | 4220 | 1 / 0 / 1 | 1 |  |
-| `shared.provider_health` | 3 | 72 kB | 5268 | 1984 | 3 / 1674 / 0 | 4 | 2026-12-05 07:48 |
-| `shared.report_run` | 258 | 2.8 MB | 2507 | 1439 | 258 / 774 / 0 | 34 | 2026-12-02 00:34 |
-| `shared.rerun_wave` | 25 | 216 kB | 3075 | 574611 | 33 / 138 / 0 | 18 | 2026-10-25 08:19 |
-| `shared.schema_versions` | 664 | 216 kB | 42105 | 11812 | 546 / 0 / 0 | 13 |  |
-| `shared.setting_definition` | 455 | 1.3 MB | 20929 | 987514 | 526 / 357 / 0 | 1 | 2026-11-29 03:44 |
-| `shared.setting_value` | 21 | 128 kB | 913190 | 337483 | 35 / 49 / 0 | 50 |  |
+| `shared.provider_credit_topup` |  | 48 kB | 3 | 4290 | 1 / 0 / 1 | 1 |  |
+| `shared.provider_health` | 3 | 72 kB | 5271 | 1985 | 3 / 1675 / 0 | 5 | 2026-12-05 07:48 |
+| `shared.report_run` | 258 | 2.8 MB | 2723 | 1466 | 262 / 786 / 0 | 44 | 2026-12-02 00:34 |
+| `shared.rerun_wave` | 25 | 216 kB | 3284 | 587479 | 33 / 138 / 0 | 18 | 2026-10-25 08:19 |
+| `shared.schema_versions` | 664 | 216 kB | 43170 | 12025 | 546 / 0 / 0 | 13 |  |
+| `shared.setting_definition` | 455 | 1.3 MB | 21553 | 1021736 | 526 / 357 / 0 | 1 | 2026-11-29 03:44 |
+| `shared.setting_value` | 21 | 128 kB | 956932 | 338715 | 35 / 49 / 0 | 50 |  |
 | `shared.source_change_mark` | 474 | 368 kB | 4 | 505 | 501 / 2 / 0 | 2 |  |
-| `shared.spend_budget` |  | 32 kB | 3051 | 5051 | 13 / 0 / 1 | 1 |  |
+| `shared.spend_budget` |  | 32 kB | 3111 | 5051 | 13 / 0 / 1 | 1 |  |
 | `shared.staff_app_grant` |  | 32 kB | 450 | 440 | 9 / 0 / 3 | 3 |  |
 | `shared.staff_crm_grant` |  | 32 kB | 135 | 1719 | 1 / 0 / 0 | 0 |  |
 | `shared.staff_role` |  | 32 kB | 115 | 245 | 2 / 1 / 0 | 1 |  |
@@ -18624,69 +18624,69 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `shared.staff_role_preset` |  | 32 kB | 51 | 10 | 4 / 2 / 0 | 2 |  |
 | `shared.staff_tenant_assignment` |  | 56 kB | 38 | 127 | 2 / 0 / 1 | 1 |  |
 | `shared.staff_view_as_session` |  | 64 kB | 26 | 148 | 6 / 5 / 0 | 6 |  |
-| `shared.stage_model_params` |  | 32 kB | 5061 | 136 | 8 / 0 / 0 | 0 |  |
+| `shared.stage_model_params` |  | 32 kB | 5147 | 136 | 8 / 0 / 0 | 0 |  |
 | `shared.supply_content_version` |  | 112 kB | 4429 | 90548 | 26 / 9 / 0 | 9 |  |
 | `shared.supply_entity` | 17 | 104 kB | 11560 | 1512 | 22 / 40 / 0 | 40 |  |
 | `shared.supply_event_inbox` |  | 80 kB | 66 | 102 | 41 / 0 / 0 | 0 |  |
-| `shared.supply_feed_cursor` | 1 | 64 kB | 27123 | 12975 | 1 / 12876 / 0 | 22 | 2026-12-05 10:55 |
+| `shared.supply_feed_cursor` | 1 | 64 kB | 27539 | 13183 | 1 / 13084 / 0 | 26 | 2026-12-06 03:47 |
 | `shared.supply_media` |  | 48 kB | 68 | 717 | 2 / 8 / 0 | 8 |  |
-| `shared.tenant_account_event` | 484 | 392 kB | 368 | 65835 | 662 / 0 / 78 | 78 | 2026-11-03 11:27 |
-| `shared.tenant_addon_request` |  | 80 kB | 16 | 38166 | 1 / 2 / 0 | 2 |  |
-| `shared.tenant_ai_budget` |  | 32 kB | 1426 | 16944 | 3 / 0 / 2 | 2 |  |
-| `shared.tenant_api_usage` | 270624 | 65.5 MB | 27 | 212981 | 233954 / 0 / 200 | 269 | 2026-12-03 03:59 |
-| `shared.tenant_api_usage_monthly` |  | 48 kB | 93 | 291 | 3 / 0 / 0 | 0 |  |
-| `shared.tenant_brand_rules` | 45 | 248 kB | 134406 | 31324 | 52 / 71 / 6 | 16 | 2026-10-22 09:12 |
-| `shared.tenant_crm_agency` | 9 | 64 kB | 235 | 2485 | 9 / 2441 / 0 | 9 | 2026-12-05 11:18 |
-| `shared.tenant_entitlement` | 238 | 120 kB | 66461 | 162766 | 365 / 58 / 112 | 66 | 2026-11-13 10:46 |
-| `shared.tenant_entitlement_override` |  | 48 kB | 17 | 814164 | 7 / 0 / 6 | 6 |  |
-| `shared.tenant_erasure_request` |  | 96 kB | 35141 | 620 | 8 / 36 / 0 | 36 |  |
-| `shared.tenant_erasure_step` | 24 | 160 kB | 25886 | 437 | 37 / 54 / 0 | 18 |  |
+| `shared.tenant_account_event` | 484 | 392 kB | 368 | 67401 | 663 / 0 / 78 | 78 | 2026-11-03 11:27 |
+| `shared.tenant_addon_request` |  | 80 kB | 16 | 38503 | 1 / 2 / 0 | 2 |  |
+| `shared.tenant_ai_budget` |  | 32 kB | 1426 | 17097 | 3 / 0 / 2 | 2 |  |
+| `shared.tenant_api_usage` | 270624 | 65.5 MB | 27 | 214234 | 233956 / 0 / 200 | 269 | 2026-12-03 03:59 |
+| `shared.tenant_api_usage_monthly` |  | 48 kB | 96 | 291 | 3 / 0 / 0 | 0 |  |
+| `shared.tenant_brand_rules` | 45 | 248 kB | 135212 | 31367 | 52 / 71 / 6 | 16 | 2026-10-22 09:12 |
+| `shared.tenant_crm_agency` | 9 | 64 kB | 239 | 2638 | 9 / 2594 / 0 | 0 | 2026-12-06 05:40 |
+| `shared.tenant_entitlement` | 238 | 120 kB | 66478 | 165342 | 365 / 58 / 112 | 66 | 2026-11-13 10:46 |
+| `shared.tenant_entitlement_override` |  | 48 kB | 17 | 836254 | 7 / 0 / 6 | 6 |  |
+| `shared.tenant_erasure_request` |  | 96 kB | 36290 | 620 | 8 / 36 / 0 | 36 |  |
+| `shared.tenant_erasure_step` | 24 | 160 kB | 26722 | 437 | 37 / 54 / 0 | 18 |  |
 | `shared.tenant_export_config` |  | 48 kB | 30 | 45 | 0 / 0 / 0 | 0 |  |
-| `shared.tenant_integrations` | 3 | 64 kB | 40585 | 20366 | 19 / 21 / 16 | 33 |  |
-| `shared.tenant_members` |  | 64 kB | 147 | 4680 | 18 / 20 / 0 | 16 |  |
-| `shared.tenant_membership_event` | 48 | 104 kB | 35055 | 175114 | 85 / 0 / 6 | 25 |  |
-| `shared.tenant_rewrite_usage` | 10 | 64 kB | 115772 | 234 | 9 / 126 / 0 | 26 | 2026-11-10 08:08 |
-| `shared.tenant_seo_config` |  | 48 kB | 343 | 15864 | 11 / 11 / 2 | 13 |  |
-| `shared.tenant_subscription` | 31 | 64 kB | 1027167 | 50079 | 45 / 44 / 5 | 10 |  |
-| `shared.tenant_tripplanner_domain` |  | 64 kB | 13 | 24336 | 1 / 10 / 1 | 11 |  |
-| `shared.tenant_tripplanner_site` |  | 32 kB | 19 | 147030 | 5 / 9 / 0 | 9 |  |
-| `shared.tenants` | 11 | 104 kB | 968009 | 13072 | 26 / 87 / 4 | 34 |  |
-| `shared.unmapped_market_requests` | 15 | 96 kB | 95 | 630 | 15 / 107 / 0 | 0 | 2026-12-05 03:16 |
+| `shared.tenant_integrations` | 3 | 64 kB | 41040 | 20366 | 19 / 21 / 16 | 33 |  |
+| `shared.tenant_members` |  | 64 kB | 147 | 4789 | 18 / 20 / 0 | 16 |  |
+| `shared.tenant_membership_event` | 48 | 104 kB | 36098 | 178678 | 85 / 0 / 6 | 25 |  |
+| `shared.tenant_rewrite_usage` | 10 | 64 kB | 117297 | 234 | 9 / 126 / 0 | 26 | 2026-11-10 08:08 |
+| `shared.tenant_seo_config` |  | 48 kB | 343 | 15949 | 11 / 11 / 2 | 13 |  |
+| `shared.tenant_subscription` | 31 | 64 kB | 1055951 | 50119 | 45 / 44 / 5 | 10 |  |
+| `shared.tenant_tripplanner_domain` |  | 64 kB | 13 | 24699 | 1 / 10 / 1 | 11 |  |
+| `shared.tenant_tripplanner_site` |  | 32 kB | 19 | 151201 | 5 / 9 / 0 | 9 |  |
+| `shared.tenants` | 11 | 104 kB | 987720 | 13133 | 26 / 88 / 4 | 35 |  |
+| `shared.unmapped_market_requests` | 15 | 96 kB | 95 | 634 | 15 / 111 / 0 | 4 | 2026-12-05 03:16 |
 | `shared.writing_exemplar` |  | 96 kB | 117 | 127 | 2 / 2 / 1 | 3 |  |
 | `shared.writing_memory_disagreement` | 911 | 440 kB | 228 | 4828 | 929 / 891 / 1 | 1 | 2026-11-10 15:39 |
 | `shared.writing_memory_keep` |  | 64 kB | 56 | 4 | 1 / 0 / 1 | 1 |  |
 | `shared.writing_memory_kpi_report` |  | 80 kB | 28 | 5 | 6 / 0 / 0 | 0 |  |
-| `shared.writing_memory_release` | 9 | 160 kB | 14821 | 162 | 23 / 91 / 2 | 40 | 2026-10-27 00:28 |
+| `shared.writing_memory_release` | 9 | 160 kB | 15063 | 162 | 23 / 91 / 2 | 40 | 2026-10-27 00:28 |
 | `shared.writing_memory_release_exemplar` |  | 80 kB | 56 | 8 | 1 / 0 / 1 | 1 |  |
 | `shared.writing_memory_shadow` |  | 80 kB | 134 | 9 | 4 / 0 / 1 | 1 |  |
 | `shared.writing_memory_writer` |  | 32 kB | 33 | 439 | 4 / 8 / 0 | 8 |  |
-| `shared.writing_rule` |  | 128 kB | 190 | 3130 | 27 / 16 / 1 | 41 |  |
-| `shared.writing_signal` | 627 | 2.1 MB | 13374 | 11243 | 642 / 628 / 1 | 52 | 2026-10-25 12:12 |
-| `silver_aa_internal.generated_content` | 2357 | 19.4 MB | 16723 | 2819666 | 1869 / 1020 / 0 | 212 | 2026-10-25 04:35 |
-| `silver_aa_internal.quality_scores` | 2354 | 2.4 MB | 2567958 | 2793 | 1874 / 1818 / 11 | 207 | 2026-10-24 12:26 |
+| `shared.writing_rule` |  | 128 kB | 190 | 3181 | 27 / 16 / 1 | 41 |  |
+| `shared.writing_signal` | 627 | 2.1 MB | 13582 | 11269 | 642 / 628 / 1 | 52 | 2026-10-25 12:12 |
+| `silver_aa_internal.generated_content` | 2357 | 19.4 MB | 16751 | 2820080 | 1869 / 1020 / 0 | 212 | 2026-10-25 04:35 |
+| `silver_aa_internal.quality_scores` | 2354 | 2.4 MB | 2567989 | 2793 | 1874 / 1818 / 11 | 207 | 2026-10-24 12:26 |
 | `silver_aa_internal.raw_sources` | 34 | 96 kB | 4067 | 6248 | 0 / 0 / 0 | 0 |  |
 | `silver_aa_internal.raw_tour_fact_draft` |  | 80 kB | 3 | 524 | 1 / 1 / 0 | 1 |  |
 | `silver_aa_internal.raw_tour_revision` | 857 | 504 kB | 3 | 865 | 858 / 0 / 0 | 1 |  |
-| `silver_aa_internal.raw_tours` | 991 | 6.6 MB | 551418 | 56675946 | 7 / 3586 / 0 | 2 | 2026-12-02 01:13 |
-| `silver_aa_internal.review_queue` | 329 | 216 kB | 180379 | 62388 | 235 / 133 / 0 | 12 | 2026-11-11 00:08 |
-| `silver_aa_internal.seo_context` | 918 | 1.5 MB | 14300 | 823871 | 506 / 314 / 0 | 0 | 2026-11-16 13:10 |
-| `silver_aa_internal.tour_reference_price` |  | 24 kB | 2821 | 1 | 0 / 0 / 0 | 0 |  |
+| `silver_aa_internal.raw_tours` | 991 | 6.6 MB | 555603 | 56856483 | 7 / 3586 / 0 | 2 | 2026-12-02 01:13 |
+| `silver_aa_internal.review_queue` | 329 | 216 kB | 180381 | 62388 | 235 / 133 / 0 | 12 | 2026-11-11 00:08 |
+| `silver_aa_internal.seo_context` | 918 | 1.5 MB | 14328 | 823876 | 506 / 314 / 0 | 0 | 2026-11-16 13:10 |
+| `silver_aa_internal.tour_reference_price` |  | 24 kB | 2891 | 1 | 0 / 0 / 0 | 0 |  |
 | `silver_aa_internal.upload_staging` |  | 104 kB | 134 | 0 | 0 / 0 / 0 | 0 |  |
-| `tripplanner.agency_prices` | 4 | 32 kB | 24 | 1122 | 4 / 1095 / 0 | 1 |  |
-| `tripplanner.ai_rate_counter` | 28458 | 8.9 MB | 12 | 142582 | 28566 / 113961 / 0 | 79 | 2026-12-02 01:45 |
-| `tripplanner.ai_session_month` |  | 16 kB | 1 | 257 | 0 / 0 / 0 | 0 |  |
+| `tripplanner.agency_prices` | 4 | 32 kB | 24 | 1194 | 4 / 1167 / 0 | 7 |  |
+| `tripplanner.ai_rate_counter` | 29350 | 9.2 MB | 12 | 146746 | 29402 / 117288 / 0 | 68 | 2026-12-02 01:45 |
+| `tripplanner.ai_session_month` |  | 16 kB | 1 | 261 | 0 / 0 / 0 | 0 |  |
 | `tripplanner.ai_spend_month` |  | 32 kB | 17 | 54 | 3 / 23 / 0 | 23 |  |
 | `tripplanner.component_id_map` | 750 | 136 kB | 905 | 2493 | 756 / 0 / 0 | 0 |  |
 | `tripplanner.customers` |  | 64 kB | 60 | 25 | 7 / 7 / 1 | 8 |  |
-| `tripplanner.job` | 156 | 320 kB | 1916 | 19039 | 161 / 322 / 0 | 30 | 2026-12-01 19:33 |
-| `tripplanner.lead_webhook_key` |  | 32 kB | 1 | 249 | 1 / 0 / 0 | 0 |  |
+| `tripplanner.job` | 156 | 320 kB | 1920 | 19686 | 166 / 332 / 0 | 40 | 2026-12-01 19:33 |
+| `tripplanner.lead_webhook_key` |  | 32 kB | 1 | 253 | 1 / 0 / 0 | 0 |  |
 | `tripplanner.narration_cache` |  | 48 kB | 43 | 25 | 1 / 1 / 0 | 1 |  |
-| `tripplanner.outbox` | 7 | 176 kB | 168542 | 29687 | 19 / 16 / 3 | 17 |  |
-| `tripplanner.sessions` | 125 | 136 kB | 13105 | 2837 | 149 / 169 / 3 | 0 | 2026-11-05 18:28 |
-| `tripplanner.tenant_erasure_log` |  | 96 kB | 6187 | 66 | 8 / 0 / 0 | 0 |  |
+| `tripplanner.outbox` | 7 | 176 kB | 173171 | 29687 | 19 / 16 / 3 | 17 |  |
+| `tripplanner.sessions` | 125 | 136 kB | 13343 | 2837 | 149 / 169 / 3 | 0 | 2026-11-05 18:28 |
+| `tripplanner.tenant_erasure_log` |  | 96 kB | 6213 | 66 | 8 / 0 / 0 | 0 |  |
 | `tripplanner.traveller_accounts` |  | 48 kB | 40 | 31 | 4 / 1 / 0 | 1 |  |
-| `tripplanner.trip_drafts` | 161 | 424 kB | 9505 | 6502 | 141 / 763 / 1 | 47 | 2026-11-05 18:28 |
-| `tripplanner.trip_events` | 878 | 432 kB | 6194 | 7591 | 782 / 599 / 6 | 0 | 2026-11-05 18:28 |
+| `tripplanner.trip_drafts` | 161 | 424 kB | 9752 | 6502 | 141 / 763 / 1 | 47 | 2026-11-05 18:28 |
+| `tripplanner.trip_events` | 878 | 432 kB | 6432 | 7591 | 782 / 599 / 6 | 0 | 2026-11-05 18:28 |
 
 ## Unused indexes
 
@@ -18699,11 +18699,11 @@ Non-PK, non-unique indexes with 0 scans since the stats reset. A drop candidate 
 - `acp_shared.fact_sheet_created_idx` on `fact_sheet` (16 kB)
 - `acp_shared.fact_sheet_tour_idx` on `fact_sheet` (16 kB)
 - `acp_shared.ops_assist_run_action_idx` on `ops_assist_run` (16 kB)
-- `acp_shared.ops_external_check_source_at_idx` on `ops_external_check` (168 kB)
+- `acp_shared.ops_external_check_source_at_idx` on `ops_external_check` (176 kB)
 - `acp_shared.ops_incident_declared_idx` on `ops_incident` (16 kB)
 - `acp_shared.idx_quarter_plan_year_plan_id` on `quarter_plan` (16 kB)
 - `acp_shared.idx_quarter_plan_version_approval_status` on `quarter_plan_version` (16 kB)
-- `acp_shared.web_vital_sample_app_metric_idx` on `web_vital_sample` (160 kB)
+- `acp_shared.web_vital_sample_app_metric_idx` on `web_vital_sample` (176 kB)
 - `booking.addon_offer_places_destination_idx` on `addon_offer_places` (16 kB)
 - `booking.agency_invoice_hold_idx` on `agency_invoice` (16 kB)
 - `booking.agency_invoice_reminder_created_idx` on `agency_invoice_reminder` (16 kB)
@@ -18730,7 +18730,7 @@ Non-PK, non-unique indexes with 0 scans since the stats reset. A drop candidate 
 - `booking.hotels_updated_idx` on `hotels` (16 kB)
 - `booking.inbox_events_pending_idx` on `inbox_events` (16 kB)
 - `booking.notifications_staff_feed_idx` on `notifications` (16 kB)
-- `booking.notifications_unread_idx` on `notifications` (16 kB)
+- `booking.notifications_unread_idx` on `notifications` (32 kB)
 - `booking.ops_files_removed_by_idx` on `ops_files` (16 kB)
 - `booking.ops_files_removed_idx` on `ops_files` (16 kB)
 - `booking.ops_files_trip_case_idx` on `ops_files` (16 kB)
@@ -18787,7 +18787,7 @@ Non-PK, non-unique indexes with 0 scans since the stats reset. A drop candidate 
 - `booking.trip_plan_operable_overrides_by_idx` on `trip_plan_operable_overrides` (16 kB)
 - `booking.trip_plan_operable_overrides_revoked_by_idx` on `trip_plan_operable_overrides` (16 kB)
 - `booking.trip_plan_prices_version_idx` on `trip_plan_prices` (16 kB)
-- `booking.trip_plans_supplier_idx` on `trip_plans` (8 kB)
+- `booking.trip_plans_supplier_idx` on `trip_plans` (16 kB)
 - `booking.version_item_costs_rate_idx` on `version_item_costs` (16 kB)
 - `compliance.applicability_framework_idx` on `applicability` (16 kB)
 - `compliance.evidence_check_idx` on `evidence` (40 kB)
@@ -19501,9 +19501,9 @@ Columns of `booking`, `crm`, `tripplanner` without a tag whose name contains one
 
 ## RLS catalogue guard (X2)
 
-Rules in AA-CIS-Infra `db/rls_catalogue_rules.py` (byte copy of AA-CIS-App `tests/integration/rls_catalogue_rules.py`, which CIS CI runs on the replayed migrations). A violation is a finding that is not on the allowlist; each allowlist entry carries a one-line reason. Fix the object or allowlist it in the CIS file, then copy it here.
+Rules in AA-CIS-Infra `db/rls_catalogue_rules.py` (byte copy of AA-CIS-App `tests/integration/rls_catalogue_rules.py`, which CIS CI runs on the replayed migrations). A violation is a finding that is not on the allowlist; each allowlist entry carries a one-line reason. Fix the object or allowlist it in the CIS file, then copy it here. Rule g also takes every contract grant of AA-CIS-Infra `db/owners.yaml` (`consumer_grants`, `owner_grants`; generated into `db/rls_grant_registry.json`, AA-1266): declare a cross-owner grant there, not in the rules file.
 
-**1 unallowlisted violation(s)**, 141 allowlisted finding(s), 0 stale allowlist entry(ies).
+**0 unallowlisted violation(s)**, 142 allowlisted finding(s), 0 stale allowlist entry(ies).
 
 | rule | meaning | violations | allowlisted |
 |---|---|---|---|
@@ -19513,12 +19513,12 @@ Rules in AA-CIS-Infra `db/rls_catalogue_rules.py` (byte copy of AA-CIS-App `test
 | d | current_setting('app.tenant_id') outside NULLIF | 0 | 0 |
 | e | foreign key across owners | 0 | 0 |
 | p | grant to PUBLIC | 0 | 1 |
-| g | grant to another owner's role | 1 | 94 |
+| g | grant to another owner's role | 0 | 95 |
 | t | unconditional (true) policy | 0 | 1 |
 
 ### Violations
 
-- [g] `booking.v_place_addons:tripplanner`: booking object to tripplanner role: SELECT
+- none
 
 ### Allowlist entries in use
 
@@ -19569,59 +19569,64 @@ Rules in AA-CIS-Infra `db/rls_catalogue_rules.py` (byte copy of AA-CIS-App `test
 | b | `silver_aa_internal.quality_scores:tenant_isolation` | 1 | legacy tenant_isolation TO PUBLIC (004/006, pre-X1); retire in a tenant-pool review |
 | b | `silver_aa_internal.raw_tours:tenant_isolation` | 1 | legacy tenant_isolation TO PUBLIC (004/006, pre-X1); retire in a tenant-pool review |
 | b | `silver_aa_internal.seo_context:tenant_isolation` | 1 | legacy tenant_isolation TO PUBLIC (004/006, pre-X1); retire in a tenant-pool review |
-| g | `booking.v_from_prices:cis_app` | 1 | contract: price.from.v1, the Content studio Marketplace from price (bk-040) |
-| g | `booking.v_from_prices:tripplanner` | 1 | contract: price.from.v1, the tour page from price, RRP only (bk-039) |
-| g | `booking.v_ops_case_status:cis_app` | 1 | contract: CIS ops dashboard (bk-017) |
-| g | `booking.v_ops_data_totals:cis_app` | 1 | contract: CIS data coverage page, counts only (bk-025) |
-| g | `booking.v_ops_funnel_daily:cis_app` | 1 | contract: CIS ops dashboard (bk-017) |
-| g | `booking.v_ops_trip_plan_keys:cis_app` | 1 | contract: CIS data coverage page, plan catalog keys only (bk-025) |
-| g | `booking.v_staff_role_capability:cis_app` | 1 | contract: staff.roles.v1, Booking custom roles and capability names for the CIS matrix (bk-062) |
-| g | `booking.v_supply_hotels:cis_app` | 1 | contract: supply.hotel.v1 facts for the CIS content consumer (bk-023) |
-| g | `booking.v_supply_media:cis_app` | 1 | contract: supplier photo ids, rights and keys for CIS copies (bk-023) |
-| g | `booking.v_supply_outbox:cis_app` | 1 | contract: the supply feed CIS pulls (bk-023) |
-| g | `booking.v_supply_services:cis_app` | 1 | contract: supply.service.v1 facts for the CIS content consumer (bk-023) |
-| g | `booking.v_supply_suppliers:cis_app` | 1 | contract: supply.supplier.v1, supplier identity for the CIS content workspace links (bk-073) |
-| g | `booking.v_tenant_assortment_v1:cis_app` | 1 | contract: booking.assortment.v1, the per-agency assortment for the Content studio (bk-079) |
-| g | `booking.v_tenant_billing_status:cis_app` | 1 | contract: agency billing status for the CIS tenant_billing_tick (bk-042) |
-| g | `booking.v_tenant_erasure_report_v1:cis_app` | 1 | contract: tenant.erasure.v1, Booking erasure report for the CIS tenant_erasure_saga (bk-057) |
-| g | `booking:cis_app` | 1 | contract: schema USAGE for the CIS ops views (bk-017) |
-| g | `booking:tripplanner` | 1 | contract: schema USAGE for the public from price view (bk-039) |
-| g | `catalog.*:booking` | 26 | contract: catalog.* views for Booking (CIS 225, 228) |
-| g | `catalog.*:tripplanner` | 31 | contract: catalog.* views for TripPlanner (CIS 225, 228) |
-| g | `catalog:booking` | 1 | contract: catalog schema USAGE for Booking (CIS 225, 228) |
-| g | `catalog:tripplanner` | 1 | contract: catalog schema USAGE for TripPlanner (CIS 225, 228) |
-| g | `shared.llm_call_log:tripplanner` | 1 | contract: standing INSERT exception for TripPlanner cost logging (CIS 173) |
-| g | `shared.schema_versions:bk_owner` | 1 | contract: bk- keys only, key guard (CIS 243) |
-| g | `shared.schema_versions:crm_owner` | 1 | contract: crm- keys only, key guard (CIS 269) |
-| g | `shared.schema_versions:tp_owner` | 1 | contract: tp- keys only, key guard (CIS 243) |
-| g | `shared.v_staff_booking_grant:booking` | 1 | contract: staff.roles.v1, a custom holder's Booking role code and owner markers by sub (CIS 462) |
-| g | `shared:bk_owner` | 1 | contract: Booking owner role registers bk- keys (CIS 243) |
-| g | `shared:booking` | 1 | contract: schema USAGE for the key-only staff grant view below (CIS 462, AA-1155) |
-| g | `shared:crm_owner` | 1 | contract: partner CRM owner role registers crm- keys (CIS 269) |
-| g | `shared:tp_owner` | 1 | contract: TripPlanner owner role registers tp- keys (CIS 243) |
-| g | `shared:tripplanner` | 1 | schema USAGE for the llm_call_log INSERT above (CIS 173); grandfathered TripPlanner read (owners.yaml consumer_grants), removed by X4 |
-| g | `tripplanner.v_ai_notices_v1:cis_app` | 1 | contract: TripPlanner AI notice events the CIS worker relays into its bells (tp-034, AA-1126) |
-| g | `tripplanner.v_ops_component_id_map:cis_app` | 1 | contract: CIS data coverage page, id-map edges (tp-020) |
-| g | `tripplanner.v_ops_data_totals:cis_app` | 1 | contract: CIS data coverage page, totals only (tp-020) |
-| g | `tripplanner.v_ops_inquiry_keys:cis_app` | 1 | contract: CIS TP-03 handoff check, keys and times (tp-022) |
-| g | `tripplanner.v_ops_pin_components:cis_app` | 1 | contract: CIS data coverage page, pinned component ids (tp-020) |
-| g | `tripplanner.v_ops_traffic_daily:cis_app` | 1 | contract: CIS ops dashboard (tp-015) |
-| g | `tripplanner.v_tenant_erasure_report_v1:cis_app` | 1 | contract: tenant.erasure.v1, TripPlanner erasure report for the CIS tenant_erasure_saga (tp-030) |
-| g | `tripplanner:cis_app` | 1 | contract: schema USAGE for the CIS ops view (tp-015) |
+| g | `booking.v_from_prices:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_from_prices (bk-040 (AA-1029, price.from.v1, Content studio Marketplace)) |
+| g | `booking.v_from_prices:tripplanner` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_from_prices (bk-039 (AA-1029, price.from.v1)) |
+| g | `booking.v_ops_case_status:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_ops_case_status (bk-017 (AA-858)) |
+| g | `booking.v_ops_data_totals:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_ops_data_totals (bk-025 (AA-992)) |
+| g | `booking.v_ops_funnel_daily:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_ops_funnel_daily (bk-017 (AA-858)) |
+| g | `booking.v_ops_trip_plan_keys:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_ops_trip_plan_keys (bk-025 (AA-992)) |
+| g | `booking.v_place_addons:tripplanner` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_place_addons (bk-068 (AA-1151, supply.place_addons.v1)) |
+| g | `booking.v_staff_role_capability:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_staff_role_capability (bk-062 (AA-1155, custom staff roles for the CIS matrix page and Staff pickers)) |
+| g | `booking.v_supply_hotels:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_supply_hotels (bk-023 (AA-835)) |
+| g | `booking.v_supply_media:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_supply_media (bk-023 (AA-835)) |
+| g | `booking.v_supply_outbox:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_supply_outbox (bk-023 (AA-835)) |
+| g | `booking.v_supply_services:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_supply_services (bk-023 (AA-835)) |
+| g | `booking.v_supply_suppliers:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_supply_suppliers (bk-073 (AA-1148, supply.supplier.v1)) |
+| g | `booking.v_tenant_assortment_v1:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_tenant_assortment_v1 (bk-079 (AA-1189 D2, booking.assortment.v1)) |
+| g | `booking.v_tenant_billing_status:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_tenant_billing_status (bk-042 (AA-1037, agency billing status for the CIS tenant_billing_tick)) |
+| g | `booking.v_tenant_erasure_report_v1:cis_app` | 1 | contract (owners.yaml booking consumer_grants): USAGE, SELECT on booking.v_tenant_erasure_report_v1 (bk-057 (AA-1093, tenant.erasure.v1 Booking report for the CIS tenant_erasure_saga)) |
+| g | `booking:cis_app` | 1 | contract: USAGE on the schema for the grants of owners.yaml booking consumer_grants (bk-017, bk-023, bk-025, bk-040, bk-042, bk-057, bk-062, bk-073, bk-079) |
+| g | `booking:tripplanner` | 1 | contract: USAGE on the schema for the grants of owners.yaml booking consumer_grants (bk-039, bk-068) |
+| g | `catalog.*:booking` | 26 | contract (owners.yaml cis consumer_grants): USAGE, SELECT on catalog.* (schema + views) (225, 228) |
+| g | `catalog.*:tripplanner` | 29 | contract (owners.yaml cis consumer_grants): USAGE, SELECT on catalog.* (schema + views) (225, 228) |
+| g | `catalog.v_tenant_tour_v1:tripplanner` | 1 | contract (owners.yaml cis consumer_grants): USAGE, SELECT on catalog.v_tenant_tour_v1 (404 (AA-1094)) |
+| g | `catalog.v_tenant_tripplanner_v1:tripplanner` | 1 | contract (owners.yaml cis consumer_grants): USAGE, SELECT on catalog.v_tenant_tripplanner_v1 (379 (AA-1038)) |
+| g | `catalog:booking` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis consumer_grants (225, 228) |
+| g | `catalog:tripplanner` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis consumer_grants (225, 228, 379, 404) |
+| g | `shared.llm_call_log:tripplanner` | 1 | contract (owners.yaml cis consumer_grants): INSERT on shared.llm_call_log (173 (standing write exception)) |
+| g | `shared.schema_versions:bk_owner` | 1 | contract (owners.yaml cis owner_grants): SELECT, INSERT on shared.schema_versions (243 (MIG-2 self-registration; bk- keys only, key guard)) |
+| g | `shared.schema_versions:crm_owner` | 1 | contract (owners.yaml cis owner_grants): SELECT, INSERT on shared.schema_versions (269 (MIG-2 self-registration; crm- keys only, key guard)) |
+| g | `shared.schema_versions:tp_owner` | 1 | contract (owners.yaml cis owner_grants): SELECT, INSERT on shared.schema_versions (243 (MIG-2 self-registration; tp- keys only, key guard)) |
+| g | `shared.v_staff_booking_grant:booking` | 1 | contract (owners.yaml cis consumer_grants): USAGE, SELECT on shared.v_staff_booking_grant (462 (AA-1155)) |
+| g | `shared:bk_owner` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis owner_grants (243) |
+| g | `shared:booking` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis consumer_grants (462) |
+| g | `shared:crm_owner` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis owner_grants (269) |
+| g | `shared:tp_owner` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis owner_grants (243) |
+| g | `shared:tripplanner` | 1 | contract: USAGE on the schema for the grants of owners.yaml cis consumer_grants (173) |
+| g | `tripplanner.v_ai_notices_v1:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_ai_notices_v1 (tp-034 (AA-1126)) |
+| g | `tripplanner.v_ops_component_id_map:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_ops_component_id_map (tp-020 (AA-992)) |
+| g | `tripplanner.v_ops_data_totals:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_ops_data_totals (tp-020 (AA-992)) |
+| g | `tripplanner.v_ops_inquiry_keys:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_ops_inquiry_keys (tp-022 (AA-1003)) |
+| g | `tripplanner.v_ops_pin_components:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_ops_pin_components (tp-020 (AA-992)) |
+| g | `tripplanner.v_ops_traffic_daily:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_ops_traffic_daily (tp-015 (AA-858)) |
+| g | `tripplanner.v_tenant_erasure_report_v1:cis_app` | 1 | contract (owners.yaml tripplanner consumer_grants): USAGE, SELECT on tripplanner.v_tenant_erasure_report_v1 (tp-030 (AA-1093)) |
+| g | `tripplanner:cis_app` | 1 | contract: USAGE on the schema for the grants of owners.yaml tripplanner consumer_grants (tp-015, tp-020, tp-022, tp-030, tp-034) |
 | p | `public` | 1 | PostgreSQL default USAGE on the public schema (extensions); no app object lives there |
 | t | `acp_contract.tour_atoms:catalog_owner_read` | 1 | catalog_owner views read every atom as before (CIS 266); D9 = 0 guarded |
 
 ## Schema drift against a replay of all migrations (AA-853)
 
-<!-- drift-fingerprint: a70ca7491fca0fb340f5ae6930dbcf1e54c62c99390cd0c5d6226c49883ba867 -->
+<!-- drift-fingerprint: b9ed63e476d023c60e1714281acd1cdeafd27aba6f75150b774a83b777d28486 -->
 
-**Drift verdict: open** (18 open finding(s), 3 failed replay file(s); 5 finding(s) carry an owner decision and do not count as open)
+**Drift verdict: clean** (0 open finding(s), 0 failed replay file(s); 5 finding(s) carry an owner decision and do not count as open)
 
-AA-CIS-Infra `db/replay_migrations.py` replayed every applied migration (live `shared.schema_versions` order) into a scratch PostgreSQL 15.16 (Debian 15.16-1.pgdg12+1) and `db/schema_drift.py` compared its catalog with the live dump above. Replay: 743 files, 735 ok, 5 partly (legacy files, psql semantics), 3 failed; 19 legacy files without a registry row replayed in number order, 1 registered versions without a file.
+AA-CIS-Infra `db/replay_migrations.py` replayed every applied migration (live `shared.schema_versions` order) into a scratch PostgreSQL 15.16 (Debian 15.16-1.pgdg12+1) and `db/schema_drift.py` compared its catalog with the live dump above. Replay: 744 files, 739 ok, 5 partly (legacy files, psql semantics), 0 failed; 19 legacy files without a registry row replayed in number order, 1 registered versions without a file.
 
-**Unmanaged** (on Dev, no migration creates it): **17** finding(s), 125 object(s) with their children; **16 without an owner decision**. **Missing** (a migration creates it, not on Dev): 4. **Changed**: 2. Findings explained by a failed replay file (it changes the object with DDL): 15; **not explained by the replay** (drift on Dev to decide): 8, of them unmanaged 3. Privilege differences (informational): 24. Owner decisions live in AA-CIS-Infra `db/schema_drift_decisions.json`; `drift.json` in the workflow artifact has every finding. Report only: a finding fails nothing, and findings a replay gap explains do not move the drift fingerprint.
+**Unmanaged** (on Dev, no migration creates it): **1** finding(s), 3 object(s) with their children; **0 without an owner decision**. **Missing** (a migration creates it, not on Dev): 4. **Changed**: 0. Findings explained by a failed replay file (it changes the object with DDL): 0; **not explained by the replay** (drift on Dev to decide): 5, of them unmanaged 1. Privilege differences (informational): 9. Owner decisions live in AA-CIS-Infra `db/schema_drift_decisions.json`; `drift.json` in the workflow artifact has every finding. Report only: a finding fails nothing, and findings a replay gap explains do not move the drift fingerprint.
 
-Replay gaps (8: files that failed or ran partly; their objects show up as unmanaged until the history is fixed or a baseline file covers them):
+Left out by owner rules (`runtime_partitions`, `masks` in the decisions file): run-time partitions 5 on Dev / 3 in the replay (an owner function creates and drops them by month); 1 definition(s) equal once the apply-time literal is masked.
+
+Replay gaps (5: files that failed or ran partly; their objects show up as unmanaged until the history is fixed or a baseline file covers them):
 
 | file | key | status | first error |
 |---|---|---|---|
@@ -19630,31 +19635,12 @@ Replay gaps (8: files that failed or ran partly; their objects show up as unmana
 | `cis/005_tenant_config.sql` | - | partial | 11 statement(s) failed; first: line 57: UndefinedObjectError 42704 role "app_user" does not exist |
 | `cis/006_export_webhook.sql` | - | partial | 6 statement(s) failed; first: line 60: UndefinedFunctionError 42883 operator does not exist: uuid = text HINT:  No operator matches the giv… |
 | `cis/007_seed_test_tenants.sql` | - | partial | 7 statement(s) failed; first: line 34: NotNullViolationError 23502 null value in column "slug" of relation "tenants" violates not-null cons… |
-| `tripplanner/021_job_table_outbox_redaction.sql` | tp-021 | failed | RaiseError P0001 tp-021: role tripplanner cannot UPDATE tripplanner.outbox.redacted_at |
-| `tripplanner/026_lead_outbox_delivery.sql` | tp-026 | failed | RaiseError P0001 tp-026: apply tp-021 (redacted_at) and tp-025 (tenant_id) first |
-| `tripplanner/034_ai_notice_events.sql` | tp-034 | failed | RaiseError P0001 tp-034: tp-026 (outbox_lead_channel_chk) is not applied |
 
-### Unmanaged (17)
+### Unmanaged (1)
 
 | object | owner | detail | replay gap | decision |
 |---|---|---|---|---|
-| `relation crm.audit_event_p202611` | crm | +33 child object(s) table | - | **open** |
-| `relation crm.audit_event_p202612` | crm | +33 child object(s) table | - | **open** |
 | `relation public.checkpoint_migrations` | - | +2 child object(s) table | - | keep (AA-853) |
-| `function tripplanner.job_set_updated_at()` | tripplanner |  | `tripplanner/021_job_table_outbox_redaction.sql` | **open** |
-| `relation tripplanner.job` | tripplanner | +34 child object(s) table | `tripplanner/021_job_table_outbox_redaction.sql` | **open** |
-| `relation tripplanner.v_ai_notices_v1` | tripplanner | +6 child object(s) view | `tripplanner/034_ai_notice_events.sql` | **open** |
-| `column tripplanner.outbox.delivered_at` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `column tripplanner.outbox.delivery_attempts` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `column tripplanner.outbox.delivery_channel` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `column tripplanner.outbox.delivery_error` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `column tripplanner.outbox.redacted_at` | tripplanner |  | `tripplanner/021_job_table_outbox_redaction.sql` | **open** |
-| `constraint tripplanner.outbox outbox_ai_notice_chk` | tripplanner |  | `tripplanner/034_ai_notice_events.sql` | **open** |
-| `constraint tripplanner.outbox outbox_delivery_state_chk` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `constraint tripplanner.outbox outbox_lead_channel_chk` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `index tripplanner.outbox outbox_lead_pending_idx` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `index tripplanner.outbox outbox_lead_tenant_created_idx` | tripplanner |  | `tripplanner/026_lead_outbox_delivery.sql` | **open** |
-| `index tripplanner.outbox outbox_redact_due_idx` | tripplanner |  | `tripplanner/021_job_table_outbox_redaction.sql` | **open** |
 
 ### Missing (4)
 
@@ -19665,13 +19651,6 @@ Replay gaps (8: files that failed or ran partly; their objects show up as unmana
 | `schema ops` | - | +10 child object(s) | - | keep-dropped (AA-853) |
 | `schema silver` | - | +12 child object(s) | - | keep-dropped (AA-853) |
 
-### Changed (2)
-
-| object | owner | detail | replay gap | decision |
-|---|---|---|---|---|
-| `constraint booking.trip_cases trip_cases_channel_chk` | booking | definition: live `CHECK ((((channel = 'b2b'::text) AND (party_tenan…` / replay `CHECK ((((channel = 'b2b'::text) AND (party_tenan…` | - | **open** |
-| `constraint tripplanner.outbox outbox_event_chk` | tripplanner | definition: live `CHECK ((event = ANY (ARRAY['inquiry.submitted'::t…` / replay `CHECK ((event = 'inquiry.submitted'::text))` | `tripplanner/026_lead_outbox_delivery.sql`, `tripplanner/034_ai_notice_events.sql` | **open** |
-
 ## Connections at dump time
 
 Client sessions per `application_name` (`(empty)` = a pool without `application_name`, standards C1.1a).
@@ -19679,12 +19658,12 @@ Client sessions per `application_name` (`(empty)` = a pool without `application_
 | application_name | role | state | sessions |
 |---|---|---|---|
 | aa-tripplanner-dev-assembly | tripplanner | idle | 1 |
+| aa-tripplanner-dev-browse | tripplanner | idle | 1 |
 | aa-tripplanner-dev-jobs | tripplanner | idle | 1 |
-| booking-api | booking | idle | 2 |
-| cis-api | cis_app | idle | 1 |
-| cis-worker | cis_app | idle | 14 |
-| crm-api | crm_app | idle | 1 |
-| crm-api | crm_app | idle in transaction | 1 |
+| booking-api | booking | idle | 3 |
+| cis-api | cis_app | idle | 2 |
+| cis-worker | cis_app | idle | 5 |
+| crm-api | crm_app | idle | 2 |
 
 ## Latest migrations
 
