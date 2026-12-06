@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, move closed items to §5, add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S306, 06/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:50 → ~21:00 +07). **Closed in S306:** AA-1265, AA-1378, AA-1266, AA-1270, AA-1283, AA-1264, AA-1342, AA-1344, AA-1267, AA-1281, AA-782, AA-1345, AA-1201, AA-1383, AA-1278; created AA-1386, AA-1387._
+_Last updated: S306, 06/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:50 → ~21:00 +07). **Closed in S306:** AA-1265, AA-1378, AA-1266, AA-1270, AA-1283, AA-1264, AA-1342, AA-1344, AA-1267, AA-1281, AA-782, AA-1345, AA-1201, AA-1383, AA-1278, AA-1280 (after close); created AA-1386, AA-1387._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -296,8 +296,9 @@ Content and status live in the [engineering handbook §9](../engineering-handboo
 
 ## 5. Closed in S306
 
+- AA-1280 (after the close, 06/12 evening): CRM failover drill passes on both hops (acc1 3/3, acc2 Nova Lite 3/3) after the region SCP fix AA-CIS-Infra #1154 (applied, management root); drill results for CIS, TripPlanner and CRM.
 - AA-1265 (copy-age alarm OK, 30-day rule), AA-1378 (839/845 tours without SKU, grid keyed by tour key), AA-1266 (dump drift 0, RLS 0), AA-1270 (session-start RED lines), AA-1283 (WIP incl. In Review), AA-1264 / AA-1342 / AA-1344 (TripPlanner Share, 82 Nepal tours with filters, lead form), AA-1267 (pgss max 20000, v_tour_place 2.2 % of DB time), AA-1281 (weekly golden eval live, 0.77 USD), AA-782 (blog writer A/B no-go), AA-1345 (Included clean, cover tile 162/845), AA-1201 (scale lint + axe in 4 apps), AA-1383 (one request per DMC, hold end withdraws requests), AA-1278 (TLS + org-identity RCPs, 0 denials).
-- In Review with work left: AA-1361 (20-days-out single invoice), AA-1362 (payout gate step: Generate makes no supplier booking for the B2B DMCs), AA-1280 (CRM drill: agency AI off), AA-1355 (ADR 0024 agency-side slices), AA-1173 (tech-lead review record), AA-1004 (anomaly monitors ≥ 08/12).
+- In Review with work left: AA-1361 (20-days-out single invoice), AA-1362 (payout gate step: Generate makes no supplier booking for the B2B DMCs), AA-1355 (ADR 0024 agency-side slices), AA-1173 (tech-lead review record), AA-1004 (anomaly monitors ≥ 08/12).
 - Found and fixed: CRM pipeline board 500 above 200 cards (Partner #482); builder page lacked the AA final price notice (Partner #488).
 - New: AA-1386 / AA-1387 (mobile Phase 0 / Phase 1, slot S307).
 - Guards to build (S307, from the S306 lessons): GRD-1 the exec helper refuses to start a long script on a service while a ship wave holds a PR of its repo; GRD-2 the ReDoS test in `tools/docs/test_docs_reader.py` measures process time (or steps), not wall-clock.

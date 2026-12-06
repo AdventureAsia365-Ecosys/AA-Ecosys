@@ -4028,13 +4028,13 @@
   {
    "id": "AA-1280",
    "title": "[AI] Make TripPlanner and CRM resilient to provider refusals",
-   "status": "In Review",
+   "status": "Done",
    "priority": "Medium",
    "project": "core",
    "milestone": "M1b",
-   "session": "S307",
+   "session": "S306",
    "size": "",
-   "next": "Gateway · Next (audit S300, epic AA-1212) · S306: TripPlanner hop acc1 + trần + drill 3 app · S307: bật AI cho agency thử (anh quyết) → drill CRM",
+   "next": "Gateway · Next (audit S300, epic AA-1212) · S306: TripPlanner hop acc1 + trần + drill 3 app; drill CRM tìm ra SCP vùng chặn Bedrock us-east-2 → Infra #1154 apply → CRM pass 2 hop. Done",
    "needs": ""
   },
   {
