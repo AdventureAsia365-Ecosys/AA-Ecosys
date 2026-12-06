@@ -217,6 +217,27 @@ function checkPlanSuppliers(kind, plan, components, packages = []) {
 
 const proposalRef = (pid) => `crm-proposal:${pid}`;
 
+/** What a supplier request may still be while someone needs it (Booking's LIVE statuses). */
+const LIVE_REQUEST = ['open', 'confirmed', 'confirmed_new_net'];
+/** AA-1383 (bk-088): the reasons Booking cancels a request with when the agency's hold ends (released, ran out, the
+ * booking cancelled); `staff_withdrawn` is the desk's (the cleanup's fallback). */
+const HOLD_END_REASONS = ['hold_released', 'hold_expired', 'booking_cancelled'];
+
+/**
+ * The cleanup's view of one proposal's supplier requests (AA-1383): `live` = still open or confirmed (a staff withdraw is
+ * the fallback for those), `byHoldEnd` / `byStaff` = the codes Booking cancelled when the hold ended / a staff member
+ * withdrew. Rows from GET /supplier-requests?status=all&include_test=true.
+ */
+function requestEnds(rows, pid) {
+  const mine = (rows || []).filter((r) => r && r.proposal_ref === proposalRef(pid));
+  const cancelled = (why) => mine.filter((r) => r.status === 'cancelled' && why(r.cancel_reason)).map((r) => r.code);
+  return {
+    live: mine.filter((r) => LIVE_REQUEST.includes(r.status)),
+    byHoldEnd: cancelled((c) => HOLD_END_REASONS.includes(c)),
+    byStaff: cancelled((c) => c === 'staff_withdrawn'),
+  };
+}
+
 /** The live (not cancelled) supplier requests of one proposal from GET /supplier-requests?status=all rows. */
 function requestsFor(rows, pid) {
   return (rows || []).filter((r) => r && r.proposal_ref === proposalRef(pid) && r.status !== 'cancelled');
@@ -592,7 +613,7 @@ module.exports = {
   UUID, AGENCY, DEFAULTS, SYNTHETIC_SUPPLY_MARK, AGENCY_FORBIDDEN_KEYS, EXIT, USAGE,
   parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
   checkPlanSuppliers, planSupplierOf,
-  proposalRef, requestsFor, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
+  proposalRef, requestsFor, requestEnds, LIVE_REQUEST, HOLD_END_REASONS, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
   checkFinal, pickDepositInvoice, checkInvoice, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
 };

@@ -286,9 +286,13 @@ test('run state: a fresh state per run, earlier runs carried until clean, cleane
   assert.deepEqual(L.cleanupQueue(done), []);
 });
 
-/** A Run with stubbed app calls (no browser): `withdrawFails` makes the proposal withdraw throw like a guard abort. */
-function stubRun({ withdrawFails }) {
-  const run = new Run({ mode: 'run' });
+/**
+ * A Run with stubbed app calls (no browser): `withdrawFails` makes the proposal withdraw throw like a guard abort;
+ * `holdEnds` (AA-1383): a proposal withdraw that went through makes Booking withdraw the open request (hold_released).
+ */
+function stubRun({ withdrawFails, holdEnds = true }) {
+  const run = new Run({ mode: 'run', holdEndMs: 1, pollMs: 1 });
+  let released = false;
   run.crm = { PARTNER: P, CLIENT: C, BOOKING: B };
   run.rules = L.writeRules({ partner: P, client: C, booking: B });
   run.setPhase('preflight');
@@ -299,9 +303,12 @@ function stubRun({ withdrawFails }) {
     run.calls.push(`${method} ${p}`);
     if (method === 'GET') return { status: 200, data: { trip: { stage: 'proposal' } } };
     if (p.endsWith('/withdraw') && withdrawFails) throw new TypeError('Failed to fetch');
+    if (p.endsWith('/withdraw')) released = holdEnds;
     return { status: 200, data: {} };
   };
-  run.bkOk = async () => ({ items: [sr('SR-000101', SUP_C, 'SYNTHETIC Lantern DMC'), sr('SR-000102', SUP_H, 'SYNTHETIC Ember DMC', { status: 'answered' })] });
+  const open = () => (released ? { status: 'cancelled', cancel_reason: 'hold_released' } : {});
+  run.bkOk = async () => ({ items: [sr('SR-000101', SUP_C, 'SYNTHETIC Lantern DMC', open()),
+    sr('SR-000102', SUP_H, 'SYNTHETIC Ember DMC', { status: 'declined' })] });
   run.bk = async (page, method, p) => { run.calls.push(`${method} ${p}`); return { status: 200, data: {} }; };
   return run;
 }
@@ -315,7 +322,8 @@ test('cleanup: one refused call never skips the other steps; leftovers keep the 
     await first.cleanupAll();
     assert.ok(first.calls.includes(`POST trips/${TRIP}/stage`), 'the Lost move still runs');
     assert.ok(first.calls.includes('POST b2b-desk/supplier-requests/SR-000101/withdraw'), 'the open request is still withdrawn');
-    assert.ok(!first.calls.includes('POST b2b-desk/supplier-requests/SR-000102/withdraw')); // answered: left alone
+    assert.ok(!first.calls.includes('POST b2b-desk/supplier-requests/SR-000102/withdraw')); // declined: left alone
+    assert.match(first.checks.find((c) => c.id === 'cleanup-requests').detail, /SR-000101 withdrawn by staff \(fallback\).*no hold end asked/);
     let st = JSON.parse(fs.readFileSync(process.env.UAT_B2B_STATE_FILE, 'utf8'));
     assert.equal(st.cleaned_at, null);
     assert.match(st.cleanup_leftovers[0], /withdraw the proposal/);
@@ -327,9 +335,47 @@ test('cleanup: one refused call never skips the other steps; leftovers keep the 
     assert.ok(st.cleaned_at);
     assert.deepEqual(L.cleanupQueue(st), []);
     assert.equal(second.checks.find((c) => c.id === 'cleanup-b2b20261205-1').ok, true);
+    // AA-1383: the proposal withdraw released the hold, Booking withdrew the request: no staff withdraw
+    assert.ok(!second.calls.some((c) => c.startsWith('POST b2b-desk/supplier-requests/')));
+    const ended = second.checks.find((c) => c.id === 'cleanup-requests');
+    assert.equal(ended.ok, true);
+    assert.match(ended.detail, /SR-000101 withdrawn by the hold end/);
   } finally {
     console.log = quiet;
   }
+});
+
+test('cleanup: a hold end that leaves a request live falls back to a staff withdraw and fails the check', async () => {
+  const quiet = console.log;
+  console.log = () => {};
+  try {
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify({ run: 'b2b20261205-1', trip_id: TRIP, proposal_id: PID, cleaned_at: null }));
+    const run = stubRun({ withdrawFails: false, holdEnds: false });
+    await run.cleanupAll();
+    assert.ok(run.calls.includes('POST b2b-desk/supplier-requests/SR-000101/withdraw'));
+    const ended = run.checks.find((c) => c.id === 'cleanup-requests');
+    assert.equal(ended.ok, false);
+    assert.match(ended.detail, /SR-000101 withdrawn by staff \(fallback\)/);
+  } finally {
+    console.log = quiet;
+  }
+});
+
+test('requestEnds: live requests and how the cancelled ones ended (AA-1383)', () => {
+  const rows = [
+    sr('SR-000201', SUP_C, 'x'),
+    sr('SR-000202', SUP_C, 'x', { status: 'confirmed' }),
+    sr('SR-000203', SUP_H, 'x', { status: 'cancelled', cancel_reason: 'hold_expired' }),
+    sr('SR-000204', SUP_H, 'x', { status: 'cancelled', cancel_reason: 'staff_withdrawn' }),
+    sr('SR-000205', SUP_H, 'x', { status: 'cancelled', cancel_reason: 'superseded' }),
+    sr('SR-000206', SUP_H, 'x', { status: 'declined' }),
+    { ...sr('SR-000207', SUP_C, 'x'), proposal_ref: 'crm-proposal:other' },
+  ];
+  const e = L.requestEnds(rows, PID);
+  assert.deepEqual(e.live.map((r) => r.code), ['SR-000201', 'SR-000202']);
+  assert.deepEqual(e.byHoldEnd, ['SR-000203']);
+  assert.deepEqual(e.byStaff, ['SR-000204']);
+  assert.deepEqual(L.requestEnds(null, PID), { live: [], byHoldEnd: [], byStaff: [] });
 });
 
 test('report helpers: verdict, summary, redaction and the error readers', () => {

@@ -28,7 +28,8 @@
   the E2E owner's group-size band changes and lets the pair enter and approve supplier bills of the synthetic supplier
   on a synthetic agency's trip case, for the band-change and payout live checks; A10e-7 (05/12/2026, S305) lets the
   staff identity and the maker record a supplier's answer to a booking request of the maker's synthetic supplier on a
-  synthetic agency, for the full B2B pipeline E2E (supplier answer to final quote). A11 and A12 (22/10/2026,
+  synthetic agency, for the full B2B pipeline E2E (supplier answer to final quote); A10e-8 (06/12/2026, S306) lets the
+  staff identity withdraw such a request, the rehearsal cleanup's fallback. A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
@@ -729,7 +730,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-7) (AA-1054).
+  and A10e (with A10e-1 to A10e-8) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1053,6 +1054,27 @@ mailbox or Google account". That is too strong.
   record checks and their tests, deploy. Faster stop on Dev: disable the identities or clear `is_canary` on the
   synthetic tenants.
 
+##### A10e-8. Amendment: the staff identity withdraws a synthetic supplier request (06/12/2026, S306)
+
+- **Status:** Accepted (06/12/2026, S306, lane l12 of the B2B pipeline rehearsal); built under the dev-phase merge
+  rule. It widens auth, so an independent review runs before merge.
+- **Why.** The rehearsal's first real run (06/12/2026) left two supplier requests of a synthetic DMC open: its
+  cleanup withdrew the proposal and marked the trip Lost, which did not reach Booking, and the staff withdraw it then
+  tried was 403 `e2e_read_only` (A10e-7 left withdraw out). The product now ends a hold's requests when the hold is
+  released, runs out or its booking is cancelled, and the CRM releases a withdrawn version's hold, so the cleanup relies
+  on that path; the staff withdraw is the fallback for requests whose hold end never reached Booking (that first run,
+  or a release Booking did not answer).
+- **Scope, enforced by AA-Booking** (Dev only, exact groups, all before the staff row sync or the route):
+  POST `/booking/b2b-desk/supplier-requests/{ref}/withdraw` (id or `SR-` code) for the A10e staff identity
+  (`booking-sales`) only, never the pricing maker. Body: none (else 403 `e2e_read_only`). Record: the A10e-7 check
+  (the maker's synthetic supplier AND an agency synthetic in CIS, one query; else 403 `e2e_synthetic_only`). No
+  route-scoped grant (`sales` holds `b2b_desk.write`). Remind stays 403 `e2e_read_only`.
+- **Exposure added.** On Dev, whoever reads the code can cancel a supplier request of the maker's synthetic supplier on
+  a synthetic agency. No real supplier, agency or request is reachable.
+- **Audit and detection:** the route is unchanged: `cancelled_by` and its `supplier_request.withdrawn` audit row name
+  the identity's staff key; `booking_e2e_write_allowed identity=booking_staff route=…`.
+- **When it is removed.** At go-live with the A10 family (AA-1054), with A10e-7.
+
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
 - **Decision (tech lead, S285: D11 of the R3 permissions advisory and the AA-1155 scope "add the A10f E2E content_lead
@@ -1356,3 +1378,5 @@ all off at once).
   `e2e_staff_finance.py`, `docs/implementation-notes/AA-1175-e2e-a10e6.md`.
 - A10e-7 (S305): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_supply.py`,
   `docs/implementation-notes/AA-1355-e2e-supplier-answer.md`.
+- A10e-8 (S306): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_supply.py`,
+  `docs/implementation-notes/AA-1383-hold-end.md`.

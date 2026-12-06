@@ -59,7 +59,8 @@ const BOOKING_API = (process.env.UAT_BOOKING_API || 'https://api-booking.lumigui
 const DESKTOP = { width: 1440, height: 900 };
 // How long the run waits for each asynchronous step (technical-constant: test timeouts, not product settings). The
 // CRM's crm_booking_sync runs every minute and is nudged on most asks.
-const WAIT = { requests: 120_000, final: 300_000, confirmed: 360_000, invoice: 300_000, cleanup: 360_000, poll: 5_000 };
+const WAIT = { requests: 120_000, final: 300_000, confirmed: 360_000, invoice: 300_000, cleanup: 360_000, holdEnd: 120_000,
+  poll: 5_000 };
 
 class Stop extends Error {
   constructor(message, { refused = false } = {}) {
@@ -460,7 +461,7 @@ class Run {
     // 4. the supplier requests
     const pid = v.proposal_id;
     const srs = await poll(async () => {
-      const list = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500');
+      const list = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500&include_test=true');
       const mine = L.requestsFor(list.items, pid);
       return mine.length ? { done: true, value: mine } : { why: 'no request yet' };
     }, WAIT.requests, 'supplier requests');
@@ -497,7 +498,7 @@ class Run {
     const fin = answers[answers.length - 1];
     this.must('answers', '5', answers.every((a) => a.status === a.outcome) && fin.final_quotes >= 1,
       `${answers.map((a) => `${a.code} ${a.status}`).join(', ')}; new net ${raise.before} -> ${raise.amount} ${raise.currency} (+${L.DEFAULTS.newNetPct} %); final quotes made: ${fin.final_quotes}`);
-    const after = L.requestsFor((await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500')).items, pid);
+    const after = L.requestsFor((await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500&include_test=true')).items, pid);
     this.forbidden = L.forbiddenFrom({ requests: after, details, suppliers: [this.tours.hand.supplier, this.tours.contract.supplier], refs: this.refs });
 
     // 6. the final price in the CRM, the notice and the bell
@@ -600,7 +601,7 @@ class Run {
   async identityAfterConfirm(pid, bookingId) {
     const sources = [];
     const unread = [];
-    const all = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500');
+    const all = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500&include_test=true');
     sources.push({ what: 'supplier requests', body: all });
     for (const r of (all.items || []).filter((x) => x && x.proposal_ref === L.proposalRef(pid))) {
       sources.push({ what: r.code, body: await this.bkOk(this.staff, 'GET', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}`) });
@@ -732,6 +733,7 @@ class Run {
     };
     if (!this.owner) await this.startOwner();
     let stage = null;
+    let holdEndAsked = false; // a step that ends the agency's Booking hold ran (AA-1383: that withdraws its requests)
     if (s.trip_id) {
       const t = await step('read the trip', () => this.bffRaw('GET', `trips/${s.trip_id}`));
       if (t && t.status === 200) stage = t.data.trip.stage;
@@ -746,6 +748,7 @@ class Run {
       const body = { cancel_reason_code: 'other', charge: { mode: 'waive', reason: 'Synthetic B2B pipeline rehearsal: cleanup' },
         refunds: payments.map((id) => ({ payment_id: id, amount: '0' })) };
       const asked0 = await step('cancel the trip', async () => {
+        holdEndAsked = true; // AA-1383: Booking's booking cancel withdraws the hold's supplier requests
         await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=true`, body);
         await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body);
         return true;
@@ -769,6 +772,7 @@ class Run {
           const w = await this.bffRaw('POST', `proposals/${s.proposal_id}/withdraw`);
           // 404/409: nothing sent to withdraw (a draft) or already withdrawn
           if (w.status >= 300 && ![404, 409].includes(w.status)) throw new Error(`answered ${w.status} ${codeOf(w.data)}`);
+          if (w.status < 300) holdEndAsked = true; // AA-1383: the CRM releases the version's Booking hold
         });
       }
       const r = await step('mark the trip Lost', () => this.bffRaw('POST', `trips/${s.trip_id}/stage`, { to: 'lost', lost_reason: 'other' }));
@@ -779,13 +783,7 @@ class Run {
     }
     if (s.proposal_id) {
       if (!this.staff) await step('staff sign-in', () => this.startStaff());
-      const list = this.staff ? await step('list the supplier requests', () => this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500')) : null;
-      for (const r of L.requestsFor((list && list.items) || [], s.proposal_id).filter((x) => x.status === 'open')) {
-        await step(`withdraw ${r.code}`, async () => {
-          const w = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/withdraw`);
-          if (w.status >= 300) throw new Error(`${r.code} still open (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
-        });
-      }
+      if (this.staff) await this.cleanupRequests(s, holdEndAsked, step);
     }
     if (s.booking_invoice) {
       if (!this.finance) await step('finance sign-in', () => this.startFinance());
@@ -797,6 +795,40 @@ class Run {
         { warn: this.cleanupWarn });
     }
     return left;
+  }
+
+  /**
+   * AA-1383: the supplier requests of the run end with the agency's hold (the proposal withdraw releases it, a booking
+   * cancel cancels it; Booking then withdraws the requests only that hold needed). Wait for that when a step asked for
+   * it, then fall back to a staff withdraw of what is still live (the A10e-8 synthetic-only write) and say which path
+   * closed what. A fallback after the hold end was asked fails this run's check (the product path did not work).
+   */
+  async cleanupRequests(s, holdEndAsked, step) {
+    const path = 'b2b-desk/supplier-requests?status=all&limit=500&include_test=true';
+    const read = async () => L.requestEnds((await this.bkOk(this.staff, 'GET', path)).items, s.proposal_id);
+    let ends = holdEndAsked
+      ? await poll(async () => {
+        const e = await read();
+        return e.live.length ? { why: `${e.live.map((r) => r.code).join(', ')} still ${e.live.map((r) => r.status).join(', ')}` } : { done: true, value: e };
+      }, this.opts.holdEndMs || WAIT.holdEnd, 'the hold end withdraws the supplier requests', this.opts.pollMs || WAIT.poll).catch(() => null)
+      : null;
+    if (!ends) ends = await step('list the supplier requests', read);
+    if (!ends) return;
+    const fallback = [];
+    for (const r of ends.live) {
+      const done = await step(`withdraw ${r.code}`, async () => {
+        const w = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/withdraw`);
+        if (w.status >= 300) throw new Error(`${r.code} still ${r.status} (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
+        return true;
+      });
+      if (done) fallback.push(r.code);
+    }
+    const parts = [];
+    if (ends.byHoldEnd.length) parts.push(`${ends.byHoldEnd.join(', ')} withdrawn by the hold end`);
+    if (fallback.length) parts.push(`${fallback.join(', ')} withdrawn by staff (fallback)`);
+    const ok = !(holdEndAsked && ends.live.length);
+    this.note('cleanup-requests', 'C', ok, `${s.run}: ${parts.join('; ') || 'no live supplier request'}${holdEndAsked ? '' : ' (no hold end asked: the proposal was already closed)'}`,
+      { warn: this.cleanupWarn });
   }
 
   report(verdict, extra = {}) {
