@@ -177,6 +177,16 @@ function packagesOf(services, tourId) {
 }
 
 /**
+ * A trip plan's supplier as { id, code, name }. Booking's trip plan read names it `company_name` ({ id, code,
+ * company_name, status }, AA-Booking app/catalog/trip_plans.py _supplier); `name` is kept for older answers.
+ */
+function planSupplierOf(s) {
+  if (!s || typeof s !== 'object') return null;
+  const name = typeof s.company_name === 'string' ? s.company_name : typeof s.name === 'string' ? s.name : null;
+  return { id: s.id || null, code: s.code || null, name, ...(s.status ? { status: s.status } : {}) };
+}
+
+/**
  * Booking's view of the tour's suppliers (staff reads: GET /booking/catalog/trip-plans/<id>, its /components and the
  * tour's DMC package services), before anything is asked. hand: the plan's operating DMC must be set and synthetic.
  * contract: the plan's supplier (if any), every hotel / service component and every DMC package must be synthetic,
@@ -184,7 +194,7 @@ function packagesOf(services, tourId) {
  * for a tour priced from several suppliers' components).
  */
 function checkPlanSuppliers(kind, plan, components, packages = []) {
-  const planSupplier = plan && plan.supplier && typeof plan.supplier === 'object' ? plan.supplier : null;
+  const planSupplier = plan && plan.supplier && typeof plan.supplier === 'object' ? planSupplierOf(plan.supplier) : null;
   if (kind === 'hand') {
     if (!planSupplier) return { ok: false, reason: 'the hand-priced tour has no operating DMC in Booking (trip plan supplier)', supplier: null };
     if (!isSynthetic(planSupplier.name)) return { ok: false, reason: `the hand-priced tour's DMC ${planSupplier.code || '?'} is not a synthetic supplier`, supplier: planSupplier };
@@ -581,7 +591,7 @@ function redact(text) {
 module.exports = {
   UUID, AGENCY, DEFAULTS, SYNTHETIC_SUPPLY_MARK, AGENCY_FORBIDDEN_KEYS, EXIT, USAGE,
   parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
-  checkPlanSuppliers,
+  checkPlanSuppliers, planSupplierOf,
   proposalRef, requestsFor, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
   checkFinal, pickDepositInvoice, checkInvoice, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,

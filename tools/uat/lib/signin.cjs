@@ -35,6 +35,10 @@
 //              Booking to its own writes on synthetic agencies. Same managed login as booking; their codes land under
 //              inbound-admin/ (admin profile only: aa365-sso or the MFA fallback). They CAN write: only write-set scenarios use them. The saved
 //              session is kept only while staff/me answers for that same address.
+//   booking-pricing-maker  the Booking E2E pricing maker e2e-cis-cs@ (cis-customer_success + booking-contracting, root
+//              ADR 0006a A10e-2 / A10e-3): synthetic suppliers, price workbook imports, version submits on synthetic
+//              plans; never approves. Same managed login, code under inbound-admin/. Only tools/uat/b2b-fixture.cjs
+//              uses it (not a scenario identity).
 //   studio-rehearsal  the E2E OWNER of the synthetic pilot rehearsal agency pilot-rehearsal-01 (AA-1086 REH-*;
 //              lib/rehearsal.cjs): secret crm/dev/e2e-test-crm/pilot-rehearsal-01-owner (UAT_STUDIO_REHEARSAL_SECRET), same
 //              partner flow; the studio opens on "E2E Pilot Rehearsal Travel". Needs the owner's Content studio
@@ -85,9 +89,12 @@ const STAFF = {
   'booking-staff': { origin: BOOKING, email: 'e2e-booking-staff@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'booking-maker': { origin: BOOKING, email: 'e2e-booking-maker@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'booking-checker': { origin: BOOKING, email: 'e2e-booking-checker@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
+  // A10e-2 / A10e-3 pricing maker (the CIS A10d address with the "Pricing team" preset): synthetic suppliers, price
+  // workbook imports and version submits; never approves (AA-Booking app/auth/e2e_staff.py E2E_PRICING_MAKER_EMAIL).
+  'booking-pricing-maker': { origin: BOOKING, email: 'e2e-cis-cs@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'crm-staff': { origin: PARTNER, email: 'e2e-crm-staff@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
 };
-const BOOKING_WRITERS = ['booking-staff', 'booking-maker', 'booking-checker'];
+const BOOKING_WRITERS = ['booking-staff', 'booking-maker', 'booking-checker', 'booking-pricing-maker'];
 // The CRM identities of the pilot rehearsal: lib/crm-signin.cjs identity per harness identity.
 const CRM_REHEARSAL = { 'crm-rehearsal': 'RO', 'crm-rehearsal-agent': 'RA' };
 
