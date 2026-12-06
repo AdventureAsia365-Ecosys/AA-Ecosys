@@ -1,6 +1,8 @@
 # S306 — nháp Jira (chờ tech lead duyệt)
 
-Số liệu lấy trên Dev ngày 06/12/2026. Mỗi comment tag chị Thư bằng mention node khi đăng. Trạng thái: **chưa đăng**.
+Số liệu lấy trên Dev ngày 06/12/2026. Mỗi comment tag chị Thư bằng mention node khi đăng. Trạng thái: **đã đăng 06/12/2026 ~21:30 ICT** (tech lead duyệt, đăng qua REST đứng tên tech lead, `tools/jira/post_comment.py`): PR-33 comment 10793, PR-24 comment 10794, PR-26 comment 10795, PR-22 comment 10796.
+
+Sửa so với nháp khi đăng (sau khi kiểm lại số liệu trên Dev): PR-33 lấy lượt chạy cuối b2b20261206-5 (29/31 bước, kể tên 2 bước chưa đạt, thêm câu thông báo giá mới trên trang soạn đề xuất, ảnh 2 = trang soạn đề xuất; bỏ số hoá đơn vì hoá đơn lượt thử đã huỷ khi dọn dẹp); tự rút yêu cầu: chỉ Lost và huỷ booking là đã thử thật (run -2 Lost, run -3/-4/-5 huỷ), rút đề xuất và hết hạn giữ chỗ ghi "đã có, chưa thử thật" (PR-33 và PR-26); PR-22 thêm tỷ lệ 2/8 so với 3/8. Số đã kiểm lại 06/12 ~21:00 ICT: Nepal 82 tour (1440 và 390), My work "162 of 845 live tours have a cover", eval tuần s1 inconclusive 2/3, t2 và t9_blog non_inferior 3/3, CRM E2E Dev run 47622289364 success, A/B 3/8 vs 2/8 và 0,0538 vs 0,0141 USD.
 
 ---
 

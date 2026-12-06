@@ -63,3 +63,19 @@ trần dùng 5 giờ 1 lần — lane resume từ cache, không mất việc). S
 - Reboot RDS không reset `pg_stat_statements` — đo "sau mốc" bằng Performance Insights.
 - Không chạy script exec dài khi wave còn deploy cùng service (lượt A/B đầu mất, 0 USD).
 - Phiên SSO acc2 hết sau ~8 giờ: chuyến diễn tập dài cần đăng nhập mới nếu phiên đã quá ~7 giờ.
+
+## Sau chốt phiên (06/12 tối)
+
+- **Jira:** tech lead duyệt, đã đăng 4 comment (PR-33 10793, PR-24 10794, PR-26 10795, PR-22 10796) sau khi kiểm lại
+  từng số trên Dev; các chỉnh sửa ghi trong `docs/audits/2026-12-06-S306-session/jira-drafts.md`.
+- **Quyết định của tech lead:** role SSO AA-Developer giữ toàn quyền trong giai đoạn Dev, thu hẹp khi có prod;
+  khoá MFA cứng cho root acc2: không mua (đề xuất passkey miễn phí thay thế); drill CRM: làm.
+- **AA-1280 drill CRM** (agency thử `sen-vang`, AI bật bằng chính chủ agency qua Settings > AI, ngân sách agency 2 USD):
+  bước 0 Claude Haiku trên acc1 trả lời (pass); bước 1 (giả lập acc1 tắt) Nova Lite trên acc2 bị từ chối
+  AccessDenied. Chi 0,000207 USD. Nguyên nhân: SCP vùng của org (Infra #1135, 04/12) chặn mọi việc ở us-east-2, kể cả
+  Bedrock gọi qua profile `us.` (Bedrock kiểm quyền lại ở vùng đích). Từ 05/12 lượt dò hằng ngày của CIS cho mọi model
+  chat acc2 (nova-lite, nova-2-lite, llama4-scout/maverick, kimi-k3) đều `refused access_denied`; Cohere embed vẫn ok.
+  Sửa: Infra #1154 (merge 60be303e, agent review approve, test chặn tái phát). **Chưa apply**: `terraform apply` root
+  management bị auto mode chặn; plan đã đọc: 0 add, 1 change (chỉ thêm `bedrock:*`), 0 destroy. Sau apply: chạy lại drill
+  CRM rồi tắt AI của `sen-vang`.
+
