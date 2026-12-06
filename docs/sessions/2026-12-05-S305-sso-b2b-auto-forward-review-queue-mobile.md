@@ -65,6 +65,13 @@ sau khi đổi tài khoản). Số liệu cuối phiên lấy từ `docs/audits/
 
 Đã đăng 05/12 ~19:4x sau khi tech lead duyệt: PR-33 (10760), PR-22 (10761), PR-26 (10762), PR-32 (10763), PR-20 (10764) — `docs/audits/2026-12-05-S305-session/jira-drafts.md`.
 
+Bổ sung ~20:05 (ghi ở đầu S306 vì phiên SSO hết lúc chốt):
+
+- Tech lead hỏi gỡ báo cáo app mobile trên Jira. Đã rà PR / KAN / CON: không comment nào báo nghiên cứu app mobile.
+- Link PRD "AA mobile app" của chủ doanh nghiệp (mô tả PR-12, comment 10724 trên PR-25) là yêu cầu gốc của chị ấy, giữ nguyên.
+- Quy tắc từ nay: nghiên cứu, tư vấn, dự tính chưa làm thì không báo cáo trên Jira; chỉ báo việc đã build và ship.
+- 4 PR bot mở sau lúc chốt (root #1157, CIS #1827, Booking #418, Partner #481) mang sang S306, ship bằng một lượt `ship_wave`.
+
 ## Lưu ý kỹ thuật
 
 - Route GPT thật: mọi stage không phải thí nghiệm chạy acc1 từ route v11 (12/11); 10 USD OpenAI tháng 11 phần lớn do thí
