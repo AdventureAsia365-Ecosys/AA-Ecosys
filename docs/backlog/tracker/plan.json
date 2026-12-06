@@ -279,32 +279,28 @@
   {
    "id": "M-P2",
    "name": "R5 + Pilot mốc 2: TripPlanner đa tenant",
-   "window": "S273–S277 (pilot mốc 2 ~S277)",
-   "status": "later",
+   "window": "S270–S276 (R5 xong S276, AA-1038 Done 10/11)",
+   "status": "done",
    "criteria": [
     {
-     "text": "Mig tp: tenant_id + RLS, backfill về tenant demo; policy shadow một lần deploy rồi FORCE; isolation probe phủ bảng tripplanner",
-     "done": false
+     "text": "Mig tp: tenant_id + RLS, backfill về tenant demo; policy shadow một lần deploy rồi FORCE; isolation probe phủ bảng tripplanner — tp-025 (TripPlanner #226, shadow) rồi tp-028 FORCE (TripPlanner #249), isolation probe 99/99 (S276)",
+     "done": true
     },
     {
-     "text": "Tenant theo path; catalog.v_tenant_tour_v1 giới hạn tour của tenant trong tour AA đang live; brand token tenant từ kit core; tp.branding với 'Powered by AA' mặc định tắt",
-     "done": false
+     "text": "Tenant theo path; catalog.v_tenant_tour_v1 giới hạn tour của tenant trong tour AA đang live; brand token tenant từ kit core; tp.branding với 'Powered by AA' mặc định tắt — planner /{slug} + brand tenant (TripPlanner #239), lớp brand token trong kit core (CIS #1376)",
+     "done": true
     },
     {
-     "text": "lead.submitted.v1 vào CRM của tenant; TripPlanner chỉ phát lead.submitted.v1 (B2C intake đã tắt từ R0, không phát lại inquiry.submitted); client EXTERNAL tripplanner + booking-customer đóng băng; không đăng nhập mạng xã hội cho traveller",
-     "done": false
+     "text": "lead.submitted.v1 vào CRM của tenant; TripPlanner chỉ phát lead.submitted.v1 (B2C intake đã tắt từ R0, không phát lại inquiry.submitted); client EXTERNAL tripplanner + booking-customer đóng băng; không đăng nhập mạng xã hội cho traveller — tp-026 + TripPlanner #239, CRM crm_tp_lead_pull (Partner #245), tp-027 thu quyền đọc outbox inquiry",
+     "done": true
     },
     {
      "text": "Frontend trên một task Fargate Spot sau CloudFront + WAF CLOUDFRONT (rule rate + Challenge trả 429/challenge live; nhận giới hạn lạm dụng bước gửi guest từ AA-1005)",
      "done": true
     },
     {
-     "text": "Trần AI theo tenant áp cho các stage tp; guard d16 mở rộng sang dữ liệu traveller",
-     "done": false
-    },
-    {
-     "text": "AA-855 vòng 2 (TripPlanner) có video + báo cáo",
-     "done": false
+     "text": "Trần AI theo tenant áp cho các stage tp; guard d16 mở rộng sang dữ liệu traveller — trần AI theo tenant + ledger tenant_id (TripPlanner #239, CIS mig 390), guard d16 trong phạm vi AA-1038 (Done S276)",
+     "done": true
     }
    ]
   },
@@ -475,6 +471,10 @@
     {
      "text": "Không slot; ghi chú re-scope trong từng issue; luật 'không trình bày việc đang thiết kế như đã chạy'",
      "done": false
+    },
+    {
+     "text": "AA-855 vòng 2 (TripPlanner) có video + báo cáo — việc trong thời gian pilot, không phải cổng pilot (tách khỏi M-P2 ở S306, AA-1283)",
+     "done": false
     }
    ]
   },
@@ -559,6 +559,7 @@
    "name": "Mở khoá pilot: khoá, danh tính, liên tục, pháp lý (S295)",
    "status": "now",
    "window": "S296–S298 (28/11 → ~05/12); key ceremony + GuardDuty/Backup + tắt E2E vào ngày pilot có dữ liệu thật; S301–S302: epic AA-1203 sửa UI trước demo đại lý",
+   "baseline": "2026-12-05",
    "criteria": [
     {
      "text": "Master RDS xoay bằng tay 27/11 (N2): RDS + secret + bản GitHub, 3 app /health/ready 200",

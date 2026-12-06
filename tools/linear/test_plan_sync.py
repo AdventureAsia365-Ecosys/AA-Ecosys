@@ -236,6 +236,208 @@ class GuardTest(unittest.TestCase):
         self.assertTrue(any("'session'" in g for g in got))
 
 
+TODAY = ps.dt.date(2026, 12, 6)
+
+
+class FlowTest(unittest.TestCase):
+    """AA-1283: WIP cap with In Review, waiting tags, milestone baseline / forecast."""
+
+    def wip_plan(self, n_progress, n_review, extra=()):
+        issues = [plan_issue(f"AA-{100 + k}", status="In Progress") for k in range(n_progress)]
+        issues += [plan_issue(f"AA-{200 + k}", status="In Review") for k in range(n_review)]
+        return make_plan(issues + list(extra))
+
+    def test_wip_counts_in_review_and_goes_red_over_the_cap(self):
+        red, _, info = ps.flow_report(self.wip_plan(3, 5), TODAY)
+        self.assertEqual(red, [])
+        self.assertTrue(info[0].startswith("WIP 8 of cap 8 (3 In Progress, 5 In Review)"))
+        red, _, _ = ps.flow_report(self.wip_plan(3, 6), TODAY)
+        self.assertEqual(len(red), 1)
+        self.assertIn("WIP 9 of cap 8 (3 In Progress, 6 In Review)", red[0])
+
+    def test_dated_triggers_and_waiting_date_are_listed_apart(self):
+        extra = [plan_issue("AA-301", status="In Review", session="at go-live"),
+                 plan_issue("AA-302", status="In Progress", session="parked"),
+                 plan_issue("AA-303", status="In Review", session="≥29/12"),
+                 plan_issue("AA-304", status="In Review", session=">=15/01/2027"),
+                 plan_issue("AA-305", status="In Review", session="05/2027"),
+                 plan_issue("AA-306", status="In Review", needs="waiting:date until 2026-12-20 vendor report"),
+                 plan_issue("AA-307", status="Backlog", session="at go-live")]   # not WIP at all
+        red, _, info = ps.flow_report(self.wip_plan(2, 6, extra), TODAY)
+        self.assertEqual(red, [])
+        self.assertIn("WIP 8 of cap 8", info[0])
+        self.assertTrue(info[1].startswith("waiting for a date, not counted (6): AA-301 (at go-live), AA-302 (parked)"))
+        self.assertNotIn("AA-307", info[1])
+
+    def test_a_date_that_has_come_counts_again(self):
+        extra = [plan_issue("AA-311", status="In Review", session="≥04/12"),
+                 plan_issue("AA-312", status="In Review", needs="waiting:date until 2026-12-01 reseller bill")]
+        red, warnings, _ = ps.flow_report(self.wip_plan(0, 7, extra), TODAY)
+        self.assertIn("WIP 9 of cap 8", red[0])
+        self.assertIn("AA-311", red[0])
+        self.assertIn("AA-312", red[0])
+        self.assertTrue(any("AA-312: waiting:date until 2026-12-01 has passed" in w for w in warnings))
+
+    def test_session_date_year_and_labels(self):
+        self.assertEqual(ps.session_date("≥04/01", TODAY), ps.dt.date(2027, 1, 4))   # nearest to today
+        self.assertEqual(ps.session_date("≥04/12", TODAY), ps.dt.date(2026, 12, 4))
+        self.assertEqual(ps.session_date("05/2027", TODAY), ps.dt.date(2027, 5, 1))
+        self.assertEqual(ps.session_date(">=1/2/27", TODAY), ps.dt.date(2027, 2, 1))
+        for label in ("S306", "TL-11 lift", "≥31/02", "unscheduled"):
+            self.assertIsNone(ps.session_date(label, TODAY), label)
+
+    def test_waiting_human_older_than_the_limit_without_a_date_is_red(self):
+        plan = make_plan([
+            plan_issue("AA-401", needs="waiting:human since 2026-11-14 Tech lead: approve the rule"),   # 22 days
+            plan_issue("AA-402", needs="waiting:human since 2026-11-15 Tech lead: approve"),            # 21 days
+            plan_issue("AA-403", needs="waiting:human since 2026-10-01 until 2026-12-20 Business owner"),
+            plan_issue("AA-404", needs="waiting:human since 2026-10-01 until 2026-12-01 Business owner"),
+            plan_issue("AA-405", needs="waiting:human Tech lead: someday"),
+            plan_issue("AA-406", needs="waiting:date vendor"),
+            plan_issue("AA-407", needs="waiting:human since 2026-02-30 bad date"),
+        ])
+        red, warnings, _ = ps.flow_report(plan, TODAY)
+        self.assertEqual(len(red), 1)
+        self.assertTrue(red[0].startswith("AA-401: waiting on a person for 22 days (since 2026-11-14)"))
+        joined = "\n".join(warnings)
+        self.assertIn("AA-404: waiting:human until 2026-12-01 has passed", joined)
+        self.assertIn("AA-405: waiting:human without 'since YYYY-MM-DD'", joined)
+        self.assertIn("AA-406: waiting:date without 'until YYYY-MM-DD'", joined)
+        self.assertIn("AA-407: waiting:human without 'since YYYY-MM-DD'", joined)
+        self.assertNotIn("AA-403", joined)
+
+    def test_rules_block_overrides_the_defaults(self):
+        plan = self.wip_plan(0, 5, [plan_issue("AA-501", needs="waiting:human since 2026-11-30 x")])
+        plan["rules"] = {"wip_cap": 4, "waiting_human_max_days": 5}
+        red, _, _ = ps.flow_report(plan, TODAY)
+        self.assertEqual(len(red), 2)
+        self.assertIn("WIP 5 of cap 4", red[0])
+        plan["rules"] = {"wip_cap": "eight", "other": 1}
+        errors, warnings = ps.validate(plan, ["S300"], ["M1"])
+        self.assertTrue(any("rules: wip_cap must be a positive whole number" in e for e in errors))
+        self.assertTrue(any("rules: unknown key 'other'" in w for w in warnings))
+        self.assertEqual(ps.flow_rules(plan)["wip_cap"], 8)
+
+    def test_milestone_baseline_and_forecast(self):
+        plan = make_plan([])
+        plan["milestones"] = [
+            {"id": "MA", "name": "a", "status": "active", "window": "w", "criteria": [],
+             "baseline": "2026-11-30", "forecast": "2026-12-01"},                 # forecast overdue
+            {"id": "MB", "name": "b", "status": "now", "window": "w", "criteria": [], "baseline": "2026-12-01"},
+            {"id": "MC", "name": "c", "status": "next", "window": "w", "criteria": [],
+             "baseline": "2026-12-10", "forecast": "2026-12-24"},                 # slipped, not late
+            {"id": "MD", "name": "d", "status": "done", "window": "w", "criteria": [], "forecast": "2026-01-01"},
+            {"id": "ME", "name": "e", "status": "later", "window": "w", "criteria": [], "forecast": "soon"},
+        ]
+        _, warnings, info = ps.flow_report(plan, TODAY)
+        self.assertEqual(warnings, [
+            "MA: forecast 2026-12-01 is overdue: set a new forecast or close the milestone",
+            "MB: baseline 2026-12-01 has passed with no forecast: set 'forecast'",
+        ])
+        self.assertIn("MC: forecast 2026-12-24 is 14 days after the baseline 2026-12-10", info)
+        errors, _ = ps.validate(plan)
+        self.assertIn("ME: forecast 'soon' is not a YYYY-MM-DD date", errors)
+
+    def test_real_plan_flow_report_runs(self):
+        plan = json.loads(ps.PLAN.read_text(encoding="utf-8"))
+        red, warnings, info = ps.flow_report(plan, TODAY)
+        self.assertTrue(info or red)   # the WIP line is always there, as INFO or RED
+
+
+class WeeklyReportTest(unittest.TestCase):
+    def plan(self):
+        plan = make_plan([
+            plan_issue("AA-601", status="In Review", needs="Chủ DN: pick the pilot date"),
+            plan_issue("AA-602", status="Backlog", needs="Quyết định: tech lead (rule after AA-601)"),
+            plan_issue("AA-603", status="In Review", needs="Sau AA-601"),
+            plan_issue("AA-604", status="Backlog", needs="Trigger: first real agency"),
+            plan_issue("AA-605", status="Backlog", needs="waiting:date until 2026-12-20 report"),
+            plan_issue("AA-606", status="In Progress", needs="waiting:human since 2026-11-26 Tech lead: one click"),
+            plan_issue("AA-607", status="Backlog", needs=""),
+        ])
+        plan["milestones"] = [{"id": "M-PILOT", "name": "pilot", "status": "now", "window": "w",
+                               "baseline": "2026-12-05", "forecast": "2026-12-19",
+                               "criteria": [{"text": "a", "done": True}, {"text": "b", "done": False},
+                                            {"text": "c", "done": False}]}]
+        return plan
+
+    def test_three_fixed_lines(self):
+        gate = {"lines": 20, "met": 3, "golive_date": None, "pilot_data_date": "2026-12-15"}
+        out = ps.weekly_report(self.plan(), TODAY, gate)
+        self.assertIn("- Cổng go-live: **3/20** dòng đạt; ngày go-live: chưa đặt; ngày dữ liệu pilot: 15/12/2026", out)
+        self.assertIn("- M-PILOT (mở khoá pilot): **1/3** tiêu chí đạt", out)
+        self.assertIn("- Ngày dự kiến xong: **19/12/2026**, trễ 14 ngày so với kế hoạch đầu 05/12/2026", out)
+
+    def test_expected_date_not_set_and_gate_unreadable(self):
+        plan = self.plan()
+        del plan["milestones"][0]["forecast"]
+        out = ps.weekly_report(plan, TODAY, "OSError: no checklist")
+        self.assertIn("- Cổng go-live: chưa đọc được checklist (OSError: no checklist)", out)
+        self.assertIn("- Ngày dự kiến xong: chưa đặt (kế hoạch đầu 05/12/2026)", out)
+
+    def test_human_review_section_without_ids(self):
+        # The Jira copy keeps business owner rows only; tech lead rows collapse into one count line.
+        out = ps.weekly_report(self.plan(), TODAY, {"lines": 20, "met": 0})
+        self.assertIn("**Việc chờ người** (3;", out)
+        rows = [line for line in out.splitlines() if line.startswith("| ") and "Ai" not in line]
+        self.assertEqual([r.split(" | ")[0] for r in rows], ["| Business owner"])
+        self.assertIn("Ngoài ra 2 việc chờ tech lead", out)
+        self.assertNotIn("one click", out)
+        self.assertNotIn("AA-6", out)
+
+    def test_with_ids_keeps_them(self):
+        out = ps.weekly_report(self.plan(), TODAY, {"lines": 20, "met": 0}, with_ids=True)
+        self.assertIn("| Business owner | AA-601 |", out)
+        self.assertIn("rule after AA-601", out)
+        rows = [line for line in out.splitlines() if line.startswith("| ") and "Ai" not in line]
+        self.assertEqual([r.split(" | ")[0] for r in rows], ["| Business owner", "| Tech lead", "| Tech lead"])
+        self.assertIn("(chờ 10 ngày)", rows[1])          # the waiting:human row, In Progress, before the Backlog one
+        self.assertNotIn("Ngoài ra", out)
+
+    def test_jira_copy_scrubs_paths_codes_and_costs(self):
+        plan = make_plan([
+            plan_issue("AA-611", status="In Review",
+                       needs="Chủ DN: pick a vendor (D4 visual direction; see Partner docs/implementation-notes/AA-948.md)"),
+            plan_issue("AA-612", status="Backlog",
+                       needs="Chủ DN: approve t4g.medium ~+30 USD/month (sec-Q1: no real data first), not S295 Q6"),
+            plan_issue("AA-613", status="Backlog", needs="Quyết định: tech lead (attach the sample guardrail)"),
+        ])
+        plan["issues"][1]["title"] = "[CRM W8] CRM-38 Go-real for Lumen Bay"
+        out = ps.weekly_report(plan, TODAY, {"lines": 20, "met": 0})
+        for leak in ("AA-948", "docs/", ".md", "D4", "USD", "sec-Q1", "S295", "Q6", "W8", "CRM-38", "guardrail"):
+            self.assertNotIn(leak, out)
+        self.assertIn("Chủ DN: pick a vendor (visual direction; see Partner tài liệu nội bộ)", out)
+        self.assertIn("Chủ DN: approve t4g.medium có chi phí (no real data first), not", out)
+        self.assertIn("| [CRM] Go-real for Lumen Bay |", out)
+        self.assertIn("Ngoài ra 1 việc chờ tech lead", out)
+
+    def test_jira_safe_keeps_jira_keys(self):
+        self.assertEqual(ps.jira_safe("see PR-20 and KAN-20"), "see PR-20 and KAN-20")
+
+    def test_cli_weekly_report_and_red_exit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "plan.json"
+            plan = self.plan()
+            plan["issues"] += [plan_issue(f"AA-{700 + k}", status="In Review") for k in range(8)]
+            path.write_text(ps.dumps(plan), encoding="utf-8")
+            out = io.StringIO()
+            with mock.patch.object(ps, "golive_summary", return_value={"lines": 20, "met": 2}), \
+                    contextlib.redirect_stdout(out):
+                self.assertEqual(ps.main(["--plan", str(path), "--weekly-report", "--today", "2026-12-06"]), 0)
+                self.assertEqual(ps.main(["--plan", str(path), "--validate", "--today", "2026-12-06"]), 0)
+                self.assertEqual(ps.main(["--plan", str(path), "--validate", "--today", "2026-12-06",
+                                          "--fail-on-red"]), 1)
+            text = out.getvalue()
+            self.assertIn("**2/20**", text)
+            self.assertIn("RED   WIP 11 of cap 8", text)
+            self.assertIn("0 errors, 1 red", text)
+
+    def test_golive_summary_reads_the_real_checklist(self):
+        summary = ps.golive_summary(TODAY)
+        self.assertIsInstance(summary, dict, summary)
+        self.assertGreater(summary["lines"], 0)
+
+
 class LogDraftTest(unittest.TestCase):
     def test_closed_canceled_created_since(self):
         changed = [

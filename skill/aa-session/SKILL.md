@@ -76,10 +76,14 @@ Thứ tự ưu tiên khi nguồn lệch: repo > Notion trang canonical > memory 
    - Cỡ phiên: 3–5 issue; Ultracode bật → 8–10 issue chạy liên tục bằng lane song song.
    - Liệt kê mọi issue **In Progress**: đủ Done-when → đóng ngay kèm bằng chứng (`aa-ship`); còn ít → làm xong trong
      phiên; bị chặn → ghi rõ cái gì chặn. Ưu tiên làm xong việc dở trước việc mới.
-   - **Trần WIP (TL-3 phần đã duyệt, tech lead S262):** tối đa **8 issue In Progress toàn team** (Linear team
-     `AA_Ecosys`, mọi project). Quá 8 → phiên mở bằng một lượt hội tụ: đóng (Done hoặc Done-with-scope, `aa-ship` §4),
-     trả về Backlog kèm lý do, hoặc làm xong, tới khi ≤ 8, rồi mới chuyển issue mới sang In Progress. Đây là trần do tech
-     lead đặt, không phải trần agent tự đặt; trần theo lane / theo cỡ (≤ 3 mỗi lane, ≤ 2 L/XL) chưa duyệt, không áp.
+   - **Trần WIP (TL-3 phần đã duyệt, tech lead S262; AA-1283 S306 đếm cả In Review):** tối đa **8 issue In Progress +
+     In Review toàn team** (Linear team `AA_Ecosys`, mọi project). Issue có session là mốc ngày còn phía trước
+     (`≥dd/mm`, `mm/yyyy`), `at go-live`, `parked`, hoặc needs `waiting:date until YYYY-MM-DD` chưa tới → liệt kê riêng
+     "chờ ngày", không đếm. Đọc bằng `python3 tools/linear/plan_sync.py --validate` sau `--write` (bước 7a): dòng RED
+     (WIP quá trần; `waiting:human since …` > 21 ngày không có `until`) và WARN forecast milestone quá hạn → ghi vào khối
+     trạng thái. Quá 8 → phiên mở bằng một lượt hội tụ: đóng (Done hoặc Done-with-scope, `aa-ship` §4), trả về Backlog
+     kèm lý do, hoặc làm xong, tới khi ≤ 8, rồi mới chuyển issue mới sang In Progress. Đây là trần do tech lead đặt,
+     không phải trần agent tự đặt; trần theo lane / theo cỡ (≤ 3 mỗi lane, ≤ 2 L/XL) chưa duyệt, không áp.
    - Mỗi issue `get_issue` để chắc title đúng.
    - **Spec (AA-1137):** issue có migration/auth/nhiều repo mang feature spec, issue thường quick spec, chore không
      (`aa-linear-issue` mục Spec). Chốt danh sách = duyệt requirement của các spec đó; quyết định `Hard to reverse: yes`

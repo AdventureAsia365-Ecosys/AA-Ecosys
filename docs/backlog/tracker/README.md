@@ -35,6 +35,8 @@ One way, Linear to `plan.json`; the script never writes to Linear. Design: `docs
 | Session close | `python3 tools/linear/plan_sync.py --write --session S<nnn> --log-draft` |
 | Exit 1 when drifted | `python3 tools/linear/plan_sync.py --check` |
 | Offline checks (Docs lint runs this) | `python3 tools/linear/plan_sync.py --validate` |
+| Session start: WIP, waiting and forecast lines (AA-1283) | `python3 tools/linear/plan_sync.py --validate` (RED lines into the status block; `--fail-on-red` exits 1 on them) |
+| Weekly report block (PR-20 draft) | `python3 tools/linear/plan_sync.py --weekly-report` (`--with-ids` for an internal copy) |
 
 Optional nightly bot: `.github/workflows/plan-sync.yml` (manual dispatch only until the repo secret `LINEAR_PLAN_SYNC_KEY` and the aa-ecosys-ci-bot App exist; header of the workflow). It opens or updates PR `bot/plan-sync` and merges it only when `--check-scope` shows Linear-owned changes alone and the Docs lint and gitleaks check runs passed on the PR head (polled by `tools/linear/bot_pr_checks.py`; root master has no required checks).
 
@@ -64,5 +66,39 @@ The tech lead approved dated milestones and a risk register (S261 architecture r
 | `risks` | a milestone | array of `{ "text", "owner_role", "trigger" }` | `text`: what can go wrong (Vietnamese, like the rest of the file). `owner_role`: `tech lead`, `business owner` or `engineer on duty`, never a name. `trigger`: the observable condition or date at which the owner acts. |
 
 `python3 tools/linear/plan_sync.py --validate` checks both fields (Docs lint runs it on every docs PR).
+
+## Flow rules, baseline and forecast (AA-1283, S306)
+
+These are the agent's proposed answers to the tech lead decision AA-1283 asked for (WIP rule and weekly page); they
+take effect when the tech lead accepts the PR.
+
+| Field / rule | On | Shape | Meaning |
+|---|---|---|---|
+| `baseline` | a milestone (optional) | ISO date | The finish date as first planned (for M-PILOT: the end of its window, 05/12/2026). Set once, never moved. |
+| `forecast` | a milestone (optional) | ISO date | The finish date expected today. Moved by hand when the plan changes. |
+| `waiting:human since YYYY-MM-DD [until YYYY-MM-DD]` | an issue's `needs` text | tag + ISO dates | The issue waits for a person (decision, approval, hand step) since that day; `until` is the day the person said they would answer. |
+| `waiting:date until YYYY-MM-DD` | an issue's `needs` text | tag + ISO date | The issue waits for a day (vendor report, retention window), not for work. |
+| `rules` | top level (optional) | `{"wip_cap": 8, "waiting_human_max_days": 21}` | Overrides the two numbers below; absent = the defaults. |
+
+`--validate` prints three kinds of lines besides the shape errors. They never fail the Docs lint (a WIP count is a
+state to act on, not a broken file):
+
+- **RED**: more than `wip_cap` (8, tech lead TL-3) issues In Progress **or In Review**; an issue whose session is a
+  dated trigger still ahead (`≥dd/mm`, `>=dd/mm/yyyy`, `mm/yyyy`), `at go-live`, `parked`, or whose needs carry a
+  `waiting:date` still ahead, is listed apart ("waiting for a date, not counted"); once the date has come it counts
+  again. Also RED: a `waiting:human` older than `waiting_human_max_days` (21) with no `until`.
+- **WARN**: a `waiting:human` without `since`, a passed `until`, a `waiting:date` without or past its `until`, an open
+  milestone whose `forecast` is in the past, or whose `baseline` passed with no `forecast`.
+- **INFO**: the WIP count when under the cap, the list waiting for a date, and how many days a forecast is after its
+  baseline.
+
+`--weekly-report` prints the block the PR-20 weekly report starts with (Vietnamese, pasted into the Jira draft): the
+three fixed lines (go-live gate x/N lines met with both gate dates, from `docs/ops/go-live/checklist.yaml`; M-PILOT
+x/N criteria; the expected date = M-PILOT `forecast`, with its slip against `baseline`) and **Việc chờ người**, the
+generated human-review section: every open issue whose `needs` waits on a person (not a dependency `Sau AA-…`, a
+`Trigger:` or a `waiting:date`), business owner rows first, then the tech lead, In Progress / In Review before Backlog.
+It replaces a separate weekly human-review page. The default output is the Jira copy: business owner rows only (tech
+lead rows become one count line, since infra and architecture choices stay off Jira), with Linear ids (also inside
+paths), repo paths, internal decision codes and USD amounts scrubbed. `--with-ids` prints the full internal table.
 
 No secrets, passwords, account IDs or ARNs in `plan.json` (the page can be shared).
