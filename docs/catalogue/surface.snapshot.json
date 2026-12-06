@@ -1573,6 +1573,18 @@
    "app": "cis",
    "area": "quality"
   },
+  "cis.quality.golden_weekly_enabled": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.quality.golden_weekly_items_per_stage": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.quality.golden_weekly_margin_claims": {
+   "app": "cis",
+   "area": "quality"
+  },
   "cis.quality.instrument_eval_fp_drop_min_pct": {
    "app": "cis",
    "area": "quality"
@@ -2330,6 +2342,10 @@
    "area": "spend"
   },
   "cis.spend.fixed_plan_costs_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.golden_weekly_cap_usd": {
    "app": "cis",
    "area": "spend"
   },
