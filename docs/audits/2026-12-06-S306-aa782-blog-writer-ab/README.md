@@ -1,0 +1,90 @@
+# AA-782 — T9 blog writer A/B: Haiku 5.5 against Sonnet 5.5 (pre-registration)
+
+Registered 06/12/2026 (S306), before any paid call. Tech lead decision S294 D7 (25/11/2026), taken into S306 because the
+blog pipeline is not stable yet: one paired A/B, 8 pairs, judge `gpt-6-luna-openai`, hard cap 1.50 USD. The runner is
+`apps/AA-CIS-App/scripts/aa782/blog_writer_ab.py`; its `PREREG` block holds the same values as this page
+(pre-registration id `aa782-blog-writer-ab-v1`). Any change of a value below is a new pre-registration with a new id.
+
+## Why
+
+`t9_write` is the dearest T9 step: in the S234 pool it was 2.55 of 4.23 USD (60 %), about 0.094 USD per blog (r4:
+0.104) against 0.026 USD per LinkedIn post. The S234 place-card A/B showed that a cheaper model can match Sonnet on a
+bounded task. ADR 0020 D7 keeps GPT off every writer route, and ADR 0009 decision 12 forbids a writer of the judge's
+family, so the candidate is an Anthropic model judged by an OpenAI model.
+
+## Hypothesis
+
+Haiku 5.5 writes T9 blogs that the panel finds publishable after a light edit at least as often as Sonnet 5.5 does,
+with at most one more draft held by the gates, for at most 0.06 USD per blog.
+
+## Design
+
+| Item | Value |
+|---|---|
+| Samples | 8 stored T9 blog writer contexts of the active golden set `aa729`, GATE side: `t9b-006`, `t9b-008`, `t9b-013`, `t9b-014`, `t9b-019`, `t9b-020`, `t9b-024`, `t9b-025` (the first 8, sorted, of the 12 GATE items of the registered W5 proof `w5-t9-r8`) |
+| Arm A (control) | `sonnet-5-5`, pinned |
+| Arm B (candidate) | `haiku-5-5`, pinned |
+| Writer request | production's attempt-1 request (`generate.write_content`: same system and user prompt, the prompt fence and blog claim-check switches in force, the owner's active writing-memory view), stage `t9_write` so its data scopes, kill switch and stage x model parameters apply; deployments: `anthropic-direct` first, then the model's other deployments in registry order (the Bedrock serving account next) |
+| Panel judge | `gpt-6-luna-openai`, pinned to `openai-direct`; a reply from another model or connection is an error, not a vote |
+| Panel | 4 lenses (editor, brand lead, channel specialist, paying client), one call each per output; each reads the uncut writer input and the labelled output (the eval judge's evidence view), the writing policy's label rubric and closed class list; never the arm or the model; the call order is seeded and mixes the arms |
+| Ledger | stage `adhoc_aa782`; role `writer` (drafts) and `judge` (panel); `quality_signal.eval_run` = `<run>:<sample>:<arm>:write` or `:panel` |
+
+## Measures
+
+- **Label of an output**: the most lenient of as_is / light / heavy / reject that a strict majority of its votes
+  reaches. With 4 votes: a 2-2 tie takes the stricter label, as_is needs 3. Light edit = at most 10 minutes, at most 3
+  sentences changed, no fact research (the S234 panel rule). **Light** = as_is or light.
+- **Held**: the first draft fails the deterministic T10 gate stack (`first_pass.gate_replay`: no F9 judge, no
+  repair). A draft the writer could not produce (unparsable envelope, gateway error) counts as held and as reject.
+- **Blog cost**: the mean, over the arm's 8 drafts, of the ledger cost of its writer rows (every attempt, the
+  gateway's cut retry included).
+
+## Decision rule
+
+| Verdict | When |
+|---|---|
+| `propose_route_change` | light(B) >= light(A), held(B) <= held(A) + 1, and blog cost(B) <= 0.06 USD |
+| `no_go` | any of the three fails |
+| `invalid` | a pair is missing, an output has fewer than 3 valid votes, or an answering writer model shares a family with the judge |
+
+`propose_route_change` only proposes: switching `t9_write` in `shared.llm_role_config` is an admin edit after the tech
+lead's approval. An `invalid` run is reported as such; it is not rerun under this id.
+
+Reported as context, not deciding: the label distribution and mean overall score per arm, paired label wins and losses,
+the gates' first failures per arm, panel cost, and the production blog cost re-baselined from the ledger (the last 30
+days of `t9_write` blog jobs: writer cost per blog, writer calls per blog, whole-job cost per blog) with the candidate's
+projected production cost (its first-draft cost x production writer calls per blog).
+
+## Spend
+
+- Hard cap **1.50 USD** for the stage `adhoc_aa782`, all runs together, read from `shared.llm_call_log`.
+- Before each pair the run reserves the pair (both drafts and 8 lens calls at their whole output ceiling, catalog
+  prices) and before each call that call's worst case (with the gateway's one retry at twice the ceiling); it stops
+  when the ledger spend plus the reserve would pass the cap. The gateway's eval and ad-hoc run caps (Platform >
+  Settings) stay in force under it.
+- Expected: about 0.06-0.10 USD per Sonnet draft, a fraction of that per Haiku draft, about 0.3 USD of panel calls:
+  about 1.0 USD in all.
+
+## Deviations from the issue text
+
+- The issue's held count came from the S234 rounds, where held was the final status after the T9 repair loop. Here it
+  is the deterministic gates on the first draft (the W5 first-pass measure), because the loop writes the piece row on
+  every step and cannot run from a script. Both arms are measured the same way.
+- The S234 panel was four agent instances; here it is four calls of the pinned judge model, as the tech lead decided
+  (S294 D7).
+- The 8 samples were measured during the AA-1169 prompt rounds on Sonnet, so the prompt is tuned to the control: this
+  can only favour arm A.
+
+## Procedure (orchestrator)
+
+1. DRY RUN on the CIS container (reads only, $0): the plan must show no blocking line, the 8 samples on the GATE side,
+   both writer models with an enabled deployment, the judge on `openai-direct`, no panel-judge family conflict, and
+   the reserves.
+2. Paid run: `AB782_APPLY=1 AB782_CAP_USD=1.50` (one ECS exec, long timeout). A lost exec is resumed by the same
+   command: the state file in the container keeps every draft and vote.
+3. Report: the verdict, cost per stage (writer, panel), total and per blog for each arm, from the ledger; the result
+   goes below and on the Linear issue.
+
+## Result
+
+Not run yet.
