@@ -580,7 +580,8 @@ class Run {
     await this.finance.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     await this.shot(this.finance, '03-booking-deposit-invoice', this.finance.getByText(invoice.number).first());
     // The tab lists open requests unless told otherwise (?requests=open|overdue|answered|all); both are answered now.
-    await this.staff.goto(`${this.crm.BOOKING}/b2b-desk?tab=supplier-requests&requests=all`, { waitUntil: 'domcontentloaded' });
+    // test=1 = the desk's "Show test data" switch: synthetic requests are hidden without it (S306 run b2b20261206-3).
+    await this.staff.goto(`${this.crm.BOOKING}/b2b-desk?tab=supplier-requests&requests=all&test=1`, { waitUntil: 'domcontentloaded' });
     await this.staff.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     const deskRow = this.staff.getByText(last.code).first();
     const deskShown = await deskRow.waitFor({ state: 'visible', timeout: 20_000 }).then(() => true).catch(() => false);
