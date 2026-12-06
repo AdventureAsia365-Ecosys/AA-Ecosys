@@ -269,7 +269,7 @@ test('--apply with no usable DMC creates one (pending) and waits for the second 
   const writes = fake.calls.filter((c) => c.method !== 'GET');
   assert.deepEqual(writes.map((c) => c.p), ['suppliers']);
   assert.deepEqual(writes[0].body, { company_name: 'SYNTHETIC Rehearsal DMC Two', categories: ['dmc'] });
-  assert.match(log.join('\n'), new RegExp(`open: {2}${B.replace(/[.]/g, '\\.')}/suppliers/${SUP_N}`));
+  assert.ok(log.join('\n').includes(`open:  ${B}/suppliers/${SUP_N}`), 'the activation link is printed');
   assert.match(log.join('\n'), /click: Activate/);
   // run again while still pending: no second supplier
   const again = await run({ mode: 'apply' }, { ...fake, api: fake.api }, []).apply();
