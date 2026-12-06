@@ -300,6 +300,7 @@ Content and status live in the [engineering handbook §9](../engineering-handboo
 - In Review with work left: AA-1361 (20-days-out single invoice), AA-1362 (payout gate step: Generate makes no supplier booking for the B2B DMCs), AA-1280 (CRM drill: agency AI off), AA-1355 (ADR 0024 agency-side slices), AA-1173 (tech-lead review record), AA-1004 (anomaly monitors ≥ 08/12).
 - Found and fixed: CRM pipeline board 500 above 200 cards (Partner #482); builder page lacked the AA final price notice (Partner #488).
 - New: AA-1386 / AA-1387 (mobile Phase 0 / Phase 1, slot S307).
+- Guards to build (S307, from the S306 lessons): GRD-1 the exec helper refuses to start a long script on a service while a ship wave holds a PR of its repo; GRD-2 the ReDoS test in `tools/docs/test_docs_reader.py` measures process time (or steps), not wall-clock.
 
 ## 5. Closed in S305
 
