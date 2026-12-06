@@ -124,7 +124,8 @@ address is an invented one.
 | A10e maker / checker | `e2e-booking-maker@`, `e2e-booking-checker@` | Record a payment / approve or reject it | 11 |
 | A10a Booking admin | `e2e-booking@` | None (reads the audit log) | 8-11 reads |
 | A10c CRM staff | `e2e-crm-staff@` | S-02 views and S-04 support sessions on synthetic agencies | 10 |
-| A10h E2E owner (AA-1176) | `e2e-owner@` | An administrator with the owner marker, Dev only, never the business owner: the Administrator rows below, view-as, Compliance Refresh, sale exceptions on synthetic plans; never the checker of a person's work, never an erasure approval | Administrator rows, evidence views |
+| A10h E2E owner (AA-1176) | `e2e-owner@` | An administrator with the owner marker, Dev only, never the business owner: the Administrator rows below, view-as, Compliance Refresh, sale exceptions on synthetic plans; in X5 step 10, on the run's own synthetic trip case only: Generate supplier bookings, the payout attempt on the synthetic bill, and their cleanup; never the checker of a person's work, never an erasure approval | Administrator rows, evidence views, X5 |
+| A10e-6 pricing maker / checker | `e2e-cis-cs@`, `e2e-booking-pricing-checker@` | Enter / approve a bill of the maker's synthetic supplier on a synthetic agency's case (Booking refuses any other) | X5 |
 | Administrator (admin role) | the tech lead's own Cognito session, the orchestrator through the admin route, or the A10h E2E owner (see below) | Create tenants (the rehearsal tenant, the marker pilot, the second-agency and second-pilot probes), the rehearsal agency's AI budget, the AI budget override and its removal, End pilot, the marker's soft offboard | 1, 1b, 12, 12b, Teardown 1-2 |
 | Tech lead | own Cognito session | The CRM agency seed, owner invitations, retire and restore a tour, the approval of an erasure apply | 1, 2, X2, Teardown 2 |
 | Agency owner / agent | members of `pilot-rehearsal-01` (partner pool, MFA) | Agency steps | 2-4b, 7, 8 |
@@ -353,7 +354,9 @@ that is step 1 below.
 Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`) and the VPN off:
 
 1. `node tools/uat/b2b-e2e.cjs --check --contract-tour <id> --hand-tour <id>`: the sign-ins (agency owner, Booking E2E
-   staff writer, Booking E2E finance reader), the pilot guard and the supplier guard; it writes nothing. REFUSED (exit
+   staff writer, Booking E2E finance reader), the pilot guard and the supplier guard; it writes nothing. Step 10 of a
+   `--run` signs in three more Booking identities (the E2E pricing maker and checker, the E2E administrator), each with
+   an e-mail code from `inbound-admin/`. REFUSED (exit
    5) names the fixture that is missing.
 2. `node tools/uat/b2b-e2e.cjs --run --contract-tour <id> --hand-tour <id>` (or the env `UAT_B2B_CONTRACT_TOUR` /
    `UAT_B2B_HAND_TOUR`, or `tools/uat/work/b2b-e2e/handoff.json`): about 15-25 minutes, most of it waiting for
@@ -366,14 +369,16 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
 | 3 | The hold (the client page's "Check availability") |
 | 4 | Booking's supplier requests: exactly one per DMC, every supplier synthetic, both tours asked, no traveller name, address or phone in a request or its items (the e-mail is built from the same fields), before acceptance. Every read of the desk list asks `include_test=true` (Booking hides a test agency's requests by default; the first run of 06/12/2026 saw none without it) |
 | 5 | The E2E staff writer records "confirmed" for the hand-priced tour's DMC and "confirmed at a new net" (+20 %) for the contract tour's; the last answer makes a final quote |
-| 6 | The CRM: AA's final price applied (provisional to final, direction higher, the change equal to the contract line x 20 %: same margin), the price update notice on the builder and in the owner's bell |
+| 6 | The CRM: AA's final price applied (provisional to final, direction higher, the change equal to the contract line x 20 %: same margin), the owner's bell, and the price update notice both where the bell leads (the trip page's builder row, check `notice-builder`) and in the header of the version's builder page (`notice-builder-page`), each with the direction its live read gave |
 | 7 | No supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in any agency-facing JSON of the run (every BFF and client-host answer, leaf by leaf) or on the agency's and the client's screens |
 | 8 | The client accepts (typing the lead's name); the agency records the deposit; the trip is booked and `crm_booking_sync` confirms the hold. Then the customer-data filter again, as a deciding check: no traveller name, address or phone in any supplier request (every status) or its items, in the supplier gate's holds, or in Booking's confirmation and vouchers of the booking (one it cannot read is a warning naming it) |
 | 9 | Booking's per-booking deposit invoice, issued today, with terms from the DMC contract or the AA default; the B2B desk's supplier requests (filter All) list the answered request |
-| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; a trip that never booked has its proposal withdrawn (the CRM releases the version's Booking hold) and is marked Lost. Booking then withdraws the supplier requests only that hold needed (reasons `hold_released` / `booking_cancelled`); the run waits for that and falls back to a staff withdraw (synthetic only) for what is still live. A fallback after the hold end was asked fails the check `cleanup-requests` of the run. Each step is best effort and each run's cleanup counts its writes from zero |
+| 10 | The supplier payout gate (AA-1362), on the run's own trip case: the A10h E2E administrator generates the case's supplier bookings, the A10e staff writer requests and confirms one of the contract tour's DMC, the A10e-6 pricing maker enters that synthetic supplier's bill (a full bill, number marked `SYNTHETIC`), the pricing checker approves it, and the administrator tries to pay it while the agency has not paid AA. The bill's gate must read blocked, `agency_balance_unpaid`, with Pay off, and the payout attempt must be refused 409 `agency_balance_unpaid`. The attempt is dated 30 days ahead, a day Booking refuses only after the gate, so a wrong gate fails the check without recording a payout |
+| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; step 10's bill is cancelled (any payout a wrong gate let through is voided first) and its confirmed supplier booking cancelled (the trip cancel cancels the pending ones); a trip that never booked has its proposal withdrawn (the CRM releases the version's Booking hold) and is marked Lost. Booking then withdraws the supplier requests only that hold needed (reasons `hold_released` / `booking_cancelled`); the run waits for that and falls back to a staff withdraw (synthetic only) for what is still live. A fallback after the hold end was asked fails the check `cleanup-requests` of the run. Each step is best effort and each run's cleanup counts its writes from zero |
 
 PASS = exit 0 and the last line `B2B E2E PASS: <n>/<n> checks passed`. The report (`report.json`, ids and amounts only)
-and three screenshots (the agency's price update notice, the Booking B2B desk, the deposit invoice) go to
+and five screenshots (the agency's price update notice on the trip page and on the builder page, the Booking B2B desk,
+the deposit invoice, the supplier bill's payout gate) go to
 `tools/uat/work/b2b-e2e/<time>/`. The run never asserts a free cancellation (that guard is being removed). A run that
 stopped half way is cleaned at its end. Each run starts from a fresh state; a run whose cleanup left something stays
 owed in `state.json` (`unclean`, with what is left), the next `--run` first retries it (its leftovers only warn there)

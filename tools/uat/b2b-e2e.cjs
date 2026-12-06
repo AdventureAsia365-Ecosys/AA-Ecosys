@@ -20,8 +20,9 @@
 //      the contract tour's (POST /api/booking/b2b-desk/supplier-requests/<SR>/answer); the last answer makes a final
 //      quote;
 //   6  the CRM: AA's final price applied (provisional -> final, direction higher, the change = the contract line x 20 %:
-//      same margin), the price update notice on the builder and in the owner's bell (screenshot); no free-cancel check
-//      (that guard is being removed, tech lead decision of 05/12/2026);
+//      same margin), the owner's bell, and the price update notice where the bell leads (the trip page's builder row)
+//      and on the builder page of the version (screenshots); no free-cancel check (that guard is being removed, tech
+//      lead decision of 05/12/2026);
 //   7  no supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in ANY
 //      agency-facing JSON the run received (every /bff/ and client-host answer, walked leaf by leaf) or on the
 //      agency's and the client's pages;
@@ -32,8 +33,16 @@
 //   9  Booking issued the per-booking deposit invoice today, with terms from the DMC contract or the AA default
 //      (finance read; screenshot of the invoice and of the B2B desk's supplier requests, filter "All", with the
 //      answered request on it);
-//  10  the cleanup: the booked trip is cancelled (charge waived, nothing refunded twice) and its unpaid invoice voided;
-//      a trip that never booked is marked Lost; any open supplier request is withdrawn. A run that stopped half way is
+//  10  the supplier payout gate (AA-1362), on the run's own trip case: the E2E administrator (root ADR 0006a A10h)
+//      generates the case's supplier bookings, the E2E staff writer requests and confirms one of the contract tour's
+//      DMC, the E2E pricing maker enters that synthetic supplier's bill (A10e-6), the E2E pricing checker approves it,
+//      and the administrator tries to pay it while the agency has not paid AA: the bill's gate must say "blocked:
+//      agency balance unpaid" and the payout attempt must be refused 409 with that reason (its paid-on day is one
+//      Booking refuses after the gate, so even a wrong gate records nothing; screenshot of the bill's gate);
+//   C  the cleanup: the booked trip is cancelled (charge waived, nothing refunded twice) and its unpaid invoice voided;
+//      a trip that never booked is marked Lost; any open supplier request is withdrawn; step 10's bill is cancelled
+//      (a payout a wrong gate let through is voided first) and its confirmed supplier booking cancelled (the trip
+//      cancel cancels the pending ones). A run that stopped half way is
 //      cleaned the same way. Each step is best effort (one refused call does not skip the others) and each cleanup
 //      counts its writes from zero. A run with leftovers stays owed in the state (`unclean`, with what is left) and
 //      the next --run first retries it (safe to re-run); each run starts from a fresh state.
@@ -42,7 +51,8 @@
 // not VN | 4 RAM low | 1 usage / runner error.
 // Before: bash tools/uat/setup.sh once; VPN off (Vercel challenges VPN IPs); an acc2 AWS session (lib/aws-profile.cjs;
 // the staff sign-in codes are read from the E2E mailbox). The supplier answer needs the E2E staff permission for
-// synthetic suppliers (AA-Booking, root ADR 0006a A10e); --staff picks the writer (default booking-staff).
+// synthetic suppliers (AA-Booking, root ADR 0006a A10e); --staff picks the writer (default booking-staff). Step 10 also
+// signs in the E2E pricing maker and checker (A10e-6) and the E2E administrator (A10h), each with an e-mail code.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -267,6 +277,18 @@ class Run {
     await this.finance.goto(`${this.crm.BOOKING}/`, { waitUntil: 'domcontentloaded' });
   }
 
+  /** A Booking admin page signed in as `who` (lib/signin.cjs identity), opened once per run. */
+  async bookingPage(who) {
+    this.bookingPages = this.bookingPages || {};
+    if (!this.bookingPages[who]) {
+      const ctx = await this.context(await this.signIn(who));
+      const page = await ctx.newPage();
+      await page.goto(`${this.crm.BOOKING}/`, { waitUntil: 'domcontentloaded' });
+      this.bookingPages[who] = page;
+    }
+    return this.bookingPages[who];
+  }
+
   async close() {
     await Promise.allSettled(this.pending || []);
     if (this.browser) await this.browser.close().catch(() => {});
@@ -286,11 +308,12 @@ class Run {
   }
 
   /** A staff call through the Booking admin's BFF (/api/booking/<p>) from a signed-in staff page. */
-  async bk(page, method, p, body) {
-    const r = await page.evaluate(async ({ method, p, body }) => {
+  async bk(page, method, p, body, extra = {}) {
+    const r = await page.evaluate(async ({ method, p, body, extra }) => {
+      const base = body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' };
       const res = await fetch(`/api/booking/${p}`, {
         method,
-        headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+        headers: { ...base, ...extra },
         body: body === undefined ? undefined : JSON.stringify(body),
         credentials: 'same-origin',
       });
@@ -298,12 +321,12 @@ class Run {
       let data = text;
       try { data = JSON.parse(text); } catch { /* not JSON */ }
       return { status: res.status, data };
-    }, { method, p, body });
+    }, { method, p, body, extra });
     return r;
   }
 
-  async bkOk(page, method, p, body) {
-    const r = await this.bk(page, method, p, body);
+  async bkOk(page, method, p, body, extra) {
+    const r = await this.bk(page, method, p, body, extra);
     if (r.status >= 300) throw new Error(`${method} /api/booking/${p.split('?')[0]} answered ${r.status} ${codeOf(r.data)}`.trim());
     return r.data;
   }
@@ -516,13 +539,17 @@ class Run {
       return item ? { done: true, value: item } : { why: 'no bell line yet' };
     }, 120_000, 'the owner bell').catch(() => null);
     this.note('notice-bell', '6', !!bell, bell ? 'the owner\'s bell has "AA updated the price" for the trip' : 'no bell line for the final price');
-    await this.owner.goto(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}/proposal/${pid}`, { waitUntil: 'domcontentloaded' });
-    const notice = this.owner.getByTestId('builder-aa-final');
-    const shown = await notice.waitFor({ state: 'visible', timeout: 30_000 }).then(() => true).catch(() => false);
-    const state = shown ? await notice.getAttribute('data-state') : null;
-    await this.shot(this.owner, '01-crm-price-update-notice', shown ? notice : null);
+    // Where the bell leads (the trip page: the builder section's version row), then the version's builder page.
+    const onTrip = await this.notice(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}`, 'proposal-builder');
+    await this.shot(this.owner, '01-crm-price-update-notice', onTrip.shown ? onTrip.locator : null);
+    await this.pageText(this.owner, 'crm trip (builder row)');
+    const nt = L.noticeVerdict(onTrip.shown, onTrip.state, "the trip's builder row");
+    this.note('notice-builder', '6', nt.ok, nt.detail);
+    const onPage = await this.notice(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}/proposal/${pid}`, 'builder-header');
+    await this.shot(this.owner, '04-crm-builder-price-update-notice', onPage.shown ? onPage.locator : null);
     await this.pageText(this.owner, 'crm builder');
-    this.note('notice-builder', '6', shown && state === 'higher', shown ? `the builder shows the price update notice (${state})` : 'no price update notice on the builder');
+    const np = L.noticeVerdict(onPage.shown, onPage.state, 'the builder page');
+    this.note('notice-builder-page', '6', np.ok, np.detail);
 
     // 7. no supplier data reached the agency so far
     await this.leakCheck('no-leak-quote', '7');
@@ -588,9 +615,93 @@ class Run {
     await this.shot(this.staff, '02-booking-b2b-desk-supplier-requests', deskShown ? deskRow : null);
     this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk (filter All) lists ${last.code}` : `${last.code} is not on the B2B desk under the filter All`);
 
+    // 10. the supplier payout gate (AA-1362): a stop inside it fails its check, the rest of the run goes on
+    try {
+      await this.payoutGate();
+    } catch (e) {
+      this.note('payout-gate', '10', false, `stopped: ${L.redact(e.message || e)}`);
+    }
+
     // 7 (again): every agency-facing answer of the whole run
     await this.leakCheck('no-leak-run', '7');
     this.finished = true;
+  }
+
+  /**
+   * The price update notice (test id builder-aa-final) inside `scope` on `url`: { shown, state, locator }. Its
+   * data-state starts at "applied" and turns into the direction once its live read of the final quote answered.
+   */
+  async notice(url, scope) {
+    await this.owner.goto(url, { waitUntil: 'domcontentloaded' });
+    const locator = this.owner.getByTestId(scope).getByTestId('builder-aa-final').first();
+    const shown = await locator.waitFor({ state: 'visible', timeout: 30_000 }).then(() => true).catch(() => false);
+    if (!shown) return { shown, state: null, locator };
+    const state = await poll(async () => {
+      const st = await locator.getAttribute('data-state');
+      return st && st !== 'applied' ? { done: true, value: st } : { why: `data-state ${st}` };
+    }, 15_000, 'the notice reads the final quote', 1_000).catch(() => locator.getAttribute('data-state'));
+    return { shown, state, locator };
+  }
+
+  /**
+   * Step 10 (AA-1362): the supplier payout gate on the run's own synthetic case. Each write is that identity's own
+   * (Booking checks the synthetic records of the E2E writers; the run's caps allow one of each) and each id lands in
+   * the state at once, so the cleanup finds it even when the step stops half way.
+   */
+  async payoutGate() {
+    const caseRef = this.s.booking_id;
+    if (!caseRef) throw new Error('no AA booking (trip case) to bill');
+    const today = L.dayIn(new Date());
+    const owner = await this.bookingPage(L.DEFAULTS.payer);
+    const caseRead = encodeURIComponent(caseRef);
+    const before = await this.bkOk(owner, 'GET', `trip-cases/${caseRead}/supplier-bookings`);
+    if (!before.trip_case || before.trip_case.channel !== 'b2b' || before.trip_case.id !== caseRef) {
+      throw new Error('the trip case read is not the run\'s B2B booking');
+    }
+    const generated = await this.bkOk(owner, 'POST', `trip-cases/${caseRead}/supplier-bookings/generate`);
+    const ids = (generated.items || []).filter((b) => L.LIVE_SUPPLIER_BOOKING.includes(b.status)).map((b) => b.id);
+    this.s = saveState({ payout: { case: caseRef, bookings: ids } });
+    const pick = L.pickBillable(generated.items, [this.tours.contract.supplier && this.tours.contract.supplier.id,
+      this.tours.hand.supplier && this.tours.hand.supplier.id]);
+    if (!pick) throw new Error(`no supplier booking of the run's DMCs after Generate (${L.whyNoBillable(generated)})`);
+    let sb = pick.booking;
+    this.s = saveState({ payout: { ...this.s.payout, booking_id: sb.id } });
+    const ref = `SYNTHETIC-E2E-${this.run}-${sb.code}`;
+    this.refs.push(ref);
+    this.forbidden.strings.push(ref);
+    if (sb.status === 'pending') sb = await this.bkOk(this.staff, 'POST', `supplier-bookings/${sb.id}/request`);
+    if (sb.status === 'requested') sb = await this.bkOk(this.staff, 'POST', `supplier-bookings/${sb.id}/confirm`, { confirmation_ref: ref });
+    this.note('payout-booking', '10', sb.status === 'confirmed',
+      `Generate made ${generated.created} supplier booking(s); ${sb.code} of the ${pick.supplierId === (this.tours.contract.supplier || {}).id ? 'contract' : 'hand-priced'} tour's DMC is ${sb.status}`);
+    if (sb.status !== 'confirmed') throw new Error(`${sb.code} is ${sb.status}, not confirmed`);
+
+    const maker = await this.bookingPage(L.DEFAULTS.billMaker);
+    const billable = await this.bkOk(maker, 'GET', `supplier-bills/billable?supplier_id=${encodeURIComponent(pick.supplierId)}&case=${caseRead}`);
+    const line = (billable.items || []).find((x) => x.id === sb.id) || { id: sb.id, net_amount: null, net_currency: null };
+    const body = L.billBody({ run: this.run, supplierId: pick.supplierId, caseRef, line, today });
+    this.forbidden.strings.push(body.bill_number);
+    const bill = await this.bkOk(maker, 'POST', 'supplier-bills', body, { 'Idempotency-Key': `b2b-e2e-${this.run}-bill` });
+    this.s = saveState({ payout: { ...this.s.payout, bill: bill.code } });
+    const checker = await this.bookingPage(L.DEFAULTS.billChecker);
+    const approved = await this.bkOk(checker, 'POST', `supplier-bills/${encodeURIComponent(bill.code)}/approve`);
+    this.note('payout-bill', '10', approved.status === 'approved',
+      `${bill.code} (${body.amount} ${body.currency}, full) entered by the E2E pricing maker, ${approved.status} by the E2E pricing checker`);
+    if (approved.status !== 'approved') throw new Error(`${bill.code} is ${approved.status}, not approved`);
+
+    const detail = await this.bkOk(owner, 'GET', `supplier-bills/${encodeURIComponent(bill.code)}`);
+    const probe = await this.bk(owner, 'POST', `supplier-bills/${encodeURIComponent(bill.code)}/payouts`,
+      L.payoutProbe({ amount: body.amount, today }), { 'Idempotency-Key': `b2b-e2e-${this.run}-payout` });
+    if (probe.status < 300) this.s = saveState({ payout: { ...this.s.payout, payout_recorded: true } });
+    const verdict = L.checkPayoutGate(detail, { status: probe.status, code: codeOf(probe.data) });
+    const gate = detail.payout_gate || {};
+    this.note('payout-gate', '10', verdict.ok, verdict.ok
+      ? `${bill.code}: gate blocked (${gate.reason}, needs the agency's ${gate.need}); the payout attempt was refused 409 ${codeOf(probe.data)}`
+      : verdict.problems.join('; '));
+    await owner.goto(`${this.crm.BOOKING}/billing?bill=${encodeURIComponent(bill.code)}`, { waitUntil: 'domcontentloaded' });
+    const shownGate = owner.getByTestId('payout-gate').first();
+    const seen = await shownGate.waitFor({ state: 'visible', timeout: 20_000 }).then(() => true).catch(() => false);
+    await this.shot(owner, '05-booking-payout-gate', seen ? shownGate : null);
+    if (!seen) this.note('payout-gate-screen', '10', false, `the bill drawer of ${bill.code} showed no payout gate`, { warn: true });
   }
 
   /**
@@ -786,6 +897,7 @@ class Run {
       if (!this.staff) await step('staff sign-in', () => this.startStaff());
       if (this.staff) await this.cleanupRequests(s, holdEndAsked, step);
     }
+    if (s.payout) await this.cleanupPayout(s, step);
     if (s.booking_invoice) {
       if (!this.finance) await step('finance sign-in', () => this.startFinance());
       const voided = this.finance ? await poll(async () => {
@@ -830,6 +942,43 @@ class Run {
     const ok = !(holdEndAsked && ends.live.length);
     this.note('cleanup-requests', 'C', ok, `${s.run}: ${parts.join('; ') || 'no live supplier request'}${holdEndAsked ? '' : ' (no hold end asked: the proposal was already closed)'}`,
       { warn: this.cleanupWarn });
+  }
+
+  /**
+   * Step 10's records (AA-1362), as the E2E administrator: a payout a wrong gate let through is voided, the bill is
+   * cancelled, and the confirmed supplier booking is cancelled (the trip cancel already cancelled the pending ones;
+   * Booking keeps a confirmed one for staff to cancel with the supplier).
+   */
+  async cleanupPayout(s, step) {
+    const p = s.payout || {};
+    const reason = { reason: 'Synthetic B2B pipeline rehearsal: cleanup' };
+    const owner = await step('administrator sign-in', () => this.bookingPage(L.DEFAULTS.payer));
+    if (!owner) return;
+    const done = [];
+    if (p.bill) {
+      const ok = await step(`cancel ${p.bill}`, async () => {
+        const ref = encodeURIComponent(p.bill);
+        let bill = await this.bkOk(owner, 'GET', `supplier-bills/${ref}`);
+        for (const x of (bill.payouts || []).filter((o) => o.state === 'live')) {
+          await this.bkOk(owner, 'POST', `supplier-payouts/${encodeURIComponent(x.code || x.id)}/void`, reason);
+          done.push(`payout ${x.code || 'of the bill'} voided`);
+        }
+        if (bill.status !== 'cancelled') bill = await this.bkOk(owner, 'POST', `supplier-bills/${ref}/cancel`, reason);
+        if (bill.status !== 'cancelled') throw new Error(`${p.bill} is ${bill.status}`);
+        done.push(`${p.bill} cancelled`);
+        return true;
+      });
+      this.note('cleanup-bill', 'C', !!ok, `${s.run}: ${ok ? done.join(', ') : `${p.bill} not cancelled`}`, { warn: this.cleanupWarn });
+    }
+    if (p.booking_id) {
+      const st = await step('cancel the supplier booking', async () => {
+        let sb = await this.bkOk(owner, 'GET', `supplier-bookings/${p.booking_id}`);
+        if (L.LIVE_SUPPLIER_BOOKING.includes(sb.status)) sb = await this.bkOk(owner, 'POST', `supplier-bookings/${p.booking_id}/cancel`, reason);
+        if (sb.status !== 'cancelled') throw new Error(`${sb.code} is ${sb.status}`);
+        return sb;
+      });
+      this.note('cleanup-supplier-booking', 'C', !!st, `${s.run}: ${st ? `${st.code} cancelled` : 'the supplier booking is still live'}`, { warn: this.cleanupWarn });
+    }
   }
 
   report(verdict, extra = {}) {

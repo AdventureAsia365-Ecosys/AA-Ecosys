@@ -22,6 +22,14 @@ const DEFAULTS = Object.freeze({
   staff: 'booking-staff', // the Booking E2E staff writer that records the supplier answers (root ADR 0006a A10e)
   finance: 'booking-maker', // the Booking E2E finance reader of the agency invoices (agency_billing.read)
   owner: 'crm-rehearsal', // the agency owner (lib/signin.cjs)
+  // AA-1362 step 10, the supplier payout gate (root ADR 0006a A10e-6 and A10h; lib/signin.cjs identities):
+  billMaker: 'booking-pricing-maker', // enters the synthetic supplier's bill on the synthetic agency's case
+  billChecker: 'booking-pricing-checker', // approves that bill (the second person)
+  payer: 'booking-owner', // the Dev-only E2E administrator: Generate, the payout attempt, the cleanup of both
+  billDueDays: 14, // technical-constant: the synthetic bill's due date after its issue day (the E2E body names one)
+  // technical-constant: the payout attempt names a paid-on day this far ahead. Booking checks the payout gate before
+  // the day (no payout dated more than a day ahead), so a gate that wrongly let it through still records nothing.
+  payoutProbeDaysAhead: 30,
 });
 const STAFF_IDENTITIES = ['booking-staff', 'booking-maker', 'booking-checker'];
 const MODES = ['--run', '--check', '--cleanup'];
@@ -445,6 +453,94 @@ function checkInvoice(inv, todays) {
   return problems;
 }
 
+// ── step 10: the supplier payout gate (AA-1362) ────────────────────────────────────────────────────────────────────
+
+const LIVE_SUPPLIER_BOOKING = ['pending', 'requested', 'confirmed'];
+const ZERO_DECIMAL = ['VND', 'JPY', 'KRW']; // AA-Booking app/b2b/cancellation.py ZERO_DECIMAL_CURRENCIES
+
+/**
+ * The supplier booking step 10 bills: among the case's bookings (GET /booking/trip-cases/<case>/supplier-bookings
+ * items), the first live one of the first supplier in `supplierIds` (the contract tour's DMC, then the hand tour's),
+ * a confirmed one before a requested one before a pending one. { supplierId, booking } or null.
+ */
+function pickBillable(bookings, supplierIds) {
+  for (const sid of (supplierIds || []).filter(Boolean)) {
+    const mine = (bookings || []).filter((b) => b && b.supplier_id === sid && LIVE_SUPPLIER_BOOKING.includes(b.status));
+    if (!mine.length) continue;
+    for (const st of ['confirmed', 'requested', 'pending']) {
+      const b = mine.find((x) => x.status === st);
+      if (b) return { supplierId: sid, booking: b };
+    }
+  }
+  return null;
+}
+
+/** Why no booking could be billed, from the case read: the bookings per supplier and status, the skip reasons. */
+function whyNoBillable(caseRead) {
+  const items = (caseRead && caseRead.items) || [];
+  const skips = [...new Set(((caseRead && caseRead.unbooked_items) || []).map((x) => x && x.skip_reason).filter(Boolean))];
+  const live = items.filter((b) => LIVE_SUPPLIER_BOOKING.includes(b.status)).length;
+  return `${items.length} supplier booking(s), ${live} live, none of the run's DMCs${skips.length ? `; not booked: ${skips.join(', ')}` : ''}`;
+}
+
+/**
+ * The bill body step 10 sends as the E2E pricing maker. It is exactly the shape Booking lets that identity send (root
+ * ADR 0006a A10e-6, AA-Booking e2e_staff_bodies.bill_body_ok): a bill number marked SYNTHETIC, the trip case, issue
+ * and due dates, one line, no notes and no bill kind (so the bill is "full": its payout waits for the agency's full
+ * payment). The amount is the booking's net when the read showed it, else a token 1.
+ */
+function billBody({ run, supplierId, caseRef, line, today, dueDays = DEFAULTS.billDueDays }) {
+  const currency = String((line && line.net_currency) || 'USD').trim().toUpperCase();
+  const net = Number(line && line.net_amount);
+  const zero = ZERO_DECIMAL.includes(currency);
+  const amount = Number.isFinite(net) && net > 0 ? (zero ? String(Math.round(net)) : net.toFixed(2)) : (zero ? '1' : '1.00');
+  return {
+    supplier_id: supplierId,
+    trip_case: caseRef,
+    bill_number: `${SYNTHETIC_SUPPLY_MARK}-E2E-${run}`,
+    currency,
+    amount,
+    issue_date: today,
+    due_date: addDays(today, dueDays),
+    lines: [{ supplier_booking_id: line.id, amount }],
+  };
+}
+
+/** The payout attempt's body: the whole bill, by bank transfer, on a day Booking refuses after the gate (see DEFAULTS). */
+function payoutProbe({ amount, today, aheadDays = DEFAULTS.payoutProbeDaysAhead }) {
+  return { amount, method: 'bank_transfer', paid_on: addDays(today, aheadDays) };
+}
+
+/**
+ * Step 10's verdict: the bill detail's gate (GET /booking/supplier-bills/<bill>, read by an administrator) says
+ * blocked, agency balance unpaid, with the run's agency booking among its holds, Pay is off; and the payout attempt
+ * was refused 409 with the same reason. `probe` = { status, code }. Returns { ok, problems }.
+ */
+function checkPayoutGate(detail, probe, want = 'agency_balance_unpaid') {
+  const problems = [];
+  const gate = detail && detail.payout_gate;
+  if (!gate) {
+    problems.push('the bill detail has no payout gate');
+  } else {
+    if (gate.state !== 'blocked') problems.push(`gate ${gate.state} (expected blocked)`);
+    if (gate.reason !== want) problems.push(`gate reason ${gate.reason || '-'} (expected ${want})`);
+    if (!Array.isArray(gate.holds) || !gate.holds.length) problems.push("the gate names no agency booking");
+  }
+  if (!(detail && detail.actions && detail.actions.pay === false)) problems.push('the bill still offers Pay');
+  const st = probe ? probe.status : null;
+  if (st === 409 && probe.code === want) return { ok: !problems.length, problems };
+  if (st >= 200 && st < 300) problems.push('the payout attempt was RECORDED (the gate let it through; the cleanup voids it)');
+  else if (st === 422 && probe.code === 'invalid_paid_on') problems.push('the gate let the payout attempt through (only its far paid-on day stopped it: nothing was paid)');
+  else problems.push(`the payout attempt answered ${st === null ? 'nothing' : st} ${(probe && probe.code) || ''} (expected 409 ${want})`.trim());
+  return { ok: false, problems };
+}
+
+/** The builder notice check (step 6): shown, and its live read says the price went up. */
+function noticeVerdict(shown, state, where) {
+  if (!shown) return { ok: false, detail: `no price update notice on ${where}` };
+  return { ok: state === 'higher', detail: `${where} shows the price update notice (${state || 'no amounts read'})` };
+}
+
 // ── writes this run may make ────────────────────────────────────────────────────────────────────────────────────────
 
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -479,13 +575,25 @@ function writeRules({ partner, client, booking }) {
     pub('accept', 'proposal/accept', 1),
     bk('answer', 'b2b-desk/supplier-requests/SR-\\d{3,9}/answer', 6),
     bk('sr_withdraw', 'b2b-desk/supplier-requests/SR-\\d{3,9}/withdraw', 6),
+    // AA-1362 step 10, on the run's own trip case only: one Generate, one supplier booking requested and confirmed,
+    // one bill entered and approved, one payout attempt (refused by the gate; its paid-on day is refused after it).
+    bk('sb_generate', `trip-cases/(?:${U}|TC-\\d{3,12})/supplier-bookings/generate`, 1),
+    bk('sb_request', `supplier-bookings/${U}/request`, 1),
+    bk('sb_confirm', `supplier-bookings/${U}/confirm`, 1),
+    bk('bill', 'supplier-bills', 1),
+    bk('bill_approve', `supplier-bills/(?:${U}|BIL-\\d{3,12})/approve`, 1),
+    bk('payout_probe', `supplier-bills/(?:${U}|BIL-\\d{3,12})/payouts`, 1),
+    // its cleanup: a payout the gate wrongly let through is voided, then the bill and the booking are cancelled
+    bk('payout_void', `supplier-payouts/(?:${U}|SPO-\\d{3,12})/void`, 1),
+    bk('bill_cancel', `supplier-bills/(?:${U}|BIL-\\d{3,12})/cancel`, 1),
+    bk('sb_cancel', `supplier-bookings/${U}/cancel`, 1),
   ];
 }
 
 // The writes a cleanup may make (plus the session refresh); a preflight makes none. Each phase (the preflight, the
 // pipeline, the cleanup of one run) counts against the caps from zero, so the cleanup of an earlier run never eats the
 // caps of this run's pipeline or of its own cleanup.
-const CLEANUP_RULES = ['stage', 'withdraw', 'cancel', 'sr_withdraw', 'session'];
+const CLEANUP_RULES = ['stage', 'withdraw', 'cancel', 'sr_withdraw', 'payout_void', 'bill_cancel', 'sb_cancel', 'session'];
 
 /** The rules of one phase: 'preflight' (session upkeep only), 'cleanup' (CLEANUP_RULES) or 'pipeline' (all). */
 function rulesFor(rules, phase) {
@@ -614,6 +722,7 @@ module.exports = {
   parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
   checkPlanSuppliers, planSupplierOf,
   proposalRef, requestsFor, requestEnds, LIVE_REQUEST, HOLD_END_REASONS, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
-  checkFinal, pickDepositInvoice, checkInvoice, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
+  checkFinal, pickDepositInvoice, checkInvoice, LIVE_SUPPLIER_BOOKING, pickBillable, whyNoBillable, billBody, payoutProbe,
+  checkPayoutGate, noticeVerdict, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
 };
