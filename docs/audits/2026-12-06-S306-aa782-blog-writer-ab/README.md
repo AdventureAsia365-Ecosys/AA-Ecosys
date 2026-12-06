@@ -2,7 +2,8 @@
 
 Registered 06/12/2026 (S306), before any paid call. Tech lead decision S294 D7 (25/11/2026), taken into S306 because the
 blog pipeline is not stable yet: one paired A/B, 8 pairs, judge GPT-6 Luna, hard cap 1.50 USD. The runner is
-`apps/AA-CIS-App/scripts/aa782/blog_writer_ab.py`; its `PREREG` block holds the same values as this page
+`apps/AA-CIS-App/scripts/aa782/blog_writer_ab.py` (the panel's lens briefs, label rule and vote parser in
+`services/writer_proof/blog_panel.py`); its `PREREG` block holds the same values as this page
 (pre-registration id `aa782-blog-writer-ab-v1`). Any change of a value below is a new pre-registration with a new id.
 
 ## Why
