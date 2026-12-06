@@ -45,8 +45,11 @@ duyệt luôn bắt buộc.
   - **Mở đầu bằng khối sinh tự động (AA-1283, S306):** `python3 tools/linear/plan_sync.py --weekly-report` in ba dòng
     cố định — cổng go-live x/N dòng đạt (kèm ngày go-live, ngày dữ liệu pilot), M-PILOT x/N tiêu chí, ngày dự kiến
     (`forecast` của M-PILOT, kèm số ngày trễ so với `baseline`; chưa có thì ghi "chưa đặt") — rồi mục **Việc chờ người**
-    (mọi issue có needs chờ một người, chủ DN trước, tech lead sau). Dán nguyên khối, không sửa số tay; mục này thay
-    cho một trang duyệt riêng hằng tuần. Mã Linear đã được thay bằng "việc khác" (không mã nội bộ trên Jira).
+    (chỉ việc chờ chủ DN; việc chờ tech lead gộp thành một dòng đếm, vì hạ tầng / kiến trúc là việc của tech lead,
+    không lên Jira). Bản Jira đã tự xoá mã Linear (cả trong đường dẫn), mã quyết định nội bộ (D4, S295, sec-Q1…),
+    đường dẫn repo và số USD chi tiết. Dán nguyên khối, không sửa số tay; vẫn đọc lại trước khi đăng (quy tắc 4, 7).
+    Mục này thay cho một trang duyệt riêng hằng tuần. `--with-ids` in bảng đầy đủ (mọi người, mã, chi phí) — chỉ
+    dùng nội bộ, KHÔNG dán lên Jira.
 
 ## Kết nối
 

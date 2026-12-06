@@ -376,18 +376,43 @@ class WeeklyReportTest(unittest.TestCase):
         self.assertIn("- Ngày dự kiến xong: chưa đặt (kế hoạch đầu 05/12/2026)", out)
 
     def test_human_review_section_without_ids(self):
+        # The Jira copy keeps business owner rows only; tech lead rows collapse into one count line.
         out = ps.weekly_report(self.plan(), TODAY, {"lines": 20, "met": 0})
         self.assertIn("**Việc chờ người** (3;", out)
         rows = [line for line in out.splitlines() if line.startswith("| ") and "Ai" not in line]
-        self.assertEqual([r.split(" | ")[0] for r in rows], ["| Business owner", "| Tech lead", "| Tech lead"])
-        self.assertIn("(chờ 10 ngày)", rows[1])          # the waiting:human row, In Progress, before the Backlog one
-        self.assertIn("rule after việc khác", rows[2])
+        self.assertEqual([r.split(" | ")[0] for r in rows], ["| Business owner"])
+        self.assertIn("Ngoài ra 2 việc chờ tech lead", out)
+        self.assertNotIn("one click", out)
         self.assertNotIn("AA-6", out)
 
     def test_with_ids_keeps_them(self):
         out = ps.weekly_report(self.plan(), TODAY, {"lines": 20, "met": 0}, with_ids=True)
         self.assertIn("| Business owner | AA-601 |", out)
         self.assertIn("rule after AA-601", out)
+        rows = [line for line in out.splitlines() if line.startswith("| ") and "Ai" not in line]
+        self.assertEqual([r.split(" | ")[0] for r in rows], ["| Business owner", "| Tech lead", "| Tech lead"])
+        self.assertIn("(chờ 10 ngày)", rows[1])          # the waiting:human row, In Progress, before the Backlog one
+        self.assertNotIn("Ngoài ra", out)
+
+    def test_jira_copy_scrubs_paths_codes_and_costs(self):
+        plan = make_plan([
+            plan_issue("AA-611", status="In Review",
+                       needs="Chủ DN: pick a vendor (D4 visual direction; see Partner docs/implementation-notes/AA-948.md)"),
+            plan_issue("AA-612", status="Backlog",
+                       needs="Chủ DN: approve t4g.medium ~+30 USD/month (sec-Q1: no real data first), not S295 Q6"),
+            plan_issue("AA-613", status="Backlog", needs="Quyết định: tech lead (attach the sample guardrail)"),
+        ])
+        plan["issues"][1]["title"] = "[CRM W8] CRM-38 Go-real for Lumen Bay"
+        out = ps.weekly_report(plan, TODAY, {"lines": 20, "met": 0})
+        for leak in ("AA-948", "docs/", ".md", "D4", "USD", "sec-Q1", "S295", "Q6", "W8", "CRM-38", "guardrail"):
+            self.assertNotIn(leak, out)
+        self.assertIn("Chủ DN: pick a vendor (visual direction; see Partner tài liệu nội bộ)", out)
+        self.assertIn("Chủ DN: approve t4g.medium có chi phí (no real data first), not", out)
+        self.assertIn("| [CRM] Go-real for Lumen Bay |", out)
+        self.assertIn("Ngoài ra 1 việc chờ tech lead", out)
+
+    def test_jira_safe_keeps_jira_keys(self):
+        self.assertEqual(ps.jira_safe("see PR-20 and KAN-20"), "see PR-20 and KAN-20")
 
     def test_cli_weekly_report_and_red_exit(self):
         with tempfile.TemporaryDirectory() as tmp:

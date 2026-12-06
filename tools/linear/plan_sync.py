@@ -488,6 +488,27 @@ NOT_HUMAN = re.compile(r"^\s*(?:sau|after)\s+AA-\d+|^\s*trigger:|^\s*cần xếp
 OWNER_WORDS = re.compile(r"chủ DN|chủ doanh nghiệp|business owner|chị Thư", re.IGNORECASE)
 # A Linear id in free text (not inside a path such as notes/AA-948.md): the Jira copy says "another task" instead.
 ISSUE_ID_TEXT = re.compile(r"(?<![/\w-])AA-\d+(?![\w.])")
+# Jira copy scrubbing (skill aa-jira-update rules 4 and 7: no internal codes, paths or detailed internal cost).
+# A repo path (it may hold an issue id), any Linear id, an internal decision / spec code (D4, S295, Q6, W8, sec-Q1,
+# ai-A2, CRM-38; Jira keys PR-/KAN-/CON- stay) and a USD amount.
+JIRA_PATH = re.compile(r"(?<!\w)(?:[\w.-]+/)+[\w.-]+\.(?:md|py|json|ya?ml|sql|tsx?|html)\b")
+JIRA_ANY_ID = re.compile(r"(?<![\w-])AA-\d+(?!\w)")
+JIRA_CODE = re.compile(r"(?<![\w/-])(?:[a-z]+-[A-Z]{1,3}\d+|(?!(?:PR|KAN|CON)-)[A-Z]{2,5}-\d+|[A-Z]{1,2}\d{1,3})(?![\w-])"
+                       r"(?:\s*:)?")
+JIRA_USD = re.compile(r"[~≈±+−-]*\s*\d[\d.,]*(?:\s*(?:–|-|to)\s*[~+−-]?\d[\d.,]*)?\s*USD(?:\s*/\s*[a-zA-Zà-ỹ]+)?")
+
+
+def jira_safe(text: str) -> str:
+    """The Jira copy of a plan text: paths, ids, internal codes and USD amounts removed, then the leftovers tidied."""
+    text = JIRA_PATH.sub("tài liệu nội bộ", text)
+    text = JIRA_ANY_ID.sub("việc khác", text)
+    text = JIRA_USD.sub("có chi phí", text)
+    text = JIRA_CODE.sub("", text)
+    text = re.sub(r"\(\s*[,;:]?\s*\)", "", text)            # "( )" left by a removed code
+    text = re.sub(r"([(\[])\s+", r"\1", text)
+    text = re.sub(r"\s+([)\],;:.])", r"\1", text)
+    text = re.sub(r"([,;])\1+|,\s*,", ",", text)
+    return re.sub(r"\s{2,}", " ", text).strip(" ,;:")
 
 
 def human_review_rows(plan: dict) -> list[dict]:
@@ -516,7 +537,7 @@ def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool =
     gate: the go-live gate summary of tools/ops/golive_gate.py evaluate() ({met, lines, golive_date, pilot_data_date}),
     or an error text when the checklist could not be read."""
     def clean(text: str) -> str:
-        return text if with_ids else ISSUE_ID_TEXT.sub("việc khác", text)
+        return text if with_ids else jira_safe(text)
 
     out = [f"**Ba dòng cố định** (sinh tự động ngày {today.strftime('%d/%m/%Y')})", ""]
     if isinstance(gate, dict) and gate.get("lines"):
@@ -541,9 +562,16 @@ def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool =
             plan_line = f" (kế hoạch đầu {_vi_date(pilot.get('baseline'))})" if base is not None else ""
             out.append(f"- Ngày dự kiến xong: chưa đặt{plan_line} — tech lead đặt `forecast` trong plan.json")
     rows = human_review_rows(plan)
-    out += ["", f"**Việc chờ người** ({len(rows)}; sinh từ trường needs của plan.json, thay cho trang duyệt riêng)", ""]
+    tech = 0
+    if not with_ids:
+        # Jira copy: infra / architecture choices are the tech lead's, not Jira material; only their count stays.
+        tech = sum(1 for r in rows if r["who"] != "Business owner")
+        rows = [r for r in rows if r["who"] == "Business owner"]
+    out += ["", f"**Việc chờ người** ({len(rows) + tech}; sinh từ trường needs của plan.json, thay cho trang duyệt riêng)",
+            ""]
+    tech_line = f"Ngoài ra {tech} việc chờ tech lead (quyết định kỹ thuật, tech lead tự xử lý)." if tech else ""
     if not rows:
-        out.append("Không có việc nào chờ người.")
+        out.append(tech_line or "Không có việc nào chờ người.")
         return "\n".join(out) + "\n"
     head = ["Ai", "Việc", "Trạng thái", "Cần gì"]
     if with_ids:
@@ -558,6 +586,8 @@ def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool =
         if with_ids:
             cells.insert(1, r["id"])
         out.append("| " + " | ".join(c.replace("|", "/").replace("\n", " ") for c in cells) + " |")
+    if tech_line:
+        out += ["", tech_line]
     return "\n".join(out) + "\n"
 
 

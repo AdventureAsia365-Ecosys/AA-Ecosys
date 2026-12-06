@@ -97,6 +97,8 @@ three fixed lines (go-live gate x/N lines met with both gate dates, from `docs/o
 x/N criteria; the expected date = M-PILOT `forecast`, with its slip against `baseline`) and **Việc chờ người**, the
 generated human-review section: every open issue whose `needs` waits on a person (not a dependency `Sau AA-…`, a
 `Trigger:` or a `waiting:date`), business owner rows first, then the tech lead, In Progress / In Review before Backlog.
-It replaces a separate weekly human-review page. Linear ids become "việc khác" unless `--with-ids`.
+It replaces a separate weekly human-review page. The default output is the Jira copy: business owner rows only (tech
+lead rows become one count line, since infra and architecture choices stay off Jira), with Linear ids (also inside
+paths), repo paths, internal decision codes and USD amounts scrubbed. `--with-ids` prints the full internal table.
 
 No secrets, passwords, account IDs or ARNs in `plan.json` (the page can be shared).
