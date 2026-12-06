@@ -388,7 +388,8 @@ The full as-built description, with a live / planned table: [AI gateway](archite
 - **Providers and failure domains:** acc3 is the main Bedrock chat account, reached by `sts:AssumeRole` from the ECS
   task role and the TripPlanner Lambda role (it refuses every model since 2026-10-29). Since 2026-11-12 (AA-1095,
   ADR 0001a Note S278) acc1 serves the same chat models to the CIS gateway through its own invoker role (a registry
-  connection; TripPlanner does not call it): Claude on the Anthropic API first, then acc1, then acc3; GPT on acc1
+  connection; the CRM since AA-1138 and the TripPlanner Lambda since AA-1280 assume it too, each with its own
+  ExternalId): Claude on the Anthropic API first, then acc1, then acc3; GPT on acc1
   first, then acc3 (skipped while it refuses), then the OpenAI API twin model. acc2 serves embeddings
   (Cohere Embed v4), the CRM guardrail and, as fallbacks of judge and validate routes, three of the five catalogued
   chat models (Nova Lite, Llama 4 Scout, Llama 4 Maverick; CIS 331–333, 339). The OpenAI API is the last rung of the
