@@ -75,7 +75,5 @@ trần dùng 5 giờ 1 lần — lane resume từ cache, không mất việc). S
   AccessDenied. Chi 0,000207 USD. Nguyên nhân: SCP vùng của org (Infra #1135, 04/12) chặn mọi việc ở us-east-2, kể cả
   Bedrock gọi qua profile `us.` (Bedrock kiểm quyền lại ở vùng đích). Từ 05/12 lượt dò hằng ngày của CIS cho mọi model
   chat acc2 (nova-lite, nova-2-lite, llama4-scout/maverick, kimi-k3) đều `refused access_denied`; Cohere embed vẫn ok.
-  Sửa: Infra #1154 (merge 60be303e, agent review approve, test chặn tái phát). **Chưa apply**: `terraform apply` root
-  management bị auto mode chặn; plan đã đọc: 0 add, 1 change (chỉ thêm `bedrock:*`), 0 destroy. Sau apply: chạy lại drill
-  CRM rồi tắt AI của `sen-vang`.
+  Sửa: Infra #1154 (merge 60be303e, agent review approve, test chặn tái phát). Tech lead cho apply: root management apply local (aa-mgmt) 06/12 ~21:20 ICT, plan 0 add / 1 change / 0 destroy, SCP live đã có `bedrock:*` ở câu 3. Drill CRM chạy lại 21:24 ICT: bước 0 acc1 3/3 pass, bước 1 Nova Lite acc2 3/3 pass, 0,000626 USD. AI của `sen-vang` đã tắt lại. AA-1280 Done (đủ drill 3 app).
 
