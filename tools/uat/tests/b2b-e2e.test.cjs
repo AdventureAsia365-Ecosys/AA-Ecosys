@@ -84,6 +84,14 @@ test('checkPlanSuppliers: only synthetic supply (components, DMC packages), a DM
   assert.ok(L.checkPlanSuppliers('hand', { supplier: synth }, null).ok);
   assert.match(L.checkPlanSuppliers('hand', { supplier: null }, null).reason, /no operating DMC/);
   assert.match(L.checkPlanSuppliers('hand', { supplier: real }, null).reason, /not a synthetic/);
+  // Booking's trip plan read names the supplier company_name (live shape { id, code, company_name, status }, S306)
+  const live = { id: SUP_H, code: 'SUP-000901', company_name: 'SYNTHETIC Ember DMC', status: 'active' };
+  const hand = L.checkPlanSuppliers('hand', { supplier: live }, null);
+  assert.ok(hand.ok);
+  assert.deepEqual(hand.supplier, { id: SUP_H, code: 'SUP-000901', name: 'SYNTHETIC Ember DMC', status: 'active' });
+  assert.match(L.checkPlanSuppliers('hand', { supplier: { ...live, company_name: 'Ember Valley Tours' } }, null).reason, /not a synthetic/);
+  assert.match(L.checkPlanSuppliers('contract', { supplier: { ...live, company_name: 'Ember Valley Tours' } }, { items: [] }).reason, /not synthetic/);
+  assert.equal(L.planSupplierOf(null), null);
   // the components answer labels each row with its record code first (live shape, S305)
   const comps = { items: [{ label: 'HTL-000901 SYNTHETIC Lantern Lodge · SYNTHETIC Double' }, { label: 'SVC-000902 SYNTHETIC river walk' }] };
   assert.equal(L.componentName(comps.items[0]), 'SYNTHETIC Lantern Lodge · SYNTHETIC Double');
