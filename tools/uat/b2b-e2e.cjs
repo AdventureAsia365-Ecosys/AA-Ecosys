@@ -31,11 +31,14 @@
 //      confirmed); then the traveller filter again: no name, address or phone in any supplier request (every status)
 //      or its items, the supplier gate's holds, or Booking's confirmation and vouchers of the booking;
 //   9  Booking issued the per-booking deposit invoice today, with terms from the DMC contract or the AA default
-//      (finance read; screenshot of the invoice and of the B2B desk's supplier requests, filter "All", with the
-//      answered request on it);
+//      (finance read; screenshot of the invoice and of the B2B desk's supplier requests, filter "All", the request
+//      code in the tab's search box, with the answered request on it). A late run (--days-ahead 14 to 29, AA-1361):
+//      ONE per-booking full invoice instead, no deposit or balance invoice next to it, due before the departure
+//      (a late run's cleanup cancels inside the cancellation fee window: the synthetic agency's monthly settlement
+//      draft may then carry the fee line, a draft finance never issues for a synthetic agency);
 //  10  the supplier payout gate (AA-1362), on the run's own trip case: the E2E administrator (root ADR 0006a A10h)
-//      generates the case's supplier bookings, the E2E staff writer requests and confirms one of the contract tour's
-//      DMC, the E2E pricing maker enters that synthetic supplier's bill (A10e-6), the E2E pricing checker approves it,
+//      generates the case's supplier bookings (one for the contract tour's DMC package, one for the hand-priced tour's
+//      operating DMC, AA-Booking S307), the E2E staff writer requests and confirms one of the contract tour's DMC, the E2E pricing maker enters that synthetic supplier's bill (A10e-6), the E2E pricing checker approves it,
 //      and the administrator tries to pay it while the agency has not paid AA: the bill's gate must say "blocked:
 //      agency balance unpaid" and the payout attempt must be refused 409 with that reason (its paid-on day is one
 //      Booking refuses after the gate, so even a wrong gate records nothing; screenshot of the bill's gate);
@@ -461,7 +464,7 @@ class Run {
     this.s = saveState({ options });
     let v = await this.view();
     if (v.checks.blocking.includes('balance_due_on_required')) {
-      await this.bff('PATCH', `proposals/${v.proposal_id}/builder`, { seq: v.edit_seq, balance_due_on: L.addDays(plan.start, -30) });
+      await this.bff('PATCH', `proposals/${v.proposal_id}/builder`, { seq: v.edit_seq, balance_due_on: L.balanceDueOn(todayIct, plan.start) });
       v = await this.view();
     }
     this.must('publishable', '2', v.checks.publishable, v.checks.blocking.length ? `blocking: ${v.checks.blocking.join(', ')}` : 'nothing blocks Publish');
@@ -593,27 +596,35 @@ class Run {
 
     // 9. Booking's per-booking deposit invoice
     const holdId = (lines.find((l) => l.aa && (l.aa.hold_id || l.aa.bk_hold_id)) || { aa: {} }).aa;
-    const invoice = await poll(async () => {
+    // AA-1361 (S307): a run that starts inside the balance window (--days-ahead below 30) is a late booking: ONE full
+    // invoice, never a deposit and a balance.
+    const late = L.lateRun(o.daysAhead);
+    const kind = late ? 'full' : 'deposit';
+    const ids = [this.s.booking_id, holdId.hold_id, holdId.bk_hold_id];
+    const picked = await poll(async () => {
       const page = await this.bkOk(this.finance, 'GET', `agency-invoices?kind=settlement&status=all&tenant_id=${L.AGENCY.id}&limit=200`);
-      const found = L.pickDepositInvoice(page.items, [this.s.booking_id, holdId.hold_id, holdId.bk_hold_id]);
-      return found ? { done: true, value: found } : { why: 'no per-booking deposit invoice yet' };
-    }, WAIT.invoice, 'the deposit invoice');
+      const found = L.pickBookingInvoice(page.items, ids, { late });
+      return found.invoice ? { done: true, value: found } : { why: `no per-booking ${kind} invoice yet` };
+    }, WAIT.invoice, `the ${kind} invoice`);
+    const invoice = picked.invoice;
     this.s = saveState({ booking_invoice: invoice.number });
     const now = new Date();
-    const problems = L.checkInvoice(invoice, [now.toISOString().slice(0, 10), L.dayIn(now)]);
-    this.note('deposit-invoice', '9', !problems.length, problems.length ? problems.join('; ')
-      : `${invoice.number} issued ${invoice.issued_on}, due ${invoice.due_date}, ${invoice.total} ${invoice.currency}, terms: ${invoice.terms_basis.source === 'aa_default' ? 'AA default' : 'DMC contract'}`);
+    const problems = [...picked.problems, ...L.checkInvoice(invoice, [now.toISOString().slice(0, 10), L.dayIn(now)]),
+      ...(late ? L.checkFullInvoice(invoice, plan.start) : [])];
+    this.note(late ? 'full-invoice' : 'deposit-invoice', '9', !problems.length, problems.length ? problems.join('; ')
+      : `${invoice.number} (${invoice.booking_role}${late ? `, the only per-booking invoice, departure ${plan.start}` : ''}) issued ${invoice.issued_on}, due ${invoice.due_date}, ${invoice.total} ${invoice.currency}, terms: ${invoice.terms_basis.source === 'aa_default' ? 'AA default' : 'DMC contract'}`);
     await this.finance.goto(`${this.crm.BOOKING}/agency-billing/invoices/${encodeURIComponent(invoice.number)}`, { waitUntil: 'domcontentloaded' });
     await this.finance.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     await this.shot(this.finance, '03-booking-deposit-invoice', this.finance.getByText(invoice.number).first());
     // The tab lists open requests unless told otherwise (?requests=open|overdue|answered|all); both are answered now.
     // test=1 = the desk's "Show test data" switch: synthetic requests are hidden without it (S306 run b2b20261206-3).
-    await this.staff.goto(`${this.crm.BOOKING}/b2b-desk?tab=supplier-requests&requests=all&test=1`, { waitUntil: 'domcontentloaded' });
+    // S307: the tab's search box (q) holds the request code, so the row is found among any number of test rows.
+    await this.staff.goto(L.deskUrl(this.crm.BOOKING, last.code), { waitUntil: 'domcontentloaded' });
     await this.staff.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     const deskRow = this.staff.getByText(last.code).first();
     const deskShown = await deskRow.waitFor({ state: 'visible', timeout: 20_000 }).then(() => true).catch(() => false);
     await this.shot(this.staff, '02-booking-b2b-desk-supplier-requests', deskShown ? deskRow : null);
-    this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk (filter All) lists ${last.code}` : `${last.code} is not on the B2B desk under the filter All`);
+    this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk (filter All, search ${last.code}) lists ${last.code}` : `${last.code} is not on the B2B desk under the filter All with its code searched`);
 
     // 10. the supplier payout gate (AA-1362): a stop inside it fails its check, the rest of the run goes on
     try {
