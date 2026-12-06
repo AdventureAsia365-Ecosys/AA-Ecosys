@@ -18,6 +18,12 @@ They never make the exit code red; a failed annotation read prints a "??? warnin
 
     python3 tools/github/guard_runs.py                 # table; exit 1 when a latest scheduled run is red
     python3 tools/github/guard_runs.py --json
+    python3 tools/github/guard_runs.py --no-red-lines  # the table only
+
+After the table it prints the session-start RED lines of tools/github/start_red.py (AA-1270, S306): CloudWatch alarm
+in ALARM > 24 h, a workflow red on a default branch > 12 h, a cron that stopped firing, a migration merged but not
+applied, Terraform main not applied / drift growing, schema drift growing, RLS violations, dirty main checkouts and the
+Delivery metrics data age. A RED line makes the exit code 1 like a red scheduled run.
 
 Reads use the local `gh` login (no App token; public repos). Exit: 0 all green | 1 a red run | 2 a repo unreadable.
 """
@@ -183,11 +189,18 @@ def main(argv: list[str] | None = None, run=subprocess.run, now: datetime | None
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--days", type=int, default=8, help="only workflows with a scheduled run in this window (8)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-red-lines", action="store_true",
+                    help="skip the AA-1270 session-start RED lines (start_red.py: alarms, main red, schedules, ...)")
+    import start_red  # AA-1270: the sibling start-block checks; imported here (it imports this module)
+    start_red.add_threshold_args(ap)
     a = ap.parse_args(argv)
     rows, unreadable = collect(a.days, run, now)
     red = [r for r in rows if is_red(r)]
+    lines = [] if a.no_red_lines else start_red.collect(run, now, start_red.thresholds_from(a))
+    red_lines = [x for x in lines if x["level"] == "RED"]
     if a.json:
-        print(json.dumps({"rows": rows, "red": len(red), "unreadable": unreadable}, indent=1))
+        print(json.dumps({"rows": rows, "red": len(red), "unreadable": unreadable, "red_lines": lines,
+                          "red_line_count": len(red_lines)}, indent=1))
     else:
         print(f"Scheduled guard runs (latest per workflow, last {a.days} days): {len(red)} red of {len(rows)}")
         for r in rows:
@@ -197,9 +210,13 @@ def main(argv: list[str] | None = None, run=subprocess.run, now: datetime | None
             print(line)
         for repo in unreadable:
             print(f"??? {repo}: gh could not list its runs (login, rate limit)")
-    if red:
+        if lines:
+            print(f"\nSession-start RED lines (AA-1270, start_red.py): {len(red_lines)} red")
+            for text in start_red.render(lines):
+                print(text)
+    if red or red_lines:
         return 1
-    return 2 if unreadable else 0
+    return 2 if unreadable or start_red.exit_code(lines) == 2 else 0
 
 
 if __name__ == "__main__":

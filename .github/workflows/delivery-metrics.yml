@@ -33,9 +33,21 @@ name: Delivery metrics
 #
 # Cost: about 1-2 minutes of Actions an hour on a public repo ($0); S3 a few hundred PUT a day and a few MB (< $0.05 a
 # month); GitHub reads count against this repo's GITHUB_TOKEN rate limit (1,000 an hour), not against a person.
+#
+# Triggers (AA-1270, S306): GitHub runs the hourly cron only ~3 times a day on this repo (S300 audit, risk #15), so the
+# page was up to ~13 h old on a busy deploy day. A workflow_run of two root workflows that finish often on master adds
+# runs without any new token: "Secret Scan (full history)" (every push to master, which follows the app merges: schema
+# dump PRs, session PRs) and "External checks" (its own cron, offset from this one). workflow_run cannot listen to
+# another repo's deploys; the cron stays as the net. Runs queue in the concurrency group below (one pending at a time),
+# and the collector stops early under its request budget, so extra triggers never exceed the GITHUB_TOKEN limit.
+# tools/github/start_red.py shows the data age at session start (RED over 12 h).
 on:
   schedule:
     - cron: "17 * * * *"   # hourly (tech lead S282); re-saved S282 close: the first cron never fired (AA-1108). The CIS page re-reads the published file on its Refresh button
+  workflow_run:
+    workflows: ["Secret Scan (full history)", "External checks"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       full_day_files:

@@ -51,7 +51,7 @@ class GuardRunsTest(unittest.TestCase):
     def test_main_exit_codes(self):
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
-            self.assertEqual(g.main([], fake_run, NOW), 1)
+            self.assertEqual(g.main(["--no-red-lines"], fake_run, NOW), 1)
         self.assertIn("RED AA-Ecosys", out.getvalue())
         self.assertIn("??? AA-Partner", out.getvalue())
 
@@ -59,7 +59,7 @@ class GuardRunsTest(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, json.dumps([run_row("Docs lint", "2026-11-06T00:00:00Z",
                                                                            "success")]), "")
         with mock.patch("sys.stdout", io.StringIO()):
-            self.assertEqual(g.main(["--json"], green, NOW), 0)
+            self.assertEqual(g.main(["--json", "--no-red-lines"], green, NOW), 0)
 
 
 def wf_run(event: str, created: str, conclusion: str | None, status: str = "completed", branch: str = "master") -> dict:
@@ -104,7 +104,7 @@ class SupersededTest(unittest.TestCase):
             self.assertIn("branch=master", lookup)  # the root repo's default branch
             out = io.StringIO()
             with mock.patch("sys.stdout", out):
-                self.assertEqual(g.main([], run, NOW), 0)
+                self.assertEqual(g.main(["--no-red-lines"], run, NOW), 0)
             self.assertIn("0 red of 1", out.getvalue())
             self.assertNotIn("RED ", out.getvalue())
             self.assertIn("superseded (green", out.getvalue())
@@ -126,7 +126,7 @@ class SupersededTest(unittest.TestCase):
         run, _ = superseding_run({}, self.sched("AA-Booking"))
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
-            self.assertEqual(g.main(["--json"], run, NOW), 1)
+            self.assertEqual(g.main(["--json", "--no-red-lines"], run, NOW), 1)
         data = json.loads(out.getvalue())
         self.assertEqual(data["red"], 1)
         self.assertNotIn("superseded", data["rows"][0])
@@ -136,7 +136,7 @@ class SupersededTest(unittest.TestCase):
                                                         branch="main")]}, self.sched("AA-CIS-App"))
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
-            self.assertEqual(g.main(["--json"], run, NOW), 0)
+            self.assertEqual(g.main(["--json", "--no-red-lines"], run, NOW), 0)
         data = json.loads(out.getvalue())
         self.assertEqual(data["red"], 0)
         self.assertEqual(data["rows"][0]["superseded"]["event"], "workflow_dispatch")
@@ -175,7 +175,7 @@ class KitDriftWarningsTest(unittest.TestCase):
         run = kit_sync_stub(self.JOBS, {"9": [DRIFT, other, notice], "5": [DRIFT]})
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
-            self.assertEqual(g.main([], run, NOW), 0)
+            self.assertEqual(g.main(["--no-red-lines"], run, NOW), 0)
         text = out.getvalue()
         self.assertIn("0 red of 1", text)
         self.assertIn("WARN AA-CIS-App           Kit Sync: 1 warning(s)", text)
@@ -186,11 +186,11 @@ class KitDriftWarningsTest(unittest.TestCase):
         run = kit_sync_stub(self.JOBS, {"9": []})
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
-            self.assertEqual(g.main(["--json"], run, NOW), 0)
+            self.assertEqual(g.main(["--json", "--no-red-lines"], run, NOW), 0)
         self.assertEqual(json.loads(out.getvalue())["rows"][0]["warnings"], [])
         out = io.StringIO()
         with mock.patch("sys.stdout", out):
-            g.main([], run, NOW)
+            g.main(["--no-red-lines"], run, NOW)
         self.assertNotIn("WARN", out.getvalue())
 
     def test_failed_annotation_read_is_reported_not_red(self):
@@ -198,7 +198,7 @@ class KitDriftWarningsTest(unittest.TestCase):
             run = kit_sync_stub(self.JOBS, {"9": [DRIFT]}, fail=fail)
             out = io.StringIO()
             with mock.patch("sys.stdout", out):
-                self.assertEqual(g.main([], run, NOW), 0, fail)
+                self.assertEqual(g.main(["--no-red-lines"], run, NOW), 0, fail)
             self.assertIn("??? AA-CIS-App           Kit Sync: warnings could not be read", out.getvalue())
 
     def test_unwatched_or_unfinished_runs_are_not_read(self):

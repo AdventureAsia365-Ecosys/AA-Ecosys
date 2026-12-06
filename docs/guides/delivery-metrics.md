@@ -33,7 +33,9 @@ page.
 
 ## 2. Where the numbers come from
 
-- The root workflow **Delivery metrics** (`.github/workflows/delivery-metrics.yml`) runs every hour. It reads the six
+- The root workflow **Delivery metrics** (`.github/workflows/delivery-metrics.yml`) runs on an hourly cron and after
+  every finished run of the root workflows "Secret Scan (full history)" (each push to master) and "External checks"
+  (GitHub fires the hourly cron only a few times a day on this repo). It reads the six
   public repos with its own `GITHUB_TOKEN` (no extra secret): workflow runs, their jobs (every attempt), merged pull
   requests and the GitHub Deployments of the environment `dev`; for the Merge queue and Git map tabs also the timeline
   of each pull request seen in the merge queue and the default branch's commits with their files.
@@ -43,7 +45,9 @@ page.
 - It publishes one summary next to the docs reader bundle. The CIS API reads it (cached 5 minutes), colours each
   number with the settings of area **delivery** on Platform › Settings, and serves the page. The reports **DEV-01**
   (monthly) and **DEV-03** (weekly) read the same summary, so the page and the reports always show the same numbers.
-- **Refresh** on the page re-reads the newest published summary. A new collection runs on the hour.
+- **Refresh** on the page re-reads the newest published summary. A new collection runs after each push to the root
+  master and on the hourly cron. The session-start check `tools/github/start_red.py` shows the age of the published
+  data and turns red when it is older than 12 hours.
 - Every number is a **Dev number**. Dev has few events, so every metric shows its sample size **n**; a metric with n
   under the setting "fewest events before a colour" stays grey. Industry DORA bands are measured on production: do
   not compare these numbers with them as if they were production numbers.

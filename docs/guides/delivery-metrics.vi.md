@@ -35,7 +35,9 @@ trang.
 
 ## 2. Số liệu lấy từ đâu
 
-- Workflow **Delivery metrics** ở repo gốc (`.github/workflows/delivery-metrics.yml`) chạy mỗi giờ. Nó đọc sáu repo
+- Workflow **Delivery metrics** ở repo gốc (`.github/workflows/delivery-metrics.yml`) chạy theo cron mỗi giờ và sau
+  mỗi lượt chạy xong của hai workflow gốc "Secret Scan (full history)" (mỗi lần push lên master) và "External checks"
+  (GitHub chỉ bắn cron mỗi giờ vài lần một ngày ở repo này). Nó đọc sáu repo
   public bằng `GITHUB_TOKEN` của chính nó (không thêm secret nào): các lượt chạy workflow, job của chúng (mọi lần chạy
   lại), các pull request đã merge và các GitHub Deployment của môi trường `dev`; cho tab hàng merge và bản đồ git còn
   đọc timeline của từng pull request đã vào hàng merge và các commit của nhánh mặc định kèm file của chúng.
@@ -45,7 +47,9 @@ trang.
 - Nó đăng một bản tóm tắt cạnh bộ tài liệu của docs reader. API CIS đọc bản này (cache 5 phút), tô màu từng con số
   bằng các thiết lập của nhóm **delivery** trên Platform › Settings, rồi phục vụ trang. Các báo cáo **DEV-01** (hằng
   tháng) và **DEV-03** (hằng tuần) đọc cùng bản tóm tắt, nên trang và báo cáo luôn cùng số.
-- Nút **Làm mới** trên trang đọc lại bản tóm tắt mới nhất đã đăng. Một lượt thu thập mới chạy vào mỗi giờ.
+- Nút **Làm mới** trên trang đọc lại bản tóm tắt mới nhất đã đăng. Một lượt thu thập mới chạy sau mỗi lần push lên
+  master của repo gốc và theo cron mỗi giờ. Kiểm tra đầu phiên `tools/github/start_red.py` hiện tuổi của số liệu đã
+  đăng và báo đỏ khi số liệu cũ hơn 12 giờ.
 - Mọi con số là **số trên Dev**. Dev có ít sự kiện, nên mỗi chỉ số hiện cỡ mẫu **n** của nó; chỉ số có n dưới thiết
   lập "số sự kiện tối thiểu trước khi tô màu" thì giữ màu xám. Các dải DORA của ngành đo trên production: không so các
   số này với chúng như thể đây là số production.
