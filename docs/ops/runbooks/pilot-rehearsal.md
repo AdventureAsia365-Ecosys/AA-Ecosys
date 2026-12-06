@@ -332,6 +332,24 @@ names start with `SYNTHETIC`, the mark Booking's E2E staff rules read):
 - a **hand-priced** tour: an approved price list version that covers the trip dates, sellable, with its operating DMC
   (the trip plan's supplier) set to another synthetic DMC.
 
+`tools/uat/b2b-fixture.cjs` prepares the hand-priced tour (pure parts `tools/uat/lib/b2b-fixture.cjs`, unit tests
+`tools/uat/tests/b2b-fixture.test.cjs`):
+
+1. `node tools/uat/b2b-fixture.cjs --plan` (read only, as the Booking E2E pricing maker): the candidate tours (a trip
+   plan with no components, no fixed departure, not the contract tour, no operating DMC or a synthetic one, no other
+   person's version waiting on the dates), the maker's synthetic DMCs and what is still missing.
+2. `node tools/uat/b2b-fixture.cjs --apply`: through the Booking staff BFF as the E2E pricing maker only, it picks an
+   active synthetic DMC the maker made (not the contract tour's), or creates one and stops (exit 6) until a second person
+   activates it; then one price setup workbook (dry run first) sets the tour's operating DMC and drafts a hand price
+   version (b2b, USD, today + 30 to today + 180 days, invented round amounts), and it submits the draft for approval.
+   It writes `tools/uat/work/b2b-e2e/handoff.json` (`contract_tour`, `hand_tour`) and prints the tech lead's steps:
+   the page URL and the one value per field to check.
+3. The tech lead approves the version (Price setup, the tour's Versions tab, **Approve**) and makes the tour sellable
+   (the trip plan page, **Make sellable**). The tool never approves, activates a supplier or makes a tour sellable.
+
+The agency-side check (the tour quotable through `GET /bff/aa/products/<id>`) can only pass once the tour is sellable:
+that is step 1 below.
+
 Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`) and the VPN off:
 
 1. `node tools/uat/b2b-e2e.cjs --check --contract-tour <id> --hand-tour <id>`: the sign-ins (agency owner, Booking E2E
