@@ -52,5 +52,7 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md`; yêu cầu sản ph�
   `tripplanner_llm_acc1.tf` đặt), nên acc3 từ chối thì acc1 trả lời. Phần chia budget theo connection
   (`catalog.v_llm_connection_cap_v2`, dòng của TripPlanner sửa ở CIS AI gateway > Budgets) chặn fail-closed: không đọc
   được thì không gọi. Diễn tập failover: invoke `{"failover_drill": {...}}` (stage `adhoc_aa1280_drill_tp`), chạy cùng
-  CIS và CRM bằng `tools/llm/aa1280_failover_drill.py`.
+  CIS và CRM bằng `tools/llm/aa1280_failover_drill.py`. Chữ của TripPlanner chỉ chạy trên profile `us.` (ADR 0009
+  quyết định 10): gateway gọi bản `us.` của wire id `global.` (`backend/shared/inference_geo.py`), acc1 cấp quyền các
+  profile đó (`tp_us_models`); embedding tìm kiếm vẫn `global.` (quota `us.` 20 rpm cố định), chờ tech lead quyết.
 - Tài nguyên AWS (Lambda, API Gateway, OIDC deploy role, trust Bedrock) ở AA-CIS-Infra `accounts/aa365/tripplanner.tf`.

@@ -158,12 +158,16 @@ Steps (orchestrator or tech lead; the subagent hooks refuse ECS exec and the Lam
 
 1. `python3 tools/llm/aa1280_failover_drill.py plan`, then the dry run
    `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill`.
-   Expected: CIS as in step 1 above; TripPlanner hops acc3 then acc1 with no blockers; CRM hops acc1 then its own
-   connection with no blockers.
+   Expected: CIS as in step 1 above; TripPlanner hops acc3 then acc1 with no blockers (or acc1 alone, with acc3 listed
+   under `not_drilled`, when acc3's circuit is open after its refusals: the run then drills acc1 alone); CRM hops acc1
+   then its own connection with no blockers.
 2. Paid run, budgets stated by the operator:
    `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02`.
-   Expected: every step `pass` (TripPlanner step 0 may be `refused` while acc3 refuses at account level: the next step
-   drills past it), total below 0.05 USD.
+   Expected: every step `pass`, total below 0.05 USD. TripPlanner step 0 is `refused` while acc3 refuses at account
+   level: every attempt on acc3 was a refusal and acc1 answered in the same request (the case the acc1 hop exists
+   for), then step 1 passes on acc1 and the app is `ok`. `moved` (acc3 failed another way and acc1 answered) is not ok.
+   TripPlanner calls the `us.` twin of each `global.` profile (root ADR 0009 decision 10), so its acc1 step also proves
+   the `us.` profiles answer there.
 3. CIS steps 4 and 5 above (registry cache, ledger). Paste the driver's `report.md` into the results below.
 
 ## Probe before and after the billing transfer (OC-025)

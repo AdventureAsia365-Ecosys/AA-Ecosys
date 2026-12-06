@@ -238,7 +238,8 @@ def plan_text() -> str:
         "0. No job queued or running in shared.job and crm.job, no wave open, no deploy in progress.",
         "1. Dry run (no switch, no model call):",
         "   python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill",
-        "   Expect: CIS one hops line per family and DRY RUN; TripPlanner hops [acc3, acc1] and blockers [];",
+        "   Expect: CIS one hops line per family and DRY RUN; TripPlanner hops [acc3, acc1] (or [acc1] with acc3 in",
+        "   not_drilled when its circuit is open) and blockers [];",
         "   CRM hops [acc1, own] and blockers [].",
         "2. Paid run, budgets stated by the operator (the whole drill below 0.05 USD):",
         "   python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --apply "
