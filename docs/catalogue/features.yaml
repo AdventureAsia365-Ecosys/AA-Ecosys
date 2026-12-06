@@ -285,13 +285,13 @@ features:
     module: writing-lab
     name: Writing Lab and quality measurement
     name_vi: Writing Lab và đo chất lượng
-    summary_vi: "Các trang theo từng bước của người viết AI, bộ nhớ viết có kiểm soát, nhãn nhận định, đọc tay các lượt đánh giá, phễu chất lượng và nguồn gốc của mọi kết quả."
-    summary: Stage pages of the writers, the governed writing memory, claim labels and shadow verdicts, eval runs read by hand, the quality funnel and lineage of every output.
+    summary_vi: "Các trang theo từng bước của người viết AI, bộ nhớ viết có kiểm soát, nhãn nhận định, đọc tay các lượt đánh giá, lượt kiểm writer hằng tuần trên mẫu golden cố định trong trần chi tiêu tuần, phễu chất lượng và nguồn gốc của mọi kết quả."
+    summary: Stage pages of the writers, the governed writing memory, claim labels and shadow verdicts, eval runs read by hand, the weekly writer check on fixed golden samples under a weekly cap, the quality funnel and lineage of every output.
     roles: [admin, content_lead, tenant_qa, ai_ops]
     status: live
     surface: ["page:/admin/lab/**", "route:admin_writing_memory", "route:admin_claim_labels", "route:admin_claim_shadow", "route:admin_eval_runs", "route:admin_quality_funnel", "route:admin_quality_lineage", "route:admin_quality_thresholds"]
     conditions:
-      settings: [cis.quality.pass_line, cis.writing_memory.month_cap_usd, cis.spend.instrument_eval_cap_usd, cis.writing_memory.judge_min_kappa, cis.writing_memory.judge_min_kappa_pairs, cis.writing_memory.judge_min_kappa_per_label, cis.writing_memory.pref_summary_enabled, cis.writing_memory.pref_min_signals, cis.writing_memory.pref_min_pieces, cis.writing_memory.pref_max_drafts_per_run]
+      settings: [cis.quality.pass_line, cis.writing_memory.month_cap_usd, cis.spend.instrument_eval_cap_usd, cis.writing_memory.judge_min_kappa, cis.writing_memory.judge_min_kappa_pairs, cis.writing_memory.judge_min_kappa_per_label, cis.writing_memory.pref_summary_enabled, cis.writing_memory.pref_min_signals, cis.writing_memory.pref_min_pieces, cis.writing_memory.pref_max_drafts_per_run, cis.quality.golden_weekly_enabled, cis.spend.golden_weekly_cap_usd, cis.quality.golden_weekly_items_per_stage, cis.quality.golden_weekly_margin_claims]
     owner: ai_ops
   # ── AA-CIS: tenants ───────────────────────────────────────────────────────────────────────────────────────────────
   - id: CIS-F018
