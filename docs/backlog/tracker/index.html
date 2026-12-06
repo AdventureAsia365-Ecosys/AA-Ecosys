@@ -329,6 +329,9 @@ details.sdetail summary { cursor: pointer; font-weight: 600; color: var(--muted)
         "<h3>" + esc(m.name) + '</h3><div class="bar" role="img" aria-label="' + d + " trên " + n + ' tiêu chí"><i style="width:' + Math.round(100 * d / n) + '%"></i></div><ul>' +
         m.criteria.map(function (c) { return '<li class="' + (c.done ? "done" : "") + '"><span class="tick">' + (c.done ? "✓" : "○") + "</span><span>" + esc(c.text) + "</span></li>" }).join("") +
         "</ul>" + (m.due ? '<div class="ms-due">Hạn ' + esc(m.due.split("-").reverse().join("/")) + "</div>" : "") +
+        // AA-1283: baseline = first planned finish, forecast = expected finish today (plan_sync --validate warns when late)
+        (m.baseline || m.forecast ? '<div class="ms-due">' + (m.baseline ? "Kế hoạch đầu " + esc(m.baseline.split("-").reverse().join("/")) : "") +
+          (m.baseline && m.forecast ? " · " : "") + (m.forecast ? "Dự kiến " + esc(m.forecast.split("-").reverse().join("/")) : (m.status !== "done" ? " · chưa có ngày dự kiến" : "")) + "</div>" : "") +
         ((m.risks || []).length ? '<div class="ms-risks"><b>Rủi ro</b>' + m.risks.map(function (r) {
           return "<div><span>" + esc(r.text) + "</span><small>" + esc(r.owner_role) + " · khi: " + esc(r.trigger) + "</small></div>";
         }).join("") + "</div>" : "") +

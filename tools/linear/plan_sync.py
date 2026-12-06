@@ -21,12 +21,25 @@ Usage (from the AA-Ecosys root; key from Secrets Manager with an unlocked MFA pr
     python3 tools/linear/plan_sync.py --validate             # offline: shape, due/risks, milestone drift, public
                                                              # safety (no Linear)
     python3 tools/linear/plan_sync.py --check-scope BASE     # offline: only Linear-owned fields differ from BASE
+    python3 tools/linear/plan_sync.py --weekly-report        # offline: PR-20 block (gate x/N, M-PILOT x/N,
+                                                             # expected date, waiting on people); --with-ids
 
 Milestone drift (AA-1118, S282 audit R21; part of --validate, so the Docs lint fails on it without Linear access):
 errors where plan.json contradicts itself: a milestone marked done with an open criterion, a milestone whose criteria
 are all done but whose status is not done, an open issue in issues[] slotted to a done milestone. A warning (not
 deterministic enough to fail: a criterion can wait on a date) for an open criterion that names only issues missing
 from issues[] (closed at the last sync) and no newer than the newest issue the plan knows.
+
+Flow rules (AA-1283, S306; also part of --validate, printed as RED / WARN / INFO lines that never fail the Docs lint;
+--fail-on-red makes a RED line exit 1):
+- WIP cap (tech lead TL-3, 8): counts In Progress AND In Review. An issue whose session is a dated trigger (">=dd/mm",
+  "≥dd/mm", "mm/yyyy", "at go-live", "parked") or whose needs carry "waiting:date until YYYY-MM-DD" is listed apart
+  ("waiting for a date") and not counted. Over the cap = RED.
+- needs "waiting:human since YYYY-MM-DD [until YYYY-MM-DD]": older than 21 days with no until = RED; no since, a
+  passed until, a waiting:date with no or a passed until = WARN.
+- milestones may carry "baseline" (the first planned finish) and "forecast" (today's expected finish), ISO dates: a
+  forecast in the past, or a passed baseline with no forecast, on an open milestone = WARN.
+The cap and the 21 days can be overridden in an optional top-level "rules" block of plan.json.
 
 Stdlib only. Never writes to Linear.
 """
@@ -250,6 +263,15 @@ def validate(plan: dict, ses_order: list[str] | None = None, ms_order: list[str]
         if "due" in x and not ISO_DATE.fullmatch(str(x["due"])):
             errors.append(f"{x.get('id', '?')}: due {x['due']!r} is not YYYY-MM-DD")
     for m in plan.get("milestones", []):
+        for key in ("baseline", "forecast"):  # AA-1283: optional, ISO dates
+            if key in m and _iso(str(m[key])) is None:
+                errors.append(f"{m.get('id', '?')}: {key} {m[key]!r} is not a YYYY-MM-DD date")
+    for key, value in (plan.get("rules") or {}).items():
+        if key not in FLOW_DEFAULTS:
+            warnings.append(f"rules: unknown key {key!r} (known: {', '.join(FLOW_DEFAULTS)})")
+        elif not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            errors.append(f"rules: {key} must be a positive whole number, not {value!r}")
+    for m in plan.get("milestones", []):
         for r in m.get("risks", []):
             if set(r) != {"text", "owner_role", "trigger"}:
                 errors.append(f"{m.get('id', '?')}: risk keys must be text, owner_role, trigger")
@@ -300,6 +322,258 @@ def _stale_criteria(mid: str, criteria: list[dict], open_ids: set, newest: int) 
             out.append(f"{mid}: criterion {n} is open but names only closed issues ({', '.join(refs)}): "
                        "tick it or say what is left")
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Flow rules (AA-1283, S306): WIP cap with In Review, waiting tags, milestone baseline / forecast. Part of --validate,
+# but reported as RED / WARN / INFO lines, never as errors: the Docs lint runs --validate on every docs PR, and a WIP
+# count is a state to act on at session start, not a broken file (--fail-on-red makes RED exit 1 for a gate).
+# ---------------------------------------------------------------------------------------------------------------
+
+WIP_STATUSES = ("In Progress", "In Review")
+# The tech lead's numbers (WIP cap 8: TL-3, S262; 21 days: S300 audit risk #2). plan.json may override them in an
+# optional hand-owned top-level block "rules" ({"wip_cap": 8, "waiting_human_max_days": 21}); there is no admin
+# settings page for the root tools yet (follow-up in docs/implementation-notes/AA-1283.md).
+FLOW_DEFAULTS = {"wip_cap": 8, "waiting_human_max_days": 21}
+# A session label that is a date or a trigger, not a session slot: the issue waits for that day or event.
+TRIGGER_SESSIONS = ("at go-live", "parked")
+DATED_SESSION = re.compile(r"(?:≥|>=)\s*(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?|(\d{1,2})/(\d{4})")
+WAIT_TAG = re.compile(r"\bwaiting:(human|date)\b")
+WAIT_SINCE = re.compile(r"\bsince (\S+)")
+WAIT_UNTIL = re.compile(r"\buntil (\S+)")
+
+
+def _iso(value: str | None) -> dt.date | None:
+    if not value or not ISO_DATE.fullmatch(value):
+        return None
+    try:
+        return dt.date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def flow_rules(plan: dict) -> dict:
+    rules = dict(FLOW_DEFAULTS)
+    rules.update({k: v for k, v in (plan.get("rules") or {}).items()  # a bad value is a validate error; keep default
+                  if k in FLOW_DEFAULTS and isinstance(v, int) and not isinstance(v, bool) and v >= 1})
+    return rules
+
+
+def waiting_of(issue: dict) -> dict | None:
+    """The waiting tag in `needs`: {"kind": human|date, "since": str|None, "until": str|None}, or None.
+
+    Grammar (needs stays free text around it): `waiting:human since YYYY-MM-DD [until YYYY-MM-DD] <who / what>` and
+    `waiting:date until YYYY-MM-DD <what happens that day>`."""
+    needs = str(issue.get("needs") or "")
+    m = WAIT_TAG.search(needs)
+    if not m:
+        return None
+    since, until = WAIT_SINCE.search(needs), WAIT_UNTIL.search(needs)
+    return {"kind": m.group(1), "since": since.group(1).rstrip(",;:.") if since else None,
+            "until": until.group(1).rstrip(",;:.") if until else None}
+
+
+def session_date(session: str, today: dt.date) -> dt.date | None:
+    """The day a dated session label waits for: "≥dd/mm[/yyyy]" (a year-less date takes the year that puts it nearest
+    to today) or "mm/yyyy" (the first of that month); None for any other label or an impossible date."""
+    m = DATED_SESSION.fullmatch(session)
+    if not m:
+        return None
+    try:
+        if m.group(5):
+            return dt.date(int(m.group(5)), int(m.group(4)), 1)
+        day, month = int(m.group(1)), int(m.group(2))
+        if m.group(3):
+            year = int(m.group(3))
+            return dt.date(year + 2000 if year < 100 else year, month, day)
+        return min((dt.date(today.year + k, month, day) for k in (-1, 0, 1)), key=lambda d: abs((d - today).days))
+    except ValueError:
+        return None
+
+
+def waits_for_date(issue: dict, today: dt.date) -> str | None:
+    """Why an In Progress / In Review issue is not counted in the WIP cap (it waits for a trigger or a date still
+    ahead), or None. A dated label or a waiting:date whose day has come counts again."""
+    session = str(issue.get("session") or "").strip()
+    if session in TRIGGER_SESSIONS:
+        return session
+    day = session_date(session, today)
+    if day is not None and day > today:
+        return session
+    w = waiting_of(issue)
+    if w and w["kind"] == "date":
+        until = _iso(w["until"])
+        if until is None or until > today:
+            return f"waiting:date until {w['until'] or '?'}"
+    return None
+
+
+def wip_summary(plan: dict, today: dt.date) -> dict:
+    wip = [i for i in plan.get("issues", []) if i.get("status") in WIP_STATUSES]
+    why = {i.get("id", "?"): waits_for_date(i, today) for i in wip}
+    counted = [i for i in wip if not why[i.get("id", "?")]]
+    return {
+        "cap": flow_rules(plan)["wip_cap"],
+        "counted": [i.get("id", "?") for i in counted],
+        "by_status": {s: sum(1 for i in counted if i.get("status") == s) for s in WIP_STATUSES},
+        "parked": [(i.get("id", "?"), why[i.get("id", "?")]) for i in wip if why[i.get("id", "?")]],
+    }
+
+
+def flow_report(plan: dict, today: dt.date) -> tuple[list[str], list[str], list[str]]:
+    """(red, warnings, info): WIP over the cap, waiting:human past the limit, waiting dates and milestone forecasts."""
+    red: list[str] = []
+    warnings: list[str] = []
+    info: list[str] = []
+    rules = flow_rules(plan)
+    s = wip_summary(plan, today)
+    n, cap = len(s["counted"]), s["cap"]
+    parts = ", ".join(f"{s['by_status'][st]} {st}" for st in WIP_STATUSES)
+    line = f"WIP {n} of cap {cap} ({parts}): {', '.join(s['counted']) or 'none'}"
+    (red if n > cap else info).append(line + (" — converge before moving a new issue to In Progress" if n > cap else ""))
+    if s["parked"]:
+        info.append(f"waiting for a date, not counted ({len(s['parked'])}): "
+                    + ", ".join(f"{i} ({why})" for i, why in s["parked"]))
+
+    limit = rules["waiting_human_max_days"]
+    for i in plan.get("issues", []):
+        w = waiting_of(i)
+        if not w:
+            continue
+        ident = i.get("id", "?")
+        until = _iso(w["until"])
+        if w["until"] and until is None:
+            warnings.append(f"{ident}: waiting:{w['kind']} until {w['until']!r} is not YYYY-MM-DD")
+        if w["kind"] == "date":
+            if not w["until"]:
+                warnings.append(f"{ident}: waiting:date without 'until YYYY-MM-DD'")
+            elif until is not None and until < today:
+                warnings.append(f"{ident}: waiting:date until {w['until']} has passed: check it and move the issue on")
+            continue
+        since = _iso(w["since"])
+        if since is None:
+            warnings.append(f"{ident}: waiting:human without 'since YYYY-MM-DD' (its age cannot be measured)")
+            continue
+        if until is not None:
+            if until < today:
+                warnings.append(f"{ident}: waiting:human until {w['until']} has passed: chase it or set a new date")
+            continue
+        age = (today - since).days
+        if age > limit:
+            red.append(f"{ident}: waiting on a person for {age} days (since {w['since']}) with no date; limit "
+                       f"{limit} days: get the answer, set 'until YYYY-MM-DD', or move the issue back to Backlog")
+
+    for m in plan.get("milestones", []):
+        if m.get("status") == DONE:
+            continue
+        mid = m.get("id", "?")
+        base, fc = _iso(m.get("baseline")), _iso(m.get("forecast"))
+        if fc is not None and fc < today:
+            warnings.append(f"{mid}: forecast {m['forecast']} is overdue: set a new forecast or close the milestone")
+        elif fc is None and base is not None and base < today:
+            warnings.append(f"{mid}: baseline {m['baseline']} has passed with no forecast: set 'forecast'")
+        if fc is not None and base is not None and fc > base:
+            info.append(f"{mid}: forecast {m['forecast']} is {(fc - base).days} days after the baseline {m['baseline']}")
+    return red, warnings, info
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Weekly report block (AA-1283): the three fixed lines of the PR-20 weekly report and the human-review section, both
+# generated from plan.json (and the go-live checklist), so the report and the tracker never disagree. Vietnamese: the
+# block is pasted into the Jira draft (skill aa-jira-update); Linear ids are left out unless --with-ids.
+# ---------------------------------------------------------------------------------------------------------------
+
+PILOT_MILESTONE = "M-PILOT"
+NOT_HUMAN = re.compile(r"^\s*(?:sau|after)\s+AA-\d+|^\s*trigger:|^\s*cần xếp slot\s*$", re.IGNORECASE)
+OWNER_WORDS = re.compile(r"chủ DN|chủ doanh nghiệp|business owner|chị Thư", re.IGNORECASE)
+# A Linear id in free text (not inside a path such as notes/AA-948.md): the Jira copy says "another task" instead.
+ISSUE_ID_TEXT = re.compile(r"(?<![/\w-])AA-\d+(?![\w.])")
+
+
+def human_review_rows(plan: dict) -> list[dict]:
+    """Open issues that wait on a person: a non-empty `needs` that is not a dependency, a trigger or a dated wait."""
+    rows = []
+    for i in plan.get("issues", []):
+        needs = str(i.get("needs") or "").strip()
+        w = waiting_of(i)
+        if not needs or NOT_HUMAN.search(needs) or (w and w["kind"] == "date"):
+            continue
+        who = "Business owner" if OWNER_WORDS.search(needs) else "Tech lead"
+        rows.append({"id": i.get("id", "?"), "title": i.get("title", ""), "status": i.get("status", ""),
+                     "needs": needs, "who": who, "since": (w or {}).get("since")})
+    rows.sort(key=lambda r: (r["who"] != "Business owner", r["status"] not in WIP_STATUSES, issue_num(r["id"])))
+    return rows
+
+
+def _vi_date(iso: str | None) -> str:
+    d = _iso(iso)
+    return d.strftime("%d/%m/%Y") if d else "chưa đặt"
+
+
+def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool = False) -> str:
+    """Markdown for the PR-20 weekly report: three fixed lines + the generated human-review section.
+
+    gate: the go-live gate summary of tools/ops/golive_gate.py evaluate() ({met, lines, golive_date, pilot_data_date}),
+    or an error text when the checklist could not be read."""
+    def clean(text: str) -> str:
+        return text if with_ids else ISSUE_ID_TEXT.sub("việc khác", text)
+
+    out = [f"**Ba dòng cố định** (sinh tự động ngày {today.strftime('%d/%m/%Y')})", ""]
+    if isinstance(gate, dict) and gate.get("lines"):
+        out.append(f"- Cổng go-live: **{gate.get('met')}/{gate.get('lines')}** dòng đạt; ngày go-live: "
+                   f"{_vi_date(gate.get('golive_date'))}; ngày dữ liệu pilot: {_vi_date(gate.get('pilot_data_date'))}")
+    else:
+        out.append(f"- Cổng go-live: chưa đọc được checklist ({gate})")
+    pilot = next((m for m in plan.get("milestones", []) if m.get("id") == PILOT_MILESTONE), None)
+    if pilot is None:
+        out += [f"- {PILOT_MILESTONE}: không có trong plan.json", "- Ngày dự kiến: chưa đặt"]
+    else:
+        crit = pilot.get("criteria", [])
+        done = sum(1 for c in crit if c.get("done") is True)
+        out.append(f"- {PILOT_MILESTONE} (mở khoá pilot): **{done}/{len(crit)}** tiêu chí đạt")
+        fc, base = _iso(pilot.get("forecast")), _iso(pilot.get("baseline"))
+        if fc is not None:
+            slip = f", trễ {(fc - base).days} ngày so với kế hoạch đầu {_vi_date(pilot.get('baseline'))}" \
+                if base is not None and fc > base else ""
+            late = " — **đã qua, cần đặt lại**" if fc < today and pilot.get("status") != DONE else ""
+            out.append(f"- Ngày dự kiến xong: **{_vi_date(pilot.get('forecast'))}**{slip}{late}")
+        else:
+            plan_line = f" (kế hoạch đầu {_vi_date(pilot.get('baseline'))})" if base is not None else ""
+            out.append(f"- Ngày dự kiến xong: chưa đặt{plan_line} — tech lead đặt `forecast` trong plan.json")
+    rows = human_review_rows(plan)
+    out += ["", f"**Việc chờ người** ({len(rows)}; sinh từ trường needs của plan.json, thay cho trang duyệt riêng)", ""]
+    if not rows:
+        out.append("Không có việc nào chờ người.")
+        return "\n".join(out) + "\n"
+    head = ["Ai", "Việc", "Trạng thái", "Cần gì"]
+    if with_ids:
+        head.insert(1, "Issue")
+    out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for r in rows:
+        age = ""
+        since = _iso(r["since"])
+        if since is not None:
+            age = f" (chờ {(today - since).days} ngày)"
+        cells = [r["who"], clean(r["title"]), r["status"], clean(r["needs"]) + age]
+        if with_ids:
+            cells.insert(1, r["id"])
+        out.append("| " + " | ".join(c.replace("|", "/").replace("\n", " ") for c in cells) + " |")
+    return "\n".join(out) + "\n"
+
+
+def golive_summary(today: dt.date) -> dict | str:
+    """The go-live gate summary from tools/ops/golive_gate.py (read only), or the error text."""
+    import importlib.util
+
+    path = ROOT / "tools" / "ops" / "golive_gate.py"
+    try:
+        spec = importlib.util.spec_from_file_location("golive_gate_for_plan_sync", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _, _, summary = mod.evaluate(mod.load_checklist(ROOT), today, ROOT)
+        return summary or "empty checklist"
+    except Exception as exc:  # noqa: BLE001 - a broken checklist must not stop the report; the line says so
+        return f"{type(exc).__name__}: {exc}"
 
 
 def scope_violations(base: dict, new: dict) -> list[str]:
@@ -436,27 +710,45 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--write", action="store_true", help="write plan.json (default: dry run)")
     mode.add_argument("--validate", action="store_true", help="offline checks of plan.json only")
     mode.add_argument("--check-scope", metavar="BASE", help="offline: fail when fields other than Linear-owned differ")
+    mode.add_argument("--weekly-report", action="store_true",
+                      help="offline: print the PR-20 weekly report block (three fixed lines + waiting on people)")
     ap.add_argument("--session", help="with --write: set session (and next_session = the next S number)")
     ap.add_argument("--log-draft", action="store_true", help="also print a log[0] draft as JSON")
     ap.add_argument("--since", help="log draft window start YYYY-MM-DD (default: committed plan.json updated)")
     ap.add_argument("--plan", default=str(PLAN), help=argparse.SUPPRESS)
+    ap.add_argument("--today", help="YYYY-MM-DD for the flow rules and the weekly report (default: today, ICT)")
+    ap.add_argument("--fail-on-red", action="store_true", help="with --validate: exit 1 on a RED flow line too")
+    ap.add_argument("--with-ids", action="store_true", help="with --weekly-report: keep Linear ids (internal copy)")
     args = ap.parse_args(argv)
 
     path = Path(args.plan)
     plan = json.loads(path.read_text(encoding="utf-8"))
     ses_order, ms_order = orders(INDEX)
+    today = dt.date.fromisoformat(args.today) if args.today else now_local().date()
+
+    if args.weekly_report:
+        print(weekly_report(plan, today, golive_summary(today), args.with_ids), end="")
+        return 0
 
     if args.validate or args.check_scope:
         errors, warnings = validate(plan, ses_order, ms_order)
+        red: list[str] = []
         if args.check_scope:
             base = json.loads(Path(args.check_scope).read_text(encoding="utf-8"))
             errors += [f"scope: {v}" for v in scope_violations(base, plan)]
+        else:
+            red, flow_warnings, info = flow_report(plan, today)
+            warnings += flow_warnings
+            for line in info:
+                print(f"INFO  {line}")
+            for line in red:
+                print(f"RED   {line}")
         for w in warnings:
             print(f"WARN  {w}")
         for e in errors:
             print(f"ERROR {e}")
-        print(f"{path.name}: {len(errors)} errors, {len(warnings)} warnings")
-        return 1 if errors else 0
+        print(f"{path.name}: {len(errors)} errors, {len(red)} red, {len(warnings)} warnings")
+        return 1 if errors or (red and args.fail_on_red) else 0
 
     from linear_api import api_key
 

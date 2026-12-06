@@ -42,6 +42,11 @@ duyệt luôn bắt buộc.
   vào story/epic khi tính năng ship.
 - **Báo cáo nền tảng hằng tuần** (từ S245): mỗi tuần một story dưới epic PR-20, chia mục theo app (đã xong / tiếp theo /
   rủi ro / chi phí, link tới các story tính năng vừa cập nhật).
+  - **Mở đầu bằng khối sinh tự động (AA-1283, S306):** `python3 tools/linear/plan_sync.py --weekly-report` in ba dòng
+    cố định — cổng go-live x/N dòng đạt (kèm ngày go-live, ngày dữ liệu pilot), M-PILOT x/N tiêu chí, ngày dự kiến
+    (`forecast` của M-PILOT, kèm số ngày trễ so với `baseline`; chưa có thì ghi "chưa đặt") — rồi mục **Việc chờ người**
+    (mọi issue có needs chờ một người, chủ DN trước, tech lead sau). Dán nguyên khối, không sửa số tay; mục này thay
+    cho một trang duyệt riêng hằng tuần. Mã Linear đã được thay bằng "việc khác" (không mã nội bộ trên Jira).
 
 ## Kết nối
 
