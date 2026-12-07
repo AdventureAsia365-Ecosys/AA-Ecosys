@@ -1,6 +1,6 @@
 # AA-1355 — contract booking.b2b.v1 1.20: the hold kept after a price change and 409 final_quote_changed (S307)
 
-Root half of the lane b2b stage 2 slice (root ADR 0024 decisions 7c, 7d and 12). Booking: migration bk-093 and the
+Root half of the lane b2b stage 2 slice (root ADR 0024 decisions 7c, 7d and 12). Booking: migration bk-089 and the
 code PR (`apps/AA-Booking/docs/implementation-notes/AA-1355-hold-kept-409.md`); AA-Partner: the CRM reads both
 (`apps/AA-Partner/docs/implementation-notes/AA-1355-hold-kept-409.md`).
 

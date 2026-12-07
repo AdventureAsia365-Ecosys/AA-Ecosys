@@ -203,7 +203,7 @@ info:
     notes or its answer reference; the one exception is a service document after AA confirms (BookingVouchers names
     the provider and its confirmation number, the confirmation lists supplier_confirmations), which the traveller
     presents. The field policy of tools/contracts/check_contracts.py guards it.
-    Minor 1.20 (AA-1355, root ADR 0024 decisions 7c, 7d and 12; served once bk-093 and the AA-1355 hold-kept Booking
+    Minor 1.20 (AA-1355, root ADR 0024 decisions 7c, 7d and 12; served once bk-089 and the AA-1355 hold-kept Booking
     code ship, in one wave with the CRM change that reads them): (a) the hold is kept at the new price. Every final
     quote moves the hold's expires_at to at least Booking's policy value b2b_hold_after_price_change_hours (Pricing >
     Policy, seeded 48) from then, never later than the earliest lapse of the price holds the suppliers behind its new

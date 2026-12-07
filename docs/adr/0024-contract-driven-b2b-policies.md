@@ -259,7 +259,7 @@ Total about 13 engineer-days. Pilot critical path: S1 → S2 → S3 → S6.
 
 ## Note — 07/12/2026 (S307): which rule wins when the hold is kept, and when the DMC hold caps an extension
 
-Recorded while building slice S3 (AA-1355, bk-093, contract `booking.b2b.v1` 1.20). It clarifies decisions 7c and 12
+Recorded while building slice S3 (AA-1355, bk-089, contract `booking.b2b.v1` 1.20). It clarifies decisions 7c and 12
 and does not change either.
 
 - **Decision 12 wins over 7c's "never shorter".** 7c keeps the hold at `max(expires_at, now + hours)`, so a hold is
