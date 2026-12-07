@@ -1,0 +1,14 @@
+on 2026-12-07  limit 3001  repeat 3 (median ms; buffers of the last run)
+case                   plan     price rows    old hit/read    old ms    new hit/read    new ms   rows   eq seq o/n   jit
+full tariff            custom            0         12233/0     236.7          4124/0      47.5     23   eq     0/0   0/0
+full tariff            generic           0         12249/0     235.9          4126/0      46.8     23   eq     0/0   0/0
+tour 000e3340          custom            7          5423/0      75.4          2829/0      16.2      7   eq     0/0   0/0
+tour 000e3340          generic           7          5427/0      75.5          2832/0      16.2      7   eq     0/0   0/0
+tour 0323168d          custom            7          5423/0      78.9          2829/0      17.0      7   eq     0/0   0/0
+tour 0323168d          generic           7          5427/0      79.0          2832/0      17.2      7   eq     0/0   0/0
+tour cbfc127e          custom            7          5423/0      75.1          2829/0      16.0      7   eq     0/0   0/0
+tour cbfc127e          generic           7          5427/0      74.9          2831/0      15.9      7   eq     0/0   0/0
+tour 043868cf          custom            2          3304/0      27.3          2827/0      16.3      2   eq     0/0   0/0
+tour 043868cf          generic           2          3308/0      28.8          2830/0      16.5      2   eq     0/0   0/0
+
+TZ old EXISTS per call: median 20.4 ms (3 runs, incl. round trip); new list read once per process: 22.2 ms for 598 names, then 0 queries
