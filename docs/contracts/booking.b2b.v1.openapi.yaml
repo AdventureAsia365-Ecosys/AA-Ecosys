@@ -400,8 +400,9 @@ paths:
         once. A retry with the same Idempotency-Key returns the hold (200); any other extend of an extended hold is
         409 extend_limit, as is an extend that cannot move the expiry (the hold already runs until its departure
         starts, or, 1.20 AA-1355, once a final quote passed a new price on, until the supplier price hold that final
-        quote was kept on lapses: an extension never runs past it and is capped there; a hold still on its
-        provisional quote, with suppliers pending, is not capped by any supplier price hold). 410 hold_expired for an
+        quote was kept on lapses: an extension never runs past it and is capped there, and a capped extension still
+        uses up the hold's one extension however little time it adds; a hold still on its provisional quote, with
+        suppliers pending, is not capped by any supplier price hold). 410 hold_expired for an
         expired or released hold, 422 invalid for a confirmed hold or a bad request, 404 for an unknown hold.
       security:
         - m2m: [booking.b2b/hold]

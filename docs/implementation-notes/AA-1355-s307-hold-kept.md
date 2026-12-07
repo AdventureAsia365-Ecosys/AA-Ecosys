@@ -45,3 +45,7 @@ code PR (`apps/AA-Booking/docs/implementation-notes/AA-1355-hold-kept-409.md`); 
 - `python3 tools/contracts/check_contracts.py` and its unit tests pass locally (0 errors).
 - For the tech lead: the brief's "409 when the hold expired" is kept as the existing 410 `hold_expired` (deviation to
   acknowledge).
+- Review round 3: the `/extend` description says a capped extension still uses up the hold's one extension, however
+  little time the ceiling leaves (no minimum gain; a threshold would be a new policy value). Two items wait for the
+  tech lead before the wave ships: Note S307 lets decision 12 shorten an expiry the hold already had (ahead of 7c's
+  "never shorter"), and the open "DMC stated no price hold" question (option a, b or c).
