@@ -29,6 +29,12 @@ code PR (`apps/AA-Booking/docs/implementation-notes/AA-1355-hold-kept-409.md`); 
   `final_quote`, `FinalQuote.hold_kept_until`), three samples (a kept hold, the 409 body, a 409 body carrying the
   staff-only DMC basis: rejected), `docs/contracts/README.md` (the 1.20 row text).
 
+- Review round 2: the 1.20 extend text and the info paragraph say the supplier price hold caps an extension only
+  once a final quote passed a new price on (the hold of a provisional quote, suppliers pending, is not capped); the
+  confirm text gives the full order (unknown hash 409 `price_changed`, then 410, then `final_quote_changed`) instead
+  of "whatever hash is presented"; ADR 0024 gains "Note S307" (decision 12 wins over 7c's "never shorter", the
+  extension cap scope, the per-agency source, and the open "DMC states no hold" question with options).
+
 ## Tradeoffs
 
 - One new code instead of reusing `price_changed`: `price_changed` sends the CRM to re-quote (which asks the suppliers

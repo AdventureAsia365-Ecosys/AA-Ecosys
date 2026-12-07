@@ -209,8 +209,10 @@ info:
     Policy, seeded 48) from then, never later than the earliest lapse of the price holds the suppliers behind its new
     nets stated, each counted from that supplier's answer (AA carries no gap: that may shorten the hold), and
     FinalQuote.hold_kept_until says until when (equal to the hold's expires_at after the final quote; null on a final
-    quote made before 1.20). The extension fields are untouched and releasing the hold stays free; an extension never
-    runs past the suppliers' price hold (409 extend_limit when the hold already runs until it). A supplier price hold
+    quote made before 1.20). The extension fields are untouched and releasing the hold stays free; once a final quote
+    passed a new price on, an extension never runs past the supplier price hold that final quote was kept on (409
+    extend_limit when the hold already runs until it); before that (the hold still holds its provisional quote) no
+    supplier price hold caps an extension. The supplier hold wins over "never shorter" (ADR 0024 Note S307). A supplier price hold
     that lapsed before AA passed the price on is not passed on: the confirm answers supplier_not_confirmed with that
     line waiting (no due_at) until AA asks the supplier again. (b) A rise is never confirmed unseen: POST
     /holds/{hold_id}/confirm on a live hold, presenting the hash of a quote a final quote of the hold replaced,
@@ -219,7 +221,8 @@ info:
     body; the agency re-reads the hold, tells its client and confirms with the current hash. Totals are compared, not
     lines: after a fall or no change of the total the old hash still books at the final price (1.18 behaviour), even
     when one line rose (the agency sees each line's change in final_quote). An expired or released hold stays 410
-    hold_expired, checked first. A 1.19 reader keeps working: final_quote_changed reads as a refused confirm (nothing
+    hold_expired, checked before final_quote_changed (a hash that names no quote of the hold is still 409
+    price_changed first, as since 1.0). A 1.19 reader keeps working: final_quote_changed reads as a refused confirm (nothing
     is booked) and hold_kept_until is an optional field.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
@@ -396,9 +399,10 @@ paths:
         Adds Booking's extension length (proposed 72 h) to expires_at, capped by the earliest departure start, at most
         once. A retry with the same Idempotency-Key returns the hold (200); any other extend of an extended hold is
         409 extend_limit, as is an extend that cannot move the expiry (the hold already runs until its departure
-        starts, or, 1.20 AA-1355, until the price hold of a supplier that confirmed a new net lapses: an extension
-        never runs past it and is capped there). 410 hold_expired for an expired or released hold, 422 invalid for a
-        confirmed hold or a bad request, 404 for an unknown hold.
+        starts, or, 1.20 AA-1355, once a final quote passed a new price on, until the supplier price hold that final
+        quote was kept on lapses: an extension never runs past it and is capped there; a hold still on its
+        provisional quote, with suppliers pending, is not capped by any supplier price hold). 410 hold_expired for an
+        expired or released hold, 422 invalid for a confirmed hold or a bad request, 404 for an unknown hold.
       security:
         - m2m: [booking.b2b/hold]
       parameters:
@@ -436,7 +440,7 @@ paths:
         lines names them; 1.20: also a line whose supplier confirmed a new net but whose price hold lapsed before AA
         passed the price on, read as waiting with no due_at while AA asks again), 410 hold_expired (expired,
         released, or its seats no longer fit when the confirm gets the departure locks; checked before
-        final_quote_changed, whatever hash is presented), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
+        final_quote_changed; a hash that names no quote of the hold is 409 price_changed before it), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
         already confirmed is kept and its replay answered even when its tour is withdrawn later.
       security:
         - m2m: [booking.b2b/book]
