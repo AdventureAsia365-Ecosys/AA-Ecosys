@@ -206,17 +206,21 @@ info:
     Minor 1.20 (AA-1355, root ADR 0024 decisions 7c, 7d and 12; served once bk-093 and the AA-1355 hold-kept Booking
     code ship, in one wave with the CRM change that reads them): (a) the hold is kept at the new price. Every final
     quote moves the hold's expires_at to at least Booking's policy value b2b_hold_after_price_change_hours (Pricing >
-    Policy, seeded 48) from then, never later than the price hold the DMCs whose new net made it stated (AA carries no
-    gap: that may shorten the hold), and FinalQuote.hold_kept_until says until when (equal to the hold's expires_at
-    after the final quote; null on a final quote made before 1.20). The extension fields are untouched (the hold can
-    still be extended once) and releasing the hold stays free. (b) A rise is never confirmed unseen: POST
-    /holds/{hold_id}/confirm presenting the hash of a quote a final quote of the hold replaced answers the new
-    Problem error final_quote_changed (409) when the final total is higher than the total of the quote that hash
-    names, with price_hash (the hold's current hash) and final_quote (the FinalQuote of the hold) in the body; the
-    agency re-reads the hold, tells its client and confirms with the current hash. After a fall or no change the old
-    hash still books at the final price (1.18 behaviour). An expired or released hold stays 410 hold_expired. A 1.19
-    reader keeps working: final_quote_changed reads as a refused confirm (nothing is booked) and hold_kept_until is an
-    optional field.
+    Policy, seeded 48) from then, never later than the earliest lapse of the price holds the suppliers behind its new
+    nets stated, each counted from that supplier's answer (AA carries no gap: that may shorten the hold), and
+    FinalQuote.hold_kept_until says until when (equal to the hold's expires_at after the final quote; null on a final
+    quote made before 1.20). The extension fields are untouched and releasing the hold stays free; an extension never
+    runs past the suppliers' price hold (409 extend_limit when the hold already runs until it). A supplier price hold
+    that lapsed before AA passed the price on is not passed on: the confirm answers supplier_not_confirmed with that
+    line waiting (no due_at) until AA asks the supplier again. (b) A rise is never confirmed unseen: POST
+    /holds/{hold_id}/confirm on a live hold, presenting the hash of a quote a final quote of the hold replaced,
+    answers the new Problem error final_quote_changed (409) when the final total is higher than the total of the quote
+    that hash names, with price_hash (the hold's current hash) and final_quote (the FinalQuote of the hold) in the
+    body; the agency re-reads the hold, tells its client and confirms with the current hash. Totals are compared, not
+    lines: after a fall or no change of the total the old hash still books at the final price (1.18 behaviour), even
+    when one line rose (the agency sees each line's change in final_quote). An expired or released hold stays 410
+    hold_expired, checked first. A 1.19 reader keeps working: final_quote_changed reads as a refused confirm (nothing
+    is booked) and hold_kept_until is an optional field.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
@@ -392,8 +396,9 @@ paths:
         Adds Booking's extension length (proposed 72 h) to expires_at, capped by the earliest departure start, at most
         once. A retry with the same Idempotency-Key returns the hold (200); any other extend of an extended hold is
         409 extend_limit, as is an extend that cannot move the expiry (the hold already runs until its departure
-        starts). 410 hold_expired for an expired or released hold, 422 invalid for a confirmed hold or a bad request,
-        404 for an unknown hold.
+        starts, or, 1.20 AA-1355, until the price hold of a supplier that confirmed a new net lapses: an extension
+        never runs past it and is capped there). 410 hold_expired for an expired or released hold, 422 invalid for a
+        confirmed hold or a bad request, 404 for an unknown hold.
       security:
         - m2m: [booking.b2b/hold]
       parameters:
@@ -423,12 +428,15 @@ paths:
       description: >-
         Idempotent on the hold: a confirmed hold returns its booking again. 409 price_changed (hash differs from the
         hold's quote; 1.18: the hash of a provisional quote a final quote of the hold replaced is taken as the hold's,
-        the booking is at the final price), final_quote_changed (1.20, AA-1355: that replaced hash names a lower total
-        than the final quote's; price_hash and final_quote carry the current price, confirm again with it),
+        the booking is at the final price), final_quote_changed (1.20, AA-1355, live hold only: the final total is
+        higher than the total that replaced hash names; price_hash and final_quote carry the current price, confirm
+        again with it; totals are compared, so a total that fell while one line rose still books with the old hash),
         tour_not_served (AA-986: a trip_plan line's tour is no longer served; AA never sells it, the
         hold expires on its own) or supplier_not_confirmed (1.17, AA-1358: a supplier of a line has not confirmed;
-        lines names them), 410 hold_expired (expired, released, or its seats no longer fit when the confirm gets
-        the departure locks), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
+        lines names them; 1.20: also a line whose supplier confirmed a new net but whose price hold lapsed before AA
+        passed the price on, read as waiting with no due_at while AA asks again), 410 hold_expired (expired,
+        released, or its seats no longer fit when the confirm gets the departure locks; checked before
+        final_quote_changed, whatever hash is presented), 422 sold_out (a departure was cancelled) or invalid (request), 404 unknown hold. A booking
         already confirmed is kept and its replay answered even when its tour is withdrawn later.
       security:
         - m2m: [booking.b2b/book]
@@ -1581,7 +1589,8 @@ components:
           description: >-
             1.20 (AA-1355, root ADR 0024 decisions 7c and 12). The time the agency's hold at this final price runs
             until: the hold's expires_at after the final quote (at least Booking's hold-after-change hours, never past
-            the DMC's stated price hold). Releasing the hold before it is free. Null on a final quote made before 1.20.
+            the earliest supplier price hold behind the price, counted from that supplier's answer). Releasing the hold
+            before it is free. Null on a final quote made before 1.20.
     FinalQuoteLine:
       type: object
       additionalProperties: false
