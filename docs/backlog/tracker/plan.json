@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-06",
- "synced_at": "2026-12-06T13:31Z",
+ "updated": "2026-12-07",
+ "synced_at": "2026-12-07T04:23Z",
  "session": "S307",
  "next_session": "S308",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
@@ -4014,30 +4014,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1277",
-   "title": "[Cost] Record a reseller invoice as a month's official AWS bill",
-   "status": "In Review",
-   "priority": "High",
-   "project": "data",
-   "milestone": "M1b",
-   "session": "≥04/12",
-   "size": "M",
-   "next": "FinOps · S301: CIS #1772/#1773 (CIS 514) live, thử bằng hoá đơn SYNTHETIC rồi rút; chờ hoá đơn reseller T11 thật 04–08/12 (OC-100) → ghi, chốt tháng · ≥04/12: ghi hoá đơn reseller T11 khi tới (04–08/12) → chốt tháng",
-   "needs": ""
-  },
-  {
-   "id": "AA-1280",
-   "title": "[AI] Make TripPlanner and CRM resilient to provider refusals",
-   "status": "Done",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "M1b",
-   "session": "S306",
-   "size": "",
-   "next": "Gateway · Next (audit S300, epic AA-1212) · S306: TripPlanner hop acc1 + trần + drill 3 app; drill CRM tìm ra SCP vùng chặn Bedrock us-east-2 → Infra #1154 apply → CRM pass 2 hop. Done",
-   "needs": ""
-  },
-  {
    "id": "AA-1282",
    "title": "[Docs] Guard the sources of truth with docs lint, then sweep them",
    "status": "Backlog",
@@ -4866,18 +4842,6 @@
    "needs": "Sau AA-1358"
   },
   {
-   "id": "AA-1362",
-   "title": "[Booking] Supplier payment schedule and payout gate (steps 6, 8)",
-   "status": "In Review",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S307",
-   "size": "M",
-   "next": "Pricing · S305: lịch trả NCC theo hợp đồng, chặn chi khi đại lý chưa trả · S305: bk-086 (chỉ hợp đồng nháp) + #414 deployed; S306: chứng minh cổng chi trên chuyến thử → Done · S306: cổng chi trên chuyến thử B2B → Done · S307: Generate không tạo booking NCC cho DMC case B2B (sold_before_split) → quyết, rồi chạy bước 10",
-   "needs": "Sau AA-1361"
-  },
-  {
    "id": "AA-1363",
    "title": "[Booking] Pre-travel hard gates: vouchers, T-7 reconfirm, 14-day alert (steps 8, 9)",
    "status": "Backlog",
@@ -4950,54 +4914,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1379",
-   "title": "[Booking] \"Package grid\" sheet per DMC: one tour per row, prefilled with that DMC's tours",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S307",
-   "size": "",
-   "next": "Sheet \"Package grid\" mỗi DMC, mỗi dòng một tour, điền sẵn tour của DMC",
-   "needs": ""
-  },
-  {
-   "id": "AA-1380",
-   "title": "[Booking] One-step approval: publishing a DMC contract activates its new package rates",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S307",
-   "size": "",
-   "next": "Một bước duyệt: publish hợp đồng DMC là kích hoạt giá gói mới",
-   "needs": ""
-  },
-  {
-   "id": "AA-1381",
-   "title": "[Booking] One-tour \"DMC package price\" form and a \"Quick add DMC\" with 5 fields",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S307",
-   "size": "",
-   "next": "Form giá gói một tour + \"Quick add DMC\" 5 trường",
-   "needs": ""
-  },
-  {
-   "id": "AA-1382",
-   "title": "[Booking] Existing templates: dropdowns on every code column, a Read me, marked Advanced",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S307",
-   "size": "",
-   "next": "Template hiện có: dropdown mọi cột mã, Read me, đánh dấu Advanced",
-   "needs": ""
-  },
-  {
    "id": "AA-1384",
    "title": "[All] Role mailboxes for system mail: admin@ technical, sales@ for agencies, info@ for DMCs",
    "status": "Backlog",
@@ -5010,21 +4926,9 @@
    "needs": ""
   },
   {
-   "id": "AA-1385",
-   "title": "[Website] Accessibility check (axe) in CI for the commercial site, the sixth app",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "later",
-   "session": "S307",
-   "size": "",
-   "next": "Trang thương mại (app thứ 6) có axe trong CI như 5 app kia",
-   "needs": ""
-  },
-  {
    "id": "AA-1386",
    "title": "[CRM mobile] Phase 0: measure the phone flows and spike sign-in in the installed iOS web app",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "crm",
    "milestone": "later",

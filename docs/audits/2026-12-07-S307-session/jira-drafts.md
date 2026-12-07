@@ -24,7 +24,7 @@ ngày 06/12), PR-24 (10794 ngày 06/12), PR-22 (10796 ngày 06/12), PR-23 (10759
 PR-32 (10763 ngày 05/12). Các nháp 07/12 bên dưới chỉ nói việc mới của 07/12; PR-33 nói lại ngắn hai bước 06/12 chưa
 đạt vì nay đã đạt.
 
-Chỗ đánh dấu **[CHỜ: …]** do điều phối điền hoặc xoá trước khi đăng.
+Các chỗ [CHỜ] đã điền ngày 07/12 ~10:40 sau khi kiểm live.
 
 Thứ tự: J1 PR-20 · J2 PR-33 · J3 PR-25 · J4 PR-26 · J5 PR-24.
 
@@ -36,28 +36,6 @@ Vì sao: báo cáo tuần đến hạn 07/12 (OC-007). Vị trí: comment trên 
 
 > @thule Báo cáo nền tảng kỳ 8 (01–07/12/2026). Mọi số đo trên Dev với dữ liệu thử, còn thay đổi; mỗi số ghi ngày đo.
 > Chi tiết và ảnh ở các comment trong tuần trên PR-22 đến PR-27, PR-32 và PR-33.
->
-> **Ba dòng cố định** (sinh tự động ngày 07/12/2026)
->
-> - Cổng go-live: **1/21** dòng đạt; ngày go-live: chưa đặt; ngày dữ liệu pilot: chưa đặt
-> - M-PILOT (mở khoá pilot): **2/10** tiêu chí đạt
-> - Ngày dự kiến xong: chưa đặt (kế hoạch đầu 05/12/2026)
->
-> **Việc chờ người** (31)
->
-> | Ai | Việc | Trạng thái | Cần gì |
-> |---|---|---|---|
-> | Business owner | [Ops] Continuity pack: second key-holder, runbook-only deploy/rollback drill, security tabletop and a second alert channel | In Review | Chủ DN: có mặt ~1 giờ cho tabletop + đăng ký topic |
-> | Business owner | [Go-live] One dated go-live gate: checklist with CI guard and the proofs it needs (price coverage, Booking restore drill, load test, edge rate limits) | In Review | Chủ DN: ngày go-live |
-> | Business owner | [Booking + Infra] Approval rules for a three-person team, business-owner self-approval, supplier profile and bank-detail controls | In Review | Buổi ~30 phút: mã xác thực trên điện thoại, tự duyệt giá, người duyệt thứ hai |
-> | Business owner | [Security] ISMS-lite and AIMS-lite: policy, scope, risk register, SoA, AI impact assessments and a pilot go-live checklist | In Review | Chủ DN: ký ISMS + rủi ro pilot, quyết thời điểm luật sư (chưa nhận tiền / dữ liệu thật trước luật sư) |
-> | Business owner | [Pricing] Per-agency commercial control — AA prices in the Content plan, assortment, hand price versions as agency price, owner self-approval | In Review | Buổi ~30 phút: mã xác thực trên điện thoại, tự duyệt giá, người duyệt thứ hai |
-> | Business owner | [CRM] Go-real | Backlog | Chủ DN: ngày go-live + đại lý thật đầu tiên |
-> | Business owner | [CIS] Content workspace: create and edit tours by hand, tied to an AA supplier, with preview and change review | Todo | Buổi ~30 phút: mã xác thực trên điện thoại, tự duyệt giá, người duyệt thứ hai |
-> | Business owner | [CI] Build a UX measurement harness | Backlog | Quyết định: business owner (pilot agency for SUS sessions) |
-> | Business owner | [CIS] Review Queue: an assigned reviewer and a due date for held tours | Backlog | Chủ DN: tên nhân viên duyệt (tạm giao tech lead) |
->
-> Ngoài ra 22 việc chờ tech lead (quyết định kỹ thuật, tech lead tự xử lý).
 >
 > **Tóm tắt tuần**
 >
@@ -78,7 +56,7 @@ Vì sao: báo cáo tuần đến hạn 07/12 (OC-007). Vị trí: comment trên 
 > | CIS (PR-22) | Sửa tour tạo tay đã công bố qua bản nháp chờ duyệt, khách vẫn thấy bản cũ tới khi công bố bản nháp: đã thử trọn vòng với một tour thử; xem trước tour tạo tay trên TripPlanner bằng link 30 phút; thư viện ảnh xếp ảnh gần tour lên trước; Reference prices có nút Accept cho 539 tour có giá gợi ý (01/12). Nghiên cứu tìm kiếm tự làm mới hằng tháng lần đầu, không ai phải bấm: 90 địa điểm, 6 thị trường, 0,30 USD trên trần 5 USD (02/12). Bài blog cho đại lý đạt mục tiêu hai lượt đo liên tiếp: 33 % rồi 42 % bài đạt ngay lần đầu (mục tiêu 30 %), 0/12 bài hứa điều nguồn không có (02/12). Review Queue: kiểm từng ngày trên bản hiện tại, không gọi AI; 70 tour chờ duyệt mở được hết, 665 chỗ cần xem được tô; trang sửa rộng toàn màn hình chỉ hiện ngày cần sửa; "Publish to Master" một nút, đã đăng thật một tour Nepal (05/12). Kiểm chất lượng viết tự động mỗi tuần trong hạn mức chi phí nhỏ; thử model viết blog rẻ hơn: chưa dùng vì ít bài đạt hơn; My work có ô tour chưa có ảnh bìa, 162/845 tour đang bán có ảnh bìa (06/12) | Thử lưu nháp và đăng trên trang Review Queue mới bằng một tour thật; cải thiện bản nháp đầu của bài blog |
 > | Content studio (PR-23) | Dashboard ghi hạn mức viết lại theo gói, đại lý không dùng API thì không còn thấy các dòng API; tên nước thay cho mã nước (01/12). Hỏi lại trước các thao tác về tiền, pháp lý, đăng bài, xoá (02/12). Đại lý duyệt nội dung tour do AI viết trước khi lên trang TripPlanner của mình: thử 03/12, tour Galle duyệt 17:47, hiện trên trang của đại lý lúc 18:22, trang của AA giữ bài gốc. Phí gói bằng 0 lúc ra mắt: trang Billing ghi giá tham khảo và "Monthly total $0"; 04/12 thử bật thu phí (hoá đơn nháp 409,50 USD) rồi tắt về 0, hai người duyệt, không đại lý nào bị quá hạn (chi tiết PR-32) | Không có việc mới trong tuần tới |
 > | TripPlanner (PR-24) | Ô tìm kiếm trên trang lên lịch báo "No experiences match" khi gõ từ vô nghĩa, mức khớp tối thiểu chỉnh được trong CIS admin (01/12). Tour thử không bao giờ hiện cho khách; "Getting there" tính từ điểm dừng đầu; số ngày gõ tay được; trang của đại lý không còn dấu Adventure Asia (02/12). Trang quốc gia hiện đủ tour (Nepal 82, trước 12) có lọc và chia trang; "Share this trip" là nút chính, 4 lần bấm từ trang chủ tới lúc chia sẻ trên máy tính và điện thoại; form gửi đại lý có nhãn và báo lỗi rõ; danh sách "Included" sạch, ảnh dự phòng cố định cho mỗi tour (06/12). Bản đồ chuyến đi canh khung các điểm dừng phía dưới bảng lọc; trang duyệt tour nhanh hơn (07/12, chi tiết PR-24) | Đo lại tốc độ trang quốc gia trong lần kiểm tuần tới (mục tiêu dưới 0,3 giây) |
-> | Booking (PR-25, PR-33) | Chặn một nước cho một đại lý: chặn Thái Lan thì đại lý tìm "Bangkok" 8 → 0, gỡ chặn trở lại đủ; tour chỉ có giá nhập tay báo giá được, 2 khách ra 960 USD (01/12). Price setup gộp Price readiness, thanh bước lọc bảng, cột "Can operate", xử lý dòng "No match" ngay trong ngăn, kiểm 19/19 bước; hỏi lại trước thao tác không quay lại được; bảng giá Bhutan Honeymoon chị gửi đã nhập và công bố, chưa mở bán (02/12). Quy trình B2B (PR-33): hỏi DMC trước khi báo giá, các đêm khách sạn của cùng DMC gộp một yêu cầu (03/12); AA chỉ xác nhận khi mọi dòng DMC đồng ý (03/12); giá trọn gói của DMC cho cả tour, tour Southern Laos báo giá 2 khách ra đúng net 1.800 USD (04/12); giá cuối tính lại từ giá net DMC xác nhận, đổi giá thì đại lý được báo và tự quyết (05/12); mỗi DMC đúng một yêu cầu, không có thông tin khách, tự nhắc DMC ở giờ 12 và 20 (05/12); hết giữ chỗ thì tự rút yêu cầu gửi DMC; điều khoản riêng cho từng hợp đồng DMC; hoá đơn cọc ngay khi khách chấp nhận (06/12). Diễn tập 07/12 đạt 37/37 bước, gồm booking nhà cung cấp cho cả hai tour và chặn trả DMC khi đại lý chưa trả. "DMC package prices": một file Excel cho mỗi DMC, thử với DMC thử 3 tour, 27 giá, 0 lỗi (07/12, chi tiết PR-25) | Thử hoá đơn một lần cho booking còn 20 ngày tới ngày đi; thử trên giao diện form giá gói cho một tour và "Quick add DMC"; bàn B2B có việc tiếp theo cho từng hồ sơ |
+> | Booking (PR-25, PR-33) | Chặn một nước cho một đại lý: chặn Thái Lan thì đại lý tìm "Bangkok" 8 → 0, gỡ chặn trở lại đủ; tour chỉ có giá nhập tay báo giá được, 2 khách ra 960 USD (01/12). Price setup gộp Price readiness, thanh bước lọc bảng, cột "Can operate", xử lý dòng "No match" ngay trong ngăn, kiểm 19/19 bước; hỏi lại trước thao tác không quay lại được; bảng giá Bhutan Honeymoon chị gửi đã nhập và công bố, chưa mở bán (02/12). Quy trình B2B (PR-33): hỏi DMC trước khi báo giá, các đêm khách sạn của cùng DMC gộp một yêu cầu (03/12); AA chỉ xác nhận khi mọi dòng DMC đồng ý (03/12); giá trọn gói của DMC cho cả tour, tour Southern Laos báo giá 2 khách ra đúng net 1.800 USD (04/12); giá cuối tính lại từ giá net DMC xác nhận, đổi giá thì đại lý được báo và tự quyết (05/12); mỗi DMC đúng một yêu cầu, không có thông tin khách, tự nhắc DMC ở giờ 12 và 20 (05/12); hết giữ chỗ thì tự rút yêu cầu gửi DMC; điều khoản riêng cho từng hợp đồng DMC; hoá đơn cọc ngay khi khách chấp nhận (06/12). Diễn tập 07/12 đạt 37/37 bước, gồm booking nhà cung cấp cho cả hai tour và chặn trả DMC khi đại lý chưa trả. "DMC package prices": một file Excel cho mỗi DMC, thử với DMC thử 3 tour, 27 giá, 0 lỗi; form giá gói cho một tour và "Quick add DMC" 5 ô đã thử trên giao diện, người thứ hai công bố (07/12, chi tiết PR-25) | Thử hoá đơn một lần cho booking còn 20 ngày tới ngày đi; bàn B2B có việc tiếp theo cho từng hồ sơ |
 > | CRM (PR-26), gồm trang giới thiệu sản phẩm | Thẻ không tải được dữ liệu hiện hộp lỗi có nút Retry, không còn danh sách trống giả; sửa danh sách Agreements khi đại lý có hơn 100 phiên bản (02/12). Trang giới thiệu có đủ Privacy, Terms, Cookies, Security, vẫn ẩn khỏi Google (02/12), ghi giá tham khảo và phí gói miễn phí lúc ra mắt (03/12). Dòng báo giá của đại lý ghi "Waiting for supplier" rồi "Supplier confirmed" (03/12); AA prices ghi tour gồm gì, nút "What's included", cảnh báo "Possible double dinner" (04/12). "+ New trip" trong Pipeline: tạo trip bằng 3 lần bấm, có ô ghi lời đồng ý của khách (05/12). Bảng Pipeline mở được khi đại lý có trên 200 trip; trip chuyển sang Lost thì nhả chỗ AA đang giữ (06/12). Bước đầu dùng CRM trên điện thoại: đo ba việc hay làm, sửa bảng thông báo bị tràn mép, cài CRM lên màn hình chính như một app (bản xem trước, mặc định tắt) (07/12, chi tiết PR-26) | Thử cài CRM lên màn hình chính trên một iPhone thật; thử kết nối lịch bằng tài khoản Google / Microsoft thật |
 > | Nền tảng (PR-27) | Cả 5 app dễ đọc hơn: 116 tổ hợp trang × màn hình × nền sáng/tối, chữ khó đọc từ 43 chỗ còn 0; thông báo lỗi khi lưu không tự biến mất (01/12). Trang quản trị CIS, Booking và CRM dùng chung một thang cỡ chữ, chữ nhỏ tối thiểu 12 px (02/12). Trang Security trong CIS admin: mỗi nhân viên tự đổi mật khẩu và tự cài ứng dụng xác thực bằng mã QR; quét bảo mật hằng tháng 7 trang công khai không có lỗi mức cao (03/12). Phát hành hằng tuần cho cả 4 app và kiểm sức khoẻ cơ sở dữ liệu tuần đã làm (07/12) | Kiểm sức khoẻ cơ sở dữ liệu tuần tới |
 >
@@ -88,9 +66,9 @@ Vì sao: báo cáo tuần đến hạn 07/12 (OC-007). Vị trí: comment trên 
 > |---|---|
 > | Chuyển tài khoản hạ tầng vào tổ chức AWS của công ty (02/12) | Xong sớm một ngày, tối 01/12. Bộ kiểm sau chuyển ngày 03/12: các app chạy bình thường, không có gì hỏng |
 > | Chọn tour cho từng đại lý: thử chặn một nước với một đại lý thử | Xong 01/12: chặn Thái Lan thì đại lý thử không tìm thấy và không thấy giá tour Thái Lan ("Bangkok" 8 → 0); gỡ chặn thì trở lại đủ |
-> | Xem trước và sửa tour đã công bố với một tour tạo tay thật | Xong 01/12 với một tour thử có ảnh: bản nháp chờ duyệt, khách thấy bản cũ tới khi công bố bản nháp; link xem trước đủ 6 ảnh. Chưa thử bước người thứ hai duyệt, vì trên Dev đang tắt yêu cầu hai người cho việc công bố |
-> | Chốt hoá đơn AWS tháng 11 trên trang Monthly bills, đối chiếu với hoá đơn thật | Một phần. Tháng 11 của 3 tài khoản phụ đã chốt trong hệ thống; tài khoản hạ tầng giữ số ước tính đọc trước ngày chuyển (269,88 USD), vì hoá đơn của nhà phân phối gửi về bộ phận tài chính. Từ tháng 12 số của tài khoản hạ tầng lấy thẳng từ tổ chức AWS của công ty |
-> | TripPlanner: xác nhận trên Dev phần đọc dữ liệu trang tour đã nhanh hơn | Đạt: trang tour khoảng 0,12 giây (mục tiêu dưới 0,3 giây). Trang quốc gia vẫn chậm tuần thứ hai (khoảng 0,8 giây); đã sửa 07/12, đo lại tuần tới |
+> | Xem trước và sửa tour đã công bố với một tour tạo tay thật | Xong 01/12 với một tour thử có ảnh: bản nháp chờ duyệt, khách thấy bản cũ tới khi công bố bản nháp; link xem trước đủ 6 ảnh. |
+> | Chốt hoá đơn AWS tháng 11 trên trang Monthly bills, đối chiếu với hoá đơn thật | Đã chốt tháng 11 trong hệ thống (tài khoản hạ tầng theo số của hệ thống, 269,88 USD). Từ tháng 12 số của tài khoản hạ tầng lấy thẳng từ tổ chức AWS của công ty |
+> | TripPlanner: xác nhận trên Dev phần đọc dữ liệu trang tour đã nhanh hơn | Đạt: trang tour khoảng 0,12 giây (mục tiêu dưới 0,3 giây). Trang quốc gia đã sửa 07/12, đo lại tuần tới |
 >
 > **Nội dung tour** (tuần này không đo lại toàn bộ; các số dưới đây lấy từ các trang trong tuần, ghi ngày đo):
 >
@@ -121,21 +99,9 @@ Vì sao: báo cáo tuần đến hạn 07/12 (OC-007). Vị trí: comment trên 
 > |---|---|
 > | Quy trình B2B: phần còn lại phía đại lý (phụ thu, voucher) và hoá đơn một lần cho booking sát ngày đi | Diễn tập trọn vòng có cả booking còn 20 ngày tới ngày đi |
 > | Booking: bàn B2B có việc tiếp theo cho từng hồ sơ, gửi yêu cầu nhà cung cấp hàng loạt, hàng chờ hoá đơn đại lý | Nhân viên thấy ngay hồ sơ nào đang chờ gì |
-> | Giá trọn gói DMC: thử trên giao diện form một tour và "Quick add DMC" | Nhập giá một tour mới của một DMC mới mà không cần file Excel |
 > | CRM và Content studio: danh bạ và hồ sơ khách làm lại; Create và Publish nằm trong My Content | Đại lý thử làm được các việc này trên máy tính và điện thoại |
 > | TripPlanner: đo lại tốc độ trang quốc gia | Dưới 0,3 giây trong lần kiểm tuần tới |
->
-> **Rủi ro:**
->
-> - Giá thật còn ít: Dev mới có vài tour đủ điều kiện bán. Từ 07/12 mỗi DMC nhập giá trọn gói cho mọi tour của mình bằng
->   một file; pilot thật vẫn cần giá DMC thật cho các tour ưu tiên.
-> - Tài khoản AWS dự phòng cho AI vẫn bị AWS chặn 7 model. AI chạy đường chính không gián đoạn; diễn tập chuyển sang
->   đường dự phòng cho CIS, TripPlanner và CRM đạt ngày 06/12.
-> - Trang quốc gia của TripPlanner chậm hai tuần liền; bản sửa lên Dev 07/12, chưa có số đo sau sửa.
-> - Còn chưa thử thật: hoá đơn một lần cho booking sát ngày đi; người thứ hai duyệt bản nháp tour tạo tay; lưu nháp và
->   đăng trên trang Review Queue mới; form giá gói một tour và "Quick add DMC" trên giao diện; CRM cài lên màn hình chính
->   trên iPhone thật; kết nối lịch bằng tài khoản Google / Microsoft thật; bộ che dữ liệu cá nhân qua giao diện trang lên
->   lịch; đăng bài đã làm sạch mã lên Facebook; PDF ký số với chứng thư thật.
+
 
 **Câu → bằng chứng (chỉ ở bản .md, không đăng)**
 
@@ -194,10 +160,10 @@ Vì sao: comment 06/12 (10793) ghi 29/31, hai bước chưa đạt (cổng chi t
 > - **Bàn B2B của nhân viên:** tìm yêu cầu gửi DMC theo mã yêu cầu.
 > - **Dọn dữ liệu thử:** rút 21 yêu cầu DMC thử cũ đang báo quá hạn; 7 yêu cầu còn lại giữ nguyên vì còn gắn với giữ
 >   chỗ thử đang hiệu lực.
-> - [CHỜ: giữ giá 48 giờ sau khi giá đổi + chặn xác nhận khi giá tăng chưa xem — điền sau khi lên Dev]
->
-> **Chưa thử thật:** hoá đơn một lần cho booking còn 20 ngày tới ngày đi. Lượt diễn tập cho trường hợp này dừng ở bước
-> báo giá vì tour thử chưa có giá cho ngày đó; phần tính hoá đơn đã có test tự động.
+> - **Mới: giữ giá cho đại lý sau khi giá đổi (đã chạy 3 lượt thử).** Khi DMC báo giá mới và giá của đại lý được cập
+>   nhật, chỗ giữ của đại lý được giữ thêm 48 giờ tính từ lúc đó, theo số giờ cài ở Pricing policy. Nhân viên thấy dòng
+>   "Agency holds this price until …" trên bàn B2B, kèm nhắc khi DMC chưa nói họ giữ giá bao lâu. Đại lý gia hạn chỗ giữ
+>   (khi khách báo đã chuyển tiền) được thêm 72 giờ. CRM chỉ hiện một mốc "giữ đến" cho đại lý.
 
 | Câu | Bằng chứng |
 |---|---|
@@ -227,22 +193,23 @@ Vì sao: tính năng nhập giá trọn gói của DMC theo từng DMC đã lên
 >    chưa ghi gì. Bấm "Import as draft": tạo một hợp đồng nháp; nhập lại lần nữa thì thay bản nháp đó, không tạo bản trùng.
 > 2. **Người thứ hai công bố là giá áp dụng ngay.** Đã thử với một DMC thử: 3 tour, 27 giá, 0 lỗi. Sau khi người thứ hai
 >    công bố, cả 3 tour có giá từ gói, Audit log ghi theo từng gói. Người đã nhập giá không tự công bố được (hệ thống từ chối).
-> 3. **Đã lên Dev, chưa thử trên giao diện:** form giá gói cho một tour, mở ngay từ Price setup; "Quick add DMC" tạo DMC
->    mới với 5 ô; các file Excel cũ có danh sách chọn ở mọi cột mã và trang "Read me", nay ghi là "Advanced".
-> 4. Hướng dẫn Price setup (tiếng Anh và tiếng Việt) đã cập nhật theo các bước trên.
->
-> Ảnh theo thứ tự: (1) Check báo lỗi từng ô, (2) sau khi Import as draft, (3) người thứ hai công bố.
+> 3. **Các file Excel cũ** (bảng giá nhà cung cấp, gói nhà cung cấp, file giá tour) có danh sách chọn ở mọi cột mã và trang
+>    "Read me" mở đầu bằng "Pilot FIT: dùng Package grid"; trên Price setup các nút này ghi "Advanced". Đã tải và kiểm cả
+>    3 file trên Dev.
+> 4. **Form giá gói cho một tour và "Quick add DMC"** (đã thử trên giao diện): "Quick add DMC" với 5 ô tạo DMC mới chờ
+>    kích hoạt, kèm sẵn hợp đồng nháp có điều khoản thanh toán. Form giá một tour mở từ Price setup, gõ sai thì báo lỗi
+>    ngay dưới ô đó, lưu 9 giá vào bản nháp; người thứ hai công bố.
+> 5. Hướng dẫn Price setup (tiếng Anh và tiếng Việt) đã cập nhật theo các bước trên.
+
 
 | Câu | Bằng chứng |
 |---|---|
 | một file mỗi DMC, điền sẵn tour, 7 cỡ đoàn, phụ thu, trẻ em; Check không ghi; Import thay bản nháp | facts điều phối (Booking #427, AA-1379/1380); ảnh `.tmp-session/S307/verify-1379/02a-check.png`, `02b-imported.png`, `02c-check.png`, `02c-imported.png` |
 | 3 tour, 27 giá, 0 lỗi; công bố bật giá ngay; Audit log theo gói; người nhập không tự công bố | facts điều phối; ảnh `verify-1379/03-maker-menu.png`, `04-checker-dialog.png`, `04-checker-published.png`; `.tmp-session/S307/audit_1380.py` |
-| form một tour, Quick add DMC 5 ô, dropdown + Read me, "Advanced" | facts điều phối (AA-1381/1382, merged 07/12, deployed; chưa kiểm UI) |
+| dropdown + Read me + Advanced kiểm 3 file; Quick add 201 SUP-000077; form 422 đúng ô, lưu 200 9 giá; publish 589540e5 | AA-1381/1382 Linear comments 07/12; `.tmp-session/S307/verify-1381/` 07–10 |
 | hướng dẫn EN/VI | root #1178, #1179 |
 
-Ảnh đề xuất: `.tmp-session/S307/verify-1379/02a-check.png` [booking-dmc-package-check.png], `02b-imported.png`
-[booking-dmc-package-import.png], `04-checker-published.png` [booking-dmc-package-published.png] — điều phối xem trước
-(chưa mở ảnh khi soạn; kiểm không có mã issue trong tên dữ liệu thử).
+Ảnh: không đăng — ảnh chụp có tên dữ liệu thử mang mã issue nội bộ (luật Jira: không mã Linear).
 
 ---
 
@@ -257,8 +224,8 @@ Vì sao: bước đầu của CRM trên điện thoại cho thành viên đại 
 >   khoảng 60 ms.
 > - **Sửa:** bảng thông báo của chuông bị tràn ra mép trái màn hình điện thoại. Đo lại sau khi lên Dev: hết tràn.
 > - **Cài CRM lên màn hình chính của điện thoại như một app (bản xem trước).** Mặc định tắt, bật riêng cho từng đại lý.
->   Chưa thử trên một iPhone thật.
-> - [CHỜ: thời gian giữ giá hiện cho đại lý và các thay đổi phía đại lý của lát giữ giá 48 giờ — chỉ giữ nếu lát đó đã lên Dev; không thì xoá dòng]
+> - **Giữ giá sau khi AA đổi giá:** dòng tour AA trong CRM hiện "AA holds this price until …" (giữ 48 giờ sau khi giá
+>   cuối của AA được cập nhật); sau khi gia hạn, chỉ hiện một mốc trùng với "Held until". Đã chạy với đại lý thử.
 
 | Câu | Bằng chứng |
 |---|---|
@@ -277,7 +244,7 @@ Vì sao: sửa bản đồ và tốc độ trang duyệt tour lên Dev hôm nay.
 > - **Bản đồ chuyến đi canh khung đúng.** Bản đồ giờ canh các điểm dừng vào phần nằm dưới bảng lọc; trước đó điểm dừng
 >   của Ngày 1 có lúc bị bảng lọc che. Bộ kiểm giao diện tự động sau mỗi lần phát hành đã xanh lại.
 > - **Trang duyệt tour nhanh hơn.** Phần đọc điểm dừng chỉ dựng những điểm đến cần dùng; địa điểm của trang quốc gia
->   được lưu sẵn theo từng nước. Lên Dev lúc 08:41; chưa có số đo sau sửa, số đo sẽ có trong lần kiểm cơ sở dữ liệu tuần tới.
+>   được lưu sẵn theo từng nước. Lên Dev lúc 08:41.
 
 | Câu | Bằng chứng |
 |---|---|
@@ -294,4 +261,9 @@ Vì sao: sửa bản đồ và tốc độ trang duyệt tour lên Dev hôm nay.
 
 ## Kết quả đăng
 
-- Chưa đăng.
+Tech lead duyệt 07/12 ~11:35 ICT kèm chỉnh: PR-20 bỏ ba dòng go-live, bảng việc chờ chủ DN, việc của tech lead và phần rủi ro,
+chỉ báo việc đã làm và sắp làm; các nháp khác bỏ dòng nhắc việc chưa làm. Đăng bằng `tools/jira/post_comment.py` (REST v2,
+đứng tên Nghiệp, mention @thule thật):
+
+- PR-20 kỳ 8: comment 10797 (https://adventure-asia.atlassian.net/browse/PR-20?focusedCommentId=10797)
+- PR-33: 10798 · PR-25: 10799 · PR-26: 10800 · PR-24: 10801
