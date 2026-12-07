@@ -1,0 +1,47 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Problem",
+  "expect": "invalid",
+  "why": "1.20 data filter: the final_quote_changed body never carries the DMC's price hold basis or a supplier (a staff-only basis key is refused by the schema)",
+  "payload": {
+    "error": "final_quote_changed",
+    "message": "AA's final price for this hold is higher than the price this hash names; read the hold and confirm with its current price_hash",
+    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "final_quote": {
+      "status": "applied",
+      "direction": "higher",
+      "provisional_quote_id": "q_01HFZ3",
+      "quote_id": "q_01HFZ9",
+      "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "provisional_total": {
+        "amount": "500.00",
+        "currency": "USD"
+      },
+      "total_b2b_price": {
+        "amount": "550.00",
+        "currency": "USD"
+      },
+      "lines": [
+        {
+          "line_ref": "opt-d2-a",
+          "b2b_price": {
+            "amount": "550.00",
+            "currency": "USD"
+          },
+          "provisional_b2b_price": {
+            "amount": "500.00",
+            "currency": "USD"
+          }
+        }
+      ],
+      "hold_kept_until": "2026-12-08T03:00:00Z",
+      "terms_basis": {
+        "limited_by": "dmc",
+        "dmc": {
+          "value": 24,
+          "source": "contract"
+        }
+      }
+    }
+  }
+}

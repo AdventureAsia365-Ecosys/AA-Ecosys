@@ -1,0 +1,32 @@
+# AA-1355 — contract booking.b2b.v1 1.20: the hold kept after a price change and 409 final_quote_changed (S307)
+
+Root half of the lane b2b stage 2 slice (root ADR 0024 decisions 7c, 7d and 12). Booking: migration bk-093 and the
+code PR (`apps/AA-Booking/docs/implementation-notes/AA-1355-hold-kept-409.md`); AA-Partner: the CRM reads both
+(`apps/AA-Partner/docs/implementation-notes/AA-1355-hold-kept-409.md`).
+
+## Decisions
+
+- **Minor 1.20, additive**: `FinalQuote.hold_kept_until` (optional, nullable date-time) and the Problem error
+  `final_quote_changed` (409 on `POST /holds/{hold_id}/confirm`) with two Problem fields, `price_hash` (already there)
+  and `final_quote` (new, the `FinalQuote` object). ADR 0024 decision 10 had planned these for 1.19; 1.19 shipped the
+  free-cancel removal alone (S305), so they land in 1.20.
+- **An expired hold keeps 410 `hold_expired`**: the brief asked for "409 when the hold expired"; the contract has
+  answered 410 since 1.0 and the CRM maps it to "expired, re-quote". Changing the status of an existing code would break
+  1.x readers for no gain.
+- **A 1.19 reader stays valid**: the new error reads as a refused confirm (nothing booked), the new field is optional.
+  ADR 0024's consequence still holds: Booking and the CRM ship in one wave so the agency gets the clear message.
+
+## Changed
+
+- `docs/contracts/booking.b2b.v1.openapi.yaml` (version 1.20, description, confirm description, Problem enum and
+  `final_quote`, `FinalQuote.hold_kept_until`), three samples (a kept hold, the 409 body, a 409 body carrying the
+  staff-only DMC basis: rejected), `docs/contracts/README.md` (the 1.20 row text).
+
+## Tradeoffs
+
+- One new code instead of reusing `price_changed`: `price_changed` sends the CRM to re-quote (which asks the suppliers
+  again); after a rise it must only re-read the hold.
+
+## Should know
+
+- `python3 tools/contracts/check_contracts.py` and its unit tests pass locally (0 errors).
