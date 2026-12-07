@@ -717,6 +717,31 @@ TRIGGER:-P14D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:oc-117@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:OC-117 Apply the ElastiCache service update elasticache-dec-patch-u
+ pdate-202612 to the CIS Dev cache
+DESCRIPTION:OC-117 (deadline) · owner: tech lead · source: AWS Health not
+ ice 04/12/2026 (S307): severity important\, engine update\, recommended ap
+ ply by 03/01/2027\, no auto-update\nSingle node (Valkey 8.2\, cache.t3.mic
+ ro\, no replica): about 30 minutes\, the node restarts and the cache refil
+ ls\; the CIS api has bounded Redis timeouts and reconnects. One line: aws 
+ elasticache batch-apply-update-action --replication-group-ids aa-cis-dev-c
+ ache --service-update-name elasticache-dec-patch-update-202612 --profile a
+ a365-sso --region us-west-1. The agent's auto mode refused the apply on 07
+ /12\, so the tech lead runs it or allows it\; afterwards check describe-up
+ date-actions shows complete and /health/ready is 200.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-117 Apply the ElastiCache service update elasticache-dec-pat
+ ch-update-202612 to the CIS Dev cache
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:oc-060@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261129

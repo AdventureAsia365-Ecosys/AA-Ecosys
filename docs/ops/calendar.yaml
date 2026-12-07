@@ -577,6 +577,17 @@ items:
     reminder: session
     note: "Both ledgers keep 180 days; the first live delete follows the destructive-operations DRY RUN with the tech lead's approval."
 
+  - id: OC-117
+    kind: deadline
+    title: "Apply the ElastiCache service update elasticache-dec-patch-update-202612 to the CIS Dev cache"
+    owner: tech lead
+    source: "AWS Health notice 04/12/2026 (S307): severity important, engine update, recommended apply by 03/01/2027, no auto-update"
+    window_from: 2026-12-07
+    date: 2027-01-03
+    warn_days: 7
+    reminder: session
+    note: "Single node (Valkey 8.2, cache.t3.micro, no replica): about 30 minutes, the node restarts and the cache refills; the CIS api has bounded Redis timeouts and reconnects. One line: aws elasticache batch-apply-update-action --replication-group-ids aa-cis-dev-cache --service-update-name elasticache-dec-patch-update-202612 --profile aa365-sso --region us-west-1. The agent's auto mode refused the apply on 07/12, so the tech lead runs it or allows it; afterwards check describe-update-actions shows complete and /health/ready is 200."
+
   # ── security operations ───────────────────────────────────────────────────────────────────────────────────────
   - id: OC-060
     kind: deadline
