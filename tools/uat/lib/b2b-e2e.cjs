@@ -15,6 +15,10 @@ const AGENCY = Object.freeze({ slug: 'pilot-rehearsal-01', name: 'E2E Pilot Rehe
 // The run's test parameters (not product settings: what this rehearsal records, never what the app enforces).
 const DEFAULTS = Object.freeze({
   daysAhead: 120, // technical-constant: the trip starts this far out, so the deposit invoice is not a late "full" one
+  // AA-1361 (S307): --days-ahead may go down to minDaysAhead; a run that starts before lateBelowDays (the AA default
+  // terms' balance days, AA-Booking bk-041: 30) is a late booking: Booking issues ONE full invoice, no deposit.
+  minDaysAhead: 14, // technical-constant: the shortest trip lead time the rehearsal plans (hold and answer windows fit)
+  lateBelowDays: 30, // technical-constant: the AA default balance days the rehearsal's synthetic tours are billed on
   adults: 2,
   newNetPct: 20, // technical-constant: the "confirmed at a new net" answer is the request's priced net + 20 %
   sellMarkupPct: 25, // technical-constant: the agency's client price over AA's price in this rehearsal
@@ -72,8 +76,8 @@ function parseArgs(argv, env = process.env, handoff = {}) {
     }
     if (out.contractTour === out.handTour) throw new Error('--contract-tour and --hand-tour must be two different tours');
   }
-  if (!(Number.isInteger(out.daysAhead) && out.daysAhead >= 30 && out.daysAhead <= 330)) {
-    throw new Error('--days-ahead must be a whole number of days between 30 and 330');
+  if (!(Number.isInteger(out.daysAhead) && out.daysAhead >= DEFAULTS.minDaysAhead && out.daysAhead <= 330)) {
+    throw new Error(`--days-ahead must be a whole number of days between ${DEFAULTS.minDaysAhead} and 330`);
   }
   for (const [flag, v] of [['--staff', out.staff], ['--finance', out.finance]]) {
     if (!STAFF_IDENTITIES.includes(v)) throw new Error(`${flag} must be one of ${STAFF_IDENTITIES.join(', ')}`);
@@ -148,6 +152,15 @@ function tripPlan(todayIso, daysAhead, contractDays, handDays) {
   const start = addDays(todayIso, daysAhead);
   const days = contractDays + handDays;
   return { start, end: addDays(start, days - 1), contractDay: 1, handDay: contractDays + 1, days };
+}
+
+/**
+ * The client's balance date the run writes on the proposal: 30 days before the start, or for a late run (that day
+ * already passed) a week from today (S307, AA-1361 --days-ahead 14..29). YYYY-MM-DD.
+ */
+function balanceDueOn(todayIso, startIso) {
+  const usual = addDays(startIso, -30);
+  return usual > todayIso ? usual : addDays(todayIso, 7);
 }
 
 // ── synthetic guards ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -428,11 +441,52 @@ function checkFinal(view, { contractLine, handLine, pct = DEFAULTS.newNetPct }) 
  * ids the agency side knows the booking by (its AA booking id, the hold id): an invoice matches on its booking id
  * (the trip case) or its source hold.
  */
-function pickDepositInvoice(items, ids) {
+function bookingInvoices(items, ids) {
+  // the live (not void) per-booking invoices of the booking; a monthly draft line has no source hold
   const want = new Set((ids || []).filter(Boolean).map((x) => String(x).toLowerCase()));
-  const mine = (items || []).filter((i) => i && i.source_hold_id
+  return (items || []).filter((i) => i && i.source_hold_id && i.status !== 'void'
     && (want.has(String(i.booking_id || '').toLowerCase()) || want.has(String(i.source_hold_id).toLowerCase())));
-  return mine.find((i) => i.booking_role === 'deposit' && i.status !== 'void') || null;
+}
+
+function pickDepositInvoice(items, ids) {
+  return bookingInvoices(items, ids).find((i) => i.booking_role === 'deposit') || null;
+}
+
+/** AA-1361 (S307): is a run that starts `daysAhead` days out a late booking (one full invoice, no deposit)? */
+const lateRun = (daysAhead) => Number(daysAhead) < DEFAULTS.lateBelowDays;
+
+/**
+ * The per-booking invoice step 9 waits for: the deposit invoice, or for a late run the one full invoice. A late run
+ * also refuses a deposit or a balance invoice next to it (the Linear "done when": ONE full invoice). Returns
+ * { invoice, problems } (invoice null = not there yet; problems = what is wrong with what is there).
+ */
+function pickBookingInvoice(items, ids, { late = false } = {}) {
+  const mine = bookingInvoices(items, ids);
+  if (!late) return { invoice: mine.find((i) => i.booking_role === 'deposit') || null, problems: [] };
+  const full = mine.filter((i) => i.booking_role === 'full');
+  const split = mine.filter((i) => i.booking_role !== 'full').map((i) => `${i.booking_role} ${i.number}`);
+  const problems = [];
+  if (split.length) problems.push(`a late booking got ${split.join(', ')} (expected one full invoice only)`);
+  if (full.length > 1) problems.push(`${full.length} full invoices (expected one)`);
+  return { invoice: full[0] || (split.length ? mine[0] : null), problems };
+}
+
+/** The late run's extra check: the full invoice falls due before the departure (YYYY-MM-DD strings). */
+function checkFullInvoice(inv, departure) {
+  if (!inv) return ['no per-booking full invoice for the late booking'];
+  const problems = [];
+  if (inv.booking_role !== 'full') problems.push(`the invoice is a ${inv.booking_role || '?'} invoice (expected full)`);
+  if (!inv.due_date || String(inv.due_date) >= String(departure)) problems.push(`due ${inv.due_date || '-'}, not before the departure ${departure}`);
+  return problems;
+}
+
+/**
+ * The B2B desk's Supplier requests tab narrowed to one request (S307): filter All, test data shown, and the tab's
+ * search box (`q`, AA-Booking AA-1362) holding the request code, so the row is found among any number of test rows
+ * instead of only on the first page (S306: ~58 rows, run b2b20261206-5).
+ */
+function deskUrl(bookingBase, code) {
+  return `${bookingBase}/b2b-desk?tab=supplier-requests&requests=all&test=1&q=${encodeURIComponent(code)}`;
 }
 
 /**
@@ -465,7 +519,7 @@ const ZERO_DECIMAL = ['VND', 'JPY', 'KRW']; // AA-Booking app/b2b/cancellation.p
  */
 function pickBillable(bookings, supplierIds) {
   for (const sid of (supplierIds || []).filter(Boolean)) {
-    const mine = (bookings || []).filter((b) => b && b.supplier_id === sid && LIVE_SUPPLIER_BOOKING.includes(b.status));
+    const mine = (bookings || []).filter((b) => b && bookingSupplierId(b) === sid && LIVE_SUPPLIER_BOOKING.includes(b.status));
     if (!mine.length) continue;
     for (const st of ['confirmed', 'requested', 'pending']) {
       const b = mine.find((x) => x.status === st);
@@ -473,6 +527,15 @@ function pickBillable(bookings, supplierIds) {
     }
   }
   return null;
+}
+
+/**
+ * The supplier of a supplier booking row. Booking answers `supplier: { id, code, name }` (AA-Booking
+ * app/ops/supplier_bookings.py booking_out); S306 read `supplier_id`, which that answer never has, so the DMC's
+ * booking Generate made was never found (run b2b20261206-5). `supplier_id` stays as a fallback.
+ */
+function bookingSupplierId(b) {
+  return (b && b.supplier && typeof b.supplier === 'object' && b.supplier.id) || (b && b.supplier_id) || null;
 }
 
 /** Why no booking could be billed, from the case read: the bookings per supplier and status, the skip reasons. */
@@ -722,7 +785,8 @@ module.exports = {
   parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
   checkPlanSuppliers, planSupplierOf,
   proposalRef, requestsFor, requestEnds, LIVE_REQUEST, HOLD_END_REASONS, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
-  checkFinal, pickDepositInvoice, checkInvoice, LIVE_SUPPLIER_BOOKING, pickBillable, whyNoBillable, billBody, payoutProbe,
+  checkFinal, pickDepositInvoice, checkInvoice, balanceDueOn, lateRun, pickBookingInvoice, checkFullInvoice, deskUrl, LIVE_SUPPLIER_BOOKING,
+  bookingSupplierId, pickBillable, whyNoBillable, billBody, payoutProbe,
   checkPayoutGate, noticeVerdict, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
 };

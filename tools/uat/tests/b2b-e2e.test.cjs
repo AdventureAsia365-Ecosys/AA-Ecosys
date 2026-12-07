@@ -42,6 +42,8 @@ test('parseArgs: one mode, two different tours, env and hand-off fallbacks, staf
   assert.throws(() => L.parseArgs(['--run', '--contract-tour', 'x', '--hand-tour', 'x'], {}), /two different/);
   assert.throws(() => L.parseArgs(['--run', '--contract-tour', 'a b', '--hand-tour', 'x'], {}), /not a tour id/);
   assert.throws(() => L.parseArgs(['--cleanup', '--days-ahead', '5'], {}), /--days-ahead/);
+  assert.throws(() => L.parseArgs(['--cleanup', '--days-ahead', '13'], {}), /between 14 and 330/);
+  assert.equal(L.parseArgs(['--cleanup', '--days-ahead', '20'], {}).daysAhead, 20); // AA-1361: a late booking run
   assert.throws(() => L.parseArgs(['--cleanup', '--staff', 'cis-admin'], {}), /--staff/);
   assert.throws(() => L.parseArgs(['--cleanup', '--bogus'], {}), /unknown argument/);
 });
@@ -218,6 +220,36 @@ test('pickDepositInvoice and checkInvoice: the booking\'s deposit, issued today,
   assert.ok(L.checkInvoice({ ...inv, due_date: '2026-12-01' }, ['2026-12-05']).some((p) => /due date/.test(p)));
   assert.ok(L.checkInvoice({ ...inv, status: 'draft' }, ['2026-12-05']).some((p) => /status/.test(p)));
   assert.deepEqual(L.checkInvoice(null, []), ['no per-booking deposit invoice for the booking']);
+});
+
+test('AA-1361 late run: one full invoice, nothing next to it, due before departure; the balance date', () => {
+  const HOLD = '6b7c8d9e-0f1a-4b2c-9d4e-5f6071829304';
+  const CASE = '7c8d9e0f-1a2b-4c3d-8e5f-607182930415';
+  const full = { number: 'AAT-2026-000130', source_hold_id: HOLD, booking_id: CASE, booking_role: 'full', status: 'issued',
+    issued_on: '2026-12-07', due_date: '2026-12-10', terms_basis: { source: 'aa_default', label: 'AA default' } };
+  assert.ok(L.lateRun(20) && L.lateRun(29) && !L.lateRun(30) && !L.lateRun(L.DEFAULTS.daysAhead));
+  assert.deepEqual(L.pickBookingInvoice([full], [CASE], { late: true }), { invoice: full, problems: [] });
+  assert.deepEqual(L.pickBookingInvoice([], [CASE], { late: true }), { invoice: null, problems: [] }); // not there yet
+  const dep = { ...full, number: 'AAT-2026-000131', booking_role: 'deposit' };
+  const split = L.pickBookingInvoice([dep], [CASE], { late: true });
+  assert.equal(split.invoice, dep); // a deposit where one full invoice was expected stops the wait and fails
+  assert.match(split.problems[0], /deposit AAT-2026-000131.*one full invoice only/);
+  assert.match(L.pickBookingInvoice([full, dep], [CASE], { late: true }).problems[0], /deposit/);
+  assert.match(L.pickBookingInvoice([full, { ...full, number: 'AAT-2026-000132' }], [HOLD], { late: true }).problems[0], /2 full/);
+  assert.deepEqual(L.pickBookingInvoice([{ ...dep, status: 'void' }, full], [CASE], { late: true }).problems, []); // a voided one is gone
+  assert.equal(L.pickBookingInvoice([full, dep], [CASE]).invoice, dep); // the usual run still takes the deposit
+  assert.deepEqual(L.checkFullInvoice(full, '2026-12-27'), []);
+  assert.ok(L.checkFullInvoice({ ...full, due_date: '2026-12-27' }, '2026-12-27').some((p) => /not before the departure/.test(p)));
+  assert.ok(L.checkFullInvoice(dep, '2026-12-27').some((p) => /expected full/.test(p)));
+  assert.deepEqual(L.checkFullInvoice(null, '2026-12-27'), ['no per-booking full invoice for the late booking']);
+  assert.equal(L.balanceDueOn('2026-12-07', '2027-04-06'), '2027-03-07'); // 30 days before the start
+  assert.equal(L.balanceDueOn('2026-12-07', '2026-12-27'), '2026-12-14'); // late: a week from today
+});
+
+test('deskUrl: the Supplier requests tab, filter All, test data, the request code in the search box', () => {
+  assert.equal(L.deskUrl('https://booking.example.test', 'SR-000059'),
+    'https://booking.example.test/b2b-desk?tab=supplier-requests&requests=all&test=1&q=SR-000059');
+  assert.match(L.deskUrl('https://b.test', 'SR 1&x'), /q=SR%201%26x$/);
 });
 
 test('decideWrite: reads pass, app writes only through a rule under its cap, third parties untouched', () => {
@@ -419,6 +451,13 @@ test('pickBillable: the contract DMC first, a live booking, confirmed before req
   assert.deepEqual(L.pickBillable(items, [SUP_C, SUP_H]), { supplierId: SUP_C, booking: items[2] });
   assert.deepEqual(L.pickBillable([items[0]], [SUP_C, SUP_H]), { supplierId: SUP_H, booking: items[0] }); // the hand DMC
   assert.equal(L.pickBillable(items, [null, undefined]), null);
+  // S307: Booking's real answer names the supplier as an object (booking_out), with no supplier_id (run b2b20261206-5)
+  const real = [{ id: SB1, code: 'SB-000071', status: 'pending', supplier: { id: SUP_H, code: 'SUP-000015', name: 'SYNTHETIC H' } },
+    { id: SB2, code: 'SB-000070', status: 'pending', supplier: { id: SUP_C, code: 'SUP-000019', name: 'SYNTHETIC C' } }];
+  assert.deepEqual(L.pickBillable(real, [SUP_C, SUP_H]), { supplierId: SUP_C, booking: real[1] });
+  assert.equal(L.bookingSupplierId(real[0]), SUP_H);
+  assert.equal(L.bookingSupplierId({ supplier_id: SUP_C }), SUP_C);
+  assert.equal(L.bookingSupplierId({ supplier: null }), null);
   const why = L.whyNoBillable({ items: [sb(SB1, SUP_H, 'cancelled')], unbooked_items: [{ skip_reason: 'line_not_confirmed' }, { skip_reason: null }] });
   assert.match(why, /1 supplier booking\(s\), 0 live.*not booked: line_not_confirmed/);
 });
