@@ -283,22 +283,22 @@ UID:oc-100@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
-SUMMARY:OC-100 Record the reseller's November invoice and close November in
-  the monthly AWS bills
+SUMMARY:(done) OC-100 Record the reseller's November invoice and close Nove
+ mber in the monthly AWS bills
 DESCRIPTION:OC-100 (deadline) · owner: agent · source: AA-1197\, AA-1004\
  , S300: after the move the infrastructure account's Cost Explorer no longe
- r reads November\nThe stored November figure of the infrastructure account
-  is the estimate read before the move and can never turn final from Cost E
- xplorer. Enter the reseller's invoice as the month's figure (needs the inv
- oice-entry feature)\, compare\, then close November for every account and 
- export the statement.
+ r reads November\nClosed without the invoice (tech lead\, S307 07/12): the
+  reseller's invoice goes to the business owner (finance)\, not to engineer
+ ing\, so November of the infrastructure account stays the system's estimat
+ e (269.88 USD\, read before the move)\; the other three accounts' November
+  is final in the system (management 1.31\, LLM serving 0.34\, LLM fallback
+  1.24 USD). From December the infrastructure account is billed through the
+  company organization\, so its months turn final from Cost Explorer and ar
+ e followed in the system. Before: and can never turn final from Cost Explo
+ rer. Enter the reseller's invoice as the month's figure (needs the invoice
+ -entry feature)\, compare\, then close November for every account and expo
+ rt the statement.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-100 Record the reseller's November invoice and close Novembe
- r in the monthly AWS bills
-TRIGGER:-P3D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-101@ops-calendar.aa-ecosys
@@ -438,17 +438,24 @@ END:VEVENT
 BEGIN:VEVENT
 UID:oc-028@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
-DTSTART;VALUE=DATE:20261208
-DTEND;VALUE=DATE:20261209
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
 SUMMARY:OC-028 After the transfer: cost allocation tags\, budgets and anoma
  ly monitors in the management account
 DESCRIPTION:OC-028 (deadline) · owner: agent · source: AA-1004\, AA-873\;
   S303 post-move checks (docs/audits/2026-12-03-S303-session/aa1004-postmov
- e.md)\nTags activated 29/11 and the nonprod budget created at the manageme
- nt apply. Left: on or after 08/12 read the anomaly monitors of the managem
- ent account (last evaluated after 01/12\, subscriptions in place) and reco
- rd the result\; the member account's old monitor stopped evaluating on 01/
- 12 as the runbook expected.
+ e.md)\nS307 (07/12): both custom monitors of the management account have n
+ ever been evaluated (LastEvaluatedDate empty\; aa-management-spend since 3
+ 0/10\, aa-nonprod-spend since 01/12) and the default services monitor last
+  ran 02/12\; the infrastructure account has only 6 days of cost in the com
+ pany payer (01-06/12\, about 10 USD a day)\, below the history anomaly det
+ ection needs. Re-dated to 14/12: read LastEvaluatedDate again\; still empt
+ y then\, recreate the nonprod monitor or switch it to the AWS-managed link
+ ed-account monitor. Before: Tags activated 29/11 and the nonprod budget cr
+ eated at the management apply. Left: on or after 08/12 read the anomaly mo
+ nitors of the management account (last evaluated after 01/12\, subscriptio
+ ns in place) and record the result\; the member account's old monitor stop
+ ped evaluating on 01/12 as the runbook expected.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

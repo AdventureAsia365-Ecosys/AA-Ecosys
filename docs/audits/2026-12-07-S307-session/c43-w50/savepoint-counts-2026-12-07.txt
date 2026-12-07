@@ -1,0 +1,11 @@
+COUNTS [role] aa_app_user savepoint_entries=2870 asyncpg_named=2870 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] aa_cis_admin savepoint_entries=236 asyncpg_named=236 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] bk_owner savepoint_entries=2 asyncpg_named=0 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] booking savepoint_entries=24 asyncpg_named=22 depth_named=2 depth_calls=706 new_asyncpg_per_min=0.0
+COUNTS [role] cis_app savepoint_entries=188 asyncpg_named=186 depth_named=2 depth_calls=24972 new_asyncpg_per_min=0.0
+COUNTS [role] cis_owner savepoint_entries=2 asyncpg_named=0 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] crm_app savepoint_entries=18 asyncpg_named=10 depth_named=8 depth_calls=10340508 new_asyncpg_per_min=0.0
+COUNTS [role] db_migrator savepoint_entries=140 asyncpg_named=140 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] tripplanner savepoint_entries=294 asyncpg_named=294 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [evictions] dealloc_per_min=0.00 all_entries=19081
+COUNTS [window] seconds=120

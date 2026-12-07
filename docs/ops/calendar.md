@@ -90,7 +90,7 @@ Calendar version 1, updated 2026-12-05: **80 lines** (15 recurring, 47 deadline,
 | OC-011 | deadline | Open go-live gate lines reach their due dates | dates read from the go-live checklist | tech lead | `register` | auto | — |
 | OC-012 | deadline | Vulnerability exceptions reach their expiry | dates read from the vulnerability exception register | tech lead | `register` | auto | — |
 | OC-020 | deadline | Billing transfer: the infrastructure account joins the company organization | due 2026-12-02 | tech lead | — | session | 2026-12-01 |
-| OC-100 | deadline | Record the reseller's November invoice and close November in the monthly AWS bills | from 2026-12-04, due 2026-12-08 | agent | — | session | — |
+| OC-100 | deadline | Record the reseller's November invoice and close November in the monthly AWS bills | from 2026-12-04, due 2026-12-08 | agent | — | session | 2026-12-07 |
 | OC-101 | deadline | Infrastructure account sees its own costs after the move (Cost Explorer, console widget) | due 2026-12-03 | agent | `docs/audits/2026-12-03-S303-session/oc101-cost-visibility.md` | session | 2026-12-03 |
 | OC-102 | deadline | Remove the infrastructure account's own trail after clean organization-trail delivery | from 2026-12-08, due 2026-12-10 | agent | — | session | — |
 | OC-103 | trigger | Review every interim default with the business owner before go-live or the first paying agency | 0 days after: the go-live gate date is set, or the first paying agency signs | tech lead | — | session | — |
@@ -101,7 +101,7 @@ Calendar version 1, updated 2026-12-05: **80 lines** (15 recurring, 47 deadline,
 | OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | `docs/audits/2026-12-04-S304-session/` | session | 2026-12-04 |
-| OC-028 | deadline | After the transfer: cost allocation tags, budgets and anomaly monitors in the management account | from 2026-12-03, due 2026-12-08 | agent | — | session | — |
+| OC-028 | deadline | After the transfer: cost allocation tags, budgets and anomaly monitors in the management account | from 2026-12-03, due 2026-12-14 | agent | — | session | — |
 | OC-029 | deadline | LLM serving account: company payment card, tax code, new root password and MFA held by the company | from 2026-12-03 | tech lead | — | session | — |
 | OC-030 | deadline | Reconcile the cost ledger against the November provider invoices (difference at most 5 %) | from 2026-12-01 | agent | — | session | — |
 | OC-031 | deadline | Read the November bill of the LLM serving account | from 2026-12-01 | agent | — | session | 2026-12-01 |
