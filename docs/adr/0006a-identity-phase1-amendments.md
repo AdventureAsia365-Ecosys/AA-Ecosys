@@ -1091,24 +1091,39 @@ mailbox or Google account". That is too strong.
     `contact_email` on the reserved `example.invalid` domain (never delivered, never a person), `payment_terms` with
     only `basis`, `deposit_percent`, `due_days` (else 403 `e2e_read_only`). Record: a new one, as the A10e-3 supplier
     create, so the body check is the whole check. The pending DMC and its open package draft it makes are the maker's
-    synthetic supply (created by the maker, marked name): its deactivate at cleanup (maker), its activation and the
-    draft's publish or expire (checker) follow the A10e-3 rule unchanged.
+    synthetic supply (created by the maker, marked name): its deactivate at cleanup (maker) and its activation
+    (checker) follow the A10e-3 rule unchanged; the draft's publish or expire (checker) is checked as below.
   - POST `/booking/suppliers/{supplier_ref}/package-price`, `?dry_run=true` included (a rolled-back savepoint).
     Body: the route's fields with no `notes` (else 403 `e2e_read_only`). Record: the DMC of the path (UUID or `SUP-`
-    code) is the maker's synthetic supply AND the body's `tour_key` is a synthetic trip plan by UUID (the A10e-2 rule:
-    no agency CIS does not mark synthetic has a quote line, hold line, allotment or departure fee on it); a CIS SKU,
-    an unknown plan, any other DMC or a database error is 403 `e2e_synthetic_only`. Stricter than the A10e-3 rate
-    sheet import (supplier only) because the draft's publish switches the tour's package on (AA-1380).
+    code) is the maker's synthetic supply AND the body's `tour_key` is a synthetic trip plan by canonical UUID (the
+    A10e-2 rule: no agency CIS does not mark synthetic has a quote line, hold line, allotment or departure fee on it)
+    AND that plan has no component other than a package of the maker's synthetic supply (no other DMC's package, no
+    hotel line, no non-package service). A CIS SKU, any other UUID spelling, an unknown plan, a plan another supplier
+    prices, any other DMC or a database error is 403 `e2e_synthetic_only`. Stricter than the A10e-3 rate sheet import
+    (supplier only) because the draft's publish relinks the tour (AA-1380: `package_rates._link` deletes the tour's
+    old package component, links the new one and reprices the tour).
+  - PATCH `/booking/contracts/{contract_id}` (the checker's A10e-3 status change) becomes a record check: the
+    contract is the maker's synthetic supply's (A10e-3, unchanged) and, for `published` only, every tour the contract
+    has a package rate for passes the same two plan rules at publish time (else 403 `e2e_synthetic_only`). That also
+    covers a real DMC linking the tour after the maker's save and a `Package` / `Package grid` row of an A10e-3 rate
+    sheet import, which names any tour key and is checked by supplier only (AA-1360 / AA-1379). `expired` (the
+    cleanup) needs the contract only.
   No route-scoped grant (`contracting` holds `supply.write`).
 - **Exposure added.** On Dev, whoever reads the code can create a pending DMC whose name starts `SYNTHETIC` with an
   `example.invalid` contact, and write package rates into such a DMC's open draft for a trip plan no real agency has
-  used. Nothing goes live without the checker (activation, publish); no real supplier, agency or tour is reachable.
+  used and no other supplier prices. Nothing goes live without the checker (activation, publish). Reachable on
+  publish: a CIS catalog tour (real or test) with no agency use and no other supplier's component, which then gets a
+  price from the synthetic DMC, as the A10e-2 catalogue-wide prices already can. Not reachable: a real supplier's or
+  DMC's records or package links, a tour a real agency used, a real agency.
 - **Audit and detection:** the routes are unchanged: the `supplier.created`, contract and rate audit rows name the
   maker's staff key; `booking_e2e_write_allowed identity=pricing_maker route=… [new_record=true]`, refusals
   `booking_e2e_writer_refused … reason=body | not_synthetic | not_allowlisted`.
 - **When it is removed.** At go-live with the A10 family (AA-1054): drop the two writes from the maker's allow-list,
   their body and record checks and their tests, deploy. Faster stop on Dev: remove the "Pricing team" preset from the
-  maker. The synthetic DMCs stay as Dev data (deactivated by the cleanup).
+  maker. The synthetic DMCs stay as Dev data (deactivated by the cleanup). The cleanup's contract expire does not
+  unlink a synthetic package already linked to a tour by a publish: before reusing such a tour, find its
+  `trip_plan.package_set` audit rows (actor the checker, `after.supplier_id` the synthetic DMC); publishing a real
+  DMC's package for the tour replaces the link.
 
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
