@@ -9,7 +9,7 @@ audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-12-07
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380, AA-1381, AA-1382]
 lang: vi
 translation_of: docs/guides/booking-price-setup.md
 ---
@@ -185,6 +185,43 @@ gói** (package grid), mỗi DMC một file. Bảng nhận diện từng tour b�
 
 Vẫn có thể nhập từng dòng giá gói ở sheet **Package** của bảng giá đầy đủ.
 
+### Từng tour một: form giá gói
+
+Với một tour (tour mới, hoặc đổi giá), gõ giá ngay trên Price setup thay vì dùng file.
+
+1. **Pricing › Price setup**, tìm tour, bấm **Package price** (Giá gói) trên dòng của tour (hiện cho Contracting và
+   Booking admin).
+2. Chọn DMC. DMC đang **chờ kích hoạt** (vừa thêm bằng **Quick add DMC**, bên dưới) cũng nhập giá được.
+3. Ngăn kéo cho biết giá sẽ vào đâu: **Saves into the draft "Package prices 2026" (USD)** khi DMC đã có bản nháp giá
+   gói, hoặc **Creates the draft …** khi chưa có (khi đó chọn **Currency**). Khi DMC đã có giá cho tour này, các ô được
+   điền sẵn từ bản nháp đó hoặc từ giá đang áp dụng.
+4. Điền các ô như một dòng của bảng: giá net mỗi khách cho từng mức số khách (để trống = không có giá cho mức đó; ít
+   nhất một mức), **Single supplement**, **Child net** cùng **Child age min** và **Child age max**, và **Valid from** /
+   **Valid to** (để trống = theo ngày của bản nháp).
+5. **Save draft** (Lưu bản nháp). Lỗi hiện ngay dưới ô của nó (ví dụ dưới **5-7 travellers**: `a number is expected`)
+   và chưa lưu gì. Lưu lại cho cùng tour sẽ thay giá của tour đó trong bản nháp; các tour khác của bản nháp giữ nguyên.
+6. Người thứ hai công bố bản nháp như bước 6 ở trên: mỗi DMC một bản nháp gom mọi tour nhập theo cách này.
+
+Nhập một bảng giá gói có cùng **Title** và **Valid from** với bản nháp đó sẽ thay cả bản nháp, kể cả các tour nhập bằng
+form: với bản nháp của một DMC, dùng một trong hai cách.
+
+### DMC mới với năm trường: Quick add DMC
+
+**Supply › Suppliers** (hoặc **Price setup**), **Quick add DMC** (Thêm nhanh DMC): **Company name**, **Country**,
+**Contact e-mail**, **Currency** và **Payment terms** (cách thanh toán, % đặt cọc khi đặt cọc rồi trả nốt, và số ngày đến
+hạn). Hệ thống tạo DMC **chờ kích hoạt** và bản nháp giá gói theo tiền tệ đó, điều khoản thanh toán nằm trên bản nháp.
+Sau đó nhập các tour bằng form giá gói hoặc bảng giá gói. Người thứ hai kích hoạt DMC (Suppliers, mở DMC, **Activate**)
+rồi công bố bản nháp. Các thông tin khác của DMC (địa chỉ, liên hệ theo vai trò, tài khoản ngân hàng) bổ sung trên trang
+của DMC.
+
+### Nâng cao: các file nhập từng mục
+
+Gói nhà cung cấp, bảng giá đầy đủ và file Excel giá (mục 4) là **Advanced** (Nâng cao): ngăn kéo của chúng và dòng đầu
+của sheet **Read me** đều ghi rõ. Với tour FIT thí điểm, dùng giá gói của DMC (bảng hoặc form) ở trên. Trong các file
+này mọi cột mã đều có danh sách chọn (loại, đơn vị, cách và phương thức thanh toán, gói bữa, kênh, loại khách, tiền tệ,
+quốc gia, yes / no, trạng thái); giá trị lấy từ sheet **Lists**. Cột nhận cả cách viết khác (tên quốc gia, tên gói bữa,
+nhiều nhóm) chỉ cảnh báo, không chặn. Ở sheet **Package** của bảng giá, **Tour key** cũng nhận SKU của tour.
+
 ### Sửa hợp đồng khách sạn bằng Excel
 
 Hợp đồng của một nhà cung cấp được tải ra và nhập lại bằng cùng một bảng giá.
@@ -245,8 +282,9 @@ người gia hạn nó, cho mọi loại hợp đồng (khách sạn, vận chuy
 
 ### Tải và điền file
 
-1. Trên **Price setup**, lọc các tour cần làm, rồi bấm **Download workbook** (Tải file Excel; điền sẵn các tour đó,
-   tối đa 300). Với tour mới, mở **Import workbook** (Nhập file Excel) và chọn **Blank workbook** (File trống).
+1. Trên **Price setup**, lọc các tour cần làm, rồi bấm **Download workbook (Advanced)** (Tải file Excel (Nâng cao);
+   điền sẵn các tour đó, tối đa 300). Với tour mới, mở **Import workbook (Advanced)** (Nhập file Excel (Nâng cao)) và
+   chọn **Blank workbook** (File trống).
 2. Điền các sheet. Giữ cột **Tour key**; **Title** và **Country** chỉ để đọc. Ngày viết dạng `YYYY-MM-DD`.
 
 | Sheet | Cột | Quy tắc |
@@ -493,6 +531,9 @@ me), `pack_import.py`, `CONTEXT.md` ("Supplier pack"). AA-1187 bước 3 (S298):
 `api/routers/admin_pipeline/uploads.py` (`_decide_merge`), `fact_drafts.py` (`publish_fact_draft`) và
 `services/quality/source_fanout.py`. AA-1379 / AA-1380 (S307): `backend/app/supply/rate_sheet_grid.py`,
 `package_grid_export.py` (các dòng Read me), `package_grid.py`, `backend/app/catalog/package_rates.py`
-(`publish_contract`), `pricing/workbench/_parts/PackageGridDrawer.tsx`, `CONTEXT.md` ("DMC package rate").
+(`publish_contract`), `pricing/workbench/_parts/PackageGridDrawer.tsx`, `CONTEXT.md` ("DMC package rate"). AA-1381 /
+AA-1382 (S307): `backend/app/supply/package_price.py`, `backend/app/suppliers/quick_add.py`,
+`backend/app/supply/template_lists.py` (các cột có danh sách chọn), `workbook_lists.py` (dòng Read me),
+`pricing/workbench/_parts/PackagePriceDrawer.tsx`, `suppliers/_parts/QuickAddDmcDrawer.tsx`.
 Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
 [booking-price-setup.md](booking-price-setup.md).

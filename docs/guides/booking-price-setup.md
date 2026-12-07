@@ -9,7 +9,7 @@ audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-12-07
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380, AA-1381, AA-1382]
 ---
 
 # Booking price setup
@@ -180,6 +180,45 @@ Many DMCs quote one net price per person for a whole tour, with no hotel or serv
 
 The same packages can still be entered row by row on the **Package** sheet of the full rate sheet.
 
+### One tour at a time: the package price form
+
+For one tour (a new tour, or a price change), type the price on Price setup instead of a file.
+
+1. **Pricing › Price setup**, find the tour, click **Package price** in its row (shown to Contracting and Booking
+   admin).
+2. Pick the DMC. A DMC still **waiting for activation** (just added with **Quick add DMC**, below) can be priced too.
+3. The drawer says where the price goes: **Saves into the draft "Package prices 2026" (USD)** when the DMC already has a
+   draft of package prices, or **Creates the draft …** when it has none (then pick the **Currency**). When the DMC
+   already prices this tour, the cells are filled from that draft or from the price in force.
+4. Fill the same cells as one row of the grid: the net per person for each group size (empty = no price for that
+   size; at least one), **Single supplement**, **Child net** with **Child age min** and **Child age max**, and
+   **Valid from** / **Valid to** (empty = the draft's dates).
+5. **Save draft**. A problem shows under its cell (for example under **5-7 travellers**: `a number is expected`) and
+   nothing is saved. Saving again for the same tour replaces that tour's prices in the draft; the other tours of the
+   draft stay.
+6. A second person publishes the draft, as in step 6 above: one draft per DMC collects all the tours entered this way.
+
+Importing a package grid with the same **Title** and **Valid from** as that draft replaces the whole draft, including
+the tours entered with the form: use one or the other for a DMC's draft.
+
+### A new DMC in five fields: Quick add DMC
+
+**Supply › Suppliers** (or **Price setup**), **Quick add DMC**: **Company name**, **Country**, **Contact e-mail**,
+**Currency** and **Payment terms** (the basis, a deposit % for a deposit and balance, and the due days). It creates the
+DMC **waiting for activation** and its draft of package prices in that currency, with the payment terms on the draft.
+Then enter its tours with the package price form or the grid. A second person activates the DMC (Suppliers, the DMC,
+**Activate**) and then publishes the draft. The rest of the DMC's details (address, contacts by role, bank account) are
+added on its page.
+
+### Advanced: the item-by-item files
+
+The supplier pack, the full rate sheet and the price workbook (section 4) are **Advanced**: their drawers and the first
+line of their **Read me** say so. For a pilot FIT tour, use the DMC package price (grid or form) above. In these files
+every code column has a dropdown (type, unit, payment basis and method, meal plan, channel, pax type, currency,
+country, yes / no, status); the values come from the **Lists** sheet. A column that also accepts another spelling (a
+country name, a board name, several categories) warns instead of refusing. On the **Package** sheet of the rate sheet,
+**Tour key** also accepts the tour's SKU.
+
 ### Change a hotel contract in Excel
 
 A supplier's contract goes out and comes back as the same rate sheet.
@@ -241,8 +280,8 @@ renew it, for every kind of contract (hotel, transport, guide, activity, ...):
 
 ### Download and fill it
 
-1. On **Price setup**, filter the tours you want, then **Download workbook** (prefilled with those tours, at most
-   300). For new tours, open **Import workbook** and choose **Blank workbook**.
+1. On **Price setup**, filter the tours you want, then **Download workbook (Advanced)** (prefilled with those tours, at
+   most 300). For new tours, open **Import workbook (Advanced)** and choose **Blank workbook**.
 2. Fill the sheets. Keep **Tour key**; **Title** and **Country** are for reading only. Dates are `YYYY-MM-DD`.
 
 | Sheet | Columns | Rule |
@@ -489,6 +528,9 @@ me lines), `price_import_cells.py`, `pricing/workbench/_parts/ImportDrawer.tsx`;
 `api/routers/admin_pipeline/uploads.py` (`_decide_merge`), `fact_drafts.py` (`publish_fact_draft`) and
 `services/quality/source_fanout.py`. AA-1379 / AA-1380 (S307): `backend/app/supply/rate_sheet_grid.py`,
 `package_grid_export.py` (Read me lines), `package_grid.py`, `backend/app/catalog/package_rates.py`
-(`publish_contract`), `pricing/workbench/_parts/PackageGridDrawer.tsx`, `CONTEXT.md` ("DMC package rate").
+(`publish_contract`), `pricing/workbench/_parts/PackageGridDrawer.tsx`, `CONTEXT.md` ("DMC package rate"). AA-1381 /
+AA-1382 (S307): `backend/app/supply/package_price.py`, `backend/app/suppliers/quick_add.py`,
+`backend/app/supply/template_lists.py` (the dropdown columns), `workbook_lists.py` (the Read me line),
+`pricing/workbench/_parts/PackagePriceDrawer.tsx`, `suppliers/_parts/QuickAddDmcDrawer.tsx`.
 Decisions: root ADR 0005, 0005b and 0019. Keep
 [booking-price-setup.vi.md](booking-price-setup.vi.md) in step with this page.
