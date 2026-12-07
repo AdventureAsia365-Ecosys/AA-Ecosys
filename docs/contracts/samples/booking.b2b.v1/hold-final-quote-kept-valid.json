@@ -1,0 +1,54 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Hold",
+  "expect": "valid",
+  "why": "1.20 (AA-1355, ADR 0024 7c): a supplier confirmed at a higher net; the final quote applied at once and the hold is kept at the new price for the hold-after-change hours: final_quote.hold_kept_until equals the hold's expires_at",
+  "payload": {
+    "hold_id": "h_01HFZ4",
+    "quote_id": "q_01HFZ9",
+    "status": "active",
+    "expires_at": "2026-12-08T03:00:00Z",
+    "extended_count": 0,
+    "lines": [
+      {
+        "line_ref": "opt-d2-a",
+        "line_status": "on_request",
+        "b2b_price": {
+          "amount": "550.00",
+          "currency": "USD"
+        }
+      }
+    ],
+    "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "currency": "USD",
+    "final_quote": {
+      "status": "applied",
+      "direction": "higher",
+      "provisional_quote_id": "q_01HFZ3",
+      "quote_id": "q_01HFZ9",
+      "price_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "provisional_total": {
+        "amount": "500.00",
+        "currency": "USD"
+      },
+      "total_b2b_price": {
+        "amount": "550.00",
+        "currency": "USD"
+      },
+      "lines": [
+        {
+          "line_ref": "opt-d2-a",
+          "b2b_price": {
+            "amount": "550.00",
+            "currency": "USD"
+          },
+          "provisional_b2b_price": {
+            "amount": "500.00",
+            "currency": "USD"
+          }
+        }
+      ],
+      "hold_kept_until": "2026-12-08T03:00:00Z"
+    }
+  }
+}

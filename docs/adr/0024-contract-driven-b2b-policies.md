@@ -256,3 +256,28 @@ Total about 13 engineer-days. Pilot critical path: S1 → S2 → S3 → S6.
    - columns for the FX surcharge, festive non-refundable and FIT full payment;
    - per-agency clause variants;
    - `net_change_on_confirm` (staff review for DMCs on firm rates) and `margin_on_price_change`.
+
+## Note — 07/12/2026 (S307): which rule wins when the hold is kept, and when the DMC hold caps an extension
+
+Recorded while building slice S3 (AA-1355, bk-089, contract `booking.b2b.v1` 1.20). It clarifies decisions 7c and 12
+and does not change either.
+
+- **Decision 12 wins over 7c's "never shorter".** 7c keeps the hold at `max(expires_at, now + hours)`, so a hold is
+  never shortened by the agency rule. Decision 12 ends it no later than the earliest DMC price hold behind the new
+  price. When both apply, decision 12 wins: the kept time may be earlier than the expiry the hold already had,
+  because AA carries no gap. Each DMC's hold counts from that DMC's answer. The basis on the final quote row says which
+  rule set the time (`limited_by` = agency / hold / dmc / departure).
+- **The DMC hold caps an extension only after a price change.** The consequence above ("the agency's hold after a
+  price change never outlasts the DMC's stated price hold") applies to the hold of a final quote. An extension is
+  capped at the DMC lapse that final quote was kept on, because those are the nets inside the price the agency holds.
+  Before any price is passed on (the hold still holds its provisional quote, and other suppliers may still be
+  pending), no DMC hold caps an extension: the agency has seen no new price. A DMC price hold that lapses before the
+  price is passed on is handled by asking the DMC again; the supplier gate blocks that price until then.
+- **"Set per agency" (7c)** reads the AA default (`b2b_hold_after_price_change_hours`, editable in Pricing > Policy)
+  until the per-agency agreement slice lands. The source is recorded in the basis (`default`).
+- **Open for the tech lead: "a DMC that states no hold is asked again before the price is passed on" (decision
+  12).** Slice S3 flags it to staff and does not block it. A block would clear: staff publish `price_hold_hours` on the
+  DMC contract, withdraw the request and ask again, and the new request freezes the stated hours. But no Dev DMC
+  states a hold yet, so a block would stop every final quote until each DMC contract is filled in. The options are:
+  (a) block, as for a lapsed hold; (b) add a "price held for N hours" field to the supplier answer, so the gate blocks
+  until it is filled in; (c) keep flagging (the current behaviour).
