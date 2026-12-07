@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-07
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380]
 ---
 
 # Booking price setup
@@ -140,6 +140,45 @@ refused: give the new terms a new **Title** or **Valid from**.
 
 Rows whose first cell starts with EXAMPLE are skipped (every Booking import does this). A pack holds at
 most **Rate sheet: most rows in one workbook** rows (**Supply › Pricing policy**) over all its sheets.
+
+### DMC package price: one row per tour
+
+Many DMCs quote one net price per person for a whole tour, with no hotel or service breakdown. Enter it in the
+**package grid**, one workbook per DMC. The grid keys each tour on its **tour key** (most tours have no SKU).
+
+1. **Pricing › Price setup**, click **DMC package prices** (shown to Contracting and Booking admin). Pick the DMC and
+   click **Download the DMC's package grid**.
+2. The file has a **Read me** sheet, a **Contract** sheet and the **Package grid** sheet:
+   - **Contract**: check the **Title** and **Valid from**, add **Valid to** when the prices end, and pick the
+     **Currency** from the list. Every price in the file is in that currency.
+   - **Package grid**: the DMC's tours are listed already (its tours on Price setup, the tours of its packages, and the
+     tours that use its services). **Tour key**, **SKU**, **Tour name** and **Price source today** are grey: read
+     them, do not change them. **Price source today** says whether the tour is priced by this DMC's package, another
+     DMC's package, or by hotels and services.
+   - To add a tour that is not listed, copy its tour key from the **Tour list** sheet into a new row.
+3. For each tour the DMC sells, fill:
+
+   | Column | What to enter |
+   |---|---|
+   | **Net 1 traveller** … **Net 11+ travellers** | The net per person sharing a twin room, for a private tour of that many travellers. One column per group size set on **Supply › Pricing policy** (**Per-person price for N travellers**). Leave a column empty when the DMC gives no price for that size |
+   | **Single supplement** | The extra per traveller in a single room |
+   | **Child net**, **Child age min**, **Child age max** | The net per child and the ages it applies to |
+   | **Valid from**, **Valid to** | Empty = the contract's dates. For a high and a low season, give the tour two rows with dates that do not overlap |
+   | **Notes** | Optional |
+
+   Leave the rows of tours the DMC does not sell empty: a row with no price is skipped.
+4. Back in **DMC package prices**, pick the filled file and click **Check the grid**. Nothing is written. Problems are
+   listed by row and column (for example `Package grid row 5 · Net 5-7 travellers: a number is expected`). The check
+   also lists each tour's package: **Goes live when the contract is published**, and whether it replaces the tour's
+   hotels and services or another DMC's package.
+5. **Import as draft** creates one draft contract with the prices. Importing the same file again (same **Title** and
+   **Valid from**) replaces that draft; nothing is duplicated.
+6. A second person publishes the draft: **Supply › Suppliers**, the DMC, tab **Contracts**, **Publish**. The publish
+   dialog lists the packages it switches on. Publishing is the only approval: the packages go live at once and their
+   tours read **Priced** on Price setup right away. The person who entered the prices cannot publish them (the business
+   owner may, and it is recorded as her own approval).
+
+The same packages can still be entered row by row on the **Package** sheet of the full rate sheet.
 
 ### Change a hotel contract in Excel
 
@@ -448,5 +487,8 @@ through DMCs"). AA-1177 (S290): `suppliers/_parts/ExpiringContracts.tsx`, `backe
 pack"). AA-1187 step 3 (S298): `backend/app/catalog/price_import_pack.py` (tour pack columns, sheets, checks and Read
 me lines), `price_import_cells.py`, `pricing/workbench/_parts/ImportDrawer.tsx`; the T01 Merge answer from AA-CIS-App
 `api/routers/admin_pipeline/uploads.py` (`_decide_merge`), `fact_drafts.py` (`publish_fact_draft`) and
-`services/quality/source_fanout.py`. Decisions: root ADR 0005, 0005b and 0019. Keep
+`services/quality/source_fanout.py`. AA-1379 / AA-1380 (S307): `backend/app/supply/rate_sheet_grid.py`,
+`package_grid_export.py` (Read me lines), `package_grid.py`, `backend/app/catalog/package_rates.py`
+(`publish_contract`), `pricing/workbench/_parts/PackageGridDrawer.tsx`, `CONTEXT.md` ("DMC package rate").
+Decisions: root ADR 0005, 0005b and 0019. Keep
 [booking-price-setup.vi.md](booking-price-setup.vi.md) in step with this page.

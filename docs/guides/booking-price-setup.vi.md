@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-07
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256]
+related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380]
 lang: vi
 translation_of: docs/guides/booking-price-setup.md
 ---
@@ -146,6 +146,44 @@ thì bị từ chối: đặt **Title** hoặc **Valid from** mới cho điều 
 
 Dòng có ô đầu tiên bắt đầu bằng EXAMPLE được bỏ qua (mọi việc nhập của Booking đều vậy). Một gói có tối
 đa **Rate sheet: most rows in one workbook** dòng (**Supply › Pricing policy**) cộng trên mọi sheet.
+
+### Giá gói của DMC: mỗi tour một dòng
+
+Nhiều DMC báo một giá net mỗi khách cho trọn tour, không tách khách sạn hay dịch vụ. Hãy nhập giá đó vào **bảng giá
+gói** (package grid), mỗi DMC một file. Bảng nhận diện từng tour bằng **mã tour** (tour key; phần lớn tour không có SKU).
+
+1. **Pricing › Price setup**, bấm **DMC package prices** (Giá gói của DMC; hiện cho Contracting và Booking admin). Chọn
+   DMC rồi bấm **Download the DMC's package grid** (Tải bảng giá gói của DMC).
+2. File có sheet **Read me**, sheet **Contract** và sheet **Package grid**:
+   - **Contract**: kiểm **Title** và **Valid from**, thêm **Valid to** khi giá có ngày kết thúc, và chọn **Currency**
+     trong danh sách. Mọi giá trong file dùng đơn vị tiền đó.
+   - **Package grid**: các tour của DMC đã có sẵn (tour của DMC trên Price setup, tour của các gói của DMC, và tour dùng
+     dịch vụ của DMC). **Tour key**, **SKU**, **Tour name** và **Price source today** có nền xám: chỉ để đọc, đừng sửa.
+     **Price source today** cho biết tour đang có giá từ gói của DMC này, gói của DMC khác, hay từ khách sạn và dịch vụ.
+   - Muốn thêm một tour chưa có, chép mã tour của nó từ sheet **Tour list** sang một dòng mới.
+3. Với mỗi tour DMC bán, điền:
+
+   | Cột | Nhập gì |
+   |---|---|
+   | **Net 1 traveller** … **Net 11+ travellers** | Giá net mỗi khách ở phòng đôi, cho tour riêng có số khách đó. Mỗi cột là một mức số khách đặt ở **Supply › Pricing policy** (**Per-person price for N travellers**). Để trống cột nào DMC không báo giá |
+   | **Single supplement** | Phụ thu mỗi khách ở phòng đơn |
+   | **Child net**, **Child age min**, **Child age max** | Giá net mỗi trẻ em và độ tuổi áp dụng |
+   | **Valid from**, **Valid to** | Để trống = ngày của hợp đồng. Có mùa cao và mùa thấp thì cho tour hai dòng với ngày không chồng nhau |
+   | **Notes** | Tuỳ chọn |
+
+   Để trống các dòng của tour DMC không bán: dòng không có giá được bỏ qua.
+4. Quay lại **DMC package prices**, chọn file đã điền và bấm **Check the grid** (Kiểm tra bảng). Chưa có gì được ghi.
+   Lỗi được liệt kê theo dòng và cột (ví dụ `Package grid row 5 · Net 5-7 travellers: a number is expected`). Bước kiểm
+   tra cũng liệt kê gói của từng tour: **Goes live when the contract is published** (hoạt động khi hợp đồng được công
+   bố), và gói có thay khách sạn và dịch vụ của tour hay gói của DMC khác không.
+5. **Import as draft** (Nhập thành bản nháp) tạo một hợp đồng nháp với các giá. Nhập lại cùng file (cùng **Title** và
+   **Valid from**) sẽ thay bản nháp đó; không tạo trùng.
+6. Người thứ hai công bố bản nháp: **Supply › Suppliers**, mở DMC, thẻ **Contracts**, **Publish**. Hộp thoại công bố
+   liệt kê các gói sẽ được bật. Công bố là bước duyệt duy nhất: các gói hoạt động ngay và tour của gói hiện **Priced**
+   trên Price setup ngay lập tức. Người đã nhập giá không công bố được (chủ doanh nghiệp thì được, và được ghi là tự
+   duyệt).
+
+Vẫn có thể nhập từng dòng giá gói ở sheet **Package** của bảng giá đầy đủ.
 
 ### Sửa hợp đồng khách sạn bằng Excel
 
@@ -453,5 +491,8 @@ me), `pack_import.py`, `CONTEXT.md` ("Supplier pack"). AA-1187 bước 3 (S298):
 (cột, sheet, kiểm tra và các dòng Read me của gói tour), `price_import_cells.py`,
 `pricing/workbench/_parts/ImportDrawer.tsx`; câu trả lời về T01 Merge đọc từ AA-CIS-App
 `api/routers/admin_pipeline/uploads.py` (`_decide_merge`), `fact_drafts.py` (`publish_fact_draft`) và
-`services/quality/source_fanout.py`. Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
+`services/quality/source_fanout.py`. AA-1379 / AA-1380 (S307): `backend/app/supply/rate_sheet_grid.py`,
+`package_grid_export.py` (các dòng Read me), `package_grid.py`, `backend/app/catalog/package_rates.py`
+(`publish_contract`), `pricing/workbench/_parts/PackageGridDrawer.tsx`, `CONTEXT.md` ("DMC package rate").
+Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
 [booking-price-setup.md](booking-price-setup.md).
