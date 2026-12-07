@@ -1,0 +1,44 @@
+tools/uat/work/b2b-e2e/handoff.json
+rc=0
+ok   cleanup-bill b2b20261207-1: BIL-000005 cancelled
+ok   cleanup-supplier-booking b2b20261207-1: SB-000023 cancelled
+ok   cleanup-invoice AAT-2026-000010 voided by the cancellation
+ok   cleanup b2b20261207-1 cleaned
+ok   guard-agency                 ok: crm pilot-rehearsal-01 (by id); owner of pilot-rehearsal-01
+ok   tour-contract                0323168d…: FIT, 5 day(s), suppliers synthetic (DMC SUP-000019)
+ok   tour-hand                    043868cf…: FIT, 1 day(s), suppliers synthetic (DMC SUP-000015)
+ok   lead-trip                    trip 8e453ee6 at inquiry, owned by the owner, 1 traveller(s), 6 day(s) from 2027-04-06
+ok   stage-proposal               trip at Proposal
+ok   quote-contract               0323168d…: AA quoted 2337.67 USD (on_request)
+ok   quote-hand                   043868cf…: AA quoted 2400.00 USD (on_request)
+ok   publishable                  nothing blocks Publish
+ok   sent                         version 1 published and sent; client link kept (600 file)
+ok   hold                         hold answered 200 held
+ok   requests-one-per-dmc         2 request(s), one per DMC, all synthetic, both tours asked
+ok   requests-no-identity         no traveller name, address or phone in the requests or their items (before acceptance)
+ok   requests-mail                mail queued; the e-mail carries the request code, the due time and these item texts only
+ok   answers                      SR-000066 confirmed, SR-000065 confirmed_new_net; new net 1800.00 -> 2160.00 USD (+20 %); final quotes made: 1
+ok   final-quote                  provisional 4737.67 -> final 5205.21 USD (higher, change 467.54, expected 467.53: same margin)
+ok   notice-bell                  the owner's bell has "AA updated the price" for the trip
+ok   notice-builder               the trip's builder row shows the price update notice (higher)
+ok   notice-builder-page          the builder page shows the price update notice (higher)
+ok   no-leak-quote                49 agency-facing answer(s) and 2 screen(s) walked: none of 10 supplier value(s), 2 supplier net(s)
+ok   aa-confirmed-options         both AA items are bookable (every supplier confirmed)
+ok   client-accept                the client accepted the proposal
+ok   deposit                      deposit 1776.90 USD recorded, invoice paid, trip booked
+ok   hold-confirmed               2 AA line(s) confirmed; the agency's AA bookings list says confirmed
+ok   requests-no-identity-after-confirm no traveller name, address or phone in supplier requests, SR-000065, SR-000066, supplier gate, booking confirmation, vouchers
+ok   deposit-invoice              AAT-2026-000010 (deposit) issued 2026-12-07, due 2026-12-10, 1561.56 USD, terms: AA default
+ok   desk-row                     the B2B desk (filter All, search SR-000065) lists SR-000065
+ok   payout-booking               Generate made 2 supplier booking(s); SB-000023 of the contract tour's DMC is confirmed
+ok   payout-bill                  BIL-000005 (2160.00 USD, full) entered by the E2E pricing maker, approved by the E2E pricing checker
+ok   payout-gate                  BIL-000005: gate blocked (agency_balance_unpaid, needs the agency's balance); the payout attempt was refused 409 agency_balance_unpaid
+ok   no-leak-run                  76 agency-facing answer(s) and 4 screen(s) walked: none of 12 supplier value(s), 2 supplier net(s)
+ok   cleanup-cancel               b2b20261207-1: trip cancelled
+ok   cleanup-requests             b2b20261207-1: SR-000065, SR-000066 withdrawn by the hold end
+ok   cleanup-bill                 b2b20261207-1: BIL-000005 cancelled
+ok   cleanup-supplier-booking     b2b20261207-1: SB-000023 cancelled
+ok   cleanup-invoice              AAT-2026-000010 voided by the cancellation
+ok   cleanup                      b2b20261207-1 cleaned
+
+[exited with code 0]

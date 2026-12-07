@@ -1,0 +1,23 @@
+crm-signin: RO (owner) saved session still valid
+ok   guard-agency ok: crm pilot-rehearsal-01 (by id); owner of pilot-rehearsal-01
+ok   tour-contract 0323168d…: FIT, 5 day(s), suppliers synthetic (DMC SUP-000019)
+ok   tour-hand 043868cf…: FIT, 1 day(s), suppliers synthetic (DMC SUP-000015)
+ok   lead-trip trip 03519929 at inquiry, owned by the owner, 1 traveller(s), 6 day(s) from 2026-12-27
+ok   stage-proposal trip at Proposal
+ok   quote-contract 0323168d…: AA quoted 2337.67 USD (on_request)
+cleanup of b2b20261207-2
+ok   cleanup-lost b2b20261207-2: trip marked Lost
+ok   cleanup-requests b2b20261207-2: no live supplier request
+ok   cleanup b2b20261207-2 cleaned
+stopped: POST /bff/proposals/<id>/blocks/<id>/aa-options answered 422 aa_quote_refused
+ok   guard-agency                 ok: crm pilot-rehearsal-01 (by id); owner of pilot-rehearsal-01
+ok   tour-contract                0323168d…: FIT, 5 day(s), suppliers synthetic (DMC SUP-000019)
+ok   tour-hand                    043868cf…: FIT, 1 day(s), suppliers synthetic (DMC SUP-000015)
+ok   lead-trip                    trip 03519929 at inquiry, owned by the owner, 1 traveller(s), 6 day(s) from 2026-12-27
+ok   stage-proposal               trip at Proposal
+ok   quote-contract               0323168d…: AA quoted 2337.67 USD (on_request)
+ok   cleanup-lost                 b2b20261207-2: trip marked Lost
+ok   cleanup-requests             b2b20261207-2: no live supplier request
+ok   cleanup                      b2b20261207-2 cleaned
+B2B E2E FAIL: 9/9 checks passed (run b2b20261207-2)
+report: tools/uat/work/b2b-e2e/2026-12-07T01-43-51-789Z/report.json

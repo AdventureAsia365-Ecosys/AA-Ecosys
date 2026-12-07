@@ -265,9 +265,10 @@ items:
     source: "AA-1197, AA-1004, S300: after the move the infrastructure account's Cost Explorer no longer reads November"
     window_from: 2026-12-04
     date: 2026-12-08
+    done: 2026-12-07
     warn_days: 3
     reminder: session
-    note: "The stored November figure of the infrastructure account is the estimate read before the move and can never turn final from Cost Explorer. Enter the reseller's invoice as the month's figure (needs the invoice-entry feature), compare, then close November for every account and export the statement."
+    note: "Closed without the invoice (tech lead, S307 07/12): the reseller's invoice goes to the business owner (finance), not to engineering, so November of the infrastructure account stays the system's estimate (269.88 USD, read before the move); the other three accounts' November is final in the system (management 1.31, LLM serving 0.34, LLM fallback 1.24 USD). From December the infrastructure account is billed through the company organization, so its months turn final from Cost Explorer and are followed in the system. Before: and can never turn final from Cost Explorer. Enter the reseller's invoice as the month's figure (needs the invoice-entry feature), compare, then close November for every account and export the statement."
 
   - id: OC-101
     kind: deadline
@@ -389,10 +390,10 @@ items:
     owner: agent
     source: "AA-1004, AA-873; S303 post-move checks (docs/audits/2026-12-03-S303-session/aa1004-postmove.md)"
     window_from: 2026-12-03
-    date: 2026-12-08
+    date: 2026-12-14
     warn_days: 2
     reminder: session
-    note: "Tags activated 29/11 and the nonprod budget created at the management apply. Left: on or after 08/12 read the anomaly monitors of the management account (last evaluated after 01/12, subscriptions in place) and record the result; the member account's old monitor stopped evaluating on 01/12 as the runbook expected."
+    note: "S307 (07/12): both custom monitors of the management account have never been evaluated (LastEvaluatedDate empty; aa-management-spend since 30/10, aa-nonprod-spend since 01/12) and the default services monitor last ran 02/12; the infrastructure account has only 6 days of cost in the company payer (01-06/12, about 10 USD a day), below the history anomaly detection needs. Re-dated to 14/12: read LastEvaluatedDate again; still empty then, recreate the nonprod monitor or switch it to the AWS-managed linked-account monitor. Before: Tags activated 29/11 and the nonprod budget created at the management apply. Left: on or after 08/12 read the anomaly monitors of the management account (last evaluated after 01/12, subscriptions in place) and record the result; the member account's old monitor stopped evaluating on 01/12 as the runbook expected."
 
   - id: OC-029
     kind: deadline
@@ -575,6 +576,18 @@ items:
     warn_days: 14
     reminder: session
     note: "Both ledgers keep 180 days; the first live delete follows the destructive-operations DRY RUN with the tech lead's approval."
+
+  - id: OC-117
+    kind: deadline
+    title: "Apply the ElastiCache service update elasticache-dec-patch-update-202612 to the CIS Dev cache"
+    owner: tech lead
+    source: "AWS Health notice 04/12/2026 (S307): severity important, engine update, recommended apply by 03/01/2027, no auto-update"
+    window_from: 2026-12-07
+    date: 2027-01-03
+    done: 2026-12-07
+    warn_days: 7
+    reminder: session
+    note: "Single node (Valkey 8.2, cache.t3.micro, no replica): about 30 minutes, the node restarts and the cache refills; the CIS api has bounded Redis timeouts and reconnects. One line: aws elasticache batch-apply-update-action --replication-group-ids aa-cis-dev-cache --service-update-name elasticache-dec-patch-update-202612 --profile aa365-sso --region us-west-1. Done 07/12 (S307) with the tech lead's go-ahead: applied 03:2xZ, status complete 03:45Z, replication group available, CIS /health/ready 200 every minute during the update."
 
   # ── security operations ───────────────────────────────────────────────────────────────────────────────────────
   - id: OC-060

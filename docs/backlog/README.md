@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, move closed items to §5, add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S306, 06/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:50 → ~21:00 +07). **Closed in S306:** AA-1265, AA-1378, AA-1266, AA-1270, AA-1283, AA-1264, AA-1342, AA-1344, AA-1267, AA-1281, AA-782, AA-1345, AA-1201, AA-1383, AA-1278, AA-1280 (after close); created AA-1386, AA-1387._
+_Last updated: S307, 07/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~06:25 → ~11:50 +07). **Closed in S307:** AA-1362, AA-1379, AA-1380, AA-1381, AA-1382, AA-1385, AA-1277; no issue created._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -293,6 +293,13 @@ Content and status live in the [engineering handbook §9](../engineering-handboo
 | AA-697 | Architecture diagrams with official AWS icons — ecosystem + each repo | S256 | **Done S257** (§5c): pilot approved under the S257 session plan (root #320); drift findings closed (Booking ops-docs bucket built S256, EFS removed S257 Infra #492) | — |
 | AA-710 | B2B benchmark: Asian Trails (eConnect, API, Lemax) | M-R4 | **S265:** slot S271 (R4 start): update the note against the R4 design (AA-1037, AA-1029, AA-1030, 'Book with AA' d17), map the gaps to issues, KAN-20 draft at that session's end, then close | — |
 | AA-952…AA-980 | CRM W5–W8 (21 issues: AA-952, AA-953, AA-954, AA-955, AA-956, AA-957, AA-958, AA-959, AA-960, AA-961, AA-962, AA-963, AA-964, AA-965, AA-966, AA-967, AA-968, AA-969, AA-970, AA-971, AA-980) | later; AA-969, AA-970, AA-980 in M5 | **S262:** AA-952, AA-954, AA-956, AA-957, AA-964, AA-971 closed (§5); AA-958 → S263. AA-952 was In Progress since S259 (slice 1 = C-M3 confirm, §3 row 0ah); **re-planned at the S260 close**: slots S261–S266, go-real ≥S267, see §3b "Kế hoạch CRM W5–W8 sau S260" | AA-958 needs a free Twilio trial for the live proof; AA-965 needs an LLM path |
+
+## 5. Closed in S307
+
+- AA-1362 (Generate books the hand-priced tour with its DMC; B2B rehearsal 37/37 incl. payout gate 409), AA-1379 / AA-1380 (package grid per DMC, one-step publish: linked 3, recomputed 3), AA-1381 (one-tour form + Quick add DMC, E2E allow-list A10e-9), AA-1382 (templates: dropdowns, Read me, Advanced), AA-1385 (website axe gate, baseline 0), AA-1277 (November closed from the system figure, tech lead).
+- Shipped, proof left: AA-1355 (hold kept 48 h after a price change; 409/410 only in tests; ADR 0024 Note S307 questions), AA-1386 (Phase 0; iPhone device check), AA-1173 (read-only root fs canary on Booking api; 8 workloads on branch `-rest`), AA-1361 (20-days-out invoice: needs a synthetic tour priced 20 days ahead), AA-1209 (W50: TP browse, Booking tariff 236→47 ms, CRM sync shipped; CIS cost rollup reads held: rollup day mismatch), AA-1004 (OC-028 → 14/12).
+- Ops: TripPlanner main red fixed (TP #350); weekly releases merged; C4.3 W50; ElastiCache December patch applied (OC-117).
+- Follow-ups noted on Linear (no new issue): publish of a newer package contract on an already-linked tour recomputes nothing; CRM builder shows the kept time in UTC; Contracts tab "Payment terms" empty for a quick-added DMC.
 
 ## 5. Closed in S306
 

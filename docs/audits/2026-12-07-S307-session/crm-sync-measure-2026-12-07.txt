@@ -1,0 +1,28 @@
+agencies 65  with_update=False
+
+TOTALS over all agencies (one sync check of every agency; new = gate + statement where the gate passes)
+statement / plan              old buffers  new buffers    old ms    new ms  old buf/call  new buf/call
+DUE custom                            199          258       5.9       4.3             3             4
+DUE generic                           196          256       6.1       4.1             3             4
+PARK_PICK custom                      263          277       4.3       2.6             4             4
+PARK_PICK generic                     611          619       8.1       2.8             9            10
+row mismatches old vs new: 0
+
+GATE PLANS (custom plan, per gate: scan nodes -> agencies, max buffers). Expected: SETS_GATE reads the partial index proposal_one_accepted_uq and stops at the first match (a few buffers)
+  DUE          64 agencies  max     2 buffers  Index Scan using proposal_one_accepted_uq on proposal
+  DUE           1 agencies  max     1 buffers  Seq Scan on proposal
+  PARK_PICK    63 agencies  max     2 buffers  Index Scan using proposal_version_uq on proposal
+  PARK_PICK     1 agencies  max     9 buffers  Bitmap Heap Scan on proposal; Bitmap Index Scan on proposal_version_uq
+  PARK_PICK     1 agencies  max     5 buffers  Seq Scan on proposal
+
+TOP 8 agencies by old DUE buffers (custom plan): agency, counts, per statement/plan (old buf, old ms, new buf, new ms, gate|run, eq|DIFF, old rows)
+{'agency': 'bab16039', 'proposals': 385, 'accepted_held': 82, 'sent_held': 22, 'options': 1073, 'lines': 242, 'DUE.custom': (96, 0.87, 140, 2.12, 'run', 'eq', 0), 'DUE.generic': (96, 0.84, 140, 2.16, 'run', 'eq', 0), 'PARK_PICK.custom': (128, 0.45, 133, 0.5, 'run', 'eq', 0), 'PARK_PICK.generic': (476, 3.57, 475, 0.68, 'run', 'eq', 0)}
+{'agency': '41ea21ee', 'proposals': 14, 'accepted_held': 5, 'sent_held': 1, 'options': 22, 'lines': 12, 'DUE.custom': (37, 0.17, 55, 0.54, 'run', 'eq', 0), 'DUE.generic': (37, 0.15, 53, 0.27, 'run', 'eq', 0), 'PARK_PICK.custom': (9, 0.13, 18, 0.18, 'run', 'eq', 0), 'PARK_PICK.generic': (9, 0.11, 18, 0.2, 'run', 'eq', 0)}
+{'agency': '00e3ced3', 'proposals': 0, 'accepted_held': 0, 'sent_held': 0, 'options': 0, 'lines': 0, 'DUE.custom': (4, 0.14, 1, 0.03, 'gate', 'eq', 0), 'DUE.generic': (1, 0.08, 1, 0.03, 'gate', 'eq', 0), 'PARK_PICK.custom': (2, 0.09, 2, 0.09, 'gate', 'eq', 0), 'PARK_PICK.generic': (2, 0.08, 2, 0.09, 'gate', 'eq', 0)}
+{'agency': '01c6a82e', 'proposals': 0, 'accepted_held': 0, 'sent_held': 0, 'options': 0, 'lines': 0, 'DUE.custom': (1, 0.07, 1, 0.04, 'gate', 'eq', 0), 'DUE.generic': (1, 0.08, 1, 0.04, 'gate', 'eq', 0), 'PARK_PICK.custom': (2, 0.06, 2, 0.03, 'gate', 'eq', 0), 'PARK_PICK.generic': (2, 0.08, 2, 0.03, 'gate', 'eq', 0)}
+{'agency': '041afa91', 'proposals': 0, 'accepted_held': 0, 'sent_held': 0, 'options': 0, 'lines': 0, 'DUE.custom': (1, 0.08, 1, 0.06, 'gate', 'eq', 0), 'DUE.generic': (1, 0.08, 1, 0.06, 'gate', 'eq', 0), 'PARK_PICK.custom': (2, 0.05, 2, 0.03, 'gate', 'eq', 0), 'PARK_PICK.generic': (2, 0.06, 2, 0.03, 'gate', 'eq', 0)}
+{'agency': '0490a9d9', 'proposals': 0, 'accepted_held': 0, 'sent_held': 0, 'options': 0, 'lines': 0, 'DUE.custom': (1, 0.06, 1, 0.03, 'gate', 'eq', 0), 'DUE.generic': (1, 0.08, 1, 0.03, 'gate', 'eq', 0), 'PARK_PICK.custom': (2, 0.06, 2, 0.03, 'gate', 'eq', 0), 'PARK_PICK.generic': (2, 0.06, 2, 0.03, 'gate', 'eq', 0)}
+{'agency': '08b324fa', 'proposals': 0, 'accepted_held': 0, 'sent_held': 0, 'options': 0, 'lines': 0, 'DUE.custom': (1, 0.07, 1, 0.02, 'gate', 'eq', 0), 'DUE.generic': (1, 0.09, 1, 0.02, 'gate', 'eq', 0), 'PARK_PICK.custom': (2, 0.06, 2, 0.03, 'gate', 'eq', 0), 'PARK_PICK.generic': (2, 0.07, 2, 0.03, 'gate', 'eq', 0)}
+{'agency': '0abd1856', 'proposals': 0, 'accepted_held': 0, 'sent_held': 0, 'options': 0, 'lines': 0, 'DUE.custom': (1, 0.08, 1, 0.02, 'gate', 'eq', 0), 'DUE.generic': (1, 0.1, 1, 0.02, 'gate', 'eq', 0), 'PARK_PICK.custom': (2, 0.08, 2, 0.03, 'gate', 'eq', 0), 'PARK_PICK.generic': (2, 0.08, 2, 0.03, 'gate', 'eq', 0)}
+
+TZ old EXISTS per save: median 21.1 ms (3 runs, incl. round trip); new list read once per process: 22.1 ms for 598 names, then 0 queries
