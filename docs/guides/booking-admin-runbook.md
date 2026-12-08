@@ -114,6 +114,17 @@ tech lead as fallback) after a call-back.
 **Settings** is in the menu footer and the account menu; **Notifications** is the bell in the top bar. You see only
 the pages your role opens.
 
+**The business owner's Today.** When the business owner signs in, Today opens with **Only you decide**: supplier
+payouts to make, supplier bills to approve, supplier bank-detail changes, agency terms, agency prices and billing-detail
+changes. Each row shows who it is for, the amount (in USD, from the bill's own exchange rate), how long it has waited
+and the change (a bank account by bank name and last 4 digits only). A row opens a drawer, and the decision is made
+there, never on the row; the drawer runs the same checks as the page the item belongs to. Under the band, a row
+**Tour content to approve (CIS)** opens the CIS review queue (no number yet). Then: her other queues, **Money this
+month** (profit with "N with no cost yet", revenue, cost, overdue agency invoices), the **B2B funnel** of the month,
+**Sellable tours by country** and the **Pilot agencies** (holds, bookings, invoices, a link to CIS Tenant 360). Every
+number opens the list it counts. Her menu leaves out **Staff** and **Roles** (she can still open them by address or
+Ctrl-K). The tech lead checks her page with **/today?view=owner** (a "Preview" note shows at the top).
+
 ## 7. Day-to-day tasks
 
 ### An agency booking arrives
