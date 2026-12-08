@@ -315,7 +315,9 @@ leaving AA Partner. A request raised by Adventure Asia shows there with **Confir
   - **Duty of care**: `crm.duty.reveal_reason_threshold` (5: opening more travellers at once needs a reason) and
     `crm.duty.reveal_hourly_limit` (60 per member and hour, every agency; both need a second administrator's approval
     once two-person approval is on), `crm.duty.window_choices_days` / `crm.duty.window_default_days` (Travelling now:
-    1, 7 and 14 days, opens on 7).
+    1, 7 and 14 days, opens on 7). The window choices are the page's chips; a link with another window inside 1 to 31
+    days still opens. The "opens left this hour" count is kept by each API task, so it is exact only while one task
+    runs.
   - **Limits**: `crm.limits.price_rules_max` (50), `crm.limits.inclusion_lines_max` (60 per proposal version),
     `crm.limits.inclusion_library_max` (200), `crm.limits.visa_documents_max` (40). Lowering a limit never deletes
     anything; it only stops new entries.

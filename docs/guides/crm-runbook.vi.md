@@ -303,7 +303,8 @@ liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu 
   - **An toàn cho khách**: `crm.duty.reveal_reason_threshold` (5: mở nhiều khách hơn cùng lúc cần lý do) và
     `crm.duty.reveal_hourly_limit` (60 mỗi thành viên mỗi giờ, cho mọi đại lý; cả hai cần admin thứ hai duyệt khi bật
     duyệt hai người), `crm.duty.window_choices_days` / `crm.duty.window_default_days` (Travelling now: 1, 7 và 14
-    ngày, mở sẵn 7).
+    ngày, mở sẵn 7). Các lựa chọn khung ngày là nút chọn trên trang; một liên kết với khung khác trong 1 đến 31 ngày
+    vẫn mở được. Số "lượt mở còn lại trong giờ này" do mỗi tác vụ API tự đếm, nên chỉ chính xác khi chạy một tác vụ.
   - **Giới hạn**: `crm.limits.price_rules_max` (50), `crm.limits.inclusion_lines_max` (60 mỗi phiên bản đề xuất),
     `crm.limits.inclusion_library_max` (200), `crm.limits.visa_documents_max` (40). Giảm giới hạn không bao giờ xoá gì;
     chỉ chặn thêm mới.
