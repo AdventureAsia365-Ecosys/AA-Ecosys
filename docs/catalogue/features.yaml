@@ -88,7 +88,7 @@ features:
     summary: Staff sign in with the company account, move around with the sidebar and the command palette, and search across tours, tenants and pages; a read-only session sees no write buttons.
     roles: [admin, content, content_lead, tenant_qa, customer_success, support, finance, ai_ops, viewer]
     status: live
-    surface: ["page:/", "page:/login", "page:/admin/platform", "route:admin_search", "route:admin_session"]
+    surface: ["page:/", "page:/login", "page:/security", "page:/admin/platform", "page:/admin/notifications", "route:admin_search", "route:admin_session", "route:auth_staff_security"]
     owner: tech_lead
   - id: CIS-F002
     app: cis
@@ -594,7 +594,7 @@ features:
     summary: The landing page of the content roles - one tile per work queue the role may work, with the number waiting and how long the oldest has waited, each opening its page with the same filter; shown by permission, never by person.
     roles: [admin, content_lead, content, tenant_qa]
     status: live
-    surface: ["page:/admin/my-work", "route:admin_my_work"]
+    surface: ["page:/admin/today", "route:admin_my_work"]
     owner: content_lead
   - id: CIS-F052
     app: cis
@@ -793,7 +793,7 @@ features:
     summary: Booking staff sign in with the company account and land on Today (what waits for them by urgency, late, due today, waiting and watched, at most four number tiles, price setup progress) and their notification feed.
     roles: [booking-admin, sales, contracting, finance]
     status: live
-    surface: ["page:/", "page:/login", "page:/kit-gallery", "page:/notifications", "route:notifications", "route:my_work"]
+    surface: ["page:/today", "page:/login", "page:/kit-gallery", "page:/notifications", "route:notifications", "route:my_work", "route:owner_today"]
     depends_on: [INF-F001]
     owner: tech_lead
   - id: BK-F002
@@ -840,7 +840,7 @@ features:
     summary: Each catalogue tour as a sellable trip plan with its commercial terms and price list versions; the can-operate check (nights without a hotel, suppliers not active), the nights that need no hotel and the time-boxed sale exception an admin approves.
     roles: [booking-admin, sales, contracting]
     status: live
-    surface: ["page:/catalog/trip-plans/**", "route:price_versions", "route:operability"]
+    surface: ["page:/catalog/trip-plans/**", "route:price_versions", "route:operability", "route:package_price"]
     owner: tech_lead
   - id: BK-F006
     app: booking
@@ -912,7 +912,7 @@ features:
     summary: A sold tour becomes one supplier booking per component (each hotel night, activity or transfer), generated in one step. A component nobody can book can be closed with a reason. Staff also keep the operations documents and the checks a case passes before departure.
     roles: [booking-admin, sales, contracting]
     status: live
-    surface: ["page:/trip-checks", "route:supplier_bookings", "route:trip_checks"]
+    surface: ["page:/trip-checks", "route:supplier_bookings", "route:trip_checks", "route:supplier_requests", "route:supplier_gate"]
     conditions:
       settings: [booking.policy.supplier_answer_days, booking.policy.trip_check_reminder_days, booking.policy.pre_departure_days]
     owner: tech_lead
@@ -962,7 +962,7 @@ features:
     summary: On-request lines and departure incidents of agency bookings, the departure board and the manifest of each departure. One switch decides whether agencies are offered fixed departures (off by default, AA tours are private tours).
     roles: [booking-admin, sales, contracting]
     status: live
-    surface: ["page:/b2b-desk/**", "page:/departures", "route:b2b_desk"]
+    surface: ["page:/b2b-desk/**", "page:/departures", "page:/agency-bookings", "route:b2b_desk"]
     conditions:
       settings: [booking.policy.b2b_on_request_answer_business_days, booking.policy.departure_decision_days_default, booking.policy.b2b_fixed_departures_offered]
     owner: tech_lead
@@ -1036,7 +1036,7 @@ features:
     summary: Who may approve what when only a few people run the business. The person who created or changed a record never approves it (suppliers, contracts, add-ons, prices, seasons, a billing entity's payment details). The business owner may approve their own entry only where the switch allows it, and each such approval is flagged and listed in the audit log. A tour becomes sellable only with an approved price. My work shows each person the approvals waiting for them.
     roles: [booking-admin, finance, contracting, sales]
     status: live
-    surface: ["page:/", "page:/audit-log", "route:staff", "route:my_work"]
+    surface: ["page:/today", "page:/audit-log", "route:staff", "route:my_work", "route:owner_today"]
     depends_on: [INF-F001, CIS-F033]
     owner: tech_lead
 
@@ -1063,7 +1063,7 @@ features:
     summary: Agency people sign in with the partner pool, pick their agency and move between the CRM and the Content studio.
     roles: [owner, agent, assistant]
     status: live
-    surface: ["page:/", "page:/[section]", "page:/select-agency", "page:/signed-out", "page:/health", "page:/kit-gallery", "route:agency", "route:health", "route:ci"]
+    surface: ["page:/", "page:/[section]", "page:/select-agency", "page:/signed-out", "page:/settings/password", "page:/health", "page:/kit-gallery", "route:agency", "route:health", "route:ci"]
     conditions:
       entitlements: [crm.core]
       tenant_kinds: [pilot, agency]

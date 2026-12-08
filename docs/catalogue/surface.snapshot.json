@@ -1,10 +1,10 @@
 {
  "apps": {
   "booking": [
-   "page:/",
    "page:/add-ons",
    "page:/agency-billing",
    "page:/agency-billing/invoices/[ref]",
+   "page:/agency-bookings",
    "page:/audit-log",
    "page:/b2b-desk",
    "page:/b2b-desk/manifest/[id]",
@@ -46,6 +46,7 @@
    "page:/suppliers/[id]",
    "page:/suppliers/[id]/edit",
    "page:/suppliers/new",
+   "page:/today",
    "page:/trip-checks",
    "route:addons",
    "route:agency_billing",
@@ -64,6 +65,8 @@
    "route:operability",
    "route:ops",
    "route:ops_checks",
+   "route:owner_today",
+   "route:package_price",
    "route:price_versions",
    "route:pricing",
    "route:reference",
@@ -74,7 +77,9 @@
    "route:supplier_bank",
    "route:supplier_bills",
    "route:supplier_bookings",
+   "route:supplier_gate",
    "route:supplier_profile_options",
+   "route:supplier_requests",
    "route:suppliers",
    "route:supply",
    "route:supply_model",
@@ -104,7 +109,7 @@
    "page:/admin/lab/eval-runs",
    "page:/admin/lab/writing-memory",
    "page:/admin/master-content",
-   "page:/admin/my-work",
+   "page:/admin/notifications",
    "page:/admin/overview",
    "page:/admin/photos",
    "page:/admin/places",
@@ -146,10 +151,12 @@
    "page:/admin/tenants/data-erasure",
    "page:/admin/tenants/plans",
    "page:/admin/tenants/view-as",
+   "page:/admin/today",
    "page:/admin/upload",
    "page:/admin/usage",
    "page:/kit-gallery",
    "page:/login",
+   "page:/security",
    "route:admin",
    "route:admin_a4",
    "route:admin_aa_content",
@@ -230,6 +237,7 @@
    "route:admin_waves",
    "route:admin_writing_memory",
    "route:auth",
+   "route:auth_staff_security",
    "route:catalog_http",
    "route:content_tour_preview",
    "route:learn",
@@ -349,6 +357,7 @@
    "page:/settings/import",
    "page:/settings/inclusions",
    "page:/settings/mailbox",
+   "page:/settings/password",
    "page:/settings/payments",
    "page:/settings/pricing",
    "page:/settings/saved-replies",
@@ -953,11 +962,51 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.photo_import.max_rows": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.photo_import.min_body_width_px": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.photo_import.min_cover_width_px": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.photo_sync.name_fallback": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.publish_two_person": {
    "app": "cis",
    "area": "content"
   },
+  "cis.content.review.auto_assign": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.review.default_reviewer": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.review.due_days": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.review.reminder_hour_ict": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.review.reminders_enabled": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.supplier_link.bulk_max": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.t2_requires_agency_approval": {
    "app": "cis",
    "area": "content"
   },
@@ -1530,6 +1579,10 @@
    "area": "ops"
   },
   "cis.platform.admin_mfa_required": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.mail_role_mailboxes": {
    "app": "cis",
    "area": "platform"
   },
@@ -2605,6 +2658,42 @@
    "app": "cis",
    "area": "tenant"
   },
+  "cis.today.sla_hours_aa_content_drafts": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_compliance_exceptions_to_approve": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_compliance_holds": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_erasure_to_approve": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_ops_open_problems": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_review_waiting": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_settings_to_approve": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_supply_drafts": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_supply_no_description": {
+   "app": "cis",
+   "area": "today"
+  },
   "cis.tripplanner.custom_domain_edge_max": {
    "app": "cis",
    "area": "tripplanner"
@@ -2994,6 +3083,10 @@
    "area": "plan"
   },
   "crm.platform.admin_mfa_required": {
+   "app": "crm",
+   "area": "platform"
+  },
+  "crm.platform.mail_role_mailboxes": {
    "app": "crm",
    "area": "platform"
   },
