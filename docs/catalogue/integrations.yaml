@@ -312,6 +312,58 @@ integrations:
     features: [TP-F004]
     owner: tech_lead
     status: retired
+  - id: INT-089
+    name: Cross-app open-item counts (cis answers)
+    producer: cis
+    consumers: [booking, crm]
+    kind: http_api
+    contracts:
+      - {file: workqueue.counts.v1.openapi.yaml, version: "1"}
+      - {file: rules/workqueue.registry.v1.json, version: "1"}
+    auth: The person's own WORKFORCE access token of the calling app's staff client (booking-staff, crm-staff), relayed by that app's API; the self-service scope is refused
+    conditions:
+      settings: [cis.platform.workqueue.serve_enabled, cis.platform.workqueue.serve_per_minute, cis.platform.workqueue.serve_per_client_per_minute]
+    cadence: On demand, when a person opens or refreshes their Today; no polling
+    failure: The calling app shows the chip as unavailable or stale, never as zero
+    kill_switch: The setting cis.platform.workqueue.serve_enabled off (Platform > Settings, one admin action, at once)
+    personal_data: false
+    features: [CIS-F059]
+    owner: tech_lead
+    status: beta
+  - id: INT-090
+    name: Cross-app open-item counts (booking answers)
+    producer: booking
+    consumers: [cis, crm]
+    kind: http_api
+    contracts:
+      - {file: workqueue.counts.v1.openapi.yaml, version: "1"}
+      - {file: rules/workqueue.registry.v1.json, version: "1"}
+    auth: The person's own WORKFORCE access token of the calling app's staff client (cis-admin, crm-staff), relayed by that app's API; the self-service scope is refused
+    cadence: On demand, when a person opens or refreshes their Today; no polling
+    failure: The calling app shows the chip as unavailable or stale, never as zero
+    kill_switch: The Booking workqueue settings row off (Settings > General, one admin action, at once)
+    personal_data: false
+    features: [BK-F022]
+    owner: tech_lead
+    status: beta
+  - id: INT-091
+    name: Cross-app open-item counts (crm answers)
+    producer: crm
+    consumers: [cis, booking]
+    kind: http_api
+    contracts:
+      - {file: workqueue.counts.v1.openapi.yaml, version: "1"}
+      - {file: rules/workqueue.registry.v1.json, version: "1"}
+    auth: The person's own WORKFORCE access token of the calling app's staff client (cis-admin, booking-staff), relayed by that app's API; the self-service scope is refused
+    conditions:
+      settings: [crm.ops.workqueue.serve_enabled, crm.ops.workqueue.serve_per_minute, crm.ops.workqueue.serve_per_client_per_minute]
+    cadence: On demand, when a person opens or refreshes their Today; no polling
+    failure: The calling app shows the chip as unavailable or stale, never as zero
+    kill_switch: The setting crm.ops.workqueue.serve_enabled off (CIS Platform > Settings, CRM tab, one admin action)
+    personal_data: false
+    features: [CRM-F051]
+    owner: tech_lead
+    status: beta
   # ── Tenants: CIS is the account source ────────────────────────────────────────────────────────────────────────────
   - id: INT-030
     name: Agency membership

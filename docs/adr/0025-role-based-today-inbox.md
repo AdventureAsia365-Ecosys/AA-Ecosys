@@ -449,7 +449,7 @@ binding (ADR 0006 rule 10): a WORKFORCE resource server `https://workqueue.<zone
 |---|---|
 | T1 Replay of the forwarded full token on the sender's API (log, Sentry or memory on the peer) | Forward only a token taken from the verified request state with the verified Principal and the app's own client; https, configured origin, fixed path, no redirects, never stored or logged; 15 min lifetime; never a token with the self-service scope; Phase B narrow token (exact scope `workqueue/counts.read`, `aud`-bound) with `forbid_aud` live on every full route first (required before prod or a paid tenant). **Residual risk after Phase B:** `crm_console` (→ Partner `/crm/ops/v1`) and Booking `/booking/ops/checks` still receive the full `cis-admin` token (with `amr` `otp`); tracked as a follow-up to bring both under their own resource and `aud` before prod (6.3) |
 | T1b Self-service scope abuse (`aws.cognito.signin.user.admin`: enrol an authenticator, change attributes) | Phase B authorize pins `scope=workqueue/counts.read`; the BFF discards a narrow token with any other scope; in both phases the relay never forwards, and serve routes refuse (`403 scope_refused`), a token whose `scope` contains `aws.cognito.signin.user.admin` |
-| T2 Transitive relay to a third app | Serve handlers have no outbound HTTP; the relay function itself asserts the app's own staff client and a verified token (independent of the mount route) and refuses to run under the `workqueue` route class; test patches httpx and asserts zero calls |
+| T2 Transitive relay to a third app | Serve handlers have no outbound HTTP; the relay function itself asserts the app's own staff client and a verified token (independent of the mount route) and refuses to run under the `workqueue` route class; test patches httpx and asserts zero calls. **Accepted exception (AA-1389):** on the Partner serve path, for an E2E mailbox address only, the pilot fence may read CIS's fence switch over the CRM's own M2M client (its own token, cached); it never forwards the peer token and never calls another app's workqueue, and real staff never trigger it |
 | T3 Confused deputy / SSRF / trusted identity headers | Constant peer list; peer origins from code or env only, https, allow-listed host, never runtime settings; serve routes ignore `x-admin-*`, view-as and forwarding headers and build identity from the token only |
 | T4 Audience mix-up or widening | One verifier per serve route with exact pairs; peer clients kept out of every staff issuer list (tests); route-coverage test lists `WORKQUEUE` as the only class with `booking-staff` in Partner; Phase B: serve requires `aud` **and** scope; full routes refuse `aud` tokens (`forbid_aud` per `IssuerConfig`, BRIDGE unchanged), live in all four apps before Infra applies the resource server |
 | T5 Authorization drift from the owning app's pages | One code path per app (`tiles_for` + the same refusal steps); parity test per role fixture; no-group maps to `access: none` inside the handler, never a skipped check |
@@ -806,6 +806,39 @@ AA staff is **three people**. The Today design is built and tested for them firs
    the `aa_tariff_view` audit.
 7. **The agency stays content-first** (ADR 0019 d7, decision 8).
 8. **Unused code roles stay in code** but are not part of the Today design (see the team above).
+
+### Phase A serve slice as built (AA-1389, S308 wave 2)
+
+The first AA-1389 PR set builds the three **serve** routes (6.1 to 6.4, the serve half of 6.5 to 6.9) and the contract.
+What it settles, and what stays open:
+
+- **Switches are settings, as 6.7 says.** CIS `cis.platform.workqueue.serve_enabled`, `.serve_per_minute`,
+  `.serve_per_client_per_minute` (CIS 531, Platform > Settings, single approval; only the admin role holds
+  `settings.write`). Partner `crm.ops.workqueue.*` (crm-098, the same three, single approval; only
+  `crm-platform-admin` may change a CRM setting). Booking: the dedicated row `booking.settings` key `workqueue`
+  (bk-092), changed on Settings > General through `PUT /booking/workqueue-settings` (capability `workqueue.approve`,
+  admin only and never a custom role), one `booking.audit_logs` row per change; role `booking` may update that row
+  only. Off is one action. It applies on the next request in the task that saved it and within one cache window
+  elsewhere (30 s for CIS and CRM, 10 s for Booking). An unreadable switch is off. Values are clamped in code
+  (per person 1 to 120, per peer client 10 to 3000).
+- **Phase B fence in code.** Each app holds `PHASE_B_LIVE = False`: outside dev, test and local the serve switch reads
+  as off whatever the setting says. Only the Phase B PR set (AA-1390), after `forbid_aud` is live in all four
+  verifier copies, sets it to true. A setting alone can therefore never open a serve route in a prod environment.
+- **Peer client ids** have Dev defaults only while `ENVIRONMENT` is dev, test or local; any other environment sets them
+  in its task definition (Booking `COGNITO_CRM_STAFF_CLIENT_ID` and the CRM `COGNITO_BOOKING_STAFF_CLIENT_ID` come
+  from AA-CIS-Infra; CIS needs `COGNITO_BOOKING_STAFF_CLIENT_ID` and `COGNITO_CRM_STAFF_CLIENT_ID` before it runs
+  outside Dev), or the route answers 503.
+- **Limits and load.** The person window is checked before the peer-client window and a refused request counts in
+  neither, so one person cannot spend a peer client's budget. The counters of one request share one 1.8 s deadline;
+  each statement's timeout is the time left, and a counter that would start late answers `available: false`.
+- **T8 Infra.** The CIS method `GET /workqueue/v1/counts` has caching off in its method settings and a plan-time
+  precondition that the stage has no cache cluster; no CloudFront sits in front of the CIS API.
+- **Still open under AA-1389** (Note S308 decision 3 makes slice 11 two issues: AA-1389 is Phase A, AA-1390 Phase B
+  only): the three relays, the chips, the `workqueue_counts_refused` metric filters and their alarms (thresholds as
+  settings), and the relay-side tests of 6.9 (2, 5, 6, 7, 10 and the relay half of 11). AA-1389 is done only when
+  they are live.
+- **CRM queues** answer `[]` until the CRM staff Today (AA-1340, slice 6) has its counters; the per-group mapping of
+  6.4 is built with them. Until then the CIS and Booking Today show no CRM counts, also for the tech lead.
 
 Refs:
 
