@@ -273,50 +273,130 @@ URL.
 
 #### 6.3 Authentication
 
-- Phase A: the token is the person's own WORKFORCE access token, verified by the relaying app for this request. No
-  new M2M client, no new secret, no change to the secrets register.
+**Phase A (Dev now, behind the switches).**
+
+- The token is the person's own WORKFORCE access token, verified by the relaying app for this request. No new M2M
+  client, no new secret, no change to the secrets register.
+- **Token source.** The relay does **not** reuse CIS `platform_apps.relay_authorization`: that helper falls back to the
+  raw request `Authorization` header when the middleware did not verify the request. The workqueue relay takes the
+  token only from the verified request state (CIS `scope.state[STAFF_ACCESS_TOKEN]`, Booking `request.state`,
+  Partner the guard's verified token) **together with** the verified `Principal`, and asserts inside the relay
+  function that `principal.client_id` is the app's own staff client (`cis-admin`, `booking-staff`, `crm-staff`). No
+  verified token or a different client: state `unavailable`, zero outbound calls. T2 therefore does not depend on the
+  route under which the relay is mounted.
 - The relay forwards nothing for view-as sessions, legacy password or preview credentials, break-glass and preview
   clients. The peer state is then `view_as` or `unavailable`, with zero outbound calls.
+- **Self-service scope is never forwarded or accepted.** `cis-admin` and `booking-staff` allow the scope
+  `aws.cognito.signin.user.admin` (`self_service = true` in the WORKFORCE clients of `identity.tf`), used by the
+  step-up Security pages. Cognito's self-service APIs (`AssociateSoftwareToken`, `VerifySoftwareToken`,
+  `SetUserMFAPreference`, `UpdateUserAttributes`, `GetUser`) check the scope, not `aud`, so a token holding that scope
+  lets its holder enrol an authenticator on the person. In Phase A as in Phase B, the relay **refuses to forward**
+  and every serve route **refuses** (`403 scope_refused`) any token whose `scope` contains
+  `aws.cognito.signin.user.admin`. This also covers a step-up token that reaches the API by mistake.
 - The token travels as one request-scoped value with its cache key, never in a module or global holder. https only,
-  `follow_redirects=False`, only `Authorization` and `Accept` headers, never logged, never in a URL.
+  `follow_redirects=False`, only `Authorization` and `Accept` headers, never logged, never in a URL. Sentry's httpx
+  integration would add `sentry-trace` and `baggage` to outbound calls: each app sets `trace_propagation_targets` so
+  that the peer origins are excluded, and the header test asserts exactly `Authorization` and `Accept`.
 - Each serve route has its **own verifier instance** with the exact pairs above. Peer clients are never added to the
   app's staff issuers; tests prove it. A configured peer client id equal to a staff client id fails closed (503), as
   in the CIS learn identity.
-- **Phase B (part of "fully"; required before the first prod environment or the first paid tenant):** Cognito
-  resource binding (ADR 0006 rule 10). A WORKFORCE resource server `https://workqueue.<zone>` with scope
-  `workqueue/counts.read`. Each staff BFF silently gets a second, narrow token with `aud` = that resource after
-  sign-in; the relay forwards only that token; serve routes require that `aud`; every full staff route class refuses
-  any token with an `aud` claim (a new rule in the byte-identical shared verifier, CIS canonical copy first). After
-  Phase B a forwarded token cannot be replayed on any full API.
+- The forwarded token carries the person's e-mail (the pre token trigger adds it for every client). Receivers never
+  log `principal.email` on the serve path (log-capture test on the receiving side, 6.9).
+
+**Phase B (part of "fully"; required before the first prod environment or the first paid tenant).** Cognito resource
+binding (ADR 0006 rule 10): a WORKFORCE resource server `https://workqueue.<zone>` with the custom scope
+`workqueue/counts.read`.
+
+- **Scope pinned.** The second `/oauth2/authorize` sends exactly `scope=workqueue/counts.read` and
+  `resource=https://workqueue.<zone>`: no `openid`, `email`, `profile` or `aws.cognito.signin.user.admin`. If `scope`
+  were left out, Cognito would grant every scope the client allows, and the narrow token would carry the self-service
+  scope (more dangerous than the Phase A token). The BFF checks the returned token: `scope` equals exactly
+  `workqueue/counts.read` and `aud` equals the resource, otherwise it discards the token and the chips show
+  `unavailable`.
+- **Serve routes require both** `aud` = the workqueue resource **and** `scope` containing `workqueue/counts.read`, and
+  keep refusing the self-service scope.
+- **Every full staff route class refuses any token that carries an `aud` claim** (`forbid_aud`, a new per-`IssuerConfig`
+  rule in the byte-identical shared verifier, CIS canonical copy first). The rule is set per `IssuerConfig`, so
+  Booking's BRIDGE config (`audience_claim = "aud"`) keeps working.
+- **Rollout order (mandatory).** Today the verifier ignores `aud` for the Cognito profile (`verify_aud=False` when
+  `audience_claim == "client_id"`), and a narrow token keeps `client_id` = `cis-admin` / `booking-staff` /
+  `crm-staff`: without `forbid_aud`, every full staff route in all four verifier copies would accept a narrow token
+  as full power. Therefore:
+  1. `forbid_aud` is merged **and live** in CIS, Booking, Partner **and** TripPlanner, proved by the vendored-copy test
+     (all four copies byte-identical with the rule) and a live probe per app (a test token with an `aud` claim gets
+     401 on a full staff route).
+  2. Only then is the resource server and scope applied in Infra.
+  3. Only then does any BFF mint a narrow token, and only then does a relay switch from the full token to the narrow
+     one.
+  The Infra PR that adds the resource server links the four live probes as a precondition.
+- **Feasibility check before Phase B is built** (a Dev spike, recorded in the slice-11 notes): AWS documents that
+  resource binding works only through managed login, takes one resource per request, and that a refresh grant keeps
+  the `aud`. The "silent" second authorize is a top-level redirect that relies on the managed-login session cookie;
+  confirm on Dev that it does not prompt again. If it prompts, Phase B is redesigned before prod; Phase A stays
+  behind its switches.
+- The second refresh token is **sealed server side and path-scoped**, like the step-up tokens of ADR 0006d; it never
+  reaches the browser in clear.
+- **What Phase B closes, and what it does not.** After Phase B, a token forwarded by a **workqueue relay** cannot be
+  replayed on any full staff API. It does **not** cover the two older relays that still forward the full `cis-admin`
+  token: `crm_console` (`platform_apps.relay_authorization` → Partner `/crm/ops/v1`) and Booking
+  `GET /booking/ops/checks` (`ops_checks.platform_reader` accepting `cis-admin`). Those tokens carry `amr` with `otp`
+  and pass CIS staff MFA. They stay listed as a residual risk under T1 (6.8), tracked as a follow-up (bring both under
+  their own resource and `aud`, with the full routes refusing `aud`) to be done before the first prod environment,
+  in the same slice-11 Phase B PR set or a child issue of AA-1202.
 
 #### 6.4 Authorization (the receiving app recomputes, read-only)
 
+- **Refusal codes.** A failed token verification (signature, expiry, issuer, client pair, `aud` / scope rule) gives
+  `401`, and a `401` is what makes the relay drop its cache entry. A token for the wrong audience or route class gives
+  `403 wrong_audience`. A valid token whose person has no group, no row or an inactive row in this app is **not** an
+  error: the handler answers `200` with `access: none`. So a Booking-only or CIS-only person's normal Today load never
+  produces a refusal, and the refused-spike alarm (6.6) watches real refusals only.
 - **CIS:** `resolve_staff(..., bind=False)`: a bound-only lookup by `(iss, sub)`, never the first-link by e-mail,
   no `last_login` touch, its own cache namespace with no negative entries. Then pilot fence, E2E caps, custom role and
   staff MFA. The queue list comes from the same `tiles_for` as My work, so the business owner never gets
-  `ops_open_problems` (Engineering stays hidden on her Booking Today).
+  `ops_open_problems` (Engineering stays hidden on her Booking Today). On the serve path the existing
+  `403 no_cis_group` and `401 inactive_or_unknown` of `resolve_staff` are mapped inside the handler to `200`
+  `access: none`; only a token-verification failure stays `401`. **CIS cannot tell "unknown" from "never signed in
+  to CIS"** with `bind=False`: a staff row without `cognito_sub` is found only through the first-link lookup by
+  e-mail, which the serve path never runs. CIS therefore answers `none`, not `link_required`, for a never-linked
+  admin. No e-mail lookup is added to the serve path.
 - **Booking:** `current_staff` is split into `resolve_session(principal, request, mode)`. Mode `serve` runs every
   refusal step in the same order (E2E rules, role or custom role, pilot fence, admin MFA), then reads
   `booking.staff_users` by `(cognito_iss, cognito_sub)` without INSERT, sync or `last_seen`. No row gives
   `link_required`; an inactive row gives `none`; a view-as header gives 403. Queues come from `my_work.tiles_for`.
-- **Partner:** `guard_for(WORKQUEUE)` runs pilot fence, admin MFA and E2E flags. Queues per group: `crm-ops` /
-  `crm-support` get the staff queues; `cis-admin` / `crm-platform-admin` the ops queues; `cis-customer_success` /
-  `cis-support` only the queues filtered by their staff scope.
-- Every serve request runs in **one read-only transaction** (`SET TRANSACTION READ ONLY`, `statement_timeout` 1500 ms).
-  A peer read can never write: no provisioning, no binding, no audit row.
+- **Partner:** the `WORKQUEUE` route class drops `groups_any` from its `guard_for` entry (today `guard_for` raises
+  `403 missing_group` before the handler); the guard keeps the issuer, client pair, pilot fence, admin MFA and E2E
+  flags, and the handler maps "no Partner group" to `access: none`. Queues per group: `crm-ops` / `crm-support` get the
+  staff queues; `cis-admin` / `crm-platform-admin` the ops queues; `cis-customer_success` / `cis-support` only the
+  queues filtered by their staff scope.
+- **Counters run in one read-only transaction** (`SET TRANSACTION READ ONLY`, `statement_timeout` 1500 ms). The
+  identity steps run before it on their own pooled connections (Booking `pilot_fence.check`, custom roles,
+  `admin_mfa`; CIS `_cached_row`); none of them writes today, and that is **enforced by a test**, not by convention:
+  a spy wraps every connection acquired during a serve request (identity steps and counters) and fails on any
+  `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `COPY … FROM` or DDL. A peer read never writes: no provisioning, no binding,
+  no audit row.
 - A parity test per role fixture: serve keys = My work keys for the same person, and each count = the list total for
   the same filter.
 
 #### 6.5 Caching, limits and load
 
-- Serve side: no response cache. Relay side: an in-process map keyed by the **verified** `(iss, sub, client_id)`,
-  fresh for 60 s, with coalescing of concurrent loads. A stale answer is served only after a peer timeout, 5xx or bad
-  body, for at most 15 min, labelled with its age. A 401 or 403 drops the entry at once. An unavailable peer is never
-  shown as 0.
+- Serve side: no response cache.
+- **Relay cache key.** The relay keeps an in-process map, fresh for 60 s, with coalescing of concurrent loads. The
+  key is the verified `(iss, sub, client_id, amr set, E2E flag, preview flag)`. The `amr` set is in the key because the
+  owning apps' MFA checks (CIS `staff_mfa.check`, Booking `admin_mfa.check_session`) decide from the token's `amr`,
+  not from the identity: an e-mail-code session and a TOTP session of the same admin must never share one cache entry
+  or one in-flight call, or the e-mail-code session would see counts the peer answers with `mfa_required`.
+- **Order of checks.** The view-as, client and scope checks of 6.3 run **before any cache read**. A view-as session
+  gets `view_as` without reading the cache, so an owner who loaded peers and then opens "view as" never sees their own
+  cached counts inside the lower-role view.
+- A stale answer is served only after a peer timeout, 5xx or bad body, for at most 15 min, labelled with its age. A
+  401 or 403 drops the entry at once. An unavailable peer is never shown as 0.
 - Next.js BFF routes are `force-dynamic` with `fetch` `cache: "no-store"` (tested: a shared data cache would mix
   people).
 - Serve limits: 30 requests per minute per `(iss, sub)` and 300 per minute per peer client, `429` with `Retry-After`.
-  CIS API Gateway method throttle 20 rps, burst 40.
+  The window is in memory **per ECS task**, so the effective limit is N tasks × the setting; the settings page says so.
+- CIS API Gateway method throttle on the serve resource: 20 rps, burst 40. It is one shared bucket that unauthenticated
+  junk requests can drain, which would make every CIS chip `unavailable` for a while (accepted, T12).
 - Relay: one outbound call per peer per person per fresh window, 8 concurrent calls per peer, 2 s timeout, peers in
   parallel. Today loads its own queues first and the peer chips in a separate lazy call. No polling: load on open
   and on Refresh. Web Push (slice 13) uses each app's own events, not this route.
@@ -324,11 +404,16 @@ URL.
 #### 6.6 Logging, alerts and browser rules
 
 - Relay log line: app, state, HTTP status, ms, queue count, stale flag, staff key. Serve log line: caller client kind,
-  `sub`, access, queue count, ms, reason code. Never a token, e-mail, name, count value or body.
+  `sub`, access, queue count, ms, reason code. Never a token, e-mail (`principal.email` is never logged on the serve
+  path), name, count value or body.
 - Sentry scrubs the `Authorization` header and request data in all three apps; frame locals are dropped in relay
-  modules. Peer error bodies never reach the page (unlike `crm_console`, which passes bodies through).
+  modules; `trace_propagation_targets` excludes the peer origins (6.3). Peer error bodies never reach the page
+  (unlike `crm_console`, which passes bodies through).
 - No DB audit row per read (counts are not personal data). CloudWatch metric filters on `workqueue_counts_refused`
-  by reason, one alarm per app to the alerts topic, each registered in the app's ops check registry.
+  by reason, one alarm per app to the alerts topic. **The alarm thresholds and periods are settings in each app's ops
+  check registry** (owned by the tech lead, editable in admin like every threshold); Terraform reads them as
+  variables fed from those settings and never hard-codes them. Normal "no access" answers (`access: none`) are not
+  refusals and never reach the metric (6.4).
 - The browser never calls a peer: `connect-src` stays `'self'` (plus Sentry) in all three apps; serve routes send no
   `Access-Control-Allow-*` headers (lint). Deep links are plain navigations with `rel="noopener"`.
 
@@ -339,30 +424,74 @@ URL.
   `view_as` ("Not available while viewing as a role"), `disabled` (hidden), `rate_limited` (shown as stale or
   unavailable).
 - Switches are admin-editable settings, never constants: per app `serve_enabled`, `relay_enabled`, `relay_fresh_s`,
-  `relay_stale_max_s`, `serve_per_minute` (CIS `cis.platform.workqueue.*`, Booking pricing policy params, Partner
-  `crm.ops.workqueue.*`). Serve off gives `503 workqueue_disabled`; relay off gives zero outbound calls. The tech lead
-  cuts any one edge without a deploy.
+  `relay_stale_max_s`, `serve_per_minute` (CIS `cis.platform.workqueue.*`, Partner `crm.ops.workqueue.*`, Booking a
+  dedicated workqueue settings row, **not** the maker-checker pricing policy params).
+- **Off is one action, at once.** Turning an edge OFF (`serve_enabled` or `relay_enabled` = false) is a single admin
+  action with immediate effect, no second approver and no `effective_from` (Booking's pricing params are
+  maker-checker with `effective_from`, which fits only because two approvers exist today, so the switches do not live
+  there). Serve off gives `503 workqueue_disabled`; relay off gives zero outbound calls. The tech lead cuts any one
+  edge without a deploy.
+- **On is admin only, audited.** Only an admin may turn an edge ON or change a value; every change writes the app's
+  settings audit row (who, when, old, new).
+- **Values are clamped in code:** `relay_fresh_s` 10–300, `relay_stale_max_s` 0–900 (stale at most 15 min),
+  `serve_per_minute` 1–120. A settings edit cannot make stale answers unbounded or remove the limit.
+- **Peer origins are not settings.** They stay code constants or task-definition env vars (as in `app_registry.py`
+  today), https only, with the host checked against a code allow-list of the ecosystem's zones at start-up (fail
+  closed). They are never runtime-editable.
 
 #### 6.8 Threats and controls
 
 | Threat | Control |
 |---|---|
-| T1 Replay of the forwarded full token on the sender's API (log, Sentry or memory on the peer) | Forward only a token verified for this request, https, configured origin, fixed path, no redirects, never stored or logged; 15 min lifetime; Phase B narrow `aud`-bound token (required before prod or a paid tenant) |
-| T2 Transitive relay to a third app | Serve handlers have no outbound HTTP; the relay refuses to run under the `workqueue` route class; test patches httpx and asserts zero calls |
-| T3 Confused deputy / SSRF / trusted identity headers | Constant peer list + configured origins; serve routes ignore `x-admin-*`, view-as and forwarding headers and build identity from the token only |
-| T4 Audience mix-up or widening | One verifier per serve route with exact pairs; peer clients kept out of every staff issuer list (tests); route-coverage test lists `WORKQUEUE` as the only class with `booking-staff` in Partner; after Phase B full routes refuse `aud` tokens |
-| T5 Authorization drift from the owning app's pages | One code path per app (`tiles_for` + the same refusal steps); parity test per role fixture |
+| T1 Replay of the forwarded full token on the sender's API (log, Sentry or memory on the peer) | Forward only a token taken from the verified request state with the verified Principal and the app's own client; https, configured origin, fixed path, no redirects, never stored or logged; 15 min lifetime; never a token with the self-service scope; Phase B narrow token (exact scope `workqueue/counts.read`, `aud`-bound) with `forbid_aud` live on every full route first (required before prod or a paid tenant). **Residual risk after Phase B:** `crm_console` (→ Partner `/crm/ops/v1`) and Booking `/booking/ops/checks` still receive the full `cis-admin` token (with `amr` `otp`); tracked as a follow-up to bring both under their own resource and `aud` before prod (6.3) |
+| T1b Self-service scope abuse (`aws.cognito.signin.user.admin`: enrol an authenticator, change attributes) | Phase B authorize pins `scope=workqueue/counts.read`; the BFF discards a narrow token with any other scope; in both phases the relay never forwards, and serve routes refuse (`403 scope_refused`), a token whose `scope` contains `aws.cognito.signin.user.admin` |
+| T2 Transitive relay to a third app | Serve handlers have no outbound HTTP; the relay function itself asserts the app's own staff client and a verified token (independent of the mount route) and refuses to run under the `workqueue` route class; test patches httpx and asserts zero calls |
+| T3 Confused deputy / SSRF / trusted identity headers | Constant peer list; peer origins from code or env only, https, allow-listed host, never runtime settings; serve routes ignore `x-admin-*`, view-as and forwarding headers and build identity from the token only |
+| T4 Audience mix-up or widening | One verifier per serve route with exact pairs; peer clients kept out of every staff issuer list (tests); route-coverage test lists `WORKQUEUE` as the only class with `booking-staff` in Partner; Phase B: serve requires `aud` **and** scope; full routes refuse `aud` tokens (`forbid_aud` per `IssuerConfig`, BRIDGE unchanged), live in all four apps before Infra applies the resource server |
+| T5 Authorization drift from the owning app's pages | One code path per app (`tiles_for` + the same refusal steps); parity test per role fixture; no-group maps to `access: none` inside the handler, never a skipped check |
 | T6 Inference through counts | Counters reuse the list `WHERE` (incl. `approvable=me` and tenant scope); counts only; coarse access codes; no request parameters |
-| T7 Side effects of a peer read | Read-only transaction; no provisioning, binding, `last_seen` / `last_login` or audit row |
-| T8 Cache poisoning between people | Relay key = verified `(iss, sub, client_id)`; drop on 401/403; separate CIS cache namespace without misses; `no-store` everywhere; Infra test asserts no edge or API Gateway cache |
+| T7 Side effects of a peer read | Counters in a read-only transaction; connection spy test over every connection of a serve request (identity steps included) fails on any write; no provisioning, binding, `last_seen` / `last_login` or audit row |
+| T8 Cache poisoning between people or sessions | Relay key = verified `(iss, sub, client_id, amr set, E2E flag, preview flag)`; view-as, client and scope checks before any cache read; drop on 401/403; separate CIS cache namespace without misses; `no-store` everywhere; Infra test asserts no edge or API Gateway cache |
 | T9 Token mix-up under concurrency | Token and cache key passed together explicitly; 50-person concurrency test on a mock transport |
-| T10 View-as escalation | No relay in a view-as session; serve routes refuse view-as headers |
+| T10 View-as escalation | No relay and no cache read in a view-as session; serve routes refuse view-as headers |
 | T11 Timing side channel | Accepted and documented: no input targets another person; coarse access codes |
-| T12 Load / amplification on the shared RDS | Per-person and per-client limits, API Gateway throttle, coalescing, semaphore, 2 s timeout, lazy chips, no polling, statement timeout |
+| T12 Load / amplification on the shared RDS | Per-person and per-client limits (in memory per ECS task, so effective limit = N tasks × setting), API Gateway throttle, coalescing, semaphore, 2 s timeout, lazy chips, no polling, statement timeout. **Accepted:** the CIS API Gateway method throttle (20 rps, burst 40) is one shared bucket that unauthenticated junk can drain, making CIS chips `unavailable` for a while (low impact, no data exposure) |
 | T13 Malicious or broken peer answer | Strict schema, registry keys only, integers 0–100000 or null, NaN refused, extra fields dropped and logged, HTML gives `unavailable`, links built locally |
-| T14 PII or secrets in logs | Fixed log fields; Sentry scrubbing; log-capture test asserts no JWT, no `@`, no display name |
+| T14 PII or secrets in logs | Fixed log fields; `principal.email` never logged on the serve path; Sentry scrubbing and `trace_propagation_targets`; log-capture test (relay **and** receiving side) asserts no JWT, no `@`, no display name |
 | T15 Stale identity after revocation | Receivers re-read the staff row each request (within the existing 60 s caches); group change applies at the next token (≤ 15 min), as on every staff route |
 | T16 Browser cross-origin reads | No CORS on serve routes (lint); `connect-src 'self'` pinned by tests |
+| T17 Switch abuse or unbounded staleness | Off = one immediate admin action; on = admin only, audited; `relay_fresh_s` / `relay_stale_max_s` / `serve_per_minute` clamped in code (stale ≤ 15 min) |
+
+#### 6.9 Required tests
+
+Each serve or relay PR carries the tests for its side; the review before merge checks this list.
+
+1. **Self-service scope:** the relay does not forward, and each serve route answers `403 scope_refused` for, a
+   token whose `scope` contains `aws.cognito.signin.user.admin` (Phase A and Phase B).
+2. **Phase B scope pin:** the BFF's authorize URL carries exactly `scope=workqueue/counts.read` and the `resource`;
+   a returned token with any other scope or `aud` is discarded (chip `unavailable`).
+3. **Phase B serve:** a token with the right `aud` but no `workqueue/counts.read` scope gets 401; the right scope with
+   no or the wrong `aud` gets 401.
+4. **`forbid_aud`:** in all four verifier copies a token with an `aud` claim gets 401 on every full staff route class;
+   Booking BRIDGE (`audience_claim = "aud"`) still accepts its tokens; the vendored-copy test proves the four copies
+   are byte-identical. A live probe per app is run and linked before the Infra resource-server PR is applied.
+5. **Relay token source:** with no verified token in the request state (only a raw `Authorization` header) the relay
+   makes zero outbound calls; with a verified Principal of another client (e.g. `academy-web`, a preview client) it
+   makes zero calls, whatever route it is mounted under.
+6. **Cache key:** two sessions of one person, `amr` = e-mail code and `amr` = TOTP, never share an entry or an
+   in-flight call (the e-mail-code session gets `mfa_required`, not the TOTP counts); E2E and preview flags likewise.
+7. **View-as before cache:** an owner loads peers, then opens view-as: state `view_as`, zero outbound calls and zero
+   cache reads (spy on the cache).
+8. **No-group is `none`:** a valid peer token for a person with no group in Partner (or no CIS group, inactive or
+   unknown in CIS) gets `200 access: none`, no `route_guard_missing_group` log and no refusal metric; a bad signature
+   still gets 401. CIS returns `none` (not `link_required`) for a never-linked admin.
+9. **No writes:** the connection spy over every connection of a serve request fails on any write statement.
+10. **Outbound headers:** with Sentry initialised and tracing on, the MockTransport sees exactly `Authorization` and
+    `Accept` on peer calls (no `sentry-trace`, no `baggage`).
+11. **Logs:** the log-capture test runs on the receiving side as well as on the relay: no JWT, no `@`, no display
+    name.
+12. **Switches:** off takes effect on the next request with one action; a non-admin cannot turn an edge on; out-of-range
+    values are clamped; a peer origin with http or a host outside the allow-list fails start-up.
 
 ### Decision 7 — What the `content` role does (tech lead decision 4)
 
@@ -497,11 +626,13 @@ The change is **additive**. No page is deleted or renamed; every URL keeps worki
   `lead.submitted.v1`. `tenant.membership.v1` changes only if the studio invitation route needs a new field (checked in
   slice 7).
 - **Migrations (expand only, reviewed):** CIS settings seeds for the workqueue switches; Booking `bk-NNN` for the
-  agency tier change table and the workqueue policy params; Partner `crm-NNN` for staff console settings, workqueue
-  settings and (slice 13) push subscriptions. Permission changes for `content` need no migration.
+  agency tier change table and the workqueue settings row (not a maker-checker policy param, 6.7); Partner `crm-NNN`
+  for staff console settings, workqueue settings and (slice 13) push subscriptions. Permission changes for `content`
+  need no migration.
 - **Infra:** API Gateway resources `/workqueue/v1/counts` (GET only, method throttle); task-definition env vars with
-  the peer client ids and peer API bases (public values, no secret); three CloudWatch alarms; in Phase B a WORKFORCE
-  resource server and scope.
+  the peer client ids and peer API bases (public values, no secret); three CloudWatch alarms whose thresholds come
+  from the apps' ops check registry settings (6.6); in Phase B a WORKFORCE resource server and scope, applied only
+  after `forbid_aud` is live in all four apps (6.3 rollout order).
 - **Tests that pin landings** are updated in the same PR as the route change (CIS my-work tile links and smoke, admin
   IA and RBAC tests; Booking RBAC every-page; Partner portal smoke, portal host, empty states, phase 2).
 
@@ -524,7 +655,7 @@ between. PRs that touch auth, permissions or migrations get an independent revie
 | 8 | CRM Today by role (`/crm/v1/today`), studio `/portal/today`, studio RoleGate, phone bottom bar | Partner | L (3 PRs) | child of AA-1206, AA-1240 |
 | 9 | Business owner Booking `/today` (Only you decide, money, pilot agencies from Booking data, CIS rows) | Booking | M | child of AA-1205 |
 | 10 | TripPlanner continue card, agency welcome, honest copy, named share page | TripPlanner | M | AA-1343, AA-1347 |
-| 11 | Cross-app counts Phase A (decision 6): contract + registry + CI, serve routes, relays, chips, switches, alarms, Infra resources; then Phase B (resource binding) before prod or a paid tenant | root, CIS, Booking, Partner, Infra | M per app | one new issue, created only after the tech lead says yes (Linear quota), or children of AA-1202 / AA-1205 / AA-1206 |
+| 11 | Cross-app counts Phase A (decision 6): contract + registry + CI, serve routes, relays, chips, switches, alarms, Infra resources, the tests of 6.9; then Phase B in order: Dev feasibility spike, `forbid_aud` live in CIS, Booking, Partner and TripPlanner, Infra resource server, BFF narrow token; plus the `crm_console` / ops-checks follow-up, all before prod or a paid tenant | root, CIS, Booking, Partner, Infra | M per app | one new issue, created only after the tech lead says yes (Linear quota), or children of AA-1202 / AA-1205 / AA-1206 |
 | 12 | Guidance: "Your job here", empty states, "New for you", guide entries, View as opens Today; root role guide EN + `.vi.md` | all | S | folded into each slice |
 | 13 | Web Push for new Late / Due today, neutral text | Partner | M | AA-1386 Phase 1 |
 
@@ -540,7 +671,10 @@ are still guesses, because most roles have only E2E identities.
 - (+) The business owner sees her decisions first, in the app where she acts, without the technical pages.
 - (+) The agency always knows what it sells and at what price; the studio is the path to the TripPlanner channel.
 - (−) A **new trust boundary**: staff tokens cross apps. Phase A forwards a full-power token (the same risk that
-  `crm_console` and the Booking ops checks already carry); Phase B removes it and is required before prod.
+  `crm_console` and the Booking ops checks already carry), never one with the self-service scope. Phase B removes it
+  **for the workqueue relays** and is required before prod; it depends on `forbid_aud` being live in all four apps
+  first. `crm_console` and the Booking ops checks still forward the full `cis-admin` token after Phase B: a residual
+  risk tracked as a follow-up before prod (6.3, T1).
 - (−) The tech lead still has two Today pages (CIS and Partner `/staff`); with every role on, the list is long and
   needs the chips.
 - (−) My work queries get heavier with `items[]` (asked for only by Today, with a limit of 5).
@@ -584,7 +718,8 @@ are still guesses, because most roles have only E2E identities.
 ## Open questions
 
 1. **Phase B timing:** recommendation is Phase A on Dev now behind the switches, Phase B before the first prod
-   environment or paid tenant (recorded as the decision; the tech lead may move it earlier).
+   environment or paid tenant (recorded as the decision; the tech lead may move it earlier). Phase B starts with the
+   Dev feasibility spike (silent second authorize) and the `forbid_aud` rollout in all four apps (6.3).
 2. **AA prices for assistant and viewer:** decision 5 gives them to every member, with an owner switch per agency.
    The default is **on**; the content-role lane suggested **off** (the CRM matrix hides margins from the assistant).
    Confirm the default.
