@@ -99,7 +99,10 @@ tech lead as fallback) after a call-back.
 
 ## 6. The menu
 
-- **Overview**: **Dashboard** (it opens with **My work**: what waits for you, approvals and price setup progress).
+- **Overview**: **Today** (the landing page; the old Dashboard address opens it): **Needs you now** lists what waits
+  for you by urgency (Late, Due today, Waiting, Keep an eye on), with a few items by name and each larger queue as one
+  row that opens its filtered list; then at most four number tiles (profit says when cases have no cost yet), the price
+  setup progress and the sales block.
 - **B2B**: **Partners**, **Settlement**, **B2B desk**, **Agency bookings**.
 - **Sales**: **Trip Cases**, **Proposals**, **Pricing calculator**.
 - **Operations**: **Supplier bills**, **Costs & profit**, **Departures**, **Trip Checks**.

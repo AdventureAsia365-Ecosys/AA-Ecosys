@@ -101,7 +101,10 @@ phòng) sau khi gọi lại xác minh.
 
 ## 6. Menu
 
-- **Overview**: **Dashboard** (mở đầu bằng **My work**: việc đang chờ bạn, các việc cần duyệt và tiến độ thiết lập giá).
+- **Overview**: **Today** (Hôm nay, trang mở đầu; địa chỉ Dashboard cũ mở trang này): **Needs you now** liệt kê việc
+  đang chờ bạn theo mức gấp (Late, Due today, Waiting, Keep an eye on), vài việc ghi rõ tên, mỗi hàng việc lớn hơn là
+  một dòng mở danh sách đã lọc; sau đó tối đa bốn ô số (ô lợi nhuận nói rõ khi có hồ sơ chưa có chi phí), tiến độ thiết
+  lập giá và khối bán hàng.
 - **B2B**: **Partners**, **Settlement**, **B2B desk**, **Agency bookings**.
 - **Sales**: **Trip Cases**, **Proposals**, **Pricing calculator**.
 - **Operations**: **Supplier bills**, **Costs & profit**, **Departures**, **Trip Checks**.

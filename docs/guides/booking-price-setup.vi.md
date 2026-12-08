@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380, AA-1381, AA-1382]
 lang: vi
@@ -42,9 +42,11 @@ không bao giờ tự duyệt thay đổi của mình.
 
 ## 2. Đọc trang Price setup
 
-Bắt đầu ở **My work** trên dashboard Booking. Thẻ **Price setup progress** (Tiến độ thiết lập giá) đếm số tour theo
-bước tiếp theo (cùng con số với bộ lọc **Next step** bên dưới); mỗi con số mở Price setup đã lọc đúng bước đó. Việc
-chờ bạn duyệt (phiên bản giá, dịch vụ thêm, thay đổi mùa giá, ngày lễ) là các ô trong **To approve or pay**.
+Bắt đầu ở **Today** (Hôm nay), trang mở đầu của Booking. Thẻ **Price setup progress** (Tiến độ thiết lập giá) cho biết
+bao nhiêu tour đang **sellable** (mở bán) trên số tour có thể phục vụ đại lý ("30 sellable of 55 served tours (3 not
+served)") và đếm các tour còn lại theo bước tiếp theo (cùng con số với bộ lọc **Next step** bên dưới; bước cuối là
+**Ready to make sellable**); mỗi con số mở Price setup đã lọc đúng bước đó. Việc chờ bạn duyệt (phiên bản giá, dịch vụ
+thêm, thay đổi mùa giá, ngày lễ) là các dòng của **Needs you now** ở đầu trang Today.
 
 Mở Booking › **Supply › Price setup** (Thiết lập giá). Mỗi dòng là một tour (trip plan) với bảy mục kiểm tra:
 **Hotels & services**, **Supplier rates**, **Exchange rate**, **Pricing rule**, **Price**, **Sellable** và
@@ -62,12 +64,12 @@ Cột **Next step** (Bước tiếp theo) cho biết tour đang chờ gì:
 | **Approve a pricing rule** (Duyệt quy tắc giá) | Chưa có quy tắc giá đại lý đã duyệt đang áp dụng: đề xuất quy tắc trên **Pricing rules & FX**; một người thứ hai có vai trò Contracting hoặc Booking admin duyệt |
 | **Recompute prices** (Tính lại giá) | Đã đủ mọi thứ nhưng giá chưa được tính: chọn các tour, bấm **Recompute prices** (mỗi lần 50 tour) |
 | **Make sellable** (Mở bán) | Chọn các tour, bấm **Make sellable** |
-| **Ready to sell** (Sẵn sàng bán) | Không còn gì phải làm |
+| **Sellable** (Đang mở bán) | Không còn gì phải làm |
 
 **Tour có giá nhập tay.** Tour chưa có khách sạn hay dịch vụ nhưng có một phiên bản giá đã duyệt (đã công bố) được
 báo giá cho đại lý từ phiên bản đó: giá đại lý là dòng `b2b` của phiên bản ứng với ngày đi và cỡ đoàn. Bước tiếp theo
 của tour bỏ qua các bước khách sạn và giá nhà cung cấp: **Approve a pricing rule** khi chưa có quy tắc giá đại lý đang
-áp dụng, rồi **Make sellable**, rồi **Ready to sell**. Hai mục **Hotels & services** và **Supplier rates** của tour vẫn
+áp dụng, rồi **Make sellable**, rồi **Sellable**. Hai mục **Hotels & services** và **Supplier rates** của tour vẫn
 đỏ vì tour chưa có; điều đó không chặn việc bán. Mọi yêu cầu của đại lý cho tour này đều ở trạng thái **on request**
 (chờ xác nhận): bộ phận điều hành xác nhận với nhà cung cấp trên bàn on-request. Đoàn nhỏ hơn cỡ đoàn nhỏ nhất của
 phiên bản (1 khách với phiên bản tính từ 2) được báo giá theo dòng nhỏ nhất đó, cộng phụ thu phòng đơn cho khách ở một
@@ -488,7 +490,7 @@ Giá **Per group** không cho Booking số tiền mỗi khách, nên không dùn
 
 ## 9. Kiểm một tour đã mở bán
 
-1. **Price setup**: bước tiếp theo của tour là **Ready to sell**, trạng thái **Priced** (Có giá) (hoặc **Priced by
+1. **Price setup**: bước tiếp theo của tour là **Sellable**, trạng thái **Priced** (Có giá) (hoặc **Priced by
    hand** (Giá nhập tay), với tour được báo giá từ phiên bản giá đã duyệt), và mục **Sellable** đã đạt. Bộ lọc **Status** và **Can operate** của Price setup liệt kê mọi tour ở cùng trạng thái.
 2. **Biểu giá đại lý**: **Supply › Agency tiers**, tab **Agencies**, bấm **View tariff** ở một đại lý. Tour có
    trong danh sách với giá theo mùa và nhóm số khách. Tour đang bán mà báo giá không tính được thì nằm ở danh sách

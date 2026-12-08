@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [staff, owner]
 applies_to: [aa-booking-admin, aa-booking-api, aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-booking, GUIDE-12-cis-admin, AA-1091, AA-1153, AA-1177, AA-1187, AA-1189, AA-1256, AA-1379, AA-1380, AA-1381, AA-1382]
 ---
@@ -39,9 +39,11 @@ You never approve your own change.
 
 ## 2. Read the Price setup page
 
-Start at **My work** on the Booking dashboard. Its **Price setup progress** card counts the tours by their next step
-(the same numbers as the **Next step** filter below); each number opens Price setup filtered on that step. Approvals
-waiting for you (price versions, add-ons, season changes, holiday events) are tiles in **To approve or pay**.
+Start at **Today**, the Booking landing page. Its **Price setup progress** card says how many tours are **sellable** of
+the tours agencies can be served ("30 sellable of 55 served tours (3 not served)") and counts the others by their next
+step (the same numbers as the **Next step** filter below; the last step is **Ready to make sellable**); each number
+opens Price setup filtered on that step. Approvals waiting for you (price versions, add-ons, season changes, holiday
+events) are rows of **Needs you now** at the top of Today.
 
 Open Booking › **Supply › Price setup**. Each row is one tour (trip plan) with seven checks: **Hotels & services**,
 **Supplier rates**, **Exchange rate**, **Pricing rule**, **Price**, **Sellable** and **Departures** (optional: tailor-made
@@ -59,12 +61,12 @@ The **Next step** column says what the tour waits for:
 | **Approve a pricing rule** | No approved agency pricing rule is in force: propose it on **Pricing rules & FX**; a second person with Contracting or Booking admin approves it |
 | **Recompute prices** | Everything is there but prices are not computed yet: select the tours, **Recompute prices** (50 at a time) |
 | **Make sellable** | Select the tours, **Make sellable** |
-| **Ready to sell** | Nothing left to do |
+| **Sellable** | Nothing left to do |
 
 **A tour priced by hand.** A tour with no hotels or services but with an approved (published) price version is
 quoted to agencies from that version: the agency price is the version's `b2b` row for the travel date and group size.
 Its next step skips the hotel and rate steps: **Approve a pricing rule** while no agency rule is in force, then
-**Make sellable**, then **Ready to sell**. Its **Hotels & services** and **Supplier rates** checks stay red because it
+**Make sellable**, then **Sellable**. Its **Hotels & services** and **Supplier rates** checks stay red because it
 has none; that does not stop the sale. Every agency request for it is **on request**: ops confirm it with the
 supplier on the on-request desk. A party smaller than the version's smallest group size (1 traveller on a version
 priced from 2) is quoted from that smallest row, plus the single supplement for a traveller alone in a room (AA has no
@@ -487,7 +489,7 @@ A **Per group** price gives Booking no per-person amount, so it cannot become a 
 
 ## 9. Check that a tour is on sale
 
-1. **Price setup**: the tour's next step is **Ready to sell**, its status **Priced** (or **Priced by hand**, for a
+1. **Price setup**: the tour's next step is **Sellable**, its status **Priced** (or **Priced by hand**, for a
    tour quoted from its approved price version), and **Sellable** is ticked.
    The **Status** and **Can operate** filters of Price setup list every tour in the same state.
 2. **Agency tariff**: **Supply › Agency tiers**, tab **Agencies**, **View tariff** on an agency. The tour is listed
