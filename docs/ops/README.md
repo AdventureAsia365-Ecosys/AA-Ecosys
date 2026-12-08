@@ -159,12 +159,12 @@ generated (below); where a "required" note in the matrix differs, the generated 
 
 | Repo | Branch | Required checks |
 |---|---|---|
-| AA-Booking | `main` | `Docker Build Check`, `Frontend Build`, `Integration Tests`, `Lint`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (next start, mocked API + kit gallery)`, `gitleaks` |
-| AA-CIS-App | `main` | `Docker Build Check`, `Frontend Build`, `Frontend Lint`, `Integration Tests`, `Kit consumers`, `Lint`, `Security Audit`, `Unit Tests`, `Visual (next start, public pages + kit gallery)`, `gitleaks` |
+| AA-Booking | `main` | `Docker Build Check`, `Frontend Build`, `Integration Tests`, `Lint`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (next start, mocked API + kit gallery)`, `change guard notes-present`, `gitleaks` |
+| AA-CIS-App | `main` | `Docker Build Check`, `Frontend Build`, `Frontend Lint`, `Integration Tests`, `Kit consumers`, `Lint`, `Security Audit`, `Unit Tests`, `Visual (next start, public pages + kit gallery)`, `change guard notes-present`, `gitleaks` |
 | AA-CIS-Infra | `main` | `Copies match owner main`, `Expand classify`, `Migration lint and unique numbers`, `Terraform Plan (dev)`, `gitleaks` |
 | AA-Ecosys | `master` | `Catalogue guard` |
-| AA-Partner | `main` | `Docker Build Check`, `Docs lint`, `Integration Tests`, `Lint`, `PR title`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (built in the runner, public pages + kit gallery)`, `Web Build`, `gitleaks` |
-| AA-TripPlanner-Web | `main` | `Backend (pytest)`, `Frontend (lint + build)`, `Migrations (lint, PG 15 replay)`, `Security Audit`, `Settings Lint`, `gitleaks` |
+| AA-Partner | `main` | `Docker Build Check`, `Docs lint`, `Integration Tests`, `Lint`, `PR title`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (built in the runner, public pages + kit gallery)`, `Web Build`, `change guard notes-present`, `gitleaks` |
+| AA-TripPlanner-Web | `main` | `Backend (pytest)`, `Frontend (lint + build)`, `Migrations (lint, PG 15 replay)`, `Security Audit`, `Settings Lint`, `change guard notes-present`, `gitleaks` |
 
 Read from GitHub (branch protection and rulesets of the default branch) with `gen_sections.py --write --github`. A check skipped by a path filter counts as passed only where the workflow says so; the merge-queue repos run every required check in the queue.
 

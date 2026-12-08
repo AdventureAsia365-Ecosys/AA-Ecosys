@@ -48,7 +48,7 @@
  ],
  "ecs": {
   "cluster": "aa-cis-dev-cluster",
-  "infra_commit": "5649bfe2",
+  "infra_commit": "0a50d75c",
   "services": [
    {
     "address": "module.environment.aws_ecs_service.staff_web[\"booking\"]",
@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-11-28",
+  "as_of": "2026-12-07",
   "owners": [
    {
-    "latest": "498",
+    "latest": "526",
     "owner": "CIS"
    },
    {
@@ -141,11 +141,11 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-075",
+    "latest": "bk-089",
     "owner": "Booking"
    },
    {
-    "latest": "crm-090",
+    "latest": "crm-095",
     "owner": "CRM"
    }
   ]
@@ -158,11 +158,11 @@
    "rds_pitr_source": "modules/rds/main.tf"
   },
   "collected_from": {
-   "AA-Booking": "094d678d",
-   "AA-CIS-App": "7b1c8afd",
-   "AA-CIS-Infra": "8422045d",
-   "AA-Partner": "28b1c4f6",
-   "AA-TripPlanner-Web": "12b6a4d2"
+   "AA-Booking": "846886de",
+   "AA-CIS-App": "075ae402",
+   "AA-CIS-Infra": "9e7f9ee8",
+   "AA-Partner": "396f39df",
+   "AA-TripPlanner-Web": "177486f5"
   },
   "job_kinds": {
    "AA-Booking": [
@@ -188,6 +188,14 @@
      "deploy_gate_exempt": false,
      "expected_seconds": 120,
      "kind": "bk_b2b_hold_expire",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 300,
+     "kind": "bk_booking_invoices",
      "test_only": false
     },
     {
@@ -290,6 +298,22 @@
      "code": "backend/app/jobs/kinds.py",
      "deploy_blocking": false,
      "deploy_gate_exempt": false,
+     "expected_seconds": 120,
+     "kind": "bk_supplier_request_mail",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 120,
+     "kind": "bk_supplier_request_tick",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
      "expected_seconds": 300,
      "kind": "bk_tenant_erase",
      "test_only": false
@@ -342,6 +366,26 @@
     },
     {
      "background": true,
+     "code": "services/jobs/aws_bill_refresh_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 120,
+     "kind": "aws_bill_refresh",
+     "max_attempts": 1
+    },
+    {
+     "background": true,
+     "code": "services/jobs/compliance_db_checks_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": true,
+     "expected_seconds": 120,
+     "kind": "compliance_db_checks",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
      "code": "services/jobs/cost_explorer_refresh_job.py",
      "concurrency": 1,
      "deploy_blocking": false,
@@ -369,6 +413,16 @@
      "expected_seconds": 1800,
      "kind": "embedding_reembed",
      "max_attempts": 3
+    },
+    {
+     "background": true,
+     "code": "services/jobs/golden_weekly_job.py",
+     "concurrency": 1,
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 3600,
+     "kind": "golden_weekly_eval",
+     "max_attempts": 1
     },
     {
      "background": true,
@@ -462,6 +516,16 @@
     },
     {
      "background": true,
+     "code": "services/jobs/ops_external_check_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": true,
+     "expected_seconds": 60,
+     "kind": "ops_external_check",
+     "max_attempts": 1
+    },
+    {
+     "background": true,
      "code": "services/jobs/ops_status_sample_job.py",
      "concurrency": 1,
      "deploy_blocking": false,
@@ -519,6 +583,16 @@
      "expected_seconds": 900,
      "kind": "place_dedupe",
      "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/place_embed_fill_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
+     "kind": "place_embed_fill",
+     "max_attempts": 3
     },
     {
      "background": true,
@@ -647,7 +721,57 @@
      "deploy_blocking": false,
      "deploy_gate_exempt": false,
      "expected_seconds": 1800,
+     "kind": "retention_llm_cassette",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/retention_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 1800,
+     "kind": "retention_ops_event",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/retention_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 1800,
+     "kind": "retention_ops_external_check",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/retention_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 1800,
+     "kind": "retention_ops_sample",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/retention_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 1800,
      "kind": "retention_tenant_api_usage",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/retention_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 1800,
+     "kind": "retention_web_vital_sample",
      "max_attempts": 2
     },
     {
@@ -738,6 +862,16 @@
      "deploy_gate_exempt": false,
      "expected_seconds": 60,
      "kind": "staff_invite_email",
+     "max_attempts": 5
+    },
+    {
+     "background": false,
+     "code": "services/jobs/staff_security_notice_email_job.py",
+     "concurrency": 2,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 60,
+     "kind": "staff_security_notice_email",
      "max_attempts": 5
     },
     {
@@ -1014,6 +1148,14 @@
      "deploy_gate_exempt": true,
      "expected_seconds": 60,
      "kind": "crm_booking_sync",
+     "test_only": false
+    },
+    {
+     "code": "api/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 300,
+     "kind": "crm_calendar_push",
      "test_only": false
     },
     {
@@ -1314,10 +1456,10 @@
   },
   "unresolved": [],
   "versions": {
-   "AA-Booking": "0.17.0",
-   "AA-CIS-App": "0.21.0",
-   "AA-Partner": "0.14.0",
-   "AA-TripPlanner-Web": "0.17.0"
+   "AA-Booking": "0.23.0",
+   "AA-CIS-App": "0.27.0",
+   "AA-Partner": "0.20.0",
+   "AA-TripPlanner-Web": "0.23.0"
   },
   "workflows": {
    "AA-Booking": [
@@ -1341,6 +1483,7 @@
     "workflow-lint.yml"
    ],
    "AA-CIS-App": [
+    "admin-routes.yml",
     "api-contract.yml",
     "cache-cleanup.yml",
     "cache-warm.yml",
@@ -1372,6 +1515,7 @@
     "alb-rule-order.yml",
     "cache-cleanup.yml",
     "change-guard.yml",
+    "compliance-aws.yml",
     "connection-budget.yml",
     "contract-copy-guard.yml",
     "crm-key-policy-diff.yml",
@@ -1461,6 +1605,7 @@
     "Settings Lint",
     "Unit Tests",
     "Visual (next start, mocked API + kit gallery)",
+    "change guard notes-present",
     "gitleaks"
    ]
   },
@@ -1476,6 +1621,7 @@
     "Security Audit",
     "Unit Tests",
     "Visual (next start, public pages + kit gallery)",
+    "change guard notes-present",
     "gitleaks"
    ]
   },
@@ -1508,6 +1654,7 @@
     "Unit Tests",
     "Visual (built in the runner, public pages + kit gallery)",
     "Web Build",
+    "change guard notes-present",
     "gitleaks"
    ]
   },
@@ -1519,6 +1666,7 @@
     "Migrations (lint, PG 15 replay)",
     "Security Audit",
     "Settings Lint",
+    "change guard notes-present",
     "gitleaks"
    ]
   }
@@ -1526,6 +1674,6 @@
  "schema": "aa1132-facts/2",
  "sources": {
   "docs/catalogue/platform.yaml": "cc3984246d09d5ff340749a0abadff5864864a785fe20fcd1b67c649cdb155bc",
-  "docs/generated/inventory.md": "24b7f4c776681dbc08d8a69dbc9acb5938725ce7574dc2a5c10454ea5166c44f"
+  "docs/generated/inventory.md": "498bc7498fe0456a938cdd7d86dec5d5c489a78221ba7d9dc8748ced4f43c0ea"
  }
 }

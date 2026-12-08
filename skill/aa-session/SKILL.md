@@ -20,6 +20,12 @@ Thứ tự ưu tiên khi nguồn lệch: repo > Notion trang canonical > memory 
    (chỉ khi backlog cũ hơn ~2 tuần).
    - Trước khi đọc plan: `python3 tools/linear/plan_sync.py --write` (cục bộ, không commit) để trạng thái/ưu tiên/hạn
      issue là số thật từ Linear; tóm tắt lệch (REMOVED / NEW / CHANGED / WARN) vào khối trạng thái đầu phiên.
+   - **Jira — việc mới chị Thư giao (tech lead S308):** mỗi đầu phiên tìm issue và comment mới trên Jira từ lúc chốt
+     phiên trước: `project in (PR, KAN, CON) AND (created >= "<ngày phiên trước>" OR updated >= "<giờ chốt phiên trước>")
+     ORDER BY updated DESC` (Atlassian connector, `searchJiraIssuesUsingJql`). Đọc mô tả + comment của issue chị Thư
+     (`thule`) tạo hoặc giao cho tech lead, bỏ qua lượt cập nhật do chính tech lead đăng và việc ảnh CON của nhân viên
+     nội dung. Mỗi mục: đã có issue Linear (dẫn mã + trạng thái) hay là việc mới (đề xuất tạo issue, hỏi trước theo
+     `aa-linear-issue`). Đưa thành mục "Jira mới" trong khối trạng thái đầu phiên và vào danh sách việc đề xuất.
    - Connector Notion/Linear/Jira lỗi (404, "not connected") mà `claude mcp list` báo Connected → registry của phiên đã
      cũ (hay gặp sau khi đổi tài khoản claude.ai): báo Nghiệp mở lại phiên, không debug. Không có Notion thì đọc HOT
      block từ log local.

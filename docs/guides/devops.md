@@ -55,7 +55,7 @@ Cluster `aa-cis-dev-cluster`, 8 services:
 | `aa-crm-dev-web` | AA-Partner |
 | `aa-tripplanner-dev-web` | AA-TripPlanner-Web |
 
-From the Terraform state at AA-CIS-Infra `5649bfe2` (resource inventory, AA-CIS-Infra Docs Gen).
+From the Terraform state at AA-CIS-Infra `0a50d75c` (resource inventory, AA-CIS-Infra Docs Gen).
 
 <!-- /gen -->
 
@@ -108,12 +108,12 @@ Release versions on `main` (release-please):
 
 | Repo | Release version |
 |---|---|
-| AA-Booking | `0.17.0` |
-| AA-CIS-App | `0.21.0` |
-| AA-Partner | `0.14.0` |
-| AA-TripPlanner-Web | `0.17.0` |
+| AA-Booking | `0.23.0` |
+| AA-CIS-App | `0.27.0` |
+| AA-Partner | `0.20.0` |
+| AA-TripPlanner-Web | `0.23.0` |
 
-From each repo's `.release-please-manifest.json` on main (AA-Booking `094d678d`, AA-CIS-App `7b1c8afd`, AA-Partner `28b1c4f6`, AA-TripPlanner-Web `12b6a4d2`); release-please raises it when its release PR merges.
+From each repo's `.release-please-manifest.json` on main (AA-Booking `846886de`, AA-CIS-App `075ae402`, AA-Partner `396f39df`, AA-TripPlanner-Web `177486f5`); release-please raises it when its release PR merges.
 
 <!-- /gen -->
 
@@ -123,12 +123,12 @@ Required checks before a merge, per repo:
 
 | Repo | Branch | Required checks |
 |---|---|---|
-| AA-Booking | `main` | `Docker Build Check`, `Frontend Build`, `Integration Tests`, `Lint`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (next start, mocked API + kit gallery)`, `gitleaks` |
-| AA-CIS-App | `main` | `Docker Build Check`, `Frontend Build`, `Frontend Lint`, `Integration Tests`, `Kit consumers`, `Lint`, `Security Audit`, `Unit Tests`, `Visual (next start, public pages + kit gallery)`, `gitleaks` |
+| AA-Booking | `main` | `Docker Build Check`, `Frontend Build`, `Integration Tests`, `Lint`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (next start, mocked API + kit gallery)`, `change guard notes-present`, `gitleaks` |
+| AA-CIS-App | `main` | `Docker Build Check`, `Frontend Build`, `Frontend Lint`, `Integration Tests`, `Kit consumers`, `Lint`, `Security Audit`, `Unit Tests`, `Visual (next start, public pages + kit gallery)`, `change guard notes-present`, `gitleaks` |
 | AA-CIS-Infra | `main` | `Copies match owner main`, `Expand classify`, `Migration lint and unique numbers`, `Terraform Plan (dev)`, `gitleaks` |
 | AA-Ecosys | `master` | `Catalogue guard` |
-| AA-Partner | `main` | `Docker Build Check`, `Docs lint`, `Integration Tests`, `Lint`, `PR title`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (built in the runner, public pages + kit gallery)`, `Web Build`, `gitleaks` |
-| AA-TripPlanner-Web | `main` | `Backend (pytest)`, `Frontend (lint + build)`, `Migrations (lint, PG 15 replay)`, `Security Audit`, `Settings Lint`, `gitleaks` |
+| AA-Partner | `main` | `Docker Build Check`, `Docs lint`, `Integration Tests`, `Lint`, `PR title`, `Security Audit`, `Settings Lint`, `Unit Tests`, `Visual (built in the runner, public pages + kit gallery)`, `Web Build`, `change guard notes-present`, `gitleaks` |
+| AA-TripPlanner-Web | `main` | `Backend (pytest)`, `Frontend (lint + build)`, `Migrations (lint, PG 15 replay)`, `Security Audit`, `Settings Lint`, `change guard notes-present`, `gitleaks` |
 
 Read from GitHub (branch protection and rulesets of the default branch) with `gen_sections.py --write --github`. A check skipped by a path filter counts as passed only where the workflow says so; the merge-queue repos run every required check in the queue.
 
@@ -165,12 +165,12 @@ and on demand.
 
 | Owner | Migration key | Latest applied on Dev |
 |---|---|---|
-| CIS | `NNN` | `498` |
+| CIS | `NNN` | `526` |
 | TripPlanner | `tp-NNN` | `tp-037` |
-| Booking | `bk-NNN` | `bk-075` |
-| CRM | `crm-NNN` | `crm-090` |
+| Booking | `bk-NNN` | `bk-089` |
+| CRM | `crm-NNN` | `crm-095` |
 
-From the live schema dump of 2026-11-28 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
+From the live schema dump of 2026-12-07 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
 
 <!-- /gen -->
 
@@ -222,7 +222,7 @@ session is logged for 365 days. Deleting data follows the DRY RUN procedure
 | Automated backups, point-in-time recovery | 14 | `modules/rds/main.tf` (`backup_retention_period`) |
 | Longest any backup copy may live (alarm above it) | 30 | `accounts/aa365/rds_snapshot_expiry.tf` (`rds_backup_copy_max_age_days`) |
 
-Read statically from AA-CIS-Infra main at `8422045d` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-Infra main at `9e7f9ee8` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
