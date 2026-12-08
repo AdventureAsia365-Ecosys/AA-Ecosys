@@ -33,7 +33,8 @@
 //   9  Booking issued the per-booking deposit invoice today, with terms from the DMC contract or the AA default
 //      (finance read; screenshot of the invoice and of the B2B desk's supplier requests, filter "All", the request
 //      code in the tab's search box, with the answered request on it). A late run (--days-ahead 14 to 29, AA-1361):
-//      ONE per-booking full invoice instead, no deposit or balance invoice next to it, due before the departure
+//      ONE per-booking full invoice instead, no deposit or balance invoice next to it, due before the departure; the
+//      hand-priced tour needs a published price on its day first: node tools/uat/b2b-fixture.cjs --price-window
 //      (a late run's cleanup cancels inside the cancellation fee window: the synthetic agency's monthly settlement
 //      draft may then carry the fee line, a draft finance never issues for a synthetic agency);
 //  10  the supplier payout gate (AA-1362), on the run's own trip case: the E2E administrator (root ADR 0006a A10h)
@@ -448,8 +449,13 @@ class Run {
       v = await this.view();
       const block = v.days.find((d) => d.day_no === dayNo).blocks.find((b) => b.type === 'activity' && !b.options.length);
       const tour = this.tours[kind];
-      await this.bff('POST', `proposals/${v.proposal_id}/blocks/${block.option_block_id}/aa-options`,
-        { seq: v.edit_seq, tour_source_id: tour.id, component_id: tour.componentId, component_kind: 'trip_plan' });
+      try {
+        await this.bff('POST', `proposals/${v.proposal_id}/blocks/${block.option_block_id}/aa-options`,
+          { seq: v.edit_seq, tour_source_id: tour.id, component_id: tour.componentId, component_kind: 'trip_plan' });
+      } catch (e) {
+        // AA-1361 (S307): a late run's hand-priced tour had no published price on its day; the fixture tool adds one.
+        throw new Error(L.quoteRefusedHint(e.message, kind, L.addDays(plan.start, dayNo - 1)));
+      }
       v = await this.view();
       const opt = v.days.flatMap((d) => d.blocks).find((b) => b.option_block_id === block.option_block_id).options[0];
       this.must(`quote-${kind}`, '2', opt && opt.source === 'aa' && opt.net_amount !== null && opt.net_amount !== undefined,

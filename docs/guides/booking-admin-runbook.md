@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-booking-admin, aa-booking-api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-08
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-cis-admin, GUIDE-12-tripplanner, GUIDE-12-booking-pricing, GUIDE-04, OPS-04, AA-1020]
 ---
@@ -100,7 +100,7 @@ tech lead as fallback) after a call-back.
 ## 6. The menu
 
 - **Overview**: **Dashboard** (it opens with **My work**: what waits for you, approvals and price setup progress).
-- **B2B**: **Partners**, **Settlement**, **B2B desk**.
+- **B2B**: **Partners**, **Settlement**, **B2B desk**, **Agency bookings**.
 - **Sales**: **Trip Cases**, **Proposals**, **Pricing calculator**.
 - **Operations**: **Supplier bills**, **Costs & profit**, **Departures**, **Trip Checks**.
 - **Supply**: **Suppliers**, **Hotels**, **Services**, **Pricing rules & FX**, **Agency tiers**, **Price setup**,
@@ -122,7 +122,28 @@ the pages your role opens.
    version is locked.
 
 Staff cannot create a trip case by hand any more. A booking that an agency sends by e-mail or chat is entered on the
-B2B desk (below). A case marked **Traveller (B2C history)** is an old traveller trip: it is read-only.
+**Agency bookings** page (below). A case marked **Traveller (B2C history)** is an old traveller trip: it is read-only.
+
+### Start from the B2B desk Inbox
+
+**B2B desk** opens on its **Inbox**: one list of everything an agency is waiting on from AA, the longest wait first.
+Each row shows how long the agency has waited, the agency and case code (or the agency's reference before AA
+confirmed), what it is about, the next move with its deadline, and **Open …**, the tab or page where you make that
+move. Click a row for its details.
+
+- The chips filter by kind, with counts: **Quote requested** (a supplier request to chase, a booking whose suppliers
+  were never asked, a price below the floor to approve), **Supplier answered** (a declined line or a lapsed supplier
+  price to act on), **Price changed** (the final price rose: follow up with the agency), **Agency confirmed** (an
+  on-request line to answer, a supplier booking to send, a draft invoice to issue), **Payment received** (a payment to
+  approve) and **Hold ends soon**.
+- **Waited longest** is the default order; **Due first** orders by deadline.
+- A hold counts as ending soon within **Desk inbox: hold ends soon (hours)** on **Pricing policy** (24 hours unless
+  changed). A booking that ends soon and already has a row shows a second **Hold ends soon** label instead of a new
+  row. The counts are items, not cases: one booking can need more than one move.
+- Invoices and payments show only for staff who can read agency billing, and only those of one booking's settlement
+  invoice; every payment to approve stays on **Settlement** (**Payments to approve**) and **My work**.
+- Turn on **Show test data** to include test agencies; the **Open …** link keeps it on.
+- A row with no **Open …** link is a booking no desk tab lists: contact the agency directly.
 
 ### Answer supplier requests (before the agency quotes)
 
@@ -167,7 +188,8 @@ day (Monday to Friday, Vietnam time).
 1. A line with a supplier booking is answered on the case's **Suppliers** tab: confirm or decline the supplier booking,
    and the agency's line follows.
 2. Otherwise choose **Accept** or **Decline** (a decline needs a reason and releases the seats). **Accept** works only
-   after the supplier said yes, or for a line on an AA departure.
+   after the supplier said yes, or for a line on an AA departure. **Accept** asks you to confirm first and warns when
+   the line's service date has passed; there is no undo, because the agency is told at once.
 3. Only a Booking admin can accept before the supplier confirmed: fill **Accept without the supplier's confirmation**
    with a reason of at least 20 characters. The reason is kept in the **Audit Log**, and the supplier requests carry
    on.
@@ -177,12 +199,13 @@ check with the supplier which dinner the travellers get. The price stays as quot
 
 ### Enter a booking for an agency (e-mail or chat)
 
-1. **B2B desk › Agency bookings** › **New agency booking**. Choose the agency, type its reference and the tour,
+1. **Agency bookings** › **New agency booking**. Choose the agency, type its reference and the tour,
    dates and traveller counts (never names).
 2. If a line needs a supplier, choose **Ask suppliers first**, record the answers on **Supplier requests**, then book
    with the same agency reference. Only a Booking admin can book before every supplier confirmed (**Book before every
    supplier confirmed**, with a reason).
-3. A price below the floor waits for a second person to **Approve** or **Reject**; the seats are held meanwhile. A
+3. A price below the floor waits for a second person to **Approve** or **Reject** (it shows on the desk **Inbox**);
+   the seats are held meanwhile. A
    tour outside the agency's assortment can still be booked; the booking is flagged in the **Audit Log**.
 
 ### Book the suppliers

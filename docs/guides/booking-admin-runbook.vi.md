@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-booking-admin, aa-booking-api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-08
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-cis-admin, GUIDE-12-tripplanner, GUIDE-12-booking-pricing, GUIDE-04, OPS-04, AA-1020]
 lang: vi
@@ -102,7 +102,7 @@ phòng) sau khi gọi lại xác minh.
 ## 6. Menu
 
 - **Overview**: **Dashboard** (mở đầu bằng **My work**: việc đang chờ bạn, các việc cần duyệt và tiến độ thiết lập giá).
-- **B2B**: **Partners**, **Settlement**, **B2B desk**.
+- **B2B**: **Partners**, **Settlement**, **B2B desk**, **Agency bookings**.
 - **Sales**: **Trip Cases**, **Proposals**, **Pricing calculator**.
 - **Operations**: **Supplier bills**, **Costs & profit**, **Departures**, **Trip Checks**.
 - **Supply**: **Suppliers**, **Hotels**, **Services**, **Pricing rules & FX**, **Agency tiers**, **Price setup**,
@@ -123,8 +123,28 @@ các trang mà vai trò của bạn mở được.
    **Suppliers**, **Checks** và **Activity**; tab **Proposals** hiện phiên bản đại lý đã mua, và phiên bản đã gửi bị
    khoá.
 
-Nhân sự không còn tạo trip case bằng tay. Một booking đại lý gửi qua e-mail hoặc chat được nhập ở B2B desk (bên dưới).
-Một case ghi **Traveller (B2C history)** là chuyến đi khách lẻ cũ: chỉ đọc.
+Nhân sự không còn tạo trip case bằng tay. Một booking đại lý gửi qua e-mail hoặc chat được nhập ở trang **Agency
+bookings** (bên dưới). Một case ghi **Traveller (B2C history)** là chuyến đi khách lẻ cũ: chỉ đọc.
+
+### Bắt đầu từ Inbox của B2B desk
+
+**B2B desk** mở ở tab **Inbox**: một danh sách mọi việc đại lý đang chờ AA, chờ lâu nhất lên đầu. Mỗi dòng hiện đại lý
+đã chờ bao lâu, đại lý và mã case (hoặc mã của đại lý khi AA chưa xác nhận), việc liên quan, bước tiếp theo kèm hạn, và
+**Open …**, tab hoặc trang nơi làm bước đó. Bấm vào một dòng để xem chi tiết.
+
+- Các chip lọc theo loại, kèm số đếm: **Quote requested** (một yêu cầu nhà cung cấp cần giục, một booking chưa hỏi nhà
+  cung cấp, một giá dưới mức sàn cần duyệt), **Supplier answered** (một dòng bị từ chối hoặc một giá giữ của nhà cung
+  cấp đã hết hạn cần xử lý), **Price changed** (giá cuối tăng: báo lại đại lý), **Agency confirmed** (một dòng on-request
+  cần trả lời, một booking nhà cung cấp cần gửi, một hoá đơn nháp cần phát hành), **Payment received** (một khoản thanh
+  toán cần duyệt) và **Hold ends soon**.
+- Thứ tự mặc định là **Waited longest**; **Due first** xếp theo hạn.
+- Một giữ chỗ được coi là sắp hết khi còn dưới **Desk inbox: hold ends soon (hours)** ở **Pricing policy** (24 giờ nếu
+  chưa đổi). Một booking sắp hết giữ chỗ mà đã có một dòng thì hiện thêm nhãn **Hold ends soon** thay vì một dòng mới.
+  Số đếm là số việc, không phải số case: một booking có thể cần nhiều bước.
+- Hoá đơn và thanh toán chỉ hiện với nhân sự xem được thanh toán đại lý, và chỉ các khoản trên hoá đơn quyết toán của
+  một booking; mọi khoản chờ duyệt vẫn nằm ở **Settlement** (**Payments to approve**) và **My work**.
+- Bật **Show test data** để xem cả đại lý thử nghiệm; liên kết **Open …** giữ nguyên lựa chọn đó.
+- Một dòng không có liên kết **Open …** là booking không tab nào của desk liệt kê: liên hệ trực tiếp với đại lý.
 
 ### Trả lời yêu cầu nhà cung cấp (trước khi đại lý báo giá)
 
@@ -169,7 +189,8 @@ thứ Sáu, giờ Việt Nam).
 1. Một dòng có booking nhà cung cấp được trả lời ở tab **Suppliers** của case: xác nhận hoặc từ chối booking nhà cung
    cấp, và dòng của đại lý cập nhật theo.
 2. Nếu không, chọn **Accept** hoặc **Decline** (từ chối cần lý do và trả lại chỗ). **Accept** chỉ dùng được sau khi
-   nhà cung cấp đã đồng ý, hoặc với một dòng trên chuyến khởi hành của AA.
+   nhà cung cấp đã đồng ý, hoặc với một dòng trên chuyến khởi hành của AA. **Accept** hỏi xác nhận trước và cảnh báo khi
+   ngày dịch vụ của dòng đã qua; không có hoàn tác, vì đại lý được báo ngay.
 3. Chỉ Booking admin được chấp nhận khi nhà cung cấp chưa xác nhận: điền **Accept without the supplier's
    confirmation** với lý do ít nhất 20 ký tự. Lý do được lưu trong **Audit Log**, và các yêu cầu nhà cung cấp vẫn tiếp
    tục.
@@ -179,12 +200,13 @@ ngày: hỏi nhà cung cấp xem khách được bữa tối nào. Giá giữ ng
 
 ### Nhập booking thay đại lý (e-mail hoặc chat)
 
-1. **B2B desk › Agency bookings** › **New agency booking**. Chọn đại lý, nhập mã của đại lý và tour, ngày và số khách
+1. **Agency bookings** › **New agency booking**. Chọn đại lý, nhập mã của đại lý và tour, ngày và số khách
    (không bao giờ nhập tên).
 2. Nếu một dòng cần nhà cung cấp, chọn **Ask suppliers first**, ghi câu trả lời ở **Supplier requests**, rồi đặt với
    cùng mã của đại lý. Chỉ Booking admin được đặt khi chưa đủ xác nhận của nhà cung cấp (**Book before every supplier
    confirmed**, kèm lý do).
-3. Một giá thấp hơn mức sàn chờ người thứ hai **Approve** hoặc **Reject**; chỗ được giữ trong lúc đó. Một tour nằm
+3. Một giá thấp hơn mức sàn chờ người thứ hai **Approve** hoặc **Reject** (hiện ở **Inbox** của desk); chỗ được giữ
+   trong lúc đó. Một tour nằm
    ngoài danh mục tour của đại lý vẫn đặt được; booking được đánh dấu trong **Audit Log**.
 
 ### Đặt nhà cung cấp
