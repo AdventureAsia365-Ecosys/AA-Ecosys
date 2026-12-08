@@ -813,10 +813,10 @@ The first AA-1389 PR set builds the three **serve** routes (6.1 to 6.4, the serv
 What it settles, and what stays open:
 
 - **Switches are settings, as 6.7 says.** CIS `cis.platform.workqueue.serve_enabled`, `.serve_per_minute`,
-  `.serve_per_client_per_minute` (CIS 531, Platform > Settings, single approval; only the admin role holds
+  `.serve_per_client_per_minute` (CIS 534, Platform > Settings, single approval; only the admin role holds
   `settings.write`). Partner `crm.ops.workqueue.*` (crm-098, the same three, single approval; only
   `crm-platform-admin` may change a CRM setting). Booking: the dedicated row `booking.settings` key `workqueue`
-  (bk-092), changed on Settings > General through `PUT /booking/workqueue-settings` (capability `workqueue.approve`,
+  (bk-093), changed on Settings > General through `PUT /booking/workqueue-settings` (capability `workqueue.approve`,
   admin only and never a custom role), one `booking.audit_logs` row per change; role `booking` may update that row
   only. Off is one action. It applies on the next request in the task that saved it and within one cache window
   elsewhere (30 s for CIS and CRM, 10 s for Booking). An unreadable switch is off. Values are clamped in code
