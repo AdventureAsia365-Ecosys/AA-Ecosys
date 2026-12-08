@@ -238,7 +238,7 @@ info:
     enum for lines declined before). The supplier answers the real operation and price through the supplier request,
     and a different net reaches the agency as a final quote (1.18). Nothing about the supplier's minimum is added to
     an answer: AA keeps it as a staff note. A 1.20 reader keeps working (more lines answer 201).
-    Minor 1.22 (AA-1355, S308; root ADR 0024 decision 13, data standards DM-6.11; served once bk-091 and the AA-1355
+    Minor 1.22 (AA-1355, S308; root ADR 0024 decision 13, data standards DM-6.11; served once bk-090 and the AA-1355
     voucher Booking code ship): GET /bookings/{booking_id}/vouchers follows the traveller voucher exception. (a) A
     voucher names only the place of service: Voucher.place {name, address} (the hotel of a hotel night; null for a
     service) and confirmation_ref (the venue's confirmation number when the DMC passed one on, else the supplier's

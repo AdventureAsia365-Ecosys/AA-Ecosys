@@ -330,7 +330,7 @@ decision above.
 - **When the agency gets it.** All four must hold: the booking is confirmed and not cancelled; it is paid in full (its
   settlement invoice lines: a `full` line, or the `deposit` and the `balance` lines, the rule of the supplier payout
   gate); no supplier booking still waits; and the first service day is at most `b2b_voucher_release_days_before` days
-  away (Pricing > Policy, seeded 7 by bk-091, range 0–60, in the ops time zone). Until then the agency's answer has no
+  away (Pricing > Policy, seeded 7 by bk-090, range 0–60, in the ops time zone). Until then the agency's answer has no
   voucher and says what it waits for and from which day. Staff always see a preview on the B2B desk.
 - **The CRM's own voucher of an AA line** names "Adventure Asia", never the DMC, and is released by the agency's trip
   stage. Whether it should also wait for AA's release rule is open (below).
