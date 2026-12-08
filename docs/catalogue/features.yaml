@@ -1089,7 +1089,7 @@ features:
     status: live
     surface: ["page:/pipeline", "page:/pipeline/[tripId]", "page:/tasks", "page:/automations", "route:pipeline", "route:workflows"]
     conditions:
-      settings: [crm.intake.member_trip_sources]
+      settings: [crm.intake.member_trip_sources, crm.pipeline.quiet_days, crm.pipeline.first_reply_hours, crm.pipeline.digest_hour]
     owner: tech_lead
   - id: CRM-F006
     app: crm
@@ -1113,7 +1113,7 @@ features:
     status: live
     surface: ["page:/pipeline/[tripId]/proposal/[proposalId]", "page:/settings/inclusions", "route:builder", "route:proposals", "route:inclusions"]
     conditions:
-      settings: [crm.agency_defaults.price_checks_per_minute, crm.agency_defaults.markup_max_pct, crm.agency_defaults.discount_owner_limit_pct, crm.agency_defaults.price_round_step]
+      settings: [crm.agency_defaults.price_checks_per_minute, crm.agency_defaults.markup_max_pct, crm.agency_defaults.discount_owner_limit_pct, crm.agency_defaults.price_round_step, crm.limits.inclusion_lines_max, crm.limits.inclusion_library_max]
     owner: tech_lead
   - id: CRM-F008
     app: crm
@@ -1251,6 +1251,8 @@ features:
     roles: [owner, agent]
     status: live
     surface: ["page:/calendar", "page:/travelling", "route:calendar", "route:duty"]
+    conditions:
+      settings: [crm.duty.reveal_reason_threshold, crm.duty.reveal_hourly_limit, crm.duty.window_choices_days, crm.duty.window_default_days]
     owner: tech_lead
   - id: CRM-F019
     app: crm
@@ -1262,6 +1264,8 @@ features:
     roles: [owner, agent]
     status: live
     surface: ["page:/departures/**", "page:/settings/travel", "route:travel_ops", "route:ops_release"]
+    conditions:
+      settings: [crm.limits.visa_documents_max]
     owner: tech_lead
   - id: CRM-F020
     app: crm
@@ -1274,6 +1278,7 @@ features:
     status: live
     surface: ["page:/reports", "route:reports"]
     conditions:
+      settings: [crm.pipeline.stalled_days, crm.reports.success_targets]
       entitlements: [crm.insights_export]
     owner: business_owner
   - id: CRM-F021
@@ -1286,6 +1291,8 @@ features:
     roles: [owner, agent]
     status: live
     surface: ["page:/marketing", "page:/settings/tags", "page:/c/u/[token]", "route:tags", "route:campaigns"]
+    conditions:
+      settings: [crm.reports.ready_again_months]
     owner: tech_lead
   - id: CRM-F022
     app: crm
@@ -1315,6 +1322,7 @@ features:
     status: live
     surface: ["page:/settings", "page:/settings/team", "page:/settings/connections", "page:/settings/pricing", "page:/settings/cancellation", "page:/plan-ended", "route:team"]
     conditions:
+      settings: [crm.limits.price_rules_max]
       entitlements: [crm.seats]
     owner: customer_success
   - id: CRM-F024
@@ -1368,6 +1376,8 @@ features:
     status: live
     surface: ["page:/staff", "page:/staff/**", "route:staff", "route:staff_ops"]
     depends_on: [INF-F001]
+    conditions:
+      settings: [crm.staff_console.board_window_choices_days, crm.staff_console.board_window_default_days, crm.staff_console.board_past_days, crm.staff_console.purge_warning_days, crm.staff_console.breakglass_default_minutes]
     owner: customer_success
   - id: CRM-F028
     app: crm

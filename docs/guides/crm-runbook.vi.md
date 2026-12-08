@@ -292,6 +292,27 @@ liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu 
   đổi cần một admin thứ hai duyệt; nó cũng đặt được cho riêng một đại lý, ví dụ trong lúc đang thoả thuận gia hạn.
   `crm.plan.renew_message` là câu hướng dẫn gia hạn trên dải thông báo và trang đã đóng, bằng tiếng Anh và tiếng Việt.
   Đại lý pilot, và đại lý chưa từng có gói CRM đang hoạt động, không bao giờ mất CRM.
+- **Ngưỡng và mục tiêu của CRM** (CIS admin › **Platform › Settings**, tab CRM; mỗi khoá có hướng dẫn riêng ở đó). Phần
+  lớn đặt được cho riêng một đại lý; các trang hiện con số đang áp dụng, nên đổi một giá trị không cần phát hành lại.
+  - **Pipeline**: `crm.pipeline.quiet_days` (mặc định 3: chuyến đang mở không có hoạt động lâu hơn là "im lặng"),
+    `crm.pipeline.stalled_days` (14: Báo cáo coi chuyến nằm ở một bước lâu hơn là bị kẹt),
+    `crm.pipeline.first_reply_hours` (2: hạn của việc "Reply to the new inquiry"),
+    `crm.pipeline.digest_hour` (7: giờ của đại lý gửi thư việc buổi sáng).
+  - **Báo cáo**: `crm.reports.success_targets` (mục tiêu của "How the CRM is working for you"),
+    `crm.reports.ready_again_months` (9: khi nào một khách thành "Ready to travel again").
+  - **An toàn cho khách**: `crm.duty.reveal_reason_threshold` (5: mở nhiều khách hơn cùng lúc cần lý do) và
+    `crm.duty.reveal_hourly_limit` (60 mỗi thành viên mỗi giờ, cho mọi đại lý; cả hai cần admin thứ hai duyệt khi bật
+    duyệt hai người), `crm.duty.window_choices_days` / `crm.duty.window_default_days` (Travelling now: 1, 7 và 14
+    ngày, mở sẵn 7).
+  - **Giới hạn**: `crm.limits.price_rules_max` (50), `crm.limits.inclusion_lines_max` (60 mỗi phiên bản đề xuất),
+    `crm.limits.inclusion_library_max` (200), `crm.limits.visa_documents_max` (40). Giảm giới hạn không bao giờ xoá gì;
+    chỉ chặn thêm mới.
+  - **Console nhân sự** (mọi đại lý): các khoảng thời gian của bảng ops (14, 30, 60, 120 ngày, mở sẵn 60), số ngày còn
+    giữ chuyến đã bắt đầu và lượt rút lại (14), khi nào bộ đếm "Deleted in" chuyển màu hổ phách (7 ngày), và số phút
+    break-glass mà form điền sẵn (60, trong khoảng cố định 15 tới 60).
+  - Cố định theo thiết kế, không phải cài đặt: ngưỡng thông tin kế hoạch để sang Đề xuất (80 %), các mức cảnh báo
+    ngân sách AI (75, 90, 100 %), việc xoá thông tin khách đã chia sẻ 90 ngày sau ngày về, mốc kiểm tra 21 ngày trước
+    ngày đi và khoảng 15 tới 60 phút của break-glass.
 
 ## 8. Khi có gì đó sai
 
