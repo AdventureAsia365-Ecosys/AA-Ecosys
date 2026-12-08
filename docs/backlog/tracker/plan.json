@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-07",
- "synced_at": "2026-12-07T04:23Z",
- "session": "S307",
- "next_session": "S308",
+ "updated": "2026-12-08",
+ "synced_at": "2026-12-08T14:08Z",
+ "session": "S308",
+ "next_session": "S309",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -1034,6 +1034,26 @@
  "waiting": [
   {
    "who": "Tech lead",
+   "issue": "AA-1393",
+   "text": "S308: CIS › Platform › Staff › View as preset \"Content + B2B desk\", rồi gán cho tài khoản nhân viên content/B2B; quyết khoá admin thứ ba (1/3 admin không đăng nhập 30 ngày)"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1276",
+   "text": "S308: chấp nhận/không ADR 0006f; chọn cách V6.2.4 (mật khẩu đầu tiên)"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "",
+   "text": "S308: sau phiên thu nhỏ ổ WSL: sudo fstrim -av → wsl --shutdown → diskpart (select vdisk / attach readonly / compact / detach); không dùng --set-sparse"
+  },
+  {
+   "who": "Content staff",
+   "issue": "AA-1367",
+   "text": "S308: CON-42 đổi tên thư mục ảnh theo SKU — mới 6/918 tour có SKU trong CIS, 0/211 thư mục đã đổi; cần nhập SKU cùng lúc"
+  },
+  {
+   "who": "Tech lead",
    "issue": "AA-1111",
    "text": "S304: Approve 2 đề xuất bật MFA admin — CIS Platform › Settings cis.platform.admin_mfa_required (v1) và Booking Pricing › Policy staff_admin_mfa_required (v2); sau đó agent merge Infra #935 + apply"
   },
@@ -1304,6 +1324,36 @@
   }
  ],
  "log": [
+  {
+   "session": "S308",
+   "date": "08/12/2026",
+   "closed": [
+    "AA-1275",
+    "AA-1322",
+    "AA-1341",
+    "AA-1361",
+    "AA-1388",
+    "AA-1234",
+    "AA-1318"
+   ],
+   "canceled": [
+    "AA-1231"
+   ],
+   "created": [
+    "AA-1388",
+    "AA-1389",
+    "AA-1390",
+    "AA-1391",
+    "AA-1392",
+    "AA-1393",
+    "AA-1394",
+    "AA-1395"
+   ],
+   "reopened": [
+    "AA-1392"
+   ],
+   "notes": "S308: giao diện theo vai trò (ADR 0025 Today inbox; CIS Today + Booking Today chủ DN live), vai Content + B2B desk (CIS 532 + bk-092, 4 vòng review bảo mật), hộp thư theo vai trò, B2B báo giá 1 khách + diễn tập 20 ngày 35/35, container chỉ đọc 8/9 workload, đếm chéo Phase A, Review Queue người duyệt + hạn; 84+ PR"
+  },
   {
    "session": "S304",
    "date": "04/12/2026",
@@ -3215,9 +3265,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S307",
+   "session": "S308",
    "size": "L",
-   "next": "Ops · S296: ghi review tư thế tháng 11 (check monthly_review_recent đang đỏ), dispatch Prowler 1 lần + triage High/Critical; maker-checker ngoại lệ khi bật two-person · S305: review tư thế tháng 11 + Prowler 1 lần + triage High/Critical · S306: review tư thế tháng 11 + Prowler 1 lần + triage High/Critical",
+   "next": "Ops · S296: ghi review tư thế tháng 11 (check monthly_review_recent đang đỏ), dispatch Prowler 1 lần + triage High/Critical; maker-checker ngoại lệ khi bật two-person · S305: review tư thế tháng 11 + Prowler 1 lần + triage High/Critical · S306: review tư thế tháng 11 + Prowler 1 lần + triage High/Critical · S308: giai đoạn 2, 8 workload chỉ đọc",
    "needs": "Tech lead: ghi review tháng 11, tạo GitHub App chỉ đọc"
   },
   {
@@ -3239,9 +3289,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "M5",
-   "session": "S307",
+   "session": "S308",
    "size": "L",
-   "next": "S302: OC-101 acc2 tự xem chi phí sau khi vào org acc4; việc từ 03/12 phiên sau · S303: kiểm lại OC-101 (acc2 xem chi phí), gỡ role reseller (OC-027) và việc sau chuyển org ≥03/12 · S304: acc2 chuyển Transitional → NonProd (sau họp), profile aa365-sso, Prowler 3 region; S306: kiểm 2 anomaly monitor custom (≥ 08/12) → Done · S305: acc2 dùng SSO aa365-sso, Identity Center MFA ALWAYS_ON; S306: 2 anomaly monitor (≥ 08/12) → Done",
+   "next": "S302: OC-101 acc2 tự xem chi phí sau khi vào org acc4; việc từ 03/12 phiên sau · S303: kiểm lại OC-101 (acc2 xem chi phí), gỡ role reseller (OC-027) và việc sau chuyển org ≥03/12 · S304: acc2 chuyển Transitional → NonProd (sau họp), profile aa365-sso, Prowler 3 region; S306: kiểm 2 anomaly monitor custom (≥ 08/12) → Done · S305: acc2 dùng SSO aa365-sso, Identity Center MFA ALWAYS_ON; S306: 2 anomaly monitor (≥ 08/12) → Done · S308: kiểm 2 anomaly monitor (≥08/12) → Done",
    "needs": "",
    "due": "2026-12-02"
   },
@@ -3440,7 +3490,7 @@
   {
    "id": "AA-1202",
    "title": "[Epic] UI kit patterns, app shell and power features",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3516,9 +3566,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S307",
+   "session": "S308",
    "size": "",
-   "next": "Ops · epic audit S300 (nhãn s300-audit): Ops and delivery — act on what we measure",
+   "next": "Ops · epic audit S300 (nhãn s300-audit): Ops and delivery — act on what we measure · S308: sửa CI đỏ TP (test HNSW) + rollup lệch ngày 17/09 + nhánh CIS cost rollup",
    "needs": ""
   },
   {
@@ -3572,7 +3622,7 @@
   {
    "id": "AA-1227",
    "title": "[UI kit] Add role-tier colour tokens and lint brand hex outside the kit",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3596,7 +3646,7 @@
   {
    "id": "AA-1229",
    "title": "[UI kit] Require pixel baselines for the kit gallery",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3618,18 +3668,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1231",
-   "title": "[UI kit] Add a Vietnamese glyph fallback to the kit font stack",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S313",
-   "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1201)",
-   "needs": ""
-  },
-  {
    "id": "AA-1232",
    "title": "[UI kit] Add validated chart tokens and a kit Sparkline",
    "status": "Backlog",
@@ -3640,18 +3678,6 @@
    "size": "",
    "next": "UI kit · Next (audit S300, epic AA-1201)",
    "needs": ""
-  },
-  {
-   "id": "AA-1234",
-   "title": "[UI kit] Add NeedsYouNow and KpiTile v2",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S308",
-   "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1202)",
-   "needs": "Quyết định: tech lead (D5 IA by task)"
   },
   {
    "id": "AA-1235",
@@ -3884,7 +3910,7 @@
   {
    "id": "AA-1254",
    "title": "[CIS] My work slice 2: one open-items source behind My work, the bell and Alerts",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3990,27 +4016,15 @@
    "needs": ""
   },
   {
-   "id": "AA-1275",
-   "title": "[Identity] Close self sign-up on the external Cognito pool after a dry run",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "M-PILOT",
-   "session": "S308",
-   "size": "",
-   "next": "Security · Next (audit S300, epic AA-1210)",
-   "needs": ""
-  },
-  {
    "id": "AA-1276",
    "title": "[Security] Self-assess ASVS 5.0 L1 for CIS admin and Booking; fix Partner V6",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
    "session": "S308",
    "size": "",
-   "next": "Security · Next (audit S300, epic AA-1210)",
+   "next": "Security · Next (audit S300, epic AA-1210) · S308: ASVS 5.0 L1 CIS admin + Booking, sửa Partner V6",
    "needs": ""
   },
   {
@@ -4410,18 +4424,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1318",
-   "title": "[Booking] Rebuild the dashboard with NeedsYouNow and one ready-to-sell vocabulary",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S308",
-   "size": "",
-   "next": "Pricing · Later (audit S300, epic AA-1205)",
-   "needs": ""
-  },
-  {
    "id": "AA-1319",
    "title": "[Booking] Add a next-step action and bulk supplier requests to the B2B case workspace",
    "status": "Backlog",
@@ -4448,18 +4450,6 @@
   {
    "id": "AA-1321",
    "title": "[Booking] Add an agency billing work queue and an invoice document page",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S308",
-   "size": "",
-   "next": "Pricing · Later (audit S300, epic AA-1205)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1322",
-   "title": "[Booking] Build a B2B desk inbox for what agencies wait on",
    "status": "Backlog",
    "priority": "Medium",
    "project": "tpbk",
@@ -4686,18 +4676,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1341",
-   "title": "[CRM] Move CRM thresholds and targets into settings",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "S308",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
-   "needs": ""
-  },
-  {
    "id": "AA-1343",
    "title": "[TripPlanner] Add an agency start view and an agency-scoped planner",
    "status": "Backlog",
@@ -4824,22 +4802,10 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S307",
+   "session": "S308",
    "size": "",
-   "next": "Pilot · epic PR-33 (luồng B2B 11 bước): lát 1–4 (AA-1357…1360) là điều kiện pilot; lát làm ở S303–S305 · S305: ADR 0024 Accepted, B2B desk UX phase 1 (Booking #417); S306+: các lát triển khai ADR 0024 · S306: lát ADR 0024 — điều khoản theo hợp đồng DMC/đại lý",
+   "next": "Pilot · epic PR-33 (luồng B2B 11 bước): lát 1–4 (AA-1357…1360) là điều kiện pilot; lát làm ở S303–S305 · S305: ADR 0024 Accepted, B2B desk UX phase 1 (Booking #417); S306+: các lát triển khai ADR 0024 · S306: lát ADR 0024 — điều khoản theo hợp đồng DMC/đại lý · S308: gỡ điều kiện số khách tối thiểu (PR-35 mục 1) + giờ giữ giá UTC trên builder + phụ thu/voucher",
    "needs": ""
-  },
-  {
-   "id": "AA-1361",
-   "title": "[Booking] Per-booking agency deposit and balance invoices (steps 4, 5, 7)",
-   "status": "In Review",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S307",
-   "size": "M",
-   "next": "Pricing · S304 (sau AA-1358): hoá đơn cọc và phần còn lại theo từng booking, cọc phát ngay khi AA xác nhận · S304: làm lại theo D4c (điều khoản cọc từ hợp đồng DMC, chặt nhất, mặc định AA 3 ngày làm việc; bk-084 terms_basis); PR Booking #407 (bk-084) / #405, root #1141; S305 ship sau bk-083 (batch 083–084) · S305: bk-084 + #405 deployed, contract 1.19; S306: chuyến thử B2B đầy đủ (root tool b2b-e2e --run, fixture tour định giá tay + DMC giả lập) → Done · S306: chuyến thử B2B (tech lead duyệt fixture 06/12) → Done · S307: chứng minh booking còn 20 ngày nhận 1 hoá đơn trọn gói",
-   "needs": "Sau AA-1358"
   },
   {
    "id": "AA-1363",
@@ -4880,19 +4846,19 @@
   {
    "id": "AA-1367",
    "title": "[CIS] Tour photos: match by tour SKU from the Drive sync, and a photo import sheet (country cover, tour cover, body)",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S309",
+   "session": "S308",
    "size": "M",
-   "next": "Content · S309: định dạng import ảnh chuẩn (bìa nước, bìa tour, ảnh thân) + template + trang hướng dẫn + dry run 0 ghi + import idempotent · S304 họp D6/D7: ảnh đồng bộ từ Drive như hiện tại nhưng khớp theo tour SKU; template nhập ảnh đã gửi chủ DN",
+   "next": "Content · S309: định dạng import ảnh chuẩn (bìa nước, bìa tour, ảnh thân) + template + trang hướng dẫn + dry run 0 ghi + import idempotent · S304 họp D6/D7: ảnh đồng bộ từ Drive như hiện tại nhưng khớp theo tour SKU; template nhập ảnh đã gửi chủ DN · S308 (kéo lên từ S309): ảnh khớp SKU, CON-42 Trang đổi tên folder",
    "needs": ""
   },
   {
    "id": "AA-1368",
    "title": "[CIS] Review Queue: an assigned reviewer and a due date for held tours",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -4916,13 +4882,13 @@
   {
    "id": "AA-1384",
    "title": "[All] Role mailboxes for system mail: admin@ technical, sales@ for agencies, info@ for DMCs",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S307",
+   "session": "S308",
    "size": "",
-   "next": "Họp D16: admin@ kỹ thuật, sales@ đại lý, info@ DMC cho mail hệ thống",
+   "next": "Họp D16: admin@ kỹ thuật, sales@ đại lý, info@ DMC cho mail hệ thống · S308: hộp thư theo vai (Jira PR-34)",
    "needs": ""
   },
   {
@@ -4948,6 +4914,90 @@
    "size": "L",
    "next": "CRM · S306: tạo theo tư vấn mobile S305 (web trước, PWA + Web Push); Phase 1 sau Phase 0",
    "needs": "AA-1386 xong"
+  },
+  {
+   "id": "AA-1389",
+   "title": "[Security] Cross-app open-items counts, phase A: count-only endpoints in CIS, Booking and Partner",
+   "status": "In Review",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "later",
+   "session": "S310",
+   "size": "",
+   "next": "S308 chốt: đếm chéo Phase A lên Dev (endpoint chỉ trả số đếm, token WORKFORCE của chính người dùng, review bảo mật)",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1390",
+   "title": "[UI kit + apps] Cross-app open-items counts, phase B: rows on each Today and an app switcher",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "portal",
+   "milestone": "later",
+   "session": "S311",
+   "size": "",
+   "next": "S308 chốt: dòng chéo app trên mỗi Today + app switcher; Phase B (token gắn aud) bắt buộc trước prod",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1391",
+   "title": "[UI kit] Apply visual refresh v2 (direction A+) to the kit and the four app shells",
+   "status": "In Progress",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "later",
+   "session": "S310",
+   "size": "",
+   "next": "S308 chốt hướng màu A+ (Warm depth + chip B + KPI C); sau AA-1229 baseline",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1392",
+   "title": "[Docs] Role guide: who does what, in which app (English page + Vietnamese translation)",
+   "status": "In Progress",
+   "priority": "Medium",
+   "project": "portal",
+   "milestone": "later",
+   "session": "S308",
+   "size": "",
+   "next": "S308: trang vai trò EN + .vi.md (đội 3 người + đại lý + khách)",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1393",
+   "title": "[CIS + Booking] Content + B2B staff role: preset, content charter and photo/place access",
+   "status": "In Review",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "later",
+   "session": "S309",
+   "size": "",
+   "next": "S308 chốt preset Content + B2B desk, mở Photos/Place cards/Places cho content, khoá tài khoản admin thứ ba nếu không ai dùng",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1394",
+   "title": "[Booking] Business-owner Today: what only she decides, money this month, prices and tour content to approve",
+   "status": "In Review",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S310",
+   "size": "",
+   "next": "S308 chốt: Booking /today cho chủ DN, dải Only you decide + nội dung tour chờ duyệt",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1395",
+   "title": "[Partner] Agency Today on the content-first landing: tours and AA prices for every member, CRM work beside them",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "crm",
+   "milestone": "later",
+   "session": "S311",
+   "size": "",
+   "next": "S308 chốt: đại lý luôn thấy tour + giá net AA (mặc định bật), dải vai trò phía trên",
+   "needs": "cần xếp slot"
   }
  ]
 }

@@ -83,15 +83,18 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 
 <!-- gen:job-kinds-cis -->
 
-67 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+78 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
 | `a3_atomize` | `services/jobs/a3_atomize_job.py` | 1 | 2 | 1800 | no | no | no |
 | `ai_usage_rollup` | `services/jobs/ai_usage_rollup_job.py` | 1 | 2 | 1200 | **yes** | no | **yes** |
+| `aws_bill_refresh` | `services/jobs/aws_bill_refresh_job.py` | 1 | 1 | 120 | **yes** | no | no |
+| `compliance_db_checks` | `services/jobs/compliance_db_checks_job.py` | 1 | 2 | 120 | **yes** | no | **yes** |
 | `cost_explorer_refresh` | `services/jobs/cost_explorer_refresh_job.py` | 1 | 1 | 120 | **yes** | no | no |
 | `data_erasure` | `services/jobs/erasure_job.py` | 1 | 1 | 900 | **yes** | **yes** | no |
 | `embedding_reembed` | `services/jobs/embedding_reembed_job.py` | 1 | 3 | 1800 | **yes** | no | no |
+| `golden_weekly_eval` | `services/jobs/golden_weekly_job.py` | 1 | 1 | 3600 | **yes** | **yes** | no |
 | `inquiry_handoff_check` | `services/jobs/report_ops_jobs.py` | 1 | 1 | 5 | **yes** | no | no |
 | `kpi_snapshot_daily` | `services/jobs/report_jobs.py` | 1 | 3 | 300 | **yes** | no | no |
 | `llm_batch` | `services/jobs/llm_batch_job.py` | 2 | 3 | 900 | no | no | no |
@@ -101,12 +104,14 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `llm_model_lifecycle_sync` | `services/jobs/llm_model_lifecycle_job.py` | 1 | 2 | 120 | **yes** | no | **yes** |
 | `llm_route_watch` | `services/jobs/llm_route_watch_job.py` | 1 | 2 | 60 | **yes** | no | **yes** |
 | `ops_alert_email` | `services/jobs/ops_alert_email_job.py` | 1 | 5 | 60 | no | no | no |
+| `ops_external_check` | `services/jobs/ops_external_check_job.py` | 1 | 1 | 60 | **yes** | no | **yes** |
 | `ops_status_sample` | `services/jobs/ops_status_sample_job.py` | 1 | 1 | 60 | **yes** | no | **yes** |
 | `photo_destination_match` | `services/jobs/photo_destination_match_job.py` | 1 | 2 | 300 | **yes** | no | no |
 | `photo_medium_backfill` | `services/jobs/photo_medium_backfill_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `photo_sync` | `services/jobs/photo_sync_job.py` | 1 | 2 | 1800 | no | no | no |
 | `place_cards_build` | `services/jobs/place_cards_job.py` | 1 | 2 | 600 | no | no | no |
 | `place_dedupe` | `services/jobs/place_dedupe_job.py` | 1 | 2 | 900 | **yes** | no | no |
+| `place_embed_fill` | `services/jobs/place_embed_fill_job.py` | 1 | 3 | 900 | **yes** | no | no |
 | `place_extract` | `services/jobs/place_extract_job.py` | 1 | 3 | 300 | **yes** | no | no |
 | `place_geocode` | `services/jobs/place_geocode_job.py` | 1 | 3 | 1800 | **yes** | no | no |
 | `place_relocate` | `services/jobs/place_relocate_job.py` | 1 | 3 | 1800 | **yes** | no | no |
@@ -119,7 +124,12 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `retention_decision_log` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `retention_job` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `retention_llm_call_log` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
+| `retention_llm_cassette` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
+| `retention_ops_event` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
+| `retention_ops_external_check` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
+| `retention_ops_sample` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `retention_tenant_api_usage` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
+| `retention_web_vital_sample` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `retired_page_draft` | `services/jobs/tour_retirement_jobs.py` | 2 | 4 | 120 | no | no | no |
 | `revalidate` | `services/jobs/revalidate_job.py` | 2 | 2 | 600 | no | no | no |
 | `s1_batch_ingest` | `services/jobs/s1_batch_ingest_job.py` | 1 | 1 | 7200 | no | **yes** | no |
@@ -129,6 +139,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `source_fanout` | `services/jobs/source_fanout_job.py` | 1 | 3 | 60 | no | no | no |
 | `staff_directory_reconcile` | `services/jobs/staff_reconcile_job.py` | 1 | 2 | 120 | **yes** | no | no |
 | `staff_invite_email` | `services/jobs/staff_invite_email_job.py` | 2 | 5 | 60 | no | no | no |
+| `staff_security_notice_email` | `services/jobs/staff_security_notice_email_job.py` | 2 | 5 | 60 | no | no | no |
 | `supply_content_draft` | `services/jobs/supply_content_draft_job.py` | 1 | 2 | 300 | **yes** | no | no |
 | `supply_media_purge` | `services/jobs/supply_media_purge_job.py` | 1 | 3 | 60 | **yes** | no | no |
 | `t2_rewrite` | `services/jobs/t2_rewrite_job.py` | 4 | 2 | 300 | no | no | no |
@@ -155,7 +166,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `7b1c8afd` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `075ae402` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -209,13 +220,14 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-19 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+22 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
 | `bk_agency_invoice_reminders` | 300 | no | no | no |
 | `bk_allotment_release` | 120 | no | no | no |
 | `bk_b2b_hold_expire` | 120 | no | no | no |
+| `bk_booking_invoices` | 300 | no | no | no |
 | `bk_case_lifecycle` | 300 | no | no | no |
 | `bk_contract_expiry_watch` | 120 | no | no | no |
 | `bk_departure_cost_recompute` | 300 | no | no | no |
@@ -228,12 +240,14 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_saas_invoice_draft` | 300 | no | no | no |
 | `bk_settlement_draft` | 300 | no | no | no |
 | `bk_supplier_order_send` | 120 | no | no | no |
+| `bk_supplier_request_mail` | 120 | no | no | no |
+| `bk_supplier_request_tick` | 120 | no | no | no |
 | `bk_tenant_erase` | 300 | no | no | no |
 | `bk_tenant_pull` | 120 | no | no | no |
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `094d678d` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `846886de` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -258,13 +272,14 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 
 <!-- gen:job-kinds-crm -->
 
-35 kinds in `api/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+36 kinds in `api/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
 | `crm_audit_export` | 300 | no | no | no |
 | `crm_audit_retention` | 900 | no | no | no |
 | `crm_booking_sync` | 60 | no | **yes** | no |
+| `crm_calendar_push` | 300 | no | no | no |
 | `crm_campaign_tick` | 300 | no | no | no |
 | `crm_catalog_sync` | 300 | no | no | no |
 | `crm_client_import` | 120 | no | no | no |
@@ -298,7 +313,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `28b1c4f6` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `396f39df` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -331,7 +346,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `12b6a4d2` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `177486f5` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
