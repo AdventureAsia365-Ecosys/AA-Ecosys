@@ -83,7 +83,7 @@ Your roles: CIS Administrator with the platform-owner marker, Booking Admin, and
 | Daily | Act as the second person: approve CIS settings, compliance exceptions and erasure; approve in Booking the prices the business owner prepared. |
 | Daily | Glance at the AI band and the notification bell. Unblock the content pipeline (waves, rewrites, an old Review Queue) when Today shows it. |
 | Weekly | Database query review, release PRs and the CI budget. AI and AWS cost (CIS Spend and the Usage explorer). |
-| Weekly | **Staff & access**: check who signed in and lock accounts nobody uses. Read **My submissions waiting** for your work that waits on the business owner. |
+| Weekly | **Staff & access**: check who signed in and lock accounts nobody uses. Check your work that waits on the business owner: Booking **My submissions waiting** (coming with Today); today, the Booking Dashboard **To approve or pay** band and the pricing, seasons and stop-sales pages. |
 
 ### Which app for each job
 
@@ -93,7 +93,7 @@ Your roles: CIS Administrator with the platform-owner marker, Booking Admin, and
 | Staff accounts, presets, CIS custom roles | CIS **Platform › Staff & access** |
 | Booking custom roles | Booking **Roles** |
 | Agencies: invite the first owner, lock or unlock, owner recovery, failed CRM jobs | CIS **Tenants › Agencies (CRM)** |
-| Approve prices, seasons, stop-sales, allotments | Booking **Approvals** |
+| Approve prices, seasons, stop-sales, allotments | Booking **Approvals** (coming with Today); today, the Booking Dashboard **To approve or pay** band and the pricing, seasons and stop-sales pages |
 | Release board and break-glass for the CRM | Partner `/staff`, only if you add yourself to its operations group |
 | TripPlanner health | The TripPlanner card on CIS Overview and Web Vitals |
 
@@ -159,7 +159,9 @@ Your roles: CIS Administrator and Booking Admin, both with the business-owner ma
 ## Content + B2B staff member
 
 Your roles: the preset **Content + B2B desk** (coming with Today). It gives the CIS custom role "Content" and the
-Booking role Sales. You never see payouts or bank details.
+Booking role Sales. You never record payouts (only an admin does), never approve supplier bills and never read
+full bank details (admin and finance only). Sales can read supplier bills and the payout schedule, and sees a
+supplier's bank name and the last 4 digits of the account.
 
 > [!IMPORTANT]
 > The tech lead applies the preset before your first sign-in. Until then, Booking refuses the account with "no
@@ -193,7 +195,7 @@ Approve button; CIS Tenants, AI & spend and most of Platform.
 |---|---|
 | Daily | Booking **B2B desk › On-request**: answer before the deadline. |
 | Daily | Send and chase supplier requests. Enter the bookings agencies send by e-mail or chat. Run Trip checks for trips that leave soon. |
-| Daily | CIS **Review Queue**: accept or reject rewritten tours. |
+| Daily | CIS **Review Queue**: read rewritten tours and recommend accept or reject. The business owner accepts: an accept publishes the tour. |
 | Daily | CIS **Content workspace**: build or fix a tour, open the TripPlanner preview, then send it to the business owner for approval. |
 | Daily | CIS **Photos**: pick a cover photo for tours without one. |
 | Weekly | Supply copy for Booking hotels and services. AA content: prep packs and message templates for the CRM. |
@@ -215,21 +217,31 @@ Nothing on your own. Your prices and your tour content wait for the business own
 ## Maker-checker
 
 One person makes, another approves. Booking refuses a price when the maker tries to approve it
-(`maker_checker`). The person who approves sees the item in their approval inbox (**To approve**); the maker sees
-it under **My submissions waiting**.
+(`maker_checker`). Coming with Today, the person who approves sees the item in an approval inbox (**To approve** on
+the new Booking **Approvals** page) and the maker sees it under **My submissions waiting**. Today the checker finds
+it in the Booking Dashboard **To approve or pay** band and on the pricing, seasons and stop-sales pages.
 
 | Work | Maker | Checker | Where |
 |---|---|---|---|
-| Tour content: a new or rewritten tour before it is published | Staff member | Business owner | CIS Content workspace and Review Queue |
-| Prices, seasons, stop-sales, add-ons | Staff member (once allowed to enter prices, see below), tech lead or business owner | Business owner, or the tech lead for the business owner's own work | Booking **Approvals** |
-| A booking below the floor margin, a lower cancellation fee, an allotment | Staff member at the B2B desk | Business owner (tech lead as backup) | Booking approval inbox |
+| Tour content: a new or rewritten tour before it is published | Staff member | Business owner (enforced once the two changes below are made) | CIS Content workspace and Review Queue |
+| Prices, seasons, stop-sales, add-ons | Staff member (once allowed to enter prices, see below), tech lead or business owner | Business owner, or the tech lead for the business owner's own work | Booking **Approvals** (coming with Today); today, the Booking Dashboard **To approve or pay** band and the pricing, seasons and stop-sales pages |
+| A booking below the floor margin, a lower cancellation fee, an allotment | Staff member at the B2B desk | Business owner (tech lead as backup) | Booking approval inbox (coming with Today) |
 | CIS settings, compliance exceptions, data erasure | One admin | The other admin | CIS **Needs your approval** |
 | Supplier payments, supplier bank changes, terms | - | Business owner only | Booking (Decide band, coming with Today) |
 
 What is true in the code today:
 
-- **Tour content.** The staff member's CIS role can still publish. Until the content role changes, the staff member
-  sends a finished tour to the business owner and does not publish it.
+- **Tour content.** The staff member's CIS role can still publish: the custom role "Content" holds
+  `content.publish` and `review.act`, and while the setting `cis.content.publish_two_person` is off (the Dev
+  default) an accept in the Review Queue publishes the tour. Two changes by the tech lead make the rule enforced:
+  1. Switch `cis.content.publish_two_person` on in CIS **Platform › Settings**. It is a maker-checker setting, so
+     the business owner approves the change.
+  2. Remove `content.publish` from the custom role "Content" in the CIS role editor, or give the staff member a new
+     custom role without it. A preset cannot do this: it names roles, not permissions.
+
+  With both made, the staff member's accept is refused (`two_person_required`) and the tour waits for the business
+  owner. Until then it is a team rule: the staff member sends a finished tour to the business owner and does not
+  publish it.
 - **Prices.** The Booking Sales role cannot enter prices. When the staff member starts to enter prices or add-ons,
   the tech lead gives a Booking custom role cloned from Sales. Custom roles can never hold an approve permission, so
   every price the staff member makes waits for the business owner.
