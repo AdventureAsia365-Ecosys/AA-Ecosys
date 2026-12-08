@@ -200,19 +200,25 @@ Screenshot: the **Docs** page on Dev, captured 28 Oct 2026, before the menu chan
 | **Late** | Items that waited longer than their queue allows |
 | **Due today** | Items that reach their time limit before 23:59 (Vietnam time) today |
 | **Decide** | Approvals you may give: Review Queue tours ready to review, settings, compliance exceptions, data erasure |
-| **Do** | Work your role does: supply copy drafts, hotels and services with no description, AA content drafts, compliance holds, platform problems |
+| **Do** | Work your role does: supply copy drafts, hotels and services with no description, AA content drafts, compliance holds, platform items |
 | **Keep an eye on** | Backlogs and unread alerts; shown, never added to the total |
 
 - A queue with five items or fewer shows each item by name, with how long it has waited and its due time. A bigger
   queue is one row with its count; **Open** shows the list with the same filter, so the number there matches.
 - The time each queue may wait before it turns late is a setting: **Platform › Settings**, area **today** (for
-  example 48 hours for the Review Queue, 4 hours for platform problems).
+  example 48 hours for the Review Queue, 168 hours for hotels and services with no description).
 - The **CIS** chip shows when the page was read. **Refresh** reads it again; the page does not refresh by itself.
+- The platform rows come from the **Overview** status page itself: Today shows the same "things need you" number
+  as that page, with its own **Platform status** chip. When the status page is slow or cannot be read, the CIS rows
+  still show.
 - Administrators see a **Deploys** chip: **Deploys: hold** while a CIS job is queued or running or a rerun wave is
-  open (do not merge or deploy backend then), **Deploys: clear** otherwise, **Deploys: not checked** when the deploy
-  gate cannot be read.
-- The business owner does not see the engineering rows (platform problems) or the Deploys chip. Her home page is
-  Booking `/today`; CIS Today shows only her CIS work.
+  open (do not merge or deploy backend then), **Deploys: clear (CIS)** otherwise, **Deploys: not checked** when the
+  deploy gate cannot be read. The chip reads CIS only: Booking and Partner job tables are not checked here, so their
+  own deploy check still applies.
+- The bell's unread count is the **Unread alerts** row under **Keep an eye on**; the bell has **Open Today** next to
+  **View all**.
+- The business owner does not see the engineering rows (platform items) or the Deploys chip; CIS Today shows only her
+  CIS work. A Booking Today page for her is planned and not built yet.
 
 ### Bring new tours in
 

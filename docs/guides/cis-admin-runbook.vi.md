@@ -201,19 +201,24 @@ giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
 | **Late** | Mục đã chờ lâu hơn thời gian hàng đợi của nó cho phép |
 | **Due today** | Mục chạm hạn trước 23:59 (giờ Việt Nam) hôm nay |
 | **Decide** | Việc duyệt bạn được làm: tour trong Review Queue chờ duyệt, setting, ngoại lệ tuân thủ, xoá dữ liệu |
-| **Do** | Việc vai trò của bạn làm: bản nháp nội dung supply, khách sạn và dịch vụ chưa có mô tả, bản nháp nội dung AA, nội dung đại lý bị giữ, sự cố nền tảng |
+| **Do** | Việc vai trò của bạn làm: bản nháp nội dung supply, khách sạn và dịch vụ chưa có mô tả, bản nháp nội dung AA, nội dung đại lý bị giữ, mục nền tảng |
 | **Keep an eye on** | Việc tồn và cảnh báo chưa đọc; có hiện nhưng không bao giờ cộng vào tổng |
 
 - Hàng đợi có từ năm mục trở xuống hiện từng mục theo tên, kèm thời gian đã chờ và hạn. Hàng đợi lớn hơn là một dòng
   với số lượng; **Open** mở danh sách với đúng bộ lọc đó, nên số ở đó khớp với số ở đây.
 - Thời gian mỗi hàng đợi được chờ trước khi chuyển trễ là một setting: **Platform › Settings**, nhóm **today** (ví dụ
-  48 giờ cho Review Queue, 4 giờ cho sự cố nền tảng).
+  48 giờ cho Review Queue, 168 giờ cho khách sạn và dịch vụ chưa có mô tả).
 - Chip **CIS** cho biết trang được đọc lúc nào. **Refresh** đọc lại; trang không tự làm mới.
+- Các dòng nền tảng lấy từ chính trang trạng thái **Overview**: Today hiện đúng con số "things need you" của trang đó,
+  kèm chip riêng **Platform status**. Khi trang trạng thái chậm hoặc không đọc được, các dòng CIS vẫn hiện.
 - Quản trị viên thấy chip **Deploys**: **Deploys: hold** khi có job CIS đang chờ hoặc đang chạy, hoặc một wave chạy lại
-  đang mở (khi đó không merge hay deploy backend), **Deploys: clear** khi không có, **Deploys: not checked** khi không
-  đọc được deploy gate.
-- Chủ doanh nghiệp không thấy các dòng kỹ thuật (sự cố nền tảng) hay chip Deploys. Trang chính của chị là Booking
-  `/today`; Today của CIS chỉ hiện việc CIS của chị.
+  đang mở (khi đó không merge hay deploy backend), **Deploys: clear (CIS)** khi không có, **Deploys: not checked** khi
+  không đọc được deploy gate. Chip chỉ đọc CIS: bảng job của Booking và Partner không được kiểm ở đây, nên bước kiểm
+  deploy riêng của chúng vẫn áp dụng.
+- Số thông báo chưa đọc của chuông là dòng **Unread alerts** trong **Keep an eye on**; chuông có **Open Today** cạnh
+  **View all**.
+- Chủ doanh nghiệp không thấy các dòng kỹ thuật (mục nền tảng) hay chip Deploys; Today của CIS chỉ hiện việc CIS của
+  chị. Trang Today riêng trong Booking cho chị đã có kế hoạch nhưng chưa làm.
 
 ### Đưa tour mới vào
 
