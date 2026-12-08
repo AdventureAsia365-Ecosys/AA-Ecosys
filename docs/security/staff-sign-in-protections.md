@@ -1,5 +1,5 @@
 ---
-id: SEC-01-staff-sign-in
+id: SEC-08-staff-sign-in
 title: "Staff sign-in protections (WORKFORCE pool)"
 description: What protects the staff sign-in of the CIS admin, the Booking staff admin and the CRM staff console against credential stuffing, password guessing and malicious lockout, and where each control is configured.
 type: reference
@@ -25,8 +25,8 @@ ASVS 5.0 V6.1.1 asks for. Agency members sign in on the separate partner pool: t
 | E-mail code sign-in | most staff sign in with a one-time code sent to their company address, not a password; accounts are created with the temporary password suppressed, so nobody knows one | AA-CIS-Infra `accounts/aa365/identity.tf` (`allowed_first_auth_factors`); CIS Staff page (`AdminCreateUser` with `SUPPRESS`) |
 | Authenticator for administrators | an administrator signs in with a password and an authenticator code; the apps refuse an administrator token without the second factor while the per-app switch is on | root ADR 0006c; pool MFA `OPTIONAL` with TOTP; the switch in each app's settings |
 | Password rules | at least 16 characters (character classes still required: see SEC-08 follow-up F-04) | `identity.tf` `password_policy` |
-| Lockout on repeated failures | Cognito counts failed sign-ins per user: after 5 failures each further failure locks the user out for 2^(n−5) seconds, capped at about 15 minutes; attempts during a lockout are refused and do not lengthen it; the count resets after a successful sign-in or 15 minutes without attempts. Fixed by AWS for the Essentials tier, not configurable. | AWS (inherited); AWS Cognito developer guide, "Authentication flow things to know" |
-| No permanent lockout | the lockout is temporary and capped, so someone who knows a staff address can delay that person's sign-in by at most about 15 minutes at a time, never disable the account. E-mail code sign-in is not blocked by a password lockout. | AWS (inherited) |
+| Lockout on repeated failures | Cognito counts failed sign-ins per user: after 5 failures each further failure locks the user out for 2^(n−5) seconds, capped at about 15 minutes; attempts during a lockout are refused and do not lengthen it; the count resets after a successful sign-in or 15 minutes without attempts. Built into every Cognito user pool whatever its tier, with no setting to change it; AWS notes the behaviour "is subject to change". | AWS (inherited); AWS Cognito developer guide, "Authentication flow things to know" |
+| No permanent lockout | the lockout is temporary and capped, so someone who knows a staff address can delay that person's sign-in by at most about 15 minutes at a time, never disable the account. | AWS (inherited) |
 | Request rate limits per address | a web ACL in front of the pools blocks an address that sends more than 100 sign-in calls or managed-login form posts, or 1,000 requests of any kind, in 5 minutes (Dev values); Cognito's own API quotas throttle on top | `identity.tf` web ACL `<prefix>-pools` (`identity_waf_enabled`, `identity_waf_signup_rate_limit`, `identity_waf_global_rate_limit`) |
 | No account discovery | every app client answers the same way for an unknown user and a wrong password | `prevent_user_existence_errors = "ENABLED"` on the WORKFORCE clients |
 | No self sign-up, no self-service reset | staff are created only from the CIS Staff page; a lost factor is reset by another administrator (root ADR 0006e) or the tech lead | `allow_admin_create_user_only`, `account_recovery_setting` `admin_only` |

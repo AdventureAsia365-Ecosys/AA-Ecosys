@@ -9,7 +9,7 @@ audience: [engineer, cto, cio, agent]
 applies_to: [aa-cis-api, aa-cis-admin]
 last_reviewed: 2026-12-08
 review_every_days: 90
-related: [SEC-08, SEC-01, SEC-03, SEC-01-staff-sign-in]
+related: [SEC-08, SEC-01, SEC-03, SEC-08-staff-sign-in]
 ---
 
 # ASVS 5.0 L1 self-assessment - CIS admin (2026-12)

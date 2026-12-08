@@ -28,17 +28,22 @@ alert. ADR 0006d solved the same problem for staff with a step-up sign-in.
    precondition refuses the flag on any other partner-pool client. The CRM API task role gains nothing.
 2. **Asked for only on a fresh step-up, never on the everyday session.** "Confirm it's you" on Settings > Your password
    starts its own authorization code + PKCE sign-in with `prompt=login` and the scope; the sealed attempt cookie marks
-   it as a step-up. The callback accepts it only when the token carries the scope, belongs to the same person as the
-   live everyday session and comes from a sign-in at most 5 minutes old (`auth_time`, because `prompt=login` is only a
-   request); it never replaces the everyday session, and it revokes the tokens of a refused step-up. An everyday token
-   that carries the scope is refused.
+   it as a step-up and holds the moment it started, and its OAuth state carries a step-up prefix. The callback accepts
+   it only when the token carries the scope, belongs to the same person as the live everyday session and comes from a
+   sign-in at most 5 minutes old AND made after the step-up started (`auth_time`, 60 s clock skew, as on the staff
+   page: `prompt=login` is only a request, so a code issued silently from an older managed-login session must not
+   pass); it never replaces the everyday session, and it revokes the tokens of a refused step-up. Every refused step-up
+   (Cognito's `error`, a missing or expired attempt, a state mismatch, a refused token) goes back to the password page
+   with the person still signed in. An everyday token that carries the scope is refused.
 3. **The tokens stay on the server.** One sealed cookie (AES-256-GCM, the web's session key), httpOnly, SameSite=Strict,
    Path `/auth/password`, at most 15 minutes and never past its access token. A change, "Done" and a refused step-up
    revoke the step-up refresh token. The web server calls only `ChangePassword` with it.
 4. **Current and new password, common passwords refused.** The web refuses the same password and one of the 3,000 most
    common passwords of 14+ characters, then Cognito checks the current password and the policy and throttles.
 5. **One audit row per decided attempt**, through the CRM API (`password_change`, outcome only, never a password), like
-   the sign-in event; one log line with the outcome code.
+   the sign-in event; one log line with the outcome code. The change needs an agency picked (so there is an agency
+   log to write to), and the audit route stays open on a lapsed plan, like the sign-in record: changing one's own
+   password is security upkeep and is not blocked when the CRM plan has ended.
 
 Simpler than ADR 0006d: the partner pool requires MFA, so a password change can never leave a password-only sign-in,
 and the authenticator stays with managed login; the page changes only the password.
@@ -52,8 +57,17 @@ and the authenticator stays with managed login; the page changes only the passwo
   (`SetUserMFAPreference`, `UpdateUserAttributes` limited to `name`, `DeleteUser` on oneself). Only the web server holds
   it in clear. With MFA required, turning TOTP off makes Cognito ask for a new authenticator at the next sign-in, not
   a password-only sign-in. A deleted member is invited again.
+- Sign-out cannot revoke the step-up refresh token: its cookie is sent only to `/auth/password`, so `/auth/sign-out`
+  never receives it and only expires it. If the person signs out without "Done" or a change, that refresh token stays
+  valid in Cognito until its own expiry (the client's refresh lifetime), held only inside the expired, sealed cookie:
+  nothing outside the web server can use it. Accepted; "Done" and a change revoke it.
+- A step-up refused because another person signed in revokes that person's tokens, but managed login keeps its own
+  browser session for them, so the member's next everyday sign-in on that browser may go straight in as that person.
+  Accepted: the other person had to type their own password and authenticator code on this browser. Ending it would
+  need a managed-login logout redirect with a registered logout URL for the password page (an Infra change).
 - Order: the Terraform change is applied before members use the page (until then managed login answers
-  `invalid_scope` and the page says the sign-in could not be confirmed); the web can deploy first.
+  `invalid_scope` and the page says the sign-in could not be confirmed, with the member still signed in); the web can
+  deploy first.
 
 ## Alternatives considered
 

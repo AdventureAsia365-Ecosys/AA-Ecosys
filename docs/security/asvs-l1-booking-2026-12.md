@@ -9,7 +9,7 @@ audience: [engineer, cto, cio, agent]
 applies_to: [aa-booking]
 last_reviewed: 2026-12-08
 review_every_days: 90
-related: [SEC-08, SEC-01, SEC-03, SEC-01-staff-sign-in]
+related: [SEC-08, SEC-01, SEC-03, SEC-08-staff-sign-in]
 ---
 
 # ASVS 5.0 L1 self-assessment - Booking (2026-12)
@@ -72,7 +72,7 @@ Method: OWASP ASVS 5.0.0 Level 1 (70 requirements), code and configuration read 
 | V6.1.1 | Application documentation defines how controls such as rate limiting, anti-automation, and adaptive response … | pass | [Staff sign-in protections](staff-sign-in-protections.md) (this change) |  |  |
 | V6.2.1 | User set passwords are at least 8 characters in length although a minimum of 15 characters is strongly … | pass | WORKFORCE `minimum_length = 16` (Infra `identity.tf:464`) |  |  |
 | V6.2.2 | Users can change their password. | fail | staff who also hold CIS access can use the CIS Security page (same WORKFORCE account) | no own page to change the password in the Booking staff admin | F-06 |
-| V6.2.3 | Password change functionality requires the user's current and new password. | n.a. | no password change function in Booking (see V6.2.2) |  |  |
+| V6.2.3 | Password change functionality requires the user's current and new password. | n.a. | no password change function in Booking (see V6.2.2); same method as the November round. Becomes a requirement once F-06 adds the page, so the next round counts it pass or fail |  | F-06 |
 | V6.2.4 | Passwords submitted during account registration or password change are checked against an available set of … | fail | user_pool_tier ESSENTIALS | no check against common passwords | F-05 |
 | V6.2.5 | Passwords of any composition can be used, without rules limiting the type of characters permitted. There must … | fail | Infra `identity.tf:465-468` | the WORKFORCE policy still requires character classes (ASVS 5 asks for length only) | F-04 |
 | V6.2.6 | Password input fields use type=password to mask the entry. Applications may allow the user to temporarily … | pass | Cognito managed login (inherited) |  |  |

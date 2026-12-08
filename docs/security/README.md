@@ -25,11 +25,11 @@ decides who may read them there (N-3).
 | SEC-02 | `secrets-register.md` / `.yaml` (AA-878) | Every secret: owner, readers, rotation class |
 | SEC-03 | [Vulnerability management](vulnerability-management.md) | Triage rule (KEV, EPSS, CVSS v4.0) and fix times, exception register `vuln-exceptions.toml`, monthly triage records ([2026-11](triage/2026-11.md)) |
 | SEC-04 | [Compliance and privacy register](../legal/register.md) (draft, AA-886), with the [retention log](../legal/retention-log.md), [DPA template](../legal/dpa-template.md), [DSAR and erasure runbook](../legal/dsar-erasure-runbook.md), [readiness packet](../legal/readiness-packet.md) and [consent check](../legal/consent-capture-query.md) | Processing activities, sub-processors, retention runs, data-subject requests |
+| SEC-05 | [Access register (key-holders)](access-register.md) (template, AA-1110) | Who holds the GitHub organization, each AWS account, the domains and break-glass, with the second key-holder, registrar ownership and auto-renew |
 | SEC-06 | [Where a page may live](../STYLE.md#where-a-page-may-live-sec-06) | What may go into the public app repos |
 | SEC-07 | [GitHub Apps for agents and bots](github-apps.md) (draft, AA-901) | How the `aa-agent` and `aa-ci-bot` Apps are created, installed, keyed, rotated and stopped |
 | SEC-08 | [ASVS 5.0 L1 self-assessments (2026-12)](asvs-l1-2026-12.md) (draft, AA-1276): [CIS admin](asvs-l1-cis-admin-2026-12.md), [Booking](asvs-l1-booking-2026-12.md) | Each ASVS Level 1 requirement per app: pass / fail / n.a., evidence, follow-ups (the CRM and Trip Planner first round: AA-1166) |
-| SEC-01-staff-sign-in | [Staff sign-in protections](staff-sign-in-protections.md) (draft, AA-1276) | What protects the WORKFORCE staff sign-in against credential stuffing, password guessing and malicious lockout |
-| SEC-05 | [Access register (key-holders)](access-register.md) (template, AA-1110) | Who holds the GitHub organization, each AWS account, the domains and break-glass, with the second key-holder, registrar ownership and auto-renew |
+| SEC-08-staff-sign-in | [Staff sign-in protections](staff-sign-in-protections.md) (draft, AA-1276), part of SEC-08 | What protects the WORKFORCE staff sign-in against credential stuffing, password guessing and malicious lockout |
 
 ## Access reviews (SEC-05)
 
