@@ -715,6 +715,11 @@ in a 3-4 band. Rules: start at 1, no gap or overlap, only the last band may end 
 
 - Existing computed prices change only at the next recompute (C7); until then the table keeps the old bands.
 - Hand prices (C8) may use any group sizes and win over the computed rows they cover.
+- **Any party, one traveller included.** AA has no minimum number of travellers: a request for 1 traveller is always
+  quoted and priced. When a supplier priced only from 2 (its own minimum), the 1-traveller price uses the supplier's
+  smallest group size, plus the single supplement for a traveller alone in a room. The supplier confirms the real
+  price on its request; if it differs, the agency gets it as the final price, at once. Staff see "Below the
+  supplier's minimum" on the B2B desk. A supplier's minimum is never shown to agencies as a condition.
 - More bands mean fewer future date ranges fit in a tour's price table (200 rows; the latest are left out first).
 - The agency tariff lists one price per band, per person sharing a twin room, with a separate single supplement (a
   traveller alone in a room pays it on top; an odd group no longer costs more per person than the even group below
@@ -792,7 +797,7 @@ asked for this change. Approving it yourself is recorded as a business-owner sel
 | TripPlanner tour page | "From $X per person", "Suggested price for 2 travellers. Your advisor confirms the final price." | Up to about 30 minutes |
 | Agency's own TripPlanner site | No price (the agency sells under its own name) | - |
 | Content studio › Marketplace (both views) | "From $X per person" with "Suggested retail (RRP) for 2 travellers, not your agency's price"; **Price on request** when there is none | At once |
-| CRM › AA prices | The agency's twin-share price per tour, season and group size, single supplement, child and infant prices, its discount, suggested retail; **On request** for the group bands; Booking conditions with AA | Within about 1 minute |
+| CRM › AA prices | The agency's twin-share price per tour, season and group size, single supplement, child and infant prices, its discount, suggested retail; Booking conditions with AA (no minimum number of travellers) | Within about 1 minute |
 | CRM proposal builder, AA item | A live AA quote. A sell price below AA's public price gives a warning only | Live per quote |
 | Booking | Price setup, View tariff | At once |
 | CIS admin | Reference prices (never a selling price), Data coverage | At once |
@@ -890,7 +895,7 @@ The tour is not sellable yet, but the public price already shows (C16).
    and read the findings in the section **Can agencies buy it?**: a night with no hotel (N1, fix D5), a missing rate
    (N2) or an inactive supplier or item (N3).
 3. Agency window → CRM › Money › **AA prices**. Expected within a minute: the tour with the agency's price (tier
-   standard, 0 % discount), its single supplement, **On request** on the 8-10 and 11+ rows, "Priced tours: N of M"
+   standard, 0 % discount), its single supplement, a price on every row from 1 traveller, "Priced tours: N of M"
    and **Booking conditions with AA** under the table.
 4. Optional: in a CRM proposal, add the tour as an AA item and click **Ask AA for a price**. Use an invented client.
 

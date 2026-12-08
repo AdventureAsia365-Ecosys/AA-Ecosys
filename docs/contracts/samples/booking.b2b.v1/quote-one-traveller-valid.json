@@ -1,0 +1,36 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Quote",
+  "expect": "valid",
+  "why": "1.21 (AA-1355, S308): a one-traveller quote is priced like any party; a supplier's own minimum is an AA staff note, never a line warning or a field",
+  "payload": {
+    "quote_id": "q_01HS308",
+    "currency": "USD",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-12-03",
+      "source": "base"
+    },
+    "valid_until": "2026-12-17T00:00:00Z",
+    "price_hash": "9c1d0c9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a1355",
+    "lines": [
+      {
+        "line_ref": "opt-solo",
+        "b2b_price": {
+          "amount": "1385.00",
+          "currency": "USD"
+        },
+        "unit": "per_line",
+        "availability": "on_request",
+        "departure_id": null,
+        "warnings": []
+      }
+    ],
+    "total_b2b_price": {
+      "amount": "1385.00",
+      "currency": "USD"
+    }
+  }
+}
