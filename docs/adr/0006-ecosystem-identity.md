@@ -18,6 +18,14 @@
 - **Amended by:** [ADR 0006e](0006e-staff-sign-in-reset-by-admin.md) (Accepted 03/12/2026, S303, AA-1373): §3's CIS
   task role allow-list on WORKFORCE gains `AdminSetUserMFAPreference`, used only by the Staff page's "Reset sign-in"
   (another owner turns off a lost authenticator; reason, audited, paged).
+- **Amended by:** [ADR 0025](0025-role-based-today-inbox.md) (Accepted 08/12/2026, S308, D5): §8 rule 6 gains one
+  route class per staff API, `workqueue`, that accepts only the **other** apps' WORKFORCE staff clients on one GET route
+  returning counts only (`workqueue.counts.v1`); the app's own client, break-glass, `academy-web`, preview clients and
+  the other pools are refused, and so is any token carrying the self-service scope `aws.cognito.signin.user.admin`.
+  Rule 10 (resource binding) is switched on for that class in Phase B, required before the first prod environment or
+  paid tenant: the narrow token is requested with exactly `scope=workqueue/counts.read`, and every full staff route
+  class first refuses tokens with an `aud` claim (`forbid_aud` per issuer config, live in all four apps before Infra
+  adds the resource server; ADR 0025 §6.3).
 - **Amended by:** [ADR 0019](0019-b2b-only-ecosystem-model.md) (Accepted 2026-11-03, S265, AA-1034): the EXTERNAL traveller clients `tripplanner` and
   `booking-customer` are frozen (ADR 0019 d11). Travellers are guests who return through the tenant's CRM client-portal
   link, so Phase 4 traveller accounts are re-scoped to "access through a CRM link" (AA-1005). Staff gain the d3 roles
