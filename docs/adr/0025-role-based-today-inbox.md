@@ -15,6 +15,8 @@
      no code decision here, see decision 10).
 
   Nothing is built yet. Slices follow under the epics AA-1202 (CIS), AA-1205 (Booking) and AA-1206 (Partner).
+  On the same day the tech lead approved every round-2 proposal and described the real three-person team: see
+  "Note S308 (08/12/2026): decisions and the real team" at the end.
 - **Origin:** the S308 role-UX advisory: round-1 memo (per-app inventories, a role catalogue of 14 roles across 4
   apps, concepts A/B/C with mock-ups, three independent judges) and three round-2 lanes (security design of the
   cross-app counts, content role and agency model, impact on the current pages). The advisory files are filed with
@@ -717,6 +719,8 @@ are still guesses, because most roles have only E2E identities.
 
 ## Open questions
 
+Answered on 08/12/2026: see "Note S308 (08/12/2026): decisions and the real team" at the end.
+
 1. **Phase B timing:** recommendation is Phase A on Dev now behind the switches, Phase B before the first prod
    environment or paid tenant (recorded as the decision; the tech lead may move it earlier). Phase B starts with the
    Dev feasibility spike (silent second authorize) and the `forbid_aud` rollout in all four apps (6.3).
@@ -736,3 +740,61 @@ are still guesses, because most roles have only E2E identities.
   (rule 10).
 - ADR 0019: "Note S308 — 08/12/2026: d7 reaffirmed" at its end.
 - `docs/adr/README.md`: the row for 0025, the 0006 and 0019 status cells, next free number 0026.
+
+## Note S308 (08/12/2026): decisions and the real team
+
+The tech lead approved **every proposal** of the S308 round-2 advisory on 08/12/2026, and described the real team the
+Today design is built for. This note answers open questions 1, 2, 3, 5 and 6; question 4 (registry order) is settled
+inside the Phase A work. Where this note and an earlier section differ, this note wins.
+
+### The real team
+
+AA staff is **three people**. The Today design is built and tested for them first.
+
+| Role | Does | Access | Home |
+|---|---|---|---|
+| Tech lead | administers the platform and leads the technical work | CIS admin and owner, Booking admin, CRM platform admin | CIS `/admin/today` |
+| Business owner | approves prices and tour content, decides payouts, supplier bank changes and terms | CIS admin with the business-owner marker, Booking admin | Booking `/today`: "Only you decide" band, money this month, and CIS rows "tour content to approve" |
+| Content + B2B staff member | writes tours and content, looks after B2B bookings (B2B desk, supplier requests, trip cases) | new preset **"Content + B2B desk"** = CIS `custom_content` + Booking Sales | Booking `/today` (B2B items with deadlines first) with a CIS content row |
+
+- The staff member **never** sees payouts or bank details. Prices she enters and the tour content she wants published
+  wait for the business owner's approval (maker-checker, through the ApprovalInbox of decision 4).
+- Her account has never signed in. Her current preset clears the Booking grant (decision 10), so the new preset is
+  applied before her first sign-in. It is a Staff & access row (data, no migration); the `content_ops` preset is
+  relabelled "Content only".
+- Agency side: owner, consultant, studio viewer. Every member always sees AA tour content and AA net prices, rewrites
+  tours, writes articles and uses the CRM as a sales tool; TripPlanner is the agency's channel to travellers.
+- Traveller: TripPlanner, no account.
+- The code roles `content`, `tenant_qa`, `finance`, `ai_ops`, `support` and `customer_success` exist but nobody holds
+  them: they **stay in code** (their rows in decision 5 remain valid) and are **not part of the Today design**.
+
+### Decisions approved
+
+1. **D5 = concept A**, the Today inbox, with the grafts from concepts B and C (decisions 1 to 4), confirmed.
+2. **Business owner's home is Booking `/today`** with the CIS content-approval rows (decision 5).
+3. **Cross-app counts (decision 6):** Phase A goes to Dev now, all six edges built and switched on in Dev. Phase B
+   (audience-bound token, and the `crm_console` and Booking ops-checks relays narrowed) is **required before the first
+   prod environment or the first paying tenant**. Slice 11 becomes two issues, one per phase.
+4. **The `content` role opens Photos, Place cards and Places** as in decision 7. The "Content + B2B desk" preset gets
+   them through `custom_content`.
+5. **Visual direction A+ "Warm depth"**, replacing S300 D4: direction A as the base, with the status chips of B
+   (tinted fill, 1px strong border, icon; recessed sentence-case table headers; input borders at least 3:1) and the
+   KpiTile of C (tabular numerals, toned icon cell, 3px tone edge on top), a thin identity token per app, and warning
+   colours split from the brand gold. It is a token-level change under ADR 0016, made before the Today pages so each
+   page is built once. Gold primary button, warm paper and agency runtime themes stay.
+6. **AA net prices are on by default for agency assistants and studio viewers** (decision 8). The owner can switch
+   them off per agency, the agency's margin and commission stay hidden (`VIEW_MARGIN` denied), and every read keeps
+   the `aa_tariff_view` audit.
+7. **The agency stays content-first** (ADR 0019 d7, decision 8).
+8. **Unused code roles stay in code** but are not part of the Today design (see the team above).
+
+Refs:
+
+- AA-1389 (cross-app counts Phase A)
+- AA-1390 (cross-app counts Phase B)
+- AA-1391 (visual refresh v2)
+- AA-1392 (role guide)
+- AA-1393 (content + B2B staff role)
+- AA-1394 (business-owner Today)
+- AA-1395 (agency Today)
+- AA-1231 merged into AA-1227
