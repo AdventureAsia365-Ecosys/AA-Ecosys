@@ -132,7 +132,9 @@ POLICY: dict[str, Policy] = {
     # (``*_by``), a payment bank reference or document, the amount waiting for approval or the bill-to snapshot.
     # S305 (B2B data filter policy, root data standards): DMC to agency, never the supplier's name, code, contact,
     # notes or answer reference, nor AA's margin or markup; the one reviewed exception is a service document after AA
-    # confirms (the voucher's provider name and confirmation number, the confirmation's supplier_confirmations).
+    # confirms (the voucher's confirmation number, the confirmation's supplier_confirmations). 1.22 (AA-1355, ADR 0024
+    # decision 13): the voucher names the place of service only (its name and the place's ``address``, a hotel's, not a
+    # person's), never the DMC, so ``supplier`` lost its exemption.
     "booking.b2b.v1": Policy(
         forbidden_keys=frozenset({"supplier_net", "staff_note", "void_reason", "reject_reason", "recorded_by",
                                   "approved_by", "rejected_by", "voided_by", "issued_by", "reference", "document_ref",
@@ -143,12 +145,12 @@ POLICY: dict[str, Policy] = {
                             r"^supplier(_(name|code|id|ref|reference|contact|email|phone|notes?|confirmations?))?$",
                             r"(^|_)margins?(_|$)", r"(^|_)markups?(_|$)", r"internal_notes?", r"(^|_)dmc(_|$)",
                             r"confirmation_ref"),
-        exempt_fields=frozenset({("BookingVouchers", "supplier"), ("BookingVouchers", "confirmation_ref"),
+        exempt_fields=frozenset({("BookingVouchers", "confirmation_ref"), ("BookingVouchers", "address"),
                                  ("ConfirmationLine", "supplier_confirmations"),
                                  ("BookingConfirmation", "supplier_confirmations")}),
         why="b2b_price only; supplier net cost never leaves Booking; pax counts only; an agency invoice without staff "
             "notes, reasons, staff names, bank references, documents or the bill-to snapshot; no supplier identity, "
-            "contact, notes, answer reference or AA margin (a voucher names its provider and confirmation number)",
+            "contact, notes, answer reference or AA margin (a voucher names its place of service and confirmation number)",
     ),
     # AA-682 S5 My Payments (S252 design §5, §8): the traveller's own payment requests. Never a staff member, payment
     # evidence, a bank reference or staff note, an internal note or reason, the bill-to snapshot, a net cost, a margin

@@ -53,20 +53,29 @@ class Policy(unittest.TestCase):
             self.assertIsNone(cc.key_violation(p, key), key)
 
     def test_booking_exempts_only_the_service_document_fields(self) -> None:
-        """The reviewed exception: a voucher names its provider and confirmation number; nowhere else."""
+        """The reviewed exception (1.22, ADR 0024 decision 13): a voucher names its place of service (with the place's
+        address) and the venue's confirmation number, never the DMC; nowhere else."""
         p = cc.POLICY["booking.b2b.v1"]
-        voucher = {"type": "object", "required": ["supplier"],
-                   "properties": {"supplier": {"type": "object", "properties": {"name": {"type": "string"}}},
-                                  "confirmation_ref": {"type": "string"}}}
+        place = {"type": "object", "properties": {"name": {"type": "string"}, "address": {"type": "string"}}}
+        voucher = {"type": "object", "required": ["place"],
+                   "properties": {"place": place, "confirmation_ref": {"type": "string"}}}
         ok = {"components": {"schemas": {"BookingVouchers": {"properties": {"vouchers": {"items": voucher}}}}}}
         bad = {"components": {"schemas": {"Hold": {"properties": {"lines": {"items": voucher}}}}}}
         self.assertEqual(cc.scan_schema_doc("booking.b2b.v1", ok, p), [])
-        self.assertEqual(len(cc.scan_schema_doc("booking.b2b.v1", bad, p)), 3)  # two fields and the required name
-        payload = {"vouchers": [{"supplier": {"name": "Invented Lodge"}, "confirmation_ref": "INV-1"}]}
+        self.assertEqual(len(cc.scan_schema_doc("booking.b2b.v1", bad, p)), 2)  # the address and the number
+        payload = {"vouchers": [{"place": {"name": "Invented Lodge", "address": "1 Example Road"},
+                                 "confirmation_ref": "INV-1"}]}
         self.assertEqual(cc.scan_payload(p, payload, "BookingVouchers"), [])
         hits = cc.scan_payload(p, payload, "Hold")
-        self.assertEqual(len(hits), 2)  # the supplier object and the confirmation number, outside the voucher
-        self.assertTrue(any("'supplier'" in msg for _, msg in hits) and any("confirmation_ref" in m for _, m in hits))
+        self.assertEqual(len(hits), 2)  # the address and the confirmation number, outside the voucher
+        self.assertTrue(any("'address'" in msg for _, msg in hits) and any("confirmation_ref" in m for _, m in hits))
+        # 1.22: the DMC company is no longer part of the exception, the voucher included.
+        dmc = {"vouchers": [{"supplier": {"name": "Invented DMC"}}]}
+        self.assertTrue(cc.scan_payload(p, dmc, "BookingVouchers"))
+        with_dmc = {"type": "object", "required": ["supplier"],
+                    "properties": {"supplier": {"type": "object", "properties": {"name": {"type": "string"}}}}}
+        doc = {"components": {"schemas": {"BookingVouchers": {"properties": {"vouchers": {"items": with_dmc}}}}}}
+        self.assertEqual(len(cc.scan_schema_doc("booking.b2b.v1", doc, p)), 2)  # the field and the required name
 
     def test_membership_allows_online_id_only(self) -> None:
         p = cc.POLICY["tenant.membership.v1"]

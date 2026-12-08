@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.21"
+  version: "1.22"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -201,8 +201,8 @@ info:
     policy): no request of this API carries a traveller's identity (party size, ages, dates, room set-up and
     services only) and no answer, event or document carries a supplier net, AA's margin, the supplier's contact, its
     notes or its answer reference; the one exception is a service document after AA confirms (BookingVouchers names
-    the provider and its confirmation number, the confirmation lists supplier_confirmations), which the traveller
-    presents. The field policy of tools/contracts/check_contracts.py guards it.
+    the place of service and the venue's confirmation number, never the DMC, since 1.22; the confirmation lists
+    supplier_confirmations), which the traveller presents. The field policy of tools/contracts/check_contracts.py guards it.
     Minor 1.20 (AA-1355, root ADR 0024 decisions 7c, 7d and 12; served once bk-089 and the AA-1355 hold-kept Booking
     code ship, in one wave with the CRM change that reads them): (a) the hold is kept at the new price. Every final
     quote moves the hold's expires_at to at least Booking's policy value b2b_hold_after_price_change_hours (Pricing >
@@ -238,6 +238,19 @@ info:
     enum for lines declined before). The supplier answers the real operation and price through the supplier request,
     and a different net reaches the agency as a final quote (1.18). Nothing about the supplier's minimum is added to
     an answer: AA keeps it as a staff note. A 1.20 reader keeps working (more lines answer 201).
+    Minor 1.22 (AA-1355, S308; root ADR 0024 decision 13, data standards DM-6.11; served once bk-091 and the AA-1355
+    voucher Booking code ship): GET /bookings/{booking_id}/vouchers follows the traveller voucher exception. (a) A
+    voucher names only the place of service: Voucher.place {name, address} (the hotel of a hotel night; null for a
+    service) and confirmation_ref (the venue's confirmation number when the DMC passed one on, else the supplier's
+    ref). Voucher.supplier (the DMC company, 1.7) is removed: no producer of 1.22 sends it and the schema no longer
+    allows it. The booking reference and the support contact stay AA's. (b) The agency gets the vouchers only once
+    BookingVouchers.release.status is issued: the booking is confirmed and not cancelled, paid in full (its settlement
+    invoice lines: a full line, or the deposit and the balance), no supplier booking still waits, and the first
+    service day is at most release.days_before days away (Booking's policy value b2b_voucher_release_days_before,
+    Pricing > Policy, seeded 7; Booking's ops time zone). Until then vouchers is empty and release says why
+    (waiting_for: cancelled, payment, suppliers, date) and from which day the date allows it (from_date); format=html
+    answers the same sentence. 503 unavailable when the policy value has no approved version. No current consumer
+    reads this route (the CRM prints its own voucher of an AA line); a 1.7 reader of supplier must stop reading it.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
@@ -563,8 +576,10 @@ paths:
       summary: The service vouchers of a confirmed booking (1.7), JSON or a printable HTML file
       description: >-
         1.7 (AA-1075). One voucher per supplier booking AA confirmed for the booking: the service, its date and local
-        time, the pick-up and drop-off points, the supplier's name and confirmation ref, the travellers of the line by
-        age band and AA's 24-hour operations desk (when set). No contact field crosses the API (field policy). No traveller names and no prices: the
+        time, the pick-up and drop-off points, the place of service and the venue's confirmation number (1.22: never
+        the DMC), the travellers of the line by age band and AA's 24-hour operations desk (when set). 1.22 (AA-1355,
+        ADR 0024 decision 13): the list stays empty until release.status is issued (paid in full, every supplier
+        confirmed, at most release.days_before days before the first service). No contact field crosses the API (field policy). No traveller names and no prices: the
         CRM adds its lead traveller's name on its own copy. A cancelled booking has no voucher (empty list).
         format=html answers one self-contained HTML file, one voucher per page. 404 unknown or another agency's booking.
       security:
@@ -1905,7 +1920,7 @@ components:
     BookingVouchers:
       type: object
       additionalProperties: false
-      required: [booking_id, trip_case_code, proposal_ref, status, issued_at, vouchers]
+      required: [booking_id, trip_case_code, proposal_ref, status, issued_at, release, vouchers]
       properties:
         booking_id: {type: string, maxLength: 64}
         trip_case_code: {type: string, maxLength: 32}
@@ -1923,12 +1938,34 @@ components:
               type: string
               maxLength: 200
               description: AA's 24-hour operations desk as AA publishes it (a company line, never a person).
+        release:
+          type: object
+          additionalProperties: false
+          required: [status, waiting_for, from_date, days_before]
+          description: >-
+            1.22 (AA-1355, ADR 0024 decision 13). Whether the agency gets the vouchers yet; vouchers is empty while
+            status is waiting.
+          properties:
+            status: {type: string, enum: [issued, waiting]}
+            waiting_for:
+              type: array
+              maxItems: 4
+              items: {type: string, enum: [cancelled, payment, suppliers, date]}
+            from_date:
+              type: [string, "null"]
+              format: date
+              description: The first service day less days_before (Booking's ops time zone); null without a service day.
+            days_before:
+              type: integer
+              minimum: 0
+              maximum: 60
+              description: Booking's policy value b2b_voucher_release_days_before (Pricing > Policy).
         vouchers:
           type: array
           items:
             type: object
             additionalProperties: false
-            required: [voucher_no, service, supplier, travellers]
+            required: [voucher_no, service, travellers]
             properties:
               voucher_no: {type: string, maxLength: 32}
               line_ref: {type: [string, "null"], maxLength: 64}
@@ -1937,13 +1974,20 @@ components:
               service_time: {type: [string, "null"], maxLength: 5, description: "Local time HH:MM."}
               pickup_point: {type: [string, "null"], maxLength: 200}
               dropoff_point: {type: [string, "null"], maxLength: 200}
-              supplier:
-                type: object
+              place:
+                type: [object, "null"]
                 additionalProperties: false
                 required: [name]
+                description: >-
+                  1.22 (ADR 0024 decision 13): the place of service the traveller goes to (the hotel of a hotel night);
+                  null for a service. Never the DMC company, its contact or its notes.
                 properties:
                   name: {type: string, maxLength: 200}
-              confirmation_ref: {type: [string, "null"], maxLength: 100}
+                  address: {type: [string, "null"], maxLength: 300}
+              confirmation_ref:
+                type: [string, "null"]
+                maxLength: 100
+                description: 1.22, the venue's confirmation number when the DMC passed one on, else the supplier's ref.
               travellers: {$ref: "#/components/schemas/Travellers"}
               note: {type: [string, "null"], maxLength: 500}
     Event:

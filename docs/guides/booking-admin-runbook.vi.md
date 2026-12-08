@@ -199,7 +199,10 @@ ngày: hỏi nhà cung cấp xem khách được bữa tối nào. Giá giữ ng
 
 Trong case, mục **Agency booking**:
 
-- **Vouchers** mở một voucher cho mỗi booking nhà cung cấp đã xác nhận.
+- **Vouchers** mở một voucher cho mỗi booking nhà cung cấp đã xác nhận. Voucher ghi nơi cung cấp dịch vụ (khách sạn
+  và địa chỉ) cùng số xác nhận của nơi đó, không bao giờ ghi tên DMC. Đại lý chỉ tải được voucher khi booking đã
+  trả đủ, mọi nhà cung cấp đã xác nhận và dịch vụ đầu tiên đủ gần (Pricing > Policy, **Traveller vouchers issued**,
+  mặc định 7 ngày). Trước đó trang ghi "Preview: not yet issued to the agency" và nói đang chờ điều gì.
 - **Fewer travellers** bớt khách khỏi một dòng; phí theo chính sách huỷ đã khoá trên booking.
 - **Cancel for the agency** huỷ cả booking; bấm **Preview the fee** trước. Muốn thu ít hơn, dùng **Ask for a lower fee
   or a waiver**: người thứ hai duyệt. Sau khi huỷ, báo các nhà cung cấp có booking đã xác nhận, và ghi phí của nhà cung
