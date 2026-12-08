@@ -28,7 +28,7 @@ price: they quote the component through `booking.b2b.v1` (prices are fixed at qu
 | `duration_minutes` | integer, null | how long it lasts |
 | `max_group_size` | smallint, null | the most travellers in one group |
 | `country_code` | text, null | ISO 3166-1 alpha-2 of the service |
-| `min_pax` | smallint | it runs for this many travellers or more |
+| `min_pax` | smallint | the supplier's usual minimum party; information only since AA-1355 (S308): AA sells and runs the add-on for any party, a smaller party is quoted and noted for AA staff |
 | `cutoff_hours` | smallint | book at least this many hours before the earliest start time (the day start when none) |
 | `operating_weekdays` | smallint[] | ISO weekdays it runs (1 = Monday .. 7 = Sunday) |
 | `start_times` | text[] | local start times `HH:MM`, sorted; empty = flexible |

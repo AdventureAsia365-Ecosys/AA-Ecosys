@@ -69,8 +69,10 @@ báo giá cho đại lý từ phiên bản đó: giá đại lý là dòng `b2b`
 của tour bỏ qua các bước khách sạn và giá nhà cung cấp: **Approve a pricing rule** khi chưa có quy tắc giá đại lý đang
 áp dụng, rồi **Make sellable**, rồi **Ready to sell**. Hai mục **Hotels & services** và **Supplier rates** của tour vẫn
 đỏ vì tour chưa có; điều đó không chặn việc bán. Mọi yêu cầu của đại lý cho tour này đều ở trạng thái **on request**
-(chờ xác nhận): bộ phận điều hành xác nhận với nhà cung cấp trên bàn on-request. Cỡ đoàn hoặc ngày mà phiên bản không
-có dòng giá thì chưa báo giá được. Việc gắn tour với khách sạn và dịch vụ của nhà cung cấp làm sau cũng được; khi tour
+(chờ xác nhận): bộ phận điều hành xác nhận với nhà cung cấp trên bàn on-request. Đoàn nhỏ hơn cỡ đoàn nhỏ nhất của
+phiên bản (1 khách với phiên bản tính từ 2) được báo giá theo dòng nhỏ nhất đó, cộng phụ thu phòng đơn cho khách ở một
+mình một phòng (AA không có số khách tối thiểu); ngày, hoặc cỡ đoàn nằm giữa hay vượt các dòng, mà phiên bản không có
+dòng giá thì chưa báo giá được. Việc gắn tour với khách sạn và dịch vụ của nhà cung cấp làm sau cũng được; khi tour
 đã có chúng, giá tính từ chúng thay cho phiên bản.
 
 Duyệt một phiên bản giá là công bố giá, không phải mở bán tour. **Make sellable** (ở trang này, trong file Excel hoặc

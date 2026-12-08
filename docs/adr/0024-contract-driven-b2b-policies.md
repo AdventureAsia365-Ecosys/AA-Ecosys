@@ -281,3 +281,39 @@ and does not change either.
   states a hold yet, so a block would stop every final quote until each DMC contract is filled in. The options are:
   (a) block, as for a lapsed hold; (b) add a "price held for N hours" field to the supplier answer, so the gate blocks
   until it is filled in; (c) keep flagging (the current behaviour).
+
+## Note S308 — 08/12/2026: any party size, one traveller included (business owner, Jira PR-35 item 1)
+
+The business owner asked on 07/12/2026: "AA only runs tours that customers book, so there are no conditions or terms
+on the number of people in a trip: if only 1 person asks, the trip still goes." It follows the FIT-only decision of
+04/12/2026 (AA sells FIT only) and Jira PR-33 rule R1 (AA-1356: no group price, no group size). This note records how
+the B2B rules apply it. It changes no decision above; it adds the party size to the rules that live on the DMC side.
+
+- **AA has no minimum party.** No AA rule refuses, surcharges or puts on request a line for its number of travellers.
+  Nothing on the agency side (Pricing > Policy, agency terms, the CRM) states a minimum.
+- **A DMC may still state its own minimum.** It is recorded as the DMC wrote it (rates whose pax bands start above 1, a
+  hand price list version whose rows start at 2, an add-on offer's `min_pax`) and is never the agency's condition.
+  It sits with the other DMC contract terms (decision 1: one owner, one home, on the DMC side): AA settles it with
+  its supplier.
+- **How one traveller is priced (no invented price).** When no band holds the party and the party is below the
+  supplier's smallest band, Booking prices it from that smallest band, per person or per unit as the rate is, and a
+  traveller alone in a room adds the single supplement the supplier gave. The same rule serves the quote, the agency
+  tariff (its 1-traveller row), the DMC package, the hand price version and the departure cost. A gap between bands or
+  a party above the largest band is not this rule (still "no rate"). The real answer comes through the supplier
+  request (pipeline step 3), and a different net reaches the agency as a final quote with the same margin (ADR 0023,
+  decision 7 here).
+- **What staff see; what the agency sees.** The quote line keeps a staff note (`price_note.party`: the DMC's minimum
+  and its source), shown on the B2B desk as "Below the supplier's minimum" so staff ask the DMC to confirm it runs and
+  its price. The note is not part of `price_hash` and never reaches an agency answer (decision 10, data filter). The
+  CRM no longer shows "From N travellers" on AA add-ons. A new desk decline never uses `minimum_not_met`; the code
+  stays readable for lines declined before.
+- **Contract:** `booking.b2b.v1` 1.21 (behaviour only, no schema change).
+- **Out of scope, reported:** fixed departures keep their `min_to_operate` while the departures switch
+  (`b2b_fixed_departures_offered`) is off (dormant, AA-1356). CIS tour content still carries the source "Group size"
+  text (for example "Min 2"), shown on the TripPlanner tour page and in agency projections; changing that content is a
+  CIS content task. TripPlanner day add-on cards still show the supplier's minimum. Both are listed in the AA-Booking
+  implementation note `AA-1355-fit-any-party.md`.
+- **Open for the tech lead:** whether AA, rather than the DMC's smallest band, should hold a cost for a solo traveller
+  (for example a "1 traveller" band filled for every DMC package), so that the provisional price of one traveller is
+  closer to the final price. Today the DMC package grid already offers a "Net 1 traveller" column; when a DMC fills it,
+  it prices one traveller exactly and no note is set.

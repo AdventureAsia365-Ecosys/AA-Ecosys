@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.20"
+  version: "1.21"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -224,6 +224,20 @@ info:
     hold_expired, checked before final_quote_changed (a hash that names no quote of the hold is still 409
     price_changed first, as since 1.0). A 1.19 reader keeps working: final_quote_changed reads as a refused confirm (nothing
     is booked) and hold_kept_until is an optional field.
+    Minor 1.21 (AA-1355, S308; business owner, Jira PR-35 item 1 of 2026-12-07, with the FIT-only decision of
+    2026-12-04; root ADR 0024 Note S308; behaviour only, no schema change): AA runs a tour for any party, one traveller
+    included. No rule of AA refuses, surcharges or puts on request a line for its number of travellers, and a
+    supplier's own minimum is never the agency's condition. (a) POST /quotes prices a party below every pax band a
+    supplier gave (one traveller on a DMC package or service priced from 2) from the supplier's smallest band, per
+    person or per unit as that rate is; a traveller alone in a room adds the single supplement as before. A hand price
+    list version whose rows all start above the party prices it from its smallest row the same way. Before 1.21 such a
+    line was 422 invalid ("no rate in force") or 409 price_not_published. A gap between bands or a party above the
+    largest band is unchanged. (b) An add-on line below AddonItem.min_pax is quoted (before 1.21: 422 invalid with
+    below_min_pax); the running days and the cut-off still refuse. (c) GET /tariff can list a 1-traveller row for such
+    tours (the same price rule). (d) Decline code minimum_not_met is no longer used for a new answer (it stays in the
+    enum for lines declined before). The supplier answers the real operation and price through the supplier request,
+    and a different net reaches the agency as a final quote (1.18). Nothing about the supplier's minimum is added to
+    an answer: AA keeps it as a staff note. A 1.20 reader keeps working (more lines answer 201).
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
@@ -755,8 +769,9 @@ paths:
         horizon). With destination_id, the offers sold at that CIS place (operates or pickup). Featured first, then
         AA's display order and the title; at most 200 offers (truncated true when more). Each row is priced by the
         quote engine for pax adults on first_date with the agency's discount in force today; a row AA cannot price
-        today is listed with both prices null (the quote decides). The cut-off, the minimum travellers and the running
-        days are not applied here beyond the day itself: POST /quotes refuses a line that breaks them (422 invalid).
+        today is listed with both prices null (the quote decides). The cut-off and the running days are not applied here
+        beyond the day itself: POST /quotes refuses a line that breaks them (422 invalid). 1.21 (AA-1355): min_pax is
+        never a refusal; a smaller party is quoted.
       security:
         - m2m: [booking.b2b/read]
       parameters:
@@ -1971,7 +1986,8 @@ components:
           enum: [sold_out, supplier_unavailable, minimum_not_met, other, null]
           description: >-
             1.1. For line.declined: why AA declined an on-request line (the CRM pre-selects the Lost reason "AA
-            on-request declined"); null otherwise.
+            on-request declined"); null otherwise. 1.21 (AA-1355): minimum_not_met is not used for a new decline (AA
+            runs any party); it can still appear on events of older lines.
         new_start_time: {type: [string, "null"], format: date-time}
         fee:
           oneOf:
@@ -2087,7 +2103,12 @@ components:
         duration_minutes: {type: [integer, "null"], minimum: 0}
         max_group_size: {type: [integer, "null"], minimum: 1}
         country_code: {type: [string, "null"], pattern: "^[A-Z]{2}$"}
-        min_pax: {type: integer, minimum: 1, description: It runs for this many travellers or more.}
+        min_pax:
+          type: integer
+          minimum: 1
+          description: >-
+            The supplier's usual minimum party. 1.21 (AA-1355): information only, never a condition: AA sells and runs
+            the add-on for any party (POST /quotes quotes a smaller one). A reader need not show it.
         cutoff_hours: {type: integer, minimum: 0, description: Book at least this many hours before the earliest start.}
         operating_weekdays:
           type: array

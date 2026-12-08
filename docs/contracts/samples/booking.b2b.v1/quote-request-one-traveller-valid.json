@@ -1,0 +1,27 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "QuoteRequest",
+  "expect": "valid",
+  "why": "1.21 (AA-1355, S308): one traveller is a party AA quotes and prices (FIT, no minimum party); alone in a single room",
+  "payload": {
+    "proposal_ref": "prop-solo-1",
+    "proposal_version": 1,
+    "currency": "USD",
+    "lines": [
+      {
+        "line_ref": "opt-solo",
+        "component_id": "tp-hg-loop-4d",
+        "service_date": "2027-02-14",
+        "pax": {
+          "adult": 1
+        },
+        "rooms": [
+          {
+            "occupancy": "single",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}
