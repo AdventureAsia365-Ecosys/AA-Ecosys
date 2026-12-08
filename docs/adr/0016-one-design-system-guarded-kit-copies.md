@@ -256,6 +256,16 @@ only saves wasted work.
 - Each app keeps `e2e/visual/pages.ts`; a unit test fails when an `app/**/page.tsx` route is neither listed nor
   excluded with a reason.
 - The job starts report-only; the gallery part becomes required once its baselines are stable.
+- **Gallery pixel gate required from its first merge** *(added 2026-12-08, AA-1229)*: in AA-CIS-App the gallery
+  baselines (every entry and every opened state, 1440 wide, light and dark, `tests/e2e/visual/kit-baselines/`) are
+  compared as a step of the job that is already required, `Visual (next start, public pages + kit gallery)`, with no
+  report-only period. "Stable" is shown before the merge instead of after it: the render runs inside the pinned
+  Playwright image on a laptop and on the runner alike (`tests/e2e/visual/kit-pixels.sh`); repeated local check runs
+  gave zero changed pixels; two planted self-tests (a radius change and a 6-step grey shift) must be caught on every
+  run; and a manual dispatch of the Visual workflow on the branch must be green on the GitHub runner before the merge
+  (the run is linked in the Linear issue). Reason: the gate must hold before the first token change, so that change
+  shows as reviewed image diffs. If the step proves flaky in the merge queue, the fallback is `continue-on-error: true`
+  on that one step, decided by the tech lead. How to update a picture: AA-CIS-App `docs/context/kit-pixel-baselines.md`.
 
 ### 10. Version alignment
 
