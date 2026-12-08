@@ -757,8 +757,25 @@ AA staff is **three people**. The Today design is built and tested for them firs
 | Business owner | approves prices and tour content, decides payouts, supplier bank changes and terms | CIS admin with the business-owner marker, Booking admin | Booking `/today`: "Only you decide" band, money this month, and CIS rows "tour content to approve" |
 | Content + B2B staff member | writes tours and content, looks after B2B bookings (B2B desk, supplier requests, trip cases) | new preset **"Content + B2B desk"** = CIS `custom_content` + Booking Sales | Booking `/today` (B2B items with deadlines first) with a CIS content row |
 
-- The staff member **never** sees payouts or bank details. Prices she enters and the tour content she wants published
-  wait for the business owner's approval (maker-checker, through the ApprovalInbox of decision 4).
+- The staff member **never** records payouts (`payout.write` is admin only), never approves supplier bills, and never
+  reads full bank details (`supplier_bank.read` is admin and finance). Booking Sales holds `bill.read`, so she still
+  reads the supplier bills, the payout schedule and summary, and the masked bank row (bank name and last 4 digits);
+  a Booking custom role without `bill.read` removes that if the business owner wants it.
+- Prices she enters wait for the business owner's approval (maker-checker, through the ApprovalInbox of decision 4;
+  Booking `custom_roles.py` already refuses every approve-class capability on a custom role).
+- Tour content she wants published waits for the business owner **only after two changes**, which are not made yet;
+  until then it is a team rule, not an enforced one. The access as seeded can publish: CIS `custom_content` (CIS 462)
+  holds `content.publish` and `review.act`, and while `cis.content.publish_two_person` is off (the Dev default),
+  a `review.act` holder publishes through Review Queue approve (`api/services/content_publish_gate.py`). The changes,
+  made by the tech lead before her first sign-in (AA-1393):
+  1. switch `cis.content.publish_two_person` on (CIS Platform > Settings; a maker-checker setting, so the business
+     owner approves the tech lead's proposal);
+  2. remove `content.publish` from `custom_content` in the CIS role editor (and `a4.unpublish` and `master.admin` if
+     wanted), or point the preset at a new custom role made from `content_lead` without them.
+
+  A preset cannot do the second change: a `shared.staff_role_preset` row (CIS 465) names roles per app and keep lists,
+  never capabilities. With both in place her Review Queue approve answers `two_person_required` and the draft waits
+  for the business owner (or the tech lead) to publish it.
 - Her account has never signed in. Her current preset clears the Booking grant (decision 10), so the new preset is
   applied before her first sign-in. It is a Staff & access row (data, no migration); the `content_ops` preset is
   relabelled "Content only".
