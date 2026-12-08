@@ -124,6 +124,7 @@ Templates: [`templates/`](templates/). Terms: [glossary](glossary.md).
 | SEC-05 | Quarterly access review record | Rep | `docs/audits/<date>-S<nnn>-access-review/`; index `docs/security/README.md` | H | nghiep | first session of each quarter (DM-8.10) | E D CI | index draft: [`security/README.md`](security/README.md) (AA-895). First review in AA-878; cadence AA-838 (session ritual, `skill/aa-session` step 6). Template: [`templates/access-review.md`](templates/access-review.md). Key-holder register: [`security/access-register.md`](security/access-register.md) (`SEC-05-access-register`, template, AA-1110) |
 | SEC-06 | Where a page may live (public vs private repo) | Ref | [`STYLE.md`](STYLE.md#where-a-page-may-live-sec-06) | H | nghiep | 180 | E A | exists (AA-887) |
 | SEC-07 | GitHub Apps for agents and bots (create, install, rotate) | How | root `docs/security/github-apps.md` + `tools/github/as-app.sh` | H | nghiep | 90; after each rotation | E D A | draft, UNTESTED (AA-901, S247): [`security/github-apps.md`](security/github-apps.md); decisions in ADR 0011 and ADR 0014 |
+| SEC-08 | ASVS 5.0 L1 self-assessments (per app, quarterly) | Rep | root `docs/security/asvs-l1-<YYYY-MM>.md` (overview, follow-ups) + `asvs-l1-<app>-<YYYY-MM>.md` per app; detail of open gaps in the private ISMS store | H | nghiep | quarterly (DPA annex 2 M-28) | E CT CI A | draft (AA-1276, S308): [`security/asvs-l1-2026-12.md`](security/asvs-l1-2026-12.md); first round AA-1166 (counts in `implementation-notes/AA-1166.md`) |
 
 ### Cost
 
