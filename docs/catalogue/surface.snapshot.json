@@ -79,7 +79,9 @@
    "route:supply",
    "route:supply_model",
    "route:trip_cases",
-   "route:trip_checks"
+   "route:trip_checks",
+   "route:workqueue",
+   "route:workqueue_settings"
   ],
   "cis": [
    "page:/",
@@ -253,7 +255,8 @@
    "route:v1_publish",
    "route:v1_tours",
    "route:v1_trip_page",
-   "route:web_vitals"
+   "route:web_vitals",
+   "route:workqueue"
   ],
   "crm": [
    "page:/",
@@ -416,7 +419,8 @@
    "route:travel_ops",
    "route:travellers",
    "route:tripplanner_module",
-   "route:workflows"
+   "route:workflows",
+   "route:workqueue"
   ],
   "tripplanner": [
    "page:/",
@@ -1530,6 +1534,18 @@
    "area": "platform"
   },
   "cis.platform.pilot_e2e_fence": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.serve_enabled": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.serve_per_client_per_minute": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.serve_per_minute": {
    "app": "cis",
    "area": "platform"
   },
@@ -2926,6 +2942,18 @@
    "area": "ops"
   },
   "crm.ops.membership_feed_stuck_failures": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.serve_enabled": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.serve_per_client_per_minute": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.serve_per_minute": {
    "app": "crm",
    "area": "ops"
   },

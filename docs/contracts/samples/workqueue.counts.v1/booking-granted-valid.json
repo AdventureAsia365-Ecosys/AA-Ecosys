@@ -1,0 +1,38 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "valid",
+  "why": "A Booking admin with an overdue queue and an approval queue",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "booking",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "supplier_bills_overdue",
+        "band": "late",
+        "counted": 3,
+        "late": 3,
+        "due_today": null,
+        "available": true
+      },
+      {
+        "key": "supplier_bills_to_approve",
+        "band": "decide",
+        "counted": 1,
+        "late": null,
+        "due_today": null,
+        "available": true
+      },
+      {
+        "key": "b2b_on_request",
+        "band": "do",
+        "counted": null,
+        "late": null,
+        "due_today": null,
+        "available": false
+      }
+    ]
+  }
+}

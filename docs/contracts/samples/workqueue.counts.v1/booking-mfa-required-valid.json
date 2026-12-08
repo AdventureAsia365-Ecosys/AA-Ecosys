@@ -1,0 +1,13 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "valid",
+  "why": "The owning app's administrator MFA rule refused the session",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "booking",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "mfa_required",
+    "queues": []
+  }
+}

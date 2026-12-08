@@ -1,0 +1,38 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "valid",
+  "why": "A CIS content lead: counts only, no due-date concept",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "cis",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "review_waiting",
+        "band": "decide",
+        "counted": 7,
+        "late": null,
+        "due_today": null,
+        "available": true
+      },
+      {
+        "key": "aa_content_drafts",
+        "band": "do",
+        "counted": 0,
+        "late": null,
+        "due_today": null,
+        "available": true
+      },
+      {
+        "key": "place_cards_to_review",
+        "band": "watch",
+        "counted": 12,
+        "late": null,
+        "due_today": null,
+        "available": true
+      }
+    ]
+  }
+}

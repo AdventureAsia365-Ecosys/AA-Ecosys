@@ -1,0 +1,13 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "valid",
+  "why": "A person with no Partner group: access none, no queues (the chip is hidden)",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "partner",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "none",
+    "queues": []
+  }
+}
