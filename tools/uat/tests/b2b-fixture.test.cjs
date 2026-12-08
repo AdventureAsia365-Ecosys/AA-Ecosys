@@ -29,6 +29,7 @@ const SUP_A = '6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8091a2';
 const SUP_N = '7a8b9c0d-1e2f-4a3b-8c4d-6e7f8091a2b3';
 const V_NEW = '8b9c0d1e-2f3a-4b4c-9d5e-7f8091a2b3c4';
 const NOW = () => new Date('2026-12-06T03:00:00Z'); // 2026-12-06 in ICT
+const SHA = 'ab'.repeat(32);
 
 test('xlsx-mini: CRC-32, column names, a stored zip holding the sheets, refused cells and names', () => {
   assert.equal(X.crc32(Buffer.from('123456789')), 0xcbf43926);
@@ -183,7 +184,8 @@ test('import outcomes and the tech lead steps', () => {
 
 // ── the fixture against a fake Booking staff BFF ────────────────────────────────────────────────────────────────────
 
-function fakeBooking({ suppliers = [], plans = {}, components = {}, departures = {}, versions = {}, importStatus = 200, importBody = null } = {}) {
+function fakeBooking({ suppliers = [], plans = {}, components = {}, departures = {}, versions = {}, importStatus = 200, importBody = null, noInForce = false,
+  approveStatus = 200 } = {}) {
   const calls = [];
   const state = { suppliers: suppliers.map((s) => ({ ...s })), plans: JSON.parse(JSON.stringify(plans)), versions: JSON.parse(JSON.stringify(versions)), imports: [] };
   const ok = (data, status = 200) => ({ status, data });
@@ -207,7 +209,12 @@ function fakeBooking({ suppliers = [], plans = {}, components = {}, departures =
       if (!state.plans[id]) return ok({ detail: 'trip_plan_not_found' }, 404);
       if (m[2] === 'components') return ok({ items: components[id] || [] });
       if (m[2] === 'departures') return ok({ items: departures[id] || [] });
-      if (m[2] === 'price-versions') return ok({ source_id: id, items: state.versions[id] || [] });
+      if (m[2] === 'price-versions') {
+        const items = state.versions[id] || [];
+        // Booking's in_force: the dates the published versions price today (the fake: their travel windows)
+        const inForce = items.filter((v) => v.status === 'published').map((v) => ({ version_id: v.id, version_no: v.version_no, from: v.travel_from, to: v.travel_to }));
+        return ok({ source_id: id, items, ...(noInForce ? {} : { in_force: inForce }) });
+      }
       return ok(state.plans[id]);
     }
     if (method === 'POST' && route === 'suppliers') {
@@ -225,13 +232,24 @@ function fakeBooking({ suppliers = [], plans = {}, components = {}, departures =
       if (q.get('dry_run') === 'false') {
         const sup = state.suppliers.find((s) => s.code === code);
         state.plans[key].supplier = { id: sup.id, code, company_name: sup.company_name, status: sup.status };
-        if (withPrices) (state.versions[key] = state.versions[key] || []).push({ id: V_NEW, version_no: 7, status: 'draft', travel_from: '2027-01-05', travel_to: '2027-06-04', created_by: { id: MAKER, name: 'Maker' } });
+        const dates = (text.slice(text.indexOf('xl/worksheets/sheet2.xml')).match(/\d{4}-\d{2}-\d{2}/g) || []).sort();
+        if (withPrices) (state.versions[key] = state.versions[key] || []).push({ id: V_NEW, version_no: 7, status: 'draft', travel_from: dates[0], travel_to: dates[dates.length - 1], created_by: { id: MAKER, name: 'Maker' } });
       }
       return ok({ dry_run: q.get('dry_run') === 'true', tours: [], price_drafts: withPrices && q.get('dry_run') === 'false' ? [{ tour_key: key, version_id: V_NEW, rows: 2, unchanged: false }] : [] });
     }
     if (method === 'POST' && (m = /^catalog\/price-versions\/([^/]+)\/submit$/.exec(route))) {
-      for (const list of Object.values(state.versions)) for (const v of list) if (v.id === m[1]) v.status = 'pending';
+      for (const list of Object.values(state.versions)) for (const v of list) if (v.id === m[1]) { v.status = 'pending'; v.diff_sha256 = SHA; }
       return ok({ id: m[1], status: 'pending' });
+    }
+    const find = (vid) => Object.values(state.versions).flat().find((v) => v.id === vid);
+    if (method === 'GET' && (m = /^catalog\/price-versions\/([^/]+)$/.exec(route))) return find(m[1]) ? ok(find(m[1])) : ok({ detail: 'price_version_not_found' }, 404);
+    if (method === 'POST' && (m = /^catalog\/price-versions\/([^/]+)\/approve$/.exec(route))) {
+      const v = find(m[1]);
+      if (approveStatus !== 200) return ok({ detail: { error: 'e2e_synthetic_only' } }, approveStatus);
+      if (!v || v.status !== 'pending') return ok({ detail: 'not_pending' }, 409);
+      if (body.diff_sha256 !== v.diff_sha256) return ok({ detail: 'diff_changed' }, 409);
+      v.status = 'published';
+      return ok({ id: v.id, status: 'published' });
     }
     return ok({ detail: 'not_in_fake' }, 418);
   };
@@ -239,8 +257,9 @@ function fakeBooking({ suppliers = [], plans = {}, components = {}, departures =
 }
 
 const contractPlan = { source_id: CONTRACT, plan_id: 'plan-c', duration_days: 5, sellable: true, supplier: null };
-const run = (opts, fake, log = []) => new Fixture({ mode: opts.mode, contractTour: CONTRACT, contractDmc: 'SUP-000019', handTour: opts.handTour || null },
-  { api: fake.api, booking: B, now: NOW, log: (l) => log.push(l), handoffFile: process.env.UAT_B2B_HANDOFF_FILE });
+const run = (opts, fake, log = [], extra = {}) => new Fixture({ mode: opts.mode, contractTour: CONTRACT, contractDmc: 'SUP-000019', handTour: opts.handTour || null,
+  dryRun: !!opts.dryRun, fromDays: opts.fromDays || 15, toDays: opts.toDays || 60 },
+  { api: fake.api, booking: B, now: NOW, log: (l) => log.push(l), handoffFile: process.env.UAT_B2B_HANDOFF_FILE, ...extra });
 
 test('--plan reads only and names what is missing', async () => {
   const fake = fakeBooking({
@@ -329,4 +348,226 @@ test('the fixture refuses a write outside its list before it reaches the API', a
   const fx = run({ mode: 'apply' }, fake);
   await assert.rejects(fx.call('POST', `catalog/price-versions/${V_NEW}/approve`, {}), /refused/);
   assert.equal(fake.calls.length, 0);
+});
+
+// ── --price-window: the late run's prices (AA-1361) ─────────────────────────────────────────────────────────────────
+
+test('parseArgs --price-window: the hand-off\'s tour, 15..60 days by default, --dry-run, bounds', () => {
+  const a = F.parseArgs(['--price-window'], {}, { hand_tour: T_FIT });
+  assert.deepEqual([a.mode, a.handTour, a.fromDays, a.toDays, a.dryRun], ['price-window', T_FIT, 15, 60, false]);
+  assert.equal(F.parseArgs(['--price-window', '--dry-run'], { UAT_B2B_HAND_TOUR: T_DEP }).handTour, T_DEP);
+  assert.equal(F.parseArgs(['--price-window', '--dry-run', '--hand-tour', T_COMP], {}, { hand_tour: T_FIT }).handTour, T_COMP);
+  const b = F.parseArgs(['--price-window', '--from-days', '10', '--to-days', '10'], {}, { hand_tour: T_FIT });
+  assert.deepEqual([b.fromDays, b.toDays], [10, 10]);
+  assert.throws(() => F.parseArgs(['--price-window'], {}), /needs the hand-priced tour/);
+  assert.throws(() => F.parseArgs(['--price-window', '--from-days', '0'], {}, { hand_tour: T_FIT }), /1 <= --from-days/);
+  assert.throws(() => F.parseArgs(['--price-window', '--from-days', '61'], {}, { hand_tour: T_FIT }), /--from-days <= --to-days/);
+  assert.throws(() => F.parseArgs(['--price-window', '--to-days', '331'], {}, { hand_tour: T_FIT }), /330/);
+  assert.throws(() => F.parseArgs(['--price-window', '--from-days', '1.5'], {}, { hand_tour: T_FIT }), /whole number/);
+  assert.throws(() => F.parseArgs(['--price-window', '--to-days', '-3'], {}, { hand_tour: T_FIT }), /whole number/);
+  assert.throws(() => F.parseArgs(['--apply', '--dry-run'], {}), /--price-window only/);
+  assert.throws(() => F.parseArgs(['--plan', '--from-days', '15'], {}), /--price-window only/);
+  assert.throws(() => F.parseArgs(['--price-window', '--plan'], {}), /one mode/);
+});
+
+test('late window: today + 15 .. today + 60 (ICT), across the year end', () => {
+  assert.deepEqual(F.lateWindow('2026-12-06'), { from: '2026-12-21', to: '2027-02-04' });
+  assert.deepEqual(F.lateWindow('2026-12-20'), { from: '2027-01-04', to: '2027-02-18' });
+  assert.deepEqual(F.lateWindow('2027-02-13', { fromDays: 15, toDays: 16 }), { from: '2027-02-28', to: '2027-03-01' }); // not a leap year
+  assert.deepEqual(F.lateWindow('2028-02-13', { fromDays: 15, toDays: 16 }), { from: '2028-02-28', to: '2028-02-29' });
+  assert.equal(F.todayIct(new Date('2026-12-07T17:30:00Z')), '2026-12-08'); // 00:30 ICT is already the next day
+  assert.throws(() => F.lateWindow('2026-12-06', { fromDays: 20, toDays: 10 }), /fromDays <= toDays/);
+  assert.throws(() => F.lateWindow('2026-12-06', { fromDays: 0, toDays: 10 }), /1 <= fromDays/);
+  // the b2b-e2e late runs it serves: --days-ahead 14..29, the hand tour starting after the contract tour's days
+  const w = F.lateWindow('2026-12-08');
+  for (const daysAhead of [14, 20, 29]) {
+    const p = require('../lib/b2b-e2e.cjs').tripPlan('2026-12-08', daysAhead, 5, 1);
+    const handDay = require('../lib/b2b-e2e.cjs').addDays(p.start, p.handDay - 1);
+    assert.ok(handDay >= w.from && handDay <= w.to, `${daysAhead}: ${handDay}`);
+  }
+});
+
+test('uncovered: the dates of the window no span prices, as inclusive spans', () => {
+  const w = { from: '2026-12-21', to: '2027-02-04' };
+  const s = (from, to) => ({ from, to });
+  assert.deepEqual(F.uncovered(w, []), [w]);
+  assert.deepEqual(F.uncovered(w, [s('2026-12-21', '2027-02-04')]), []);
+  assert.deepEqual(F.uncovered(w, [s('2026-01-01', '2027-12-31')]), []);
+  // the S307 case: the --apply version starts today + 30
+  assert.deepEqual(F.uncovered(w, [s('2027-01-05', '2027-06-04')]), [s('2026-12-21', '2027-01-04')]);
+  // a gap in the middle and at the end, spans unsorted and overlapping, a span touching the next day
+  assert.deepEqual(F.uncovered(w, [s('2027-01-10', '2027-01-20'), s('2026-12-01', '2026-12-31'), s('2027-01-01', '2027-01-05'), s('2027-01-18', '2027-01-31')]),
+    [s('2027-01-06', '2027-01-09'), s('2027-02-01', '2027-02-04')]);
+  // one-day gaps, spans outside the window, a single-day window
+  assert.deepEqual(F.uncovered(w, [s('2026-12-22', '2027-02-03')]), [s('2026-12-21', '2026-12-21'), s('2027-02-04', '2027-02-04')]);
+  assert.deepEqual(F.uncovered(w, [s('2026-11-01', '2026-12-20'), s('2027-02-05', '2027-03-01')]), [w]);
+  assert.deepEqual(F.uncovered({ from: '2027-01-01', to: '2027-01-01' }, [s('2027-01-01', '2027-01-01')]), []);
+  // a bad span never counts as priced; a timestamp keeps its date
+  assert.deepEqual(F.uncovered(w, [s(null, '2027-02-04'), s('2027-02-04', '2026-12-21'), s('soon', 'later'), {}, null]), [w]);
+  assert.deepEqual(F.uncovered(w, [s('2026-12-21T00:00:00', '2027-02-04T00:00:00')]), []);
+});
+
+test('priced spans: Booking\'s in_force first, else the published versions selling today', () => {
+  const today = '2026-12-06';
+  const v = (status, from, to, extra = {}) => ({ id: 'v', version_no: 1, status, travel_from: from, travel_to: to, ...extra });
+  assert.deepEqual(F.pricedSpans({ in_force: [{ version_id: 'a', from: '2027-01-05', to: '2027-02-01' }], items: [v('published', '2026-01-01', '2027-12-31')] }, today),
+    [{ from: '2027-01-05', to: '2027-02-01' }]); // in_force wins (the overlap rule and sale windows already applied)
+  assert.deepEqual(F.pricedSpans({ items: [v('published', '2027-01-05', '2027-06-04'), v('pending', '2026-12-21', '2027-02-04'),
+    v('draft', '2026-12-21', '2027-02-04'), v('superseded', '2026-12-01', '2026-12-31'), v('published', '2026-12-21', '2026-12-31', { sale_to: '2026-12-05' }),
+    v('published', '2026-12-21', '2026-12-31', { sale_from: '2026-12-07' }), v('published', '2027-02-01', '2027-02-10', { sale_from: '2026-12-06', sale_to: '2026-12-06' })] }, today),
+  [{ from: '2027-01-05', to: '2027-06-04' }, { from: '2027-02-01', to: '2027-02-10' }]);
+  assert.deepEqual(F.pricedSpans(null, today), []);
+});
+
+test('late plan: covered, blocked by another person, approve the maker\'s waiting version, or import', () => {
+  const today = '2026-12-06';
+  const window = F.lateWindow(today);
+  const ctx = { today, makerId: MAKER, window };
+  const v = (no, status, from, to, by = MAKER) => ({ id: `v${no}`, version_no: no, status, travel_from: from, travel_to: to, created_by: { id: by, name: 'Someone' } });
+  const inForce = (...spans) => spans.map(([from, to]) => ({ from, to }));
+  assert.equal(F.latePlan({ items: [], in_force: inForce(['2026-12-01', '2027-03-01']) }, ctx).state, 'covered');
+  const apply = { items: [v(1, 'published', '2027-01-05', '2027-06-04', OTHER)], in_force: inForce(['2027-01-05', '2027-06-04']) };
+  const imp = F.latePlan(apply, ctx);
+  assert.equal(imp.state, 'import');
+  assert.deepEqual(imp.gaps, [{ from: '2026-12-21', to: '2027-01-04' }]);
+  assert.equal(F.latePlan({ ...apply, items: [...apply.items, v(2, 'pending', '2026-12-20', '2027-02-03')] }, ctx).state, 'approve');
+  assert.equal(F.latePlan({ ...apply, items: [...apply.items, v(2, 'pending', '2027-01-20', '2027-01-25', OTHER)] }, ctx).state, 'blocked');
+  // another person's pending version outside the window, or the maker's draft, changes nothing
+  assert.equal(F.latePlan({ ...apply, items: [...apply.items, v(2, 'pending', '2027-03-01', '2027-03-31', OTHER), v(3, 'draft', '2026-12-21', '2027-02-04')] }, ctx).state, 'import');
+  // a covered window never looks at waiting versions
+  assert.equal(F.latePlan({ items: [v(2, 'pending', '2026-12-21', '2027-02-04', OTHER)], in_force: inForce(['2026-12-21', '2027-02-04']) }, ctx).state, 'covered');
+});
+
+test('late tour check and the approve body', () => {
+  const today = '2026-12-06';
+  const dmc = { id: SUP_A, code: 'SUP-000903', company_name: 'SYNTHETIC Ember DMC', status: 'active' };
+  const good = F.lateTourCheck(planRow(T_FIT, { sellable: true, supplier: dmc }), { components: { items: [] }, departures: { items: [] }, today });
+  assert.deepEqual([good.ok, good.dmc.code], [true, 'SUP-000903']);
+  const bad = F.lateTourCheck(planRow(T_FIT, { supplier: { ...dmc, company_name: 'Ember Valley Tours' } }),
+    { components: { items: [{ label: 'x' }] }, departures: { items: [{ status: 'scheduled', start_date: '2027-01-10' }] }, today });
+  assert.equal(bad.ok, false);
+  assert.equal(bad.problems.length, 4);
+  assert.match(F.lateTourCheck(planRow(T_FIT, { sellable: true }), { today }).problems.join(), /no operating DMC/);
+  assert.match(F.lateTourCheck(planRow(T_FIT, { sellable: true, supplier: { ...dmc, status: 'inactive' } }), { today }).problems.join(), /inactive/);
+  assert.deepEqual(F.approveBody({ diff_sha256: SHA.toUpperCase() }), { diff_sha256: SHA });
+  assert.throws(() => F.approveBody({ diff_sha256: null }), /SHA-256/);
+  assert.throws(() => F.approveBody({ diff_sha256: 'abc' }), /SHA-256/);
+});
+
+test('writes per identity and mode: the checker only approves, only in --price-window; the maker never approves', () => {
+  const pw = { mode: 'price-window' };
+  assert.equal(F.assertWrite('POST', `catalog/price-versions/${V_NEW}/approve`, { who: 'checker', ...pw }), 'version-approve');
+  assert.equal(F.assertWrite('POST', 'catalog/price-import?dry_run=false', { who: 'maker', ...pw }), 'price-import');
+  assert.equal(F.assertWrite('POST', `catalog/price-versions/${V_NEW}/submit`, { who: 'maker', ...pw }), 'version-submit');
+  assert.equal(F.assertWrite('GET', 'catalog/trip-plans', { who: 'checker', mode: 'plan' }), 'read');
+  for (const [m, p, who, mode] of [
+    ['POST', `catalog/price-versions/${V_NEW}/approve`, 'maker', 'price-window'],
+    ['POST', `catalog/price-versions/${V_NEW}/approve`, 'checker', 'apply'],
+    ['POST', `catalog/price-versions/${V_NEW}/approve`, 'checker', 'plan'],
+    ['POST', `catalog/price-versions/${V_NEW}/reject`, 'checker', 'price-window'],
+    ['POST', `catalog/price-versions/${V_NEW}/withdraw`, 'checker', 'price-window'],
+    ['POST', `catalog/price-versions/${V_NEW}/submit`, 'checker', 'price-window'],
+    ['POST', 'catalog/price-import?dry_run=false', 'checker', 'price-window'],
+    ['POST', 'suppliers', 'maker', 'price-window'],
+    ['POST', 'catalog/price-import?dry_run=true', 'maker', 'plan'],
+    ['POST', 'catalog/price-workbench/actions', 'maker', 'price-window'],
+  ]) assert.throws(() => F.assertWrite(m, p, { who, mode }), /refused/, `${who} ${mode} ${m} ${p}`);
+});
+
+const handPlan = () => planRow(T_FIT, { duration_days: 1, sellable: true, supplier: { id: SUP_A, code: 'SUP-000903', company_name: 'SYNTHETIC Ember DMC', status: 'active' } });
+const applyVersion = { id: 'v1', version_no: 1, status: 'published', travel_from: '2027-01-05', travel_to: '2027-06-04', created_by: { id: MAKER } };
+const lateFake = (extra = {}) => {
+  const fake = fakeBooking({ suppliers: [supplier(SUP_A, 'SUP-000903', 'SYNTHETIC Ember DMC', 'active')], plans: { [CONTRACT]: contractPlan, [T_FIT]: handPlan() },
+    versions: { [T_FIT]: [{ ...applyVersion }] }, ...extra });
+  const checkerCalls = [];
+  const checker = async () => async (method, p, body) => { checkerCalls.push({ method, p, body }); return fake.api(method, p, body); };
+  return { fake, checker, checkerCalls };
+};
+
+test('--price-window --dry-run reads only, never signs the checker in, and names the gap and the plan', async () => {
+  const { fake, checker, checkerCalls } = lateFake();
+  let signedIn = 0;
+  const log = [];
+  const r = await run({ mode: 'price-window', handTour: T_FIT, dryRun: true }, fake, log, { checker: async () => { signedIn++; return checker(); } }).priceWindow();
+  assert.equal(r.code, EXIT.done);
+  assert.ok(fake.calls.every((c) => c.method === 'GET'));
+  assert.equal(signedIn, 0);
+  assert.equal(checkerCalls.length, 0);
+  assert.deepEqual(r.report.writes, []);
+  assert.equal(r.report.dry_run, true);
+  assert.equal(r.report.state_before, 'import');
+  assert.deepEqual(r.report.gaps_before, [{ from: '2026-12-21', to: '2027-01-04' }]);
+  assert.match(log.join('\n'), /late price window 2026-12-21\.\.2027-02-04: not priced 2026-12-21\.\.2027-01-04/);
+  assert.match(log.join('\n'), /dry run, would: the maker imports a draft .*2026-12-21\.\.2027-02-04.*checker approves it/);
+});
+
+test('--price-window: maker imports (dry run first) and submits, the checker approves, read back covered; again: nothing written', async () => {
+  const { fake, checker, checkerCalls } = lateFake();
+  const log = [];
+  const r = await run({ mode: 'price-window', handTour: T_FIT }, fake, log, { checker }).priceWindow();
+  assert.equal(r.code, EXIT.done);
+  assert.deepEqual(fake.calls.filter((c) => c.method !== 'GET').map((c) => c.p),
+    ['catalog/price-import?dry_run=true', 'catalog/price-import?dry_run=false', `catalog/price-versions/${V_NEW}/submit`, `catalog/price-versions/${V_NEW}/approve`]);
+  assert.deepEqual(checkerCalls.map((c) => `${c.method} ${c.p}`), [`POST catalog/price-versions/${V_NEW}/approve`]);
+  assert.deepEqual(checkerCalls[0].body, { diff_sha256: SHA });
+  assert.equal(fake.calls.find((c) => c.p.endsWith('/submit')).body.reason, F.DEFAULTS.lateReason);
+  const sent = fake.state.imports[1].bytes.toString('latin1');
+  assert.ok(sent.includes('2026-12-21') && sent.includes('2027-02-04') && sent.includes('SUP-000903') && sent.includes('1500.00'));
+  assert.deepEqual(r.report.writes.map((w) => `${w.who} ${w.rule}`), ['maker price-import', 'maker price-import', 'maker version-submit', 'checker version-approve']);
+  assert.equal(r.report.state_after, 'covered');
+  assert.equal(fake.state.versions[T_FIT].find((v) => v.id === V_NEW).status, 'published');
+  assert.equal(fake.state.versions[T_FIT].find((v) => v.id === 'v1').status, 'published'); // the --apply version keeps its later dates
+  assert.match(log.join('\n'), /read back: every date of 2026-12-21\.\.2027-02-04 is priced/);
+  const n = fake.calls.length;
+  const again = await run({ mode: 'price-window', handTour: T_FIT }, fake, [], { checker }).priceWindow();
+  assert.equal(again.code, EXIT.done);
+  assert.equal(again.report.state_before, 'covered');
+  assert.ok(fake.calls.slice(n).every((c) => c.method === 'GET'));
+  assert.equal(checkerCalls.length, 1);
+});
+
+test('--price-window works without in_force (published windows), approves the maker\'s waiting version instead of importing', async () => {
+  const waiting = { id: V_NEW, version_no: 2, status: 'pending', travel_from: '2026-12-20', travel_to: '2027-02-03', created_by: { id: MAKER }, diff_sha256: SHA };
+  const { fake, checker } = lateFake({ noInForce: true, versions: { [T_FIT]: [{ ...applyVersion }, waiting] } });
+  const r = await run({ mode: 'price-window', handTour: T_FIT }, fake, [], { checker }).priceWindow();
+  assert.equal(r.code, EXIT.done);
+  assert.equal(r.report.state_before, 'approve');
+  assert.deepEqual(fake.calls.filter((c) => c.method !== 'GET').map((c) => c.p), [`catalog/price-versions/${V_NEW}/approve`]);
+  assert.equal(fake.state.imports.length, 0);
+});
+
+test('--price-window stops: another person\'s waiting version, a tour not ready, a refused approval, a gap left', async () => {
+  const other = { id: 'v9', version_no: 9, status: 'pending', travel_from: '2026-12-25', travel_to: '2027-01-02', created_by: { id: OTHER } };
+  const blocked = lateFake({ versions: { [T_FIT]: [{ ...applyVersion }, other] } });
+  await assert.rejects(run({ mode: 'price-window', handTour: T_FIT }, blocked.fake, [], { checker: blocked.checker }).priceWindow(),
+    (e) => e instanceof Stop && e.code === EXIT.refused && /version 9 of another person/.test(e.message));
+  assert.ok(blocked.fake.calls.every((c) => c.method === 'GET'));
+
+  const notSellable = lateFake({ plans: { [T_FIT]: { ...handPlan(), sellable: false } } });
+  await assert.rejects(run({ mode: 'price-window', handTour: T_FIT }, notSellable.fake, [], { checker: notSellable.checker }).priceWindow(),
+    (e) => e instanceof Stop && /not sellable/.test(e.message));
+  assert.ok(notSellable.fake.calls.every((c) => c.method === 'GET'));
+
+  const refused = lateFake({ approveStatus: 403 });
+  await assert.rejects(run({ mode: 'price-window', handTour: T_FIT }, refused.fake, [], { checker: refused.checker }).priceWindow(),
+    (e) => e instanceof Stop && /approval of version 7 answered 403 e2e_synthetic_only/.test(e.message));
+
+  // the import writes a narrower window than asked (a fake bug): the read back names the gap left
+  const narrow = lateFake();
+  const api = narrow.fake.api;
+  const shrink = async (method, p, body) => {
+    const res = await api(method, p, body);
+    if (method === 'POST' && p === 'catalog/price-import?dry_run=false') narrow.fake.state.versions[T_FIT].find((v) => v.id === V_NEW).travel_from = '2026-12-23';
+    return res;
+  };
+  await assert.rejects(run({ mode: 'price-window', handTour: T_FIT }, { ...narrow.fake, api: shrink }, [], { checker: narrow.checker }).priceWindow(),
+    (e) => e instanceof Stop && e.code === EXIT.error && /still not priced 2026-12-21\.\.2026-12-22/.test(e.message));
+});
+
+test('b2b-e2e: a refused hand quote names the fixture step; other errors stay as they are', () => {
+  const E = require('../lib/b2b-e2e.cjs');
+  const msg = 'POST /bff/proposals/<id>/blocks/<id>/aa-options answered 422 aa_quote_refused';
+  assert.match(E.quoteRefusedHint(msg, 'hand', '2027-01-01'), /no published price on 2027-01-01\? run node tools\/uat\/b2b-fixture\.cjs --price-window --dry-run/);
+  assert.equal(E.quoteRefusedHint(msg, 'contract', '2027-01-01'), msg);
+  assert.equal(E.quoteRefusedHint('answered 500', 'hand', '2027-01-01'), 'answered 500');
 });
