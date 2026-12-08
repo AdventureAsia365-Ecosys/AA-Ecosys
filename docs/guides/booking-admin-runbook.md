@@ -220,7 +220,11 @@ check with the supplier which dinner the travellers get. The price stays as quot
 
 In the case, section **Agency booking**:
 
-- **Vouchers** opens one voucher per confirmed supplier booking.
+- **Vouchers** opens one voucher per confirmed supplier booking. It names the place of service (the hotel and its
+  address) and the venue's confirmation number, never the DMC. The agency can download the vouchers only once the
+  booking is paid in full, every supplier has confirmed and the first service is close enough (Pricing > Policy,
+  **Traveller vouchers issued**, 7 days by default). Before that the page reads "Preview: not yet issued to the
+  agency" and says what it waits for.
 - **Fewer travellers** removes travellers from one line; the fee follows the cancellation policy locked on the booking.
 - **Cancel for the agency** cancels the whole booking; **Preview the fee** first. To charge less, use **Ask for a lower
   fee or a waiver**: a second person approves it. After a cancel, tell the suppliers of confirmed bookings, and record

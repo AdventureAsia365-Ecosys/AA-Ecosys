@@ -317,3 +317,33 @@ the B2B rules apply it. It changes no decision above; it adds the party size to 
   (for example a "1 traveller" band filled for every DMC package), so that the provisional price of one traveller is
   closer to the final price. Today the DMC package grid already offers a "Net 1 traveller" column; when a DMC fills it,
   it prices one traveller exactly and no note is set.
+
+## Note S308 (b) — 08/12/2026: traveller vouchers as built (decision 13), surcharges still open
+
+How AA-Booking applies decision 13 (contract `booking.b2b.v1` 1.22, data standards DM-6.11 v1.21). It changes no
+decision above.
+
+- **What a voucher names.** The place of service only: the hotel of a hotel night (name and address), the service, the
+  dates and times, the pick-up and drop-off points, and the venue's confirmation number when the DMC passed one on
+  (else the supplier's own reference). The DMC company is no longer printed (1.7 printed it). AA's booking reference
+  comes first, and AA's operations desk is the support contact.
+- **When the agency gets it.** All four must hold: the booking is confirmed and not cancelled; it is paid in full (its
+  settlement invoice lines: a `full` line, or the `deposit` and the `balance` lines, the rule of the supplier payout
+  gate); no supplier booking still waits; and the first service day is at most `b2b_voucher_release_days_before` days
+  away (Pricing > Policy, seeded 7 by bk-090, range 0–60, in the ops time zone). Until then the agency's answer has no
+  voucher and says what it waits for and from which day. Staff always see a preview on the B2B desk.
+- **The CRM's own voucher of an AA line** names "Adventure Asia", never the DMC, and is released by the agency's trip
+  stage. Whether it should also wait for AA's release rule is open (below).
+
+**Open for the tech lead (surcharges, decision 7f and open question 5).** No text yet specifies supplier surcharge
+lines, so none were built:
+
+1. Is a supplier surcharge a line of the final quote (a new final quote, same margin, its own `price_hash`), or a
+   separate charge on the balance or a settlement invoice?
+2. Who enters it: staff on the desk from the DMC's notice, or the DMC's answer link later?
+3. Before confirmation it is already a final quote (decision 7). After confirmation, is the notice check
+   (`surcharge_notice_days`) a block, or a warning to staff?
+4. Above `surcharge_free_cancel_pct`, the agency may cancel for free: does Booking waive the cancellation fee itself,
+   or does staff record a waiver?
+5. Should the CRM's voucher of an AA line follow AA's release rule (paid in full, close to departure), by reading
+   Booking's `release`?
