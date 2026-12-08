@@ -346,7 +346,26 @@ names start with `SYNTHETIC`, the mark Booking's E2E staff rules read):
    It writes `tools/uat/work/b2b-e2e/handoff.json` (`contract_tour`, `hand_tour`) and prints the tech lead's steps:
    the page URL and the one value per field to check.
 3. The tech lead approves the version (Price setup, the tour's Versions tab, **Approve**) and makes the tour sellable
-   (the trip plan page, **Make sellable**). The tool never approves, activates a supplier or makes a tour sellable.
+   (the trip plan page, **Make sellable**). `--apply` never approves, activates a supplier or makes a tour sellable.
+4. Before a **late run** (`--days-ahead 14` to `29`, below): `node tools/uat/b2b-fixture.cjs --price-window --dry-run`
+   (read only) and then `node tools/uat/b2b-fixture.cjs --price-window`. The `--apply` version starts at today + 30,
+   so a late run's hand-priced tour has no price on its day (S307: 422 `aa_quote_refused` at step 2). This mode checks
+   that a published version prices every date of today + 15 to today + 60 (Booking's `in_force` of the tour's versions;
+   `--from-days` / `--to-days` change the window). When a date has no price:
+   - the E2E pricing maker imports a workbook for that window (dry run first, same invented amounts, the operating DMC
+     unchanged) and submits the draft;
+   - the E2E pricing checker approves it with the diff it read. That is the second person root ADR 0006a A10e-2 allows
+     on synthetic plans: the checker approves only the maker's versions.
+
+   The new version wins on its own dates only, so the `--apply` version keeps pricing the later dates.
+
+   The mode is idempotent: a covered window writes nothing, and a version of the maker already waiting on the window is
+   approved instead of importing again. It stops (exit 5) when:
+   - another person's version waits on those dates;
+   - or the tour is not ready (not sellable, no synthetic operating DMC).
+
+   The hand tour comes from `--hand-tour`, `UAT_B2B_HAND_TOUR` or the hand-off. The checker signs in (an e-mail code
+   from `inbound-admin/`) only when it has a version to approve. The version stays published, like the `--apply` one.
 
 The agency-side check (the tour quotable through `GET /bff/aa/products/<id>`) can only pass once the tour is sellable:
 that is step 1 below.
@@ -361,7 +380,7 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
 2. `node tools/uat/b2b-e2e.cjs --run --contract-tour <id> --hand-tour <id>` (or the env `UAT_B2B_CONTRACT_TOUR` /
    `UAT_B2B_HAND_TOUR`, or `tools/uat/work/b2b-e2e/handoff.json`): about 15-25 minutes, most of it waiting for
    `crm_booking_sync` and Booking's jobs. `--days-ahead <n>` (default 120, 14 to 330) moves the trip start; below 30 the
-   run is a late booking (AA-1361 proof: one full invoice). Its cleanup cancels inside the cancellation fee window, so
+   run is a late booking (AA-1361 proof: one full invoice; run the fixture's `--price-window` first, fixture step 4). Its cleanup cancels inside the cancellation fee window, so
    the synthetic agency's monthly settlement draft may carry the fee line afterwards (a draft, never issued for the
    synthetic agency).
 

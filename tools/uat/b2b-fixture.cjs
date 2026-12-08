@@ -5,6 +5,8 @@
 //   node tools/uat/b2b-fixture.cjs --apply   writes, as the Booking E2E pricing maker only (see below)
 //   [--hand-tour <id>] picks the tour (default: the hand-off's when it still qualifies, else the best candidate);
 //   [--contract-tour <id>] [--contract-dmc <SUP-code>] (default: the runbook's contract tour and its DMC SUP-000019)
+//   node tools/uat/b2b-fixture.cjs --price-window [--dry-run] [--hand-tour <id>] [--from-days 15] [--to-days 60]
+//            the late run's prices (AA-1361, b2b-e2e --days-ahead 14..29), see below; --dry-run reads only
 //
 // --apply, through the Booking admin's staff BFF (/api/booking/...) as the E2E pricing maker (root ADR 0006a A10e-2 /
 // A10e-3; identity booking-pricing-maker of lib/signin.cjs), in order, each step skipped when already done:
@@ -18,6 +20,15 @@
 // It never approves or rejects a version, never activates a supplier, never makes a tour sellable: those are the tech
 // lead's clicks, printed at the end with the page URL and the one value per field to check. Every write is checked
 // against lib/b2b-fixture.cjs WRITES twice (the call itself and the browser route guard).
+// --price-window (the hand-off's hand tour by default; it must already be sellable with a synthetic operating DMC, the
+// result of --apply): when a date of today+15 .. today+60 days (ICT) has no published price (Booking's `in_force` of
+// the tour's versions), the maker imports a workbook whose Prices sheet covers that window (DRY RUN first; Tours keeps
+// the same operating DMC), submits the draft, and the E2E pricing checker (lib/signin.cjs booking-pricing-checker,
+// root ADR 0006a A10e-2: approves the maker's versions on synthetic plans) approves it with the diff SHA-256 it read;
+// a version of the maker already waiting on the window is approved instead of a new import. Then it reads back: every
+// date of the window must be priced. Run again: nothing is written when the window is covered (idempotent); another
+// person's version waiting on those dates stops it (exit 5). The newer version wins only on its own dates (Booking's
+// overlap rule), so the --apply version keeps pricing the later dates. The checker signs in only when it approves.
 // Output: tools/uat/work/b2b-e2e/handoff.json { contract_tour, hand_tour } (read by b2b-e2e.cjs) and
 // tools/uat/work/b2b-e2e/fixture-<UTC stamp>.json (ids, codes, states; no tour text). Exit 0 done | 5 REFUSED (no
 // candidate, a guard) | 6 waiting for a person (the DMC activation) | 3 egress not VN | 4 not set up | 1 error.
@@ -63,9 +74,10 @@ function writeJson(file, value) {
  * /api/booking/<path> (the browser's fetch on a real run, a fake in the unit tests).
  */
 class Fixture {
-  constructor(opts, { api, booking, now = () => new Date(), log = console.log, handoffFile = HANDOFF }) {
+  constructor(opts, { api, checker = null, booking, now = () => new Date(), log = console.log, handoffFile = HANDOFF }) {
     this.opts = opts;
     this.rawApi = api;
+    this.checker = checker; // async () => the checker's api (signed in on first use), --price-window only
     this.booking = booking;
     this.now = now;
     this.log = log;
@@ -73,10 +85,17 @@ class Fixture {
     this.writes = [];
   }
 
-  async call(method, p, body) {
-    const rule = F.assertWrite(method, p); // throws on any write that is not the fixture's
-    const r = await this.rawApi(method, p, body);
-    if (rule !== 'read') this.writes.push({ rule, status: r.status });
+  /** One call as the maker (or `who` = 'checker'); throws on any write that is not the fixture's for that identity. */
+  async call(method, p, body, who = 'maker') {
+    const mode = this.opts.mode === 'plan' || this.opts.dryRun ? 'plan' : this.opts.mode;
+    const rule = F.assertWrite(method, p, { who, mode });
+    let api = this.rawApi;
+    if (who === 'checker') {
+      if (!this.checker) throw new Error('no checker session');
+      api = await this.checker();
+    }
+    const r = await api(method, p, body);
+    if (rule !== 'read') this.writes.push({ who, rule, status: r.status });
     return r;
   }
 
@@ -257,6 +276,94 @@ class Fixture {
     for (const l of [...done, ...F.renderSteps(steps)]) this.log(l);
     return { code: EXIT.done, report: this.report('apply', s, { done, steps, version: vs.version ? { id: vs.version.id, no: vs.version.version_no, status: vs.version.status } : null }) };
   }
+
+  // ── --price-window: the late run's prices (AA-1361) ──
+
+  async lateState(id, ctx) {
+    const versions = await this.read(`catalog/trip-plans/${id}/price-versions`);
+    return F.latePlan(versions, ctx);
+  }
+
+  /** The maker imports a draft for the window (DRY RUN first) and returns its version id. */
+  async lateImport(tourKey, dmcCode, today, window) {
+    const sheets = F.workbookSheets({ tourKey, dmcCode, today, window });
+    const body = { data_base64: X.workbook(sheets).toString('base64'), filename: `b2b-fixture-late-${today}.xlsx` };
+    const d = await this.call('POST', 'catalog/price-import?dry_run=true', body);
+    const dry = F.importOutcome(d.status, d.data, tourKey);
+    if (!dry.ok) throw new Stop(`dry run: ${dry.reason}`);
+    const w = await this.call('POST', 'catalog/price-import?dry_run=false', body);
+    const real = F.importOutcome(w.status, w.data, tourKey);
+    if (!real.ok) throw new Stop(real.reason);
+    if (!real.draft || !real.draft.version_id) {
+      throw new Stop('the import made no draft version (its rows equal the prices in force, yet dates are unpriced): look at the tour\'s Versions tab', EXIT.error);
+    }
+    return real.draft.version_id;
+  }
+
+  async priceWindow() {
+    const o = this.opts;
+    const today = F.todayIct(this.now());
+    const window = F.lateWindow(today, { fromDays: o.fromDays, toDays: o.toDays });
+    const me = await this.read('staff/me');
+    if (!me || !me.cis_user_id) throw new Stop('staff/me gave no user id: the maker\'s session is not usable');
+    const tourKey = o.handTour;
+    const id = encodeURIComponent(tourKey);
+    const p = await this.call('GET', `catalog/trip-plans/${id}`);
+    if (p.status !== 200) throw new Stop(`the hand tour ${tourKey} has no trip plan in Booking (${p.status} ${F.codeOf(p.data)})`.trim());
+    const [components, departures] = await Promise.all([
+      this.read(`catalog/trip-plans/${id}/components`),
+      this.read(`catalog/trip-plans/${id}/departures?from=${today}`),
+    ]);
+    const tour = F.lateTourCheck(p.data, { components, departures, today });
+    const ctx = { today, makerId: me.cis_user_id, window };
+    const before = await this.lateState(id, ctx);
+    const span = (g) => (g.from === g.to ? g.from : `${g.from}..${g.to}`);
+    this.log(`today (ICT) ${today}; hand tour ${tourKey}; operating DMC ${tour.dmc ? tour.dmc.code : 'none'}`);
+    this.log(`late price window ${window.from}..${window.to}: ${before.gaps.length ? `not priced ${before.gaps.map(span).join(', ')}` : 'every date priced'}`);
+    const report = (extra) => ({ mode: 'price-window', dry_run: !!o.dryRun, at: this.now().toISOString(), today, hand_tour: tourKey,
+      window, dmc: tour.dmc ? { code: tour.dmc.code } : null, state_before: before.state, gaps_before: before.gaps,
+      tour_problems: tour.problems, writes: this.writes, ...extra });
+    if (!tour.ok) throw new Stop(`the hand tour cannot be priced by this tool: ${tour.problems.join('; ')}`);
+    if (before.state === 'blocked') {
+      throw new Stop(`version ${before.version.version_no} of another person waits for approval on these dates: it is decided first, never by this tool`);
+    }
+    const plan = {
+      covered: 'nothing to write',
+      approve: `the E2E pricing checker approves the maker's waiting version ${before.version && before.version.version_no}, then the tool looks again`,
+      import: `the maker imports a draft (b2b, USD, ${window.from}..${window.to}, invented amounts; DMC ${tour.dmc.code} unchanged), submits it, and the E2E pricing checker approves it`,
+    }[before.state];
+    this.log(`${o.dryRun ? 'dry run, would' : 'plan'}: ${plan}`);
+    if (o.dryRun || before.state === 'covered') return { code: EXIT.done, report: report({ done: [], state_after: before.state }) };
+
+    const done = [];
+    let st = before;
+    let imported = false;
+    // at most: approve the maker's waiting version, then one import (each round re-reads the versions)
+    for (let round = 0; round < 2 && st.state !== 'covered' && !(st.state === 'import' && imported); round++) {
+      if (st.state === 'blocked') throw new Stop(`version ${st.version.version_no} of another person now waits on these dates`);
+      let vid = st.state === 'approve' ? st.version.id : null;
+      if (st.state === 'import') {
+        imported = true;
+        vid = await this.lateImport(tourKey, tour.dmc.code, today, window);
+        done.push(`imported a draft for ${window.from}..${window.to} (version ${vid.slice(0, 8)})`);
+      }
+      let v = await this.read(`catalog/price-versions/${encodeURIComponent(vid)}`);
+      if (v.status === 'draft') {
+        const r = await this.call('POST', `catalog/price-versions/${vid}/submit`, { reason: F.DEFAULTS.lateReason });
+        if (r.status !== 200) throw new Stop(`submitting version ${v.version_no} answered ${r.status} ${F.codeOf(r.data)}`.trim());
+        done.push(`submitted version ${v.version_no}`);
+        v = await this.read(`catalog/price-versions/${encodeURIComponent(vid)}`);
+      }
+      if (v.status !== 'pending') throw new Stop(`version ${v.version_no} is ${v.status}, not waiting for approval`, EXIT.error);
+      const r = await this.call('POST', `catalog/price-versions/${vid}/approve`, F.approveBody(v), 'checker');
+      if (r.status !== 200) throw new Stop(`the checker's approval of version ${v.version_no} answered ${r.status} ${F.codeOf(r.data)}`.trim());
+      done.push(`the E2E pricing checker approved version ${v.version_no} (${r.data && r.data.status})`);
+      st = await this.lateState(id, ctx);
+    }
+    if (st.state !== 'covered') throw new Stop(`read back: still not priced ${st.gaps.map(span).join(', ')} (${st.state})`, EXIT.error);
+    for (const l of [...done, `read back: every date of ${window.from}..${window.to} is priced`]) this.log(l);
+    return { code: EXIT.done, report: report({ done, state_after: st.state }) };
+  }
 }
 
 // ── the real run: a signed-in Booking admin page ────────────────────────────────────────────────────────────────────
@@ -293,20 +400,22 @@ async function main() {
   const booking = signin.BOOKING;
   const state = await signin.ensureState(F.DEFAULTS.identity); // { file, reused } (lesson S304)
   const browser = await chromium.launch({ headless: true });
+  const writeMode = opts.mode === 'plan' || opts.dryRun ? 'plan' : opts.mode;
   let result = { code: EXIT.error, report: null };
-  try {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', storageState: state.file });
+  // One signed-in Booking admin page per identity, its api through the page's own fetch.
+  const session = async (who, file) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', storageState: file });
     // The browser's own guard: the admin shell may refresh its session; any other write that is not the fixture's
-    // (in --plan: any write at all) is aborted before it leaves the browser.
+    // for this identity and mode (in --plan and a --dry-run: any write at all) is aborted before it leaves the browser.
     await ctx.route('**/*', (route) => {
       const req = route.request();
       const u = new URL(req.url());
       const m = req.method();
       if (['GET', 'HEAD', 'OPTIONS'].includes(m)) return route.continue();
       if (u.origin === booking && /^\/api\/auth\/refresh$/.test(u.pathname)) return route.continue();
-      if (opts.mode === 'apply' && u.origin === booking && u.pathname.startsWith('/api/booking/')) {
+      if (writeMode !== 'plan' && u.origin === booking && u.pathname.startsWith('/api/booking/')) {
         try {
-          F.assertWrite(m, `${u.pathname.slice('/api/booking/'.length)}${u.search}`);
+          F.assertWrite(m, `${u.pathname.slice('/api/booking/'.length)}${u.search}`, { who, mode: writeMode });
           return route.continue();
         } catch { /* refused below */ }
       }
@@ -314,7 +423,7 @@ async function main() {
     });
     const page = await ctx.newPage();
     await page.goto(`${booking}/`, { waitUntil: 'domcontentloaded' });
-    const api = (method, p, body) => page.evaluate(async ({ method, p, body }) => {
+    return (method, p, body) => page.evaluate(async ({ method, p, body }) => {
       const res = await fetch(`/api/booking/${p}`, {
         method,
         headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -326,9 +435,19 @@ async function main() {
       try { data = JSON.parse(text); } catch { /* not JSON */ }
       return { status: res.status, data };
     }, { method, p, body });
-    const fx = new Fixture(opts, { api, booking });
+  };
+  try {
+    const api = await session('maker', state.file);
+    let checkerApi = null;
+    const checker = async () => {
+      if (!checkerApi) checkerApi = await session('checker', (await signin.ensureState(F.DEFAULTS.checker)).file);
+      return checkerApi;
+    };
+    const fx = new Fixture(opts, { api, checker, booking });
     try {
-      result = opts.mode === 'plan' ? await fx.plan() : await fx.apply();
+      if (opts.mode === 'plan') result = await fx.plan();
+      else if (opts.mode === 'price-window') result = await fx.priceWindow();
+      else result = await fx.apply();
     } catch (e) {
       console.error(`stopped: ${E2E.redact(e.message || e)}`);
       result = { code: e instanceof Stop ? e.code : EXIT.error, report: { mode: opts.mode, error: E2E.redact(e.message || e), writes: fx.writes } };
