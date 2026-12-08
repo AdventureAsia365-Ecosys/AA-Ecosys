@@ -66,7 +66,10 @@ quoted to agencies from that version: the agency price is the version's `b2b` ro
 Its next step skips the hotel and rate steps: **Approve a pricing rule** while no agency rule is in force, then
 **Make sellable**, then **Ready to sell**. Its **Hotels & services** and **Supplier rates** checks stay red because it
 has none; that does not stop the sale. Every agency request for it is **on request**: ops confirm it with the
-supplier on the on-request desk. A group size or date the version has no row for cannot be quoted. Linking the tour
+supplier on the on-request desk. A party smaller than the version's smallest group size (1 traveller on a version
+priced from 2) is quoted from that smallest row, plus the single supplement for a traveller alone in a room (AA has no
+minimum number of travellers); a date, or a group size between or above the rows, the version has no row for cannot
+be quoted. Linking the tour
 to supplier hotels and services can come later; once it has them, they price it instead of the version.
 
 Approving a price version publishes the price; it does not put the tour on sale. **Make sellable** (here, in the

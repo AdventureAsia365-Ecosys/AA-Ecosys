@@ -452,6 +452,17 @@ function pickDepositInvoice(items, ids) {
   return bookingInvoices(items, ids).find((i) => i.booking_role === 'deposit') || null;
 }
 
+/**
+ * The error of a refused AA quote in step 2, with the fixture step that fixes it when it is the hand-priced tour's
+ * (AA-1361: 422 aa_quote_refused when no published price list version covers the tour's day). Other errors unchanged.
+ */
+function quoteRefusedHint(message, kind, day) {
+  const text = String(message || '');
+  if (kind !== 'hand' || !text.includes('aa_quote_refused')) return text;
+  return `${text}: the hand-priced tour has no published price on ${day}? `
+    + 'run node tools/uat/b2b-fixture.cjs --price-window --dry-run, then without --dry-run (late runs: today+15..today+60)';
+}
+
 /** AA-1361 (S307): is a run that starts `daysAhead` days out a late booking (one full invoice, no deposit)? */
 const lateRun = (daysAhead) => Number(daysAhead) < DEFAULTS.lateBelowDays;
 
@@ -785,7 +796,7 @@ module.exports = {
   parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
   checkPlanSuppliers, planSupplierOf,
   proposalRef, requestsFor, requestEnds, LIVE_REQUEST, HOLD_END_REASONS, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
-  checkFinal, pickDepositInvoice, checkInvoice, balanceDueOn, lateRun, pickBookingInvoice, checkFullInvoice, deskUrl, LIVE_SUPPLIER_BOOKING,
+  checkFinal, pickDepositInvoice, checkInvoice, balanceDueOn, lateRun, pickBookingInvoice, checkFullInvoice, quoteRefusedHint, deskUrl, LIVE_SUPPLIER_BOOKING,
   bookingSupplierId, pickBillable, whyNoBillable, billBody, payoutProbe,
   checkPayoutGate, noticeVerdict, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,

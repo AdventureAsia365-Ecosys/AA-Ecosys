@@ -1,0 +1,42 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Quote",
+  "expect": "invalid",
+  "why": "1.21 (AA-1355, S308): the supplier's minimum party is AA's staff note (price_note.party); it never reaches the agency as a line warning",
+  "payload": {
+    "quote_id": "q_01HS309",
+    "currency": "USD",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-12-03",
+      "source": "base"
+    },
+    "valid_until": "2026-12-17T00:00:00Z",
+    "price_hash": "9c1d0c9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a1355",
+    "lines": [
+      {
+        "line_ref": "opt-solo",
+        "b2b_price": {
+          "amount": "1385.00",
+          "currency": "USD"
+        },
+        "unit": "per_line",
+        "availability": "on_request",
+        "departure_id": null,
+        "warnings": [
+          {
+            "code": "below_supplier_min_party",
+            "date": "2027-02-14",
+            "meal_plan": "BB"
+          }
+        ]
+      }
+    ],
+    "total_b2b_price": {
+      "amount": "1385.00",
+      "currency": "USD"
+    }
+  }
+}

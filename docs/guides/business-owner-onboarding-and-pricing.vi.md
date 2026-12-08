@@ -742,6 +742,11 @@ bậc.
 
 - Giá tính tự động đang có chỉ đổi ở lần tính lại kế tiếp (C7); tới lúc đó bảng giá giữ các bậc cũ.
 - Giá nhập tay (C8) được dùng cỡ đoàn bất kỳ và thắng các dòng tính tự động mà nó phủ.
+- **Mọi số khách, kể cả 1 khách.** AA không có số khách tối thiểu: yêu cầu cho 1 khách luôn được báo giá và tính giá.
+  Khi nhà cung cấp chỉ báo giá từ 2 khách (mức tối thiểu của riêng họ), giá cho 1 khách lấy theo mức số khách nhỏ
+  nhất của nhà cung cấp, cộng phụ thu phòng đơn cho khách ở một mình một phòng. Nhà cung cấp xác nhận giá thật trên
+  yêu cầu gửi họ; nếu khác, đại lý nhận ngay giá đó làm giá cuối. Nhân viên thấy "Below the supplier's minimum" trên
+  bàn B2B. Mức tối thiểu của nhà cung cấp không bao giờ hiện cho đại lý như một điều kiện.
 - Càng nhiều bậc thì càng ít khoảng ngày tương lai vừa bảng giá của một tour (200 dòng; khoảng xa nhất bị bỏ trước).
 - Biểu giá đại lý ghi một giá cho mỗi bậc, tính cho mỗi người ở chung phòng đôi, kèm phụ thu phòng đơn riêng (khách
   ở một mình một phòng trả thêm khoản này; đoàn lẻ không còn đắt hơn mỗi người so với đoàn chẵn ngay dưới). Giá bán
@@ -827,7 +832,7 @@ details** (Đổi thông tin thanh toán).
 | Trang tour TripPlanner | "From $X per person", "Suggested price for 2 travellers. Your advisor confirms the final price." | Tối đa khoảng 30 phút |
 | Trang TripPlanner riêng của đại lý | Không có giá (đại lý bán dưới tên của mình) | - |
 | Content studio › Marketplace (cả hai chế độ xem) | "From $X per person" kèm "Suggested retail (RRP) for 2 travellers, not your agency's price"; **Price on request** khi không có giá | Ngay lập tức |
-| CRM › AA prices | Giá ở chung phòng đôi của đại lý theo tour, mùa và cỡ nhóm, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm, giá bán lẻ đề xuất; **On request** cho các bậc đoàn; Điều kiện đặt tour với AA | Trong khoảng 1 phút |
+| CRM › AA prices | Giá ở chung phòng đôi của đại lý theo tour, mùa và cỡ nhóm, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm, giá bán lẻ đề xuất; Điều kiện đặt tour với AA (không có số khách tối thiểu) | Trong khoảng 1 phút |
 | Trình soạn đề xuất CRM, mục AA | Báo giá AA trực tiếp. Giá bán thấp hơn giá công khai của AA chỉ hiện cảnh báo | Trực tiếp mỗi lần báo giá |
 | Booking | Price setup, View tariff | Ngay lập tức |
 | CIS admin | Reference prices (không bao giờ là giá bán), Data coverage | Ngay lập tức |
@@ -928,7 +933,7 @@ Tour chưa mở bán, nhưng giá công khai đã hiện (C16).
    đọc các phát hiện trong mục **Can agencies buy it?**: một đêm không có khách sạn (N1, sửa ở D5), thiếu giá (N2)
    hoặc nhà cung cấp hay mục ngưng hoạt động (N3).
 3. Cửa sổ đại lý → CRM › Money › **AA prices**. Mong đợi trong một phút: tour với giá của đại lý (hạng standard,
-   giảm 0 %), phụ thu phòng đơn, **On request** ở các dòng 8-10 và 11+, dòng "Priced tours: N of M" và **Booking
+   giảm 0 %), phụ thu phòng đơn, có giá ở mọi dòng từ 1 khách, dòng "Priced tours: N of M" và **Booking
    conditions with AA** dưới bảng.
 4. Tuỳ chọn: trong một đề xuất CRM, thêm tour làm mục AA và bấm **Ask AA for a price** (Hỏi giá AA). Dùng một khách
    hàng bịa.

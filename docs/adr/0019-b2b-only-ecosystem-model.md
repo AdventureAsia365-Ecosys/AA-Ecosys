@@ -583,3 +583,25 @@ Settled by the tech lead later the same day (S265):
 - Write `CONTEXT.md` in each repo, including the master-per-data-type table (d1).
 - Draft `tenant.entitlements.v1` and `lead.submitted.v1` in `docs/contracts/`.
 - Check 30 days of `audit_log` for callers of `POST /auth/tenant-login` (d6).
+
+## Note S308 — 08/12/2026: d7 reaffirmed, every agency member reads tours and AA prices
+
+The tech lead **kept d7** ("a tenant always lands on Content") when D5 was decided, and rejected the proposal to send
+CRM members to the CRM first. The principle: an agency member always sees AA's tour content and prices, learns to
+rewrite tours for the agency, writes articles, uses the CRM as a sales-support tool, and sells to travellers through
+TripPlanner. No member sees only the CRM without the tours. [ADR 0025](0025-role-based-today-inbox.md) decision 8
+holds the detail; in short:
+
+- The partner host still lands on the studio. The studio landing page becomes `/portal/today` (renamed from
+  `/portal/dashboard`, still in the studio area), with a fixed "What you sell" block. A "CRM" link is always on the
+  shell.
+- **Every CRM member also holds a studio membership.** The role-map invitation of d7 creates both, signed with the
+  owner's own tokens (owner → owner, agent → editor, assistant → viewer by default). No new M2M path; ADR 0006b d4
+  holds (no CRM role from a CIS event).
+- **Every member reads AA tours, the "from" price and AA prices to the agency.** The owner may switch AA prices off
+  for assistants and viewers per agency. `VIEW_MARGIN` (the agency's own margin and commission) stays denied to the
+  assistant.
+- Before the automatic studio membership is switched on, CIS makes plan and invoice reads (`/v1/billing`, money parts
+  of `/v1/account`) owner-only.
+- `/portal-access/none` is no longer a dead end: it shows a minimal "What you sell" view from the CRM's own AA catalog
+  routes plus a CRM link; a CRM "AA tours" page reads the same routes.
