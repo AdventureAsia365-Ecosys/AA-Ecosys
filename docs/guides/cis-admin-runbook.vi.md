@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-08
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-ai-reports, GUIDE-04, GUIDE-01, OPS-04, AA-1020]
 lang: vi
@@ -18,6 +18,16 @@ translation_of: docs/guides/cis-admin-runbook.md
 
 Thuộc bộ [truy cập và vận hành các ứng dụng](app-access-and-operations.vi.md). Đây là bản tiếng Việt của
 [cis-admin-runbook.md](cis-admin-runbook.md).
+
+## Có gì mới (08/12/2026)
+
+- **Today thay cho My work.** Sau khi đăng nhập, bạn vào **Today** (Home › Today): những việc đang chờ bạn, việc gấp
+  nhất lên đầu, theo các nhóm **Late**, **Due today**, **Decide**, **Do** và **Keep an eye on**. Đường dẫn cũ tới My work
+  mở Today. Xem mục 7, "Bắt đầu ngày làm việc ở Today".
+- **Chuông nói dễ hiểu.** Mỗi thông báo là một câu và mở đúng trang xử lý nó. **View all** ở cuối danh sách chuông mở
+  trang **Notifications** với mọi thông báo. Xem mục 8.
+- **Đăng nhập giữ trang của bạn.** Một đường dẫn bạn mở khi chưa đăng nhập (ví dụ một dòng Review Queue ai đó gửi cho
+  bạn) sẽ mở lại sau khi bạn đăng nhập, thay vì trang bắt đầu.
 
 ## Có gì mới (03/12/2026)
 
@@ -79,10 +89,9 @@ Khi nghỉ việc: chủ nền tảng vô hiệu hoá dòng đó (không bao gi�
 3. Trên trang đăng nhập Adventure Asia, nhập địa chỉ e-mail công việc.
 4. Nếu chưa có ứng dụng xác thực, nhập mã dùng một lần trong e-mail. Nếu đã có, chọn cách đăng nhập bằng mật khẩu, nhập
    mật khẩu, rồi nhập mã 6 số từ ứng dụng; mã gửi qua e-mail không còn được đề nghị cho bạn nữa.
-5. Bạn vào **My work** (Home › My work): vai trò chỉ đọc (viewer) vào Review Queue, các vai trò tenant desk và AI vào
-   trang đầu tiên của mình. Hãy bắt đầu ở My work: trang hiện việc đang chờ bạn theo từng nhóm (Needs your approval,
-   Content work, Platform, Keep an eye on), mỗi ô mở đúng danh sách mà nó đếm. Hàng đợi không có việc được gộp thành
-   một dòng.
+5. Bạn vào **Today** (Home › Today), hoặc vào trang bạn đã mở trước khi đăng nhập: vai trò chỉ đọc (viewer) vào
+   Review Queue, các vai trò tenant desk và AI vào trang đầu tiên của mình. Hãy bắt đầu ở Today: trang liệt kê việc
+   đang chờ bạn, việc gấp nhất lên đầu (mục 7, "Bắt đầu ngày làm việc ở Today").
 6. Để đăng xuất, mở menu tài khoản (chữ cái đầu tên bạn, góc trên bên phải) và chọn **Sign out**.
 
 Phiên tự gia hạn khi bạn đang làm việc và kết thúc sau khoảng 12 giờ.
@@ -163,7 +172,7 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 
 | Nhóm | Các trang |
 |---|---|
-| **Home** | **Overview**, **My work**, **App health**, **Reports**, **Data coverage** |
+| **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
 | **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
@@ -182,6 +191,29 @@ giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
 Ảnh chụp: trang **Docs** trên Dev, chụp ngày 28/10/2026, trước khi menu thay đổi.
 
 ## 7. Việc hằng ngày
+
+### Bắt đầu ngày làm việc ở Today
+
+**Today** (Home › Today, trang bạn vào sau khi đăng nhập) liệt kê việc đang chờ bạn, việc gấp nhất lên đầu:
+
+| Nhóm | Gồm những gì |
+|---|---|
+| **Late** | Mục đã chờ lâu hơn thời gian hàng đợi của nó cho phép |
+| **Due today** | Mục chạm hạn trước 23:59 (giờ Việt Nam) hôm nay |
+| **Decide** | Việc duyệt bạn được làm: tour trong Review Queue chờ duyệt, setting, ngoại lệ tuân thủ, xoá dữ liệu |
+| **Do** | Việc vai trò của bạn làm: bản nháp nội dung supply, khách sạn và dịch vụ chưa có mô tả, bản nháp nội dung AA, nội dung đại lý bị giữ, sự cố nền tảng |
+| **Keep an eye on** | Việc tồn và cảnh báo chưa đọc; có hiện nhưng không bao giờ cộng vào tổng |
+
+- Hàng đợi có từ năm mục trở xuống hiện từng mục theo tên, kèm thời gian đã chờ và hạn. Hàng đợi lớn hơn là một dòng
+  với số lượng; **Open** mở danh sách với đúng bộ lọc đó, nên số ở đó khớp với số ở đây.
+- Thời gian mỗi hàng đợi được chờ trước khi chuyển trễ là một setting: **Platform › Settings**, nhóm **today** (ví dụ
+  48 giờ cho Review Queue, 4 giờ cho sự cố nền tảng).
+- Chip **CIS** cho biết trang được đọc lúc nào. **Refresh** đọc lại; trang không tự làm mới.
+- Quản trị viên thấy chip **Deploys**: **Deploys: hold** khi có job CIS đang chờ hoặc đang chạy, hoặc một wave chạy lại
+  đang mở (khi đó không merge hay deploy backend), **Deploys: clear** khi không có, **Deploys: not checked** khi không
+  đọc được deploy gate.
+- Chủ doanh nghiệp không thấy các dòng kỹ thuật (sự cố nền tảng) hay chip Deploys. Trang chính của chị là Booking
+  `/today`; Today của CIS chỉ hiện việc CIS của chị.
 
 ### Đưa tour mới vào
 
@@ -371,13 +403,15 @@ duyệt khi chế độ duyệt hai người đang bật.
 - **App health**: từng ứng dụng có chạy không, đang chạy commit nào (**Same commit** hay **Mismatch**), và
   **Deploy gate** (**Safe to deploy** hay **Deploy waits**).
 - **Jobs** (Platform): việc chạy nền, đang chờ, đang chạy và lỗi, mỗi job có một ngăn chi tiết.
+- **Notifications** (**View all** của chuông): mọi thông báo vai trò của bạn được đọc, mới nhất trước, 50 thông báo một
+  trang, có **Unread only** và **Mark all read**.
 - Chi phí và báo cáo: xem [runbook nhà cung cấp AI và báo cáo](ai-providers-and-reports-runbook.vi.md).
 
 ## 8. Khi có gì đó sai
 
 | Bạn thấy | Xem ở | Sau đó |
 |---|---|---|
-| Chấm đỏ trên chuông (thanh trên cùng) | Danh sách chuông: các thông báo mới nhất | Mở trang mà thông báo nêu |
+| Chấm đỏ trên chuông (thanh trên cùng) | Danh sách chuông: các thông báo mới nhất, mỗi thông báo là một câu | Chọn thông báo để mở trang xử lý nó; **View all** liệt kê mọi thông báo |
 | Một trang báo lỗi hoặc trống | **App health**: CIS có chạy không, commit của API và worker có giống nhau không? | Chụp màn hình và gửi kèm thời điểm |
 | Viết lại hoặc duyệt không tiến triển | **Jobs** (job lỗi) và **AI gateway** (một nhà cung cấp không OK) | Nếu một nhà cung cấp từ chối lời gọi, báo kỹ sư trực; các job bị từ chối được đưa lại vào hàng đợi khi nhà cung cấp trả lời lại |
 | Mã đăng nhập không tới hoặc trang mã từ chối bạn | Thư mục spam; chờ hai phút rồi xin mã mới | Vẫn lỗi: kỹ sư trực làm theo [playbook đăng nhập nhân sự](../ops/playbooks/cognito-login.md) |
@@ -397,7 +431,7 @@ Trong giai đoạn dev, tech lead là kỹ sư trực. Lỗi thông thường g�
 
 ## Nguồn (cho người bảo trì)
 
-Đọc từ AA-CIS-App `main` ngày 03/12/2026: `frontend/lib/adminIa.ts` và `frontend/app/_kit/adminNav.tsx` (menu),
+Đọc từ AA-CIS-App `main` ngày 03/12/2026 (phần Today, chuông và đăng nhập ngày 08/12/2026: `frontend/app/admin/today/messages.ts`, `frontend/app/admin/notifications/messages.ts`, `frontend/app/_kit/NotificationsBell.tsx`, `api/services/notification_labels.py`, các setting `cis.today.*`, ADR gốc 0025): `frontend/lib/adminIa.ts` và `frontend/app/_kit/adminNav.tsx` (menu),
 `frontend/lib/rbac.ts` (vai trò và quyền), `frontend/app/login/messages.ts`, `frontend/app/security/messages.ts`,
 `frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/Topbar.tsx` (menu tài khoản, chuông), các file
 `messages.ts` của `admin/platform/staff` (cùng `reset.messages.ts`), `content-workspace`, `upload`, `s1-rewrite`,

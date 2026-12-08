@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-cis-frontend, aa-cis-api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-08
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-ai-reports, GUIDE-04, GUIDE-01, OPS-04, AA-1020]
 ---
@@ -16,6 +16,16 @@ related: [GUIDE-12, GUIDE-12-ai-reports, GUIDE-04, GUIDE-01, OPS-04, AA-1020]
 
 Part of [app access and operations](app-access-and-operations.md). A Vietnamese version of this page is
 [cis-admin-runbook.vi.md](cis-admin-runbook.vi.md).
+
+## What changed (2026-12-08)
+
+- **Today replaces My work.** After sign-in you land on **Today** (Home › Today): what waits for you, the most urgent
+  first, in bands **Late**, **Due today**, **Decide**, **Do** and **Keep an eye on**. Old links to My work open Today.
+  See section 7, "Start your day on Today".
+- **The bell speaks plainly.** Each notification is a sentence and opens the page that handles it. **View all** at the
+  bottom of the bell opens the **Notifications** page with every notification. See section 8.
+- **Sign-in keeps your page.** A link you open without being signed in (for example a Review Queue row someone sent
+  you) opens again after you sign in, instead of the start page.
 
 ## What changed (2026-12-03)
 
@@ -76,10 +86,9 @@ Leaving the company: the owner disables the row (it is never deleted, so the his
 3. On the Adventure Asia sign-in page, type your work e-mail address.
 4. Without an authenticator app, type the one-time code from the e-mail. With one, choose the password option, type
    your password, then the 6-digit code from the app; the e-mail code is no longer offered to you.
-5. You land on **My work** (Home › My work): the read-only viewer lands on the Review Queue, the tenant-desk and AI
-   roles on their first page. Start at My work: it shows what waits for you, in bands (Needs your approval, Content
-   work, Platform, Keep an eye on), and each tile opens the list it counts. Queues with nothing waiting fold into one
-   line.
+5. You land on **Today** (Home › Today), or on the page you opened before signing in: the read-only viewer lands on
+   the Review Queue, the tenant-desk and AI roles on their first page. Start at Today: it lists what waits for you,
+   the most urgent first (section 7, "Start your day on Today").
 6. To sign out, open the account menu (your initial, top right) and choose **Sign out**.
 
 A session renews itself while you work and ends after about 12 hours.
@@ -162,7 +171,7 @@ The left menu has eight groups. Each group folds on its own, and you see only th
 
 | Group | Pages |
 |---|---|
-| **Home** | **Overview**, **My work**, **App health**, **Reports**, **Data coverage** |
+| **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
 | **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
@@ -181,6 +190,29 @@ the right, and switch between English and Vietnamese when a page has a translati
 Screenshot: the **Docs** page on Dev, captured 28 Oct 2026, before the menu changed.
 
 ## 7. Day-to-day tasks
+
+### Start your day on Today
+
+**Today** (Home › Today, the page you land on) lists what waits for you, the most urgent first:
+
+| Band | What is in it |
+|---|---|
+| **Late** | Items that waited longer than their queue allows |
+| **Due today** | Items that reach their time limit before 23:59 (Vietnam time) today |
+| **Decide** | Approvals you may give: Review Queue tours ready to review, settings, compliance exceptions, data erasure |
+| **Do** | Work your role does: supply copy drafts, hotels and services with no description, AA content drafts, compliance holds, platform problems |
+| **Keep an eye on** | Backlogs and unread alerts; shown, never added to the total |
+
+- A queue with five items or fewer shows each item by name, with how long it has waited and its due time. A bigger
+  queue is one row with its count; **Open** shows the list with the same filter, so the number there matches.
+- The time each queue may wait before it turns late is a setting: **Platform › Settings**, area **today** (for
+  example 48 hours for the Review Queue, 4 hours for platform problems).
+- The **CIS** chip shows when the page was read. **Refresh** reads it again; the page does not refresh by itself.
+- Administrators see a **Deploys** chip: **Deploys: hold** while a CIS job is queued or running or a rerun wave is
+  open (do not merge or deploy backend then), **Deploys: clear** otherwise, **Deploys: not checked** when the deploy
+  gate cannot be read.
+- The business owner does not see the engineering rows (platform problems) or the Deploys chip. Her home page is
+  Booking `/today`; CIS Today shows only her CIS work.
 
 ### Bring new tours in
 
@@ -368,13 +400,15 @@ member while two-person approval is on.
 - **App health**: is each app up, which commit it runs (**Same commit** or **Mismatch**), and the **Deploy gate**
   (**Safe to deploy** or **Deploy waits**).
 - **Jobs** (Platform): background work, queued, running and failed, with a drawer per job.
+- **Notifications** (the bell's **View all**): every notification your role may read, newest first, 50 a page, with
+  **Unread only** and **Mark all read**.
 - Spend and reports: see the [AI providers and reports runbook](ai-providers-and-reports-runbook.md).
 
 ## 8. When something looks wrong
 
 | You see | Look at | Then |
 |---|---|---|
-| A red dot on the bell (top bar) | The bell list: the newest notifications | Open the page it names |
+| A red dot on the bell (top bar) | The bell list: the newest notifications, each a sentence | Choose it to open the page that handles it; **View all** lists every notification |
 | A page shows an error or stays empty | **App health**: is CIS up and is the commit the same on API and workers? | Take a screenshot and send it with the time |
 | Rewrites or reviews do not move | **Jobs** (failed jobs) and **AI gateway** (a provider not OK) | If a provider refuses calls, tell the engineer on duty; refused jobs are put back in the queue once it answers again |
 | The sign-in code does not arrive or the code page refuses you | Spam folder; wait two minutes, then ask for a new code | Still failing: the engineer on duty follows the [staff sign-in playbook](../ops/playbooks/cognito-login.md) |
@@ -393,7 +427,7 @@ During the dev phase the tech lead is the engineer on duty. Normal issues go to 
 
 ## Sources (for maintainers)
 
-Read from AA-CIS-App `main` on 2026-12-03: `frontend/lib/adminIa.ts` and `frontend/app/_kit/adminNav.tsx` (menu),
+Read from AA-CIS-App `main` on 2026-12-03 (Today, bell and sign-in parts on 2026-12-08: `frontend/app/admin/today/messages.ts`, `frontend/app/admin/notifications/messages.ts`, `frontend/app/_kit/NotificationsBell.tsx`, `api/services/notification_labels.py`, the `cis.today.*` settings, root ADR 0025): `frontend/lib/adminIa.ts` and `frontend/app/_kit/adminNav.tsx` (menu),
 `frontend/lib/rbac.ts` (roles and permissions), `frontend/app/login/messages.ts`, `frontend/app/security/messages.ts`,
 `frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/Topbar.tsx` (account menu, bell), the `messages.ts`
 files of `admin/platform/staff` (with `reset.messages.ts`), `content-workspace`, `upload`, `s1-rewrite`, `review`,
