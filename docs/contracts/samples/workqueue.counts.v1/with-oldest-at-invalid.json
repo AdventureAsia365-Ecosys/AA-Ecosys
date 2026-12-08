@@ -1,0 +1,24 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "invalid",
+  "why": "No oldest time crosses (it narrows down who or what waits)",
+  "rule": "oldest_at",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "booking",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "my_open_cases",
+        "band": "do",
+        "counted": 1,
+        "late": null,
+        "due_today": null,
+        "available": true,
+        "oldest_at": "2026-12-01T00:00:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "invalid",
+  "why": "Counts only: never money",
+  "rule": "amount",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "booking",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "supplier_bills_to_pay",
+        "band": "decide",
+        "counted": 2,
+        "late": null,
+        "due_today": null,
+        "available": true,
+        "amount": 1250
+      }
+    ]
+  }
+}

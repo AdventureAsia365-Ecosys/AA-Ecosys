@@ -1,0 +1,24 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "invalid",
+  "why": "Peers never send links: the consumer builds them from the registry",
+  "rule": "href",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "cis",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "review_waiting",
+        "band": "decide",
+        "counted": 1,
+        "late": null,
+        "due_today": null,
+        "available": true,
+        "href": "https://evil.example/x"
+      }
+    ]
+  }
+}

@@ -343,3 +343,51 @@ class JsonSchemaContractTest(unittest.TestCase):
         self.assertTrue(list(validator.iter_errors(sample)))
         sample["customer"]["verified"] = False
         self.assertEqual(list(validator.iter_errors(sample)), [])
+
+
+class WorkqueueCounts(unittest.TestCase):
+    """AA-1389 (root ADR 0025 decision 6): counts only, and the registry of keys is checked (R2)."""
+
+    def test_policy_refuses_money_names_ids_links_and_times(self) -> None:
+        p = cc.POLICY["workqueue.counts.v1"]
+        for key in ("amount", "total_usd", "price", "name", "display_name", "email", "id", "tenant_id", "agency",
+                    "agency_name", "href", "url", "link", "oldest_at", "filter", "items", "title", "earliest_due",
+                    "supplier", "staff_name"):
+            self.assertIsNotNone(cc.key_violation(p, key), key)
+        for key in ("contract", "app", "checked_at", "access", "queues", "key", "band", "counted", "late",
+                    "due_today", "available", "detail"):
+            self.assertIsNone(cc.key_violation(p, key), key)
+
+    def _run_with_registry(self, mutate) -> list[str]:
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(REAL, tmp / "docs" / "contracts")
+            path = tmp / "docs" / "contracts" / "rules" / cc.WORKQUEUE_REGISTRY
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            mutate(doc)
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            return [msg for _, msg in cc.run(tmp).errors]
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_real_registry_passes(self) -> None:
+        self.assertEqual(self._run_with_registry(lambda doc: None), [])
+
+    def test_registry_refuses_a_link_to_another_host(self) -> None:
+        def mutate(doc: dict) -> None:
+            doc["apps"]["cis"]["queues"]["review_waiting"]["path"] = "https://evil.example/review"
+        self.assertTrue(any("R2 cis.review_waiting: path" in m for m in self._run_with_registry(mutate)))
+
+    def test_registry_refuses_an_unknown_band_and_extra_fields(self) -> None:
+        def mutate(doc: dict) -> None:
+            doc["apps"]["booking"]["queues"]["my_open_cases"]["band"] = "urgent"
+            doc["apps"]["booking"]["queues"]["b2b_on_request"]["href"] = "/x"
+        errors = self._run_with_registry(mutate)
+        self.assertTrue(any("R2 booking.my_open_cases: band" in m for m in errors))
+        self.assertTrue(any("R2 booking.b2b_on_request: fields" in m for m in errors))
+
+    def test_registry_refuses_a_bad_key(self) -> None:
+        def mutate(doc: dict) -> None:
+            doc["apps"]["partner"]["queues"]["Bad-Key"] = {"band": "do", "counts_toward_total": True, "label": "x",
+                                                         "path": "/x", "query": {}, "due": "none"}
+        self.assertTrue(any("R2 partner.Bad-Key: key" in m for m in self._run_with_registry(mutate)))

@@ -1,0 +1,22 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "invalid",
+  "why": "Counts are 0 to 100000 or null",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "cis",
+    "checked_at": "2026-12-08T01:12:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "review_waiting",
+        "band": "decide",
+        "counted": 100001,
+        "late": null,
+        "due_today": null,
+        "available": true
+      }
+    ]
+  }
+}

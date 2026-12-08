@@ -247,8 +247,10 @@ the other apps. The design below is the security baseline. An independent securi
   "Open Booking once". `mfa_required`: the owning app's administrator MFA rule refused the session.
 - `band` ∈ `late`, `due_today`, `decide`, `do`, `watch`. `counted`, `late`, `due_today` are integers 0–100000 or
   `null` (no due-date concept).
-- `key` comes from a **closed enum per app** in the root registry `docs/contracts/workqueue.registry.v1.json`
-  (app → key → band, `counts_toward_total`, label, path). Each app holds a byte-identical copy. **Peers never send
+- `key` comes from a **closed enum per app** in the root registry `docs/contracts/rules/workqueue.registry.v1.json`
+  (app → key → band, `counts_toward_total`, label, path, static query, `due`; in the rules folder like the traveller
+  rules of `lead.submitted.v1`, because the contract checker reads every top-level JSON file as a JSON Schema
+  contract; AA-1389). Each app holds a byte-identical copy. **Peers never send
   hrefs:** the page builds the link from the configured peer host + registry path + static query. Unknown keys are
   dropped.
 - **No money, names, ids, `oldest_at`, filters or free text.** A contract lint refuses schema fields such as

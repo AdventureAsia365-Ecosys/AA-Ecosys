@@ -31,9 +31,15 @@ Checks every contract in docs/contracts/:
 
   Registry:
     R1  docs/contracts/README.md names every contract file.
+    R2  AA-1389: the workqueue registry (`rules/workqueue.registry.v1.json`, the closed key enum per app of
+        workqueue.counts.v1) is well formed: every key matches the contract's key pattern, every band is a band of
+        the contract, `counts_toward_total` is a boolean, the label is short plain text, the path is a path on the
+        owning app's host (never a link to another host), the static query holds strings only and `due` is
+        `overdue` or `none`.
 
   App copies:
-    M1  an app that vendors a contract (`apps/<repo>/docs/contracts/<same file name>`, e.g. AA-CIS-App's copy of
+    M1  an app that vendors a contract or a rules file (`apps/<repo>/docs/contracts/<same file name>`, or
+        `.../docs/contracts/rules/<same file name>`, e.g. AA-CIS-App's copy of
         catalog.http.v1 that its conformance test reads) holds a byte-identical copy. The app repos are separate
         checkouts under the workspace, so this runs where they are present (the workspace) and is skipped in this
         repo's CI, where apps/ is absent.
@@ -283,6 +289,19 @@ POLICY: dict[str, Policy] = {
         why="the traveller's own contact and trip wishes for one agency; never a session, token, IP address, user "
             "agent or price",
     ),
+    # AA-1389 (root ADR 0025 decision 6): cross-app open-item counts. Counts, codes and a check time only: never
+    # money, a name or any personal data, an id (record, agency, tenant), a link, the oldest item's time, a filter or
+    # free text, so a count cannot point at a person or a record.
+    "workqueue.counts.v1": Policy(
+        forbidden_keys=frozenset({"amount", "price", "total_usd", "name", "email", "id", "tenant", "agency", "url",
+                                  "href", "oldest_at", "filter", "text", "title", "items", "earliest_due", "sub"}),
+        forbidden_patterns=(r"(^|_)ids?$", r"(^|_)(amount|price|cost|usd|money|revenue|margin)s?(_|$)",
+                            r"(^|_)names?$", r"e?mail", r"^(tenant|agency|customer|supplier|staff|user)",
+                            r"(^|_)(url|href|link)s?$", r"(^|_)oldest(_|$)", r"(^|_)filters?$", r"(^|_)(text|title|note)s?$",
+                            r"(^|_)items?$", r"earliest"),
+        why="counts per registry key, bands, access codes and a check time only; no money, name, id, link, oldest "
+            "time, filter, item or free text",
+    ),
     # AA-1152 (S285 B2 option C): an agency's own "from" prices for its planner pages. The number the agency shows is
     # its own; AA's B2B price, the agency's markup, AA's RRP, a net, a margin and a supplier never cross.
     "tripplanner.agency_prices.v1": Policy(
@@ -321,6 +340,8 @@ REQUIRED_NEGATIVES: dict[str, tuple[str, ...]] = {
     "catalog.tenant_tour.v1": ("price", "quality_score"),
     # AA-1038: a lead never carries the guest session, an AA B2B price or a token.
     "lead.submitted.v1": ("session_id", "b2b_price", "access_token"),
+    # AA-1389: counts never carry money, a name, a link, the oldest item's time or a record / agency id.
+    "workqueue.counts.v1": ("amount", "name", "href", "oldest_at", "id"),
     # AA-1152: the agency's price list never carries AA's B2B price or the agency's markup.
     "tripplanner.agency_prices.v1": ("b2b_price_per_person", "markup_pct"),
 }
@@ -671,16 +692,75 @@ def check_samples(samples_dir: Path, docs: dict[str, dict], root: Path, report: 
 def check_app_copies(root: Path, report: Report) -> None:
     """M1: every app copy of a contract file equals the root file byte for byte."""
     compared = 0
-    for path in sorted((root / CONTRACTS).glob("*")):
+    sources = [*sorted((root / CONTRACTS).glob("*")), *sorted((root / CONTRACTS / "rules").glob("*"))]
+    for path in sources:
         if path.suffix not in (".json", ".yaml") or not path.is_file():
             continue
-        for copy in sorted((root / "apps").glob(f"*/{CONTRACTS.as_posix()}/{path.name}")):
+        sub = path.parent.relative_to(root).as_posix()
+        for copy in sorted((root / "apps").glob(f"*/{sub}/{path.name}")):
             compared += 1
             if copy.read_bytes() != path.read_bytes():
                 report.error(rel(copy, root), f"M1 differs from the root {rel(path, root)}: copy the root file "
                                               "into the app (change the root first)")
     if compared:
         report.notes.append(f"M1 {compared} app contract copies compared")
+
+
+WORKQUEUE_REGISTRY = "workqueue.registry.v1.json"
+WORKQUEUE_APPS = ("cis", "booking", "partner")
+WORKQUEUE_KEY = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
+WORKQUEUE_ITEM_KEYS = {"band", "counts_toward_total", "label", "path", "query", "due"}
+
+
+def check_workqueue_registry(root: Path, docs: dict[str, dict], report: Report) -> None:
+    """R2 (AA-1389): the closed key enum per app of workqueue.counts.v1 is well formed."""
+    path = root / CONTRACTS / "rules" / WORKQUEUE_REGISTRY
+    contract = docs.get("workqueue.counts.v1")
+    if contract is None:
+        if path.exists():
+            report.error(rel(path, root), "R2 the registry has no contract workqueue.counts.v1")
+        return
+    where = rel(path, root)
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        report.error(where, f"R2 the registry is missing or not JSON: {exc}")
+        return
+    schemas = (contract.get("components") or {}).get("schemas") or {}
+    bands = set(((schemas.get("QueueCount") or {}).get("properties") or {}).get("band", {}).get("enum") or ())
+    if set(doc.get("bands") or ()) != bands:
+        report.error(where, f"R2 bands {doc.get('bands')} differ from the contract's {sorted(bands)}")
+    apps = doc.get("apps") or {}
+    if sorted(apps) != sorted(WORKQUEUE_APPS):
+        report.error(where, f"R2 apps must be exactly {list(WORKQUEUE_APPS)}")
+    count = 0
+    for app, entry in apps.items():
+        for key, item in ((entry or {}).get("queues") or {}).items():
+            count += 1
+            trail = f"{app}.{key}"
+            if not WORKQUEUE_KEY.match(key):
+                report.error(where, f"R2 {trail}: key does not match {WORKQUEUE_KEY.pattern}")
+            if not isinstance(item, dict) or set(item) != WORKQUEUE_ITEM_KEYS:
+                report.error(where, f"R2 {trail}: fields must be exactly {sorted(WORKQUEUE_ITEM_KEYS)}")
+                continue
+            if item["band"] not in bands:
+                report.error(where, f"R2 {trail}: band {item['band']!r} is not a contract band")
+            if not isinstance(item["counts_toward_total"], bool):
+                report.error(where, f"R2 {trail}: counts_toward_total must be a boolean")
+            label = item["label"]
+            if not isinstance(label, str) or not 1 <= len(label) <= 60 or "<" in label:
+                report.error(where, f"R2 {trail}: label must be plain text of 1-60 characters")
+            route = item["path"]
+            if not isinstance(route, str) or not route.startswith("/") or route.startswith("//") or "://" in route \
+                    or "?" in route:
+                report.error(where, f"R2 {trail}: path must be a path on the owning app's host, without a query")
+            query = item["query"]
+            if not isinstance(query, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                      for k, v in query.items()):
+                report.error(where, f"R2 {trail}: query must map strings to strings")
+            if item["due"] not in ("overdue", "none"):
+                report.error(where, f"R2 {trail}: due must be 'overdue' or 'none'")
+    report.notes.append(f"R2 workqueue registry: {count} keys")
 
 
 def run(root: Path) -> Report:
@@ -718,6 +798,7 @@ def run(root: Path) -> Report:
         if path.name not in readme:
             report.error(rel(path, root), "R1 not listed in docs/contracts/README.md")
     check_samples(contracts / "samples", docs, root, report, json_docs)
+    check_workqueue_registry(root, docs, report)
     check_app_copies(root, report)
     report.notes.insert(0, f"{len(list(contracts.glob('*.json')))} JSON Schema contracts, {len(docs)} HTTP contracts")
     return report
