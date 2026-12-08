@@ -2849,6 +2849,22 @@
    "app": "crm",
    "area": "campaigns"
   },
+  "crm.duty.reveal_hourly_limit": {
+   "app": "crm",
+   "area": "duty"
+  },
+  "crm.duty.reveal_reason_threshold": {
+   "app": "crm",
+   "area": "duty"
+  },
+  "crm.duty.window_choices_days": {
+   "app": "crm",
+   "area": "duty"
+  },
+  "crm.duty.window_default_days": {
+   "app": "crm",
+   "area": "duty"
+  },
   "crm.intake.member_trip_sources": {
    "app": "crm",
    "area": "intake"
@@ -2860,6 +2876,22 @@
   "crm.jobs.history_prune_every_s": {
    "app": "crm",
    "area": "jobs"
+  },
+  "crm.limits.inclusion_library_max": {
+   "app": "crm",
+   "area": "limits"
+  },
+  "crm.limits.inclusion_lines_max": {
+   "app": "crm",
+   "area": "limits"
+  },
+  "crm.limits.price_rules_max": {
+   "app": "crm",
+   "area": "limits"
+  },
+  "crm.limits.visa_documents_max": {
+   "app": "crm",
+   "area": "limits"
   },
   "crm.members.default_limit": {
    "app": "crm",
@@ -2909,6 +2941,22 @@
    "app": "crm",
    "area": "payments"
   },
+  "crm.pipeline.digest_hour": {
+   "app": "crm",
+   "area": "pipeline"
+  },
+  "crm.pipeline.first_reply_hours": {
+   "app": "crm",
+   "area": "pipeline"
+  },
+  "crm.pipeline.quiet_days": {
+   "app": "crm",
+   "area": "pipeline"
+  },
+  "crm.pipeline.stalled_days": {
+   "app": "crm",
+   "area": "pipeline"
+  },
   "crm.plan.lapse_grace_days": {
    "app": "crm",
    "area": "plan"
@@ -2944,6 +2992,14 @@
   "crm.release.preview": {
    "app": "crm",
    "area": "release"
+  },
+  "crm.reports.ready_again_months": {
+   "app": "crm",
+   "area": "reports"
+  },
+  "crm.reports.success_targets": {
+   "app": "crm",
+   "area": "reports"
   },
   "crm.retention.audit_dry_run": {
    "app": "crm",
@@ -2984,6 +3040,26 @@
   "crm.spend.environment": {
    "app": "crm",
    "area": "spend"
+  },
+  "crm.staff_console.board_past_days": {
+   "app": "crm",
+   "area": "staff_console"
+  },
+  "crm.staff_console.board_window_choices_days": {
+   "app": "crm",
+   "area": "staff_console"
+  },
+  "crm.staff_console.board_window_default_days": {
+   "app": "crm",
+   "area": "staff_console"
+  },
+  "crm.staff_console.breakglass_default_minutes": {
+   "app": "crm",
+   "area": "staff_console"
+  },
+  "crm.staff_console.purge_warning_days": {
+   "app": "crm",
+   "area": "staff_console"
   },
   "tripplanner.ai.narration_cache_ttl_hours": {
    "app": "tripplanner",

@@ -304,6 +304,29 @@ leaving AA Partner. A request raised by Adventure Asia shows there with **Confir
   so a change needs a second administrator's approval; it can also be set for one agency, for example while a renewal
   is agreed. `crm.plan.renew_message` is the renewal sentence on the banner and the closed page, in English and
   Vietnamese. The pilot agency, and an agency that never had a live CRM plan, never lose the CRM.
+- **CRM thresholds and targets** (CIS admin › **Platform › Settings**, CRM tab; each key has its guide there). Most can
+  also be set for one agency; the pages show the number in force, so no page needs a release when one changes.
+  - **Pipeline**: `crm.pipeline.quiet_days` (default 3: an open trip with no activity for longer is "quiet"),
+    `crm.pipeline.stalled_days` (14: Reports counts a trip in one stage for longer as stalled),
+    `crm.pipeline.first_reply_hours` (2: the due time of the "Reply to the new inquiry" task),
+    `crm.pipeline.digest_hour` (7: the agency hour of the morning task e-mail).
+  - **Reports**: `crm.reports.success_targets` (the targets of "How the CRM is working for you"),
+    `crm.reports.ready_again_months` (9: when a client becomes "Ready to travel again").
+  - **Duty of care**: `crm.duty.reveal_reason_threshold` (5: opening more travellers at once needs a reason) and
+    `crm.duty.reveal_hourly_limit` (60 per member and hour, every agency; both need a second administrator's approval
+    once two-person approval is on), `crm.duty.window_choices_days` / `crm.duty.window_default_days` (Travelling now:
+    1, 7 and 14 days, opens on 7). The window choices are the page's chips; a link with another window inside 1 to 31
+    days still opens. The "opens left this hour" count is kept by each API task, so it is exact only while one task
+    runs.
+  - **Limits**: `crm.limits.price_rules_max` (50), `crm.limits.inclusion_lines_max` (60 per proposal version),
+    `crm.limits.inclusion_library_max` (200), `crm.limits.visa_documents_max` (40). Lowering a limit never deletes
+    anything; it only stops new entries.
+  - **Staff console** (every agency): the ops board's window choices (14, 30, 60, 120 days, opens on 60), how many days
+    back it keeps started trips and withdrawals (14), when the "Deleted in" countdown turns amber (7 days), and the
+    break-glass minutes the form fills in (60, within the fixed 15 to 60).
+  - Fixed by design, not settings: the Stage 2 gate to Proposal (80 %), the AI budget alerts (75, 90, 100 %), the
+    deletion of shared traveller details 90 days after the return date, the 21-day check before departure and the
+    15 to 60 minute break-glass range.
 
 ## 8. When something looks wrong
 
