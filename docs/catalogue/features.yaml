@@ -774,8 +774,8 @@ features:
     module: shell
     name: Staff shell, dashboard and notifications
     name_vi: Khung trang, bảng điều khiển và thông báo cho nhân viên
-    summary_vi: "Nhân viên Booking đăng nhập bằng tài khoản công ty, xem bảng điều khiển với dải Việc của tôi (mỗi hàng việc vai trò được làm là một ô có số việc chờ) và luồng thông báo của mình."
-    summary: Booking staff sign in with the company account and see the dashboard with its My work band (one tile per work queue their role may work, with the number waiting) and their notification feed.
+    summary_vi: "Nhân viên Booking đăng nhập bằng tài khoản công ty, mở trang Hôm nay (Today): việc đang chờ mình theo mức gấp (trễ, đến hạn hôm nay, đang chờ, cần để mắt), tối đa bốn ô số, tiến độ thiết lập giá, và luồng thông báo của mình."
+    summary: Booking staff sign in with the company account and land on Today (what waits for them by urgency, late, due today, waiting and watched, at most four number tiles, price setup progress) and their notification feed.
     roles: [booking-admin, sales, contracting, finance]
     status: live
     surface: ["page:/", "page:/login", "page:/kit-gallery", "page:/notifications", "route:notifications", "route:my_work"]

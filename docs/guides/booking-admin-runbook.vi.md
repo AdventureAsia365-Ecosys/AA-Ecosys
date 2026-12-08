@@ -101,7 +101,10 @@ phòng) sau khi gọi lại xác minh.
 
 ## 6. Menu
 
-- **Overview**: **Dashboard** (mở đầu bằng **My work**: việc đang chờ bạn, các việc cần duyệt và tiến độ thiết lập giá).
+- **Overview**: **Today** (Hôm nay, trang mở đầu; địa chỉ Dashboard cũ mở trang này): **Needs you now** liệt kê việc
+  đang chờ bạn theo mức gấp (Late, Due today, Waiting, Keep an eye on), vài việc ghi rõ tên, mỗi hàng việc lớn hơn là
+  một dòng mở danh sách đã lọc; sau đó tối đa bốn ô số (ô lợi nhuận nói rõ khi có hồ sơ chưa có chi phí), tiến độ thiết
+  lập giá và khối bán hàng.
 - **B2B**: **Partners**, **Settlement**, **B2B desk**, **Agency bookings**.
 - **Sales**: **Trip Cases**, **Proposals**, **Pricing calculator**.
 - **Operations**: **Supplier bills**, **Costs & profit**, **Departures**, **Trip Checks**.
@@ -112,6 +115,18 @@ phòng) sau khi gọi lại xác minh.
 
 **Settings** nằm ở chân menu và trong menu tài khoản; **Notifications** là chuông trên thanh trên cùng. Bạn chỉ thấy
 các trang mà vai trò của bạn mở được.
+
+**Trang Today của chủ doanh nghiệp.** Khi chủ doanh nghiệp đăng nhập, Today mở đầu bằng **Only you decide** (Chỉ bạn
+quyết): khoản chi trả nhà cung cấp cần thực hiện, hoá đơn nhà cung cấp cần duyệt, thay đổi thông tin ngân hàng của nhà
+cung cấp, điều khoản đại lý, giá đại lý và thay đổi thông tin thanh toán. Mỗi dòng cho biết dành cho ai, số tiền (USD,
+theo tỷ giá ghi trên chính hoá đơn), đã chờ bao lâu và thay đổi là gì (tài khoản ngân hàng chỉ hiện tên ngân hàng và 4
+số cuối). Bấm một dòng sẽ mở ngăn kéo (drawer), quyết định ở đó, không bao giờ ngay trên dòng; ngăn kéo kiểm tra y như
+trang gốc của mục đó. Dưới dải này, dòng **Tour content to approve (CIS)** mở hàng duyệt nội dung của CIS (chưa có
+số). Tiếp theo: các hàng việc khác của chị, **Money this month** (lợi nhuận kèm "N hồ sơ chưa có chi phí", doanh thu,
+chi phí, hoá đơn đại lý quá hạn), **B2B funnel** của tháng, **Sellable tours by country** và **Pilot agencies** (giữ
+chỗ, đặt chỗ, hoá đơn, liên kết tới Tenant 360 trong CIS). Mỗi con số mở đúng danh sách mà nó đếm. Menu của chị không
+hiện **Staff** và **Roles** (vẫn mở được bằng địa chỉ hoặc Ctrl-K). Tech lead xem trang của chị bằng
+**/today?view=owner** (có ghi chú "Preview" ở đầu trang).
 
 ## 7. Việc hằng ngày
 
