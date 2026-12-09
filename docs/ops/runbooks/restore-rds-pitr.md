@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [aa-cis-dev-db]
-last_reviewed: 2026-10-28
+last_reviewed: 2026-12-09
 review_every_days: 90
 last_tested: 2026-10-24
 tested_where: drill
@@ -123,6 +123,15 @@ UTC; vault `aa-cis-dev-rds-dr-copy`, each copy kept 14 days, so two copies; AA-C
 `accounts/aa365/rds_backup_dr.tf`). Use this section for the drill of that copy (once after the first copy, then when
 the procedure changes) and, after a loss of us-west-1, as the first half of a region recovery. It restores the newest
 copy into a temporary instance in us-west-2, counts the rows of a few tables and deletes everything it created.
+
+What the copy cannot give back yet: it is a byte copy of the database, and two kinds of column in it are ciphertext
+whose keys exist only in us-west-1 (no multi-Region KMS key): every CRM personal field (per-tenant data keys in
+`crm.tenant_key.wrapped_dek`, wrapped by the CRM data key, AA-CIS-Infra `modules/environment/crm_data.tf`) and the
+Booking supplier bank accounts (the `booking_supplier_bank` key). While KMS in us-west-1 answers, a restored copy reads
+in full. After the loss of the whole region, the restored database opens and the plaintext schemas are there, but no
+CRM client field and no supplier bank account can be decrypted, so the copy guards against losing the plaintext data
+only. The drill below counts rows and cannot show this. Closing it needs multi-Region replica keys and a re-wrap of the
+data keys (follow-up for the tech lead before the prod DM-9.6 target; AA-CIS-Infra implementation note AA-1269).
 
 Why a public endpoint: us-west-2 has no VPC of ours, and neither the operator's shell nor the us-west-1 VPC has a
 network path to a private subnet there. The drill instance gets one security group that admits only the operator's

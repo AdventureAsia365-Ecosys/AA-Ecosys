@@ -33,8 +33,10 @@ organisation (`us.sentry.io`) on 2026-11-05.
 
 **What changed in v0.8 (2026-12-09).** Amazon Web Services "Where" (§1.1) and the public summary (§5): encrypted
 weekly backup copies of the database are also kept in a second US region, us-west-2 (Oregon), in the same AWS
-account, each for 14 days, only to recover from the loss of us-west-1 (AA-1269, tech lead decision S309 D7; [Annex 2](dpa-annex-2-security.md)
-M-1, M-29). Primary storage stays in us-west-1. No sub-processor was added or removed and the data stays in the
+account, each for 14 days, as a guard against losing the data in us-west-1 (AA-1269, tech lead decision S309 D7;
+[Annex 2](dpa-annex-2-security.md) M-1, M-29). The keys of the CRM personal fields and of the Booking supplier bank
+accounts stay in us-west-1 only, so after the loss of that whole region a copy gives back the other data but not those
+encrypted fields (Annex 2 §2 item 11). Primary storage stays in us-west-1. No sub-processor was added or removed and the data stays in the
 United States (§4).
 
 **What changed in v0.7 (2026-11-19).** The CRM's reply drafts move to **Claude Haiku 5.5 (Anthropic) on Amazon
@@ -85,7 +87,7 @@ means Agency Personal Data as in [Annex 1](dpa-annex-1-processing.md).
 
 | Sub-processor | Service | Agency data it receives | Apps | Where | Vendor terms to check |
 |---|---|---|---|---|---|
-| **Amazon Web Services** (AA's infrastructure account) | Compute (ECS Fargate), database (RDS PostgreSQL), storage (S3), keys (KMS), secrets (Secrets Manager), logs and metrics (CloudWatch), API Gateway, load balancer, CloudFront, WAF, Cognito sign-in (AA staff, the Agency's users, and Trip Planner travellers who choose to sign in by e-mail code: `tripplanner.traveller_accounts`, TripPlanner migration tp-019), SES mail (CRM forward-in mail, AA system mail, sign-in codes, Trip Planner lead e-mails to an agency with the traveller as Reply-To: AA-TripPlanner-Web `backend/assembly/leads.py`), SNS alerts | All Agency data at rest and in transit (CRM personal fields encrypted with the Agency's own keys, M-3) | CRM, Studio, Booking, TP | United States, us-west-1. Encrypted weekly backup copies of the database in us-west-2 (United States, same AWS account), each kept 14 days, for regional recovery only (AA-CIS-Infra `accounts/aa365/rds_backup_dr.tf`). CloudFront serves pages from edge locations worldwide (in transit, cached responses) | The AWS terms reach AA through a billing reseller: whether the AWS Data Processing Addendum binds through the reseller, and whether the reseller is itself a sub-processor (it has privileged account access, S241 review P0-12) |
+| **Amazon Web Services** (AA's infrastructure account) | Compute (ECS Fargate), database (RDS PostgreSQL), storage (S3), keys (KMS), secrets (Secrets Manager), logs and metrics (CloudWatch), API Gateway, load balancer, CloudFront, WAF, Cognito sign-in (AA staff, the Agency's users, and Trip Planner travellers who choose to sign in by e-mail code: `tripplanner.traveller_accounts`, TripPlanner migration tp-019), SES mail (CRM forward-in mail, AA system mail, sign-in codes, Trip Planner lead e-mails to an agency with the traveller as Reply-To: AA-TripPlanner-Web `backend/assembly/leads.py`), SNS alerts | All Agency data at rest and in transit (CRM personal fields encrypted with the Agency's own keys, M-3) | CRM, Studio, Booking, TP | United States, us-west-1. Encrypted weekly backup copies of the database in us-west-2 (United States, same AWS account), each kept 14 days, used only for recovery (AA-CIS-Infra `accounts/aa365/rds_backup_dr.tf`; the CRM field keys stay in us-west-1, Annex 2 §2 item 11). CloudFront serves pages from edge locations worldwide (in transit, cached responses) | The AWS terms reach AA through a billing reseller: whether the AWS Data Processing Addendum binds through the reseller, and whether the reseller is itself a sub-processor (it has privileged account access, S241 review P0-12) |
 | **Amazon Web Services: Amazon Bedrock Guardrails** | Detects personal data in CRM text before a model call (detect mode; the match is never logged) | CRM client text before it is scrubbed | CRM | us-west-1 | As above |
 
 ### 1.2 AI models (from the live AI gateway)
@@ -196,8 +198,10 @@ between your agency and Adventure Asia.
 
 - **Where it is kept.** On Amazon Web Services in the United States (region us-west-1, Northern California), with the
   backups in the same region. An encrypted copy of the database backup is also kept in a second US region (us-west-2,
-  Oregon) for 14 days, only to recover the app if the first region is lost. Pages are delivered through Amazon CloudFront, whose edge locations around the world
-  pass and briefly cache them on the way to your browser.
+  Oregon) for 14 days, as a guard against losing data in the first region. The keys that open your clients' personal
+  fields stay in the first region only, so that copy alone cannot open those fields if the whole first region is lost.
+  Pages are delivered through Amazon CloudFront, whose edge locations around the world pass and briefly cache them on
+  the way to your browser.
 - **United States by default.** An EU hosting cell is built only when a signed contract requires EU hosting, when
   enough EU agencies justify its cost, or when the legal basis for transfers to the United States no longer holds. We
   do not claim that AI processing happens in the EU.

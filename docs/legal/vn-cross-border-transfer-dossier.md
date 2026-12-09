@@ -1,18 +1,18 @@
 ---
 id: SEC-04-vn-transfer-dossier
-title: "Vietnam cross-border transfer dossier (Article 20): engineering facts (draft v0.1)"
+title: "Vietnam cross-border transfer dossier (Article 20): engineering facts (draft v0.2)"
 description: "The facts AA's systems give for the cross-border personal data transfer impact assessment dossier of Vietnam's personal data protection law (Law 91/2025/QH15 Article 20): what leaves Vietnam, to whom, where, how it is protected, and the questions for counsel before the first real personal data."
 type: reference
 status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem, aa-crm-api, aa-crm-web, aa-partner-portal, aa-cis-api, aa-cis-worker, aa-booking-api, tripplanner-frontend]
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-09
 review_every_days: 30
-related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-annex4, SEC-04-dpa-pack, SEC-04-pilot-set, OPS-04, AA-820]
+related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-annex4, SEC-04-dpa-pack, SEC-04-pilot-set, OPS-04, AA-820, AA-1269]
 ---
 
-# Vietnam cross-border transfer dossier (Article 20): engineering facts (draft v0.1)
+# Vietnam cross-border transfer dossier (Article 20): engineering facts (draft v0.2)
 
 > [!WARNING]
 > **Draft for counsel, not legal advice.** Engineering wrote down where personal data goes and what protects it.
@@ -20,6 +20,11 @@ related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa
 > the data list of Decree 356/2025/ND-CP, read on 2026-10-31) and the S245 CRM research; it is not checked by a lawyer.
 > The official form of the dossier, who files it, when and where are for counsel **[COUNSEL]**. Whether and when
 > counsel reviews it is the business owner's decision (ADR 0019 b10, b20).
+
+**What changed in v0.2 (2026-12-09).** §1 and destination row 1 of §2 name the second storage location: encrypted
+weekly backup copies of the database kept 14 days in us-west-2 (United States, same AWS account; AA-1269,
+[Annex 2](dpa-annex-2-security.md) M-1). Same destination country and recipient; the dossier, once filed, is updated
+for it.
 
 | | |
 |---|---|
@@ -38,7 +43,8 @@ As the S261 review read the law:
   exempt from them), unless it offers personal data processing services, processes sensitive data directly or
   processes data of a large number of people. **The exemption does not cover Article 20 (this dossier) or Article 23
   (breach notice).**
-- Every AA app stores its data in the United States (AWS us-west-1, [Annex 3](dpa-annex-3-subprocessors.md) §1.1), so
+- Every AA app stores its data in the United States (AWS us-west-1 as the primary region, with encrypted weekly backup copies kept 14 days in us-west-2, same AWS
+  account; [Annex 3](dpa-annex-3-subprocessors.md) §1.1), so
   **the 60 days start with the first real personal data collected in Vietnam**: the client data of a Vietnamese
   agency (the pilot agency, if it is Vietnamese), or AA's own Vietnamese customers in Booking or the Trip Planner.
 - **On 2026-11-06 nothing has started:** Dev holds synthetic agencies and test data only; the Dev guard refuses a real
@@ -60,7 +66,7 @@ they appear only for completeness.
 
 | # | Destination and recipient | Data | Apps | Form at the destination | Evidence |
 |---|---|---|---|---|---|
-| 1 | United States, Amazon Web Services, us-west-1 (AA's infrastructure account) | All stored data of every app: for an agency, the CRM categories of [Annex 1](dpa-annex-1-processing.md) §2, including identity documents and the health codes (sensitive data) | CRM, Content studio, Booking, Trip Planner | CRM personal fields and files encrypted with keys that belong to the agency (AWS KMS); the rest encrypted at rest by the database and storage | Annex 2 M-1 to M-6; Annex 3 §1.1 |
+| 1 | United States, Amazon Web Services, us-west-1 (primary), with encrypted weekly backup copies kept 14 days in us-west-2 (United States, same AWS account) (AA's infrastructure account) | All stored data of every app: for an agency, the CRM categories of [Annex 1](dpa-annex-1-processing.md) §2, including identity documents and the health codes (sensitive data) | CRM, Content studio, Booking, Trip Planner | CRM personal fields and files encrypted with keys that belong to the agency (AWS KMS); the rest encrypted at rest by the database and storage | Annex 2 M-1 to M-6; Annex 3 §1.1 |
 | 2 | United States, Amazon Bedrock in AWS US regions (us-east-1, us-east-2, us-west-1, us-west-2) | CRM reply-draft text after the scrub: placeholders, never identity fields; only for an agency with AI switched on (off by default) | CRM | Scrubbed text; no prompt or output text in the AI call records | Annex 2 M-18, M-20; Annex 3 §1.2 |
 | 3 | Amazon Bedrock, any AWS commercial region (`global.` inference profiles) | Content studio inputs; no client personal data by rule | Content studio | Content only | Annex 2 M-19 |
 | 4 | Anthropic, PBC (Anthropic API), location **[to confirm]** | Content studio inputs; no client personal data by rule. The first path of every Claude model since 2026-11-05 | Content studio | Content only; no prompt or output text in AA's AI call records | Annex 3 §1.2; [AI Use Register](../architecture/ai-use-register.md) v1.11 |

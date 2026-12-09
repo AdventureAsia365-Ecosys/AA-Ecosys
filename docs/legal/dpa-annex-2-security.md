@@ -28,8 +28,11 @@ AA promises the Live measures; the Planned ones are listed so the Agency knows w
 **What changed in v0.8 (2026-12-09).** M-1, M-29 and the "Hosting region" row of §0: encrypted weekly backup copies
 of the database are also kept in a second US region, us-west-2, in the same AWS account, each for 14 days (AA-1269,
 tech lead decision S309 D7); primary storage stays in us-west-1. M-7 says how a restore drill of such a copy is
-reached. [Annex 3](dpa-annex-3-subprocessors.md) v0.8 says the same in the AWS row and the public summary. No other
-measure changed.
+reached. §2 item 11 states what such a copy cannot give back yet: the CRM personal fields and the Booking supplier bank
+accounts in it open only with keys kept in us-west-1. [Annex 3](dpa-annex-3-subprocessors.md) v0.8 says the same in
+the AWS row and the public summary; the DPA (clause 10.1), [Annex 1](dpa-annex-1-processing.md), [Annex 4](dpa-annex-4-transfers.md)
+and the [Vietnam transfer dossier](vn-cross-border-transfer-dossier.md) name the second region too. No other measure
+changed.
 
 **What changed in v0.7 (2026-11-27).** M-27 says the reviews were agent-led, not independent; M-28 replaces the
 penetration-test promise with the self-assessments AA runs (decision S286 D5; S295 audit SA-23, sec-Q14); the
@@ -67,7 +70,7 @@ only as strong as its weakest Live row; the gaps are in §2.
 
 | Theme | What AA commits to | Measures |
 |---|---|---|
-| Hosting region | Agency Personal Data stored in one AWS region, us-west-1 (United States), with encrypted weekly backup copies of the database kept 14 days in a second US region, us-west-2 (same AWS account); the content AI stages may use cross-region inference, a stage that may carry personal data is held to US deployments | M-1, M-19 (and [Annex 3](dpa-annex-3-subprocessors.md) "Where") |
+| Hosting region | Agency Personal Data stored in AWS region us-west-1 (United States, primary), with encrypted weekly backup copies of the database kept 14 days in a second US region, us-west-2 (same AWS account); the content AI stages may use cross-region inference, a stage that may carry personal data is held to US deployments | M-1, M-19 (and [Annex 3](dpa-annex-3-subprocessors.md) "Where") |
 | Encryption | At rest (database, storage, per-agency CRM field keys in AWS KMS) and in transit (TLS 1.2 or later from the client to AWS's edge; the hops inside AA's private network (VPC) are not all encrypted; every database connection must use TLS 1.2 or later; the database server certificate is not yet verified by the apps) | M-2 to M-6 |
 | Access control | Agency users: invitation-only partner sign-in pool with MFA required. AA staff: the Cognito WORKFORCE pool, admin-created accounts only, one-time e-mail codes, deny-by-default roles with a per-agency scope (staff MFA optional today, §2 item 1). No personal database logins; per-app database roles; secrets per app | M-7, M-11 to M-17 |
 | Tenant isolation | CRM: row-level security forced on every CRM table with one tenant policy; no other AA app holds a grant on the CRM schema; a test refuses any other database access path. Content studio: the agency comes only from a session minted from an active membership; row-level security for the tenant database role on the routes moved to it, application-level scoping on the other routes and on the membership and account tables. Booking B2B: application-level scoping by the agency the CRM names, no row-level security (§2 item 8) | M-9, M-10 (CRM), M-9b (Content studio), M-9c (Booking B2B) |
@@ -81,7 +84,7 @@ only as strong as its weakest Live row; the gaps are in §2.
 
 | # | Measure | State | Evidence | Rule |
 |---|---|---|---|---|
-| M-1 | All Agency Personal Data is stored in one AWS region, us-west-1. Encrypted backup copies of the database (one a week, each kept 14 days, so two at a time) are also kept in a second US region, us-west-2, in the same AWS account, only to recover from the loss of us-west-1; no app reads them. Each agency account carries a data region field, `us` by default | Live (the us-west-2 copies from the first weekly run after the AA-CIS-Infra apply of AA-1269) | INF `modules/rds/main.tf`, `accounts/aa365/rds_backup_dr.tf` (AWS Backup copy, encrypted with the us-west-2 `aws/rds` key); `shared.tenants.data_region` (dump) | ADR 0019 d1, d12; DM-7.1, DM-9.3 |
+| M-1 | All Agency Personal Data is stored in AWS region us-west-1 (primary). Encrypted backup copies of the database (one a week, each kept 14 days, so two at a time) are also kept in a second US region, us-west-2, in the same AWS account, as a guard against losing the data in us-west-1; no app reads them. Until the KMS keys of the CRM field encryption (M-3) and of the Booking supplier bank accounts have a replica in us-west-2, those encrypted fields in a copy open only while us-west-1 is reachable: after the loss of the whole region a copy gives back the other data, not those fields (§2 item 11). Each agency account carries a data region field, `us` by default | Live (the us-west-2 copies from the first weekly run after the AA-CIS-Infra apply of AA-1269) | INF `modules/rds/main.tf`, `accounts/aa365/rds_backup_dr.tf` (AWS Backup copy, encrypted with the us-west-2 `aws/rds` key); `shared.tenants.data_region` (dump) | ADR 0019 d1, d12; DM-7.1, DM-9.3 |
 | M-2 | Database encrypted at rest; deletion protection; a final snapshot if it is ever deleted | Live | INF `modules/rds/main.tf`: `storage_encrypted = true`, `deletion_protection = true`, `skip_final_snapshot = false` | DM-9.1 |
 | M-3 | **CRM field encryption with a key per agency.** Every personal field is encrypted (AES-256-GCM) with a data key that belongs to one agency and one purpose; the keys are generated and wrapped by AWS KMS (key rotation on) and never stored in the clear; exact search uses blind indexes, not plaintext; a value of another agency does not open and the refusal is audited | Live | CRM `app/vault/`, CONTEXT "Field encryption"; `crm.tenant_key.wrapped_dek` (dump); INF `modules/environment/crm_data.tf` (`enable_key_rotation = true`) | DM-6.8; ADR 0008a |
 | M-4 | CRM documents and exports are encrypted with the agency's key before they reach storage, and the bucket adds its own KMS encryption; the stored file's SHA-256 is checked before it is opened | Live | CRM `app/documents/`, `app/portability/exports.py` | DM-6.8 |
@@ -197,6 +200,12 @@ that agency's export failed. It was fixed with a test and a code guard, and a fa
 10. The pseudonymous preference profile (M-18b) protects client identity from the AI, insight and support roles only:
     the CRM's own runtime role and the database master user can still link a profile to a person through a trip.
     A redesign (one token per trip) is not planned at this scale **[tech lead decided, design v3 §4.3]**.
+11. The weekly backup copy in us-west-2 (M-1, M-29) is a copy of the whole database, but the keys that open the CRM
+    personal fields (M-3) and the Booking supplier bank accounts exist only in us-west-1 (AWS KMS keys are regional;
+    AA-CIS-Infra `modules/environment/crm_data.tf`, `booking_supplier_bank.tf`). While us-west-1 is reachable a copy
+    restores in full; after the loss of the whole region it restores the rest of the data, but those encrypted fields
+    cannot be opened. A replica of those keys in us-west-2 (and a re-wrap of the agency data keys) closes it, before
+    the production backup target (DM-9.6) **[tech lead decides; engineering change in AA-CIS-Infra and AA-Partner]**.
 
 ## 3. Points for counsel and the business owner
 

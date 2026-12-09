@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, cio]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-09
 review_every_days: 90
 related: [SEC-04, SEC-04-dpa, SEC-04-dsar, SEC-04-retention, SEC-04-consent-query, SEC-04-ai-schedule, SEC-04-dpa-pack, AA-886, AA-820, AA-839, AA-877, AA-1038]
 ---
@@ -123,7 +123,8 @@ before real traveller data is stored; (B) finish the traveller deletion first. *
 
 ## 7. Data stored in the United States
 
-*Current fact:* the database and servers are in the United States (AWS, us-west-1), and most service providers
+*Current fact:* the database and servers are in the United States (AWS, us-west-1; since 2026-12-09 an encrypted
+weekly backup copy of the database is also kept 14 days in us-west-2, also in the US), and most service providers
 are US companies (AWS, Mapbox, Sentry, OpenAI); Amazon CloudFront and Mapbox serve pages and maps from locations close to
 the visitor. One point goes beyond "United States": the AI account calls Amazon Bedrock through "global" routing,
 which can process a request (trip contents, tour text, never a name or contact detail) in a region outside the US. The
