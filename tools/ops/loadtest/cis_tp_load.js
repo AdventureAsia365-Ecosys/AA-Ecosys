@@ -3,8 +3,9 @@
 //
 // Never run this file by hand: tools/ops/loadtest_cis_tp.py runs it after its pre-checks, watches the job tables, the
 // alarms and both services while it runs, and stops it on any abort condition (docs/ops/runbooks/load-test-cis-tp.md).
-// Reads only. CIS: the Content studio pool and version list of one synthetic agency (its access token). TripPlanner:
-// the planner web's BFF browse reads (countries, catalog tours, tours by country); never `search` (an embedding call).
+// Reads only. CIS: the Content studio pool and version list of one synthetic tenant (the tenant session the runner
+// opens). TripPlanner: the planner web's BFF browse reads (countries, catalog tours, tours by country); never `search`
+// (an embedding call).
 //
 // Scenarios: `cis` and `tp`, each a constant arrival rate for the whole run. Thresholds: the latency objectives of data
 // standards C1.3 (p95 per side) and the error rate per side; the error rate aborts the run early (abortOnFail).

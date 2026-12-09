@@ -20,7 +20,7 @@ agent điều phối) · **cần ngày hoặc người** (chủ DN, tech lead, n
 | GL-09 | Độ phủ giá + ảnh theo thị trường pilot | cần người (chủ DN) | ghi chú | chủ DN nhập giá, chọn thị trường (buổi G4) |
 | GL-10 | Diễn tập khôi phục 1 tenant trên Dev (CIS, TP, CRM) | **xong, có bằng chứng** (từ S294) | — | — |
 | GL-11 | Diễn tập khôi phục theo đối tác của Booking | làm được trên Dev ngay | **đã build** `app/b2b/partner_restore_drill.py` (PR AA-Booking) + mục Booking trong runbook | điều phối: chạy trên đối tác synthetic, lưu JSON làm proof |
-| GL-12 | Load test CIS + TripPlanner không gọi LLM | làm được trên Dev ngay | **đã build** runner có guard + script k6 + runbook `load-test-cis-tp.md` | điều phối: chạy 8 phút, lưu summary làm proof |
+| GL-12 | Load test CIS + TripPlanner không gọi LLM | làm được trên Dev ngay | **đã build** runner có guard (tự đổi token partner lấy phiên Content studio 15 phút) + script k6 + runbook `load-test-cis-tp.md`; PR AA-Partner thêm `get_token.py --identity studio` | điều phối: chạy 8 phút, lưu summary làm proof |
 | GL-13 | Rate limit ở edge cho prod (~5-6 USD/tháng) | chỉ prod | ghi giá (khoảng 6 USD/tháng) vào C7.3; dời hạn theo GL-01 (15/01/2027) | dựng cùng edge prod |
 | GL-14 | Baseline năng lực prod | làm được ngay (docs) + cần tech lead duyệt | **đã viết** đề xuất C7.3 (task, cỡ, RDS, Lambda, giới hạn kết nối) | tech lead ghi một dòng "đã duyệt" vào C7.3 |
 | GL-15 | Bật công tắc người duyệt của cổng merge | cần ngày (ngày dữ liệu pilot) | ghi chú | lật công tắc đúng ngày |

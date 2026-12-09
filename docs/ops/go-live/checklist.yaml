@@ -196,7 +196,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the prod build
-    note: "S309: the guarded runner and k6 script are built (CIS Content studio reads and the TripPlanner browse reads, no model call, at most 3 and 9 requests a second from one address because of the edge rate rules); the run on Dev is the orchestrator's step, and its summary is the proof."
+    note: "S309: the guarded runner and k6 script are built (CIS Content studio reads and the TripPlanner browse reads, no model call, at most 3 and 9 requests a second from one address because of the edge rate rules); the runner opens the CIS Content studio session itself (15-minute tenant JWT) for the E2E Content studio user (AA-Partner get_token.py --identity studio); the run on Dev is the orchestrator's step, and its summary is the proof."
 
   - id: GL-13
     kind: gate

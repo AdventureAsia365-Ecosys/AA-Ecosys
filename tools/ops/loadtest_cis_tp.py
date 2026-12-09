@@ -9,15 +9,24 @@ and ``k6`` (v0.57 or newer). It never writes anything to AWS. Run by the orchest
 never by CI or a lane.
 
     python3 tools/ops/loadtest_cis_tp.py precheck --cis-origin https://api-cis.<zone> \\
-        --tp-origin https://tripplanner.<zone> --token-file T --tp-country <name> --expect-account <Dev account id>
+        --tp-origin https://tripplanner.<zone> --partner-token-file P --tenant-id <synthetic tenant uuid> \\
+        --tp-country <name> --expect-account <Dev account id>
     python3 tools/ops/loadtest_cis_tp.py run   (same arguments) [--duration-min 8] [--cis-rps 2] [--tp-rps 6]
 
 What it sends (reads only, no model call, ``k6`` script tools/ops/loadtest/cis_tp_load.js):
 
-- CIS: ``GET /v1/tours/pool`` (pages, with and without a country filter) and ``GET /v1/tours/my-versions`` with the
-  access token of a synthetic agency's Content studio member (a file of mode 0600, never printed);
+- CIS: ``GET /v1/tours/pool`` (pages, with and without a country filter) and ``GET /v1/tours/my-versions`` with a
+  Content studio tenant session of one synthetic tenant (see "Sign-in" below);
 - TripPlanner: the planner web's BFF ``GET /api/browse?resource=countries|catalog-tours|by-country`` (the Lambda browse
   reads; ``search`` embeds a query and is never called).
+
+Sign-in: ``--partner-token-file`` holds a partner-pool ACCESS token (mode 0600, never printed) of an e2e identity with
+an active Content studio membership on the synthetic tenant ``--tenant-id`` (AA-Partner ``loadtest/get_token.py
+--identity studio``). ``precheck`` confirms the membership (``GET /auth/tenant-memberships``, no write). ``run``
+exchanges the token for the CIS tenant JWT itself (``POST /auth/tenant-session``) right before k6 starts, writes it to
+a 0600 session file (``--session-file``) and deletes that file when the run ends. The tenant JWT lives at most 15
+minutes (CIS ``PARTNER_SESSION_MAX_S``), never past the partner token's own expiry, so the longest run (10 minutes) plus
+the wall-clock overrun (2 minutes) fits in one session; there is no refresh during a run.
 
 Ceilings the arguments cannot raise (k6 refuses the same numbers): 4..10 minutes; CIS at most 3 requests a second and
 TripPlanner at most 9 (the per-IP edge rate rules allow 1000 and 3000 requests per 5 minutes from one address: above
@@ -29,7 +38,7 @@ exit 3): the credentials are the Dev account (``--expect-account``); the CIS ``/
 ``/api/health`` answer 200; ``shared.job``, ``booking.job`` and ``crm.job`` idle by their newest ``ops_metrics_sampled``
 lines (at most 11 minutes old; a missing or unreadable line fails closed; the CIS due/running and starved conditions
 are momentary and stop the run only on two lines in a row, as in the CRM runner); no CIS / Booking / CRM / TripPlanner
-alarm in ALARM; the token valid for the run + 5 minutes; a wall clock of the duration + 2 minutes; ``--extra-guard``.
+alarm in ALARM; the tokens valid for the run + 2 minutes; a wall clock of the duration + 2 minutes; ``--extra-guard``.
 
 Exit codes: 0 every threshold (objective) held; 4 k6 finished but a threshold failed; 3 aborted by a guard; 2 refused
 before the start.
@@ -43,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import json
 import os
 import re
@@ -54,6 +64,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -66,7 +77,11 @@ HARD_MAX_MINUTES = 10
 HARD_MAX_CIS_RPS = 3  # the edge rule RateLimit1000: 1000 requests per 5 minutes per address (3.3 a second)
 HARD_MAX_TP_RPS = 9  # the edge rule on the planner host: 3000 per 5 minutes per address (10 a second)
 MAX_TP_COUNTRIES = 20
-TOKEN_MARGIN_S = 300
+# The tenant JWT must outlive the wall clock (the duration + 2 minutes). CIS caps it at 15 minutes
+# (api/routers/auth.py PARTNER_SESSION_MAX_S); EXCHANGE_SLACK_S covers the exchange and the k6 start.
+TOKEN_MARGIN_S = 120
+TENANT_SESSION_MAX_S = 15 * 60
+EXCHANGE_SLACK_S = 60
 SAMPLE_MAX_AGE_S = 11 * 60
 BOOKING_MAX_DUE_AGE_S = 120
 MAX_LAG_S = 900
@@ -145,6 +160,49 @@ def token_seconds_left(token: str, now: float) -> float:
         return float(claims["exp"]) - now
     except (IndexError, ValueError, KeyError, TypeError):
         raise Refused("the token file does not hold a JWT") from None
+
+
+def token_need_s(duration_min: int) -> int:
+    """Seconds a token must still be valid when the run starts: the duration plus the wall-clock overrun."""
+    return duration_min * 60 + TOKEN_MARGIN_S
+
+
+def check_tenant_id(tenant_id: str) -> list[str]:
+    try:
+        uuid.UUID(tenant_id)
+    except (ValueError, AttributeError, TypeError):
+        return ["--tenant-id must be the synthetic tenant's id (a UUID)"]
+    return []
+
+
+def membership_failures(status: int, body: Any, tenant_id: str) -> list[str]:
+    """``GET /auth/tenant-memberships``: the identity must hold an active Content studio membership on the tenant."""
+    if status == 401:
+        return ["CIS refused the partner token (401): sign in again (AA-Partner loadtest/get_token.py)"]
+    if status == 403:
+        return ["CIS: this identity cannot open the Content studio (403); use get_token.py --identity studio"]
+    if status != 200 or not isinstance(body, dict) or not isinstance(body.get("memberships"), list):
+        return [f"CIS memberships unreadable (HTTP {status})"]
+    rows = [m for m in body["memberships"] if isinstance(m, dict)]
+    if any(str(m.get("tenant_id")) == tenant_id for m in rows):
+        return []
+    known = ", ".join(f"{m.get('tenant_name')} ({m.get('tenant_id')})" for m in rows) or "none"
+    return [f"the identity has no Content studio membership on tenant {tenant_id}; its tenants: {known}"]
+
+
+def session_token(status: int, body: Any) -> str:
+    """``POST /auth/tenant-session``: the tenant JWT, or :class:`Refused` with CIS's reason (never the token)."""
+    if status == 200 and isinstance(body, dict) and isinstance(body.get("token"), str) and body["token"]:
+        return body["token"]
+    detail = body.get("detail") if isinstance(body, dict) else None
+    raise Refused(f"the Content studio session exchange failed (HTTP {status}, {detail or 'no detail'})")
+
+
+def write_private(path: Path, text: str) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.chmod(path, 0o600)
 
 
 def read_token(path: Path) -> str:
@@ -308,7 +366,7 @@ def k6_env(args: argparse.Namespace) -> dict[str, str]:
     return {
         "LT_CIS_ORIGIN": args.cis_origin.rstrip("/"),
         "LT_TP_ORIGIN": args.tp_origin.rstrip("/"),
-        "LT_TOKEN_FILE": str(Path(args.token_file).resolve()),
+        "LT_TOKEN_FILE": str(session_path(args).resolve()),
         "LT_TP_COUNTRIES": json.dumps(list(args.tp_country)),
         "LT_DURATION_MIN": str(args.duration_min),
         "LT_CIS_RPS": str(args.cis_rps),
@@ -359,6 +417,46 @@ def recent_samples(run: Runner, log_group: str, now_ms: int, n: int = 2) -> list
 def alarms_in_alarm(run: Runner) -> list[str]:
     data = json.loads(run(["cloudwatch", "describe-alarms", "--state-value", "ALARM", "--max-items", "200"]) or "{}")
     return [a["AlarmName"] for a in data.get("MetricAlarms", []) + data.get("CompositeAlarms", [])]
+
+
+def cis_json(url: str, token: str, body: Optional[dict[str, Any]] = None,
+             opener: Callable[..., Any] = urllib.request.urlopen) -> tuple[int, Any]:
+    """One CIS auth call with the partner token as Bearer: GET without a body, POST with a JSON body. Returns
+    (status, parsed body); a network failure is :class:`Refused`. The token never reaches the output."""
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(url, data=data, method="GET" if body is None else "POST",
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with opener(req, timeout=10) as resp:  # noqa: S310 — https origins checked
+            status, raw = resp.status, resp.read(65536)
+    except urllib.error.HTTPError as exc:
+        status, raw = exc.code, exc.read(65536) if exc.fp is not None else b""
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        raise Refused(f"CIS auth call unreachable ({type(exc).__name__})") from None
+    try:
+        return status, json.loads(raw or b"{}")
+    except ValueError:
+        return status, None
+
+
+def session_path(args: argparse.Namespace) -> Path:
+    return Path(args.session_file) if args.session_file else Path(f"{args.partner_token_file}.cis-session")
+
+
+def open_session(args: argparse.Namespace, opener: Callable[..., Any] = urllib.request.urlopen,
+                 now: Optional[float] = None) -> Path:
+    """Exchange the partner token for the tenant JWT, check it outlives the run, write it to the 0600 session file."""
+    partner = read_token(Path(args.partner_token_file))
+    url = f"{args.cis_origin.rstrip('/')}/auth/tenant-session"
+    token = session_token(*cis_json(url, partner, {"tenant_id": args.tenant_id}, opener))
+    left = token_seconds_left(token, time.time() if now is None else now)
+    if left < token_need_s(args.duration_min):
+        need = token_need_s(args.duration_min)
+        raise Refused(f"the Content studio session lives {int(left)} s, the run needs {need} s: sign in again or"
+                      " shorten --duration-min")
+    path = session_path(args)
+    write_private(path, token)
+    return path
 
 
 def health(url: str, label: str, opener: Callable[..., Any] = urllib.request.urlopen) -> list[str]:
@@ -423,17 +521,28 @@ def precheck(args: argparse.Namespace, run: Runner, now: Optional[float] = None,
         report.fail(why)
     if not os.path.isfile(K6_SCRIPT):
         report.fail("the k6 script is missing")
+    for why in check_tenant_id(args.tenant_id):
+        report.fail(why)
+    partner = ""
     try:
-        left = token_seconds_left(read_token(Path(args.token_file)), now)
-        if left < args.duration_min * 60 + TOKEN_MARGIN_S:
-            report.fail("the access token expires before the run ends (+5 min): sign in again")
+        partner = read_token(Path(args.partner_token_file))
+        if token_seconds_left(partner, now) < token_need_s(args.duration_min) + EXCHANGE_SLACK_S:
+            report.fail("the partner token expires before the run ends (+3 min): sign in again")
     except (Refused, OSError) as exc:
         report.fail(str(exc))
+        partner = ""
     try:
         if not args.expect_account or account_of(run) != args.expect_account:
             report.fail("the AWS credentials are not the expected Dev account")
     except (Refused, ValueError) as exc:
         report.fail(str(exc))
+    if report.ok:
+        try:
+            status, body = cis_json(f"{args.cis_origin.rstrip('/')}/auth/tenant-memberships", partner, None, opener)
+            for why in membership_failures(status, body, args.tenant_id):
+                report.fail(why)
+        except Refused as exc:
+            report.fail(str(exc))
     if report.ok:
         guards = guard_pass(args, run, now, opener)
         report.failures += guards.failures
@@ -462,6 +571,19 @@ def run_load(args: argparse.Namespace, run: Runner) -> int:
     _emit("precheck", pre)
     if not pre.ok:
         return 2
+    try:
+        session = open_session(args)
+    except (Refused, OSError) as exc:
+        print(json.dumps({"step": "session", "ok": False, "failures": [str(exc)]}))
+        return 2
+    try:
+        return _run_k6(args, run)
+    finally:
+        with contextlib.suppress(OSError):
+            session.unlink()
+
+
+def _run_k6(args: argparse.Namespace, run: Runner) -> int:
     started = time.monotonic()
     wall_s = args.duration_min * 60 + 120
     proc = subprocess.Popen([args.k6, "run", "--quiet", str(K6_SCRIPT)], env={**os.environ, **k6_env(args)})  # noqa: S603
@@ -505,7 +627,11 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     p.add_argument("command", choices=["precheck", "run"])
     p.add_argument("--cis-origin", required=True)
     p.add_argument("--tp-origin", required=True)
-    p.add_argument("--token-file", required=True, help="a synthetic agency's Content studio access token, mode 0600")
+    p.add_argument("--partner-token-file", required=True,
+                   help="a partner-pool access token (mode 0600) of an e2e Content studio member"
+                        " (AA-Partner loadtest/get_token.py --identity studio)")
+    p.add_argument("--tenant-id", required=True, help="the synthetic tenant the identity is a Content studio member of")
+    p.add_argument("--session-file", default="", help="where run writes the tenant JWT (0600, deleted after the run)")
     p.add_argument("--tp-country", action="append", default=[], help="a country name for by-country (repeat)")
     p.add_argument("--expect-account", default="", help="the Dev account id (from docs/onboarding.md)")
     p.add_argument("--profile", default=default_profile())

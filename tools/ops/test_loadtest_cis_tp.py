@@ -20,6 +20,8 @@ import loadtest_cis_tp as lt  # noqa: E402
 NOW = 1_800_000_000.0
 NOW_MS = int(NOW * 1000)
 ZONE = "example-zone.test"
+TENANT = "00000000-0000-4000-8000-00000000a001"
+OTHER_TENANT = "00000000-0000-4000-8000-00000000a002"
 
 
 def _jwt(exp: float) -> str:
@@ -66,8 +68,12 @@ class FakeAws:
 
 
 class _Resp:
-    def __init__(self, status: int) -> None:
+    def __init__(self, status: int, body: bytes = b"{}") -> None:
         self.status = status
+        self.body = body
+
+    def read(self, n: int = -1) -> bytes:
+        return self.body
 
     def __enter__(self) -> "_Resp":
         return self
@@ -76,12 +82,28 @@ class _Resp:
         return None
 
 
-def _opener(status: int = 200):
-    seen: list[str] = []
+MEMBER = json.dumps({"memberships": [{"tenant_id": TENANT, "tenant_name": "Invented Test Travel",
+                                       "content_studio_role": "owner", "membership_id": OTHER_TENANT}]}).encode()
 
-    def opener(url: str, timeout: float) -> _Resp:
+
+def _opener(status: int = 200, memberships: tuple[int, bytes] = (200, MEMBER),
+            session: tuple[int, bytes] | None = None):
+    """Health URLs answer ``status``; the CIS auth calls answer ``memberships`` / ``session``."""
+    seen: list[str] = []
+    sent: list[Any] = []
+
+    def opener(req: Any, timeout: float) -> _Resp:
+        url = getattr(req, "full_url", req)
         seen.append(url)
+        if url.endswith("/auth/tenant-memberships"):
+            sent.append(req)
+            return _Resp(*memberships)
+        if url.endswith("/auth/tenant-session"):
+            sent.append(req)
+            return _Resp(*(session or (200, json.dumps({"token": _jwt(NOW + 900)}).encode())))
         return _Resp(status)
+
+    opener.sent = sent  # type: ignore[attr-defined]
 
     opener.seen = seen  # type: ignore[attr-defined]
     return opener
@@ -91,7 +113,7 @@ class Base(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.token = Path(self.tmp.name) / "token"
-        self.token.write_text(_jwt(NOW + 3600))
+        self.token.write_text(_jwt(NOW + 1800))
         os.chmod(self.token, 0o600)
 
     def tearDown(self) -> None:
@@ -99,8 +121,9 @@ class Base(unittest.TestCase):
 
     def args(self, *extra: str) -> argparse.Namespace:
         return lt.parse_args(["precheck", "--cis-origin", f"https://api-cis.{ZONE}", "--tp-origin",
-                              f"https://tripplanner.{ZONE}", "--token-file", str(self.token), "--tp-country",
-                              "Atlantis", "--expect-account", "111122223333", *extra])
+                              f"https://tripplanner.{ZONE}", "--partner-token-file", str(self.token),
+                              "--tenant-id", TENANT, "--tp-country", "Atlantis", "--expect-account", "111122223333",
+                              *extra])
 
 
 class PureChecks(unittest.TestCase):
@@ -179,8 +202,12 @@ class Precheck(Base):
         opener = _opener()
         report = lt.precheck(self.args(), FakeAws(), NOW, opener)
         self.assertTrue(report.ok, report.failures)
-        self.assertEqual(opener.seen, [f"https://api-cis.{ZONE}/health/ready",  # type: ignore[attr-defined]
+        self.assertEqual(opener.seen, [f"https://api-cis.{ZONE}/auth/tenant-memberships",  # type: ignore[attr-defined]
+                                       f"https://api-cis.{ZONE}/health/ready",
                                        f"https://tripplanner.{ZONE}/api/health"])
+        req = opener.sent[0]  # type: ignore[attr-defined]
+        self.assertEqual(req.get_method(), "GET", "the precheck reads memberships, it opens no session")
+        self.assertEqual(req.get_header("Authorization"), f"Bearer {self.token.read_text()}")
 
     def test_wrong_account_and_bad_limits_refuse_before_any_guard_read(self) -> None:
         aws = FakeAws(account="999999999999")
@@ -197,6 +224,59 @@ class Precheck(Base):
         self.token.write_text(_jwt(NOW + 60))
         self.assertTrue(any("expires" in f for f in lt.precheck(self.args(), FakeAws(), NOW, _opener()).failures))
 
+    def test_membership_on_the_tenant_is_required(self) -> None:
+        other = json.dumps({"memberships": [{"tenant_id": OTHER_TENANT, "tenant_name": "Invented Other"}]}).encode()
+        failures = lt.precheck(self.args(), FakeAws(), NOW, _opener(memberships=(200, other))).failures
+        self.assertTrue(any("no Content studio membership" in f and OTHER_TENANT in f for f in failures), failures)
+        failures = lt.precheck(self.args(), FakeAws(), NOW, _opener(memberships=(401, b"{}"))).failures
+        self.assertTrue(any("sign in again" in f for f in failures), failures)
+        failures = lt.precheck(self.args(), FakeAws(), NOW, _opener(memberships=(403, b"{}"))).failures
+        self.assertTrue(any("--identity studio" in f for f in failures), failures)
+        failures = lt.precheck(self.args("--tenant-id", "lt-01"), FakeAws(), NOW, _opener()).failures
+        self.assertIn("--tenant-id must be the synthetic tenant's id (a UUID)", failures)
+
+    def test_open_session_exchanges_and_writes_owner_only(self) -> None:
+        opener = _opener()
+        path = lt.open_session(self.args(), opener, NOW)
+        self.assertEqual(path, Path(f"{self.token}.cis-session"))
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertTrue(lt.token_seconds_left(path.read_text(), NOW) > 0)
+        req = opener.sent[0]  # type: ignore[attr-defined]
+        self.assertEqual(req.get_method(), "POST")
+        self.assertEqual(json.loads(req.data), {"tenant_id": TENANT})
+
+    def test_open_session_refuses_a_short_or_refused_session(self) -> None:
+        short = (200, json.dumps({"token": _jwt(NOW + 300)}).encode())
+        with self.assertRaises(lt.Refused):
+            lt.open_session(self.args(), _opener(session=short), NOW)
+        with self.assertRaisesRegex(lt.Refused, "no_membership"):
+            lt.open_session(self.args(), _opener(session=(403, b'{"detail": "no_membership"}')), NOW)
+        self.assertFalse(Path(f"{self.token}.cis-session").exists())
+
+    def test_run_deletes_the_session_file_even_when_k6_fails(self) -> None:
+        from unittest import mock
+
+        session = Path(f"{self.token}.cis-session")
+
+        def fake_open(args: Any) -> Path:
+            lt.write_private(session, "x.y.z")
+            return session
+
+        with mock.patch.object(lt, "precheck", return_value=lt.Report()), \
+                mock.patch.object(lt, "open_session", side_effect=fake_open), \
+                mock.patch.object(lt, "_run_k6", side_effect=RuntimeError("k6 crashed")):
+            with self.assertRaises(RuntimeError):
+                lt.run_load(self.args(), FakeAws())
+        self.assertFalse(session.exists())
+        with mock.patch.object(lt, "precheck", return_value=lt.Report()), \
+                mock.patch.object(lt, "open_session", side_effect=lt.Refused("exchange failed")):
+            self.assertEqual(lt.run_load(self.args(), FakeAws()), 2)
+
+    def test_the_longest_run_fits_one_tenant_session(self) -> None:
+        # CIS caps the tenant JWT at 15 minutes; the longest run + the wall-clock overrun + the exchange must fit.
+        self.assertLessEqual(lt.token_need_s(lt.HARD_MAX_MINUTES) + lt.EXCHANGE_SLACK_S, lt.TENANT_SESSION_MAX_S)
+        self.assertEqual(lt.check_limits(lt.Limits(duration_min=lt.HARD_MAX_MINUTES)), [])
+
     def test_busy_queue_alarm_and_unready_service_stop(self) -> None:
         logs = dict(IDLE)
         logs["/ecs/aa-booking-dev"] = []
@@ -209,7 +289,7 @@ class Precheck(Base):
     def test_k6_env_carries_paths_not_the_token(self) -> None:
         env = lt.k6_env(self.args())
         self.assertEqual(env["LT_TP_COUNTRIES"], '["Atlantis"]')
-        self.assertTrue(env["LT_TOKEN_FILE"].endswith("token"))
+        self.assertTrue(env["LT_TOKEN_FILE"].endswith("token.cis-session"))
         self.assertNotIn(self.token.read_text(), json.dumps(env))
         self.assertEqual(env["LT_CIS_P95_MS"], "800")
 
