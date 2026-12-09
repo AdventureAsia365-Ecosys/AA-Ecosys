@@ -23,9 +23,10 @@ click path, what to expect and where it can fail. The Vietnamese translation is
 [Roles: who does what](roles-who-does-what.md).
 
 > [!NOTE]
-> Part A ran read-only on Dev on 2026-12-09 with the E2E staff accounts. The results, the defects found and the
-> screenshots are in the [S309 Today UAT report](../audits/2026-12-09-S309-today-uat/README.md). Part B needs the
-> tech lead's own account and has not run yet.
+> Part A ran read-only on Dev on 2026-12-09 with the E2E staff accounts, and ran again that afternoon after the fixes
+> for the defects it found. The results, the recheck and the screenshots are in the
+> [S309 Today UAT report](../audits/2026-12-09-S309-today-uat/README.md). Part B needs the tech lead's own account and
+> has not run yet.
 
 ## What Today is
 
@@ -68,16 +69,22 @@ Common rules on both pages:
      read. Wait one minute and press **Refresh**: the chip time moves and the page does not reload.
    - Can fail: a console error, a failed `/api/` call, an empty band drawn, or Refresh reloading the whole page.
 
-   ![CIS Today with the Late and Keep an eye on bands, the Deploys chip and the source chips](images/today-test/cis-today-1440-light.png)
+   ![CIS Today with the Late, Decide and Keep an eye on bands, the Deploys chip and the source chips](images/today-test/cis-today-1440-light.png)
 
 2. **A2. Each row count equals the page it opens.** For each row, note the count, press **Open** and read the total on
    the page that opens (for example "1–25 of 25").
    - Expect: the two numbers are equal, and the address carries the same filter. A small queue shows its items by
      name with how long each waited, and is not counted again as a queue row. **Unread alerts** and **Held by
      policy** sit under Keep an eye on and are not in the total.
-   - Can fail: as of 2026-12-09, **Live tours without a cover photo** opens **Photos** with no filter, and the page
-     shows only "162 of 845 live tours", never the row's number (known defect, see the UAT report). Today also marks
-     Review Queue rows "59 d late" while the Review Queue shows the same rows as not yet due.
+   - **Live tours without a cover photo** opens **Photos › Tours** at `/admin/photos?cover=missing&tab=tours`. The bar
+     reads "N live tours without a cover photo" and the list has N rows, the row's number.
+   - **Unread alerts** opens `/admin/notifications?unread=1` with the unread filter on: the list has as many rows as
+     the row's number, all unread.
+   - Review Queue rows are late by the reviewer's due date, the same rule the Review Queue uses. A row whose reviewers'
+     due date has not passed sits under Decide with its due chip ("due 12 Dec 2026"), not under Late. Its late and
+     due-today counts equal the totals of `/admin/review?due=late` and `?due=today`.
+   - Can fail: a row that opens a page without its number, a Review Queue row under Late while `?due=late` is empty,
+     or the Unread alerts row opening every notification.
 
 3. **A3. One platform number.** Read the platform rows on Today, then open **Home › Overview**.
    - Expect: Today's platform number equals the status page's number of things that need you. There is no separate
@@ -89,10 +96,13 @@ Common rules on both pages:
    - Expect: the badge equals the **Unread alerts** row on Today, and equals the unread rows on **View all**
      (`/admin/notifications`, **Unread only**). Each row is a plain sentence and opens the page that handles it. The
      panel has **View all** and **Open Today**. A review reminder reads "Tours wait for your review" and opens
-     `/admin/review?assignee=me`. From sign-in, the handling page is at most three clicks away.
-   - Can fail: a raw event type in a row, a row with no link, or a badge that differs from the Unread alerts row.
+     `/admin/review?assignee=me`. From sign-in, the handling page is at most three clicks away. A row that names a
+     setting gives its label (for example "Ops check: replies cut at their token ceiling alert (%)"), never the
+     setting key.
+   - Can fail: a raw event type or a dotted setting key in a row, a row with no link, or a badge that differs from the
+     Unread alerts row.
 
-   ![CIS Notifications page that the bell's View all opens](images/today-test/cis-bell-1440-light.png)
+   ![CIS Notifications page opened from the Unread alerts row, with the unread filter on](images/today-test/cis-bell-1440-light.png)
 
 5. **A5. Review Queue reviewer filter.** Open **AA Catalogue › Review Queue**.
    - Expect: a **Reviewer** column and a reviewer filter with All reviewers, Assigned to me, Unassigned, Late and Due
@@ -103,19 +113,20 @@ Common rules on both pages:
 6. **A6. Review Queue deep links.** Open `/admin/review?assignee=me`, then `?due=late`, then `?due=today` directly.
    - Expect: each address selects its filter option on load. The **Review Queue: assigned to you** tile on Today
      equals the `?assignee=me` total. Its band follows the earliest due row: Late, Due today, else Decide. With
-     nothing assigned, the tile is in "Nothing waiting" and the list shows its empty state.
-   - Can fail: the filter not selected on load. Choosing a filter by hand does not change the address; that is how
+     nothing assigned, the tile is in "Nothing waiting" and the list says "Nothing is assigned to you". An empty
+     `?due=late` says "No tour is late" and an empty `?due=today` says "No tour is due today".
+   - Can fail: the filter not selected on load, or the generic "Review queue is empty" on a filtered list. Choosing a filter by hand does not change the address; that is how
      it works today, so share the deep link, not the address after a click.
 
-   ![Review Queue opened at assignee=me with the filter pre-selected and the empty state](images/today-test/cis-review-assigned-to-me-1440-light.png)
+   ![Review Queue opened at assignee=me with the filter pre-selected and the Nothing is assigned to you empty state](images/today-test/cis-review-assigned-to-me-1440-light.png)
 
 7. **A7. "Your job here" opens the role guide.** On Today, press **Your job here**.
    - Expect: the docs reader opens [Roles: who does what](roles-who-does-what.md) at your role's section
      (**Tech lead (admin)** for an admin). Switch the top bar to **VI**, reload, and press **Việc của bạn ở đây**:
-     the Vietnamese page opens at its Vietnamese heading.
-   - Can fail: as of 2026-12-09, after you follow the VI link once, the reader keeps Vietnamese. Back in English,
-     **Your job here** then opens the Vietnamese page at the top, not at your section (known defect, see the UAT
-     report). Clear it with the reader's **EN** switch.
+     the Vietnamese page opens at its Vietnamese heading (**Tech lead (quản trị)**). Switch back to **EN** and press
+     **Your job here** again: the English page opens at **Tech lead (admin)**. The link carries its language
+     (`&lang=en` or `&lang=vi`) and the reader does not remember the language of a link you followed.
+   - Can fail: the English link opening the Vietnamese page, or a page that opens at the top instead of your section.
 
    ![Docs reader open at the Tech lead (admin) section of the role guide](images/today-test/cis-role-guide-1440-light.png)
 
@@ -127,9 +138,11 @@ Common rules on both pages:
    - Can fail: a page or section missing, or text that describes a page that looks different.
 
 9. **A9. Old addresses and sign-in.** In a private window with no session, open `/admin/my-work?x=1`, then
-   `/admin/review?assignee=me`.
+   `/admin/review?assignee=me`, then the role guide link
+   `/admin/docs?path=docs%2Fguides%2Froles-who-does-what.md#doc-tech-lead-admin`.
    - Expect: `/admin/my-work?x=1` goes to `/admin/today?x=1`, then to the sign-in page. `/admin/review?assignee=me`
-     goes to the sign-in page with the page kept in `next=`. After you sign in, you land on the page you asked for.
+     goes to the sign-in page with the page kept in `next=`. The docs link keeps both the docs path and the
+     `#doc-tech-lead-admin` heading. After you sign in, you land on the page you asked for, at the heading.
    - Can fail: page content shown before sign-in, or landing on Today instead of the deep-linked page.
 
 ### Booking admin
@@ -138,9 +151,11 @@ Common rules on both pages:
     - Expect: the address is `/today`. Bands Late, Due today, Waiting and Keep an eye on; Decide and Do queues show
       under Waiting. A queue that sends items and has five or fewer shows them by name; a bigger one is one row. At
       most four number tiles; **Profit** says "N with no cost yet" when cases have no cost. The **Booking** source chip
-      shows a check time. 0 console errors.
-    - Can fail: a missing source chip or a console error. **Contracts ending soon** is always one row (it sends no
-      items by design). A supplier bill can show twice in Late, once as overdue and once as to pay.
+      shows a check time. 0 console errors. A supplier bill that sits in two queues shows twice, and each row names
+      its queue: **Overdue supplier bill**, **Supplier bill to pay** or **Supplier bill to approve**. Press Tab once:
+      **Skip to content** gets focus first, and Enter moves focus to the main content.
+    - Can fail: a missing source chip or a console error, or two rows for one bill with the same label.
+      **Contracts ending soon** is always one row (it sends no items by design).
 
     ![Booking Today: Needs you now with the Late and Waiting bands](images/today-test/booking-today-1440-light.png)
 
@@ -149,14 +164,17 @@ Common rules on both pages:
 2. **A11. Each Booking row and tile equals the list it opens.** For each row and tile, note the number, press it and
     read the total on the list.
     - Expect: equal numbers with the same filter. A tile that could not count says "Could not load ...", never 0.
-    - Can fail: as of 2026-12-09, the **Supplier answers pending** tile counts supplier bookings still requested, but
-      opens the trip cases in Confirmed or Supplier confirming (for example 0 on the tile, 9 on the list; known
-      defect, see the UAT report).
+      **Supplier answers pending** counts the supplier bookings still requested and opens
+      `/suppliers?bookings=requested`, the **Waiting for a supplier's answer** list, whose total ("N waiting") equals
+      the tile.
+    - Can fail: a tile that opens a list of other things (for example trip cases instead of supplier bookings).
 
 3. **A12. "Your job here" on Booking.** Press **Your job here** at the top right of Today.
     - Expect: a new tab opens the CIS role guide at your role's section. In VI, the link points to the Vietnamese
-      page. The link does not show until your role has been read.
-    - Can fail: if you are not signed in to CIS, the CIS sign-in page loses the guide address. Sign in to CIS first.
+      page. The link does not show until your role has been read. If you are not signed in to CIS, the CIS sign-in
+      page keeps the guide address and its heading, and you land on your section after you sign in. In the owner
+      preview (`/today?view=owner`) the link still opens the tech lead's own section.
+    - Can fail: landing on CIS Today or at the top of the guide after the CIS sign-in.
 
 4. **A13. Supplier 360.** Open **Supply › Suppliers**, then a supplier.
     - Expect: the readiness strip (Contract, Rates, Bank account, Bookings to send) is visible without scrolling at
@@ -249,8 +267,10 @@ data: run them on purpose, one at a time.
 
 8. **B8. Assign unassigned tours.** On the Review Queue, filter **Unassigned**, press **Assign unassigned**, pick the
     reviewer and the due date, then **Assign**.
-    - Expect: every held tour shows a reviewer and a due date. A due date in the past or more than 365 days ahead is
-      refused by the form.
+    - Expect: every held tour shows a reviewer and a due date. The reviewer list offers staff reviewers only, no
+      break-glass account. A due date in the past or more than a year ahead is refused with a message under the field
+      ("Pick a day from today (...) on." / "Pick a day up to a year ahead, ... at the latest.") and **Assign** stays
+      off.
 
 9. **B9. The daily review reminder.** The `review_assignment_tick` job runs at 08:00 Vietnam time.
     - Expect: the reviewer's bell shows "Tours wait for your review"; another staff member's bell does not. The

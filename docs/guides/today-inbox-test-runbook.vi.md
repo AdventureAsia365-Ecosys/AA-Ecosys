@@ -23,9 +23,10 @@ kết quả cần thấy và chỗ có thể hỏng. Bản tiếng Anh là [toda
 làm gì nằm ở [Vai trò: ai làm gì](roles-who-does-what.vi.md).
 
 > [!NOTE]
-> Phần A đã chạy chỉ-đọc trên Dev ngày 09/12/2026 bằng các tài khoản nhân sự E2E. Kết quả, lỗi tìm thấy và ảnh chụp
-> nằm trong [báo cáo UAT Today S309](../audits/2026-12-09-S309-today-uat/README.md). Phần B cần tài khoản riêng của
-> tech lead và chưa chạy.
+> Phần A đã chạy chỉ-đọc trên Dev ngày 09/12/2026 bằng các tài khoản nhân sự E2E, và chạy lại chiều cùng ngày sau khi
+> sửa các lỗi nó tìm thấy. Kết quả, lần kiểm lại và ảnh chụp nằm trong
+> [báo cáo UAT Today S309](../audits/2026-12-09-S309-today-uat/README.md). Phần B cần tài khoản riêng của tech lead và
+> chưa chạy.
 
 ## Today là gì
 
@@ -69,17 +70,22 @@ Quy tắc chung của hai trang:
      được đọc. Chờ một phút rồi bấm **Refresh**: giờ trên chip đổi và trang không tải lại.
    - Có thể hỏng: lỗi console, một lệnh gọi `/api/` thất bại, một dải rỗng vẫn được vẽ, hoặc Refresh tải lại cả trang.
 
-   ![CIS Today với dải Late và Keep an eye on, chip Deploys và các chip nguồn](images/today-test/cis-today-1440-light.png)
+   ![CIS Today với dải Late, Decide và Keep an eye on, chip Deploys và các chip nguồn](images/today-test/cis-today-1440-light.png)
 
 2. **A2. Số đếm của mỗi dòng bằng trang nó mở.** Với mỗi dòng, ghi lại số đếm, bấm **Open** và đọc tổng trên trang vừa mở
    (ví dụ "1–25 of 25").
    - Cần thấy: hai con số bằng nhau, và địa chỉ mang cùng bộ lọc. Hàng việc nhỏ hiện từng mục theo tên kèm thời gian
      đã chờ, và không bị đếm lại thành một dòng hàng việc. **Unread alerts** và **Held by policy** nằm dưới Keep an eye
      on và không cộng vào tổng.
-   - Có thể hỏng: tính đến 09/12/2026, dòng **Live tours without a cover photo** mở trang **Photos** không có bộ lọc,
-     và trang chỉ hiện "162 of 845 live tours", không bao giờ hiện con số của dòng (lỗi đã biết, xem báo cáo UAT).
-     Today cũng đánh dấu các dòng Review Queue là "59 d late" trong khi Review Queue hiện chính các dòng đó là chưa
-     tới hạn.
+   - Dòng **Live tours without a cover photo** mở **Photos › Tours** tại `/admin/photos?cover=missing&tab=tours`. Thanh
+     trên ghi "N live tours without a cover photo" và danh sách có N dòng, đúng con số của dòng.
+   - Dòng **Unread alerts** mở `/admin/notifications?unread=1` với bộ lọc chưa đọc đã bật: danh sách có đúng bằng số
+     của dòng, tất cả đều chưa đọc.
+   - Dòng Review Queue tính trễ theo ngày hạn của người duyệt, cùng quy tắc với Review Queue. Dòng mà ngày hạn của
+     người duyệt chưa qua nằm dưới Decide kèm chip hạn ("due 12 Dec 2026"), không nằm dưới Late. Số trễ và số tới hạn
+     hôm nay của nó bằng tổng của `/admin/review?due=late` và `?due=today`.
+   - Có thể hỏng: một dòng mở trang không hiện con số của nó, một dòng Review Queue nằm dưới Late trong khi `?due=late`
+     rỗng, hoặc dòng Unread alerts mở mọi thông báo.
 
 3. **A3. Một con số nền tảng.** Đọc các dòng nền tảng trên Today, rồi mở **Home › Overview**.
    - Cần thấy: con số nền tảng của Today bằng số việc cần bạn trên trang trạng thái. Không có ô "Platform problems open"
@@ -90,10 +96,12 @@ Quy tắc chung của hai trang:
    - Cần thấy: số trên chuông bằng dòng **Unread alerts** của Today, và bằng số dòng chưa đọc ở **View all**
      (`/admin/notifications`, **Unread only**). Mỗi dòng là một câu rõ nghĩa và mở trang xử lý nó. Bảng có **View all**
      và **Open Today**. Lời nhắc duyệt ghi "Tours wait for your review" và mở `/admin/review?assignee=me`. Từ lúc đăng
-     nhập, trang xử lý cách tối đa ba lần bấm.
-   - Có thể hỏng: một dòng hiện mã sự kiện thô, một dòng không có liên kết, hoặc số trên chuông khác dòng Unread alerts.
+     nhập, trang xử lý cách tối đa ba lần bấm. Dòng nào nhắc tới một cài đặt thì ghi nhãn của cài đặt (ví dụ "Ops
+     check: replies cut at their token ceiling alert (%)"), không bao giờ ghi khoá cài đặt.
+   - Có thể hỏng: một dòng hiện mã sự kiện thô hoặc khoá cài đặt có dấu chấm, một dòng không có liên kết, hoặc số trên
+     chuông khác dòng Unread alerts.
 
-   ![Trang Notifications của CIS mà nút View all của chuông mở ra](images/today-test/cis-bell-1440-light.png)
+   ![Trang Notifications của CIS mở từ dòng Unread alerts, bộ lọc chưa đọc đã bật](images/today-test/cis-bell-1440-light.png)
 
 5. **A5. Bộ lọc người duyệt ở Review Queue.** Mở **AA Catalogue › Review Queue**.
    - Cần thấy: cột **Reviewer** và bộ lọc người duyệt có All reviewers, Assigned to me, Unassigned, Late và Due today.
@@ -104,19 +112,20 @@ Quy tắc chung của hai trang:
 6. **A6. Liên kết thẳng vào Review Queue.** Mở trực tiếp `/admin/review?assignee=me`, rồi `?due=late`, rồi `?due=today`.
    - Cần thấy: mỗi địa chỉ chọn sẵn đúng lựa chọn của bộ lọc khi tải trang. Ô **Review Queue: assigned to you** trên
      Today bằng tổng của `?assignee=me`. Dải của ô theo dòng có hạn sớm nhất: Late, Due today, nếu không thì Decide.
-     Khi không có gì được giao, ô nằm trong "Nothing waiting" và danh sách hiện trạng thái rỗng.
-   - Có thể hỏng: bộ lọc không được chọn sẵn khi tải. Chọn bộ lọc bằng tay không đổi địa chỉ; hiện tại nó chạy như vậy,
+     Khi không có gì được giao, ô nằm trong "Nothing waiting" và danh sách ghi "Nothing is assigned to you". `?due=late`
+     rỗng ghi "No tour is late" và `?due=today` rỗng ghi "No tour is due today".
+   - Có thể hỏng: bộ lọc không được chọn sẵn khi tải, hoặc danh sách đã lọc lại ghi chung "Review queue is empty". Chọn bộ lọc bằng tay không đổi địa chỉ; hiện tại nó chạy như vậy,
      nên hãy chia sẻ liên kết thẳng, không chia sẻ địa chỉ sau khi bấm.
 
-   ![Review Queue mở ở assignee=me với bộ lọc chọn sẵn và trạng thái rỗng](images/today-test/cis-review-assigned-to-me-1440-light.png)
+   ![Review Queue mở ở assignee=me với bộ lọc chọn sẵn và trạng thái rỗng Nothing is assigned to you](images/today-test/cis-review-assigned-to-me-1440-light.png)
 
 7. **A7. "Your job here" mở hướng dẫn vai trò.** Trên Today, bấm **Your job here**.
    - Cần thấy: trình đọc tài liệu mở [Vai trò: ai làm gì](roles-who-does-what.vi.md) tại mục vai trò của bạn (**Tech
      lead (admin)** với quản trị viên). Chuyển thanh trên cùng sang **VI**, tải lại, bấm **Việc của bạn ở đây**: trang
-     tiếng Việt mở tại tiêu đề tiếng Việt của nó.
-   - Có thể hỏng: tính đến 09/12/2026, sau khi đi theo liên kết VI một lần, trình đọc giữ tiếng Việt. Quay lại tiếng
-     Anh, **Your job here** khi đó mở trang tiếng Việt ở đầu trang, không ở mục của bạn (lỗi đã biết, xem báo cáo UAT).
-     Gỡ bằng nút **EN** của trình đọc.
+     tiếng Việt mở tại tiêu đề tiếng Việt của nó (**Tech lead (quản trị)**). Chuyển lại **EN** và bấm **Your job here**
+     lần nữa: trang tiếng Anh mở tại **Tech lead (admin)**. Liên kết mang ngôn ngữ của nó (`&lang=en` hoặc `&lang=vi`)
+     và trình đọc không ghi nhớ ngôn ngữ của liên kết bạn đã đi theo.
+   - Có thể hỏng: liên kết tiếng Anh mở trang tiếng Việt, hoặc trang mở ở đầu trang thay vì ở mục của bạn.
 
    ![Trình đọc tài liệu mở tại mục Tech lead (admin) của hướng dẫn vai trò](images/today-test/cis-role-guide-1440-light.png)
 
@@ -127,9 +136,11 @@ Quy tắc chung của hai trang:
    - Có thể hỏng: thiếu một trang hoặc một mục, hoặc nội dung mô tả một trang trông khác.
 
 9. **A9. Địa chỉ cũ và đăng nhập.** Trong cửa sổ ẩn danh, chưa đăng nhập, mở `/admin/my-work?x=1`, rồi
-   `/admin/review?assignee=me`.
+   `/admin/review?assignee=me`, rồi liên kết hướng dẫn vai trò
+   `/admin/docs?path=docs%2Fguides%2Froles-who-does-what.md#doc-tech-lead-admin`.
    - Cần thấy: `/admin/my-work?x=1` chuyển tới `/admin/today?x=1`, rồi tới trang đăng nhập. `/admin/review?assignee=me`
-     chuyển tới trang đăng nhập và giữ trang trong `next=`. Đăng nhập xong, bạn vào đúng trang đã yêu cầu.
+     chuyển tới trang đăng nhập và giữ trang trong `next=`. Liên kết tài liệu giữ cả đường dẫn tài liệu lẫn tiêu đề
+     `#doc-tech-lead-admin`. Đăng nhập xong, bạn vào đúng trang đã yêu cầu, tại đúng tiêu đề.
    - Có thể hỏng: nội dung trang hiện ra trước khi đăng nhập, hoặc vào Today thay vì trang của liên kết thẳng.
 
 ### Booking admin
@@ -138,9 +149,11 @@ Quy tắc chung của hai trang:
     - Cần thấy: địa chỉ là `/today`. Các dải Late, Due today, Waiting và Keep an eye on; hàng việc Decide và Do hiện
       dưới Waiting. Hàng việc gửi kèm mục và có từ năm mục trở xuống thì hiện theo tên; hàng lớn hơn là một dòng. Tối
       đa bốn ô số; **Profit** ghi "N with no cost yet" khi có hồ sơ chưa có chi phí. Chip nguồn **Booking** hiện giờ
-      kiểm. 0 lỗi console.
-    - Có thể hỏng: thiếu chip nguồn hoặc có lỗi console. **Contracts ending soon** luôn là một dòng (theo thiết kế, nó
-      không gửi mục). Một hoá đơn nhà cung cấp có thể hiện hai lần trong Late, một lần là quá hạn và một lần là cần trả.
+      kiểm. 0 lỗi console. Một hoá đơn nhà cung cấp nằm trong hai hàng việc thì hiện hai lần, và mỗi dòng ghi tên hàng
+      việc của nó: **Overdue supplier bill**, **Supplier bill to pay** hoặc **Supplier bill to approve**. Bấm Tab một
+      lần: **Skip to content** nhận focus đầu tiên, và Enter chuyển focus vào nội dung chính.
+    - Có thể hỏng: thiếu chip nguồn hoặc có lỗi console, hoặc hai dòng của cùng một hoá đơn có cùng nhãn.
+      **Contracts ending soon** luôn là một dòng (theo thiết kế, nó không gửi mục).
 
     ![Today của Booking: Needs you now với dải Late và Waiting](images/today-test/booking-today-1440-light.png)
 
@@ -149,14 +162,17 @@ Quy tắc chung của hai trang:
 2. **A11. Mỗi dòng và ô của Booking bằng danh sách nó mở.** Với mỗi dòng và ô, ghi lại con số, bấm vào và đọc tổng trên
     danh sách.
     - Cần thấy: hai số bằng nhau với cùng bộ lọc. Ô không đếm được thì ghi "Could not load ...", không bao giờ 0.
-    - Có thể hỏng: tính đến 09/12/2026, ô **Supplier answers pending** đếm các booking nhà cung cấp còn ở trạng thái đã
-      yêu cầu, nhưng mở các hồ sơ chuyến đi ở trạng thái Confirmed hoặc Supplier confirming (ví dụ 0 trên ô, 9 trên
-      danh sách; lỗi đã biết, xem báo cáo UAT).
+      **Supplier answers pending** đếm các booking nhà cung cấp còn ở trạng thái đã yêu cầu và mở
+      `/suppliers?bookings=requested`, danh sách **Waiting for a supplier's answer**, có tổng ("N waiting") bằng số
+      trên ô.
+    - Có thể hỏng: một ô mở danh sách của thứ khác (ví dụ hồ sơ chuyến đi thay vì booking nhà cung cấp).
 
 3. **A12. "Your job here" trên Booking.** Bấm **Your job here** ở góc trên bên phải của Today.
     - Cần thấy: một tab mới mở hướng dẫn vai trò của CIS tại mục vai trò của bạn. Ở VI, liên kết trỏ tới trang tiếng
-      Việt. Liên kết chưa hiện cho tới khi vai trò của bạn được đọc xong.
-    - Có thể hỏng: nếu chưa đăng nhập CIS, trang đăng nhập CIS làm mất địa chỉ hướng dẫn. Hãy đăng nhập CIS trước.
+      Việt. Liên kết chưa hiện cho tới khi vai trò của bạn được đọc xong. Nếu chưa đăng nhập CIS, trang đăng nhập CIS giữ
+      địa chỉ hướng dẫn và tiêu đề của nó, và đăng nhập xong bạn vào đúng mục của mình. Trong bản xem trước của chủ
+      doanh nghiệp (`/today?view=owner`), liên kết vẫn mở mục của chính tech lead.
+    - Có thể hỏng: sau khi đăng nhập CIS lại vào Today của CIS hoặc vào đầu trang hướng dẫn.
 
 4. **A13. Supplier 360.** Mở **Supply › Suppliers**, rồi một nhà cung cấp.
     - Cần thấy: dải sẵn sàng (Contract, Rates, Bank account, Bookings to send) thấy được không cần cuộn ở 1440 px, và
@@ -249,8 +265,9 @@ liệu thật: làm có chủ đích, từng bước một.
 
 8. **B8. Giao các tour chưa có người duyệt.** Ở Review Queue, lọc **Unassigned**, bấm **Assign unassigned**, chọn người
     duyệt và ngày hạn, rồi **Assign**.
-    - Cần thấy: mọi tour đang bị giữ có người duyệt và ngày hạn. Ngày hạn đã qua hoặc xa hơn 365 ngày bị biểu mẫu từ
-      chối.
+    - Cần thấy: mọi tour đang bị giữ có người duyệt và ngày hạn. Danh sách người duyệt chỉ có người duyệt là nhân sự,
+      không có tài khoản break-glass. Ngày hạn đã qua hoặc xa hơn một năm bị từ chối kèm thông báo dưới ô nhập ("Pick a
+      day from today (...) on." / "Pick a day up to a year ahead, ... at the latest.") và **Assign** vẫn bị khoá.
 
 9. **B9. Lời nhắc duyệt hằng ngày.** Job `review_assignment_tick` chạy lúc 08:00 giờ Việt Nam.
     - Cần thấy: chuông của người duyệt hiện "Tours wait for your review"; chuông của nhân sự khác thì không. Ô **Review
