@@ -70,6 +70,12 @@ are in place.
 **[●].5 End of the pilot.** At the end of the pilot the Agency chooses to move to the production service (its data
 moves with it) or to leave, in which case DPA clause 11 (return and deletion) applies.
 
+**[●].6 Recovery during the pilot.** Adventure Asia aims to lose at most 15 minutes of data and to restore the
+Services within 4 hours after the loss of its database server, and at most 7 days of data with the Services back
+within 24 hours after the loss of a whole cloud region (DPA clause 15.5). These are targets, not a service level.
+Adventure Asia does not start heavy batch work on the shared environment during the Agency's working hours, which are
+[●] to [●] ([●] time zone) on [●] (DPA clause 15.6) **[BUSINESS OWNER: the Agency's working hours]**.
+
 ### Where the AI clause is wired in
 
 | Surface | What it says | State on 2026-11-05 |

@@ -1,0 +1,537 @@
+#!/usr/bin/env python3
+"""AA-1117 (go-live gate GL-12) — the runner of the bounded load test of the CIS API and the TripPlanner browse path on
+Dev, with no model call. Runbook: docs/ops/runbooks/load-test-cis-tp.md. The method is the CRM load test of S269
+(AA-Partner loadtest/, AA-969): pre-checks, k6 with hard ceilings, the job tables and alarms re-checked while it runs,
+k6 stopped on any abort condition.
+
+Standard library only, plus the ``aws`` CLI (read-only calls: sts, logs filter-log-events, cloudwatch describe-alarms)
+and ``k6`` (v0.57 or newer). It never writes anything to AWS. Run by the orchestrating agent or the tech lead only,
+never by CI or a lane.
+
+    python3 tools/ops/loadtest_cis_tp.py precheck --cis-origin https://api-cis.<zone> \\
+        --tp-origin https://tripplanner.<zone> --token-file T --tp-country <name> --expect-account <Dev account id>
+    python3 tools/ops/loadtest_cis_tp.py run   (same arguments) [--duration-min 8] [--cis-rps 2] [--tp-rps 6]
+
+What it sends (reads only, no model call, ``k6`` script tools/ops/loadtest/cis_tp_load.js):
+
+- CIS: ``GET /v1/tours/pool`` (pages, with and without a country filter) and ``GET /v1/tours/my-versions`` with the
+  access token of a synthetic agency's Content studio member (a file of mode 0600, never printed);
+- TripPlanner: the planner web's BFF ``GET /api/browse?resource=countries|catalog-tours|by-country`` (the Lambda browse
+  reads; ``search`` embeds a query and is never called).
+
+Ceilings the arguments cannot raise (k6 refuses the same numbers): 4..10 minutes; CIS at most 3 requests a second and
+TripPlanner at most 9 (the per-IP edge rate rules allow 1000 and 3000 requests per 5 minutes from one address: above
+them the run would measure WAF blocks, not the service); https origins ``api-cis.<zone>`` and ``tripplanner.<zone>`` of
+one zone.
+
+Guards, before the start and every ``--guard-every`` seconds (any failure stops k6: SIGINT, then SIGKILL after 30 s;
+exit 3): the credentials are the Dev account (``--expect-account``); the CIS ``/health/ready`` and the planner web's
+``/api/health`` answer 200; ``shared.job``, ``booking.job`` and ``crm.job`` idle by their newest ``ops_metrics_sampled``
+lines (at most 11 minutes old; a missing or unreadable line fails closed; the CIS due/running and starved conditions
+are momentary and stop the run only on two lines in a row, as in the CRM runner); no CIS / Booking / CRM / TripPlanner
+alarm in ALARM; the token valid for the run + 5 minutes; a wall clock of the duration + 2 minutes; ``--extra-guard``.
+
+Exit codes: 0 every threshold (objective) held; 4 k6 finished but a threshold failed; 3 aborted by a guard; 2 refused
+before the start.
+
+The latency thresholds default to the objectives of data standards C1.3 (docs/architecture/data-standards/
+03-scaling.md): p95 below 800 ms on each side, errors below 1 %. They are test pass criteria passed to k6, not service
+behaviour; the service-side setting is the availability objective ``cis.ops.status_slo_target_pct``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import shlex
+import signal
+import stat
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+HERE = Path(__file__).resolve().parent
+K6_SCRIPT = HERE / "loadtest" / "cis_tp_load.js"
+MIN_MINUTES = 4
+HARD_MAX_MINUTES = 10
+HARD_MAX_CIS_RPS = 3  # the edge rule RateLimit1000: 1000 requests per 5 minutes per address (3.3 a second)
+HARD_MAX_TP_RPS = 9  # the edge rule on the planner host: 3000 per 5 minutes per address (10 a second)
+MAX_TP_COUNTRIES = 20
+TOKEN_MARGIN_S = 300
+SAMPLE_MAX_AGE_S = 11 * 60
+BOOKING_MAX_DUE_AGE_S = 120
+MAX_LAG_S = 900
+REGION = "us-west-1"
+LOG_GROUPS = {"cis": "/ecs/aa-cis-dev", "booking": "/ecs/aa-booking-dev", "crm": "/ecs/aa-crm-dev"}
+ALARM_PREFIXES = ("aa-cis-dev-", "aa-booking-dev-", "aa-crm-dev-", "aa-tripplanner-dev-")
+SAMPLE_EVENT = "ops_metrics_sampled"
+CIS_ORIGIN_RE = re.compile(r"^https://api-cis\.([a-z0-9-]+(\.[a-z0-9-]+)+)$")
+TP_ORIGIN_RE = re.compile(r"^https://tripplanner\.([a-z0-9-]+(\.[a-z0-9-]+)+)$")
+COUNTRY_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]{1,60}$")
+
+Runner = Callable[[Sequence[str]], str]
+
+
+class Refused(Exception):
+    """A guard failed: the run must not start, or must stop now."""
+
+
+@dataclass(frozen=True)
+class Limits:
+    duration_min: int = 8
+    cis_rps: int = 2
+    tp_rps: int = 6
+
+
+@dataclass
+class Report:
+    ok: bool = True
+    failures: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    def fail(self, why: str) -> None:
+        self.ok = False
+        self.failures.append(why)
+
+
+# ── pure checks (unit-tested in tools/ops/test_loadtest_cis_tp.py) ─────────────────────────────────────────────────
+
+
+def check_limits(limits: Limits) -> list[str]:
+    out = []
+    if not MIN_MINUTES <= limits.duration_min <= HARD_MAX_MINUTES:
+        out.append(f"duration must be {MIN_MINUTES}-{HARD_MAX_MINUTES} minutes")
+    if not 1 <= limits.cis_rps <= HARD_MAX_CIS_RPS:
+        out.append(f"CIS RPS must be 1..{HARD_MAX_CIS_RPS} (one address meets the edge rate rule above it)")
+    if not 1 <= limits.tp_rps <= HARD_MAX_TP_RPS:
+        out.append(f"TripPlanner RPS must be 1..{HARD_MAX_TP_RPS} (one address meets the edge rate rule above it)")
+    return out
+
+
+def check_origins(cis_origin: str, tp_origin: str) -> list[str]:
+    cis = CIS_ORIGIN_RE.match(cis_origin.rstrip("/"))
+    tp = TP_ORIGIN_RE.match(tp_origin.rstrip("/"))
+    out = []
+    if not cis:
+        out.append("the CIS origin must be https://api-cis.<zone>")
+    if not tp:
+        out.append("the TripPlanner origin must be https://tripplanner.<zone>")
+    if cis and tp and cis.group(1) != tp.group(1):
+        out.append("the CIS and TripPlanner origins must be in the same zone")
+    return out
+
+
+def check_countries(countries: Sequence[str]) -> list[str]:
+    if not 1 <= len(countries) <= MAX_TP_COUNTRIES:
+        return [f"give 1..{MAX_TP_COUNTRIES} --tp-country values (names the countries list answers)"]
+    bad = [c for c in countries if not COUNTRY_RE.match(c)]
+    return [f"not a country name: {c!r}" for c in bad]
+
+
+def token_seconds_left(token: str, now: float) -> float:
+    """Seconds until the JWT's ``exp`` (no signature check: the API checks it; this only plans the run)."""
+    try:
+        payload = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        return float(claims["exp"]) - now
+    except (IndexError, ValueError, KeyError, TypeError):
+        raise Refused("the token file does not hold a JWT") from None
+
+
+def read_token(path: Path) -> str:
+    mode = stat.S_IMODE(path.stat().st_mode)
+    if mode & 0o077:
+        raise Refused("the token file must be mode 0600 (owner only)")
+    return path.read_text(encoding="utf-8").strip()
+
+
+_KV = re.compile(r"([a-z_]+)=([^\s]+)")
+
+
+def parse_sample(message: str) -> Optional[dict[str, Any]]:
+    """One sampler line: CIS writes structlog JSON (``event`` + fields); Booking and the CRM write
+    ``ops_metrics_sampled k=v ...`` as the JSON ``event`` (or as plain text)."""
+    text = message.strip()
+    data: dict[str, Any] = {}
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return None
+        event = str(data.get("event", ""))
+    else:
+        event = text
+    if event != SAMPLE_EVENT and not event.startswith(SAMPLE_EVENT + " "):
+        return None
+    for k, v in _KV.findall(event):
+        data.setdefault(k, v)
+    return data
+
+
+def newest_samples(events: list[dict[str, Any]], n: int = 2) -> list[tuple[dict[str, Any], int]]:
+    """The ``n`` newest sampler events of a ``filter-log-events`` answer, newest first; one instant counts once."""
+    found: dict[int, dict[str, Any]] = {}
+    for e in events:
+        ts = int(e.get("timestamp", 0))
+        fields = parse_sample(str(e.get("message", "")))
+        if fields is not None and ts not in found:
+            found[ts] = fields
+    return [(found[ts], ts) for ts in sorted(found, reverse=True)[:n]]
+
+
+def _num(fields: dict[str, Any], key: str) -> float:
+    value = fields.get(key)
+    if value is None or value == "":
+        return float("inf")  # absent = not idle (fail closed)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float("inf")
+
+
+CIS_REQUIRED = ("queued_due", "running", "oldest_queued_age_seconds")
+CIS_ERROR_FIELDS = ("jobs_error", "ops_checks_error")
+BOOKING_REQUIRED = ("due_queued_age_s", "overdue_running_jobs", "checks")
+CRM_REQUIRED = ("oldest_queued_age_s", "overdue_running_jobs", "checks")
+# Ops checks that stop the run: job queues and database capacity (others say nothing about this load).
+GUARD_CHECK_PREFIXES = ("jobs_", "rds_", "cis_app_too_many_connections", "tenant_pool_unavailable")
+
+
+def _missing(fields: dict[str, Any], required: Sequence[str]) -> list[str]:
+    return [k for k in required if fields.get(k) in (None, "")]
+
+
+def raised_checks(value: Any) -> list[str]:
+    """CIS: ``ops_checks`` is a dict check -> result; Booking / CRM: ``checks`` is ``ok`` or ``name:result,...``."""
+    if value in (None, "", "ok", {}, []):
+        return []
+    if isinstance(value, dict):
+        return sorted(str(k) for k in value)
+    return sorted({part.split(":", 1)[0] for part in str(value).split(",") if part and part != "ok"})
+
+
+def _checks_raised(value: Any) -> bool:
+    return any(name.startswith(GUARD_CHECK_PREFIXES) for name in raised_checks(value))
+
+
+def cis_transient(fields: dict[str, Any]) -> dict[str, str]:
+    """The momentary CIS conditions (the scheduler's 15-minute fast kinds): a due or running row, a starved kind."""
+    out = {}
+    if _num(fields, "queued_due") > 0 or _num(fields, "running") > 0:
+        out["busy"] = f"shared.job not idle (queued_due={fields.get('queued_due')}, running={fields.get('running')})"
+    if fields.get("starved"):
+        out["starved"] = "CIS job lag: starved kinds"
+    return out
+
+
+Sample = Optional[tuple[dict[str, Any], int]]
+
+
+def judge_cis(sample: Sample, now_ms: int, previous: Sample = None) -> list[str]:
+    if sample is None:
+        return ["shared.job: no CIS sampler line in the last 11 minutes (fail closed)"]
+    fields, ts = sample
+    out = []
+    if now_ms - ts > SAMPLE_MAX_AGE_S * 1000:
+        out.append("shared.job: the newest CIS sampler line is older than 11 minutes")
+    errors = [k for k in CIS_ERROR_FIELDS if fields.get(k)]
+    if errors:
+        out.append(f"shared.job: the CIS sampler could not read its checks ({', '.join(errors)}; fail closed)")
+    missing = _missing(fields, CIS_REQUIRED)
+    if missing:
+        out.append(f"shared.job: the CIS sampler line lacks {', '.join(missing)} (fail closed)")
+        return out
+    before = cis_transient(previous[0]) if previous is not None else None
+    for key, why in cis_transient(fields).items():
+        if before is None:
+            out.append(why)
+        elif key in before:
+            out.append(f"{why} on two sampler lines in a row")
+    if _num(fields, "oldest_queued_age_seconds") >= MAX_LAG_S:
+        out.append("CIS job lag: oldest queued job >= 900 s")
+    if _checks_raised(fields.get("ops_checks")):
+        out.append("CIS ops checks raised a job / database finding")
+    return out
+
+
+def judge_booking(sample: Sample, now_ms: int) -> list[str]:
+    if sample is None:
+        return ["booking.job: no Booking sampler line in the last 11 minutes (fail closed)"]
+    fields, ts = sample
+    out = []
+    if now_ms - ts > SAMPLE_MAX_AGE_S * 1000:
+        out.append("booking.job: the newest Booking sampler line is older than 11 minutes")
+    missing = _missing(fields, BOOKING_REQUIRED)
+    if missing:
+        return out + [f"booking.job: the Booking sampler line lacks {', '.join(missing)} (fail closed)"]
+    if _num(fields, "due_queued_age_s") > BOOKING_MAX_DUE_AGE_S:
+        out.append(f"booking.job not idle (a due row waits {fields.get('due_queued_age_s')} s)")
+    if _num(fields, "overdue_running_jobs") > 0:
+        out.append("booking.job: an overdue running job")
+    if _checks_raised(fields.get("checks")):
+        out.append("Booking ops checks raised a job / database finding")
+    return out
+
+
+def judge_crm(sample: Sample, now_ms: int) -> list[str]:
+    if sample is None:
+        return ["crm.job: no CRM sampler line in the last 11 minutes (fail closed)"]
+    fields, ts = sample
+    out = []
+    if now_ms - ts > SAMPLE_MAX_AGE_S * 1000:
+        out.append("crm.job: the newest CRM sampler line is older than 11 minutes")
+    missing = _missing(fields, CRM_REQUIRED)
+    if missing:
+        return out + [f"crm.job: the CRM sampler line lacks {', '.join(missing)} (fail closed)"]
+    if _num(fields, "oldest_queued_age_s") >= MAX_LAG_S or _num(fields, "overdue_running_jobs") > 0:
+        out.append("crm.job lag above its SLO page threshold")
+    if _checks_raised(fields.get("checks")):
+        out.append("CRM ops checks raised a job / database finding")
+    return out
+
+
+def judge_alarms(alarm_names: list[str], prefixes: Sequence[str]) -> list[str]:
+    return [f"CloudWatch alarm in ALARM: {n}" for n in sorted(n for n in alarm_names if n.startswith(tuple(prefixes)))]
+
+
+def k6_env(args: argparse.Namespace) -> dict[str, str]:
+    """The k6 script's inputs (``LT_*``); the token goes by file path, never by value."""
+    return {
+        "LT_CIS_ORIGIN": args.cis_origin.rstrip("/"),
+        "LT_TP_ORIGIN": args.tp_origin.rstrip("/"),
+        "LT_TOKEN_FILE": str(Path(args.token_file).resolve()),
+        "LT_TP_COUNTRIES": json.dumps(list(args.tp_country)),
+        "LT_DURATION_MIN": str(args.duration_min),
+        "LT_CIS_RPS": str(args.cis_rps),
+        "LT_TP_RPS": str(args.tp_rps),
+        "LT_CIS_P95_MS": str(args.cis_p95_ms),
+        "LT_TP_P95_MS": str(args.tp_p95_ms),
+        "LT_MAX_ERROR_RATE": str(args.max_error_rate),
+        "LT_SUMMARY_FILE": str(Path(args.summary_file).resolve()),
+    }
+
+
+# ── AWS / HTTP reads (read-only) ──────────────────────────────────────────────────────────────────────────────────
+
+AWS_TIMEOUT_S = 60
+EXTRA_GUARD_TIMEOUT_S = 120
+
+
+def aws_runner(profile: str) -> Runner:
+    """Read-only ``aws`` calls; stdin closed, so an expired session fails at once; any failure is :class:`Refused`."""
+
+    def run(args: Sequence[str]) -> str:
+        cmd = ["aws", *args, "--profile", profile, "--region", REGION, "--output", "json"]
+        try:
+            done = subprocess.run(  # noqa: S603
+                cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=AWS_TIMEOUT_S, check=False
+            )
+        except subprocess.TimeoutExpired:
+            raise Refused(f"aws {args[0]} {args[1]} timed out after {AWS_TIMEOUT_S} s") from None
+        except OSError as exc:
+            raise Refused(f"aws {args[0]} {args[1]} could not start ({type(exc).__name__})") from None
+        if done.returncode != 0:
+            raise Refused(f"aws {args[0]} {args[1]} failed (exit {done.returncode})")
+        return done.stdout
+
+    return run
+
+
+def account_of(run: Runner) -> str:
+    return str(json.loads(run(["sts", "get-caller-identity"])).get("Account", ""))
+
+
+def recent_samples(run: Runner, log_group: str, now_ms: int, n: int = 2) -> list[tuple[dict[str, Any], int]]:
+    out = run(["logs", "filter-log-events", "--log-group-name", log_group, "--start-time",
+               str(now_ms - SAMPLE_MAX_AGE_S * 1000), "--filter-pattern", f'"{SAMPLE_EVENT}"', "--max-items", "200"])
+    return newest_samples(json.loads(out or "{}").get("events", []), n)
+
+
+def alarms_in_alarm(run: Runner) -> list[str]:
+    data = json.loads(run(["cloudwatch", "describe-alarms", "--state-value", "ALARM", "--max-items", "200"]) or "{}")
+    return [a["AlarmName"] for a in data.get("MetricAlarms", []) + data.get("CompositeAlarms", [])]
+
+
+def health(url: str, label: str, opener: Callable[..., Any] = urllib.request.urlopen) -> list[str]:
+    try:
+        with opener(url, timeout=10) as resp:  # noqa: S310 — https origins checked
+            if resp.status != 200:
+                return [f"{label} not ready (HTTP {resp.status})"]
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        return [f"{label} unreachable ({type(exc).__name__})"]
+    return []
+
+
+def extra_guard(command: str) -> list[str]:
+    try:
+        done = subprocess.run(  # noqa: S603
+            shlex.split(command), stdin=subprocess.DEVNULL, capture_output=True, timeout=EXTRA_GUARD_TIMEOUT_S,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return [f"extra guard timed out after {EXTRA_GUARD_TIMEOUT_S} s"]
+    except (OSError, ValueError) as exc:
+        return [f"extra guard could not run ({type(exc).__name__})"]
+    return [f"extra guard exited {done.returncode}"] if done.returncode != 0 else []
+
+
+# ── the guard pass, the precheck and the run ──────────────────────────────────────────────────────────────────────
+
+
+def guard_pass(args: argparse.Namespace, run: Runner, now: Optional[float] = None,
+               opener: Callable[..., Any] = urllib.request.urlopen) -> Report:
+    report = Report()
+    now = time.time() if now is None else now
+    now_ms = int(now * 1000)
+    report.failures += health(f"{args.cis_origin.rstrip('/')}/health/ready", "CIS", opener)
+    report.failures += health(f"{args.tp_origin.rstrip('/')}/api/health", "TripPlanner web", opener)
+    try:
+        cis = recent_samples(run, LOG_GROUPS["cis"], now_ms, 2)
+        newest = cis[0] if cis else None
+        previous = cis[1] if len(cis) > 1 else None
+        report.failures += judge_cis(newest, now_ms, previous)
+        booking = recent_samples(run, LOG_GROUPS["booking"], now_ms, 1)
+        report.failures += judge_booking(booking[0] if booking else None, now_ms)
+        crm = recent_samples(run, LOG_GROUPS["crm"], now_ms, 1)
+        report.failures += judge_crm(crm[0] if crm else None, now_ms)
+        report.failures += judge_alarms(alarms_in_alarm(run), args.alarm_prefix or ALARM_PREFIXES)
+    except Refused as exc:
+        report.failures.append(str(exc))
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        report.failures.append(f"unreadable AWS answer ({type(exc).__name__})")
+    if args.extra_guard:
+        report.failures += extra_guard(args.extra_guard)
+    report.ok = not report.failures
+    return report
+
+
+def precheck(args: argparse.Namespace, run: Runner, now: Optional[float] = None,
+             opener: Callable[..., Any] = urllib.request.urlopen) -> Report:
+    report = Report()
+    now = time.time() if now is None else now
+    for why in (check_limits(Limits(args.duration_min, args.cis_rps, args.tp_rps))
+                + check_origins(args.cis_origin, args.tp_origin) + check_countries(args.tp_country)):
+        report.fail(why)
+    if not os.path.isfile(K6_SCRIPT):
+        report.fail("the k6 script is missing")
+    try:
+        left = token_seconds_left(read_token(Path(args.token_file)), now)
+        if left < args.duration_min * 60 + TOKEN_MARGIN_S:
+            report.fail("the access token expires before the run ends (+5 min): sign in again")
+    except (Refused, OSError) as exc:
+        report.fail(str(exc))
+    try:
+        if not args.expect_account or account_of(run) != args.expect_account:
+            report.fail("the AWS credentials are not the expected Dev account")
+    except (Refused, ValueError) as exc:
+        report.fail(str(exc))
+    if report.ok:
+        guards = guard_pass(args, run, now, opener)
+        report.failures += guards.failures
+        report.notes += guards.notes
+    report.ok = not report.failures
+    return report
+
+
+def _emit(what: str, report: Report, **extra: Any) -> None:
+    print(json.dumps({"step": what, "ok": report.ok, "failures": report.failures, "notes": report.notes, **extra}))
+
+
+def _stop(proc: subprocess.Popen) -> None:
+    try:
+        proc.send_signal(signal.SIGINT)
+        proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+    except ProcessLookupError:
+        pass
+
+
+def run_load(args: argparse.Namespace, run: Runner) -> int:
+    pre = precheck(args, run)
+    _emit("precheck", pre)
+    if not pre.ok:
+        return 2
+    started = time.monotonic()
+    wall_s = args.duration_min * 60 + 120
+    proc = subprocess.Popen([args.k6, "run", "--quiet", str(K6_SCRIPT)], env={**os.environ, **k6_env(args)})  # noqa: S603
+    aborted: list[str] = []
+    # k6 never outlives the runner: any runner failure is an abort, and the finally stops k6.
+    try:
+        while proc.poll() is None:
+            time.sleep(min(args.guard_every, max(1.0, wall_s - (time.monotonic() - started))))
+            if proc.poll() is not None:
+                break
+            if time.monotonic() - started > wall_s:
+                aborted = ["wall clock: duration + 2 minutes passed"]
+            else:
+                guards = guard_pass(args, run)
+                _emit("guard", guards, elapsed_s=int(time.monotonic() - started))
+                aborted = guards.failures
+            if aborted:
+                _stop(proc)
+                break
+    except KeyboardInterrupt:
+        aborted = ["stopped by hand"]
+    except Exception as exc:  # noqa: BLE001 — fail closed: any runner error stops the load
+        aborted = [f"the runner failed ({type(exc).__name__}); k6 stopped"]
+    finally:
+        if proc.poll() is None:
+            _stop(proc)
+    code = proc.wait()
+    if aborted:
+        print(json.dumps({"step": "aborted", "reasons": aborted, "k6_exit": code}))
+        return 3
+    print(json.dumps({"step": "done", "k6_exit": code, "summary_file": args.summary_file}))
+    return 0 if code == 0 else 4  # k6 exits 99 when a threshold failed
+
+
+def default_profile() -> str:
+    return os.environ.get("AA_AWS_PROFILE", "").strip() or "aa365-sso"
+
+
+def parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    p = argparse.ArgumentParser(prog="loadtest_cis_tp.py", description=__doc__.split("\n\n")[0])
+    p.add_argument("command", choices=["precheck", "run"])
+    p.add_argument("--cis-origin", required=True)
+    p.add_argument("--tp-origin", required=True)
+    p.add_argument("--token-file", required=True, help="a synthetic agency's Content studio access token, mode 0600")
+    p.add_argument("--tp-country", action="append", default=[], help="a country name for by-country (repeat)")
+    p.add_argument("--expect-account", default="", help="the Dev account id (from docs/onboarding.md)")
+    p.add_argument("--profile", default=default_profile())
+    p.add_argument("--duration-min", type=int, default=Limits.duration_min)
+    p.add_argument("--cis-rps", type=int, default=Limits.cis_rps)
+    p.add_argument("--tp-rps", type=int, default=Limits.tp_rps)
+    p.add_argument("--cis-p95-ms", type=int, default=800, help="data standards C1.3 (CIS tenant reads)")
+    p.add_argument("--tp-p95-ms", type=int, default=800, help="data standards C1.3 (TripPlanner browse reads)")
+    p.add_argument("--max-error-rate", type=float, default=0.01)
+    p.add_argument("--guard-every", type=float, default=30.0)
+    p.add_argument("--alarm-prefix", action="append", default=[])
+    p.add_argument("--extra-guard", default="")
+    p.add_argument("--k6", default="k6")
+    p.add_argument("--summary-file", default="loadtest-cis-tp-summary.json")
+    return p.parse_args(list(argv))
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    run = aws_runner(args.profile)
+    if args.command == "precheck":
+        report = precheck(args, run)
+        _emit("precheck", report)
+        return 0 if report.ok else 2
+    return run_load(args, run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

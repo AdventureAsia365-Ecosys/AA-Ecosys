@@ -1,7 +1,7 @@
 ---
 id: OPS-03-tenant-restore
 title: Restore one tenant's CIS and TripPlanner data from its own backup
-description: The one-tenant backup and restore drill of CIS (job tenant_backup, restore_drill into a throwaway schema, counts and checksums compared) and the TripPlanner drill (jobs Lambda tp_tenant_backup and restore_drill); the CRM has its own runbook.
+description: The one-tenant backup and restore drill of CIS (job tenant_backup, restore_drill into a throwaway schema, counts and checksums compared), the TripPlanner drill (jobs Lambda tp_tenant_backup and restore_drill) and the Booking per-partner drill (partner_restore_drill); the CRM has its own runbook.
 type: how-to
 status: draft
 owner: nghiep
@@ -160,3 +160,47 @@ above passed on 2026-11-13.
    `attention` true or a failed job: read the jobs Lambda log, fix, run again.
 4. Record it like the CIS drill (evidence JSON under `docs/audits/<date>-S<nnn>-…/`, then `last_tested` and
    `tested_evidence` here).
+
+## Booking
+
+Booking has no per-tenant backup job: a partner agency's rows are recovered from the shared database (PITR) or, for
+one agency, with the drill below, which proves that the agency's rows can be taken out and put back (go-live gate
+GL-11). **Not yet run on Dev** (built in S309, AA-1117).
+
+### What is in place
+
+| Piece | Where |
+|---|---|
+| The drill | AA-Booking `python -m app.b2b.partner_restore_drill` in the Booking **api** container (role `booking`) |
+| What it copies | Every table of the agency's footprint, with the predicates of the tenant erasure (`app/b2b/tenant_erase.py` `CENSUS` and `KEPT`): the partner row, its B2B cases and their status history, checks and supplier bookings, its quotes, holds, desk bookings, cancellations and departure fees, its agency invoices with their reminders and payments, and the notifications and audit rows of the footprint |
+| The files | Format `booking-partner-backup/1`: `tables/<table>.jsonl.gz` (one `to_jsonb` row per line, byte order), `manifest.json` (rows and sha256 per table), `SHA256SUMS` written last; kept only in the container's `/tmp` when `--out` is given (never in a bucket) |
+| The restore | In the same session: each file is decompressed and loaded into a `pg_temp` copy of the live table (`LIKE`, `jsonb_populate_recordset`), read back and compared; the transaction is rolled back, nothing stays |
+
+### Steps (orchestrator, ECS exec, Dev only)
+
+1. Pick a **synthetic** partner agency with B2B cases and invoices (never the pilot agency before its DPA, GL-16).
+   Its tenant id is `booking.b2b_partners.tenant_id`.
+2. Write the starter `.tmp-session/partner_restore_drill.py`:
+
+   ```python
+   import os, sys
+   from app.b2b.partner_restore_drill import main
+   sys.exit(main(["--tenant", os.environ["TENANT"], "--out", "/tmp/partner-drill"]))
+   ```
+
+   and run it in the Booking api container through the ECS exec wrapper ([Query the database through ECS
+   exec](ecs-exec-s3-mediated.md); local output mode is the default for Booking):
+
+   ```bash
+   ECSX_SERVICE=aa-booking-dev-api tools/ecs/ecsx.sh .tmp-session/partner_restore_drill.py TENANT=<tenant uuid>
+   ```
+
+3. Pass when the JSON shows `passed` true, `mismatched_tables` empty, `manifest_rows` = `restored_rows` > 0, and every
+   table `digest_ok` true. Exit 3 = it ran but a table did not come back whole: stop and tell the tech lead. Exit 1
+   with `no_partner` (wrong id), `no_temp_privilege` (the role lost `TEMP`) or `unexpected` (read `/ecs/aa-booking-dev`
+   for `booking-partner-restore-drill`): fix and run again.
+4. Record it like the CIS drill: the JSON (ids, counts and digests only) in
+   `docs/audits/<date>-S<nnn>-booking-partner-drill/restore-drill.json`, then `last_tested` and `tested_evidence` of
+   this page, and the go-live gate line GL-11 gets the JSON as its proof (`python3 tools/ops/golive_gate.py render
+   --write`, then `check`).
+
