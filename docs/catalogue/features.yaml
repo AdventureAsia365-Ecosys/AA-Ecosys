@@ -901,7 +901,7 @@ features:
     summary: Hotels with room types sold by one or more DMCs. Each hotel can have a preferred DMC, each room line on a quote takes one DMC, and prices are compared in USD. Board basis and hotel child prices are supported. Allotment, free sale and release days per DMC apply to agency room lines. A check flags duplicate hotels, and each hotel has a date to re-confirm its facts. The rate sheet goes out to Excel and comes back in with a list of changes. Services (activities, transfers, guides, entrances, meals) carry their supplier rates.
     roles: [booking-admin, contracting, sales]
     status: live
-    surface: ["page:/hotels", "page:/services/**", "route:supply"]
+    surface: ["page:/hotels/**", "page:/services/**", "route:supply"]
     owner: tech_lead
   - id: BK-F011
     app: booking

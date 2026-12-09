@@ -22,6 +22,7 @@
    "page:/departures",
    "page:/finance",
    "page:/hotels",
+   "page:/hotels/[code]",
    "page:/kit-gallery",
    "page:/login",
    "page:/notifications",
