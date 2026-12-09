@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """List and remove the lane worktrees whose PR has merged (S309 decision T2: free RAM, disk and editor watches).
 
-    python3 tools/repo/wt_clean.py                 # dry run: every worktree under .tmp-session/wt/, PR state, verdict
-    python3 tools/repo/wt_clean.py --apply         # remove the ones marked "remove"
-    python3 tools/repo/wt_clean.py --repo cis --json
+    python3 tools/github/wt_clean.py                 # dry run: every worktree under .tmp-session/wt/, PR state, verdict
+    python3 tools/github/wt_clean.py --apply         # remove the ones marked "remove"
+    python3 tools/github/wt_clean.py --repo cis --json
 
 Reads the worktrees of the root checkout and of every child clone (apps/*, infra/AA-CIS-Infra), keeps only those under
 `.tmp-session/wt/`, and asks GitHub (read-only `gh pr list --head <branch> --state all`) for the PR of each branch. A
@@ -22,7 +22,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "github"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import lane_worktrees as lw  # noqa: E402
 from ship_common import LOCAL_DIRS, Runner, ShipError, local_checkout, normalize_repo  # noqa: E402

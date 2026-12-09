@@ -5,7 +5,7 @@ worktree only costs disk (node_modules, .venv) and editor file watching: S309 ha
 RAM gate refused new lanes twice. Two callers:
 
 - the wave tool removes the lane worktree of every PR it merged (`--keep-worktrees` skips it);
-- `tools/repo/wt_clean.py` lists every worktree under `.tmp-session/wt/` with its PR state and removes the merged
+- `tools/github/wt_clean.py` lists every worktree under `.tmp-session/wt/` with its PR state and removes the merged
   ones (dry run by default, `--apply`).
 
 A worktree is removed only when ALL of these hold, else it is kept and the reason printed:

@@ -52,7 +52,7 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    xoá. `--allow-deletes` cả đợt vẫn còn nhưng tránh dùng.
 7. **Dọn worktree (S309, T2):** `ship_wave.py` tự `git worktree remove` worktree lane của mỗi PR vừa merge khi cây
    sạch, HEAD đúng head đã merge và không còn take UAT chưa upload (in ra từng worktree đã xoá / giữ + lý do;
-   `--keep-worktrees` để giữ). Worktree của các đợt trước: `python3 tools/repo/wt_clean.py` (dry run, liệt kê mọi
+   `--keep-worktrees` để giữ). Worktree của các đợt trước: `python3 tools/github/wt_clean.py` (dry run, liệt kê mọi
    worktree dưới `.tmp-session/wt/` + trạng thái PR) rồi `--apply`. Branch local được giữ.
 
 ## Luật trong brief

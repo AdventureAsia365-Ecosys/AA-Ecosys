@@ -24,7 +24,7 @@ Targets ('<Repo>#<pr>', repo aliases as ship_merge.py):
 After the wave (S309 T2): for each PR it merged, the lane worktree that has the PR's head branch checked out
 (.tmp-session/wt/<session>-<key>-*) is removed with `git worktree remove` when it is clean, its HEAD is the merged head
 and no UAT take waits for its upload (rules: lane_worktrees.py); every removal or kept worktree is printed.
---keep-worktrees skips it; tools/repo/wt_clean.py sweeps the merged worktrees of earlier waves.
+--keep-worktrees skips it; tools/github/wt_clean.py sweeps the merged worktrees of earlier waves.
 
 One run per PR at a time (S285: two ship_wave runs on Partner #357 broke its merge push): the run takes a lock file per
 PR under .tmp-session/ship-locks/ (flock, released when the process ends, even killed) and refuses (exit 4) when

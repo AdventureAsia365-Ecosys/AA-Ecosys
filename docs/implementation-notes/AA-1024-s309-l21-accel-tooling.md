@@ -17,7 +17,7 @@ repo file, and is not in this PR.
   the number of a loose `<Repo> <pr>` argv pair is a usage error rather than a silent no-op.
 - **T2, worktree cleanup rules in one module.** `tools/github/lane_worktrees.py` decides; the wave tool calls it after
   the merges and the deploy wait (so a failed deploy still has its worktree for inspection until the end), and
-  `tools/repo/wt_clean.py` sweeps older waves. A worktree goes only when: under `.tmp-session/wt/`, on a branch, a PR
+  `tools/github/wt_clean.py` sweeps older waves. A worktree goes only when: under `.tmp-session/wt/`, on a branch, a PR
   of that branch MERGED and none OPEN, HEAD equal to (or an ancestor of) the merged head, `git status --porcelain`
   empty (untracked files count), no merge / rebase in progress, and no PASS UAT take waiting for its upload (the same
   check as hook rule UAT-1, which a subprocess `git worktree remove` would otherwise bypass). Removal is
@@ -61,7 +61,7 @@ repo file, and is not in this PR.
   `parse_targets_with_flags`; `gate` / `merge_one` take a tuple allowance; `run_targets(per_pr=...)`.
 - `tools/github/ship_wave.py`: `Item.allow_deletes`, the `@allow-deletes` token, plan line, per-PR merge keyword;
   `clean_lane_worktrees` after the run, `--keep-worktrees`, `cleanup` test seam in `main`.
-- `tools/github/lane_worktrees.py` (new) and `tools/repo/wt_clean.py` (new), with `test_lane_worktrees.py`,
+- `tools/github/lane_worktrees.py` (new) and `tools/github/wt_clean.py` (new), with `test_lane_worktrees.py`,
   `test_allow_deletes_per_pr.py` and `tools/repo/test_wt_clean.py` (temporary git repos, gh scripted).
 - `tools/workflows/lane.js` + `test_lane.cjs`: `changed_files` in the PR schema and brief, `riskOf`, the one-reviewer
   path, `args.reviewers`, `review_plan`.
@@ -85,7 +85,7 @@ repo file, and is not in this PR.
 
 - Orchestrator: `ship_wave.py` now prints `removed lane worktree ...` / `lane worktree ... kept: <reason>` lines; a
   lane worktree still needed after its merge (follow-up commits on the same branch) needs `--keep-worktrees`.
-- First run after merge: `python3 tools/repo/wt_clean.py` (dry run) shows today's backlog of merged worktrees; review
+- First run after merge: `python3 tools/github/wt_clean.py` (dry run) shows today's backlog of merged worktrees; review
   the list, then `--apply`.
 - Lanes started before this change return no `changed_files`; they are classed high (full review), as before.
 - No test needed for the skill and steering text (prose); the tools each have tests.

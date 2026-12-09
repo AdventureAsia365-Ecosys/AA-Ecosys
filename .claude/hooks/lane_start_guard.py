@@ -36,7 +36,7 @@ For a launch of tools/workflows/lane.js (by scriptPath, any checkout, or by the 
      (S309 had three at once), and each sync costs three app PRs. Kit work goes into ONE lane per wave. A kit lane
      that passes is recorded in .tmp-session/kit-lanes.json (session -> key -> start time); another one counts as
      running while any of its worktrees exists (they go once its PR merged: the wave tool removes them, or
-     tools/repo/wt_clean.py), or for KIT_FRESH_HOURS after its start while it has none yet. A worktree of this
+     tools/github/wt_clean.py), or for KIT_FRESH_HOURS after its start while it has none yet. A worktree of this
      session whose name has a `kit` word (`s309-l17-kit-tabs-cis`) counts too (lanes started before this gate). The
      same key relaunching and a replay pass. `kit_parallel: "skip: <reason>"` passes this gate only, logged.
 `plan_gate: "skip: <reason>"` in args passes (a hotfix lane), logged to .tmp-session/guard-hits.log. Every other
