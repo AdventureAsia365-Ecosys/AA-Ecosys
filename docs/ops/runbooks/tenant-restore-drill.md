@@ -203,4 +203,3 @@ GL-11). **Not yet run on Dev** (built in S309, AA-1117).
    `docs/audits/<date>-S<nnn>-booking-partner-drill/restore-drill.json`, then `last_tested` and `tested_evidence` of
    this page, and the go-live gate line GL-11 gets the JSON as its proof (`python3 tools/ops/golive_gate.py render
    --write`, then `check`).
-
