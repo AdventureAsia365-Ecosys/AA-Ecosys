@@ -17,6 +17,10 @@ snapshot, merge, DB Migrate) do **phiên điều phối** chạy; subagent chỉ
       `paid-runs-subset`). Nêu chi phí ước tính trước khi chạy bằng `tools/llm/cost_estimate.py` (qua ecsx:
       `COST_STAGE=s1_ COST_N=<số tour>`), chép nguyên dòng ESTIMATE + basis; exit 3 (NO BASIS) → chạy thử 3 tour
       trước, không đoán số (AA-1024 G18).
+- [ ] **Giờ làm việc của đại lý pilot (DPA 15.6, AA-1117 GL-22):** khi đã có đại lý pilot với dữ liệu thật, KHÔNG bắt
+      đầu wave trả tiền hay wave cả catalogue (rewrite, import, re-embed, A/B) trong giờ làm việc của đại lý ghi trong
+      thư pilot; chọn giờ ngoài khung đó. Hiện là kiểm tay (chưa có code chặn); khi setting CIS giờ yên lặng
+      (data standards C1.3, mục "To build") có rồi thì đọc setting đó thay cho thư pilot.
 - [ ] Jev canary `credit_ok`, số dư DFS đủ, cost guard còn budget ngày; quota Bedrock của account chạy writer.
 - [ ] Raw của nước đúng nguồn; chỗ nào chưa rõ → hỏi trước. Reset toàn bộ derived chỉ theo runbook AA-CIS-App
       `docs/runbooks/clean-rerun.md` (có RDS snapshot trước, assert sau reset).

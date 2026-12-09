@@ -1,7 +1,7 @@
 ---
 id: OPS-10
 title: Use a break-glass path
-description: The emergency ways in when the normal path is broken - the Cognito break-glass admin, the RDS master, the tenant-pool switch and the deploy-gate override - and what each use must record.
+description: The emergency ways in when the normal path is broken - the Cognito break-glass admin, the RDS master, the tenant-pool switch and the deploy-gate override - what each use must record, and the offline PDF copy of the core runbooks.
 type: how-to
 status: draft
 owner: nghiep
@@ -97,6 +97,22 @@ in, revoke, disable; fails closed if cleanup fails).
 ## D. Deploy-gate override
 
 - [Override a deploy or migration gate](deploy-gate-override.md).
+
+## E. Offline copy of the core runbooks (go-live gate GL-06)
+
+The admin docs page is served by CIS and goes down with it. Keep a PDF of the core runbooks (the operations index,
+incident response, working without the agent, this page, the database and schema restores, secret rotation and every
+rollback runbook) on the company Drive, next to the business owner's documents:
+
+1. Build it from a clean checkout of `master`:
+   `python3 tools/ops/break_glass_pdf.py --out .tmp-session/break-glass` (HTML always; the PDF needs a headless
+   Chrome or Chromium; without one, open the HTML and print it). The file name carries the date and the commit.
+2. Upload it (tech lead or orchestrator, the same rclone remote as the UAT videos):
+   `rclone copy .tmp-session/break-glass "aadrive:05 Break-glass runbooks"` (a new top-level folder of the company
+   Drive folder; the first upload creates it), then `rclone check .tmp-session/break-glass "aadrive:05 Break-glass
+   runbooks" --one-way` (0 differences), and remove the older copy there.
+3. Rebuild after a change to any listed page, and at least before the pilot data date and before go-live. Record the
+   commit of the copy on Drive in the go-live gate line GL-06 (its note).
 
 ## Tested log
 
