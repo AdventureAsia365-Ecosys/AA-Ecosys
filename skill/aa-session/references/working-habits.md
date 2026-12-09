@@ -121,8 +121,10 @@ verify live, một trang báo cáo, ngưỡng là setting); trang này không nh
 - **Vệ sinh CI là guard, không phải lời nhắc** (S273): mọi tool CI tải từ ngoài phải có cache + pin sha256 + tải có xác
   thực + retry; cache chỉ lưu trên nhánh mặc định; workflow PR-closed xoá cache của PR. Mỗi thứ thành tool/test/hook.
 - **release-please hằng tuần** (S282): phiên đầu mỗi tuần ISO (cùng rà soát C4.3) liệt kê PR `chore(main): release …`,
-  CI xanh và không có wave/ECS exec → merge cả bốn bằng một lệnh `ship_merge.py`, xác nhận deploy theo sau COMPLETED, một
-  dòng trong báo cáo, không hỏi (`aa-ship` mục PR release).
+  CI xanh và không có wave/ECS exec → merge cả bốn bằng một lệnh `ship_merge.py`, kiểm tag + GitHub release đã tạo (không
+  chờ deploy: commit release không kích hoạt deploy, `git_sha` ở lần deploy code kế là bằng chứng — `aa-ship` mục
+  "Ngoại lệ: PR release"), một dòng trong báo cáo, không hỏi. PR release vào merge queue một mình, không chung batch với
+  PR đổi `.github/workflows` (`skill/aa-lessons/lessons.md` mục Vận hành, S301).
 - **Docs-as-code** (S283): mỗi thay đổi code cập nhật trang docs nó chạm trong cùng PR (hoặc ghi lý do miễn); brief lane
   và PR nêu trang bị ảnh hưởng; ưu tiên khối docs sinh từ code + lint drift hơn sự kiện viết tay; không đóng issue mà
   hành vi đổi để trang docs cũ. Tài liệu gọi người theo vai trò (steering `language-convention.md`); tin Jira/Zalo là
