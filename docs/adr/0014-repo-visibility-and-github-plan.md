@@ -7,6 +7,8 @@
   first at the prod trigger; making repositories private is the last option and needs its own costed decision.
   Amended 2026-11-14 (S280, AA-1102 R1): the public new-project template repo, see "Amendment 3" below. The status
   stays Proposed until the tech lead accepts it; the practice it records has run daily since S247.
+  Amended 2026-12-09 (S309, AA-1117): decision 4 answered for prod, every repo stays public with compensating
+  controls, see "Amendment 4" below.
 - **Scope:** AA-Ecosys: org AdventureAsia365-Ecosys and its repos (AA-Ecosys, AA-CIS-App, AA-Booking,
   AA-TripPlanner-Web, AA-CIS-Infra, and AA-Partner when it is created under [ADR 0010](0010-aa-partner-app.md)).
 - **Amends / Supersedes:** none.
@@ -158,6 +160,23 @@ decision 1 lists only today's repos.
   other repo.
 - **Prod trigger:** decision 4 as amended by ADR 0021 applies unchanged; the template repo holds no product data, so
   it stays public after the trigger.
+
+## Amendment 4 (S309, 2026-12-09): repo visibility at prod, stay public with compensating controls
+
+Decided by the tech lead on 2026-12-09 (go-live gate line GL-03, AA-1117). This answers decision 4 (as amended by
+[ADR 0021](0021-github-org-security-and-ci-hygiene.md)) for the prod trigger: **every repo stays public, on GitHub
+Free**, the S247 and S261 practice. Option B's compensating controls become the prod rule:
+
+1. Prod Terraform Apply and DB Migrate run only from the tech lead's manual dispatch on `main`, with the
+   `github.actor` check (data standards C7.2d, ADR 0012 decision 8).
+2. The reviewer switch of the merge gate is on from the first real data, with the tech lead as reviewer (go-live gate
+   GL-15).
+3. No prod account ID, ARN or resource inventory in any repo; those live in the private S3 prefix (security decision
+   D8 of S286, DM-6.10).
+4. The gitleaks PR scan keeps blocking every PR (Amendment 2).
+
+- **Cost:** 0 USD.
+- **Revisit when** a second person gets write access, or a customer asks for proof of required review (then option A).
 
 ## Consequences
 

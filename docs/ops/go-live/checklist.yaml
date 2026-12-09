@@ -45,29 +45,29 @@ items:
 
   - id: GL-02
     kind: gate
-    title: "Agent role switched to the Dev-scoped role, and the management-account review recorded (ADR 0012 decisions 4.4 and 4.5)"
+    title: "Agent access to prod as decided in S309 built (read-only role on the prod account, no agent write path), and the management-account review recorded (ADR 0012 decisions 4.4 and 4.5)"
     source: "ADR 0012 decision 11, gate item 2"
     proof: []
     refs:
+      - docs/adr/0012-environment-model.md#note-s309-2026-12-09-agent-access-in-prod
       - docs/adr/0012-environment-model.md#4-compensating-controls-for-sharing-an-account
       - docs/audits/2026-12-09-S309-session/gl-02-agent-access-prod-decision-draft.md
     owner: tech lead
     due: 2026-12-31
     due_note: before the build
-    note: "Needs the tech lead (S309). Decision draft written: no write access for the agent on the prod account, a read-only role for diagnosis, prod changes only through the dispatch-by-hand CI path, Dev rights unchanged (S286 D3); agent-proposed approvals labelled in the session log (S300). The management-account review is a read-only check by the tech lead."
+    note: "Decision recorded 2026-12-09 (S309, tech lead, as proposed): ADR 0012 Note S309. No write access for the agent on the prod account; a read-only role for diagnosis (logs, alarms, ECS state; no secret reads, no ECS exec); prod changes only through the CI the tech lead dispatches (Terraform Apply, DB Migrate); Dev rights unchanged (S286 D3); agent-proposed prod actions labelled 'agent proposed, tech lead approved' in the session log. Still open: the read-only prod role is built with the prod account (phase 3), and the tech lead's read-only management-account review is recorded; proof is added then."
 
   - id: GL-03
     kind: gate
     title: "ADR 0014 decision 4 re-decided for the private repos"
     source: "ADR 0012 decision 11, gate item 3"
-    proof: []
+    proof:
+      - docs/adr/0014-repo-visibility-and-github-plan.md#amendment-4-s309-2026-12-09-repo-visibility-at-prod-stay-public-with-compensating-controls
     refs:
       - docs/adr/0014-repo-visibility-and-github-plan.md#4-prod-trigger-re-decide-for-the-private-repos
       - docs/audits/2026-12-09-S309-session/gl-03-repo-visibility-decision-draft.md
     owner: tech lead
-    due: 2026-12-31
-    due_note: before the build
-    note: "Needs the tech lead (S309). Decision draft written: every repo stays public on the free plan (S247, S261) with option B's compensating controls made explicit (prod applies by hand only, the merge gate approver of GL-15, no prod account inventory in any repo, the secret scan); amend ADR 0014 when chosen."
+    note: "Decided 2026-12-09 (S309, tech lead, as proposed): ADR 0014 Amendment 4. Every repo stays public on the free plan with four compensating controls: prod Terraform Apply and DB Migrate only by the tech lead's manual dispatch on main with the actor check (C7.2d); the merge gate reviewer switch on from the first real data (GL-15, tracked there); no prod account IDs, ARNs or inventory in any repo (S286 D8); gitleaks keeps blocking every PR. Revisit when a second person gets write access or a customer asks for proof of required review."
 
   - id: GL-04
     kind: gate

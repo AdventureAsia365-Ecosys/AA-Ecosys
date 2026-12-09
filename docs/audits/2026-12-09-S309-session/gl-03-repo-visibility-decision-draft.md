@@ -1,3 +1,5 @@
+Decided 09/12/2026 by the tech lead: as proposed (see ADR 0014, [Amendment 4 (S309, 2026-12-09)](../../adr/0014-repo-visibility-and-github-plan.md#amendment-4-s309-2026-12-09-repo-visibility-at-prod-stay-public-with-compensating-controls)).
+
 # Nháp quyết định GL-03: chế độ repo khi có prod (S309, chờ tech lead)
 
 Dòng cổng go-live GL-03 nhắc lại quyết định 4 của ADR 0014: "khi có prod hoặc khách trả tiền đầu tiên, chọn lại cách
