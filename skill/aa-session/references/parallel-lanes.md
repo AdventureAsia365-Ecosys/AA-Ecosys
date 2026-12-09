@@ -6,7 +6,7 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
 
 ## Khi nào
 
-- Ultracode bật, phiên 8–10 issue (cỡ phiên: `SKILL.md` bước 3). Issue phải đủ Ready trước khi giao lane.
+- Ultracode bật, phiên 12–15 issue (cỡ phiên: `SKILL.md` bước 3). Issue phải đủ Ready trước khi giao lane.
 - Số lane cùng lúc theo RAM: tối đa 3 lane nặng (build/test/Playwright), một `next build` mỗi lúc, chừa ≥ ~2 GB
   (`free -h` trước khi fan-out). Mỗi lane một thư mục scratch riêng.
 

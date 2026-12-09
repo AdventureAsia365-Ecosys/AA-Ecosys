@@ -108,5 +108,5 @@ file cờ STOP**, dừng khi wave thoát lỗi hoặc STS hết hạn; mỗi bư
 - Tour `transient` → regenerate. `writer_tone` / `forbidden_word` → không regenerate (regenerate không sửa được lỗi ở input
   hay prompt), gom vào issue chất lượng. `raw_insufficient` → trash. Tour cưỡi voi → người duyệt, không regenerate.
 - Hết loạt hoặc có điều kiện dừng: khôi phục công tắc theo plan. Tách phiên trong cùng ngày thì giữ công tắc bật, ghi rõ
-  trong handoff cái gì đang bật và wave kế (memory `same-day-session-handover`).
+  trong handoff cái gì đang bật và wave kế (`aa-session` kết thúc phiên bước 8).
 - Báo cho chị Thư → `aa-jira-update`. Bài học vùng wave/job runner: `skill/aa-lessons/lessons.md`.

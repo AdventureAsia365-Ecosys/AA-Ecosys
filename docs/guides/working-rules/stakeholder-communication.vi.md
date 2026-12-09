@@ -50,6 +50,12 @@ skill và trang này lệch nhau, áp dụng quy tắc chặt hơn cho tới khi
    thuộc về, không gửi lẻ trong chat.
 8. **Tài liệu để ra quyết định là một trang báo cáo** có bảng, số liệu Dev được đánh dấu là chưa ổn định, lời khuyên dài
    hạn trước (W6).
+9. **Comment tiến độ không đặt câu hỏi, nghiên cứu không phải tiến độ.** Comment tiến độ báo cái đã làm và đã thử; lựa
+   chọn còn mở (giá, biên lợi nhuận) giữ theo mặc định của hệ thống hoặc chuyển cho tech lead. Nghiên cứu, bản tư vấn và
+   hướng dự tính không đăng tới khi có thứ đã build và ship.
+10. **Đăng lên epic của app.** Tiến độ đăng lên epic đúng app của project báo cáo, không lên ticket của bảng nội dung hay
+    marketing, kể cả khi ticket đó nêu chủ đề đầu tiên; không epic nào khớp thì hỏi trước. Báo cáo nền tảng mỗi tuần lịch
+    một lần, không phải mỗi phiên.
 
 ## Câu hỏi kinh doanh và pháp lý
 

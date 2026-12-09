@@ -11,6 +11,47 @@ Build pass không chứng minh trang chạy. Agent phải **nhìn thấy** trang
 Bài học của vùng này: `aa-lessons/lessons.md` mục "Frontend" (phân trang server, Playwright chờ có trần, tràn ngang
 mobile, hydrate trước khi `fill`) — đọc trước khi sửa trang.
 
+## 0. Luật sản phẩm cho mọi UI (tech lead chốt; review FE kiểm từng điều)
+
+Áp cho mọi app (CIS admin, tenant portal / Content studio, CRM web, Booking admin, TripPlanner, trang thương mại). Brief
+lane UI phải nhắc các luật này; reviewer coi vi phạm là lỗi lớn.
+
+- **Không mã issue trong chữ người dùng thấy** (S255): không "AA-919", "(AA-850)" trong JSX, guide/help, `detail` API hiện
+  lên UI, nhãn seed; tả tính năng bằng lời. Mã issue chỉ ở comment code, tên test, commit/PR, implementation note. Sửa
+  một frontend thì thêm lint/test guard nếu chưa có.
+- **Tiếng Anh mặc định, không trộn ngôn ngữ** (S249, S255): ngôn ngữ UI = lựa chọn rõ của người dùng (cookie/profile) →
+  English; `default_locale` của tenant/agency không tự đổi ngôn ngữ UI (định dạng ngày/số theo ngôn ngữ đã chọn). Tiếng
+  Việt (nếu có) là ngôn ngữ thứ hai thật: i18n cấp kit, một nút chuyển, mọi chuỗi trong catalog, không chuỗi tiếng Việt
+  viết cứng. Kiểm mặc định này trong lượt kiểm live.
+- **Nhất quán, không làm lẻ một trang** (S252: "mọi thứ cần làm đồng bộ và chuyên nghiệp"): trước khi thêm control riêng
+  một trang (chuyển ngôn ngữ, guide/help, filter, export, empty state, action ở header), xem kit hay setting toàn app có
+  nên giữ nó không; không thì xây trong kit để mọi trang dùng. Guide trong trang theo một mẫu Guide chung.
+- **Ngưỡng và chính sách sửa được trên admin, không viết cứng** (S278, S279; handbook W7): giá trị chính sách kinh doanh
+  (giá, hiệu lực báo giá, biên lợi nhuận, cọc/huỷ, mùa, hạng, tiền tệ) và mọi ngưỡng vận hành (gate chất lượng, sàn độ dài,
+  rate limit, trần theo đại lý, cap chi tiêu, số lần thử, thời gian lưu) là dữ liệu có version + trang admin cho vai
+  administrator (maker-checker, audit, lịch sử khi cần), seed giá trị đã duyệt, code đọc qua một reader. Env var hay
+  YAML registry một mình không đủ. Chỗ đặt: Booking Pricing › Policy, CIS trang setting LLM/AI gateway, CRM Settings.
+  `tools/workflows/lane.js` luôn thêm lens review "settings, not hard-coded" (finding chặn).
+- **Admin hiện account ID AWS, không nhãn nội bộ** (S255): trang admin (cost-ops, platform cost, setting LLM, mọi chỗ
+  chọn account) không in "acc1/acc2/acc3"; backend trả ID từ config runtime (env ECS/Lambda hoặc STS), UI hiển thị. Repo
+  app public nên ID không nằm trong code/docs; giá trị nội bộ trong code/DB (`account_route = 'acc3'`,
+  `llm_call_log.account`) giữ khoá ngắn được.
+- **Tenant chỉ thấy nội dung** (S232, S270): tour viết lại T2 và bài T9 luôn giao cho tenant dù kết quả gate thế nào
+  (approved / held / flagged); phía tenant không chặn "held", không điểm, mã gate, câu bị flag hay thuật ngữ kỹ thuật —
+  bán sản phẩm, không bán kỹ thuật. Mọi dữ liệu chất lượng (kết quả gate, lý do held, câu flag + hành động cắt/viết lại,
+  "writer được đưa gì", thống kê lỗi gate) chỉ ở admin (Writing Lab, `/admin/atom-curation`). Báo cáo cho tech lead: nói
+  "đại lý nhận đủ X/X" (từ API tenant) và riêng "tín hiệu cho Writing Lab: M/X dưới ngưỡng", không "N đạt / M cần duyệt".
+- **Chỉ USD** (S295): toàn hệ (trang thương mại, gói/giá, hoá đơn SaaS, giá AA cho đại lý, báo giá CRM) chỉ hiện USD. Không
+  đề xuất VND hay hiển thị đa tiền tệ; ẩn tiền tệ khác bằng setting admin "Enabled currencies" (không xoá cột; code vẫn hỗ
+  trợ VND/EUR). Nhà cung cấp báo giá tiền địa phương → nhân viên quy USD theo tỷ giá hợp đồng, ghi bản gốc ở Notes.
+- **Trang thương mại (AA-Website): chỉ tiếng Anh, chỉ USD** (S295): không trang `.vi`, không hreflang, không nút đổi ngôn
+  ngữ, không giá VND; đây là ngoại lệ của quy ước `.vi.md` chỉ cho repo đó.
+- **Booking admin phủ mọi màn Figma** (S253): kể cả màn spec cũ đánh dấu "cố ý không làm". Nội dung/hành động thuộc CIS
+  (mật khẩu, mời, nội dung nước/điểm đến/hoạt động/template) vẫn làm màn: hiện dữ liệu CIS chỉ đọc ("From CIS") + link
+  "Edit in CIS ↗", hoặc gọi API CIS qua BFF. Hộp xoá cứng thành hành động mềm (deactivate, archive, cancel) đúng layout
+  Figma. Ownership quyết định dữ liệu sửa ở đâu, không quyết định màn có hay không. Audit so ảnh Figma với live chạy sau
+  cùng, khi mọi việc khác đã xong.
+
 ## 1. Trước khi viết code
 
 - Đọc `frontend/AGENTS.md` của AA-CIS-App: Next.js 16 có breaking changes — đọc guide trong
@@ -22,7 +63,6 @@ mobile, hydrate trước khi `fill`) — đọc trước khi sửa trang.
 - Fetch dữ liệu bằng react-query. Không fetch trong `useEffect` (React Compiler lỗi `set-state-in-effect`).
 - Style: inline style + brand token, **không** Tailwind `className`. Kit prop khác legacy: EmptyState `description`
   (không phải `sub`), Badge `tone` (không phải `color`/`variant`).
-- Trang mở bằng **tiếng Anh mặc định**; tiếng Việt chỉ khi người dùng chọn (locale của tenant/agency không tự đổi ngôn ngữ UI).
 - Mở rộng trang có sẵn trước khi tạo route mới (ví dụ Tenant 360 là panel inline trong trang Tenants; Kit demo là tab
   trong Settings).
 - Làm ADMIN trước, TENANT sau; mỗi issue một PR.
@@ -138,7 +178,7 @@ Dùng khi cần rà cả portal chứ không chỉ trang vừa sửa.
    `.tmp-session/<issue>-shots/<tenant>/` (lần chạy sau ghi đè thư mục kết quả).
 3. **Review:** agent review mở **từng ảnh** theo nhóm trang và điền checklist: trạng thái (loading/lỗi), empty state,
    nhãn/copy, layout desktop + phone, dark mode, dữ liệu thật, **lộ thông tin nội bộ** (tenant chỉ thấy nội dung —
-   memory `tenant-sees-content-only`: không gate/held/flag/QA).
+   mục 0: không gate/held/flag/QA).
 4. **Sửa:** một agent sửa gom mọi phát hiện; rồi **một agent verify độc lập** chụp lại và kiểm.
 
 Bẫy khi chụp:

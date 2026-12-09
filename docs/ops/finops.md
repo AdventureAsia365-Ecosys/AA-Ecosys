@@ -30,10 +30,29 @@ budgets, alerts, where to read the numbers and the monthly review.
 | Paid batch runs on Dev: trial of ~3, then at most ~50 tours, never the whole catalog without approval | DM-10.6 |
 | Spend changes need the tech lead's approval | DM-10.7 |
 | Quote the monthly cost of a new paid service, resource or feature (AWS or outside) and get the tech lead's explicit yes **for that item** before it is applied. Approval of a plan or a batch of work does not cover a paid item inside it (S255: a security plan approval did not cover GuardDuty) | S241 D-19. Proposed as an explicit line of DM-10.7 in data standards v1.1 (N-1) |
-| Paid run ladder: trial of about 3 items, check the cost per item, then at most about 50, then per country; a wave report states the cost per stage, the wave total and $/tour from the ledger | DM-10.6; runbook skill `aa-wave-rerun` |
+| Paid run ladder: trial of about 3 items, check the cost per item, then at most about 50, then per country; a wave report states the cost per stage, the wave total and $/tour from the ledger | DM-10.6; runbook skill `aa-wave-rerun`; [standing cost rules](#standing-cost-rules) |
 
 A change to a rule is a PR to the data standards, not an edit here. Every AI and paid-data stage, with its budget and
 kill switch, is listed in the [AI use register](../architecture/ai-use-register.md).
+
+## Standing cost rules
+
+Decisions the tech lead has repeated across sessions about how agents handle cost. They sit next to DM-10 and the
+handbook working rules W3 (paid runs: a small subset) and W4 (quote before any paid item, and wait for its own yes) in
+the [engineering handbook](../engineering-handbook.md#25-more-working-rules-for-agents), which this section does not
+repeat.
+
+| Rule | What it means in practice | Set |
+|---|---|---|
+| **Quote in the proposal, prefer reuse** | Every change that adds an AWS service or a billable resource (Lambda, scheduler, NAT or endpoint, CloudFront, WAF rule set, alarms at scale, Marketplace model, extra ECS task, RDS or cache size, S3 class, secret, log retention) carries a cost line in the PR body and in the Vietnamese summary: about X USD/month and per use, with the assumption. Reuse an existing resource before adding one. Anything above a few USD/month waits for an explicit yes | S239, S255 |
+| **Another account: name it first** | On any account other than the main infrastructure account, name the account before acting and list each resource with its monthly cost before creating it. Pick the free variant when there is one (for example single-Region Identity Center with an AWS-owned key; a trail with management events only) | S259 |
+| **"Run all" still means about 50** | An approved plan that says "run all" on a paid batch still means the ~3 trial then about 50 items, unless the tech lead names the full catalog. Use the script's `--limit`; state the expected cost before and the actual cost after | S202 |
+| **Every wave or paid batch reports its money** | Each wave report (rewrite waves, pilots, shadow runs, any paid batch) states LLM cost per stage (writer, judge, Jev, flag fix, atomize, places), DataForSEO, the wave total, the running total since the first wave against the approved cap, and USD per tour, from `shared.llm_call_log` and the DataForSEO log, never from estimates. It goes in the chat report, the Linear comment and the session log, even when no stop condition fired | S249 |
+| **Stability over small savings** | Do not propose an infrastructure change whose main gain is a small monthly saving if it carries any stability or migration risk (refused: Fargate x86 to ARM64, cache node family swap, moving base services fully to Spot, together about 10 to 45 USD/month). Mention such options at most once in a cost review, marked "not proposed". Cost work targets real waste: idle resources and runaway spend | S284 |
+| **Size advice to a startup** | The company is a startup with two or three developers. Lead architecture advice with the lean shape: a management account for governance only, one non-production account (dev and staging together), a production account created at go-live, and the LLM accounts until production can call Bedrock itself; two OUs, three SCPs, three Identity Center groups, minimal Terraform change. Put the larger target (log archive, security, backup, shared accounts, separate staging) after it, each with the trigger that would justify it, and give engineer-days | S258 |
+| **Paid "nice to have" services stay off** | GuardDuty and the OpenTelemetry tracing spike (X-Ray backend) stay off; their issues stay open as references and are not listed as open asks each session. Revisit only for a concrete incident the tool would have solved, or when a cheap path appears, with one short proposal and its monthly cost | S257 |
+| **AI caps: hard on Dev, pay per use in production** | Dev keeps hard caps on AI connections. Production has no platform-wide hard cap that blocks agency features: per-tenant plan quotas stay hard with a clear UI ("used all this month, upgrade"); connection caps become alert plus automatic failover; one anomaly circuit breaker at an abnormal multiple of normal daily spend (a setting, with an on-call alert) guards against loops and abuse; AWS budgets stay e-mail alerts sized to production spend plus Cost Anomaly Detection; internal batch runs keep hard per-run caps. One code path for both environments: only the setting values differ, so go-live is a settings change, tested on Dev by flipping them | S283 |
+| **Invoices are not chased** | Reseller and provider invoices (AWS reseller, Anthropic, OpenAI) go to the business owner's finance, not to the tech lead. A duty that asks to reconcile against an invoice is closed on system data at once: the ledger, Cost Explorer through the company organization and the monthly bills page are the record. Never list "send me the invoice" as an ask or reminder | S307, S309 |
 
 ## Where the money is
 

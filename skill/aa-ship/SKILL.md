@@ -12,6 +12,8 @@ giữ quy trình; sửa quy tắc thì sửa cả hai trong cùng PR, lệch nha
 
 Mục tiêu: "Done" luôn nghĩa là đã chạy đúng trên môi trường thật, có bằng chứng.
 Bài học của vùng này: `aa-lessons/lessons.md` mục "Verify và Done" + "Vận hành" — đọc trước khi merge/deploy.
+Chi phí: PR thêm tài nguyên/dịch vụ trả phí ghi dòng chi phí và chờ "có" riêng cho mục đó; luật chi phí đứng (báo cáo
+tiền mỗi wave, ổn định hơn tiết kiệm nhỏ, cap AI Dev/prod, không đòi hoá đơn) ở `docs/ops/finops.md` mục "Standing cost rules".
 
 ## 0. Ai làm bước nào
 
