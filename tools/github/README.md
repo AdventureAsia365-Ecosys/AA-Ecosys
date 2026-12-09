@@ -26,6 +26,8 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `post_agent_review.py <Repo>#<pr> --review <wf_ id, journal or JSON>` | run under `as-app.sh`: posts the lane's independent agent review onto the PR as a comment review (below) |
 | `change_control.py` + `change_control.json` | library: the human-approval rule for risky PRs in the merge gate, OFF today (below) |
 | `lane_worktrees.py` | library (S309 T2): finds the lane worktree of a merged PR and removes it when it is clean, its HEAD is the merged head and no UAT take waits; used by the wave tool after each merge and by `tools/github/wt_clean.py` |
+| `wt_clean.py` | root only (S309 T2): lists every worktree under `.tmp-session/wt/` of the root and child clones with its PR state (read-only `gh pr list --head <branch> --state all`) and removes, with `--apply`, the ones whose PR is MERGED (none open), whose HEAD is the merged head, with an empty `git status` and no UAT take waiting (`git worktree remove`, no `--force`, then `git worktree prune`; branches kept). Dry run by default; `--repo <alias>`, `--json`. Rules: `tools/github/lane_worktrees.py` (the wave tool runs the same check after each merge). Exit 0 done, 1 a removal failed, 2 usage / unreadable clone. |
+| `test_wt_clean.py` | Its unit tests (temporary git repo: dry run lists, `--apply` removes only the merged clean worktree). |
 | `ship_deploy.py` | library, read-only: deployed services per repo (deploy workflow push paths + health URL) and the ECS exec guard used by `ship_merge.py` / `ship_wave.py` (below) |
 | `train-lib.sh` | shell functions for a background train; `waitdeploy` waits for a `git_sha` on a health endpoint |
 | `guard_runs.py [--json] [--no-red-lines]` | session start, read-only: the latest scheduled run of every workflow in the 6 repos, red first; a red one that a later green dispatch / push run on the default branch fixed reads "superseded" and is not red; then the `start_red.py` lines |
@@ -282,6 +284,3 @@ weekly (Monday 04:47 UTC) `pin_freshness.py --json` → `hygiene_issues.py sync 
 
 `python -m unittest discover -s tools/github -p 'test_*.py'` (offline: scripted `gh`/`aws`, real `git` in temporary
 repositories). CI runs them in the root Docs lint workflow.
-
-| `wt_clean.py` | Root only (S309 T2): lists every worktree under `.tmp-session/wt/` of the root and child clones with its PR state (read-only `gh pr list --head <branch> --state all`) and removes, with `--apply`, the ones whose PR is MERGED (none open), whose HEAD is the merged head, with an empty `git status` and no UAT take waiting (`git worktree remove`, no `--force`, then `git worktree prune`; branches kept). Dry run by default; `--repo <alias>`, `--json`. Rules: `tools/github/lane_worktrees.py` (the wave tool runs the same check after each merge). Exit 0 done, 1 a removal failed, 2 usage / unreadable clone. |
-| `test_wt_clean.py` | Its unit tests (temporary git repo: dry run lists, `--apply` removes only the merged clean worktree). |
