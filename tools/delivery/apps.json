@@ -71,6 +71,14 @@
       "no_deploy_paths": ["docs/**", "*.md", "**/*.md"]
     },
     {
+      "id": "website", "name": "Commercial site", "repo": "AA-Website", "default_branch": "main",
+      "deploy_workflows": ["deploy.yml"],
+      "deploy_job": "^Deploy to S3 \\+ CloudFront$",
+      "verify_job": null,
+      "ci_workflows": ["ci.yml"],
+      "no_deploy_paths": []
+    },
+    {
       "id": "root", "name": "Root (docs and plans)", "repo": "AA-Ecosys", "default_branch": "master",
       "deploy_workflows": ["docs-sync.yml"],
       "deploy_job": "^Docs sync$",

@@ -860,7 +860,8 @@ class TestHelpers(unittest.TestCase):
     def test_repo_config_is_valid(self):
         cfg = dm.load_config()
         self.assertEqual({a["repo"] for a in cfg["apps"]},
-                         {"AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra"})
+                         {"AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra",
+                          "AA-Website"})  # AA-1271: the commercial site deploys on every push to main
         self.assertEqual(cfg["rework_hours"], 48)
         self.assertEqual(cfg["raw_retention_days"], 400)
         self.assertLessEqual(cfg["request_budget"], 900, "GITHUB_TOKEN allows 1,000 requests an hour")

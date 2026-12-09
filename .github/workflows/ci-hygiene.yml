@@ -2,7 +2,7 @@ name: CI hygiene
 
 # Root ADR 0021 decision 5, layers 3 and 4 (AA-1024, S273). Nobody checks these by hand; the session start reads the
 # issues (and guard_runs.py reads this workflow's latest scheduled run).
-#   caches (daily, after every repo's 02:41 Cache cleanup): tools/github/ci_hygiene.py --json over the six repos, then
+#   caches (daily, after every repo's 02:41 Cache cleanup): tools/github/ci_hygiene.py --json over the seven repos, then
 #     tools/github/hygiene_issues.py keeps ONE issue per finding type in this repo (label ci-hygiene, title marker
 #     [ci-hygiene:<type>]): Actions cache above 8 GB of the 10 GB cap, stale pull request / merge-queue caches, uncached
 #     external downloads (WL5), a public repository not in the known list, and "needs permission".
@@ -52,7 +52,11 @@ defaults:
     shell: bash
 
 env:
-  REPOS: "AA-Ecosys,AA-CIS-App,AA-Booking,AA-Partner,AA-TripPlanner-Web,AA-CIS-Infra"
+  REPOS: "AA-Ecosys,AA-CIS-App,AA-Booking,AA-Partner,AA-TripPlanner-Web,AA-CIS-Infra,AA-Website"
+  # AA-1271: the repos the App was installed on before AA-Website joined REPOS. Used only when the App is not (yet)
+  # installed on a repo of REPOS: the run then still reads these six with Actions, and the missing repo's row reports
+  # "needs permission" instead of the whole run falling back to GITHUB_TOKEN.
+  REPOS_CORE: "AA-Ecosys,AA-CIS-App,AA-Booking,AA-Partner,AA-TripPlanner-Web,AA-CIS-Infra"
   APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
@@ -124,8 +128,9 @@ jobs:
           echo "has_app=$has" >> "$GITHUB_OUTPUT"
           echo "App configured: $has"
 
-      # First choice: Actions + Contents + Pull requests read on the six repos. It fails when the App lacks Actions read
-      # or is not installed on one of them; the next step then mints the same token without Actions.
+      # First choice: Actions + Contents + Pull requests read on every repo of REPOS. It fails when the App lacks Actions
+      # read or is not installed on one of them; the next step then tries the six core repos (REPOS_CORE), and the one
+      # after mints the token without Actions.
       - name: Mint the aa-ecosys-ci-bot token (read-only, with Actions)
         id: app-actions
         if: steps.app.outputs.has_app == 'true'
@@ -140,9 +145,23 @@ jobs:
           permission-contents: read
           permission-pull-requests: read
 
+      - name: Mint the aa-ecosys-ci-bot token (read-only, with Actions, core repos)
+        id: app-core
+        if: steps.app.outputs.has_app == 'true' && steps.app-actions.outcome != 'success'
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AA_CI_BOT_APP_ID }}
+          private-key: ${{ secrets.AA_CI_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ env.REPOS_CORE }}
+          permission-actions: read
+          permission-contents: read
+          permission-pull-requests: read
+
       - name: Mint the aa-ecosys-ci-bot token (read-only, without Actions)
         id: app-read
-        if: steps.app.outputs.has_app == 'true' && steps.app-actions.outcome != 'success'
+        if: steps.app.outputs.has_app == 'true' && steps.app-actions.outcome != 'success' && steps.app-core.outcome != 'success'
         continue-on-error: true
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -156,8 +175,8 @@ jobs:
       - name: Measure
         id: measure
         env:
-          GH_TOKEN: ${{ steps.app-actions.outputs.token || steps.app-read.outputs.token || github.token }}
-          TOKEN_SOURCE: ${{ steps.app-actions.outputs.token && 'app+actions' || steps.app-read.outputs.token && 'app' || 'github-token' }}
+          GH_TOKEN: ${{ steps.app-actions.outputs.token || steps.app-core.outputs.token || steps.app-read.outputs.token || github.token }}
+          TOKEN_SOURCE: ${{ (steps.app-actions.outputs.token || steps.app-core.outputs.token) && 'app+actions' || steps.app-read.outputs.token && 'app' || 'github-token' }}
           CHECK: ${{ matrix.check }}
         run: |
           echo "token_source=$TOKEN_SOURCE" >> "$GITHUB_OUTPUT"

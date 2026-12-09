@@ -64,8 +64,8 @@ CHECKS = ("alarm", "main-red", "schedule", "migration", "terraform", "schema-dri
 REGION = "us-west-1"
 MAIN_EVENTS = frozenset({"push", "workflow_run"})
 CONCLUSIVE = RED | {"success"}
-# Workspace checkout of each repo, relative to the root checkout (AA-Website has no scheduled guards yet but is a main
-# checkout the session must leave clean).
+# Workspace checkout of each repo, relative to the root checkout (every repo of guard_runs.REPOS, AA-Website included
+# since AA-1271).
 REPO_DIRS = {"AA-Ecosys": ".", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
              "AA-Partner": "apps/AA-Partner", "AA-TripPlanner-Web": "apps/AA-TripPlanner-Web",
              "AA-Website": "apps/AA-Website", "AA-CIS-Infra": "infra/AA-CIS-Infra"}

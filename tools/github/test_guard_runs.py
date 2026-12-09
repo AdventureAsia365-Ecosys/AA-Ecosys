@@ -214,5 +214,14 @@ class KitDriftWarningsTest(unittest.TestCase):
         self.assertFalse([c for c in calls if "/jobs" in c or "/check-runs/" in c])
 
 
+class RepoListTest(unittest.TestCase):
+    def test_website_is_watched_like_the_app_repos(self) -> None:
+        # AA-1271: the public commercial site deploys from main, so its scheduled guards and its main branch are watched.
+        import start_red
+        self.assertIn("AA-Website", g.REPOS)
+        self.assertEqual(g.default_branch("AA-Website"), "main")
+        self.assertEqual(set(g.REPOS), set(start_red.REPO_DIRS), "every watched repo has a workspace checkout")
+
+
 if __name__ == "__main__":
     unittest.main()
