@@ -26,7 +26,7 @@
 # Subset of YAML only (see the tool's docstring): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-02
+updated: 2026-12-09
 
 items:
   - id: GL-01
@@ -258,6 +258,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
+    note: "S309 (decision D2): both Terraform floors go off on Dev; the admin switches stay on until the tech lead approves a DRY RUN count. The CRM crm_lifecycle kind has no stop at 2x the previous run's count yet (DM-7.2), so until AA-Partner builds it the lifecycle admin switch is turned off only for one hand-approved live run and turned back on after it."
 
   - id: GL-21
     kind: gate
