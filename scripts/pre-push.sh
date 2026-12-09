@@ -5,7 +5,8 @@
 #   - .github/workflows/docs-lint.yml : lint-tool unit tests, front-matter, PRD refs, ADR index, single-line AWS CLI,
 #     alarm runbook links, literal resource IDs (warn-only), generated docs blocks and the doc map (AA-1132), the
 #     backtick names (Terraform addresses fail, the rest warn) and the new audit images gate (AA-1132 A7, A9), plus the
-#     docs impact of the change (warn only, AA-1132 A6), the spec tools tests and the resource-ID check of
+#     docs impact of the change (warn only, AA-1132 A6), the required doc pages of a route-control change, the retired
+#     phrases of the docs pages and the repos named in docs/llms.txt (AA-1282), the spec tools tests and the resource-ID check of
 #     .kiro/specs as an error (AA-1137),
 #     markdownlint-cli2 0.23.2, lychee offline links;
 #   - .github/workflows/contracts.yml : contract/ADR unit tests, check_contracts.py, check_adr_numbers.py;
@@ -74,7 +75,7 @@ GITLEAKS_VERSION=8.30.1 # secret-scan.yml: GITLEAKS_IMAGE
 # so `docs/*` is `docs/**` and `.claude/*.md` is `.claude/**/*.md`.
 is_docs_lint_path() {
   case "$1" in
-    docs/*|skill/*|.kiro/steering/*|.kiro/specs/*|.claude/*.md|tools/docs/*|tools/spec/*|.markdownlint-cli2.jsonc|.github/workflows/docs-lint.yml) return 0 ;;
+    docs/*|skill/*|.kiro/steering/*|.kiro/specs/*|.claude/*.md|tools/docs/*|tools/spec/*|tools/llm/*route*|.markdownlint-cli2.jsonc|.github/workflows/docs-lint.yml) return 0 ;;
   esac
   return 1
 }
@@ -110,7 +111,8 @@ plan_checks() {
   if [ "$docs" = 1 ]; then
     echo docs-unit
     echo frontmatter; echo prd-refs; echo adr-index; echo aws-multiline; echo alarm-runbooks; echo resource-ids
-    echo gen-sections; echo doc-map; echo doc-owners; echo code-refs; echo audit-images; echo docs-impact
+    echo gen-sections; echo doc-map; echo doc-owners; echo required-docs; echo code-refs; echo audit-images; echo docs-impact
+    echo retired-phrases; echo llms-repos
     echo spec-unit; echo lane-unit; echo spec-ids
     if [ "$md" = 1 ]; then echo markdownlint; fi
     echo lychee
@@ -305,6 +307,13 @@ run_planned() {
       gen-sections) run_check "$id" "docs-lint.yml: Generated docs blocks" py-deps "$PY" tools/docs/gen_sections.py --check ;;
       doc-map) run_check "$id" "docs-lint.yml: Doc map" py-deps "$PY" tools/docs/doc_impact.py validate ;;
       doc-owners) run_check "$id" "docs-lint.yml: Doc owners" py-deps "$PY" tools/docs/docs_freshness.py validate ;;
+      required-docs)
+        # AA-1282: a doc-map entry marked `required` (route control -> docs/architecture/ai-gateway.md) fails while open.
+        if git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then
+          run_check "$id" "docs-lint.yml: Required doc pages (route control)" py-deps "$PY" tools/docs/doc_impact.py check --repo AA-Ecosys --base "$BASE" --required
+        else echo "skip required-docs: base $BASE not found"; SKIPPED+=("$id"); fi ;;
+      retired-phrases) run_check "$id" "docs-lint.yml: Retired phrases (docs pages)" - "$PY" tools/docs/check_docs_text.py retired-phrases --mode error --scope docs ;;
+      llms-repos) run_check "$id" "docs-lint.yml: Repos in llms.txt" - "$PY" tools/docs/check_docs_text.py llms-repos ;;
       code-refs) run_check "$id" "docs-lint.yml: Backtick names" py-deps "$PY" tools/docs/check_code_refs.py --summary --strict-rules tf-address ;;
       audit-images)
         local ibase="$BASE"
@@ -381,7 +390,7 @@ self_test() {
     got=$(printf '%s\n' "$@" | plan_checks "$mode" "$ci" | tr '\n' ' ' | sed 's/ $//')
     if [ "$got" = "$want" ]; then ok "$name"; else bad "$name"; echo "     want: $want"; echo "     got:  $got"; fi
   }
-  local DOCS="docs-unit frontmatter prd-refs adr-index aws-multiline alarm-runbooks resource-ids gen-sections doc-map doc-owners code-refs audit-images docs-impact spec-unit lane-unit spec-ids"
+  local DOCS="docs-unit frontmatter prd-refs adr-index aws-multiline alarm-runbooks resource-ids gen-sections doc-map doc-owners required-docs code-refs audit-images docs-impact retired-phrases llms-repos spec-unit lane-unit spec-ids"
   local CONTRACTS="contracts-unit adr-unit contracts adr-numbers"
   local ALL="$DOCS markdownlint lychee $CONTRACTS lean-unit baseline-guard"
   # check selection

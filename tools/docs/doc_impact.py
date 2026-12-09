@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Docs impact: which docs pages describe the code a change touches (AA-1132 A4). Warning only, never a gate.
+"""Docs impact: which docs pages describe the code a change touches (AA-1132 A4). Warning only, except `required`.
 
 The S283 docs audit found pages wrong because a code change in one repo never told anyone about the page that
 described it, often in another repo. `docs/catalogue/doc-map.yaml` (root repo, one central map, tech lead S283) lists
@@ -25,6 +25,12 @@ A page is a root path (`docs/...`, `skill/...`) or `<repo>:<path>` for a page in
 "touched" when the change edits one of its pages (possible only for pages in the same repo); it is "acknowledged" when
 the PR body has a line `Docs-impact: <root PR link> | updated-here | none: <reason>`. Touched entries are not
 reported; acknowledged ones are reported as notices instead of warnings.
+
+Required entries (AA-1282): an entry with `required: true` (today the route control code: a PR that changes route
+control must update docs/architecture/ai-gateway.md) is a failure, not a warning, when it stays open. In the repo
+that holds the page the PR must touch it; in another repo only a `Docs-impact: <root PR link>` line acknowledges it
+(`updated-here` or `none: ...` does not). `check --required` exits 1 on such an entry; `github-pr` prints an
+::error and writes `required_open=<n>` to $GITHUB_OUTPUT, which the reusable workflow's next step fails on.
 
 Callers: the reusable workflow (every app repo calls it), the hooks of the S284 hooks spec advisory slice 2
 (`impact()` and `load_map()` are the import API), and pre-push (advisory slice A6).
@@ -73,6 +79,7 @@ class Entry:
     source: str
     why: str = ""
     patterns: list[re.Pattern] = field(default_factory=list, repr=False)
+    required: bool = False
 
 
 @dataclass
@@ -165,8 +172,12 @@ def parse_map(text: str, root: Path | None = None) -> list[Entry]:
         if not isinstance(why, str):
             problems.append(f"{where}: why must be a string")
             why = ""
+        required = raw.get("required", False)
+        if not isinstance(required, bool):
+            problems.append(f"{where}: required must be true or false")
+            required = False
         entries.append(Entry(eid, str(repo), list(code), list(pages), str(source), why,
-                             [glob_regex(c) for c in code]))
+                             [glob_regex(c) for c in code], required))
     if problems:
         raise MapError("\n".join(problems))
     if not entries:
@@ -208,6 +219,26 @@ def acknowledgement(body: str) -> str | None:
     return None
 
 
+def required_open(hits: list[Hit], repo: str, ack: str | None) -> list[Hit]:
+    """Open `required` entries the PR does not satisfy: a page in this repo must be touched; a page of another repo
+    (always the root, for an app PR) is satisfied only by a `Docs-impact: <root PR link>` acknowledgement."""
+    linked = bool(ack and ack.lower().startswith("https://"))
+    out = []
+    for h in hits:
+        if not (h.entry.required and h.open):
+            continue
+        same_repo = any(split_page(p)[0] == repo for p in h.entry.pages)
+        if same_repo or not linked:
+            out.append(h)
+    return out
+
+
+def required_errors(hits: list[Hit]) -> list[str]:
+    return [f"::error title=Docs impact ({h.entry.id})::{len(h.files)} changed file(s) need "
+            f"{', '.join(h.entry.pages)} in the same change (a root page from an app PR: a `Docs-impact: <root PR "
+            f"link>` line). Required entry: {h.entry.why or h.entry.id}." for h in hits]
+
+
 def page_link(page: str) -> str:
     repo, path = split_page(page)
     branch = DEFAULT_BRANCH.get(repo, "main")
@@ -227,7 +258,7 @@ def comment_body(hits: list[Hit], repo: str, ack: str | None) -> str:
         f"([doc map](https://github.com/{ORG}/{ROOT_REPO}/blob/master/{MAP})). Check them: update a page of this "
         f"repo in this PR, a root page in an {ROOT_REPO} PR. Then add one line to the PR body: "
         "`Docs-impact: <root PR link>`, `Docs-impact: updated-here` or `Docs-impact: none: <reason>`. "
-        "This check never blocks a merge.",
+        "This check is a warning, except for an entry marked **required** (it fails until its page is updated).",
         "",
     ]
     if ack:
@@ -237,6 +268,7 @@ def comment_body(hits: list[Hit], repo: str, ack: str | None) -> str:
         shown = ", ".join(f"`{f}`" for f in h.files[:FILES_SHOWN])
         more = f" (+{len(h.files) - FILES_SHOWN})" if len(h.files) > FILES_SHOWN else ""
         why = f" ({h.entry.why})" if h.entry.why else ""
+        why += " **required**" if h.entry.required else ""
         lines.append(f"| `{h.entry.id}`{why} | {shown}{more} | {', '.join(page_link(p) for p in h.entry.pages)} |")
     return "\n".join(lines) + "\n"
 
@@ -300,6 +332,13 @@ def github_pr(entries: list[Entry] | None, map_error: str | None, dry_run: bool 
     for line in annotations(hits, ack):
         print(line)
     print(text_report(hits, repo))
+    blocking = required_open(hits, repo, ack)
+    for line in required_errors(blocking):
+        print(line)
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if output_path:
+        with open(output_path, "a", encoding="utf-8") as fh:
+            fh.write(f"required_open={len(blocking)}\n")
     text = comment_body(hits, repo, ack)
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as fh:
@@ -340,6 +379,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--comment-out", help="write the PR comment Markdown here")
     c.add_argument("--json", action="store_true")
     c.add_argument("--strict", action="store_true", help="exit 1 when an entry is open (advisory A8; not used in CI)")
+    c.add_argument("--required", action="store_true",
+                   help="exit 1 when a `required` entry is open and not satisfied (AA-1282; the root docs lint)")
     v = sub.add_parser("validate")
     v.add_argument("--map", default=str(REPO_ROOT / MAP))
     g = sub.add_parser("github-pr")
@@ -392,6 +433,12 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
     if args.comment_out:
         Path(args.comment_out).write_text(comment_body(hits, args.repo, ack), encoding="utf-8")
+    blocking = required_open(hits, args.repo, ack)
+    if args.required:
+        for line in required_errors(blocking):
+            print(line)
+    if args.required and blocking:
+        return 1
     return 1 if args.strict and any(h.open for h in hits) else 0
 
 

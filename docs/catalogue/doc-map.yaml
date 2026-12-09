@@ -40,6 +40,22 @@ entries:
     pages: ["docs/architecture/ai-gateway.md", "docs/catalogue/platform.yaml", "docs/architecture/ai-use-register.md"]
     source: hand
     why: "gateway routes, connections and provider order"
+  # AA-1282: route control is the one REQUIRED entry pair (a failure, not a warning): the S300 audit found ai-gateway.md
+  # two route-control versions behind the live order. An app PR satisfies it with `Docs-impact: <root PR link>`.
+  - id: cis-route-control
+    repo: AA-CIS-App
+    code: ["api/services/llm_route_control.py", "api/services/llm_family_order.py", "api/services/llm_route_chains.py", "api/migrations/*_llm_route*.sql"]
+    pages: ["docs/architecture/ai-gateway.md"]
+    source: hand
+    required: true
+    why: "route control (provider order, order mode, chains, versions) is described in the AI gateway page"
+  - id: root-route-control
+    repo: AA-Ecosys
+    code: ["tools/llm/*route*.py"]
+    pages: ["docs/architecture/ai-gateway.md"]
+    source: hand
+    required: true
+    why: "a root script that saves a route-control version changes what the AI gateway page describes"
   - id: cis-job-kinds
     repo: AA-CIS-App
     code: ["shared/jobs/registry.py"]
