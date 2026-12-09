@@ -30,6 +30,15 @@ For a launch of tools/workflows/lane.js (by scriptPath, any checkout, or by the 
      that passes records its tasks in .tmp-session/spec-claims.json (keyed by spec id; a claim of an earlier session is
      stale; the same lane key relaunching passes). `tasks` without `spec` is refused. `spec_gate: "skip: <reason>"`
      passes this gate only, logged. A lane without `spec` is gated exactly as before.
+  7. (S309 decision T7) a lane whose goal touches the UI kit core (`frontend/app/_kit/core`, `_kit/core`, the words
+     "UI kit" or "kit core") while another kit lane of the same session is still running: every kit change rewrites
+     the same manifest (file hashes) and baselines, so two kit lanes in one wave conflict at merge almost surely
+     (S309 had three at once), and each sync costs three app PRs. Kit work goes into ONE lane per wave. A kit lane
+     that passes is recorded in .tmp-session/kit-lanes.json (session -> key -> start time); another one counts as
+     running while any of its worktrees exists (they go once its PR merged: the wave tool removes them, or
+     tools/github/wt_clean.py), or for KIT_FRESH_HOURS after its start while it has none yet. A worktree of this
+     session whose name has a `kit` word (`s309-l17-kit-tabs-cis`) counts too (lanes started before this gate). The
+     same key relaunching and a replay pass. `kit_parallel: "skip: <reason>"` passes this gate only, logged.
 `plan_gate: "skip: <reason>"` in args passes (a hotfix lane), logged to .tmp-session/guard-hits.log. Every other
 Workflow launch (research, review, audits) is not gated. plan.json is read from the main checkout
 ($CLAUDE_PROJECT_DIR), where the orchestrator edits it. Unreadable hook input passes; an unreadable plan.json refuses
@@ -44,6 +53,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -56,6 +66,12 @@ ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().par
 PLAN = Path("docs/backlog/tracker/plan.json")
 HITS_LOG = Path(".tmp-session/guard-hits.log")
 CLAIMS = Path(".tmp-session/spec-claims.json")
+KIT_LANES = Path(".tmp-session/kit-lanes.json")
+# A kit lane counts as running this long after its start while it has no worktree yet (a lane makes its worktree in
+# its first minutes; a lane that died before that stops blocking). Hook constant: no admin settings for agent hooks.
+KIT_FRESH_HOURS = 2
+KIT_GOAL = re.compile(r"frontend/app/_kit/core|_kit/core|\bui[ -]kit\b|\bkit[ -]core\b", re.IGNORECASE)
+_KIT_WORD = re.compile(r"(^|-)kit(-|$)")
 SPEC_STATUSES = ("approved", "in-progress")
 REQUIRED = ("key", "goal", "session", "date")
 LANE_MEM_FLOOR_MIB = 4096
@@ -199,7 +215,76 @@ def _claim(root: Path, args: dict, claim: tuple[str, list[str]]) -> None:
         pass
 
 
-def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc")) -> str | None:
+def touches_kit(args: dict) -> bool:
+    return bool(KIT_GOAL.search(str(args.get("goal") or "")))
+
+
+def _read_kit_lanes(root: Path) -> dict:
+    try:
+        data = json.loads((root / KIT_LANES).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[str]:
+    """Other kit lanes of this session that still run (see gate 7), as 'lane <key> (<why>)' strings."""
+    out: list[str] = []
+    seen_dirs: set[str] = set()
+    for other, rec in sorted((_read_kit_lanes(root).get(session) or {}).items()):
+        if other == key or not isinstance(rec, dict):
+            continue
+        wts = lane_worktrees(root, session, other)
+        seen_dirs.update(wts)
+        if wts:
+            out.append(f"lane {other} (worktree {Path(wts[0]).name})")
+        elif now - float(rec.get("at") or 0) < KIT_FRESH_HOURS * 3600:
+            out.append(f"lane {other} (started {int((now - float(rec.get('at') or 0)) // 60)} min ago)")
+    own = f"{session.lower()}-{key}-"
+    try:
+        for p in sorted((root / ".tmp-session" / "wt").iterdir()):
+            name = p.name
+            if (p.is_dir() and name.startswith(f"{session.lower()}-") and not name.startswith(own)
+                    and str(p) not in seen_dirs and _KIT_WORD.search(name[len(session) + 1:])):
+                out.append(f"worktree {name}")
+    except OSError:
+        pass
+    return out
+
+
+def _kit_gate(args: dict, root: Path, now: float) -> tuple[str | None, bool]:
+    """(refusal, record): record = this lane is a kit lane to note in KIT_LANES once every gate passed."""
+    if not touches_kit(args):
+        return None, False
+    session, key = str(args.get("session") or "").strip(), str(args.get("key") or "").strip()
+    if not session or not key:
+        return None, False  # gate 1 reports the missing args
+    if re.match(r"skip:\s*\S", str(args.get("kit_parallel") or "")):
+        _log(root, f"kit skip {key}: {args.get('kit_parallel')}")
+        return None, True
+    running = running_kit_lanes(root, session, key, now)
+    if running:
+        return (f"lane {key} touches the UI kit core and another kit lane of {session} is still running: "
+                f"{', '.join(running[:4])}. Kit work goes into ONE lane per wave (shared manifest and baselines "
+                f"conflict at merge; skill aa-session references/parallel-lanes.md): add this work to that lane or "
+                f"launch it once that lane's PR merged and its worktree is gone. Deliberate: add kit_parallel: "
+                f"\"skip: <reason>\" to args."), False
+    return None, True
+
+
+def _record_kit(root: Path, args: dict, now: float) -> None:
+    data = _read_kit_lanes(root)
+    data.setdefault(str(args["session"]).strip(), {})[str(args["key"]).strip()] = {
+        "at": now, "goal": str(args.get("goal") or "")[:160]}
+    try:
+        p = root / KIT_LANES
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: float | None = None) -> str | None:
     """None when the launch may go ahead, else the refusal message."""
     if not is_lane(tool_input):
         return None
@@ -212,15 +297,22 @@ def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc")) -> st
         if isinstance(parsed, dict):
             args = parsed
     claim = None
+    kit = False
+    now = time.time() if now is None else now
     replay = bool(str(tool_input.get("resumeFromRunId") or "").strip())
     if isinstance(args, dict) and not replay:
         # a replay reuses the lane's original args; its tasks were claimed when it first passed
         refusal, claim = _spec_gate(args, root)
         if refusal:
             return refusal
+        refusal, kit = _kit_gate(args, root, now)
+        if refusal:
+            return refusal
     refusal = _check_lane(tool_input, root, proc)
     if refusal is None and claim is not None:
         _claim(root, args, claim)
+    if refusal is None and kit:
+        _record_kit(root, args, now)
     return refusal
 
 
