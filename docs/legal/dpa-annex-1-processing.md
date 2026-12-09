@@ -1,18 +1,18 @@
 ---
 id: SEC-04-dpa-annex1
-title: "DPA Annex 1: description of the processing per app (draft v0.5)"
+title: "DPA Annex 1: description of the processing per app (draft v0.6)"
 description: "Annex 1 of the partner-agency DPA (and SCC Annex I.B): subject matter, purposes, data subjects, data categories, special categories, storage, recipients and retention for the CRM, the Content studio, Booking B2B and the Trip Planner, from the live schema dump and the DM-7.1 retention table."
 type: reference
 status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem, aa-crm-api, aa-crm-web, aa-partner-portal, aa-cis-api, aa-booking-api]
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-09
 review_every_days: 30
-related: [SEC-04-dpa-agreement, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04, ARCH-08-data-management, AA-820, AA-900, AA-1038]
+related: [SEC-04-dpa-agreement, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04, ARCH-08-data-management, AA-820, AA-900, AA-1038, AA-1269]
 ---
 
-# DPA Annex 1: description of the processing per app (draft v0.5)
+# DPA Annex 1: description of the processing per app (draft v0.6)
 
 > [!WARNING]
 > Draft for counsel, not legal advice. Part of the [Data Processing Agreement](dpa.md). The table and column names
@@ -20,6 +20,10 @@ related: [SEC-04-dpa-agreement, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04, AR
 > 2026-11-08 11:46 UTC: CIS 390, TripPlanner tp-027, Booking bk-044, CRM crm-047); retention windows come from the [DM-7.1 retention table](../architecture/data-standards/02-data-management.md#7-retention-and-archival).
 > Windows marked "(est.)" are estimates that counsel or the tech lead still confirms. A window marked "proposed" in
 > DM-7.1 has no deletion job yet: until the job exists, rows of that table are kept (Annex 2 §0, "Retention").
+
+**What changed in v0.6 (2026-12-09).** The Location row of §1 names the second storage location: encrypted weekly
+backup copies of the database kept 14 days in us-west-2 (United States, same AWS account; AA-1269,
+[Annex 2](dpa-annex-2-security.md) M-1). Nothing else changed.
 
 **What changed in v0.5 (2026-11-13).** The AI row of the Content studio section (§3) is aligned to
 [Annex 3](dpa-annex-3-subprocessors.md) v0.5 (route control versions 10 and 11, 2026-11-12): Amazon Bedrock now serves
@@ -44,7 +48,7 @@ This annex also serves as Annex I.B of the EU Standard Contractual Clauses ([Ann
 | Processor | AA (contracting entity [●]) |
 | Duration | The term of the Agreement plus the exit window and deletion period of DPA clause 11 |
 | Frequency | Continuous |
-| Location | AWS region us-west-1 (United States); Sub-processors as in [Annex 3](dpa-annex-3-subprocessors.md) |
+| Location | AWS region us-west-1 (United States, primary), with encrypted weekly backup copies kept 14 days in us-west-2 (United States, same AWS account); Sub-processors as in [Annex 3](dpa-annex-3-subprocessors.md) |
 | Not done with Agency Personal Data | Marketing by AA; selling or sharing; building AA customer profiles; copying the Agency's clients into AA's Booking or Trip Planner records (DM-6.2, DM-6.8); training AI models (AA does not train or fine-tune models; the AI call records keep no prompt or output text; the reply store and the quality records of §3 are used to replay and measure AA's own checks, not to train a model) |
 
 ## 2. CRM (AA-Partner, schema `crm`)

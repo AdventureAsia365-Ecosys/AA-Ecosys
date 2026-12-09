@@ -1,23 +1,28 @@
 ---
 id: SEC-04-dpa-annex4
-title: "DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.5)"
+title: "DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.6)"
 description: "Annex 4 of the partner-agency DPA: transfer basis per agency market, EU SCC Module 2 option choices and Annex I-III cross-references, and a transfer impact assessment template."
 type: template
 status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-09
 review_every_days: 30
-related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-pack, SEC-04-vn-transfer-dossier, AA-820]
+related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-pack, SEC-04-vn-transfer-dossier, AA-820, AA-1269]
 ---
 
-# DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.5)
+# DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.6)
 
 > [!WARNING]
 > **Draft for counsel, not legal advice.** The choice of transfer mechanism per market, the SCC options and every
 > legal assessment in the TIA are for a lawyer. Engineering filled in only the facts: where the data is, who receives
 > it and what protects it. The business owner decides whether and when counsel reviews it (ADR 0019 b10, b20).
+
+**What changed in v0.6 (2026-12-09).** The hosting row of §1 and item 1 of "Destinations to assess first" (§4) name
+the encrypted weekly backup copies of the database kept 14 days in us-west-2 (United States, same AWS account; AA-1269,
+[Annex 2](dpa-annex-2-security.md) M-1). Still one destination country and one recipient, so the destinations to assess
+first are unchanged in substance.
 
 **What changed in v0.5 (2026-11-13).** §1 is aligned to [Annex 3](dpa-annex-3-subprocessors.md) v0.5 (route control
 versions 10 and 11, 2026-11-12): the GPT scoring and checking stages run on Amazon Bedrock first (in the tech lead's
@@ -36,7 +41,7 @@ destinations to assess first (end of §4) are unchanged.
 
 | Destination | What | Since / source |
 |---|---|---|
-| United States, AWS us-west-1 | Every app's storage and compute | ADR 0018 d7 as amended by ADR 0019 d12 ("US by default, EU cell on triggers"); [Annex 3](dpa-annex-3-subprocessors.md) §1.1 |
+| United States, AWS us-west-1 (primary), with encrypted weekly backup copies kept 14 days in us-west-2 (United States, same AWS account) | Every app's storage and compute (the us-west-2 copies: storage only) | ADR 0018 d7 as amended by ADR 0019 d12 ("US by default, EU cell on triggers"); [Annex 3](dpa-annex-3-subprocessors.md) §1.1 |
 | Any AWS commercial region (cross-region inference) | Content studio inputs only, when a stage uses a Bedrock `global.` profile; never a stage classed `pii` (CIS 373) | Annex 3 §1.2 |
 | United States, AWS us-east-1, us-east-2, us-west-2 (US cross-region inference) | CRM reply-draft text after the F3 scrub (placeholders, no identity fields), when an Agency has AI switched on; Claude Haiku 5.5 (since 2026-11-19) and Amazon Nova Lite, each through a `us.` profile, which stays inside the US | Annex 3 §1.2; AA-CIS-Infra `modules/environment/crm_llm.tf` and `crm_llm_acc1.tf` |
 | The Anthropic API and the OpenAI API (location [to confirm]) | Content studio inputs: the Anthropic API is the first path of every Claude model since 2026-11-05 (route control version 6); the OpenAI API is the last fallback of the GPT scoring and checking stages since route control versions 10 and 11 (2026-11-12), behind Amazon Bedrock (the tech lead's account, then AA's AI account); from 2026-10-29 to 2026-11-12, while Bedrock refused, it answered them. Since route control version 7 (CIS 383, 2026-11-06) it no longer writes | AI Use Register v1.13; Annex 3 §1.2 |
@@ -139,7 +144,8 @@ Pick the ones that apply from Annex 2 and say what each protects against at this
 
 ### Destinations to assess first
 
-1. United States hosting (AWS us-west-1): every app.
+1. United States hosting (AWS us-west-1, primary; encrypted weekly backup copies kept 14 days in us-west-2, same AWS
+   account): every app.
 2. Cross-region AI inference (`global.` profiles): Content studio only.
 3. The Anthropic API: Content studio (and later the Trip Planner and the CRM).
 4. The OpenAI API: Content studio.

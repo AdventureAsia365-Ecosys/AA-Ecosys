@@ -1,18 +1,18 @@
 ---
 id: SEC-04-dpa-annex2
-title: "DPA Annex 2: technical and organisational measures (draft v0.7)"
+title: "DPA Annex 2: technical and organisational measures (draft v0.8)"
 description: "Annex 2 of the partner-agency DPA (and SCC Annex II): each security measure marked Live with its code, Terraform or audit evidence and the data-standard rule or ADR it implements, or Planned with the gate it must pass; no measure is claimed that does not run."
 type: reference
 status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem, aa-crm-api, aa-crm-web, aa-partner-portal, aa-cis-api, aa-cis-worker, aa-booking-api, aa-cis-dev-db]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-09
 review_every_days: 30
-related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex3, ARCH-08-data-management, SEC-08-s268-crm-security-review, OPS-03-pilot-tenant, AA-820, AA-900, AA-969, AA-970, AA-1004, AA-1035, AA-1038, AA-1048]
+related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex3, ARCH-08-data-management, SEC-08-s268-crm-security-review, OPS-03-pilot-tenant, AA-820, AA-900, AA-969, AA-970, AA-1004, AA-1035, AA-1038, AA-1048, AA-1269]
 ---
 
-# DPA Annex 2: technical and organisational measures (draft v0.7)
+# DPA Annex 2: technical and organisational measures (draft v0.8)
 
 > [!WARNING]
 > Draft for counsel, not legal advice. Part of the [Data Processing Agreement](dpa.md); also Annex II of the SCCs
@@ -24,6 +24,15 @@ request, the live schema dump, an audit folder or a session log in [`docs/sessio
 standards ([Part B, data management](../architecture/data-standards/02-data-management.md)) cited as DM-n.n, and the
 ADRs in [`docs/adr/`](../adr/). Repos: CIS = AA-CIS-App, BK = AA-Booking, CRM = AA-Partner, INF = AA-CIS-Infra.
 AA promises the Live measures; the Planned ones are listed so the Agency knows what is not there yet.
+
+**What changed in v0.8 (2026-12-09).** M-1, M-29 and the "Hosting region" row of §0: encrypted weekly backup copies
+of the database are also kept in a second US region, us-west-2, in the same AWS account, each for 14 days (AA-1269,
+tech lead decision S309 D7); primary storage stays in us-west-1. M-7 says how a restore drill of such a copy is
+reached. §2 item 11 states what such a copy cannot give back yet: the CRM personal fields and the Booking supplier bank
+accounts in it open only with keys kept in us-west-1. [Annex 3](dpa-annex-3-subprocessors.md) v0.8 says the same in
+the AWS row and the public summary; the DPA (clause 10.1), [Annex 1](dpa-annex-1-processing.md), [Annex 4](dpa-annex-4-transfers.md)
+and the [Vietnam transfer dossier](vn-cross-border-transfer-dossier.md) name the second region too. No other measure
+changed.
 
 **What changed in v0.7 (2026-11-27).** M-27 says the reviews were agent-led, not independent; M-28 replaces the
 penetration-test promise with the self-assessments AA runs (decision S286 D5; S295 audit SA-23, sec-Q14); the
@@ -61,7 +70,7 @@ only as strong as its weakest Live row; the gaps are in §2.
 
 | Theme | What AA commits to | Measures |
 |---|---|---|
-| Hosting region | Agency Personal Data stored in one AWS region, us-west-1 (United States); the content AI stages may use cross-region inference, a stage that may carry personal data is held to US deployments | M-1, M-19 (and [Annex 3](dpa-annex-3-subprocessors.md) "Where") |
+| Hosting region | Agency Personal Data stored in AWS region us-west-1 (United States, primary), with encrypted weekly backup copies of the database kept 14 days in a second US region, us-west-2 (same AWS account); the content AI stages may use cross-region inference, a stage that may carry personal data is held to US deployments | M-1, M-19 (and [Annex 3](dpa-annex-3-subprocessors.md) "Where") |
 | Encryption | At rest (database, storage, per-agency CRM field keys in AWS KMS) and in transit (TLS 1.2 or later from the client to AWS's edge; the hops inside AA's private network (VPC) are not all encrypted; every database connection must use TLS 1.2 or later; the database server certificate is not yet verified by the apps) | M-2 to M-6 |
 | Access control | Agency users: invitation-only partner sign-in pool with MFA required. AA staff: the Cognito WORKFORCE pool, admin-created accounts only, one-time e-mail codes, deny-by-default roles with a per-agency scope (staff MFA optional today, §2 item 1). No personal database logins; per-app database roles; secrets per app | M-7, M-11 to M-17 |
 | Tenant isolation | CRM: row-level security forced on every CRM table with one tenant policy; no other AA app holds a grant on the CRM schema; a test refuses any other database access path. Content studio: the agency comes only from a session minted from an active membership; row-level security for the tenant database role on the routes moved to it, application-level scoping on the other routes and on the membership and account tables. Booking B2B: application-level scoping by the agency the CRM names, no row-level security (§2 item 8) | M-9, M-10 (CRM), M-9b (Content studio), M-9c (Booking B2B) |
@@ -75,13 +84,13 @@ only as strong as its weakest Live row; the gaps are in §2.
 
 | # | Measure | State | Evidence | Rule |
 |---|---|---|---|---|
-| M-1 | All Agency Personal Data is stored in one AWS region, us-west-1. Each agency account carries a data region field, `us` by default | Live | INF `modules/rds/main.tf`; `shared.tenants.data_region` (dump) | ADR 0019 d1, d12 |
+| M-1 | All Agency Personal Data is stored in AWS region us-west-1 (primary). Encrypted backup copies of the database (one a week, each kept 14 days, so two at a time) are also kept in a second US region, us-west-2, in the same AWS account, as a guard against losing the data in us-west-1; no app reads them. Until the KMS keys of the CRM field encryption (M-3) and of the Booking supplier bank accounts have a replica in us-west-2, those encrypted fields in a copy open only while us-west-1 is reachable: after the loss of the whole region a copy gives back the other data, not those fields (§2 item 11). Each agency account carries a data region field, `us` by default | Live (the us-west-2 copies from the first weekly run after the AA-CIS-Infra apply of AA-1269) | INF `modules/rds/main.tf`, `accounts/aa365/rds_backup_dr.tf` (AWS Backup copy, encrypted with the us-west-2 `aws/rds` key); `shared.tenants.data_region` (dump) | ADR 0019 d1, d12; DM-7.1, DM-9.3 |
 | M-2 | Database encrypted at rest; deletion protection; a final snapshot if it is ever deleted | Live | INF `modules/rds/main.tf`: `storage_encrypted = true`, `deletion_protection = true`, `skip_final_snapshot = false` | DM-9.1 |
 | M-3 | **CRM field encryption with a key per agency.** Every personal field is encrypted (AES-256-GCM) with a data key that belongs to one agency and one purpose; the keys are generated and wrapped by AWS KMS (key rotation on) and never stored in the clear; exact search uses blind indexes, not plaintext; a value of another agency does not open and the refusal is audited | Live | CRM `app/vault/`, CONTEXT "Field encryption"; `crm.tenant_key.wrapped_dek` (dump); INF `modules/environment/crm_data.tf` (`enable_key_rotation = true`) | DM-6.8; ADR 0008a |
 | M-4 | CRM documents and exports are encrypted with the agency's key before they reach storage, and the bucket adds its own KMS encryption; the stored file's SHA-256 is checked before it is opened | Live | CRM `app/documents/`, `app/portability/exports.py` | DM-6.8 |
 | M-5 | Crypto-shredding: offboarding destroys the agency's keys and checks that a sealed test value no longer opens | Live | CRM `app/lifecycle/offboarding.py`, `KeyProvider.destroy` | DM-6.8 |
 | M-6 | Encryption in transit: HTTPS on every public endpoint; the database refuses non-TLS connections and every app connects with TLS required | Live | INF `modules/rds/main.tf` parameter `rds.force_ssl = 1` | DM-8.8 |
-| M-7 | The database has no public endpoint; humans reach it only through audited AWS Systems Manager sessions, never SSH, and no person has a personal database login | Live | INF `modules/rds/main.tf` (`publicly_accessible = false`); runbook `docs/ops/runbooks/ecs-exec-s3-mediated.md` | DM-8.8 |
+| M-7 | The database has no public endpoint; humans reach it only through audited AWS Systems Manager sessions, never SSH, and no person has a personal database login. One exception, for a restore drill of a us-west-2 backup copy (M-29): the temporary copy, which has no network path from AA's VPC, gets an endpoint that admits only the operator's own address, forced TLS and a new master password kept in AWS Secrets Manager; the drill reads row counts only and deletes the copy within the hour | Live | INF `modules/rds/main.tf` (`publicly_accessible = false`); runbooks `docs/ops/runbooks/ecs-exec-s3-mediated.md`, `docs/ops/runbooks/restore-rds-pitr.md` ("Restore from the cross-region copy") | DM-8.8 |
 | M-8 | Web application firewall rules (AWS WAF, regional) in front of the APIs, the load balancer and the sign-in pages; a request-body ceiling and fair per-agency request slots in the CRM | Live | INF `modules/waf/main.tf` (since AA-1038, session S272, also the three Trip Planner web rules: a per-IP rate limit, a rate limit on the paths that call a model or send, and a browser challenge on the planner pages, each scoped to the Trip Planner host and to requests that came through AA's CloudFront), `accounts/aa365/identity_partner.tf`; CRM `app/bodylimit.py`, `app/tenant_gate.py` (S268 review F1, F2) | ADR 0019 d23 (the Trip Planner rules sit in this regional web ACL instead of a CloudFront-scope one: tech-lead decision on cost, S272) |
 
 ### Access control
@@ -126,7 +135,7 @@ only as strong as its weakest Live row; the gaps are in §2.
 
 | # | Measure | State | Evidence | Rule |
 |---|---|---|---|---|
-| M-29 | Automated database backups with point-in-time restore, **14 days**; restore drills to a new instance; per-schema restore procedure | Live (14 days since the apply of AA-CIS-Infra PR #694 on 2026-11-06, `describe-db-instances` BackupRetentionPeriod 14; 7 days before; drills 2026-10-17 and 2026-10-24) | INF `modules/rds/main.tf` (`backup_retention_period = 14`, AA-CIS-Infra #694); `docs/audits/2026-10-17-S241-restore-drill/`, `docs/audits/2026-10-24-S249-restore-drill/` | DM-9.1, DM-9.3, DM-9.4; ADR 0019 d16 |
+| M-29 | Automated database backups with point-in-time restore, **14 days**; restore drills to a new instance; per-schema restore procedure; a weekly copy in a second US region, us-west-2, each kept **14 days** (M-1), with its own restore drill | Live (14 days since the apply of AA-CIS-Infra PR #694 on 2026-11-06, `describe-db-instances` BackupRetentionPeriod 14; 7 days before; drills 2026-10-17 and 2026-10-24) | INF `modules/rds/main.tf` (`backup_retention_period = 14`, AA-CIS-Infra #694); `docs/audits/2026-10-17-S241-restore-drill/`, `docs/audits/2026-10-24-S249-restore-drill/`; INF `accounts/aa365/rds_backup_dr.tf` (AA-1269; the copy's drill is run after the first copy) | DM-9.1, DM-9.3, DM-9.4, DM-7.1; ADR 0019 d16 |
 | M-30 | 14-day backups (v0.2 listed them on their own as Planned) | Merged into M-29 in v0.3 | AA-CIS-Infra #694 | ADR 0019 d16 |
 | M-31 | Retention windows per table, enforced by owner-run jobs in batches, first run of each kind under DRY RUN with the tech lead's approval | Live (CRM `crm_lifecycle`; CIS and Booking retention kinds) | DM-7.1 table; CRM `app/lifecycle/`; `docs/legal/retention-log.md` | DM-7.1, DM-7.2 |
 | M-32 | Erasure and offboarding: one deletion path per app; dry run, verification and a receipt; legal holds enforced in the database | Live (CRM; CIS tenant erasure tested once on Dev on a synthetic agency) | CRM CONTEXT "Data lifecycle"; [DSAR and erasure runbook](dsar-erasure-runbook.md) §4; `docs/audits/2026-10-23-S248-aa839-erasure-drill/` | DM-6.7, DM-6.8 |
@@ -191,6 +200,12 @@ that agency's export failed. It was fixed with a test and a code guard, and a fa
 10. The pseudonymous preference profile (M-18b) protects client identity from the AI, insight and support roles only:
     the CRM's own runtime role and the database master user can still link a profile to a person through a trip.
     A redesign (one token per trip) is not planned at this scale **[tech lead decided, design v3 §4.3]**.
+11. The weekly backup copy in us-west-2 (M-1, M-29) is a copy of the whole database, but the keys that open the CRM
+    personal fields (M-3) and the Booking supplier bank accounts exist only in us-west-1 (AWS KMS keys are regional;
+    AA-CIS-Infra `modules/environment/crm_data.tf`, `booking_supplier_bank.tf`). While us-west-1 is reachable a copy
+    restores in full; after the loss of the whole region it restores the rest of the data, but those encrypted fields
+    cannot be opened. A replica of those keys in us-west-2 (and a re-wrap of the agency data keys) closes it, before
+    the production backup target (DM-9.6) **[tech lead decides; engineering change in AA-CIS-Infra and AA-Partner]**.
 
 ## 3. Points for counsel and the business owner
 
