@@ -9,6 +9,14 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
 - Ultracode bật, phiên 12–15 issue (cỡ phiên: `SKILL.md` bước 3). Issue phải đủ Ready trước khi giao lane.
 - Số lane cùng lúc theo RAM: tối đa 3 lane nặng (build/test/Playwright), một `next build` mỗi lúc, chừa ≥ ~2 GB
   (`free -h` trước khi fan-out). Mỗi lane một thư mục scratch riêng.
+- **Bộ giao diện chung (UI kit core) — MỘT lane mỗi đợt (S309, T7).** Mọi thay đổi trong
+  `frontend/app/_kit/core` ghi cùng một tệp mục lục (mã băm từng file) và cùng bộ ảnh mẫu, nên hai lane kit chạy song
+  song gần như chắc chắn xung đột khi gộp, và mỗi lần đồng bộ sang 3 app thêm 3 PR + một vòng hàng chờ. Gom mọi việc
+  kit của đợt (vd. Tabs, Callout, quy tắc tiền, filter/table) vào một lane, làm tuần tự bên trong lane, đồng bộ sang
+  app một lần cuối đợt. `lane_start_guard.py` (cổng 7) từ chối lane thứ hai có goal chạm kit core (`_kit/core`, chữ
+  "UI kit" / "kit core") khi lane kit khác của cùng phiên còn chạy (còn worktree, hoặc mới khởi động < 2 giờ chưa có
+  worktree; ghi ở `.tmp-session/kit-lanes.json`). Cố ý chạy song song (component rời nhau, tech lead đồng ý) →
+  `"kit_parallel": "skip: <lý do>"` trong args, được ghi log.
 
 ## Luồng một lane
 
@@ -20,13 +28,32 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    `in-progress`, task có và chưa tick, không lane khác trong phiên giữ task đó (`.tmp-session/spec-claims.json`);
    lane trả thêm `trace[]` và có thêm lens review `spec`. Spec ở repo gốc thì điều phối tick task trong root PR.
 2. **Implement:** agent lane làm trong worktree đường dẫn tuyệt đối của riêng nó, chỉ commit local.
-3. **Review:** 2 reviewer độc lập theo lens — mặc định (a) đúng + khớp spec, (b) bảo mật + an toàn dữ liệu. Đổi
-   `lenses` khi lane có rủi ro khác (ví dụ UI kit, hiệu năng).
+3. **Review theo mức rủi ro (S309, T6):** lane trả `changed_files` cho mỗi PR; `lane.js` (`riskOf`, danh sách mẫu
+   đường dẫn rủi ro ở MỘT chỗ, test trong `tools/workflows/test_lane.cjs`) xếp lane:
+   - **ít rủi ro** — mọi file là tài liệu (markdown; trong `docs/` chỉ file chữ/dữ liệu/ảnh), test, file chữ hiển thị
+     dạng dữ liệu (`.json`/`.yaml`/`.po`… trong `messages/`, `locales/`, `i18n/`, `copy/`; code trong các thư mục đó
+     vẫn là code), hoặc tool repo gốc thuộc danh sách cho phép (`tools/docs`, `catalogue`, `adr`, `spec`, `contracts`,
+     `project-kit`, `delivery`, `finops`, `uat`) →
+     **1 reviewer** độc lập giữ mọi lens (và phải xác nhận diff chỉ gồm các file đó, không thì finding blocking
+     "risk class understated");
+   - **còn lại** (CI/workflow, hook agent, tool ship/guard/ops/security/llm/kit/skills/data/workflows (kể cả `lane.js`),
+     UI kit core, secret/password/key, AWS/ECS/rollback/deploy, IAM/Terraform, migration/schema, auth/quyền/tenant,
+     tiền, xoá dữ liệu/retention, dependency, code app; PR đánh `risky`; thiếu `changed_files`) → bộ lens đầy đủ như
+     cũ: (a) đúng + khớp spec, (b) bảo mật + an toàn dữ liệu, cộng lens luôn bật (settings, spec).
+   `"reviewers": 1 | 2` trong args ép số reviewer. Đổi `lenses` khi lane có rủi ro khác (ví dụ UI kit, hiệu năng).
+   Kết quả workflow có `review_plan` (số reviewer, mức rủi ro, lý do).
 4. **Fix:** một lượt sửa cho finding blocking/major; finding bị bác phải có lý do.
 5. **Kết quả:** `prs[]` theo thứ tự merge, mỗi PR có `live_steps`; `notes_vi` 3–6 dòng cho tech lead.
 6. **Điều phối** mở PR bằng `python3 tools/github/ship_open_prs.py <wf_id>` (đọc `prs[]` của result cuối trong
    journal, kiểm worktree/tiêu đề/`Refs` trước khi push, push không force, in `live_steps`; `--dry-run` để xem trước),
-   merge bằng `ship_merge.py` / train (`aa-ship`, `references/merge-trains.md`), rồi chạy `live_steps`.
+   merge bằng `ship_merge.py` / train (`aa-ship`, `references/merge-trains.md`), rồi chạy `live_steps`. PR cố ý xoá
+   file (S309, T9): đánh dấu riêng PR đó `'<repo>#<n>@allow-deletes=<đường dẫn>[,<glob>]'` (liệt kê đúng file xoá;
+   `**` qua nhiều thư mục) hoặc `'<repo>#<n>@allow-deletes'` (mọi file của PR đó); các PR khác trong đợt vẫn bị chặn
+   xoá. `--allow-deletes` cả đợt vẫn còn nhưng tránh dùng.
+7. **Dọn worktree (S309, T2):** `ship_wave.py` tự `git worktree remove` worktree lane của mỗi PR vừa merge khi cây
+   sạch, HEAD đúng head đã merge và không còn take UAT chưa upload (in ra từng worktree đã xoá / giữ + lý do;
+   `--keep-worktrees` để giữ). Worktree của các đợt trước: `python3 tools/github/wt_clean.py` (dry run, liệt kê mọi
+   worktree dưới `.tmp-session/wt/` + trạng thái PR) rồi `--apply`. Branch local được giữ.
 
 ## Luật trong brief
 

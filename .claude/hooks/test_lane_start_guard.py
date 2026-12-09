@@ -202,6 +202,74 @@ class LaneStartGuardTest(unittest.TestCase):
         self.assertIsNone(self.check({"scriptPath": LANE, "resumeFromRunId": "wf_x",
                                       "args": args(spec=sp, tasks=["T3"])}))
 
+    # --- S309 T7: one UI kit lane per wave ---------------------------------------------------------------------------
+
+    KIT = "AA-900: Tabs v2 in frontend/app/_kit/core, then kit sync"
+
+    def kit_check(self, now: float, **kw) -> str | None:
+        proc = self.root / "proc"
+        proc.mkdir(exist_ok=True)
+        (proc / "meminfo").write_text(f"MemAvailable: {8000 * 1024} kB\n")
+        tool_input = {"scriptPath": LANE, "args": args(**kw)}
+        if "resumeFromRunId" in kw:
+            tool_input["resumeFromRunId"] = kw.pop("resumeFromRunId")
+            tool_input["args"] = args(**kw)
+        return g.check(tool_input, self.root, proc, now=now)
+
+    def test_goal_words_that_mark_a_kit_lane(self):
+        for goal in ("AA-900: frontend/app/_kit/core/Tabs.tsx", "AA-900: the UI kit money rules", "kit core a11y",
+                     "AA-900: ui-kit tokens"):
+            self.assertTrue(g.touches_kit({"goal": goal}), goal)
+        for goal in ("AA-900: Booking hotels table", "AA-900: toolkit docs", "AA-900: kitchen sink"):
+            self.assertFalse(g.touches_kit({"goal": goal}), goal)
+
+    def test_second_kit_lane_is_refused_while_the_first_runs(self):
+        t0 = 1_800_000_000.0
+        self.assertIsNone(self.kit_check(t0, key="l17-tabs", goal=self.KIT))
+        rec = json.loads((self.root / g.KIT_LANES).read_text())
+        self.assertEqual(rec["S271"]["l17-tabs"]["at"], t0)
+        # just started, no worktree yet: still running
+        msg = self.kit_check(t0 + 600, key="l18-money", goal="AA-900: UI kit money display")
+        self.assertIn("another kit lane of S271 is still running: lane l17-tabs (started 10 min ago)", msg)
+        self.assertIn("ONE lane per wave", msg)
+        # a lane that does not touch the kit is not affected
+        self.assertIsNone(self.kit_check(t0 + 600, key="l19-hotels", goal="AA-900: Booking hotels table"))
+        # its worktree keeps it running past the fresh window; once the worktree is gone the next kit lane may go
+        wt = self.root / ".tmp-session/wt/s271-l17-tabs-cis"
+        wt.mkdir(parents=True)
+        msg = self.kit_check(t0 + 5 * 3600, key="l18-money", goal="AA-900: UI kit money display")
+        self.assertIn("lane l17-tabs (worktree s271-l17-tabs-cis)", msg)
+        wt.rmdir()
+        self.assertIsNone(self.kit_check(t0 + 5 * 3600, key="l18-money", goal="AA-900: UI kit money display"))
+
+    def test_kit_skip_same_key_replay_and_other_session(self):
+        t0 = 1_800_000_000.0
+        self.assertIsNone(self.kit_check(t0, key="l17-tabs", goal=self.KIT))
+        self.assertIsNone(self.kit_check(t0 + 60, key="l17-tabs", goal=self.KIT, resume=True))
+        self.assertIsNone(self.kit_check(t0 + 60, key="l18-money", goal=self.KIT, resumeFromRunId="wf_x"))
+        self.assertIsNone(self.kit_check(t0 + 60, key="l18-money", goal=self.KIT,
+                                         kit_parallel="skip: disjoint components, tech lead ok"))
+        self.assertIn("kit skip l18-money", (self.root / g.HITS_LOG).read_text())
+        self.assertIsNotNone(self.kit_check(t0 + 60, key="l20-fields", goal=self.KIT, kit_parallel="skip:"))
+        # another session's kit lane does not count
+        self.plan({"session": "S272", "issues": [{"id": "AA-900", "session": "S272"}]})
+        self.assertIsNone(self.kit_check(t0 + 60, key="l1-kit", session="S272", goal=self.KIT))
+
+    def test_kit_worktree_of_a_lane_started_before_the_gate_counts(self):
+        (self.root / ".tmp-session/wt/s271-l17-kit-tabs-callout-cis").mkdir(parents=True)
+        (self.root / ".tmp-session/wt/s270-l3-kit-old-cis").mkdir(parents=True)
+        msg = self.kit_check(1_800_000_000.0, key="l18-money", goal=self.KIT)
+        self.assertIn("worktree s271-l17-kit-tabs-callout-cis", msg)
+        self.assertNotIn("s270", msg)
+
+    def test_kit_lane_is_recorded_only_when_every_gate_passes(self):
+        proc = self.root / "proc"
+        proc.mkdir(exist_ok=True)
+        (proc / "meminfo").write_text(f"MemAvailable: {1000 * 1024} kB\n")
+        self.assertIn("MemAvailable", g.check({"scriptPath": LANE, "args": args(goal=self.KIT)}, self.root, proc,
+                                              now=1.0))
+        self.assertFalse((self.root / g.KIT_LANES).exists())
+
     def test_hook_exit_codes(self):
         env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.root))
         sh = HERE / "lane-start-guard.sh"

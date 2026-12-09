@@ -87,6 +87,36 @@ unchanged unless the prod ADR (L9) says otherwise.
 | C1.2a | An objective missed in **two consecutive weekly checks** MUST be raised to the tech lead with the offending query and a proposed fix (ask before creating a Linear issue). | One bad week during a wave is noise; two is a trend. | Capacity review (C8) and weekly `pg_stat_statements` check (C4.3). |
 | C1.2b | A new primary-path query SHOULD state its expected p95 and index in the PR when it touches a table > 100k rows. | Most regressions are a missing index on a growing ledger. | Review checklist. |
 
+### C1.3 Public API objectives (two per public API; go-live gate GL-05)
+
+C1.2 measures the database. These are the two objectives each **public API** answers for at its edge: an
+availability objective and a latency objective. On Dev they are pilot targets that trigger work (C1.2a applies), not
+an SLA (root ADR 0019 d16); prod takes them unchanged unless the prod build says otherwise.
+
+| Public API | Availability objective | Latency objective | Where it is read |
+|---|---|---|---|
+| CIS API (`api-cis`: Content studio `/v1/*`, M2M, staff admin API) | 99.5 % of requests without a 5xx over 30 days | p95 below 800 ms for the tenant reads `GET /v1/tours/pool`, `/v1/tours/my-versions`, `/v1/tours/{id}` (no model call) | availability: the CIS Ecosystem status page SLO (API Gateway Count and 5XXError, AA-1142); latency: API Gateway `Latency` p95, the bounded load test (GL-12) |
+| Booking API (`api-booking`: partner `booking.b2b` API, staff API) | 99.5 % without a 5xx over 30 days | p95 below 1 s for every route | availability: the status page SLO (API Gateway); latency: API Gateway `Latency` p95 |
+| CRM API (agency web and partner API, AA-Partner) | 99.5 % without a 5xx over 30 days, and at least one healthy task | p95 below 1.5 s for every route (per route group in the CRM SLO page) | the CRM's own page `docs/operations/slo.md` in AA-Partner and its alarms (`crm_slo.tf` in AA-CIS-Infra); the status page SLO from health samples |
+| TripPlanner API (`api-tripplanner` behind the planner web) | 99.5 % of Lambda invocations without an error over 30 days | p95 below 800 ms for the browse reads that call no model (`/browse/countries`, `/browse/by-country`, `/browse/catalog/tours`) | availability: the status page SLO (the two Lambdas' Invocations and Errors); latency: the BFF `GET /api/browse` p95 of the bounded load test (GL-12), Lambda `Duration` p95 |
+
+| # | Rule | Why | Enforced by |
+|---|---|---|---|
+| C1.3a | Availability is one objective for every public API (99.5 % over 30 days) and lives in the CIS admin setting `cis.ops.status_slo_target_pct`; its burn-rate alerts come from the same page. | One number the business owner can read for every app; a setting, not a literal (S279). | Exists (AA-1142, CIS settings `cis.ops.status_*`). |
+| C1.3b | The latency objective is read at least before go-live and after a change that adds a primary-path query, through the bounded load test (no model call) of runbook [Run the bounded load test of CIS and TripPlanner](../../ops/runbooks/load-test-cis-tp.md); a CRM change uses the CRM load test. | A p95 is only meaningful under a known load. | The load-test runner's thresholds; GL-12. |
+| C1.3c | A missed latency objective follows C1.2a (raised to the tech lead with the slow route and a proposed fix). | Same trend rule as the DB objectives. | Capacity review (C8). |
+
+To build (follow-up, not a gate item): the latency objectives as CIS admin settings next to the availability one, so
+the status page can show a latency burn too; until then they live on this page and in the load-test runner's
+defaults.
+
+To build (follow-up, before the pilot data date; go-live gate GL-22): the pilot quiet hours as a CIS admin setting
+(for example `cis.ops.batch_quiet_hours`: days, from and to, and an IANA time zone; seeded unset, meaning no fence;
+maker-checker; audited), read by the wave start of `/admin/waves` and by the enqueue guard of the paid `shared.job`
+kinds, which refuse (or warn) inside the window. DPA clause 15.6 and pilot letter clause [●].6 promise that no paid
+or catalogue-wide batch run starts in the pilot agency's working hours; until the setting exists that rule is
+contractual and manual (the wave skill's checklist), and nothing in the code stops a run inside the window.
+
 ---
 
 ## C2. Capacity model and connection budget
@@ -360,7 +390,7 @@ them manually in VSCode, never through a generated script.
 | Class | `db.t4g.small` + Performance Insights (v1.1, checked live 19/10/2026) | `db.t4g.small` + PI | X9 (done) |
 | Storage | 20 GB gp3, `max_allocated_storage = 100` | `max_allocated_storage = 100` | N3 (done) |
 | Multi-AZ | false | false (Dev) | — |
-| PITR | 7 days, window 03:00-04:00 UTC | 7 days | — |
+| PITR | 14 days since 2026-11-06 (root ADR 0019 d16; AA-CIS-Infra #694), window 03:00-04:00 UTC | 14 days | — |
 | Final snapshot | `skip_final_snapshot = false`, `copy_tags_to_snapshot = true` | `false`, `copy_tags_to_snapshot = true` | N3 (done) |
 | Deletion protection | true | true | — |
 | Parameter group | custom `aa-cis-dev-pg15` | custom (C4.2a, C2.3f) | N3 (done) |
@@ -383,6 +413,28 @@ them manually in VSCode, never through a generated script.
 | C7.2d | DB Migrate MUST take an `environment` input (`dev` / `prod`) that selects cluster, task definition, log group and secret. The prod choice ([ADR 0012](../../adr/0012-environment-model.md) decision 8) MUST run only from a manual dispatch on `main` by the tech lead, in the GitHub environment `prod`, behind a `github.actor` allow-list check and an IAM role that trusts only `environment:prod` and `ref:refs/heads/main` of AA-CIS-Infra; it is never auto-applied (expand auto-apply, ADR 0017, is Dev only). Before that prod role exists, the GitHub environment that applies Dev is renamed from `prod` to `dev` in the order of ADR 0012 decision 6, so `environment:prod` is never trusted by two roles. Today `db-migrate.yml` has the `environment` input with one choice, `dev` (from `db/owners.yaml`), and runs in the GitHub environment `dev` (renamed from `prod` in AA-1023; the Dev apply role trusts only `environment:dev`). | One workflow must not be able to apply to the wrong database. | Partly built (X1: own migrator task definition, `db_migrator`, the `environment` input; the rename of ADR 0012 phase 1, AA-1023); to build: the prod choice (L9). |
 | C7.2e | Prod runtime roles MUST be the split roles from day one (`cis_app`, `bk_owner`/`booking`, `tp_owner`/`tripplanner`, `db_migrator`); `aa_cis_admin` is break-glass only. Prod SHOULD enable Enhanced Monitoring (60 s) and pgaudit for forensics. | Prod must not inherit the Dev master-credential blast radius (review P1). | X1 Done is a prerequisite of L9. |
 | C7.2f | Prod DSNs MUST point at a private CNAME, not the RDS endpoint. | A split or restore then needs a DNS change, not a secret rotation in every app. | X10 pattern; Terraform. |
+
+### C7.3 Prod capacity baseline (proposed S309 for the tech lead's review; go-live gate GL-14)
+
+What prod starts with, so the prod Terraform plan (GL-01) and its monthly cost have one agreed input. Proposed by the
+engineer on duty from the Dev values and C7.2; it becomes the baseline when the tech lead records the review (a dated
+line under this table). Numbers in prod Terraform that differ from it change this table in the same PR (C2.3c).
+
+| Component | Dev today | Prod at go-live (proposed) | Why |
+|---|---|---|---|
+| CIS api | 1 task, 0.5 vCPU / 1 GiB, FARGATE base 1 + Spot, autoscaling max 3 | 2 tasks minimum (FARGATE base 1, the rest Spot), max 3, same size | two tasks keep the API up through a Spot interruption or a task replacement; max 3 keeps the C2.2 `cis_app` budget |
+| CIS worker | FARGATE base 1 + Spot, up to `worker_max_count` 3 | the same | the job claim (C6) and the `cis_app` budget are sized for 3 |
+| Booking api (+ `booking.job` worker) | 1 task, 0.25 vCPU / 0.5 GiB, FARGATE base 1 + Spot | 2 tasks (FARGATE base 1), same size | agency bookings must survive one task loss; needs the `booking` CONNECTION LIMIT raised from 10 to 15, or the pool cut from 5 to 3 (C2.3c) |
+| CRM api (+ `crm.job` worker) | 1 task, 0.25 vCPU / 0.5 GiB, FARGATE base 1 + Spot | 2 tasks (FARGATE base 1), same size | as Booking; needs the `crm_app` CONNECTION LIMIT raised from 6 to 9 (pool 3 x 3 with the deploy overlap) |
+| CRM web (agency-facing) | 1 Spot task | 2 tasks (FARGATE base 1); on Dev, FARGATE base 1 from the pilot data date (GL-21) | the agency's app; a Spot interruption is about 40 s of 503 |
+| TripPlanner web | 1 Spot task, 0.5 vCPU / 1 GiB | 2 tasks (FARGATE base 1) when real travellers arrive (GL-21) | traveller-facing |
+| CIS admin, Booking admin (staff) | 1 Spot task each | 1 Spot task each | staff only; an interruption costs staff a reload (S286) |
+| RDS | `db.t4g.small`, single-AZ, 14-day PITR, weekly copy to a second region (AA-1269) | `db.t4g.medium`, Multi-AZ, 14-day PITR, AWS Backup daily with a cross-region copy (C7.2a, C7.2b) | about 400 `max_connections` (300 ceiling) leave room for the larger per-role limits above |
+| TripPlanner Lambdas | reserved concurrency browse 15, assembly 5, jobs 1 | the same, on prod's own account quota (C2.3e: reserve only after the quota is raised) | the `tripplanner` role limit 30 stays met |
+| Connection budget | 121 of 135 (C2.2) | recomputed on `db.t4g.medium` with the limits above (about 135 of 300) by `check_connection_budget.py` before the plan is approved | C2.3c |
+
+The monthly cost of this table goes into the one reconciled prod figure of GL-01, with the edge web ACL of GL-13
+(about 6 USD a month: one CloudFront web ACL at 5 USD, one rate rule at 1 USD, plus 0.60 USD per million requests).
 
 ---
 

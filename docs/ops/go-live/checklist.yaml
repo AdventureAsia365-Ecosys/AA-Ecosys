@@ -26,7 +26,7 @@
 # Subset of YAML only (see the tool's docstring): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-02
+updated: 2026-12-09
 
 items:
   - id: GL-01
@@ -37,9 +37,11 @@ items:
     refs:
       - docs/adr/0012-environment-model.md#11-what-starts-the-build-and-the-go-live-gate
       - docs/adr/0018-lean-aws-account-model.md
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-proposed-s309-for-the-tech-leads-review-go-live-gate-gl-14
     owner: tech lead
     due: 2027-01-15
     due_note: build week 2
+    note: "Prod-only (S309 table). The proposed prod capacity baseline (data standards C7.3) and the edge web ACL price of GL-13 are its inputs; the S300 audit adds Multi-AZ, AWS Backup with a cross-region copy and a measured RTO (C7.2b; Dev runs the weekly cross-region copy since S309, AA-CIS-Infra #1187, so prod reuses that plan at a daily schedule) and two tasks with an on-demand base for the agency-facing services."
 
   - id: GL-02
     kind: gate
@@ -48,9 +50,11 @@ items:
     proof: []
     refs:
       - docs/adr/0012-environment-model.md#4-compensating-controls-for-sharing-an-account
+      - docs/audits/2026-12-09-S309-session/gl-02-agent-access-prod-decision-draft.md
     owner: tech lead
     due: 2026-12-31
     due_note: before the build
+    note: "Needs the tech lead (S309). Decision draft written: no write access for the agent on the prod account, a read-only role for diagnosis, prod changes only through the dispatch-by-hand CI path, Dev rights unchanged (S286 D3); agent-proposed approvals labelled in the session log (S300). The management-account review is a read-only check by the tech lead."
 
   - id: GL-03
     kind: gate
@@ -59,9 +63,11 @@ items:
     proof: []
     refs:
       - docs/adr/0014-repo-visibility-and-github-plan.md#4-prod-trigger-re-decide-for-the-private-repos
+      - docs/audits/2026-12-09-S309-session/gl-03-repo-visibility-decision-draft.md
     owner: tech lead
     due: 2026-12-31
     due_note: before the build
+    note: "Needs the tech lead (S309). Decision draft written: every repo stays public on the free plan (S247, S261) with option B's compensating controls made explicit (prod applies by hand only, the merge gate approver of GL-15, no prod account inventory in any repo, the secret scan); amend ADR 0014 when chosen."
 
   - id: GL-04
     kind: gate
@@ -70,11 +76,13 @@ items:
     proof: []
     refs:
       - docs/ops/runbooks/restore-rds-pitr.md
+      - docs/ops/runbooks/restore-rds-pitr.md#restore-from-the-cross-region-copy
       - docs/ops/drills/README.md
       - docs/audits/2026-11-13-S279-cis-restore-drill/restore-drill.json
     owner: tech lead
     due: 2027-01-15
     due_note: build week 3
+    note: "Prod-only (S309 table). The Dev PITR drill can be repeated any time as a rehearsal (runbook restore-rds-pitr); Dev keeps 14-day PITR and, from S309 (decision D7, AA-CIS-Infra #1187, applied), a weekly AWS Backup copy in us-west-2 kept 14 days, with its own restore and re-run procedure in the same runbook; the prod drill copies that method."
 
   - id: GL-05
     kind: gate
@@ -85,9 +93,11 @@ items:
       - docs/generated/alarms.md
       - docs/ops/incident-response.md
       - docs/architecture/data-standards/03-scaling.md#c1-slos-and-slis
+      - docs/architecture/data-standards/03-scaling.md#c13-public-api-objectives-two-per-public-api-go-live-gate-gl-05
     owner: tech lead
     due: 2027-01-15
     due_note: build week 3
+    note: "S309: two objectives per public API are written (data standards C1.3: availability from the status page setting, a p95 latency per API, read by the GL-12 load test). Still open: alarms paging the on-call route and a tested second alert channel, which need the business owner as second on-call (the alert drill of the owner session)."
 
   - id: GL-06
     kind: gate
@@ -97,10 +107,13 @@ items:
     proof: []
     refs:
       - docs/ops/runbooks/secret-rotation.md
-      - docs/ops/runbooks/break-glass.md
+      - docs/ops/runbooks/break-glass.md#e-offline-copy-of-the-core-runbooks-go-live-gate-gl-06
+      - docs/ops/runbooks/key-ceremony.md
+      - tools/ops/break_glass_pdf.py
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
+    note: "Needs the pilot data date for the rotation (S309 decision G3: the key ceremony runs on that date). The offline PDF copy of the core runbooks is built by tools/ops/break_glass_pdf.py (S309); uploading it to the company Drive is the orchestrator's step, then its commit goes in this note."
 
   - id: GL-07
     kind: gate
@@ -113,6 +126,7 @@ items:
     owner: tech lead
     due: 2027-01-15
     due_note: go-live week
+    note: "Prod-only (S309 table): the baseline's before-prod controls close with the prod build. S309: GuardDuty, a before-prod control, is on in the account since 2026-12-09 (AA-CIS-Infra #1186, tech lead card G7: measure cost and detection; findings of severity 4 or more mail the alerts topic), so the prod build keeps it rather than adds it."
 
   - id: GL-08
     kind: gate
@@ -124,6 +138,7 @@ items:
     owner: tech lead
     due: 2027-01-15
     due_note: go-live week
+    note: "Prod-only (S309 table)."
 
   - id: GL-09
     kind: gate
@@ -139,7 +154,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the pilot markets are named to agencies
-    note: "Re-dated in S297, no proof yet: on 2026-11-27 Dev had 2 of 844 tours priced (the CRM AA prices header) and no pilot market is named, so there is no per-market figure. Supplier prices are entered in Price setup (business owner guide); the tech lead measures per market."
+    note: "Re-dated in S297, no proof yet: on 2026-11-27 Dev had 2 of 844 tours priced (the CRM AA prices header) and no pilot market is named, so there is no per-market figure. Supplier prices are entered in Price setup (business owner guide); the tech lead measures per market. S309: needs the business owner (prices entered and pilot markets named), in the one owner session of decision G4."
 
   - id: GL-10
     kind: gate
@@ -160,13 +175,13 @@ items:
     source: "S282 audit R09; Booking is the one app without a per-tenant drill"
     proof: []
     refs:
-      - docs/ops/runbooks/tenant-restore-drill.md
+      - docs/ops/runbooks/tenant-restore-drill.md#booking
       - docs/audits/2026-11-13-S279-cis-restore-drill/restore-drill.json
       - docs/ops/drills/README.md
     owner: tech lead
     due: 2026-12-31
     due_note: before the prod build
-    note: "Re-dated in S297, no proof yet: Booking has no per-partner export and restore job; the CIS and TripPlanner drills of GL-10 are the pattern to copy."
+    note: "S309: the drill is built (AA-Booking partner_restore_drill: one partner's footprint exported as JSONL with a manifest and digests, restored into temporary copies of the live tables, counts and digests compared, rolled back); the run on a synthetic partner on Dev is the orchestrator's step, and its JSON is the proof."
 
   - id: GL-12
     kind: gate
@@ -176,10 +191,12 @@ items:
     refs:
       - docs/audits/2026-11-04-S268-crm-security-review/README.md#5-slos-and-load-test-the-other-half-of-crm-37a
       - docs/audits/2026-11-05-S269-aa969-loadtest/k6-summary.json
+      - docs/ops/runbooks/load-test-cis-tp.md
+      - tools/ops/loadtest_cis_tp.py
     owner: tech lead
     due: 2026-12-31
     due_note: before the prod build
-    note: "Re-dated in S297, no proof yet: only the CRM has a recorded load test (S269); no CIS or TripPlanner run is in the repo."
+    note: "S309: the guarded runner and k6 script are built (CIS Content studio reads and the TripPlanner browse reads, no model call, at most 3 and 9 requests a second from one address because of the edge rate rules); the runner opens the CIS Content studio session itself (15-minute tenant JWT) for the E2E Content studio user (AA-Partner get_token.py --identity studio); the run on Dev is the orchestrator's step, and its summary is the proof."
 
   - id: GL-13
     kind: gate
@@ -189,9 +206,11 @@ items:
     refs:
       - docs/linear-export/data-platform-schema-ops-scale/AA-1165.md
       - docs/security/baseline.md#edge-and-network
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-proposed-s309-for-the-tech-leads-review-go-live-gate-gl-14
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-15
     due_note: in the reconciled prod cost of GL-01
+    note: "Prod-only (S309 table): decided (S286 D10) and priced (about 6 USD a month: a web ACL at 5 USD, one rate rule at 1 USD, 0.60 USD per million requests; data standards C7.3); built with the prod edge. Re-dated with GL-01, the reconciled prod cost it belongs to."
 
   - id: GL-14
     kind: gate
@@ -199,12 +218,14 @@ items:
     source: "S282 audit R09 and R39 (single Spot task per staff web service)"
     proof: []
     refs:
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-proposed-s309-for-the-tech-leads-review-go-live-gate-gl-14
       - docs/architecture/data-standards/03-scaling.md#c2-capacity-model-and-connection-budget
       - docs/audits/2026-10-28-S255-aa838-capacity/README.md
       - docs/audits/2026-10-31-S261-llm-capacity-plan/README.md
     owner: tech lead
     due: 2026-12-31
     due_note: build week 1
+    note: "S309: the baseline is proposed in data standards C7.3 (tasks and sizes per service, RDS class, Lambda concurrency, the connection limits it needs); met when the tech lead records the review there."
 
   - id: GL-15
     kind: gate
@@ -218,7 +239,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: on the pilot data date
-    note: "Re-dated in S297. The plan is decided and built (D4: the switch in change_control.json, off today, trigger written in the file); what is open is turning it on and naming the approver. The S294 wording also asked for branch rules on admins: in the S295 security review the tech lead declined a GitHub-side required review, so the client-side merge gate is the control."
+    note: "Re-dated in S297. The plan is decided and built (D4: the switch in change_control.json, off today, trigger written in the file); what is open is turning it on and naming the approver. The S294 wording also asked for branch rules on admins: in the S295 security review the tech lead declined a GitHub-side required review, so the client-side merge gate is the control. S309: needs the pilot data date (a switch flip on that day)."
 
   - id: GL-16
     kind: gate
@@ -232,6 +253,7 @@ items:
     owner: business owner
     due: 2026-12-31
     due_note: before the first real agency data
+    note: "Needs the business owner (S309 table): DPA signed with the agency after counsel; the S300 audit adds the business owner's signature on the ISMS/AIMS pack and the lawyer's review date."
 
   - id: GL-17
     kind: gate
@@ -243,6 +265,7 @@ items:
     owner: tech lead
     due: 2027-01-15
     due_note: go-live week
+    note: "Prod-only (S309 table): the Dev hard caps stay on purpose (S283)."
 
   - id: GL-20
     kind: gate
@@ -251,6 +274,7 @@ items:
     source: "S295 security review, data protection (the deletion switches are off on the pilot environment while the DPA describes crypto-shredding as live)"
     proof: []
     refs:
+      - docs/legal/dsar-erasure-runbook.md#step-0-turn-the-cis-apply-switch-on-before-an-apply-and-off-after-it
       - docs/legal/dsar-erasure-runbook.md#3-erasure
       - docs/legal/dsar-erasure-runbook.md#5-test-data-and-the-dev-drill
       - docs/legal/dpa.md#15-pilot-terms-adr-0019-d16
@@ -258,6 +282,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
+    note: "S309: the CIS apply switch is written as step 0 of the DSAR runbook; the CRM lifecycle and audit-retention floors become Terraform variables, off on Dev (AA-CIS-Infra, the admin switches stay the gate). Open: first read the two CRM admin switches (CIS admin Platform > Settings, CRM tab: crm.retention.lifecycle_dry_run and crm.retention.audit_dry_run both on, counts only, with no pending or scheduled change; values recorded in the Infra PR), and only then the Terraform apply and a CRM deploy (DSAR runbook step 0, CRM pre-check); then one traveller DSAR drilled on the synthetic test address (runbook section 5); the drill JSON is the proof. Decision D2 (S309): both Terraform floors go off on Dev; the admin switches stay on until the tech lead approves a DRY RUN count. The CRM crm_lifecycle kind has no stop at 2x the previous run's count yet (DM-7.2), so until AA-Partner builds it the lifecycle admin switch is turned off only for one hand-approved live run and turned back on after it."
 
   - id: GL-21
     kind: gate
@@ -271,6 +296,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: on the pilot data date
+    note: "Needs the pilot data date (S309 table): on that day the CRM web service's capacity strategy takes a FARGATE base of 1 (a Terraform change in AA-CIS-Infra, about 5.5 USD a month); prepared, not applied before."
 
   - id: GL-22
     kind: gate
@@ -279,14 +305,18 @@ items:
     source: "S295 security review, resilience (no recovery targets for the pilot on a shared single-AZ database)"
     proof: []
     refs:
+      - docs/legal/dpa.md#15-pilot-terms-adr-0019-d16
+      - docs/legal/pilot-contract-set.md#2-partner-terms-clauses-for-the-pilot-letter-later-the-partner-agreement
+      - docs/architecture/data-standards/03-scaling.md#c13-public-api-objectives-two-per-public-api-go-live-gate-gl-05
       - docs/guides/cio.md
       - docs/ops/runbooks/restore-rds-pitr.md
+      - docs/ops/runbooks/restore-rds-pitr.md#restore-from-the-cross-region-copy
       - docs/legal/pilot-contract-set.md#5-readiness-checks-before-the-pilot-letter-is-signed
       - docs/audits/2026-11-27-S295-advisory/security-audit-public-summary.md#roadmap
     owner: tech lead
     due: 2026-12-31
     due_note: before the pilot letter is signed
-    note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297."
+    note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297. S309: written in DPA clauses 15.5 (15 minutes and 4 hours for a server or zone loss; 7 days and 24 hours for a region loss, set by the weekly second-region copy of decision D7, live since AA-CIS-Infra #1187) and 15.6 (no paid or catalogue-wide batch run in the agency's working hours), pilot letter clause [●].6, and the wave runbook skill. Open, needs the business owner (the one owner session of decision G4): the agency's working hours in clause [●].6 and the pilot-letter wording. The batch rule is contractual and manual until the CIS quiet-hours setting of data standards C1.3 is built (follow-up: the wave start and the paid job enqueue read it)."
 
   - id: GL-23
     kind: gate
@@ -299,6 +329,33 @@ items:
     owner: tech lead
     due: 2027-01-15
     due_note: before go-live, or earlier when the first paying agency signs (ops calendar OC-103)
+    note: "Needs the business owner (S309 table): the one owner session of decision G4."
+
+  - id: GL-24
+    kind: gate
+    gate_date: pilot_data
+    title: "On the pilot data date the end-to-end test identities are fenced away from the pilot agency, and the test accounts are switched off when prod opens"
+    source: "S300 audit scope addition; tech lead decision G6 of S309 (fence on the pilot day, test accounts off at go-live)"
+    proof: []
+    refs:
+      - docs/legal/dpa.md#15-pilot-terms-adr-0019-d16
+    owner: tech lead
+    due: 2026-12-31
+    due_note: on the pilot data date
+    note: "Needs the pilot data date (S309 table)."
+
+  - id: GL-25
+    kind: gate
+    gate_date: pilot_data
+    title: "Staff MFA on for every admin, the business owner signs in with an authenticator, and a self-approval asks for MFA"
+    source: "S300 audit scope addition; S295 security review (MFA before real pilot data)"
+    proof: []
+    refs:
+      - docs/security/baseline.md#identity-and-access
+    owner: tech lead
+    due: 2026-12-31
+    due_note: before the first real pilot data
+    note: "Needs the business owner (S309 table): the authenticator set-up is in the one owner session of decision G4."
 
   - id: GL-18
     kind: date
@@ -310,7 +367,7 @@ items:
     refs:
       - docs/audits/2026-10-30-S260-go-live-readiness/README.md#8-decision-and-sign-off
     owner: business owner
-    note: "Setting it starts the three-to-four-week prod build; every open line is then re-dated to fall on or before it."
+    note: "S309 decision G1: internal target pilot-ready by 2026-12-31; the real date stays the business owner's. Setting it starts the three-to-four-week prod build; every open line is then re-dated to fall on or before it."
 
   - id: GL-19
     kind: date

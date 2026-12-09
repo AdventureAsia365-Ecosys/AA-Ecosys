@@ -16,6 +16,15 @@ Targets ('<Repo>#<pr>', repo aliases as ship_merge.py):
                                            'crm#325@after=root#832'); then the failed runs of its head are re-run
                                            once and it is gated. A PR named there but not in the wave must already
                                            be merged (else exit 2). Migrations and PRs mix: '@after=cis/384,root#832'.
+  <Repo>#<pr>@allow-deletes[=<path>,...]   S309 T9: this PR may delete files (bare: any; with a list: only the files
+                                           its entries match, `**` crossing folders), e.g. 'cis#1867@allow-deletes' or
+                                           'root#1206@allow-deletes=skill/kiro-delegate/**'. Mixes with the forms
+                                           above. --allow-deletes still allows them in every PR of the wave.
+
+After the wave (S309 T2): for each PR it merged, the lane worktree that has the PR's head branch checked out
+(.tmp-session/wt/<session>-<key>-*) is removed with `git worktree remove` when it is clean, its HEAD is the merged head
+and no UAT take waits for its upload (rules: lane_worktrees.py); every removal or kept worktree is printed.
+--keep-worktrees skips it; tools/github/wt_clean.py sweeps the merged worktrees of earlier waves.
 
 One run per PR at a time (S285: two ship_wave runs on Partner #357 broke its merge push): the run takes a lock file per
 PR under .tmp-session/ship-locks/ (flock, released when the process ends, even killed) and refuses (exit 4) when
@@ -83,6 +92,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import gitleaks_resolve
+import lane_worktrees
 import ship_copy_apply
 import ship_deploy
 import ship_merge
@@ -132,6 +142,7 @@ class Item:
     applies: list[Key] = field(default_factory=list)
     after: list[Key] = field(default_factory=list)
     after_prs: list[tuple[str, int]] = field(default_factory=list)  # '@after=root#832': held until that PR merged
+    allow_deletes: bool | tuple[str, ...] = False  # '@allow-deletes[=<list>]' (S309 T9)
 
     @property
     def tag(self) -> str:
@@ -157,13 +168,26 @@ def parse_key(text: str) -> Key:
     return o, nnn
 
 
+TOKEN = r"(>apply:|@after=|@allow-deletes=|@allow-deletes)"
+
+
 def parse_item(text: str) -> Item:
-    m = re.fullmatch(r"\s*(.+?)((?:\s*(?:>apply:|@after=)[^>@]+)*)\s*", text)
+    m = re.fullmatch(rf"\s*(.+?)((?:\s*{TOKEN}[^>@]*)*)\s*", text)
     if not m:
         raise ShipError(f"cannot read target '{text}'", 2)
     repo, n = parse_target(m.group(1))
     item = Item(repo, n)
-    for kind, keys in re.findall(r"(>apply:|@after=)([^>@]+)", m.group(2)):
+    for kind, keys in re.findall(rf"{TOKEN}([^>@]*)", m.group(2)):
+        if kind.startswith("@allow-deletes"):
+            if item.allow_deletes is not False:
+                raise ShipError(f"'{text}': @allow-deletes given twice", 2)
+            if kind == "@allow-deletes" and keys.strip():
+                raise ShipError(f"cannot read target '{text}': write @allow-deletes=<path>,... (or bare "
+                                f"@allow-deletes)", 2)
+            _, item.allow_deletes = ship_merge.split_allow_deletes(kind + keys)
+            continue
+        if not keys.strip():
+            raise ShipError(f"cannot read target '{text}': {kind} needs a value", 2)
         for k in (x.strip() for x in keys.split(",") if x.strip()):
             if kind == "@after=" and "#" in k:
                 item.after_prs.append(parse_target(k))  # a PR of the wave (or already merged), not a migration
@@ -233,6 +257,11 @@ def plan_lines(items: list[Item]) -> list[str]:
         if it.after_prs:
             lines.append(f"hold {it.tag} until merged: {', '.join(pr_tag(d) for d in it.after_prs)} (then re-run "
                          f"its failed checks once and gate it)")
+    for it in items:
+        if it.allow_deletes is True:
+            lines.append(f"deletions allowed in {it.tag}: any")
+        elif it.allow_deletes:
+            lines.append(f"deletions allowed in {it.tag}: only {', '.join(it.allow_deletes)}")
     if by_owner:
         lines.append("note: a contract apply needs every job table idle (DM-11.4; a tour trash / restore queues a "
                      "16-52 min recompute): a refusal shows as 'apply held: job tables busy' (exit 7, resumable); "
@@ -578,7 +607,10 @@ class Wave:
                 # S282: its checks ran before the PR it waits for merged (Vendored CIS copies read the old root
                 # master): re-run the red ones once; a pushed restack head runs every check anew instead.
                 self.rerun(self.runner, it.repo, it.n)
-            kw = dict(self.merge_kw, expect_head=expect) if expect else self.merge_kw
+            kw = dict(self.merge_kw, expect_head=expect) if expect else dict(self.merge_kw)
+            if it.allow_deletes is not False:  # S309 T9: this PR's own allowance; the run-wide flag still wins
+                kw["allow_deletes"] = ship_merge.combine_allow(bool(self.merge_kw.get("allow_deletes") is True),
+                                                               it.allow_deletes)
             lock = self.repo_locks.get(it.repo)
             if lock:
                 with lock:
@@ -837,13 +869,14 @@ def wait_deploys(runner: Runner, wave: Wave, fetch, *, timeout: float, interval:
 def help_epilog() -> str:
     """--help shows the examples, the target forms (incl. '@after=<Repo>#<pr>') and the per-PR lock rule."""
     parts = (__doc__ or "").split("\n\n")
-    keep = [p for p in parts[1:] if p.lstrip().startswith(("tools/github/", "Targets (", "One run per PR"))]
+    keep = [p for p in parts[1:] if p.lstrip().startswith(("tools/github/", "Targets (", "One run per PR",
+                                                            "After the wave"))]
     return "\n\n".join(keep)
 
 
 def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=None,
          fetch=ship_copy_apply.fetch_ready, restack=update_stacked_branch, rerun=rerun_failed_checks,
-         deploy_run=find_deploy_run) -> int:
+         deploy_run=find_deploy_run, cleanup=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=help_epilog(),
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("targets", nargs="+", help="<Repo>#<pr>[>apply:<owner>/<NNN>,...][@after=<owner>/<NNN>|"
@@ -853,7 +886,10 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
                          "concluded success (failed / cancelled / rolled back: exit 6)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, touch nothing")
     ap.add_argument("--check-only", action="store_true", help="gate every PR, merge and apply nothing")
-    ap.add_argument("--allow-deletes", action="store_true", help="accept PRs that delete files")
+    ap.add_argument("--allow-deletes", action="store_true",
+                    help="accept deletions in EVERY PR of the wave (prefer '<Repo>#<pr>@allow-deletes=<paths>')")
+    ap.add_argument("--keep-worktrees", action="store_true",
+                    help="keep the lane worktrees of merged PRs (default: remove the clean ones, S309 T2)")
     ap.add_argument("--timeout", type=float, default=2400, help="max seconds to wait for a PR's checks")
     ap.add_argument("--interval", type=float, default=60, help="seconds between check reads (min 30)")
     ap.add_argument("--queue-timeout", type=float, default=5400, help="max seconds in the merge queue")
@@ -896,12 +932,30 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
         log(f"ERROR {e}")
         return e.code
     try:
-        return _run(a, runner, items, apply_fn, fetch, restack, rerun, deploy_run)
+        return _run(a, runner, items, apply_fn, fetch, restack, rerun, deploy_run, cleanup or clean_lane_worktrees)
     finally:
         release_pr_locks(locks)
 
 
-def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, deploy_run=find_deploy_run) -> int:
+def clean_lane_worktrees(runner: Runner, wave: "Wave") -> list[str]:
+    """S309 T2: remove the clean lane worktree of every PR the wave merged (lane_worktrees.remove_for_pr). A repo with
+    no local clone is skipped; nothing here fails the wave."""
+    lines: list[str] = []
+    for it in wave.items:
+        if not wave.merged_sha.get(it.tag) or wave.results.get(it.tag, (4,))[0] != 0:
+            continue
+        co = local_checkout(it.repo)
+        if not (Path(co) / ".git").exists():
+            continue
+        try:
+            lines += lane_worktrees.remove_for_pr(runner, it.repo, co, pr_view(runner, it.repo, it.n))
+        except Exception as e:  # noqa: BLE001 - cleanup is best effort, the merge already happened
+            lines.append(f"WARN {it.tag}: lane worktree not cleaned ({type(e).__name__}: {e})")
+    return lines
+
+
+def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, deploy_run=find_deploy_run,
+         cleanup=clean_lane_worktrees) -> int:
     if not a.check_only:
         warn_mfa(runner)
     if apply_fn is None:
@@ -917,6 +971,9 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
     codes: list[int] = []
     if a.wait_deploy and not a.check_only:
         codes.append(wait_deploys(runner, wave, fetch, timeout=a.deploy_timeout, deploy_run=deploy_run))
+    if not a.check_only and not a.keep_worktrees and cleanup:
+        for line in cleanup(runner, wave):
+            log(line)
     log("SUMMARY")
     for it in items:
         code, msg = wave.results.get(it.tag, (4, "not run"))

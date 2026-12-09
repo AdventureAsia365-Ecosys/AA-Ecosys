@@ -17,6 +17,10 @@ snapshot, merge, DB Migrate) do **phiên điều phối** chạy; subagent chỉ
       `paid-runs-subset`). Nêu chi phí ước tính trước khi chạy bằng `tools/llm/cost_estimate.py` (qua ecsx:
       `COST_STAGE=s1_ COST_N=<số tour>`), chép nguyên dòng ESTIMATE + basis; exit 3 (NO BASIS) → chạy thử 3 tour
       trước, không đoán số (AA-1024 G18).
+- [ ] **Giờ làm việc của đại lý pilot (DPA 15.6, AA-1117 GL-22):** khi đã có đại lý pilot với dữ liệu thật, KHÔNG bắt
+      đầu wave trả tiền hay wave cả catalogue (rewrite, import, re-embed, A/B) trong giờ làm việc của đại lý ghi trong
+      thư pilot; chọn giờ ngoài khung đó. Hiện là kiểm tay (chưa có code chặn); khi setting CIS giờ yên lặng
+      (data standards C1.3, mục "To build") có rồi thì đọc setting đó thay cho thư pilot.
 - [ ] Jev canary `credit_ok`, số dư DFS đủ, cost guard còn budget ngày; quota Bedrock của account chạy writer.
 - [ ] Raw của nước đúng nguồn; chỗ nào chưa rõ → hỏi trước. Reset toàn bộ derived chỉ theo runbook AA-CIS-App
       `docs/runbooks/clean-rerun.md` (có RDS snapshot trước, assert sau reset).
@@ -108,5 +112,5 @@ file cờ STOP**, dừng khi wave thoát lỗi hoặc STS hết hạn; mỗi bư
 - Tour `transient` → regenerate. `writer_tone` / `forbidden_word` → không regenerate (regenerate không sửa được lỗi ở input
   hay prompt), gom vào issue chất lượng. `raw_insufficient` → trash. Tour cưỡi voi → người duyệt, không regenerate.
 - Hết loạt hoặc có điều kiện dừng: khôi phục công tắc theo plan. Tách phiên trong cùng ngày thì giữ công tắc bật, ghi rõ
-  trong handoff cái gì đang bật và wave kế (`aa-session` kết thúc phiên bước 8).
+  trong handoff cái gì đang bật và wave kế (`aa-session` kết thúc phiên bước 9).
 - Báo cho chị Thư → `aa-jira-update`. Bài học vùng wave/job runner: `skill/aa-lessons/lessons.md`.

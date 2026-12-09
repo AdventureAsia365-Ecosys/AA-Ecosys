@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, cio]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-09
 review_every_days: 90
 related: [SEC-04, SEC-04-dpa, SEC-04-dsar, SEC-04-retention, SEC-04-consent-query, SEC-04-ai-schedule, SEC-04-dpa-pack, AA-886, AA-820, AA-839, AA-877, AA-1038]
 lang: vi
@@ -123,7 +123,8 @@ lịch trước. *Đề xuất:* A, và chọn thời hạn trả lời (ví d�
 
 ## 7. Dữ liệu lưu ở Mỹ
 
-*Hiện trạng:* cơ sở dữ liệu và máy chủ đặt tại Mỹ (AWS, us-west-1), và phần lớn nhà cung cấp là công ty Mỹ (AWS,
+*Hiện trạng:* cơ sở dữ liệu và máy chủ đặt tại Mỹ (AWS, us-west-1; từ 09/12/2026 có thêm một bản sao lưu cơ sở dữ
+liệu đã mã hoá, mỗi tuần một bản, giữ 14 ngày ở us-west-2, cũng tại Mỹ), và phần lớn nhà cung cấp là công ty Mỹ (AWS,
 Mapbox, Sentry, OpenAI); Amazon CloudFront và Mapbox phục vụ trang web và bản đồ từ điểm gần người xem. Có một điểm vượt ra ngoài
 "tại Mỹ": tài khoản AI gọi Amazon Bedrock qua chế độ định tuyến "global", có thể xử lý một yêu cầu (nội dung chuyến đi,
 nội dung tour, không bao giờ có tên hay thông tin liên hệ) ở một vùng ngoài nước Mỹ. Trip Planner, có máy chủ chuyển form liên hệ,

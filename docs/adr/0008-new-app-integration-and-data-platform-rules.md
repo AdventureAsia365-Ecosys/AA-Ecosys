@@ -172,6 +172,9 @@ approves each change.
   no Parquet library, and an Athena CTAS can convert the prefix when L6 queries it. The windows that were still
   marked "proposed" in Part B §7 were approved by the tech lead, group by group as proposed, on the S283 decision
   page. The first live run of each TTL kind is still a DRY RUN whose row count the tech lead approves.
+- **Amendment S309 (09/12/2026, AA-1268, data standards v1.24):** the rows added to Part B §7 after S283 and still
+  marked "proposed" were approved by the tech lead as proposed (S309 decision page, decision D2). No window changed;
+  the DRY RUN rule for the first live run of each TTL kind is unchanged.
 
 ### 8. Customer data and the tenant CRM (E8, E9)
 
