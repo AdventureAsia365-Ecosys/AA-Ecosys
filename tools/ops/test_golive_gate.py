@@ -398,6 +398,23 @@ class CommittedChecklistTest(unittest.TestCase):
         for iid in ("GL-06", "GL-15", "GL-16"):
             self.assertEqual(items[iid].get("gate_date"), "pilot_data", iid)
         self.assertIn("docs/ops/runbooks/secret-rotation.md", items["GL-06"]["refs"])
+        self.assertIn("docs/ops/runbooks/key-ceremony.md", items["GL-06"]["refs"])
+
+    def test_committed_s309_dev_rows(self):
+        """S309 (AA-1117, decisions G1/G2/G6): the Dev rows carry their method, the two new pilot lines exist, and a
+        prod-only or person-bound line says so in its note."""
+        items = {it["id"]: it for it in gg.load_checklist()["items"]}
+        for iid in ("GL-24", "GL-25"):
+            self.assertEqual(items[iid].get("gate_date"), "pilot_data", iid)
+        self.assertIn("docs/ops/runbooks/load-test-cis-tp.md", items["GL-12"]["refs"])
+        self.assertIn("docs/ops/runbooks/tenant-restore-drill.md#booking", items["GL-11"]["refs"])
+        self.assertIn("tools/ops/break_glass_pdf.py", items["GL-06"]["refs"])
+        self.assertEqual(items["GL-22"]["proof"], [], "GL-22 waits for the business owner's working hours")
+        self.assertIn("docs/legal/dpa.md#15-pilot-terms-adr-0019-d16", items["GL-22"]["refs"])
+        self.assertIn("quiet-hours setting", items["GL-22"]["note"])
+        self.assertIn("crm.retention.lifecycle_dry_run", items["GL-20"]["note"])
+        for iid in ("GL-01", "GL-04", "GL-07", "GL-08", "GL-13", "GL-17"):
+            self.assertIn("Prod-only", items[iid].get("note", ""), iid)
 
 
 if __name__ == "__main__":

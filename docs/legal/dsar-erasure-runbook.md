@@ -201,6 +201,35 @@ run-script, never shown in a task log.
 
 ## 3. Erasure
 
+### Step 0. Turn the CIS apply switch on before an apply, and off after it
+
+The CIS part of an erasure (step 4b) only runs while `ERASURE_APPLY_ENABLED=true` on the CIS api and worker; it is
+`false` on Dev between erasures (the pilot keeps deletion gated, tech lead decision of the November 2026 security
+review). Plan this step at intake, because it needs a reviewed Terraform change and a CIS deploy (about 30 minutes):
+
+1. **On**, after the CIS DRY RUN of section 2 step 6 found `delete` or `redact` rows and the tech lead approved the
+   counts (step 2 below): an AA-CIS-Infra pull request that changes only the local `erasure_drill` in
+   `accounts/aa365/main.tf` to `true` (the name is historical: it is the one CIS apply switch), an independent review,
+   Terraform Apply, then a CIS Deploy Dev dispatch (the services copy the new task definition only on a deploy).
+   Verify: the CIS DRY RUN panel of `/admin/tenants/data-erasure` offers the apply (without the switch the API answers
+   403 and the job refuses).
+2. **Off**, in the same session, after the verification of step 7: the same line back to `false`, Terraform Apply and
+   a CIS Deploy Dev dispatch. Record both dispatches in the DSAR work item.
+
+The Booking and TripPlanner scripts of step 4 have no switch: they run through DB Migrate `mode=run-script` after the
+approval. The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
+maker-checker); its Terraform floor is turned off on Dev in S309 (AA-1117, AA-CIS-Infra
+`crm_lifecycle_dry_run`), so the admin switch is the one gate.
+
+**CRM pre-check before that floor goes off (once, before the Terraform Apply of the floor change, and again before
+any later CRM deploy that carries it):** on the CIS admin Platform › Settings page, CRM tab (it reads
+`GET /crm/ops/v1/settings`), `crm.retention.lifecycle_dry_run` and `crm.retention.audit_dry_run` must both read
+**on** (counts only) as their approved value, with no pending or scheduled change. A switch approved off earlier
+would let the next daily lifecycle run hard-delete agency data right after the deploy. Record both values and the
+time read in the Infra pull request; any other value: stop, set the switch back on (maker-checker) first. Rollback:
+set `crm_lifecycle_dry_run` and `crm_audit_retention_dry_run` back to `"true"` in `accounts/aa365/terraform.tfvars`,
+Terraform Apply, then a CRM deploy.
+
 **Tables and stores to cover** (AA-839 scope 1, as written):
 
 - `booking.inbox_events.payload`
@@ -285,7 +314,7 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    Expected: the affected counts equal the DRY RUN. Abort: the script raises, nothing is committed.
 
    4b. **CIS**, only when the section 2 step 6 DRY RUN found `delete` or `redact` rows, and only while
-   `ERASURE_APPLY_ENABLED=true` on the api and worker (Terraform, approved). From a Cognito staff session (admin role;
+   `ERASURE_APPLY_ENABLED=true` on the api and worker (Terraform, approved: step 0). From a Cognito staff session (admin role;
    the apply refuses a password session or the bare secret):
 
    The usual path is the apply panel of `/admin/tenants/data-erasure` on that DRY RUN (it builds the body from the DRY RUN
