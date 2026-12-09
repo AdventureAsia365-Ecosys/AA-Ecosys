@@ -2,7 +2,7 @@
 """Hook I/O for the sync hooks (AA-1136 slice 1): event input, mode switch, repo lookup, state, log, output.
 
 Shared by the Claude Code hooks (`.claude/hooks/sync_post_edit.py`, `.claude/hooks/stop_dispatch.py`), and later by
-Kiro hooks, pre-push and CI callers of `change_guard.py`. Python stdlib only, no subprocess: a hook must stay well
+pre-push and CI callers of `change_guard.py`. Python stdlib only, no subprocess: a hook must stay well
 under its latency budget (p95 <= 300 ms, docs/implementation-notes/AA-1136.md).
 
 Mode switch `AA_SYNC_HOOKS` (read first by every hook):

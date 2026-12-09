@@ -24,7 +24,7 @@ AA-Ecosys is four apps on one AWS account (acc2): **AA-CIS** (content and catalo
 (traveller front door), **AA-Booking** (customers, trip cases, pricing, payments) and **AA-Partner** (partner
 agencies' CRM and the tenant portal), plus the Terraform repo **AA-CIS-Infra** and this root repo (public for now,
 [ADR 0014](adr/0014-repo-visibility-and-github-plan.md) amendment). Today there is one environment, **Dev**, holding test data only
-(D-01). The team is one engineer, the tech lead, working with AI agents (Claude Code, Kiro) for one business owner.
+(D-01). The team is one engineer, the tech lead, working with AI agents (Claude Code and its subagents) for one business owner.
 
 > **For the business owner (CEO):** We build on one shared test environment (Dev, test data only) and will add
 > production only when a go-live date is set. Every change passes automated checks and is verified on the live system
@@ -152,8 +152,8 @@ When repo, Notion and memory disagree: repo > canonical Notion page > memory > s
 | **Tech lead** (engineer, owner of the platform) | Approves DoR, ADRs, spend (D-19), prod decisions; overrides the deploy gate; edits underscore env vars and `~/.claude/CLAUDE.md` by hand | — | [New engineer](guides/new-engineer.md), [DevOps](guides/devops.md) |
 | **Business owner** (CEO) | Business, legal and commercial calls; reviews release notes, the cost summary and UAT | Technical approvals | [CEO guide](guides/ceo.md) |
 | **Claude Code, main session** | Picks work, writes or delegates code, gates, merges and deploys on Dev in the dev phase, runs Terraform and DB Migrate, updates Linear | Posts to Jira without approval; touches prod (when it exists) without the tech lead | [Agent index](agents.md) |
-| **Kiro and subagents** | Code, tests and commits on a branch | Push, merge, apply, ECS/RDS/IAM writes, secrets ([`subagent-guardrails.sh`](../.claude/hooks/subagent-guardrails.sh)) | [Agent index](agents.md) |
-| **`kiro-reviewer`** (agent) | Reviews risky PRs: auth or permissions, migration or schema, CI/workflow/secret, data deletion ([`kiro-reviewer.md`](../.claude/agents/kiro-reviewer.md)) | Merge | — |
+| **Subagents and lanes** | Code, tests and commits on a branch | Push, merge, apply, ECS/RDS/IAM writes, secrets ([`subagent-guardrails.sh`](../.claude/hooks/subagent-guardrails.sh)) | [Agent index](agents.md) |
+| **Independent reviewer** (a subagent or lane that did not write the PR) | Reviews risky PRs: auth or permissions, migration or schema, CI/workflow/secret, data deletion | Merge | — |
 | **CI** | Required checks in every app repo; CIS, Booking and Partner merge through the GitHub merge queue (AA-889). The root docs lint runs on every root PR but is not a required check; the merging agent checks it is green before merging | — | [CTO](guides/cto.md#quality-gates) |
 | CTO, CIO, PM readers | Governance, security and compliance, planning views | — | [CTO](guides/cto.md), [CIO](guides/cio.md), [PM](guides/pm.md) |
 
@@ -214,8 +214,8 @@ while unblocked work remains.
 | 2 | Order | Rank against the queue; time-gated checks | Tech lead + Claude Code | Backlog row | [Live backlog](backlog/README.md) |
 | 3 | **Ready (DoR)** | Problem, goal, scope, acceptance, verify, risk class, dependencies, docs impact | Claude Code drafts, tech lead confirms | Issue body | [DoR template](templates/definition-of-ready.md), [`aa-linear-issue`](../skill/aa-linear-issue/SKILL.md) |
 | 4 | Design | Boundary, contract or hard-to-reverse choice | Claude Code proposes, tech lead accepts | ADR or amendment; `CONTEXT.md`; contract version | [ADR placement](../skill/ai-nghiep/references/adr.md), [ADR template](templates/adr.md), [contracts](contracts/README.md) |
-| 5 | Build | Code on a short branch or worktree; implementation note while working | Kiro / subagent / Claude Code | Conventional commits, `Refs AA-xxx` | `docs/implementation-notes/<ISSUE>.md` (and per repo) |
-| 6 | Review and test | CI; agent review for risky classes; docs checklist | CI + Claude Code + `kiro-reviewer` | PR = change record (risk, rollback, cost, docs) | [PR template](../.github/pull_request_template.md) |
+| 5 | Build | Code on a short branch or worktree; implementation note while working | Subagent / lane / Claude Code | Conventional commits, `Refs AA-xxx` | `docs/implementation-notes/<ISSUE>.md` (and per repo) |
+| 6 | Review and test | CI; agent review for risky classes; docs checklist | CI + Claude Code + independent reviewer subagent | PR = change record (risk, rollback, cost, docs) | [PR template](../.github/pull_request_template.md) |
 | 7 | Release and deploy | Merge; image `dev-<sha>`; deploy Dev; migrations through DB Migrate | Claude Code (dev phase) | Task-definition revision; Vercel deployment; later tag + CHANGELOG | [§5](#5-versioning), [§6](#6-releasing-and-changing-features), [ops index](ops/README.md#how-each-app-is-deployed-app-01) |
 | 8 | **Verify (Done)** | Rollout COMPLETED, api and worker on the same SHA, live endpoint check, UI check | Claude Code | "Verified live" comment with evidence | [`aa-ship`](../skill/aa-ship/SKILL.md) |
 | 9 | Operate | Alarms, Sentry, incidents, backups, secrets, access | Tech lead + Claude Code | Runbook runs, incident write-ups | [§7](#7-operations) |
@@ -225,7 +225,7 @@ while unblocked work remains.
 
 Notes:
 
-- An issue that misses a DoR section is not handed to Kiro or a subagent.
+- An issue that misses a DoR section is not handed to a subagent or lane.
 - Stage 8 is the Definition of Done. Merged and green is not done ([§6.4](#64-definition-of-ready-and-done)).
 - Journals (session logs, audits, implementation notes, backlog) record history. They are never the current truth
   for a rule.
@@ -1025,6 +1025,12 @@ S17 password generation); they are recorded in the S243 session log.
 | S279-K1 | The new-project kit design (AA-1099) is approved with its fourteen decisions D1 to D14: a thin profile over named standards, nine phases with red / amber / green gates, Kanban with a WIP cap and an appetite per issue, PRINCE2-style tolerances for agents, pages in `docs/playbook/`, templates in `docs/templates/`, a public Copier template repo, ASVS level 1 at every release, prod controls switched on at G7 | [New-project playbook](playbook/README.md); [research](research/new-project-playbook/README.md) section 7; AA-1102, AA-1103 |
 | S279-K2 | Rules that lived only in agent memory move into the repo before the kit copies anything (kit decision D11) | [§2.5](#25-more-working-rules-for-agents) (done in S280, AA-1102 R1; the first two rules are in §2.4) |
 
+### 10.5 S309 (2026-12-09)
+
+| # | Decision | Enforced in |
+|---|---|---|
+| S309-C | The kiro-cli mode is retired: Claude Code writes all code, its delegate skill, worker agent and reviewer subagent are deleted, and a risky PR gets an independent review by a subagent or lane that did not write it. The `.kiro/steering/` files stay the rule source under their old folder name (AA-1284 decision C, option b) | [Agent index](agents.md); [§2.3](#23-roles); `.kiro/steering/session-workflow.md` |
+
 ---
 
 ## 11. Glossary
@@ -1064,6 +1070,7 @@ Full glossary (by area, with the Vietnamese terms): [`glossary.md`](glossary.md)
 | 2026-11-14 | S280 | §2.4 adds the two working rules of AA Academy decision D10 (AA-1104); §10.4 records the decision |
 | 2026-11-14 | S280 | §2.4 links the canonical English working-rules pages (`docs/guides/working-rules/`, AA Academy gap G6, AA-1104) |
 | 2026-11-14 | S280 | New-project kit clean-up (AA-1102 R1): working rules W3 to W7 moved from agent memory into [§2.5](#25-more-working-rules-for-agents); D-14 and the related rows updated to the public repos (ADR 0014 amendments, ADR 0021); S279 kit decisions in [§10.4](#104-s279-2026-11-13) |
+| 2026-12-09 | S309 | Kiro retired from the roles and lifecycle tables; §10.5 records the decision (AA-1284) |
 
 ### 12.2 Superseded documents
 

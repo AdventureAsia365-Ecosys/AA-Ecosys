@@ -21,7 +21,7 @@ Vietnamese (audits for the tech lead, language convention N-7). Worked example: 
 Never write a secret value, e-mail address, account ID or ARN here: names of roles, pools, projects and secrets,
 counts, groups, enabled flags only; Cognito users by role and e-mail domain. Delete this comment. -->
 
-Date: <DD/MM/YYYY> (S<nnn>). Agent: <Claude Code / Kiro>, read-only. Cost: <USD>.
+Date: <DD/MM/YYYY> (S<nnn>). Agent: Claude Code, read-only. Cost: <USD>.
 Previous review: <link>. Next: first session of <YYYY>-Q<n+1> (DM-8.10, 90 days).
 
 ## 1. Sources

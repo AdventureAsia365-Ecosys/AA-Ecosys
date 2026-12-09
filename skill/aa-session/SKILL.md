@@ -73,8 +73,6 @@ Thứ tự ưu tiên khi nguồn lệch: repo > Notion trang canonical > memory 
      stack trong file `ecsx-*` là lỗi của script tạm của agent, không phải lỗi app (từ S285 `ecsx_runner` tắt Sentry
      cho script, `ECSX_KEEP_SENTRY=1` mới bật lại): resolve kèm ghi chú. Lỗi app thật → một dòng trong checklist (sửa
      trong phiên hoặc follow-up có lý do).
-   - **Chỉ khi Nghiệp nói "dùng kiro-cli"**: chạy `.claude/skills/kiro-delegate/kiro-preflight.sh`, ghi credit Kiro vào
-     khối trạng thái. Lỗi / credit thấp → báo và làm phiên này bằng Claude (skill `kiro-delegate`).
 3. **Đề xuất danh sách issue** theo master plan: trước hết issue có `session` = phiên này, rồi slot kế, rồi theo thứ tự
    milestone; mỗi dòng ghi slot (S-số + milestone); bỏ qua hay kéo lên sớm thì nói vì sao. Slot là **thứ tự, không
    phải cổng**: việc đủ điều kiện kỹ thuật thì kéo lên làm. Chỉ phụ thuộc thật mới chặn (migration phải áp trước, bảng
@@ -157,7 +155,7 @@ deployment denied, chi tiêu / cap, lỗi 24 h, route version), lệch nếu có
 - Wave đang chạy → `aa-wave-rerun`; deploy backend CIS / DB Migrate chỉ trong khoảng nghỉ giữa wave.
 - **Làm xong rồi mới nói tới chốt phiên:** còn việc tự làm được (In Progress, phát hiện phụ, bước kiểm live) thì làm
   tiếp, không liệt kê lại thành lời nhắc. Chốt phiên chỉ khi Nghiệp nói "dừng session này" hoặc mọi việc còn lại
-  đều bị chặn thật (kèm cái gì chặn). Không chốt khi task Kiro của phiên còn chạy: chờ, gác cổng, mở PR rồi mới ghi log.
+  đều bị chặn thật (kèm cái gì chặn). Không chốt khi lane code của phiên còn chạy: chờ, gác cổng, mở PR rồi mới ghi log.
 
 ## Kết thúc phiên
 
@@ -218,7 +216,7 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      (có mục Jira: đã đăng / chờ).
    - **Session block** prepend vào đầu Notion `memory.md` HOT, đúng format:
      ```
-     ## S<nnn> (<dd/mm/yyyy>, <Kiro|Claude Code|Claude Chat> — <môi trường>): <tiêu đề ngắn>
+     ## S<nnn> (<dd/mm/yyyy>, <Claude Code|Claude Chat> — <môi trường>): <tiêu đề ngắn>
      **Quyết định của Nghiệp** — chỉ quyết định Nghiệp nói, không phải đề xuất của agent
      **Kết quả chính** — issue + PR + bằng chứng verify
      **Trạng thái kiểm cuối phiên** — revision/SHA/migration từ snapshot

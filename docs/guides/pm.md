@@ -19,7 +19,7 @@ How the whole delivery system works: [engineering handbook](../engineering-handb
 ## Who this is for
 
 You plan and track work: you turn requests into issues, keep the queue in order and report progress to the
-business. Most code is written by AI agents (Kiro, Claude Code subagents) and gated by Claude Code and the tech lead, so
+business. Most code is written by AI agents (Claude Code subagents and lanes) and gated by Claude Code and the tech lead, so
 the quality of an issue decides the quality of the result. After this page you can write an issue an agent can
 execute, keep Linear and the backlog in step, and close the loop with the business owner.
 
@@ -50,8 +50,8 @@ Use the house template from `skill/aa-linear-issue/SKILL.md` (Problem / Scope / 
 3. **Scope**: repo, schema, files, endpoints or pages in and out.
 4. **Done when**: 3 to 6 checks on the real environment ("`GET /x` returns field `y`", "page Z shows ...").
 5. **Verify**: the exact curl, page, query or workflow run that proves it.
-6. **Risk class**: none, auth, migration, IAM/secret, delete, cost or LLM. Anything but "none" gets the
-   `kiro-reviewer` review before merge.
+6. **Risk class**: none, auth, migration, IAM/secret, delete, cost or LLM. Anything but "none" gets an
+   independent agent review (a subagent or lane that did not write it) before merge.
 7. **Dependencies** and **docs impact** (CONTEXT.md, ADR, runbook, contract).
 
 Check for duplicates first; check the issue number before you write it anywhere. A good test: could someone who has

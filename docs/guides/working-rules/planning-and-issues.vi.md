@@ -48,7 +48,7 @@ thật (một lệnh curl, một query, một trang, một lượt chạy workfl
 
 ## Definition of Ready
 
-Một issue chỉ được giao cho lane, subagent hay Kiro khi đã Ready: mục tiêu, path (fix, small, feature, risky), appetite
+Một issue chỉ được giao cho lane hay subagent khi đã Ready: mục tiêu, path (fix, small, feature, risky), appetite
 tính bằng phiên (kèm trần USD nếu có chạy trả phí), phạm vi, 3 đến 6 dòng Done-when, lệnh verify, lớp rủi ro, phụ thuộc,
 ảnh hưởng tới tài liệu và chi phí. Checklist đầy đủ là [mẫu Definition of Ready](../../templates/definition-of-ready.md).
 Nếu việc vượt appetite, dừng lại và cắt bớt hoặc tách ra; không làm tiếp.

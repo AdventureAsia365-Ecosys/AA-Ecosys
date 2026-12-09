@@ -95,7 +95,7 @@ The full gate list is `skill/aa-ship/SKILL.md`; this is the shape.
 7. Merge (squash). During the dev phase the author merges after green CI (decision D-13, data standards DM-11.5
    v1.1). CIS, Booking and Partner use the GitHub merge queue: a green PR joins it (`tools/github/mergeq.sh`), and the
    queue re-runs CI on the newest `main` before it squashes. A risky change (auth, migration, IAM or secret, data delete, CI workflow) gets an agent review first
-   (`kiro-reviewer` or an independent reviewer subagent).
+   (an independent reviewer subagent or lane that did not write the change).
 8. Deploy happens on merge: CIS, Booking and Partner `Deploy Dev` (blocked only while a rerun wave is open or a
    deploy-blocking job runs or is due, AA-993 G5), Partner web and portal `Deploy Web Dev` / `Deploy Portal Dev`,
    TripPlanner `deploy-lambdas.yml`, the staff admins through `deploy-admin-dev.yml` (ECS), the TripPlanner frontend through `deploy-web-dev.yml` (ECS).

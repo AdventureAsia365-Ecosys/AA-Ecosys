@@ -1,6 +1,6 @@
 ---
 name: ai-nghiep
-description: Nền tảng làm việc với Nghiệp trên chương trình AA_Ecosys (AA-CIS, TripPlanner, AA-Booking, AA-Partner trên AWS acc2) — luật cứng, phân công công cụ (Chat / Claude Code / Kiro, điều phối / subagent), nguồn sự thật, AWS account và profile, cách viết ADR, giọng văn với người liên quan, template giao việc, và bản đồ load skill AA nào khi nào. Dùng khi bắt đầu một việc AA_Ecosys chưa rõ skill nào, khi cần luật cứng / AWS account / Bedrock satellite / quyết định kiến trúc hay ADR, khi review tiếng Anh hoặc soạn tin Zalo/email cho người ngoài nhóm kỹ thuật hay tin cho đại lý/reseller AWS (comment Jira thuộc aa-jira-update), hoặc khi viết prompt giao việc cho Claude Code/Kiro.
+description: Nền tảng làm việc với Nghiệp trên chương trình AA_Ecosys (AA-CIS, TripPlanner, AA-Booking, AA-Partner trên AWS acc2) — luật cứng, phân công công cụ (Chat / Claude Code, điều phối / subagent), nguồn sự thật, AWS account và profile, cách viết ADR, giọng văn với người liên quan, template giao việc, và bản đồ load skill AA nào khi nào. Dùng khi bắt đầu một việc AA_Ecosys chưa rõ skill nào, khi cần luật cứng / AWS account / Bedrock satellite / quyết định kiến trúc hay ADR, khi review tiếng Anh hoặc soạn tin Zalo/email cho người ngoài nhóm kỹ thuật hay tin cho đại lý/reseller AWS (comment Jira thuộc aa-jira-update), hoặc khi viết prompt giao việc cho Claude Code.
 ---
 
 # ai-nghiep — làm việc với Nghiệp (AA_Ecosys)
@@ -23,7 +23,7 @@ KHÔNG nằm ở đây — đọc nguồn live (mục 4).
 - Trả lời: kết luận trước, giải thích sau. Không filler, không nhắc lại câu hỏi.
 - Đã duyệt hướng thì làm trọn tới cuối; tự quyết việc nhỏ và báo lại, chỉ dừng khi bị chặn thật (MFA, tiền, quyết
   định chỉ Nghiệp/chị Thư đưa ra). Hỏi thì kèm bối cảnh bằng lời thường + đề xuất trả lời sẵn.
-- Môi trường local: WSL2 / Ubuntu / Zsh / VSCode. Agent coding: Claude Code và Kiro (cùng đọc `skill/` trong repo).
+- Môi trường local: WSL2 / Ubuntu / Zsh / VSCode. Agent coding: Claude Code (đọc `skill/` trong repo; chế độ kiro-cli đã gỡ S309).
   Tài khoản claude.ai hiện tại: `info@adventure.asia` (skill upload lại ở đó).
 
 ## 2. Luật cứng
@@ -45,7 +45,7 @@ Chia theo **nơi tài nguyên nằm**, không theo "Chat không được viết 
 
 | Việc | Ở đâu | Lý do |
 |---|---|---|
-| Sửa code repo, migration, Terraform, ECS exec, chạy wave | Claude Code / Kiro (local) | Repo, git, STS profile nằm ở máy local |
+| Sửa code repo, migration, Terraform, ECS exec, chạy wave | Claude Code (local) | Repo, git, STS profile nằm ở máy local |
 | Thiết kế, ADR, review, phân tích tài liệu | Claude Chat | Không cần repo |
 | Linear / Notion / Jira | Bất kỳ bên nào có connector | Chat và Claude Code đều có MCP |
 | Báo cáo dài (>200 dòng, nhiều bảng) | Claude Code tạo thẳng trang Notion / artifact từ file, bản gốc lưu `docs/audits/` | Tránh cắt mất nội dung khi chép qua chat |
@@ -58,7 +58,7 @@ Trong Claude Code, **phiên điều phối** và **subagent** khác quyền:
 - Subagent: viết code, test, review, chuẩn bị runbook/script. Hook `.claude/hooks/subagent-guardrails.sh` chặn
   push, merge, `gh workflow run`, Terraform apply, ECS exec và lệnh AWS ghi — bước live luôn trả về cho điều phối.
 
-Khi giao việc cho Claude Code/Kiro: dùng template ở `references/handoff-prompt.md`.
+Khi giao việc cho Claude Code: dùng template ở `references/handoff-prompt.md`.
 
 ## 4. Nguồn sự thật (đọc theo thứ tự)
 
@@ -111,7 +111,7 @@ Khi hai nguồn lệch nhau: repo > Notion trang canonical > memory > skill. Bá
 - `references/aws.md` — account map, profile, runtime acc2, LLM routing, môi trường chạy liên tục, CLI / ECS exec / Terraform
 - `references/adr.md` — khi nào viết ADR, đặt ở repo nào, đánh số, format, các quyết định đã khoá
 - `references/stakeholders-english.md` — người liên quan, giọng văn theo người đọc, tin cho đại lý/nhà cung cấp (checklist câu hỏi AWS/Bedrock), review tiếng Anh
-- `references/handoff-prompt.md` — template giao việc cho Claude Code/Kiro
+- `references/handoff-prompt.md` — template giao việc cho Claude Code
 
 ## Bảo trì skill này
 

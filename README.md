@@ -23,7 +23,7 @@ AA-Ecosys/                      (this repo, public since 22/10/2026 — ADR 0014
 │   └── AA-CIS-Infra/           Terraform (acc2 live stack, acc3 Bedrock root), DB Migrate, schema dump
 ├── docs/                       ecosystem docs, ADRs, data standards, contracts, ops, sessions, audits
 │   └── archive/                retired one-off pages and scripts (kept for history, not current truth)
-├── skill/                      runbooks and skills shared by Kiro and Claude Code
+├── skill/                      runbooks and skills read by Claude Code
 └── .kiro/steering/             always-loaded agent rules (session workflow, language, DB schema)
 ```
 

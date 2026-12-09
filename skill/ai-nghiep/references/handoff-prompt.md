@@ -1,4 +1,4 @@
-# Template giao việc cho Claude Code / Kiro
+# Template giao việc cho Claude Code
 
 Một code block duy nhất để copy. Prompt viết tiếng Anh hoặc tiếng Việt đều được; code, commit, PR viết tiếng Anh.
 
