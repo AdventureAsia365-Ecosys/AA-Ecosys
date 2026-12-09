@@ -139,13 +139,13 @@ features:
     module: catalogue-pipeline
     name: Review queue (A2)
     name_vi: Hàng chờ duyệt (A2)
-    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người mở từng tour trên trang riêng, xem các ngày cần sửa (chỗ lỗi được tô) cạnh ngày trong nguồn, sửa từng ngày, xem lại trước và sau rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế."
-    summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them.
+    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người mở từng tour trên trang riêng, xem các ngày cần sửa (chỗ lỗi được tô) cạnh ngày trong nguồn, sửa từng ngày, xem lại trước và sau rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế. Mỗi tour bị giữ có người duyệt và hạn duyệt (giao từng tour hoặc cả danh sách đang lọc); mỗi ngày hệ thống giao phần còn lại cho người duyệt mặc định và nhắc từng người trên chuông."
+    summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_days", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_days", "route:v1_pipeline"]
     conditions:
-      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes]
+      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
     owner: content_lead
   - id: CIS-F006
     app: cis

@@ -199,6 +199,7 @@
    "route:admin_pipeline/fact_drafts",
    "route:admin_pipeline/metrics",
    "route:admin_pipeline/review",
+   "route:admin_pipeline/review_assign",
    "route:admin_pipeline/review_days",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/tour_detail",
