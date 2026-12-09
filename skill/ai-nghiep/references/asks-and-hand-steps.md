@@ -14,6 +14,22 @@ Nghiệp là người duy nhất đọc và duyệt. Mọi thứ đưa tới anh
   "dispatch Terraform Apply", "J04/J05".
 - Việc chỉ cần một quyền anh đã cho → làm luôn, hoặc nói đúng công tắc nào đang chặn.
 
+## Làm trước theo đề xuất, anh phủ quyết sau (S309 T3, tech lead duyệt)
+
+- Lựa chọn **đảo lại được** (Dev chưa có người dùng thật): làm theo phương án đề xuất ngay, không dừng chờ. Mỗi phiên
+  ghi mục **"Đã làm theo đề xuất"** trong checklist và log (lựa chọn, vì sao, cách đảo lại) để anh đọc khi tiện.
+- Vẫn hỏi trước: chi tiền mới, quyền trên môi trường thật (prod), pháp lý / hợp đồng, dữ liệu thật hoặc tiền thật, việc
+  không đảo lại được (xoá dữ liệu thật, khoá không gỡ được).
+
+## Tài khoản thử đóng vai chủ doanh nghiệp, chỉ trên Dev (S309 T8, tech lead duyệt)
+
+- Bước chỉ chủ doanh nghiệp làm (tự duyệt bản giá, duyệt tài khoản ngân hàng giả lập, người duyệt thứ hai…) được chạy
+  trên Dev bằng tài khoản thử mang vai đó, trên dữ liệu giả. Bằng chứng ghi rõ "Dev, tài khoản thử, không phải chủ thật".
+- Mỗi issue đóng theo cách này liệt kê các bước chủ thật phải làm lại trước khi lên thật (vào gói buổi chủ doanh nghiệp,
+  quyết định G4).
+- Buổi với chủ doanh nghiệp (G4): gom mọi việc cần chị vào một buổi ~90 phút có kịch bản + link bấm sẵn; tech lead tự
+  báo tuần, agent không nhắc lịch.
+
 ## Trang quyết định bấm chọn (artifact)
 
 - Nhiều câu hỏi → một trang quyết định, đưa link (S245: anh phải gõ lại 24 quyết định CRM trong chat).

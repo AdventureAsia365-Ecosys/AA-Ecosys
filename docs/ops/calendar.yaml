@@ -291,7 +291,8 @@ items:
     date: 2026-12-10
     warn_days: 2
     reminder: session
-    note: "Second copy of management events costs money while both trails run. After 7 days of clean organization-trail delivery for this account, remove the account's own trail through the CI apply role (README §8), then read the CloudTrail line in Cost Explorer."
+    done: 2026-12-09
+    note: "Done S309 (09/12): the organization trail logged this account every day 02/12-08/12 (~300 files/day us-west-1); Infra #1183 removed aws_cloudtrail.main (aa-cis-dev-trail) through Terraform Apply run 48195972010 (1 destroyed, allow_guarded, OC-102). Log bucket, KMS key and Object Lock kept until retention ends. Read the CloudTrail line in Cost Explorer a few days later."
 
   - id: OC-103
     kind: trigger
@@ -410,8 +411,9 @@ items:
     owner: agent
     source: "AA-1026 D6, AA-804"
     window_from: 2026-12-01
+    done: 2026-12-09
     reminder: session
-    note: "S300: Bedrock matches the ledger within 1 %; the Anthropic and OpenAI invoices are not reconciled yet (no admin API key to read them). Still open."
+    note: "Closed S309 (tech lead 09/12): no invoice reconciliation. The reseller bill goes to the business owner; costs are tracked from the system's own ledger from December on. S300: Bedrock matched the ledger within 1 %; no vendor admin keys (S305)."
 
   - id: OC-031
     kind: deadline

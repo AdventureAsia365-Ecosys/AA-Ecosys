@@ -46,6 +46,9 @@ trong `pr_body`; điều phối gom các trang repo gốc đó vào root PR cu�
 - Run không resume được → launch lại lane với `"resume": true` trong args: agent mới tiếp từ trạng thái worktree
   (`git status`, `git log`, implementation notes) và báo `resumed_state` trước khi sửa gì, không làm lại từ đầu.
   `lane_start_guard.py` từ chối launch mới (không `resumeFromRunId`) khi worktree của lane đã có mà thiếu `resume: true`.
+- **Bàn giao tự động (S309 T11, tech lead duyệt):** cứ ~30 phút, và ngay khi mở hay xong một lane, ghi vào checklist
+  mục "Nối lại" gồm: mỗi lane (key, run id, scriptPath, worktree, trạng thái); mỗi lệnh ship / nền đang chạy; bước kế.
+  Chạm trần lượt dùng → đổi tài khoản, đọc mục đó, nối lại trong ~5 phút, không phải tìm lại trong transcript.
 
 ## Điều phối kiểm trước khi tin review
 
