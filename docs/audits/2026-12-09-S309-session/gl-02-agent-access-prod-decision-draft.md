@@ -1,3 +1,5 @@
+Decided 09/12/2026 by the tech lead: as proposed (see ADR 0012, [Note (S309, 2026-12-09): agent access in prod](../../adr/0012-environment-model.md#note-s309-2026-12-09-agent-access-in-prod)).
+
 # Nháp quyết định GL-02: quyền của agent khi có prod (S309, chờ tech lead)
 
 Dòng cổng go-live GL-02 hỏi: trước khi dựng prod, agent (Claude Code) chuyển từ quyền admin hiện nay sang một role chỉ

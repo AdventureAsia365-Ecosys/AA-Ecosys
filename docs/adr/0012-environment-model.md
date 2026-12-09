@@ -10,6 +10,9 @@
   Decisions 3, 4 and 6–12 stay in force, read with ADR 0018 "Effect on ADR 0012" (decision 4.5 is replaced by the
   move into the AA-owned organization; decision 12 is answered). Where the text below says "prod on the
   infrastructure account" or names `accounts/aa365-prod`, ADR 0018 wins.
+- **Note S309 (2026-12-09, tech lead):** decision 4.4 stated for the prod account (agent read-only on prod, writes
+  only through CI the tech lead dispatches); see
+  [Note (S309, 2026-12-09)](#note-s309-2026-12-09-agent-access-in-prod).
 - **Reserving issue:** AA-880 (number 0012 was reserved for it in the ADR index, AA-928).
 - **Scope:** AA-CIS-Infra (Terraform layout, state, GitHub environments, OIDC roles, DB Migrate `environment`
   input), every app repo (Deploy Prod workflow, environment-scoped configuration, Vercel prod projects), root (data
@@ -139,7 +142,8 @@ Because prod and Dev share acc2, these controls are part of the blueprint, not e
    (U-53, D-15 trigger; the narrow role `aa-cis-dev-agent-session` of AA-730 is the starting point) with no IAM write
    on itself or on boundaries. The agent's GitHub App cannot dispatch prod
    workflows (decision 8). ECS exec is off on prod services; turning it on is a break-glass Terraform change by a
-   human, with session logging.
+   human, with session logging. *Decided in detail in S309:* see
+   [Note (S309, 2026-12-09): agent access in prod](#note-s309-2026-12-09-agent-access-in-prod).
 5. **Management-account review.** Before phase 3, the tech lead checks (read-only) which roles in acc2 trust the payer
    vendor's management account, asks the vendor for its access policy and SCPs in writing, and records the vendor as
    a privileged sub-processor (S241 P0-12). If the answer is not acceptable for real customer data, that is a
@@ -267,6 +271,22 @@ Option A is reopened, with a new ADR, when any of these happens: a customer or a
 separation (for example a SOC 2 or enterprise questionnaire); card data enters our scope (PCI DSS beyond a hosted
 payment page); a second person gets admin access to acc2; the management-account review of decision 4.5 is not
 acceptable; or AA-864 decides to consolidate on an AA-controlled account, in which case prod is built there instead.
+
+## Note (S309, 2026-12-09): agent access in prod
+
+Decided by the tech lead on 2026-12-09 (go-live gate line GL-02, AA-1117). It states decision 4.4 for the separate prod
+account of ADR 0018:
+
+- **No write access for the agent on the prod account.** Prod changes go only through CI that the tech lead
+  dispatches by hand: Terraform Apply and DB Migrate `environment = prod` (decision 8, C7.2d).
+- **A read-only role on prod for diagnosis:** logs, alarms and ECS state. No secret reads, no ECS exec.
+- **Dev unchanged:** the agent keeps its current rights on the nonprod account (security decision D3 of S286); the
+  account boundary of ADR 0018 is the fence, so the Dev-scoped role switch above is no longer a gate condition.
+- **Labelling:** a prod action the agent asks for is recorded in the session log as "agent proposed, tech lead
+  approved".
+- **Management-account review:** stays a read-only task of the tech lead (decision 4.5 as replaced by ADR 0018).
+- **When it is built:** the read-only prod role is created with the prod account (phase 3); until then this note is
+  the decision, not the control.
 
 ## Consequences
 
