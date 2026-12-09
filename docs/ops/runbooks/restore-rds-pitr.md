@@ -143,7 +143,7 @@ C0. Find the newest copy and its age (read-only).
    Expected: one to three lines; the first `CreationDate` is less than 8 days old (the AA-1269 Done-when) and its ARN is
    an RDS snapshot ARN in us-west-2 (`...:snapshot:awsbackup:copyjob-...`). Set `SNAP=<that ARN>`.
    Nothing listed or an older first line: read the job in the AWS Backup console (Jobs, us-west-1) and the
-   `aa-sec-dev-rds-dr-failed` mail; fix that first.
+   `aa-sec-dev-rds-dr-failed` mail, fix the cause, then [re-run the missed weekly copy](#re-run-a-missed-weekly-copy).
    Rollback: none - read-only.
 
 C1. Make the temporary security group in the default VPC of us-west-2. `MYIP` is the public address the shell leaves
@@ -186,7 +186,7 @@ C3. Give the copy its own master password, kept by RDS in Secrets Manager in us-
 C4. Count rows of a few tables, one per app, and read the migration heads (read-only; counts only).
 
    ```bash
-   PGPASSWORD=$(aws secretsmanager get-secret-value --secret-id "$SECRET" --profile aa365-sso --region us-west-2 --query SecretString --output text | python3 -c "import json,sys;print(json.load(sys.stdin)['password'])") psql "host=$HOST port=5432 dbname=$DBN user=$DBU sslmode=require" -X -A -F ' ' -c "SELECT 'shared.schema_versions' AS t, count(*) AS n FROM shared.schema_versions UNION ALL SELECT 'silver_aa_internal.raw_tours', count(*) FROM silver_aa_internal.raw_tours UNION ALL SELECT 'gold_aa_internal.published_tours', count(*) FROM gold_aa_internal.published_tours UNION ALL SELECT 'booking.audit_logs', count(*) FROM booking.audit_logs UNION ALL SELECT 'crm.tenant', count(*) FROM crm.tenant" -c "SELECT version, applied_at FROM shared.schema_versions ORDER BY applied_at DESC LIMIT 4"
+   PGPASSWORD=$(aws secretsmanager get-secret-value --secret-id "$SECRET" --profile aa365-sso --region us-west-2 --query SecretString --output text | python3 -c "import json,sys;print(json.load(sys.stdin)['password'])") psql "host=$HOST port=5432 dbname=$DBN user=$DBU sslmode=require" -X -A -F ' ' -c "SELECT 'shared.schema_versions' AS t, count(*) AS n FROM shared.schema_versions UNION ALL SELECT 'silver_aa_internal.raw_tours', count(*) FROM silver_aa_internal.raw_tours UNION ALL SELECT 'gold_aa_internal.published_tours', count(*) FROM gold_aa_internal.published_tours UNION ALL SELECT 'booking.audit_logs', count(*) FROM booking.audit_logs UNION ALL SELECT 'crm.fx_rate_platform', count(*) FROM crm.fx_rate_platform" -c "SELECT version, applied_at FROM shared.schema_versions ORDER BY applied_at DESC LIMIT 4"
    ```
 
    Expected: five counts, each above 0 and near the `~N rows` estimate of the same table in
@@ -194,6 +194,11 @@ C4. Count rows of a few tables, one per app, and read the migration heads (read-
    differences are rows written since); the newest `applied_at` is not after the copy's `CreationDate` of C0, and the
    heads are at or below the latest migration per owner on the schema reference's Verified line. A permission error on
    one table: note it and count the others (the master login read every schema in the us-west-1 drills).
+   Keep to these tables: the master login has no `BYPASSRLS`, so a table with RLS on + FORCE whose policies need
+   `app.tenant_id` (for example `crm.tenant`) reads **0 rows, without an error**, on a good copy. The five above either
+   have no RLS (`shared.schema_versions`, `booking.audit_logs`, `crm.fx_rate_platform`) or a `USING true` policy for
+   `cis_owner`, a role of the master (`raw_tours`, `published_tours`); check the "RLS on" and policy lines of any table
+   you swap in.
    Verify: save the output, the C0 line (date only, no ARN), the C2 start, available and checked times and the RTO
    in `docs/audits/<date>-S<nnn>-dr-copy-restore-drill/` (DM-8.10, C7.2b).
    Rollback: none - read-only.
@@ -213,6 +218,54 @@ C5. Delete everything the drill made: the instance (no final snapshot; it is a c
    still prints the C0 count (the drill never deletes a copy).
    Rollback: none (it was a copy). Double-check the identifier: the drill name, never `aa-cis-dev-db`, and the region
    us-west-2.
+
+## Re-run a missed weekly copy
+
+Use when the `aa-sec-dev-rds-dr-failed` mail arrived (the weekly snapshot or its copy failed, was aborted or expired)
+or C0 shows no copy younger than 8 days. The previous copy (at most 14 days old) is still in us-west-2 meanwhile.
+AWS Backup has no "run the plan now": an on-demand backup job does **not** run the plan's copy action, so the two
+steps are started by hand, each with the same lifecycle as the plan. Never leave out `--lifecycle`: a recovery point
+without one is kept forever, above the backup ceiling (DM-9.7) that the guard enforces only on plans. Fix the cause
+named in the failed job first (AWS Backup console, Jobs, us-west-1, the job id in the mail), or the re-run fails the
+same way.
+
+W1. Look up the ARNs (read-only; IDs stay out of docs).
+
+   ```bash
+   DB=$(aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db --profile aa365-sso --region us-west-1 --query "DBInstances[0].DBInstanceArn" --output text)
+   ROLE=$(aws iam get-role --role-name aa-cis-dev-rds-dr-backup --profile aa365-sso --region us-west-1 --query Role.Arn --output text)
+   DEST=$(aws backup describe-backup-vault --backup-vault-name aa-cis-dev-rds-dr-copy --profile aa365-sso --region us-west-2 --query BackupVaultArn --output text)
+   ```
+
+   Expected: `$DB` is the `...:db:aa-cis-dev-db` ARN in us-west-1, `$ROLE` ends in `role/aa-cis-dev-rds-dr-backup`,
+   `$DEST` ends in `backup-vault:aa-cis-dev-rds-dr-copy` in us-west-2.
+   Rollback: none - read-only.
+
+W2. Take the snapshot into the source vault, kept 1 day like the plan's rule (it only feeds the copy).
+
+   ```bash
+   JOB=$(aws backup start-backup-job --backup-vault-name aa-cis-dev-rds-dr-source --resource-arn $DB --iam-role-arn $ROLE --lifecycle DeleteAfterDays=1 --profile aa365-sso --region us-west-1 --query BackupJobId --output text) # WRITE
+   aws backup describe-backup-job --backup-job-id $JOB --profile aa365-sso --region us-west-1 --query "[State,RecoveryPointArn,StatusMessage]" --output text
+   ```
+
+   Expected: run the `describe-backup-job` line again every few minutes until `State` is `COMPLETED` (about 5-15
+   minutes; a single-AZ instance pauses I/O for a moment at the start). Then set `RP=<the RecoveryPointArn>` (an
+   `...:snapshot:awsbackup:job-...` ARN). `FAILED` or `ABORTED`: read `StatusMessage`, fix, start again.
+   Rollback: none needed; the point expires after 1 day on its own.
+
+W3. Copy it to us-west-2, kept 14 days like the plan's copy action.
+
+   ```bash
+   COPY=$(aws backup start-copy-job --recovery-point-arn $RP --source-backup-vault-name aa-cis-dev-rds-dr-source --destination-backup-vault-arn $DEST --iam-role-arn $ROLE --lifecycle DeleteAfterDays=14 --profile aa365-sso --region us-west-1 --query CopyJobId --output text) # WRITE
+   aws backup describe-copy-job --copy-job-id $COPY --profile aa365-sso --region us-west-1 --query "CopyJob.[State,DestinationRecoveryPointArn,StatusMessage]" --output text
+   ```
+
+   Expected: run the `describe-copy-job` line again every few minutes until `State` is `COMPLETED` (the first copy is
+   a full one; later ones are incremental). `FAILED`: read `StatusMessage`; the mail of the failure rule arrives too.
+   Rollback: none needed; the copy expires after 14 days on its own (a person may delete it earlier from the vault).
+
+W4. Verify with [C0](#restore-from-the-cross-region-copy): the first line is now today's copy. Note the re-run (date,
+   cause, job ids) in the session log.
 
 ## Repoint db.dev.internal after a restore
 
