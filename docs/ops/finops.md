@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, cio, pm, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-09
 review_every_days: 90
 related: [FIN-02, FIN-03, OPS-08, SEC-01, APP-06-ai-register, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-896, AA-884, AA-838, AA-828, AA-1004, AA-1195, AA-1197]
 ---
@@ -66,8 +66,10 @@ linked AWS pages; AA-1118). Plan on them as a ceiling, never as a saving:
 - **One free tier per organization.** With consolidated billing AWS applies the free tier to the total usage of all
   accounts in the organization, not to each account
   ([consolidated billing](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-effective.html)).
-  acc2 sits in its reseller's organization until the billing transfer, and acc3 in acc1's, so their share of these
-  amounts can be zero; read the bill, not this table.
+  acc2 sat in its reseller's organization until the billing transfer and joined the company organization on
+  2026-12-01; acc3 sits in acc1's. Their share of these amounts can be zero: read the bill, not this table. In
+  November 2026 acc2's bill charged data out from the first GB on every service (CloudFront, API Gateway, S3, ECR, the
+  load balancer; about 4.4 USD, S299 cost history section 4.17), so a cost note never assumes these two rows.
 - **12-month and credit offers do not count.** The 12-month offers (RDS, S3, ECR, API Gateway, the load balancer
   hours) end with an account's first year, and accounts created from 2025-07-15 get Free Tier credits instead
   ([Secrets Manager pricing](https://aws.amazon.com/secrets-manager/pricing/), Free Tier note).
@@ -81,8 +83,8 @@ linked AWS pages; AA-1118). Plan on them as a ceiling, never as a saving:
 | KMS | 20,000 requests (requests with asymmetric keys and GenerateDataKeyPair excluded); each customer managed key is billed per month on top | Requests inside it; the keys are billed | [KMS pricing](https://aws.amazon.com/kms/pricing/) |
 | EventBridge Scheduler | 14,000,000 invocations | Inside it | [EventBridge pricing](https://aws.amazon.com/eventbridge/pricing/) |
 | Cognito | 10,000 monthly active users on the Lite or Essentials tier; 50 for SAML or OIDC federation; none on Plus or for machine-to-machine tokens | Staff and partner pools: inside it | [Cognito pricing](https://aws.amazon.com/cognito/pricing/) |
-| CloudFront | 1 TB data out, 10,000,000 HTTP(S) requests, 2,000,000 CloudFront Functions invocations (pay-as-you-go distributions) | Inside it at Dev traffic | [AWS News Blog, effective 2021-12-01](https://aws.amazon.com/blogs/aws/aws-free-tier-data-transfer-expansion-100-gb-from-regions-and-1-tb-from-amazon-cloudfront-per-month/) |
-| Data transfer out to the internet | 100 GB from all Regions together | Inside it | same post |
+| CloudFront | 1 TB data out, 10,000,000 HTTP(S) requests, 2,000,000 CloudFront Functions invocations (pay-as-you-go distributions) | Not seen on acc2: November 2026 charged CloudFront from the first GB (22.72 GB, 1.93 USD; S299 section 4.17) | [AWS News Blog, effective 2021-12-01](https://aws.amazon.com/blogs/aws/aws-free-tier-data-transfer-expansion-100-gb-from-regions-and-1-tb-from-amazon-cloudfront-per-month/) |
+| Data transfer out to the internet | 100 GB from all Regions together | Not seen on acc2: November 2026 charged every service from the first GB (about 4.4 USD together; S299 section 4.17) | same post |
 | Secrets Manager | none: every secret and every 10,000 API calls is billed | All billed (see the [secrets register](../security/secrets-register.md)) | [Secrets Manager pricing](https://aws.amazon.com/secrets-manager/pricing/) |
 | ECS on Fargate, RDS, NAT gateway, load balancer, WAF, Bedrock | none (always free does not cover them) | The bulk of the acc2 bill | each service's pricing page |
 

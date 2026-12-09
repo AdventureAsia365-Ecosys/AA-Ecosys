@@ -1,6 +1,6 @@
 # AA-Ecosys
 
-> Adventure Asia platform: AA-CIS (content and catalog), AA-TripPlanner-Web (traveller front door) and AA-Booking (customers, trip cases, pricing, payments) on one AWS account (acc2, us-west-1), with Terraform in AA-CIS-Infra. Dev only, test data only; agent rules live in `.claude/CLAUDE.md` and `.kiro/steering/*.md`, which win over every page listed here.
+> Adventure Asia platform: AA-CIS-App (content and catalog), AA-TripPlanner-Web (traveller front door), AA-Booking (customers, trip cases, pricing, payments), AA-Partner (partner agencies' CRM and the tenant portal) and AA-Website (the commercial site, static) on one AWS account (acc2, us-west-1), with Terraform in AA-CIS-Infra. AI calls go through one gateway (Claude: Anthropic API, then Bedrock on acc1, then acc3; GPT: acc1, then acc3, then the OpenAI API). Dev only, test data only; agent rules live in `.claude/CLAUDE.md` and `.kiro/steering/*.md`, which win over every page listed here.
 
 Paths are relative to this `docs/` folder unless they start with a repo name. Read the doc catalog first; open a page only when its description matches the task. Never introspect DB columns from memory: read the generated schema reference.
 
@@ -17,6 +17,8 @@ Paths are relative to this `docs/` folder unless they start with a repo name. Re
 ## Architecture
 
 - [Ecosystem architecture](ecosystem-architecture.md): apps, boundaries, identity, data flow.
+- Repos and their entry pages: each repo's `CONTEXT.md` (AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web, AA-Website, AA-CIS-Infra); per-repo agent notes in `skill/aa-ecosys-repos/references/`; the commercial site's operations in [the commercial site runbook](guides/commercial-site-runbook.md).
+- [AI gateway (as built)](architecture/ai-gateway.md): routing, route control, connections, guards; the AI Use Register is [architecture/ai-use-register.md](architecture/ai-use-register.md).
 - [Data standards v1.1](architecture/data-standards/README.md): binding DM-x and C-x rules for the shared RDS.
 - [Schema ownership](database/schema-ownership.md): which repo may migrate which schema.
 - [Contracts](contracts/README.md): versioned JSON contracts between apps.
@@ -42,7 +44,7 @@ Paths are relative to this `docs/` folder unless they start with a repo name. Re
 
 ## Decisions
 
-- [Ecosystem ADR index](adr/README.md): ADR 0001-0008 with amendments; app and Infra ADRs live in their repos.
+- [Ecosystem ADR index](adr/README.md): the ecosystem ADRs with their amendments and notes; app and Infra ADRs live in their repos.
 
 ## Templates
 

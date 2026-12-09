@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-09
 review_every_days: 30
 related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045]
 lang: vi
@@ -16,6 +16,12 @@ translation_of: docs/architecture/ai-gateway.md
 
 # Cổng AI (hiện trạng)
 
+> **Cập nhật 2026-12-09 (S309, AA-1282):** thứ tự route, connection acc1 và dòng diễn tập chuyển dự phòng bên dưới
+> theo Note S278 của ADR gốc 0001a (route control phiên bản 10 và 11, 12/11/2026, AA-1095): model **Claude** dùng
+> Anthropic API trước, rồi Bedrock trên acc1, rồi acc3; model **GPT** dùng Bedrock trên acc1 trước, rồi acc3, rồi
+> OpenAI API (một model catalog "song sinh" ngay sau mỗi model GPT). acc3 vẫn từ chối và được bỏ qua không tốn phí;
+> connection của nó vẫn cấu hình phía sau acc1. Các dòng khác tính tới 2026-11-05; tab Hướng dẫn trong admin là live.
+>
 > **Trạng thái:** hiện trạng ngày 2026-11-01 (S263), cập nhật ngày 2026-11-03 (S265) và ngày 2026-11-05 (S270: route
 > control phiên bản 6, khoá Anthropic API, CIS 376). Đã áp trên Dev ngày 2026-11-03, đọc từ `/health/ready` của từng
 > API: CIS mọi migration tới 346 trừ file contract đang giữ 336, TripPlanner tp-023 và CRM crm-040; CIS 370 tới 376
@@ -198,6 +204,11 @@ khi số phiên bản đổi).
 - **Ai:** đọc cần `spend.read`; xem trước và mọi thao tác ghi cần `ai.admin` (admin và ai_ops). Người chỉ đọc thấy
   route, preset và phiên bản, không có nút điều khiển.
 
+**Trạng thái trên Dev từ 2026-11-12 (S278, AA-1095):** route control phiên bản 10 và 11 đặt thứ tự theo họ model
+(Claude: Anthropic API, acc1, acc3; GPT: acc1, acc3, OpenAI API; Note S278 của ADR gốc 0001a). Muốn quay lại thì
+revert một phiên bản trên trang này; các bước đảo ngược (khi acc3 phục vụ lại) nằm trong Note đó. Lịch sử bên dưới
+được giữ.
+
 **Trạng thái trên Dev (2026-11-05, S269).** Khoá Anthropic API được tài trợ đã lưu (`aa-llm/dev/anthropic-direct`) và
 connection `anthropic-direct` đang bật, ngân sách 150 USD mỗi tháng có dừng cứng.
 
@@ -207,7 +218,7 @@ connection `anthropic-direct` đang bật, ngân sách 150 USD mỗi tháng có 
   `opus-4-7`); bật `opus-4-6` và `opus-4-5` (dòng acc3 của chúng vẫn tắt); chín deployment `anthropic-direct` mới ở độ
   ưu tiên 100, sau AWS. Trần sáu lần thử khiến 20 chuỗi theo họ model bỏ nấc Claude thấp nhất; nấc cuối của hãng khác
   vẫn giữ. Chưa stage nào định tuyến tới Sonnet 5, Opus hay Fable.
-- **Phiên bản 6 (đang có hiệu lực):** áp lại `prefer_anthropic_api`, nên `haiku-4-5`, `sonnet-4-6`, `opus-4-6` và
+- **Phiên bản 6 (có hiệu lực tới 2026-11-12):** áp lại `prefer_anthropic_api`, nên `haiku-4-5`, `sonnet-4-6`, `opus-4-6` và
   `opus-4-5` cũng gọi API trước.
 - **Quay lại AWS trước:** áp preset Prefer AWS. Revert về phiên bản 3 tới 5 bị `attempt_cap` từ chối từ 376 (chuỗi của
   chúng dài hơn một nấc).
@@ -320,11 +331,12 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
 | Công tắc tắt stage và chế độ xuống cấp (326), ngân sách LLM tập trung trong `shared.spend_budget` (340) | **Đang chạy** | 340: trần `llm/app:cis` chỉ cảnh báo (phép kiểm live S264) |
 | Circuit dùng chung của Jev, DataForSEO và Geoapify (342); sổ credit và cảnh báo credit thấp của các API trực tiếp (342, 343) | **Đang chạy** | Phép kiểm live S264 (chuông + e-mail, circuit đóng sau 60 s) |
 | Probe hằng ngày mọi connection đang bật | **Đang chạy**, bật | `LLM_DAILY_PROBE=on` trong task definition api và worker CIS |
-| Bedrock acc3 (account chat chính) | **Đang từ chối** từ 2026-10-29 (Error 002, mọi model); circuit connection và probe cho thấy điều đó | Case với nhà cung cấp đang mở; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
+| Bedrock acc1 (connection acc1, model chat) | **Đang chạy** từ 2026-11-12 (S278, AA-1095): account Bedrock đầu tiên của mọi model chat (sau Anthropic API với Claude), qua role gọi `AA1-Bedrock-Invoker` (migration CIS 406; Note S278 của ADR gốc 0001a) | Ngân sách gateway 100 USD mỗi tháng, chỉ cảnh báo (Note S279) |
+| Bedrock acc3 (dự phòng sau acc1 từ S278) | **Đang từ chối** từ 2026-10-29 (Error 002, mọi model); gateway bỏ qua không tốn phí, circuit connection và probe cho thấy điều đó | Case với nhà cung cấp đang mở; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
 | Embedding Bedrock acc2 (Cohere Embed v4) | **Đang chạy** | CIS và tìm kiếm TripPlanner dùng |
 | Model chat ứng viên Bedrock acc2 (Nova Lite, Nova 2 Lite, Llama 4 Maverick, Llama 4 Scout, Kimi K3) | **Dự phòng của route judge và validate, không bao giờ của writer:** Nova Lite trên các stage judge / validate của nền tảng (331) và tenant (332) và trước bước nhảy sang OpenAI của route judge (333); Llama 4 Scout cho kiểm tra thẻ địa điểm; Llama 4 Maverick cho `a3_place_dedupe` (339). Nova 2 Lite và Kimi K3 không nằm trên route nào | Định dạng được contract smoke kiểm theo stage (job CIS `llm_contract_smoke`) trước mỗi thay đổi; hiệu chuẩn judge và A/B của thang (ADR 0009 quyết định 12, AA-900) bị bỏ qua theo sửa đổi S263 của quyết định 14, nên một brand audit `pass` được trả lời trên acc2 bị giữ thành `manual_check` (`BRAND_AUDIT_UNCALIBRATED_JUDGE`) |
 | OpenAI API (`openai-direct`) | Có khoá (`aa-cis/dev/openai-key`); **nấc cuối** của hầu hết route judge, `a3_place_dedupe`, các writer dòng A (327) và sáu writer tenant (344); ngân sách tháng 10 USD, cảnh báo ở 80 %, dừng cứng (327) | Khi acc3 từ chối, việc viết cho tenant chạy trên nó (một `t9_write` live đã được trả lời qua nó ngày 2026-11-02); số dư lấy từ sổ credit (343) |
-| Anthropic API (`anthropic-direct`) | **Đang chạy** từ 2026-11-05: khoá tài trợ lưu thành `aa-llm/dev/anthropic-direct`, connection bật, 150 USD mỗi tháng có dừng cứng; nhà cung cấp đầu tiên của mọi model Claude theo route control phiên bản 6 (§4.1) | Lưu theo runbook [llm-anthropic-api-key](../ops/runbooks/llm-anthropic-api-key.md); 13 trên 13 deployment trả lời probe ngày 2026-11-05 |
+| Anthropic API (`anthropic-direct`) | **Đang chạy** từ 2026-11-05: khoá tài trợ lưu thành `aa-llm/dev/anthropic-direct`, connection bật, 150 USD mỗi tháng có dừng cứng; nhà cung cấp đầu tiên của mọi model Claude (route control phiên bản 6, giữ nguyên ở phiên bản 10 và 11; §4.1) | Lưu theo runbook [llm-anthropic-api-key](../ops/runbooks/llm-anthropic-api-key.md); 13 trên 13 deployment trả lời probe ngày 2026-11-05 |
 | Jev, DataForSEO, Geoapify thành dòng sổ (322) có dòng ledger | **Đang chạy** | Cài đặt lấy từ dòng của chúng, nếu không thì env, nếu không nữa thì hằng số cũ |
 | Bedrock Guardrails | **Đang chạy cho bộ lọc CRM** (guardrail `aa-crm-dev-scrub`); dòng sổ CIS được gieo ở trạng thái tắt | — |
 | TripPlanner trên lõi dùng chung và các view 323 | **Đang chạy**; nó chỉ đọc các view (AA-1027 E5) và đóng an toàn (không quay về đọc bảng) | CIS 351 thu hồi quyền SELECT được giữ lại trên `shared.llm_role_config` / `llm_model_catalog`; tp-024 xoá `tripplanner.llm_spend_daily` |
@@ -340,7 +352,7 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
 | Đường dự phòng ấm độc lập cho mỗi lớp stage (bất biến của quyết định 5) | Writer dòng A và writer tenant: đạt qua nấc cuối OpenAI API (327, 344) và, từ 2026-11-05, Anthropic API cho mọi model Claude. TripPlanner `tp_compose`: chỉ Bedrock trong gateway riêng của nó, được che bởi chế độ xuống cấp đã khai báo (`basic_narration`, 326) | TripPlanner thêm adapter vendor sau |
 | Route control: order mode trong DB, thứ tự nhà cung cấp, preset, xem trước, phiên bản có revert, phiên bản route trên ledger (CIS 370) | **Đang chạy** (AA-1042, S268); phiên bản 6 có hiệu lực ngày 2026-11-05 (§4.1) | Phép kiểm live S268: preset, revert và một lần xem trước 0 lỗi, phiên bản có audit; `llm_call_log.route_config_version` được đặt trên dòng CIS mới. Deployment `gpt-4.1` đã nghỉ bị 370 tắt (probe hằng ngày thôi gọi nó) |
 | Tab Hướng dẫn: trang này cộng route, ma trận, sổ connection, trần chi phí và độ phủ live | **Đã xây** (AA-1042, S270); hiện trang này khi bundle của Docs sync có nó | Tab nêu deployment phục vụ mỗi stage trước tiên, bằng cùng bộ phân giải với phần xem trước của Route control |
-| Diễn tập chuyển dự phòng hằng tháng | **Chưa lên lịch** | Cả hai API trực tiếp đã có tiền từ 2026-11-05; chưa lên kế hoạch diễn tập |
+| Diễn tập chuyển dự phòng hằng tháng | **Đã chạy** ngày 2026-11-29 (S298, AA-1194, đạt); hằng tháng trên lịch vận hành (OC-104) | [trang diễn tập](../ops/drills/llm-failover-drill.md); bằng chứng `docs/audits/2026-11-29-S298-llm-failover-drill/` |
 | Region thứ hai cho connection eval | Chưa quyết định | ADR 0009 "Not decided here" |
 | Service gateway HTTP | Hoãn | Xem lại khi ba app gọi nó trên production (quyết định 13) |
 

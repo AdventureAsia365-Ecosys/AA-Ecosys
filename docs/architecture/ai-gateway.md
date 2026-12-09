@@ -7,13 +7,19 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-09
 review_every_days: 30
 related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045]
 ---
 
 # AI gateway (as built)
 
+> **Refresh 2026-12-09 (S309, AA-1282):** the route order, the acc1 connection and the failover drill rows below
+> follow root ADR 0001a Note S278 (route control versions 10 and 11, 12/11/2026, AA-1095): **Claude** models use the
+> Anthropic API first, then Bedrock on acc1, then acc3; **GPT** models use Bedrock on acc1 first, then acc3, then the
+> OpenAI API (a "twin" catalog model right behind each GPT model). acc3 still refuses and is skipped at no cost; its
+> connection stays configured behind acc1. The other rows are as of 2026-11-05; the admin Guide tab is live.
+>
 > **Status:** as built on 2026-11-01 (S263), refreshed on 2026-11-03 (S265) and on 2026-11-05 (S270: route control
 > version 6, the Anthropic API key, CIS 376). Applied on Dev on 2026-11-03, read from each API's `/health/ready`: CIS
 > every migration through 346 except the held contract file 336, TripPlanner tp-023 and CRM crm-040; CIS 370 to 376 on
@@ -195,6 +201,10 @@ without a deploy. The gateway picks a change up within about 20 seconds (each pr
 - **Who:** reads need `spend.read`; preview and every write need `ai.admin` (admin and ai_ops). A reader sees the
   routes, presets and versions with no control.
 
+**State on Dev since 2026-11-12 (S278, AA-1095):** route control versions 10 and 11 set the order per model family
+(Claude: Anthropic API, acc1, acc3; GPT: acc1, acc3, OpenAI API; root ADR 0001a Note S278). Revert one version on
+this page to go back; the reversal steps (acc3 serves again) are in that Note. The history below is kept.
+
 **State on Dev (2026-11-05, S269).** The sponsored Anthropic API key is stored (`aa-llm/dev/anthropic-direct`) and the
 connection `anthropic-direct` is on, with a 150 USD monthly budget and a hard stop.
 
@@ -204,7 +214,7 @@ connection `anthropic-direct` is on, with a 150 USD monthly budget and a hard st
   `opus-4-8`, `opus-4-7`); `opus-4-6` and `opus-4-5` enabled (their acc3 rows stay off); nine new `anthropic-direct`
   deployments at priority 100, behind AWS. The six-attempt cap made 20 family chains drop their lowest Claude rung;
   the other-maker last rung stays. No stage routes Sonnet 5, Opus or Fable yet.
-- **Version 6 (in force):** `prefer_anthropic_api` applied again, so `haiku-4-5`, `sonnet-4-6`, `opus-4-6` and
+- **Version 6 (in force until 2026-11-12):** `prefer_anthropic_api` applied again, so `haiku-4-5`, `sonnet-4-6`, `opus-4-6` and
   `opus-4-5` call the API first too.
 - **Going back to AWS first:** apply the preset Prefer AWS. A revert to versions 3 to 5 is refused by `attempt_cap`
   since 376 (their chains are one rung too long).
@@ -317,11 +327,12 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Stage kill switch and degrade mode (326), central LLM budgets in `shared.spend_budget` (340) | **Live** | 340: the `llm/app:cis` cap alerts only (S264 live check) |
 | Shared circuit of Jev, DataForSEO and Geoapify (342); credit ledger and low-credit alert of the direct APIs (342, 343) | **Live** | S264 live checks (bell + e-mail, circuit closed after 60 s) |
 | Daily probe of every enabled connection | **Live**, on | `LLM_DAILY_PROBE=on` in the CIS api and worker task definitions |
-| acc3 Bedrock (main chat account) | **Refusing** since 2026-10-29 (Error 002, every model); the connection circuit and the probe show it | Provider case open; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
+| acc1 Bedrock (connection acc1, chat models) | **Live** since 2026-11-12 (S278, AA-1095): first Bedrock account of every chat model (behind the Anthropic API for Claude), through the invoker role `AA1-Bedrock-Invoker` (CIS migration 406; root ADR 0001a Note S278) | Monthly gateway budget 100 USD, alert only (Note S279) |
+| acc3 Bedrock (fallback behind acc1 since S278) | **Refusing** since 2026-10-29 (Error 002, every model); the gateway skips it at no cost, the connection circuit and the probe show it | Provider case open; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
 | acc2 Bedrock embeddings (Cohere Embed v4) | **Live** | Used by CIS and TripPlanner search |
 | acc2 Bedrock candidate chat models (Nova Lite, Nova 2 Lite, Llama 4 Maverick, Llama 4 Scout, Kimi K3) | **Fallbacks of judge and validate routes, never of a writer:** Nova Lite on the platform (331) and tenant (332) judge / validate stages and before the OpenAI hop of the judge routes (333); Llama 4 Scout for the place card check; Llama 4 Maverick for `a3_place_dedupe` (339). Nova 2 Lite and Kimi K3 are on no route | Format checked per stage by the contract smoke (CIS job `llm_contract_smoke`) before each change; judge calibration and A/B of the ladder (ADR 0009 decision 12, AA-900) skipped by the S263 amendment of decision 14, so a brand audit `pass` answered on acc2 is held as `manual_check` (`BRAND_AUDIT_UNCALIBRATED_JUDGE`) |
 | OpenAI API (`openai-direct`) | Key present (`aa-cis/dev/openai-key`); **last rung** of most judge routes, `a3_place_dedupe`, the A-series writers (327) and the six tenant writers (344); monthly budget 10 USD, alert at 80 %, hard stop (327) | While acc3 refuses, tenant writing runs on it (a live `t9_write` answered through it on 2026-11-02); balance from the credit ledger (343) |
-| Anthropic API (`anthropic-direct`) | **Live** since 2026-11-05: sponsored key stored as `aa-llm/dev/anthropic-direct`, connection on, 150 USD a month with a hard stop; first provider of every Claude model by route control version 6 (§4.1) | Stored with the runbook [llm-anthropic-api-key](../ops/runbooks/llm-anthropic-api-key.md); 13 of 13 deployments answered a probe on 2026-11-05 |
+| Anthropic API (`anthropic-direct`) | **Live** since 2026-11-05: sponsored key stored as `aa-llm/dev/anthropic-direct`, connection on, 150 USD a month with a hard stop; first provider of every Claude model (route control version 6, kept in versions 10 and 11; §4.1) | Stored with the runbook [llm-anthropic-api-key](../ops/runbooks/llm-anthropic-api-key.md); 13 of 13 deployments answered a probe on 2026-11-05 |
 | Jev, DataForSEO, Geoapify as registry rows (322) with ledger rows | **Live** | Settings come from their rows, else env, else the old constants |
 | Bedrock Guardrails | **Live for the CRM scrub** (guardrail `aa-crm-dev-scrub`); the CIS registry row is seeded off | — |
 | TripPlanner on the shared core and the 323 views | **Live**; it reads the views only (AA-1027 E5) and fails closed (no table fallback) | CIS 351 revokes the grandfathered SELECT on `shared.llm_role_config` / `llm_model_catalog`; tp-024 drops `tripplanner.llm_spend_daily` |
@@ -337,7 +348,7 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Warm independent path per stage class (decision 5 invariant) | A-series and tenant writers: met through the OpenAI API last rung (327, 344) and, since 2026-11-05, the Anthropic API for every Claude model. TripPlanner `tp_compose`: Bedrock only in its own gateway, covered by its declared degrade mode (`basic_narration`, 326) | TripPlanner gains the vendor adapters later |
 | Route control: order mode in the DB, provider order, presets, preview, versions with revert, route version on the ledger (CIS 370) | **Live** (AA-1042, S268); version 6 in force on 2026-11-05 (§4.1) | S268 live check: presets, revert and a preview with 0 errors, audited versions; `llm_call_log.route_config_version` set on new CIS rows. The retired `gpt-4.1` deployment is switched off by 370 (the daily probe stops calling it) |
 | Guide tab: this page plus live routes, matrix, connection register, caps and coverage | **Built** (AA-1042, S270); shows this page once the Docs sync bundle holds it | The tab names the deployment that serves each stage first, with the same resolver as the Route control preview |
-| Monthly failover drill | **Not scheduled** | Both direct APIs are funded since 2026-11-05; the drill is not planned yet |
+| Monthly failover drill | **Ran** on 2026-11-29 (S298, AA-1194, pass); monthly on the ops calendar (OC-104) | [drill page](../ops/drills/llm-failover-drill.md); evidence `docs/audits/2026-11-29-S298-llm-failover-drill/` |
 | Second region for eval connections | Not decided | ADR 0009 "Not decided here" |
 | HTTP gateway service | Deferred | Reconsidered when three apps call it in production (decision 13) |
 

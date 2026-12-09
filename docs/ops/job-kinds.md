@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [aa-cis-worker, aa-booking-api, aa-crm-api, tripplanner-lambda]
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-09
 review_every_days: 90
 related: [OPS-04-queue-stuck, OPS-04-llm-cost-spike, OPS-10-deploy-gate, OPS-06, docs/adr/0003-one-durable-job-model.md, docs/adr/0003a-per-owner-job-tables.md, AA-650, AA-892, AA-1093]
 ---
@@ -83,7 +83,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 
 <!-- gen:job-kinds-cis -->
 
-78 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+79 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
@@ -132,6 +132,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `retention_web_vital_sample` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `retired_page_draft` | `services/jobs/tour_retirement_jobs.py` | 2 | 4 | 120 | no | no | no |
 | `revalidate` | `services/jobs/revalidate_job.py` | 2 | 2 | 600 | no | no | no |
+| `review_assignment_tick` | `services/jobs/review_assignment_tick_job.py` | 1 | 2 | 30 | **yes** | no | **yes** |
 | `s1_batch_ingest` | `services/jobs/s1_batch_ingest_job.py` | 1 | 1 | 7200 | no | **yes** | no |
 | `s1_rewrite` | `services/jobs/s1_rewrite_job.py` | 6 | 1 | 600 | no | no | no |
 | `s1_seo_prefetch` | `services/jobs/s1_seo_prefetch_job.py` | 1 | 2 | 900 | no | no | no |
@@ -166,7 +167,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `075ae402` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `650f8eaf` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
