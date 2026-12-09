@@ -377,4 +377,14 @@ Independent reviewers raised these blocking/major findings. Verify each against 
 (new commits, same commit format), re-run the affected tests, and explain any you reject.\n${JSON.stringify(must, null, 1)}\n
 Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN })
 }
+// The fix pass can touch new files: classify again, and flag a one-reviewer lane whose fixed diff is high risk so the
+// orchestrator gets a second review before merging (S309 review of T6).
+if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
+  const after = riskOf(fix.prs)
+  if (after.level !== 'low') {
+    reviewPlan.escalate = true
+    reviewPlan.escalate_reasons = after.reasons.slice(0, 12)
+    log(`lane ${L.key}: the fix pass made the diff ${after.level} risk; get a second review before merging`)
+  }
+}
 return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix }
