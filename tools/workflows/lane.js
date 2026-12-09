@@ -68,6 +68,11 @@ HARD RULES for this lane:
 - Work ONLY in git worktrees created with ABSOLUTE paths under /home/nghiep/projects/AA-Ecosys/.tmp-session/wt/ :
   git -C <repo> fetch origin && git -C <repo> worktree add /home/nghiep/projects/AA-Ecosys/.tmp-session/wt/${slug}-${L.key}-<repo>[-<detail>] -b <branch> origin/main (<repo>: cis, booking, partner, tp, infra or root; the lane start guard looks for these names)
   (root repo uses origin/master). Never edit the main checkouts.
+- Run ONLY the test files for what you changed (plus their direct dependents), never a whole suite, and at most one
+  test or build process at a time; check free -m first (S309: a whole CIS pytest run took 4.1 GB and the ~10 GB machine ran
+  out of memory, stopping every lane).
+- Never run git stash / git stash pop: the stash stack is shared by every worktree, so a pop can apply another lane's
+  work (S309). To set work aside, make a WIP commit on your branch.
 - You must NOT: git push, open/merge PRs, gh workflow run, terraform apply, DB Migrate, ECS exec, any AWS write, Linear state changes,
   directly or through a helper script. The orchestrator does all of that. Read-only Linear get_issue / list_comments is fine (load via ToolSearch).
 - Before designing: read the repo CONTEXT.md, the area sections of skill/aa-lessons/lessons.md, the Linear issue, and the plan docs named below.

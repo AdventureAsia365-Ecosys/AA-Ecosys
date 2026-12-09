@@ -60,6 +60,14 @@ duyệt luôn bắt buộc.
     DN báo ngày thì mới tính), không bảng "Việc chờ người" của chủ DN (ghi nội bộ, không gửi Jira), không việc của tech
     lead, không mục rủi ro hay "chưa thử". `plan_sync.py --weekly-report` vẫn in khối đó cho nội bộ; KHÔNG dán lên Jira.
   - Comment theo app (PR-22…PR-33) cũng vậy: việc chưa làm không nhắc, nó đã nằm trong kế hoạch tuần.
+- **Một tính năng (hoặc nhóm tính năng) của một app = một issue PR có điểm xong (tech lead chốt S309):** không kéo dài
+  comment trên epic.
+  - Mỗi issue **tối đa 3–4 comment cập nhật**: (1) đã có gì để xem, (2) thay đổi lớn nếu có, (3) xong: chỗ xem + ảnh.
+    Đủ điều kiện → đề xuất chuyển **Done** trong cùng lượt nháp (vẫn qua Nghiệp duyệt, luật 1–2).
+  - Tính năng mới của một app → đề xuất một story con dưới epic app (tiêu đề tiếng Việt, một dòng "Xong khi"); chỉ tạo
+    khi Nghiệp duyệt danh sách. Epic app không nhận comment tiến độ nữa; epic chỉ có một comment tổng kết khi đóng.
+  - Issue sắp vượt 4 comment mà chưa xong → tách phần còn lại thành story mới thay vì comment thêm.
+  - Báo cáo tuần (PR-20) giữ nguyên: một story mỗi tuần, một comment.
 
 ## Kết nối
 

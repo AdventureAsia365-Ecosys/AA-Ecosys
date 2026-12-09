@@ -89,7 +89,7 @@ open), **by decision** (not done because the tech lead decided so, with the trig
 
 | Control | What is in place | Status | Evidence / issue |
 |---|---|---|---|
-| CloudTrail | Trail `aa-cis-dev-trail`: multi-region, management events read and write, global service events, log file validation, KMS key; trail bucket versioned with Object Lock (read 2026-11-01). | in place | AA-286, AA-873 (S255) |
+| CloudTrail | Organization trail `aa-org-trail` (management account): multi-region, management events read and write, log file validation; it also feeds this account's EventBridge rules. The account's own trail `aa-cis-dev-trail` was removed 2026-12-09 (OC-102, Infra #1183); its bucket stays versioned with Object Lock and its KMS key until the retention ends. | in place | AA-286, AA-873 (S255), AA-1004 |
 | GuardDuty | Detector on in us-west-1 since 2026-12-09 (tech lead card G7 of S309: measure the cost and the detection on Dev before the prod setup; about 15-20 USD/month): RDS login events and S3 data events on, the costly features off; findings of severity 4 or more mail the alerts topic. Read the usage statistics after 7 days. `list-detectors` showed one detector on 2026-12-09. | in place | AA-873; INF #1186 (`guardduty_enabled = true`), `security_guardduty.tf` |
 | IAM Access Analyzer | External-access analyzer `aa-sec-dev-external-access` active; intended findings archived by rule; a new ACTIVE finding e-mails the alerts topic. | in place | AA-873 (S255, S256) |
 | AWS Health events | Issues, scheduled changes and account notifications (us-west-1, and us-east-1 through the forwarder) mail the alerts topic, ticket severity. | in place after the AA-1185 apply | AA-1185 |
