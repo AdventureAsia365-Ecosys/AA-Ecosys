@@ -12,10 +12,10 @@ agent điều phối) · **cần ngày hoặc người** (chủ DN, tech lead, n
 | GL-01 | ADR 0012 + plan Terraform prod + một con số chi phí | chỉ prod | đề xuất baseline năng lực prod (C7.3) làm đầu vào | dựng prod; tech lead duyệt chi phí |
 | GL-02 | Agent chuyển sang role chỉ Dev, rà tài khoản management | cần người (tech lead) | nháp quyết định `gl-02-agent-access-prod-decision-draft.md` | tech lead chọn; rà read-only |
 | GL-03 | Chọn lại chế độ repo (ADR 0014 d4) | cần người (tech lead) | nháp quyết định `gl-03-repo-visibility-decision-draft.md` | tech lead chọn; amendment ADR 0014 |
-| GL-04 | Diễn tập khôi phục trên prod, ghi RTO | chỉ prod | ghi chú (Dev có thể diễn tập PITR lại bất cứ lúc nào) | dựng prod |
+| GL-04 | Diễn tập khôi phục trên prod, ghi RTO | chỉ prod | ghi chú (Dev có thể diễn tập PITR lại bất cứ lúc nào); thêm ref quy trình khôi phục từ bản sao tuần ở us-west-2 (Infra #1187 đã apply) | dựng prod |
 | GL-05 | Alarm gọi người trực, kênh cảnh báo thứ 2, 2 SLO mỗi API | làm được trên Dev (một nửa) + cần người | viết 2 mục tiêu cho mỗi API công khai (chuẩn C1.3: khả dụng 99,5 %, p95 theo API) | chủ DN làm người trực thứ 2, thử kênh thứ 2 (buổi chủ DN G4) |
 | GL-06 | Key ceremony trước dữ liệu pilot + bản PDF break-glass | cần ngày (G3: ngày dữ liệu pilot) | công cụ `tools/ops/break_glass_pdf.py` + mục E trong runbook break-glass; ref key ceremony | điều phối: build PDF, đưa lên Drive; xoay khóa vào ngày pilot |
-| GL-07 | Mọi control "trước prod" của baseline bảo mật | chỉ prod | ghi chú | dựng prod |
+| GL-07 | Mọi control "trước prod" của baseline bảo mật | chỉ prod | GuardDuty (một control "trước prod") đã bật từ 09/12 (Infra #1186): sửa baseline bảo mật + trang FinOps cho khớp | dựng prod |
 | GL-08 | Seed nội dung lên prod, so số với Dev | chỉ prod | ghi chú | dựng prod |
 | GL-09 | Độ phủ giá + ảnh theo thị trường pilot | cần người (chủ DN) | ghi chú | chủ DN nhập giá, chọn thị trường (buổi G4) |
 | GL-10 | Diễn tập khôi phục 1 tenant trên Dev (CIS, TP, CRM) | **xong, có bằng chứng** (từ S294) | — | — |

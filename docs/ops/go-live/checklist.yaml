@@ -41,7 +41,7 @@ items:
     owner: tech lead
     due: 2027-01-15
     due_note: build week 2
-    note: "Prod-only (S309 table). The proposed prod capacity baseline (data standards C7.3) and the edge web ACL price of GL-13 are its inputs; the S300 audit adds Multi-AZ, AWS Backup with a cross-region copy and a measured RTO (C7.2b) and two tasks with an on-demand base for the agency-facing services."
+    note: "Prod-only (S309 table). The proposed prod capacity baseline (data standards C7.3) and the edge web ACL price of GL-13 are its inputs; the S300 audit adds Multi-AZ, AWS Backup with a cross-region copy and a measured RTO (C7.2b; Dev runs the weekly cross-region copy since S309, AA-CIS-Infra #1187, so prod reuses that plan at a daily schedule) and two tasks with an on-demand base for the agency-facing services."
 
   - id: GL-02
     kind: gate
@@ -76,12 +76,13 @@ items:
     proof: []
     refs:
       - docs/ops/runbooks/restore-rds-pitr.md
+      - docs/ops/runbooks/restore-rds-pitr.md#restore-from-the-cross-region-copy
       - docs/ops/drills/README.md
       - docs/audits/2026-11-13-S279-cis-restore-drill/restore-drill.json
     owner: tech lead
     due: 2027-01-15
     due_note: build week 3
-    note: "Prod-only (S309 table). The Dev PITR drill can be repeated any time as a rehearsal (runbook restore-rds-pitr); Dev keeps 14-day PITR and, from S309 (decision D7), a weekly copy in a second region."
+    note: "Prod-only (S309 table). The Dev PITR drill can be repeated any time as a rehearsal (runbook restore-rds-pitr); Dev keeps 14-day PITR and, from S309 (decision D7, AA-CIS-Infra #1187, applied), a weekly AWS Backup copy in us-west-2 kept 14 days, with its own restore and re-run procedure in the same runbook; the prod drill copies that method."
 
   - id: GL-05
     kind: gate
@@ -125,7 +126,7 @@ items:
     owner: tech lead
     due: 2027-01-15
     due_note: go-live week
-    note: "Prod-only (S309 table): the baseline's before-prod controls close with the prod build."
+    note: "Prod-only (S309 table): the baseline's before-prod controls close with the prod build. S309: GuardDuty, a before-prod control, is on in the account since 2026-12-09 (AA-CIS-Infra #1186, tech lead card G7: measure cost and detection; findings of severity 4 or more mail the alerts topic), so the prod build keeps it rather than adds it."
 
   - id: GL-08
     kind: gate
@@ -308,12 +309,13 @@ items:
     refs:
       - docs/guides/cio.md
       - docs/ops/runbooks/restore-rds-pitr.md
+      - docs/ops/runbooks/restore-rds-pitr.md#restore-from-the-cross-region-copy
       - docs/legal/pilot-contract-set.md#5-readiness-checks-before-the-pilot-letter-is-signed
       - docs/audits/2026-11-27-S295-advisory/security-audit-public-summary.md#roadmap
     owner: tech lead
     due: 2026-12-31
     due_note: before the pilot letter is signed
-    note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297. S309: written in DPA clauses 15.5 (15 minutes and 4 hours for a server or zone loss; 7 days and 24 hours for a region loss, set by the weekly second-region copy of decision D7) and 15.6 (no paid or catalogue-wide batch run in the agency's working hours), pilot letter clause [●].6, and the wave runbook skill; the agency's working hours are filled in by the business owner."
+    note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297. S309: written in DPA clauses 15.5 (15 minutes and 4 hours for a server or zone loss; 7 days and 24 hours for a region loss, set by the weekly second-region copy of decision D7, live since AA-CIS-Infra #1187) and 15.6 (no paid or catalogue-wide batch run in the agency's working hours), pilot letter clause [●].6, and the wave runbook skill; the agency's working hours are filled in by the business owner."
 
   - id: GL-23
     kind: gate
