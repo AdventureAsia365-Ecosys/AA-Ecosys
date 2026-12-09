@@ -4,9 +4,13 @@
     tools/github/ship_merge.py 'AA-CIS-App 1230' AA-CIS-Infra#585 root#438 tp#208
     tools/github/ship_merge.py --check-only cis#1230          # gate only: report, merge nothing
     tools/github/ship_merge.py --serial booking#140 booking#141   # one after the other, stop at the first failure
+    tools/github/ship_merge.py 'root#1206@allow-deletes=.kiro/agents/kiro-reviewer.json,skill/kiro-delegate/**'
 
 Targets: '<Repo> <pr>' (quoted), '<Repo>#<pr>', or loose '<Repo> <pr>' argv pairs; repo aliases root, cis, booking,
-partner/crm, tp, infra.
+partner/crm, tp, infra. Deletions per PR (S309 T9): '<Repo>#<pr>@allow-deletes=<path>[,<glob>...]' accepts exactly
+the files listed (a deleted file no entry matches still refuses the PR; `*` stays inside one folder, `**` crosses
+folders); '<Repo>#<pr>@allow-deletes' accepts any deletion of that PR only. The global --allow-deletes (every PR of the
+run) stays for compatibility.
 
 Gate (every target): wait for the PR's checks, then merge only when EVERY check is green (SUCCESS, NEUTRAL or
 SKIPPED), required or not — S263 #1225 merged through the queue with a red non-required "Migration preflight". A
@@ -14,8 +18,8 @@ green read is not final: a job with `needs:` gets its check only when it is queu
 later, so the gate reads again after SETTLE_SECONDS, requires the same set of checks still green, and requires every
 workflow run on the head commit (`gh run list --commit`) to be finished and green. It also
 refuses a draft PR, a PR that does not target the default branch (a stacked PR still based on its parent), a DIRTY PR,
-and a PR that deletes files unless --allow-deletes (a squash from a stale base shows up as deletions, lessons
-S250/S253). The gate does not see job tables or waves: aa-ship §2 still applies before backend merges.
+and a PR that deletes files unless that PR allows it ('@allow-deletes[=<list>]') or --allow-deletes is given (a
+squash from a stale base shows up as deletions, lessons S250/S253). The gate does not see job tables or waves: aa-ship §2 still applies before backend merges.
 
 ECS exec guard (AA-1048): an AA-CIS-App PR that touches the api/worker deploy paths is not merged while a
 tools/ecs/ecsx.sh script runs in aa-cis-dev-api / -worker (a fresh heartbeat scripts/out/<run id>.txt.running on the
@@ -45,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -63,6 +68,7 @@ from ship_common import (
     fmt_list,
     gh_json,
     log,
+    parse_target,
     parse_targets,
     pr_view,
     removed_files,
@@ -77,8 +83,56 @@ NO_CHECKS_GRACE = 180  # seconds to wait for a first check to register on a fres
 SETTLE_SECONDS = 25
 
 
+# S309 T9: deletions allowed per PR. True = any deletion of that PR; a tuple = only the files its entries match;
+# False / () = none (the default gate).
+ALLOW_DELETES_RE = re.compile(r"@allow-deletes(?:=(?P<list>[^@>]*))?\s*$")
+
+
+def split_allow_deletes(text: str) -> tuple[str, bool | tuple[str, ...]]:
+    """'cis#1867@allow-deletes' -> ('cis#1867', True); 'root#9@allow-deletes=a.md,docs/x/**' -> ('root#9', ('a.md',
+    'docs/x/**')); a target without the suffix -> (text, False). An empty list ('@allow-deletes=') is a usage error."""
+    m = ALLOW_DELETES_RE.search(text)
+    if not m:
+        return text, False
+    rest = text[:m.start()]
+    if m.group("list") is None:
+        return rest, True
+    entries = tuple(x.strip() for x in m.group("list").split(",") if x.strip())
+    if not entries:
+        raise ShipError(f"'{text}': @allow-deletes= needs the paths the PR deletes (bare @allow-deletes: any)", 2)
+    return rest, entries
+
+
+def _glob_re(pattern: str) -> re.Pattern:
+    """`*` and `?` stay inside one path segment, `**` crosses folders; anything else is literal."""
+    out, i = "", 0
+    while i < len(pattern):
+        if pattern.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif pattern[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif pattern[i] == "?":
+            out, i = out + "[^/]", i + 1
+        else:
+            out, i = out + re.escape(pattern[i]), i + 1
+    return re.compile(out)
+
+
+def unlisted_deletes(gone: list[str], allow) -> list[str]:
+    """The deleted files the PR's allowance does not cover: none when allow is True, every one when it is empty."""
+    if allow is True:
+        return []
+    pats = [_glob_re(e) for e in (allow or ())]
+    return [f for f in gone if not any(p.fullmatch(f) for p in pats)]
+
+
+def combine_allow(global_flag: bool, per_pr: bool | tuple[str, ...]) -> bool | tuple[str, ...]:
+    """The run-wide --allow-deletes wins; else the PR's own allowance."""
+    return True if global_flag else per_pr
+
+
 def gate(runner: Runner, repo: str, n: int, *, timeout: float = 2400, interval: float = 60,
-         allow_deletes: bool = False, expect_head: str | None = None) -> dict:
+         allow_deletes: bool | tuple[str, ...] = False, expect_head: str | None = None) -> dict:
     """Wait for the PR's checks; return the PR (state MERGED is returned as is) or raise ShipError."""
     t0 = runner.now()
     tag = f"{repo}#{n}"
@@ -135,11 +189,17 @@ def gate(runner: Runner, repo: str, n: int, *, timeout: float = 2400, interval: 
                         f"(stacked PR: retarget or use ship_train.py)", 4)
     if pr.get("mergeStateStatus") == "DIRTY":
         raise ShipError(f"{tag} REFUSED: DIRTY (conflicts with {base})", 4)
-    if not allow_deletes:
+    if allow_deletes is not True:
         gone = removed_files(runner, repo, n)
-        if gone:
+        extra = unlisted_deletes(gone, allow_deletes)
+        if extra and allow_deletes:
+            raise ShipError(f"{tag} REFUSED: the PR deletes {len(extra)} file(s) its @allow-deletes list does not "
+                            f"name: {fmt_list(extra, 8)} (check the base, or add them to the list)", 4)
+        if extra:
             raise ShipError(f"{tag} REFUSED: the PR deletes {len(gone)} file(s): {fmt_list(gone, 8)} "
-                            f"(check the base; --allow-deletes when intended)", 4)
+                            f"(check the base; when intended: '{tag}@allow-deletes=<paths>' for this PR)", 4)
+        if gone:
+            log(f"{tag}: deletes {len(gone)} file(s), each named by its @allow-deletes list")
     log(f"{tag}: all {len(s.green)} checks green, head {str(pr.get('headRefOid'))[:8]}")
     return pr
 
@@ -213,7 +273,7 @@ def _wait_out_queue(runner: Runner, repo: str, n: int, *, timeout: float, interv
 
 
 def merge_one(runner: Runner, repo: str, n: int, *, check_only: bool = False, timeout: float = 2400,
-              interval: float = 60, allow_deletes: bool = False, expect_head: str | None = None,
+              interval: float = 60, allow_deletes: bool | tuple[str, ...] = False, expect_head: str | None = None,
               queue_timeout: float = 5400, allow_running_exec: bool = False,
               change_control_cfg: dict | None = None) -> str:
     """Gate and merge one PR. Return the merge SHA ('' with --check-only); raise ShipError on refusal/failure."""
@@ -250,8 +310,11 @@ def merge_one(runner: Runner, repo: str, n: int, *, check_only: bool = False, ti
     return sha
 
 
-def run_targets(runner: Runner, targets: list[tuple[str, int]], *, serial: bool = False, **kw) -> int:
-    """Merge every target; return the worst exit code (0 when all merged)."""
+def run_targets(runner: Runner, targets: list[tuple[str, int]], *, serial: bool = False,
+                per_pr: dict[tuple[str, int], dict] | None = None, **kw) -> int:
+    """Merge every target; return the worst exit code (0 when all merged). per_pr {(repo, n): {kw: value}} overrides
+    the run-wide keywords for one PR (its '@allow-deletes' allowance)."""
+    per_pr = per_pr or {}
     if serial:
         groups = [targets]
     else:
@@ -269,7 +332,7 @@ def run_targets(runner: Runner, targets: list[tuple[str, int]], *, serial: bool 
     def work(group: list[tuple[str, int]]) -> None:
         for i, (repo, n) in enumerate(group):
             try:
-                sha = merge_one(runner, repo, n, **kw)
+                sha = merge_one(runner, repo, n, **{**kw, **per_pr.get((repo, n), {})})
                 results[(repo, n)] = (0, f"MERGED {sha[:8]}" if sha else "green (not merged)")
             except ShipError as e:
                 log(f"ERROR {e}")
@@ -295,10 +358,11 @@ def run_targets(runner: Runner, targets: list[tuple[str, int]], *, serial: bool 
 
 def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("targets", nargs="+", help="'<Repo> <pr>' or '<Repo>#<pr>'")
+    ap.add_argument("targets", nargs="+", help="'<Repo> <pr>' or '<Repo>#<pr>'[@allow-deletes[=<path>,...]]")
     ap.add_argument("--check-only", action="store_true", help="gate and report, merge nothing")
     ap.add_argument("--serial", action="store_true", help="one PR after the other in the given order")
-    ap.add_argument("--allow-deletes", action="store_true", help="accept a PR that deletes files")
+    ap.add_argument("--allow-deletes", action="store_true",
+                    help="accept deletions in EVERY PR of the run (prefer '<Repo>#<pr>@allow-deletes=<paths>')")
     ap.add_argument("--timeout", type=float, default=2400, help="max seconds to wait for checks (default 2400)")
     ap.add_argument("--interval", type=float, default=60, help="seconds between check reads (min 30)")
     ap.add_argument("--queue-timeout", type=float, default=5400, help="max seconds for mergeq.sh (default 5400)")
@@ -307,15 +371,35 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     a = ap.parse_args(argv)
     runner = runner or Runner()
     try:
-        targets = parse_targets(a.targets)
+        targets, per_pr = parse_targets_with_flags(a.targets, a.allow_deletes)
     except ShipError as e:
         print(f"ERROR {e}", file=sys.stderr)
         return e.code
     if not a.check_only:
         warn_mfa(runner)
-    return run_targets(runner, targets, serial=a.serial, check_only=a.check_only, timeout=a.timeout,
+    return run_targets(runner, targets, serial=a.serial, per_pr=per_pr, check_only=a.check_only, timeout=a.timeout,
                        interval=max(30.0, a.interval), allow_deletes=a.allow_deletes, queue_timeout=a.queue_timeout,
                        allow_running_exec=a.allow_running_exec)
+
+
+def parse_targets_with_flags(args: list[str], allow_all: bool = False
+                             ) -> tuple[list[tuple[str, int]], dict[tuple[str, int], dict]]:
+    """parse_targets plus the per-PR '@allow-deletes[=<list>]' suffix. The suffix goes on a '<Repo>#<pr>' (or quoted
+    '<Repo> <pr>') target; on the number of a loose pair it is a usage error."""
+    plain: list[str] = []
+    flagged: list[tuple[str, bool | tuple[str, ...]]] = []
+    for a in args:
+        rest, allow = split_allow_deletes(a)
+        plain.append(rest)
+        if allow is not False:
+            if rest.strip().isdigit() or not re.search(r"[#\s]\d+\s*$", rest):
+                raise ShipError(f"'{a}': put @allow-deletes on a '<Repo>#<pr>' target", 2)
+            flagged.append((rest, allow))
+    targets = parse_targets(plain)
+    per_pr: dict[tuple[str, int], dict] = {}
+    for rest, allow in flagged:
+        per_pr[parse_target(rest)] = {"allow_deletes": combine_allow(allow_all, allow)}
+    return targets, per_pr
 
 
 if __name__ == "__main__":
