@@ -23,7 +23,7 @@ Pillow, e.g. `apps/AA-CIS-App/.venv/bin/python tools/docs/compress_images.py <fi
 |---|---|---|
 | AA-Ecosys (root) | `scripts/pre-push.sh`, checks `lean-guard` (every push), `lean-unit` (when `tools/repo/` changes) and `baseline-guard` (when `.gitleaksignore` or `tools/repo/` changes) | `.github/workflows/lean-guard.yml` (both guards) |
 | AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra | `scripts/pre-push.sh`, check `lean-guard` / `lean_guard` (every push) | `.github/workflows/change-guard.yml`, job `lean` (pull_request and merge_group) |
-| AA-Website | none (no pre-push hook yet) | `.github/workflows/ci.yml`, job `lean` (pull_request, push to main and merge_group) |
+| AA-Website | `scripts/pre-push.sh`, check `lean` (every push, AA-1271) | `.github/workflows/ci.yml`, job `lean` (pull_request, push to main and merge_group) |
 
 The CI job is blocking (a red check); making it a required check is a branch-protection change for the tech lead.
 

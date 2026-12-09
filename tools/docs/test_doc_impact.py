@@ -154,7 +154,7 @@ class ReportTest(unittest.TestCase):
         self.assertIn("(+1)", text)
         self.assertIn(f"[docs/harbour.md](https://github.com/{d.ORG}/AA-Ecosys/blob/master/docs/harbour.md)", text)
         self.assertIn(f"[Repo-River:CONTEXT.md](https://github.com/{d.ORG}/Repo-River/blob/main/CONTEXT.md)", text)
-        self.assertIn("never blocks a merge", text)
+        self.assertIn("This check is a warning, except for an entry marked **required**", text)
         self.assertNotIn("Acknowledged", text)
 
     def test_comment_when_nothing_is_open(self):
@@ -335,3 +335,91 @@ class GithubPrTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+REQUIRED_MAP = MAP + """  - id: river-locks
+    repo: Repo-River
+    code: ["locks/*.py"]
+    pages: ["docs/locks.md"]
+    source: hand
+    required: true
+    why: "the lock schedule page"
+  - id: root-locks
+    repo: AA-Ecosys
+    code: ["tools/locks/*.py"]
+    pages: ["docs/locks.md"]
+    source: hand
+    required: true
+"""
+
+
+class RequiredEntryTest(unittest.TestCase):
+    """AA-1282: an entry marked `required` fails while open; another repo's page needs a root PR link."""
+
+    def setUp(self):
+        self.entries = d.parse_map(REQUIRED_MAP)
+
+    def blocking(self, repo: str, files: list[str], ack: str | None = None) -> list[str]:
+        return [h.entry.id for h in d.required_open(d.impact(self.entries, repo, files), repo, ack)]
+
+    def test_required_must_be_a_boolean(self):
+        with self.assertRaisesRegex(d.MapError, "required must be true or false"):
+            d.parse_map(REQUIRED_MAP.replace("required: true\n    why", 'required: "yes"\n    why'))
+        self.assertFalse(next(e for e in self.entries if e.id == "river-oars").required)
+
+    def test_same_repo_page_must_be_touched(self):
+        self.assertEqual(self.blocking("AA-Ecosys", ["tools/locks/gate.py"]), ["root-locks"])
+        self.assertEqual(self.blocking("AA-Ecosys", ["tools/locks/gate.py"], ack="none: no change"), ["root-locks"])
+        self.assertEqual(self.blocking("AA-Ecosys", ["tools/locks/gate.py", "docs/locks.md"]), [])
+
+    def test_app_pr_needs_a_root_pr_link(self):
+        self.assertEqual(self.blocking("Repo-River", ["locks/gate.py"]), ["river-locks"])
+        self.assertEqual(self.blocking("Repo-River", ["locks/gate.py"], ack="updated-here"), ["river-locks"])
+        self.assertEqual(self.blocking("Repo-River", ["locks/gate.py"], ack="none: wording only"), ["river-locks"])
+        link = "https://github.com/Org-x/AA-Ecosys/pull/12"
+        self.assertEqual(self.blocking("Repo-River", ["locks/gate.py"], ack=link), [])
+
+    def test_warning_entries_never_block(self):
+        self.assertEqual(self.blocking("Repo-River", ["oars.py", "boats/a.py"]), [])
+
+    def test_check_required_exits_1_only_for_a_required_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "doc-map.yaml"
+            path.write_text(REQUIRED_MAP, encoding="utf-8")
+            for files, want in ((["tools/locks/gate.py"], 1), (["tools/locks/gate.py", "docs/locks.md"], 0),
+                                (["oars.py"], 0)):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    code = d.main(["check", "--map", str(path), "--repo", "AA-Ecosys", "--files", *files,
+                                   "--required"])
+                with self.subTest(files=files):
+                    self.assertEqual(code, want)
+                    self.assertEqual("::error title=Docs impact (root-locks)" in out.getvalue(), want == 1)
+
+    def test_github_pr_writes_required_open_and_still_exits_0(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gh = Path(tmp) / "bin" / "gh"
+            gh.parent.mkdir()
+            gh.write_text(FAKE_GH, encoding="utf-8")
+            gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
+            output = Path(tmp) / "out.txt"
+            env = {"PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}", "FAKE_GH_LOG": str(Path(tmp) / "gh.log"),
+                   "REPO": "Org-x/Repo-River", "PR": "9", "PR_BODY": "", "GITHUB_OUTPUT": str(output),
+                   "FAKE_GH_FILES": "locks/gate.py"}
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, env, clear=False), contextlib.redirect_stdout(out):
+                self.assertEqual(d.github_pr(self.entries, None, dry_run=True), 0)
+            self.assertIn("required_open=1", output.read_text(encoding="utf-8"))
+            self.assertIn("::error title=Docs impact (river-locks)", out.getvalue())
+            self.assertIn("**required**", out.getvalue())
+
+
+class RealMapRequiredTest(unittest.TestCase):
+    def test_route_control_entries_are_required_and_point_at_the_gateway_page(self):
+        real = {e.id: e for e in d.load_map()}
+        for eid in ("cis-route-control", "root-route-control"):
+            with self.subTest(entry=eid):
+                self.assertTrue(real[eid].required)
+                self.assertEqual(real[eid].pages, ["docs/architecture/ai-gateway.md"])
+        hits = d.impact(list(real.values()), "AA-CIS-App", ["api/services/llm_route_control.py"])
+        self.assertEqual([h.entry.id for h in d.required_open(hits, "AA-CIS-App", None)], ["cis-route-control"])

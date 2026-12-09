@@ -2,9 +2,12 @@ name: Docs impact
 # AA-1132 A4 (advisory docs/audits/2026-11-17-S283-docs-advisory/README.md section 2.2 L3; tech lead S283: one central
 # doc map in the root, warn only). A pull request that changes code listed in docs/catalogue/doc-map.yaml without
 # touching the pages that describe it gets a warning: `::warning` annotations, the run summary and ONE sticky PR comment
-# (created on the first finding, updated in place afterwards, cleared to "no docs impact left" once resolved). It never
-# fails: tools/docs/doc_impact.py github-pr exits 0 and the step is continue-on-error, so a broken map, a GitHub API
-# error or a read-only fork token can only print a warning.
+# (created on the first finding, updated in place afterwards, cleared to "no docs impact left" once resolved). The
+# warning step never fails: tools/docs/doc_impact.py github-pr exits 0 and the step is continue-on-error, so a broken
+# map, a GitHub API error or a read-only fork token can only print a warning.
+# AA-1282: one exception, map entries marked `required: true` (route control -> docs/architecture/ai-gateway.md). When
+# such an entry stays open (an app PR satisfies it only with a `Docs-impact: <root PR link>` line), the step writes
+# required_open > 0 and the step after it fails the job. The job is still not a required check (tech lead S295 Q6).
 #
 # Reusable: every app repo (AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra) calls this file from
 # its own .github/workflows/docs-impact.yml, pinned to a commit of this repo (WL6), on pull_request and merge_group.
@@ -57,6 +60,7 @@ jobs:
         run: python -m pip install --quiet "PyYAML==6.0.2"
 
       - name: Docs impact
+        id: impact
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,3 +68,11 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python _aa_ecosys/tools/docs/doc_impact.py github-pr --map _aa_ecosys/docs/catalogue/doc-map.yaml
+
+      - name: Required pages (route control)
+        if: ${{ steps.impact.outputs.required_open != '' && steps.impact.outputs.required_open != '0' }}
+        env:
+          OPEN: ${{ steps.impact.outputs.required_open }}
+        run: |
+          echo "::error title=Docs impact::$OPEN required map entr(y/ies) open: see the Docs impact step above"
+          exit 1

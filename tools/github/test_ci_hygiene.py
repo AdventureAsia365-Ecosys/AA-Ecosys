@@ -178,15 +178,25 @@ class Collect(unittest.TestCase):
         self.assertEqual(h.unknown_public([{"name": "project-template", "visibility": "public"}]), [])
         self.assertEqual(h.unknown_public([{"name": "scratch-demo", "visibility": "public"}]), ["scratch-demo"])
 
-    def test_website_is_known_public(self):
-        # AA-1192 (S298): the public commercial site repo is meant to be public.
+    def test_website_is_known_public_and_scanned(self):
+        # AA-1192 (S298): the public commercial site repo is meant to be public; AA-1271 scans it like the app repos.
         self.assertIn("AA-Website", h.KNOWN_PUBLIC)
+        self.assertIn("AA-Website", h.REPOS)
+        self.assertEqual(h.LOCAL_DIRS["AA-Website"], "apps/AA-Website")
         self.assertEqual(h.unknown_public([{"name": "AA-Website", "visibility": "public"}]), [])
 
     def test_workflow_token_scope_matches_repos(self):
         # The ci-bot token of ci-hygiene.yml covers exactly the scanned repos (a repo outside it reads as 403).
         wf = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github/workflows/ci-hygiene.yml").read_text())
         self.assertEqual(tuple(wf["env"]["REPOS"].split(",")), h.REPOS)
+        # AA-1271: the core fallback scope is REPOS without AA-Website (the App's installation before AA-1271).
+        self.assertEqual(tuple(wf["env"]["REPOS_CORE"].split(",")), tuple(r for r in h.REPOS if r != "AA-Website"))
+        steps = wf["jobs"]["hygiene"]["steps"]
+        core = next(s for s in steps if s.get("id") == "app-core")
+        self.assertEqual(core["with"]["repositories"], "${{ env.REPOS_CORE }}")
+        self.assertEqual(core["with"]["permission-actions"], "read")
+        measure = next(s for s in steps if s.get("id") == "measure")
+        self.assertIn("steps.app-core.outputs.token", measure["env"]["GH_TOKEN"])
 
 
 UPLOADS = textwrap.dedent("""

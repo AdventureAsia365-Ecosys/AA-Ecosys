@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "owners": [
    {
-    "latest": "526",
+    "latest": "534",
     "owner": "CIS"
    },
    {
@@ -141,11 +141,11 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-089",
+    "latest": "bk-093",
     "owner": "Booking"
    },
    {
-    "latest": "crm-095",
+    "latest": "crm-098",
     "owner": "CRM"
    }
   ]
@@ -159,7 +159,7 @@
   },
   "collected_from": {
    "AA-Booking": "846886de",
-   "AA-CIS-App": "075ae402",
+   "AA-CIS-App": "650f8eaf",
    "AA-CIS-Infra": "9e7f9ee8",
    "AA-Partner": "396f39df",
    "AA-TripPlanner-Web": "177486f5"
@@ -792,6 +792,16 @@
      "deploy_gate_exempt": false,
      "expected_seconds": 600,
      "kind": "revalidate",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
+     "code": "services/jobs/review_assignment_tick_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": true,
+     "expected_seconds": 30,
+     "kind": "review_assignment_tick",
      "max_attempts": 2
     },
     {

@@ -11,6 +11,8 @@
   **Proposed** for decisions 11 and 12 (proposed answers to gap §5 items 9, 4 and 1 + 7,
   accepted one by one when their step comes). Uses the number reserved for AA-804 ("AI platform and governance").
   "Not decided here" lists what this ADR leaves open.
+- **Notes:** S278 on decisions 5 and 14 (Bedrock chat models on acc1 first, acc3 behind it; route control versions 10
+  and 11; root ADR 0001a Note S278).
 - **Amended by:** [ADR 0020](0020-content-quality-architecture.md#gateway-amendments-adr-0009) (S271): d5 same-model truncation retry owned by the gateway and single-family writer routes; d8 degraded marks for every role and a raw-reply cassette; d10 data-scope exception for the pinned claim instrument; d12 instrument identity and gated route changes.
 - **Scope:** every paid AI or data API called by AA-CIS-App, AA-TripPlanner-Web, AA-Partner (CRM) and AA-Booking (when
   it needs one), on every environment; the AA-CIS-Infra roots that hold their roles, secrets and alarms.
@@ -279,6 +281,12 @@ What exists (CIS code at `1b6e9448`, S261 audits, [inventory](../audits/2026-10-
   - The CI check on route data is report-only on Dev and blocking for prod routes from go-live, so it never turns a
     funding question into a red build. The availability card shows the same result.
 - `stop_reason = max_tokens` is the error class `truncated`, never a success.
+- **Note S278 (12/11/2026, AA-1095; written down 09/12/2026, S309, AA-1282).** With acc3 refused at account level,
+  Bedrock chat serving moved to acc1 (root ADR 0001a Note S278) and route control versions 10 and 11 set the order per
+  model family: **Claude** models use the Anthropic API first, then Bedrock on acc1, then acc3; **GPT** models use
+  Bedrock on acc1 first, then acc3, then the OpenAI API (the GPT "twin" catalog row stays right behind its model).
+  Read "acc3" in the order examples above as "acc1, then acc3" while that Note stands. The invariant of this decision
+  is unchanged; acc3 stays configured behind acc1, and its reversal is the one in that Note.
 
 ### 6. Budgets at every layer, enforced by the gateway
 
@@ -485,6 +493,12 @@ Proposed answer to gap §5 items 1 and 7; accepted separately (it includes about
     stated on 31/10; they are stated and approved by the tech lead before any purchase. Until then the connection
     shows "not funded" and the invariant for judge stages is met only by acc2 after its ladder, or not at all.
 - Each app calls Bedrock through its own invoker role so AWS cost allocation shows the caller (root ADR 0018).
+- **Note S278 (12/11/2026, AA-1095; written down 09/12/2026, S309, AA-1282).** "acc3 (`aa-ai`) stays the main Bedrock
+  chat account" no longer holds while acc3 is refused: acc1 serves the Bedrock chat models first, through one invoker
+  role trusted by the CIS task role (and, by root ADR 0001a Note S285, the CRM task role), and acc3 is the fallback
+  behind it (root ADR 0001a Note S278; route order in the decision 5 note). acc1 holds no data, secret or compute; it
+  is the payer of acc3's organization, not part of the AA organization. When acc3 serves again, the Note S278
+  reversal restores this decision's first line.
 
 ## UI
 

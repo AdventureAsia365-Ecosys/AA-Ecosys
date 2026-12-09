@@ -172,7 +172,9 @@ Steps (orchestrator or tech lead; the subagent hooks refuse ECS exec and the Lam
 
 ## Probe before and after the billing transfer (OC-025)
 
-The infrastructure account (acc2) moves into the company organization on 01/12/2026 (ops calendar OC-025). The CIS
+The infrastructure account (acc2) moved into the company organization on 01/12/2026, one day before the planned
+02/12 (the reseller confirmed the Billing Transfer early; ops calendar OC-025, done 01/12: before and after both
+passed, evidence `docs/audits/2026-11-30-S299-session/oc025-before` and `docs/audits/2026-12-01-S300-session/oc025-after`). The CIS
 task role on acc2 calls acc1 through an assumed role, and acc2 serves the embedding models and the Bedrock models of
 the judge and validate stages itself, so an organization policy of the new organization could refuse either path.
 acc1 and acc3 do not change organization.

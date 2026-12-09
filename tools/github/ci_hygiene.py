@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CI hygiene status for the session-start block (AA-1024, S273). Read-only unless --clean; stdlib + PyYAML + gh CLI.
 
-For each of the 6 repos:
+For each of the 7 repos:
   * Actions cache usage against GitHub's 10 GB per-repo cap (above it GitHub evicts least-recently-used entries, which
     can be the default-branch caches every run restores), split by ref kind (default branch / pull request / merge
     queue / other) with the top key families by size. CodeQL default setup's own caches (codeql-*) are listed but
@@ -27,7 +27,7 @@ For each of the 6 repos:
     closes the pipe; curl, still writing, then dies of SIGPIPE (exit 23) and under `set -o pipefail` (and
     `shell: bash`, which adds it) the step fails although the text was there: a flaky check. Write the response to a
     file (`curl -sI URL -o "$RUNNER_TEMP/h.txt"`) and grep the file. The root Workflow Lint fails on it
-    (--pipe-scan); the daily run reports it for all six repos.
+    (--pipe-scan); the daily run reports it for all seven repos.
 
     python3 tools/github/ci_hygiene.py                  # table; RED lines go into the opening status block
     python3 tools/github/ci_hygiene.py --json
@@ -59,15 +59,17 @@ from typing import Callable
 import yaml
 
 ORG = "AdventureAsia365-Ecosys"
-REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra")
+# AA-Website (AA-1192, S298) joined the scanned repos in AA-1271; the ci-hygiene.yml token scope lists it too (and
+# falls back to the six older repos, REPOS_CORE, while the App is not installed on it: its row then reads "needs
+# permission").
+REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra", "AA-Website")
 # Public repositories meant to stay that are NOT scanned per repo (caches, PRs, workflows): the org check alone reads
 # this. project-template (AA-1134): the public project kit template. Kept out of REPOS because the ci-bot token of
 # ci-hygiene.yml is scoped to REPOS; scanning a repo outside that scope reads as a standing permission finding.
-# AA-Website (AA-1192, S298): the public commercial site, same reason until the token scope includes it.
-KNOWN_PUBLIC = (*REPOS, "project-template", "AA-Website")
+KNOWN_PUBLIC = (*REPOS, "project-template")
 LOCAL_DIRS = {"AA-Ecosys": ".", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
               "AA-Partner": "apps/AA-Partner", "AA-TripPlanner-Web": "apps/AA-TripPlanner-Web",
-              "AA-CIS-Infra": "infra/AA-CIS-Infra"}
+              "AA-CIS-Infra": "infra/AA-CIS-Infra", "AA-Website": "apps/AA-Website"}
 CAP_GB = 10.0
 SCRIPTS = Path(__file__).resolve().parents[2] / ".github" / "scripts"
 SCAN_SKIP = frozenset({"WL1", "WL2", "WL3"})   # repo-local rules: each repo's Workflow Lint runs them

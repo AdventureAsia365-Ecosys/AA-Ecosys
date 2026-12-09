@@ -114,7 +114,7 @@ log.
    `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=organizations.amazonaws.com --max-results 20 --profile <llm-account-admin-profile> --region us-east-1`.
    Ask the reseller for the end date of its credit or package on the account.
    Organizations today: acc1 manages its own organization and pays for acc3, a member since 2026-11-11 (Note S277);
-   acc2 moves into the company organization on 2026-12-01 (ops calendar OC-025), whose service control policies then
+   acc2 moved into the company organization on 2026-12-01 (ops calendar OC-025, done), whose service control policies
    apply to acc2: a refused `bedrock:InvokeModel` on acc2, or a refused `sts:AssumeRole` from acc2 to acc1, right after
    that date points to such a policy.
    Expected: a leave / join / payer change near the time from step 2 explains the refusal.

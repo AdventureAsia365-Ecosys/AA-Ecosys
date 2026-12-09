@@ -6,7 +6,9 @@ name: Docs lint
 #   - literal resource IDs in docs prose: warn-only here (private repo, docs/STYLE.md); load balancer / target group
 #     ids fail (AA-1118, S282 audit R26)
 #   - runbooks state last_tested (a date with evidence, or untested) in the front-matter step (AA-1118)
-#   - phrases known wrong today: an error in docs pages, a warning in agent files (AA-1118)
+#   - phrases known wrong today: an error in docs pages, a warning in agent files (AA-1118); docs/llms.txt names every
+#     workspace repo, and a root PR that changes route control updates docs/architecture/ai-gateway.md (AA-1282)
+#   - owner and legal pages left in draft over 60 days: a warning in the front-matter step (AA-1282)
 #   - the tracker plan.json milestones agree with their criteria and open issues (AA-1118, plan_sync.py --validate)
 #   - Markdown style (markdownlint, .markdownlint-cli2.jsonc): catalog pages under docs/ (journals, archive and
 #     generated pages are ignored in the config)
@@ -311,6 +313,18 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python tools/docs/docs_freshness.py validate
 
+      # AA-1282: a root PR that changes route control (a doc-map entry marked `required`, e.g. tools/llm/*route*.py)
+      # must update docs/architecture/ai-gateway.md in the same PR. Two-dot diff against the fetched base: the PR
+      # checkout is a shallow merge commit, so there is no merge base for `...`.
+      - name: Required doc pages (route control)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git diff --name-only --no-renames FETCH_HEAD HEAD > "$RUNNER_TEMP/changed.txt"
+          python tools/docs/doc_impact.py check --repo AA-Ecosys --files-from "$RUNNER_TEMP/changed.txt" --required
+
       # AA-1132 A5: a PR that raises last_reviewed says what it checked, on a `Verified:` line of its body. Warn only.
       # The body goes through an environment variable into a file, never into the script text.
       - name: Verified line when last_reviewed rises (warn only)
@@ -357,6 +371,10 @@ jobs:
       - name: Retired phrases (agent files, warn-only)
         if: ${{ !cancelled() }}
         run: python tools/docs/check_docs_text.py retired-phrases --mode warn --scope skill --scope .kiro/steering --scope .claude
+      # AA-1282: the agents' entry page names every repo of the workspace tree in .claude/CLAUDE.md.
+      - name: Repos in llms.txt
+        if: ${{ !cancelled() }}
+        run: python tools/docs/check_docs_text.py llms-repos
 
       # Failing since the existing pages were cleaned up (AA-888, S245). The scope (what is ignored and why) and the
       # rule settings are in .markdownlint-cli2.jsonc; the action pins markdownlint-cli2 0.23.2.

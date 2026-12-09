@@ -8,7 +8,7 @@ An amendment is a separate file `<nnnn>a-<slug>.md` and the amended ADR carries 
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-ecosystem-target-architecture.md) | Ecosystem target architecture: shared platform services and contracts between apps | Accepted (tightened by 0008, amended by 0001a, 0009 d2, 0018 and 0019) |
-| [0001a](0001a-retire-acc1-llm-on-acc3-only.md) | Amendment: retire acc1; LLM chat models run on acc3 only, no cross-account fallback (AA-998) | Accepted (amended by 0009 d14) |
+| [0001a](0001a-retire-acc1-llm-on-acc3-only.md) | Amendment: retire acc1; LLM chat models run on acc3 only, no cross-account fallback (AA-998) | Accepted (amended by 0009 d14; Note S278: Bedrock chat models served from acc1 first, acc3 behind it, AA-1095) |
 | [0002](0002-only-cis-writes-content.md) | Only CIS writes content; other apps read it through views | Accepted |
 | [0003](0003-one-durable-job-model.md) | One durable job model for all deferred work | Accepted (amended by 0003a) |
 | [0003a](0003a-per-owner-job-tables.md) | Amendment: one job table per owner schema, from a shared DDL template | Accepted |
@@ -28,7 +28,7 @@ An amendment is a separate file `<nnnn>a-<slug>.md` and the amended ADR carries 
 | [0007](0007-place-pipeline-in-cis.md) | Place pipeline in CIS: `geo` schema, `catalog.*` views, background jobs | Accepted |
 | [0008](0008-new-app-integration-and-data-platform-rules.md) | New-app integration and data platform rules | Accepted (amended by 0008a) |
 | [0008a](0008a-crm-separate-app-exceptions.md) | Amendment: the partner CRM is a separate app; traveller OTP and an own LLM gateway as playbook exceptions | Accepted |
-| [0009](0009-ai-platform-and-provider-gateway.md) | AI platform and provider gateway: one gateway for every paid AI and data provider (LLM all sources and families, Jev, DataForSEO, Geoapify), every app and stage; on acceptance amends CIS ADRs 0005 d4/d9, 0006 §4–5, 0008 and 0012; root ADRs 0001 d2, 0001a d1–2, 0008 d5 and 0018 (AA-804; design: [S261 v2](../audits/2026-10-31-S261-ai-gateway-design-v2/README.md)) | Accepted 31/10/2026 (decisions 1–9, 13, 14, UI); 10–12 Proposed; amended by 0020 |
+| [0009](0009-ai-platform-and-provider-gateway.md) | AI platform and provider gateway: one gateway for every paid AI and data provider (LLM all sources and families, Jev, DataForSEO, Geoapify), every app and stage; on acceptance amends CIS ADRs 0005 d4/d9, 0006 §4–5, 0008 and 0012; root ADRs 0001 d2, 0001a d1–2, 0008 d5 and 0018 (AA-804; design: [S261 v2](../audits/2026-10-31-S261-ai-gateway-design-v2/README.md)) | Accepted 31/10/2026 (decisions 1–9, 13, 14, UI); decision 10 accepted 17/11/2026 (S283); 11–12 Proposed; amended by 0020; Note S278 on d5 and d14 (acc1 first among the Bedrock accounts, route control v10/v11) |
 | [0010](0010-aa-partner-app.md) | AA-Partner: one app for partner agencies (CRM and tenant portal) | Accepted (amended by 0010a, 0019) |
 | [0010a](0010a-content-studio-partner-sign-in.md) | Amendment: Content studio sign-in through the partner pool and a CIS token exchange; studio invitations CIS-created and CRM-delivered (AA-979 P2b) | Proposed (amended by 0019: decisions 1 and 6 superseded) |
 | [0011](0011-github-app-identity-and-merge-rights.md) | GitHub App identity for agents and bots, and merge rights per risk tier | Accepted 14/11/2026 (amended by 0011a; S280: scope covers six repos and the template repo) |

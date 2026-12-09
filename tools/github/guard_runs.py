@@ -3,7 +3,7 @@
 
 Lesson S258-S266 (lessons.md, family 15): the full-history Secret Scan was red on main three times before anyone
 looked, and the other non-blocking guards (CIS nightly random-order integration run, the weekly docs-lint lessons
-sweep, the Infra drift and isolation probes) report only in their own run pages. This prints, for each of the 6 repos,
+sweep, the Infra drift and isolation probes) report only in their own run pages. This prints, for each of the 7 repos,
 the latest SCHEDULED run of every workflow that ran on a schedule in the last --days days, red runs first, so the
 opening status block (skill aa-session step "Trạng thái") shows them; any red run makes the opening checklist red.
 
@@ -37,7 +37,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 ORG = "AdventureAsia365-Ecosys"
-REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra")
+# AA-Website joined in AA-1271 (its nightly full-history Secret Scan, and start_red's main-red / schedule lines).
+REPOS = ("AA-Ecosys", "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra", "AA-Website")
 RED = frozenset({"failure", "timed_out", "startup_failure", "action_required"})
 # Runs that can supersede a red scheduled run: a hand dispatch or a push to the default branch, finished green.
 SUPERSEDE_EVENTS = frozenset({"workflow_dispatch", "push"})
