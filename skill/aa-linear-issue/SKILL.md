@@ -1,6 +1,6 @@
 ---
 name: aa-linear-issue
-description: Tạo, cập nhật và đóng issue Linear cho AA_Ecosys theo chuẩn của Nghiệp — hỏi trước khi tạo, kiểm trùng, template Problem/Scope/Done-when kiểm chứng được, đúng project và độ ưu tiên, xác minh số issue trước khi ghi, giữ quota gói Free (export + archive), và chỉ đóng khi có bằng chứng. Dùng khi tạo issue, comment, đổi trạng thái, giao issue cho Claude Code/Kiro, hoặc dọn/archive issue Linear.
+description: Tạo, cập nhật và đóng issue Linear cho AA_Ecosys theo chuẩn của Nghiệp — hỏi trước khi tạo, kiểm trùng, template Problem/Scope/Done-when kiểm chứng được, đúng project và độ ưu tiên, xác minh số issue trước khi ghi, giữ quota gói Free (export + archive), và chỉ đóng khi có bằng chứng. Dùng khi tạo issue, comment, đổi trạng thái, giao issue cho lane Claude Code, hoặc dọn/archive issue Linear.
 ---
 
 # aa-linear-issue
@@ -89,7 +89,7 @@ Spec theo định dạng Kiro, ở repo chủ của việc: `.kiro/specs/AA-<n>-
 - Kiểm: `python3 tools/spec/trace_check.py check .kiro/specs/AA-<n>-<slug>`; CI `.github/workflows/spec-trace.yml`
   chỉ chặn PR có issue mang spec.
 
-## Definition of Ready (trước khi giao Kiro/subagent/lane)
+## Definition of Ready (trước khi giao subagent/lane)
 
 Issue chỉ được giao khi đủ các mục dưới (thêm vào template trên; mẫu đầy đủ + checklist: `docs/templates/definition-of-ready.md`).
 Thiếu → bổ sung trước, chưa giao.
@@ -104,7 +104,7 @@ Thiếu → bổ sung trước, chưa giao.
 - [ ] **Done when** 3–6 tiêu chí kiểm được trên Dev (không phải "code merged"); issue có spec: mã R + đường dẫn spec.
 - [ ] **Verify** — lệnh curl/trang/query/workflow cụ thể chứng minh live. Bước cần ECS exec / DB live là việc của
       agent điều phối (hook chặn subagent); subagent chỉ chuẩn bị runbook/script.
-- [ ] **Risk class** — none | auth | migration | IAM/secret | delete | cost | LLM; lớp rủi ro → `kiro-reviewer` trên PR.
+- [ ] **Risk class** — none | auth | migration | IAM/secret | delete | cost | LLM; lớp rủi ro → review độc lập (subagent/lane không viết PR đó) trên PR.
 - [ ] **Dependencies** — issue/PR/migration phải xong trước (`blocks`/`blockedBy`).
 - [ ] **Docs impact** — CONTEXT.md | ADR | runbook | contract | ERD thiết kế | ID trong catalog `docs/README.md` | none.
 - [ ] **Cost** — 0 USD, hoặc ước tính USD/tháng cho resource AWS mới / chạy trả phí (DM-10.7; LLM: subset + `stage=adhoc_<issue>`).

@@ -47,7 +47,7 @@ checkable on the real environment (a curl, a query, a page, a workflow run), nev
 
 ## Definition of Ready
 
-An issue is handed to a lane, a subagent or Kiro only when it is Ready: goal, path (fix, small, feature, risky),
+An issue is handed to a lane or a subagent only when it is Ready: goal, path (fix, small, feature, risky),
 appetite in sessions (with a USD cap for paid runs), scope, 3 to 6 Done-when lines, the verify command, the risk
 class, dependencies, docs impact and cost. The full checklist is the
 [Definition of Ready template](../../templates/definition-of-ready.md). If the work outgrows its appetite, stop and

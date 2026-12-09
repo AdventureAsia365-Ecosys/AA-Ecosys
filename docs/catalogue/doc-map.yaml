@@ -244,12 +244,12 @@ entries:
   - id: cis-ui-smoke
     repo: AA-CIS-App
     code: [".github/workflows/ui-smoke.yml"]
-    pages: [".claude/skills/kiro-delegate/SKILL.md", ".claude/skills/kiro-delegate/brief-template.md"]
+    pages: ["skill/aa-ui-verify/SKILL.md"]
     source: audit-s283
   - id: cis-visual
     repo: AA-CIS-App
     code: [".github/workflows/visual.yml"]
-    pages: [".claude/skills/kiro-delegate/SKILL.md"]
+    pages: ["skill/aa-ui-verify/SKILL.md"]
     source: audit-s283
   - id: infra-accounts-aa365
     repo: AA-CIS-Infra
@@ -404,7 +404,7 @@ entries:
   - id: partner-ui-smoke-portal
     repo: AA-Partner
     code: [".github/workflows/ui-smoke-portal.yml"]
-    pages: [".claude/skills/kiro-delegate/SKILL.md", ".claude/skills/kiro-delegate/brief-template.md"]
+    pages: ["skill/aa-ui-verify/SKILL.md"]
     source: audit-s283
   - id: partner-web-app-kit
     repo: AA-Partner

@@ -68,24 +68,18 @@ Trạng thái phiên: memory Notion (Program Brain/memory.md) + docs/sessions/. 
   bằng chứng ngắn hạn → S3 `audit-assets/`; build artifact và binary → CI/Terraform/S3. `tools/repo/lean_guard.py` chặn ở
   pre-push + CI mọi repo.
 
-## KIRO STEERING RULES — BẮT BUỘC (import, added 24/09/2026)
-Nguồn sự thật duy nhất là `.kiro/steering/` (dùng chung Kiro + Claude Code) — import trực tiếp để
-không lệch nhau; sửa quy tắc thì sửa file steering, KHÔNG chép lại vào đây.
+## STEERING RULES — BẮT BUỘC (import)
+Nguồn sự thật duy nhất là `.kiro/steering/` (tên thư mục giữ từ thời Kiro; chế độ kiro-cli đã gỡ S309, Claude Code viết
+mọi code) — import trực tiếp để không lệch nhau; sửa quy tắc thì sửa file steering, KHÔNG chép lại vào đây.
 
 @../.kiro/steering/session-workflow.md
 @../.kiro/steering/language-convention.md
 @../.kiro/steering/db-schema.md
 
-### Chế độ "dùng kiro-cli" (Nghiệp chốt 09/10/2026, S219)
-- Chỉ bật khi Nghiệp mở phiên bằng **"bắt đầu session mới, dùng kiro-cli"** (hoặc bảo bật rõ giữa phiên). Không có câu đó → Claude tự viết code như thường, không gọi Kiro.
-- Bật thì: chạy preflight (`.claude/skills/kiro-delegate/kiro-preflight.sh`) ngay đầu phiên và trước mỗi task; báo credit Kiro trong khối trạng thái đầu phiên. Preflight lỗi / credit thấp → **báo Nghiệp** và **chuyển về Claude viết code** cho phần còn lại của phiên.
-- Quy trình chi tiết (v3, S221 — phân việc Kiro/Claude, brief ngắn trỏ Linear, Kiro tự lặp tới khi CI + UI smoke trên preview xanh, Claude gác cổng, reviewer chỉ khi rủi ro; S222: mỗi phiên 3–5 issue): skill `kiro-delegate`.
-
-### Điều chỉnh khi chạy trong Claude Code (thay phần đặc thù Kiro)
-- Notion/Linear: dùng connector **claude.ai Notion / claude.ai Linear** (không phải `.kiro/settings/mcp.json`).
-  Nếu connector không có trong phiên → nói rõ với Nghiệp, không tự đoán state.
-- `control_bash_process` / `get_process_output` (Kiro) → Bash `run_in_background` / Monitor; vẫn giữ quy tắc
-  "chờ 1 khoảng dài, kiểm 1 lần" khi chờ CI/deploy.
+### Thói quen trong Claude Code
+- Notion/Linear: dùng connector **claude.ai Notion / claude.ai Linear**. Nếu connector không có trong phiên → nói rõ với
+  Nghiệp, không tự đoán state.
+- Chờ CI/deploy: Bash `run_in_background` / Monitor; vẫn giữ quy tắc "chờ 1 khoảng dài, kiểm 1 lần".
 - File scratch: dùng `.tmp-session/` trong workspace hoặc scratchpad của Claude Code — không ghi ra `~/`.
 - Git từ PowerShell/UNC path báo "dubious ownership" → chạy git qua WSL (`wsl -- bash script.sh`).
 - Session log ghi rõ **Tác nhân: Claude Code**.

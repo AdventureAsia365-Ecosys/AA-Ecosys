@@ -25,7 +25,7 @@ AA-Ecosys gồm bốn app trên một tài khoản AWS (acc2): **AA-CIS** (nội
 vào cho khách du lịch), **AA-Booking** (khách hàng, hồ sơ chuyến đi, giá, thanh toán) và **AA-Partner** (CRM cho đại
 lý đối tác và tenant portal), cộng repo Terraform **AA-CIS-Infra** và repo gốc này (tạm thời public, theo bản sửa đổi
 [ADR 0014](adr/0014-repo-visibility-and-github-plan.md)). Hiện chỉ có một môi trường, **Dev**, chỉ chứa dữ liệu test
-(D-01). Đội gồm một kỹ sư, tech lead, làm việc cùng các AI agent (Claude Code, Kiro) cho một chủ doanh nghiệp.
+(D-01). Đội gồm một kỹ sư, tech lead, làm việc cùng các AI agent (Claude Code và các subagent của nó) cho một chủ doanh nghiệp.
 
 > **Dành cho chủ doanh nghiệp (CEO):** Hệ chạy trên một môi trường thử dùng chung (Dev, chỉ dữ liệu test); prod chỉ
 > dựng khi đã có ngày go-live. Mọi thay đổi phải qua kiểm tra tự động và được kiểm trên hệ thật mới tính là xong. Chi
@@ -154,8 +154,8 @@ Khi repo, Notion và memory lệch nhau: repo > trang Notion chuẩn > memory > 
 | **Tech lead** (kỹ sư, chủ nền tảng) | Duyệt DoR, ADR, chi tiêu (D-19), quyết định prod; override cổng deploy; tự tay sửa env var có dấu gạch dưới và `~/.claude/CLAUDE.md` | — | [Kỹ sư mới](guides/new-engineer.md), [DevOps](guides/devops.md) |
 | **Chủ doanh nghiệp** (CEO) | Quyết việc kinh doanh, pháp lý và thương mại; xem release note, tóm tắt chi phí và UAT | Duyệt kỹ thuật | [CEO guide](guides/ceo.md) |
 | **Claude Code, phiên chính** | Chọn việc, viết hoặc giao code, gác cổng, merge và deploy trên Dev trong giai đoạn dev, chạy Terraform và DB Migrate, cập nhật Linear | Đăng lên Jira khi chưa được duyệt; đụng vào prod (khi có) mà không có tech lead | [Mục lục agent](agents.md) |
-| **Kiro và subagent** | Code, test và commit trên một nhánh | Push, merge, apply, ghi ECS/RDS/IAM, secret ([`subagent-guardrails.sh`](../.claude/hooks/subagent-guardrails.sh)) | [Mục lục agent](agents.md) |
-| **`kiro-reviewer`** (agent) | Review PR rủi ro: auth hoặc phân quyền, migration hoặc schema, CI/workflow/secret, xoá dữ liệu ([`kiro-reviewer.md`](../.claude/agents/kiro-reviewer.md)) | Merge | — |
+| **Subagent và lane** | Code, test và commit trên một nhánh | Push, merge, apply, ghi ECS/RDS/IAM, secret ([`subagent-guardrails.sh`](../.claude/hooks/subagent-guardrails.sh)) | [Mục lục agent](agents.md) |
+| **Người review độc lập** (một subagent hoặc lane không viết PR đó) | Review PR rủi ro: auth hoặc phân quyền, migration hoặc schema, CI/workflow/secret, xoá dữ liệu | Merge | — |
 | **CI** | Check bắt buộc ở mọi repo app; CIS, Booking và Partner merge qua GitHub merge queue (AA-889). Docs lint của repo gốc chạy trên mọi PR gốc nhưng không phải check bắt buộc; agent merge kiểm nó xanh trước khi merge | — | [CTO](guides/cto.md#quality-gates) |
 | Người đọc CTO, CIO, PM | Góc nhìn quản trị, bảo mật và tuân thủ, kế hoạch | — | [CTO](guides/cto.md), [CIO](guides/cio.md), [PM](guides/pm.md) |
 
@@ -215,8 +215,8 @@ còn dư) thì làm ngay trong phiên, không liệt kê lại như lời nhắc
 | 2 | Sắp thứ tự | Xếp hạng trong hàng việc; các kiểm tra theo mốc thời gian | Tech lead + Claude Code | Dòng backlog | [Backlog sống](backlog/README.md) |
 | 3 | **Sẵn sàng (DoR)** | Vấn đề, mục tiêu, phạm vi, tiêu chí nghiệm thu, cách kiểm, loại rủi ro, phụ thuộc, ảnh hưởng tài liệu | Claude Code soạn, tech lead xác nhận | Thân issue | [Mẫu DoR](templates/definition-of-ready.md), [`aa-linear-issue`](../skill/aa-linear-issue/SKILL.md) |
 | 4 | Thiết kế | Ranh giới, contract hoặc lựa chọn khó đảo ngược | Claude Code đề xuất, tech lead chấp nhận | ADR hoặc bản bổ sung; `CONTEXT.md`; phiên bản contract | [Nơi đặt ADR](../skill/ai-nghiep/references/adr.md), [mẫu ADR](templates/adr.md), [contracts](contracts/README.md) |
-| 5 | Xây | Code trên nhánh ngắn hoặc worktree; ghi implementation note trong lúc làm | Kiro / subagent / Claude Code | Conventional commit, `Refs AA-xxx` | `docs/implementation-notes/<ISSUE>.md` (và theo từng repo) |
-| 6 | Review và test | CI; agent review cho các loại rủi ro; checklist tài liệu | CI + Claude Code + `kiro-reviewer` | PR = bản ghi thay đổi (rủi ro, rollback, chi phí, tài liệu) | [Mẫu PR](../.github/pull_request_template.md) |
+| 5 | Xây | Code trên nhánh ngắn hoặc worktree; ghi implementation note trong lúc làm | Subagent / lane / Claude Code | Conventional commit, `Refs AA-xxx` | `docs/implementation-notes/<ISSUE>.md` (và theo từng repo) |
+| 6 | Review và test | CI; agent review cho các loại rủi ro; checklist tài liệu | CI + Claude Code + subagent review độc lập | PR = bản ghi thay đổi (rủi ro, rollback, chi phí, tài liệu) | [Mẫu PR](../.github/pull_request_template.md) |
 | 7 | Phát hành và deploy | Merge; image `dev-<sha>`; deploy Dev; migration qua DB Migrate | Claude Code (giai đoạn dev) | Revision task definition; deployment Vercel; sau này tag + CHANGELOG | [§5](#5-phiên-bản), [§6](#6-phát-hành-và-thay-đổi-tính-năng), [mục lục vận hành](ops/README.md#how-each-app-is-deployed-app-01) |
 | 8 | **Kiểm (Xong)** | Rollout COMPLETED, api và worker cùng SHA, kiểm endpoint live, kiểm UI | Claude Code | Comment "Verified live" kèm bằng chứng | [`aa-ship`](../skill/aa-ship/SKILL.md) |
 | 9 | Vận hành | Alarm, Sentry, sự cố, backup, secret, quyền truy cập | Tech lead + Claude Code | Các lần chạy runbook, bản ghi sự cố | [§7](#7-vận-hành) |
@@ -226,7 +226,7 @@ còn dư) thì làm ngay trong phiên, không liệt kê lại như lời nhắc
 
 Lưu ý:
 
-- Issue thiếu một mục DoR thì không giao cho Kiro hay subagent.
+- Issue thiếu một mục DoR thì không giao cho subagent hay lane.
 - Giai đoạn 8 là Definition of Done. Đã merge và xanh chưa phải là xong ([§6.4](#64-definition-of-ready-và-done)).
 - Nhật ký (log phiên, audit, implementation note, backlog) ghi lịch sử. Chúng không bao giờ là sự thật hiện hành cho
   một luật.
@@ -1031,6 +1031,12 @@ S17); chúng được ghi trong log phiên S243.
 | S279-K1 | Thiết kế bộ kit dự án mới (AA-1099) được duyệt cùng mười bốn quyết định D1 tới D14: một bản áp dụng mỏng đặt trên các chuẩn có tên, chín pha với cổng đỏ / vàng / xanh, Kanban có trần WIP và appetite cho từng issue, dung sai kiểu PRINCE2 cho agent, trang trong `docs/playbook/`, mẫu trong `docs/templates/`, một repo mẫu Copier public, ASVS mức 1 ở mọi lần phát hành, các biện pháp prod bật ở G7 | [Playbook dự án mới](playbook/README.vi.md); [nghiên cứu](research/new-project-playbook/README.vi.md) mục 7; AA-1102, AA-1103 |
 | S279-K2 | Các quy tắc chỉ nằm trong memory của agent được đưa vào repo trước khi bộ kit chép bất cứ gì (quyết định D11 của bộ kit) | [§2.5](#25-thêm-các-quy-tắc-làm-việc-cho-agent) (làm ở S280, AA-1102 R1; hai quy tắc đầu ở §2.4) |
 
+### 10.5 S309 (2026-12-09)
+
+| # | Quyết định | Thực thi ở |
+|---|---|---|
+| S309-C | Gỡ chế độ kiro-cli: Claude Code viết mọi code, skill giao việc, worker agent và subagent review của Kiro bị xoá, PR rủi ro được một subagent hoặc lane không viết PR đó review độc lập. Các file `.kiro/steering/` vẫn là nguồn quy tắc, giữ tên thư mục cũ (AA-1284 quyết định C, phương án b) | [Mục lục agent](agents.md); [§2.3](#23-vai-trò); `.kiro/steering/session-workflow.md` |
+
 ---
 
 ## 11. Thuật ngữ
@@ -1071,6 +1077,7 @@ này dựa vào nhiều nhất:
 | 2026-11-14 | S280 | §2.4 thêm hai luật làm việc theo quyết định D10 của AA Academy (AA-1104); §10.4 ghi quyết định |
 | 2026-11-14 | S280 | §2.4 dẫn tới các trang quy tắc làm việc chuẩn bằng tiếng Anh (`docs/guides/working-rules/`, khoảng trống G6 của AA Academy, AA-1104) |
 | 2026-11-14 | S280 | Dọn dẹp cho bộ kit dự án mới (AA-1102 R1): quy tắc làm việc W3 tới W7 chuyển từ memory của agent vào [§2.5](#25-thêm-các-quy-tắc-làm-việc-cho-agent); D-14 và các dòng liên quan cập nhật theo việc các repo đã public (các amendment của ADR 0014, ADR 0021); quyết định bộ kit S279 ở [§10.4](#104-s279-2026-11-13) |
+| 2026-12-09 | S309 | Bỏ Kiro khỏi bảng vai trò và bảng vòng đời; §10.5 ghi quyết định (AA-1284) |
 
 ### 12.2 Các tài liệu bị thay thế
 

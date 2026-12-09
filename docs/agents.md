@@ -1,7 +1,7 @@
 ---
 id: GUIDE-02
 title: Agent instruction index
-description: Every file that instructs an AI agent in AA-Ecosys (CLAUDE.md, Kiro steering, skills, subagents, hooks), which one wins when they disagree, and how fresh each one is. Links only; no rule is restated here.
+description: Every file that instructs an AI agent in AA-Ecosys (CLAUDE.md, steering, skills, subagents, hooks), which one wins when they disagree, and how fresh each one is. Links only; no rule is restated here.
 type: reference
 status: draft
 owner: nghiep
@@ -16,6 +16,10 @@ related: [GUIDE-11, CAT-00, TPL-02, AA-897, AA-889]
 
 This page lists where agent instructions live. It does not repeat any rule: open the file. For the doc map an agent
 reads first, see [`llms.txt`](llms.txt); for the doc catalog, [README](README.md).
+
+Claude Code writes all code: the kiro-cli mode, its delegate skill, its worker agent and its reviewer subagent were
+retired in S309 (09/12/2026), and the `.kiro/steering/` folder keeps its old name as the always-loaded rule source that
+`.claude/CLAUDE.md` imports. A risky PR gets an independent review by a subagent or lane that did not write it.
 
 ## Which source wins
 
@@ -35,13 +39,10 @@ When two sources disagree, report the mismatch to the tech lead; do not pick one
 
 | File | Read by | What it covers | Last changed | Known stale points (fix in AA-889 unless noted) |
 |---|---|---|---|---|
-| `.claude/CLAUDE.md` | Claude Code (imports the three steering files) | Workspace map, account map copy, live endpoints, git rules, Kiro mode switch | 2026-10-28 | The workspace map puts the Content studio on Vercel `aa-cis-portal` (on Fargate at `portal.` since the S253 cutover; the Vercel project was deleted at the AA-979 clean-up, S256); the git rules still hold backend deploys while any job is queued (narrowed by AA-993 G5, data standards Part C C6.3a); ADR range "0001–0008" |
-| `.kiro/steering/session-workflow.md` | Kiro and Claude Code | Session start/end, state sources, DoD, Linear, Jira, LLM cost logging, waiting for CI | 2026-10-28 | The DoD paragraph still holds merges and deploys while a job table has jobs (narrowed by AA-993 G5, Part C C6.3a) |
-| `.kiro/steering/language-convention.md` | Kiro and Claude Code | Language per artifact | 2026-10-19 | The N-7 rule (bilingual EN-VI role guides) is replaced in S255: catalog pages are English, with a Vietnamese translation in a sibling `.vi.md` file |
-| `.kiro/steering/db-schema.md` | Kiro and Claude Code | Schema source of truth, gotchas | 2026-10-25 | - |
-| `.kiro/agents/aa-worker.json` | Kiro CLI | The Kiro worker agent: brief in, code on a branch, log out | 2026-10-10 | - |
-| `.claude/skills/kiro-delegate/` | Claude Code, only in kiro-cli mode (the tech lead turns it on when opening the session) | Kiro/Claude split, brief template, preflight, gate | 2026-10-10 | - |
-| `.claude/agents/kiro-reviewer.md` | Claude Code subagent | Review of risky PRs | 2026-10-09 | - |
+| `.claude/CLAUDE.md` | Claude Code (imports the three steering files) | Workspace map, account map copy, live endpoints, git rules, Claude Code habits | 2026-12-09 | The workspace map puts the Content studio on Vercel `aa-cis-portal` (on Fargate at `portal.` since the S253 cutover; the Vercel project was deleted at the AA-979 clean-up, S256); the git rules still hold backend deploys while any job is queued (narrowed by AA-993 G5, data standards Part C C6.3a); ADR range "0001–0008" |
+| `.kiro/steering/session-workflow.md` | Claude Code (imported by `.claude/CLAUDE.md`) | Session start/end, state sources, DoD, Linear, Jira, LLM cost logging, waiting for CI | 2026-10-28 | The DoD paragraph still holds merges and deploys while a job table has jobs (narrowed by AA-993 G5, Part C C6.3a) |
+| `.kiro/steering/language-convention.md` | Claude Code (imported by `.claude/CLAUDE.md`) | Language per artifact | 2026-10-19 | The N-7 rule (bilingual EN-VI role guides) is replaced in S255: catalog pages are English, with a Vietnamese translation in a sibling `.vi.md` file |
+| `.kiro/steering/db-schema.md` | Claude Code (imported by `.claude/CLAUDE.md`) | Schema source of truth, gotchas | 2026-10-25 | - |
 | `.claude/hooks/subagent-guardrails.sh`, `subagent-mcp-guardrails.sh` | Claude Code hooks | Block subagent push, merge, apply, secret and MCP writes (tested by `test_subagent_guardrails.sh`) | 2026-10-14 | - |
 | `.claude/hooks/kit-core-edit-guard.sh` | Claude Code hook | Blocks edits to a UI kit core copy outside the AA-CIS-App canonical folder (ADR 0016 decision 8; tested by `test_kit_core_edit_guard.sh`) | 2026-10-27 | - |
 | `.claude/hooks/sync-post-edit.sh`, `stop-dispatch.sh` (library `tools/sync/`) | Claude Code hooks (main session and subagents) | AA-1136: after an edit, lint that one file and point at its docs pages; at Stop / SubagentStop, one dispatcher runs the open-work check (`stop_open_work.py`) and then flags code changed without a test or an implementation-note entry. Switch `AA_SYNC_HOOKS=off\|log\|warn\|block`, default `log` (silent, writes `.tmp-session/hooklog.jsonl`); measuring plan in `docs/implementation-notes/AA-1136.md` (tested by `test_sync_*.py`, `test_stop_dispatch.py`) | 2026-11-19 | Silent until the log week passes and `warn` is switched on |
@@ -88,7 +89,7 @@ All six repos are public until November 2026 ([ADR 0014](adr/0014-repo-visibilit
 | `~/.claude/CLAUDE.md` | The tech lead's per-user rules for every project (WSL, accounts, ECS exec, commit format) | Only the tech lead edits it (N-6) |
 | `~/.claude/projects/<workspace>/memory/` | Claude Code auto-memory | Per user, per machine |
 | Notion → Program Brain → memory.md | Session memory (Vietnamese) | Via the claude.ai Notion connector |
-| `.kiro/settings/mcp.json` | Kiro MCP config | Git-ignored |
+| `.kiro/settings/mcp.json` | MCP config of the retired Kiro tool | Git-ignored; Claude Code uses the claude.ai connectors |
 
 ## Keeping this page fresh
 

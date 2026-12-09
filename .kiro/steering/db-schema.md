@@ -11,7 +11,7 @@ role `crm_app`, migration chạy `crm_owner` qua DB Migrate). Tên bảng/cột 
   workflow Migration Apply / DB Migrate), không chạy từ máy cá nhân.
 - **Trước khi viết query / dùng tên bảng-cột, ĐỌC `docs/architecture/db-schema-reference.md`**: file SINH TỰ ĐỘNG từ
   catalog live (mọi schema của 4 app: cột, index, FK, RLS, grant, owner, role, migration mới nhất mỗi owner), nguồn sự
-  thật cho cả Kiro và Claude Code. KHÔNG sửa tay, KHÔNG introspect lại; dòng "Verified" ở đầu file cho biết bản dump.
+  thật cho mọi agent. KHÔNG sửa tay, KHÔNG introspect lại; dòng "Verified" ở đầu file cho biết bản dump.
 - `skill/aa-cis-schema/SKILL.md` giữ phần GIẢI THÍCH (vai trò bảng, gotcha, ECS exec pattern); danh sách cột trong skill
   có thể lệch, khi lệch thì `db-schema-reference.md` thắng. Bảng đã bỏ / cách ly: `docs/architecture/dead-table-registry.md`.
 

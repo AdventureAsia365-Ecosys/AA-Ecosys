@@ -24,7 +24,7 @@ in the same PR that first uses it. The Vietnamese version of this page, with the
 | Term | Meaning | In AA-Ecosys |
 |---|---|---|
 | SDLC | The life of software from idea to retirement. | Plan, build, verify, release, operate, retire. |
-| ADLC | Our name for the SDLC plus control of AI agents and the life cycle of LLM features. | Kiro or a subagent writes code, Claude Code gates; writer/judge prompts have evals. |
+| ADLC | Our name for the SDLC plus control of AI agents and the life cycle of LLM features. | A subagent or lane writes code, Claude Code gates; writer/judge prompts have evals. |
 | Trunk-based development | Short branches merged often into one always-deployable branch. | `main` in the app and Infra repos, `master` in root (ADR-2026-023). |
 | Pull request (PR) | A proposed change where review and CI run. | Squash merge, body carries `Refs AA-xxx`. |
 | CI (continuous integration) | Build and test every change automatically. | `ci.yml` in every app repo (for CIS: Lint, Security Audit, Unit Tests, Integration Tests, Docker Build Check, Frontend Build, Frontend Lint). |
@@ -34,7 +34,7 @@ in the same PR that first uses it. The Vietnamese version of this page, with the
 | Definition of Ready (DoR) | What an issue needs before work starts. | [`templates/definition-of-ready.md`](templates/definition-of-ready.md). |
 | Definition of Done (DoD) | What must be true to call work done. | `skill/aa-ship`: merged, CI green, rollout COMPLETED, verified live. |
 | Kanban | Pull work from one ordered queue with a work-in-progress limit, no sprints. | The live backlog plus sessions of 3 to 5 issues. |
-| Change record | The written trace of a change, its risk and its rollback. | The PR itself; risky classes get `kiro-reviewer`. |
+| Change record | The written trace of a change, its risk and its rollback. | The PR itself; risky classes get an independent reviewer subagent. |
 | DORA metrics | Deploy frequency, lead time, recovery time, change-fail rate, rework rate. | Later (U-47, at first prod). |
 
 ## Versions and releases

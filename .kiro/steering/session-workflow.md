@@ -52,7 +52,7 @@ guard rồi xoá dòng.
 - **Ai merge** (S241 D-13; DM-11.5 v1.1, Nghiệp duyệt S243 N-1):
   - **Giai đoạn dev (bây giờ):** agent điều phối tự code → push → merge khi CI xanh → deploy → verify → báo cáo, kể cả
     PR bảo mật/hạ tầng. Subagent không merge (hook chặn). PR rủi ro (auth/quyền, migration/schema, CI/workflow/secret,
-    xoá dữ liệu) → agent review trước (`kiro-reviewer` hoặc subagent review độc lập), không chờ người.
+    xoá dữ liệu) → review độc lập trước (một subagent/lane review không viết PR đó), không chờ người.
   - **Từ prod đầu tiên / tenant trả tiền đầu tiên:** Nghiệp duyệt trước khi merge PR Terraform/IAM, migration,
     auth/bảo mật, xoá dữ liệu; PR app khác vẫn agent merge khi CI xanh.
 - Merge: AA-CIS-App / AA-Booking / AA-Partner / AA-TripPlanner-Web dùng GitHub merge queue (AA-889, AA-1119):
@@ -94,8 +94,8 @@ lệnh `sleep N; check` hay terminal song song.
   docs/onboarding.md (mục Account map / Terraform). Hết phiên SSO → Nghiệp chạy
   `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` (MFA) chỉ dự phòng / break-glass.
 - File tạm TRONG workspace `/home/nghiep/projects/AA-Ecosys/.tmp-session/` (gitignore), KHÔNG ra `~/`; dọn sau khi dùng.
-- MCP config ở `.kiro/settings/mcp.json` (gitignored); Linear endpoint `/mcp` (KHÔNG `/sse`).
+- MCP Notion/Linear: connector claude.ai (`.claude/CLAUDE.md`); Linear endpoint `/mcp` (KHÔNG `/sse`).
 - Google API key `aa-cis/dev/gdrive-photo-reader` KHÔNG cần đổi (Nghiệp chốt 02/10/2026).
 
 ## Đánh số phiên
-Tiếp nối chuỗi trong memory Notion (nguồn chuẩn). Ghi rõ tác nhân (Kiro / Claude Chat / Claude Code) mỗi entry.
+Tiếp nối chuỗi trong memory Notion (nguồn chuẩn). Ghi rõ tác nhân (Claude Code / Claude Chat) mỗi entry.

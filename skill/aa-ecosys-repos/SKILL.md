@@ -86,7 +86,7 @@ suy từ tên. Bảng stage → file → bảng DB: `references/pipeline.md`. Mo
   - M2M: pool `aa-m2m-<env>` client-credentials (`api/core/m2m_auth.py`) cho `/catalog/v1`, `/tenant/membership/v1`,
     Booking `/booking/b2b/v1`.
 
-## Brief giao việc cho subagent / Kiro
+## Brief giao việc cho subagent / lane
 
 - Subagent không push, merge, Terraform apply, DB Migrate, `gh workflow run`, và **không ECS exec** (hook
   `.claude/hooks/subagent-guardrails.sh`). Mọi bước live (query DB qua ECS exec, deploy, verify) là của điều phối:

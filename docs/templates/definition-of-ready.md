@@ -1,7 +1,7 @@
 ---
 id: TPL-01-dor
 title: Definition of Ready for a Linear issue
-description: The fields an issue needs before it is assigned to Kiro, a subagent or a builder lane.
+description: The fields an issue needs before it is assigned to a subagent or a builder lane.
 type: template
 status: active
 owner: tech-lead
@@ -15,8 +15,8 @@ related: [GUIDE-07, skill/aa-linear-issue/SKILL.md, skill/aa-ship/SKILL.md] # ki
 <!-- kit:skip -->
 # Definition of Ready for a Linear issue
 
-An issue is **ready** when every section below is filled in. Not ready means it is not handed to Kiro, a subagent
-or a builder lane yet (S243 guide §5.6). The Linear description keeps the house template from
+An issue is **ready** when every section below is filled in. Not ready means it is not handed to a subagent or a
+builder lane yet (S243 guide §5.6). The Linear description keeps the house template from
 `skill/aa-linear-issue` (Problem / Scope / Done when / Related); the extra DoR sections go under it.
 Issues are written in English.
 <!-- /kit:skip -->
@@ -58,7 +58,7 @@ How to prove it live: curl + expected shape, page + screenshot, SQL query, workf
 
 ## Risk class
 none | auth | migration | IAM/secret | delete | cost | LLM
-(auth, migration, IAM/secret, delete -> kiro-reviewer on the PR, per kiro-delegate)
+(auth, migration, IAM/secret, delete -> an independent reviewer subagent or lane on the PR)
 
 ## Dependencies
 Issues, PRs or migrations that must land first (blocks / blockedBy in Linear).

@@ -26,7 +26,7 @@ của [glossary.md](glossary.md); cột thứ hai là tên tiếng Việt của 
 | Thuật ngữ | Tiếng Việt | Nghĩa | Trong AA-Ecosys |
 |---|---|---|---|
 | SDLC | Vòng đời phát triển phần mềm | Vòng đời của phần mềm từ ý tưởng tới khi ngừng dùng. | Lập kế hoạch, xây, kiểm tra, phát hành, vận hành, ngừng dùng. |
-| ADLC | Vòng đời phát triển có agent | Tên mình dùng cho SDLC cộng thêm việc kiểm soát agent AI và vòng đời của tính năng LLM. | Kiro hoặc subagent viết code, Claude Code gác cổng; prompt writer/judge có eval. |
+| ADLC | Vòng đời phát triển có agent | Tên mình dùng cho SDLC cộng thêm việc kiểm soát agent AI và vòng đời của tính năng LLM. | Subagent hoặc lane viết code, Claude Code gác cổng; prompt writer/judge có eval. |
 | Trunk-based development | Phát triển trên một nhánh chính | Nhánh ngắn, gộp thường xuyên vào một nhánh luôn deploy được. | `main` ở repo app và Infra, `master` ở repo gốc (ADR-2026-023). |
 | Pull request (PR) | Yêu cầu gộp code | Một thay đổi đề xuất, nơi chạy review và CI. | Squash merge, phần thân ghi `Refs AA-xxx`. |
 | CI (continuous integration) | Tích hợp liên tục | Tự động build và test mọi thay đổi. | `ci.yml` ở mọi repo app (CIS: Lint, Security Audit, Unit Tests, Integration Tests, Docker Build Check, Frontend Build, Frontend Lint). |
@@ -36,7 +36,7 @@ của [glossary.md](glossary.md); cột thứ hai là tên tiếng Việt của 
 | Definition of Ready (DoR) | Điều kiện sẵn sàng | Những gì một issue cần có trước khi bắt đầu làm. | [`templates/definition-of-ready.md`](templates/definition-of-ready.md). |
 | Definition of Done (DoD) | Điều kiện hoàn thành | Những gì phải đúng thì mới gọi là xong. | `skill/aa-ship`: đã merge, CI xanh, rollout COMPLETED, đã kiểm trên môi trường thật. |
 | Kanban | Kanban | Kéo việc từ một hàng đợi có thứ tự, giới hạn số việc đang làm, không chia sprint. | Backlog sống, cộng các phiên làm việc 3 tới 5 issue. |
-| Change record | Hồ sơ thay đổi | Dấu vết viết ra của một thay đổi, rủi ro và cách lùi lại. | Chính PR; các loại thay đổi rủi ro được `kiro-reviewer` xem. |
+| Change record | Hồ sơ thay đổi | Dấu vết viết ra của một thay đổi, rủi ro và cách lùi lại. | Chính PR; các loại thay đổi rủi ro được một subagent review độc lập xem. |
 | DORA metrics | Chỉ số DORA | Tần suất deploy, thời gian từ commit tới chạy thật, thời gian khôi phục, tỷ lệ thay đổi lỗi, tỷ lệ làm lại. | Để sau (U-47, khi có prod đầu tiên). |
 
 ## Phiên bản và phát hành

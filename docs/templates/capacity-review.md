@@ -22,7 +22,7 @@ Worked example and scripts: docs/audits/2026-10-28-S255-aa838-capacity/ (copy sc
 change START/END, run the probe through DB Migrate run-script for full statement text).
 No account ID, ARN, resource ID, DSN or row value on this page. Delete this comment. -->
 
-Date: <DD/MM/YYYY> (S<nnn>). Agent: <Claude Code / Kiro>. Cost: <USD, e.g. ~0 (CloudWatch GetMetricData + PI API)>.
+Date: <DD/MM/YYYY> (S<nnn>). Agent: Claude Code. Cost: <USD, e.g. ~0 (CloudWatch GetMetricData + PI API)>.
 Window: **<start> → <end> UTC (30 days)**. Previous review: <link>. Next: first session of <month> (C8a), or earlier
 if a wave doubles a ledger.
 

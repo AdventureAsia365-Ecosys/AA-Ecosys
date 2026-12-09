@@ -13,7 +13,7 @@ Tái cấu trúc lần đầu ở AA-733 (S215, 06/10/2026); rà soát toàn b�
 3. Skill không chứa số đang đổi (revision, số tour, issue đang làm). Những số đó đọc từ memory.md HOT hoặc verify live.
 4. Không chép thứ đã có nguồn trong repo (schema → `db-schema-reference.md`, kiến trúc → `CONTEXT.md`); skill chỉ trỏ tới.
 5. Luật nào đã thành CI check thì xoá khỏi skill.
-6. Một nguồn duy nhất: thư mục `skill/` trong repo → đồng bộ sang Kiro steering và upload lên Claude.
+6. Một nguồn duy nhất: thư mục `skill/` trong repo → đóng gói (`tools/skills/package_skills.sh`) và upload lên Claude.
 
 ## Bản đồ cũ → mới
 

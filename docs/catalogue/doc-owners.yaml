@@ -20,10 +20,6 @@ files:
     owner: tech-lead
   - path: .kiro/steering/*.md
     owner: tech-lead
-  - path: .claude/agents/*.md
-    owner: tech-lead
-  - path: .claude/skills/*/*.md
-    owner: tech-lead
   # Root repo: skills (loaded on demand) and their references
   - path: skill/*/SKILL.md
     owner: tech-lead

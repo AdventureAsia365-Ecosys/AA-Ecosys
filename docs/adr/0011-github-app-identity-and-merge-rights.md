@@ -3,7 +3,8 @@
 - **Status:** Accepted (2026-11-14, tech lead, S280). Proposed 2026-10-22 (S247). The tech lead accepts after the Apps exist and the test PR passes (AA-901).
   Amended by [0011a](0011a-ci-bot-merges-copy-and-dump-prs.md) (Proposed, S255): ci-bot may merge migration-copy PRs in
   AA-CIS-Infra and schema-dump PRs in the root repo. Amended 2026-11-14 (S280, AA-1102 R1): scope covers six repos
-  and the coming template repo, see "Amendment (S280)" below. Practised daily since S247; acceptance is the tech lead's.
+  and the coming template repo, see "Amendment (S280)" below. Note S309 (2026-12-09): the kiro-cli mode is retired, see
+  below. Practised daily since S247; acceptance is the tech lead's.
 - **Scope:** AA-Ecosys: all five repos of org AdventureAsia365-Ecosys (AA-Ecosys, AA-CIS-App, AA-Booking,
   AA-TripPlanner-Web, AA-CIS-Infra); agent sessions (Claude Code, Kiro); CI workflows that write to another repo or open
   release PRs.
@@ -129,6 +130,16 @@ its first day, and the new-project kit adds a public template repo (ADR 0014 Ame
 - **Generic form:** the template repo ships the pattern, not these Apps: two organisation-owned Apps (an agent identity
   and a CI identity), keys outside the repo, merge rights by phase. A new organisation creates its own pair.
 - Decisions 2 to 6 are unchanged.
+
+## Note S309 — 09/12/2026: the kiro-cli mode is retired
+
+The tech lead retired the kiro-cli mode (AA-1284 decision C, option b): Claude Code writes all code, and the Kiro
+delegate skill, worker agent and reviewer subagent are deleted. The text above is kept as written; read it today as:
+
+- **Scope and decision 3:** the agent sessions are Claude Code sessions; "Kiro" no longer names an agent of this ADR.
+- **Decision 4, risky PR in the dev phase:** `aa-agent` merges after green CI and an independent agent review by a
+  reviewer subagent or lane that did not write the PR. The reviewer named in the table above no longer exists.
+- Decisions 1, 2, 5 and 6 are unchanged.
 
 ## Consequences
 
