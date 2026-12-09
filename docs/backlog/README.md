@@ -239,6 +239,7 @@ Now issues without a session yet (after S302, in this order unless a decision la
 | AA-1134 | [Ops] Docs-audit code follow-ups — 19 small code, config and settings fixes | later | S286 (Infra #920 shipped; live check, then Done) | new S283 | In Review |
 | AA-1110 | [Ops] Continuity pack: second key-holder, runbook-only drill, security tabletop, second alert channel | later | ≥01/12 (Done-when kept, A8 = no) | new S282 | In Review |
 | AA-1103 | [Playbook] New-project kit part 2 (absorbs AA-1121 since S285) | later | S291 | — | **Done S294** |
+| AA-1282 | [Docs] Sources-of-truth guard + sweep. Left (needs a live read): re-read the SEC-01 security baseline (`docs/security/baseline.md`: AA-816, legacy login, apply role boundary, TripPlanner image gate) against acc2 + GitHub and raise its `last_reviewed`; regenerate the `llm-routes` snapshot (`tools/docs/gen_llm_routes.py`) from a fresh DB snapshot | later | S310 (S309 shipped the docs lint guards + the first sweep; the issue stays In Progress until these two pages are done) | new S300 | In Progress |
 
 ## 3a. Platform roadmap keys (PLAT-01)
 
