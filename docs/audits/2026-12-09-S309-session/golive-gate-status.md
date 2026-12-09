@@ -26,16 +26,17 @@ agent điều phối) · **cần ngày hoặc người** (chủ DN, tech lead, n
 | GL-15 | Bật công tắc người duyệt của cổng merge | cần ngày (ngày dữ liệu pilot) | ghi chú | lật công tắc đúng ngày |
 | GL-16 | Không dữ liệu cá nhân thật trước khi ký DPA | cần người (chủ DN, luật sư) | ghi chú (S300: chủ DN ký gói ISMS/AIMS) | chủ DN + luật sư |
 | GL-17 | Hạn mức chi AI theo hồ sơ prod | chỉ prod | ghi chú (Dev giữ hạn mức cứng) | dựng prod |
-| GL-20 | Đường xóa và lưu trữ chạy được cho pilot | làm được trên Dev ngay | **bước 0** trong runbook DSAR (công tắc xóa của CIS); PR Infra đổi 2 "sàn" xóa của CRM thành biến, tắt trên Dev | điều phối: Terraform Apply + deploy CRM; diễn tập 1 yêu cầu DSAR trên địa chỉ test |
+| GL-20 | Đường xóa và lưu trữ chạy được cho pilot | làm được trên Dev ngay | **bước 0** trong runbook DSAR (công tắc xóa của CIS); PR Infra đổi 2 "sàn" xóa của CRM thành biến, tắt trên Dev | điều phối: đọc trước 2 công tắc admin CRM (phải đang bật, không có thay đổi chờ), rồi Terraform Apply + deploy CRM; diễn tập 1 yêu cầu DSAR trên địa chỉ test |
 | GL-21 | Web CRM có 1 task on-demand từ ngày pilot | cần ngày (ngày dữ liệu pilot) | ghi chú (thay đổi Terraform viết sẵn trong ghi chú) | áp đúng ngày pilot |
-| GL-22 | Mục tiêu khôi phục + luật "không chạy batch trong giờ làm việc của đại lý" | **xong, có bằng chứng** (lane này) | DPA điều 15.5, 15.6 (v0.8), thư pilot điều [●].6, luật trong skill wave | chủ DN điền giờ làm việc của đại lý |
+| GL-22 | Mục tiêu khôi phục + luật "không chạy batch trong giờ làm việc của đại lý" | cần người (chủ DN) | đã viết DPA điều 15.5, 15.6 (v0.8), thư pilot điều [●].6, luật kiểm tay trong skill wave; ghi việc cần build: setting CIS giờ yên lặng (C1.3 "To build") | chủ DN điền giờ làm việc của đại lý + duyệt câu chữ thư pilot (buổi chủ DN G4); build setting giờ yên lặng (follow-up) |
 | GL-23 | Rà mọi mặc định tạm với chủ DN | cần người (chủ DN) | ghi chú | buổi chủ DN G4 |
 | GL-24 (mới) | Rào tài khoản test E2E ngày pilot, tắt khi prod mở (G6) | cần ngày | thêm dòng | ngày dữ liệu pilot |
 | GL-25 (mới) | MFA cho mọi admin, chủ DN dùng app xác thực | cần người (chủ DN) | thêm dòng | buổi chủ DN G4 |
 | GL-18 / GL-19 | Ngày go-live / ngày dữ liệu pilot | cần người (chủ DN) | ghi mục tiêu nội bộ 31/12 (G1) vào ghi chú; giá trị vẫn để trống | chủ DN chốt ngày |
 
-Tổng sau lane: 2/23 dòng đạt (GL-10, GL-22), 21 mở (8 dòng trước ngày dữ liệu pilot). Nếu điều phối chạy xong ba bước
-live (GL-11, GL-12, GL-20) thì thành 5/23; GL-14 thành 6/23 khi tech lead ghi dòng duyệt.
+Tổng sau lane: 1/23 dòng đạt (GL-10), 22 mở. Nếu điều phối chạy xong ba bước live (GL-11, GL-12, GL-20) thì thành
+4/23; GL-14 thành 5/23 khi tech lead ghi dòng duyệt; GL-22 đạt khi chủ DN điền giờ làm việc và duyệt câu chữ.
 
-Lưu ý khi đọc: GL-22 được em đánh dấu "đạt" vì dòng này hỏi mục tiêu khôi phục và luật batch đã **được viết** vào DPA và
-thư pilot; nếu anh muốn chờ chủ DN duyệt câu chữ thì gỡ hai dòng proof (một dòng sửa).
+Lưu ý khi đọc: GL-22 KHÔNG tính là đạt dù câu chữ đã viết: điều [●].6 của thư pilot còn để trống giờ làm việc
+của đại lý, câu chữ thư pilot là của chủ DN, và luật batch hiện chỉ là kiểm tay (chưa có code chặn wave hay job trả
+tiền trong khung giờ đó). Hai link DPA / thư pilot nằm ở `refs`; khi chủ DN điền giờ thì chuyển chúng sang `proof`.

@@ -110,6 +110,13 @@ To build (follow-up, not a gate item): the latency objectives as CIS admin setti
 the status page can show a latency burn too; until then they live on this page and in the load-test runner's
 defaults.
 
+To build (follow-up, before the pilot data date; go-live gate GL-22): the pilot quiet hours as a CIS admin setting
+(for example `cis.ops.batch_quiet_hours`: days, from and to, and an IANA time zone; seeded unset, meaning no fence;
+maker-checker; audited), read by the wave start of `/admin/waves` and by the enqueue guard of the paid `shared.job`
+kinds, which refuse (or warn) inside the window. DPA clause 15.6 and pilot letter clause [●].6 promise that no paid
+or catalogue-wide batch run starts in the pilot agency's working hours; until the setting exists that rule is
+contractual and manual (the wave skill's checklist), and nothing in the code stops a run inside the window.
+
 ---
 
 ## C2. Capacity model and connection budget

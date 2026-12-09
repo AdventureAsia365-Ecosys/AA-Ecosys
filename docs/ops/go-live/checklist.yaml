@@ -282,7 +282,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
-    note: "S309: the CIS apply switch is written as step 0 of the DSAR runbook; the CRM lifecycle and audit-retention floors become Terraform variables, off on Dev (AA-CIS-Infra, the admin switches stay the gate). Open: the Terraform apply and a CRM deploy, then one traveller DSAR drilled on the synthetic test address (runbook section 5); the drill JSON is the proof."
+    note: "S309: the CIS apply switch is written as step 0 of the DSAR runbook; the CRM lifecycle and audit-retention floors become Terraform variables, off on Dev (AA-CIS-Infra, the admin switches stay the gate). Open: first read the two CRM admin switches (CIS admin Platform > Settings, CRM tab: crm.retention.lifecycle_dry_run and crm.retention.audit_dry_run both on, counts only, with no pending or scheduled change; values recorded in the Infra PR), and only then the Terraform apply and a CRM deploy (DSAR runbook step 0, CRM pre-check); then one traveller DSAR drilled on the synthetic test address (runbook section 5); the drill JSON is the proof."
 
   - id: GL-21
     kind: gate
@@ -303,10 +303,11 @@ items:
     gate_date: pilot_data
     title: "Pilot recovery posture written: recovery point and recovery time targets in the pilot letter and the DPA annex, and a rule that no paid or catalogue-wide batch run starts during the pilot agency's working hours; a Multi-AZ database and a second NAT stay prod items"
     source: "S295 security review, resilience (no recovery targets for the pilot on a shared single-AZ database)"
-    proof:
+    proof: []
+    refs:
       - docs/legal/dpa.md#15-pilot-terms-adr-0019-d16
       - docs/legal/pilot-contract-set.md#2-partner-terms-clauses-for-the-pilot-letter-later-the-partner-agreement
-    refs:
+      - docs/architecture/data-standards/03-scaling.md#c13-public-api-objectives-two-per-public-api-go-live-gate-gl-05
       - docs/guides/cio.md
       - docs/ops/runbooks/restore-rds-pitr.md
       - docs/ops/runbooks/restore-rds-pitr.md#restore-from-the-cross-region-copy
@@ -315,7 +316,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the pilot letter is signed
-    note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297. S309: written in DPA clauses 15.5 (15 minutes and 4 hours for a server or zone loss; 7 days and 24 hours for a region loss, set by the weekly second-region copy of decision D7, live since AA-CIS-Infra #1187) and 15.6 (no paid or catalogue-wide batch run in the agency's working hours), pilot letter clause [●].6, and the wave runbook skill; the agency's working hours are filled in by the business owner."
+    note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297. S309: written in DPA clauses 15.5 (15 minutes and 4 hours for a server or zone loss; 7 days and 24 hours for a region loss, set by the weekly second-region copy of decision D7, live since AA-CIS-Infra #1187) and 15.6 (no paid or catalogue-wide batch run in the agency's working hours), pilot letter clause [●].6, and the wave runbook skill. Open, needs the business owner (the one owner session of decision G4): the agency's working hours in clause [●].6 and the pilot-letter wording. The batch rule is contractual and manual until the CIS quiet-hours setting of data standards C1.3 is built (follow-up: the wave start and the paid job enqueue read it)."
 
   - id: GL-23
     kind: gate

@@ -409,7 +409,10 @@ class CommittedChecklistTest(unittest.TestCase):
         self.assertIn("docs/ops/runbooks/load-test-cis-tp.md", items["GL-12"]["refs"])
         self.assertIn("docs/ops/runbooks/tenant-restore-drill.md#booking", items["GL-11"]["refs"])
         self.assertIn("tools/ops/break_glass_pdf.py", items["GL-06"]["refs"])
-        self.assertTrue(items["GL-22"]["proof"], "GL-22 is met by the written DPA and pilot letter clauses")
+        self.assertEqual(items["GL-22"]["proof"], [], "GL-22 waits for the business owner's working hours")
+        self.assertIn("docs/legal/dpa.md#15-pilot-terms-adr-0019-d16", items["GL-22"]["refs"])
+        self.assertIn("quiet-hours setting", items["GL-22"]["note"])
+        self.assertIn("crm.retention.lifecycle_dry_run", items["GL-20"]["note"])
         for iid in ("GL-01", "GL-04", "GL-07", "GL-08", "GL-13", "GL-17"):
             self.assertIn("Prod-only", items[iid].get("note", ""), iid)
 

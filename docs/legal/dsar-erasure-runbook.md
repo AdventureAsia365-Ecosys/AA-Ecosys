@@ -221,6 +221,15 @@ approval. The CRM deletes run only while the CRM admin switch `crm.retention.lif
 maker-checker); its Terraform floor is turned off on Dev in S309 (AA-1117, AA-CIS-Infra
 `crm_lifecycle_dry_run`), so the admin switch is the one gate.
 
+**CRM pre-check before that floor goes off (once, before the Terraform Apply of the floor change, and again before
+any later CRM deploy that carries it):** on the CIS admin Platform › Settings page, CRM tab (it reads
+`GET /crm/ops/v1/settings`), `crm.retention.lifecycle_dry_run` and `crm.retention.audit_dry_run` must both read
+**on** (counts only) as their approved value, with no pending or scheduled change. A switch approved off earlier
+would let the next daily lifecycle run hard-delete agency data right after the deploy. Record both values and the
+time read in the Infra pull request; any other value: stop, set the switch back on (maker-checker) first. Rollback:
+set `crm_lifecycle_dry_run` and `crm_audit_retention_dry_run` back to `"true"` in `accounts/aa365/terraform.tfvars`,
+Terraform Apply, then a CRM deploy.
+
 **Tables and stores to cover** (AA-839 scope 1, as written):
 
 - `booking.inbox_events.payload`
