@@ -98,7 +98,8 @@ test('riskOf: docs, tests, UI copy and safe root tools are low risk', () => {
     [pr('AA-Ecosys', ['docs/ops/runbook.md', 'docs/ops/runbook.vi.md', 'skill/aa-session/SKILL.md'])],
     [pr('AA-CIS-App', ['api/tests/unit/test_digest.py', 'frontend/app/admin/__tests__/page.test.tsx'])],
     [pr('AA-Partner', ['web/messages/en.json', 'web/app/i18n/vi.json'])],
-    [pr('AA-Ecosys', ['tools/docs/gen_sections.py', 'tools/workflows/lane.js', 'tools/workflows/test_lane.cjs'])],
+    [pr('AA-Ecosys', ['tools/docs/gen_sections.py', 'tools/catalogue/surface.py', 'tools/adr/check_adr_numbers.py'])],
+    [pr('AA-CIS-App', ['frontend/app/locales/en/admin.yaml', 'docs/diagrams/flow.svg', 'README'])],
     // a page that only describes auth, money or deletion is still a docs change
     [pr('AA-Ecosys', ['docs/security/auth-overview.md', 'docs/business/pricing-guide.md'])],
     [pr('AA-Booking', ['README.md']), pr('AA-Ecosys', ['docs/catalogue/features.yaml'])],
@@ -124,6 +125,36 @@ test('riskOf: CI, secrets, IAM, migrations, auth, money, deletion and app code a
     ['AA-Ecosys', 'skill/aa-session/tool.py', /code or config/],
     // root tools are low only in the root repo
     ['AA-CIS-App', 'tools/docs/x.py', /code or config/],
+    // code inside a docs, messages, locales, i18n or copy folder is code (review S309 l21)
+    ['AA-CIS-App', 'api/messages/handler.py', /code or config/],
+    ['AA-CIS-App', 'frontend/app/copy/route.ts', /code or config/],
+    ['AA-CIS-App', 'api/i18n/loader.py', /code or config/],
+    ['AA-Ecosys', 'docs/run.sh', /code or config/],
+    ['AA-Ecosys', 'README.sh', /code or config/],
+    // UI kit core is high risk whatever the file
+    ['AA-CIS-App', 'frontend/app/_kit/core/messages/x.ts', /UI kit core/],
+    ['AA-Partner', 'web/app/_kit/core/messages/en.json', /UI kit core/],
+    ['AA-Partner', 'web/app/ui/core/README.md', /UI kit core/],
+    // root tools: an allowlist of read / lint / docs tools; secret, AWS-write, sync and lane tools are high
+    ['AA-Ecosys', 'tools/security/ci_bot_key_consolidate.sh', /security/],
+    ['AA-Ecosys', 'tools/security/dsn_new_password.py', /security/],
+    ['AA-Ecosys', 'tools/security/rotation_check.py', /security/],
+    ['AA-Ecosys', 'tools/ops/service_rollback.sh', /ops/],
+    ['AA-Ecosys', 'tools/llm/bedrock_account_check.sh', /LLM/],
+    ['AA-Ecosys', 'tools/kit/kit-sync.sh', /kit/],
+    ['AA-Ecosys', 'tools/llm-core/llm-core-sync.sh', /LLM/],
+    ['AA-Ecosys', 'tools/data/gen_pii_inventory.py', /data/],
+    ['AA-Ecosys', 'tools/compliance/seal.py', /security/],
+    ['AA-Ecosys', 'tools/skills/package.py', /skill/],
+    ['AA-Ecosys', 'tools/workflows/lane.js', /lane tool/],
+    ['AA-Ecosys', 'tools/workflows/test_lane.cjs', /lane tool/],
+    ['AA-Ecosys', 'tools/newfolder/x.py', /code or config/],
+    // secret and AWS-write names in code or tests outside the guarded folders
+    ['AA-CIS-App', 'api/tests/unit/test_password_reset.py', /secret/],
+    ['AA-CIS-App', 'api/tests/unit/test_api_keys.py', /secret/],
+    ['AA-CIS-App', 'api/tests/unit/test_ecs_scaler.py', /AWS write/],
+    ['AA-Ecosys', 'tools/docs/aws_sync.py', /AWS write/],
+    ['AA-Ecosys', 'tools/uat/rollback_take.py', /AWS write/],
   ]
   for (const [repo, file, why] of high) {
     const r = riskOf([pr(repo, ['docs/a.md', file])])

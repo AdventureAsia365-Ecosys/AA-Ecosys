@@ -277,7 +277,8 @@ const RISKY_PATH_PATTERNS = [
   [/(^|\/)\.githooks\/|(^|\/)scripts\/pre-push|(^|\/)\.pre-commit|(^|\/)CODEOWNERS$/, 'CI / hooks', 'all'],
   [/(^|\/)Dockerfile|docker-compose|(^|\/)buildspec/i, 'build / deploy', 'all'],
   [/(^|\/)\.claude\/|(^|\/)\.kiro\/hooks\//, 'agent guardrails / hooks', 'all'],
-  [/^tools\/(github|repo|sync|ecs|linear)\//, 'ship, repo-guard, sync, ECS or Linear tool', 'all'],
+  [/^tools\/(github|repo|sync|ecs|linear|ops|security|compliance|data|llm|llm-core|kit|skills|jira|workflows)\//, 'ship, repo-guard, sync, ECS, ops, security, LLM, kit / skill sync, data or lane tool', 'all'],
+  [/(^|\/)(_kit|ui)\/core\//, 'UI kit core', 'all'],
   [/(^|\/)migrations?\/|\.sql$/, 'migration', 'all'],
   [/\.tf$|\.tfvars$|\.hcl$|(^|\/)terraform\//, 'infra', 'all'],
   [/(^|\/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|requirements[^\/]*\.txt|pyproject\.toml|uv\.lock|poetry\.lock)$/, 'dependencies', 'all'],
@@ -285,19 +286,23 @@ const RISKY_PATH_PATTERNS = [
   [/(^|\/)\.env|\.pem$|\.key$|\.gitleaks/, 'secret file', 'all'],
   [/schema|(^|\/)db\//i, 'schema', 'code'],
   [/(^|[\/_.-])iam([\/_.-]|$)|polic(y|ies)/i, 'IAM / policy', 'code'],
-  [/secret|credential|token|gitleaks|kms/i, 'secret', 'code'],
+  [/secret|credential|token|gitleaks|kms|passw(or)?d|(^|[\/_.-])keys?([\/_.-]|$)/i, 'secret', 'code'],
+  [/(^|[\/_.-])(aws|ecs|bedrock)([\/_.-]|$)|rollback|deploy/i, 'AWS write / deploy', 'code'],
   [/auth|cognito|permission|rbac|(^|[\/_.-])roles?([\/_.-]|$)|(^|[\/_.-])rls([\/_.-]|$)|entitlement|(^|[\/_.-])sso([\/_.-]|$)|guard|tenant/i, 'auth / permission / isolation', 'code'],
   [/delet|purge|eras(e|ure)|retention|trash|destructive|gdpr|legal.?hold/i, 'data deletion / retention', 'code'],
   [/pric|invoice|payment|billing|(^|[\/_.-])bank|payout|refund|money|ledger/i, 'money', 'code'],
 ]
 // Low risk only when EVERY path matches one of these (and none matched above).
 const LOW_RISK_PATH_PATTERNS = [
-  [/\.(md|mdx)$|^docs\/|(^|\/)README[^\/]*$|(^|\/)CHANGELOG[^\/]*$/, 'docs'],
+  [/\.(md|mdx)$|^docs\/.*\.(txt|ya?ml|json|csv|png|svg|jpe?g|webp)$|(^|\/)(README|CHANGELOG)(\.(txt|rst))?$/, 'docs'],
   [/(^|\/)(tests?|__tests__|e2e|fixtures?)\/|(^|\/)test_[^\/]+$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)conftest\.py$/, 'tests'],
-  [/(^|\/)(messages|locales?|i18n|copy)\/|(^|\/)messages[^\/]*\.json$|(^|\/)strings\.(ts|json)$/, 'UI copy / messages'],
+  // text and data files only: code that sits in a messages/ or i18n/ folder is code
+  [/(^|\/)(messages|locales?|i18n|copy)\/([^\/]+\/)*[^\/]+\.(json|ya?ml|po|pot|properties|ftl|arb)$|(^|\/)messages[^\/]*\.json$|(^|\/)strings\.json$/, 'UI copy / messages'],
 ]
 const DOCS = /\.(md|mdx)$/
-const ROOT_TOOLS = /^tools\//  // root repo tools outside the risky patterns above (tools/docs, tools/workflows, ...)
+// Root repo tools that only read, lint or generate docs and reports (an allowlist: a new tools/ folder is high risk
+// until it is added here).
+const ROOT_TOOLS = /^tools\/(docs|catalogue|adr|spec|contracts|project-kit|delivery|finops|uat)\//
 const isRootRepo = repo => /^(AA-Ecosys|root)$/i.test(String(repo || '').trim())
 
 function riskOf(prs) {

@@ -30,10 +30,14 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
 2. **Implement:** agent lane làm trong worktree đường dẫn tuyệt đối của riêng nó, chỉ commit local.
 3. **Review theo mức rủi ro (S309, T6):** lane trả `changed_files` cho mỗi PR; `lane.js` (`riskOf`, danh sách mẫu
    đường dẫn rủi ro ở MỘT chỗ, test trong `tools/workflows/test_lane.cjs`) xếp lane:
-   - **ít rủi ro** — mọi file là tài liệu, test, chữ hiển thị/messages, hoặc tool repo gốc ngoài danh sách rủi ro →
+   - **ít rủi ro** — mọi file là tài liệu (markdown; trong `docs/` chỉ file chữ/dữ liệu/ảnh), test, file chữ hiển thị
+     dạng dữ liệu (`.json`/`.yaml`/`.po`… trong `messages/`, `locales/`, `i18n/`, `copy/`; code trong các thư mục đó
+     vẫn là code), hoặc tool repo gốc thuộc danh sách cho phép (`tools/docs`, `catalogue`, `adr`, `spec`, `contracts`,
+     `project-kit`, `delivery`, `finops`, `uat`) →
      **1 reviewer** độc lập giữ mọi lens (và phải xác nhận diff chỉ gồm các file đó, không thì finding blocking
      "risk class understated");
-   - **còn lại** (CI/workflow, hook agent, tool ship/guard, secret, IAM/Terraform, migration/schema, auth/quyền/tenant,
+   - **còn lại** (CI/workflow, hook agent, tool ship/guard/ops/security/llm/kit/skills/data/workflows (kể cả `lane.js`),
+     UI kit core, secret/password/key, AWS/ECS/rollback/deploy, IAM/Terraform, migration/schema, auth/quyền/tenant,
      tiền, xoá dữ liệu/retention, dependency, code app; PR đánh `risky`; thiếu `changed_files`) → bộ lens đầy đủ như
      cũ: (a) đúng + khớp spec, (b) bảo mật + an toàn dữ liệu, cộng lens luôn bật (settings, spec).
    `"reviewers": 1 | 2` trong args ép số reviewer. Đổi `lenses` khi lane có rủi ro khác (ví dụ UI kit, hiệu năng).

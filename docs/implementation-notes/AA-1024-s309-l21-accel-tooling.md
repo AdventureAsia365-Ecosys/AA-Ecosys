@@ -26,14 +26,24 @@ repo file, and is not in this PR.
   Branches are kept (a squash-merged branch is not "merged" for `git branch -d`; `-D` is the tech lead's call).
 - **T6, review count by risk.** The lane returns `changed_files` per PR; `riskOf` in `lane.js` (one list of risky
   path patterns, between `risk:begin` / `risk:end` markers so the test evaluates it alone) classes the lane. Low =
-  every path is docs, a test, UI messages, or a root `tools/` file outside the risky list; then ONE reviewer holds
-  every lens (correctness, security, settings, spec when given) plus a "risk class understated" check against the file
-  list. Anything else keeps today's full lens set ("two reviewers" on the card = the two default lenses; the always-on
-  settings and spec lenses stay). Fail safe: a PR marked `risky`, a PR with migrations, or a missing / empty
+  every path is docs (markdown anywhere; under `docs/` only text, data and image files), a test, a UI copy text/data
+  file (`.json`, `.yaml`, `.po`, ... in a `messages/`, `locales/`, `i18n/` or `copy/` folder; code in those folders is
+  code), or a root `tools/` file in the allowlist of read / lint / docs tools (`docs`, `catalogue`, `adr`, `spec`,
+  `contracts`, `project-kit`, `delivery`, `finops`, `uat`; a new tools folder is high until it is added); then ONE
+  reviewer holds every lens (correctness, security, settings, spec when given) plus a "risk class understated" check
+  against the file list. Anything else keeps today's full lens set ("two reviewers" on the card = the two default
+  lenses; the always-on settings and spec lenses stay). Fail safe: a PR marked `risky`, a PR with migrations, or a missing / empty
   `changed_files` is high. Keyword patterns (auth, money, deletion, secret, schema, IAM/policy) skip `.md` pages, so a
   page that only describes auth is still docs; structural patterns (`.github/`, `.claude/`, ship and guard tools,
   migrations, Terraform, dependency manifests, change control, secret files) apply to every file. `args.reviewers`
   (1 or 2) forces the count; the result carries `review_plan`.
+- **T6 review fix (S309).** Independent review found the first cut too generous: code inside `messages/`, `i18n/`,
+  `copy/` or `docs/` folders came back low, and every root tool outside five folders did too (secret rotation, ECS
+  rollback, kit / llm-core sync, PII inventory, and `lane.js` itself). Now: UI copy and `docs/` accept text and data
+  extensions only; root tools are an allowlist;
+  `tools/(ops|security|compliance|data|llm|llm-core|kit|skills|jira|workflows)/` join the always-high tool pattern
+  (so a lane that edits this classifier gets the full review); `_kit/core/` and `ui/core/` are always high; code and
+  test names with `password`, `key(s)`, `aws`, `ecs`, `bedrock`, `rollback` or `deploy` are high.
 - **T7, one kit lane per wave.** Gate 7 of `lane_start_guard.py`: a goal that names `_kit/core`, "UI kit" or "kit
   core" is refused while another kit lane of the same session runs. A kit lane that passes is recorded in
   `.tmp-session/kit-lanes.json`; another counts as running while one of its worktrees exists (T2 removes them once its
