@@ -1,4 +1,4 @@
-// Tests for tools/workflows/lane.js (AA-1137 spec lanes). Run: node --test tools/workflows/test_lane.cjs
+// Tests for tools/workflows/lane.js (AA-1137 spec lanes; S309 T6 review count by risk). Run: node --test tools/workflows/test_lane.cjs
 // The Workflow harness gives the script `args`, `agent`, `phase` and `parallel` and runs it as an async body; this
 // test does the same with a scripted agent() that records each prompt and schema and returns canned results.
 'use strict'
@@ -81,4 +81,96 @@ test('bad spec args are refused before any agent runs', async () => {
   await assert.rejects(runLane({ ...BASE, spec: 's' }, { implResult: IMPL }), /non-empty list of task ids/)
   await assert.rejects(runLane({ ...BASE, spec: 's', tasks: [] }, { implResult: IMPL }), /non-empty list/)
   await assert.rejects(runLane({ ...BASE, spec: 7, tasks: ['T1'] }, { implResult: IMPL }), /folder path/)
+})
+
+// --- S309 T6: review count by risk -------------------------------------------------------------------------------
+// The risk block of lane.js is evaluated on its own, so the classifier is unit-tested without running a lane.
+function riskBlock() {
+  const m = SRC.match(/\/\/ --- risk:begin[^\n]*\n([\s\S]*?)\/\/ --- risk:end ---/)
+  assert.ok(m, 'lane.js keeps its risk block between the risk:begin / risk:end markers')
+  return new Function(`${m[1]}\nreturn { riskOf, RISKY_PATH_PATTERNS, LOW_RISK_PATH_PATTERNS }`)()
+}
+const pr = (repo, files, extra = {}) => ({ ...PR, repo, changed_files: files, ...extra })
+
+test('riskOf: docs, tests, UI copy and safe root tools are low risk', () => {
+  const { riskOf } = riskBlock()
+  const low = [
+    [pr('AA-Ecosys', ['docs/ops/runbook.md', 'docs/ops/runbook.vi.md', 'skill/aa-session/SKILL.md'])],
+    [pr('AA-CIS-App', ['api/tests/unit/test_digest.py', 'frontend/app/admin/__tests__/page.test.tsx'])],
+    [pr('AA-Partner', ['web/messages/en.json', 'web/app/i18n/vi.json'])],
+    [pr('AA-Ecosys', ['tools/docs/gen_sections.py', 'tools/workflows/lane.js', 'tools/workflows/test_lane.cjs'])],
+    // a page that only describes auth, money or deletion is still a docs change
+    [pr('AA-Ecosys', ['docs/security/auth-overview.md', 'docs/business/pricing-guide.md'])],
+    [pr('AA-Booking', ['README.md']), pr('AA-Ecosys', ['docs/catalogue/features.yaml'])],
+  ]
+  for (const prs of low) assert.equal(riskOf(prs).level, 'low', JSON.stringify(prs.map(p => p.changed_files)))
+})
+
+test('riskOf: CI, secrets, IAM, migrations, auth, money, deletion and app code are high risk', () => {
+  const { riskOf } = riskBlock()
+  const high = [
+    ['AA-Ecosys', '.github/workflows/docs-lint.yml', /CI \/ workflow/],
+    ['AA-Ecosys', '.claude/hooks/lane_start_guard.py', /agent guardrails/],
+    ['AA-Ecosys', 'tools/github/merge_tool.py', /ship, repo-guard/],
+    ['AA-CIS-Infra', 'modules/iam/main.tf', /infra/],
+    ['AA-Booking', 'migrations/093_add_x.sql', /migration/],
+    ['AA-CIS-App', 'api/services/auth/session.py', /auth/],
+    ['AA-CIS-App', 'api/tests/unit/test_permissions_matrix.py', /auth/],
+    ['AA-Booking', 'api/services/invoice_totals.py', /money/],
+    ['AA-Partner', 'api/jobs/purge_old_rows.py', /data deletion/],
+    ['AA-CIS-App', 'api/config/secrets_loader.py', /secret/],
+    ['AA-CIS-App', 'requirements.txt', /dependencies/],
+    ['AA-CIS-App', 'frontend/app/admin/tours/page.tsx', /code or config/],
+    ['AA-Ecosys', 'skill/aa-session/tool.py', /code or config/],
+    // root tools are low only in the root repo
+    ['AA-CIS-App', 'tools/docs/x.py', /code or config/],
+  ]
+  for (const [repo, file, why] of high) {
+    const r = riskOf([pr(repo, ['docs/a.md', file])])
+    assert.equal(r.level, 'high', file)
+    assert.ok(r.reasons.some(x => why.test(x)), `${file}: ${r.reasons.join('; ')}`)
+  }
+  assert.equal(riskOf([pr('AA-Ecosys', ['docs/a.md'], { risky: true })]).level, 'high')
+  assert.equal(riskOf([pr('AA-Ecosys', ['docs/a.md'], { migrations: ['x.sql'] })]).level, 'high')
+  assert.equal(riskOf([{ ...PR }]).level, 'high', 'no changed_files listed counts as high')
+  assert.equal(riskOf([]).level, 'high')
+})
+
+test('a low-risk lane gets one reviewer holding every lens and the file list', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/ops/runbook.md'])] }
+  const { out, calls } = await runLane(BASE, { implResult: impl })
+  const reviews = calls.filter(c => c.phase === 'Review')
+  assert.equal(reviews.length, 1)
+  assert.match(reviews[0].prompt, /correctness \+ spec fit/)
+  assert.match(reviews[0].prompt, /security \+ data safety/)
+  assert.match(reviews[0].prompt, /settings, not hard-coded/)
+  assert.match(reviews[0].prompt, /risk class understated/)
+  assert.match(reviews[0].prompt, /AA-Ecosys: docs\/ops\/runbook\.md/)
+  assert.deepEqual({ reviewers: out.review_plan.reviewers, risk: out.review_plan.risk }, { reviewers: 1, risk: 'low' })
+})
+
+test('a high-risk lane keeps the full lens set, and args.reviewers forces either way', async () => {
+  const risky = { ...IMPL, prs: [pr('AA-Ecosys', ['.github/workflows/x.yml'])] }
+  let r = await runLane(BASE, { implResult: risky })
+  assert.equal(r.calls.filter(c => c.phase === 'Review').length, 3)
+  assert.equal(r.out.review_plan.risk, 'high')
+  r = await runLane({ ...BASE, reviewers: 1 }, { implResult: risky })
+  assert.equal(r.calls.filter(c => c.phase === 'Review').length, 1)
+  assert.equal(r.out.review_plan.forced, true)
+  const docs = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md'])] }
+  r = await runLane({ ...BASE, reviewers: 2 }, { implResult: docs })
+  assert.equal(r.calls.filter(c => c.phase === 'Review').length, 3)
+  // a spec lane with one reviewer still gets the spec lens inside it
+  r = await runLane({ ...BASE, spec: 's', tasks: ['T1'] }, { implResult: { ...docs, trace: [] } })
+  const [one] = r.calls.filter(c => c.phase === 'Review')
+  assert.match(one.prompt, /spec \(tasks T1 of s/)
+  await assert.rejects(runLane({ ...BASE, reviewers: 3 }, { implResult: IMPL }), /reviewers must be 1 or 2/)
+  await assert.rejects(runLane({ ...BASE, reviewers: '1' }, { implResult: IMPL }), /reviewers must be 1 or 2/)
+})
+
+test('the implement prompt and schema ask for changed_files', async () => {
+  const { calls } = await runLane(BASE, { implResult: IMPL })
+  const impl = calls.find(c => c.phase === 'Implement')
+  assert.match(impl.prompt, /changed_files: every path of git -C <worktree> diff --name-only/)
+  assert.equal(impl.schema.properties.prs.items.properties.changed_files.type, 'array')
 })

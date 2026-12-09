@@ -12,6 +12,11 @@
 // "tasks" (["T1", "T2"]): the lane implements only those tasks, returns trace[] (one entry per task) and gets the
 // reviewer lens "spec". .claude/hooks/lane_start_guard.py checks the spec (approved / in-progress, open tasks, no other
 // lane holding them) only when spec is given; a lane without spec runs as before.
+// Review count by risk (S309 decision T6): after the implement step the lane's changed paths (prs[].changed_files) are
+// classified (riskOf below, one list of risky path patterns): a low-risk lane (only docs, tests, UI copy/messages, root
+// tools outside the risky patterns) gets ONE independent reviewer holding every lens; anything else, a lane that
+// flags a PR risky or lists no changed_files, gets the full set (two default lenses + the always-on lenses), as before.
+// args.reviewers (1 or 2) forces the count. Tests: node --test tools/workflows/test_lane.cjs.
 // A FRESH launch of a lane whose worktree already exists needs "resume": true (AA-1024 G20;
 // .claude/hooks/lane_start_guard.py refuses it otherwise): the agent then reports resumed_state (dirty files, commits
 // ahead, a decision per file) before it changes anything.
@@ -37,6 +42,10 @@ for (const k of ['key', 'goal', 'session', 'date']) {
 }
 // AA-1137: tasks only with a spec, as a list of task ids.
 if (args.tasks !== undefined && !args.spec) throw new Error('lane.js: args.tasks needs args.spec (the spec folder)')
+// S309 T6: the review count can be forced (1 = one reviewer with every lens, 2 = the full lens set).
+if (args.reviewers !== undefined && args.reviewers !== 1 && args.reviewers !== 2) {
+  throw new Error(`lane.js: args.reviewers must be 1 or 2 (got ${JSON.stringify(args.reviewers)})`)
+}
 if (args.spec !== undefined) {
   if (typeof args.spec !== 'string' || !args.spec.trim()) throw new Error('lane.js: args.spec must be a folder path (a string)')
   if (!Array.isArray(args.tasks) || args.tasks.length === 0 || !args.tasks.every(t => typeof t === 'string' && t.trim())) {
@@ -155,7 +164,10 @@ HARD RULES for this lane:
   ("<path>: keep | redo | drop - why") for every dirty file. Keep finished work; never reset or overwrite it to start over.` : ''}
 - Write code like the surrounding code. Finish the slice completely; if something is truly blocked, say exactly what.
 - Return one entry in prs[] per PR the orchestrator should open (in merge order), each with exact live_steps the orchestrator must run after merge
-  (deploy checks, DB Migrate, curl checks with expected shape, screenshots). notes_vi: 3-6 lines in Vietnamese for the tech lead.`
+  (deploy checks, DB Migrate, curl checks with expected shape, screenshots). notes_vi: 3-6 lines in Vietnamese for the tech lead.
+- Each prs[] entry lists changed_files: every path of git -C <worktree> diff --name-only <base>...HEAD (root: origin/master), complete,
+  relative to the repo root. The number of independent reviewers is computed from these paths (S309 T6), so a missing or partial list
+  costs a full review round.`
 
 // AA-1137: what the lane did per spec task (requirement ids, the tests and live steps that prove them).
 const TRACE = {
@@ -206,6 +218,7 @@ const IMPL = {
           tests: { type: 'array', items: { type: 'string' } },
           live_steps: { type: 'array', items: { type: 'string' } },
           risky: { type: 'boolean' },
+          changed_files: { type: 'array', items: { type: 'string' } },
         },
         required: ['repo', 'worktree', 'branch', 'pr_title', 'pr_body', 'tests', 'live_steps'],
       },
@@ -255,6 +268,60 @@ const REVIEW = {
   required: ['verdict', 'findings'],
 }
 
+// --- risk:begin (S309 T6; test_lane.cjs evaluates this block on its own) ---
+// A path that matches one of these makes the lane high risk (two reviewers). One list, in one place: extend it here.
+// Scope 'all' applies to every file; 'code' skips docs (a page that only describes auth or money is still a docs
+// change; a test or code file named after them is not).
+const RISKY_PATH_PATTERNS = [
+  [/(^|\/)\.github\//, 'CI / workflow', 'all'],
+  [/(^|\/)\.githooks\/|(^|\/)scripts\/pre-push|(^|\/)\.pre-commit|(^|\/)CODEOWNERS$/, 'CI / hooks', 'all'],
+  [/(^|\/)Dockerfile|docker-compose|(^|\/)buildspec/i, 'build / deploy', 'all'],
+  [/(^|\/)\.claude\/|(^|\/)\.kiro\/hooks\//, 'agent guardrails / hooks', 'all'],
+  [/^tools\/(github|repo|sync|ecs|linear)\//, 'ship, repo-guard, sync, ECS or Linear tool', 'all'],
+  [/(^|\/)migrations?\/|\.sql$/, 'migration', 'all'],
+  [/\.tf$|\.tfvars$|\.hcl$|(^|\/)terraform\//, 'infra', 'all'],
+  [/(^|\/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|requirements[^\/]*\.txt|pyproject\.toml|uv\.lock|poetry\.lock)$/, 'dependencies', 'all'],
+  [/change_control|\.lock\.json$/, 'change control', 'all'],
+  [/(^|\/)\.env|\.pem$|\.key$|\.gitleaks/, 'secret file', 'all'],
+  [/schema|(^|\/)db\//i, 'schema', 'code'],
+  [/(^|[\/_.-])iam([\/_.-]|$)|polic(y|ies)/i, 'IAM / policy', 'code'],
+  [/secret|credential|token|gitleaks|kms/i, 'secret', 'code'],
+  [/auth|cognito|permission|rbac|(^|[\/_.-])roles?([\/_.-]|$)|(^|[\/_.-])rls([\/_.-]|$)|entitlement|(^|[\/_.-])sso([\/_.-]|$)|guard|tenant/i, 'auth / permission / isolation', 'code'],
+  [/delet|purge|eras(e|ure)|retention|trash|destructive|gdpr|legal.?hold/i, 'data deletion / retention', 'code'],
+  [/pric|invoice|payment|billing|(^|[\/_.-])bank|payout|refund|money|ledger/i, 'money', 'code'],
+]
+// Low risk only when EVERY path matches one of these (and none matched above).
+const LOW_RISK_PATH_PATTERNS = [
+  [/\.(md|mdx)$|^docs\/|(^|\/)README[^\/]*$|(^|\/)CHANGELOG[^\/]*$/, 'docs'],
+  [/(^|\/)(tests?|__tests__|e2e|fixtures?)\/|(^|\/)test_[^\/]+$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)conftest\.py$/, 'tests'],
+  [/(^|\/)(messages|locales?|i18n|copy)\/|(^|\/)messages[^\/]*\.json$|(^|\/)strings\.(ts|json)$/, 'UI copy / messages'],
+]
+const DOCS = /\.(md|mdx)$/
+const ROOT_TOOLS = /^tools\//  // root repo tools outside the risky patterns above (tools/docs, tools/workflows, ...)
+const isRootRepo = repo => /^(AA-Ecosys|root)$/i.test(String(repo || '').trim())
+
+function riskOf(prs) {
+  const reasons = []
+  let low = true
+  for (const p of prs || []) {
+    if (p.risky === true) { low = false; reasons.push(`${p.repo}: PR marked risky`) }
+    if ((p.migrations || []).length) { low = false; reasons.push(`${p.repo}: migrations`) }
+    const files = Array.isArray(p.changed_files) ? p.changed_files : null
+    if (!files || files.length === 0) { low = false; reasons.push(`${p.repo}: no changed_files listed`); continue }
+    for (const raw of files) {
+      const f = String(raw).trim().replace(/^\.\//, '')
+      const docs = DOCS.test(f)
+      const hit = RISKY_PATH_PATTERNS.find(([re, , scope]) => (scope === 'all' || !docs) && re.test(f))
+      if (hit) { low = false; reasons.push(`${p.repo}:${f} (${hit[1]})`); continue }
+      const ok = LOW_RISK_PATH_PATTERNS.some(([re]) => re.test(f)) || (isRootRepo(p.repo) && ROOT_TOOLS.test(f))
+      if (!ok) { low = false; reasons.push(`${p.repo}:${f} (code or config)`) }
+    }
+  }
+  if (!prs || prs.length === 0) { low = false; reasons.push('no PR') }
+  return { level: low ? 'low' : 'high', reasons }
+}
+// --- risk:end ---
+
 phase('Implement')
 const impl = await agent(`${COMMON}\n\nLANE ${L.key}: ${L.goal}${SPEC_BRIEF}`, { label: `impl:${L.key}`, phase: 'Implement', schema: IMPL_RUN })
 if (!impl || !impl.ready || !impl.prs || impl.prs.length === 0) {
@@ -276,8 +343,17 @@ if (!lenses.some(l => /^settings, not hard-coded/.test(l))) lenses.push(SETTINGS
 if (SPEC_LENS && !lenses.some(l => /^spec\b/.test(l))) lenses.push(SPEC_LENS)
 const traceNote = SPEC ? `\nLane trace (spec ${SPEC.dir}): ${JSON.stringify(impl.trace || [])}` : ''
 
+// S309 T6: one reviewer holding every lens for a low-risk lane, the full set otherwise; args.reviewers forces it.
+const risk = riskOf(impl.prs)
+const reviewerCount = L.reviewers || (risk.level === 'low' ? 1 : 2)
+const fileList = impl.prs.map(p => `${p.repo}: ${(p.changed_files || []).join(', ')}`).join('\n')
+const reviewLenses = reviewerCount === 1
+  ? [`${lenses.join('; AND ')}; AND risk class (this lane was classed ${risk.level} risk and gets one reviewer: confirm the diff changes only these files and none of them touches CI/workflows, secrets, IAM, migrations, auth/permissions, money or data deletion; a file missing from this list or a risky change is a blocking finding "risk class understated: <file>"):\n${fileList}`]
+  : lenses
+const reviewPlan = { reviewers: reviewerCount, agents: reviewLenses.length, risk: risk.level, reasons: risk.reasons.slice(0, 12), forced: Boolean(L.reviewers) }
+
 phase('Review')
-const reviews = (await parallel(lenses.map((lens, i) => () => agent(
+const reviews = (await parallel(reviewLenses.map((lens, i) => () => agent(
   `YOUR ONLY JOB is an independent review for AA_Ecosys session ${S}, lens: ${lens}.
 First confirm each worktree exists and has commits beyond its base; if not, return verdict "changes" with one blocking finding saying so.
 Review ONLY the diff of these local branches against their base (git -C <worktree> diff <base>...HEAD); read surrounding code as needed.
@@ -296,4 +372,4 @@ Independent reviewers raised these blocking/major findings. Verify each against 
 (new commits, same commit format), re-run the affected tests, and explain any you reject.\n${JSON.stringify(must, null, 1)}\n
 Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN })
 }
-return { lane: L.key, impl, reviews, fix }
+return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix }
