@@ -12,7 +12,7 @@ review_every_days: 90
 last_tested: 2026-10-24
 tested_where: drill
 tested_evidence: docs/audits/2026-10-24-S249-restore-drill/
-related: [OPS-03, OPS-03-schema, OPS-03-drills, OPS-05, AA-829, AA-892]
+related: [OPS-03, OPS-03-schema, OPS-03-drills, OPS-05, AA-829, AA-892, AA-1269]
 ---
 
 # Restore the shared RDS to a point in time
@@ -47,6 +47,7 @@ related: [OPS-03, OPS-03-schema, OPS-03-drills, OPS-05, AA-829, AA-892]
 
 - Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback).
 - The temporary instance name is free: `aa-cis-dev-db-drill-<yyyymmdd>`.
+- For the cross-region copy (us-west-2), see [Restore from the cross-region copy](#restore-from-the-cross-region-copy).
 
 ```bash
 aws sts get-caller-identity --profile aa365-sso
@@ -62,7 +63,7 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db --profile aa365-sso --region us-west-1 --query "DBInstances[0].{latest:LatestRestorableTime,retention:BackupRetentionPeriod,sng:DBSubnetGroup.DBSubnetGroupName,pg:DBParameterGroups[0].DBParameterGroupName}" --output table
    ```
 
-   Expected: retention 7; the restore time you want is inside the last 7 days and before `latest`.
+   Expected: retention 14; the restore time you want is inside the last 14 days and before `latest`.
    Rollback: none - read-only.
 
 2. Look up the RDS security group ID (IDs stay out of docs).
@@ -114,6 +115,104 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    Verify: `aws rds describe-db-instances --profile aa365-sso --region us-west-1 --query "DBInstances[].DBInstanceIdentifier" --output text`
    lists only `aa-cis-dev-db`.
    Rollback: none (it was a copy). Double-check the identifier before running: never the source name.
+
+## Restore from the cross-region copy
+
+Since AA-1269 (S309, tech lead decision D7) AWS Backup copies the instance to **us-west-2** once a week (Sunday 05:00
+UTC; vault `aa-cis-dev-rds-dr-copy`, each copy kept 14 days, so two copies; AA-CIS-Infra
+`accounts/aa365/rds_backup_dr.tf`). Use this section for the drill of that copy (once after the first copy, then when
+the procedure changes) and, after a loss of us-west-1, as the first half of a region recovery. It restores the newest
+copy into a temporary instance in us-west-2, counts the rows of a few tables and deletes everything it created.
+
+Why a public endpoint: us-west-2 has no VPC of ours, and neither the operator's shell nor the us-west-1 VPC has a
+network path to a private subnet there. The drill instance gets one security group that admits only the operator's
+own address (/32) on 5432, TLS is forced (`rds.force_ssl` = 1 on the default `postgres15` parameter group), the master
+password is a new one RDS generates and keeps in Secrets Manager in us-west-2 (never the live one), and the instance
+lives under an hour. A person with the console can use a CloudShell VPC environment in the default VPC instead
+(private, `--no-publicly-accessible`, the default security group); the steps below are the CLI path.
+
+Preconditions: profile `aa365-sso`; the copy vault exists (AA-CIS-Infra applied with `rds_backup_dr_enabled = true`);
+the shell has `psql` (15 or later). Never paste a password or a row into a log; the checks print counts only.
+
+C0. Find the newest copy and its age (read-only).
+
+   ```bash
+   aws backup list-recovery-points-by-backup-vault --backup-vault-name aa-cis-dev-rds-dr-copy --profile aa365-sso --region us-west-2 --query "reverse(sort_by(RecoveryPoints[?Status=='COMPLETED'],&CreationDate))[].[CreationDate,RecoveryPointArn]" --output text
+   ```
+
+   Expected: one to three lines; the first `CreationDate` is less than 8 days old (the AA-1269 Done-when) and its ARN is
+   an RDS snapshot ARN in us-west-2 (`...:snapshot:awsbackup:copyjob-...`). Set `SNAP=<that ARN>`.
+   Nothing listed or an older first line: read the job in the AWS Backup console (Jobs, us-west-1) and the
+   `aa-sec-dev-rds-dr-failed` mail; fix that first.
+   Rollback: none - read-only.
+
+C1. Make the temporary security group in the default VPC of us-west-2. `MYIP` is the public address the shell leaves
+   from (with a VPN on, the VPN's exit address).
+
+   ```bash
+   VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --profile aa365-sso --region us-west-2 --query "Vpcs[0].VpcId" --output text)
+   MYIP=$(curl -s https://checkip.amazonaws.com)
+   SG=$(aws ec2 create-security-group --group-name aa-cis-dev-db-drdrill-<yyyymmdd> --description "AA-1269 restore drill, delete after the drill" --vpc-id $VPC --tag-specifications "ResourceType=security-group,Tags=[{Key=App,Value=shared},{Key=Environment,Value=dev},{Key=Purpose,Value=restore-drill}]" --profile aa365-sso --region us-west-2 --query GroupId --output text) # WRITE
+   aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 5432 --cidr $MYIP/32 --profile aa365-sso --region us-west-2 # WRITE
+   ```
+
+   Expected: `$VPC` starts with `vpc-`, `$SG` with `sg-`; the ingress call prints `"Return": true`.
+   Rollback: step C5.
+
+C2. Restore the copy into a new instance (note the start time for the RTO).
+
+   ```bash
+   aws rds restore-db-instance-from-db-snapshot --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --db-snapshot-identifier $SNAP --db-instance-class db.t4g.micro --vpc-security-group-ids $SG --publicly-accessible --no-multi-az --no-deletion-protection --tags Key=App,Value=shared Key=Environment,Value=dev Key=Purpose,Value=restore-drill --profile aa365-sso --region us-west-2 --query "DBInstance.DBInstanceStatus" --output text # WRITE
+   aws rds wait db-instance-available --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --profile aa365-sso --region us-west-2
+   ```
+
+   Expected: `creating`, then the wait returns (the us-west-1 PITR drills took about 17-21 minutes). No subnet group is
+   named, so RDS uses the default VPC's subnets; no parameter group, so `default.postgres15`. If RDS refuses the AWS
+   Backup snapshot, restore it from the AWS Backup console (vault `aa-cis-dev-rds-dr-copy`, Restore, same settings).
+   Rollback: step C5.
+
+C3. Give the copy its own master password, kept by RDS in Secrets Manager in us-west-2 (the restored instance would
+   otherwise keep the live password of the snapshot's day).
+
+   ```bash
+   aws rds modify-db-instance --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --manage-master-user-password --apply-immediately --profile aa365-sso --region us-west-2 --query "DBInstance.DBInstanceIdentifier" --output text # WRITE
+   aws rds wait db-instance-available --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --profile aa365-sso --region us-west-2
+   read -r HOST DBN DBU SECRET <<<"$(aws rds describe-db-instances --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --profile aa365-sso --region us-west-2 --query "DBInstances[0].[Endpoint.Address,DBName,MasterUsername,MasterUserSecret.SecretArn]" --output text)"
+   ```
+
+   Expected: `$SECRET` is a Secrets Manager ARN in us-west-2 and `$HOST` ends in `.rds.amazonaws.com`.
+   Rollback: step C5 (deleting the instance deletes this secret too).
+
+C4. Count rows of a few tables, one per app, and read the migration heads (read-only; counts only).
+
+   ```bash
+   PGPASSWORD=$(aws secretsmanager get-secret-value --secret-id "$SECRET" --profile aa365-sso --region us-west-2 --query SecretString --output text | python3 -c "import json,sys;print(json.load(sys.stdin)['password'])") psql "host=$HOST port=5432 dbname=$DBN user=$DBU sslmode=require" -X -A -F ' ' -c "SELECT 'shared.schema_versions' AS t, count(*) AS n FROM shared.schema_versions UNION ALL SELECT 'silver_aa_internal.raw_tours', count(*) FROM silver_aa_internal.raw_tours UNION ALL SELECT 'gold_aa_internal.published_tours', count(*) FROM gold_aa_internal.published_tours UNION ALL SELECT 'booking.audit_logs', count(*) FROM booking.audit_logs UNION ALL SELECT 'crm.tenant', count(*) FROM crm.tenant" -c "SELECT version, applied_at FROM shared.schema_versions ORDER BY applied_at DESC LIMIT 4"
+   ```
+
+   Expected: five counts, each above 0 and near the `~N rows` estimate of the same table in
+   [the schema reference](../../architecture/db-schema-reference.md) (estimates as of its Verified line; small
+   differences are rows written since); the newest `applied_at` is not after the copy's `CreationDate` of C0, and the
+   heads are at or below the latest migration per owner on the schema reference's Verified line. A permission error on
+   one table: note it and count the others (the master login read every schema in the us-west-1 drills).
+   Verify: save the output, the C0 line (date only, no ARN), the C2 start, available and checked times and the RTO
+   in `docs/audits/<date>-S<nnn>-dr-copy-restore-drill/` (DM-8.10, C7.2b).
+   Rollback: none - read-only.
+
+C5. Delete everything the drill made: the instance (no final snapshot; it is a copy), then the security group.
+
+   ```bash
+   aws rds delete-db-instance --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --skip-final-snapshot --delete-automated-backups --profile aa365-sso --region us-west-2 --query "DBInstance.DBInstanceStatus" --output text # WRITE
+   aws rds wait db-instance-deleted --db-instance-identifier aa-cis-dev-db-drdrill-<yyyymmdd> --profile aa365-sso --region us-west-2
+   aws ec2 delete-security-group --group-id $SG --profile aa365-sso --region us-west-2 # WRITE
+   ```
+
+   Expected: `deleting`, the wait returns, the group delete prints nothing.
+   Verify: `aws rds describe-db-instances --profile aa365-sso --region us-west-2 --query "DBInstances[].DBInstanceIdentifier" --output text`
+   prints nothing; `aws ec2 describe-security-groups --filters Name=group-name,Values=aa-cis-dev-db-drdrill-* --profile aa365-sso --region us-west-2 --query "length(SecurityGroups)"`
+   prints 0; `aws backup list-recovery-points-by-backup-vault --backup-vault-name aa-cis-dev-rds-dr-copy --profile aa365-sso --region us-west-2 --query "length(RecoveryPoints)"`
+   still prints the C0 count (the drill never deletes a copy).
+   Rollback: none (it was a copy). Double-check the identifier: the drill name, never `aa-cis-dev-db`, and the region
+   us-west-2.
 
 ## Repoint db.dev.internal after a restore
 
