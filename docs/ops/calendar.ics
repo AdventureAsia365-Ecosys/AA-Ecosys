@@ -325,21 +325,17 @@ UID:oc-102@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261210
 DTEND;VALUE=DATE:20261211
-SUMMARY:OC-102 Remove the infrastructure account's own trail after clean or
- ganization-trail delivery
+SUMMARY:(done) OC-102 Remove the infrastructure account's own trail after c
+ lean organization-trail delivery
 DESCRIPTION:OC-102 (deadline) · owner: agent · source: AA-1004\, manageme
  nt README §8 and §10\; S300: account joined 01/12\, organization trail l
- ive\nSecond copy of management events costs money while both trails run. A
- fter 7 days of clean organization-trail delivery for this account\, remove
-  the account's own trail through the CI apply role (README §8)\, then rea
- d the CloudTrail line in Cost Explorer.
+ ive\nDone S309 (09/12): the organization trail logged this account every d
+ ay 02/12-08/12 (~300 files/day us-west-1)\; Infra #1183 removed aws_cloudt
+ rail.main (aa-cis-dev-trail) through Terraform Apply run 48195972010 (1 de
+ stroyed\, allow_guarded\, OC-102). Log bucket\, KMS key and Object Lock ke
+ pt until retention ends. Read the CloudTrail line in Cost Explorer a few d
+ ays later.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-102 Remove the infrastructure account's own trail after clea
- n organization-trail delivery
-TRIGGER:-P2D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-021@ops-calendar.aa-ecosys
@@ -481,12 +477,13 @@ UID:oc-030@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
-SUMMARY:opens: OC-030 Reconcile the cost ledger against the November provid
+SUMMARY:(done) OC-030 Reconcile the cost ledger against the November provid
  er invoices (difference at most 5 %)
 DESCRIPTION:OC-030 (deadline) · owner: agent · source: AA-1026 D6\, AA-80
- 4\nS300: Bedrock matches the ledger within 1 %\; the Anthropic and OpenAI 
- invoices are not reconciled yet (no admin API key to read them). Still ope
- n.
+ 4\nClosed S309 (tech lead 09/12): no invoice reconciliation. The reseller 
+ bill goes to the business owner\; costs are tracked from the system's own 
+ ledger from December on. S300: Bedrock matched the ledger within 1 %\; no 
+ vendor admin keys (S305).
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -734,6 +731,64 @@ DESCRIPTION:OC-117 (deadline) · owner: tech lead · source: AWS Health not
  ad: applied 03:2xZ\, status complete 03:45Z\, replication group available\
  , CIS /health/ready 200 every minute during the update.
 TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-118@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:OC-118 Read the first weekly DR copy of the Dev database in the sec
+ ond region\, then run the restore drill
+DESCRIPTION:OC-118 (deadline) · owner: agent · source: AA-1269\, S309 dec
+ ision D7 (Infra #1187\, root #1211)\nThe backup plan copies every Sunday 0
+ 5:00 UTC to the vault in us-west-2. After the first run: the vault holds o
+ ne recovery point\; then restore it once in us-west-2 per the restore proc
+ edure\, record the time\, delete the restored instance.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-118 Read the first weekly DR copy of the Dev database in the
+  second region\, then run the restore drill
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-119@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:OC-119 Read the GuardDuty usage and cost of the first week on the D
+ ev account
+DESCRIPTION:OC-119 (deadline) · owner: agent · source: AA-873\, S309 deci
+ sion G7 (Infra #1186\, enabled 09/12)\nGuardDuty was switched on early\, b
+ efore pilot data (tech lead choice). Read the usage statistics and the Cos
+ t Explorer line\, then keep it on or switch it off with the tech lead.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-119 Read the GuardDuty usage and cost of the first week on t
+ he Dev account
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-120@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:OC-120 Check the TripPlanner chat cassette retention job ran and cl
+ ose the chat record issue
+DESCRIPTION:OC-120 (deadline) · owner: agent · source: AA-1186\, S309 dec
+ ision G5\nThe cassette retention kind keeps 30 days\; on 29/12 the first c
+ assettes pass the window. Read the job rows and the deleted count\, then c
+ lose the issue on that evidence.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-120 Check the TripPlanner chat cassette retention job ran an
+ d close the chat record issue
+TRIGGER:-P2D
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-060@ops-calendar.aa-ecosys
