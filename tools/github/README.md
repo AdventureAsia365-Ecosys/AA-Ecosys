@@ -25,6 +25,7 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `ship_open_prs.py <journal or wf_ id>` | push lane branches and open their PRs from a workflow journal (below) |
 | `post_agent_review.py <Repo>#<pr> --review <wf_ id, journal or JSON>` | run under `as-app.sh`: posts the lane's independent agent review onto the PR as a comment review (below) |
 | `change_control.py` + `change_control.json` | library: the human-approval rule for risky PRs in the merge gate, OFF today (below) |
+| `lane_worktrees.py` | library (S309 T2): finds the lane worktree of a merged PR and removes it when it is clean, its HEAD is the merged head and no UAT take waits; used by the wave tool after each merge and by `tools/repo/wt_clean.py` |
 | `ship_deploy.py` | library, read-only: deployed services per repo (deploy workflow push paths + health URL) and the ECS exec guard used by `ship_merge.py` / `ship_wave.py` (below) |
 | `train-lib.sh` | shell functions for a background train; `waitdeploy` waits for a `git_sha` on a health endpoint |
 | `guard_runs.py [--json] [--no-red-lines]` | session start, read-only: the latest scheduled run of every workflow in the 6 repos, red first; a red one that a later green dispatch / push run on the default branch fixed reads "superseded" and is not red; then the `start_red.py` lines |
@@ -51,7 +52,12 @@ checkout: `python3 tools/github/<tool>.py --help`.
   again 25 s later, needs the same set of checks still green, and needs every workflow run on the head commit
   (`gh run list --commit <head>`, latest run per workflow and event) finished and green.
 - Refuses a draft PR, a PR whose base is not the default branch, a DIRTY PR, and a PR that deletes files (a squash
-  from a stale base shows up as deletions) unless `--allow-deletes`.
+  from a stale base shows up as deletions) unless that PR allows it. Per PR (S309 T9):
+  `'root#1206@allow-deletes=skill/kiro-delegate/**,.kiro/agents/kiro-reviewer.json'` accepts exactly the listed files
+  (an exact path, or a glob: `*` inside one folder, `**` across folders; a deleted file no entry matches still refuses
+  the PR and is named); bare `'cis#1867@allow-deletes'` accepts any deletion of that PR only. The run-wide
+  `--allow-deletes` (every PR) stays for compatibility; the suffix goes on a `<Repo>#<pr>` target, not on the number
+  of a loose pair.
 - CIS, Booking and Partner merge through the queue (`mergeq.sh`, one worker per PR in parallel); TripPlanner, Infra
   and the root repo squash with `--match-head-commit` (the head that was gated), one PR per repo at a time.
 - `--check-only` gates and reports; `--serial` keeps the given order and stops at the first failure.
@@ -132,6 +138,14 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   naming its pid, start time and command. The lock dies with the process (even killed), so no stale lock is left.
   `--dry-run` and `--check-only` take none.
 - A failure stops only what depends on it (a red migration PR skips its held PRs; independent PRs go on).
+- `<Repo>#<pr>@allow-deletes[=<path>,...]` (S309 T9): the deletion allowance of the merge gate above, for that PR
+  only; mixes with `>apply:` / `@after=` (`'cis#1351@after=cis/384@allow-deletes=api/old.py'`). The plan prints it.
+- Lane worktree cleanup (S309 T2): after the merges (and the deploy wait), the lane worktree of each merged PR
+  (`.tmp-session/wt/<session>-<key>-*` with the PR's head branch checked out) is removed with `git worktree remove`
+  (no `--force`) when `git status` is empty (untracked files count), no merge / rebase is in progress, its HEAD is the
+  merged head (or an ancestor) and no PASS UAT take waits for its upload (`tools/uat/check_takes_uploaded.py`). Each
+  removal or kept worktree is printed with the reason; the branch is kept. `--keep-worktrees` skips it, `--check-only`
+  never removes. Earlier waves: `python3 tools/repo/wt_clean.py` (dry run) / `--apply`.
 - `--wait-deploy` waits once per deployed service at the end, until its health commit contains every merge of the wave
   that touched it (GitHub compare). Which services a merge deploys comes from the PR's files and the deploy workflows'
   `on.push.paths`, mirrored in `ship_deploy.SERVICES` (AA-1048; S281 Partner #323, web only, timed out on the CRM API

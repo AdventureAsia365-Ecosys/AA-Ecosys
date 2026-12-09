@@ -24,7 +24,8 @@ Lệch nhau: repo > Notion trang canonical > memory > skill. Báo lệch cho Ngh
   mỗi service, `/health` + `/health/ready`, migration mới nhất, Lambda, bảng job, PR còn mở) ghi `state-snapshot.md`;
   (3) lessons; (4) **draft Jira → Nghiệp duyệt → đăng** (S237); (5) **rồi mới** ghi log local, prepend block vào memory
   HOT (chỉ prepend), cập nhật `docs/backlog/README.md` (Status, issue đóng sang §5, issue mới) + tracker, mọi số lấy từ
-  snapshot và kết quả Jira; (6) đưa **mọi repo (gốc + CIS, Booking, TripPlanner, Partner, Website, Infra) về
+  snapshot và kết quả Jira, rồi soạn sẵn lane phiên sau (slot `plan.json` + `.tmp-session/S<nnn+1>-lanes.json`, skill
+  bước 6, S309 T5); (6) đưa **mọi repo (gốc + CIS, Booking, TripPlanner, Partner, Website, Infra) về
   main/master cây sạch**; root PR chờ thì agent điều phối tự merge (`python3 tools/github/ship_merge.py root#<n>`; tool
   đòi MỌI check xanh; `gh pr merge` trần bị hook `aa_shell_guard` SHIP-1 chặn, AA-1024).
 

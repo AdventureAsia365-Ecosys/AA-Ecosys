@@ -127,7 +127,9 @@ mỗi phiên.
    sớm); `--validate`; spec của issue đã chốt: `status: approved` + `approved_at` (spec repo gốc trong root PR của phiên,
    spec repo con trong PR đầu của lane); (c) tạo checklist sống + `sessions/S<nnn>.json` (kpis + groups, `s` ∈ done/run/wait/warn/block)
    + thêm dòng vào `sessions/index.json` (lấy bản live bằng Artifact read, giữ các phiên cũ); (d) **publish tracker**
-   theo `docs/backlog/tracker/README.md` bước 4. Làm xong bước này rồi mới mở lane / bắt đầu việc đầu tiên.
+   theo `docs/backlog/tracker/README.md` bước 4. Làm xong bước này rồi mới mở lane / bắt đầu việc đầu tiên. Có
+   `.tmp-session/S<nnn>-lanes.json` (soạn lúc chốt phiên trước, Kết thúc phiên bước 6) → launch đúng block `args` của
+   từng lane đã duyệt, chỉ sửa `date` / `migStart` sau lượt kiểm nhanh.
 
 Đầu ra: một khối ngắn gồm trạng thái (3–5 dòng), khối AI gateway (2–4 dòng từ `gateway_status.py`: connection bật,
 deployment denied, chi tiêu / cap, lỗi 24 h, route version), lệch nếu có, danh sách việc kèm slot.
@@ -236,18 +238,34 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      rồi mới sửa tay slot/milestone/checks/waiting/log, `--validate`, publish lại trang tracker theo
      `docs/backlog/tracker/README.md` (link nằm ở đó). Artifact thuộc tài khoản claude.ai đã publish nó: sau khi đổi
      tài khoản, `read` trước; bị từ chối ghi → publish trang mới dưới tài khoản hiện tại và cập nhật link trong README.
-6. **Skill đổi trong phiên → đóng gói cho claude.ai:** `tools/skills/package_skills.sh --changed <commit đầu phiên>` →
+6. **Chuẩn bị sẵn lane của phiên sau (S309, T5)** — để sáng hôm sau tech lead chỉ cần duyệt danh sách là lane đầu
+   tiên chạy trong khoảng 10 phút (không mất 30–45 phút đọc trạng thái, chuyển kế hoạch, viết tham số):
+   - (a) **Slot phiên sau trong `plan.json`** (cùng lượt sửa tay ở bước 5): `next_session` = `S<nnn+1>`; mỗi issue đề
+     xuất cho phiên sau có `session` chứa `S<nnn+1>` và `next` là một dòng việc đầu tiên; đề xuất theo đúng luật bước
+     3 Bắt đầu phiên (việc dở trước, cỡ phiên, trần WIP); `plan_sync.py --validate` xanh.
+   - (b) **Tham số lane sẵn chạy** `.tmp-session/S<nnn+1>-lanes.json` (gitignored, không commit):
+     `{"session": "S<nnn+1>", "prepared_in": "S<nnn>", "lanes": [{"issue": "AA-n", "ready": "<đủ Ready / thiếu gì>",
+     "depends": ["<migration hoặc PR phải merge trước>"], "heavy": true|false, "args": {...}}]}`, theo thứ tự chạy.
+     `args` là block dán thẳng vào Workflow `tools/workflows/lane.js`: `key`, `goal` (mã issue đầu tiên + lát việc +
+     đường dẫn plan/spec), `session: "S<nnn+1>"`, `date` (ngày dự kiến), `migStart` cho MỌI owner lane có thể chạm
+     (dải không chồng nhau giữa các lane), và `lenses` / `spec` + `tasks` / `reviewers` khi cần. Mọi việc UI kit core
+     của đợt gom vào MỘT lane (`references/parallel-lanes.md`); lane `heavy` xếp theo RAM (tối đa 3 lane nặng).
+   - (c) **Đầu phiên sau** (Bắt đầu phiên bước 3 và 7): đọc file đó, kiểm nhanh cái có thể đổi qua đêm (bảng job,
+     PR bot / PR merge mới, số migration mới nhất mỗi owner → chỉnh `migStart`, issue đổi trạng thái), sửa `date`;
+     tech lead duyệt danh sách → bước 7 (plan.json `session`, tracker) → launch lane theo đúng `args` đã soạn.
+7. **Skill đổi trong phiên → đóng gói cho claude.ai:** `tools/skills/package_skills.sh --changed <commit đầu phiên>` →
    `skill/dist/<tên>.zip` (mỗi zip một skill); báo Nghiệp danh sách zip cần upload (`skill/README.md`).
-7. **Linear export + archive:** `python3 tools/linear/linear_export.py --archive` (dry run) rồi thêm `--apply`; tool
+8. **Linear export + archive:** `python3 tools/linear/linear_export.py --archive` (dry run) rồi thêm `--apply`; tool
    tự quét gitleaks mọi file xuất của lượt chạy (cả file không đổi) (cần `GITLEAKS_BIN` hoặc `gitleaks` trên PATH, exit 2/3 thì không archive). Root PR
    gom log / audit / backlog / lessons → chờ Docs lint xanh → điều phối tự merge. Mọi repo (gốc + 5 con) về
-   `main`/`master` cây sạch; dọn worktree và file tạm (S3 scripts, `.tmp-session` của phiên). Trước khi dọn worktree:
+   `main`/`master` cây sạch; dọn worktree và file tạm (S3 scripts, `.tmp-session` của phiên): worktree lane đã merge
+   → `python3 tools/repo/wt_clean.py` (dry run) rồi `--apply` (chỉ xoá cây sạch có PR MERGED). Trước khi dọn worktree:
    `python3 tools/uat/check_takes_uploaded.py .tmp-session/wt/<lane>` phải xanh (take UAT PASS đã đóng gói + `rclone
    check` 0 differences); hook `aa_shell_guard` UAT-1 chặn `git worktree remove` / `rm -r` khi còn take chưa upload.
    Root PR viết tay cũng qua check `PR title` (AA-1024 G11): title không mã AA-n; body chỉ nêu mã trong dòng
    `Refs AA-n[, AA-m] <chữ tự do>` (issue đóng / thêm trong backlog → ghi bằng lời, không ghi mã ngoài dòng Refs;
    mã trong đường dẫn file được bỏ qua) — sai thì merge bị chặn vì root đòi MỌI check xanh.
-8. **KHÔNG dừng môi trường.** Agent không tự `cis-stop`/`cis-start`, scale ECS, stop RDS/NAT — chỉ Nghiệp làm hoặc yêu
+9. **KHÔNG dừng môi trường.** Agent không tự `cis-stop`/`cis-start`, scale ECS, stop RDS/NAT — chỉ Nghiệp làm hoặc yêu
    cầu rõ. Tách phiên cùng ngày khi wave đang dở → giữ nguyên cờ/route wave, ghi trong handoff cái gì đang BẬT và wave
    kế tiếp; chỉ trả cờ khi chuỗi wave xong hoặc gặp điều kiện dừng.
-9. **Tóm tắt 3 dòng** cho Nghiệp: đã làm / còn lại (và cái gì chặn) / phiên sau bắt đầu từ đâu.
+10. **Tóm tắt 3 dòng** cho Nghiệp: đã làm / còn lại (và cái gì chặn) / phiên sau bắt đầu từ đâu.
