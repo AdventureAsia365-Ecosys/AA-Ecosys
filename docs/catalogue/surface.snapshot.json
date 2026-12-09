@@ -55,6 +55,7 @@
    "route:b2b",
    "route:b2b_addons",
    "route:b2b_desk",
+   "route:b2b_funnel_lists",
    "route:b2b_partners",
    "route:b2b_tariff",
    "route:catalog",
