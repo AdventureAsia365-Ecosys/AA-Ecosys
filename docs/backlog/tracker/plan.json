@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-09",
- "synced_at": "2026-12-09T13:04Z",
+ "synced_at": "2026-12-09T14:13Z",
  "session": "S309",
  "next_session": "S310",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
@@ -3435,13 +3435,13 @@
   {
    "id": "AA-1011",
    "title": "[CRM] Microsoft 365 + BYO calendar connect: mail send-as for M365 and SMTP, calendar OAuth sync (Google calendar.events / Microsoft Graph)",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "No priority",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "S309",
+   "session": "S310",
    "size": "M",
-   "next": "S309 decision D6: Google calendar now (tech lead adds calendar.events scope, ~5 min); Microsoft 365 waits for a real Outlook agency",
+   "next": "S309: Google calendar push works on Dev (1 event, tech lead account); left: disconnect check, 403 reason logging, ids-only job result, readable event title, CRM calendar entry, Google verification before real agencies",
    "needs": "Tech lead: thêm scope calendar.events vào OAuth consent Google; đăng ký app Entra (M365)"
   },
   {
@@ -4823,6 +4823,30 @@
    "size": "",
    "next": "S308 chốt: đại lý luôn thấy tour + giá net AA (mặc định bật), dải vai trò phía trên",
    "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1396",
+   "title": "[Partner] CRM retention runs stop at twice the previous run's count (DM-7.2)",
+   "status": "Todo",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "M-PILOT",
+   "session": "S310",
+   "size": "",
+   "next": "S309 tech lead yes: CRM retention 2x stop (DM-7.2); S310 lane l8; until then the lifecycle switch goes off for one approved run only",
+   "needs": ""
+  },
+  {
+   "id": "AA-1397",
+   "title": "[Partner] Member account recovery: fix change password (step-up cookie over 4 KB), add forgot password and authenticator reset, honest invite texts",
+   "status": "Todo",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "M-PILOT",
+   "session": "S310",
+   "size": "",
+   "next": "S309: change password broken (step-up cookie 4,470 B > 4 KB), no forgot password, no authenticator reset, invite texts; S310 lane l9",
+   "needs": ""
   }
  ]
 }

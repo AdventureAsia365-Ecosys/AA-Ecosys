@@ -172,3 +172,12 @@ trước theo đề xuất + tài khoản thử đóng vai chủ DN (`ai-nghiep`
    (AA-1173), gói buổi chủ DN (G4, anh chọn tuần).
 
 Chi tiết: `docs/backlog/README.md`; lane soạn sẵn: `.tmp-session/S310-lanes.json`.
+
+## Sau khi chốt (20:40 → 21:10)
+
+- Tech lead duyệt công tắc `cis.llm.tracing_enabled` (AA-842): một lần Analyse (Haiku, 0,000485 USD) cho trace đầu tiên `llm_gateway ops_assist` → `chat haiku-5-5` trong log group `/ecs/aa-cis-dev/llm-spans` (token, chi phí, độ trễ, mã nối với `llm_call_log`; không có nội dung prompt). Đọc chi phí 16/12.
+- GL-02 và GL-03 theo đề xuất: root #1218 (ADR 0012 Note S309 — agent chỉ đọc trên prod; ADR 0014 Amendment 4 — repo giữ public kèm 4 biện pháp bù). GL-03 đạt, cổng go-live 2/23.
+- Issue mới (tech lead đồng ý): AA-1396 (CRM retention dừng khi gấp 2× lần trước, DM-7.2), AA-1397 (thành viên đại lý: sửa đổi mật khẩu hỏng do cookie step-up 4.470 B > 4 KB, thêm quên mật khẩu, đặt lại app xác thực, sửa chữ mời). AA-1230: tech lead tính khung app Partner vào phạm vi.
+- Kiểm luồng đăng ký lần đầu (agent, đại lý giả lập Harbour Lights): mail → Open invitation → mật khẩu tạm trên trang (tải lại thấy trong 15′, hạn 1 ngày) → đặt mật khẩu → QR app xác thực → Accept invitation → /home.
+- Lịch Google (AA-1011, D6) chạy trên Dev bằng tài khoản gmail của tech lead (chủ đại lý giả lập, thêm vào Test users): 1 sự kiện "Task due…" ngày 10/12. Còn: bấm Disconnect để kiểm sự kiện biến mất; sửa log lý do 403, job trả kết quả chỉ id, tên sự kiện dễ đọc, chỗ kết nối lịch cho thành viên chỉ dùng CRM, xác minh Google trước khi đại lý thật dùng.
+- Tài khoản partner cũ của gmail tech lead (tạo 02/11, giữ app xác thực cũ) đã xoá và mời lại; thành viên mới của đại lý giả lập pilot-rehearsal-01 (CRM owner + Content studio owner).
