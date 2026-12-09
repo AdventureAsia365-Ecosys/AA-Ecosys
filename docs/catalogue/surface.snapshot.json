@@ -1216,6 +1216,18 @@
    "app": "cis",
    "area": "ai"
   },
+  "cis.llm.tracing_enabled": {
+   "app": "cis",
+   "area": "ai"
+  },
+  "cis.llm.tracing_sample_pct": {
+   "app": "cis",
+   "area": "ai"
+  },
+  "cis.llm.tracing_stages": {
+   "app": "cis",
+   "area": "ai"
+  },
   "cis.ops.app_spend_near_pct": {
    "app": "cis",
    "area": "ops"

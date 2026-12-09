@@ -304,6 +304,16 @@ error class `quota_exhausted`: the connection stops and the call is never retrie
 - **Failure-domain invariant:** report-only on Dev (`invariant.py`, in `/admin/llm-availability` and the OPS-12
   digest): every stage class should have an enabled, funded deployment in another failure domain, or a declared
   degrade mode.
+- **OpenTelemetry tracing (pilot, S309, AA-842):** CIS only, off by default. While the CIS setting
+  `cis.llm.tracing_enabled` is on, a call of a stage in `cis.llm.tracing_stages` (default the tour rewrite stages
+  `s1_*` and `ops_assist`), sampled at `cis.llm.tracing_sample_pct`, gets one gateway span (stage, role, route, the
+  route trace id, the bound job / tour / tenant, then the answering model, provider, connection, route position,
+  tokens, cost or the error class) with one child span per provider attempt; OTel gen_ai attribute names plus `aa.*`.
+  Metadata only: never prompt, reply or error text. The api and worker export straight to the X-Ray OTLP endpoint
+  (SigV4, task role) into the CIS span log group `/ecs/aa-cis-dev/llm-spans` (30 days, AA-CIS-Infra
+  `llm_tracing.tf`): no collector, no Transaction Search. A span joins its ledger rows on the route trace id. Read
+  with CloudWatch Logs Insights; the X-Ray trace list needs the Infra index switch (off). Cost: under 1 USD a month at
+  the Dev volume. Pilot plan, cost and the prod decision rule: CIS `docs/implementation-notes/AA-842.md`.
 
 ## 7. Shared core `aa_llm`
 
@@ -349,6 +359,7 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Route control: order mode in the DB, provider order, presets, preview, versions with revert, route version on the ledger (CIS 370) | **Live** (AA-1042, S268); version 6 in force on 2026-11-05 (§4.1) | S268 live check: presets, revert and a preview with 0 errors, audited versions; `llm_call_log.route_config_version` set on new CIS rows. The retired `gpt-4.1` deployment is switched off by 370 (the daily probe stops calling it) |
 | Guide tab: this page plus live routes, matrix, connection register, caps and coverage | **Built** (AA-1042, S270); shows this page once the Docs sync bundle holds it | The tab names the deployment that serves each stage first, with the same resolver as the Route control preview |
 | Monthly failover drill | **Ran** on 2026-11-29 (S298, AA-1194, pass); monthly on the ops calendar (OC-104) | [drill page](../ops/drills/llm-failover-drill.md); evidence `docs/audits/2026-11-29-S298-llm-failover-drill/` |
+| OpenTelemetry tracing of CIS AI calls (AA-842 pilot) | **Built** (S309), off by default (CIS 535 settings, Infra `llm_tracing.tf`) | Pilot on Dev: switch on, one tour rewrite and one ops assist analysis, read the traces, the cost after 7 days; prod only if the decision rule in the CIS note is met |
 | Second region for eval connections | Not decided | ADR 0009 "Not decided here" |
 | HTTP gateway service | Deferred | Reconsidered when three apps call it in production (decision 13) |
 
