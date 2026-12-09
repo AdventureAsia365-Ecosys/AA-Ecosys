@@ -1,0 +1,30 @@
+{
+  "contract": "workqueue.counts.v1",
+  "schema": "WorkqueueCounts",
+  "expect": "valid",
+  "why": "A CIS reviewer with tours assigned to them: the per-person queue carries late and due today from each row's own deadline (registry due 'dated'); the team queue has no due-date concept",
+  "payload": {
+    "contract": "workqueue.counts.v1",
+    "app": "cis",
+    "checked_at": "2026-12-09T01:30:00Z",
+    "access": "granted",
+    "queues": [
+      {
+        "key": "review_assigned_to_me",
+        "band": "decide",
+        "counted": 5,
+        "late": 1,
+        "due_today": 2,
+        "available": true
+      },
+      {
+        "key": "review_waiting",
+        "band": "decide",
+        "counted": 9,
+        "late": null,
+        "due_today": null,
+        "available": true
+      }
+    ]
+  }
+}

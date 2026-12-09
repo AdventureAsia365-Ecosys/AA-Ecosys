@@ -35,7 +35,7 @@ Checks every contract in docs/contracts/:
         workqueue.counts.v1) is well formed: every key matches the contract's key pattern, every band is a band of
         the contract, `counts_toward_total` is a boolean, the label is short plain text, the path is a path on the
         owning app's host (never a link to another host), the static query holds strings only and `due` is
-        `overdue` or `none`.
+        `overdue`, `dated` (each item carries its own deadline: late and due_today are integers) or `none`.
 
   App copies:
     M1  an app that vendors a contract or a rules file (`apps/<repo>/docs/contracts/<same file name>`, or
@@ -710,6 +710,9 @@ WORKQUEUE_REGISTRY = "workqueue.registry.v1.json"
 WORKQUEUE_APPS = ("cis", "booking", "partner")
 WORKQUEUE_KEY = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 WORKQUEUE_ITEM_KEYS = {"band", "counts_toward_total", "label", "path", "query", "due"}
+# overdue: every item counted is late; dated: each item carries its own deadline (late and due_today are integers,
+# AA-1368 CIS review_assigned_to_me); none: no due-date concept (late and due_today null)
+WORKQUEUE_DUE = ("overdue", "dated", "none")
 
 
 def check_workqueue_registry(root: Path, docs: dict[str, dict], report: Report) -> None:
@@ -758,8 +761,8 @@ def check_workqueue_registry(root: Path, docs: dict[str, dict], report: Report) 
             if not isinstance(query, dict) or not all(isinstance(k, str) and isinstance(v, str)
                                                       for k, v in query.items()):
                 report.error(where, f"R2 {trail}: query must map strings to strings")
-            if item["due"] not in ("overdue", "none"):
-                report.error(where, f"R2 {trail}: due must be 'overdue' or 'none'")
+            if item["due"] not in WORKQUEUE_DUE:
+                report.error(where, f"R2 {trail}: due must be one of {', '.join(WORKQUEUE_DUE)}")
     report.notes.append(f"R2 workqueue registry: {count} keys")
 
 

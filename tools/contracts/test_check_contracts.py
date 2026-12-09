@@ -391,3 +391,14 @@ class WorkqueueCounts(unittest.TestCase):
             doc["apps"]["partner"]["queues"]["Bad-Key"] = {"band": "do", "counts_toward_total": True, "label": "x",
                                                          "path": "/x", "query": {}, "due": "none"}
         self.assertTrue(any("R2 partner.Bad-Key: key" in m for m in self._run_with_registry(mutate)))
+
+    def test_registry_accepts_dated_and_refuses_an_unknown_due(self) -> None:
+        """AA-1368: 'dated' (each item has its own deadline, CIS review_assigned_to_me) is a due kind; others fail."""
+        self.assertEqual(json.loads((REAL / "rules" / cc.WORKQUEUE_REGISTRY).read_text(encoding="utf-8"))
+                         ["apps"]["cis"]["queues"]["review_assigned_to_me"]["due"], "dated")
+
+        def mutate(doc: dict) -> None:
+            doc["apps"]["cis"]["queues"]["review_waiting"]["due"] = "soon"
+        errors = self._run_with_registry(mutate)
+        self.assertTrue(any("R2 cis.review_waiting: due must be one of overdue, dated, none" in m for m in errors))
+        self.assertFalse(any("review_assigned_to_me" in m for m in errors))
