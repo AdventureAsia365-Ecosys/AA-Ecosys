@@ -50,6 +50,12 @@ this page disagree, the stricter rule applies until one PR fixes both.
    the issue it belongs to, not loose in a chat.
 8. **Material for a decision is one report page** with tables, Dev numbers marked as unstable, long-term advice
    first (W6).
+9. **No questions in a progress comment, no research as progress.** A progress comment reports what was built and
+   tested; open choices (a price, a margin) keep the system default or go to the tech lead. Research, advisories and
+   planned directions are not posted until something is built and shipped.
+10. **Post on the app's epic.** Progress goes on the matching app epic of the reports project, never on a content or
+    marketing board ticket, even when that ticket first raised the topic; if no epic fits, ask first. The platform
+    report is one per calendar week, not one per session.
 
 ## Business and legal questions
 

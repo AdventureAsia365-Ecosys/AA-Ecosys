@@ -36,7 +36,7 @@ the AA source that holds the rule. When the two disagree, the AA source wins for
 
 | Tolerance | AA value | Source |
 |---|---|---|
-| Time | 3 to 5 issues per session (8 to 10 in a long session); at most 8 In Progress | Skill `aa-session` |
+| Time | 12 to 15 issues per session with parallel lanes (at least 3 to 5 without); at most 8 In Progress | Skill `aa-session` |
 | Cost | Every new paid item quoted and approved on its own; paid runs: about 3, then at most about 50 | [Handbook](../engineering-handbook.md) working rules W3 and W4; [FinOps](../ops/finops.md); DM-10.6 |
 | Scope | Done-when frozen at In Progress; one issue is one deliverable slice | Skill `aa-linear-issue` |
 | Quality | Every check green; Done = verified live | Skill `aa-ship` |

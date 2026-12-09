@@ -38,7 +38,7 @@ Khi hai bên lệch nhau, nguồn AA thắng cho việc của AA và playbook nh
 
 | Dung sai | Giá trị của AA | Nguồn |
 |---|---|---|
-| Thời gian | 3 tới 5 issue mỗi phiên (8 tới 10 trong một phiên dài); tối đa 8 In Progress | Skill `aa-session` |
+| Thời gian | 12 tới 15 issue mỗi phiên khi chạy lane song song (không thì ít nhất 3 tới 5); tối đa 8 In Progress | Skill `aa-session` |
 | Chi phí | Mỗi mục trả phí mới được báo giá và duyệt riêng; lượt chạy tốn tiền: khoảng 3, rồi tối đa khoảng 50 | Quy tắc làm việc W3 và W4 trong [sổ tay](../engineering-handbook.vi.md); [FinOps](../ops/finops.md); DM-10.6 |
 | Phạm vi | Done-when đóng băng khi In Progress; một issue là một lát việc bàn giao được | Skill `aa-linear-issue` |
 | Chất lượng | Mọi check xanh; Done = đã kiểm live | Skill `aa-ship` |

@@ -38,7 +38,8 @@ Các quy tắc W1 đến W7 của [sổ tay kỹ thuật](../../engineering-hand
 1. **Đề xuất danh sách issue từ master plan.** Issue đã xếp cho phiên này trước, rồi slot kế tiếp, rồi theo thứ tự
    milestone. Slot là thứ tự, không phải cổng chặn (W2): kéo một việc lên sớm khi điều kiện của nó đã đủ. Nói rõ vì sao
    bỏ qua hay kéo lên sớm việc nào.
-2. **Cỡ phiên.** 3 đến 5 issue cho phiên thường; 8 đến 10 khi chạy lane song song.
+2. **Cỡ phiên.** Một phiên chạy khoảng 06:30 đến 21:00 giờ Việt Nam. Khi chạy lane song song, xếp 12 đến 15 issue
+   và kéo tiếp việc sẵn sàng tới cuối ngày; không chạy lane song song thì ít nhất 3 đến 5.
 3. **Hội tụ trước.** Liệt kê mọi issue In Progress. Đóng việc đã đạt Done-when, làm xong việc gần xong, và ghi rõ cái
    gì chặn phần còn lại. Cả nhóm giữ tối đa 8 issue In Progress (trần do tech lead đặt); vượt trần thì phiên hội tụ
    trước khi bắt đầu việc mới.

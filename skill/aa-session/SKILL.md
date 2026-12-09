@@ -12,6 +12,10 @@ giữ quy trình; sửa quy tắc thì sửa cả hai trong cùng PR, lệch nha
 
 Thứ tự ưu tiên khi nguồn lệch: repo > Notion trang canonical > memory > skill. Lệch thì báo Nghiệp, không im lặng chọn.
 
+Luật đứng của tech lead về cách làm trong phiên (cỡ phiên, giải thích issue, tracker, tự làm không nhắc, cửa sổ auto
+mode, giờ VN, MFA dự phòng, lưu audit, repo gọn, xoay vòng Notion memory): `references/working-habits.md`. Đọc một lần
+mỗi phiên.
+
 ## Bắt đầu phiên
 
 1. **Đọc trạng thái đã ghi:** Notion `memory.md` HOT (Program Brain — chỉ workspace `AA_Ecosys`), log local mới nhất
@@ -77,7 +81,8 @@ Thứ tự ưu tiên khi nguồn lệch: repo > Notion trang canonical > memory 
    milestone; mỗi dòng ghi slot (S-số + milestone); bỏ qua hay kéo lên sớm thì nói vì sao. Slot là **thứ tự, không
    phải cổng**: việc đủ điều kiện kỹ thuật thì kéo lên làm. Chỉ phụ thuộc thật mới chặn (migration phải áp trước, bảng
    job bận, MFA, tiền, quyết định chỉ Nghiệp/chị Thư đưa ra). Không tự đặt trần "≤ N việc mỗi lane".
-   - Cỡ phiên: 3–5 issue; Ultracode bật → 8–10 issue chạy liên tục bằng lane song song.
+   - Cỡ phiên (S302, phiên ~06:30–21:00 giờ VN): Ultracode bật → 12–15 issue chạy liên tục bằng lane song song, kéo
+     tiếp việc sẵn sàng tới 21:00; tắt → ít nhất 3–5. Mỗi issue 1–3 dòng lời thường (làm gì / vì sao bây giờ).
    - Liệt kê mọi issue **In Progress**: đủ Done-when → đóng ngay kèm bằng chứng (`aa-ship`); còn ít → làm xong trong
      phiên; bị chặn → ghi rõ cái gì chặn. Ưu tiên làm xong việc dở trước việc mới.
    - **Trần WIP (TL-3 phần đã duyệt, tech lead S262; AA-1283 S306 đếm cả In Review):** tối đa **8 issue In Progress +
@@ -206,7 +211,8 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    gần nhất để không lặp. Soạn draft (số liệu từ snapshot; mỗi khẳng định có bằng chứng live + ảnh; chỉ báo việc đã
    ship). Dán **nguyên văn mọi draft** trong tin nhắn cuối phiên, đưa duyệt **một lần**; **không tự đăng** khi chưa
    duyệt. Đăng xong ghi link comment (hoặc "chưa đăng: lý do") vào `docs/audits/<date>-S<nnn>-<slug>/jira-drafts.md`.
-   Ngoại lệ: tách phiên trong **cùng ngày** → draft gom sang phiên sau, ghi rõ trong log.
+   Ngoại lệ: tách phiên trong **cùng ngày**, hoặc phiên chạy qua nửa đêm sang ngày mới (S249, S252) → draft gom sang
+   phiên sau, ghi rõ trong log.
 5. **Rồi mới ghi**, tất cả từ snapshot (bước 2) + kết quả Jira (bước 4):
    - **Series nội dung riêng tư:** log, snapshot, backlog, tracker và memory ghi vào repo public chỉ nêu mã issue của series (vd. "AA-1021 (content series, details private)"), không tả tên, tập, kịch bản, giọng, nền tảng đăng; chi tiết để thư mục riêng / Drive.
    - **Ảnh trong root PR (AA-1161):** tối đa ~5–10 ảnh chính, đã nén (`tools/docs/compress_images.py`, ≤ 500 KiB/ảnh,

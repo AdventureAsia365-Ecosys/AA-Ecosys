@@ -116,7 +116,7 @@ Thiếu → bổ sung trước, chưa giao.
 - Việc phát sinh ngoài scope → issue mới (hỏi Nghiệp) + `relatedTo`, không nhồi vào issue hiện tại.
 - Dùng `blocks` / `blockedBy` khi thứ tự là bắt buộc (ví dụ migration phải apply trước code đọc cột mới).
 - **In Progress không được đọng:** issue đã đạt Done-when → đóng có bằng chứng; phần còn lại nhỏ → làm xong; bị chặn →
-  ghi rõ cái gì chặn và trả về Backlog/Todo nếu không ai làm (memory `in-progress-must-converge`).
+  ghi rõ cái gì chặn và trả về Backlog/Todo nếu không ai làm (`aa-session` bước 3 + `references/working-habits.md` mục 1).
 
 ## Đóng
 

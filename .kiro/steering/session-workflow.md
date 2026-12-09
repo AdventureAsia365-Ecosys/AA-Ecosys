@@ -14,7 +14,7 @@ Lệch nhau: repo > Notion trang canonical > memory > skill. Báo lệch cho Ngh
 ## Bắt đầu / kết thúc phiên → `skill/aa-session/SKILL.md`
 - "bắt đầu session mới": đọc memory HOT + log local + **backlog sống `docs/backlog/README.md`** ("Time-gated checks",
   "Waiting on Nghiệp"); kiểm trạng thái thật (STS, ECS api/worker cùng SHA, bảng job queued/running); **đề xuất issue từ
-  backlog sống / master plan** (3–5 thường, 8–10 khi Ultracode; Nghiệp có thể giao số khác), chờ Nghiệp chốt. KHÔNG audit
+  backlog sống / master plan** (Ultracode bật 12–15, tắt ít nhất 3–5, S302; Nghiệp có thể giao số khác), chờ Nghiệp chốt. KHÔNG audit
   lại toàn bộ Linear (S238), trừ khi file cũ > ~2 tuần.
 - Rà soát định kỳ (AA-838): `pg_stat_statements` hằng tuần (C4.3), dung lượng + chi phí hằng tháng (C8), quyền hằng quý
   (DM-8.10); đến hạn thì đưa vào danh sách việc (cách tính hạn: `skill/aa-session` bước 6).

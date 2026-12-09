@@ -20,28 +20,42 @@ duyệt luôn bắt buộc.
    không phải bỏ bước duyệt (PR-11 từng bị đăng trước khi duyệt).
 2. **Không tự tạo issue Jira, không tự đổi trạng thái** khi báo tiến độ (steering `session-workflow.md`). Yêu cầu mới
    đặt dưới đúng epic app chỉ khi Nghiệp bảo.
-3. **Chỉ báo khi việc đã ship.** Không comment kiểu "đã ghi nhận, sẽ làm". Mỗi câu "chạy được" chỉ cho đúng kênh đã thử
-   thật trọn vòng, có ảnh; chưa thử thì ghi "đã có trong hệ thống, chưa thử thật vì …" (memory
-   `jira-claims-need-live-evidence`, bài học trong `skill/aa-lessons/lessons.md` mục Verify và "Done").
+3. **Chỉ báo khi việc đã ship.** Không comment kiểu "đã ghi nhận, sẽ làm". Nghiên cứu, tư vấn, hướng dự tính chưa
+   làm (vd. bản tư vấn mobile app) KHÔNG lên Jira tới khi có thứ đã build và ship (S305); link yêu cầu do chính chị Thư
+   đăng thì giữ nguyên. Mỗi câu "chạy được" chỉ cho đúng kênh đã thử thật trọn vòng, có ảnh (curl 200 không đủ cho câu
+   hướng người dùng); kênh chưa thử ghi "đã có trong hệ thống, chưa thử thật vì …". Câu gộp ("WordPress và Facebook")
+   tách theo kênh (S237: Facebook chưa từng thử mà comment ghi đã chạy). Trước nháp: liệt kê từng câu → bằng chứng (đường
+   dẫn ảnh / lệnh kiểm), gửi ảnh cho Nghiệp cùng nháp (bài học `skill/aa-lessons/lessons.md` mục Verify và "Done").
 4. **Tiếng Việt**, câu ngắn, đứng tên Nghiệp (không nhắc tên agent), không thuật ngữ nội bộ: không tên bảng, tên hàm,
-   mã Linear (`AA-xxx`) hay mã quyết định nội bộ. Nói tính năng đã làm và chỗ xem; không "như đã hứa", không rải "ạ"
-   (memory `jira-draft-tone`).
+   mã Linear (`AA-xxx`) hay mã quyết định nội bộ. Mở "@thule Dạ chị," rồi gạch đầu dòng tính năng đã làm và chỗ xem;
+   không "như đã hứa", không rải "ạ" (S238). **Không đặt câu hỏi cho chị Thư trong comment tiến độ** (S270): số giá/biên
+   lợi nhuận và lựa chọn còn mở giữ theo mặc định hệ thống hoặc hỏi Nghiệp; bỏ luôn ảnh chỉ có nghĩa khi đi kèm câu hỏi.
 5. **Chỉ tag chị Thư**, trừ khi Nghiệp chỉ định thêm người — kể cả khi nội dung có nhắc tên người khác.
 6. Số liệu đều phải lấy từ query/endpoint/snapshot trong phiên này, ghi ngày (và giờ) lấy số.
 7. Không đưa vào: chi phí nội bộ chi tiết hay lỗi đã tự xử lý xong, trừ khi Nghiệp muốn.
 8. Việc pháp lý/kinh doanh/chính sách: trước hết xem có thay đổi hệ thống nào bỏ được câu hỏi không; chỉ câu hỏi thật sự
    của chủ doanh nghiệp (giá, phí, hợp đồng, luật sư) mới đưa chị Thư, dạng đề xuất nhẹ nhàng có phương án + khuyến nghị,
-   không hạn chót gây áp lực (memory `tech-focus-business-to-thu`, `improve-system-not-raise`). Trang/bảng hỏi cho chị
-   Thư viết như form khảo sát trung tính (memory `thu-questionnaire-style`).
+   không hạn chót gây áp lực. Trang/bảng hỏi cho chị Thư viết như form khảo sát trung tính (cách viết:
+   `skill/ai-nghiep/references/stakeholders-english.md`).
+9. **Không báo quyết định kỹ thuật / hạ tầng** (S258, "bỏ PR27 đây là việc kỹ thuật tôi quyết"): mô hình tài khoản AWS,
+   Terraform, pipeline migration, thiết kế report engine, kiến trúc LLM gateway là việc tech lead quyết. Việc chỉ kỹ thuật
+   thì bỏ khỏi lượt Jira; chỉ nhắc khi nó đổi một kết quả sản phẩm chủ doanh nghiệp thấy được.
+10. **Mỗi mục Jira có một issue Linear** mang dòng `Jira: <key>` (mẫu issue của `aa-linear-issue`); liên kết chỉ một
+    chiều Linear → Jira, không bao giờ ghi mã Linear lên Jira.
 
 ## Cấu trúc Jira (site `adventure-asia.atlassian.net`)
 
 - Project: **PR** (Plans & Reports), **KAN**, **CON**.
-- PR có một epic cho mỗi app: PR-22 CIS nội dung & pipeline, PR-23 Portal tenant, PR-24 TripPlanner, PR-25 Booking,
-  PR-26 CRM cho đại lý, PR-27 Nền tảng (đăng nhập, bảo mật, hạ tầng). Tính năng là story con của epic tương ứng; comment
-  vào story/epic khi tính năng ship.
-- **Báo cáo nền tảng hằng tuần** (từ S245): mỗi tuần một story dưới epic PR-20, chia mục theo app (đã xong / tiếp theo /
-  rủi ro / chi phí, link tới các story tính năng vừa cập nhật).
+- PR có một epic cho mỗi app: PR-22 CIS nội dung & pipeline (kể cả chi phí và dữ liệu DataForSEO), PR-23 Portal tenant,
+  PR-24 TripPlanner, PR-25 Booking, PR-26 CRM cho đại lý, PR-27 Nền tảng (chỉ tính năng người dùng thấy: đăng nhập, bảo
+  mật), PR-13 Jev. Tính năng là story con của epic tương ứng; comment vào story/epic khi tính năng ship.
+- **Tiến độ luôn đăng lên epic PR đúng app, không lên KAN/CON** (S275), kể cả khi ticket KAN/CON là nơi chủ đề được nêu
+  đầu tiên (vd. KAN-90 DataForSEO là chỗ sai): KAN/CON là bảng nội dung + marketing của nhóm AA. Không epic PR nào khớp →
+  hỏi Nghiệp trước khi dùng KAN/CON.
+- **Báo cáo nền tảng hằng tuần** (từ S245): mỗi **tuần lịch** một story dưới epic PR-20 (không phải mỗi phiên; S253
+  Nghiệp từ chối bản kỳ 3 soạn sau kỳ 2 một ngày: "1 tuần mới báo cáo kỳ"), chia mục theo app, link tới các story tính
+  năng vừa cập nhật; lúc báo cáo cập nhật luôn đoạn roadmap của mỗi epic. Comment theo epic app vẫn đăng mỗi phiên khi có
+  tính năng ship.
   - **Chỉ việc đã làm và việc sắp làm (tech lead chốt S307):** không ba dòng go-live / M-PILOT / ngày dự kiến (khi chủ
     DN báo ngày thì mới tính), không bảng "Việc chờ người" của chủ DN (ghi nội bộ, không gửi Jira), không việc của tech
     lead, không mục rủi ro hay "chưa thử". `plan_sync.py --weekly-report` vẫn in khối đó cho nội bộ; KHÔNG dán lên Jira.
@@ -92,13 +106,18 @@ Báo theo bản phát hành (tag `vX.Y.Z` của một app): soạn từ mục CH
 
 ## Quy trình
 
+0. **Đầu phiên:** tìm việc mới chị Thư giao trên Jira (JQL và cách map sang Linear: `aa-session` bước 1, S308).
 1. Rà issue Jira: các issue khớp việc của phiên và mọi issue chưa Done
    (`project in (PR, KAN, CON) AND statusCategory != Done`); đọc comment gần nhất để không lặp lại nội dung đã đăng.
 2. Lấy số liệu (query, endpoint, báo cáo wave, snapshot cuối phiên).
 3. Soạn nháp: mỗi issue ghi tên issue, vì sao chọn, vị trí sẽ đăng, nội dung sẵn để đăng, và bảng "câu → bằng chứng".
-   Link trang/artifact/file Drive làm cho chị Thư đưa vào đúng nháp của issue đó, không gửi lẻ qua Zalo (memory
-   `thu-links-via-jira`; file Excel/review: memory `gdrive-adventureasia-folder`; quyền chia sẻ do Nghiệp mở).
-4. **Gom nháp, đưa Nghiệp một lần ở cuối phiên**, dán nguyên văn trong tin nhắn, không chỉ đưa đường dẫn file (memory
-   `batch-drafts-at-session-end`). Bản lưu: `docs/audits/<date>-S<nnn>-…/jira-drafts.md` (theo `aa-session`); repo gốc
+   Link trang/artifact/file Drive làm cho chị Thư đưa vào đúng nháp của issue đó, không gửi lẻ qua Zalo (S246); trong
+   phiên ghi một danh sách chạy "link cho chị Thư" vào checklist để cuối phiên không sót (file Excel/review: memory
+   `gdrive-adventureasia-folder`; quyền chia sẻ do Nghiệp mở, artifact phải đã share cho org của chị).
+4. **Gom nháp, đưa Nghiệp một lần ở cuối phiên**, dán nguyên văn trong tin nhắn, không chỉ đưa đường dẫn file (S238,
+   S241: "làm hết đi rồi cuối phiên mới nháp hoàn chỉnh"; không đưa nháp hay hỏi duyệt lắt nhắt giữa phiên). Nháp đã
+   duyệt ở phiên trước mà đăng ở phiên này (vd. báo cáo tuần để tới thứ Hai) → làm mới số, dán lại nguyên văn, chỉ đăng
+   khi Nghiệp nói "đăng" **trong phiên này** (S288: classifier chặn đăng theo lần duyệt của phiên cũ). Tách phiên cùng ngày
+   hoặc phiên chạy qua nửa đêm → nháp gom sang phiên sau (`aa-session`). Bản lưu: `docs/audits/<date>-S<nnn>-…/jira-drafts.md` (theo `aa-session`); repo gốc
    đang public nên bản lưu không chứa account ID AWS, secret hay link Drive riêng (DM-6.10).
 5. Nghiệp duyệt hoặc sửa → đăng → ghi comment id/link (hoặc "chưa đăng: lý do") vào file nháp và log phiên.
