@@ -395,7 +395,7 @@ features:
     conditions:
       connections: [anthropic-direct, openai-direct, acc2, acc3, dataforseo, geoapify, typesafe]
       secrets: [aa-llm/dev/anthropic-direct, aa-cis/dev/openai-key]
-      settings: [cis.retention.llm_cassette_days]
+      settings: [cis.retention.llm_cassette_days, cis.llm.tracing_enabled, cis.llm.tracing_stages, cis.llm.tracing_sample_pct]
     guide: docs/architecture/ai-gateway.md
     owner: ai_ops
   - id: CIS-F026

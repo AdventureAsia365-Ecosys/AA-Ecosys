@@ -309,6 +309,17 @@ throttle.
   cạnh con số nhà cung cấp đã lưu; chưa ghi số tiền hoá đơn nào của nhà cung cấp.
 - **Bất biến miền lỗi:** chỉ báo cáo trên Dev (`invariant.py`, trong `/admin/llm-availability` và bản tổng hợp OPS-12):
   mỗi lớp stage nên có một deployment đang bật, có tiền, ở một miền lỗi khác, hoặc một chế độ xuống cấp đã khai báo.
+- **Tracing OpenTelemetry (thử nghiệm, S309, AA-842):** chỉ CIS, mặc định tắt. Khi setting CIS
+  `cis.llm.tracing_enabled` bật, một lượt gọi của stage nằm trong `cis.llm.tracing_stages` (mặc định các stage viết lại
+  tour `s1_*` và `ops_assist`), được chọn mẫu theo `cis.llm.tracing_sample_pct`, có một span gateway (stage, vai trò,
+  route, mã route trace, job / tour / tenant đang gắn, rồi model trả lời, nhà cung cấp, connection, vị trí trên route,
+  token, chi phí hoặc lớp lỗi) với một span con cho mỗi lần thử gọi nhà cung cấp; tên thuộc tính gen_ai của OTel cộng
+  `aa.*`. Chỉ siêu dữ liệu: không bao giờ có nội dung prompt, câu trả lời hay thông báo lỗi. api và worker xuất thẳng
+  tới endpoint OTLP của X-Ray (SigV4, task role) vào log group span của CIS `/ecs/aa-cis-dev/llm-spans` (30 ngày,
+  AA-CIS-Infra `llm_tracing.tf`): không collector, không Transaction Search. Một span nối với các dòng ledger của nó
+  qua mã route trace. Đọc bằng CloudWatch Logs Insights; danh sách trace của X-Ray cần công tắc index bên Infra (đang
+  tắt). Chi phí: dưới 1 USD một tháng với lưu lượng Dev. Kế hoạch thử, chi phí và luật quyết định cho prod: CIS
+  `docs/implementation-notes/AA-842.md`.
 
 ## 7. Lõi dùng chung `aa_llm`
 
@@ -353,6 +364,7 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
 | Route control: order mode trong DB, thứ tự nhà cung cấp, preset, xem trước, phiên bản có revert, phiên bản route trên ledger (CIS 370) | **Đang chạy** (AA-1042, S268); phiên bản 6 có hiệu lực ngày 2026-11-05 (§4.1) | Phép kiểm live S268: preset, revert và một lần xem trước 0 lỗi, phiên bản có audit; `llm_call_log.route_config_version` được đặt trên dòng CIS mới. Deployment `gpt-4.1` đã nghỉ bị 370 tắt (probe hằng ngày thôi gọi nó) |
 | Tab Hướng dẫn: trang này cộng route, ma trận, sổ connection, trần chi phí và độ phủ live | **Đã xây** (AA-1042, S270); hiện trang này khi bundle của Docs sync có nó | Tab nêu deployment phục vụ mỗi stage trước tiên, bằng cùng bộ phân giải với phần xem trước của Route control |
 | Diễn tập chuyển dự phòng hằng tháng | **Đã chạy** ngày 2026-11-29 (S298, AA-1194, đạt); hằng tháng trên lịch vận hành (OC-104) | [trang diễn tập](../ops/drills/llm-failover-drill.md); bằng chứng `docs/audits/2026-11-29-S298-llm-failover-drill/` |
+| Tracing OpenTelemetry cho lượt gọi AI của CIS (thử nghiệm AA-842) | **Đã xây** (S309), mặc định tắt (setting CIS 535, Infra `llm_tracing.tf`) | Thử trên Dev: bật, một lượt viết lại tour và một lượt phân tích ops assist, đọc trace, chi phí sau 7 ngày; lên prod chỉ khi đạt luật quyết định trong ghi chú CIS |
 | Region thứ hai cho connection eval | Chưa quyết định | ADR 0009 "Not decided here" |
 | Service gateway HTTP | Hoãn | Xem lại khi ba app gọi nó trên production (quyết định 13) |
 
