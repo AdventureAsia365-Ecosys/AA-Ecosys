@@ -151,7 +151,9 @@ an input is a follow-up in AA-CIS-Infra.
    Expected: the job is green; its `SCRIPT {...}` line shows `tables_live` equal to `tables_drill` and the same
    `heads_live` and `heads_drill`; every `SCRIPT schema` line has `missing_in_drill` 0; the `diff_tables` are tables
    written after the restore point (job, log and ledger tables), each a small difference. Time T2 when the job ends.
-   Stop: a missing table, different migration heads, or a red job: run step 4, record failed with the lines.
+   Stop: a missing table, different migration heads, or a red job: run step 4, record failed with the lines. The
+   script's master-login helper changed on 2026-11-28 (RDS-managed master password) and has not run since: a login
+   error here is a script finding for AA-CIS-Infra, not a restore failure; still run step 4.
 
 4. Delete the copy (always, also after a stop).
 
