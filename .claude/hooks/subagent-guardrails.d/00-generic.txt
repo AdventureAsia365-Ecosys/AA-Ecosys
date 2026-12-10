@@ -1,34 +1,56 @@
 # Generic block of the subagent guardrail (new-project kit; the template repo copies this file byte for byte).
 # One extended regex (grep -E) per line (write a needed trailing space as [[:space:]]), matched against the Bash command of a SUBAGENT (hook input with agent_id).
 # A match refuses the command: only the orchestrator pushes, merges, applies, deploys or deletes.
+# The hook matches three forms of the command: as written, with whitespace and line continuations folded to single
+# spaces, and that form with quotes and backslashes dropped (git "push", git pu''sh): a pattern needs no \t or \\.
 #
-# git: allow any global options before the subcommand (e.g. git -C <dir> push)
-git( +-[cC] +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +push
-git( +-[cC] +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +reset +--hard
-git( +-[cC] +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +clean +-[a-z]*f
-git( +-[cC] +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +branch +-D
+# git: allow any global options before the subcommand (git -C <dir> push, git -C<dir> push, git --work-tree <dir> push)
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +push
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +reset +--hard
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +clean +-[a-z]*f
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +branch +-D
 git( +-[cC] +[^ ]+)* +checkout +\.( |$)
 git( +-[cC] +[^ ]+)* +restore +\.( |$)
 git( +-[cC] +[^ ]+)* +rebase .*(main|master)$
 git( +-[cC] +[^ ]+)* +commit .*--no-verify
+# `git commit -n` is --no-verify (also inside a short option group: -nm, -an)
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +commit( +[^ ]+)* +-[acCeFmopqsStuvz]*n[acCeFmopqsStuvz]*( |$)
+# switching the hooks off (core.hooksPath, any case: git config keys are case-insensitive) skips the pre-push checks
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config .*[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]
+# writing a shell start-up file changes every later shell of the orchestrator too
+(>|(^|[^A-Za-z0-9_.-])(tee|sed +-i|perl +-[a-z]*i|cp|mv|ln|install|dd|truncate)( |$))[^;&|]*(~|\$HOME|\$\{HOME\}|/home/[^/ ]+|/root)/\.(zshrc|zshenv|zprofile|zlogin|bashrc|bash_profile|bash_login|profile)( |$|[;&|)"'])
+# a nested agent session has no agent_id of its own, so it would act with the orchestrator's rights
+(^|[;&|(`]|-c +) *([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*((env|command|exec|nohup|timeout +[0-9]+[smh]?|npx) +)*([^ ]*/)?claude( |$)
 # GitHub CLI: anything that changes remote state
-gh +pr +(merge|close|create|ready)
+gh +pr +(merge|close|create|ready|review|edit|comment|reopen)
+gh +(release|issue) +(create|delete|edit|close|reopen|comment|upload|transfer)
+gh +alias +(set|import)
 gh +workflow +run
 gh +run +rerun
 gh +secret
 gh +repo +(create|delete|edit)
-gh +api .*(-X *|--method[ =]+)(PUT|POST|PATCH|DELETE)
-gh +api .* -(f|F)[[:space:]]
+gh +api .*(-X *=?|--method[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee])
+gh +api .* -(f|F)([[:space:]]|[A-Za-z_][A-Za-z0-9_]*=)
 gh +api .*--(field|raw-field|input)
-# terraform / aws: allow global options (--profile X --region Y ...) before the service
-terraform( +-[a-z-]+(=[^ ]+)?)* +(apply|destroy|import|state)
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +ecs +(update-service|run-task|stop-task|register-task-definition|execute-command)
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +rds +(stop|start|delete|modify)
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +secretsmanager +(put|create|delete|update)
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +s3 +rm
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +iam[[:space:]]
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +lambda +(invoke|update|create|delete)
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +ssm +(put|delete|send-command)
-aws( +--[a-z-]+( +[^- ][^ ]*)?)* +ecr +(put|delete|batch-delete)
-# Vercel CLI moves of the production domain
+# the GitHub REST API through curl with a writing method or a body
+curl .*(-X *|--request[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee]).*api\.github\.com
+curl .*api\.github\.com.*(-X *|--request[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee])
+curl .*api\.github\.com.* (-d|--data[a-z-]*|--json|-F|--form)( |=|$)
+curl( .*)? (-d|--data[a-z-]*|--json|-F|--form)( |=).*api\.github\.com
+# terraform / OpenTofu / aws: allow global options (--profile X --region Y, --profile=X ...) before the service
+(terraform|tofu)( +-chdir +[^ ]+| +-[a-z-]+(=[^ ]+)?)* +(apply|destroy|import|state)
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +ecs +(update-service|run-task|stop-task|register-task-definition|execute-command)
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +rds +(stop|start|delete|modify)
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +secretsmanager +(put|create|delete|update)
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +s3 +rm
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +iam[[:space:]]
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +lambda +(invoke|update|create|delete)
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +ssm +(put|delete|send-command)
+aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +ecr +(put|delete|batch-delete)
+# Vercel CLI moves of the production domain and its environment variables
 (^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)* +(rollback|promote|redeploy|deploy +.*--prod)( |$)
+(^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)*( +(deploy|build)( +[^ ]+)*)? +--prod(uction)?( |=|$)
+(^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)* +env +(add|rm|remove|update)( |$)
+# package scripts and make targets named for a release step
+(^|[ ;&|(])(npm|pnpm|yarn) +(run +)?(deploy|release|publish)([: ]|$)
+(^|[ ;&|(])make( +-[^ ]+)* +(push|deploy|release|publish)( |$)
