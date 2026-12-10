@@ -624,6 +624,17 @@ items:
     reminder: session
     note: "The cassette retention kind keeps 30 days; on 29/12 the first cassettes pass the window. Read the job rows and the deleted count, then close the issue on that evidence."
 
+  - id: OC-121
+    kind: deadline
+    title: "Read the first-week cost of AI gateway tracing on Dev and propose the prod setting"
+    owner: agent
+    source: "AA-842 (Done-with-scope S310), S309 decision G11, tracing switched on 09/12"
+    window_from: 2026-12-16
+    date: 2026-12-16
+    warn_days: 2
+    reminder: session
+    note: "Read IncomingBytes of the span log group of the CIS api and the X-Ray line of the bill for 09/12-16/12, next to the estimate (under 1 USD a month on Dev). Then propose keep, sample or off for prod to the tech lead."
+
   # ── security operations ───────────────────────────────────────────────────────────────────────────────────────
   - id: OC-060
     kind: deadline
