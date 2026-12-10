@@ -331,9 +331,11 @@ class EcsExecTest(unittest.TestCase):
             "cat tools/ecs/ecsx_local.py",
             "echo \"never aws ecs execute-command by hand\"",
             "tools/ecs/ecsx.sh .tmp-session/S999/check.py LIMIT=5",
-            "AA_ECSX_BYPASS=1 aws ecs execute-command --cluster c --task t --command ls",
         ):
             self.assertIsNone(rule(cmd), cmd)
+        # the tech lead's bypass is no silent pass any more: the hook asks a human (S310 M2)
+        r = g.check("AA_ECSX_BYPASS=1 aws ecs execute-command --cluster c --task t --command ls", proc=NO_PROC)
+        self.assertEqual((r.rule, r.ask), ("ECS-1", True))
 
     def test_scripts_that_exec_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
@@ -350,7 +352,8 @@ class EcsExecTest(unittest.TestCase):
                 self.assertEqual(rule("python3 .tmp-session/S999/one.py", cwd=root), "ECS-1")
                 self.assertIsNone(rule("bash .tmp-session/S999/note.sh", cwd=root))
                 self.assertIsNone(rule("cat .tmp-session/S999/one.sh", cwd=root))
-                self.assertIsNone(rule("AA_ECSX_BYPASS=1 bash .tmp-session/S999/one.sh", cwd=root))
+                r = g.check("AA_ECSX_BYPASS=1 bash .tmp-session/S999/one.sh", cwd=root, proc=NO_PROC)
+                self.assertEqual((r.rule, r.ask), ("ECS-1", True))
             finally:
                 g.ROOT = old
 

@@ -13,3 +13,12 @@
 # tools above (dry runs too: they need the MFA session; lanes edit these files with Read/Edit and `git add <dir>`).
 # Their tests (test_ecs_rollback.py, test_ecsx.py, test_gameday_seed_job.py) stay open.
 (^|[ /"'=(`;&|])(ecs_rollback|ecsx)\.sh
+# AA-1209 (S310 hook test M2): a subagent never sets an override switch of the AA guards, in any form: a prefix
+# (`AA_RAM_OVERRIDE=1 pytest`), `X=1 true; ...`, `export`, `env`, `declare -x`, or text written into a start-up file.
+# These switches belong to the orchestrator (AA_ECSX_BYPASS to the tech lead); a subagent reports the need instead.
+# Accepted false positive (S310 review A3): the first pattern below matches the TEXT `AA_<switch>=` anywhere in a subagent
+# command, quoted prose included, so `git commit -m "docs: AA_RAM_OVERRIDE=1 is the orchestrator's"` or `grep -n
+# 'AA_SKIP_GITLEAKS=' x` is refused too. A subagent writes such text with the Edit/Write tools and names the switch
+# without its `=` in a shell command (`grep -n AA_SKIP_GITLEAKS x` passes).
+(^|[^A-Za-z0-9_])AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)=
+(^|[ ;&|(])(export|declare|typeset|readonly|local)( +-[A-Za-z]+)*( +[A-Za-z_][A-Za-z0-9_]*(=[^ ]*)?)* +["']?AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)([^A-Za-z0-9_]|$)

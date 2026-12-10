@@ -17,7 +17,8 @@ ti = d.get("tool_input") or {}
 cmd = ti.get("command") or "" if isinstance(ti, dict) else None
 if not isinstance(cmd, str):
     raise SystemExit("tool_input.command is not a string")
-print(d.get("agent_id") or "-", cmd.replace("\r", " ").replace("\n", " "))
+# an agent_id key makes it a subagent, even an empty or blank id; only a missing key or null is the main session
+print("-" if d.get("agent_id") is None else "sub", cmd.replace("\r", " ").replace("\n", " "))
 ' 2>/dev/null <<<"$input")
 rc=$?
 if [ "$rc" -ne 0 ] || [ -z "$parsed" ]; then
