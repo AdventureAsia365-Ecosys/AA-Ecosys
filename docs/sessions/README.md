@@ -12,6 +12,7 @@ Nhật ký từng phiên làm việc (Kiro / Claude Code / phiên khác) để b
 
 ## Index
 | Ngày | Chủ đề | File |
+| 2026-12-10 | S310 | [Đánh giá cách làm việc, kiểm thử + sửa hook, 5/7 drill runbook lõi, CRM thùng rác 30 ngày + chứng từ kế toán, đăng xuất mọi nơi, Booking một kiểu duyệt + cổng trước chuyến đi](2026-12-10-S310-ways-of-working-hooks-drills-crm-retention.md) | Claude Code | Jira: đã đăng — PR-42 #10817, PR-38 #10818, PR-44 #10819, PR-41 #10820 |
 | 2026-12-09 | S309 | [Trang quyết định S309 (25 lựa chọn D/G/T), đợt UI kit, cổng go-live trên Dev, GuardDuty + sao lưu vùng thứ hai, gỡ kiro-cli](2026-12-09-S309-decision-page-kit-wave-golive-dev.md) | Claude Code | Jira: đã đăng — 9 story mới PR-36…PR-44, 10 comment (10807–10816), PR-14/31/33 Done, PR-34 để chị Thư tự đóng |
 | 2026-12-08 | S308 | [Giao diện theo vai trò (Today), vai trò Content + B2B desk, hộp thư theo vai trò, B2B 1 khách, container chỉ đọc](2026-12-08-S308-role-today-staff-roles-b2b-mailboxes.md) | Claude Code | Jira: đã đăng 4 (PR-35 10802, PR-33 10803, PR-26 10804, PR-22 10805), KAN-96 10806; hoãn PR-34 |
 | 2026-12-07 | S307 | [Giá DMC theo gói, cổng chi trả B2B, giữ giá 48 giờ, CRM mobile Phase 0, tối ưu DB W50](2026-12-07-S307-dmc-pricing-b2b-payout-mobile-perf.md) | Claude Code | Jira: đã đăng 5 (PR-20 10797, PR-33/25/26/24 10798–10801) |

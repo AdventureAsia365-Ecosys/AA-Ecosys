@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S309, 09/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~06:20 → ~19:30 +07). **Closed in S309:** 22 issues (AA-1368, AA-1254, AA-1389, AA-1384, AA-1392, AA-1393, AA-1394, AA-1391, AA-1323, AA-1324, AA-1325, AA-1326, AA-1327, AA-1328, AA-1154, AA-1271, AA-1284, AA-1227, AA-1228, AA-1232, AA-1239, AA-1261); moved back to Todo/Backlog by the S309 decisions: AA-1182, AA-1186 (due 29/12), AA-1054, AA-855, AA-1110, AA-1166; no issue created. S310 lanes are prepared in `.tmp-session/S310-lanes.json` (T5) **S310 trim (AA-1209):** §2 rebuilt as the current waiting list, the per-session closed lists and the S265–S302 lane rows left for `docs/linear-export/` and git history, guards to build listed as GRD rows (§5)._
+_Last updated: S310, 10/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~07:00 → ~21:30 +07). **Closed in S310:** 16 issues (AA-1235, AA-842, AA-1282, AA-1236, AA-1229, AA-1396, AA-1237, AA-1248, AA-1299, AA-1242, AA-1397, AA-1240, AA-1230, AA-1241, AA-1011, AA-1363); created on the tech lead's yes: AA-1398, AA-1399 (both shipped, In Review: one live proof each left); AA-1276 back to Backlog (decision page 12/12). S311 lanes: `.tmp-session/S311-lanes.json`. The waiting list (§2) and guards to build (§5) are current._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -28,7 +28,7 @@ Only what is still open today, checked against Linear and the S309–S310 logs o
 
 | Id | Who | Opened | Meanwhile the system | Trigger: what unblocks it |
 |---|---|---|---|---|
-| AA-1011 | tech lead | 09/12 | Google calendar sync is live on Dev but not proven with a real account; the Microsoft half waits (S309 D6) | Next CRM web sign-in: disconnect and reconnect Google once, then the agent checks the `crm_calendar_push` job |
+| AA-1011 | tech lead | 10/12 | Done-with-scope: Google calendar connect/push/disconnect proven on Dev; CRM Settings > Your calendar live; M365 and SMTP send-as and the M365 calendar wait | The Entra app registration and the first agency on Outlook / SMTP (S309 D6); Google OAuth app verification before a real agency connects (decision page 12/12) |
 | AA-1386 | tech lead | 09/12 | Web Push is not claimed for phones; the issue stays Todo | An iPhone (iOS 16.4+) and an Android at hand: install the CRM app, sign in, receive one test push |
 | AA-1173 | tech lead | 26/11 | GitHub alert checks on Compliance readiness read "not collected"; no real monthly review record yet | Create and install the read-only GitHub App `aa-compliance-reader` (steps in its implementation notes), then the first monthly review |
 | AA-1276 | tech lead | 08/12 | ADR 0006f stays Proposed; ASVS V6.2.4 is partial (a first password is not checked against the common-password list) | Accept or reject ADR 0006f and pick the V6.2.4 option |
@@ -227,6 +227,12 @@ A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-le
 | GRD-14 | Rehearsal tools (`tools/uat/*.cjs`): a list read names the route's default filter (`include_test`, `test=1`) explicitly, and a new rehearsal tool records one live run before its issue is Done | b2b-e2e rehearsal first live run (S306) |
 | GRD-15 | Partner visual: the signed-in run fails instead of skipping when the e2e session cannot open the CRM pages (no CRM membership), so a CRM page that answers 500 shows before Dev | Visual "agency host, signed in" skipped the CRM pages (S296) |
 | GRD-16 | Catalogue rewrite close: the wave close report compares the rewritten Masters with every Master on sale, not only the waves' expected sets | Masters left out of every wave of a rewrite (S277) |
+| GRD-17 | Lane fix pass on a data-deletion migration: lane.js runs an independent two-lens review again after any fix pass that touches a migration with DELETE / erase steps, not only after the first draft | Nới một ràng buộc xoá (Vận hành) |
+| GRD-18 | Lane PR shaping: ship_open_prs (or the lane) runs the repo's migration preflight with the Infra tools and the classify replay before a migration-only PR is opened, and refuses an expand file or a settings seed without its reader in a migration-only PR | PR migration-only (Vận hành) |
+| GRD-19 | ship_wave push timeout: the merge-main push waits as long as the repo's full pre-push takes (per-repo ceiling), or pushes the merge in fast mode | ship_wave push sau khi merge main (Vận hành) |
+| GRD-20 | Session start: compare the loaded aa-session skill with the repo copy (hash) and say so when they differ; the WIP count comes from plan_sync --validate only | Đầu phiên đọc skill của repo (Vận hành) |
+| GRD-21 | Display-format change: a PR that changes a shared display rule (money, dates) runs the post-deploy smoke specs that grep the old format, or a check lists e2e/smoke strings that match the old format | Đổi cách hiển thị dùng chung (Vận hành) |
+| GRD-22 | Shell guard: refuse `git rebase --onto <ref> $VAR` / `git reset ... $VAR` when the variable may be empty (unquoted, no `${VAR:?}`) | `git rebase --onto` với biến rỗng (Vận hành) |
 
 ## 6. Environment notes for the next session
 

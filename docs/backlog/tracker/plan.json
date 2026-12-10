@@ -1,8 +1,8 @@
 {
  "updated": "2026-12-10",
- "synced_at": "2026-12-10T05:03Z",
- "session": "S309",
- "next_session": "S310",
+ "synced_at": "2026-12-10T13:59Z",
+ "session": "S310",
+ "next_session": "S311",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -755,6 +755,35 @@
   }
  ],
  "log": [
+  {
+   "session": "S310",
+   "date": "10/12/2026",
+   "closed": [
+    "AA-1235",
+    "AA-842",
+    "AA-1282",
+    "AA-1236",
+    "AA-1229",
+    "AA-1396",
+    "AA-1237",
+    "AA-1248",
+    "AA-1299",
+    "AA-1242",
+    "AA-1397",
+    "AA-1240",
+    "AA-1230",
+    "AA-1241",
+    "AA-1011",
+    "AA-1363"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1398",
+    "AA-1399"
+   ],
+   "reopened": [],
+   "notes": "S310: đánh giá cách làm việc (12 đề xuất, B1 token chỉ đọc + tách AWS config, trần 2 lane nặng, trang quyết định thứ Sáu); kiểm thử hook 817 ca + 2 đợt sửa (6 PR gốc, review độc lập); 5/7 drill runbook lõi đạt (4 runbook active); CRM thùng rác 30 ngày + lượt xoá thật đầu tiên (dry run Off) + AA-1398 chứng từ kế toán (crm-100..103); AA-1399 đăng xuất mọi nơi (Infra trigger + crm-102); Booking một kiểu duyệt giá + cổng trước chuyến đi (bk-094); lịch CRM; 60 PR, 16 issue Done"
+  },
   {
    "session": "S309",
    "date": "09/12/2026",
@@ -2808,18 +2837,6 @@
    "needs": "Trigger: ngày pilot (chủ DN)"
   },
   {
-   "id": "AA-1011",
-   "title": "[CRM] Microsoft 365 + BYO calendar connect: mail send-as for M365 and SMTP, calendar OAuth sync (Google calendar.events / Microsoft Graph)",
-   "status": "In Progress",
-   "priority": "No priority",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "S310",
-   "size": "M",
-   "next": "S309: Google calendar push works on Dev (1 event, tech lead account); left: disconnect check, 403 reason logging, ids-only job result, readable event title, CRM calendar entry, Google verification before real agencies",
-   "needs": "Tech lead: thêm scope calendar.events vào OAuth consent Google; đăng ký app Entra (M365)"
-  },
-  {
    "id": "AA-790",
    "title": "[T10 gates] New tenant-voice rubric gate + post-repair integrity check (orphans, split paragraphs, grammar)",
    "status": "Backlog",
@@ -3006,9 +3023,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S308",
+   "session": "S311",
    "size": "",
-   "next": "Ops · epic audit S300 (nhãn s300-audit): Ops and delivery — act on what we measure · S308: sửa CI đỏ TP (test HNSW) + rollup lệch ngày 17/09 + nhánh CIS cost rollup",
+   "next": "S311: open hook gaps (git checkout in kit copy, find -exec sed -i, python3 - heredoc, set -a) + GRD-17..22 guards; ask-under-auto-mode answer from the 12/12 decision page",
    "needs": ""
   },
   {
@@ -3060,18 +3077,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1230",
-   "title": "[UI kit] Fix kit-level accessibility defects",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310: kit core done (CIS #1867 + syncs); left: tech lead scope answer on the Partner app-local shells (CrmShell search, BellMenu, studio topbar labels) → a Partner PR in the Partner lane, or Done on the kit-core evidence",
-   "needs": ""
-  },
-  {
    "id": "AA-1238",
    "title": "[UI kit] Add a kit form hook and SettingsPage/SettingsSection",
    "status": "Backlog",
@@ -3082,30 +3087,6 @@
    "size": "",
    "next": "UI kit · Next (audit S300, epic AA-1202)",
    "needs": ""
-  },
-  {
-   "id": "AA-1240",
-   "title": "[UI kit + Studio] Add RoleGate and read-only rendering; make the Content studio role-aware",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310 Partner lane: RoleGate / RoleLockNote on the CRM settings pages, role-aware Content studio writing pages (useStudioRole), studio_role_forbidden EN/VI text; verify as a viewer",
-   "needs": "Quyết định: tech lead (D2 safe-write layer)"
-  },
-  {
-   "id": "AA-1241",
-   "title": "[UI kit] Add ProposeDrawer and PendingBand for one maker-checker style",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310: D4 one propose-approve pattern for Booking price changes (ProposeDrawer + PendingBand); design + first Booking price page after the AA-1240 RoleGate layer",
-   "needs": "Quyết định: tech lead (D2 safe-write layer)"
   },
   {
    "id": "AA-1243",
@@ -3258,9 +3239,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "M5",
-   "session": "S309",
+   "session": "S311",
    "size": "",
-   "next": "S309 decision D2: retention periods approved as proposed; dry-run counts then the first real purge (TripPlanner, CRM floors)",
+   "next": "S311: read the first live crm_lifecycle run (19:00 UTC 10/12; 7-day windows of existing agencies) and its growth stop; migration crm trash_days existing rows 7 -> 30 + column default 30; close the CRM row",
    "needs": "Quyết định: tech lead (11 proposed retention rows)"
   },
   {
@@ -3282,9 +3263,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S310",
+   "session": "S311",
    "size": "",
-   "next": "S310: D3 prepare the drills of the 6 core runbooks on Dev (drill table generated, MFA for break-glass), agent runs and activates the ones that pass",
+   "next": "S311: DRL-04 break-glass 11/12 (tech lead MFA), DRL-07 cross-region copy 15/12; then close (5/7 passed S310)",
    "needs": "Quyết định: tech lead (read and activate runbooks)"
   },
   {
@@ -3302,7 +3283,7 @@
   {
    "id": "AA-1276",
    "title": "[Security] Self-assess ASVS 5.0 L1 for CIS admin and Booking; fix Partner V6",
-   "status": "In Review",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
@@ -3984,18 +3965,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1363",
-   "title": "[Booking] Pre-travel hard gates: vouchers, T-7 reconfirm, 14-day alert (steps 8, 9)",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S305",
-   "size": "M",
-   "next": "Pricing · S305: cổng trước chuyến đi — voucher chỉ khi đã trả đủ, xác nhận lại T-7, cảnh báo 14 ngày",
-   "needs": "Sau AA-1361"
-  },
-  {
    "id": "AA-1364",
    "title": "[Booking] Case close and settlement (step 10)",
    "status": "Backlog",
@@ -4014,9 +3983,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PRICE",
-   "session": "S305",
+   "session": "S311",
    "size": "M",
-   "next": "Pricing · S305: đổi/huỷ sau xác nhận — phí huỷ tự tính, đổi ngày hoặc số khách, phương án khác khi NCC từ chối",
+   "next": "S311: lane l19 ready (.tmp-session/S310/l19-args.json): supplier fees from cancellation_tiers, agency fee from terms, amend re-runs steps 2-4 with a new final quote, decline alternatives",
    "needs": "Sau AA-1358"
   },
   {
@@ -4094,25 +4063,25 @@
   {
    "id": "AA-1398",
    "title": "[Partner] Accounting records never leave through the CRM trash: block deletes, keep money records 10 years, accounting export at offboarding",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "S311",
    "size": "",
-   "next": "",
+   "next": "S311: create a billed supplier + booking line with a supplier bill in the synthetic agency (web, E2E owner), screenshot the refusals and the trip Cancel offer; counsel 5/10-year split stays for go-live",
    "needs": "cần xếp slot"
   },
   {
    "id": "AA-1399",
    "title": "[Partner] An authenticator reset really signs the member out everywhere; forgot-password confirm audited; a support path for removed members",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "S311",
    "size": "",
-   "next": "",
+   "next": "S311: free one seat in the synthetic agency Sen Vang (plan core, 7/3 seats), run .tmp-session/S310/l14/two_context_reset.cjs with L14_FORGOT=1, check the post-confirmation log line, close",
    "needs": "cần xếp slot"
   }
  ]
