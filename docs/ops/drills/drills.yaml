@@ -40,9 +40,10 @@ drills:
     steps: docs/ops/drills/core-runbook-drills.md#drl-01-roll-back-an-ecs-service
     run_by: agent
     activates: true
-    state: planned
-    planned: 2026-12-10
-    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-01-rollback.md"
+    state: passed
+    last_run: 2026-12-10
+    result: "pass: aa-booking-dev-admin back one build in 174 s and forward in 156 s with tools/ops/ecs_rollback.sh"
+    evidence: docs/audits/2026-12-10-S310-core-drills/drl-01-rollback.md
     source: "AA-1272, S309 decision D3"
 
   - id: DRL-02
