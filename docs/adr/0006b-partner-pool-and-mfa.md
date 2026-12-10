@@ -207,6 +207,13 @@ self-service recovery by e-mail resets only the password, never the second facto
    Managed login shows "Forgot your password?"; Cognito mails a one-hour code to the address, which the CRM claim
    creates with `email_verified = true`. MFA stays required with TOTP only, and email MFA stays off: the mailbox
    alone resets the password but never signs anyone in. The CRM web links to the reset page from the join pages.
+   **Audit:** the reset happens entirely on managed login, so the CRM never sees it and the agency's access log cannot
+   hold a row for it. The audit record is CloudTrail: an EventBridge rule copies every forgot-password event of the
+   pool (managed login `forgotPassword_POST`, the classic hosted UI names, the `ForgotPassword` /
+   `ConfirmForgotPassword` API calls) into the log group `/aws/events/aa-identity-<env>-partner-password-reset`,
+   kept 365 days (security/audit class, DM-7.1); each event has the time, source IP, user agent and the person's
+   Cognito `sub`, never the address. It does not page (a reset is a normal action); the AA-Partner runbook
+   (`docs/operations/member-account-recovery.md`) says where to look and what to do with a reset nobody asked for.
 2. **Authenticator reset.** The CRM API task role may call `AdminDeleteSoftwareToken` on the partner pool only (its
    own IAM statement), to delete a member's registered authenticator; with MFA required and no factor left, Cognito
    answers the next sign-in with `MFA_SETUP` and managed login enrols a new authenticator after the person's own
