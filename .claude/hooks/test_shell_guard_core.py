@@ -205,5 +205,62 @@ class HookTest(unittest.TestCase):
             self.assertIn(r, c.FIX)
 
 
+class HookTestGapsTest(unittest.TestCase):
+    """Forms an agent hook test found passing (quoted or escaped program names, unreadable terraform directories, lane
+    pytest variants, quoted and ~ worktree paths). Each one failed before its fix."""
+
+    LANE = PROJECT / ".tmp-session/wt/s1-lane"
+
+    def test_quoted_or_escaped_program_name(self):
+        for cmd in ("\\pkill -f worker", "'pkill' -f worker", "pkill -f\"\" worker", "\"pkill\" -f worker"):
+            self.assertEqual(rule(cmd), "PKILL-1", cmd)
+        self.assertEqual(c.program(c.scan("\\gh pr view 1").skeleton.split())[0], "gh")
+        self.assertEqual(c.scan("git pu''sh origin x").skeleton, "git push origin x")
+        self.assertEqual(c.scan("cd \"apps/x\" && ls ''").skeleton, "cd apps/x && ls ''")
+        # a literal with spaces stays blanked: an argument never reads as a command
+        for cmd in ("grep -n 'pkill -f x' notes.md", "echo \"pkill -f worker\"", "git commit -m 'pkill -f'"):
+            self.assertIsNone(rule(cmd), cmd)
+
+    def test_terraform_refused_when_the_directory_or_branch_cannot_be_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = {"cwd": d, "check": True, "capture_output": True}
+            subprocess.run(["git", "init", "-q", "-b", "main"], **run)
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
+                            "--allow-empty", "-m", "x"], **run)
+            main_dir = Path(d)
+            self.assertIsNone(rule("terraform apply -auto-approve", cwd=main_dir))
+            self.assertIsNone(rule(f"terraform -chdir=\"{d}\" apply", cwd=PROJECT))
+            for cmd in ("cd \"$WT\" && terraform apply", "terraform -chdir=$LANE apply",
+                        f"terraform apply {self.LANE}/plan.tfplan", f"env -C {self.LANE} terraform apply",
+                        "terraform apply \"$PLAN\"", "cd \"$X\" && tofu destroy"):
+                self.assertEqual(rule(cmd, cwd=main_dir), "TF-1", cmd)
+            self.assertIsNone(rule("tofu apply", cwd=main_dir))
+            self.assertEqual(rule("tofu apply", cwd=self.LANE), "TF-1")
+            subprocess.run(["git", "checkout", "-q", "--detach"], **run)
+            self.assertEqual(rule("terraform apply -auto-approve", cwd=main_dir), "TF-1")  # detached HEAD
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(rule("terraform apply", cwd=Path(d)), "TF-1")  # not a git checkout
+            self.assertIsNone(rule("terraform plan", cwd=Path(d)))
+
+    def test_lane_pytest_variants(self):
+        for cmd in ("pytest tests/unit/test_a.py tests/unit", "PYTEST_ADDOPTS='-n 8' pytest tests/unit/test_a.py",
+                    "export PYTEST_ADDOPTS=\"-n auto\"; pytest tests/unit/test_a.py", "make test", "tox -e py312"):
+            self.assertEqual(rule(cmd, cwd=self.LANE), "RAM-1", cmd)
+        for cmd in ("pytest --version", "pytest --collect-only -q tests/unit", "pytest --co tests/unit",
+                    "npm test", "make lint", "PYTEST_ADDOPTS='-n 2' pytest tests/unit/test_a.py"):
+            self.assertIsNone(rule(cmd, cwd=self.LANE), cmd)
+        # a frontend `npm test` is a heavy command: refused only while memory is low
+        for cmd, name in (("make test", "make test"), ("tox", "tox"), ("npm test", "npm test"),
+                          ("npm run test", "npm test"), ("pnpm test", "pnpm test")):
+            self.assertEqual(c.heavy_command(cmd.split()), name, cmd)
+        self.assertIsNone(c.heavy_command("npm test -- src/a.test.ts".split()))
+
+    def test_worktree_quoted_and_home_paths(self):
+        for cmd in ("git worktree add \"child/wt-x\" -b x origin/main", "git worktree add ~/wt-x -b x origin/main",
+                    "git worktree add '../wt-y' origin/main"):
+            self.assertEqual(rule(cmd), "WT-1", cmd)
+        self.assertIsNone(rule(f"git worktree add \"{PROJECT}/.tmp-session/wt/s1-q\" -b q origin/main"))
+
+
 if __name__ == "__main__":
     unittest.main()

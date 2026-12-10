@@ -30,7 +30,10 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
                (one call takes every target and runs the queue repos in parallel); a loop before or after the one
                merge call (a checks wait, a deploy check) passes;
            (d) running or sourcing a hand-written .tmp-session / scratchpad script that merges (mergeq / gh pr merge /
-               ship_merge / ship_train inside).
+               ship_merge / ship_train inside), or a `python3 -c` body that does. The script path may be quoted,
+               relative to a `cd`, or have no extension; `bash -n` (syntax check) runs nothing. A Python script counts
+               only when it runs the merge (an argv list, a command string that starts with it, an import of a ship
+               tool, a GraphQL / REST merge), not when a string only mentions it (S310: a docs editor was refused).
            ship_wave.py (parallel by default, chains only for migration -> copy -> apply -> code) and ship_merge.py
            with all targets are the way; neither is refused.
   RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, a pytest run of a whole
@@ -43,6 +46,8 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            (`-n N` / `-nN` / `--numprocesses N` with N > 2, or `-n auto|logical`) or collects a whole test
            directory (no test path at all, or `.`, `tests`, `tests/unit`, `tests/integration`, `backend/tests`, ...):
            S276 a lane ran `pytest -n 8 tests/unit` while memory was still fine at the start and the VM swapped.
+           A whole directory next to a test file, `-n` in PYTEST_ADDOPTS, `make test` and `tox` count too (S310 M9);
+           `npm test` is a heavy command (memory part only); `pytest --version` / `--collect-only` run nothing.
            A lane runs the touched test files, `-n` 2 at most. Override (logged): prefix `AA_RAM_OVERRIDE=1`.
   ECS-1    A raw `aws ecs execute-command`, typed or inside a .tmp-session / scratchpad script the command runs (S237 ...
            S269, 10 repeats): the SSM terminal cuts long output silently and a dropped session can kill the script.
@@ -56,6 +61,11 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            (out/<stem>.mp4 + result.json verdict PASS) with no zip in out/packages/ or no .uploaded marker of a clean
            `rclone check` (tools/uat/check_takes_uploaded.py): the take dies with the worktree (S280 REH-08a PASS lost,
            recorded again in S281). Override, logged: prefix `AA_UAT_DISCARD_TAKES=1`.
+  KIT-1    A Bash write into a vendored UI kit core copy (`_kit/core/` or `ui/core/` outside the AA-CIS-App canonical
+           `frontend/app/_kit/core/`; same path rule as kit-core-edit-guard.sh): a redirection, tee, cp/mv/install/ln/
+           rsync target, sed -i / perl -i, dd of=, truncate, a `git apply` / `git am` / `patch` whose patch names such
+           a file (or cannot be read, in a checkout that holds a copy), or `python3 -c` opening one for writing (S310
+           M11: 28/28 forms passed; only CI caught them). tools/kit/kit-sync.sh is the way to change a copy.
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `&>/dev/null &`, `nohup ...
            >/dev/null`): when it fails nobody can tell why (S236, S270). Write a log file under .tmp-session/ or use
            the Bash tool's run_in_background. `&&` after a redirect is not a background job.
@@ -157,7 +167,7 @@ def _is_ship_merge(prog: str, args: list[str]) -> bool:
         return True
     if re.fullmatch(r"python[0-9.]*", prog):
         return any(os.path.basename(a) == "ship_merge.py" for a in args[:3]) or (
-            "-m" in args[:2] and "ship_merge" in args[:3])
+            "-m" in args[:2] and any(a.rsplit(".", 1)[-1] == "ship_merge" for a in args[:3]))
     return False
 
 
@@ -178,6 +188,9 @@ def _rule_ecs_exec(t: Text) -> str | None:
         prog, args = program(words)
         if prog == "aws" and _aws_service_op(args) == ("ecs", "execute-command"):
             return "a raw `aws ecs execute-command`"
+    for body in python_c_bodies(t.raw):
+        if script_runs_ecs_exec(Path("python-c.py"), body):
+            return "a raw `aws ecs execute-command` inside `python3 -c`"
     return None
 
 
@@ -304,8 +317,149 @@ def takes_check(t: Text, here: Path) -> str | None:
     return None
 
 
+# --- KIT-1: Bash writes into a vendored UI kit core copy (S310 hook test M11) ------------------------------------
+# The kit guard (kit-core-edit-guard.sh) sees only the Edit/Write tools; `sed -i`, `cp`, `tee`, `cat > ... <<EOF`,
+# `git apply` or `python3 -c "open(..., 'w')"` into apps/<app>/.../_kit/core/ went through (28/28 forms). Same path
+# rule as the kit guard (kit_core_edit_guard.check): any `_kit/core/` or `ui/core/` folder outside the CIS canonical
+# copy. tools/kit/kit-sync.sh is the way to change a copy (its own writes run inside the script, unseen here).
+_KIT_CORE = re.compile(r"(?:^|/)(?:_kit|ui)/core(?:/|$)")
+_REDIRECT_TARGET = re.compile(r"(?:^|[^<&\d])\d?(?:>>?|>\||&>>?)\s*([^\s;&|<>()]+)")
+_COPIERS = frozenset({"cp", "mv", "install", "ln", "rsync"})
+_IN_PLACE = frozenset({"sed", "gsed", "perl"})
+_PATCHERS = ("apply", "am")
+_PY_WRITE = re.compile(r"write_text|write_bytes|\bopen\s*\([^)]*,\s*[rbu]*[\"'][rbt]*[wax+]")
+_PY_STR = re.compile(r"[\"']([^\"'\n]*(?:_kit|ui)/core/[^\"'\n]*)[\"']")
+
+
+def _kit_core_refusal(path: str, here: Path) -> str | None:
+    import kit_core_edit_guard as kit
+    if path.startswith(("$", "`")) or "$" in path:
+        return None
+    if path == "~" or path.startswith("~/"):
+        path = os.path.expanduser(path)
+    if _unknown(here) and not path.startswith("/") and os.path.normpath(path).startswith(kit.CANON_REL):
+        return None  # `cd $WT && sed -i ... frontend/app/_kit/core/x`: only the CIS checkout has that layout
+    cwd = "/" if _unknown(here) else str(here)
+    if path.endswith("/") or os.path.isdir(os.path.join(cwd, path)):
+        path = path.rstrip("/") + "/new-file"  # `cp x <core dir>/`: a file lands inside the folder
+    full = os.path.normpath(os.path.join(cwd, os.path.expanduser(path)))
+    m = re.search(r"^(.*/\.tmp-session/wt/[^/]+)/" + re.escape(kit.CANON_REL), full)
+    if m and not os.path.isdir(m.group(1)):
+        return None  # a CIS worktree the same command creates (`git worktree add ... && cd <wt> && sed -i ...`)
+    return kit.check({"tool_name": "Write", "tool_input": {"file_path": path}, "cwd": cwd})
+
+
+def _patch_paths(text: str) -> list[str]:
+    return re.findall(r"^(?:\+\+\+|---) [ab]/(\S+)", text, re.MULTILINE) + re.findall(
+        r"^diff --git a/\S+ b/(\S+)", text, re.MULTILINE)
+
+
+def _write_targets(words: list[str], seg: str, here: Path) -> list[tuple[str, Path]]:
+    """(path, base directory) of the files one simple command writes: redirections, tee, cp/mv/install/ln/rsync
+    targets, sed -i / perl -i files, dd of=, truncate, and the files a `git apply` / `patch` patch names."""
+    prog, args = program(words)
+    out = [(m.group(1), here) for m in _REDIRECT_TARGET.finditer(seg) if not m.group(1).startswith("&")]
+    kept: list[str] = []  # the arguments without redirections (`cp a b 2> log`: the target is b)
+    skip = False
+    for a in args:
+        if skip:
+            skip = False
+        elif re.fullmatch(r"\d?(?:>>?|>\||&>>?|<<?<?|>&|<&)", a):
+            skip = True
+        elif not re.match(r"\d?(?:[<>]|&>)", a):
+            kept.append(a)
+    args = kept
+    plain = [a for a in args if not a.startswith("-")]
+    if prog == "tee":
+        out += [(a, here) for a in plain]
+    elif prog in _COPIERS and plain:
+        tdir = next((args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-t", "--target-directory")), None)
+        out.append((tdir or plain[-1], here))
+    elif prog in _IN_PLACE and any(re.fullmatch(r"-[A-Za-z]*i\S*|--in-place\S*", a) for a in args):
+        out += [(a, here) for a in plain]
+    elif prog == "dd":
+        out += [(a[3:], here) for a in args if a.startswith("of=")]
+    elif prog == "truncate":
+        out += [(a, here) for a in plain]
+    elif prog in ("git", "patch"):
+        a, base = list(args), here
+        if prog == "git":
+            while a and a[0].startswith("-"):
+                if a[0] == "-C" and len(a) > 1:
+                    base = _cd(base, a[1:2])
+                a = a[2:] if a[0] in ("-C", "-c") else a[1:]
+            if not a or a[0] not in _PATCHERS:
+                return out
+            a = a[1:]
+        if {"--check", "--stat", "--numstat", "--summary", "--dry-run"} & set(a) and "--apply" not in a:
+            return out  # reads the patch, writes nothing
+        files = [x for x in a if not x.startswith("-")] + re.findall(r"<\s*([^\s;&|<>()]+)", seg)
+        bodies = [_read(Path(f) if f.startswith("/") else (base / f)) if not _unknown(base) else None for f in files]
+        if not files or None in bodies:
+            out.append((UNREAD_PATCH, base))  # a patch from a pipe, a variable or a missing file
+        for body in bodies:
+            out += [(p, base) for p in _patch_paths(body or "")]
+    return out
+
+
+UNREAD_PATCH = "<patch this guard cannot read>"
+
+
+def _holds_vendored_core(base: Path) -> bool:
+    """The checkout at `base` holds a vendored kit core copy (any repo but AA-CIS-App with a _kit/core or ui/core)."""
+    import kit_core_edit_guard as kit
+    if _unknown(base):
+        return False  # `cd $W && git apply -` (a session-close copy into a root worktree): the checkout is unknown
+    top =kit._git(str(base), "rev-parse", "--show-toplevel") if base.is_dir() else ""
+    if not top:
+        return False
+    if re.search(r"[/:]AA-CIS-App(\.git)?/?$", kit._git(top, "remote", "get-url", "origin")):
+        return False
+    try:
+        subs = [""] + [d + "/" for d in os.listdir(top) if not d.startswith(".") and d != "node_modules"]
+    except OSError:
+        return True
+    # copies live at <top>/<app dir>/app/_kit/core or <top>/<app dir>/ui/core (web/, frontend/, portal/)
+    return any(os.path.isdir(os.path.join(top, s + mid + kind, "core"))
+               for s in subs for mid in ("", "app/", "src/") for kind in ("_kit", "ui"))
+
+
+def kit_check(t: Text, here: Path) -> str | None:
+    """KIT-1: a Bash write into a vendored kit core copy (cd / -C tracked)."""
+    for body in python_c_bodies(t.raw):
+        if _PY_WRITE.search(body):
+            for p in _PY_STR.findall(body):
+                if _kit_core_refusal(p, here):
+                    return f"`python3 -c` writes {p}, a vendored copy of the UI kit core"
+    for seg in core.SEPARATORS.split(t.skeleton):
+        words = seg.split()
+        while words and words[0] in KEYWORDS:
+            words = words[1:]
+        if not words:
+            continue
+        prog, args = program(words)
+        if prog in DIR_CHANGERS:
+            here = _move(here, prog, args)
+            continue
+        if prog == "kit-sync.sh":
+            continue  # the sanctioned way to update every copy
+        for path, base in _write_targets(words, seg, here):
+            if path == UNREAD_PATCH:
+                if _holds_vendored_core(base):
+                    return (f"`{prog} {' '.join(args[:2])}` with a patch this guard cannot read, in a checkout that "
+                            f"holds a vendored copy of the UI kit core")
+                continue
+            if _KIT_CORE.search(path) and _kit_core_refusal(path, base):
+                return f"a write into {path}, a vendored copy of the UI kit core"
+    return None
+
+
 
 def _rule_ship_command(t: Text) -> str | None:
+    for body in python_c_bodies(t.raw):
+        if script_merges(Path("python-c.py"), body):
+            return ("a merge inside `python3 -c` (it skips the ship gate); use `python3 tools/github/ship_merge.py "
+                    "<Repo>#<pr> ...` or `ship_wave.py`")
     merges = 0
     looped = 0
     for words, depth in commands_with_loop_depth(t.skeleton):
@@ -411,34 +565,106 @@ _SCRIPT_PATH = re.compile(
 EXECUTORS = frozenset({"bash", "sh", "zsh", "dash", "source", ".", "python", "python3"})
 
 
-def _scripts_run(t: Text, cwd: Path) -> list[Path]:
-    """.tmp-session / scratchpad scripts this text runs or sources (not those it only reads)."""
-    sk = t.skeleton
-    paths = []
-    for m in _SCRIPT_PATH.finditer(sk):
-        p = m.group(1)
-        if "/wt/" in p:  # worktree files are repository files (the ship tools themselves), not hand-written scripts
-            continue
-        paths.append(p)
-    if not paths:
+def _script_words(words: list[str]) -> list[str]:
+    """The script file a simple command runs: `bash [opts] <file>`, `source <file>`, `python3 [opts] <file>` (any
+    extension, S310 M7: `bash <dir>/ship_noext` passed), or a path run directly. `bash -n <file>` only checks the
+    syntax (S310 SHIP1D false positive) and `python3 -m|-c` runs no file."""
+    prog, args = program(words)
+    if re.fullmatch(r"python[0-9.]*", prog):
+        a = list(args)
+        while a and a[0].startswith("-") and a[0] not in ("-m", "-c", "-"):
+            a = a[2:] if a[0] in ("-X", "-W") else a[1:]
+        return a[:1] if a and not a[0].startswith("-") else []
+    if prog in ("source", "."):
+        return args[:1]
+    if not prog or prog in core.SHELLS:
         return []
-    sourced_subst = "<(" in sk and any(program(w)[0] in ("source", ".") for w in simple_commands(sk))
-    run = []
+    idx = next((i for i, x in enumerate(words) if os.path.basename(x.lstrip("\\")) == prog), None)
+    if idx is None:
+        return []
+    shell = next((i for i, x in enumerate(words[:idx]) if os.path.basename(x) in core.SHELLS), None)
+    if shell is not None:
+        if any(re.fullmatch(r"-[A-Za-z]*n[A-Za-z]*", o) for o in words[shell + 1:idx]):
+            return []
+        return [words[idx]]
+    return [words[idx]] if "/" in words[idx] else []
+
+
+def _hand_written(path: Path) -> bool:
+    """A .tmp-session or scratchpad file, not a lane worktree file (the ship tools themselves live in worktrees)."""
+    s = str(path)
+    return ("/.tmp-session/" in s or s.startswith("/tmp/claude-")) and "/wt/" not in s
+
+
+def _scripts_run(t: Text, cwd: Path) -> list[Path]:
+    """.tmp-session / scratchpad scripts this text runs or sources (not those it only reads). The path may be quoted,
+    relative to a directory `cd` moved to, or have no extension (S310 M7)."""
+    sk = t.skeleton
+    out: list[Path] = []
+    here = cwd
     for words in simple_commands(sk):
         prog, args = program(words)
-        full = words[0] if words else ""
-        for p in paths:
-            hit_prog = os.path.basename(p) == prog and any(w.endswith(p) for w in words)
-            hit_arg = (prog in EXECUTORS or re.fullmatch(r"python[0-9.]*", prog or "")) and any(
-                a.endswith(p) for a in args)
-            if hit_prog or hit_arg or (sourced_subst and any(w.endswith(p) for w in words)) or full.endswith(p):
-                run.append(p)
+        if prog in DIR_CHANGERS:
+            here = _move(here, prog, args)
+            continue
+        for p in _script_words(words):
+            if "$" in p or "`" in p or p in ("''", '""'):
+                continue
+            if p == "~" or p.startswith("~/"):
+                p = os.path.expanduser(p)
+            if p.startswith("/"):
+                path = Path(os.path.normpath(p))
+            elif p.startswith(".tmp-session/"):
+                path = ROOT / p
+            elif _unknown(here):
+                continue
+            else:
+                path = Path(os.path.normpath(str(here / p)))
+            if _hand_written(path):
+                out.append(path)
+    # `source <(cat <script>)` and other process substitutions that feed a named script to a shell
+    if "<(" in sk and any(program(w)[0] in ("source", ".") for w in simple_commands(sk)):
+        for m in _SCRIPT_PATH.finditer(sk):
+            p = m.group(1)
+            if "/wt/" not in p:
+                out.append(Path(p) if p.startswith("/") else (ROOT / p if p.startswith(".tmp-session/") else cwd / p))
+    return list(dict.fromkeys(out))
+
+
+# A Python script merges when it runs the merge, not when it only mentions it (S310 SHIP1D false positive: a docs
+# editor that rewrote the sentence "never run gh pr merge by hand" was refused as a hand-written ship script): an argv
+# list, a command string that STARTS with the merge (wherever it is kept), an import of a ship tool, a GraphQL merge
+# mutation or a REST merge path. A shell script keeps the plain text check.
+PY_MERGE_ARGV = re.compile(r"[\"']gh[\"']\s*,\s*[\"']pr[\"']\s*,\s*[\"']merge[\"']"
+                           r"|[\"'][^\"'\s]*(?:mergeq\.sh|ship_(?:merge|train)(?:\.py)?)[\"']\s*[,\])]")
+PY_MERGE_STR = re.compile(r"[rfbuRFBU]*[\"']\s*(?:timeout\s+\S+\s+)?(?:\S*/)?"
+                          r"(?:gh\s+pr\s+merge\b|(?:bash\s+)?\S*mergeq\.sh\b"
+                          r"|(?:python[0-9.]*\s+(?:-m\s+)?)?[\w./-]*ship_(?:merge|train)\b)")
+PY_MERGE_IMPORT = re.compile(r"^\s*(?:import\s+[\w.]*ship_(?:merge|train)\b|from\s+[\w.]+\s+import\s+[^\n]*\bship_"
+                             r"(?:merge|train)\b|from\s+[\w.]*ship_(?:merge|train)\s+import\b)", re.MULTILINE)
+
+
+def script_merges(path: Path, code: str) -> bool:
+    """SHIP-1 (d): the script merges PRs itself."""
+    if path.suffix == ".py":
+        return bool(PY_MERGE_ARGV.search(code) or PY_MERGE_STR.search(code) or PY_MERGE_IMPORT.search(code)
+                    or API_GQL_MERGE.search(code) or API_REST_MERGE.search(code))
+    return bool(MERGE_IN_SCRIPT.search(code))
+
+
+_PY_C = re.compile(r"(?:^|[\s;&|(])(?:\S*/)?python[0-9.]*((?:\s+-[A-Za-z]+)*)\s+-c\s*"
+                   r"(\"(?:\\.|[^\"\\])*\"|'[^']*')")
+
+
+def python_c_bodies(raw: str) -> list[str]:
+    """The code of each `python3 -c '...'` in the command (S310 M7: a merge or an ECS exec inside one passed)."""
     out = []
-    for p in dict.fromkeys(run):
-        path = Path(p)
-        if not path.is_absolute():
-            path = (ROOT / p) if p.startswith(".tmp-session/") else (cwd / p)
-        out.append(path)
+    for m in _PY_C.finditer(raw):
+        lit = m.group(2)
+        body = lit[1:-1]
+        if lit.startswith('"'):
+            body = re.sub(r'\\([\\"$`])', r"\1", body)
+        out.append(body)
     return out
 
 
@@ -515,6 +741,8 @@ FIX = {
              "resumes a lost start. Override, logged, tech lead only: prefix AA_ECSX_BYPASS=1.",
     "WT-1": "Give the absolute lane path: git -C <repo> worktree add "
             "/home/nghiep/projects/AA-Ecosys/.tmp-session/wt/<session>-<lane>-<slug> -b <branch> origin/main.",
+    "KIT-1": "Edit the CIS canonical copy (apps/AA-CIS-App/frontend/app/_kit/core), then sync every copy with "
+             "tools/kit/kit-sync.sh <portal|crm-web|booking|tripplanner> (root ADR 0016). Never write a vendored copy.",
     "BG-1": "Keep the output: `cmd > .tmp-session/<S>/<name>.log 2>&1 &` (or the Bash tool's run_in_background), "
             "then read the log when it ends. Jobs the same command collects with a final bare `wait` pass.",
     "PIPE-1": "Set pipefail first (`set -o pipefail; <step> 2>&1 | tail -20 && <next>`, or `bash -o pipefail -c "
@@ -640,7 +868,7 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
             if body is None:
                 continue
             code = _strip_comments(body)
-            if MERGE_IN_SCRIPT.search(code):
+            if script_merges(path, code):
                 return Refusal("SHIP-1", f"{path.name} is a hand-written ship script (it merges PRs itself: "
                                f"serial waits, gate skipped)", FIX["SHIP-1"])
             if script_runs_ecs_exec(path, code):
@@ -668,6 +896,9 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
         hit = worktree_check(t, here, _wt_bases())
         if hit:
             return Refusal("WT-1", hit + where, FIX["WT-1"])
+        hit = kit_check(t, here)
+        if hit:
+            return Refusal("KIT-1", hit + where, FIX["KIT-1"])
         hit = takes_check(t, here)
         if hit:
             if not _override(cmd, "AA_UAT_DISCARD_TAKES", subagent):
@@ -689,6 +920,9 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
     if ask:
         return Refusal("ECS-1", "; ".join(dict.fromkeys(ask)), FIX["ECS-1"], ask=True)
     return None
+
+
+RULE_IDS = RULE_IDS + ("KIT-1",)  # checked with the path walk in check(), next to WT-1
 
 
 def main() -> int:
