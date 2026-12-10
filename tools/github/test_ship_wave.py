@@ -21,9 +21,10 @@ import ship_deploy
 import ship_merge
 import ship_wave
 from ship_common import Result, Runner, ShipError
-from ship_fakes import FakeRunner, GitSandbox, HybridRunner, pr
+from ship_fakes import FakeRunner, GitSandbox, HybridRunner, check, pr
 
 MERGE_SHA = {1350: "c" * 40, 1351: "d" * 40, 1349: "e" * 40, 601: "f" * 40}
+HEALTHY = ship_wave.HostState("aa365-sso", "SSO", 300, "aws sso login --sso-session aa-mgmt-sso --no-browser", 6.0)
 
 
 def js(obj) -> Result:
@@ -134,8 +135,12 @@ class WaveTest(unittest.TestCase):
         # S285 per-PR lock files: in the test's own temp dir, never the workspace .tmp-session
         self._locks = mock.patch.object(ship_wave, "LOCK_DIR", Path(self._tmp.name) / "ship-locks")
         self._locks.start()
+        # AA-1287 preflight: a healthy host (long session, free memory); PreflightTest covers the refusals
+        self._host = mock.patch.object(ship_wave, "host_state", lambda runner: HEALTHY)
+        self._host.start()
 
     def tearDown(self):
+        self._host.stop()
         self._locks.stop()
         self._clone.stop()
         self._tmp.cleanup()
@@ -946,11 +951,195 @@ class StackedBranchTest(unittest.TestCase):
         self.assertEqual(self.remote("feat/code"), head)
         self.assertEqual(len(self.tmp_worktrees()), 1)
 
+    def test_merge_push_runs_the_fast_hook_with_the_repo_ceiling(self):
+        # GRD-19 (S310 Booking #467): the merge push dropped an inherited AA_PREPUSH=full and waited 900 s flat
+        head = self.stacked_branch()
+        r = self.runner(head)
+        timeouts = []
+        run = r.run
+
+        def recording(argv, timeout=None, input_text=None):
+            if argv and argv[0] == ship_common.AS_APP:
+                timeouts.append(timeout)
+            return run(argv, timeout=timeout, input_text=input_text)
+
+        r.run = recording
+        with mock.patch.dict(os.environ, {"AA_PREPUSH": "full", "AA_PUSH_TIMEOUT": ""}):
+            ship_wave.update_stacked_branch(r, "AA-Booking", 7)
+        argv = self.pushes[0]
+        i = argv.index("--")
+        self.assertEqual(argv[i + 1:i + 5], ["env", "-u", "AA_PREPUSH", "git"])
+        self.assertEqual(timeouts, [ship_wave.push_timeout("AA-Booking")])
+        self.assertEqual(timeouts, [1800])
+        self.assertIn("pre-push in fast mode, limit 30 min", self.out.getvalue())
+
     def test_merged_pr_is_not_touched(self):
         r = HybridRunner()
         r.on(("gh", "pr", "view", "7"), Result(0, json.dumps(pr(7, state="MERGED", merge_oid="e" * 40))))
         self.assertIsNone(ship_wave.update_stacked_branch(r, "AA-CIS-App", 7))
         self.assertEqual([c for c in r.calls if c[0] == "git"], [])
+
+
+class PreflightTest(unittest.TestCase):
+    """AA-1287: the wave preflight (session, memory, red checks), its override and the first-pass ship rate."""
+
+    def setUp(self):
+        self.out = io.StringIO()
+        self._redirect = contextlib.redirect_stdout(self.out)
+        self._redirect.__enter__()
+        self._tmp = tempfile.TemporaryDirectory(prefix="ship-wave-pre-")
+        self.overrides = Path(self._tmp.name) / "overrides.jsonl"
+        self._patches = [mock.patch.object(ship_wave, "local_checkout", lambda repo: Path(self._tmp.name) / "none"),
+                         mock.patch.object(ship_wave, "LOCK_DIR", Path(self._tmp.name) / "ship-locks"),
+                         mock.patch.object(ship_deploy, "OVERRIDE_LOG", self.overrides)]
+        for p in self._patches:
+            p.start()
+
+    def tearDown(self):
+        for p in reversed(self._patches):
+            p.stop()
+        self._tmp.cleanup()
+        self._redirect.__exit__(None, None, None)
+
+    def host(self, minutes=300, mem=6.0):
+        return lambda runner: ship_wave.HostState("aa365-sso", "SSO", minutes,
+                                                  "aws sso login --sso-session aa-mgmt-sso --no-browser", mem)
+
+    def wave(self, targets, *, host, runner=None, rec=None, extra=(), **kw):
+        rec = rec or Recorder()
+        r = runner or scripted([1349, 1350, 1351], rec)
+        code = ship_wave.main([*targets, *extra], runner=r, apply_fn=lambda o, n: 0, fetch=lambda url: {},
+                              host=host, **kw)
+        return code, rec, self.out.getvalue()
+
+    def test_short_session_refuses_the_wave_and_merges_nothing(self):
+        code, rec, out = self.wave(["cis#1350", "cis#1351"], host=self.host(minutes=59))
+        self.assertEqual(code, 4, out)
+        self.assertEqual(rec.events, [])
+        self.assertIn("NO  SSO session aa365-sso: 59 min left, under 60 min", out)
+        self.assertIn("aws sso login --sso-session aa-mgmt-sso --no-browser", out)
+        self.assertIn("preflight refused the wave", out)
+        # the refused run released its locks: the same PRs can be locked again
+        ship_wave.release_pr_locks(ship_wave.acquire_pr_locks(ship_wave.parse_items(["cis#1350", "cis#1351"]), []))
+
+    def test_expired_session_refuses(self):
+        code, _rec, out = self.wave(["cis#1350"], host=self.host(minutes=None))
+        self.assertEqual(code, 4)
+        self.assertIn("expired or unreadable", out)
+
+    def test_low_memory_refuses(self):
+        code, rec, out = self.wave(["cis#1350"], host=self.host(mem=3.5))
+        self.assertEqual(code, 4, out)
+        self.assertEqual(rec.events, [])
+        self.assertIn("NO  free memory 3.5 GiB, under 4 GiB", out)
+        # the limits are flags
+        code, rec, out = self.wave(["cis#1350"], host=self.host(mem=3.5, minutes=40),
+                                   extra=["--min-mem-gib", "3", "--min-session-minutes", "30"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("merged 1350", rec.events)
+
+    def test_a_red_pr_refuses_the_wave_but_a_held_one_is_read_at_its_gate(self):
+        rec = Recorder()
+        r = scripted([1349, 1350, 1351], rec)
+        red = js(pr(1350, checks=[check("Lint"), check("Unit tests", "FAILURE")]))
+        r.rules.insert(0, (("gh", "pr", "view", "1350"), [red]))
+        code, _rec, out = self.wave(["cis#1350", "cis#1349"], host=self.host(), runner=r, rec=rec)
+        self.assertEqual(code, 4, out)
+        self.assertEqual(rec.events, [])
+        self.assertIn("NO  AA-CIS-App#1350: red checks before queueing: CI / Unit tests (failure)", out)
+        # a held PR's red check (its checks run again after its dependency) does not stop the wave
+        rec2 = Recorder()
+        r2 = scripted([1349, 1351], rec2)
+        state = {"merged": False}
+        r2.rules.insert(0, (("gh", "pr", "view", "1351"), [lambda argv: js(
+            pr(1351, state="MERGED", merge_oid="d" * 40) if state["merged"] else
+            pr(1351, checks=[check("Lint", "FAILURE")]) if not state.get("restacked") else pr(1351))]))
+
+        def restack(runner, repo, n):
+            state["restacked"] = True
+            return None
+
+        def merge_1351(argv):
+            state["merged"] = True
+            return Result(0, "MERGED 1351")
+
+        r2.rules.insert(0, ((ship_common.MERGEQ, "1351"), [merge_1351]))
+        code, _rec, out = self.wave(["cis#1349>apply:cis/383", "cis#1351@after=cis/383"], host=self.host(),
+                                    runner=r2, rec=rec2, restack=restack)
+        self.assertEqual(code, 0, out)
+        self.assertIn("ok  AA-CIS-App#1351: held, its checks are read at its own gate", out)
+
+    def test_override_goes_on_and_is_in_the_report_and_the_log(self):
+        code, rec, out = self.wave(["cis#1350"], host=self.host(minutes=20),
+                                   extra=["--override-preflight", "tech lead renews the session during the queue"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("merged 1350", rec.events)
+        self.assertIn("OVERRIDE (tech lead renews the session during the queue): SSO session aa365-sso: 20 min left",
+                      out)
+        summary = out[out.index("SUMMARY"):]
+        self.assertIn("preflight OVERRIDDEN (tech lead renews the session during the queue)", summary)
+        logged = json.loads(self.overrides.read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual(logged["flag"], "--override-preflight")
+        self.assertEqual(logged["reason"], "tech lead renews the session during the queue")
+        self.assertIn("20 min left", logged["what"][0])
+
+    def test_override_needs_a_reason(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            code, rec, _out = self.wave(["cis#1350"], host=self.host(minutes=20), extra=["--override-preflight", " "])
+        self.assertEqual(code, 2)
+        self.assertEqual(rec.events, [])
+
+    def test_check_only_and_dry_run_run_no_preflight(self):
+        def boom(runner):
+            raise AssertionError("no preflight in --check-only / --dry-run")
+
+        code, _rec, out = self.wave(["cis#1350"], host=boom, extra=["--check-only"])
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("first-pass ship rate", out)
+        self.assertEqual(ship_wave.main(["cis#1350", "--dry-run"], runner=FakeRunner(), host=boom), 0)
+
+    def test_first_pass_rate_counts_restacks_and_failures_but_not_earlier_merges(self):
+        rec = Recorder()
+        r = scripted([1349, 1350, 1351, 601], rec, dirty=(601,), repo_of={601: "AA-CIS-App"})
+        # 1349 was merged by an earlier run of the same wave (a resumed wave): not counted
+        r.rules.insert(0, (("gh", "pr", "view", "1349"), [js(pr(1349, state="MERGED", merge_oid="e" * 40))]))
+        code, _rec, out = self.wave(["cis#1349>apply:cis/383", "cis#1351@after=cis/383", "cis#1350", "cis#601"],
+                                    host=self.host(), runner=r, rec=rec, restack=lambda runner, repo, n: "a" * 40)
+        self.assertEqual(code, 4, out)  # 601 is DIRTY
+        summary = out[out.index("SUMMARY"):]
+        self.assertIn("preflight: passed", summary)
+        self.assertIn("first-pass ship rate: 1/3 (33%)", summary)
+        self.assertIn("not counted (merged before this run): AA-CIS-App#1349", summary)
+        self.assertIn("not first pass: AA-CIS-App#1351: merge of main pushed before its gate", summary)
+        self.assertIn("not first pass: AA-CIS-App#601: not merged (exit 4)", summary)
+
+    def test_a_rerun_of_red_checks_is_not_first_pass(self):
+        rec = Recorder()
+        r = scripted([1350, 1351], rec)
+        code, _rec, out = self.wave(["cis#1350", "cis#1351@after=cis#1350"], host=self.host(), runner=r, rec=rec,
+                                    rerun=lambda runner, repo, n: 1)
+        self.assertEqual(code, 0, out)
+        self.assertIn("first-pass ship rate: 1/2 (50%)", out)
+        self.assertIn("AA-CIS-App#1351: red checks re-run before its gate", out)
+
+    def test_mem_available_and_host_state_read_the_session_end_without_a_key(self):
+        meminfo = Path(self._tmp.name) / "meminfo"
+        meminfo.write_text("MemTotal:       10178560 kB\nMemFree:  1000 kB\nMemAvailable:    5242880 kB\n",
+                           encoding="utf-8")
+        self.assertEqual(ship_wave.mem_available_gib(meminfo), 5.0)
+        meminfo.write_text("MemTotal: 1 kB\n", encoding="utf-8")
+        self.assertIsNone(ship_wave.mem_available_gib(meminfo))
+        self.assertIsNone(ship_wave.mem_available_gib(Path(self._tmp.name) / "missing"))
+        r = FakeRunner()
+        end = datetime.fromtimestamp(r.t + 45 * 60, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        r.on(("export-credentials",), js({"Version": 1, "Expiration": end}))
+        env = {"AA_AWS_PROFILE": "lantern-mfa", "AWS_CONFIG_FILE": os.devnull}
+        with mock.patch.dict(os.environ, env), mock.patch.object(ship_wave, "MEMINFO", meminfo):
+            h = ship_wave.host_state(r)
+        self.assertEqual((h.profile, h.kind, h.minutes_left), ("lantern-mfa", "MFA", 45))
+        self.assertIn("aws sts get-caller-identity --profile lantern-mfa", h.renew)
+        self.assertNotIn("SecretAccessKey", repr(h))
+        self.assertEqual(r.called("export-credentials")[0][-2:], ["--format", "process"])
 
 
 if __name__ == "__main__":

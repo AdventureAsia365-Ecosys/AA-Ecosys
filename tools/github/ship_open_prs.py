@@ -19,7 +19,10 @@ push runs the repo's checks; AA-1024 l22), and gitleaks v8.30.1 (the CI pin) fin
 with the base's .gitleaks.toml (AA-1024 G14; AA_SKIP_GITLEAKS=1 skips it with a warning; the binary comes from
 gitleaks_resolve.py: AA_GITLEAKS, then .tmp-session/gitleaks-8301/, then PATH, a candidate whose `gitleaks version`
 fails, such as a mise shim with no version set, is skipped: S281). Files the branch deletes are listed as a warning
-(merge gate refuses them).
+(merge gate refuses them). A migration-only PR (prs[] entry `"migration_only": true`, a body line `applies:
+<owner>/<NNN>`, or a diff of migration files and notes only) also gets migration_only.py (GRD-18, S310): the repo's
+Migration preflight with the pinned AA-CIS-Infra tools (and the classify replay with --classify-dsn), and a refusal of
+any expand file or settings seed in it, naming the file; the verdict is printed, --dry-run included.
 
 The text checks read the body as it will be opened: after --refs (a body with no Refs line gets 'Refs AA-<n>[, ...]'
 as its first line; on a body that has one, the ids join its list), --extra-refs (ids added to the Refs line) and the
@@ -50,6 +53,7 @@ import tempfile
 from pathlib import Path
 
 import gitleaks_resolve
+import migration_only
 from ship_common import (
     AS_APP,
     ROOT,
@@ -221,10 +225,11 @@ def text_problems(repo: str, title: str, body: str) -> list[str]:
 
 
 def validate(runner: Runner, p: dict, stacked_on: frozenset[str] = frozenset(), refs: list[str] = (),
-             extra_refs: list[str] = ()) -> tuple[list[str], list[str]]:
+             extra_refs: list[str] = (), classify_dsn: str = "", infra=None) -> tuple[list[str], list[str]]:
     """Return (problems, warnings) for one prs[] entry. `stacked_on`: branches of earlier PRs in the same list; a PR
     based on one of them is compared with the local branch (it reaches origin when the earlier PR is pushed). The body
-    rules read final_body(p, refs, extra_refs), the text the PR is opened with."""
+    rules read final_body(p, refs, extra_refs), the text the PR is opened with. A migration-only PR also gets the
+    GRD-18 check (migration_only.py; `classify_dsn` / `infra`: its replay database and AA-CIS-Infra clone)."""
     problems: list[str] = []
     warnings: list[str] = []
     try:
@@ -278,6 +283,14 @@ def validate(runner: Runner, p: dict, stacked_on: frozenset[str] = frozenset(), 
             problems.append(leak)
         if note:
             warnings.append(note)
+        # GRD-18 (S310): a migration-only PR holds contract files only; the repo's migration preflight runs first
+        mo = migration_only.check(runner, p, wt, br, ref, repo=repo, classify_dsn=classify_dsn, infra=infra)
+        if mo.migration_only:
+            log(f"migration-only {repo} {br} ({mo.why}):")
+            for line in mo.lines:
+                log(f"    {line}")
+        problems.extend(mo.problems)
+        warnings.extend(mo.warnings)
     return problems, warnings
 
 
@@ -349,13 +362,31 @@ def skip_note(body: str) -> str:
 SAFE_HOOKS = str(Path(__file__).resolve().parent / "safe-hooks")
 
 
-def push_timeout() -> int:
-    """S272: the push runs the repo's pre-push hook (CIS fast mode runs ~5,000 unit tests, more than 300 s), so the
-    limit is 900 s unless AA_PUSH_TIMEOUT (seconds, 60..3600) says otherwise."""
+# GRD-19 (S310 Booking #467: the merge push of a held PR timed out at the flat 900 s while the hook ran Booking's whole
+# unit suite and eslint, about 20-25 min): how long each repo's FULL pre-push may take, plus a margin. A push waits that
+# long, so even a hook that falls back to full mode (unit_all on a changed conftest / requirements) is not cut off.
+PUSH_CEILING = {
+    "AA-CIS-App": 1800,  # fast mode runs ~5,000 unit tests (S272); --integration is a separate step before the push
+    "AA-Booking": 1800,  # full: the whole unit suite with coverage + eslint, ~25 min measured (S310 #467)
+    "AA-Partner": 1500,  # full: unit suite with coverage + web lint and tsc
+    "AA-TripPlanner-Web": 1200,  # full: backend pytest + frontend lint
+}
+DEFAULT_PUSH_CEILING = 900  # root, Infra, Website, project-template: short hooks
+# Every app pre-push runs fast mode (checks picked from the diff against origin/main) unless AA_PREPUSH=full is set;
+# the merge push of ship_wave drops an inherited AA_PREPUSH so the hook stays in fast mode (GRD-19). Put after
+# as-app.sh's `--`: as-app.sh execs the command with the App token in its environment.
+FAST_PREPUSH = ("env", "-u", "AA_PREPUSH")
+
+
+def push_timeout(repo: str | None = None) -> int:
+    """S272: the push runs the repo's pre-push hook (CIS fast mode runs ~5,000 unit tests, more than 300 s). GRD-19:
+    the limit is the repo's PUSH_CEILING (900 s for a repo not listed or no repo), unless AA_PUSH_TIMEOUT (seconds,
+    60..3600) says otherwise."""
+    default = PUSH_CEILING.get(repo or "", DEFAULT_PUSH_CEILING)
     try:
-        return min(3600, max(60, int(os.environ.get("AA_PUSH_TIMEOUT") or 900)))
+        return min(3600, max(60, int(os.environ.get("AA_PUSH_TIMEOUT") or default)))
     except ValueError:
-        return 900
+        return default
 
 
 HOOK_REASON_MAX = 12
@@ -387,7 +418,7 @@ def open_one(runner: Runner, p: dict, extra_refs: list[str], draft: bool, refs: 
     tag = f"{repo} {br}"
     r = runner.run([AS_APP, "--repos", repo, "--", "git", "-c", f"core.hooksPath={SAFE_HOOKS}", "-C", wt, "push", "-q",
                     "-u", "origin", br],
-                   timeout=push_timeout())
+                   timeout=push_timeout(repo))
     if not r.ok:
         raise ShipError(f"{tag}: push failed (no force push here): {push_failure_reason(r)}", 4)
     existing = runner.run(["gh", "pr", "list", "-R", slug(repo), "--head", br, "--state", "open", "--json",
@@ -443,6 +474,9 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     ap.add_argument("--draft", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="validate and print, push nothing")
     ap.add_argument("--allow-not-ready", action="store_true", help="open PRs of a result with ready=false")
+    ap.add_argument("--classify-dsn", default="", metavar="DSN",
+                    help="GRD-18: superuser DSN of a throw-away PostgreSQL 15 + pgvector for the classify replay of a "
+                         "migration-only PR (default AA_CLASSIFY_DSN; none: a warning, the preflight still runs)")
     a = ap.parse_args(argv)
     runner = runner or Runner()
     try:
@@ -468,7 +502,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 continue
             if (refs or extra) and repo_of(p) in NO_ISSUE_ID_REPOS:
                 log(f"WARN {tag}: --refs / --extra-refs not applied ({repo_of(p)} forbids issue ids)")
-            problems, warnings = validate(runner, p, frozenset(earlier), refs, extra)
+            problems, warnings = validate(runner, p, frozenset(earlier), refs, extra, classify_dsn=a.classify_dsn)
             if err:
                 problems.append(err)
             todo.append(p)

@@ -416,6 +416,23 @@ class PushTimeoutTest(unittest.TestCase):
             with mock.patch.dict(os.environ, {"AA_PUSH_TIMEOUT": raw}):
                 self.assertEqual(m.push_timeout(), want)
 
+    def test_per_repo_ceiling(self):
+        # GRD-19 (S310 Booking #467): the push waits as long as that repo's full pre-push may take
+        from unittest import mock
+        import ship_open_prs as m
+        with mock.patch.dict(os.environ, {"AA_PUSH_TIMEOUT": ""}):
+            self.assertEqual(m.push_timeout("AA-Booking"), 1800)
+            self.assertEqual(m.push_timeout("AA-CIS-App"), 1800)
+            self.assertEqual(m.push_timeout("AA-Partner"), 1500)
+            self.assertEqual(m.push_timeout("AA-TripPlanner-Web"), 1200)
+            self.assertEqual(m.push_timeout("AA-CIS-Infra"), 900)
+            self.assertGreaterEqual(m.push_timeout("AA-Booking"), 25 * 60)  # the measured full Booking hook
+        with mock.patch.dict(os.environ, {"AA_PUSH_TIMEOUT": "2400"}):
+            self.assertEqual(m.push_timeout("AA-Booking"), 2400)  # the explicit override still wins
+        with mock.patch.dict(os.environ, {"AA_PUSH_TIMEOUT": "x"}):
+            self.assertEqual(m.push_timeout("AA-Partner"), 1500)
+        self.assertEqual(m.FAST_PREPUSH, ("env", "-u", "AA_PREPUSH"))
+
 
 class SafeHooksTest(unittest.TestCase):
     """S272 incident: a hook-run test inherited GIT_DIR and rewrote the real clone. The push goes through
