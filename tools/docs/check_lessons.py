@@ -80,9 +80,13 @@ def grd_rows(root: Path) -> frozenset[str]:
         text = (root / BACKLOG).read_text(encoding="utf-8")
     except OSError:
         return frozenset()
-    out, inside = set(), False
+    out, inside, fenced = set(), False, False
     for line in text.splitlines():
-        if line.startswith("#"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif fenced:
+            continue  # a '#' comment inside a code block is not a heading
+        elif re.match(r"#{1,6} ", line):
             inside = GRD_HEADING in line
         elif inside:
             m = re.match(r"\|\s*(GRD-\d+)\s*\|", line)

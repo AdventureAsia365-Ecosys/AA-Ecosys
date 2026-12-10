@@ -185,6 +185,15 @@ class PendingOpenTest(RepoCase):
         self.assertEqual(planned.open_issues, frozenset({"AA-1500"}))
         self.assertEqual(planned.grd_rows, frozenset({"GRD-3"}))
 
+    def test_a_hash_comment_in_a_code_fence_does_not_end_the_grd_table(self):
+        p = self.root / cl.BACKLOG
+        text = p.read_text(encoding="utf-8")
+        heading = next(l for l in text.splitlines() if l.startswith("#") and cl.GRD_HEADING in l)
+        p.write_text(text.replace(heading, heading + "\n\n```bash\n# a comment, not a heading\n```\n\n| GRD-21 | x | y |", 1),
+                     encoding="utf-8")
+        self.assertIn("GRD-21", cl.grd_rows(self.root))
+        self.assertIn("GRD-3", cl.grd_rows(self.root))
+
     def test_missing_or_broken_plan_has_no_open_issue(self):
         (self.root / cl.PLAN).write_text("{not json", encoding="utf-8")
         self.assertEqual(cl.open_issues(self.root), frozenset())
