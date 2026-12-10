@@ -79,7 +79,7 @@ Spec theo định dạng Kiro, ở repo chủ của việc: `.kiro/specs/AA-<n>-
   `[~] … carried -> AA-<n> (lý do)`, `[-] … dropped: <lý do>`.
 - **Duyệt:** tech lead chốt danh sách issue đầu phiên = duyệt requirement (điều phối đặt `status: approved` +
   `approved_at`). Tech lead chỉ duyệt riêng quyết định thiết kế agent đánh `Hard to reverse: yes` (ranh giới, grant,
-  xoá dữ liệu, mức ADR) trên trang quyết định của phiên, ghi `Approved: <ngày>, <nơi>` dưới quyết định đó. Task không
+  xoá dữ liệu, mức ADR) trên trang quyết định tuần (chặn lane thì trang riêng; S310), ghi `Approved: <ngày>, <nơi>` dưới quyết định đó. Task không
   cần duyệt.
 - **Linear:** issue giữ Problem + Scope; Done when = danh sách mã R + đường dẫn spec, không chép lại chữ của R. Đổi
   tiêu chí sau khi bắt đầu: `R1.1 (amended S<nnn>: …)`, một dòng Changed trong implementation note, một comment Linear.

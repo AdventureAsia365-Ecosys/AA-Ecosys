@@ -22,8 +22,9 @@ KHÔNG nằm ở đây — đọc nguồn live (mục 4).
   Xưng tôi/bạn hoặc mình/bạn.
 - Trả lời: kết luận trước, giải thích sau. Không filler, không nhắc lại câu hỏi.
 - Đã duyệt hướng thì làm trọn tới cuối; tự quyết việc nhỏ và báo lại, chỉ dừng khi bị chặn thật (MFA, tiền, quyết
-  định chỉ Nghiệp/chị Thư đưa ra). Hỏi thì kèm bối cảnh bằng lời thường + đề xuất trả lời sẵn; nhiều câu → một trang
-  quyết định bấm chọn; bước chỉ Nghiệp làm được → khối đánh số có link + giá trị dán sẵn (`references/asks-and-hand-steps.md`).
+  định chỉ Nghiệp/chị Thư đưa ra). Hỏi thì kèm bối cảnh bằng lời thường + đề xuất trả lời sẵn; việc Dev đảo lại được → làm theo
+  đề xuất (T3); loại cần người → trang quyết định tuần (≤ 10 lựa chọn, thứ Sáu); câu hỏi cho chị Thư → agenda chủ doanh
+  nghiệp, không qua Jira; bước chỉ Nghiệp làm được → khối đánh số có link + giá trị dán sẵn (`references/asks-and-hand-steps.md`).
 - Môi trường local: WSL2 / Ubuntu / Zsh / VSCode. Agent coding: Claude Code (đọc `skill/` trong repo; chế độ kiro-cli đã gỡ S309).
   Tài khoản claude.ai hiện tại: `info@adventure.asia` (skill upload lại ở đó).
 
@@ -112,7 +113,7 @@ Khi hai nguồn lệch nhau: repo > Notion trang canonical > memory > skill. Bá
 - `references/aws.md` — account map, profile, runtime acc2, LLM routing, môi trường chạy liên tục, CLI / ECS exec / Terraform
 - `references/adr.md` — khi nào viết ADR, đặt ở repo nào, đánh số, format, các quyết định đã khoá
 - `references/stakeholders-english.md` — người liên quan, giọng văn theo người đọc, tin Zalo cho chị Thư (khung theo loại tin), trang hỏi ý kiến, tài liệu cho chủ doanh nghiệp, tin cho đại lý/nhà cung cấp (TrueIDC, checklist câu hỏi AWS/Bedrock), review tiếng Anh
-- `references/asks-and-hand-steps.md` — hỏi Nghiệp bằng lời thường, trang quyết định bấm chọn, trang "Làm gì trước", định dạng bước làm tay
+- `references/asks-and-hand-steps.md` — hỏi Nghiệp bằng lời thường, T3, trang quyết định tuần, agenda chủ doanh nghiệp, trang "Làm gì trước", định dạng bước làm tay
 - `references/handoff-prompt.md` — template giao việc cho Claude Code
 
 ## Bảo trì skill này

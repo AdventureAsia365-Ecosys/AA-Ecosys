@@ -4,9 +4,11 @@ Bản tóm tắt luôn-nạp của quy tắc vận hành phiên do Nghiệp ch�
 nằm trong `skill/`; khi lệch, skill thắng.
 
 ## Nguồn trạng thái (3 nơi, phải đồng bộ)
-1. **Memory Notion** `Program Brain / memory.md` (workspace `AA_Ecosys`), đánh số `S<n>`, mới nhất ở ĐẦU. Chỉ thao tác
-   trong **Program Brain**; KHÔNG đụng QS-WS / QuanRobotics.
-2. **Log session local** `docs/sessions/YYYY-MM-DD-<chu-de>.md` + index `docs/sessions/README.md` (tiếng Việt).
+1. **Memory Notion** `Program Brain / memory.md` (workspace `AA_Ecosys`), đánh số `S<n>`, mới nhất ở ĐẦU; mỗi phiên một
+   **khối trỏ ngắn** (tiêu đề, ≤ 5 ý, link log repo; S310), không chép lại log. Chỉ thao tác trong **Program Brain**;
+   KHÔNG đụng QS-WS / QuanRobotics.
+2. **Log session local** `docs/sessions/YYYY-MM-DD-<chu-de>.md` + index `docs/sessions/README.md` (tiếng Việt) — nguồn
+   chi tiết của phiên.
 3. **Linear**, workspace + team `AA_Ecosys`.
 
 Lệch nhau: repo > Notion trang canonical > memory > skill. Báo lệch cho Nghiệp, không im lặng.
@@ -16,14 +18,18 @@ Lệch nhau: repo > Notion trang canonical > memory > skill. Báo lệch cho Ngh
   "Waiting on Nghiệp"); kiểm trạng thái thật (STS, ECS api/worker cùng SHA, bảng job queued/running); **đề xuất issue từ
   backlog sống / master plan** (Ultracode bật 12–15, tắt ít nhất 3–5, S302; Nghiệp có thể giao số khác), chờ Nghiệp chốt. KHÔNG audit
   lại toàn bộ Linear (S238), trừ khi file cũ > ~2 tuần.
+- Quyết định (S310): việc Dev đảo lại được → làm theo đề xuất, ghi log (T3); chỉ loại cần người (chi tiền mới, prod,
+  pháp lý, dữ liệu/tiền thật, không đảo lại được, đổi hàng rào của agent) → **trang quyết định tuần** (thứ Sáu từ
+  12/12/2026, ≤ 10 lựa chọn; gấp thì trang riêng). Chi tiết: `skill/ai-nghiep/references/asks-and-hand-steps.md`.
 - Rà soát định kỳ (AA-838): `pg_stat_statements` hằng tuần (C4.3), dung lượng + chi phí hằng tháng (C8), quyền hằng quý
   (DM-8.10); đến hạn thì đưa vào danh sách việc (cách tính hạn: `skill/aa-session` bước 6).
 - Trong phiên: checklist sống `.tmp-session/S<nnn>-checklist.md`, cập nhật sau mỗi bước; bài học chờ ở
   `.tmp-session/S<nnn>-lessons-pending.md` (S247).
 - "dừng session này", đúng thứ tự (S247): (1) chốt việc + đồng bộ Linear; (2) **kiểm nguồn thật** (task def + image SHA
   mỗi service, `/health` + `/health/ready`, migration mới nhất, Lambda, bảng job, PR còn mở) ghi `state-snapshot.md`;
-  (3) lessons; (4) **draft Jira → Nghiệp duyệt → đăng** (S237); (5) **rồi mới** ghi log local, prepend block vào memory
-  HOT (chỉ prepend), cập nhật `docs/backlog/README.md` (Status, issue đóng sang §5, issue mới) + tracker, mọi số lấy từ
+  (3) lessons; (4) **draft Jira → Nghiệp duyệt → đăng** (S237, mỗi phiên); thứ Sáu thêm báo cáo tuần PR-20, trang
+  quyết định tuần và agenda chủ doanh nghiệp (S310, skill bước 4a); (5) **rồi mới** ghi log local, prepend khối trỏ ngắn
+  vào memory HOT (chỉ prepend), cập nhật `docs/backlog/README.md` (Status, issue đóng sang §5, issue mới) + tracker, mọi số lấy từ
   snapshot và kết quả Jira, rồi soạn sẵn lane phiên sau (slot `plan.json` + `.tmp-session/S<nnn+1>-lanes.json`, skill
   bước 6, S309 T5); (6) đưa **mọi repo (gốc + CIS, Booking, TripPlanner, Partner, Website, Infra) về
   main/master cây sạch**; root PR chờ thì agent điều phối tự merge (`python3 tools/github/ship_merge.py root#<n>`; tool
@@ -68,8 +74,10 @@ local; cuối phiên xuất issue đóng ra `docs/linear-export/` rồi archive 
 KHÔNG xoá issue để trống chỗ. Đổi trạng thái chỉ khi có tiến độ thật + bằng chứng.
 
 ## Jira (chị Thư / người ngoài team) → `skill/aa-jira-update/SKILL.md`
-Nháp → Nghiệp duyệt → mới đăng. Ngắn gọn, đứng tên Nghiệp (không nhắc agent), không mã Linear nội bộ, tag `@thule` bằng
-mention node. KHÔNG tự tạo issue Jira, KHÔNG tự đổi trạng thái khi báo tiến độ.
+Nháp → Nghiệp duyệt → mới đăng. Cập nhật mỗi phiên (mỗi issue tính năng ≤ 3–4 comment) + một báo cáo tuần PR-20 (S310);
+chỉ báo cáo tuần tag `@thule` bằng mention node. Câu hỏi cho chủ doanh nghiệp không lên Jira: vào agenda chủ doanh nghiệp
+(5 mục đầu danh sách chờ, kèm mặc định đang dùng) cho buổi gặp tuần. Ngắn gọn, đứng tên Nghiệp (không nhắc agent), không
+mã Linear nội bộ. KHÔNG tự tạo issue Jira, KHÔNG tự đổi trạng thái khi báo tiến độ.
 
 ## Quyền MCP (Nghiệp đã cấp)
 Notion: đọc + ghi (memory, comment). Linear: đọc + cập nhật trạng thái + tạo issue + comment.

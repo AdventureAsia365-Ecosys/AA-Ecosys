@@ -18,9 +18,10 @@ mỗi phiên.
 
 ## Bắt đầu phiên
 
-1. **Đọc trạng thái đã ghi:** Notion `memory.md` HOT (Program Brain — chỉ workspace `AA_Ecosys`), log local mới nhất
-   `docs/sessions/`, backlog sống `docs/backlog/README.md` (mục "Time-gated checks", "Waiting on Nghiệp") và master
-   plan `docs/backlog/tracker/plan.json`. Không đọc archive trừ khi cần lịch sử cũ; không audit lại toàn Linear
+1. **Đọc trạng thái đã ghi:** Notion `memory.md` HOT (Program Brain — chỉ workspace `AA_Ecosys`; mỗi phiên chỉ là
+   khối trỏ ngắn (S310), chi tiết đọc ở log repo nó trỏ tới), log local mới nhất `docs/sessions/`, backlog sống
+   `docs/backlog/README.md` (mục "Time-gated checks", "Waiting on Nghiệp") và master plan
+   `docs/backlog/tracker/plan.json`. Không đọc archive trừ khi cần lịch sử cũ; không audit lại toàn Linear
    (chỉ khi backlog cũ hơn ~2 tuần).
    - Trước khi đọc plan: `python3 tools/linear/plan_sync.py --write` (cục bộ, không commit) để trạng thái/ưu tiên/hạn
      issue là số thật từ Linear; tóm tắt lệch (REMOVED / NEW / CHANGED / WARN) vào khối trạng thái đầu phiên.
@@ -93,10 +94,14 @@ mỗi phiên.
      trạng thái. Quá 8 → phiên mở bằng một lượt hội tụ: đóng (Done hoặc Done-with-scope, `aa-ship` §4), trả về Backlog
      kèm lý do, hoặc làm xong, tới khi ≤ 8, rồi mới chuyển issue mới sang In Progress. Đây là trần do tech lead đặt,
      không phải trần agent tự đặt; trần theo lane / theo cỡ (≤ 3 mỗi lane, ≤ 2 L/XL) chưa duyệt, không áp.
+     Số WIP trong khối trạng thái lấy từ dòng `--validate`, không đếm tay (S310: đếm tay báo 13/8, thật là 20/8).
    - Mỗi issue `get_issue` để chắc title đúng.
+   - **Việc cần quyết (S310):** lựa chọn Dev đảo lại được → làm theo đề xuất (T3), ghi "Đã làm theo đề xuất", không hỏi;
+     chỉ loại cần người (chi tiền mới, prod, pháp lý, dữ liệu / tiền thật, không đảo lại được, đổi hàng rào của agent)
+     lên trang quyết định tuần (`ai-nghiep/references/asks-and-hand-steps.md`); việc gấp mới mở trang riêng.
    - **Spec (AA-1137):** issue có migration/auth/nhiều repo mang feature spec, issue thường quick spec, chore không
      (`aa-linear-issue` mục Spec). Chốt danh sách = duyệt requirement của các spec đó; quyết định `Hard to reverse: yes`
-     trong `design.md` đưa lên trang quyết định của phiên để tech lead duyệt riêng.
+     trong `design.md` đưa lên trang quyết định tuần để tech lead duyệt riêng (chặn lane thì trang riêng).
 4. **Báo lệch:** state thật khác memory (revision, job treo, issue đã đóng, PR mở) → nói ngay trước khi làm.
 5. **Đọc bài học:** mục liên quan trong `aa-lessons/lessons.md`, và `.tmp-session/S<nnn-1>-lessons-pending.md` nếu
    phiên trước chưa chuyển hết.
@@ -153,7 +158,9 @@ deployment denied, chi tiêu / cap, lỗi 24 h, route version), lệch nếu có
 - **Push / PR / merge** chỉ điều phối, qua `tools/github/as-app.sh` (GitHub App `aa-agent`), theo `aa-ship`.
 - **Bước auto mode chặn** (đổi quyền IAM/Cognito, ghi secret…) → gom vào một cửa sổ, báo trước bước nào cần, xong thì
   báo ngay "bật lại auto mode được rồi".
-- **Câu hỏi cho Nghiệp:** bối cảnh bằng lời thường + đề xuất trả lời sẵn; nhiều câu → một trang quyết định bấm chọn.
+- **Câu hỏi cho Nghiệp:** bối cảnh bằng lời thường + đề xuất trả lời sẵn. Việc Dev đảo lại được → T3 (làm, ghi log);
+  loại cần người → gom vào trang quyết định tuần (thứ Sáu, ≤ 10 lựa chọn; gấp thì trang riêng). Câu hỏi cho chủ doanh
+  nghiệp → danh sách chờ, vào agenda chủ doanh nghiệp (Kết thúc phiên bước 4a), không hỏi qua Jira.
   Câu hỏi mở không phải lý do dừng: làm theo đề xuất, báo để Nghiệp đảo nếu muốn. Chỉ dừng vì chặn thật.
 - **Dev không chờ:** không treo việc sau "đợi N ngày / cửa sổ đếm"; tự tạo traffic/bằng chứng ngay rồi đóng.
 - **Audit/báo cáo/artifact** sinh ra trong phiên → lưu ngay vào `docs/audits/<yyyy-mm-dd>-S<nnn>-<slug>/` (kèm link
@@ -215,21 +222,32 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    duyệt. Đăng xong ghi link comment (hoặc "chưa đăng: lý do") vào `docs/audits/<date>-S<nnn>-<slug>/jira-drafts.md`.
    Ngoại lệ: tách phiên trong **cùng ngày**, hoặc phiên chạy qua nửa đêm sang ngày mới (S249, S252) → draft gom sang
    phiên sau, ghi rõ trong log.
+   Nhịp (tech lead S310): comment tính năng **mỗi phiên** như trên (không @mention, không câu hỏi cho chủ doanh nghiệp)
+   **cộng** báo cáo tuần PR-20 ở bước 4a — chỉ báo cáo tuần @mention chị Thư.
+4a. **Thứ Sáu (không có phiên thứ Sáu thì phiên cuối tuần), từ 12/12/2026 — gói tuần**, cùng lượt duyệt với bước 4:
+   - **Báo cáo tuần PR-20** (`aa-jira-update` mục Báo cáo nền tảng hằng tuần), một story mỗi tuần lịch.
+   - **Trang quyết định tuần** (artifact, `ai-nghiep/references/asks-and-hand-steps.md` mục Trang quyết định tuần): ≤ 10
+     lựa chọn, chỉ loại cần người; việc gấp giữa tuần vẫn được trang riêng. Lựa chọn Dev đảo lại được không lên trang,
+     nằm ở mục "Đã làm theo đề xuất" của log (T3).
+   - **Agenda chủ doanh nghiệp:** sinh từ danh sách chờ (backlog sống mục "Waiting on Nghiệp" + issue mang
+     `waiting:human` chờ chủ doanh nghiệp), lấy **5 mục đầu** theo tuổi / mức chặn; mỗi mục một câu hỏi lời thường + giá
+     trị mặc định hệ thống đang dùng tạm. Tech lead mang vào buổi gặp tuần; agent không đăng lên Jira, không nhắc lịch.
+     Lưu `docs/audits/<date>-S<nnn>-<slug>/owner-agenda.md`; câu trả lời tech lead mang về → ghi vào issue / backlog.
 5. **Rồi mới ghi**, tất cả từ snapshot (bước 2) + kết quả Jira (bước 4):
    - **Series nội dung riêng tư:** log, snapshot, backlog, tracker và memory ghi vào repo public chỉ nêu mã issue của series (vd. "AA-1021 (content series, details private)"), không tả tên, tập, kịch bản, giọng, nền tảng đăng; chi tiết để thư mục riêng / Drive.
    - **Ảnh trong root PR (AA-1161):** tối đa ~5–10 ảnh chính, đã nén (`tools/docs/compress_images.py`, ≤ 500 KiB/ảnh,
      ≤ ~10 MiB cả PR — lean guard chặn ở pre-push + CI); bộ đầy đủ/video lên S3 `audit-assets/<thư mục phiên>/` hoặc Drive,
      link trong `ASSETS.md`. Không commit build artifact hay binary.
    - **Log local** `docs/sessions/<yyyy-mm-dd>-S<nnn>-<slug>.md` (ghi rõ tác nhân) + index `docs/sessions/README.md`
-     (có mục Jira: đã đăng / chờ).
-   - **Session block** prepend vào đầu Notion `memory.md` HOT, đúng format:
+     (có mục Jira: đã đăng / chờ). Log repo là nguồn (repo > Notion) nên giữ đủ các mục: **Quyết định của Nghiệp** (chỉ
+     điều Nghiệp nói, không phải đề xuất của agent), **Đã làm theo đề xuất** (T3), **Kết quả chính** (issue + PR + bằng
+     chứng verify), **Trạng thái kiểm cuối phiên** (revision/SHA/migration từ snapshot), **Việc cần làm đầu phiên sau
+     (S<nnn+1>)** (có thứ tự), **Lưu ý kỹ thuật** (chỉ điều mới, chưa có trong skill).
+   - **Session block** prepend vào đầu Notion `memory.md` HOT — **khối trỏ ngắn, không chép lại log** (tech lead S310):
      ```
      ## S<nnn> (<dd/mm/yyyy>, <Claude Code|Claude Chat> — <môi trường>): <tiêu đề ngắn>
-     **Quyết định của Nghiệp** — chỉ quyết định Nghiệp nói, không phải đề xuất của agent
-     **Kết quả chính** — issue + PR + bằng chứng verify
-     **Trạng thái kiểm cuối phiên** — revision/SHA/migration từ snapshot
-     **Việc cần làm đầu phiên sau (S<nnn+1>)** — có thứ tự
-     **Lưu ý kỹ thuật** — chỉ điều mới, chưa có trong skill
+     - <tối đa 5 ý, mỗi ý một dòng: quyết định của Nghiệp, kết quả chính, trạng thái cuối, việc đầu phiên sau>
+     Log: https://github.com/AdventureAsia365-Ecosys/AA-Ecosys/blob/master/docs/sessions/<file log>.md
      ```
      **Chỉ prepend.** Agent không cắt, không di chuyển, không xoá session block cũ; Nghiệp tự chuyển phiên cũ sang
      archive bằng tay. Không có connector Notion → để block trong log local cho phiên sau dán.

@@ -11,7 +11,9 @@ verify live, một trang báo cáo, ngưỡng là setting); trang này không nh
   cũng theo cỡ đó.
 - **Chọn từ master plan** `docs/backlog/tracker/plan.json` theo thứ tự (S245): issue có `session` = phiên này, rồi slot
   kế, rồi milestone. Danh sách đề xuất có cột "slot" (S-số + milestone); bỏ qua hay kéo lên sớm thì nói vì sao. Issue của
-  slot hiện tại cần Nghiệp quyết → hỏi quyết định ngay đầu phiên (kèm đề xuất), không lặng lẽ thay bằng việc slot sau.
+  slot hiện tại cần Nghiệp quyết → không lặng lẽ thay bằng việc slot sau: lựa chọn Dev đảo lại được thì làm theo đề xuất
+  (T3); loại cần người thì nêu ngay đầu phiên kèm đề xuất và đưa lên trang quyết định tuần (chặn việc hôm nay → trang
+  riêng; `skill/ai-nghiep/references/asks-and-hand-steps.md`).
 - **Giải thích từng issue bằng lời thường** (S222, S265, S276), hai lúc:
   1. trong danh sách đề xuất: 1–3 dòng mỗi issue (làm gì / vì sao bây giờ), không chỉ bảng mã;
   2. khi bắt đầu làm: khối vấn đề / làm gì / ai làm / kiểm thế nào.

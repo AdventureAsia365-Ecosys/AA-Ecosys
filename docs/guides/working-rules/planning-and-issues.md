@@ -67,7 +67,7 @@ A spec is the agreed requirement list of one issue, in Kiro's format, in the rep
   another issue with a reason, or dropped with a reason.
 - **Approval.** Confirming the session issue list approves the requirements of their specs. The tech lead approves
   separately only the design decisions the agent flags as hard to reverse (boundaries, grants, data deletion,
-  ADR-level), on the session decision page. Tasks are not approved.
+  ADR-level), on the weekly decision page (a separate page when it blocks a lane). Tasks are not approved.
 - **Linear keeps the problem and scope.** An issue with a spec lists the requirement ids and the spec path as its
   Done-when lines, never a second copy of the criteria. A criterion changed after the work started keeps its id with
   an "amended" note, a Changed line in the implementation note and a Linear comment.

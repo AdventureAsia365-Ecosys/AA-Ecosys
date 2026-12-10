@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, pm, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-14
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [GUIDE-15, GUIDE-15-sessions, GUIDE-15-planning, CAT-01, GUIDE-04, AA-1104]
 lang: vi
@@ -26,9 +26,9 @@ skill và trang này lệch nhau, áp dụng quy tắc chặt hơn cho tới khi
 
 | Người đọc | Kênh | Họ nhận được gì |
 |---|---|---|
-| Chủ doanh nghiệp | Jira: mỗi app một epic, tính năng là story, một báo cáo nền tảng hằng tuần | Tiến độ sản phẩm: cái gì đã ship và xem ở đâu |
-| Chủ doanh nghiệp, khi cần quyết định | Một trang báo cáo hoặc một form câu hỏi trung tính, gắn link trong nháp Jira | Các phương án, một khuyến nghị, dữ kiện đứng sau |
-| Tech lead, khi cần quyết định | Một trang quyết định có câu trả lời đề xuất cho từng câu hỏi | Bối cảnh bằng lời thường và câu trả lời mà agent sẽ chọn |
+| Chủ doanh nghiệp | Jira: mỗi app một epic, tính năng là story cập nhật mỗi phiên, một báo cáo nền tảng hằng tuần | Tiến độ sản phẩm: cái gì đã ship và xem ở đâu |
+| Chủ doanh nghiệp, khi cần quyết định | Agenda chủ doanh nghiệp tech lead mang vào buổi gặp tuần, kèm trang báo cáo hoặc form câu hỏi trung tính khi cần (không bao giờ hỏi trên Jira) | Các phương án, một khuyến nghị, giá trị mặc định hệ thống dùng tạm |
+| Tech lead, khi cần quyết định | Một trang quyết định tuần, tối đa 10 lựa chọn loại cần người | Anh sẽ thấy gì, chi phí mỗi tháng, cách hoàn tác, câu trả lời đề xuất |
 | Nhà cung cấp và đại lý bán lại | Chat, đứng tên tech lead | Tình hình, nhu cầu, các câu hỏi đánh số |
 
 ## Tiến độ cho chủ doanh nghiệp
@@ -45,13 +45,16 @@ skill và trang này lệch nhau, áp dụng quy tắc chặt hơn cho tới khi
 5. **Số liệu lấy trong phiên này**: một query, một endpoint hay bản chụp trạng thái của phiên, mỗi số kèm ngày và giờ.
 6. **Chỉ tiến độ sản phẩm.** Lựa chọn hạ tầng và kiến trúc là việc của tech lead và không được đăng thành câu hỏi cho chủ
    doanh nghiệp. Chi tiết chi phí nội bộ và lỗi đã tự xử lý xong để ngoài, trừ khi tech lead muốn.
-7. **Gom các bản nháp.** Mọi bản nháp của một phiên đưa xem một lần, cùng lúc, khi chốt phiên, trước khi viết log
-   ([quy tắc phiên](sessions.vi.md#chốt-phiên)). Trang làm cho chủ doanh nghiệp được đưa vào bản nháp của đúng issue nó
+7. **Gom các bản nháp, mỗi ngày cộng mỗi tuần.** Jira được cập nhật mỗi phiên: mọi bản nháp của một phiên đưa xem một
+   lần, cùng lúc, khi chốt phiên, trước khi viết log ([quy tắc phiên](sessions.vi.md#chốt-phiên)). Thứ Sáu, cùng lượt
+   đó thêm một báo cáo tổng hợp tuần. Chỉ báo cáo tuần mention chủ doanh nghiệp; comment theo phiên không mention ai, và
+   một issue tính năng có tối đa ba hoặc bốn comment. Trang làm cho chủ doanh nghiệp được đưa vào bản nháp của đúng issue nó
    thuộc về, không gửi lẻ trong chat.
 8. **Tài liệu để ra quyết định là một trang báo cáo** có bảng, số liệu Dev được đánh dấu là chưa ổn định, lời khuyên dài
    hạn trước (W6).
 9. **Comment tiến độ không đặt câu hỏi, nghiên cứu không phải tiến độ.** Comment tiến độ báo cái đã làm và đã thử; lựa
-   chọn còn mở (giá, biên lợi nhuận) giữ theo mặc định của hệ thống hoặc chuyển cho tech lead. Nghiên cứu, bản tư vấn và
+   chọn còn mở (giá, biên lợi nhuận) giữ theo mặc định của hệ thống, câu hỏi thật vào agenda chủ doanh nghiệp, không
+   bao giờ lên Jira. Nghiên cứu, bản tư vấn và
    hướng dự tính không đăng tới khi có thứ đã build và ship.
 10. **Đăng lên epic của app.** Tiến độ đăng lên epic đúng app của project báo cáo, không lên ticket của bảng nội dung hay
     marketing, kể cả khi ticket đó nêu chủ đề đầu tiên; không epic nào khớp thì hỏi trước. Báo cáo nền tảng mỗi tuần lịch
@@ -61,6 +64,9 @@ skill và trang này lệch nhau, áp dụng quy tắc chặt hơn cho tới khi
 
 - Trước hết hỏi xem một thay đổi trong hệ thống có bỏ được câu hỏi không. Chỉ câu hỏi thật sự cần chủ doanh nghiệp mới
   gửi tới họ: giá, phí, hợp đồng, tư vấn pháp lý.
+- Câu hỏi vào danh sách chờ, không lên Jira. Thứ Sáu agent sinh agenda chủ doanh nghiệp từ danh sách đó: năm mục đầu,
+  mỗi mục kèm giá trị mặc định hệ thống dùng tạm. Tech lead mang vào buổi gặp tuần và câu trả lời được ghi lại vào các
+  issue ([quy tắc phiên](sessions.vi.md#agenda-chủ-doanh-nghiệp)).
 - Viết thành một đề xuất bình tĩnh: các phương án cạnh nhau, một khuyến nghị, không áp lực hạn chót, không mặc định là
   cần luật sư. Phần kỹ thuật của việc đó vẫn tiếp tục trong lúc chờ.
 - Trang câu hỏi là một form khảo sát trung tính, nhóm theo mảng, mỗi câu gắn với phần spec nó phục vụ, có lựa chọn rõ
@@ -73,8 +79,12 @@ skill và trang này lệch nhau, áp dụng quy tắc chặt hơn cho tới khi
 
 - Không bao giờ là một câu hỏi trống: bối cảnh bằng lời thường cộng câu trả lời đề xuất. Làm theo đề xuất và báo lại để
   tech lead có thể đảo (W1); câu hỏi mở không phải lý do để dừng.
-- Nhiều câu hỏi gom thành một trang quyết định, mỗi câu trả lời là một lần bấm và lời duyệt được lưu lại. Trang dùng được
-  trên điện thoại, và một thao tác hàng loạt hỏi lần bấm thứ hai ngay trong trang (khung trang chặn hộp thoại xác nhận
+- Chỉ hỏi lựa chọn loại cần người: chi tiền mới, prod, pháp lý, dữ liệu thật hoặc tiền thật, bước không đảo lại được,
+  và thay đổi hàng rào của chính agent. Lựa chọn đảo lại được trên Dev thì làm và báo trong log phiên.
+- Lựa chọn loại cần người đưa lên một trang quyết định tuần, làm vào thứ Sáu, tối đa 10 lựa chọn
+  ([quy tắc phiên](sessions.vi.md#trang-quyết-định-tuần)). Mỗi thẻ ghi tech lead sẽ thấy gì, chi phí mỗi tháng và cách
+  hoàn tác; "giải thích trước" giữ thẻ mở và việc chưa làm. Việc gấp được mở trang riêng.
+- Mỗi câu trả lời là một lần bấm và lời duyệt được lưu lại. Trang dùng được trên điện thoại, và một thao tác hàng loạt hỏi lần bấm thứ hai ngay trong trang (khung trang chặn hộp thoại xác nhận
   của trình duyệt).
 
 ## Nhà cung cấp và đại lý bán lại
