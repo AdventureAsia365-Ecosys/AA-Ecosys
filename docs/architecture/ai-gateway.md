@@ -17,8 +17,9 @@ related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08,
 > **Refresh 2026-12-09 (S309, AA-1282):** the route order, the acc1 connection and the failover drill rows below
 > follow root ADR 0001a Note S278 (route control versions 10 and 11, 12/11/2026, AA-1095): **Claude** models use the
 > Anthropic API first, then Bedrock on acc1, then acc3; **GPT** models use Bedrock on acc1 first, then acc3, then the
-> OpenAI API (a "twin" catalog model right behind each GPT model). acc3 still refuses and is skipped at no cost; its
-> connection stays configured behind acc1. The other rows are as of 2026-11-05; the admin Guide tab is live.
+> OpenAI API (a "twin" catalog model right behind each GPT model). acc3 answers again for 5 of its 12 enabled deployments
+> (Claude Haiku and Sonnet, Cohere Embed) and still refuses the other 7 (gateway status 2026-12-10), skipped at no
+> cost; its connection stays configured behind acc1. The other rows are as of 2026-11-05; the admin Guide tab is live.
 >
 > **Status:** as built on 2026-11-01 (S263), refreshed on 2026-11-03 (S265) and on 2026-11-05 (S270: route control
 > version 6, the Anthropic API key, CIS 376). Applied on Dev on 2026-11-03, read from each API's `/health/ready`: CIS
@@ -338,7 +339,7 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Shared circuit of Jev, DataForSEO and Geoapify (342); credit ledger and low-credit alert of the direct APIs (342, 343) | **Live** | S264 live checks (bell + e-mail, circuit closed after 60 s) |
 | Daily probe of every enabled connection | **Live**, on | `LLM_DAILY_PROBE=on` in the CIS api and worker task definitions |
 | acc1 Bedrock (connection acc1, chat models) | **Live** since 2026-11-12 (S278, AA-1095): first Bedrock account of every chat model (behind the Anthropic API for Claude), through the invoker role `AA1-Bedrock-Invoker` (CIS migration 406; root ADR 0001a Note S278) | Monthly gateway budget 100 USD, alert only (Note S279) |
-| acc3 Bedrock (fallback behind acc1 since S278) | **Refusing** since 2026-10-29 (Error 002, every model); the gateway skips it at no cost, the connection circuit and the probe show it | Provider case open; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
+| acc3 Bedrock (fallback behind acc1 since S278) | **Partly refusing**: refused every model from 2026-10-29 (Error 002); on 2026-12-10, 5 of 12 enabled deployments answer (Claude Haiku and Sonnet, Cohere Embed) and 7 are refused (GPT, Opus, Sonnet 5, Haiku 5.5); the gateway skips a refused one at no cost, the connection circuit and the probe show it | Provider case open; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
 | acc2 Bedrock embeddings (Cohere Embed v4) | **Live** | Used by CIS and TripPlanner search |
 | acc2 Bedrock candidate chat models (Nova Lite, Nova 2 Lite, Llama 4 Maverick, Llama 4 Scout, Kimi K3) | **Fallbacks of judge and validate routes, never of a writer:** Nova Lite on the platform (331) and tenant (332) judge / validate stages and before the OpenAI hop of the judge routes (333); Llama 4 Scout for the place card check; Llama 4 Maverick for `a3_place_dedupe` (339). Nova 2 Lite and Kimi K3 are on no route | Format checked per stage by the contract smoke (CIS job `llm_contract_smoke`) before each change; judge calibration and A/B of the ladder (ADR 0009 decision 12, AA-900) skipped by the S263 amendment of decision 14, so a brand audit `pass` answered on acc2 is held as `manual_check` (`BRAND_AUDIT_UNCALIBRATED_JUDGE`) |
 | OpenAI API (`openai-direct`) | Key present (`aa-cis/dev/openai-key`); **last rung** of most judge routes, `a3_place_dedupe`, the A-series writers (327) and the six tenant writers (344); monthly budget 10 USD, alert at 80 %, hard stop (327) | While acc3 refuses, tenant writing runs on it (a live `t9_write` answered through it on 2026-11-02); balance from the credit ledger (343) |

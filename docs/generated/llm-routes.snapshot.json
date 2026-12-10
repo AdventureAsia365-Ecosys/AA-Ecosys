@@ -1,6 +1,11 @@
 {
- "captured_at": "2026-11-09T04:47Z",
+ "captured_at": "2026-12-10T00:11Z",
  "connections": [
+  {
+   "connection_key": "acc1",
+   "enabled": true,
+   "kind": "bedrock"
+  },
   {
    "connection_key": "acc2",
    "enabled": true,
@@ -89,8 +94,8 @@
    "priority": 10
   },
   {
-   "access_state": "access_denied",
-   "connection_key": "acc3",
+   "access_state": "ok",
+   "connection_key": "acc1",
    "enabled": true,
    "model_key": "gpt-5.6-luna",
    "priority": 10
@@ -99,6 +104,13 @@
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": true,
+   "model_key": "gpt-5.6-luna",
+   "priority": 20
+  },
+  {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": true,
    "model_key": "gpt-6-astra",
    "priority": 10
   },
@@ -106,8 +118,22 @@
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": true,
+   "model_key": "gpt-6-astra",
+   "priority": 20
+  },
+  {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": true,
    "model_key": "gpt-6-luna",
    "priority": 10
+  },
+  {
+   "access_state": "access_denied",
+   "connection_key": "acc3",
+   "enabled": true,
+   "model_key": "gpt-6-luna",
+   "priority": 20
   },
   {
    "access_state": "ok",
@@ -117,8 +143,8 @@
    "priority": 10
   },
   {
-   "access_state": "access_denied",
-   "connection_key": "acc3",
+   "access_state": "ok",
+   "connection_key": "acc1",
    "enabled": false,
    "model_key": "gpt-6-sol",
    "priority": 10
@@ -127,6 +153,13 @@
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": false,
+   "model_key": "gpt-6-sol",
+   "priority": 20
+  },
+  {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": false,
    "model_key": "gpt-6.1-sol",
    "priority": 10
   },
@@ -134,8 +167,22 @@
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": false,
+   "model_key": "gpt-6.1-sol",
+   "priority": 20
+  },
+  {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": false,
    "model_key": "gpt-6.1-terra",
    "priority": 10
+  },
+  {
+   "access_state": "access_denied",
+   "connection_key": "acc3",
+   "enabled": false,
+   "model_key": "gpt-6.1-terra",
+   "priority": 20
   },
   {
    "access_state": "ok",
@@ -160,10 +207,17 @@
   },
   {
    "access_state": "ok",
-   "connection_key": "acc3",
+   "connection_key": "acc1",
    "enabled": true,
    "model_key": "haiku-4-5",
    "priority": 20
+  },
+  {
+   "access_state": "ok",
+   "connection_key": "acc3",
+   "enabled": true,
+   "model_key": "haiku-4-5",
+   "priority": 30
   },
   {
    "access_state": "ok",
@@ -173,11 +227,18 @@
    "priority": 10
   },
   {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": true,
+   "model_key": "haiku-5-5",
+   "priority": 20
+  },
+  {
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": true,
    "model_key": "haiku-5-5",
-   "priority": 20
+   "priority": 30
   },
   {
    "access_state": "ok",
@@ -251,10 +312,17 @@
   },
   {
    "access_state": "ok",
-   "connection_key": "acc3",
+   "connection_key": "acc1",
    "enabled": false,
    "model_key": "opus-4-6",
    "priority": 20
+  },
+  {
+   "access_state": "ok",
+   "connection_key": "acc3",
+   "enabled": false,
+   "model_key": "opus-4-6",
+   "priority": 30
   },
   {
    "access_state": "ok",
@@ -285,11 +353,18 @@
    "priority": 10
   },
   {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": true,
+   "model_key": "opus-5-5",
+   "priority": 20
+  },
+  {
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": true,
    "model_key": "opus-5-5",
-   "priority": 20
+   "priority": 30
   },
   {
    "access_state": "ok",
@@ -321,24 +396,38 @@
   },
   {
    "access_state": "ok",
-   "connection_key": "acc3",
+   "connection_key": "acc1",
    "enabled": true,
    "model_key": "sonnet-4-6",
    "priority": 20
   },
   {
    "access_state": "ok",
+   "connection_key": "acc3",
+   "enabled": true,
+   "model_key": "sonnet-4-6",
+   "priority": 30
+  },
+  {
+   "access_state": "ok",
    "connection_key": "anthropic-direct",
    "enabled": true,
    "model_key": "sonnet-5",
    "priority": 10
   },
   {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": true,
+   "model_key": "sonnet-5",
+   "priority": 20
+  },
+  {
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": true,
    "model_key": "sonnet-5",
-   "priority": 20
+   "priority": 30
   },
   {
    "access_state": "ok",
@@ -348,11 +437,18 @@
    "priority": 10
   },
   {
+   "access_state": "ok",
+   "connection_key": "acc1",
+   "enabled": true,
+   "model_key": "sonnet-5-5",
+   "priority": 20
+  },
+  {
    "access_state": "access_denied",
    "connection_key": "acc3",
    "enabled": true,
    "model_key": "sonnet-5-5",
-   "priority": 20
+   "priority": 30
   },
   {
    "access_state": "unknown",
@@ -475,6 +571,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -498,6 +595,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -521,6 +619,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -565,6 +664,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": "Candidate (CIS 367), unpriced: cannot be enabled before a price is set. Not routed.",
@@ -588,6 +688,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": "Candidate (CIS 367), unpriced: cannot be enabled before a price is set. Not routed.",
@@ -611,6 +712,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": "Candidate (CIS 367), unpriced: cannot be enabled before a price is set. Not routed.",
@@ -658,6 +760,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -681,6 +784,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -846,7 +950,7 @@
    "callable_via": [
     "llm_client"
    ],
-   "enabled": true,
+   "enabled": false,
    "label": "Claude Opus 4.5",
    "max_output_tokens": null,
    "model_key": "opus-4-5",
@@ -863,6 +967,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -949,6 +1054,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -1018,6 +1124,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -1041,6 +1148,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -1064,6 +1172,7 @@
   {
    "api_style": "converse",
    "bedrock_accounts": [
+    "acc1",
     "acc3"
    ],
    "blocked_reason": null,
@@ -1260,18 +1369,30 @@
    "updated_at": "2026-10-16"
   },
   {
+   "account_route": null,
+   "fallback_model_ids": [],
+   "is_active": true,
+   "model_id": "haiku-5-5",
+   "provider": "claude",
+   "role": "writer",
+   "shadow_model_id": null,
+   "shadow_sample_pct": 0,
+   "stage": "ops_assist",
+   "updated_at": "2026-11-25"
+  },
+  {
    "account_route": "acc3",
    "fallback_model_ids": [
     "haiku-5-5"
    ],
-   "is_active": true,
+   "is_active": false,
    "model_id": "sonnet-5-5",
    "provider": "claude",
    "role": "writer",
    "shadow_model_id": null,
    "shadow_sample_pct": 0,
    "stage": "s1_atom_writer",
-   "updated_at": "2026-11-04"
+   "updated_at": "2026-11-10"
   },
   {
    "account_route": null,
@@ -1424,29 +1545,29 @@
     "gpt-6-luna-openai",
     "gpt-5.6-luna"
    ],
-   "is_active": true,
+   "is_active": false,
    "model_id": "gpt-6-luna",
    "provider": "openai",
    "role": "validate",
    "shadow_model_id": null,
    "shadow_sample_pct": 0,
    "stage": "t10_claims",
-   "updated_at": "2026-11-06"
+   "updated_at": "2026-12-02"
   },
   {
    "account_route": null,
    "fallback_model_ids": [
-    "gpt-6-luna",
-    "gpt-6-luna-openai"
+    "gpt-6-luna-openai",
+    "gpt-5.6-luna"
    ],
    "is_active": true,
-   "model_id": "gpt-5.6-luna",
+   "model_id": "gpt-6-luna",
    "provider": "openai",
    "role": "judge",
    "shadow_model_id": null,
    "shadow_sample_pct": 0,
    "stage": "t10_judge",
-   "updated_at": "2026-11-06"
+   "updated_at": "2026-11-12"
   },
   {
    "account_route": null,
@@ -1508,32 +1629,32 @@
   {
    "account_route": null,
    "fallback_model_ids": [
-    "gpt-6-luna",
-    "gpt-6-luna-openai"
+    "gpt-6-luna-openai",
+    "gpt-5.6-luna"
    ],
    "is_active": true,
-   "model_id": "gpt-5.6-luna",
+   "model_id": "gpt-6-luna",
    "provider": "openai",
    "role": "judge",
    "shadow_model_id": "gpt-6-luna",
    "shadow_sample_pct": 10,
    "stage": "t2_judge",
-   "updated_at": "2026-11-06"
+   "updated_at": "2026-11-12"
   },
   {
    "account_route": null,
    "fallback_model_ids": [
-    "gpt-6-luna",
-    "gpt-6-luna-openai"
+    "gpt-6-luna-openai",
+    "gpt-5.6-luna"
    ],
    "is_active": true,
-   "model_id": "gpt-5.6-luna",
+   "model_id": "gpt-6-luna",
    "provider": "openai",
    "role": "judge",
    "shadow_model_id": "gpt-6-luna",
    "shadow_sample_pct": 10,
    "stage": "t7_debate_judge",
-   "updated_at": "2026-11-06"
+   "updated_at": "2026-11-12"
   },
   {
    "account_route": "acc3",
@@ -1612,14 +1733,14 @@
    "fallback_model_ids": [
     "cohere-embed-v4-acc3"
    ],
-   "is_active": true,
+   "is_active": false,
    "model_id": "cohere-embed-v4",
    "provider": "cohere",
    "role": "embed",
    "shadow_model_id": null,
    "shadow_sample_pct": 0,
    "stage": "tp_component_embed",
-   "updated_at": "2026-10-16"
+   "updated_at": "2026-11-10"
   },
   {
    "account_route": "acc3",
@@ -1639,14 +1760,14 @@
   {
    "account_route": "acc3",
    "fallback_model_ids": [],
-   "is_active": true,
+   "is_active": false,
    "model_id": "sonnet-5-5",
    "provider": "claude",
    "role": "writer",
    "shadow_model_id": null,
    "shadow_sample_pct": 0,
    "stage": "tp_extract",
-   "updated_at": "2026-11-04"
+   "updated_at": "2026-11-10"
   },
   {
    "account_route": null,
