@@ -791,6 +791,26 @@ TRIGGER:-P2D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:oc-121@ops-calendar.aa-ecosys
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:OC-121 Read the first-week cost of AI gateway tracing on Dev and pr
+ opose the prod setting
+DESCRIPTION:OC-121 (deadline) · owner: agent · source: AA-842 (Done-with-
+ scope S310)\, S309 decision G11\, tracing switched on 09/12\nRead Incoming
+ Bytes of the span log group of the CIS api and the X-Ray line of the bill 
+ for 09/12-16/12\, next to the estimate (under 1 USD a month on Dev). Then 
+ propose keep\, sample or off for prod to the tech lead.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-121 Read the first-week cost of AI gateway tracing on Dev an
+ d propose the prod setting
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:oc-060@ops-calendar.aa-ecosys
 DTSTAMP:20261205T000000Z
 DTSTART;VALUE=DATE:20261129
