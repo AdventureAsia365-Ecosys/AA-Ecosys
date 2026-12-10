@@ -109,6 +109,32 @@ class ScopeTest(unittest.TestCase):
         ):
             self.assertIsNone(self.lane_rule(cmd), cmd)
 
+    def test_prose_about_an_export_passes(self):
+        """S310 review A1: the export check reads the skeleton, so quoted prose and a heredoc doc body pass; only a
+        start-up file write reads the raw text."""
+        for cmd in (
+            'git commit -m "docs: never export AA_RAM_OVERRIDE=1, prefix one command"',
+            "git commit -m 'never declare -x AA_ECSX_BYPASS' -m body",
+            "cat > docs/x.md <<'EOF'\nOVR-1: an override switch exported (export AA_RAM_OVERRIDE=1) is refused.\nEOF",
+            "cat > docs/y.md <<EOF\nexport AA_SKIP_GITLEAKS=1 covers every later command\nEOF",
+            'echo "export AA_RAM_OVERRIDE=1" > /dev/null',
+            'gh pr create --title "fix: refuse typeset -x AA_UAT_DISCARD_TAKES" --body "x"',
+        ):
+            self.assertIsNone(self.lane_rule(cmd), cmd)
+
+    def test_quoted_or_shell_body_exports_still_refused(self):
+        for cmd in (
+            'export "AA_SKIP_GITLEAKS=1"',
+            "export 'AA_RAM_OVERRIDE'=1",
+            "export X=1 \"AA_ECSX_BYPASS=1\"",
+            "declare -x 'AA_UAT_DISCARD_TAKES=1'",
+            "bash -c 'export AA_RAM_OVERRIDE=1; pytest -q'",
+            "bash <<'EOF'\nexport AA_SKIP_GITLEAKS=1\nEOF",
+            "cat >> ~/.zshrc <<'EOF'\nexport AA_RAM_OVERRIDE=1\nEOF",
+            "printf 'AA_SKIP_GITLEAKS=1\\n' >> ~/.bashrc",
+        ):
+            self.assertEqual(self.lane_rule(cmd), ("OVR-1", False), cmd)
+
 
 class HookIoTest(unittest.TestCase):
     """The wrappers as Claude Code runs them: identity, the ask decision, the log line."""
@@ -149,6 +175,17 @@ class HookIoTest(unittest.TestCase):
             self.assertEqual(self.run_hook("subagent-guardrails.sh", payload(cmd, agent=...)).returncode, 0, cmd)
         for cmd in ("grep -rn AA_RAM_OVERRIDE .claude/hooks", "export AA_AWS_PROFILE=aa365-sso"):
             self.assertEqual(self.run_hook("subagent-guardrails.sh", payload(cmd, agent="a1")).returncode, 0, cmd)
+
+    def test_subagent_switch_text_is_an_accepted_false_positive(self):
+        """S310 review A3 (documented in 50-aa.txt): any subagent command holding `AA_<switch>=` text is refused,
+        prose included; the name without `=` passes."""
+        for cmd in ('git commit -m "docs: AA_RAM_OVERRIDE=1 belongs to the orchestrator"',
+                    "grep -n 'AA_SKIP_GITLEAKS=' scripts/pre-push.sh"):
+            self.assertEqual(self.run_hook("subagent-guardrails.sh", payload(cmd, agent="a1")).returncode, 2, cmd)
+        self.assertEqual(self.run_hook("subagent-guardrails.sh",
+                                       payload("grep -n AA_SKIP_GITLEAKS scripts/pre-push.sh", agent="a1")).returncode, 0)
+        text = (HERE / "subagent-guardrails.d" / "50-aa.txt").read_text(encoding="utf-8")
+        self.assertIn("Accepted false positive", text)
 
     def test_subagent_ecs_bypass_is_refused_and_logged_with_its_agent(self):
         r = self.run_hook("aa-shell-guard.sh", payload("AA_ECSX_BYPASS=1 bash .tmp-session/S999/e.sh",

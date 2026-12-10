@@ -31,6 +31,15 @@ section 3 (M2) and the fail-open probe F05 of `.tmp-session/S310/hooks-test/tmp/
   now prints `sub` / `-` instead of the id, so a blank id can no longer shift the `read` fields). `null` stays the
   main session on purpose: if Claude Code ever sent `"agent_id": null` for the main session, treating it as a
   subagent would lock the orchestrator out of push and merge.
+- **Review fixes (lane l12b, independent adversarial review of S310):**
+  - A1: the OVR-1 export check reads the skeleton only, so prose (`git commit -m "never export AA_RAM_OVERRIDE=1"`)
+    and a heredoc doc body pass. The raw text is read only when the exporting command's own argument is quoted
+    (`export "AA_SKIP_GITLEAKS=1"` reads `export ""` in the skeleton) and for start-up file writes (`_RC_FILE`).
+  - A3: the accepted false positive of the 50-aa.txt rule (any subagent command holding `AA_<switch>=` text) is now
+    written in that file's header and pinned by a test.
+  - A2 (open, for the tech lead's weekly decision page): does `permissionDecision: "ask"` reach a human under auto
+    mode, or does the auto classifier answer it? If it does not reach a human, the ECS-1 bypass is no stronger than
+    before for the orchestrator.
 
 ## Changed
 
@@ -53,5 +62,5 @@ section 3 (M2) and the fail-open probe F05 of `.tmp-session/S310/hooks-test/tmp/
 ## Should know
 
 - Run: `python3 .claude/hooks/test_override_scope.py` and `python3 .claude/hooks/test_aa_shell_guard.py`.
-- Other S310 medium fixes ship as separate PRs of the same lane (subagent regex, shell guard gaps); they touch other
-  lines of the same files and were checked to merge cleanly in any order.
+- Other S310 medium fixes ship as separate PRs (subagent regex, shell guard gaps). Merge order: this PR (A), then the
+  subagent regex PR (B), then the shell guard PR (C), which is built on top of A and B.

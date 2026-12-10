@@ -593,12 +593,25 @@ _RC_FILE = re.compile(r"(?:>>?|\btee\b(?:\s+-\w+)*)\s*[\"']?(?:~|\$HOME|\$\{HOME
                       r"\.(?:zshrc|zshenv|zprofile|zlogin|bashrc|bash_profile|bash_login|profile)\b")
 
 
+# An exporting command (export / declare -x / typeset -x ...) with a quoted word among its arguments: the skeleton
+# blanks the quoted switch name (`export "AA_SKIP_GITLEAKS=1"` reads `export ""`), so only then is the raw text read.
+_EXPORTER_QUOTED = re.compile(r"(?:^|[\s;&|(])(export|declare|typeset|local|readonly)((?:\s+-[A-Za-z]+)*)\s+"
+                              r"(?:[A-Za-z_]\w*(?:=\S*)?\s+)*(?:\"\"|'')")
+
+
+def _exported(m: re.Match | None) -> bool:
+    return bool(m) and (m.group(1) == "export" or "x" in m.group(2))
+
+
 def _rule_override_scope(t: Text) -> str | None:
-    """OVR-1: an override switch exported, or written into a shell start-up file (S310 M2, M12)."""
-    for text in (t.skeleton, t.raw):
-        m = _EXPORTERS.search(text)
-        if m and (m.group(1) == "export" or "x" in m.group(2)):
-            return f"`{m.group(0).strip()}` (an exported override switch covers every later command)"
+    """OVR-1: an override switch exported, or written into a shell start-up file (S310 M2, M12). The export check
+    reads the skeleton (S310 review A1): quoted prose (`git commit -m "never export AA_RAM_OVERRIDE=1"`) and a heredoc
+    doc body pass; the raw text counts only for an exporter whose own argument is quoted, and for start-up files."""
+    m = _EXPORTERS.search(t.skeleton)
+    if not _exported(m) and _exported(_EXPORTER_QUOTED.search(t.skeleton)):
+        m = _EXPORTERS.search(t.raw)
+    if _exported(m):
+        return f"`{m.group(0).strip()}` (an exported override switch covers every later command)"
     if _RC_FILE.search(t.raw) and any(v in t.raw for v in OVERRIDES):
         return "an override switch written into a shell start-up file (it would cover every later command)"
     return None
