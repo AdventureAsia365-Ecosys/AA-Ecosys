@@ -260,6 +260,7 @@ Notes (hand-written; a kind missing here has no note):
 | `bk_tour_lifecycle_pull` | reads the CIS tour lifecycle outbox (AA-986) |
 | `bk_case_lifecycle` | daily case lifecycle (AA-682) |
 | `bk_ops_reminders` | ops reminders (AA-682) |
+| `bk_open_lines_alert` | AA-1363, bk-094: once a day (and by staff, `POST /booking/open-lines-alert/runs`, a DRY RUN by default), one staff notice `trip_case.open_lines` per B2B trip and ops day for a trip starting within the policy value `open_lines_alert_days` (14) that still has an open line (an agency line on the desk, a part-less tour line, a waiting or missing supplier booking) or a booking not reconfirmed; payload ids only; runs listed at `GET /booking/case-lifecycle/runs` |
 | `bk_retention_job` | retention |
 | `bk_retention_inbox_redact` | retention |
 | `bk_booking_invoices` | AA-1361, bk-084: per-booking agency deposit / balance / full invoices, issued by the job; queued by the confirm (key per hold) and once a day. Terms: the strictest payment terms of the supplier contracts that priced the booking, else the AA default (business owner decision D4c); never cancels a booking |
