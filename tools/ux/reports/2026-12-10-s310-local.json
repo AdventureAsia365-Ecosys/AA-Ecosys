@@ -1,0 +1,287 @@
+{
+  "schema": "ux-report.v1",
+  "label": "S310 first measurement (local)",
+  "generated_at": "2026-12-10T02:23:59Z",
+  "measured": [
+    "2026-12-10"
+  ],
+  "releases": {
+    "AA-CIS-App": "04f52513",
+    "AA-Booking": "bfe1c83f",
+    "AA-Partner": "b2fd1264"
+  },
+  "rows": [
+    {
+      "id": "cis.morning_check",
+      "title": "Morning check: Today, status, alerts",
+      "app": "cis",
+      "role": "tech lead",
+      "identity": "E2E CIS admin (read-only)",
+      "runs": 2,
+      "ok_runs": 2,
+      "clicks": 3,
+      "fields": 0,
+      "stable": true,
+      "time_s": 2.2,
+      "steps": [
+        {
+          "name": "Today is ready",
+          "clicks": 0,
+          "time_s": 0.7
+        },
+        {
+          "name": "Open Ecosystem status from Today",
+          "clicks": 1,
+          "time_s": 0.9
+        },
+        {
+          "name": "Open the bell",
+          "clicks": 1,
+          "time_s": 0.1
+        },
+        {
+          "name": "View all notifications",
+          "clicks": 1,
+          "time_s": 0.5
+        }
+      ],
+      "slowest_step": {
+        "name": "Open Ecosystem status from Today",
+        "clicks": 1,
+        "time_s": 0.9
+      },
+      "variant": "platform-open",
+      "observed": {
+        "today_platform": 2,
+        "status_needs_you": 2,
+        "bell_unread": 41
+      },
+      "error": null,
+      "repo": "AA-CIS-App",
+      "release": "04f525131114",
+      "runner": "local",
+      "measured_at": "2026-12-10T02:03:20.095Z",
+      "hand_clicks": 8,
+      "hand_time_s": null,
+      "hand_step": null,
+      "target_clicks": 3,
+      "click_change_vs_hand": -5,
+      "time_change_vs_hand_s": null,
+      "target_status": "meets",
+      "vs_previous": null
+    },
+    {
+      "id": "cis.review_decision",
+      "title": "Today to a review decision",
+      "app": "cis",
+      "role": "content staff",
+      "identity": "E2E content (read-only)",
+      "runs": 2,
+      "ok_runs": 2,
+      "clicks": 2,
+      "fields": 0,
+      "stable": true,
+      "time_s": 4.5,
+      "steps": [
+        {
+          "name": "Today shows the review rows",
+          "clicks": 0,
+          "time_s": 2.2
+        },
+        {
+          "name": "Open the Review Queue from Today",
+          "clicks": 1,
+          "time_s": 1.3
+        },
+        {
+          "name": "Open the first review",
+          "clicks": 1,
+          "time_s": 1.1
+        }
+      ],
+      "slowest_step": {
+        "name": "Open the Review Queue from Today",
+        "clicks": 1,
+        "time_s": 1.3
+      },
+      "variant": "review_held_by_policy",
+      "observed": {
+        "queue_rows": 25,
+        "decision_bar": "shown"
+      },
+      "error": null,
+      "repo": "AA-CIS-App",
+      "release": "04f525131114",
+      "runner": "local",
+      "measured_at": "2026-12-10T02:04:05.331Z",
+      "hand_clicks": 5,
+      "hand_time_s": null,
+      "hand_step": null,
+      "target_clicks": 3,
+      "click_change_vs_hand": -3,
+      "time_change_vs_hand_s": null,
+      "target_status": "meets",
+      "vs_previous": null
+    },
+    {
+      "id": "booking.owner_profit",
+      "title": "Owner Today to the profit of the month",
+      "app": "booking",
+      "role": "business owner",
+      "identity": "E2E Booking staff (read-only, owner view)",
+      "runs": 2,
+      "ok_runs": 2,
+      "clicks": 1,
+      "fields": 0,
+      "stable": true,
+      "time_s": 3.8,
+      "steps": [
+        {
+          "name": "Today shows the money of the month",
+          "clicks": 0,
+          "time_s": 2.7
+        },
+        {
+          "name": "Open the profit from the money tile",
+          "clicks": 1,
+          "time_s": 1.1
+        }
+      ],
+      "slowest_step": {
+        "name": "Open the profit from the money tile",
+        "clicks": 1,
+        "time_s": 1.1
+      },
+      "variant": "staff Today",
+      "observed": {
+        "profit_table": "rows"
+      },
+      "error": null,
+      "repo": "AA-Booking",
+      "release": "bfe1c83f8240",
+      "runner": "local",
+      "measured_at": "2026-12-10T02:09:31.938Z",
+      "hand_clicks": 2,
+      "hand_time_s": null,
+      "hand_step": null,
+      "target_clicks": 1,
+      "click_change_vs_hand": -1,
+      "time_change_vs_hand_s": null,
+      "target_status": "meets",
+      "vs_previous": null
+    },
+    {
+      "id": "crm.pipeline_trip",
+      "title": "CRM Home to a trip in the pipeline",
+      "app": "crm",
+      "role": "agency owner",
+      "identity": "E2E agency owner (synthetic agency)",
+      "runs": 2,
+      "ok_runs": 2,
+      "clicks": 3,
+      "fields": 0,
+      "stable": true,
+      "time_s": 16.2,
+      "steps": [
+        {
+          "name": "CRM Home is ready",
+          "clicks": 0,
+          "time_s": 6.6
+        },
+        {
+          "name": "Unfold the CRM group",
+          "clicks": 1,
+          "time_s": 0.1
+        },
+        {
+          "name": "Open Pipeline",
+          "clicks": 1,
+          "time_s": 2.4
+        },
+        {
+          "name": "Open a trip",
+          "clicks": 1,
+          "time_s": 7.2
+        }
+      ],
+      "slowest_step": {
+        "name": "Open a trip",
+        "clicks": 1,
+        "time_s": 7.2
+      },
+      "variant": "CRM group folded",
+      "observed": {
+        "cards": 82
+      },
+      "error": null,
+      "repo": "AA-Partner",
+      "release": "b2fd1264ec1b",
+      "runner": "local",
+      "measured_at": "2026-12-10T02:17:01.316Z",
+      "hand_clicks": 3,
+      "hand_time_s": 7.1,
+      "hand_step": "Open a trip",
+      "target_clicks": null,
+      "click_change_vs_hand": 0,
+      "time_change_vs_hand_s": 0.1,
+      "target_status": "no target",
+      "vs_previous": null
+    },
+    {
+      "id": "studio.publish",
+      "title": "Studio home to the Publish page",
+      "app": "studio",
+      "role": "agency content staff",
+      "identity": "E2E studio user (synthetic tenant)",
+      "runs": 2,
+      "ok_runs": 2,
+      "clicks": 3,
+      "fields": 0,
+      "stable": true,
+      "time_s": 6.1,
+      "steps": [
+        {
+          "name": "Studio home is ready",
+          "clicks": 0,
+          "time_s": 3.9
+        },
+        {
+          "name": "Unfold the Content group",
+          "clicks": 1,
+          "time_s": 0.1
+        },
+        {
+          "name": "Open My Content",
+          "clicks": 1,
+          "time_s": 1.3
+        },
+        {
+          "name": "Open Publish",
+          "clicks": 1,
+          "time_s": 0.8
+        }
+      ],
+      "slowest_step": {
+        "name": "Open My Content",
+        "clicks": 1,
+        "time_s": 1.3
+      },
+      "variant": "Content group folded",
+      "observed": null,
+      "error": null,
+      "repo": "AA-Partner",
+      "release": "b2fd1264ec1b",
+      "runner": "local",
+      "measured_at": "2026-12-10T02:17:37.001Z",
+      "hand_clicks": null,
+      "hand_time_s": null,
+      "hand_step": null,
+      "target_clicks": null,
+      "click_change_vs_hand": null,
+      "time_change_vs_hand_s": null,
+      "target_status": "no target",
+      "vs_previous": null
+    }
+  ],
+  "missing": []
+}
