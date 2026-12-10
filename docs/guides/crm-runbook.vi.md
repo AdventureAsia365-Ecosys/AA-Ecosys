@@ -333,7 +333,7 @@ mục bị xoá sau khi đổi. Xoá dữ liệu của một khách hàng và r�
 |---|---|
 | Một trang báo dịch vụ CRM không trả lời | Mở trang health của CRM; thử lại sau một phút |
 | "This agency is locked by AA" | Owner liên hệ Adventure Asia; một admin mở khoá ở **Agencies (CRM)** |
-| Mất điện thoại hoặc ứng dụng xác thực | Owner báo Adventure Asia; nếu owner duy nhất bị khoá ngoài, một admin mở khôi phục owner |
+| Mất điện thoại hoặc ứng dụng xác thực | Owner đặt lại: **Cài đặt › Nhóm** › thành viên › **Đặt lại ứng dụng xác thực** (mọi phiên của thành viên kết thúc; họ đăng nhập bằng mật khẩu và cài ứng dụng mới). Owner duy nhất, hoặc thành viên đã bị đại lý xoá khỏi nhóm, nhờ bộ phận hỗ trợ Adventure Asia (runbook khôi phục thành viên trong AA-Partner) |
 | Lời mời không tới | Xem thư mục spam; owner gửi một lời mời mới |
 | Console nhân sự báo tài khoản của bạn không có quyền | Nhờ tech lead thêm bạn vào nhóm hỗ trợ hoặc điều hành mặt đất |
 | Job lỗi ở **Agencies (CRM)** hoặc ở CIS admin › **Apps** (CRM jobs) | Chạy lại từ ngăn chi tiết của đại lý; nếu lại lỗi, báo kỹ sư trực |

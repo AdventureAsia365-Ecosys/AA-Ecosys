@@ -348,7 +348,7 @@ delete at once.
 |---|---|
 | A page says the CRM service did not answer | Open the CRM health page; try again in a minute |
 | "This agency is locked by AA" | The owner contacts Adventure Asia; an admin unlocks it on **Agencies (CRM)** |
-| Lost phone or authenticator app | The owner asks Adventure Asia; if the only owner is locked out, an admin opens an owner recovery |
+| Lost phone or authenticator app | The agency owner resets it: **Settings › Team** › the member › **Reset authenticator** (every session of the member ends; they sign in with their password and set up a new app). The only owner, or a member the agency removed, asks Adventure Asia support (member recovery runbook in AA-Partner) |
 | An invitation does not arrive | Check spam; the owner sends a new invitation |
 | Staff console says your account has no access | Ask the tech lead to add you to the support or ground operations group |
 | Failed jobs on **Agencies (CRM)** or on CIS admin › **Apps** (CRM jobs) | Retry from the agency drawer; if it fails again, tell the engineer on duty |

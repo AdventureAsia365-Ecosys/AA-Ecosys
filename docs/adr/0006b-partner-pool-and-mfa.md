@@ -190,7 +190,7 @@ Lambda (more moving parts for the same blast radius).
 - **Amends:** decision 1 (account recovery `admin_only`; "a lost second factor is reset by an AA admin"), decision 5
   (the partner-pool allow-list) and the partner admin-bypass alert of decision 1.
   [ADR 0006f](0006f-agency-member-own-password-change.md) is unchanged (it notes recovery `admin_only` as context).
-- **Related Linear:** AA-1397. Built in: AA-CIS-Infra `identity_partner.tf` (`account_recovery_setting`,
+- **Related Linear:** AA-1397, AA-1399 (sessions end, confirm-step audit, removed members). Built in: AA-CIS-Infra `identity_partner.tf` (`account_recovery_setting`,
   `crm_ecs_task_partner_pool` statement `PartnerPoolAuthenticatorReset`, `identity_partner_admin_bypass` events and text),
   AA-Partner (Settings, Team page, L1 console route, agency audit rows, member guide, support runbook).
 
@@ -208,25 +208,42 @@ self-service recovery by e-mail resets only the password, never the second facto
    creates with `email_verified = true`. MFA stays required with TOTP only, and email MFA stays off: the mailbox
    alone resets the password but never signs anyone in. The CRM web links to the reset page from the join pages.
    **Audit:** the reset happens entirely on managed login, so the CRM never sees it and the agency's access log cannot
-   hold a row for it. The audit record is CloudTrail: an EventBridge rule copies every forgot-password event of the
-   pool (managed login `forgotPassword_POST`, the classic hosted UI names, the `ForgotPassword` /
-   `ConfirmForgotPassword` API calls) into the log group `/aws/events/aa-identity-<env>-partner-password-reset`,
-   kept 365 days (security/audit class, DM-7.1); each event has the time, source IP, user agent and the person's
-   Cognito `sub`, never the address. It does not page (a reset is a normal action); the AA-Partner runbook
-   (`docs/operations/member-account-recovery.md`) says where to look and what to do with a reset nobody asked for.
+   hold a row for it. The audit records are in AWS, both kept 365 days (security/audit class, DM-7.1), neither pages
+   (a reset is a normal action):
+   - the **code request**: an EventBridge rule copies the pool's forgot-password CloudTrail events (managed login
+     `forgotPassword_POST`, the classic hosted UI names, the `ForgotPassword` / `ConfirmForgotPassword` API calls)
+     into the log group `/aws/events/aa-identity-<env>-partner-password-reset`. Correction (AA-1399, checked on Dev
+     S310): managed login v2 writes `forgotPassword_POST` for the code request only, and that event carries the time,
+     source IP, user agent and app client but **no** `sub` (the person is not known yet);
+   - the **confirm step** (new password set): managed login v2 records **no** CloudTrail event for it. A Cognito
+     post-confirmation trigger on the partner pool (it runs for `ConfirmForgotPassword`, managed login included; logs
+     only, fails open) writes one `password_reset_completed` line with the person's `sub` and the app client, never
+     the address, to `/aws/lambda/aa-identity-<env>-partner-post-confirmation` (AA-1399).
+   The AA-Partner runbook (`docs/operations/member-account-recovery.md`) says where to look and what to do with a
+   reset nobody asked for.
 2. **Authenticator reset.** The CRM API task role may call `AdminDeleteSoftwareToken` on the partner pool only (its
    own IAM statement), to delete a member's registered authenticator; with MFA required and no factor left, Cognito
    answers the next sign-in with `MFA_SETUP` and managed login enrols a new authenticator after the person's own
-   password. Then `AdminUserGlobalSignOut`. (`AdminSetUserMFAPreference` with TOTP off is not an option: Cognito
-   refuses to turn TOTP off while the pool requires MFA.) It is called only for:
+   password. Then every session of the person ends (AA-1399): `AdminUserGlobalSignOut` revokes the refresh tokens,
+   but it neither ends an access token already issued (the CRM checks tokens locally) nor the managed-login session
+   cookie (S310: two browsers re-entered silently), so the CRM also records the person's revocation time
+   (`crm.session_revocation`, per `(iss, sub)`, every agency) and refuses any token whose `auth_time` is older (401
+   `session_revoked`); the CRM web then clears its cookies and sends the browser to managed login with
+   `prompt=login` (password and authenticator again even with a live managed-login session) and the e-mail as
+   `login_hint`. (`AdminSetUserMFAPreference` with TOTP off is not an option: Cognito refuses to turn TOTP off while
+   the pool requires MFA.) It is called only for:
    - the **agency owner** (Team page) resetting an active member of their own agency, never themselves (a signed-in
      member who still has the old app replaces it from Settings with the step-up of ADR 0006f:
      `AssociateSoftwareToken` + `VerifySoftwareToken` with the step-up token, without this call), with a
      confirm step; maker-checker is not needed (owner action on the own agency);
    - **AA support** from the L1 console (`crm-platform-admin`, with a ticket reference, like the owner recovery), for
-     a member whose owner cannot do it (the owner's own lost phone, an agency without another owner).
+     a member whose owner cannot do it (the owner's own lost phone, an agency without another owner), and (AA-1399)
+     for a member the agency removed who lost the phone and is invited back (accepting needs a sign-in); same grant,
+     same audit rows, in the agency that removed them.
    Each reset writes one agency audit row (`member_mfa_reset`, `allowed` or `denied` with the reason; member id and
-   actor only, never an address), so the owner sees it in the access log.
+   actor only, never an address), so the owner sees it in the access log, and (AA-1399) a `member_sessions_end` row
+   with how the sessions ended (`signed_out_everywhere`, or `crm_sessions_only` when Cognito's sign-out failed and
+   only the CRM refusal holds).
 3. **Still no password, attribute or e-mail write** for the CRM API. The explicit Denies on WORKFORCE and EXTERNAL
    are unchanged.
 4. **Every partner `AdminDeleteSoftwareToken` (and `AdminSetUserMFAPreference`) pages** (the admin-bypass alert does not exclude the CRM task role for
