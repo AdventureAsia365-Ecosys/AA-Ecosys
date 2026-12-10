@@ -279,6 +279,22 @@ Khi gói hoạt động lại, CRM mở lại như trước.
 
 ### Rời đi hoặc xoá dữ liệu (owner)
 
+**Chứng từ kế toán được giữ lại.** Chuyến đi, dịch vụ đặt chỗ hoặc nhà cung cấp có hoá đơn đã phát hành (mọi hoá đơn đã
+có số), thanh toán đã ghi nhận, hoa hồng hoặc hoá đơn nhà cung cấp thì không xoá được: đây là chứng từ kế toán đại lý phải
+lưu (ở Việt Nam là 10 năm kể từ khi kết thúc năm tài chính; CRM nêu thời hạn do AA đặt, không bao giờ ngắn hơn). Trang
+chuyến đi nêu lý do thay cho nút **Delete**; hãy huỷ chuyến (hoặc huỷ dịch vụ). Khách của chuyến đã xong, đã mất hoặc đã
+huỷ mà chuyến có chứng từ như vậy (hoặc thoả thuận đã ký, hoặc đặt chỗ Adventure Asia) vẫn xoá được: chuyến được giữ lại
+nhưng không còn khách đó, cùng chứng từ kế toán (và tên người được xuất trên từng hoá đơn). Bản ghi riêng của khách bị
+xoá. Nếu khách đi một mình, mọi thứ khác đã ghi trên chuyến cũng bị xoá. Nếu chuyến còn khách khác, chỉ tệp PDF báo
+giá, xác nhận và voucher, danh sách gửi nhà cung cấp, bản nháp AI và chi tiết voucher bị xoá; tên chuyến, ghi chú, việc
+cần làm, tin nhắn, các tài liệu khác của chuyến (như vé, thư mời visa hay bản miễn trừ), nội dung báo giá và ghi chú
+từng ngày, cùng biểu mẫu, lịch hẹn, lượt gửi đã lên lịch và quy trình của chuyến được giữ cho họ, và biên nhận xoá liệt
+kê chúng để bạn rà soát. Chuyến đã xong, đã mất hoặc đã huỷ mà không có gì phải giữ thì phải xoá chuyến trước; chuyến đang mở thì
+hoàn tất hoặc huỷ trước. Tệp PDF hoá đơn và xác nhận nhà cung cấp đứng sau hoá đơn nhà cung cấp cũng không xoá được. Khi rời AA Partner, hãy tải bản xuất dữ liệu đại lý trước
+(tải bản mới nếu bạn phát hành hoá đơn hoặc ghi nhận thanh toán sau khi bản xuất được chuẩn bị): bản xuất chứa các chứng
+từ này và bạn lưu giữ nó trong thời hạn đó. Nếu bạn không tự rời đi, AA xoá đại lý sau thời hạn rời đi ghi trên trang hết
+gói, dù bạn đã lấy bản xuất hay chưa.
+
 **Settings › Data and privacy** chứa các quy tắc dữ liệu, thùng rác, lưu giữ pháp lý, xoá dữ liệu khách hàng, xuất dữ
 liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu ra hiện ở đây với **Confirm** hoặc **Decline**.
 
