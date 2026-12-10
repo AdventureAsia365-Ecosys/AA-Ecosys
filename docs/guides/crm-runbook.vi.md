@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-crm-web, aa-crm-api, aa-cis-frontend]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-content-studio, GUIDE-12-cis-admin, GUIDE-04, OPS-04, AA-1020]
 lang: vi
@@ -277,6 +277,10 @@ Khi gói hoạt động lại, CRM mở lại như trước.
 **Settings › Data and privacy** chứa các quy tắc dữ liệu, thùng rác, lưu giữ pháp lý, xoá dữ liệu khách hàng, xuất dữ
 liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu ra hiện ở đây với **Confirm** hoặc **Decline**.
 
+Một mục đã xoá nằm trong thùng rác **30 ngày** theo mặc định; owner chọn được từ 7 tới 30 ngày ngay trên trang này.
+Trong thời gian đó owner, hoặc thành viên đã xoá mục đó, khôi phục được; sau đó mục bị xoá hẳn. Con số mới áp cho các
+mục bị xoá sau khi đổi. Xoá dữ liệu của một khách hàng và rời AA Partner không đi qua thùng rác: chúng xoá ngay.
+
 ### Nhân sự Adventure Asia
 
 - **Agencies (CRM)** trong CIS admin: danh sách kèm mức sử dụng (chỗ, thành viên hoạt động, dung lượng, chi phí AI, job
@@ -292,6 +296,9 @@ liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu 
   đổi cần một admin thứ hai duyệt; nó cũng đặt được cho riêng một đại lý, ví dụ trong lúc đang thoả thuận gia hạn.
   `crm.plan.renew_message` là câu hướng dẫn gia hạn trên dải thông báo và trang đã đóng, bằng tiếng Anh và tiếng Việt.
   Đại lý pilot, và đại lý chưa từng có gói CRM đang hoạt động, không bao giờ mất CRM.
+- **Thời hạn thùng rác CRM** (CIS admin › **Platform › Settings**): `crm.agency_defaults.trash_days` là thời hạn thùng
+  rác một đại lý mới bắt đầu với (mặc định 30 ngày); `crm.agency_defaults.trash_days_min` và
+  `crm.agency_defaults.trash_days_max` (7 và 30) giới hạn khoảng owner được chọn. Mỗi thay đổi cần một admin thứ hai duyệt.
 - **Ngưỡng và mục tiêu của CRM** (CIS admin › **Platform › Settings**, tab CRM; mỗi khoá có hướng dẫn riêng ở đó). Phần
   lớn đặt được cho riêng một đại lý; các trang hiện con số đang áp dụng, nên đổi một giá trị không cần phát hành lại.
   - **Pipeline**: `crm.pipeline.quiet_days` (mặc định 3: chuyến đang mở không có hoạt động lâu hơn là "im lặng"),

@@ -7,14 +7,14 @@ status: active
 owner: nghiep
 audience: [engineer, devops, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-dev-db]
-last_reviewed: 2026-11-18
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [ARCH-08-engineering, ARCH-08-data-management, ARCH-08-scaling, ARCH-08-schema-ownership, ARCH-01, docs/adr/0008-new-app-integration-and-data-platform-rules.md]
 ---
 
 # AA_Ecosys data standards
 
-**Version 1.26** · S310 · 10/12/2026 · **v1.0 and v1.1 approved by the tech lead** (v1.0: S237 data-architecture review,
+**Version 1.27** · S310 · 10/12/2026 · **v1.0 and v1.1 approved by the tech lead** (v1.0: S237 data-architecture review,
 every recommendation approved, decisions E1–E11; v1.1: S243 N-1; v1.2: X1 close-out, the tech lead approves its root PR; v1.3:
 partner CRM, classes and windows approved in S246 decision D6, the tech lead approves its root PR; v1.4: tour liveness rule
 of ADR 0015, whose answers Q1–Q10 the tech lead decided in S248, root PR merged under DM-11.5 (dev phase); v1.5: enforcement
@@ -169,6 +169,7 @@ ADR 0008.
 | 1.24 | 09/12/2026 | S309 | **DM-7.1 proposed windows approved** (AA-1268; the tech lead's decision D2 = option A on the S309 decision page, 09/12/2026: approve all as proposed): every retention row still marked "proposed" (eleven CIS rows, four Booking rows, two TripPlanner rows, and the CIS route-config history rule) now ends with **Approved:**; the windows did not change (Part B §7, "S309 approval" note). The first live run of each TTL kind still goes through the DRY RUN procedure; the (est.) 10-year Booking money period still waits for the accountant; rows without a deletion job still get their TTL kind before prod. DM-7.2 "Exists" corrected: the CRM `crm_lifecycle` kind has no 2x stop yet, so its admin switch goes back on after each hand-approved live run until AA-Partner builds the stop. |
 | 1.25 | 10/12/2026 | S310 | Enforcement facts only, no rule change (AA-1396): **DM-7.2** the CRM kinds `crm_lifecycle` (per agency) and `crm_audit_retention` now stop at 2x the previous run's count, with the rule and floor semantics of the CIS / Booking / TripPlanner kinds (`allowed = max(2 x previous, floor)`); the multiplier and the floors are CRM settings (maker-checker, crm-099) and the previous run is the newest recorded one, live or DRY RUN, so the first live run compares with the approved DRY RUN. The S309 interim rule (the lifecycle admin switch off for one hand-approved live run only) is dropped from DM-7.2 and the go-live note GL-20. |
 | 1.26 | 10/12/2026 | S310 | Facts only, no rule change (AA-1397): the DM-7.1 row "CloudWatch security/audit logs" (365 days, exempt from the backup ceiling) also names the partner-pool forgot-password audit log `/aws/events/aa-identity-dev-partner-password-reset` (CloudTrail events: time, source IP, user agent, Cognito `sub`; no tenant content, no e-mail address), root ADR 0006b amendment A2. |
+| 1.27 | 10/12/2026 | S310 | **DM-7.1 row "Trash rows" of the CRM, window changed** (AA-1268; tech lead decision S310, 10/12/2026, from the retention review `docs/audits/2026-12-10-S310-crm-retention-review/`): the trash keeps a deleted item **30 days** by default (was 7) and the agency owner may choose **7 to 30 days** (was 1 to 30); the platform settings are `crm.agency_defaults.trash_days` = 30, `crm.agency_defaults.trash_days_min` = 7 and `crm.agency_defaults.trash_days_max` = 30, changed by the tech lead in the CIS admin. An item keeps the removal date stamped at its delete. Erasure of a data subject and offboarding still skip the trash. New sentence: accounting records must not leave through the trash, AA-1398 (planned). ADR 0008 §7 Amendment S310; DPA Annex 1 v0.7 follows. |
 
 ## Open items for the tech lead
 

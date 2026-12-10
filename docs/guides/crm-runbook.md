@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [aa-crm-web, aa-crm-api, aa-cis-frontend]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [GUIDE-12, GUIDE-12-content-studio, GUIDE-12-cis-admin, GUIDE-04, OPS-04, AA-1020]
 ---
@@ -287,6 +287,11 @@ When the plan is live again, the CRM opens again as before.
 **Settings › Data and privacy** holds the data rules, the trash, legal holds, client erasure, the agency export and
 leaving AA Partner. A request raised by Adventure Asia shows there with **Confirm** or **Decline**.
 
+A deleted item stays in the trash for **30 days** by default; the owner can choose from 7 to 30 days on the same page.
+Until then the owner, or the member who deleted it, can restore it; after that it is deleted for good. A new number
+applies to items deleted after the change. A client erasure and leaving AA Partner do not go through the trash: they
+delete at once.
+
 ### Adventure Asia staff
 
 <!-- learn-tier: staff -->
@@ -304,6 +309,9 @@ leaving AA Partner. A request raised by Adventure Asia shows there with **Confir
   so a change needs a second administrator's approval; it can also be set for one agency, for example while a renewal
   is agreed. `crm.plan.renew_message` is the renewal sentence on the banner and the closed page, in English and
   Vietnamese. The pilot agency, and an agency that never had a live CRM plan, never lose the CRM.
+- **CRM trash window** (CIS admin › **Platform › Settings**): `crm.agency_defaults.trash_days` is the trash window a
+  new agency starts with (default 30 days); `crm.agency_defaults.trash_days_min` and `crm.agency_defaults.trash_days_max`
+  (7 and 30) bound what an owner may choose. A change needs a second administrator's approval.
 - **CRM thresholds and targets** (CIS admin › **Platform › Settings**, CRM tab; each key has its guide there). Most can
   also be set for one agency; the pages show the number in force, so no page needs a release when one changes.
   - **Pipeline**: `crm.pipeline.quiet_days` (default 3: an open trip with no activity for longer is "quiet"),

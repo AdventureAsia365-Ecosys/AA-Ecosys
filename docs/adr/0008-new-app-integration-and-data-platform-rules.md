@@ -175,6 +175,10 @@ approves each change.
 - **Amendment S309 (09/12/2026, AA-1268, data standards v1.24):** the rows added to Part B §7 after S283 and still
   marked "proposed" were approved by the tech lead as proposed (S309 decision page, decision D2). No window changed;
   the DRY RUN rule for the first live run of each TTL kind is unchanged.
+- **Amendment S310 (10/12/2026, AA-1268, data standards v1.27):** the CRM trash window (Part B §7, row "Trash rows")
+  is 30 days by default, and the agency owner may choose 7 to 30 days (was 7 days, owner range 1 to 30); the tech lead
+  sets the platform values in the CIS admin. Erasure and offboarding still skip the trash, and accounting records must
+  not leave through it (AA-1398, planned).
 
 ### 8. Customer data and the tenant CRM (E8, E9)
 
