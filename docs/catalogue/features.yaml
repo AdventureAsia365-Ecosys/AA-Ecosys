@@ -1376,7 +1376,7 @@ features:
     status: live
     surface: ["page:/settings/data", "page:/settings/access-log", "route:data", "route:audit", "route:lifecycle"]
     conditions:
-      settings: [crm.agency_defaults.trash_days, crm.agency_defaults.auto_archive_months, crm.retention.lifecycle_dry_run]
+      settings: [crm.agency_defaults.trash_days, crm.agency_defaults.auto_archive_months, crm.retention.lifecycle_dry_run, crm.retention.growth_factor, crm.retention.lifecycle_growth_floor]
     # AA-1118: live evidence — the CRM one-agency restore drill from its sealed nightly export (S269).
     proven:
       date: 2026-11-05
@@ -1418,7 +1418,7 @@ features:
     status: live
     surface: ["route:ops", "route:ops_settings", "route:ops_connection_shares", "route:ops_checks", "route:ops_privacy_evidence"]
     conditions:
-      settings: [crm.settings.two_person_approval, crm.retention.job_dry_run, crm.ops.app_spend_near_pct, crm.ops.audit_export_lag_min, crm.ops.audit_partition_months_ahead, crm.ops.audit_verify_lag_h, crm.ops.jobs_overdue_factor, crm.ops.jobs_stuck_after_s, crm.ops.membership_feed_stuck_failures, crm.jobs.history_prune_every_s]
+      settings: [crm.settings.two_person_approval, crm.retention.job_dry_run, crm.retention.audit_growth_floor, crm.ops.app_spend_near_pct, crm.ops.audit_export_lag_min, crm.ops.audit_partition_months_ahead, crm.ops.audit_verify_lag_h, crm.ops.jobs_overdue_factor, crm.ops.jobs_stuck_after_s, crm.ops.membership_feed_stuck_failures, crm.jobs.history_prune_every_s]
     owner: tech_lead
   - id: CRM-F029
     app: crm

@@ -3141,11 +3141,23 @@
    "app": "crm",
    "area": "retention"
   },
+  "crm.retention.audit_growth_floor": {
+   "app": "crm",
+   "area": "retention"
+  },
+  "crm.retention.growth_factor": {
+   "app": "crm",
+   "area": "retention"
+  },
   "crm.retention.job_dry_run": {
    "app": "crm",
    "area": "retention"
   },
   "crm.retention.lifecycle_dry_run": {
+   "app": "crm",
+   "area": "retention"
+  },
+  "crm.retention.lifecycle_growth_floor": {
    "app": "crm",
    "area": "retention"
   },
