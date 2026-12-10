@@ -289,9 +289,12 @@ recorded payment, a commission or a supplier bill cannot be deleted: these are a
 (in Vietnam 10 years from the end of the fiscal year; the CRM names the period AA sets, never shorter). The trip page
 says so instead of offering **Delete**; cancel the trip (or the line) instead. A client of a finished, lost or cancelled
 trip that keeps such a record (or a signed agreement, or an Adventure Asia booking) can still be erased: the trip stays
-without them, with its accounting records (and the name each invoice was issued to), and everything else written about
-the client on it is erased (when other travellers remain, the trip's notes and messages stay for them: the erasure
-receipt tells you to review them). A finished, lost or cancelled trip with nothing to keep must be deleted first, and an
+without them, with its accounting records (and the name each invoice was issued to). The client's own records go. If
+they travelled alone, everything else written on the trip goes too. If other travellers remain, only the proposal,
+confirmation and voucher PDFs, the supplier manifest, AI drafts and voucher details go; the trip title, notes, tasks,
+messages, other trip documents (such as tickets, visa letters or waivers), proposal text and day notes, and the
+trip's forms, call slots, scheduled sends and workflows stay for them, and the erasure receipt lists them for you to
+review. A finished, lost or cancelled trip with nothing to keep must be deleted first, and an
 open trip finished or cancelled first. Invoice PDFs and supplier confirmations behind a supplier bill cannot be
 deleted either. When you leave AA Partner, download the agency export first (a
 new one if you issued an invoice or recorded a payment after it was prepared): it holds these records and you keep it
