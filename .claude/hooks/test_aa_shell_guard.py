@@ -5,6 +5,7 @@ Run: python3 .claude/hooks/test_aa_shell_guard.py   (root CI: Docs lint, "Claude
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import subprocess
@@ -702,6 +703,10 @@ class UatTakesTest(unittest.TestCase):
         self.clean = self.base / "wt" / "s999-l3-clean"
         (self.clean / "tools" / "uat" / "out").mkdir(parents=True)
         self.log = mock_hits(self)
+        # S310 hook test H2: test_packaged_and_checked_take_passes imports the takes tool itself, and a module already
+        # in sys.modules hid the guard's broken loader whenever that test ran first. Every test starts unloaded.
+        for name in ("check_takes_uploaded", "_uat1_check_takes_uploaded"):
+            sys.modules.pop(name, None)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -751,6 +756,31 @@ class UatTakesTest(unittest.TestCase):
     def test_broken_tool_fails_open(self):
         with unittest.mock.patch.object(g, "TAKES_TOOL", self.base / "missing.py"):
             self.assertIsNone(rule(f"git worktree remove {self.wt}"))
+
+    def test_broken_tool_is_reported_not_swallowed(self):
+        bad = self.base / "bad_takes_tool.py"
+        bad.write_text("raise RuntimeError('invented failure')\n", encoding="utf-8")
+        with unittest.mock.patch.object(g, "TAKES_TOOL", bad), \
+                unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertIsNone(rule(f"git worktree remove {self.wt}"))
+        self.assertIn("UAT-1 internal error RuntimeError", err.getvalue())
+        log = (Path(self.tmp.name) / "guard-hits.log").read_text(encoding="utf-8")
+        self.assertIn('"rule": "UAT-1 internal"', log)
+        self.assertNotIn("_uat1_check_takes_uploaded", sys.modules)  # a failed load is not cached
+
+    def test_refused_in_a_fresh_interpreter_through_the_wrapper(self):
+        # The hook runs as a new process per call: nothing imported the tool before it (S310: rc 0 in all 9 repros).
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("AWS_", "AA_"))}
+        env.update(CLAUDE_PROJECT_DIR=self.tmp.name, AWS_CONFIG_FILE="/dev/null")
+        for cmd in (f"rm -rf {self.wt}", f"git worktree remove --force {self.wt}",
+                    f"cd {self.base} && rm -r -f wt/s999-l2-lanterns/"):
+            r = subprocess.run([str(HERE / "aa-shell-guard.sh")], text=True, capture_output=True, env=env, timeout=30,
+                               input=json.dumps({"tool_name": "Bash", "cwd": str(self.base),
+                                                 "tool_input": {"command": cmd}}))
+            self.assertEqual(r.returncode, 2, f"{cmd}: {r.stderr[:300]}")
+            self.assertIn("UAT-1", r.stderr)
+            self.assertIn("LANTERN-01_20261101_v1", r.stderr)
+            self.assertNotIn("internal error", r.stderr)
 
 
 def mock_hits(case: unittest.TestCase):
