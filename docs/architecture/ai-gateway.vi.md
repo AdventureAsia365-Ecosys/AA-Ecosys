@@ -19,7 +19,8 @@ translation_of: docs/architecture/ai-gateway.md
 > **Cập nhật 2026-12-09 (S309, AA-1282):** thứ tự route, connection acc1 và dòng diễn tập chuyển dự phòng bên dưới
 > theo Note S278 của ADR gốc 0001a (route control phiên bản 10 và 11, 12/11/2026, AA-1095): model **Claude** dùng
 > Anthropic API trước, rồi Bedrock trên acc1, rồi acc3; model **GPT** dùng Bedrock trên acc1 trước, rồi acc3, rồi
-> OpenAI API (một model catalog "song sinh" ngay sau mỗi model GPT). acc3 vẫn từ chối và được bỏ qua không tốn phí;
+> OpenAI API (một model catalog "song sinh" ngay sau mỗi model GPT). acc3 trả lời lại cho 5 trên 12 deployment đang bật
+> (Claude Haiku và Sonnet, Cohere Embed) và vẫn từ chối 7 cái còn lại (trạng thái gateway 2026-12-10), được bỏ qua không tốn phí;
 > connection của nó vẫn cấu hình phía sau acc1. Các dòng khác tính tới 2026-11-05; tab Hướng dẫn trong admin là live.
 >
 > **Trạng thái:** hiện trạng ngày 2026-11-01 (S263), cập nhật ngày 2026-11-03 (S265) và ngày 2026-11-05 (S270: route
@@ -343,7 +344,7 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
 | Circuit dùng chung của Jev, DataForSEO và Geoapify (342); sổ credit và cảnh báo credit thấp của các API trực tiếp (342, 343) | **Đang chạy** | Phép kiểm live S264 (chuông + e-mail, circuit đóng sau 60 s) |
 | Probe hằng ngày mọi connection đang bật | **Đang chạy**, bật | `LLM_DAILY_PROBE=on` trong task definition api và worker CIS |
 | Bedrock acc1 (connection acc1, model chat) | **Đang chạy** từ 2026-11-12 (S278, AA-1095): account Bedrock đầu tiên của mọi model chat (sau Anthropic API với Claude), qua role gọi `AA1-Bedrock-Invoker` (migration CIS 406; Note S278 của ADR gốc 0001a) | Ngân sách gateway 100 USD mỗi tháng, chỉ cảnh báo (Note S279) |
-| Bedrock acc3 (dự phòng sau acc1 từ S278) | **Đang từ chối** từ 2026-10-29 (Error 002, mọi model); gateway bỏ qua không tốn phí, circuit connection và probe cho thấy điều đó | Case với nhà cung cấp đang mở; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
+| Bedrock acc3 (dự phòng sau acc1 từ S278) | **Từ chối một phần**: từ chối mọi model từ 2026-10-29 (Error 002); ngày 2026-12-10, 5 trên 12 deployment đang bật trả lời (Claude Haiku và Sonnet, Cohere Embed) và 7 bị từ chối (GPT, Opus, Sonnet 5, Haiku 5.5); gateway bỏ qua cái bị từ chối không tốn phí, circuit connection và probe cho thấy điều đó | Case với nhà cung cấp đang mở; [postmortem](../ops/postmortems/2026-10-29-acc3-bedrock-access-refusal.md) |
 | Embedding Bedrock acc2 (Cohere Embed v4) | **Đang chạy** | CIS và tìm kiếm TripPlanner dùng |
 | Model chat ứng viên Bedrock acc2 (Nova Lite, Nova 2 Lite, Llama 4 Maverick, Llama 4 Scout, Kimi K3) | **Dự phòng của route judge và validate, không bao giờ của writer:** Nova Lite trên các stage judge / validate của nền tảng (331) và tenant (332) và trước bước nhảy sang OpenAI của route judge (333); Llama 4 Scout cho kiểm tra thẻ địa điểm; Llama 4 Maverick cho `a3_place_dedupe` (339). Nova 2 Lite và Kimi K3 không nằm trên route nào | Định dạng được contract smoke kiểm theo stage (job CIS `llm_contract_smoke`) trước mỗi thay đổi; hiệu chuẩn judge và A/B của thang (ADR 0009 quyết định 12, AA-900) bị bỏ qua theo sửa đổi S263 của quyết định 14, nên một brand audit `pass` được trả lời trên acc2 bị giữ thành `manual_check` (`BRAND_AUDIT_UNCALIBRATED_JUDGE`) |
 | OpenAI API (`openai-direct`) | Có khoá (`aa-cis/dev/openai-key`); **nấc cuối** của hầu hết route judge, `a3_place_dedupe`, các writer dòng A (327) và sáu writer tenant (344); ngân sách tháng 10 USD, cảnh báo ở 80 %, dừng cứng (327) | Khi acc3 từ chối, việc viết cho tenant chạy trên nó (một `t9_write` live đã được trả lời qua nó ngày 2026-11-02); số dư lấy từ sổ credit (343) |
