@@ -23,7 +23,7 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            the state then holds code that is not on main, and the next apply from main reverts it.
   RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, a pytest run of a whole
            directory or with -n, a push that runs a pre-push hook) while MemAvailable is below MEM_FLOOR_MIB, or below
-           MEM_BUSY_MIB with MAX_HEAVY heavy processes already running. In a lane worktree a pytest run is refused
+           MEM_BUSY_MIB with MAX_HEAVY_PROCS heavy processes already running. In a lane worktree a pytest run is refused
            whatever the free memory when it asks for more than LANE_MAX_WORKERS xdist workers or collects a whole test
            directory. Override (logged): prefix `GUARD_RAM_OVERRIDE=1` (an overlay may name its own variable).
 
@@ -53,8 +53,8 @@ ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().par
 HITS_LOG = ROOT / ".tmp-session" / "guard-hits.log"
 
 MEM_FLOOR_MIB = 2048  # refuse a heavy command below this MemAvailable
-MEM_BUSY_MIB = 4096  # ... or below this when MAX_HEAVY heavy processes already run
-MAX_HEAVY = 3
+MEM_BUSY_MIB = 4096  # ... or below this when MAX_HEAVY_PROCS heavy processes already run
+MAX_HEAVY_PROCS = 3
 MAX_SCRIPT_BYTES = 1_000_000
 
 SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
@@ -746,10 +746,10 @@ def ram_check(texts: list[Text], override: bool, proc: Path = Path("/proc"), fix
         return None
     procs = processes(proc)
     running = [p for p in procs if p[2]]
-    if avail >= MEM_FLOOR_MIB and not (avail < MEM_BUSY_MIB and len(running) >= MAX_HEAVY):
+    if avail >= MEM_FLOOR_MIB and not (avail < MEM_BUSY_MIB and len(running) >= MAX_HEAVY_PROCS):
         return None
     top = sorted(procs, key=lambda p: -p[1])[:5]
-    lines = [f"MemAvailable {avail} MiB (floor {MEM_FLOOR_MIB}; {MEM_BUSY_MIB} with {MAX_HEAVY}+ heavy running). "
+    lines = [f"MemAvailable {avail} MiB (floor {MEM_FLOOR_MIB}; {MEM_BUSY_MIB} with {MAX_HEAVY_PROCS}+ heavy running). "
              f"Heavy processes running: {len(running)}."]
     lines += [f"  heavy pid {p[0]} {p[1]} MiB {p[2]}: {p[3]}" for p in running[:6]]
     lines += [f"  top pid {p[0]} {p[1]} MiB: {p[3]}" for p in top]

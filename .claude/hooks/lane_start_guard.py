@@ -5,13 +5,18 @@ Lessons S264 and S271: lanes were opened while docs/backlog/tracker/plan.json (a
 showed the previous session, so the tech lead's plan view was wrong for the whole wave; and lanes got a placeholder
 string ("__FROM_FILE__") as args instead of an object (S252: the script read every field as undefined).
 
-For a launch of tools/workflows/lane.js (by scriptPath, any checkout, or by the name `aa-lane`) it refuses (exit 2):
+For a launch of a lane (a scriptPath whose file name is lane*.js, any folder, surrounding spaces ignored, or the name
+`aa-lane`; S310 M14: a copy such as .tmp-session/S310/lane2.js went ungated) it refuses (exit 2):
   1. args that are not an object (a JSON-encoded object string is fine: the harness parses it), or that lack
      key / goal / session / date;
   2. a plan.json `session` other than args.session (aa-session step 7: update plan.json and republish the tracker
      right after the session list is agreed, BEFORE the first lane);
-  3. a goal whose first AA-<n> issue is in plan.json with a `session` slot that does not name args.session (a pulled-
-     ahead issue gets its slot moved to this session first; an issue not in plan.json passes);
+  3. a lane issue that is in plan.json with a `session` slot that does not name args.session (a pulled-ahead issue
+     gets its slot moved to this session first; an issue not in plan.json passes). The lane issues are the first
+     AA-<n> of the goal plus `issues: ["AA-<n>", ...]` in args (S310 M14: a lane on two issues names the second
+     there). Any other AA-<n> in the goal is context (parked, last session's follow-up, "at go-live"): a wrong slot
+     there is logged as rule LANE-WARN, never refused (S310 review: a replay of 230 lane launches refused 22 for
+     context ids);
   4. (G4) MemAvailable under 4 GiB: a lane builds and tests, and the WSL VM ran out of memory with 3 lanes plus the
      orchestrator's own Playwright (S237 ... S270). The message names the heavy processes running.
      `ram_gate: "skip: <reason>"` in args passes, logged.
@@ -39,7 +44,22 @@ For a launch of tools/workflows/lane.js (by scriptPath, any checkout, or by the 
      tools/github/wt_clean.py), or for KIT_FRESH_HOURS after its start while it has none yet. A worktree of this
      session whose name has a `kit` word (`s309-l17-kit-tabs-cis`) counts too (lanes started before this gate). The
      same key relaunching and a replay pass. `kit_parallel: "skip: <reason>"` passes this gate only, logged.
-`plan_gate: "skip: <reason>"` in args passes (a hotfix lane), logged to .tmp-session/guard-hits.log. Every other
+     `ui/core` and "kit sync" count too. A mention does not count when the word directly before it is no / not /
+     without / never (one filler word the / a / an / any / ui may sit between, no punctuation), or when the word
+     "frozen" directly follows it (optionally "is" / "stays" / "remains" between; "frozen-columns" is not it)
+     (S310 C13). `kit: true|false` in args decides instead of the goal words; a lane not taken for a kit lane although
+     its goal names the kit is logged as rule LANE-WARN.
+  8. (tech lead decision 10/12/2026, S310 H6) a third heavy lane while LANE_MAX_HEAVY (2) heavy lanes run, machine
+     wide (any session). A lane that passes is registered in .tmp-session/lanes.json under a file lock
+     (.tmp-session/lanes.lock: count and register are one step, so two launches cannot take one free slot); an entry
+     stops counting when its workflow run ended (the harness writes <transcript>/workflows/wf_<id>.json with the
+     lane's args when a run completes, fails or is killed) or LANE_TTL_HOURS after its start. The same key
+     relaunching is not counted against itself. `heavy: "no: <reason>"` (a lane that runs no build or test) registers
+     without counting, logged with its reason; a bare `heavy: false` carries no reason and counts as heavy (S310
+     review). `lane_cap: "skip: <reason>"` passes a full cap, logged.
+`plan_gate: "skip: <reason>"` in args passes gates 2 and 3 only (a hotfix lane), logged to
+.tmp-session/guard-hits.log; gates 1, 4, 5, 6, 7 and 8 still run (S310 H5: the skip used to pass every gate).
+Every other
 Workflow launch (research, review, audits) is not gated. plan.json is read from the main checkout
 ($CLAUDE_PROJECT_DIR), where the orchestrator edits it. An unreadable or malformed plan.json refuses a lane launch (the
 gate cannot tell). Fail closed (AA-1209, S310 hook test): hook input that cannot be read, or an error inside a gate,
@@ -50,6 +70,7 @@ Test: python3 .claude/hooks/test_lane_start_guard.py
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -71,19 +92,42 @@ KIT_LANES = Path(".tmp-session/kit-lanes.json")
 # A kit lane counts as running this long after its start while it has no worktree yet (a lane makes its worktree in
 # its first minutes; a lane that died before that stops blocking). Hook constant: no admin settings for agent hooks.
 KIT_FRESH_HOURS = 2
-KIT_GOAL = re.compile(r"frontend/app/_kit/core|_kit/core|\bui[ -]kit\b|\bkit[ -]core\b", re.IGNORECASE)
+KIT_GOAL = re.compile(r"frontend/app/_kit/core|_kit/core|\bui/core\b|\bui[ -]kit\b|\bkit[ -]core\b|\bkit[ -]sync\b",
+                      re.IGNORECASE)
+# A kit mention whose word directly before is a negation (one filler word may sit between, no punctuation), or that
+# "frozen" directly follows, is not kit work (S310 C13: "Booking adoption, no kit core edit (kit core frozen)" was
+# taken for a kit lane). Narrow on purpose (S310 review): "no new tokens, kit core Tabs", "fix without delay: kit
+# core Tabs" or "kit core frozen-columns table" stay kit work, so gate 7 is never weaker than the plain word match.
+_KIT_NEGATED = re.compile(r"\b(?:no|not|without|never)[ \t]+(?:(?:the|a|an|any|ui)[ \t]+)?$", re.IGNORECASE)
+_KIT_FROZEN = re.compile(r"[ \t]+(?:(?:is|stays|remains)[ \t]+)?frozen(?![-\w])", re.IGNORECASE)
 _KIT_WORD = re.compile(r"(^|-)kit(-|$)")
 SPEC_STATUSES = ("approved", "in-progress")
 REQUIRED = ("key", "goal", "session", "date")
 LANE_MEM_FLOOR_MIB = 4096
+# Gate 8 (tech lead decision 10/12/2026, S310 hook test H6): at most this many heavy lanes run at once, machine wide.
+# Hook constants: the root repo has no admin settings for agent hooks (as KIT_FRESH_HOURS).
+LANE_MAX_HEAVY = 2
+# A registered lane stops counting when its workflow run ends (the run file appears) or this long after its start
+# (the longest lane of 449 runs took 2.6 h; a crashed session leaves no run file).
+LANE_TTL_HOURS = 4
+LANES = Path(".tmp-session/lanes.json")
+LANES_LOCK = Path(".tmp-session/lanes.lock")
+SKIP = re.compile(r"skip:\s*\S")
+LIGHT = re.compile(r"no:\s*\S")  # heavy: "no: <reason>" marks a lane that runs no build or test
+ISSUE_ID = re.compile(r"\bAA-\d+\b")
 FIX = ("Update docs/backlog/tracker/plan.json first (session, next_session, and the session slot of every agreed "
        "issue, pulled-ahead ones too), run tools/linear/plan_sync.py --validate, republish the tracker (skill "
        "aa-session step 7), then launch the lane. Hotfix only: add plan_gate: \"skip: <reason>\" to args.")
 
 
+_LANE_SCRIPT = re.compile(r"lane[^/]*\.js")
+
+
 def is_lane(tool_input: dict) -> bool:
-    sp = str(tool_input.get("scriptPath") or "")
-    return sp.replace("\\", "/").endswith("tools/workflows/lane.js") or tool_input.get("name") == "aa-lane"
+    """A lane launch: a scriptPath whose file name is lane*.js (any folder: a copy such as .tmp-session/S310/lane2.js
+    or a trailing space passed ungated before S310, M14), or the workflow name aa-lane."""
+    sp = str(tool_input.get("scriptPath") or "").strip().replace("\\", "/")
+    return bool(_LANE_SCRIPT.fullmatch(sp.rsplit("/", 1)[-1])) or str(tool_input.get("name") or "").strip() == "aa-lane"
 
 
 # lane.js names a worktree <session>-<key>-<repo>[-<detail>]; <repo> is one of these (S272 review: a bare prefix
@@ -113,7 +157,8 @@ def _log(root: Path, what: str, rule: str = "LANE-1") -> None:
         pass
 
 
-def _plan_and_worktree_gates(args: dict, session: str, root: Path) -> str | None:
+def _plan_gates(args: dict, session: str, root: Path) -> str | None:
+    """Gates 2 and 3 (the plan slot); plan_gate: "skip: <reason>" passes these two only."""
     try:
         plan = json.loads((root / PLAN).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:  # ValueError: bad JSON or not UTF-8
@@ -125,14 +170,30 @@ def _plan_and_worktree_gates(args: dict, session: str, root: Path) -> str | None
     if str(plan.get("session")) != session:
         return (f"the master plan is not on this session: {PLAN} has session={plan.get('session')!r}, the lane says "
                 f"{session!r}. {FIX}")
-    m = re.search(r"\bAA-\d+\b", str(args["goal"]))
-    if m:
-        issue = next((i for i in issues if i.get("id") == m.group(0)), None)
-        if issue is not None:
-            slot = str(issue.get("session") or "")
-            if session not in re.findall(r"S\d+", slot):
-                return (f"{m.group(0)} is slotted for {slot!r} in {PLAN}, not {session}: move its session slot "
-                        f"(and `next`) to {session} if it was pulled ahead. {FIX}")
+    extra = args.get("issues")
+    if extra is not None and not (isinstance(extra, list) and all(isinstance(x, str) and ISSUE_ID.fullmatch(x.strip())
+                                                                   for x in extra)):
+        return f'args.issues must be a list of issue ids (["AA-<n>", ...]), got {extra!r}.'
+    named = list(dict.fromkeys(ISSUE_ID.findall(str(args["goal"]))))
+    lane_issues = list(dict.fromkeys(named[:1] + [x.strip() for x in extra or []]))
+    for issue_id in dict.fromkeys(lane_issues + named):
+        issue = next((i for i in issues if i.get("id") == issue_id), None)
+        if issue is None:
+            continue
+        slot = str(issue.get("session") or "")
+        if session in re.findall(r"S\d+", slot):
+            continue
+        if issue_id in lane_issues:
+            return (f"{issue_id} is slotted for {slot!r} in {PLAN}, not {session}: move its session slot "
+                    f"(and `next`) to {session} if it was pulled ahead. {FIX}")
+        # an issue the goal only cites for context: warn, never refuse (S310 review)
+        _log(root, f"lane {args.get('key')}: goal cites {issue_id} (slot {slot!r}, not {session}) as context, "
+                   f"not checked; list it in args.issues if the lane works on it", "LANE-WARN")
+    return None
+
+
+def _worktree_gate(args: dict, session: str, root: Path) -> str | None:
+    """Gate 5: a fresh launch of a lane whose worktree exists needs resume: true."""
     existing = lane_worktrees(root, session, str(args["key"]))
     if existing and args.get("resume") is not True:
         return (f"the worktree(s) of lane {args['key']} already exist: {', '.join(existing)}. Resume the run with "
@@ -221,7 +282,15 @@ def _claim(root: Path, args: dict, claim: tuple[str, list[str]]) -> None:
 
 
 def touches_kit(args: dict) -> bool:
-    return bool(KIT_GOAL.search(str(args.get("goal") or "")))
+    """args.kit (true / false) decides when given; else a kit mention in the goal that is not negated."""
+    if isinstance(args.get("kit"), bool):
+        return args["kit"]
+    goal = str(args.get("goal") or "")
+    for m in KIT_GOAL.finditer(goal):
+        if _KIT_NEGATED.search(goal[:m.start()]) or _KIT_FROZEN.match(goal[m.end():]):
+            continue
+        return True
+    return False
 
 
 def _read_kit_lanes(root: Path) -> dict:
@@ -260,6 +329,10 @@ def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[st
 def _kit_gate(args: dict, root: Path, now: float) -> tuple[str | None, bool]:
     """(refusal, record): record = this lane is a kit lane to note in KIT_LANES once every gate passed."""
     if not touches_kit(args):
+        if KIT_GOAL.search(str(args.get("goal") or "")):
+            why = "kit: false in args" if args.get("kit") is False else "every kit mention negated"
+            _log(root, f"lane {args.get('key')} not taken for a kit lane although its goal names the kit ({why})",
+                 "LANE-WARN")
         return None, False
     session, key = str(args.get("session") or "").strip(), str(args.get("key") or "").strip()
     if not session or not key:
@@ -289,8 +362,101 @@ def _record_kit(root: Path, args: dict, now: float) -> None:
         pass
 
 
-def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: float | None = None) -> str | None:
-    """None when the launch may go ahead, else the refusal message."""
+def _read_lanes(root: Path) -> dict:
+    try:
+        data = json.loads((root / LANES).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _workflows_dir(hook: dict | None) -> str:
+    """Where the harness writes a finished workflow run (<transcript without .jsonl>/workflows/wf_<id>.json)."""
+    tp = str((hook or {}).get("transcript_path") or "")
+    return tp[: -len(".jsonl")] + "/workflows" if tp.endswith(".jsonl") else ""
+
+
+def _run_ended(rec: dict) -> bool:
+    """The lane's workflow run has a run file (written when the run completes, fails or is killed) that started
+    after the lane was registered."""
+    folder = str(rec.get("workflows") or "")
+    if not folder:
+        return False
+    since_ms = (float(rec.get("at") or 0) - 120) * 1000
+    try:
+        files = [f for f in Path(folder).glob("wf_*.json") if f.stat().st_mtime * 1000 >= since_ms]
+    except OSError:
+        return False
+    for f in files:
+        try:
+            run = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(run, dict) or str(run.get("status") or "") == "running":
+            continue
+        a = run.get("args")
+        if isinstance(a, str):
+            try:
+                a = json.loads(a)
+            except ValueError:
+                a = None
+        if (isinstance(a, dict) and str(a.get("key") or "").strip() == rec.get("key")
+                and str(a.get("session") or "").strip() == rec.get("session")
+                and float(run.get("startTime") or 0) >= since_ms):
+            return True
+    return False
+
+
+def live_lanes(data: dict, now: float) -> dict:
+    """Registry entries that still count: started under LANE_TTL_HOURS ago and their workflow run not ended."""
+    return {k: rec for k, rec in data.items() if isinstance(rec, dict)
+            and now - float(rec.get("at") or 0) < LANE_TTL_HOURS * 3600 and not _run_ended(rec)}
+
+
+def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | None:
+    """Gate 8: count the live heavy lanes and register this one, under one file lock (two launches at once cannot
+    both see one free slot). args.heavy "no: <reason>" (a lane that runs no build or test) is registered but not
+    counted, logged with its reason (a bare false has no reason and counts as heavy);
+    lane_cap: "skip: <reason>" passes a full cap, logged."""
+    session, key = str(args["session"]).strip(), str(args["key"]).strip()
+    me = f"{session}/{key}"
+    light = args["heavy"] if isinstance(args.get("heavy"), str) else ""
+    heavy = not LIGHT.match(light.strip())
+    lock = root / LANES_LOCK
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock, "a", encoding="utf-8") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)  # released when the file closes
+        live = live_lanes(_read_lanes(root), now)
+        others = sorted(k for k, rec in live.items() if k != me and rec.get("heavy", True) is not False)
+        if heavy and len(others) >= LANE_MAX_HEAVY:
+            override = str(args.get("lane_cap") or "")
+            if not SKIP.match(override):
+                ages = [f"{k} (started {int((now - float(live[k].get('at') or 0)) // 60)} min ago)" for k in others]
+                return (f"{len(others)} heavy lanes already run: {', '.join(ages)}; at most {LANE_MAX_HEAVY} heavy "
+                        f"lanes at once (tech lead decision 10/12/2026: the 10 GB WSL VM ran out of memory with more, "
+                        f"S309/S310). Launch this lane when one of them has finished (its workflow run ended), or, "
+                        f"for a lane that runs no build or test, add heavy: \"no: <reason>\" to args (a bare false "
+                        f"carries no reason and counts). Deliberate: add lane_cap: \"skip: <reason>\" to args "
+                        f"(logged).")
+            _log(root, f"lane cap skip {key} with {len(others)} heavy lanes live ({', '.join(others)}): {override}")
+        if not heavy:
+            _log(root, f"light lane {key}, not counted in the cap: {light.strip()}")
+        live[me] = {"session": session, "key": key, "at": now, "heavy": heavy,
+                    "goal": str(args.get("goal") or "")[:160], "workflows": _workflows_dir(hook)}
+        p = root / LANES
+        tmp = p.with_suffix(".json.tmp")
+        try:
+            tmp.write_text(json.dumps(live, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            os.replace(tmp, p)
+        except OSError:
+            pass
+    return None
+
+
+def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: float | None = None,
+          hook: dict | None = None) -> str | None:
+    """None when the launch may go ahead, else the refusal message. hook = the whole hook input (its
+    transcript_path tells gate 8 where finished workflow runs are written)."""
     if not is_lane(tool_input):
         return None
     args = tool_input.get("args")
@@ -314,6 +480,8 @@ def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: 
         if refusal:
             return refusal
     refusal = _check_lane(tool_input, root, proc)
+    if refusal is None and isinstance(args, dict):
+        refusal = _cap_gate(args, root, now, hook)
     if refusal is None and claim is not None:
         _claim(root, args, claim)
     if refusal is None and kit:
@@ -322,7 +490,7 @@ def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: 
 
 
 def _check_lane(tool_input: dict, root: Path, proc: Path) -> str | None:
-    """Gates 1 to 5 (the plan, the args, the worktrees, the RAM)."""
+    """Gates 1 to 5 (the args, the plan, the worktrees, the RAM)."""
     args = tool_input.get("args")
     if isinstance(args, str):
         # The harness parses a JSON-encoded object (replay S271: 191 lane launches passed args that way and ran); a
@@ -338,10 +506,6 @@ def _check_lane(tool_input: dict, root: Path, proc: Path) -> str | None:
     if not isinstance(args, dict):
         kind = type(args).__name__ if args is not None else "missing"
         return f"lane.js args must be a JSON object, got {kind}."
-    gate = str(args.get("plan_gate") or "")
-    if re.match(r"skip:\s*\S", gate):
-        _log(root, f"skip {args.get('key')}: {gate}")
-        return None
     missing = [k for k in REQUIRED if not str(args.get(k) or "").strip()]
     if missing:
         return f"lane.js args lack {', '.join(missing)} (required: {', '.join(REQUIRED)})."
@@ -352,7 +516,15 @@ def _check_lane(tool_input: dict, root: Path, proc: Path) -> str | None:
         # handover moved plan.json to the next session and gate 2 refused the replay of an open lane); RAM still counts
         _log(root, f"replay {args.get('key')}: {tool_input.get('resumeFromRunId')}")
     else:
-        refusal = _plan_and_worktree_gates(args, session, root)
+        gate = str(args.get("plan_gate") or "")
+        if SKIP.match(gate):
+            # S310 H5: the skip passes the plan slot gates (2, 3) only; the worktree, RAM and lane cap gates still run
+            _log(root, f"skip {args.get('key')}: {gate} (skipped gates 2-3; ran gates 1, 5, 4, 8)")
+        else:
+            refusal = _plan_gates(args, session, root)
+            if refusal:
+                return refusal
+        refusal = _worktree_gate(args, session, root)
         if refusal:
             return refusal
     avail = aa_shell_guard.mem_available_mib(proc)
@@ -389,7 +561,7 @@ def main() -> int:
             return 2
         return 0
     try:
-        msg = check(tool_input)
+        msg = check(tool_input, hook=data)
     except Exception as e:  # noqa: BLE001 - a bug in a gate must not open the gate for a lane
         if not (is_lane(tool_input) or LANE_RAW.search(raw)):
             print(f"lane_start_guard: internal error {type(e).__name__}: {e} (not a lane launch: allowed)",

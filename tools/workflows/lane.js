@@ -78,7 +78,7 @@ HARD RULES for this lane:
 - Before designing: read the repo CONTEXT.md, the area sections of skill/aa-lessons/lessons.md, the Linear issue, and the plan docs named below.
   Table/column names only from docs/architecture/db-schema-reference.md (never guess).
 - Tests: add tests with the change. Run targeted tests (pytest -x -q on the touched modules; ruff check AND ruff format --check for Booking/Partner;
-  tsc --noEmit + lint for frontends). RAM is shared by up to 3 heavy lanes: never a full parallel test suite, at most one next build at a time,
+  tsc --noEmit + lint for frontends). RAM is shared by up to 2 heavy lanes: never a full parallel test suite, at most one next build at a time,
   NODE_OPTIONS=--max-old-space-size=2048 for node builds. Scratch (local Postgres, temp files) only under <scratchpad>/${L.key}-*.
 - Test fixtures use invented names and places only, never text copied from the DB, audits or prompts (CI golden-set text guard; there is no key locally).
 - Never accept or re-stamp a change-control lock yourself (CIS change_control.lock.json, any --accept run): that is the orchestrator's or
