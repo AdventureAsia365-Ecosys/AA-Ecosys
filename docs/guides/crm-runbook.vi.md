@@ -244,7 +244,12 @@ vận chuyển, hướng dẫn viên) để xác nhận. Trên khung **Bookings*
 - **Travelling now**, **Departures** và **Calendar**: ai đang đi hôm nay, các đoàn khởi hành mà chuyến đi của bạn tham
   gia, và việc sắp tới; lịch có thể đồng bộ sang Google, Outlook hoặc Apple Calendar qua một đường link riêng. Mỗi thành
   viên cũng có thể để CRM thêm đoàn khởi hành và công việc của mình vào lịch Google hoặc Microsoft 365 riêng: kết nối ở
-  Content studio, **Account › Integrations**.
+  **Settings › Your calendar** (mọi vai trò; trang **Calendar** có đường dẫn tới đó), hoặc ở Content studio,
+  **Account › Integrations**. Trên trang xin quyền của Google, hãy đánh dấu quyền xem và sửa sự kiện trong lịch của
+  bạn: thiếu quyền này thì không có gì được kết nối và trang sẽ đề nghị bạn kết nối lại. Trạng thái hiện **Up to date**
+  (đã cập nhật), **Needs a reconnect** (cần đăng nhập lại bằng **Reconnect**) hoặc **Adventure Asia is finishing the
+  setup** (Adventure Asia đang hoàn tất thiết lập, bạn không cần làm gì). **Disconnect** hỏi lại trước, rồi gỡ các sự
+  kiện CRM đã thêm.
 - **Reports**: số liệu riêng của đại lý.
 
 ### Cho phép bộ phận hỗ trợ Adventure Asia (owner)

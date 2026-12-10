@@ -1278,7 +1278,7 @@ features:
     summary: The agency calendar with ICS feeds and Travelling now, which shows where every travelling client is.
     roles: [owner, agent]
     status: live
-    surface: ["page:/calendar", "page:/travelling", "route:calendar", "route:duty"]
+    surface: ["page:/calendar", "page:/settings/calendar", "page:/travelling", "route:calendar", "route:duty"]
     conditions:
       settings: [crm.duty.reveal_reason_threshold, crm.duty.reveal_hourly_limit, crm.duty.window_choices_days, crm.duty.window_default_days]
     owner: tech_lead

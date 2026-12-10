@@ -254,8 +254,12 @@ transport, guides) to confirm. On the trip's **Bookings** panel the AA line show
 - **Bookings with AA**: your AA bookings, AA's invoices to you and your billing status with AA (owner and agent).
 - **Travelling now**, **Departures** and **Calendar**: who is away today, the departures your trips travel on, and what
   is coming; the calendar can feed Google, Outlook or Apple Calendar through a private link. Each member can also have
-  the CRM add their departures and tasks to their own Google or Microsoft 365 calendar: connect it in the Content
-  studio, **Account › Integrations**.
+  the CRM add their departures and tasks to their own Google or Microsoft 365 calendar: connect it in
+  **Settings › Your calendar** (every role; the **Calendar** page links to it), or in the Content studio,
+  **Account › Integrations**. On Google's consent page, tick the permission to see and edit events in your calendars:
+  without it nothing is connected and the page asks you to connect again. The status reads **Up to date**, **Needs a
+  reconnect** (sign in again with **Reconnect**) or **Adventure Asia is finishing the setup** (nothing to do on your
+  side). **Disconnect** asks first, then removes the events the CRM added.
 - **Reports**: the agency's own numbers.
 
 ### Allow Adventure Asia support (owner)
