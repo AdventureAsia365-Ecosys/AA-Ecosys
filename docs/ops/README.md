@@ -67,7 +67,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 
 | Runbook | Status | Last tested | Core drill |
 |---|---|---|---|
-| [Roll back any ECS service](runbooks/rollback-ecs.md) | draft (tested) | 2026-11-02 (drill) | [DRL-01](drills/core-runbook-drills.md#drl-01-roll-back-an-ecs-service) planned |
+| [Roll back any ECS service](runbooks/rollback-ecs.md) | active | 2026-12-10 (drill) | [DRL-01](drills/core-runbook-drills.md#drl-01-roll-back-an-ecs-service) passed |
 | [Restore the shared RDS to a point in time](runbooks/restore-rds-pitr.md) | draft (tested) | 2026-10-24 (drill) | [DRL-02](drills/core-runbook-drills.md#drl-02-restore-the-database-to-a-point-in-time) planned, [DRL-07](drills/core-runbook-drills.md#drl-07-restore-the-cross-region-copy) planned |
 | [Run DB Migrate (check, apply, set-password, run-script)](runbooks/db-migrate.md) | draft (tested) | 2026-10-18 (dev-acc2) | [DRL-03](drills/core-runbook-drills.md#drl-03-run-db-migrate) planned |
 | [Use a break-glass path](runbooks/break-glass.md) | draft (tested) | 2026-10-19 (dev-acc2) | [DRL-04](drills/core-runbook-drills.md#drl-04-use-the-break-glass-admin) planned |
@@ -97,7 +97,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Restore one tenant's CIS and TripPlanner data from its own backup](runbooks/tenant-restore-drill.md) | draft (tested) | 2026-11-15 (drill) | - |
 | [Move the TripPlanner frontend from Vercel to ECS](runbooks/tripplanner-web-ecs-cutover.md) | draft (tested) | 2026-11-08 (dev-acc2) | - |
 
-29 runbooks: 1 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
+29 runbooks: 2 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
 
 <!-- ops-drills:runbooks:end -->
 
