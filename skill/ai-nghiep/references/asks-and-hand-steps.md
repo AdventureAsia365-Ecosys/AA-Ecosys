@@ -18,8 +18,9 @@ Nghiệp là người duy nhất đọc và duyệt. Mọi thứ đưa tới anh
 
 - Lựa chọn **đảo lại được** (Dev chưa có người dùng thật): làm theo phương án đề xuất ngay, không dừng chờ. Mỗi phiên
   ghi mục **"Đã làm theo đề xuất"** trong checklist và log (lựa chọn, vì sao, cách đảo lại) để anh đọc khi tiện.
-- Vẫn hỏi trước: chi tiền mới, quyền trên môi trường thật (prod), pháp lý / hợp đồng, dữ liệu thật hoặc tiền thật, việc
-  không đảo lại được (xoá dữ liệu thật, khoá không gỡ được).
+- Vẫn hỏi trước (loại cần người): chi tiền mới, quyền trên môi trường thật (prod), pháp lý / hợp đồng, dữ liệu thật hoặc
+  tiền thật, việc không đảo lại được (xoá dữ liệu thật, khoá không gỡ được), đổi hàng rào của chính agent (hook, quyền,
+  gate ship). Hỏi qua trang quyết định tuần (dưới), không hỏi lẻ.
 
 ## Tài khoản thử đóng vai chủ doanh nghiệp, chỉ trên Dev (S309 T8, tech lead duyệt)
 
@@ -30,9 +31,29 @@ Nghiệp là người duy nhất đọc và duyệt. Mọi thứ đưa tới anh
 - Buổi với chủ doanh nghiệp (G4): gom mọi việc cần chị vào một buổi ~90 phút có kịch bản + link bấm sẵn; tech lead tự
   báo tuần, agent không nhắc lịch.
 
-## Trang quyết định bấm chọn (artifact)
+## Agenda chủ doanh nghiệp (tech lead S310)
 
-- Nhiều câu hỏi → một trang quyết định, đưa link (S245: anh phải gõ lại 24 quyết định CRM trong chat).
+- Câu hỏi cho chủ doanh nghiệp **không đi qua Jira nữa** (S310: 47 lần @mention trong 14 ngày, 0 trả lời). Câu hỏi vào
+  danh sách chờ (backlog sống "Waiting on Nghiệp", issue mang `waiting:human` chờ chủ doanh nghiệp).
+- Mỗi thứ Sáu agent sinh **agenda chủ doanh nghiệp** từ danh sách đó: **5 mục đầu** (chờ lâu nhất / chặn nhiều nhất),
+  mỗi mục một câu hỏi lời thường, các phương án + khuyến nghị, và **giá trị mặc định hệ thống dùng tạm** tới khi có câu
+  trả lời. Tech lead mang vào buổi gặp tuần; câu trả lời về → agent ghi vào issue / backlog. Cách làm: `aa-session`
+  Kết thúc phiên bước 4a.
+
+## Trang quyết định tuần (artifact, tech lead S310)
+
+- **Mỗi tuần một trang**, làm thứ Sáu (bắt đầu 12/12/2026), **tối đa 10 lựa chọn**, chỉ loại cần người (mục T3 ở trên:
+  chi tiền mới, prod, pháp lý, dữ liệu / tiền thật, không đảo lại được, đổi hàng rào của agent). Lựa chọn Dev đảo lại
+  được không lên trang: làm theo T3 và ghi trong log (S309 có 25 lựa chọn, 7 trong đó là việc Dev đảo lại được).
+- Mỗi thẻ ghi đủ ba dòng: **anh sẽ thấy gì** khi chọn, **tốn bao nhiêu mỗi tháng** (0 cũng ghi), **hoàn tác thế nào**.
+  Thiếu dòng nào thì chưa đưa thẻ đó lên.
+- Mỗi thẻ có lựa chọn **"giải thích trước"**: thẻ giữ mở, chưa làm; tuần sau đưa lại kèm giải thích rõ hơn.
+- Việc gấp (chặn việc trong tuần) vẫn được mở một trang riêng ngay, cùng luật thẻ.
+- Quá 10 lựa chọn → giữ 10 cái chặn nhiều nhất, phần còn lại sang tuần sau hoặc làm theo T3 nếu thật ra đảo lại được.
+
+## Trang quyết định bấm chọn (cách dựng)
+
+- Câu hỏi cần người → trang quyết định tuần ở trên, đưa link (S245: anh phải gõ lại 24 quyết định CRM trong chat).
 - Mỗi quyết định (D1…Dn), câu hỏi mở (H1…Hn) hay lượt duyệt: nút chọn với phương án khuyến nghị chọn sẵn và đánh dấu,
   ô ghi chú, nút "duyệt" từng mục và "duyệt mọi khuyến nghị" (bấm hai lần trong trang; khung trang chặn hộp xác nhận của
   trình duyệt). Chạy được trên điện thoại.

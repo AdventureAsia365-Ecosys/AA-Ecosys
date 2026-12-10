@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, pm, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-14
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [GUIDE-15, GUIDE-15-sessions, GUIDE-15-planning, CAT-01, GUIDE-04, AA-1104]
 lang: en
@@ -25,9 +25,9 @@ this page disagree, the stricter rule applies until one PR fixes both.
 
 | Reader | Channel | What they get |
 |---|---|---|
-| Business owner | Jira: one epic per app, features as stories, a weekly platform report | Product progress: what shipped and where to see it |
-| Business owner, for a decision | One report page or one neutral question form, linked from the Jira draft | Options, a recommendation, the facts behind it |
-| Tech lead, for a decision | A decision page with a proposed answer per question | Plain-words context and the answer the agent would pick |
+| Business owner | Jira: one epic per app, features as stories updated every session, one weekly platform report | Product progress: what shipped and where to see it |
+| Business owner, for a decision | The business-owner agenda the tech lead takes to the weekly meeting, with a report page or neutral question form when needed (never a Jira question) | Options, a recommendation, the default the system uses meanwhile |
+| Tech lead, for a decision | One weekly decision page, at most 10 human-class choices | What he will see, the monthly cost, how to undo, the proposed answer |
 | Vendors and resellers | Chat, under the tech lead's name | The situation, the need, numbered questions |
 
 ## Progress for the business owner
@@ -45,13 +45,16 @@ this page disagree, the stricter rule applies until one PR fixes both.
 6. **Product progress only.** Infrastructure and architecture choices are the tech lead's call and are not posted as
    questions to the business owner. Internal cost detail and errors already fixed stay out unless the tech lead
    wants them.
-7. **Batch the drafts.** All drafts of a session are shown once, together, at the session close, before the logs are
-   written ([session rules](sessions.md#session-close)). A page made for the business owner goes into the draft of
+7. **Batch the drafts, daily plus weekly.** Jira is updated every session: all drafts of a session are shown once,
+   together, at the session close, before the logs are written ([session rules](sessions.md#session-close)). On
+   Friday the same round adds one weekly summary report. Only the weekly report mentions the business owner; the
+   per-session comments mention no one, and a feature issue gets at most three or four comments. A page made for the business owner goes into the draft of
    the issue it belongs to, not loose in a chat.
 8. **Material for a decision is one report page** with tables, Dev numbers marked as unstable, long-term advice
    first (W6).
 9. **No questions in a progress comment, no research as progress.** A progress comment reports what was built and
-   tested; open choices (a price, a margin) keep the system default or go to the tech lead. Research, advisories and
+   tested; open choices (a price, a margin) keep the system default, and a real question goes on the business-owner
+   agenda, never into Jira. Research, advisories and
    planned directions are not posted until something is built and shipped.
 10. **Post on the app's epic.** Progress goes on the matching app epic of the reports project, never on a content or
     marketing board ticket, even when that ticket first raised the topic; if no epic fits, ask first. The platform
@@ -61,6 +64,9 @@ this page disagree, the stricter rule applies until one PR fixes both.
 
 - First ask whether a change to the system removes the question. Only a question that truly needs the business
   owner goes to them: price, fee, contract, legal counsel.
+- It goes on the waiting list, not on Jira. On Friday the agent generates the business-owner agenda from that list:
+  the top five items, each with the default the system uses meanwhile. The tech lead takes it to the weekly meeting
+  and the answers come back into the issues ([session rules](sessions.md#business-owner-agenda)).
 - Write it as a calm proposal: the options side by side, a recommendation, no deadline pressure, no default
   assumption that a lawyer is needed. The technical part of the work continues meanwhile.
 - A question page is a neutral survey form grouped by domain, each question tied to the part of the spec it serves,
@@ -73,8 +79,12 @@ this page disagree, the stricter rule applies until one PR fixes both.
 
 - Never a bare question: plain-words context plus the proposed answer. Act on the proposal and report it so the tech
   lead can overrule it (W1); an open question is not a reason to stop.
-- Several questions become one decision page where each answer is a click and the approval is saved. The page works
-  on a phone, and a bulk action asks for a second click in the page itself (the page frame blocks browser
+- Only human-class choices are asked: new spend, prod, legal, real data or real money, irreversible steps, and
+  changes to the agent's own guards. A choice that is reversible on Dev is made and reported in the session log.
+- Human-class choices go on one weekly decision page, made on Friday, at most 10 choices
+  ([session rules](sessions.md#weekly-decision-page)). Each card says what the tech lead will see, the monthly cost
+  and how to undo it; "explain first" keeps the card open and the work undone. An urgent item may get its own page.
+- Each answer is a click and the approval is saved. The page works on a phone, and a bulk action asks for a second click in the page itself (the page frame blocks browser
   confirmation dialogs).
 
 ## Vendors and resellers

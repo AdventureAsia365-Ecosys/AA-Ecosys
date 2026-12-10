@@ -67,7 +67,7 @@ Spec là danh sách yêu cầu đã thống nhất của một issue, theo đị
   kèm lý do, hoặc bỏ kèm lý do.
 - **Duyệt.** Chốt danh sách issue của phiên là duyệt requirement trong spec của chúng. Tech lead chỉ duyệt riêng các
   quyết định thiết kế mà agent đánh dấu khó đảo ngược (ranh giới, grant, xoá dữ liệu, mức ADR), trên trang quyết định
-  của phiên. Task không cần duyệt.
+  tuần (trang riêng khi nó chặn một lane). Task không cần duyệt.
 - **Linear giữ vấn đề và phạm vi.** Issue có spec ghi mã requirement và đường dẫn spec làm các dòng Done-when, không
   chép lại tiêu chí lần thứ hai. Tiêu chí đổi sau khi đã bắt đầu giữ nguyên mã kèm ghi chú "amended", một dòng Changed
   trong implementation note và một comment Linear.

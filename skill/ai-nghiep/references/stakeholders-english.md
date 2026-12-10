@@ -2,7 +2,7 @@
 
 | Người | Vai trò | Kênh | Giọng |
 |---|---|---|---|
-| Chị Thư — Ms. Thu (Jira `@thule`) | Chủ doanh nghiệp: yêu cầu nghiệp vụ, quyết định kinh doanh / pháp lý, quyền duyệt; admin org | Jira PR/KAN/CON (kênh chính, kể cả link trang làm cho chị xem); Zalo cho câu hỏi nhanh; DOCX cho tài liệu chính thức | Xem dưới |
+| Chị Thư — Ms. Thu (Jira `@thule`) | Chủ doanh nghiệp: yêu cầu nghiệp vụ, quyết định kinh doanh / pháp lý, quyền duyệt; admin org | Jira PR/KAN/CON (kênh báo tiến độ, kể cả link trang làm cho chị xem); câu hỏi chờ chị → agenda chủ doanh nghiệp cho buổi gặp tuần, không hỏi qua Jira (S310); Zalo cho câu hỏi nhanh; DOCX cho tài liệu chính thức | Xem dưới |
 | Đại lý AWS / reseller (TrueIDC, eCloudvalley, Sunny Cloud…) | Payer/organization AWS, billing, bán lại model Bedrock | Zalo / nhóm chat | Xem "Viết cho đại lý / nhà cung cấp" |
 | Leigh | Commercial lead | Email / báo cáo | Tiếng Anh, số liệu trước, không rào đón |
 | Trang | Nội dung nội bộ | | Tiếng Việt, theo quy trình |

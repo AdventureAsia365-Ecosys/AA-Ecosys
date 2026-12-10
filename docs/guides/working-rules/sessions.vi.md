@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, pm, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-14
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [GUIDE-15, GUIDE-15-planning, GUIDE-15-stakeholders, CAT-01, GUIDE-02, AA-1104]
 lang: vi
@@ -48,8 +48,12 @@ Các quy tắc W1 đến W7 của [sổ tay kỹ thuật](../../engineering-hand
 5. **Cập nhật master plan trước khi mở lane.** Khi tech lead chốt danh sách, tracker hiện các issue của phiên này, rồi
    mới mở lane.
 6. **Danh sách duyệt luôn spec.** Chốt danh sách là duyệt requirement trong spec của từng issue trong đó (xem
-   [Spec](planning-and-issues.vi.md#spec)); quyết định thiết kế đánh dấu khó đảo ngược đưa lên trang quyết định của phiên
-   cho tech lead.
+   [Spec](planning-and-issues.vi.md#spec)); quyết định thiết kế đánh dấu khó đảo ngược đưa lên trang quyết định tuần
+   cho tech lead (trang riêng khi nó chặn một lane).
+7. **Quyết hay chuyển lên theo loại.** Lựa chọn đảo lại được trên Dev thì làm theo đề xuất và báo trong log phiên (W1).
+   Chỉ lựa chọn loại cần người (chi tiền mới, prod, pháp lý, dữ liệu thật hoặc tiền thật, không đảo lại được, đổi hàng
+   rào của chính agent) mới chờ tech lead, trên trang quyết định tuần.
+8. **Báo số WIP thật** lấy từ lượt kiểm master plan, không bao giờ đếm tay.
 
 ## Trong phiên
 
@@ -59,7 +63,7 @@ Các quy tắc W1 đến W7 của [sổ tay kỹ thuật](../../engineering-hand
 | Ghi bài học ngay khi tìm ra nguyên nhân gốc | Một dòng trong file bài học chờ ngay lúc tìm ra nguyên nhân, chuyển vào sổ bài học khi chốt phiên ([bài học](../../../skill/aa-lessons/SKILL.md)) |
 | Giải thích mỗi issue khi bắt đầu | Ba đến sáu dòng lời thường: vấn đề, sẽ làm gì, ai làm, kiểm thế nào |
 | Phiên điều phối giữ quyền thao tác live | Chỉ phiên điều phối push, mở và merge PR, chạy workflow, Terraform apply, DB Migrate và ECS exec. Một lane viết code, test và runbook trong worktree và thư mục scratch riêng của nó và trả bước live về (có hook chặn) |
-| Câu hỏi kèm sẵn đề xuất trả lời | Bối cảnh bằng lời thường cộng câu trả lời mà agent sẽ chọn; nhiều câu hỏi gom thành một trang quyết định. Câu hỏi mở không phải lý do để dừng (W1) |
+| Câu hỏi kèm sẵn đề xuất trả lời | Bối cảnh bằng lời thường cộng câu trả lời mà agent sẽ chọn; câu hỏi loại cần người đưa lên trang quyết định tuần; câu hỏi cho chủ doanh nghiệp vào danh sách chờ cho agenda chủ doanh nghiệp, không qua Jira. Câu hỏi mở không phải lý do để dừng (W1) |
 | Dev không chờ | Dev chỉ có dữ liệu thử và không có traffic thật: tạo bằng chứng ngay thay vì chờ một khoảng thời gian |
 | Lưu thứ phiên tạo ra | Audit, báo cáo và trang quyết định vào `docs/audits/<date>-S<nnn>-<slug>/` và root PR của phiên |
 | Làm xong rồi mới chốt | Việc làm được (issue In Progress, phát hiện phụ, bước kiểm live) được làm trong phiên, không liệt kê lại thành lời nhắc |
@@ -77,12 +81,28 @@ mọi con số trong đó đều đã được kiểm, không phải nhớ lại
    repo, và những gì được cố ý để bật cho phiên sau. Chỉ tên và số, không bao giờ account ID hay giá trị secret.
 3. **Bài học** chuyển từ file chờ vào sổ bài học.
 4. **Nháp Jira** đưa tech lead xem một lần, nguyên văn, được duyệt rồi mới đăng
-   ([quy tắc giao tiếp](stakeholder-communication.vi.md)).
-5. **Rồi mới viết**, từ bản chụp trạng thái và kết quả Jira: log phiên, block memory (chỉ thêm lên đầu, không bao giờ
-   xoá block cũ), backlog sống và master plan.
-6. **Đóng gói các skill đã đổi**, xuất và lưu trữ các issue Linear đã đóng, và merge root PR của phiên khi docs lint xanh.
-7. **Để mọi repo sạch** trên nhánh mặc định, và để môi trường tiếp tục chạy.
-8. **Tóm tắt ba dòng:** đã làm, còn lại (và cái gì chặn), phiên sau bắt đầu từ đâu.
+   ([quy tắc giao tiếp](stakeholder-communication.vi.md)). Việc này làm mỗi phiên.
+5. **Thứ Sáu** (hoặc phiên cuối tuần), từ 12/12/2026, cùng lượt duyệt đó mang thêm gói tuần: báo cáo tuần cho chủ doanh
+   nghiệp, [trang quyết định tuần](#trang-quyết-định-tuần) và [agenda chủ doanh nghiệp](#agenda-chủ-doanh-nghiệp).
+6. **Rồi mới viết**, từ bản chụp trạng thái và kết quả Jira: log phiên (bản ghi đầy đủ và là nguồn), một block memory
+   ngắn trỏ tới log (tiêu đề, tối đa năm ý, link tới log; chỉ thêm lên đầu, không bao giờ xoá block cũ), backlog sống
+   và master plan.
+7. **Đóng gói các skill đã đổi**, xuất và lưu trữ các issue Linear đã đóng, và merge root PR của phiên khi docs lint xanh.
+8. **Để mọi repo sạch** trên nhánh mặc định, và để môi trường tiếp tục chạy.
+9. **Tóm tắt ba dòng:** đã làm, còn lại (và cái gì chặn), phiên sau bắt đầu từ đâu.
+
+## Trang quyết định tuần
+
+Mỗi tuần một trang, làm vào thứ Sáu, tối đa 10 lựa chọn, và chỉ gồm lựa chọn loại cần người: chi tiền mới, prod, pháp
+lý, dữ liệu thật hoặc tiền thật, bước không đảo lại được, và thay đổi hàng rào của chính agent. Mỗi thẻ ghi tech lead sẽ
+thấy gì, chi phí mỗi tháng và cách hoàn tác. Lựa chọn "giải thích trước" giữ thẻ mở và việc chưa làm. Lựa chọn đảo lại
+được trên Dev không bao giờ lên trang: agent làm và báo trong log phiên. Việc gấp vẫn được mở trang riêng.
+
+## Agenda chủ doanh nghiệp
+
+Câu hỏi cho chủ doanh nghiệp không hỏi trên Jira. Chúng vào danh sách chờ, và thứ Sáu agent sinh agenda chủ doanh
+nghiệp từ danh sách đó: năm mục đầu, mỗi mục kèm giá trị mặc định hệ thống dùng tạm. Tech lead mang agenda vào buổi gặp
+tuần và câu trả lời được ghi lại vào các issue.
 
 ## Liên quan
 

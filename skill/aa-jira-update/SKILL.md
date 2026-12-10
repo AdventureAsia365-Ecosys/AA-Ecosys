@@ -1,6 +1,6 @@
 ---
 name: aa-jira-update
-description: Soạn và đăng cập nhật trên Jira của Adventure Asia cho chị Thư (các project PR, KAN, CON; epic theo app PR-22…PR-27, báo cáo tuần PR-20) — luôn nháp trước, chờ Nghiệp duyệt rồi mới đăng; tiếng Việt, bảng số liệu, mention @thule bằng mention node, ảnh nhúng. Dùng khi cần trả lời hoặc báo tiến độ trên Jira, soạn báo cáo tuần, đọc yêu cầu mới từ Jira, hoặc đổi trạng thái issue Jira.
+description: Soạn và đăng cập nhật trên Jira của Adventure Asia cho chị Thư (các project PR, KAN, CON; epic theo app PR-22…PR-27, báo cáo tuần PR-20) — luôn nháp trước, chờ Nghiệp duyệt rồi mới đăng; tiếng Việt, bảng số liệu, ảnh nhúng; cập nhật tính năng mỗi phiên + một báo cáo tuần, chỉ báo cáo tuần mention @thule (mention node); câu hỏi cho chủ doanh nghiệp không qua Jira mà vào agenda chủ doanh nghiệp. Dùng khi cần trả lời hoặc báo tiến độ trên Jira, soạn báo cáo tuần, đọc yêu cầu mới từ Jira, hoặc đổi trạng thái issue Jira.
 ---
 
 # aa-jira-update
@@ -12,6 +12,11 @@ quy tắc thì sửa cả hai trong cùng PR, lệch nhau thì áp bên chặt h
 
 Người đọc là phía nghiệp vụ, ngoài nhóm kỹ thuật. Một comment sai đi thẳng tới người ra quyết định, nên đây là chỗ cổng
 duyệt luôn bắt buộc.
+
+**Nhịp (tech lead S310, 10/12/2026):** Jira cập nhật **mỗi ngày** (mỗi phiên, nháp → duyệt → đăng như luật dưới)
+**cộng một báo cáo tuần** PR-20 cho chủ doanh nghiệp (thứ Sáu, `aa-session` Kết thúc phiên bước 4a). **Chỉ báo cáo tuần
+@mention chị Thư**; comment theo phiên không mention. Câu hỏi cho chủ doanh nghiệp không lên Jira: vào danh sách chờ →
+agenda chủ doanh nghiệp tech lead mang vào buổi gặp tuần (`ai-nghiep/references/asks-and-hand-steps.md`).
 
 ## Luật
 
@@ -27,15 +32,18 @@ duyệt luôn bắt buộc.
    tách theo kênh (S237: Facebook chưa từng thử mà comment ghi đã chạy). Trước nháp: liệt kê từng câu → bằng chứng (đường
    dẫn ảnh / lệnh kiểm), gửi ảnh cho Nghiệp cùng nháp (bài học `skill/aa-lessons/lessons.md` mục Verify và "Done").
 4. **Tiếng Việt**, câu ngắn, đứng tên Nghiệp (không nhắc tên agent), không thuật ngữ nội bộ: không tên bảng, tên hàm,
-   mã Linear (`AA-xxx`) hay mã quyết định nội bộ. Mở "@thule Dạ chị," rồi gạch đầu dòng tính năng đã làm và chỗ xem;
-   không "như đã hứa", không rải "ạ" (S238). **Không đặt câu hỏi cho chị Thư trong comment tiến độ** (S270): số giá/biên
-   lợi nhuận và lựa chọn còn mở giữ theo mặc định hệ thống hoặc hỏi Nghiệp; bỏ luôn ảnh chỉ có nghĩa khi đi kèm câu hỏi.
-5. **Chỉ tag chị Thư**, trừ khi Nghiệp chỉ định thêm người — kể cả khi nội dung có nhắc tên người khác.
+   mã Linear (`AA-xxx`) hay mã quyết định nội bộ. Comment theo phiên mở "Dạ chị," (báo cáo tuần mở "@thule Dạ chị,")
+   rồi gạch đầu dòng tính năng đã làm và chỗ xem; không "như đã hứa", không rải "ạ" (S238). **Không đặt câu hỏi cho chị
+   Thư trên Jira** (S270, S310): số giá/biên lợi nhuận và lựa chọn còn mở giữ theo mặc định hệ thống, câu hỏi thật vào
+   agenda chủ doanh nghiệp; bỏ luôn ảnh chỉ có nghĩa khi đi kèm câu hỏi.
+5. **Chỉ báo cáo tuần tag chị Thư** (S310), và chỉ tag chị, trừ khi Nghiệp chỉ định thêm người — kể cả khi nội dung có
+   nhắc tên người khác. Comment theo phiên không tag ai.
 6. Số liệu đều phải lấy từ query/endpoint/snapshot trong phiên này, ghi ngày (và giờ) lấy số.
 7. Không đưa vào: chi phí nội bộ chi tiết hay lỗi đã tự xử lý xong, trừ khi Nghiệp muốn.
 8. Việc pháp lý/kinh doanh/chính sách: trước hết xem có thay đổi hệ thống nào bỏ được câu hỏi không; chỉ câu hỏi thật sự
-   của chủ doanh nghiệp (giá, phí, hợp đồng, luật sư) mới đưa chị Thư, dạng đề xuất nhẹ nhàng có phương án + khuyến nghị,
-   không hạn chót gây áp lực. Trang/bảng hỏi cho chị Thư viết như form khảo sát trung tính (cách viết:
+   của chủ doanh nghiệp (giá, phí, hợp đồng, luật sư) mới đưa chị Thư, **qua agenda chủ doanh nghiệp** (S310, không qua
+   Jira), dạng đề xuất nhẹ nhàng có phương án + khuyến nghị + giá trị mặc định hệ thống dùng tạm, không hạn chót gây áp
+   lực. Trang/bảng hỏi cho chị Thư viết như form khảo sát trung tính (cách viết:
    `skill/ai-nghiep/references/stakeholders-english.md`).
 9. **Không báo quyết định kỹ thuật / hạ tầng** (S258, "bỏ PR27 đây là việc kỹ thuật tôi quyết"): mô hình tài khoản AWS,
    Terraform, pipeline migration, thiết kế report engine, kiến trúc LLM gateway là việc tech lead quyết. Việc chỉ kỹ thuật
@@ -53,9 +61,10 @@ duyệt luôn bắt buộc.
   đầu tiên (vd. KAN-90 DataForSEO là chỗ sai): KAN/CON là bảng nội dung + marketing của nhóm AA. Không epic PR nào khớp →
   hỏi Nghiệp trước khi dùng KAN/CON.
 - **Báo cáo nền tảng hằng tuần** (từ S245): mỗi **tuần lịch** một story dưới epic PR-20 (không phải mỗi phiên; S253
-  Nghiệp từ chối bản kỳ 3 soạn sau kỳ 2 một ngày: "1 tuần mới báo cáo kỳ"), chia mục theo app, link tới các story tính
-  năng vừa cập nhật; lúc báo cáo cập nhật luôn đoạn roadmap của mỗi epic. Comment theo epic app vẫn đăng mỗi phiên khi có
-  tính năng ship.
+  Nghiệp từ chối bản kỳ 3 soạn sau kỳ 2 một ngày: "1 tuần mới báo cáo kỳ"), soạn **thứ Sáu** (S310; không có phiên thứ
+  Sáu thì phiên cuối tuần), chia mục theo app, link tới các story tính năng vừa cập nhật; lúc báo cáo cập nhật luôn đoạn
+  roadmap của mỗi epic. Đây là **chỗ duy nhất @mention chị Thư**. Comment theo story tính năng vẫn đăng mỗi phiên khi có
+  tính năng ship (không mention).
   - **Chỉ việc đã làm và việc sắp làm (tech lead chốt S307):** không ba dòng go-live / M-PILOT / ngày dự kiến (khi chủ
     DN báo ngày thì mới tính), không bảng "Việc chờ người" của chủ DN (ghi nội bộ, không gửi Jira), không việc của tech
     lead, không mục rủi ro hay "chưa thử". `plan_sync.py --weekly-report` vẫn in khối đó cho nội bộ; KHÔNG dán lên Jira.
@@ -81,7 +90,7 @@ duyệt luôn bắt buộc.
 - Atlassian MCP (claude.ai connector, endpoint v2). Lấy `cloudId` một lần mỗi phiên bằng `getAccessibleAtlassianResources`.
   Connector lỗi 404/"not connected" sau khi đổi tài khoản claude.ai → mở lại phiên, không tự debug (memory
   `mcp-after-account-switch`).
-- Mention chị Thư: `contentFormat: html` với
+- Mention chị Thư (chỉ trong báo cáo tuần): `contentFormat: html` với
   `<span data-type="mention" data-user-id="70121:5793bdd5-44b1-4623-97d4-43c35d440869">@thule</span>` (markdown
   `@thule` không tạo mention thật). Bảng HTML render tốt trên Jira; bảng markdown trong nháp đổi sang HTML khi đăng.
 - **Ảnh kèm comment** — đính thẳng vào Jira, không thay bằng link GitHub:
@@ -100,14 +109,15 @@ duyệt luôn bắt buộc.
 ## Mẫu báo tiến độ rerun
 
 ```
-@thule Cập nhật <nước> ngày <dd/mm>:
+Dạ chị, cập nhật <nước> ngày <dd/mm>:
 
 <table> Nước | Tổng tour raw | Lên Master | Đang chờ duyệt (lý do) | Bỏ (raw không đủ) </table>
 
 - Điểm chính: <1–2 câu>
-- Cần chị quyết: <câu hỏi cụ thể, nếu có>
 - Bước tiếp: <nước kế tiếp, dự kiến>
 ```
+
+Câu cần chị quyết (nếu có) không ghi ở đây: thêm vào danh sách chờ để lên agenda chủ doanh nghiệp (S310).
 
 Báo theo bản phát hành (tag `vX.Y.Z` của một app): soạn từ mục CHANGELOG theo mẫu `docs/templates/release-note.md`
 (phần "Jira draft (VI)").
@@ -122,8 +132,8 @@ Báo theo bản phát hành (tag `vX.Y.Z` của một app): soạn từ mục CH
    Link trang/artifact/file Drive làm cho chị Thư đưa vào đúng nháp của issue đó, không gửi lẻ qua Zalo (S246); trong
    phiên ghi một danh sách chạy "link cho chị Thư" vào checklist để cuối phiên không sót (file Excel/review: memory
    `gdrive-adventureasia-folder`; quyền chia sẻ do Nghiệp mở, artifact phải đã share cho org của chị).
-4. **Gom nháp, đưa Nghiệp một lần ở cuối phiên**, dán nguyên văn trong tin nhắn, không chỉ đưa đường dẫn file (S238,
-   S241: "làm hết đi rồi cuối phiên mới nháp hoàn chỉnh"; không đưa nháp hay hỏi duyệt lắt nhắt giữa phiên). Nháp đã
+4. **Gom nháp, đưa Nghiệp một lần ở cuối phiên** (thứ Sáu thêm nháp báo cáo tuần PR-20 vào cùng lượt), dán nguyên
+   văn trong tin nhắn, không chỉ đưa đường dẫn file (S238, S241: "làm hết đi rồi cuối phiên mới nháp hoàn chỉnh"; không đưa nháp hay hỏi duyệt lắt nhắt giữa phiên). Nháp đã
    duyệt ở phiên trước mà đăng ở phiên này (vd. báo cáo tuần để tới thứ Hai) → làm mới số, dán lại nguyên văn, chỉ đăng
    khi Nghiệp nói "đăng" **trong phiên này** (S288: classifier chặn đăng theo lần duyệt của phiên cũ). Tách phiên cùng ngày
    hoặc phiên chạy qua nửa đêm → nháp gom sang phiên sau (`aa-session`). Bản lưu: `docs/audits/<date>-S<nnn>-…/jira-drafts.md` (theo `aa-session`); repo gốc

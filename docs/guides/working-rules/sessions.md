@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, pm, agent]
 applies_to: [ecosystem]
-last_reviewed: 2026-11-14
+last_reviewed: 2026-12-10
 review_every_days: 90
 related: [GUIDE-15, GUIDE-15-planning, GUIDE-15-stakeholders, CAT-01, GUIDE-02, AA-1104]
 lang: en
@@ -47,8 +47,12 @@ hold in every session; this page does not repeat them.
 5. **Update the master plan before any lane starts.** Once the tech lead confirms the list, the tracker shows this
    session's issues, then lanes open.
 6. **The list approves the specs.** Confirming the list approves the requirements of each listed issue's spec (see
-   [Specs](planning-and-issues.md#specs)); design decisions flagged hard to reverse go on the session decision page
-   for the tech lead.
+   [Specs](planning-and-issues.md#specs)); design decisions flagged hard to reverse go on the weekly decision page
+   for the tech lead (a separate page when they block a lane).
+7. **Decide or escalate by class.** A choice that is reversible on Dev is made on the proposal and reported in the
+   session log (W1). Only human-class choices (new spend, prod, legal, real data or real money, irreversible, changes
+   to the agent's own guards) wait for the tech lead, on the weekly decision page.
+8. **Report the real WIP count** from the master plan check, never a hand count.
 
 ## During the session
 
@@ -58,7 +62,7 @@ hold in every session; this page does not repeat them.
 | Capture a lesson at root-cause time | One line in the pending lessons file the moment the cause is found, moved to the lessons log at close ([lessons](../../../skill/aa-lessons/SKILL.md)) |
 | Explain each issue as it starts | Three to six plain lines: the problem, what will be done, who does it, how it is verified |
 | The orchestrator holds the live rights | Only the orchestrator pushes, opens and merges PRs, runs workflows, Terraform apply, DB Migrate and ECS exec. A lane writes code, tests and runbooks in its own worktree and scratch folder and hands live steps back (a hook enforces this) |
-| Questions carry a proposed answer | Plain-words context plus the answer you would pick; several questions become one decision page. An open question is not a reason to stop (W1) |
+| Questions carry a proposed answer | Plain-words context plus the answer you would pick. Human-class questions go on the weekly decision page; questions for the business owner go on the waiting list for the business-owner agenda, not to Jira. An open question is not a reason to stop (W1) |
 | Dev does not wait | Dev holds test data only and has no real traffic: create the evidence now instead of waiting for a time window |
 | Save what the session produces | Audits, reports and decision pages go into `docs/audits/<date>-S<nnn>-<slug>/` and the session's root PR |
 | Finish before closing | Doable work (an issue In Progress, a side finding, a live check) is done in the session, not listed back as a reminder |
@@ -77,13 +81,31 @@ Logs come last so that every number in them was checked, not remembered.
    a secret value.
 3. **Lessons** move from the pending file into the lessons log.
 4. **Jira drafts** are shown to the tech lead once, verbatim, approved, then posted
-   ([stakeholder rules](stakeholder-communication.md)).
-5. **Then write**, from the snapshot and the Jira result: the session log, the memory block (prepend only, never
-   delete an old block), the live backlog and the master plan.
-6. **Package the changed skills**, export and archive the closed Linear issues, and merge the session's root PR
+   ([stakeholder rules](stakeholder-communication.md)). This happens every session.
+5. **On Friday** (or the last session of the week), from 12 December 2026, the same approval round also carries the
+   weekly package: the weekly report for the business owner, the [weekly decision page](#weekly-decision-page) and
+   the [business-owner agenda](#business-owner-agenda).
+6. **Then write**, from the snapshot and the Jira result: the session log (the full record and the source), a short
+   memory block that points to it (title, at most five points, the link to the log; prepend only, never delete an
+   old block), the live backlog and the master plan.
+7. **Package the changed skills**, export and archive the closed Linear issues, and merge the session's root PR
    once docs lint is green.
-7. **Leave every repo clean** on its default branch, and leave the environment running.
-8. **Summarise in three lines:** done, left (and what blocks it), where the next session starts.
+8. **Leave every repo clean** on its default branch, and leave the environment running.
+9. **Summarise in three lines:** done, left (and what blocks it), where the next session starts.
+
+## Weekly decision page
+
+One page a week, made on Friday, with at most 10 choices, and only human-class choices: new spend, prod, legal, real
+data or real money, irreversible steps, and changes to the agent's own guards. Each card says what the tech lead will
+see, the monthly cost and how to undo it. An "explain first" choice keeps the card open and the work undone. A
+reversible Dev choice never goes on the page: the agent makes it and reports it in the session log. An urgent item
+may still get its own page.
+
+## Business-owner agenda
+
+Questions for the business owner are not asked on Jira. They go on the waiting list, and on Friday the agent
+generates the business-owner agenda from it: the top five items, each with the default the system uses meanwhile.
+The tech lead takes the agenda to the weekly meeting and the answers come back into the issues.
 
 ## Related
 
