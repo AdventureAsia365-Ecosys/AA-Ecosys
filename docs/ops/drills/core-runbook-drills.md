@@ -308,16 +308,15 @@ it. This is one class on purpose: the full rotation stays with the key ceremony 
 
    Expected: green; the log prints `current_user` (`db_migrator`) and `rolconnlimit` of the test login, never the
    password.
-   Stop: exit 11 or 12: run the undo line below, then `set-password` again, and record failed.
+   Stop: exit 11 or 12: run the undo line of step 4, then `set-password` again, and record failed.
 
 4. Prove the next normal run logs in with the new password: DRL-03 step 2 again (a `check`, read-only).
    Expected: green.
+   Undo (only on a stop at step 3 or 4): move the secret back, then step 3 again.
 
-Undo (only on a stop at step 3 or 4): move the secret back, then step 3 again.
-
-```bash
-aws secretsmanager update-secret-version-stage --secret-id aa-cis/dev/db-migrator --version-stage AWSCURRENT --move-to-version-id $PREV --remove-from-version-id $NEW --profile aa365-sso --region us-west-1 # WRITE
-```
+   ```bash
+   aws secretsmanager update-secret-version-stage --secret-id aa-cis/dev/db-migrator --version-stage AWSCURRENT --move-to-version-id $PREV --remove-from-version-id $NEW --profile aa365-sso --region us-west-1 # WRITE
+   ```
 
 5. Update the register in the same root PR as the activation: the row of `aa-cis/dev/db-migrator` in
    `docs/security/secrets-register.yaml` (`rotation.last_rotated` = the run date, `rotation.next_due` per its class),
