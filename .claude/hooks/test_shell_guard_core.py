@@ -262,5 +262,31 @@ class HookTestGapsTest(unittest.TestCase):
         self.assertIsNone(rule(f"git worktree add \"{PROJECT}/.tmp-session/wt/s1-q\" -b q origin/main"))
 
 
+class GitEmptyVarTest(unittest.TestCase):
+    """GITVAR-1: `git rebase` / `git reset` with an argument that is only an unquoted variable (an empty value
+    vanishes and git runs on its default target: a rebase onto main dropped the branch's commits)."""
+
+    HARD = "--" + "hard"  # split so this file's text never reads as the command
+
+    def test_refused(self):
+        for cmd in ("git rebase --onto origin/main $P1", "git rebase --onto main ${BASE}", "git -C repo rebase $BASE",
+                    f"git reset {self.HARD} $SHA", "git reset --soft $1", "cd x && git reset $REV && echo ok",
+                    "git rebase --onto $NEW $OLD", "bash -c 'git rebase --onto main $P1'",
+                    "git rebase --onto main $P1${P2:?}", "for b in a b; do git rebase --onto main $b; done",
+                    "P1=$(git -C wt rev-parse HEAD); git rebase --onto main $P1",
+                    "MB=$(git merge-base HEAD main) || true && git reset --soft $MB"):
+            self.assertEqual(rule(cmd), "GITVAR-1", cmd)
+
+    def test_passes(self):
+        for cmd in ("git rebase --onto main ${P1:?}", "git rebase --onto main ${P1:?P1 is empty}",
+                    'git rebase --onto main "$P1"', "git reset --soft $(git merge-base HEAD origin/main)",
+                    'git reset --soft "$(git merge-base HEAD main)"', "git reset --soft $(git merge-base HEAD $B)",
+                    "git reset --soft HEAD~1", "git log $BASE..HEAD", "git checkout $BRANCH",
+                    "echo git rebase --onto main $P1", "git reset origin/$BRANCH", "git rebase ${BASE?unset}",
+                    "git commit -m 'never git rebase --onto main $P1'",
+                    "MB=$(git merge-base HEAD origin/main) && git reset -q --soft $MB && git commit -q -m x"):
+            self.assertIsNone(rule(cmd), cmd)
+
+
 if __name__ == "__main__":
     unittest.main()

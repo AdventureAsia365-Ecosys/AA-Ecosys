@@ -28,6 +28,7 @@ export const meta = {
     { title: 'Implement', detail: 'lane agent builds + tests in a worktree, commits locally' },
     { title: 'Review', detail: 'independent reviewers by lens' },
     { title: 'Fix', detail: 'apply blocking/major findings' },
+    { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration that deletes or erases' },
   ],
 }
 
@@ -248,8 +249,25 @@ const IMPL = {
 const withTrace = schema => SPEC
   ? { ...schema, properties: { ...schema.properties, trace: TRACE }, required: [...schema.required, 'trace'] }
   : schema
+const FIX_TOUCHED_BRIEF = `
+Also return fix_touched: one entry {repo, file, deletes} per file THIS pass's own commits changed (git -C <worktree> diff --name-only
+<the branch head before this pass>..HEAD; an empty list when the pass changed nothing). deletes=true for a migration (.sql) whose
+content after the change holds DELETE, TRUNCATE, DROP, an erase / purge / anonymise step, or a constraint or trigger that guards a
+deletion (GRD-17: a fix that touches such a migration is reviewed again by two independent lenses).`
 const IMPL_RUN = withTrace(L.resume ? { ...IMPL, required: [...IMPL.required, 'resumed_state'] } : IMPL)
-const FIX_RUN = withTrace(IMPL)
+// GRD-17 (S311): the fix pass says which files its own commits changed, and which of them are migrations that delete
+// or erase, so a fix that reshapes a deletion step gets the two-lens review again (S310 AA-1398: the second
+// independent review caught a fix that left trip-level personal data behind an "erased" receipt).
+const FIX_TOUCHED = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: { repo: { type: 'string' }, file: { type: 'string' }, deletes: { type: 'boolean' } },
+    required: ['repo', 'file', 'deletes'],
+  },
+}
+const FIX_RUN = withTrace({ ...IMPL, properties: { ...IMPL.properties, fix_touched: FIX_TOUCHED },
+  required: [...IMPL.required, 'fix_touched'] })
 
 const REVIEW = {
   type: 'object',
@@ -332,6 +350,25 @@ function riskOf(prs) {
 }
 // --- risk:end ---
 
+// --- deletion:begin (GRD-17, S311; test_lane.cjs evaluates this block on its own) ---
+// A fix pass that touches a migration with DELETE / erase steps gets the independent two-lens review again: changed
+// paths (a .sql migration the fix commits changed) plus content (the fix agent read the file: deletes = true when it
+// holds DELETE, TRUNCATE, DROP, an erase / purge / anonymise step or a constraint or trigger that guards a deletion)
+// or a deletion name in the path. When the fix pass did not list what it touched, every migration in its prs[]
+// counts (conservative).
+const MIGRATION_PATH = /(^|\/)migrations?\/.*\.sql$|\.sql$/
+const DELETION_NAME = /delet|eras(e|ure)|purge|retention|trash|destructive|truncat|anonymi[sz]|redact|forget/i
+function deletionMigrations(fixResult) {
+  if (!fixResult) return []
+  const norm = f => String(f || '').trim().replace(/^\.\//, '')
+  const touched = Array.isArray(fixResult.fix_touched)
+    ? fixResult.fix_touched.map(t => ({ repo: t.repo, file: norm(t.file), deletes: t.deletes === true }))
+    : (fixResult.prs || []).flatMap(p => (p.changed_files || []).map(f => ({ repo: p.repo, file: norm(f), deletes: true })))
+  const hits = touched.filter(t => MIGRATION_PATH.test(t.file) && (t.deletes || DELETION_NAME.test(t.file)))
+  return [...new Set(hits.map(t => `${t.repo}:${t.file}`))]
+}
+// --- deletion:end ---
+
 phase('Implement')
 const impl = await agent(`${COMMON}\n\nLANE ${L.key}: ${L.goal}${SPEC_BRIEF}`, { label: `impl:${L.key}`, phase: 'Implement', schema: IMPL_RUN })
 if (!impl || !impl.ready || !impl.prs || impl.prs.length === 0) {
@@ -342,10 +379,13 @@ const prList = impl.prs.map(p => `- ${p.repo} worktree ${p.worktree} branch ${p.
 const SPEC_LENS = SPEC
   ? `spec (tasks ${SPEC.tasks.join(', ')} of ${SPEC.dir}: every requirement those tasks name has the test or live step its Verify line asks for, in the diff or in live_steps; no behaviour outside the spec; tasks.md ticks match the work; trace_check.py check passes on the spec; the lane trace below is true)`
   : null
-const lenses = [...(L.lenses || [
+const DEFAULT_LENSES = [
   'correctness + spec fit (does it do what the Linear issue / plan asked, edge cases, tests meaningful)',
   'security + data safety (auth/permissions, RLS/tenant isolation, migrations safe to auto-apply, secrets, no account IDs in public repos)',
-])]
+]
+// GRD-17: the re-review after a fix pass that touched a deletion migration always uses these two lenses.
+const REREVIEW_LENSES = DEFAULT_LENSES
+const lenses = [...(L.lenses || DEFAULT_LENSES)]
 // S286 (tech lead, standing rule since S278/S279): every value a lane adds must stay editable from an admin page.
 // Always reviewed, even when args.lenses replaces the defaults.
 const SETTINGS_LENS = 'settings, not hard-coded (every threshold, limit, cap, window, percentage, price, retry count, size limit, customer-visible wording a business owner may change and every business option list added or changed by the diff is read from the app admin-editable settings registry / policy table / DB enum with an admin picker, seeded default, audited; a literal in code or env-only is a blocking finding unless it is a pure technical constant, a security invariant an admin must not weaken, or infra-owned Terraform config, and the finding says which)'
@@ -380,7 +420,47 @@ if (must.length) {
   fix = await agent(`${COMMON}\n\nLANE ${L.key} FIX PASS. The lane already built these branches:\n${prList}\n
 Independent reviewers raised these blocking/major findings. Verify each against the code; fix the real ones in the same worktrees
 (new commits, same commit format), re-run the affected tests, and explain any you reject.\n${JSON.stringify(must, null, 1)}\n
-Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN })
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN })
+}
+
+// GRD-17: a fix pass that touched a migration with DELETE / erase steps is reviewed again by two independent lenses
+// (the defaults: correctness + spec fit, security + data safety), whatever the first review count was. Blocking or
+// major findings get one more fix pass; when that pass touches a deletion migration again the orchestrator reviews
+// before merging (review_plan.rereview.needs_review), the lane does not loop.
+const deletionHits = deletionMigrations(fix)
+let rereviews = []
+let fix2 = null
+if (deletionHits.length) {
+  phase('Re-review')
+  const prs2 = (fix && Array.isArray(fix.prs) && fix.prs.length ? fix.prs : impl.prs)
+  const prList2 = prs2.map(p => `- ${p.repo} worktree ${p.worktree} branch ${p.branch} (base ${p.base || 'origin/main'})`).join('\n')
+  rereviews = (await parallel(REREVIEW_LENSES.map((lens, i) => () => agent(
+    `YOUR ONLY JOB is an independent re-review for AA_Ecosys session ${S}, lens: ${lens}.
+The lane's fix pass changed a migration that deletes or erases data: ${deletionHits.join(', ')}. Review the WHOLE diff again after
+that fix (git -C <worktree> diff <base>...HEAD), not only the fix commits:
+${prList2}
+Context of the lane goal: ${L.goal}
+Check in particular: every table and column the old constraint, erase list or trigger protected is still erased, kept or
+refused as intended (lesson S310: loosening a deletion constraint left trip-level personal data behind while the receipt
+said "erased"); the order of the erase steps; the DRY RUN / receipt counts match what is deleted; nothing outside the
+tenant or the subject is touched; the migration class (expand / contract / destructive) is right.
+Do not edit files. Report concrete findings only (file + line + why + fix). Severity blocking = would break prod/dev, leak data, or fail CI;
+major = wrong behaviour or missing required part of the slice; minor = style. Default verdict approve if no blocking/major.`,
+    { label: `rereview:${L.key}:${i}`, phase: 'Re-review', schema: REVIEW })))).filter(Boolean)
+  const must2 = rereviews.flatMap(r => r.findings || []).filter(f => f.severity !== 'minor')
+  reviewPlan.rereview = { reasons: deletionHits, agents: REREVIEW_LENSES.length, findings: must2.length }
+  if (must2.length) {
+    phase('Fix')
+    fix2 = await agent(`${COMMON}\n\nLANE ${L.key} SECOND FIX PASS (re-review of a deletion migration). The lane built these branches:\n${prList2}\n
+Two independent re-reviewers raised these blocking/major findings after the first fix pass changed a migration that deletes or erases
+(${deletionHits.join(', ')}). Verify each against the code; fix the real ones in the same worktrees (new commits, same commit format),
+re-run the affected tests, and explain any you reject.\n${JSON.stringify(must2, null, 1)}\n
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix2:${L.key}`, phase: 'Fix', schema: FIX_RUN })
+    if (deletionMigrations(fix2).length) {
+      reviewPlan.rereview.needs_review = true
+      log(`lane ${L.key}: the second fix pass changed a deletion migration again; review it before merging`)
+    }
+  }
 }
 // The fix pass can touch new files: classify again, and flag a one-reviewer lane whose fixed diff is high risk so the
 // orchestrator gets a second review before merging (S309 review of T6).
@@ -392,4 +472,4 @@ if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
     log(`lane ${L.key}: the fix pass made the diff ${after.level} risk; get a second review before merging`)
   }
 }
-return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix }
+return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix, rereviews, fix2 }

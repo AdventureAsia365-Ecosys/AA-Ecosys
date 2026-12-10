@@ -79,6 +79,9 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            PR merged). Pipefail counts when set earlier in the same shell text (`set -o pipefail`, `set -euo
            pipefail`, zsh `setopt pipefail`) or on the `bash -o pipefail -c` that runs it. Better: one ship_wave.py
            call with a chain (`'cis#N>apply:cis/NNN'`), which stops at the first red step itself.
+  GITVAR-1 (core) `git rebase` / `git reset` with an argument that is only an unquoted variable: an empty value
+           vanishes and git runs on its default target (S310 root #1232/#1233: `git rebase --onto origin/master $P1`
+           with P1 empty dropped the branch's commits). `${P1:?}` or a quoted "$P1" passes. GRD-22.
   OVR-1    An override switch (AA_RAM_OVERRIDE, AA_ECSX_BYPASS, AA_UAT_DISCARD_TAKES, AA_SKIP_GITLEAKS) exported
            (`export`, `declare -x`, `typeset -x`) or written into a shell start-up file: it would then cover every
            later command, not the one it was meant for (S310 hook test M2).
@@ -119,7 +122,8 @@ from pathlib import Path
 import shell_guard_core as core
 from shell_guard_core import (  # noqa: F401  (re-exported: the tests, lane_start_guard and replay use them from here)
     DIR_CHANGERS, KEYWORDS, MAX_SCRIPT_BYTES, UNKNOWN_DIR, Scan, Text, _cd, _in_worktree, _move, _pytest_args,
-    _pytest_targets, _rule_background, _rule_env, _rule_pkill, _rule_zsh, _unknown, _xdist_workers,
+    _pytest_targets, _rule_background, _rule_env, _rule_git_empty_var, _rule_pkill, _rule_zsh, _unknown,
+    _xdist_workers,
     commands_with_loop_depth, heavy_command, lane_pytest_check, mem_available_mib, processes, program, scan,
     simple_commands, tf_check, texts_of, worktree_check,
 )
@@ -189,9 +193,9 @@ def _rule_ecs_exec(t: Text) -> str | None:
         prog, args = program(words)
         if prog == "aws" and _aws_service_op(args) == ("ecs", "execute-command"):
             return "a raw `aws ecs execute-command`"
-    for body in python_c_bodies(t.raw):
-        if script_runs_ecs_exec(Path("python-c.py"), body):
-            return "a raw `aws ecs execute-command` inside `python3 -c`"
+    for where, body in _python_programs(t.raw):
+        if script_runs_ecs_exec(Path("python-c.py"), body if where.endswith("-c`") else _strip_comments(body)):
+            return f"a raw `aws ecs execute-command` inside {where}"
     return None
 
 
@@ -425,6 +429,236 @@ def _holds_vendored_core(base: Path) -> bool:
                for s in subs for mid in ("", "app/", "src/") for kind in ("_kit", "ui"))
 
 
+# --- KIT-1, S311 (the S310 review's open cases): writes that name a folder or a source, not a core file ------------
+# `git -C <copy> checkout <ref> -- .` / `git restore --source <ref> <path>` (another version over the copy),
+# `find <copy> -exec sed -i ... {} +` and `find|grep -l ... | xargs sed -i` (every file under a folder), and a Python
+# heredoc that writes a core file. A folder counts when it is, or holds, a vendored core copy (bounded walk).
+_WALK_SKIP = frozenset({"node_modules", "__pycache__", "dist", "build", "out", "coverage", "venv", "target"})
+_WALK_MAX_DIRS = 20000
+
+
+def _vendored_cores_under(d: str, depth: int = 6) -> list[str]:
+    """Every `_kit/core` / `ui/core` folder at most `depth` levels under d (hidden folders, node_modules and build
+    output skipped; at most _WALK_MAX_DIRS folders read)."""
+    found: list[str] = []
+    stack = [(d, 0)]
+    seen = 0
+    while stack and seen < _WALK_MAX_DIRS:
+        cur, k = stack.pop()
+        seen += 1
+        try:
+            entries = list(os.scandir(cur))
+        except OSError:
+            continue
+        for e in entries:
+            try:
+                if not e.is_dir(follow_symlinks=False) or e.name.startswith(".") or e.name in _WALK_SKIP:
+                    continue
+            except OSError:
+                continue
+            if e.name == "core" and os.path.basename(cur) in ("_kit", "ui"):
+                found.append(e.path)
+            elif k < depth:
+                stack.append((e.path, k + 1))
+    return found
+
+
+def _covers_vendored_core(path: str, base: Path, holders: bool = True) -> bool:
+    """The path (a file, a folder or a glob) is inside a vendored core copy, or (holders) is a folder that holds one."""
+    if not path or path.startswith(("$", "`")) or "$" in path:
+        return False
+    p = os.path.expanduser(path)
+    if not p.startswith("/"):
+        if _unknown(base):
+            return False
+        p = os.path.join(str(base), p)
+    full = os.path.normpath(p)
+    m = re.search(r"^(.*?(?:^|/)(?:_kit|ui)/core)(?:/|$)", full)
+    if m:
+        return bool(_kit_core_refusal(m.group(1) + "/kit-file", Path("/")))
+    if holders and os.path.isdir(full):
+        return any(_kit_core_refusal(c + "/kit-file", Path("/")) for c in _vendored_cores_under(full))
+    return False
+
+
+def _unreadable_path(w: str) -> bool:
+    return "$" in w or "`" in w or w in ('""', "''")
+
+
+def _git_source_pathspecs(a: list[str]) -> tuple[str, list[str]] | None:
+    """(source, pathspecs) of `git checkout <tree-ish> [--] <paths>` / `git restore --source <tree-ish> <paths>`
+    (`a` starts at the subcommand). None: no other version is written (a branch switch, `checkout -- <path>` from the
+    index, `--ours` / `--theirs` in a merge, `restore` without a source)."""
+    sub, rest = a[0], a[1:]
+    if sub == "restore":
+        source, paths, i = None, [], 0
+        while i < len(rest):
+            w = rest[i]
+            if w in ("-s", "--source") and i + 1 < len(rest):
+                source, i = rest[i + 1], i + 2
+                continue
+            if w.startswith("--source="):
+                source = w.split("=", 1)[1]
+            elif re.fullmatch(r"-s\S+", w):
+                source = w[2:]
+            elif w == "--":
+                paths += rest[i + 1:]
+                break
+            elif not w.startswith("-"):
+                paths.append(w)
+            i += 1
+        return (source, paths) if source is not None else None
+    if sub != "checkout":
+        return None
+    if any(w in ("-b", "-B", "--orphan", "--ours", "--theirs", "-m", "--merge", "--detach") for w in rest):
+        return None
+    if "--" in rest:
+        k = rest.index("--")
+        before = [w for w in rest[:k] if not w.startswith("-")]
+        return (before[0], rest[k + 1:]) if before else None
+    pos = [w for w in rest if not w.startswith("-")]
+    return (pos[0], pos[1:]) if len(pos) >= 2 else None
+
+
+_FIND_EXEC = ("-exec", "-execdir", "-ok", "-okdir")
+_LISTERS_L = re.compile(r"-[A-Za-z]*[lL][A-Za-z]*|--files-with(?:out)?-match(?:es)?")
+
+
+def _writes_files(words: list[str]) -> bool:
+    """The command writes the file names it is given: sed -i / perl -i, a copier, tee, truncate, or a shell body
+    (`sh -c '...'`, unreadable here)."""
+    if not words:
+        return False
+    prog, args = program(words)
+    if prog in _IN_PLACE:
+        return any(re.fullmatch(r"-[A-Za-z]*i\S*|--in-place\S*", a) for a in args)
+    if prog in _COPIERS or prog in ("tee", "truncate"):
+        return True
+    return os.path.basename(words[0]) in core.SHELLS and any(re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", a) for a in args)
+
+
+# grep -l / rg -l list only the files that hold the pattern, so a folder above a copy counts only when the folder
+# itself is in the copy (S311 replay: `grep -rl "<old text>" . | xargs sed -i ...` from an app checkout did not touch
+# the kit); find, ls and git ls-files list every file, so a folder that holds a copy counts.
+CONTENT_LISTERS = frozenset({"grep", "egrep", "rg"})
+
+
+def _listed_roots(words: list[str]) -> list[str] | None:
+    """The folders a file-listing command walks (find, grep -l / rg -l, ls, git ls-files), else None."""
+    prog, args = program(words)
+    if prog == "find":
+        roots = []
+        for w in args:
+            if w.startswith("-") or w in ("(", "!", "\\(", "\\!"):
+                break
+            roots.append(w)
+        return roots or ["."]
+    if prog in ("grep", "egrep", "rg") and any(_LISTERS_L.fullmatch(a) for a in args):
+        pos = [a for a in args if not a.startswith("-")]
+        explicit = any(a in ("-e", "-f", "--regexp") or a.startswith(("--regexp=", "-e")) for a in args)
+        paths = pos if explicit else pos[1:]
+        return paths or ["."]
+    if prog == "ls":
+        return [a for a in args if not a.startswith("-")] or ["."]
+    if prog == "git" and "ls-files" in args:
+        return ["."]
+    return None
+
+
+def _tree_write(words: list[str], here: Path, listed: list[tuple[str, Path, bool]]) -> str | None:
+    """KIT-1 for writes that name folders: a git checkout/restore from another version, find -exec <writer>, and
+    xargs <writer> fed by a listing command earlier in the line. The detail, else None."""
+    prog, args = program(words)
+    if prog == "git":
+        a, base = list(args), here
+        while a and a[0].startswith("-"):
+            if a[0] == "-C" and len(a) > 1:
+                base = _cd(base, a[1:2])
+            a = a[2:] if a[0] in ("-C", "-c") else a[1:]
+        got = _git_source_pathspecs(a) if a else None
+        if got is None:
+            return None
+        source, paths = got
+        if any(_unreadable_path(p) for p in paths) and _holds_vendored_core(base):
+            return f"`git {a[0]}` from {source} with a path this guard cannot read, in a checkout that holds a copy"
+        hit = next((p for p in paths if _covers_vendored_core(p, base)), None)
+        return f"`git {a[0]}` writes {source}'s version over {hit}" if hit else None
+    if prog == "find":
+        for i, w in enumerate(args):
+            if w in _FIND_EXEC and _writes_files(args[i + 1:]):
+                hit = next((r for r in _listed_roots(words) or [] if _covers_vendored_core(r, here)), None)
+                if hit:
+                    return f"`find {hit} {w} {' '.join(args[i + 1:i + 3])} ...` rewrites every file under it"
+        return None
+    xi = next((i for i, w in enumerate(words[:4]) if os.path.basename(w) == "xargs"), None)
+    if xi is None or not listed:
+        return None
+    inner = words[xi + 1:]
+    while inner and inner[0].startswith("-"):
+        inner = inner[2:] if inner[0] in ("-n", "-I", "-P", "-L", "-d", "-s", "-E", "-a") else inner[1:]
+    if _writes_files(inner):
+        hit = next((r for r, b, holders in listed if _covers_vendored_core(r, b, holders)), None)
+        if hit:
+            return f"`xargs {' '.join(inner[:2])}` rewrites the files listed under {hit}"
+    return None
+
+
+_PY_WRITE_CALL = re.compile(r"\.\s*write_(?:text|bytes)\s*\(|\bopen\s*\(|\bshutil\s*\.\s*(?:copy\w*|move)\s*\("
+                            r"|\bos\s*\.\s*(?:replace|rename)\s*\(|\.\s*rename\s*\(")
+_PY_CORE_STR = re.compile(r"[rbfuRBFU]*[\"']([^\"'\n]*(?:_kit|ui)/core(?:/[^\"'\n]*)?)[\"']")
+_PY_ASSIGN = re.compile(r"^\s*(?:for\s+([A-Za-z_]\w*)\s+in\s+|([A-Za-z_]\w*)\s*(?::[^=\n]*)?=(?!=)\s*)(.*)$")
+
+
+def _py_targets(line: str) -> list[str]:
+    """The parts of one Python line that name a file it writes: the receiver of .write_text/.write_bytes, the first
+    argument of open(..., 'w'|'a'|'x'|'+'), the destination of shutil.copy*/move, os.replace/rename and .rename()."""
+    out = []
+    for m in re.finditer(r"\.\s*write_(?:text|bytes)\s*\(", line):
+        out.append(line[:m.start()])
+    for m in re.finditer(r"\bopen\s*\(([^,)]*),\s*(?:mode\s*=\s*)?[rbu]*[\"']([^\"']*)[\"']", line):
+        if re.search(r"[wax+]", m.group(2)):
+            out.append(m.group(1))
+    for m in re.finditer(r"(?:\bshutil\s*\.\s*(?:copy\w*|move)|\bos\s*\.\s*(?:replace|rename))\s*\([^,]*,([^)]*)",
+                         line):
+        out.append(m.group(1))
+    for m in re.finditer(r"\.\s*rename\s*\(([^)]*)", line):
+        out.append(m.group(1))
+    return out
+
+
+_PY_PATH_USE = r"(?:{n}\s*/|/\s*{n}\b|Path\(\s*{n}\b|join\([^)\n]*\b{n}\b|\b{n}\s*\.\s*(?:glob|rglob|iterdir|joinpath|" \
+               r"with_name|with_suffix|parent|resolve)\b|^\s*\(?\s*{n}\s*\)?\s*$)"
+
+
+def _py_core_write(code: str, here: Path) -> str | None:
+    """A Python program writes into a vendored core copy: a write target (see _py_targets) holds a core path literal,
+    or a name bound to one (`core = Path('.../_kit/core')`, then `core / 'x'`, `for p in core.glob(...)`)."""
+    lines = code.splitlines()
+    bound: dict[str, str] = {}
+    for _ in range(3):  # names bound through other names (`p = core / name`)
+        for ln in lines:
+            m = _PY_ASSIGN.match(ln)
+            if not m:
+                continue
+            name, rhs = m.group(1) or m.group(2), m.group(3)
+            if name in bound:
+                continue
+            lit = next(iter(_PY_CORE_STR.findall(rhs)), None) or next(
+                (v for n, v in bound.items() if re.search(_PY_PATH_USE.format(n=re.escape(n)), rhs)), None)
+            if lit:
+                bound[name] = lit
+    for ln in lines:
+        if not _PY_WRITE_CALL.search(ln):
+            continue
+        for part in _py_targets(ln):
+            cands = _PY_CORE_STR.findall(part) + [v for n, v in bound.items() if re.search(rf"\b{re.escape(n)}\b",
+                                                                                            part)]
+            for p in cands:
+                if _covers_vendored_core(p, here):
+                    return p
+    return None
+
+
 def kit_check(t: Text, here: Path) -> str | None:
     """KIT-1: a Bash write into a vendored kit core copy (cd / -C tracked)."""
     for body in python_c_bodies(t.raw):
@@ -432,6 +666,33 @@ def kit_check(t: Text, here: Path) -> str | None:
             for p in _PY_STR.findall(body):
                 if _kit_core_refusal(p, here):
                     return f"`python3 -c` writes {p}, a vendored copy of the UI kit core"
+    dirs = _heredoc_dirs(t, here)
+    for n, body in _python_heredocs(t.raw):
+        p = _py_core_write(body, dirs[n] if n < len(dirs) else (dirs[-1] if dirs else here))
+        if p:
+            return f"a `python3 <<EOF` heredoc writes {p}, a vendored copy of the UI kit core"
+    start = here
+    listed: list[tuple[str, Path, bool]] = []  # (folder, base, a folder above a copy counts) of earlier listings
+    for seg in core.SEPARATORS.split(t.skeleton):
+        words = seg.split()
+        while words and words[0] in KEYWORDS:
+            words = words[1:]
+        if not words:
+            continue
+        prog, args = program(words)
+        if prog in DIR_CHANGERS:
+            here = _move(here, prog, args)
+            continue
+        if prog == "kit-sync.sh":
+            continue
+        hit = _tree_write(words, here, listed)
+        if hit:
+            return f"{hit} (it is, or holds, a vendored copy of the UI kit core)"
+        listed += [(r, here, program(words)[0] not in CONTENT_LISTERS) for r in _listed_roots(words) or []]
+    return _kit_file_writes(t, start)
+
+
+def _kit_file_writes(t: Text, here: Path) -> str | None:
     for seg in core.SEPARATORS.split(t.skeleton):
         words = seg.split()
         while words and words[0] in KEYWORDS:
@@ -465,9 +726,9 @@ def kit_check(t: Text, here: Path) -> str | None:
 
 
 def _rule_ship_command(t: Text) -> str | None:
-    for body in python_c_bodies(t.raw):
-        if script_merges(Path("python-c.py"), body):
-            return ("a merge inside `python3 -c` (it skips the ship gate); use `python3 tools/github/ship_merge.py "
+    for where, body in _python_programs(t.raw):
+        if script_merges(Path("python-c.py"), body if where.endswith("-c`") else _strip_comments(body)):
+            return (f"a merge inside {where} (it skips the ship gate); use `python3 tools/github/ship_merge.py "
                     "<Repo>#<pr> ...` or `ship_wave.py`")
     merges = 0
     looped = 0
@@ -733,6 +994,96 @@ def python_c_bodies(raw: str) -> list[str]:
     return out
 
 
+# S311 (S310 hook test gap): a Python program fed on a heredoc (`python3 - <<'EOF'`, `python3 <<EOF`, `uv run python -
+# <<EOF`, `cat <<'EOF' | python3 -`) was never read: scan() drops heredoc bodies and only bash ones are read again, so a
+# merge, an ECS exec or a kit core write inside one passed.
+_PY_WORD = re.compile(r"(?:\S*/)?python[0-9.]*")
+_HEREDOC_SPLIT = re.compile(r"\|\||&&|[;&|]")
+_PY_LEAD_OK = frozenset({"uv", "run", "poetry", "pipenv", "pdm", "hatch", "rye", "exec", "time", "nohup", "env",
+                         "command", "nice", "timeout", "sudo", "stdbuf"})
+
+
+def _python_reads_stdin_program(words: list[str]) -> bool:
+    """The simple command runs a Python whose program comes from stdin: no script file, no -c / -m before a lone `-`
+    (words after `-` are the program's own arguments)."""
+    k = next((i for i, w in enumerate(words) if _PY_WORD.fullmatch(w)), None)
+    if k is None:
+        return False
+    for w in words[:k]:
+        if not (w in _PY_LEAD_OK or w.startswith("-") or re.fullmatch(r"[A-Za-z_]\w*=\S*|\d+[smhd]?", w)):
+            return False
+    rest = words[k + 1:]
+    i = 0
+    while i < len(rest):
+        w = rest[i]
+        if w == "-":
+            return True
+        if not w.startswith("-"):
+            return False  # `python3 x.py <<EOF`: the heredoc is the script's data
+        if re.fullmatch(r"-[A-Za-z]*[cm][A-Za-z]*", w):
+            return False  # -c / -m run other code; the heredoc is data
+        i += 2 if w in ("-X", "-W") else 1
+    return True
+
+
+def python_heredoc_bodies(raw: str) -> list[str]:
+    """The program text of each heredoc a Python interpreter reads as its program (see above)."""
+    return [body for _, body in _python_heredocs(raw)]
+
+
+def _python_heredocs(raw: str) -> list[tuple[int, str]]:
+    """(n, program) of each Python heredoc: n counts every heredoc of the command in order (for the directory `cd`
+    moved to before it, see _heredoc_dirs)."""
+    out: list[tuple[int, str]] = []
+    n = -1
+    lines = raw.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        opens = [m for m in core._HEREDOC.finditer(line) if not (m.start() and line[m.start() - 1] == "<")]
+        for m in opens:
+            n += 1
+            delim = next(g for g in (m.group(2), m.group(3), m.group(4)) if g is not None)
+            body: list[str] = []
+            while i < len(lines):
+                b = lines[i]
+                i += 1
+                if (b.lstrip("\t") if m.group(1) == "-" else b) == delim:
+                    break
+                body.append(b)
+            segs = _HEREDOC_SPLIT.split(line[:m.start()])
+            own = segs[-1].split()
+            after = _HEREDOC_SPLIT.split(line[m.end():], maxsplit=1)
+            tail = line[m.end():]
+            piped = re.match(r"[^|;&]*\|(?!\|)([^|;&]*)", tail)
+            if _python_reads_stdin_program(own + after[0].split()):
+                out.append((n, "\n".join(body)))
+            elif own and program(own)[0] == "cat" and piped and _python_reads_stdin_program(piped.group(1).split()):
+                out.append((n, "\n".join(body)))  # `cat <<'EOF' | python3 -`
+    return out
+
+
+def _heredoc_dirs(t: Text, here: Path) -> list[Path]:
+    """The directory in effect at each heredoc of the text, in order (`cd <wt> && python3 - <<EOF`)."""
+    dirs: list[Path] = []
+    for seg in core.SEPARATORS.split(t.skeleton):
+        words = seg.split()
+        while words and words[0] in KEYWORDS:
+            words = words[1:]
+        prog, args = program(words) if words else ("", [])
+        if prog in DIR_CHANGERS:
+            here = _move(here, prog, args)
+        dirs += [here] * len(re.findall(r"(?<!<)<<(?!<)", seg))
+    return dirs
+
+
+def _python_programs(raw: str) -> list[tuple[str, str]]:
+    """(where, code) of every inline Python program of the command: `python3 -c` bodies and heredoc programs."""
+    return ([("`python3 -c`", b) for b in python_c_bodies(raw)]
+            + [("a `python3 <<EOF` heredoc", b) for b in python_heredoc_bodies(raw)])
+
+
 def _read(path: Path) -> str | None:
     try:
         if path.stat().st_size > MAX_SCRIPT_BYTES:
@@ -815,6 +1166,9 @@ FIX = {
               "(`'cis#N>apply:cis/NNN'`), which stops at the first red step itself.",
     "TF-1": "Apply from the main checkout on main (git switch main && git pull), after the PR merged; Infra applies "
             "normally run in CI (terraform-apply.yml).",
+    "GITVAR-1": "Make an empty value stop the command: `git rebase --onto origin/master ${P1:?}` / `git reset --soft "
+                "${BASE:?}` (or quote it, \"$BASE\", so git refuses the empty argument), then check `git log "
+                "origin/master..HEAD` (child repos: origin/main) before the push (S310 root #1232/#1233).",
     "OVR-1": "Prefix the one command the switch is for (`AA_RAM_OVERRIDE=1 <command>`); never export it or write it "
              "into a shell start-up file. A subagent never sets a switch: report the need in its result.",
     "UAT-1": "Package each take (python3 -I tools/uat/package.py uat <stem> \"<title>\" in that worktree), then "
@@ -825,7 +1179,8 @@ FIX = {
 
 
 RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("SHIP-1", _rule_ship_command),
-         ("ECS-1", _rule_ecs_exec), ("BG-1", _rule_background), ("PIPE-1", _rule_pipe_exit))
+         ("ECS-1", _rule_ecs_exec), ("BG-1", _rule_background), ("PIPE-1", _rule_pipe_exit),
+         ("GITVAR-1", _rule_git_empty_var))
 RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1", "UAT-1")
 
 
@@ -907,7 +1262,28 @@ def _rule_override_scope(t: Text) -> str | None:
         return f"`{m.group(0).strip()}` (an exported override switch covers every later command)"
     if _RC_FILE.search(t.raw) and any(v in t.raw for v in OVERRIDES):
         return "an override switch written into a shell start-up file (it would cover every later command)"
+    if _ALLEXPORT_ON.search(t.skeleton):
+        m = _SWITCH_ASSIGN.search(t.skeleton)
+        if m:
+            return f"`set -a` then `{m.group(1)}=` (allexport exports a plain assignment to every later command)"
+        for words in simple_commands(t.skeleton):
+            prog, args = program(words)
+            if prog in ("source", ".") and args and not _unreadable_path(args[0]):
+                # a relative file is read from the workspace root (the hook does not pass the directory here)
+                body = _read(Path(os.path.expanduser(args[0])) if args[0].startswith(("/", "~")) else ROOT / args[0])
+                hit = _SWITCH_LINE.search(body or "")
+                if hit:
+                    return (f"`set -a` then `{prog} {args[0]}`, which sets {hit.group(1)} (allexport exports it to "
+                            f"every later command)")
     return None
+
+
+# S311 (S310 hook test gap): `set -a` (allexport) turns a plain `AA_SKIP_GITLEAKS=1` into an export, so the switch
+# covered the later `git push` exactly like `export AA_SKIP_GITLEAKS=1`, which OVR-1 already refused.
+_ALLEXPORT_ON = re.compile(r"(?:^|[\s;&|(])(?:set(?:\s+[-+][A-Za-z]+)*\s+(?:-[A-Za-z]*a[A-Za-z]*|-o\s+allexport)\b"
+                           r"|setopt\s+(?:[A-Za-z_]+\s+)*(?i:all_?export)\b)")
+_SWITCH_ASSIGN = re.compile(r"(?:^|[\s;&|(])(" + "|".join(OVERRIDES) + r")=")
+_SWITCH_LINE = re.compile(r"^\s*(?:export\s+)?(" + "|".join(OVERRIDES) + r")=", re.MULTILINE)
 
 
 RULE_IDS = RULE_IDS + ("OVR-1",)

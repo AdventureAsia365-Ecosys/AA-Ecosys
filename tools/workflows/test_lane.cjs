@@ -10,19 +10,23 @@ const path = require('node:path')
 const SRC = fs.readFileSync(path.join(__dirname, 'lane.js'), 'utf8').replace(/^export const meta/m, 'const meta')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 
-async function runLane(args, { implResult, reviewFindings = [] } = {}) {
+async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result } = {}) {
   const calls = []
+  const logs = []
   const agent = async (prompt, opts) => {
     calls.push({ prompt, ...opts })
     if (opts.phase === 'Implement') return implResult
     if (opts.phase === 'Review') return { verdict: reviewFindings.length ? 'changes' : 'approve', findings: reviewFindings }
-    return { ...implResult }
+    if (opts.phase === 'Re-review') return { verdict: rereviewFindings.length ? 'changes' : 'approve', findings: rereviewFindings }
+    if (String(opts.label).startsWith('fix2:')) return fix2Result || { ...implResult, fix_touched: [] }
+    return fixResult || { ...implResult }
   }
   const parallel = async fns => Promise.all(fns.map(f => f()))
   const phase = () => {}
-  const fn = new AsyncFunction('args', 'agent', 'phase', 'parallel', SRC)
-  const out = await fn(args, agent, phase, parallel)
-  return { out, calls }
+  const log = msg => logs.push(msg)
+  const fn = new AsyncFunction('args', 'agent', 'phase', 'parallel', 'log', SRC)
+  const out = await fn(args, agent, phase, parallel, log)
+  return { out, calls, logs }
 }
 
 const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026' }
@@ -204,4 +208,79 @@ test('the implement prompt and schema ask for changed_files', async () => {
   const impl = calls.find(c => c.phase === 'Implement')
   assert.match(impl.prompt, /changed_files: every path of git -C <worktree> diff --name-only/)
   assert.equal(impl.schema.properties.prs.items.properties.changed_files.type, 'array')
+})
+
+// --- GRD-17 (S311): a fix pass that touches a migration with DELETE / erase steps is reviewed again by two lenses ---
+function deletionBlock() {
+  const m = SRC.match(/\/\/ --- deletion:begin[^\n]*\n([\s\S]*?)\/\/ --- deletion:end ---/)
+  assert.ok(m, 'lane.js keeps its deletion block between the deletion:begin / deletion:end markers')
+  return new Function(`${m[1]}\nreturn { deletionMigrations }`)()
+}
+const MAJOR = { severity: 'major', file: 'api/migrations/101_x.sql', issue: 'erase list misses a table' }
+const touched = (file, deletes, repo = 'AA-Partner') => ({ repo, file, deletes })
+
+test('deletionMigrations: a migration the fix touched counts by content or by name', () => {
+  const { deletionMigrations } = deletionBlock()
+  assert.deepEqual(deletionMigrations({ fix_touched: [touched('api/migrations/101_client_close.sql', true)] }),
+    ['AA-Partner:api/migrations/101_client_close.sql'])
+  assert.deepEqual(deletionMigrations({ fix_touched: [touched('./migrations/093_erase_closed_trip.sql', false, 'AA-Booking')] }),
+    ['AA-Booking:migrations/093_erase_closed_trip.sql'])
+  for (const name of ['096_purge_rows.sql', '097_retention_window.sql', '098_trash_bin.sql', '099_anonymise.sql']) {
+    assert.equal(deletionMigrations({ fix_touched: [touched(`api/migrations/${name}`, false)] }).length, 1, name)
+  }
+  // not a migration, or a migration that neither deletes nor says so
+  assert.deepEqual(deletionMigrations({ fix_touched: [touched('api/app/erase.py', true), touched('api/migrations/102_add_col.sql', false)] }), [])
+  assert.deepEqual(deletionMigrations({ fix_touched: [] }), [])
+  assert.deepEqual(deletionMigrations(null), [])
+  // the fix pass listed nothing: every migration in its prs counts (conservative)
+  assert.deepEqual(deletionMigrations({ prs: [pr('AA-Partner', ['api/migrations/102_add_col.sql', 'api/app/x.py'])] }),
+    ['AA-Partner:api/migrations/102_add_col.sql'])
+})
+
+test('a fix pass that touched a deletion migration gets the two-lens review again', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
+  const fixResult = { ...impl, fix_touched: [touched('api/migrations/101_client_close.sql', true)] }
+  const { out, calls } = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
+  const fix = calls.find(c => c.phase === 'Fix')
+  assert.ok(fix.schema.required.includes('fix_touched'))
+  assert.match(fix.prompt, /fix_touched: one entry \{repo, file, deletes\}/)
+  const re = calls.filter(c => c.phase === 'Re-review')
+  assert.equal(re.length, 2)
+  assert.match(re[0].prompt, /lens: correctness \+ spec fit/)
+  assert.match(re[1].prompt, /lens: security \+ data safety/)
+  assert.ok(re.every(r => r.prompt.includes('AA-Partner:api/migrations/101_client_close.sql')))
+  assert.ok(re.every(r => /WHOLE diff/.test(r.prompt)))
+  assert.deepEqual(out.review_plan.rereview, { reasons: ['AA-Partner:api/migrations/101_client_close.sql'], agents: 2, findings: 0 })
+  assert.equal(out.rereviews.length, 2)
+  assert.equal(out.fix2, null)
+})
+
+test('no re-review without a fix pass, or when the fix touched no deletion migration', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
+  let r = await runLane(BASE, { implResult: impl })
+  assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 0)
+  assert.equal(r.out.review_plan.rereview, undefined)
+  const fixResult = { ...impl, fix_touched: [touched('api/app/routes.py', false), touched('api/migrations/102_add_col.sql', false)] }
+  r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
+  assert.equal(r.calls.filter(c => c.phase === 'Fix').length, 1)
+  assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 0)
+  assert.deepEqual(r.out.rereviews, [])
+})
+
+test('re-review findings get one more fix pass; a second deletion change is flagged, never looped', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Booking', ['migrations/093_erase_closed_trip.sql'])] }
+  const fixResult = { ...impl, fix_touched: [touched('migrations/093_erase_closed_trip.sql', true, 'AA-Booking')] }
+  let r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
+  const fixes = r.calls.filter(c => c.phase === 'Fix')
+  assert.equal(fixes.length, 2)
+  assert.match(fixes[1].label, /^fix2:/)
+  assert.match(fixes[1].prompt, /SECOND FIX PASS/)
+  assert.ok(fixes[1].schema.required.includes('fix_touched'))
+  assert.equal(r.out.review_plan.rereview.findings, 2)
+  assert.equal(r.out.review_plan.rereview.needs_review, undefined)
+  r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR],
+    fix2Result: fixResult })
+  assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 2, 'no third review round')
+  assert.equal(r.out.review_plan.rereview.needs_review, true)
+  assert.ok(r.logs.some(l => /review it before merging/.test(l)))
 })
