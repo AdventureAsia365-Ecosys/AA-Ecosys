@@ -13,14 +13,24 @@ git( +-[cC] +[^ ]+)* +checkout +\.( |$)
 git( +-[cC] +[^ ]+)* +restore +\.( |$)
 git( +-[cC] +[^ ]+)* +rebase .*(main|master)$
 git( +-[cC] +[^ ]+)* +commit .*--no-verify
-# `git commit -n` is --no-verify (also inside a short option group: -nm, -an)
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +commit( +[^ ]+)* +-[acCeFmopqsStuvz]*n[acCeFmopqsStuvz]*( |$)
-# switching the hooks off (core.hooksPath, any case: git config keys are case-insensitive) skips the pre-push checks
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config .*[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]
-# writing a shell start-up file changes every later shell of the orchestrator too
-(>|(^|[^A-Za-z0-9_.-])(tee|sed +-i|perl +-[a-z]*i|cp|mv|ln|install|dd|truncate)( |$))[^;&|]*(~|\$HOME|\$\{HOME\}|/home/[^/ ]+|/root)/\.(zshrc|zshenv|zprofile|zlogin|bashrc|bash_profile|bash_login|profile)( |$|[;&|)"'])
+# No rule for `git commit -n`: the kit repos run only a pre-push hook, which -n does not skip, and a ` -n` inside a
+# message (git commit -m "chore: tidy -n flag docs") cannot be told apart from the option in a regex (S310 review B1).
+# Switching the hooks off (core.hooksPath, any case: git config keys are case-insensitive) skips the pre-push checks.
+# Writes and removals only: the words between `config` and the key may not be a read (--get*, --list, -l, get), and a
+# write has a value after the key (git config core.hooksPath alone prints it). S310 review B3.
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +([^-g ;&|()<>][^ ;&|]*|g|g[^e ;&|][^ ;&|]*|ge|ge[^t ;&|][^ ;&|]*|get[^ ;&|]+|--[^gl ;&|][^ ;&|]*|--g[^e ;&|][^ ;&|]*|--ge[^t ;&|][^ ;&|]*|--l[^i ;&|][^ ;&|]*|-[^-l ;&|][^ ;&|]*))* +[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH] +[^ ;&|)<>]
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(--unset(-all)?|unset)( +[^ ;&|]+)* +[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(--)?(remove|rename)-section +[cC][oO][rR][eE]( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(-e|--edit|edit)( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +-c *[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]=
+# a git alias runs any subcommand under another name (git -c alias.p=push p); send-pack and http-push push too
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +-c *[aA][lL][iI][aA][sS]\.
+git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +[aA][lL][iI][aA][sS]\.[^ ;&|]+ +[^ ;&|)<>]
+(^|[^A-Za-z0-9_-])git(-|( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +)(send-pack|http-push)( |$)
+# writing a shell start-up file or a git config file changes every later shell or git call of the orchestrator too
+(>|(^|[^A-Za-z0-9_.-])(tee|sed +-i|perl +-[a-z]*i|cp|mv|ln|install|dd|truncate)( |$))([^;&|]*[ /~}>])?\.(zshrc|zshenv|zprofile|zlogin|bashrc|bash_profile|bash_login|profile|gitconfig|git/config)( |$|[;&|)"'])
 # a nested agent session has no agent_id of its own, so it would act with the orchestrator's rights
-(^|[;&|(`]|-c +) *([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*((env|command|exec|nohup|timeout +[0-9]+[smh]?|npx) +)*([^ ]*/)?claude( |$)
+(^|[;&|(`]|(ba|z|da)?sh +-[a-z]*c +) *([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*((env|command|exec|nohup|setsid|time|nice|xargs( +-[^ ]+( +[0-9]+)?)*|timeout +[0-9]+[smh]?|npx) +)*([^ ]*/)?claude( |$)
 # GitHub CLI: anything that changes remote state
 gh +pr +(merge|close|create|ready|review|edit|comment|reopen)
 gh +(release|issue) +(create|delete|edit|close|reopen|comment|upload|transfer)
@@ -33,10 +43,11 @@ gh +api .*(-X *=?|--method[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][
 gh +api .* -(f|F)([[:space:]]|[A-Za-z_][A-Za-z0-9_]*=)
 gh +api .*--(field|raw-field|input)
 # the GitHub REST API through curl with a writing method or a body
-curl .*(-X *|--request[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee]).*api\.github\.com
-curl .*api\.github\.com.*(-X *|--request[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee])
-curl .*api\.github\.com.* (-d|--data[a-z-]*|--json|-F|--form)( |=|$)
-curl( .*)? (-d|--data[a-z-]*|--json|-F|--form)( |=).*api\.github\.com
+# (short option groups -sX / -sd count; the host in any case: API.GITHUB.COM is the same host)
+curl( .*)? (-[a-zA-Z]*X *|--request[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee]).*[aA][pP][iI]\.[gG][iI][tT][hH][uU][bB]\.[cC][oO][mM]
+curl .*[aA][pP][iI]\.[gG][iI][tT][hH][uU][bB]\.[cC][oO][mM].*( -[a-zA-Z]*X *|--request[ =]+)([Pp][Uu][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee])
+curl .*[aA][pP][iI]\.[gG][iI][tT][hH][uU][bB]\.[cC][oO][mM].* (-[a-zA-Z]*[dF]|--data[a-z-]*|--json|--form)([^a-zA-Z]|$)
+curl( .*)? (-[a-zA-Z]*[dF]|--data[a-z-]*|--json|--form)[^a-zA-Z].*[aA][pP][iI]\.[gG][iI][tT][hH][uU][bB]\.[cC][oO][mM]
 # terraform / OpenTofu / aws: allow global options (--profile X --region Y, --profile=X ...) before the service
 (terraform|tofu)( +-chdir +[^ ]+| +-[a-z-]+(=[^ ]+)?)* +(apply|destroy|import|state)
 aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +ecs +(update-service|run-task|stop-task|register-task-definition|execute-command)
@@ -51,6 +62,9 @@ aws( +--[a-z-]+(=[^ ]+| +[^- ][^ ]*)?)* +ecr +(put|delete|batch-delete)
 (^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)* +(rollback|promote|redeploy|deploy +.*--prod)( |$)
 (^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)*( +(deploy|build)( +[^ ]+)*)? +--prod(uction)?( |=|$)
 (^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)* +env +(add|rm|remove|update)( |$)
+# (a project folder before --prod, and the --target production spelling of the same deploy)
+(^|[ ;&|(])(npx +)?vercel( +-[^ ]+( +[^- ][^ ]*)?)*( +(deploy|build))? +([./~$][^ ]*|[^ -][^ ]*/[^ ]*)( +[^ ]+)* +--prod(uction)?( |=|$)
+(^|[ ;&|(])(npx +)?vercel( +[^ ;&|]+)* +--target[ =]+[pP][rR][oO][dD][uU][cC][tT][iI][oO][nN]( |$|[;&|)])
 # package scripts and make targets named for a release step
 (^|[ ;&|(])(npm|pnpm|yarn) +(run +)?(deploy|release|publish)([: ]|$)
 (^|[ ;&|(])make( +-[^ ]+)* +(push|deploy|release|publish)( |$)
