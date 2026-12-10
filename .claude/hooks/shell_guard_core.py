@@ -17,20 +17,26 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            tokens included. Pass the variables to one command with `env $(...) <command>` after checking the output.
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `nohup ... >/dev/null`): when it
            fails nobody can tell why. Write a log file or use the tool's own background mode.
-  WT-1     `git worktree add` with a path outside <project>/.tmp-session/wt/ (resolved from -C <repo> and `cd`):
-           lane worktrees live in one ignored folder, never inside another checkout.
-  TF-1     `terraform apply|destroy` from a lane worktree (.tmp-session/wt/**) or a checkout that is not on main/master:
-           the state then holds code that is not on main, and the next apply from main reverts it.
-  RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, a pytest run of a whole
-           directory or with -n, a push that runs a pre-push hook) while MemAvailable is below MEM_FLOOR_MIB, or below
-           MEM_BUSY_MIB with MAX_HEAVY_PROCS heavy processes already running. In a lane worktree a pytest run is refused
-           whatever the free memory when it asks for more than LANE_MAX_WORKERS xdist workers or collects a whole test
-           directory. Override (logged): prefix `GUARD_RAM_OVERRIDE=1` (an overlay may name its own variable).
+  WT-1     `git worktree add` with a path outside <project>/.tmp-session/wt/ (resolved from -C <repo> and `cd`; a
+           quoted one-word path and `~/` are read too): lane worktrees live in one ignored folder, never inside another
+           checkout.
+  TF-1     `terraform|tofu apply|destroy` from a lane worktree (.tmp-session/wt/**), a checkout that is not on
+           main/master, or a place this guard cannot read (a variable or quoted directory, `-chdir=$X`, a detached HEAD,
+           not a git checkout), or of a plan file in a lane worktree: the state then holds code that is not on main,
+           and the next apply from main reverts it. `cd`, `env -C` and `-chdir` are followed.
+  RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, make test, tox, npm test, a
+           pytest run of a whole directory or with -n, a push that runs a pre-push hook) while MemAvailable is below
+           MEM_FLOOR_MIB, or below MEM_BUSY_MIB with MAX_HEAVY_PROCS heavy processes already running. In a lane
+           worktree a pytest run is refused whatever the free memory when it asks for more than LANE_MAX_WORKERS xdist
+           workers (PYTEST_ADDOPTS included) or collects a whole test directory (even next to a test file), and so
+           are `make test` and `tox`; `pytest --version` / `--collect-only` run nothing. Override (logged): prefix
+           `GUARD_RAM_OVERRIDE=1` (an overlay may name its own variable).
 
 How it reads a command: a small shell lexer blanks quoted text and drops comments and heredoc bodies, so a rule never
-fires on text that is only an argument (`grep 'pkill -f' x`); the bodies of `bash -c '...'` / `sh -c` and of
-`bash <<EOF` heredocs are read again as bash. Static reading, so a heuristic: a command built at run time (eval, a
-variable holding the program name) is not seen.
+fires on text that is only an argument (`grep 'pkill -f' x`); a quoted literal that is one plain word keeps its text
+(`"gh" pr merge`, `cd "apps/x"`), and a leading backslash on the program name is ignored (`\\gh`); the bodies of
+`bash -c '...'` / `sh -c` and of `bash <<EOF` heredocs are read again as bash. Static reading, so a heuristic: a
+command built at run time (eval, a variable holding the program name) is not seen.
 
 Failure: unreadable input passes (exit 0); an error inside the hook passes with a warning on stderr (the hook saves an
 agent from a mistake; CI runs its tests). Refusals are appended to .tmp-session/guard-hits.log.
@@ -103,8 +109,14 @@ _HEREDOC_SHELL = re.compile(
     r"(?:\s+-[A-Za-z]+)*\s*(?:-s\b[^<]*)?$")
 
 
+# A quoted literal that is one plain word keeps its text (S310 hook test M4: `"gh" pr merge` and `'aws' ecs ...` were
+# blanked to `""` and no rule saw the program); a literal with a space or a shell character is still blanked.
+_PLAIN_WORD = re.compile(r"[\w./@%+=:,-]+")
+
+
 def scan(cmd: str) -> Scan:
-    """Blank quoted text, drop comments and heredoc bodies; collect bash -c / bash heredoc bodies."""
+    """Blank quoted text (a one-word literal keeps its text), drop comments and heredoc bodies; collect bash -c / bash
+    heredoc bodies."""
     out: list[str] = []
     bodies: list[tuple[str, str]] = []
     pending: list[tuple[str, bool, str | None]] = []  # heredocs opened on this line: (delim, strip_tabs, level)
@@ -127,7 +139,14 @@ def scan(cmd: str) -> Scan:
             m = _SHELL_C.search("".join(out[-40:]) if out else "")
             if m:
                 bodies.append((lit, "zsh" if m.group(1) == "zsh" else "bash", "pipefail" in m.group(0)))
-            out.append(q + q)
+                out.append(q + q)
+            elif _PLAIN_WORD.fullmatch(lit):
+                out.append(lit)  # `"gh" pr merge`, `git pu''sh`, `cd "apps/x"`: a one-word literal reads as its text
+            elif not lit and ((out and out[-1][-1:] not in ("", " ", "\t", "\n", ";", "&", "|", "("))
+                              or (j + 1 < n and cmd[j + 1] not in " \t\n;&|)")):
+                pass  # an empty literal inside a word (`pkill -f"" x`, `pu''sh`) adds nothing to it
+            else:
+                out.append(q + q)
             i = j + 1
             continue
         if c == "#" and (i == 0 or cmd[i - 1] in " \t\n;&|("):
@@ -236,6 +255,8 @@ def program(words: list[str]) -> tuple[str, list[str]]:
     """The program a simple command runs (basename) and its arguments, past env assignments and wrappers."""
     w = list(words)
     while w:
+        if w[0].startswith("\\"):
+            w[0] = w[0].lstrip("\\")  # `\gh`, `\pkill`: the backslash only skips an alias (S310 M4)
         head = w[0]
         if re.fullmatch(r"[A-Za-z_]\w*=\S*", head):
             w = w[1:]
@@ -407,8 +428,10 @@ def worktree_check(t: Text, here: Path, bases: tuple[str, ...] | None = None) ->
             else:
                 path = rest[0]
                 break
+        if path and (path == "~" or path.startswith("~/")):
+            path = os.path.expanduser(path)  # S310 M10: `git worktree add ~/wt-x` landed outside .tmp-session/wt/
         if not path or path.startswith(("$", "~", '"', "'", "`")) or "$" in path:
-            continue  # a variable or quoted path is not readable here
+            continue  # a variable, ~user or a quoted path with spaces is not readable here
         if not path.startswith("/") and _unknown(base):
             return (f"`git worktree add {path}` (a relative path from a directory this guard cannot read: a variable, "
                     f"a quoted path or popd)")
@@ -457,29 +480,63 @@ def _branch(path: Path) -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+# terraform options whose value may be the next word (`-var image_tag=$TAG`): it is neither the subcommand nor a plan
+# file (S310 review C5: an apply with `-var image_tag=$TAG` from the main Infra checkout was refused as an unreadable
+# plan file). Boolean options (-auto-approve, -lock=false) never take the next word.
+TF_VALUE_OPTS = frozenset({"var", "var-file", "target", "replace", "state", "state-out", "backup", "lock-timeout",
+                           "parallelism"})
+
+
+def _tf_positionals(args: list[str]) -> list[str]:
+    """The subcommand and the positional words after it (the last one, if any, is a plan file)."""
+    out: list[str] = []
+    skip = False
+    for a in args:
+        if skip:
+            skip = False
+        elif a.startswith("-"):
+            skip = "=" not in a and a.lstrip("-") in TF_VALUE_OPTS
+        else:
+            out.append(a)
+    return out
+
+
 def tf_check(t: Text, here: Path) -> tuple[str | None, Path]:
-    """TF-1: terraform apply/destroy from a lane worktree or a checkout off main (cd tracked). Returns (hit, the
-    directory after this text)."""
+    """TF-1: terraform (or OpenTofu) apply/destroy from a lane worktree or a checkout off main (cd, `env -C` and
+    `-chdir` tracked). When the directory or its branch cannot be read (a variable, a quoted path with spaces, popd,
+    a detached HEAD, not a git checkout) the apply is refused too: S310 M8, every unreadable form passed. A plan file
+    under a lane worktree is refused as well. Returns (hit, the directory after this text)."""
     for words in simple_commands(t.skeleton):
         prog, args = program(words)
         if prog in DIR_CHANGERS:
             here = _move(here, prog, args)
             continue
-        if prog != "terraform":
+        if prog not in ("terraform", "tofu"):
             continue
         chdir = next((a.split("=", 1)[1] for a in args if a.startswith("-chdir=")), None)
-        sub = next((a for a in args if not a.startswith("-")), "")
+        rest = _tf_positionals(args)
+        sub = rest[0] if rest else ""
         if sub not in ("apply", "destroy"):
             continue
-        d = here
-        if chdir and not chdir.startswith(("$", '"', "'")):
-            d = Path(chdir) if chdir.startswith("/") else here / chdir
+        what = f"`{prog} {sub}`"
+        d = _env_chdir(words, here)
+        if chdir is not None:
+            d = _cd(d, [chdir]) if chdir else UNKNOWN_DIR
+        if _unknown(d):
+            return f"{what} from a directory this guard cannot read (a variable, a quoted path or popd)", here
         where = os.path.normpath(str(d))
-        if "/.tmp-session/wt/" in where + "/":
-            return f"`terraform {sub}` from a lane worktree ({where})", here
-        br = _branch(Path(where)) if Path(where).is_dir() else None
-        if br and br not in ("main", "master"):
-            return f"`terraform {sub}` from a checkout on branch {br}, not main", here
+        if _in_lane(where):
+            return f"{what} from a lane worktree ({where})", here
+        for plan in rest[-1:] if len(rest) > 1 else []:
+            if _unreadable(plan) or _in_lane(plan if plan.startswith("/") else os.path.join(where, plan)):
+                return f"{what} of a plan file this guard cannot place in a main checkout ({plan})", here
+        if not Path(where).is_dir():
+            return f"{what} from {where}, which is not a directory this guard can read", here
+        br = _branch(Path(where))
+        if not br:
+            return f"{what} from {where}: its branch cannot be read (detached HEAD or not a git checkout)", here
+        if br not in ("main", "master"):
+            return f"{what} from a checkout on branch {br}, not main", here
     return None, here
 
 
@@ -602,19 +659,64 @@ def _env_chdir(words: list[str], here: Path) -> Path:
     return here
 
 
+# Whole-suite runners refused in a lane whatever the memory (a Python suite, like `pytest tests/unit`); `npm test`
+# (often a light node runner in a frontend lane) is only a heavy command, refused while memory is low.
+LANE_SUITES = frozenset({"make test", "tox"})
+INFO_ONLY = frozenset({"--version", "-V", "-h", "--help", "--fixtures", "--markers"})
+_ADDOPTS = re.compile(r"(?:^|[\s;&|(])(?:export\s+)?PYTEST_ADDOPTS=(?:'([^']*)'|\"([^\"]*)\"|(\S*))")
+
+
+def _pytest_addopts(raw: str) -> list[str]:
+    """The options a PYTEST_ADDOPTS assignment in the command adds to every pytest run (its quoted value is blanked in
+    the skeleton, so it is read from the raw text)."""
+    out: list[str] = []
+    for m in _ADDOPTS.finditer(raw):
+        out += next(g for g in m.groups() if g is not None).split()
+    return out
+
+
+def _suite_runner(words: list[str]) -> str | None:
+    """A command that runs a project's whole test suite: `make test`, `tox`, `npm test` / `npm run test` (and pnpm,
+    yarn) without a test path after `--`."""
+    prog, a = program(words)
+    if prog == "make" and "test" in [x for x in a if not x.startswith("-")][:1]:
+        return "make test"
+    if prog == "tox" and not {"--version", "-h", "--help", "-l", "--listenvs", "list", "-a"} & set(a):
+        return "tox"
+    if prog in ("npm", "pnpm", "yarn"):
+        rest = a[1:] if a[:1] == ["run"] else a
+        if rest[:1] == ["test"] and "--" not in rest:
+            return f"{prog} test"
+    return None
+
+
+def _collect_only(opt: str) -> bool:
+    """`--co` or an unambiguous prefix of --collect-only (5+ characters). S310 review C2: a bare `--co` prefix test let
+    `--color=yes`, `--cov=app` and `--continue-on-collection-errors` through as if nothing ran."""
+    return opt == "--co" or (len(opt) >= 5 and "--collect-only".startswith(opt))
+
+
 def lane_pytest_check(t: Text, here: Path) -> str | None:
     """RAM-1 (deterministic): a pytest run in a lane worktree with more than LANE_MAX_WORKERS xdist workers, or
     over a whole test directory, whatever the free memory. The directory is tracked through cd / pushd / env -C."""
     # a command substitution becomes one unreadable word, so `pytest -q $(git diff --name-only ...)` keeps its paths
     sk = _SUBST.sub(" $SUBST ", t.skeleton)
+    addopts = _pytest_addopts(t.raw)
     for words in simple_commands(sk):
         prog, args = program(words)
         if prog in DIR_CHANGERS:
             here = _move(here, prog, args)
             continue
+        suite = _suite_runner(words)
+        if suite in LANE_SUITES and _in_lane(str(_env_chdir(words, here))):
+            return (f"`{suite}` in a lane worktree ({_env_chdir(words, here)}) runs the whole test suite: a lane runs "
+                    f"the touched test files only")
         pa = _pytest_args(words)
         if pa is None:
             continue
+        if INFO_ONLY & set(pa) or any(_collect_only(x) for x in pa):
+            continue  # `pytest --version`, `--help`, `--collect-only`: nothing runs
+        pa = pa + addopts  # PYTEST_ADDOPTS='-n 8' (S310 M9) counts like options on the command line
         d = _env_chdir(words, here)
         targets = _pytest_targets(pa)
         rootdir = next((pa[i + 1] for i, x in enumerate(pa[:-1]) if x == "--rootdir"), None) or next(
@@ -630,7 +732,8 @@ def lane_pytest_check(t: Text, here: Path) -> str | None:
                     f"{LANE_MAX_WORKERS} xdist workers, whatever the free memory")
         files = [x for x in targets if _is_test_file(x)]
         whole = [x for x in targets if not _is_test_file(x) and WHOLE_TEST_DIR.fullmatch(_in_worktree(x))]
-        if not files and not any(_unreadable(x) for x in targets) and (not targets or whole):
+        # a whole directory stays refused next to a test file (S310 M9: `pytest tests/unit/test_a.py tests/unit`)
+        if whole or (not files and not any(_unreadable(x) for x in targets) and not targets):
             what = f"`pytest {whole[0]}`" if whole else "`pytest` without a test path"
             return (f"{what} in a lane worktree ({where}) collects a whole test directory: a lane runs the touched "
                     f"test files only (a whole suite can need several GB)")
@@ -657,6 +760,9 @@ def heavy_command(words: list[str]) -> str | None:
         return "tsc"
     if prog == "docker" and ("build" in a[:2] or a[:2] == ["compose", "build"]):
         return "docker build"
+    suite = _suite_runner(words)
+    if suite:
+        return suite
     pytest_args = _pytest_args(words)
     if pytest_args is not None:
         if _xdist_workers(pytest_args) is not None:
