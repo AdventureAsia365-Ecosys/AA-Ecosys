@@ -409,6 +409,7 @@
    "route:ops",
    "route:ops_checks",
    "route:ops_connection_shares",
+   "route:ops_member_mfa",
    "route:ops_privacy_evidence",
    "route:ops_release",
    "route:ops_settings",
