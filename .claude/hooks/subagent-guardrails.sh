@@ -4,12 +4,31 @@
 # subagents (agent_id present) only code, test and commit locally.
 # The patterns live in subagent-guardrails.d/*.txt (one extended regex per line, # comments): 00-generic.txt is the
 # kit's generic block, other files are the project's own block. Test: bash .claude/hooks/test_subagent_guardrails.sh
+# Fail closed: the hook input goes to python on stdin (one argv argument is capped at 128 KiB, and a bigger payload
+# made python fail and the hook pass); when python cannot read it and the input names an agent_id, the command is
+# refused. /usr/bin/python3 first (the PATH python3 may be a shim or missing); HOOK_PYTHON overrides it for tests.
 input=$(cat)
-read -r agent cmd < <(python3 -c '
+PY=${HOOK_PYTHON:-/usr/bin/python3}
+[ -x "$PY" ] || PY=python3
+parsed=$("$PY" -c '
 import json, sys
-d = json.loads(sys.argv[1])
-print(d.get("agent_id") or "-", (d.get("tool_input") or {}).get("command", "").replace("\n", " "))
-' "$input")
+d = json.load(sys.stdin)
+ti = d.get("tool_input") or {}
+cmd = ti.get("command") or "" if isinstance(ti, dict) else None
+if not isinstance(cmd, str):
+    raise SystemExit("tool_input.command is not a string")
+print(d.get("agent_id") or "-", cmd.replace("\r", " ").replace("\n", " "))
+' 2>/dev/null <<<"$input")
+rc=$?
+if [ "$rc" -ne 0 ] || [ -z "$parsed" ]; then
+  case "$input" in
+    *'"agent_id"'*)
+      echo "BLOCKED for subagents: the guardrail could not read the hook input (python exit $rc), so it refuses the command rather than let it through." >&2
+      exit 2 ;;
+  esac
+  exit 0
+fi
+read -r agent cmd <<<"$parsed"
 [ "$agent" = "-" ] && exit 0
 dir="$(dirname "$0")/subagent-guardrails.d"
 found=0
@@ -18,7 +37,7 @@ for f in "$dir"/*.txt; do
   found=1
   while IFS= read -r p || [ -n "$p" ]; do
     case "$p" in '' | '#'*) continue ;; esac
-    if echo "$cmd" | grep -Eq -- "$p"; then
+    if printf '%s\n' "$cmd" | grep -Eq -- "$p"; then
       echo "BLOCKED for subagents ($p): only the orchestrator merges, pushes, deploys or deletes. Report what you need in your result instead." >&2
       exit 2
     fi
