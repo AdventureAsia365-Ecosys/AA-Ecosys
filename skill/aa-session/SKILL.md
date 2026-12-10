@@ -267,7 +267,7 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      `args` là block dán thẳng vào Workflow `tools/workflows/lane.js`: `key`, `goal` (mã issue đầu tiên + lát việc +
      đường dẫn plan/spec), `session: "S<nnn+1>"`, `date` (ngày dự kiến), `migStart` cho MỌI owner lane có thể chạm
      (dải không chồng nhau giữa các lane), và `lenses` / `spec` + `tasks` / `reviewers` khi cần. Mọi việc UI kit core
-     của đợt gom vào MỘT lane (`references/parallel-lanes.md`); lane `heavy` xếp theo RAM (tối đa 3 lane nặng).
+     của đợt gom vào MỘT lane (`references/parallel-lanes.md`); lane `heavy` xếp theo RAM (tối đa 2 lane nặng).
    - (c) **Đầu phiên sau** (Bắt đầu phiên bước 3 và 7): đọc file đó, kiểm nhanh cái có thể đổi qua đêm (bảng job,
      PR bot / PR merge mới, số migration mới nhất mỗi owner → chỉnh `migStart`, issue đổi trạng thái), sửa `date`;
      tech lead duyệt danh sách → bước 7 (plan.json `session`, tracker) → launch lane theo đúng `args` đã soạn.

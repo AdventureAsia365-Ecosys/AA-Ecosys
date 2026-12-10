@@ -159,7 +159,7 @@ class RamTest(unittest.TestCase):
 
     def test_busy_machine_refuses_and_free_machine_passes(self):
         with tempfile.TemporaryDirectory() as d:
-            proc = self.fake_proc(Path(d), 3 * 1024 * 1024, heavy=c.MAX_HEAVY)
+            proc = self.fake_proc(Path(d), 3 * 1024 * 1024, heavy=c.MAX_HEAVY_PROCS)
             self.assertEqual(rule("npm ci", proc=proc), "RAM-1")
         with tempfile.TemporaryDirectory() as d:
             proc = self.fake_proc(Path(d), 8 * 1024 * 1024)
