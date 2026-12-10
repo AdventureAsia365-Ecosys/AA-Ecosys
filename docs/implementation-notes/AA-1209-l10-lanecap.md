@@ -20,15 +20,25 @@ sections 3 (H5, H6, M14) and 4 (C13), section 6 (PR 5 of the report). Stacked on
   while running). The hook input's `transcript_path` gives that folder; a run file of the same session + key that
   started after the registration ends the entry. No run file (a crashed session) falls back to the TTL; the longest
   lane of 449 local runs took 2.6 h.
-- **Overrides, both logged**: `heavy: false` for a lane that runs no build or test (registered, not counted; the
-  prepared lanes file already has a `heavy` flag per lane), and `lane_cap: "skip: <reason>"` (an empty reason is
-  refused, like the other skips). The same key relaunching is not counted against itself.
+- **Overrides, both logged with a reason**: `heavy: "no: <reason>"` for a lane that runs no build or test
+  (registered, not counted), and `lane_cap: "skip: <reason>"` (an empty reason is refused, like the other skips).
+  Review fix (S310): the first version took a bare `heavy: false`, a second override with no reason; a bare false
+  now counts as heavy and the refusal names the `"no: <reason>"` form. The same key relaunching is not counted
+  against itself.
 - **M14**: a lane is any scriptPath whose file name is `lane*.js` after `strip()` (a copy under `.tmp-session/` or a
-  trailing space went ungated), or the name `aa-lane`. Every `AA-<n>` in the goal is checked against its plan slot,
-  not only the first.
-- **C13**: kit words in a goal do not count right after no / not / without / never or when followed by "frozen"
-  ("Booking adoption, no kit core edit (kit core frozen)" was taken for a second kit lane); `ui/core` and "kit sync"
-  now count; `kit: true|false` in args decides instead of the words.
+  trailing space went ungated), or the name `aa-lane`. Gate 3 checks the lane's issues: the first `AA-<n>` of the
+  goal plus an optional `args.issues` list (a lane on two issues names the second there). Review fix (S310): the
+  first version refused for every id in the goal; a replay of 230 real lane launches against plan.json refused 22
+  goals that cite other issues for context (parked, last session's follow-up, "at go-live"), two of them S310 lanes.
+  Other ids are now logged as rule `LANE-WARN` when their slot is wrong, never refused.
+- **C13**: a kit mention in a goal does not count when the word directly before it is no / not / without / never (one
+  filler the / a / an / any / ui may sit between, no punctuation) or when the standalone word "frozen" directly
+  follows it (optionally after is / stays / remains) ("Booking adoption, no kit core edit (kit core frozen)" was
+  taken for a second kit lane); `ui/core` and "kit sync" now count; `kit: true|false` in args decides instead of the
+  words. Review fix (S310): the first version looked at the last 3 words across punctuation, so "no new tokens, kit
+  core Tabs", "fix without delay: kit core Tabs" and "kit core frozen-columns table" lost gate 7; they are tests that
+  must stay kit work now. A lane not taken for a kit lane although its goal names the kit (`kit: false` or every
+  mention negated) is logged as rule `LANE-WARN`.
 - `shell_guard_core.MAX_HEAVY` renamed `MAX_HEAVY_PROCS` (it counts processes, not lanes); `lane.js` brief, skill
   aa-session (`SKILL.md`, `references/parallel-lanes.md`) say 2 heavy lanes; the lesson about the uncounted lanes now
   names this hook as its guard.
@@ -36,7 +46,7 @@ sections 3 (H5, H6, M14) and 4 (C13), section 6 (PR 5 of the report). Stacked on
 ## Changed
 
 - `.claude/hooks/lane_start_guard.py` (gate split, `_cap_gate`, `live_lanes`, `_run_ended`, `is_lane`, `touches_kit`,
-  docstring gate 8), `.claude/hooks/test_lane_start_guard.py` (new `S310LaneGateTest`, 13 tests; the older tests run
+  docstring gate 8), `.claude/hooks/test_lane_start_guard.py` (new `S310LaneGateTest`, 16 tests; the older tests run
   with the cap raised, since they launch many lanes in one temporary root).
 - `.claude/hooks/shell_guard_core.py` + `test_shell_guard_core.py` (rename only), `tools/workflows/lane.js` (brief),
   `skill/aa-session/SKILL.md`, `skill/aa-session/references/parallel-lanes.md`, `skill/aa-lessons/lessons.md`.
@@ -53,4 +63,7 @@ sections 3 (H5, H6, M14) and 4 (C13), section 6 (PR 5 of the report). Stacked on
 ## Should know
 
 - See the live registry: `cat .tmp-session/lanes.json` (keys `<session>/<key>`, `at` epoch seconds, `heavy`).
-- `heavy: false` sits in the lane's `args` (the prepared lanes file keeps its own `heavy` next to `args`; copy it in).
+- `heavy: "no: <reason>"` sits in the lane's `args` (the prepared lanes file keeps its own boolean `heavy` next to
+  `args`; it is not read by the hook, write the reasoned form into `args`).
+- Warnings (context ids with a wrong slot, kit words not taken for a kit lane) go to `.tmp-session/guard-hits.log`
+  as rule `LANE-WARN`, separate from the `LANE-1` refusals the ways-of-working counts read.

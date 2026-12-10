@@ -305,7 +305,9 @@ class S310LaneGateTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "docs/backlog/tracker").mkdir(parents=True)
         (self.root / g.PLAN).write_text(json.dumps({"session": "S271", "issues": [
-            {"id": "AA-900", "session": "S271"}, {"id": "AA-1024", "session": "≥10/11"}]}), encoding="utf-8")
+            {"id": "AA-900", "session": "S271"}, {"id": "AA-1024", "session": "≥10/11"},
+            {"id": "AA-950", "session": "S271"}, {"id": "AA-940", "session": "S270"},
+            {"id": "AA-930", "session": "parked (owner session)"}]}), encoding="utf-8")
         self.proc = self.root / "proc"
         self.proc.mkdir()
         self.mem(8000)
@@ -357,12 +359,24 @@ class S310LaneGateTest(unittest.TestCase):
     def test_light_lane_and_logged_override(self):
         self.launch(key="l1-a")
         self.launch(key="l2-b")
-        self.assertIsNone(self.launch(key="l3-docs", heavy=False))
-        self.assertIn("light lane l3-docs", self.log())
+        self.assertIsNone(self.launch(key="l3-docs", heavy="no: docs only, no build or test"))
+        self.assertIn("light lane l3-docs, not counted in the cap: no: docs only, no build or test", self.log())
+        self.assertFalse(json.loads((self.root / g.LANES).read_text())["S271/l3-docs"]["heavy"])
         self.assertIsNotNone(self.launch(key="l4-c", lane_cap="skip:"))
         self.assertIsNone(self.launch(key="l4-c", lane_cap="skip: tiny lane, tech lead ok"))
         self.assertIn("lane cap skip l4-c with 2 heavy lanes live", self.log())
         self.assertIn("tiny lane, tech lead ok", self.log())
+
+    def test_light_lane_needs_a_reason(self):
+        """S310 review: a bare heavy: false was a second, reasonless way around the cap."""
+        self.launch(key="l1-a")
+        self.launch(key="l2-b")
+        for heavy in (False, "no", "no:", "no:  ", "false", 0):
+            msg = self.launch(key="l3-docs", heavy=heavy)
+            self.assertIn("2 heavy lanes already run", msg, heavy)
+            self.assertIn('heavy: "no: <reason>"', msg)
+        self.assertNotIn("light lane", self.log())
+        self.assertNotIn("S271/l3-docs", json.loads((self.root / g.LANES).read_text()))
 
     def test_lanes_of_another_session_count(self):
         self.launch(key="l1-a")
@@ -424,10 +438,29 @@ class S310LaneGateTest(unittest.TestCase):
         (self.root / g.PLAN).write_text(json.dumps({"session": "S270", "issues": []}), encoding="utf-8")
         self.assertIn("not on this session", self.launch(script=str(self.root / ".tmp-session/S271/lane2.js")))
 
-    def test_every_issue_in_the_goal_is_checked(self):
-        msg = self.launch(goal="AA-900 then AA-1024 fix")
+    def test_lane_issues_are_checked_and_context_ids_only_warned(self):
+        """The first id and args.issues are the lane's issues; other ids in the goal are context (S310 review)."""
+        self.assertIn("AA-1024 is slotted for '≥10/11'", self.launch(goal="AA-1024 then AA-900 fix"))
+        msg = self.launch(goal="AA-900 then AA-1024 fix", issues=["AA-1024"])
         self.assertIn("AA-1024 is slotted for '≥10/11'", msg)
-        self.assertIsNone(self.launch(goal="AA-900 then AA-1099 fix (not in the plan)"))
+        self.assertIsNone(self.launch(key="l2-b", goal="AA-900 then AA-1099 fix", issues=["AA-950", " AA-1099 "]))
+        self.assertIn("args.issues must be a list", self.launch(key="l3-c", goal="AA-900", issues="AA-950"))
+        self.assertIn("args.issues must be a list", self.launch(key="l3-c", goal="AA-900", issues=["950"]))
+
+    def test_context_issue_ids_in_the_goal_do_not_refuse(self):
+        """Regression: real S310 goal shapes that cite an issue of an earlier slot or a parked one for context."""
+        goals = {
+            "l8-retention": "AA-950 (High; tech lead yes S270): retention runs stop at twice the previous run's count. "
+                            "Read the issue first. Follows the retention batch of AA-940 (last session).",
+            "l4-drills": "AA-900 (S270 decision D3): prepare the drills of the core runbooks on Dev; the drill table "
+                         "reuses the generated table of AA-940 and leaves AA-930 (parked) and AA-1024 (at go-live).",
+        }
+        for key, goal in goals.items():
+            self.assertIsNone(self.launch(key=key, goal=goal), key)
+        log = self.log()
+        self.assertIn('"rule": "LANE-WARN"', log)
+        self.assertIn("goal cites AA-940 (slot 'S270', not S271) as context", log)
+        self.assertIn("goal cites AA-930", log)
 
     # --- C13 ---------------------------------------------------------------------------------------------------
     def test_negated_kit_mentions_are_not_kit_work(self):
@@ -435,10 +468,28 @@ class S310LaneGateTest(unittest.TestCase):
                      "AA-900: not the kit core", "AA-900: tables; kit core is frozen this wave"):
             self.assertFalse(g.touches_kit({"goal": goal}), goal)
         for goal in ("AA-900: tokens in frontend/ui/core", "AA-900: kit sync to Booking",
-                     "AA-900: kit core Tabs, no copy"):
+                     "AA-900: kit core Tabs, no copy",
+                     # S310 review: a negation or "frozen" that is not right at the mention keeps it kit work
+                     "AA-1300: no new tokens, kit core Tabs", "AA-1300 do not skip: kit core Tabs rewrite",
+                     "AA-1300: not only docs, kit core Callout", "AA-1240: no new deps, kit core Tabs",
+                     "AA-1240: not urgent; UI kit Callout", "AA-1240 fix without delay: kit core Tabs",
+                     "AA-1240: kit core frozen-columns table", "AA-1240: kit core: frozen-state Tabs fix",
+                     "AA-1240: no edits outside kit core", "AA-1240: never mind the docs\nkit core Tabs"):
             self.assertTrue(g.touches_kit({"goal": goal}), goal)
         self.assertTrue(g.touches_kit({"goal": "AA-900: no kit core edit", "kit": True}))
         self.assertFalse(g.touches_kit({"goal": "AA-900: kit core Tabs", "kit": False}))
+        for goal in ("AA-900: no UI kit core change", "AA-900: never any kit core edit", "AA-900: kit core stays frozen"):
+            self.assertFalse(g.touches_kit({"goal": goal}), goal)
+
+    def test_kit_words_not_taken_for_a_kit_lane_are_logged(self):
+        self.assertIsNone(self.launch(key="l1-a", goal="AA-900: kit core Tabs", kit=False))
+        self.assertIsNone(self.launch(key="l2-b", goal="AA-900: no kit core edit"))
+        self.assertIsNone(self.launch(key="l3-c", goal="AA-900: plain backend", heavy="no: docs only"))
+        log = self.log()
+        self.assertIn("lane l1-a not taken for a kit lane although its goal names the kit (kit: false in args)", log)
+        self.assertIn("lane l2-b not taken for a kit lane although its goal names the kit (every kit mention negated)",
+                      log)
+        self.assertNotIn("lane l3-c not taken", log)
 
 
 if __name__ == "__main__":

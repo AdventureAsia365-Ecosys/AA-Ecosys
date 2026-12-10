@@ -266,7 +266,8 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      "depends": ["<migration hoặc PR phải merge trước>"], "heavy": true|false, "args": {...}}]}`, theo thứ tự chạy.
      `args` là block dán thẳng vào Workflow `tools/workflows/lane.js`: `key`, `goal` (mã issue đầu tiên + lát việc +
      đường dẫn plan/spec), `session: "S<nnn+1>"`, `date` (ngày dự kiến), `migStart` cho MỌI owner lane có thể chạm
-     (dải không chồng nhau giữa các lane), và `lenses` / `spec` + `tasks` / `reviewers` khi cần. Mọi việc UI kit core
+     (dải không chồng nhau giữa các lane), và `lenses` / `spec` + `tasks` / `reviewers` khi cần; lane làm thêm issue
+     thứ hai → `issues: ["AA-m"]`; lane `heavy: false` → `"heavy": "no: <lý do>"` trong `args`. Mọi việc UI kit core
      của đợt gom vào MỘT lane (`references/parallel-lanes.md`); lane `heavy` xếp theo RAM (tối đa 2 lane nặng).
    - (c) **Đầu phiên sau** (Bắt đầu phiên bước 3 và 7): đọc file đó, kiểm nhanh cái có thể đổi qua đêm (bảng job,
      PR bot / PR merge mới, số migration mới nhất mỗi owner → chỉnh `migStart`, issue đổi trạng thái), sửa `date`;

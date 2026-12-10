@@ -11,15 +11,20 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
   mỗi lúc, chừa ≥ ~2 GB (`free -h` trước khi fan-out). Mỗi lane một thư mục scratch riêng. `lane_start_guard.py`
   (cổng 8) từ chối lane nặng thứ 3 khi 2 lane nặng còn chạy (mọi phiên trên máy; sổ `.tmp-session/lanes.json`, khoá
   `.tmp-session/lanes.lock`; lane thôi tính khi run workflow của nó kết thúc hoặc sau 4 giờ). Lane không build/test
-  (docs, nghiên cứu) → `"heavy": false`; cố ý vượt trần → `"lane_cap": "skip: <lý do>"`; cả hai được ghi log.
-  `"plan_gate": "skip: <lý do>"` chỉ bỏ cổng plan (2–3); cổng worktree, RAM và trần lane vẫn chạy.
+  (docs, nghiên cứu) → `"heavy": "no: <lý do>"` trong `args` (bắt buộc có lý do; `false` trần vẫn tính là lane
+  nặng; cờ `heavy` của file lane soạn sẵn không tự sang `args`); cố ý vượt trần → `"lane_cap": "skip: <lý do>"`; cả
+  hai được ghi log. `"plan_gate": "skip: <lý do>"` chỉ bỏ cổng plan (2–3); cổng worktree, RAM và trần lane vẫn chạy.
+- Cổng 3 (slot plan) chỉ kiểm issue của lane: mã `AA-<n>` đầu tiên trong goal cộng `"issues": ["AA-<n>", ...]` trong
+  `args` (lane làm hai issue thì ghi issue thứ hai ở đây). Mã khác trong goal là ngữ cảnh (parked, follow-up phiên
+  trước, "at go-live"): slot sai chỉ ghi log `LANE-WARN`, không chặn.
 - **Bộ giao diện chung (UI kit core) — MỘT lane mỗi đợt (S309, T7).** Mọi thay đổi trong
   `frontend/app/_kit/core` ghi cùng một tệp mục lục (mã băm từng file) và cùng bộ ảnh mẫu, nên hai lane kit chạy song
   song gần như chắc chắn xung đột khi gộp, và mỗi lần đồng bộ sang 3 app thêm 3 PR + một vòng hàng chờ. Gom mọi việc
   kit của đợt (vd. Tabs, Callout, quy tắc tiền, filter/table) vào một lane, làm tuần tự bên trong lane, đồng bộ sang
   app một lần cuối đợt. `lane_start_guard.py` (cổng 7) từ chối lane thứ hai có goal chạm kit core (`_kit/core`, chữ
-  "UI kit" / "kit core", `ui/core`, "kit sync"; bỏ qua chữ đứng sau no/not/without/never hoặc theo sau là "frozen";
-  `"kit": true|false` trong args thì tin args) khi lane kit khác của cùng phiên còn chạy (còn worktree, hoặc mới
+  "UI kit" / "kit core", `ui/core`, "kit sync"; bỏ qua khi từ NGAY trước là no/not/without/never (cho phép một từ
+  đệm the/a/an/any/ui, không dấu câu) hoặc NGAY sau là "frozen" (từ riêng, không phải "frozen-columns");
+  `"kit": true|false` trong args thì tin args; lane không bị tính là kit dù goal nhắc kit được ghi log `LANE-WARN`) khi lane kit khác của cùng phiên còn chạy (còn worktree, hoặc mới
   khởi động < 2 giờ chưa có worktree; ghi ở `.tmp-session/kit-lanes.json`). Cố ý chạy song song (component rời nhau,
   tech lead đồng ý) → `"kit_parallel": "skip: <lý do>"` trong args, được ghi log.
 

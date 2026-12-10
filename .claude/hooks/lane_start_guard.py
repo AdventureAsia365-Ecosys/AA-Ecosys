@@ -11,9 +11,12 @@ For a launch of a lane (a scriptPath whose file name is lane*.js, any folder, su
      key / goal / session / date;
   2. a plan.json `session` other than args.session (aa-session step 7: update plan.json and republish the tracker
      right after the session list is agreed, BEFORE the first lane);
-  3. a goal naming an AA-<n> issue (every one it names, S310 M14) that is in plan.json with a `session` slot that does
-     not name args.session (a pulled-ahead issue gets its slot moved to this session first; an issue not in
-     plan.json passes);
+  3. a lane issue that is in plan.json with a `session` slot that does not name args.session (a pulled-ahead issue
+     gets its slot moved to this session first; an issue not in plan.json passes). The lane issues are the first
+     AA-<n> of the goal plus `issues: ["AA-<n>", ...]` in args (S310 M14: a lane on two issues names the second
+     there). Any other AA-<n> in the goal is context (parked, last session's follow-up, "at go-live"): a wrong slot
+     there is logged as rule LANE-WARN, never refused (S310 review: a replay of 230 lane launches refused 22 for
+     context ids);
   4. (G4) MemAvailable under 4 GiB: a lane builds and tests, and the WSL VM ran out of memory with 3 lanes plus the
      orchestrator's own Playwright (S237 ... S270). The message names the heavy processes running.
      `ram_gate: "skip: <reason>"` in args passes, logged.
@@ -41,15 +44,19 @@ For a launch of a lane (a scriptPath whose file name is lane*.js, any folder, su
      tools/github/wt_clean.py), or for KIT_FRESH_HOURS after its start while it has none yet. A worktree of this
      session whose name has a `kit` word (`s309-l17-kit-tabs-cis`) counts too (lanes started before this gate). The
      same key relaunching and a replay pass. `kit_parallel: "skip: <reason>"` passes this gate only, logged.
-     `ui/core` and "kit sync" count too; a mention right after no / not / without / never, or followed by "frozen",
-     does not (S310 C13); `kit: true|false` in args decides instead of the goal words.
+     `ui/core` and "kit sync" count too. A mention does not count when the word directly before it is no / not /
+     without / never (one filler word the / a / an / any / ui may sit between, no punctuation), or when the word
+     "frozen" directly follows it (optionally "is" / "stays" / "remains" between; "frozen-columns" is not it)
+     (S310 C13). `kit: true|false` in args decides instead of the goal words; a lane not taken for a kit lane although
+     its goal names the kit is logged as rule LANE-WARN.
   8. (tech lead decision 10/12/2026, S310 H6) a third heavy lane while LANE_MAX_HEAVY (2) heavy lanes run, machine
      wide (any session). A lane that passes is registered in .tmp-session/lanes.json under a file lock
      (.tmp-session/lanes.lock: count and register are one step, so two launches cannot take one free slot); an entry
      stops counting when its workflow run ended (the harness writes <transcript>/workflows/wf_<id>.json with the
      lane's args when a run completes, fails or is killed) or LANE_TTL_HOURS after its start. The same key
-     relaunching is not counted against itself. `heavy: false` (a lane that runs no build or test) registers without
-     counting; `lane_cap: "skip: <reason>"` passes a full cap; both are logged.
+     relaunching is not counted against itself. `heavy: "no: <reason>"` (a lane that runs no build or test) registers
+     without counting, logged with its reason; a bare `heavy: false` carries no reason and counts as heavy (S310
+     review). `lane_cap: "skip: <reason>"` passes a full cap, logged.
 `plan_gate: "skip: <reason>"` in args passes gates 2 and 3 only (a hotfix lane), logged to
 .tmp-session/guard-hits.log; gates 1, 4, 5, 6, 7 and 8 still run (S310 H5: the skip used to pass every gate).
 Every other
@@ -87,10 +94,12 @@ KIT_LANES = Path(".tmp-session/kit-lanes.json")
 KIT_FRESH_HOURS = 2
 KIT_GOAL = re.compile(r"frontend/app/_kit/core|_kit/core|\bui/core\b|\bui[ -]kit\b|\bkit[ -]core\b|\bkit[ -]sync\b",
                       re.IGNORECASE)
-# A kit mention right after one of these words, or followed by "frozen", is not kit work (S310 C13: "Booking adoption,
-# no kit core edit (kit core frozen)" was taken for a kit lane).
-_KIT_NEGATION = {"no", "not", "without", "never"}
-_KIT_FROZEN = re.compile(r"\W*(?:is\s+|stays\s+)?frozen\b", re.IGNORECASE)
+# A kit mention whose word directly before is a negation (one filler word may sit between, no punctuation), or that
+# "frozen" directly follows, is not kit work (S310 C13: "Booking adoption, no kit core edit (kit core frozen)" was
+# taken for a kit lane). Narrow on purpose (S310 review): "no new tokens, kit core Tabs", "fix without delay: kit
+# core Tabs" or "kit core frozen-columns table" stay kit work, so gate 7 is never weaker than the plain word match.
+_KIT_NEGATED = re.compile(r"\b(?:no|not|without|never)[ \t]+(?:(?:the|a|an|any|ui)[ \t]+)?$", re.IGNORECASE)
+_KIT_FROZEN = re.compile(r"[ \t]+(?:(?:is|stays|remains)[ \t]+)?frozen(?![-\w])", re.IGNORECASE)
 _KIT_WORD = re.compile(r"(^|-)kit(-|$)")
 SPEC_STATUSES = ("approved", "in-progress")
 REQUIRED = ("key", "goal", "session", "date")
@@ -104,6 +113,8 @@ LANE_TTL_HOURS = 4
 LANES = Path(".tmp-session/lanes.json")
 LANES_LOCK = Path(".tmp-session/lanes.lock")
 SKIP = re.compile(r"skip:\s*\S")
+LIGHT = re.compile(r"no:\s*\S")  # heavy: "no: <reason>" marks a lane that runs no build or test
+ISSUE_ID = re.compile(r"\bAA-\d+\b")
 FIX = ("Update docs/backlog/tracker/plan.json first (session, next_session, and the session slot of every agreed "
        "issue, pulled-ahead ones too), run tools/linear/plan_sync.py --validate, republish the tracker (skill "
        "aa-session step 7), then launch the lane. Hotfix only: add plan_gate: \"skip: <reason>\" to args.")
@@ -159,13 +170,25 @@ def _plan_gates(args: dict, session: str, root: Path) -> str | None:
     if str(plan.get("session")) != session:
         return (f"the master plan is not on this session: {PLAN} has session={plan.get('session')!r}, the lane says "
                 f"{session!r}. {FIX}")
-    for issue_id in dict.fromkeys(re.findall(r"\bAA-\d+\b", str(args["goal"]))):  # every issue the goal names
+    extra = args.get("issues")
+    if extra is not None and not (isinstance(extra, list) and all(isinstance(x, str) and ISSUE_ID.fullmatch(x.strip())
+                                                                   for x in extra)):
+        return f'args.issues must be a list of issue ids (["AA-<n>", ...]), got {extra!r}.'
+    named = list(dict.fromkeys(ISSUE_ID.findall(str(args["goal"]))))
+    lane_issues = list(dict.fromkeys(named[:1] + [x.strip() for x in extra or []]))
+    for issue_id in dict.fromkeys(lane_issues + named):
         issue = next((i for i in issues if i.get("id") == issue_id), None)
-        if issue is not None:
-            slot = str(issue.get("session") or "")
-            if session not in re.findall(r"S\d+", slot):
-                return (f"{issue_id} is slotted for {slot!r} in {PLAN}, not {session}: move its session slot "
-                        f"(and `next`) to {session} if it was pulled ahead. {FIX}")
+        if issue is None:
+            continue
+        slot = str(issue.get("session") or "")
+        if session in re.findall(r"S\d+", slot):
+            continue
+        if issue_id in lane_issues:
+            return (f"{issue_id} is slotted for {slot!r} in {PLAN}, not {session}: move its session slot "
+                    f"(and `next`) to {session} if it was pulled ahead. {FIX}")
+        # an issue the goal only cites for context: warn, never refuse (S310 review)
+        _log(root, f"lane {args.get('key')}: goal cites {issue_id} (slot {slot!r}, not {session}) as context, "
+                   f"not checked; list it in args.issues if the lane works on it", "LANE-WARN")
     return None
 
 
@@ -264,8 +287,7 @@ def touches_kit(args: dict) -> bool:
         return args["kit"]
     goal = str(args.get("goal") or "")
     for m in KIT_GOAL.finditer(goal):
-        before = re.findall(r"[a-z]+", goal[:m.start()].lower())[-3:]
-        if _KIT_NEGATION.intersection(before) or _KIT_FROZEN.match(goal[m.end():]):
+        if _KIT_NEGATED.search(goal[:m.start()]) or _KIT_FROZEN.match(goal[m.end():]):
             continue
         return True
     return False
@@ -307,6 +329,10 @@ def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[st
 def _kit_gate(args: dict, root: Path, now: float) -> tuple[str | None, bool]:
     """(refusal, record): record = this lane is a kit lane to note in KIT_LANES once every gate passed."""
     if not touches_kit(args):
+        if KIT_GOAL.search(str(args.get("goal") or "")):
+            why = "kit: false in args" if args.get("kit") is False else "every kit mention negated"
+            _log(root, f"lane {args.get('key')} not taken for a kit lane although its goal names the kit ({why})",
+                 "LANE-WARN")
         return None, False
     session, key = str(args.get("session") or "").strip(), str(args.get("key") or "").strip()
     if not session or not key:
@@ -389,11 +415,13 @@ def live_lanes(data: dict, now: float) -> dict:
 
 def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | None:
     """Gate 8: count the live heavy lanes and register this one, under one file lock (two launches at once cannot
-    both see one free slot). args.heavy false (a lane that runs no build or test) is registered but not counted;
+    both see one free slot). args.heavy "no: <reason>" (a lane that runs no build or test) is registered but not
+    counted, logged with its reason (a bare false has no reason and counts as heavy);
     lane_cap: "skip: <reason>" passes a full cap, logged."""
     session, key = str(args["session"]).strip(), str(args["key"]).strip()
     me = f"{session}/{key}"
-    heavy = args.get("heavy") is not False
+    light = args["heavy"] if isinstance(args.get("heavy"), str) else ""
+    heavy = not LIGHT.match(light.strip())
     lock = root / LANES_LOCK
     lock.parent.mkdir(parents=True, exist_ok=True)
     with open(lock, "a", encoding="utf-8") as fh:
@@ -407,11 +435,12 @@ def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | No
                 return (f"{len(others)} heavy lanes already run: {', '.join(ages)}; at most {LANE_MAX_HEAVY} heavy "
                         f"lanes at once (tech lead decision 10/12/2026: the 10 GB WSL VM ran out of memory with more, "
                         f"S309/S310). Launch this lane when one of them has finished (its workflow run ended), or, "
-                        f"for a lane that runs no build or test, add heavy: false to args. Deliberate: add lane_cap: "
-                        f"\"skip: <reason>\" to args (logged).")
+                        f"for a lane that runs no build or test, add heavy: \"no: <reason>\" to args (a bare false "
+                        f"carries no reason and counts). Deliberate: add lane_cap: \"skip: <reason>\" to args "
+                        f"(logged).")
             _log(root, f"lane cap skip {key} with {len(others)} heavy lanes live ({', '.join(others)}): {override}")
         if not heavy:
-            _log(root, f"light lane {key} (heavy: false), not counted in the cap")
+            _log(root, f"light lane {key}, not counted in the cap: {light.strip()}")
         live[me] = {"session": session, "key": key, "at": now, "heavy": heavy,
                     "goal": str(args.get("goal") or "")[:160], "workflows": _workflows_dir(hook)}
         p = root / LANES
