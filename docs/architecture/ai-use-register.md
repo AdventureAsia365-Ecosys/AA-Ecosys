@@ -1,18 +1,18 @@
 ---
 id: APP-06-ai-register
 title: "AI Use Register"
-description: "Every AI and paid-data stage of the ecosystem with its owner role, provider, data scope, budget, kill switch, eval and human gate, and the OWASP LLM Top 10 (2025) map of existing controls and gaps, and the machine-readable marking of AI output (EU AI Act Art. 50). v1.18."
+description: "Every AI and paid-data stage of the ecosystem with its owner role, provider, data scope, budget, kill switch, eval and human gate, and the OWASP LLM Top 10 (2025) map of existing controls and gaps, and the machine-readable marking of AI output (EU AI Act Art. 50). v1.19."
 type: reference
 status: draft
 owner: nghiep
 audience: [engineer, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api, aa-booking-api, aa-booking-admin]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 review_every_days: 30
 related: [ARCH-01-ai-gateway, APP-06-routes, APP-06-eval, APP-06-prompts, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-804, AA-820, AA-1040, AA-1138, AA-1166, AA-1168, AA-1186]
 ---
 
-# AI Use Register (v1.18)
+# AI Use Register (v1.19)
 
 One row per place where the ecosystem calls an AI model or a paid data provider. It answers, for each stage: what it
 is for, who owns the decision to change it, which provider and model family serve it today, which data may leave AWS,
@@ -102,6 +102,8 @@ which human checks the output before anyone relies on it.
   `shared.llm_cassette` (prompt hash only, no text for a `pii` stage, DM-7.1 30 days proposed), so "no prompt or output
   text" holds for the ledger, not for every store; [DPA Annex 1](../legal/dpa-annex-1-processing.md) §3 and
   [Annex 2](../legal/dpa-annex-2-security.md) M-20 say so.
+- **v1.19 (2026-12-10, S310, AA-1282):** new row `ops_assist` (the CIS admin assistant, AA-1154, CIS 487), found
+  by the route snapshot of 2026-12-10. No route change.
 - **v1.18 (2026-11-29, S298, AA-1186):** the `tp_plan_chat` row names TripPlanner's fail-closed personal-data
   screen (traveller text redacted or the message refused before any model call); the AI gateway cassette has its
   30-day deletion job. No route change.
@@ -164,6 +166,7 @@ which human checks the output before anyone relies on it.
 | `s1_generate` (Bedrock Batch) | CIS | The same A1 rewrite sent as a Bedrock Batch job (`s1_batch`); each record writes a ledger row at the batch price | Tech lead | Haiku 4.5, Bedrock Batch (acc3) / Anthropic; **blocked**: AWS has not enabled Batch Inference on acc3 (AA-624) | aws_only | No | Connection only | Connection `enabled`; no batch is submitted while AA-624 is open | R2 `a1` | A2 review |
 | acc2 chat models (Nova Lite, Nova 2 Lite, Llama 4 Maverick, Llama 4 Scout, Kimi K3) | CIS | Catalogued with one acc2 deployment each (CIS 324). **Since CIS 331–333 (S263) Nova Lite and Llama 4 Scout are routed** as the acc2 fallback of judge and validate stages, and since CIS 339 (S264) Llama 4 Maverick on `a3_place_dedupe` (section below); Nova 2 Lite and Kimi K3 are on no route | Tech lead | Bedrock (acc2) / Amazon, Meta, Moonshot | aws_only | Nova Lite: yes, on the tenant judge / validate stages of 332–333 | Connection only | Connection `enabled`; the admin route PATCH | Contract smoke per stage before routing (`llm_contract_smoke`, AA-1026); the rest of the ladder (calibration, A/B, shadow) skipped knowingly for these fallbacks | An acc2 judge pass that would publish (`s1_brand_audit`, `t2_brand_audit`) is held for a human check (`BRAND_AUDIT_UNCALIBRATED_JUDGE`) |
 | `adhoc_conn_test` (daily probe, Test connection) | CIS | One small call per enabled text deployment (`llm_connection_probe`, daily 05:00 UTC, at most 30) or one admin Test; writes `access_state` and `last_probe_at` | Engineer on duty | Every enabled connection | The connection's own scope; the prompt is a fixed test text | No | Connection only (under 1 USD a month on Dev, ADR 0009 decision 7) | `LLM_DAILY_PROBE` (on, Dev) | Not applicable | Not applicable |
+| `ops_assist` | CIS | CIS admin assistant (AA-1154): rank and explain the rule-made action cards of an Ecosystem status item, and phrase the "what changed" look-up; the model has no tools and can only reorder the cards it was given and add words | Tech lead | Haiku 5.5 in the route control's provider order (the Anthropic API first, then Bedrock); "Deep analysis" asks for the model of the setting `cis.ops.assist_deep_model` (Sonnet 5.5 by default) on the same stage (CIS 487) / Anthropic | vendor_direct: operations numbers, keys and error classes; the free-text item detail is scrubbed in the code and again by the gateway (fail closed) | No | Own month cap 10 USD, hard stop (`stage:ops_assist`, CIS 487) | Stage switch (`is_active`); no call without the hard-stop cap; degrade mode `basic_narration` (the page keeps the rule-made cards) | Unit tests with a mocked gateway | Staff act on each card themselves; the reply cannot change the set of cards, their risk or the API they name |
 
 ### CIS: T-series (tenant content, Content studio)
 
@@ -387,6 +390,7 @@ decision or issue that closes them, or say "none planned".
 
 | Version | Date | Change |
 |---|---|---|
+| v1.19 | 10/12/2026 (S310, AA-1282) | New row `ops_assist`: the CIS admin assistant stage (AA-1154, CIS 487), found by the route snapshot of 10/12/2026 (`tools/docs/test_ai_use_register.py`). No route change. |
 | v1.18 | 29/11/2026 (S298, AA-1186) | `tp_plan_chat` row: the fail-closed personal-data screen of the TripPlanner planning chat (redact clean shapes, refuse the rest before any model call, corpus gate in CI; Vietnamese identifiers covered). The CIS gateway cassette (`shared.llm_cassette`) is deleted after 30 days by the retention kind `retention_llm_cassette` (window setting `cis.retention.llm_cassette_days`, CIS 499). No route change. |
 | v1.17 | 26/11/2026 (S294, AA-1166) | Writer note control on the `s1_generate` (S1 v1 graph) and `t2_generate` rows and in LLM05: free text around the writer's JSON draft never reaches the draft, a `writer_note` quality signal keeps its kind and length only. LLM01: the AI red-team method (monthly ISMS-lite pass, invented cases, offline rules judge, required operator budget, ledger stages `adhoc_aa1166_redteam_*` (CIS `_s1`, `_t2`, `_t9`; TripPlanner `_tp`) and `crm_adhoc_aa1166_redteam`). No route change. |
 | v1.16 | 20/11/2026 (S286, AA-1168 follow-up) | The disclosure wording and the social tag are the admin setting `cis.content.ai_disclosure` (CIS 463, EN + VI, maker-checker, refused when blank, multi-line or a spreadsheet formula); the line itself stays mandatory in code. The Facebook retry finds an earlier post by the text it sent (`publish_log.sent_message`, CIS 464). The My Content export reads the same setting (AA-Partner). |
