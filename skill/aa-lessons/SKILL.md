@@ -54,11 +54,13 @@ Một dòng, đúng mục, theo mẫu (trường `Guard:` BẮT BUỘC, AA-1024)
 | Dạng | Khi nào |
 |---|---|
 | `Guard: test\|hook\|tool\|ci\|lane <đường dẫn>` | đã có máy chặn: test, hook (`aa_shell_guard:<RULE>` cho rule của `.claude/hooks/aa_shell_guard.py`), tool, CI check, luật trong `tools/workflows/lane.js`; đường dẫn phải tồn tại |
-| `Guard: pending GRD-<n>` (hoặc `AA-<n>`) | guard chưa làm; mã phải có trong `docs/backlog/README.md` hoặc `plan.json` (xếp vào phiên kế) |
+| `Guard: pending GRD-<n>` (hoặc `AA-<n>`) | guard chưa làm: `GRD-<n>` phải là một dòng của bảng "Guards to build (GRD)" trong `docs/backlog/README.md`; `AA-<n>` chỉ hợp lệ khi issue còn MỞ (có trong `issues` của `docs/backlog/tracker/plan.json`; chỉ nhắc tên trong backlog không tính, S310) |
 | `Guard: none: judgement\|external\|one-off <vì sao>` | không có máy chặn được (phán đoán, sự cố bên ngoài, chỉ một lần); lý do 3+ chữ |
 
 - `tools/docs/check_lessons.py` (Docs lint) đỏ khi một dòng MỚI hoặc SỬA thiếu `Guard:`, đích không tồn tại, mã pending
-  chưa lên kế hoạch, hoặc dòng nhắc 2+ phiên mà ghi `none: one-off`. File chờ: `--pending .tmp-session/S<nnn>-lessons-pending.md`.
+  không phải dòng GRD của bảng hay issue đã đóng / không có, hoặc dòng nhắc 2+ phiên mà ghi `none: one-off`. File chờ:
+  `--pending .tmp-session/S<nnn>-lessons-pending.md`. Dòng cũ không bị lint chặn, nhưng `--sweep` liệt kê mọi dòng (cũ
+  lẫn mới) có mã pending đã đóng / không có: issue đóng thì trỏ dòng sang guard đã có hoặc thêm một dòng GRD.
 - **Lặp lại → guard, không gộp dòng** (S271): trùng ý với dòng đã có và lỗi kiểm được bằng máy → làm guard ngay trong
   phiên (hoặc `pending GRD-<n>` xếp vào phiên kế), không chỉ thêm bằng chứng vào dòng cũ. Chỉ dòng `none:` mới gộp.
 - Nguyên tắc chung cho mọi vùng → mục "Cách làm việc".
@@ -75,7 +77,8 @@ Bài học kiểm được bằng máy là bài học tốt nhất:
 2. Ngoài scope → đề xuất issue (hỏi Nghiệp trước khi tạo, theo `aa-linear-issue`).
 3. Guard đã merge và chặn được **cả lớp lỗi** (không chỉ đúng một ca) → chuyển dòng sang [`guards.md`](guards.md)
    (cùng mục, kèm đường dẫn guard) trong cùng PR, ghi tên guard trong commit message. Guard chỉ ghim một ca → giữ dòng,
-   ghi guard đó ở `Guard:`. `python3 tools/docs/check_lessons.py --sweep` liệt kê các dòng có guard để rà.
+   ghi guard đó ở `Guard:`. `python3 tools/docs/check_lessons.py --sweep` liệt kê các dòng có guard để rà, và các dòng
+   `pending` trỏ issue đã đóng / GRD không còn trong bảng.
 4. Luật shell / quy trình (pkill, zsh, export, merge tuần tự, RAM, lane): thêm rule vào `.claude/hooks/aa_shell_guard.py`
    (một bảng rule, mỗi rule có test chặn + test gần-đúng-vẫn-cho-qua, chạy trong root CI), không viết thêm dòng văn xuôi.
 

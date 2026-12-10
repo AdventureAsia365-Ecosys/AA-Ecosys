@@ -29,11 +29,12 @@ Lệch nhau: repo > Notion trang canonical > memory > skill. Báo lệch cho Ngh
   mỗi service, `/health` + `/health/ready`, migration mới nhất, Lambda, bảng job, PR còn mở) ghi `state-snapshot.md`;
   (3) lessons; (4) **draft Jira → Nghiệp duyệt → đăng** (S237, mỗi phiên); thứ Sáu thêm báo cáo tuần PR-20, trang
   quyết định tuần và agenda chủ doanh nghiệp (S310, skill bước 4a); (5) **rồi mới** ghi log local, prepend khối trỏ ngắn
-  vào memory HOT (chỉ prepend), cập nhật `docs/backlog/README.md` (Status, issue đóng sang §5, issue mới) + tracker, mọi số lấy từ
-  snapshot và kết quả Jira, rồi soạn sẵn lane phiên sau (slot `plan.json` + `.tmp-session/S<nnn+1>-lanes.json`, skill
-  bước 6, S309 T5); (6) đưa **mọi repo (gốc + CIS, Booking, TripPlanner, Partner, Website, Infra) về
-  main/master cây sạch**; root PR chờ thì agent điều phối tự merge (`python3 tools/github/ship_merge.py root#<n>`; tool
-  đòi MỌI check xanh; `gh pr merge` trần bị hook `aa_shell_guard` SHIP-1 chặn, AA-1024).
+  vào memory HOT (chỉ prepend), cập nhật `docs/backlog/README.md` (Status, issue mới; issue đã đóng rời backlog, bản
+  export và archive giữ chúng) và tracker, mọi số lấy từ snapshot và kết quả Jira, rồi soạn sẵn lane phiên sau (slot
+  `plan.json` + `.tmp-session/S<nnn+1>-lanes.json`, skill bước 6, S309 T5); (6) đưa **mọi repo (gốc + CIS, Booking,
+  TripPlanner, Partner, Website, Infra) về main/master cây sạch**; root PR chờ thì agent điều phối tự merge
+  (`python3 tools/github/ship_merge.py root#<n>`; tool đòi MỌI check xanh; `gh pr merge` trần bị hook `aa_shell_guard`
+  SHIP-1 chặn, AA-1024).
 
 ## CONTEXT.md là nguồn sự thật khi thiết kế (BẮT BUỘC)
 Đọc `CONTEXT.md` của repo trước khi thiết kế/sửa code và bám sát (stack, ranh giới, ownership);

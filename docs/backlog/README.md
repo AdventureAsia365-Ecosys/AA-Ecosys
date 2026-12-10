@@ -207,7 +207,7 @@ Not listed here any more (S310, AA-1209): the closed issues of every session are
 
 ### Guards to build (GRD)
 
-A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-lessons/SKILL.md section 3; `tools/docs/check_lessons.py` wants the id planned here). Build the guard, point the lessons at it, then drop the row.
+A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-lessons/SKILL.md section 3). `tools/docs/check_lessons.py` accepts a GRD id only when it is a row of this table, and an `AA-<n>` id only while that issue is open (in `issues` of `tracker/plan.json`); `--sweep` lists the lines whose id is closed or unknown. Build the guard, point the lessons at it, then drop the row.
 
 | GRD | Guard to build | Lessons it covers (skill/aa-lessons/lessons.md) |
 |---|---|---|
@@ -223,6 +223,10 @@ A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-le
 | GRD-10 | Partner: a change to studio copy or a label formatter runs the `e2e/smoke-portal/` text grep before merge, not only after Deploy Web Dev | S285 smoke-portal red after #349 |
 | GRD-11 | Labelling panels: row numbers instead of hashes, schema `minItems` / `maxItems`, a row-count check after the run | S272 W2 panel placeholders |
 | GRD-12 | CIS test: every active route stage in the route snapshot has a call site that passes that stage | S274 `segment_research` route without a call site |
+| GRD-13 | Session helpers: a check that refuses a `tools/` file importing a `.tmp-session/` or scratchpad path, and lists `.tmp-session/S<nnn>/` scripts that a later session's script imports (move them into `tools/` with a test) | Helper scripts lost from the scratchpad and `.tmp-session` (S247, S281) |
+| GRD-14 | Rehearsal tools (`tools/uat/*.cjs`): a list read names the route's default filter (`include_test`, `test=1`) explicitly, and a new rehearsal tool records one live run before its issue is Done | b2b-e2e rehearsal first live run (S306) |
+| GRD-15 | Partner visual: the signed-in run fails instead of skipping when the e2e session cannot open the CRM pages (no CRM membership), so a CRM page that answers 500 shows before Dev | Visual "agency host, signed in" skipped the CRM pages (S296) |
+| GRD-16 | Catalogue rewrite close: the wave close report compares the rewritten Masters with every Master on sale, not only the waves' expected sets | Masters left out of every wave of a rewrite (S277) |
 
 ## 6. Environment notes for the next session
 

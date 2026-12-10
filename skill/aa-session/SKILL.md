@@ -251,7 +251,9 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      ```
      **Chỉ prepend.** Agent không cắt, không di chuyển, không xoá session block cũ; Nghiệp tự chuyển phiên cũ sang
      archive bằng tay. Không có connector Notion → để block trong log local cho phiên sau dán.
-   - **Backlog sống** `docs/backlog/README.md` + `docs/backlog/tracker/plan.json`: trước hết
+   - **Backlog sống** `docs/backlog/README.md` + `docs/backlog/tracker/plan.json`: issue đã đóng **rời backlog** (xoá
+     dòng của nó; không chép sang §5 — §5 chỉ trỏ tới `docs/linear-export/` + lịch sử git, export + archive giữ issue
+     đóng, S310 AA-1209); trước hết
      `python3 tools/linear/plan_sync.py --write --session S<nnn> --log-draft` (trường Linear sở hữu + nháp `log[0]`),
      rồi mới sửa tay slot/milestone/checks/waiting/log, `--validate`, publish lại trang tracker theo
      `docs/backlog/tracker/README.md` (link nằm ở đó). Artifact thuộc tài khoản claude.ai đã publish nó: sau khi đổi
