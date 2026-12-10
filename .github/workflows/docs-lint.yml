@@ -80,6 +80,8 @@ on:
       - ".githooks/**"
       - "scripts/pre-push.sh"
       - "tools/ecs/**"
+      # AA-1299: the UX measurement report (tools/ux/ux_report.py) and its baseline
+      - "tools/ux/**"
       - "tools/kit/**"
       - "tools/project-kit/**"
       - "tools/llm-core/**"
@@ -242,6 +244,13 @@ jobs:
       - name: ECS exec wrapper tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tools/ecs -p 'test_*.py'
+
+      # AA-1299: the UX measurement release table (tools/ux/ux_report.py) on invented result files: the ux-measure.v1
+      # shape check, medians and stability, the hand count / target / previous release comparison, the page's release
+      # block (newest first, same label replaced) and the read-only artifact fetch (gh scripted). Offline, stdlib only.
+      - name: UX measurement report tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tools/ux -p 'test_*.py'
 
       - name: Front-matter schema
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}

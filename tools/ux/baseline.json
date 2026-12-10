@@ -1,0 +1,62 @@
+{
+  "schema": "ux-baseline.v1",
+  "about": "AA-1299: the hand counts each measured journey is compared with (S300 UI audit, docs/audits/2026-12-01-S300-uiux-advisory/full/README.md section 4 and journeys/) and the journey targets the audit and the ADRs set. Reference values for the report, never a gate. hand.step names the measured step a hand-timed number compares with.",
+  "journeys": {
+    "cis.morning_check": {
+      "hand": {
+        "clicks": 8,
+        "time_s": null,
+        "source": "S300 tech lead T1 (journeys/tech-lead-ops.md): 8 steps, 11 clicks of which 3 for the sign-in; four different needs-you numbers on four surfaces"
+      },
+      "target": {
+        "clicks": 3,
+        "source": "S300 section 4.1 and the Done-when of the Today work (one number on every surface, 3 clicks after the sign-in)"
+      }
+    },
+    "cis.review_decision": {
+      "hand": {
+        "clicks": 5,
+        "time_s": null,
+        "source": "S300 content staff T2 (journeys/content-staff.md): My work, Held by policy, the row, the drawer, Show all; 5 clicks plus scrolling, the decision not in the drawer"
+      },
+      "target": {
+        "clicks": 3,
+        "source": "S300 section 4.2: 3 clicks in one review panel"
+      }
+    },
+    "booking.owner_profit": {
+      "hand": {
+        "clicks": 2,
+        "time_s": null,
+        "source": "S300 Booking staff T6 (journeys/booking-staff.md): 2 clicks per finance page; root ADR 0025: the profit two clicks deep"
+      },
+      "target": {
+        "clicks": 1,
+        "source": "root ADR 0025 (role-based Today): each number opens the list it counts"
+      }
+    },
+    "crm.pipeline_trip": {
+      "hand": {
+        "clicks": 3,
+        "time_s": 7.1,
+        "step": "Open a trip",
+        "source": "S300 agency owner T3 (journeys/agency-owner-agent.md): Home, expand CRM, Pipeline, a card; the trip shown 7.1 s after the click"
+      },
+      "target": {
+        "clicks": null,
+        "source": "S300 section 4.4: feedback at once on the click, the trip page loads its tabs on demand (no click target)"
+      }
+    },
+    "studio.publish": {
+      "hand": {
+        "clicks": null,
+        "time_s": null,
+        "source": "No hand count of this path. Nearest: S300 studio task S1 (CRM Home, Apps, Open Content studio, CONTENT group, My Content, a row: 5 clicks)"
+      },
+      "target": {
+        "clicks": null,
+        "source": "S300 section 3.4: Publish becomes a status view of My Content (no click target yet)"
+      }
+    }
+  }
+}
