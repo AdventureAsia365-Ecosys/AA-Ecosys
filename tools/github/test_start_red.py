@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -361,6 +362,62 @@ class DirtyTest(unittest.TestCase):
                              "INFO")
             fake = Fake(git={"rev-parse": f"{tmp}/.git\n"})
             self.assertEqual(s.main_checkout(Path("/somewhere/wt"), fake), ws)
+
+
+class SkillTest(unittest.TestCase):
+    """GRD-20: the loaded aa-session skill compared with the repo copy (sha256), one line."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        self.pattern = str(self.home / "synced" / "*" / "aa-session" / "SKILL.md")
+        self.ws = self.home / "ws"
+        (self.ws / "skill" / "aa-session").mkdir(parents=True)
+
+    def loaded(self, folder: str, text: str, mtime: int) -> Path:
+        f = self.home / "synced" / folder / "aa-session" / "SKILL.md"
+        f.parent.mkdir(parents=True)
+        f.write_text(text, encoding="utf-8")
+        os.utime(f, (mtime, mtime))
+        return f
+
+    def test_differs_is_one_warn_line_and_the_newest_copy_counts(self):
+        self.loaded("org-a_one", "# rules v2\n", 1_700_000_000)
+        self.loaded("org-b_two", "# rules v1\n", 1_600_000_000)
+        out = s.check_skill(self.ws, Fake(git={"show origin/master:skill/aa-session/SKILL.md": "# rules v3\n"}),
+                            self.pattern)
+        self.assertEqual(len(out), 1)
+        self.assertEqual((out[0]["check"], out[0]["level"]), ("skill", "WARN"))
+        self.assertIn("differs from skill/aa-session/SKILL.md on origin/master", out[0]["text"])
+        self.assertIn("newest of 2 synced copies", out[0]["text"])
+        self.assertIn("2023-11-14", out[0]["text"])  # the newest copy's date
+        self.assertEqual(s.exit_code(out), 0)  # a WARN never fails the start block
+
+    def test_same_copy_is_info_and_missing_copy_says_not_found(self):
+        self.loaded("org-a_one", "# rules v3\n", 1_700_000_000)
+        out = s.check_skill(self.ws, Fake(git={"show origin/master:": "# rules v3\n"}), self.pattern)
+        self.assertEqual(out[0]["level"], "INFO")
+        self.assertIn("matches", out[0]["text"])
+        out = s.check_skill(self.ws, Fake(), str(self.home / "nowhere" / "*" / "SKILL.md"))
+        self.assertEqual(out[0]["level"], "INFO")
+        self.assertIn("loaded copy not found", out[0]["text"])
+
+    def test_repo_copy_falls_back_to_the_working_file_then_unknown(self):
+        self.loaded("org-a_one", "# rules v3\n", 1_700_000_000)
+        (self.ws / "skill" / "aa-session" / "SKILL.md").write_text("# rules v3\n", encoding="utf-8")
+        out = s.check_skill(self.ws, Fake(), self.pattern)  # git show fails: the working file is read
+        self.assertEqual(out[0]["level"], "INFO")
+        self.assertIn("the working tree", out[0]["text"])
+        (self.ws / "skill" / "aa-session" / "SKILL.md").unlink()
+        self.assertEqual(s.check_skill(self.ws, Fake(), self.pattern)[0]["level"], "UNKNOWN")
+
+    def test_skill_is_a_check_of_collect(self):
+        self.assertIn("skill", s.CHECKS)
+        self.loaded("org-a_one", "# old\n", 1_700_000_000)
+        fake = Fake(git={"rev-parse": f"{self.ws}/.git\n", "show origin/master:": "# new\n"})
+        lines = s.collect(fake, NOW, only=("skill",), root=self.ws, skill_glob=self.pattern)
+        self.assertEqual([x["level"] for x in lines], ["WARN"])
 
 
 class DriverTest(unittest.TestCase):

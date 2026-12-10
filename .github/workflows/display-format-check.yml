@@ -1,0 +1,59 @@
+name: Display format check
+# GRD-21 (AA-1209, S311): a pull request that changes a shared display rule (the UI kit's money or date formatter, or
+# app code that starts using it: `<Money>`, `formatMoney(`, `<DateText>`, `formatDay(`, ...) gets a warning for every
+# end-to-end or smoke string still written in the old format. S310: the Partner kit adoption merged green, the portal
+# smoke that runs only after the deploy still expected "From $245", and the post-deploy check rolled the web back.
+# tools/kit/display_format_check.py does the work; it only lists (report mode): `::warning` annotations and the step
+# log. The step is continue-on-error and the job is never a required check.
+#
+# Reusable: an app repo (AA-Partner, AA-CIS-App, AA-Booking, AA-TripPlanner-Web) calls this file from its own
+# .github/workflows/display-format-check.yml, pinned to a commit of this repo (WL6), on pull_request:
+#   jobs:
+#     display-format:
+#       uses: AdventureAsia365-Ecosys/AA-Ecosys/.github/workflows/display-format-check.yml@<sha> # vYYYY.MM.DD
+# The tool is read from this repo's master (one current version for every repo). On merge_group (no PR) the job is
+# skipped. Read only: contents read; no secret, no AWS, no network apart from the two checkouts.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  display-format:
+    name: Display format check (warning only)
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && !startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the app (history for the diff base)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the tool (AA-Ecosys)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AdventureAsia365-Ecosys/AA-Ecosys
+          ref: master
+          path: _aa_ecosys
+          persist-credentials: false
+          sparse-checkout: |
+            tools/kit/display_format_check.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Display format check
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python -I _aa_ecosys/tools/kit/display_format_check.py check --repo-dir . --base "$BASE_SHA" --github
