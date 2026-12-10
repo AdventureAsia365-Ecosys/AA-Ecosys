@@ -71,6 +71,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1279](cis-core-pipeline-llm-platform/AA-1279.md) | [LLM] Make AI cost reconciliation trustworthy and cover Anthropic and OpenAI | Done | 2026-12-05 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1280](cis-core-pipeline-llm-platform/AA-1280.md) | [AI] Make TripPlanner and CRM resilient to provider refusals | Done | 2026-12-06 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1281](cis-core-pipeline-llm-platform/AA-1281.md) | [Quality] Run a weekly golden-subset eval for s1_generate, T2 and T9 under a cost cap | Done | 2026-12-06 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1282](cis-core-pipeline-llm-platform/AA-1282.md) | [Docs] Guard the sources of truth with docs lint, then sweep them | Done | 2026-12-10 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1370](cis-core-pipeline-llm-platform/AA-1370.md) | [Billing] Launch pricing: plan fees at zero (reference only) for every agency, keep the list and AI caps | Done | 2026-12-04 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1375](cis-core-pipeline-llm-platform/AA-1375.md) | [CIS] Review Queue: per-day findings on the current text, with exact spans, no AI call | Done | 2026-12-05 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1377](cis-core-pipeline-llm-platform/AA-1377.md) | [CIS] Review Queue: one "Publish to Master" for a human-edited tour, structural checks only, no AI re-validation | Done | 2026-12-05 | CIS Core — Pipeline, LLM & Platform |
@@ -166,6 +167,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-817](cis-core-pipeline-llm-platform/AA-817.md) | [Security] CIS API runtime role aa_cis_admin is not filtered by RLS — tenant isolation relies on app code only | Done | 2026-10-16 | CIS Core — Pipeline, LLM & Platform |
 | [AA-820](cis-core-pipeline-llm-platform/AA-820.md) | [Legal] Tenant Terms clause for the Anthropic Usage Policy (effective 12/11/2026) + legal confirmations on AI-content attribution | Done | 2026-11-10 | CIS Core — Pipeline, LLM & Platform |
 | [AA-840](cis-core-pipeline-llm-platform/AA-840.md) | [T7 Slate] Normal planning never proposes Facebook (or other non-LinkedIn social) pieces — shared seen_places + LinkedIn first; tenant channels do not filter the Slate | Done | 2026-10-15 | CIS Core — Pipeline, LLM & Platform |
+| [AA-842](cis-core-pipeline-llm-platform/AA-842.md) | [Observability] Investigate OpenTelemetry gen_ai tracing for every LLM call (Bedrock + OpenAI) — read-only report, options, backend, pilot plan | Done | 2026-12-10 | CIS Core — Pipeline, LLM & Platform |
 | [AA-843](cis-core-pipeline-llm-platform/AA-843.md) | [LLM gateway] Legacy writer chain wastes one guaranteed-failing acc2-native call per request (~2,382 in 7 days) — start at the satellite, keep acc2 only if it ever works | Done | 2026-10-16 | CIS Core — Pipeline, LLM & Platform |
 | [AA-845](cis-core-pipeline-llm-platform/AA-845.md) | [Jev] A-axis ground-truth loop + a1_claim_supported reject ceiling + 402 investigation | Done | 2026-10-22 | CIS Core — Pipeline, LLM & Platform |
 | [AA-854](cis-core-pipeline-llm-platform/AA-854.md) | Identity Phase 0: apply Cognito pools (Infra #105), break-glass account, first staff email-code login on Dev | Done | 2026-10-18 | CIS Core — Pipeline, LLM & Platform |
@@ -217,12 +219,22 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1220](cis-portal-admin-tenant-ui/AA-1220.md) | [CIS + CRM] Remove internal labels from staff and tenant screens | Done | 2026-12-02 | CIS Portal — Admin & Tenant UI |
 | [AA-1227](cis-portal-admin-tenant-ui/AA-1227.md) | [UI kit] Add role-tier colour tokens and lint brand hex outside the kit | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1228](cis-portal-admin-tenant-ui/AA-1228.md) | [UI kit] Extend kit lint to every path that renders UI | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
+| [AA-1229](cis-portal-admin-tenant-ui/AA-1229.md) | [UI kit] Require pixel baselines for the kit gallery | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1230](cis-portal-admin-tenant-ui/AA-1230.md) | [UI kit] Fix kit-level accessibility defects | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1232](cis-portal-admin-tenant-ui/AA-1232.md) | [UI kit] Add validated chart tokens and a kit Sparkline | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1233](cis-portal-admin-tenant-ui/AA-1233.md) | [CI] Warn when a kit consumer falls behind the canonical kit | Done | 2026-12-02 | CIS Portal — Admin & Tenant UI |
 | [AA-1234](cis-portal-admin-tenant-ui/AA-1234.md) | [UI kit] Add NeedsYouNow and KpiTile v2 | Done | 2026-12-08 | CIS Portal — Admin & Tenant UI |
+| [AA-1235](cis-portal-admin-tenant-ui/AA-1235.md) | [UI kit] Add FilterBar phone mode, FilterChips and SegmentedControl with URL state | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1236](cis-portal-admin-tenant-ui/AA-1236.md) | [UI kit] Extend DataTable with a no-match state, groupBy, phone card template and light chrome | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1237](cis-portal-admin-tenant-ui/AA-1237.md) | [UI kit] Add Tabs v2 with overflow, URL param and link variant | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1239](cis-portal-admin-tenant-ui/AA-1239.md) | [UI kit] Add Callout, PageHeader v2 and PageNotFound | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
+| [AA-1240](cis-portal-admin-tenant-ui/AA-1240.md) | [UI kit + Studio] Add RoleGate and read-only rendering; make the Content studio role-aware | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1241](cis-portal-admin-tenant-ui/AA-1241.md) | [UI kit] Add ProposeDrawer and PendingBand for one maker-checker style | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1242](cis-portal-admin-tenant-ui/AA-1242.md) | [UI kit] Add typed fields — DateField read-back and CountrySelect | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1248](cis-portal-admin-tenant-ui/AA-1248.md) | [UI kit] Add one money display rule and fold local formatters | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1254](cis-portal-admin-tenant-ui/AA-1254.md) | [CIS] My work slice 2: one open-items source behind My work, the bell and Alerts | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1288](cis-portal-admin-tenant-ui/AA-1288.md) | [CIS] Codemod CIS admin to the type and space scales | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
+| [AA-1299](cis-portal-admin-tenant-ui/AA-1299.md) | [CI] Build a UX measurement harness | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1366](cis-portal-admin-tenant-ui/AA-1366.md) | [Identity] Self-service Security page in the staff apps: change password and enrol an authenticator by QR code | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
 | [AA-1368](cis-portal-admin-tenant-ui/AA-1368.md) | [CIS] Review Queue: an assigned reviewer and a due date for held tours | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1372](cis-portal-admin-tenant-ui/AA-1372.md) | [CIS + Studio] Agency approval before AI tour text goes live on its TripPlanner site | Done | 2026-12-04 | CIS Portal — Admin & Tenant UI |
@@ -736,6 +748,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-94](no-project/AA-94.md) | [Learning] DVA Gap: DynamoDB fundamentals — exam prep | Canceled | 2026-08-21 | — |
 | [AA-95](no-project/AA-95.md) | [Learning] AIOps Gap: Vector databases — pgvector + Bedrock embeddings | Canceled | 2026-08-21 | — |
 | [AA-96](no-project/AA-96.md) | [Learning] DOP Gap: Prometheus + Grafana — open-source observability | Canceled | 2026-08-21 | — |
+| [AA-1011](partner-crm-aa-partner/AA-1011.md) | [CRM] Microsoft 365 + BYO calendar connect: mail send-as for M365 and SMTP, calendar OAuth sync (Google calendar.events / Microsoft Graph) | Done | 2026-12-10 | Partner CRM — AA-Partner |
 | [AA-1012](partner-crm-aa-partner/AA-1012.md) | [CRM] CRM-25b PAdES-B-B signed PDF (pyHanko external signer over kms:Sign, embedded EN/VI font, X.509 for seal key) | Done | 2026-11-14 | Partner CRM — AA-Partner |
 | [AA-1014](partner-crm-aa-partner/AA-1014.md) | [UAT] CRM full-app review video: 21 chunks merged into one chaptered long video (EN + VI voice, switchable subtitles) | Done | 2026-11-01 | Partner CRM — AA-Partner |
 | [AA-1019](partner-crm-aa-partner/AA-1019.md) | [CRM] Staff sign-in on CRM web + S-02 ops release and S-04 support pages + Dev E2E crm-ops user | Done | 2026-11-01 | Partner CRM — AA-Partner |
@@ -766,6 +779,8 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1341](partner-crm-aa-partner/AA-1341.md) | [CRM] Move CRM thresholds and targets into settings | Done | 2026-12-08 | Partner CRM — AA-Partner |
 | [AA-1385](partner-crm-aa-partner/AA-1385.md) | [Website] Accessibility check (axe) in CI for the commercial site, the sixth app | Done | 2026-12-07 | Partner CRM — AA-Partner |
 | [AA-1388](partner-crm-aa-partner/AA-1388.md) | [CRM] Build vs buy: our own agency CRM against Salesforce and HubSpot | Done | 2026-12-08 | Partner CRM — AA-Partner |
+| [AA-1396](partner-crm-aa-partner/AA-1396.md) | [Partner] CRM retention runs stop at twice the previous run's count (DM-7.2) | Done | 2026-12-10 | Partner CRM — AA-Partner |
+| [AA-1397](partner-crm-aa-partner/AA-1397.md) | [Partner] Member account recovery: fix change password (step-up cookie over 4 KB), add forgot password and authenticator reset, honest invite texts | Done | 2026-12-10 | Partner CRM — AA-Partner |
 | [AA-928](partner-crm-aa-partner/AA-928.md) | [CRM W0] CRM-01a ADRs + contracts + spec errata | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-929](partner-crm-aa-partner/AA-929.md) | [CRM W0] CRM-01b Data-standards bump | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-930](partner-crm-aa-partner/AA-930.md) | [CRM W0] CRM-02 Readiness checks (read-only) | Done | 2026-10-22 | Partner CRM — AA-Partner |
@@ -879,6 +894,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1360](tripplanner-aa-booking/AA-1360.md) | [Booking] DMC package rate per tour (pipeline step 0) | Done | 2026-12-04 | TripPlanner & AA-Booking |
 | [AA-1361](tripplanner-aa-booking/AA-1361.md) | [Booking] Per-booking agency deposit and balance invoices (steps 4, 5, 7) | Done | 2026-12-08 | TripPlanner & AA-Booking |
 | [AA-1362](tripplanner-aa-booking/AA-1362.md) | [Booking] Supplier payment schedule and payout gate (steps 6, 8) | Done | 2026-12-07 | TripPlanner & AA-Booking |
+| [AA-1363](tripplanner-aa-booking/AA-1363.md) | [Booking] Pre-travel hard gates: vouchers, T-7 reconfirm, 14-day alert (steps 8, 9) | Done | 2026-12-10 | TripPlanner & AA-Booking |
 | [AA-1369](tripplanner-aa-booking/AA-1369.md) | [Booking + CRM] Show what an AA tour price includes and check CIS inclusions against priced hotels and meals | Done | 2026-12-04 | TripPlanner & AA-Booking |
 | [AA-1378](tripplanner-aa-booking/AA-1378.md) | [Booking] Data check before the easier DMC price entry: tour SKU duplicates and package-only contracts | Done | 2026-12-06 | TripPlanner & AA-Booking |
 | [AA-1379](tripplanner-aa-booking/AA-1379.md) | [Booking] "Package grid" sheet per DMC: one tour per row, prefilled with that DMC's tours | Done | 2026-12-07 | TripPlanner & AA-Booking |
