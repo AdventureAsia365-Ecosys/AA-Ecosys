@@ -96,7 +96,7 @@ token's `(iss, sub)`; never bound by an email lookup), but it creates the user i
 enrols the second factor before the membership becomes active. The IAM allow-list of decision 3 for the EXTERNAL
 writer applies to the partner pool too (`AdminCreateUser`, `ListUsers`, `AdminDisableUser`,
 `AdminUserGlobalSignOut` only; amendment A1 adds `AdminDeleteUser` for never-signed-in accounts only; amendment A2
-adds `AdminSetUserMFAPreference` for the authenticator reset only). Content studio users already active at P2b are re-enrolled by invitation, keeping
+adds `AdminDeleteSoftwareToken` for the authenticator reset only). Content studio users already active at P2b are re-enrolled by invitation, keeping
 their tenant and content (AA-979).
 
 ### 6. Staff groups, clients and route classes
@@ -191,7 +191,7 @@ Lambda (more moving parts for the same blast radius).
   (the partner-pool allow-list) and the partner admin-bypass alert of decision 1.
   [ADR 0006f](0006f-agency-member-own-password-change.md) is unchanged (it notes recovery `admin_only` as context).
 - **Related Linear:** AA-1397. Built in: AA-CIS-Infra `identity_partner.tf` (`account_recovery_setting`,
-  `crm_ecs_task_partner_pool` statement `PartnerPoolAuthenticatorReset`, `identity_partner_admin_bypass` text),
+  `crm_ecs_task_partner_pool` statement `PartnerPoolAuthenticatorReset`, `identity_partner_admin_bypass` events and text),
   AA-Partner (Settings, Team page, L1 console route, agency audit rows, member guide, support runbook).
 
 **Context.** The S309 first-sign-up run on Dev found that an agency member who forgets the password or loses the phone
@@ -207,11 +207,14 @@ self-service recovery by e-mail resets only the password, never the second facto
    Managed login shows "Forgot your password?"; Cognito mails a one-hour code to the address, which the CRM claim
    creates with `email_verified = true`. MFA stays required with TOTP only, and email MFA stays off: the mailbox
    alone resets the password but never signs anyone in. The CRM web links to the reset page from the join pages.
-2. **Authenticator reset.** The CRM API task role may call `AdminSetUserMFAPreference` on the partner pool only (its
-   own IAM statement), to turn a member's TOTP off (`Enabled=false`); the next sign-in then enrols a new
-   authenticator after the person's own password. Then `AdminUserGlobalSignOut`. It is called only for:
+2. **Authenticator reset.** The CRM API task role may call `AdminDeleteSoftwareToken` on the partner pool only (its
+   own IAM statement), to delete a member's registered authenticator; with MFA required and no factor left, Cognito
+   answers the next sign-in with `MFA_SETUP` and managed login enrols a new authenticator after the person's own
+   password. Then `AdminUserGlobalSignOut`. (`AdminSetUserMFAPreference` with TOTP off is not an option: Cognito
+   refuses to turn TOTP off while the pool requires MFA.) It is called only for:
    - the **agency owner** (Team page) resetting an active member of their own agency, never themselves (a signed-in
-     member replaces their own authenticator from Settings with the step-up of ADR 0006f, without this call), with a
+     member who still has the old app replaces it from Settings with the step-up of ADR 0006f:
+     `AssociateSoftwareToken` + `VerifySoftwareToken` with the step-up token, without this call), with a
      confirm step; maker-checker is not needed (owner action on the own agency);
    - **AA support** from the L1 console (`crm-platform-admin`, with a ticket reference, like the owner recovery), for
      a member whose owner cannot do it (the owner's own lost phone, an agency without another owner).
@@ -219,11 +222,11 @@ self-service recovery by e-mail resets only the password, never the second facto
    actor only, never an address), so the owner sees it in the access log.
 3. **Still no password, attribute or e-mail write** for the CRM API. The explicit Denies on WORKFORCE and EXTERNAL
    are unchanged.
-4. **Every partner `AdminSetUserMFAPreference` pages** (the admin-bypass alert does not exclude the CRM task role for
+4. **Every partner `AdminDeleteSoftwareToken` (and `AdminSetUserMFAPreference`) pages** (the admin-bypass alert does not exclude the CRM task role for
    this event, as for WORKFORCE in [ADR 0006e](0006e-staff-sign-in-reset-by-admin.md)); the alert names the audit row
    to look for. A call without a matching row is an incident.
 
-**Threat model.** A compromised CRM API (or a bug) could turn off members' authenticators. It still cannot set a
+**Threat model.** A compromised CRM API (or a bug) could delete members' authenticators. It still cannot set a
 password, so a takeover also needs the member's password; the next sign-in by whoever holds the password enrols a
 new authenticator, which is why every call pages and the member is signed out everywhere. A compromised mailbox can
 reset the password but not pass the authenticator. An owner can reset only members of the own agency (the API checks
