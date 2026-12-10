@@ -41,8 +41,9 @@ For a launch of tools/workflows/lane.js (by scriptPath, any checkout, or by the 
      same key relaunching and a replay pass. `kit_parallel: "skip: <reason>"` passes this gate only, logged.
 `plan_gate: "skip: <reason>"` in args passes (a hotfix lane), logged to .tmp-session/guard-hits.log. Every other
 Workflow launch (research, review, audits) is not gated. plan.json is read from the main checkout
-($CLAUDE_PROJECT_DIR), where the orchestrator edits it. Unreadable hook input passes; an unreadable plan.json refuses
-a lane launch (the gate cannot tell).
+($CLAUDE_PROJECT_DIR), where the orchestrator edits it. An unreadable or malformed plan.json refuses a lane launch (the
+gate cannot tell). Fail closed (AA-1209, S310 hook test): hook input that cannot be read, or an error inside a gate,
+refuses a lane launch (exit 2, logged as rule INTERNAL) and lets any other Workflow go on.
 
 Test: python3 .claude/hooks/test_lane_start_guard.py
 """
@@ -102,12 +103,12 @@ def lane_worktrees(root: Path, session: str, key: str) -> list[str]:
         return []
 
 
-def _log(root: Path, what: str) -> None:
+def _log(root: Path, what: str, rule: str = "LANE-1") -> None:
     try:
         p = root / HITS_LOG
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"rule": "LANE-1", "what": what[:300]}, ensure_ascii=False) + "\n")
+            fh.write(json.dumps({"rule": rule, "what": what[:300]}, ensure_ascii=False) + "\n")
     except OSError:
         pass
 
@@ -115,14 +116,18 @@ def _log(root: Path, what: str) -> None:
 def _plan_and_worktree_gates(args: dict, session: str, root: Path) -> str | None:
     try:
         plan = json.loads((root / PLAN).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
+    except (OSError, ValueError) as e:  # ValueError: bad JSON or not UTF-8
         return f"cannot read {PLAN} ({type(e).__name__}) to check the master plan before the lane. {FIX}"
+    issues = plan.get("issues") or [] if isinstance(plan, dict) else None
+    if not isinstance(issues, list) or not all(isinstance(i, dict) for i in issues):
+        return (f"{PLAN} is not a plan (a JSON object whose issues is a list of objects), so the gate cannot check "
+                f"the lane. {FIX}")
     if str(plan.get("session")) != session:
         return (f"the master plan is not on this session: {PLAN} has session={plan.get('session')!r}, the lane says "
                 f"{session!r}. {FIX}")
     m = re.search(r"\bAA-\d+\b", str(args["goal"]))
     if m:
-        issue = next((i for i in plan.get("issues") or [] if i.get("id") == m.group(0)), None)
+        issue = next((i for i in issues if i.get("id") == m.group(0)), None)
         if issue is not None:
             slot = str(issue.get("session") or "")
             if session not in re.findall(r"S\d+", slot):
@@ -363,14 +368,38 @@ def _check_lane(tool_input: dict, root: Path, proc: Path) -> str | None:
     return None
 
 
+# A lane launch in the raw hook input, for input the guard cannot parse (same shapes as is_lane).
+LANE_RAW = re.compile(r'"scriptPath"\s*:\s*"\s*([^"]*/)?lane[^"/\\]*\.js\s*"|"name"\s*:\s*"aa-lane"')
+
+
 def main() -> int:
+    """Fail closed for a lane launch (AA-1209, S310 hook test): unreadable input or an error inside the gates refuses
+    it (exit 2, logged as rule INTERNAL); any other Workflow passes as before."""
+    raw = sys.stdin.read()
     try:
-        data = json.loads(sys.stdin.read())
-    except json.JSONDecodeError:
+        data = json.loads(raw)
+    except ValueError:
+        data = None
+    tool_input = data.get("tool_input") if isinstance(data, dict) else None
+    if not isinstance(tool_input, dict):
+        if LANE_RAW.search(raw):
+            msg = "cannot read the hook input of what looks like a lane launch, so it is refused (fail closed)."
+            _log(ROOT, msg, "INTERNAL")
+            print(f"BLOCKED by lane_start_guard: {msg}", file=sys.stderr)
+            return 2
         return 0
-    if not isinstance(data, dict):
-        return 0
-    msg = check(data.get("tool_input") or {})
+    try:
+        msg = check(tool_input)
+    except Exception as e:  # noqa: BLE001 - a bug in a gate must not open the gate for a lane
+        if not (is_lane(tool_input) or LANE_RAW.search(raw)):
+            print(f"lane_start_guard: internal error {type(e).__name__}: {e} (not a lane launch: allowed)",
+                  file=sys.stderr)
+            return 0
+        msg = (f"internal error {type(e).__name__}: {str(e)[:160]} while checking a lane launch, so it is refused "
+               f"(fail closed). Fix the input (plan.json, kit-lanes.json, args) or the guard, then relaunch.")
+        _log(ROOT, msg, "INTERNAL")
+        print(f"BLOCKED by lane_start_guard: {msg}", file=sys.stderr)
+        return 2
     if msg:
         _log(ROOT, msg)
         print(f"BLOCKED by lane_start_guard: {msg}", file=sys.stderr)

@@ -555,13 +555,21 @@ def main() -> int:
         data = json.loads(raw)
     except json.JSONDecodeError:
         return 0
+    if not isinstance(data, dict) or not isinstance(data.get("tool_input") or {}, dict):
+        return 0  # not a Bash hook input (S310 WF-7: a list or a string tool_input made a traceback)
     cmd = ((data.get("tool_input") or {}).get("command")) or ""
-    if not cmd.strip():
+    if not isinstance(cmd, str) or not cmd.strip():
         return 0
     try:
-        refusal = check(cmd, Path(data.get("cwd") or ROOT))
-    except Exception as e:  # noqa: BLE001 - never block on a hook bug; CI runs the tests
+        refusal = check(cmd, Path(str(data.get("cwd") or ROOT)))
+    except Exception as e:  # noqa: BLE001 - a hook bug: the orchestrator's command goes on, a subagent's does not
+        if data.get("agent_id"):
+            print(f"aa_shell_guard: internal error {type(e).__name__}: {e} (refused: a subagent command is not let "
+                  f"through unchecked)", file=sys.stderr)
+            _log("INTERNAL", f"agent {data.get('agent_id')}: {type(e).__name__}: {cmd}")
+            return 2
         print(f"aa_shell_guard: internal error {type(e).__name__}: {e} (command allowed)", file=sys.stderr)
+        _log("INTERNAL", f"{type(e).__name__}: {cmd}")
         return 0
     if refusal:
         _log(refusal.rule, cmd)

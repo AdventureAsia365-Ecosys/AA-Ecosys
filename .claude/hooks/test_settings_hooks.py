@@ -69,6 +69,16 @@ class SettingsHooksTest(unittest.TestCase):
         # AA-1136: stop-open-work.sh (G19) runs inside the merged Stop dispatcher, not as a second Stop hook
         self.assertIn("stop_open_work.check(", (HOOKS / "stop_dispatch.py").read_text(encoding="utf-8"))
 
+    def test_guard_wrappers_pin_python_and_read_stdin(self):
+        # AA-1209 (S310 hook test H1, M3): the hook input never goes to python as one argv argument (capped at
+        # 128 KiB: a bigger payload made python fail and three guards pass), and /usr/bin/python3 comes first.
+        for ev, _, h in registered_by_event():
+            if ev != "PreToolUse":
+                continue
+            text = (ROOT / h["command"].split('"/', 1)[1]).read_text(encoding="utf-8")
+            self.assertIn("PY=${HOOK_PYTHON:-/usr/bin/python3}", text, h["command"])
+            self.assertNotRegex(text, r"""sys\.argv\[1\]|' "\$input"\)|python3? +- +"\$input\"""", h["command"])
+            self.assertIn('<<<"$input"', text, h["command"])
 
 class SyncHooksTest(unittest.TestCase):
     """AA-1136: the sync hooks are wired once, with a timeout, and Stop has exactly one hook (one dispatcher)."""
