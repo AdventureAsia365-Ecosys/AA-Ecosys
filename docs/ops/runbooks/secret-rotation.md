@@ -3,24 +3,25 @@ id: SEC-02-rotation
 title: Rotate a secret
 description: When a secret is rotated and how, per class (RDS logins, app keys, vendor keys, Cognito clients, break-glass, GitHub and Vercel copies), with verify and rollback for each.
 type: how-to
-status: draft
+status: active
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [ecosystem]
 last_reviewed: 2026-10-28
 review_every_days: 90
-last_tested: 2026-10-18
-tested_where: dev-acc2
-tested_evidence: "docs/sessions/2026-10-18-S242-cognito-staff-login-x1-network-dependabot.md (class 4 only: the break-glass secret, AA-854 breakglass-init; the other classes never rotated)"
+last_tested: 2026-12-10
+tested_where: drill
+tested_evidence: "docs/audits/2026-12-10-S310-core-drills/drl-05-secret-rotation.md (DRL-05: class 2, db_migrator through the pipe)"
 related: [SEC-02, OPS-10, OPS-05-db-migrate, AA-878, AA-880, AA-816]
 ---
 
 # Rotate a secret
 
 > [!WARNING]
-> UNTESTED - do not follow in an incident without checking each step.
-> Two classes have run once: the break-glass secret (`breakglass-init`, S242) and the admin secret (manual, 2026-10-17,
-> per the register). The others are written from the code and Terraform, last checked on 2026-10-28.
+> Drilled classes: class 2 (a database login, DRL-05 on 2026-12-10,
+> [evidence](../../audits/2026-12-10-S310-core-drills/drl-05-secret-rotation.md)), class 4 (the break-glass secret, S242) and
+> class 3 by hand (S296). Classes 1, 5, 6 and 7 are written from the code and Terraform and have not run: check each
+> step before following them in an incident.
 
 ## When to rotate (D-02, D-03, DM-8.9)
 
@@ -160,4 +161,5 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 | Date | Where | By | Evidence | Result |
 |---|---|---|---|---|
 | 2026-10-18 | dev-acc2 | Claude Code + tech lead | S242 session log (AA-854 break-glass init) | pass (class 4 only) |
+| 2026-12-10 | drill DRL-05 (Dev acc2) | Claude Code (main session) | [`audits/2026-12-10-S310-core-drills/drl-05-secret-rotation.md`](../../audits/2026-12-10-S310-core-drills/drl-05-secret-rotation.md) | pass (class 2: `db_migrator`, 4 min 50 s); runbook active for the drilled classes |
 | 2026-10-17 | dev-acc2 | tech lead | secrets register row `aa-cis/dev/admin-secret` (manual rotation) | pass (class 1, no written procedure then) |

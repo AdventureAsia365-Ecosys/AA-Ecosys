@@ -52,9 +52,10 @@ drills:
     steps: docs/ops/drills/core-runbook-drills.md#drl-02-restore-the-database-to-a-point-in-time
     run_by: agent
     activates: true
-    state: planned
-    planned: 2026-12-10
-    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-02-restore.md"
+    state: passed
+    last_run: 2026-12-10
+    result: "pass: PITR copy available in 14 min 26 s, compare green (491/491 tables, heads equal, 0 missing), RTO 17 min 16 s, copy deleted"
+    evidence: docs/audits/2026-12-10-S310-core-drills/drl-02-restore.md
     source: "AA-1272, S309 decision D3"
 
   - id: DRL-03
@@ -63,9 +64,10 @@ drills:
     steps: docs/ops/drills/core-runbook-drills.md#drl-03-run-db-migrate
     run_by: agent
     activates: true
-    state: planned
-    planned: 2026-12-10
-    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-03-db-migrate.md"
+    state: passed
+    last_run: 2026-12-10
+    result: "pass: check, run-script as the master (RDS-managed secret) and set-password all green"
+    evidence: docs/audits/2026-12-10-S310-core-drills/drl-03-db-migrate.md
     source: "AA-1272, S309 decision D3"
 
   - id: DRL-04
@@ -85,9 +87,10 @@ drills:
     steps: docs/ops/drills/core-runbook-drills.md#drl-05-rotate-a-database-login
     run_by: agent
     activates: true
-    state: planned
-    planned: 2026-12-10
-    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-05-secret-rotation.md"
+    state: passed
+    last_run: 2026-12-10
+    result: "pass: db_migrator rotated through the pipe, set-password and the next check green in 4 min 50 s"
+    evidence: docs/audits/2026-12-10-S310-core-drills/drl-05-secret-rotation.md
     source: "AA-1272, S309 decision D3"
 
   - id: DRL-06
@@ -96,9 +99,10 @@ drills:
     steps: docs/ops/drills/core-runbook-drills.md#drl-06-handle-a-synthetic-incident
     run_by: agent
     activates: true
-    state: planned
-    planned: 2026-12-10
-    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-06-incident.md"
+    state: passed
+    last_run: 2026-12-10
+    result: "pass: synthetic SEV2 declared within 1 minute, 7 timeline rows, resolved; drafts written, nothing sent"
+    evidence: docs/audits/2026-12-10-S310-core-drills/drl-06-incident.md
     source: "AA-1272, S309 decision D3"
 
   - id: DRL-07

@@ -315,7 +315,6 @@ Rows by class: scheduled 74, auto 19, on incident 26, identifier 41, retired 56.
 | `booking/dev/database-url` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-10-14 | 2027-04-12 | — | key-ceremony | script |
 | `ADMIN_SECRET` | `github:AA-CIS-App/dev` | copy of `aa-cis/dev/admin-secret` | 180 d | tech-lead | 2026-10-19 | 2027-04-17 | — | key-ceremony, suspected-leak, staff-change | manual |
 | `aa-cis/dev/admin-secret` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-10-19 | 2027-04-17 | — | key-ceremony, suspected-leak, staff-change | manual |
-| `aa-cis/dev/db-migrator` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-10-19 | 2027-04-17 | — | key-ceremony | script |
 | `aa-cis/dev/rds-cis-app` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-10-19 | 2027-04-17 | — | key-ceremony | script |
 | `aa-m2m-dev-crm` | `cognito:aa-m2m-dev` | scheduled | 180 d | tech-lead | 2026-10-23 | 2027-04-21 | — | key-ceremony, suspected-leak | manual |
 | `aa-crm/dev/m2m-booking-client` | `secretsmanager:acc2` | copy of `aa-m2m-dev-crm` | 180 d | tech-lead | 2026-10-25 | 2027-04-21 | — | key-ceremony, suspected-leak | manual |
@@ -328,6 +327,7 @@ Rows by class: scheduled 74, auto 19, on incident 26, identifier 41, retired 56.
 | `partner-auth.lumiguides.it.com` | `acm:us-east-1` | auto | — | aws | — | — | 2027-05-10 | — | aws |
 | `*.lumiguides.it.com` | `acm:us-east-1` | auto | — | aws | — | — | 2027-05-12 | — | aws |
 | `*.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-05-23 | — | aws |
+| `aa-cis/dev/db-migrator` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-12-10 | 2027-06-08 | — | key-ceremony | script |
 | `server certificate rds-ca-rsa2048-g1` | `rds:aa-cis-dev-db` | auto | — | aws | — | — | 2027-07-07 | — | aws |
 | `tripplanner/dev/api-key` | `secretsmanager:acc2` | scheduled | 365 d | tech-lead | 2026-09-13 | 2027-09-13 | — | key-ceremony | manual |
 | `aa-cis/dev/typesafe` | `secretsmanager:acc2` | scheduled | 365 d | tech-lead | 2026-09-29 | 2027-09-29 | — | — | vendor-console |

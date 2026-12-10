@@ -3,15 +3,15 @@ id: OPS-03-pitr
 title: Restore the shared RDS to a point in time
 description: Restore aa-cis-dev-db to a new temporary instance with point-in-time recovery, check it schema by schema, and delete it; the basis of the restore drill and of a single-schema restore.
 type: how-to
-status: draft
+status: active
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [aa-cis-dev-db]
 last_reviewed: 2026-12-09
 review_every_days: 90
-last_tested: 2026-10-24
+last_tested: 2026-12-10
 tested_where: drill
-tested_evidence: docs/audits/2026-10-24-S249-restore-drill/
+tested_evidence: "docs/audits/2026-12-10-S310-core-drills/drl-02-restore.md (DRL-02: PITR copy, compare per schema, delete; RTO 17 min)"
 related: [OPS-03, OPS-03-schema, OPS-03-drills, OPS-05, AA-829, AA-892, AA-1269]
 ---
 
@@ -363,5 +363,6 @@ R4. Make it permanent before the next CI apply. Never leave the override only on
 | Date | Where | By | Evidence | Result |
 |---|---|---|---|---|
 | 2026-10-17 | drill (Dev acc2) | Claude Code (main session) + tech lead | `docs/audits/2026-10-17-S241-restore-drill/`, S241 decisions D-10, AA-829 comment | pass, ~22 min |
+| 2026-12-10 | drill DRL-02 (Dev acc2) | Claude Code (main session) | [`audits/2026-12-10-S310-core-drills/drl-02-restore.md`](../../audits/2026-12-10-S310-core-drills/drl-02-restore.md) | pass: available 14 min 26 s, RTO 17 min 16 s, 491/491 tables; runbook active (S309 decision D3) |
 | 2026-10-24 | drill (Dev acc2) incl. repoint R0–R3 and back | Claude Code (main session), approved by the tech lead | `docs/audits/2026-10-24-S249-restore-drill/` | pass, restore 21 min 20 s |
 | 2026-10-19 | dev-acc2, step 1 only | Claude Code | `docs/audits/2026-10-19-S243-ops-runbooks/readonly-checks.md` | read-only |
