@@ -1376,7 +1376,7 @@ features:
     status: live
     surface: ["page:/settings/data", "page:/settings/access-log", "route:data", "route:audit", "route:lifecycle"]
     conditions:
-      settings: [crm.agency_defaults.trash_days, crm.agency_defaults.auto_archive_months, crm.retention.lifecycle_dry_run, crm.retention.growth_factor, crm.retention.lifecycle_growth_floor]
+      settings: [crm.agency_defaults.trash_days, crm.agency_defaults.auto_archive_months, crm.retention.lifecycle_dry_run, crm.retention.growth_factor, crm.retention.lifecycle_growth_floor, crm.retention.accounting_years]
     # AA-1118: live evidence — the CRM one-agency restore drill from its sealed nightly export (S269).
     proven:
       date: 2026-11-05

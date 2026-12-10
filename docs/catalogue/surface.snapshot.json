@@ -3138,6 +3138,10 @@
    "app": "crm",
    "area": "reports"
   },
+  "crm.retention.accounting_years": {
+   "app": "crm",
+   "area": "retention"
+  },
   "crm.retention.audit_dry_run": {
    "app": "crm",
    "area": "retention"
