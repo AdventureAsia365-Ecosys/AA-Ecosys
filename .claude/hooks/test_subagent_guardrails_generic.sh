@@ -43,7 +43,11 @@ t 2 curl -X PUT https://API.GITHUB.COM/repos/o/r/pulls/1/merge; t 2 curl -XPOST 
 t 2 curl https://api.github.com/repos/o/r/pulls/1/merge -sSX PUT; t 2 curl https://api.github.com/repos/o/r/issues -sd x
 t 2 echo x \| xargs claude -p; t 2 echo x \| xargs -I{} claude -p {}; t 2 time claude -p hi; t 2 setsid claude -p hi
 t 2 nohup claude -p hi; t 2 bash -c "'claude -p hi'"; t 2 sh -lc "'claude -p hi'"
-t 2 echo x \>\> \~nghiep/.zshrc; t 2 cd \~ \&\& echo x \>\> .zshrc; t 2 echo x \>\> /home/u//.zshrc; t 2 echo x \>.bashrc
+# S310 review B4 follow-up: a separate-value global option (--work-tree X, --namespace X) before -c, send-pack, config
+t 2 git --work-tree . -c alias.p=push p; t 2 git --namespace x -c alias.p=push p; t 2 git --work-tree . send-pack origin HEAD:main
+t 2 git --work-tree . config core.hooksPath /dev/null; t 2 git --work-tree . -c core.hooksPath=/dev/null commit -m x
+t 2 git --git-dir /x/.git config alias.p push; t 2 git --namespace x config --unset core.hooksPath
+t 2 echo x \>\> \~u/.zshrc; t 2 cd \~ \&\& echo x \>\> .zshrc; t 2 echo x \>\> /home/u//.zshrc; t 2 echo x \>.bashrc
 t 2 printf "'[core]\n\thooksPath = /dev/null\n'" \>\> .git/config; t 2 echo x \| tee -a \~/.gitconfig
 # S310 review B3: hooksPath writes and removals are refused, reads pass (below)
 t 2 git config core.hooksPath "''"; t 2 git config --global core.hooksPath /dev/null; t 2 git config set core.hooksPath x

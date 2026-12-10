@@ -65,6 +65,9 @@ sections 3 (M4, M7–M11) and 4 (SHIP1D-FALSE-POSITIVE). Runners: `.tmp-session/
   - C5: the word after `-var`, `-var-file`, `-target`, `-replace`, `-state`, `-state-out`, `-backup`, `-lock-timeout`,
     `-parallelism` is a value, not a plan file; only the last positional after the subcommand is a plan file
     (`_tf_positionals`), so `terraform apply -var image_tag=$TAG` from the main Infra checkout passes.
+  - Second review round: `test_aa_shell_guard_gaps.py` runs `git init` in a temporary repo, so it now drops all 15
+    repo-local git variables (`git rev-parse --local-env-vars`), as `test_aa_shell_guard.py` does; with 8 it failed
+    `tools/github/test_git_env_isolation.py` (S272: run from a pre-push hook it could act on the real repo).
   - Left open (reviewer cases that stay allowed): `git -C <copy> checkout -- .` (restores the committed copy),
     `find <copy> -exec sed -i ...`, a `python3 - <<EOF` heredoc that writes a copy or merges (heredoc bodies of
     Python are not read), and `pytest ... -V` (that is `--version` and runs nothing, so it passes on purpose).

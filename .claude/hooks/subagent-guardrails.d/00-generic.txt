@@ -18,15 +18,15 @@ git( +-[cC] +[^ ]+)* +commit .*--no-verify
 # Switching the hooks off (core.hooksPath, any case: git config keys are case-insensitive) skips the pre-push checks.
 # Writes and removals only: the words between `config` and the key may not be a read (--get*, --list, -l, get), and a
 # write has a value after the key (git config core.hooksPath alone prints it). S310 review B3.
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +([^-g ;&|()<>][^ ;&|]*|g|g[^e ;&|][^ ;&|]*|ge|ge[^t ;&|][^ ;&|]*|get[^ ;&|]+|--[^gl ;&|][^ ;&|]*|--g[^e ;&|][^ ;&|]*|--ge[^t ;&|][^ ;&|]*|--l[^i ;&|][^ ;&|]*|-[^-l ;&|][^ ;&|]*))* +[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH] +[^ ;&|)<>]
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(--unset(-all)?|unset)( +[^ ;&|]+)* +[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]( |$|[;&|)])
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(--)?(remove|rename)-section +[cC][oO][rR][eE]( |$|[;&|)])
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(-e|--edit|edit)( |$|[;&|)])
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +-c *[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]=
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +([^-g ;&|()<>][^ ;&|]*|g|g[^e ;&|][^ ;&|]*|ge|ge[^t ;&|][^ ;&|]*|get[^ ;&|]+|--[^gl ;&|][^ ;&|]*|--g[^e ;&|][^ ;&|]*|--ge[^t ;&|][^ ;&|]*|--l[^i ;&|][^ ;&|]*|-[^-l ;&|][^ ;&|]*))* +[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH] +[^ ;&|)<>]
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(--unset(-all)?|unset)( +[^ ;&|]+)* +[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(--)?(remove|rename)-section +[cC][oO][rR][eE]( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +(-e|--edit|edit)( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +-c *[cC][oO][rR][eE]\.[hH][oO][oO][kK][sS][pP][aA][tT][hH]=
 # a git alias runs any subcommand under another name (git -c alias.p=push p); send-pack and http-push push too
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +-c *[aA][lL][iI][aA][sS]\.
-git( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +[aA][lL][iI][aA][sS]\.[^ ;&|]+ +[^ ;&|)<>]
-(^|[^A-Za-z0-9_-])git(-|( +-[cC] *[^ ]+| +--[a-z-]+(=[^ ]+)?)* +)(send-pack|http-push)( |$)
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +-c *[aA][lL][iI][aA][sS]\.
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +config( +[^ ;&|]+)* +[aA][lL][iI][aA][sS]\.[^ ;&|]+ +[^ ;&|)<>]
+(^|[^A-Za-z0-9_-])git(-|( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +)(send-pack|http-push)( |$)
 # writing a shell start-up file or a git config file changes every later shell or git call of the orchestrator too
 (>|(^|[^A-Za-z0-9_.-])(tee|sed +-i|perl +-[a-z]*i|cp|mv|ln|install|dd|truncate)( |$))([^;&|]*[ /~}>])?\.(zshrc|zshenv|zprofile|zlogin|bashrc|bash_profile|bash_login|profile|gitconfig|git/config)( |$|[;&|)"'])
 # a nested agent session has no agent_id of its own, so it would act with the orchestrator's rights

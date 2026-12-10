@@ -39,6 +39,12 @@ sections 3 (M5, M6 quick wins, M12) and the low table (SG-9). Runner: `.tmp-sess
   - Also from the reviewer's table: the start-up file rule takes any path ending in the file name (`~user/.zshrc`,
     `/home/u//.zshrc`, `cd ~ && echo x >> .zshrc`, `>.bashrc`) and git config files (`~/.gitconfig`,
     `.git/config`), so `printf '[core]\n\thooksPath = ...' >> .git/config` is refused.
+  - Second review round: every git rule added for B3/B4 (`core.hooksPath` writes and `-c`, `alias.` through `-c` and
+    `config`, `send-pack` / `http-push`) now uses the same global-option group as the push rule, with the
+    `--git-dir|--work-tree|--namespace|... <value>` alternative; before, `git --work-tree . -c alias.p=push p`,
+    `git --namespace x -c alias.p=push p` and `git --work-tree . send-pack ...` passed. Seven new `t 2` cases. The
+    rc-file case uses `~u/.zshrc`: the kit sources stay generic (`tools/project-kit/check_kit_sources.py` refuses
+    personal names in `.claude/hooks/**`).
 - **`python3 -m tools.github.ship_merge`**: the AA rule takes a dotted module path (`50-aa.txt`).
 - Not done here (the report leaves them to the tech lead): variables and `$(...)` as the program, `xargs git`,
   `python3 -c` with an argv list, `sh ./x.sh` without reading the file, `gh <alias>`. No regex can close those; the
