@@ -480,6 +480,27 @@ def _branch(path: Path) -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+# terraform options whose value may be the next word (`-var image_tag=$TAG`): it is neither the subcommand nor a plan
+# file (S310 review C5: an apply with `-var image_tag=$TAG` from the main Infra checkout was refused as an unreadable
+# plan file). Boolean options (-auto-approve, -lock=false) never take the next word.
+TF_VALUE_OPTS = frozenset({"var", "var-file", "target", "replace", "state", "state-out", "backup", "lock-timeout",
+                           "parallelism"})
+
+
+def _tf_positionals(args: list[str]) -> list[str]:
+    """The subcommand and the positional words after it (the last one, if any, is a plan file)."""
+    out: list[str] = []
+    skip = False
+    for a in args:
+        if skip:
+            skip = False
+        elif a.startswith("-"):
+            skip = "=" not in a and a.lstrip("-") in TF_VALUE_OPTS
+        else:
+            out.append(a)
+    return out
+
+
 def tf_check(t: Text, here: Path) -> tuple[str | None, Path]:
     """TF-1: terraform (or OpenTofu) apply/destroy from a lane worktree or a checkout off main (cd, `env -C` and
     `-chdir` tracked). When the directory or its branch cannot be read (a variable, a quoted path with spaces, popd,
@@ -493,7 +514,7 @@ def tf_check(t: Text, here: Path) -> tuple[str | None, Path]:
         if prog not in ("terraform", "tofu"):
             continue
         chdir = next((a.split("=", 1)[1] for a in args if a.startswith("-chdir=")), None)
-        rest = [a for a in args if not a.startswith("-")]
+        rest = _tf_positionals(args)
         sub = rest[0] if rest else ""
         if sub not in ("apply", "destroy"):
             continue
@@ -506,7 +527,7 @@ def tf_check(t: Text, here: Path) -> tuple[str | None, Path]:
         where = os.path.normpath(str(d))
         if _in_lane(where):
             return f"{what} from a lane worktree ({where})", here
-        for plan in rest[1:]:
+        for plan in rest[-1:] if len(rest) > 1 else []:
             if _unreadable(plan) or _in_lane(plan if plan.startswith("/") else os.path.join(where, plan)):
                 return f"{what} of a plan file this guard cannot place in a main checkout ({plan})", here
         if not Path(where).is_dir():
@@ -669,6 +690,12 @@ def _suite_runner(words: list[str]) -> str | None:
     return None
 
 
+def _collect_only(opt: str) -> bool:
+    """`--co` or an unambiguous prefix of --collect-only (5+ characters). S310 review C2: a bare `--co` prefix test let
+    `--color=yes`, `--cov=app` and `--continue-on-collection-errors` through as if nothing ran."""
+    return opt == "--co" or (len(opt) >= 5 and "--collect-only".startswith(opt))
+
+
 def lane_pytest_check(t: Text, here: Path) -> str | None:
     """RAM-1 (deterministic): a pytest run in a lane worktree with more than LANE_MAX_WORKERS xdist workers, or
     over a whole test directory, whatever the free memory. The directory is tracked through cd / pushd / env -C."""
@@ -687,7 +714,7 @@ def lane_pytest_check(t: Text, here: Path) -> str | None:
         pa = _pytest_args(words)
         if pa is None:
             continue
-        if INFO_ONLY & set(pa) or any(x.startswith("--co") for x in pa):
+        if INFO_ONLY & set(pa) or any(_collect_only(x) for x in pa):
             continue  # `pytest --version`, `--help`, `--collect-only`: nothing runs
         pa = pa + addopts  # PYTEST_ADDOPTS='-n 8' (S310 M9) counts like options on the command line
         d = _env_chdir(words, here)

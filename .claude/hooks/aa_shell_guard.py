@@ -31,9 +31,10 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
                merge call (a checks wait, a deploy check) passes;
            (d) running or sourcing a hand-written .tmp-session / scratchpad script that merges (mergeq / gh pr merge /
                ship_merge / ship_train inside), or a `python3 -c` body that does. The script path may be quoted,
-               relative to a `cd`, or have no extension; `bash -n` (syntax check) runs nothing. A Python script counts
-               only when it runs the merge (an argv list, a command string that starts with it, an import of a ship
-               tool, a GraphQL / REST merge), not when a string only mentions it (S310: a docs editor was refused).
+               relative to a `cd`, fed on stdin (`python3 < x.py`, `cat x.sh | bash`), run by `uv run`, or have no
+               extension; `bash -n` (syntax check) runs nothing. A Python script counts when it starts processes
+               (subprocess, os.system, ...) and holds the merge text, or imports a ship tool, or calls the GraphQL /
+               REST merge; a pure text editor that only mentions it passes (S310: a docs editor was refused).
            ship_wave.py (parallel by default, chains only for migration -> copy -> apply -> code) and ship_merge.py
            with all targets are the way; neither is refused.
   RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, a pytest run of a whole
@@ -449,7 +450,15 @@ def kit_check(t: Text, here: Path) -> str | None:
                     return (f"`{prog} {' '.join(args[:2])}` with a patch this guard cannot read, in a checkout that "
                             f"holds a vendored copy of the UI kit core")
                 continue
-            if _KIT_CORE.search(path) and _kit_core_refusal(path, base):
+            # S310 review C3: resolve the target against the directory `cd` moved to before the folder test, so
+            # `cd <copy>/_kit/core && sed -i ... Badge.tsx` and a `/./` segment count
+            probe = path
+            if not path.startswith(("$", "`")) and "$" not in path:
+                probe = os.path.expanduser(path)
+                if not probe.startswith("/") and not _unknown(base):
+                    probe = os.path.join(str(base), probe)
+                probe = os.path.normpath(probe)
+            if _KIT_CORE.search(probe) and _kit_core_refusal(path, base):
                 return f"a write into {path}, a vendored copy of the UI kit core"
     return None
 
@@ -569,7 +578,17 @@ def _script_words(words: list[str]) -> list[str]:
     """The script file a simple command runs: `bash [opts] <file>`, `source <file>`, `python3 [opts] <file>` (any
     extension, S310 M7: `bash <dir>/ship_noext` passed), or a path run directly. `bash -n <file>` only checks the
     syntax (S310 SHIP1D false positive) and `python3 -m|-c` runs no file."""
+    stdin = _stdin_script(words)
+    if stdin is not None:
+        return [stdin] if stdin else []
     prog, args = program(words)
+    if prog == "uv" and args[:1] == ["run"]:
+        a = args[1:]
+        while a and a[0].startswith("-"):
+            a = a[2:] if a[0] in UV_VALUE_OPTS else a[1:]
+        if a and re.fullmatch(r"python[0-9.]*", os.path.basename(a[0])):
+            return _script_words(a)
+        return a[:1] if a and (a[0].endswith(".py") or "/" in a[0]) else []
     if re.fullmatch(r"python[0-9.]*", prog):
         a = list(args)
         while a and a[0].startswith("-") and a[0] not in ("-m", "-c", "-"):
@@ -588,6 +607,35 @@ def _script_words(words: list[str]) -> list[str]:
             return []
         return [words[idx]]
     return [words[idx]] if "/" in words[idx] else []
+
+
+UV_VALUE_OPTS = frozenset({"--with", "-w", "--python", "-p", "--project", "--directory", "--env-file", "--extra",
+                           "--group", "--package", "--index", "--with-requirements"})
+# `cat <script> | bash` / `| python3 -`: the script is fed on stdin (S310 review, next to C4)
+_CAT_PIPE = re.compile(r"(?:^|[\s;&|(])cat\s+([^\s;&|<>()$`]+)\s*\|\s*(?:\S*/)?(bash|sh|zsh|dash|python[0-9.]*)"
+                       r"((?:\s+-[A-Za-z]*)*)\s*(?=$|[;&|)\n])")
+
+
+def _stdin_script(words: list[str]) -> str | None:
+    """The script a shell or Python reads on stdin (`python3 < x.py`, `bash <x.sh`; S310 review C4: master refused
+    it, the l12 rewrite let it through). None: no stdin redirect into a runner; "": a redirect that runs no script
+    (`python3 -c ... < data.json`, `bash -n < x.sh`, `python3 -m json.tool < x`)."""
+    for i, w in enumerate(words):
+        if w == "<" and i + 1 < len(words):
+            target = words[i + 1]
+        elif w.startswith("<") and len(w) > 1 and not w.startswith(("<<", "<(", "<&", "<>")):
+            target = w[1:]
+        else:
+            continue
+        prog, args = program(words[:i])
+        if not (prog in core.SHELLS or re.fullmatch(r"python[0-9.]*", prog)):
+            return None
+        if not all(a.startswith("-") for a in args):
+            return ""  # `python3 -m json.tool < x`, `python3 x.py < data`: the file argument is the script
+        if any(re.fullmatch(r"-[A-Za-z]*[cmn][A-Za-z]*", a) for a in args):
+            return ""  # -c / -m run other code, -n only checks the syntax
+        return target
+    return None
 
 
 def _hand_written(path: Path) -> bool:
@@ -622,6 +670,16 @@ def _scripts_run(t: Text, cwd: Path) -> list[Path]:
                 path = Path(os.path.normpath(str(here / p)))
             if _hand_written(path):
                 out.append(path)
+    for m in _CAT_PIPE.finditer(sk):
+        p = m.group(1)
+        if m.group(2) in core.SHELLS and re.search(r"-[A-Za-z]*n", m.group(3)):
+            continue  # `cat x.sh | bash -n`: a syntax check
+        if p == "~" or p.startswith("~/"):
+            p = os.path.expanduser(p)
+        path = (Path(os.path.normpath(p)) if p.startswith("/")
+                else (ROOT / p if p.startswith(".tmp-session/") else cwd / p))
+        if _hand_written(path):
+            out.append(path)
     # `source <(cat <script>)` and other process substitutions that feed a named script to a shell
     if "<(" in sk and any(program(w)[0] in ("source", ".") for w in simple_commands(sk)):
         for m in _SCRIPT_PATH.finditer(sk):
@@ -632,14 +690,18 @@ def _scripts_run(t: Text, cwd: Path) -> list[Path]:
 
 
 # A Python script merges when it runs the merge, not when it only mentions it (S310 SHIP1D false positive: a docs
-# editor that rewrote the sentence "never run gh pr merge by hand" was refused as a hand-written ship script): an argv
-# list, a command string that STARTS with the merge (wherever it is kept), an import of a ship tool, a GraphQL merge
-# mutation or a REST merge path. A shell script keeps the plain text check.
-PY_MERGE_ARGV = re.compile(r"[\"']gh[\"']\s*,\s*[\"']pr[\"']\s*,\s*[\"']merge[\"']"
-                           r"|[\"'][^\"'\s]*(?:mergeq\.sh|ship_(?:merge|train)(?:\.py)?)[\"']\s*[,\])]")
-PY_MERGE_STR = re.compile(r"[rfbuRFBU]*[\"']\s*(?:timeout\s+\S+\s+)?(?:\S*/)?"
-                          r"(?:gh\s+pr\s+merge\b|(?:bash\s+)?\S*mergeq\.sh\b"
-                          r"|(?:python[0-9.]*\s+(?:-m\s+)?)?[\w./-]*ship_(?:merge|train)\b)")
+# editor that rewrote the sentence "never run gh pr merge by hand" was refused as a hand-written ship script). It
+# counts when the script starts processes (PY_SPAWN) and holds the merge text (MERGE_IN_SCRIPT, or the three argv
+# words "gh" / "pr" / "merge" anywhere: `["/usr/bin/gh", "pr"] + ["merge"]`), or imports a ship tool, or calls the
+# GraphQL / REST merge. S310 review C1: the earlier "command string starts with the merge" test missed
+# `os.system("cd /x && gh pr merge 12")`, `GH_TOKEN=x gh ...` and `set -e; gh ...`, and was quadratic on a long
+# literal (C6: 800 KB took 9.6 s and the hook fails open on its timeout); every pattern here is linear.
+PY_SPAWN = re.compile(r"\bsubprocess\b|\bos\s*\.\s*(?:system|popen|exec\w*|spawn\w*|posix_spawn\w*)\b|\bpexpect\b"
+                      r"|\bcreate_subprocess_(?:exec|shell)\b|\bpty\s*\.\s*spawn\b|(?<![\w.])sh\s*\.\s*[A-Za-z_]\w*\s*\("
+                      r"|\bplumbum\b|\bcommands\s*\.\s*getoutput\b")
+PY_GH_WORD = re.compile(r"[\"'](?:[^\"'\s]*/)?gh[\"']")  # the program as an argv word, any path
+PY_PR_WORD = re.compile(r"[\"']pr[\"']")
+PY_MERGE_WORD = re.compile(r"[\"']merge[\"']")
 PY_MERGE_IMPORT = re.compile(r"^\s*(?:import\s+[\w.]*ship_(?:merge|train)\b|from\s+[\w.]+\s+import\s+[^\n]*\bship_"
                              r"(?:merge|train)\b|from\s+[\w.]*ship_(?:merge|train)\s+import\b)", re.MULTILINE)
 
@@ -647,8 +709,11 @@ PY_MERGE_IMPORT = re.compile(r"^\s*(?:import\s+[\w.]*ship_(?:merge|train)\b|from
 def script_merges(path: Path, code: str) -> bool:
     """SHIP-1 (d): the script merges PRs itself."""
     if path.suffix == ".py":
-        return bool(PY_MERGE_ARGV.search(code) or PY_MERGE_STR.search(code) or PY_MERGE_IMPORT.search(code)
-                    or API_GQL_MERGE.search(code) or API_REST_MERGE.search(code))
+        if PY_MERGE_IMPORT.search(code) or API_GQL_MERGE.search(code) or API_REST_MERGE.search(code):
+            return True
+        return bool(PY_SPAWN.search(code)) and bool(
+            MERGE_IN_SCRIPT.search(code)
+            or (PY_GH_WORD.search(code) and PY_PR_WORD.search(code) and PY_MERGE_WORD.search(code)))
     return bool(MERGE_IN_SCRIPT.search(code))
 
 

@@ -170,6 +170,113 @@ class KitWriteTest(Case):
         for rule in g.RULE_IDS:
             self.assertIn(rule, g.FIX)
 
+    def test_resolved_path_after_cd_is_refused(self):
+        """S310 review C3: the target is resolved against the directory `cd` moved to before the core folder test, so
+        a bare file name inside the vendored folder, `core/<file>` from `_kit` and a `/./` or `//` segment count."""
+        app = self.partner / "web" / "app"
+        for cmd in (f"cd {self.core} && sed -i s/a/b/ Button.tsx", f"cd {app}/_kit && sed -i s/a/b/ core/Button.tsx",
+                    f"cd {app} && echo x > _kit/core/Button.tsx", f"cd {self.core} && echo x >> Button.tsx",
+                    f"cd {self.core} && cp /tmp/x Button.tsx", f"cp /tmp/x {self.core}/",
+                    f"sed -i s/a/b/ {app}/_kit/./core/Button.tsx", f"sed -i s/a/b/ {app}//_kit/core/Button.tsx",
+                    f"cd {self.root} && sed -i s/a/b/ ./apps/AA-Partner/web/app/_kit/./core/Button.tsx",
+                    f"cd {self.booking_core} && tee Card.tsx < /tmp/x"):
+            self.assertEqual(self.rule(cmd), "KIT-1", cmd)
+        for cmd in (f"cd {self.core} && cat Button.tsx > /tmp/out", f"cd {self.core} && cp Button.tsx /tmp/",
+                    f"cd {self.canon} && sed -i s/a/b/ Button.tsx", f"cd {self.core}/.. && ls core"):
+            self.assertIsNone(self.rule(cmd), cmd)
+
+
+class ReviewFixesTest(Case):
+    """S310 independent review of the l12 shell guard PR: C1 (Python merge scripts), C2 (--co prefix), C4 (a script
+    fed on stdin), C5 (terraform option values), C6 (time on a large literal)."""
+
+    def setUp(self):
+        super().setUp()
+        scripts = {
+            "cd_merge.py": f"import os\nos.system(\"cd /x && {MERGE} 12 --squash\")\n",
+            "env_merge.py": f"import os\nos.system(\"GH_TOKEN=x {MERGE} 12\")\n",
+            "semi_merge.py": f"import subprocess\nsubprocess.run(\"set -e; {MERGE} 12\", shell=True)\n",
+            "path_merge.py": "import subprocess\nsubprocess.run([\"/usr/bin/gh\",\"pr\",\"merge\",\"12\"])\n",
+            "concat_merge.py": "import subprocess\nsubprocess.run([\"gh\",\"pr\"]+[\"merge\",\"12\"])\n",
+            "tuple_merge.py": "import subprocess\nsubprocess.run((\"gh\",\"pr\",\"merge\",\"12\"))\n",
+            "bashc_merge.py": f"import subprocess\nsubprocess.run([\"bash\",\"-c\",\"{MERGE} 12\"])\n",
+            "popen_merge.py": f"import os\nos.popen('{MERGE} 7').read()\n",
+            "docs_edit.py": ("from pathlib import Path\np = Path('guide.md')\n"
+                             f"p.write_text(p.read_text().replace('a', 'never run {MERGE} by hand'))\n"),
+            "docs_list.py": f"RULES = ['never {MERGE} by hand', 'gh', 'pr', 'merge']\nprint(RULES)\n",
+        }
+        for name, code in scripts.items():
+            (self.s / name).write_text(code, encoding="utf-8")
+        (self.s / "ship.sh").write_text(f"{MERGE} 12 --squash\n", encoding="utf-8")
+
+    def test_python_merge_scripts_that_spawn_are_refused(self):
+        for name in ("cd_merge.py", "env_merge.py", "semi_merge.py", "path_merge.py", "concat_merge.py",
+                     "tuple_merge.py", "bashc_merge.py", "popen_merge.py"):
+            self.assertEqual(self.rule(f"python3 {self.s}/{name}"), "SHIP-1", name)
+        for body in (f"import os; os.system('cd /x && {MERGE} 12')", f"import os; os.system('GH_TOKEN=x {MERGE} 12')",
+                     f"import subprocess; subprocess.run('set -e; {MERGE} 12', shell=True)",
+                     "import subprocess; subprocess.run(['/usr/bin/gh','pr','merge','12'])",
+                     "import subprocess; subprocess.run(['gh','pr']+['merge','12'])"):
+            self.assertEqual(self.rule(f'python3 -c "{body}"'), "SHIP-1", body)
+
+    def test_python_text_editors_pass(self):
+        for cmd in (f"python3 {self.s}/docs_edit.py", f"python3 {self.s}/docs_list.py",
+                    f"python3 -c \"print('never {MERGE} by hand')\""):
+            self.assertIsNone(self.rule(cmd), cmd)
+
+    def test_script_on_stdin_is_read(self):
+        """C4: `python3 < <script>` (and a shell or uv run) runs the script like an argument does."""
+        for cmd in (f"python3 < {self.s}/path_merge.py", f"python3 -u < {self.s}/cd_merge.py",
+                    f"bash < {self.s}/ship.sh", f"sh <{self.s}/ship.sh", f"cat {self.s}/ship.sh | bash",
+                    f"cat {self.s}/cd_merge.py | python3 -", f"uv run python {self.s}/path_merge.py",
+                    f"uv run {self.s}/path_merge.py", f"cd {self.s} && python3 < cd_merge.py"):
+            self.assertEqual(self.rule(cmd), "SHIP-1", cmd)
+        for cmd in (f"python3 -c 'import json,sys; print(json.load(sys.stdin))' < {self.s}/x.json",
+                    f"bash -n < {self.s}/ship.sh", f"cat {self.s}/ship.sh | wc -l", f"python3 -m json.tool < {self.s}/a"):
+            self.assertIsNone(self.rule(cmd), cmd)
+
+    def test_lane_pytest_collect_only_prefix(self):
+        """C2: only `--co` or a prefix of --collect-only of 5+ characters means "collect only"."""
+        lane = self.root / ".tmp-session" / "wt" / "s999-l1-lanterns"
+        (lane / "tests" / "unit").mkdir(parents=True)
+        for opt in ("--color=yes", "--cov=app", "--continue-on-collection-errors", "--confcutdir=x"):
+            r = g.check(f"cd {lane} && pytest -n 8 {opt} tests/unit", cwd=self.root, proc=NO_PROC)
+            self.assertEqual(r.rule if r else None, "RAM-1", opt)
+        for opt in ("--co", "--coll", "--collect", "--collect-only"):
+            r = g.check(f"cd {lane} && pytest {opt} -q tests/unit", cwd=self.root, proc=NO_PROC)
+            self.assertIsNone(r, opt)
+
+    def test_terraform_option_values_are_not_plan_files(self):
+        """C5: the word after -var, -var-file, -target, -replace, -state* is a value; only the last positional is a
+        plan file."""
+        infra = self.root / "infra"
+        infra.mkdir()
+        for c in (["init", "-q", "-b", "main"], ["-c", "user.email=t@example.invalid", "-c", "user.name=t", "commit",
+                                                  "-q", "--allow-empty", "-m", "init"]):
+            subprocess.run(["git", *c], cwd=infra, check=True, capture_output=True)
+        for args in ("-var image_tag=$TAG", '-var "image_tag=abc"', "-var-file dev.tfvars", "-target module.x",
+                     "-replace aws_instance.x", "-state-out x.tfstate -auto-approve", "-target=module.x",
+                     "-var image_tag=$TAG plan.out", "-lock-timeout 60s"):
+            self.assertIsNone(self.rule(f"terraform apply {args}", cwd=infra), args)
+        for args in ("$PLAN", "-var image_tag=x $PLAN", f"{self.root}/.tmp-session/wt/s999-l1-x/plan.out"):
+            self.assertEqual(self.rule(f"terraform apply {args}", cwd=infra), "TF-1", args)
+
+    def test_large_python_literal_is_fast(self):
+        """C6: the Python merge check is linear: a 1 MB base64-like literal with slashes takes well under 0.5 s."""
+        import time
+        chunk = "Ab3+/x9Kq/Zr7mP1/ship_" * 1
+        code = "import subprocess\nDATA = \"" + ("aB9/+kQz" * 131072) + chunk + "\"\nprint(len(DATA))\n"
+        self.assertGreater(len(code), 1_000_000)
+        t0 = time.monotonic()
+        merged = g.script_merges(Path("big.py"), code)
+        self.assertLess(time.monotonic() - t0, 0.5)
+        self.assertFalse(merged)
+        big = self.s / "big.py"
+        big.write_text(code, encoding="utf-8")
+        t0 = time.monotonic()
+        self.assertIsNone(self.rule(f"python3 {big}"))
+        self.assertLess(time.monotonic() - t0, 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()
