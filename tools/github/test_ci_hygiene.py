@@ -175,6 +175,10 @@ class Collect(unittest.TestCase):
         self.assertNotIn("project-template", h.REPOS)
         self.assertIn("project-template", h.KNOWN_PUBLIC)
         self.assertTrue(set(h.REPOS) <= set(h.KNOWN_PUBLIC))
+        # S298 lesson (AA-Website sat in KNOWN_PUBLIC only, so the org-wide guards skipped it): a repo added to the
+        # known list is scanned too, unless it is named here as known-but-not-scanned on purpose.
+        self.assertEqual(set(h.KNOWN_PUBLIC) - set(h.REPOS), {"project-template"})
+        self.assertEqual(set(h.LOCAL_DIRS), set(h.REPOS))
         self.assertEqual(h.unknown_public([{"name": "project-template", "visibility": "public"}]), [])
         self.assertEqual(h.unknown_public([{"name": "scratch-demo", "visibility": "public"}]), ["scratch-demo"])
 

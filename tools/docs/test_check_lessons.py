@@ -34,6 +34,27 @@ Intro line.
 ## Area one
 
 - **Old principle without a guard field** — symptom → cause (S200).
+- **Old principle on a closed issue** — symptom → cause (S201). Guard: pending AA-1400.
+"""
+
+# S310 (AA-1209): GRD-9 and AA-1400 are mentioned in the backlog text but are not a GRD row / an open issue.
+BACKLOG = """# Backlog
+
+## 2. Waiting
+
+- AA-1400 waits on nothing now; GRD-9 was an idea once.
+
+## 5. Closed issues
+
+### Guards to build (GRD)
+
+| GRD | Guard to build | Lessons it covers |
+|---|---|---|
+| GRD-3 | shell guard for a demo | demo lesson |
+
+## 6. Environment notes
+
+| GRD-8 | a table row under another heading does not count |
 """
 
 
@@ -46,8 +67,9 @@ class RepoCase(unittest.TestCase):
             ".claude/hooks/aa_shell_guard.py": 'RULES = (("PKILL-1", 1), ("ZSH-1", 2))\nRULE_IDS = ("RAM-1",)\n',
             "tools/github/ship_wave.py": "# tool\n",
             "tools/workflows/lane.js": "// lane\n",
-            "docs/backlog/README.md": "| GRD-3 | shell guard for a demo |\n",
-            "docs/backlog/tracker/plan.json": '{"issues": [{"id": "AA-1500"}]}\n',
+            "docs/backlog/README.md": BACKLOG,
+            "docs/backlog/tracker/plan.json": ('{"waiting": [{"text": "AA-1400 closed at the last sync"}], '
+                                               '"issues": [{"id": "AA-1500", "status": "Todo"}]}\n'),
         }.items():
             f = self.root / p
             f.parent.mkdir(parents=True, exist_ok=True)
@@ -76,9 +98,7 @@ class RepoCase(unittest.TestCase):
 
 class CheckLineTest(RepoCase):
     def why(self, line: str) -> str | None:
-        planned = (self.root / "docs/backlog/README.md").read_text() + (
-            self.root / "docs/backlog/tracker/plan.json").read_text()
-        return cl.check_line(line, self.root, cl.hook_rules(self.root), planned)
+        return cl.check_line(line, self.root, cl.hook_rules(self.root), cl.planned_ids(self.root))
 
     def test_good_forms(self):
         for line in (
@@ -123,7 +143,7 @@ class CheckLineTest(RepoCase):
             "- **Do X** — y (S271). Guard: hook aa_shell_guard:NOPE-9": "has no rule NOPE-9",
             "- **Do X** — y (S271). Guard: lane tools/github/ship_wave.py": "tools/workflows/",
             "- **Do X** — y (S271). Guard: test": "needs a target",
-            "- **Do X** — y (S271). Guard: pending GRD-77": "not in docs/backlog",
+            "- **Do X** — y (S271). Guard: pending GRD-77": "not a row of the 'Guards to build (GRD)' table",
             "- **Do X** — y (S271). Guard: pending soon": "GRD-<n> or AA-<n>",
             "- **Do X** — y (S271). Guard: none": "reason kind",
             "- **Do X** — y (S271). Guard: none: judgement": "3+ words",
@@ -136,6 +156,42 @@ class CheckLineTest(RepoCase):
             self.assertIn(want, why, line)
 
 
+class PendingOpenTest(RepoCase):
+    """S310 (AA-1209): a pending id counts only while it is open (AA) or a GRD row (GRD), not as a text mention."""
+
+    def why(self, line: str) -> str | None:
+        return cl.check_line(line, self.root, cl.hook_rules(self.root), cl.planned_ids(self.root))
+
+    def test_open_aa_id_is_accepted(self):
+        self.assertIsNone(self.why("- **Do X** — y (S310). Guard: pending AA-1500 (the guard lands there)."))
+
+    def test_closed_aa_id_is_refused_even_when_the_backlog_mentions_it(self):
+        why = self.why("- **Do X** — y (S310). Guard: pending AA-1400")
+        self.assertIsNotNone(why)
+        self.assertIn("AA-1400 is not an open issue", why)
+        self.assertIn("closed or unknown", why)
+
+    def test_grd_row_of_the_table_is_accepted(self):
+        self.assertIsNone(self.why("- **Do X** — y (S310). Guard: pending GRD-3."))
+
+    def test_grd_missing_from_the_table_is_refused(self):
+        for grd in ("GRD-9", "GRD-8", "GRD-77"):  # prose mention, a row under another heading, unknown
+            why = self.why(f"- **Do X** — y (S310). Guard: pending {grd}")
+            self.assertIsNotNone(why, grd)
+            self.assertIn(f"{grd} is not a row of the 'Guards to build (GRD)' table", why)
+
+    def test_planned_ids_read_the_issues_and_the_grd_table_only(self):
+        planned = cl.planned_ids(self.root)
+        self.assertEqual(planned.open_issues, frozenset({"AA-1500"}))
+        self.assertEqual(planned.grd_rows, frozenset({"GRD-3"}))
+
+    def test_missing_or_broken_plan_has_no_open_issue(self):
+        (self.root / cl.PLAN).write_text("{not json", encoding="utf-8")
+        self.assertEqual(cl.open_issues(self.root), frozenset())
+        (self.root / cl.PLAN).unlink()
+        self.assertIn("not an open issue", self.why("- **Do X** — y (S310). Guard: pending AA-1500"))
+
+
 class MainTest(RepoCase):
     def test_base_mode_checks_only_new_or_changed_lines(self):
         code, out = self.run_main("--base", "master")
@@ -144,7 +200,7 @@ class MainTest(RepoCase):
         code, out = self.run_main("--base", "master")
         self.assertEqual(code, 1)
         self.assertIn("1 new or changed lesson line(s)", out)
-        self.assertIn("::error file=skill/aa-lessons/lessons.md,line=8,title=Lesson needs a Guard::", out)
+        self.assertIn("::error file=skill/aa-lessons/lessons.md,line=9,title=Lesson needs a Guard::", out)
 
     def test_editing_an_old_line_needs_the_field_too(self):
         p = self.root / cl.LESSONS
@@ -165,6 +221,21 @@ class MainTest(RepoCase):
         code, out = self.run_main("--sweep")
         self.assertEqual(code, 0)
         self.assertIn("delete me (guard tool tools/github/ship_wave.py exists)", out)
+
+    def test_sweep_lists_old_and_new_lines_whose_pending_id_is_closed_or_unknown(self):
+        # the old line (pending AA-1400, closed) is not checked by --base but the sweep reports it
+        self.assertEqual(self.run_main("--base", "master")[0], 0)
+        self.add_line("- **New open** — x (S310). Guard: pending AA-1500")
+        self.add_line("- **New grd** — x (S310). Guard: pending GRD-3")
+        self.add_line("- **New unknown grd** — x (S310). Guard: pending GRD-77")
+        code, out = self.run_main("--sweep")
+        self.assertEqual(code, 0, out)  # a report, never a failure
+        stale = [ln for ln in out.splitlines() if "pending closed or unknown" in ln]
+        self.assertEqual(len(stale), 2, out)
+        self.assertIn("skill/aa-lessons/lessons.md:8: pending closed or unknown (AA-1400 is not an open issue", out)
+        self.assertIn("GRD-77 is not a row", out)
+        self.assertNotIn("AA-1500", out)
+        self.assertNotIn("GRD-3 ", out)
 
     def test_real_lessons_file_parses(self):
         real = cl.REPO_ROOT / cl.LESSONS

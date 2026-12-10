@@ -7,22 +7,26 @@ skill/aa-lessons/lessons.md (a top-level `- ` bullet under a `## ` section) ends
 (skill/aa-lessons/SKILL.md section 3):
 
   Guard: test|hook|tool|ci|lane <path or hook rule>   the machine check that stops it; it must exist
-  Guard: pending GRD-<n>|AA-<n>                      a guard not built yet; the id must be in docs/backlog/README.md
-                                                     or docs/backlog/tracker/plan.json
+  Guard: pending GRD-<n>|AA-<n>                      a guard not built yet: GRD-<n> must be a row of the "Guards to
+                                                     build (GRD)" table of docs/backlog/README.md; AA-<n> must be an
+                                                     OPEN issue, i.e. in docs/backlog/tracker/plan.json `issues`
+                                                     (plan_sync keeps only issues that are not Done there)
   Guard: none: judgement|external|one-off <why>      no machine check is possible; the reason needs 3+ words
 
 Checks: the field is there and well formed; a test/hook/tool/ci/lane target exists (a root path is checked here; a
 path in a child repo, apps/... or infra/..., is checked in that checkout when it exists, else on the child's main
 through the GitHub contents API when LESSONS_REMOTE_CHECK=1 (CI; public repos, the workflow token; an API error only
 warns);
-`aa_shell_guard:<RULE>` must be a rule of .claude/hooks/aa_shell_guard.py); a pending id is planned; a line that
-cites two or more sessions (a repeat) cannot be `none: one-off`. Old lines are not checked (the backfill is the
-guards list, skill/aa-lessons/guards.md).
+`aa_shell_guard:<RULE>` must be a rule of .claude/hooks/aa_shell_guard.py); a pending id is planned and still open
+(S310, AA-1209: a mere mention of the id in the backlog text no longer counts, so a line pointing at a closed issue
+fails when it is touched); a line that cites two or more sessions (a repeat) cannot be `none: one-off`. Old lines are
+not checked (the backfill is the guards list, skill/aa-lessons/guards.md); `--sweep` reports them.
 
 Usage:
   python tools/docs/check_lessons.py --base origin/master        # CI: lines new or changed since the base ref
   python tools/docs/check_lessons.py --pending .tmp-session/S271-lessons-pending.md   # every line of a pending file
-  python tools/docs/check_lessons.py --sweep                     # report: lines whose guard exists ("delete me")
+  python tools/docs/check_lessons.py --sweep                     # report, every line old or new: a guard that
+                                                                 # exists ("delete me"), a pending id closed/unknown
 """
 
 from __future__ import annotations
@@ -36,17 +40,72 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass
 from pathlib import Path
 
 from docslib import REPO_ROOT, Finding, emit
 
 LESSONS = Path("skill/aa-lessons/lessons.md")
 HOOK_GUARD = Path(".claude/hooks/aa_shell_guard.py")
-PLANNED = (Path("docs/backlog/README.md"), Path("docs/backlog/tracker/plan.json"))
+BACKLOG = Path("docs/backlog/README.md")
+PLAN = Path("docs/backlog/tracker/plan.json")
+GRD_HEADING = "Guards to build (GRD)"
 KINDS = ("test", "hook", "tool", "ci", "lane")
 NONE_REASONS = ("judgement", "external", "one-off")
 GUARD_RE = re.compile(r"\bGuard:\s*(?P<body>.+?)\s*\.?\s*$")
 SESSION_RE = re.compile(r"\bS(\d{3})\b")
+PENDING_RE = re.compile(r"(GRD-\d+|AA-\d+)\b")
+
+
+@dataclass(frozen=True)
+class Planned:
+    """Where a pending guard may point: the open issues (plan.json `issues`) and the GRD rows of the backlog."""
+    open_issues: frozenset[str]
+    grd_rows: frozenset[str]
+
+
+def open_issues(root: Path) -> frozenset[str]:
+    """Issue ids of docs/backlog/tracker/plan.json `issues`: plan_sync.py keeps only the issues that are not Done."""
+    try:
+        data = json.loads((root / PLAN).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return frozenset()
+    issues = data.get("issues") if isinstance(data, dict) else None
+    return frozenset(i["id"] for i in issues or () if isinstance(i, dict) and isinstance(i.get("id"), str))
+
+
+def grd_rows(root: Path) -> frozenset[str]:
+    """GRD ids that are the first cell of a row of the 'Guards to build (GRD)' table of docs/backlog/README.md."""
+    try:
+        text = (root / BACKLOG).read_text(encoding="utf-8")
+    except OSError:
+        return frozenset()
+    out, inside = set(), False
+    for line in text.splitlines():
+        if line.startswith("#"):
+            inside = GRD_HEADING in line
+        elif inside:
+            m = re.match(r"\|\s*(GRD-\d+)\s*\|", line)
+            if m:
+                out.add(m.group(1))
+    return frozenset(out)
+
+
+def planned_ids(root: Path) -> Planned:
+    return Planned(open_issues(root), grd_rows(root))
+
+
+def pending_problem(pid: str, planned: Planned) -> str | None:
+    """Why a pending id is not acceptable (closed or unknown), or None."""
+    if pid.startswith("GRD-"):
+        if pid in planned.grd_rows:
+            return None
+        return (f"{pid} is not a row of the '{GRD_HEADING}' table of {BACKLOG}: add the row (what the guard would "
+                f"check) first")
+    if pid in planned.open_issues:
+        return None
+    return (f"{pid} is not an open issue (not in the `issues` of {PLAN}): it is closed or unknown, so point the line "
+            f"at the guard that exists now or at a GRD row of {BACKLOG}")
 
 
 def lesson_lines(text: str) -> list[tuple[int, str]]:
@@ -133,7 +192,7 @@ def check_target(kind: str, target: str, root: Path, rules: set[str]) -> str | N
     return None
 
 
-def check_line(text: str, root: Path, rules: set[str], planned: str) -> str | None:
+def check_line(text: str, root: Path, rules: set[str], planned: Planned) -> str | None:
     m = GUARD_RE.search(text)
     if not m:
         return ("no Guard field: end the line with 'Guard: <test|hook|tool|ci|lane> <path>', 'Guard: pending "
@@ -146,12 +205,10 @@ def check_line(text: str, root: Path, rules: set[str], planned: str) -> str | No
             return f"Guard: {kind} needs a target path or hook rule"
         return check_target(kind, rest.strip(), root, rules)
     if kind == "pending":
-        pm = re.match(r"(GRD-\d+|AA-\d+)\b", rest.strip())
+        pm = PENDING_RE.match(rest.strip())
         if not pm:
             return "Guard: pending needs a GRD-<n> or AA-<n> id"
-        if not re.search(rf"\b{re.escape(pm.group(1))}\b", planned):
-            return f"{pm.group(1)} is not in docs/backlog/README.md or the tracker plan.json: plan the guard first"
-        return None
+        return pending_problem(pm.group(1), planned)
     if kind == "none":
         nm = re.match(r":?\s*(\S+)\s*(.*)", rest)
         reason = (nm.group(1) if nm else "").rstrip(":,").lower()
@@ -176,7 +233,7 @@ def base_text(ref: str, root: Path) -> str:
 
 def lint(lines: list[tuple[int, str]], relpath: str, root: Path) -> list[Finding]:
     rules = hook_rules(root)
-    planned = "\n".join((root / p).read_text(encoding="utf-8") for p in PLANNED if (root / p).exists())
+    planned = planned_ids(root)
     out = []
     for n, text in lines:
         why = check_line(text, root, rules, planned)
@@ -186,16 +243,24 @@ def lint(lines: list[tuple[int, str]], relpath: str, root: Path) -> list[Finding
 
 
 def sweep(lines: list[tuple[int, str]], root: Path) -> list[str]:
-    """Lines whose machine guard exists: candidates to delete (the guard replaces the line)."""
+    """Every line, old or new: a machine guard that exists (a candidate to delete: the guard replaces the line), and a
+    `pending` id that is closed or unknown (point the line at the guard that exists now or at a GRD row)."""
     rules = hook_rules(root)
+    planned = planned_ids(root)
     out = []
     for n, text in lines:
         m = GUARD_RE.search(text)
         if not m:
             continue
         kind, _, rest = m.group("body").partition(" ")
-        if kind.lower() in KINDS and rest.strip() and check_target(kind.lower(), rest.strip(), root, rules) is None:
+        kind = kind.rstrip(":").lower()
+        if kind in KINDS and rest.strip() and check_target(kind, rest.strip(), root, rules) is None:
             out.append(f"{LESSONS}:{n}: delete me (guard {kind} {rest.split()[0]} exists)")
+        elif kind == "pending":
+            pm = PENDING_RE.match(rest.strip())
+            why = pending_problem(pm.group(1), planned) if pm else "Guard: pending needs a GRD-<n> or AA-<n> id"
+            if why:
+                out.append(f"{LESSONS}:{n}: pending closed or unknown ({why})")
     return out
 
 
@@ -204,7 +269,8 @@ def main(argv: list[str] | None = None, root: Path = REPO_ROOT) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--base", help="git ref: check the lesson lines new or changed since it")
     g.add_argument("--pending", help="a pending-lessons file: check every line")
-    g.add_argument("--sweep", action="store_true", help="list lines whose guard exists (report only)")
+    g.add_argument("--sweep", action="store_true",
+                   help="every line: guards that exist and pending ids closed or unknown (report only)")
     a = ap.parse_args(argv)
     if a.pending:
         p = Path(a.pending)
