@@ -1,18 +1,18 @@
 ---
 id: SEC-04-dpa-annex1
-title: "DPA Annex 1: description of the processing per app (draft v0.6)"
+title: "DPA Annex 1: description of the processing per app (draft v0.7)"
 description: "Annex 1 of the partner-agency DPA (and SCC Annex I.B): subject matter, purposes, data subjects, data categories, special categories, storage, recipients and retention for the CRM, the Content studio, Booking B2B and the Trip Planner, from the live schema dump and the DM-7.1 retention table."
 type: reference
 status: draft
 owner: nghiep
 audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem, aa-crm-api, aa-crm-web, aa-partner-portal, aa-cis-api, aa-booking-api]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 review_every_days: 30
-related: [SEC-04-dpa-agreement, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04, ARCH-08-data-management, AA-820, AA-900, AA-1038, AA-1269]
+related: [SEC-04-dpa-agreement, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04, ARCH-08-data-management, AA-820, AA-900, AA-1038, AA-1269, AA-1268, AA-1398]
 ---
 
-# DPA Annex 1: description of the processing per app (draft v0.6)
+# DPA Annex 1: description of the processing per app (draft v0.7)
 
 > [!WARNING]
 > Draft for counsel, not legal advice. Part of the [Data Processing Agreement](dpa.md). The table and column names
@@ -20,6 +20,10 @@ related: [SEC-04-dpa-agreement, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04, AR
 > 2026-11-08 11:46 UTC: CIS 390, TripPlanner tp-027, Booking bk-044, CRM crm-047); retention windows come from the [DM-7.1 retention table](../architecture/data-standards/02-data-management.md#7-retention-and-archival).
 > Windows marked "(est.)" are estimates that counsel or the tech lead still confirms. A window marked "proposed" in
 > DM-7.1 has no deletion job yet: until the job exists, rows of that table are kept (Annex 2 §0, "Retention").
+
+**What changed in v0.7 (2026-12-10).** The Retention row of the CRM section (§2): deleted items stay in the trash 30 days
+by default (was 7), and the Agency owner chooses 7 to 30 days (tech lead decision, data standards v1.27); the trash is
+not a path for accounting records (planned block, AA-1398). Nothing else changed.
 
 **What changed in v0.6 (2026-12-09).** The Location row of §1 names the second storage location: encrypted weekly
 backup copies of the database kept 14 days in us-west-2 (United States, same AWS account; AA-1269,
@@ -74,7 +78,7 @@ and the operational hand-over of AA tours.
 | Recipients inside AA | The CRM service; AA operations staff for the ops release of AA tours (name, age band, dietary and mobility codes while consent stands, flights, the waiver's insurance choice; never phone, e-mail, emergency contact, passport, nationality, date of birth or notes); AA support only with the owner's grant, or emergency access with an owner notice (DPA clause 14) |
 | AI | Reply and follow-up drafts on Amazon Bedrock after a three-pass scrub (known values, patterns, Amazon Bedrock Guardrails) replaces personal data with placeholders; the model never sees the identity fields. A person sends every draft. Only for an Agency with the `ai_assist` entitlement and AI switched on (off by default), always after the scrub. On Dev the reply drafts run on **Claude Haiku 5.5** (Anthropic, on Amazon Bedrock in the second AWS account held by the tech lead, [Annex 3](dpa-annex-3-subprocessors.md) §1.2) first and **Amazon Nova Lite** (Amazon Bedrock, AA's infrastructure account) last, each through a `us.` cross-region inference profile, so a call may be served in any of the US regions us-east-1, us-east-2, us-west-1 or us-west-2, never outside the US (since 2026-11-19: AA-Partner crm-078, AA-CIS-Infra `modules/environment/crm_llm_acc1.tf` and `accounts/acc1-bedrock`, root ADR 0001a Note S285; Nova Lite: AA-CIS-Infra `modules/environment/crm_llm.tf`, root ADR 0009 decision 14 amendment of 2026-11-03, Dev only) |
 | Aggregated statistics | AA may compute anonymous statistics across agencies (a cell is shown only with at least 10 travellers from at least 3 agencies and no agency above 70 % of it; no agency id). On the Agency's written request AA sets its opt-out and its trips are left out of every cell (`crm.tenant_entitlement.insights_opt_out`). DPA clause 1.6 governs it **[COUNSEL: confirm this is permitted processing or an AA purpose on anonymised data]** |
-| Retention (DM-7.1 `crm` rows) | Clients and their identity data: until the Agency deletes the client or offboards; an archive suggestion after 36 months without trip activity (est.). Trips, messages, proposals, notes, tasks: until the trip is deleted or the Agency offboards. Ops release: trip end + 90 days, then purged with a receipt. Form and inbox payloads: personal data redacted after 90 days. Sign-in codes and placeholder maps: 24 hours. AI draft prompts (scrubbed): cleared after 30 days (est.). AI call records (no text): 180 days. Deleted items: 7 days in the trash. Audit: 12 months in the database, archive up to 7 years. On a single-client erasure: invoices and payments kept for the Agency's statutory period; signed agreements until trip end + 3 years (est.). Offboarding deletes all agency data except the audit and the receipts (DPA clause 11) |
+| Retention (DM-7.1 `crm` rows) | Clients and their identity data: until the Agency deletes the client or offboards; an archive suggestion after 36 months without trip activity (est.). Trips, messages, proposals, notes, tasks: until the trip is deleted or the Agency offboards. Ops release: trip end + 90 days, then purged with a receipt. Form and inbox payloads: personal data redacted after 90 days. Sign-in codes and placeholder maps: 24 hours. AI draft prompts (scrubbed): cleared after 30 days (est.). AI call records (no text): 180 days. Deleted items: 30 days in the trash by default, then deleted; the Agency owner chooses 7 to 30 days (Settings > Data and privacy), and a new window applies to items deleted after the change. A client erasure and offboarding skip the trash. The trash is not an accounting store: accounting records (issued invoices, recorded payments and refunds, supplier bills) are not to leave through it, a block that is planned (AA-1398). Audit: 12 months in the database, archive up to 7 years. On a single-client erasure: invoices and payments kept for the Agency's statutory period; signed agreements until trip end + 3 years (est.). Offboarding deletes all agency data except the audit and the receipts (DPA clause 11) |
 
 ## 3. Content studio (AA-CIS, schemas `shared`, `acp_*`; served in the agency app)
 
