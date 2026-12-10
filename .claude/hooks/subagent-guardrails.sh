@@ -32,13 +32,17 @@ fi
 read -r agent cmd <<<"$parsed"
 [ "$agent" = "-" ] && exit 0
 dir="$(dirname "$0")/subagent-guardrails.d"
+# Three forms are matched: the command as written; whitespace folded (tabs, line continuations `\<newline>`, runs of
+# spaces become one space); and that form without quotes and backslashes (git "push", git pu''sh, aws ecs "x").
+norm=$(printf '%s' "$cmd" | tr '\t\v\f' '   ' | sed -E 's/\\ / /g; s/ +/ /g')
+bare=$(printf '%s' "$norm" | tr -d "\"'\\\\" | sed -E 's/ +/ /g')
 found=0
 for f in "$dir"/*.txt; do
   [ -f "$f" ] || continue
   found=1
   while IFS= read -r p || [ -n "$p" ]; do
     case "$p" in '' | '#'*) continue ;; esac
-    if printf '%s\n' "$cmd" | grep -Eq -- "$p"; then
+    if printf '%s\n' "$cmd" "$norm" "$bare" | grep -Eq -- "$p"; then
       echo "BLOCKED for subagents ($p): only the orchestrator merges, pushes, deploys or deletes. Report what you need in your result instead." >&2
       exit 2
     fi

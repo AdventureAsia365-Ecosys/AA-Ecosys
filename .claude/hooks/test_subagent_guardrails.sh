@@ -13,6 +13,7 @@ t 2 python3 tools/github/ship_merge.py cis#1230; t 2 tools/github/ship_merge.py 
 t 2 tools/github/ship_copy_apply.py cis 330; t 2 python3 -u /home/x/tools/github/ship_open_prs.py wf_1; t 2 tools/github/dbmig.sh cis/330 apply
 t 2 tools/github/mergeq.sh AA-CIS-App 1; t 2 tools/github/as-app.sh --repos AA-Ecosys -- gh api repos/x; t 2 . tools/github/train-lib.sh
 t 2 python3 tools/github/ship_wave.py cis#1 --dry-run; t 2 cd tools/github \&\& python3 -m ship_wave cis#1
+t 2 python3 -m tools.github.ship_merge root#12; t 2 python3 -m github.ship_wave cis#1  # S310 M5: dotted module path
 t 2 bash -c "tools/github/ship_merge.py root#1";t 2 cd tools/github \&\& python3 -m ship_merge root#1; t 2 X=1 ship_copy_apply.py cis 330
 t 2 bash tools/ops/ecs_rollback.sh aa-booking-dev-api --previous --apply; t 2 tools/ops/ecs_rollback.sh aa-crm-dev-api --to 118 --apply
 t 2 ./ecs_rollback.sh aa-crm-dev-api --list; t 2 bash -c "tools/ops/ecs_rollback.sh x --to 1 --apply"
