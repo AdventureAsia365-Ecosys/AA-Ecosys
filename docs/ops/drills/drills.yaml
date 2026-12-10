@@ -1,0 +1,113 @@
+# Core runbook drills (AA-1272, S309 decision D3: the agent runs the drills and switches a runbook to active when its
+# drill passes, instead of the tech lead reading each page). The ONE source of the drill plan of the six core
+# runbooks, plus the restore drill of the weekly cross-region database copy.
+#
+# Read by tools/ops/drill_table.py (workflow .github/workflows/ops-drills.yml: on a pull request that changes a runbook,
+# this file, the drill pages, the ops index or the tool). It renders two generated tables:
+#   - the runbook table of docs/ops/README.md (every page under docs/ops/runbooks/, from its front-matter: status,
+#     last_tested, tested_where) with the drill of each core runbook;
+#   - the core drill table of docs/ops/drills/README.md (this file).
+# `python3 tools/ops/drill_table.py render --write` rewrites both; `check` fails on a stale table or a broken rule.
+#
+# Public repo: no account ID, ARN, security-group or VPC ID, endpoint or secret value; owners are roles.
+#
+# One line per drill:
+#   id          DRL-NN, stable (never renumber)
+#   title       what the drill proves, in plain words
+#   runbook     repo path of the runbook page the drill tests (optionally #heading of the tested section)
+#   steps       repo path#heading of the drill's step list (expected output, stop conditions, evidence, activation)
+#   run_by      agent | tech lead | agent + tech lead (the tech lead's MFA or console steps)
+#   activates   true: a pass switches the runbook to status active (it must then be active, and a runbook page under
+#               docs/ops/runbooks/ must have last_tested on or after last_run); false: a pass is recorded only
+#   state       planned | passed | failed
+#   planned     ISO date the drill is planned for (state planned)
+#   last_run    ISO date it last ran (state passed or failed)
+#   result      one line: the outcome and the measured time (state passed or failed)
+#   evidence    repo path of the evidence folder or file; must exist once the state is passed or failed
+#   evidence_plan  where the evidence goes (state planned)
+#   calendar    optional: the ops calendar line (OC-NNN in docs/ops/calendar.yaml) that dates the drill
+#   source      the decision or issue behind the line (not rendered)
+#
+# Subset of YAML only (tools/ops/golive_gate.py parse_yaml): quote any value that contains ": " or starts with a symbol.
+
+version: 1
+updated: 2026-12-10
+
+drills:
+  - id: DRL-01
+    title: "One ECS service back one build and forward with the helper (staff admin frontend, no job table)"
+    runbook: docs/ops/runbooks/rollback-ecs.md
+    steps: docs/ops/drills/core-runbook-drills.md#drl-01-roll-back-an-ecs-service
+    run_by: agent
+    activates: true
+    state: planned
+    planned: 2026-12-10
+    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-01-rollback.md"
+    source: "AA-1272, S309 decision D3"
+
+  - id: DRL-02
+    title: "Point-in-time restore of the shared database to a temporary instance, compare every schema, delete"
+    runbook: docs/ops/runbooks/restore-rds-pitr.md
+    steps: docs/ops/drills/core-runbook-drills.md#drl-02-restore-the-database-to-a-point-in-time
+    run_by: agent
+    activates: true
+    state: planned
+    planned: 2026-12-10
+    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-02-restore.md"
+    source: "AA-1272, S309 decision D3"
+
+  - id: DRL-03
+    title: "DB Migrate check and a read-only run-script, then set-password (the write step, shared with DRL-05)"
+    runbook: docs/ops/runbooks/db-migrate.md
+    steps: docs/ops/drills/core-runbook-drills.md#drl-03-run-db-migrate
+    run_by: agent
+    activates: true
+    state: planned
+    planned: 2026-12-10
+    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-03-db-migrate.md"
+    source: "AA-1272, S309 decision D3"
+
+  - id: DRL-04
+    title: "Break-glass admin signs in and is closed again (API path), then its password and TOTP are rotated"
+    runbook: docs/ops/runbooks/break-glass.md
+    steps: docs/ops/drills/core-runbook-drills.md#drl-04-use-the-break-glass-admin
+    run_by: agent + tech lead
+    activates: true
+    state: planned
+    planned: 2026-12-11
+    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-04-break-glass.md"
+    source: "AA-1272, S309 decision D3 (the tech lead's MFA for the break-glass profile)"
+
+  - id: DRL-05
+    title: "Rotate one database login (the migrator role, read per run, no service restart) and roll the procedure through"
+    runbook: docs/ops/runbooks/secret-rotation.md
+    steps: docs/ops/drills/core-runbook-drills.md#drl-05-rotate-a-database-login
+    run_by: agent
+    activates: true
+    state: planned
+    planned: 2026-12-10
+    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-05-secret-rotation.md"
+    source: "AA-1272, S309 decision D3"
+
+  - id: DRL-06
+    title: "A synthetic incident handled by the first 15 minutes: confirm, contain, record on the status page, notices drafted"
+    runbook: docs/ops/incident-response.md
+    steps: docs/ops/drills/core-runbook-drills.md#drl-06-handle-a-synthetic-incident
+    run_by: agent
+    activates: true
+    state: planned
+    planned: 2026-12-10
+    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-06-incident.md"
+    source: "AA-1272, S309 decision D3"
+
+  - id: DRL-07
+    title: "Restore the newest weekly cross-region copy in the second region, count rows, delete everything"
+    runbook: docs/ops/runbooks/restore-rds-pitr.md#restore-from-the-cross-region-copy
+    steps: docs/ops/drills/core-runbook-drills.md#drl-07-restore-the-cross-region-copy
+    run_by: agent
+    activates: false
+    state: planned
+    planned: 2026-12-15
+    evidence_plan: "docs/audits/<run date>-S<nnn>-dr-copy-restore-drill/"
+    calendar: OC-118
+    source: "AA-1269, S309 decision D7 (first weekly copy 13/12)"
