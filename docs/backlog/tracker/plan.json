@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-09",
- "synced_at": "2026-12-09T14:13Z",
+ "updated": "2026-12-10",
+ "synced_at": "2026-12-10T05:03Z",
  "session": "S309",
  "next_session": "S310",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
@@ -697,686 +697,61 @@
    "text": "S309 OC-120: job giữ cassette chat TripPlanner 30 ngày chạy lượt xoá đầu → đọc dòng job + số xoá, đóng AA-1186 (G5)"
   },
   {
-   "due": "≥ 08/12",
-   "issue": "AA-1004",
-   "text": "S304: 2 anomaly monitor custom (khởi động sau 01/12) đã đánh giá → OC-028 + Done"
-  },
-  {
-   "due": "≥ 05/12",
-   "issue": "AA-1185",
-   "text": "S304: báo cáo DMARC đầu tiên về hộp SES lumiguides.it.com → đọc, Done"
-  },
-  {
-   "due": "05/12",
-   "issue": "AA-1265",
-   "text": "S304: snapshot db-migrate-296 đã xoá sau lượt dọn đêm → Done"
-  },
-  {
-   "due": "S305",
-   "issue": "AA-1183",
-   "text": "S304 OC-084: 4 secret aa-cis/dev/e2e-tenant/* hết cửa sổ khôi phục 04/12 17:26 nhưng 17:35 AWS vẫn trả về (DeletedDate) → kiểm describe-secret báo ResourceNotFound, sổ đã deleted"
-  },
-  {
-   "due": "04–08/12",
-   "issue": "AA-1277",
-   "text": "S301: hoá đơn reseller T11 thật về (OC-100) → ghi lên CIS › Monthly bills, chốt tháng 11, đóng AA-1277"
-  },
-  {
-   "due": "S302",
-   "issue": "AA-1004",
-   "text": "S301: từ 03/12 — gỡ role SSO của reseller trong acc2, bật tag từ acc4, tạo lại budget/cảnh báo ở acc4, đối soát hoá đơn T11; OC-101 kiểm lại Cost Explorer acc2; OC-062 ZAP 03/12"
-  },
-  {
-   "due": "S301",
-   "issue": "AA-1169",
-   "text": "S300: đọc kết quả eval r4 (job c429d1fd, prereg w5-t9-r4) + panel; đạt → Done, không đạt → quyết bước sau. r4 xong (run 5849edbd, 1,38 USD): contract text 0/12 (đạt), hứa hẹn rõ 1/12 (t9b-029, chưa đạt), FPY 0,25 (< 0,30) → r5"
-  },
-  {
-   "due": "02/12",
-   "issue": "AA-1004",
-   "text": "OC-101: acc2 xem được chi phí của chính nó sau khi vào org (Cost Explorer CLI + widget console, phiên AA-Admin); còn Access denied sau ~24 h → bật 'Linked account access' ở Cost Management preferences của tài khoản management (console federation, không có API), rồi kiểm lại"
-  },
-  {
-   "due": "03/12",
-   "issue": "AA-1111",
-   "text": "OC-062: đọc lượt ZAP hằng tháng đầu tiên chạy theo lịch, triage High"
-  },
-  {
-   "due": "04–08/12",
-   "issue": "AA-1277",
-   "text": "OC-100: nhập hoá đơn reseller tháng 11 làm số chính thức (cần tính năng AA-1277), so với 269,88 USD ước tính, rồi chốt tháng 11 mọi tài khoản + xuất statement (Cost Explorer acc2 không còn đọc được tháng 11 sau khi chuyển org)"
-  },
-  {
-   "due": "08–10/12",
-   "issue": "AA-1004",
-   "text": "OC-102: sau 7 ngày organization trail giao đều cho acc2 → gỡ trail riêng của acc2 qua role CI apply (management README §8), rồi đọc dòng CloudTrail trong Cost Explorer"
-  },
-  {
-   "due": "xong S300",
-   "issue": "AA-1197",
-   "text": "OC-032 xong S300: Monthly bills làm mới, báo cáo chi phí acc2 tới 30/11 (root #1095; tháng 11 acc2 269,88 USD ước tính)"
-  },
-  {
-   "due": "xong S300",
-   "issue": "AA-1197",
-   "text": "OC-033 xong S300: làm mới bill tài khoản hạ tầng lần cuối trước accept (01/12 10:22Z, 214 dòng service + 437 dòng tag, 0,03 USD)"
-  },
-  {
-   "due": "xong S300",
-   "issue": "AA-1004",
-   "text": "acc2 vào org AA 01/12 (sớm 1 ngày): checklist ngày chuyển, smoke 1.2–1.6 giống trước, apply 3 local; cap openai-direct 25 → 10 USD (OC-026) xong — docs/audits/2026-12-01-S300-session/org-move"
-  },
-  {
-   "due": "02/12",
-   "issue": "AA-1185",
-   "text": "S295: ngoại lệ CVE của ảnh WordPress test hết hạn — trước đó test_wp_enabled=false (sec-Q10) hoặc digest mới, không thì image scan đêm 02/12 đỏ"
-  },
-  {
-   "due": "≥ 03/12",
-   "issue": "AA-1004",
-   "text": "S295: gỡ role admin của reseller trong acc2; AI opt-out policy; analyzer ORGANIZATION; xin AWS SHIP chỉ khi tech lead đã quyết sec-Q14 (ghi 'chưa hiểu', chờ giải thích) (S298: dời ≥03/12, không làm đúng ngày chuyển)"
-  },
-  {
-   "due": "~04/12",
-   "issue": "AA-1183",
-   "text": "S295: 4 secret e2e-tenant/* hết hạn khôi phục, xoá hẳn; register lật sang deleted"
-  },
-  {
    "due": "15/12",
    "issue": "AA-1117",
    "text": "S295: GL-09/11/12/15 đóng hoặc dời ngày trước 15/12 (thứ Ba), không thì go-live gate hằng tuần đỏ"
   },
   {
-   "due": "31/12",
-   "issue": "",
-   "text": "S295: hết hạn AWS Lift credit (pool acc1 + acc3; không trả cho Claude trên Bedrock) và Kiro for Startups"
-  },
-  {
-   "due": "xong S295",
-   "issue": "AA-1182",
-   "text": "Master RDS đã xoay 27/11 (N2: RDS + secret + GitHub TF_VAR_DB_PASSWORD, run-script session_info OK, 3 app /health/ready 200); GitHub OAuth token xoay trong bước tay P5 (AA-1111)"
-  },
-  {
-   "due": "≥ 02/12",
-   "issue": "AA-1122",
-   "text": "Tab Research: lượt tự chạy đêm đầu tháng 12 (Automatic research On từ 01/12, trần 5 USD) — chỉ mua địa điểm mới, dừng ở trần; history có dòng"
-  },
-  {
-   "due": "S283",
-   "issue": "AA-1108",
-   "text": "Có lượt event=schedule của delivery-metrics.yml sau khi root PR chốt S282 merge (cron phút 17)"
-  },
-  {
-   "due": "S276",
-   "issue": "AA-1024",
-   "text": "Đã qua 12:00Z 10/11: áp CIS 336 + bật lại DB_AUTO_APPLY_CONTRACT"
-  },
-  {
-   "due": "S273",
-   "issue": "AA-1038",
-   "text": "S272 (xong 08/11: #721/#722/#726 apply, DNS → CloudFront/ECS, Vercel aa-tripplanner đã xoá). Còn: lead E2E planner → CRM tenant (bật kênh CRM trên Tenant 360 cho tenant thử), lọc crm_tp_lead_pull theo add-on TripPlanner (58 đại lý 404 unknown_tenant), đọc Cost Explorer sau vài ngày"
-  },
-  {
-   "due": "S273",
-   "issue": "AA-1047",
-   "text": "S272: đối chiếu Done-when — chạy thử S1 (~3 bài), bộ fixture mâu thuẫn 100%; D1/D13 chờ W2"
-  },
-  {
-   "due": "S273",
-   "issue": "AA-1049",
-   "text": "S272: S1 train sau nhãn W2; bật cờ opt-in T9 (T9_REGRESSION_GUARD_MODE / T9_SEO_BUILDER) và T2 (T2_ORCHESTRATOR=linear) chỉ sau replay dữ liệu thật + chạy thử ~1 USD + tech lead duyệt"
-  },
-  {
-   "due": "S273",
-   "issue": "AA-911",
-   "text": "S272: tách A10/A10a/A10b (ngoại lệ E2E tới go-live) sang issue riêng (hỏi trước khi tạo) rồi đóng AA-911"
-  },
-  {
-   "due": "trước 20/11",
-   "issue": "AA-1004",
-   "text": "S271 Billing Transfer (agent): Terraform role OrganizationAccountAccessRole trong acc2 tin aa-management; OU Transitional trong acc4; kiểm SCP / LeaveOrganization của org TrueIDC"
-  },
-  {
-   "due": "25–28/11",
-   "issue": "AA-1004",
-   "text": "S271 Billing Transfer (agent): xuất Cost Explorer acc2 13 tháng (11/2025 → 11/2026) theo tháng × service × tag App/Component, CSV vào docs/audits. Nhắc tech lead tải hoá đơn / bảng kê từ TrueIDC cùng lúc (sau khi rời org TrueIDC, acc2 không còn xem lịch sử cũ)"
-  },
-  {
-   "due": "xong S300",
-   "issue": "AA-1004",
-   "text": "Xong S300 (01/12, sớm 1 ngày): S271 Billing Transfer: ngày chuyển (dời 02/12, S298) — acc2 vào org o-ptmhixehmo (acc4); agent kiểm ngay /health CIS + Booking, ECS, RDS, Cost Explorer trong acc4"
-  },
-  {
-   "due": "phiên đầu ≥ 03/12",
-   "issue": "AA-1004",
-   "text": "S271 Billing Transfer (agent): gỡ role AWSReservedSSO_AdministratorAccess (Identity Center TrueIDC) trong acc2; bật cost allocation tags từ acc4 (đã bật S298); tạo lại budget / cảnh báo ở acc4; acc3 vẫn ngoài org (S298: dời ≥03/12, không làm đúng ngày chuyển)"
-  },
-  {
-   "due": "≥ 08/11",
-   "issue": "AA-1004",
-   "text": "S271: kiểm Cost Explorer đã thấy tag Component/Project/CostCenter (sau khi TrueIDC bật); chi phí chưa gắn tag tháng 11 giảm so với 106,5 USD tháng 10"
-  },
-  {
-   "due": "2 phút / 5 phút / hằng giờ",
-   "issue": "AA-1028",
-   "text": "S266 để BẬT: crm_entitlement_pull (crm.job, 2 phút), bk_tenant_pull (booking.job, 5 phút), tenant_account_tick (shared.job, hằng giờ); đọc lượt lỗi trong bảng job; đỏ = tenant không được chiếu sang CRM/Booking hoặc trial không chuyển trạng thái"
-  },
-  {
-   "due": "hằng ngày 08:00 UTC",
-   "issue": "AA-1039",
-   "text": "S266: fan-out tour ngừng bán (d20) + digest 08:00 UTC và gate chủ đề AA (d21) ở bước publish đang bật; digest S266 0 mail; kiểm retire→restore live khi có bài E2E đang đăng (site WP test mới)"
-  },
-  {
    "due": "tuần 3 của pilot",
    "issue": "AA-1004",
    "text": "Chốt S265 (q-pilot): pilot Dev bắt đầu mà chưa có ngày go-live → bắt đầu P2 (dựng aa-prod) muộn nhất tuần 3 của pilot; pilot trên Dev tối đa 8 tuần (d16)"
-  },
-  {
-   "due": "trước 02/12 (xếp S269–S271)",
-   "issue": "AA-1040",
-   "text": "S266: notice + dấu máy đọc live mọi bề mặt (export CIS/thân bài WordPress, JSON tenant, trang tour TripPlanner, catalog.http.v1 1.3, view supply Booking CIS 358–359); còn 1 lượt publish WordPress thật khi tech lead tạo site WP test mới (không gấp). Hạn cứng d19 (EU AI Act Art. 50): AI notice + dấu ai_generated máy đọc được ở mọi bề mặt"
-  },
-  {
-   "due": "≥10/11 ~12:00 UTC",
-   "issue": "AA-1024",
-   "text": "D8: áp mig CIS 336 (DB Migrate out-of-order; guard 30 ngày từ lượt tp_extract cuối 11/10 11:59Z), rồi bật lại DB_AUTO_APPLY_CONTRACT (đang false từ S263) → đóng AA-1024 (D2 PASS S265, A8 chuyển sang R1); S266: Migration Apply đang dừng ở 336 nên mig expand mới (vd 360) áp bằng DB Migrate --dispatch-expand"
-  },
-  {
-   "due": "~tháng 12",
-   "issue": "",
-   "text": "S264: AWS từ chối mở batch inference cho acc3 (chưa đủ lịch sử on-demand); xin lại sau, không ảnh hưởng việc đang chạy"
-  },
-  {
-   "due": "hằng đêm 05:13 UTC",
-   "issue": "AA-991",
-   "text": "Done S253: DB Freshness Probe đang ENFORCE (Infra #426 + #427), run enforce 40456962884 và 40466598280 xanh; đỏ = một tầng dẫn xuất không theo kịp thay đổi atom trong 24 h"
-  },
-  {
-   "due": "hằng đêm",
-   "issue": "AA-853",
-   "text": "Done S251: báo cáo drift schema trên DB replay + lint quyền migration; Schema Dump 40191477074 \"Drift verdict: clean\" (0 object mở, replay 343 file, 0 lỗi). Đỏ = object không quản lý mới"
-  },
-  {
-   "due": "hằng ngày 19:00 UTC",
-   "issue": "AA-945",
-   "text": "Job crm_mail_health: đọc kết quả trong crm.job (S252: OK, 3 agency, 0 lỗi); hộp thư M365 giữ held_reconnect tới khi có app M365"
-  },
-  {
-   "due": "hằng đêm",
-   "issue": "AA-938",
-   "text": "Scrub corpus (AA-Partner) xanh từ phương án B (Partner #36, run 40102237468: 260 mẫu, 0 rò rỉ, over-scrub 3,98% < 5%; GitHub AA-Partner #27 đóng); đỏ = hồi quy thật"
-  },
-  {
-   "due": "hằng đêm",
-   "issue": "AA-986",
-   "text": "Gate tour liveness (db-tour-liveness-gate.yml) strict: đỏ = dẫn xuất của tour đã retire/pause vẫn được phục vụ ở đâu đó"
-  },
-  {
-   "due": "hằng ngày 06:15 UTC",
-   "issue": "AA-816",
-   "text": "Mỗi ngày UTC một job staff_directory_reconcile trong shared.job + báo cáo lệch (S253: drift 0)"
-  },
-  {
-   "due": "hằng ngày 22:00 UTC",
-   "issue": "AA-869",
-   "text": "Lambda xoá snapshot > 30 ngày chạy; chỉ có mail khi xoá / lỗi tag"
-  },
-  {
-   "due": "hằng đêm",
-   "issue": "AA-859",
-   "text": "DB Isolation Probe phủ bảng đợt 4 (58/58); 3 bảng chưa có dòng — đọc lại khi tenant tạo plan/page"
-  },
-  {
-   "due": "hằng ngày",
-   "issue": "AA-861",
-   "text": "Done S257: Lambda aa-tripplanner-dev-jobs + lịch aa-tripplanner-dev-jobs-daily chạy tp_retention_outbox_redact chế độ dry run mỗi ngày; alarm -errors / -not-run. Dòng outbox đầu tiên đủ 90 ngày ~01/2027. Đỏ = runner lỗi hoặc không chạy"
-  },
-  {
-   "due": "đầu mỗi phiên",
-   "issue": "AA-1002",
-   "text": "S262: acc3 vẫn từ chối (circuit half_open, chuông llm_circuit_open); OpenAI API trả lời lại (diễn tập 31/10, ~0,00004 USD); 5 model ứng viên acc2 (mig 324) trả lời qua cổng (~0,0016 USD) nhưng chưa route; anthropic-direct chưa có khoá; probe hằng ngày ghi trạng thái. S260 (15:14 + 15:30): vẫn chặn hết — acc3 Bedrock Error 002 (khoá cấp tài khoản, case AWS ~04–06/11), acc2 Bedrock \"channel program\", OpenAI 429 hết credit, anthropic-direct chưa có secret; chỉ Cohere Embed v4 (acc2) chạy. Probe 1 lần đầu phiên; tới khi có đường LLM: không chạy writer / judge / eval, việc LLM chỉ làm phần code"
-  },
-  {
-   "due": "hằng ngày ≥05:00Z",
-   "issue": "AA-1018",
-   "text": "LLM_DAILY_PROBE=on trên CIS api :956 + worker :522 (Infra #574): mỗi ngày UTC một job llm_connection_probe ghi access_state / last_probe_at từng connection (~0,05 USD/tháng khi acc3 từ chối ở 0 USD, tối đa ~0,20); chuông llm_circuit_open = một connection bị từ chối"
-  },
-  {
-   "due": "≥01/12",
-   "issue": "AA-1026",
-   "text": "AA-1026 D6 + phần còn lại của AA-804: đối soát ledger v2 với hoá đơn tháng 11, lệch ≤ 5 % (không dùng tháng 10: acc3 01–28/10 do payer cũ trả) — S300: Bedrock khớp ≤1 % (root #1095); Anthropic/OpenAI chờ khoá admin (AA-1279); số cuối từ hoá đơn reseller (OC-100)"
-  },
-  {
-   "due": "xong S259",
-   "issue": "AA-993",
-   "text": "AA-993 Done S259: S258 chuyển migration-sync sang chuông không dựa cron (Infra #499) + DB_AUTO_APPLY=true; bk-034, CIS 305 / 307 tự áp không bước tay; schema-gate deploy CIS sửa ở S259 (CIS #1167)"
-  },
-  {
-   "due": "xong S256",
-   "issue": "AA-979",
-   "text": "AA-979 Done S256: dọn §4.5 chạy sớm (Infra #484, Partner #115, CIS #1126 xoá portal/ đông lạnh + /trip 308, xoá project Vercel aa-cis-portal + 3 secret + 1 biến, token Vercel aa-partner-ci do tech lead thu hồi, root #316); redirect URI Google cho portal. đã có sẵn, Connect Gmail tới bước Google đúng redirect. Theo sau: kiểm cta-check bằng user studio vai viewer riêng (CIS #1127)"
-  },
-  {
-   "due": "xong S262",
-   "issue": "AA-997",
-   "text": "AA-997 Done-with-scope S262 (TL-25): chuỗi aa997.4 đóng 00:30Z 01/11 (1.024 dòng, 0 lỗi); gate 79,6 % FAIL như dự kiến, served 88,0 % ±4,5 (phủ 50,8 %); hide_flagged confirm 4919a61f (2.517 dòng) sau CIS #1213; 3 dòng regressed trả về; báo cáo điền xong"
-  },
-  {
-   "due": "xong S262",
-   "issue": "AA-952",
-   "text": "AA-952 Done-with-scope S262: link hết hạn 410 ×2 + tiền đến muộn re-hold → paid (31/10), nhắc nợ chuông + task invoice_overdue 18:12Z"
-  },
-  {
-   "due": "~05–06/11",
-   "issue": "AA-1004",
-   "text": "S266: AA-1004 In Progress (P0 lát 1 + P1 lát 2 xong); probe 03/11 05:04Z acc3 vẫn access_denied, case còn mở. S262: AA-1004 → Backlog (hạn 07/11); case vẫn mở, probe hằng ngày thấy acc3 từ chối ở 0 USD. Case AWS acc3 (khoá Bedrock): hoá đơn tháng 8 đã trả, contact billing + operations đã thêm, Pending Amazon action, 3–5 ngày làm việc; bằng chứng quota chưa gửi (tech lead chờ, không nhắc); acc3 giữ độc lập"
-  },
-  {
-   "due": "xong S262",
-   "issue": "AA-1014",
-   "text": "AA-1014 Done S262: Session B quay trên lượt rv202610317; longform CRM-REVIEW_20261101_v1 (19:53, EN + VI) + highlight 8:30 lên Drive, rclone check 0 khác biệt"
-  },
-  {
-   "due": "xong S262",
-   "issue": "",
-   "text": "Xong S262: root Secret Scan xanh (#399 ghim 2 false positive), Infra DB Freshness Probe xanh (relink 12 tour 0 USD, 111 → 0, run enforce 41201504877)"
-  },
-  {
-   "due": "xong S265",
-   "issue": "AA-896",
-   "text": "AA-896 Done S265: báo cáo chi phí tháng 8/9/10 chính thức (root #471 + #473; acc3 01–28/10 do payer cũ trả); anomaly monitor live"
-  },
-  {
-   "due": "tuần W46 (≥09/11)",
-   "issue": "",
-   "text": "S264: C4.3 tuần W45 xong (docs/audits/2026-11-02-S264-c43-w45/, không mục tiêu C1.2 nào trượt); lượt sau ở phiên đầu tiên từ thứ Hai 09/11"
-  },
-  {
-   "due": "04/11",
-   "issue": "AA-998",
-   "text": "Secret acc1 cuối (us-east-1) hết hạn chờ xoá; không làm gì trừ khi cần khôi phục trước hạn"
-  },
-  {
-   "due": "đầu tháng 12 (phiên đầu ≥01/12)",
-   "issue": "AA-998",
-   "text": "Cost Explorer acc1 tháng 11/2026 = 0 USD (tháng 10: 0,76 USD, toàn Bedrock dự phòng trước khi gỡ; budget cảnh báo 1 USD vẫn bật) → Done-when cuối của AA-998 → đóng"
-  },
-  {
-   "due": "hằng tuần",
-   "issue": "PR-20",
-   "text": "S266: nháp Jira gộp S265 + S266 chuyển sang S267 (tech lead 04/11); kỳ 4 (03–09/11) từ thứ Hai 09/11. S263: 7 nháp S262 + việc S263 gom thành 8 nháp (PR-26 A/B/C, PR-25, PR-24, PR-23, PR-22, PR-20 kỳ 3 kèm link trang báo cáo họp 02/11), chưa đăng — duyệt một lần đầu S264. S262: nháp kỳ 3 (27/10–02/11) làm mới thành nháp #6 trong docs/audits/2026-11-01-S262-close/jira-drafts.md (chỉ đăng từ thứ Hai 02/11); cùng 6 nháp khác CHƯA đăng — Nghiệp dời sang S263. Báo cáo nền tảng hằng tuần (Jira): kỳ 2 đã đăng S251 (PR-28); kỳ 3 (27/10–02/11) đã nháp S253 nhưng không đăng (mỗi tuần một lần) → làm mới nháp cuối kỳ (tuần 02/11), Nghiệp duyệt, đăng (story mới dưới PR-20 chỉ khi Nghiệp nói \"tạo\")"
-  },
-  {
-   "due": "≤11/11",
-   "issue": "AA-820",
-   "text": "S266: phần 1 live (AI Schedule v1.0, trang terms, điều khoản thư pilot, khung DPA); còn phần 2 bộ DPA S269–S271 trước PII pilot + luật sư (business owner quyết qua Jira). S262: phần kỹ thuật xong (danh sách nhà cung cấp + nháp điều khoản); còn luật sư + báo tenant (chị Thư qua Jira). Điều khoản AI cho tenant — chị Thư quyết có cần luật sư"
-  },
-  {
-   "due": "~giữa 11",
-   "issue": "AA-862",
-   "text": "Xin lại quota acc2 từng bước nhỏ (Cohere 20 → 100 rpm)"
-  },
-  {
-   "due": "18/11",
-   "issue": "AA-878",
-   "text": "4 secret lạc đã xoá 19/10 hết hạn khôi phục"
-  },
-  {
-   "due": "trước prod",
-   "issue": "AA-873",
-   "text": "S262: AA-873 → Backlog với trigger này (trước prod / tenant trả tiền đầu tiên). GuardDuty do tech lead quyết trước prod (~15–20 USD/tháng, báo giá docs/audits/2026-10-28-S255-finops-security/). Đang TẮT: S255 bật nhầm vài phút khi chưa có \"có\" riêng, đã gỡ (trong 30 ngày dùng thử, không phí). Không bật khi chưa có đồng ý riêng cho mục này S257: tech lead nói \"chưa dùng\"."
-  },
-  {
-   "due": "trigger: chi Batch > 100 USD/tháng hoặc chạy lại cả catalog",
-   "issue": "AA-1025",
-   "text": "T-BATCH (D4, TL-13): /admin/s1-batch/submit trả 503 (kill switch, CIS #1218, live S263). Khi trigger tới: quyết guard trước submit (trần batch + dòng ledger từng record) rồi mới bật lại; Batch trên acc3 vẫn chờ AWS (AA-624)"
-  },
-  {
-   "due": "xong S300",
-   "issue": "AA-1004",
-   "text": "OC-025 'sau' xong S300: gateway, failure domains, probe từng kết nối giống 'trước' (acc1/acc2/anthropic/openai ok, acc3 access_denied như đã biết) — docs/audits/2026-12-01-S300-session/oc025-after. J3: chạy probe LLM hằng ngày trước/sau thay đổi, đọc lại failure_domain mỗi connection (/admin/llm-availability): acc2 và acc3 phải còn là hai failure domain cho route judge/validate của CIS 331–333; bước runbook còn phải viết"
-  },
-  {
-   "due": "≥ 01/12",
-   "issue": "AA-873",
-   "text": "S295: bật GuardDuty (foundational + S3) cùng bước Organizations sau Billing Transfer (SCP/RCP + AI opt-out, AA-1004); budget riêng, đọc usage sau 7 ngày (S298: GuardDuty giữ tắt tới ngày dữ liệu pilot thật)"
-  },
-  {
-   "due": "S296",
-   "issue": "AA-1166",
-   "text": "S295: ghi review Well-Architected S295 vào WA Tool (workload AA Ecosystem (Dev), lens WA + GenAI + SaaS, milestone 'S295 baseline 2026-11-27'), 0 USD"
-  },
-  {
-   "due": "27/11/2027",
-   "issue": "AA-1184",
-   "text": "Review Well-Architected hằng năm (6 trụ + GenAI + SaaS lens), so milestone S295 trong WA Tool; trước prod nếu prod tới sớm hơn"
   }
  ],
  "waiting": [
   {
    "who": "Tech lead",
-   "issue": "AA-842",
-   "text": "S309: duyệt đề xuất bật cis.llm.tracing_enabled (OTel gen_ai spans, pilot Dev; code live, mặc định tắt)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1117",
-   "text": "S309: chọn phương án trong nháp GL-02 (quyền agent khi có prod) và GL-03 (chế độ repo khi có prod), docs/audits/2026-12-09-S309-session/"
-  },
-  {
-   "who": "Tech lead",
    "issue": "AA-1011",
-   "text": "S309: một lượt đăng nhập Google thật để thử lịch đại lý (Google đã nhận scope calendar.events)"
+   "text": "Mở 09/12. Một lượt Disconnect rồi kết nối lại Google trên CRM web (tài khoản thật) để agent kiểm job crm_calendar_push; trong lúc chờ: đồng bộ lịch Google live trên Dev nhưng chưa có bằng chứng tài khoản thật; nửa Microsoft chờ (S309 D6)"
   },
   {
    "who": "Tech lead",
    "issue": "AA-1386",
-   "text": "S309: iPhone cài app CRM + đăng nhập; push thử tới iPhone (iOS 16.4+) và Android"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S309: hỏi — có tạo issue Linear cho chặn 2× việc xoá crm_lifecycle (DM-7.2) không; tới lúc đó công tắc lifecycle chỉ tắt cho một lần chạy đã duyệt số DRY RUN"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1230",
-   "text": "S309: phạm vi — shell riêng của Partner (CrmShell search, BellMenu, topbar studio) có tính 'from the kit' không; không → Done theo bằng chứng kit core"
+   "text": "Mở 09/12. iPhone (iOS 16.4+) và Android: cài app CRM, đăng nhập, nhận một push thử; trong lúc chờ: không khẳng định Web Push trên điện thoại, issue giữ Todo"
   },
   {
    "who": "Tech lead",
    "issue": "AA-1173",
-   "text": "S309: tạo + cài GitHub App chỉ đọc aa-compliance-reader (bước trong implementation notes AA-1173)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S309 G4: gói buổi chủ DN (~90′, AA-1110/1166/1148/1158/1189) — anh chọn tuần, agent soạn sẵn kịch bản + link"
+   "text": "Mở 26/11. Tạo + cài GitHub App chỉ đọc aa-compliance-reader (bước trong implementation notes AA-1173), rồi bản review tháng đầu; trong lúc chờ: check cảnh báo GitHub trên Compliance readiness ghi 'not collected'"
   },
   {
    "who": "Tech lead",
    "issue": "AA-1276",
-   "text": "S308: chấp nhận/không ADR 0006f; chọn cách V6.2.4 (mật khẩu đầu tiên)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S308: sau phiên thu nhỏ ổ WSL: sudo fstrim -av → wsl --shutdown → diskpart (select vdisk / attach readonly / compact / detach); không dùng --set-sparse"
-  },
-  {
-   "who": "Content staff",
-   "issue": "AA-1367",
-   "text": "S308: CON-42 đổi tên thư mục ảnh theo SKU — mới 6/918 tour có SKU trong CIS, 0/211 thư mục đã đổi; cần nhập SKU cùng lúc"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1111",
-   "text": "S304: Approve 2 đề xuất bật MFA admin — CIS Platform › Settings cis.platform.admin_mfa_required (v1) và Booking Pricing › Policy staff_admin_mfa_required (v2); sau đó agent merge Infra #935 + apply"
-  },
-  {
-   "who": "Business owner",
-   "issue": "AA-1189",
-   "text": "S301: 6 việc trên Jira PR-32 (comment 10751): pháp nhân, điều khoản phí đoàn dưới tối thiểu, buổi 30′ cài MFA + tự duyệt 1 bản giá, đánh dấu ~15 tour ưu tiên + giá, đại lý thí điểm đầu tiên + thư mời, người gửi ảnh 7 nước; trang 15 câu 0 trả lời. Mọi mặc định tạm xem lại trước prod (OC-103, GL-23)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1189",
-   "text": "S300: proof 2 của AA-1189 chỉ chạy được trong phiên của chủ DN (một lần tự duyệt version giá tay, Booking › Pricing › Price setup › Versions › Approve (self)); sau đó người thứ hai rút lại"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S300: 17 issue audit S300 cần quyết (trường needs, nhãn s300-audit), ví dụ AA-1271 ruleset AA-Website vs S295 Q6, AA-1274 reset allowlist agent, AA-1265 snapshot 296 vs hứa xoá 30 ngày, AA-1279 khoá admin Anthropic/OpenAI, AA-1283 luật WIP, AA-1284 memory + Kiro"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1004",
-   "text": "S300: OC-101 chỉ khi phiên SSO hết hạn: nhập mã SSO để agent bật 'Linked account access' ở tài khoản management (02/12)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1183",
-   "text": "S300: xoá private key cũ của App aa-ecosys-ci-bot + 2 token local (phần code xong)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S299: duyệt nháp Jira PR-20 kỳ 7 (docs/audits/2026-11-30-S299-session/jira-drafts.md) → agent đăng"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1004",
-   "text": "S298: gửi TrueIDC 5 câu hỏi (bản nháp Zalo trong chat S298); kiểm console: Seller of Record acc2 = acc4, e-mail acc4 đã xác minh"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1004",
-   "text": "S298: 02/12 (giờ VN) TrueIDC chuyển acc2 vào org acc4 — có mặt để agent chạy checklist ngày chuyển (docs/runbooks/org-move-day-of-checklist.md, Infra); ≥03/12 OC-027/028/029"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1185",
-   "text": "S296: thêm TXT lumiguides.it.com._report._dmarc.adventure.asia = v=DMARC1 trên Cloudflare (zone adventure.asia); revoke token Vercel + 3 PAT không dùng, xoá key acc1 cũ (sổ secret báo tới hạn)"
+   "text": "Mở 08/12. Chấp nhận / không ADR 0006f và chọn cách V6.2.4 (mật khẩu đầu tiên so với danh sách mật khẩu phổ biến); trong lúc chờ: ADR 0006f Proposed, AA-1276 In Review"
   },
   {
    "who": "Tech lead",
    "issue": "AA-1182",
-   "text": "S296: một cửa sổ MFA — bước tay P5 (AA-1111), kiểm IAM có MFA, apply PR khoá state, xoay giá trị đọc được từ state (client secret Cognito, khoá TripPlanner, Redis AUTH)"
-  },
-  {
-   "who": "Chủ doanh nghiệp",
-   "issue": "AA-1111",
-   "text": "S296: cài TOTP (10 phút) → bật MFA admin (sec-Q2) và self-approval có MFA (sec-Q20); rồi duyệt TK ngân hàng SYNTHETIC SUP-000019 (AA-1158)"
+   "text": "Mở 28/11. Ngày có dữ liệu pilot: một cửa sổ MFA cho lượt xoay khoá + hạn mức chi phía nhà cung cấp AI (S309 G3); trong lúc chờ: trần chi tiêu của gateway"
   },
   {
    "who": "Tech lead",
-   "issue": "AA-1169",
-   "text": "S296 bước tay đóng issue: đọc 12 mẫu w5-t9-r2 (AA-1169); bấm \"I ran this\" 1 thẻ (AA-1154); 1 phiên View as (AA-1157); bật publish_two_person rồi two_person_approval + người thứ hai publish tour tay (AA-1148); tài khoản staff cho người ops (AA-1155 T12)"
+   "issue": "AA-1189",
+   "text": "Mở 26/11 (G4: AA-1110, AA-1166, AA-1148, AA-1158, AA-1189). Tech lead chọn tuần cho buổi ~90′ với chủ doanh nghiệp (người giữ khoá thứ hai + tabletop, ký ISMS, người thứ hai publish, duyệt TK ngân hàng, tự duyệt 1 bản giá); trong lúc chờ: trên Dev tài khoản E2E đóng vai chủ DN (S309 T8), hai công tắc two-person tắt, mặc định tạm giữ tới lượt rà trước prod (OC-103, GL-23)"
   },
   {
-   "who": "Chủ doanh nghiệp",
-   "issue": "AA-1166",
-   "text": "S296: ký gói ISMS + chấp nhận rủi ro 8 tuần (sec-Q18, gồm acc1 R-06); quyết thời điểm luật sư review 4 tài liệu + 8 câu hỏi (sec-Q15); chưa nhận tiền / dữ liệu thật trước đó (sec-Q1)"
+   "who": "Business owner",
+   "issue": "",
+   "text": "Mở 04/12. Agenda chủ doanh nghiệp hằng tuần: các mục buổi họp 04/12 hoãn (D1–D3, D5, D11, D14, D18, D20, D21), thông tin DMC cho NCC tour cũ (D17); thu hẹp chia sẻ anyone-with-link của thư mục nghiên cứu trên Drive (S302, chưa kiểm lại); trong lúc chờ: hệ thống dùng mặc định đề xuất"
   },
   {
-   "who": "Chủ doanh nghiệp",
-   "issue": "AA-1187",
-   "text": "gia-D8: 30–50 tour pilot, 2–3 nước mà đại lý pilot bán, NCC thật — chặn nhập liệu của Trang (code importer không bị chặn)"
-  },
-  {
-   "who": "Chủ doanh nghiệp",
-   "issue": "AA-1004",
-   "text": "Trước 01/12: gửi TrueIDC 6 điểm bổ sung phụ lục 02 rồi ký; tech lead đổi e-mail root acc1 sang hộp thư công ty (25–30/11)"
-  },
-  {
-   "who": "Chủ doanh nghiệp",
-   "issue": "AA-1110",
-   "text": "S297: làm người trực thứ hai (sec-Q16), đăng ký topic page, ~1 giờ tabletop"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-704",
-   "text": "Giải thích đã soạn cho 5 ghi chú 'chưa hiểu' (ai-A2, N1 nhóm key, sec-Q8, sec-Q9, sec-Q14): đọc rồi quyết; agent không hành động trước đó"
+   "who": "Content staff",
+   "issue": "AA-1367",
+   "text": "Mở 08/12. CON-42: nhập SKU trong CIS và đổi tên thư mục ảnh theo SKU (mới 6/918 tour có SKU); trong lúc chờ: ảnh chỉ khớp theo SKU ở tour đã có SKU"
   },
   {
    "who": "Tech lead",
    "issue": "AA-948",
-   "text": "Token Mapbox pk. giới hạn host partner (AA-948); scope calendar.events trên OAuth consent Google + app Entra (AA-1011)"
-  },
-  {
-   "who": "Nghiệp",
-   "issue": "AA-1122",
-   "text": "S282: đặt cis.seo.research_auto_enabled = true, Effective from 01/12/2026 (Platform › Settings, đã gửi bước bấm)"
-  },
-  {
-   "who": "Chị Thư",
-   "issue": "AA-1066",
-   "text": "S275: bảng chọn 10 giá trị mặc định cho M-OD (Jira PR-26 comment 10636); hệ thống dùng đề xuất tới khi có trả lời"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1059",
-   "text": "S274: 25 tour thô sống chưa có Master chờ duyệt S1 (IN 18, LK 4, PH 2, NP 1): 12 qua cổng sạch chỉ cần duyệt, 13 cần sửa"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1049",
-   "text": "S272: T9_FAQ_LLM_FILTER=on trên worker CIS — giữ hay tắt (tắt làm FAQ giao ra lỏng hơn)"
-  },
-  {
-   "who": "AWS Sales",
-   "issue": "AA-1004",
-   "text": "S274 09/11: theo tư vấn TrueIDC (Hoài) đã mở 2 case support: acc3 và acc2, mỗi case xin đủ 7 model + quota; AWS escalate 15:44. Khi có trả lời → agent probe lại, cập nhật route gateway (các bước sau trả lời ở memory acc3-case-notes)"
-  },
-  {
-   "who": "Chủ doanh nghiệp",
-   "issue": "AA-1004",
-   "text": "S271: ký phụ lục hợp đồng TrueIDC cho Billing Transfer (TrueIDC gửi bản nháp)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1004",
-   "text": "S271: từ chiều 07/11 (≥24 giờ sau khi apply tag 06/11 13:30) nhắn TrueIDC (Jade - Hoài) bật cost allocation tag Component, Project, CostCenter, Environment cho acc2 — tin nháp trong log S271; sau khi bật, chạy tools/finops/untagged_report.py và so chi phí theo App/Component"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1004",
-   "text": "S271: VPC interface endpoint (Secrets Manager, ECR api+dkr, CloudWatch Logs, STS, Bedrock runtime; ≈ 75–90 USD/tháng cho 2 AZ) chỉ ghi chú cho prod — hỏi tech lead duyệt trước khi làm, không làm trên Dev"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S266: nháp Jira S265 + S266 gộp lại, chuyển sang S267 (tech lead 04/11 06:40) → soạn đầu S267, duyệt một lần rồi đăng"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1034",
-   "text": "Đã chốt S265: ADR 0019 B2B-only (44/44 mục), rà 52 issue (sửa phạm vi 23, giữ 17, tạm dừng 7, gộp 3, huỷ 2); 4 frontend (CIS admin + Booking admin chung 1 task Spot, TripPlanner 1 task Spot + CloudFront + WAF) lên ECS trên Dev trước (~20–22 USD/tháng); q-pilot: P2 muộn nhất tuần 3 pilot; q-ses: có (vài cent/tháng, AA-1039); q-aa741: có (≤20 USD, ≤50 tour, đường tạm OpenAI/acc2)"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1021",
-   "text": "S264: duyệt (chi tiết riêng tư, ngoài repo public), rồi upload Drive"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "",
-   "text": "S264: gửi câu hỏi làm rõ cho IDS Vietnam (Sunny Cloud) — bản nháp riêng tư, không vào repo"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1026",
-   "text": "S264: có chen Llama 4 Maverick (acc2) trước OpenAI cho 6 stage viết tenant không — cần đổi luật thứ tự 327 / ADR 0009 d5; đề xuất so 3 bài mẫu trước"
-  },
-  {
-   "who": "Tech lead",
-   "text": "S262: acc3 không đổi (case mở, ~04–06/11); OpenAI API trả lời lại (diễn tập); 5 model acc2 probe OK, chưa route. Đường LLM (S260): acc3 Error 002 = khoá cấp tài khoản sau khi acc3 rời org của reseller ngày 29/10 (call thành công cuối 29/10 07:11Z; mọi model kể cả Amazon Nova, cả IAM admin, us-west-1 + us-east-1). Case AWS Support 179326606700328 đang mở: service team gỡ hạn chế, 3–5 ngày làm việc (~04–06/11). Đối chứng acc1 (16:00): Bedrock chạy trên một tài khoản standalone khác (Nova Pro, Claude Haiku 4.5 OK) → khoá là riêng acc3; không route gì vào acc1 (AA-998). OpenAI trực tiếp 429 hết credit; khoá Anthropic đã revoke trên Console và gỡ khỏi ~/.zshrc. Probe lại mỗi phiên. Chặn AA-919 kappa, AA-790, AA-1000, eval AA-900, phần LLM của AA-921 / AA-922 và mọi lần chạy writer / judge",
-   "issue": "AA-1002"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1019",
-   "text": "Tách khoá staff console CRM khỏi crm/dev/web sang secret riêng (~0,40 USD/tháng, hạng mục trả phí mới cần 'có' riêng); đề xuất: có, trước tenant trả tiền đầu tiên"
-  },
-  {
-   "who": "Tech lead",
-   "issue": "AA-1018",
-   "text": "S263: trần OpenAI ĐÃ đặt (CIS 327: 10 USD/tháng, báo 80 %, hard stop); khoá Anthropic: code + lệnh một dòng sẵn (root #431), tech lead nhập key. Giá trị trần tháng cho connection OpenAI API (đường ấm stage chấm): đề xuất 10 USD/tháng, cảnh báo 80 % (docs/audits/2026-10-31-S262-ai-gateway-step0/); đường ấm Anthropic vẫn chờ khoá + nạp 50 USD (quyết định S261), diễn tập tháng đầu chạy sau đó"
-  },
-  {
-   "who": "Nghiệp",
-   "issue": "",
-   "text": "Đã quyết S262: luật TL (miễn phí + đơn giản → duyệt làm luôn; tốn tiền / phức tạp → ghi để sau, bảng docs/audits/2026-10-31-S262-tl-decisions/); Infra #568 + #575 (4 alarm, ~0,20 USD/tháng mỗi PR) duyệt; diễn tập GPT API nhỏ; không tự giới hạn theo hạn mức (đổi tài khoản 2 lần); nháp Jira dời S263; plan kiến trúc duyệt → AA-1020 (S263), AA-1021 (content series, details private)"
-  },
-  {
-   "who": "Tech lead",
-   "text": "AA-1004: quyết billing trước khi mời acc2 / acc3 vào organization aa-management (TrueIDC cho acc2, lịch sử eCloudvalley của acc3); S260 15:25: chưa làm, chờ tài khoản có billing. Sau đó đường AI qua org + thử SCP. ADR 0018 (mô hình AWS gọn) đang Proposed",
-   "issue": "AA-1004"
-  },
-  {
-   "who": "Tech lead",
-   "text": "Nháp Jira S262 (7 đích, gồm phần S261): PR-26 A + B, PR-25, PR-24, PR-23 (+ phương án AA-820), PR-20 kỳ 3 (chỉ đăng từ thứ Hai 02/11), PR-22 — docs/audits/2026-11-01-S262-close/jira-drafts.md, ảnh ở .tmp-session/S262/jira-img/. Chưa đăng: Nghiệp dời sang S263 (01/11 09:00); duyệt một lần ở S263 rồi đăng",
-   "issue": ""
-  },
-  {
-   "who": "Tech lead",
-   "text": "Câu hỏi cho Sunny Cloud (Hân): bản nháp 2 (tình hình + nhu cầu) sẵn sàng để tech lead gửi (.tmp-session/S260/vendor/); chưa gửi, chưa có trả lời",
-   "issue": "AA-1004"
-  },
-  {
-   "who": "Tech lead",
-   "text": "Kéo gói TripPlanner-intro_20261030.zip (73 MB: video EN + VI, MP3, SRT/VTT, script, README) lên Drive để gắn link vào nháp Jira",
-   "issue": "AA-855"
-  },
-  {
-   "who": "Tech lead",
-   "text": "Spike OTel + phương án B: giữ tắt (S257 sau chốt: tốn phí, chưa có giá trị), không hỏi lại — issue giữ mở",
-   "issue": "AA-842"
-  },
-  {
-   "who": "Chủ doanh nghiệp",
-   "text": "Ngày pilot có dữ liệu thật (sau luật sư, sec-Q1) mở GuardDuty foundational + S3 (~15–20 USD/tháng) và Backup + Vault Lock (~1–3): tech lead ĐÃ 'có' S295 (sec-Q3/Q4) — bật đúng ngày pilot có dữ liệu thật, không trước",
-   "issue": "AA-873"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Branch protection H3 (bằng login của tech lead, ADR 0011): bật visual job + Kit provenance thành check bắt buộc ở các repo kit sau khi AA-1036 gộp (AA-1008, ~S270–S272)",
-   "issue": "AA-1008"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "AA-1011 (từ AA-945, Done-with-scope S261): Google xong S252 (Gmail send-as live, OAuth project aa-crm-mail, Infra #415). Còn: app Microsoft 365 cho send-as của đại lý, đưa giá trị vào crm/dev/mail-oauth (hoặc pipe cho agent) để agent kiểm M365",
-   "issue": "AA-1011"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Đã quyết S261: repo gốc + AA-CIS-Infra giữ public, không chi tiền GitHub (không payment method, Team hay self-hosted runner); kế hoạch về private đã huỷ",
-   "issue": ""
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Phân xử A/B S1 ~30 bài (~30–45′) + sửa ví dụ mẫu (~1 h) — chưa làm ở S251",
-   "issue": ""
-  },
-  {
-   "who": "Nghiệp",
-   "text": "AA-948: chấp nhận hướng dùng chung engine TripPlanner sau R7 thay issue T13 + đồng ý chi phí Mapbox riêng (S265 re-scope)",
-   "issue": "AA-948"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Thu hồi mật khẩu ứng dụng \"AA portal e2e\" trên site TasteWP test khi không cần nữa",
-   "issue": "AA-875"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Access review 2026-Q4: Q-1 (quyền của chị Thư); Q-2 xong một phần S247 (vercel 3 repo, linear 5, notion giữ), còn \"members can create repositories\"; duyệt xoá IAM user mồ côi s226-should-fail",
-   "issue": "AA-878"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Thêm totp_seed MỚI của break-glass vào authenticator (đã xoay S244), nếu muốn",
-   "issue": "AA-816"
-  },
-  {
-   "who": "Chị Thư",
-   "text": "Thuế, % đặt cọc, đánh dấu thanh toán, margin B2B (AA-682 + Lane B)",
-   "issue": "AA-682"
-  },
-  {
-   "who": "Chị Thư",
-   "text": "S266: phần 1 live (AI Schedule v1.0, trang terms, điều khoản thư pilot, khung DPA). Điều khoản AI (≤11/11): chọn phương án A/B/C cho bản Draft v0.2 + quyết luật sư (nháp Jira S250); lời văn /privacy, /terms trong gói pháp lý trên Drive",
-   "issue": "AA-820"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "UAT video: vòng 1 (Content + CRM) khi AA-1036, AA-1008, AA-1035 (quyền ghi UAT, nhận AA-1010) + đường LLM xanh; vòng 2 sau R5; không phải cổng pilot (S265)",
-   "issue": "AA-855"
-  },
-  {
-   "who": "Nghiệp",
-   "text": "Thu hồi 3 PAT không dùng (aa-cis-infra-schema-dump, ACPCORE_READ_TOKEN, aa-cis-acpcore-read) + PAT cũ của ROOT_REPO_DOCS_TOKEN — gộp vào bước tay P5 S296",
-   "issue": "AA-1111"
+   "text": "Mở 03/11. Sau R7: chấp nhận một engine TripPlanner dùng chung + đồng ý chi phí Mapbox; giới hạn token Mapbox pk. theo host partner (S309 D8); trong lúc chờ: fork bản đồ builder tạm dừng"
   }
  ],
  "log": [
@@ -3337,7 +2712,7 @@
   {
    "id": "AA-1173",
    "title": "[Security] Compliance readiness phase 2–3: immutable evidence, read-only collectors (GitHub, AWS, DB), exceptions and monthly review",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "Medium",
    "project": "data",
    "milestone": "M-PILOT",
@@ -3361,7 +2736,7 @@
   {
    "id": "AA-1004",
    "title": "[Infra] Implement the lean AWS model: company organization, Identity Center, nonprod/ai accounts in the org, prod at go-live, Bedrock path",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "High",
    "project": "data",
    "milestone": "M5",
@@ -3386,7 +2761,7 @@
   {
    "id": "AA-873",
    "title": "[Security] Account detection baseline: GuardDuty, Access Analyzer, S3 BPA, CloudTrail",
-   "status": "In Progress",
+   "status": "Todo",
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
@@ -3483,7 +2858,7 @@
   {
    "id": "AA-704",
    "title": "[ASSISTANT] In-app AI assistant for admin + tenant — answers questions about the system and the user's own data",
-   "status": "Backlog",
+   "status": "Todo",
    "priority": "Medium",
    "project": "core",
    "milestone": "M-PRICE",
@@ -3529,18 +2904,6 @@
    "needs": "Chủ DN: ngày go-live + đại lý thật đầu tiên"
   },
   {
-   "id": "AA-842",
-   "title": "[Observability] Investigate OpenTelemetry gen_ai tracing for every LLM call (Bedrock + OpenAI) — read-only report, options, backend, pilot plan",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "parked",
-   "session": "S309",
-   "size": "M",
-   "next": "S309 decision G11 (tech lead): build the OTel gen_ai tracing pilot on Dev now, estimate cost and value, decide prod from the measurement",
-   "needs": ""
-  },
-  {
    "id": "AA-855",
    "title": "[UAT] Ecosystem UAT with recorded run videos: CIS admin + tenant portal, TripPlanner, AA-Booking",
    "status": "Backlog",
@@ -3567,7 +2930,7 @@
   {
    "id": "AA-1202",
    "title": "[Epic] UI kit patterns, app shell and power features",
-   "status": "In Progress",
+   "status": "Todo",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3675,7 +3038,7 @@
   {
    "id": "AA-1212",
    "title": "[Epic] AI quality, cost and provider resilience",
-   "status": "In Progress",
+   "status": "Todo",
    "priority": "Medium",
    "project": "core",
    "milestone": "M1b",
@@ -3697,18 +3060,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1229",
-   "title": "[UI kit] Require pixel baselines for the kit gallery",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S309",
-   "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1201)",
-   "needs": ""
-  },
-  {
    "id": "AA-1230",
    "title": "[UI kit] Fix kit-level accessibility defects",
    "status": "In Progress",
@@ -3718,42 +3069,6 @@
    "session": "S310",
    "size": "",
    "next": "S310: kit core done (CIS #1867 + syncs); left: tech lead scope answer on the Partner app-local shells (CrmShell search, BellMenu, studio topbar labels) → a Partner PR in the Partner lane, or Done on the kit-core evidence",
-   "needs": ""
-  },
-  {
-   "id": "AA-1235",
-   "title": "[UI kit] Add FilterBar phone mode, FilterChips and SegmentedControl with URL state",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310: CIS #1870 live; left: decide the /admin/docs page for the kit list patterns (page lives only in AA-CIS-App), then Done; follow-up axe label on /admin/upload",
-   "needs": ""
-  },
-  {
-   "id": "AA-1236",
-   "title": "[UI kit] Extend DataTable with a no-match state, groupBy, phone card template and light chrome",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310 Booking lane: column priority on /cases (≤ 4 fields on a phone, sales stays wide-only), ship, verify at 390 px, Done",
-   "needs": ""
-  },
-  {
-   "id": "AA-1237",
-   "title": "[UI kit] Add Tabs v2 with overflow, URL param and link variant",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310: CIS #1869 live; left: fold Booking SavedTabs (15 files) and Partner FilterTabs (7 files) into kit Tabs, git grep 0 uses, Done",
    "needs": ""
   },
   {
@@ -3771,7 +3086,7 @@
   {
    "id": "AA-1240",
    "title": "[UI kit + Studio] Add RoleGate and read-only rendering; make the Content studio role-aware",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3783,7 +3098,7 @@
   {
    "id": "AA-1241",
    "title": "[UI kit] Add ProposeDrawer and PendingBand for one maker-checker style",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
@@ -3791,18 +3106,6 @@
    "size": "",
    "next": "S310: D4 one propose-approve pattern for Booking price changes (ProposeDrawer + PendingBand); design + first Booking price page after the AA-1240 RoleGate layer",
    "needs": "Quyết định: tech lead (D2 safe-write layer)"
-  },
-  {
-   "id": "AA-1242",
-   "title": "[UI kit] Add typed fields — DateField read-back and CountrySelect",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310: CIS #1871 live; left: DateField for Partner (15) and Booking (7) native date inputs + rule 16, CountrySelect in Partner travel settings; TripPlanner (3) in or out of scope on the issue",
-   "needs": ""
   },
   {
    "id": "AA-1243",
@@ -3862,18 +3165,6 @@
    "session": "S310",
    "size": "",
    "next": "UI kit · Next (audit S300, epic AA-1202)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1248",
-   "title": "[UI kit] Add one money display rule and fold local formatters",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310 Partner lane: fold the 5 local money formatters (ai.ts, studio tours/format/billingMoney) onto kit formatMoney / formatUsd, MONEY_RULES on, verify a studio money page",
    "needs": ""
   },
   {
@@ -3975,7 +3266,7 @@
   {
    "id": "AA-1269",
    "title": "[DR] Copy RDS snapshots to a second region",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "Medium",
    "project": "data",
    "milestone": "M5",
@@ -3987,7 +3278,7 @@
   {
    "id": "AA-1272",
    "title": "[Ops] Activate core runbooks and generate the ops drill table",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
@@ -4018,18 +3309,6 @@
    "session": "S308",
    "size": "",
    "next": "Security · Next (audit S300, epic AA-1210) · S308: ASVS 5.0 L1 CIS admin + Booking, sửa Partner V6",
-   "needs": ""
-  },
-  {
-   "id": "AA-1282",
-   "title": "[Docs] Guard the sources of truth with docs lint, then sweep them",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "later",
-   "session": "S309",
-   "size": "M",
-   "next": "Process · Now (audit S300, epic AA-1213)",
    "needs": ""
   },
   {
@@ -4175,18 +3454,6 @@
    "size": "",
    "next": "UI kit · Later (audit S300, epic AA-1202)",
    "needs": ""
-  },
-  {
-   "id": "AA-1299",
-   "title": "[CI] Build a UX measurement harness",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S310",
-   "size": "",
-   "next": "S310: D11 automated click/time measurement per release (Playwright journeys, CI artifact); agency interviews wait for pilot agencies",
-   "needs": "Quyết định: business owner (pilot agency for SUS sessions)"
   },
   {
    "id": "AA-1300",
@@ -4707,7 +3974,7 @@
   {
    "id": "AA-1355",
    "title": "[Epic] B2B booking pipeline: supplier confirms first, FIT only, final price from the supplier (PR-33)",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
@@ -4755,7 +4022,7 @@
   {
    "id": "AA-1367",
    "title": "[CIS] Tour photos: match by tour SKU from the Drive sync, and a photo import sheet (country cover, tour cover, body)",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
@@ -4779,7 +4046,7 @@
   {
    "id": "AA-1386",
    "title": "[CRM mobile] Phase 0: measure the phone flows and spike sign-in in the installed iOS web app",
-   "status": "In Progress",
+   "status": "Todo",
    "priority": "Medium",
    "project": "crm",
    "milestone": "later",
@@ -4825,28 +4092,28 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1396",
-   "title": "[Partner] CRM retention runs stop at twice the previous run's count (DM-7.2)",
-   "status": "Todo",
+   "id": "AA-1398",
+   "title": "[Partner] Accounting records never leave through the CRM trash: block deletes, keep money records 10 years, accounting export at offboarding",
+   "status": "In Progress",
    "priority": "High",
    "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S310",
+   "milestone": "later",
+   "session": "unscheduled",
    "size": "",
-   "next": "S309 tech lead yes: CRM retention 2x stop (DM-7.2); S310 lane l8; until then the lifecycle switch goes off for one approved run only",
-   "needs": ""
+   "next": "",
+   "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1397",
-   "title": "[Partner] Member account recovery: fix change password (step-up cookie over 4 KB), add forgot password and authenticator reset, honest invite texts",
-   "status": "Todo",
+   "id": "AA-1399",
+   "title": "[Partner] An authenticator reset really signs the member out everywhere; forgot-password confirm audited; a support path for removed members",
+   "status": "In Progress",
    "priority": "High",
    "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S310",
+   "milestone": "later",
+   "session": "unscheduled",
    "size": "",
-   "next": "S309: change password broken (step-up cookie 4,470 B > 4 KB), no forgot password, no authenticator reset, invite texts; S310 lane l9",
-   "needs": ""
+   "next": "",
+   "needs": "cần xếp slot"
   }
  ]
 }
