@@ -212,18 +212,41 @@ TAKES_TOOL = Path(__file__).resolve().parents[2] / "tools" / "uat" / "check_take
 RM_RECURSIVE = re.compile(r"^-(?:[a-zA-Z]*[rR][a-zA-Z]*)$|^--recursive$")
 
 
-def _pending_takes(path: Path) -> list[str]:
-    """PASS UAT takes under <path>/tools/uat/out without a checked upload (tools/uat/check_takes_uploaded.py); [] when
-    the tool cannot be loaded (fail open, like every rule here)."""
+TAKES_MODULE = "_uat1_check_takes_uploaded"  # private name: never the module a test or tool imported itself
+
+
+def _load_takes_tool():
+    """tools/uat/check_takes_uploaded.py as a module. It must sit in sys.modules BEFORE exec_module: its dataclasses
+    look their module up there while the class is built (S310 hook test H2: without it every load raised
+    AttributeError on Python 3.12, the error was swallowed and UAT-1 never refused anything)."""
     import importlib.util
+    mod = sys.modules.get(TAKES_MODULE)
+    if mod is not None:
+        return mod
+    spec = importlib.util.spec_from_file_location(TAKES_MODULE, TAKES_TOOL)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {TAKES_TOOL}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
     try:
-        spec = importlib.util.spec_from_file_location("check_takes_uploaded", TAKES_TOOL)
-        if spec is None or spec.loader is None:
-            return []
-        mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(spec.name, None)
+        raise
+    return mod
+
+
+def _pending_takes(path: Path) -> list[str]:
+    """PASS UAT takes under <path>/tools/uat/out without a checked upload (tools/uat/check_takes_uploaded.py). When the
+    tool cannot be loaded or fails, the removal still goes on (a broken tool must not block every worktree removal),
+    but never silently: the error goes to stderr and to the guard log as rule "UAT-1 internal"."""
+    try:
+        mod = _load_takes_tool()
         return [t.stem for t in mod.pending_takes(mod.uat_dir(path))]
-    except Exception:  # noqa: BLE001 - a broken tool must not block every worktree removal
+    except Exception as e:  # noqa: BLE001 - logged below, not swallowed
+        what = f"{type(e).__name__}: {e} (checking {path}; removal not blocked)"
+        print(f"aa_shell_guard: UAT-1 internal error {what}", file=sys.stderr)
+        _log("UAT-1 internal", what)
         return []
 
 
