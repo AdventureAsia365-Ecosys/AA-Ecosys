@@ -274,6 +274,12 @@ Khi gói hoạt động lại, CRM mở lại như trước.
 
 ### Rời đi hoặc xoá dữ liệu (owner)
 
+**Chứng từ kế toán được giữ lại.** Chuyến đi, dịch vụ đặt chỗ hoặc nhà cung cấp có hoá đơn đã phát hành (mọi hoá đơn đã
+có số), thanh toán đã ghi nhận, hoa hồng hoặc hoá đơn nhà cung cấp thì không xoá được: đây là chứng từ kế toán đại lý phải
+lưu (ở Việt Nam là 10 năm kể từ khi kết thúc năm tài chính). Trang chuyến đi nêu lý do thay cho nút **Delete**; hãy huỷ
+chuyến (hoặc huỷ dịch vụ). Khi rời AA Partner, hãy tải bản xuất dữ liệu đại lý trước: bản xuất chứa các chứng từ này và
+bạn lưu giữ nó 10 năm.
+
 **Settings › Data and privacy** chứa các quy tắc dữ liệu, thùng rác, lưu giữ pháp lý, xoá dữ liệu khách hàng, xuất dữ
 liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu ra hiện ở đây với **Confirm** hoặc **Decline**.
 

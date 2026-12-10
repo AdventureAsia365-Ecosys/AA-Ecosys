@@ -284,6 +284,12 @@ When the plan is live again, the CRM opens again as before.
 
 ### Leave or delete data (owner)
 
+**Accounting records stay.** A trip, booking line or supplier with an issued invoice (any invoice that has a number), a
+recorded payment, a commission or a supplier bill cannot be deleted: these are accounting records your agency must keep
+(in Vietnam 10 years from the end of the fiscal year). The trip page says so instead of offering **Delete**; cancel the
+trip (or the line) instead. When you leave AA Partner, download the agency export first: it holds these records and you
+keep it for 10 years.
+
 **Settings › Data and privacy** holds the data rules, the trash, legal holds, client erasure, the agency export and
 leaving AA Partner. A request raised by Adventure Asia shows there with **Confirm** or **Decline**.
 
