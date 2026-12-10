@@ -1,7 +1,9 @@
 # ADR 0006 — Amendment: a partner pool with required MFA for agency people, and an M2M pool for service calls
 
 - **Status:** Accepted (2026-10-22, S247, tech lead). Proposed the same day. Amended by **A1** (2026-11-01, S263,
-  section "Amendment A1" below: `AdminDeleteUser` for never-signed-in partner-pool accounts).
+  section "Amendment A1" below: `AdminDeleteUser` for never-signed-in partner-pool accounts) and **A2** (2026-12-10,
+  S310, section "Amendment A2" below: forgot password by verified e-mail, authenticator reset by the agency owner or
+  AA support).
 - **Scope:** AA-CIS-Infra (pools, clients, groups, domains), AA-Partner ([ADR 0010](0010-aa-partner-app.md): CRM and,
   after P2b, the tenant portal), AA-CIS-App (tenant membership, CIS admin calling `crm.ops.v1`), AA-Booking
   (B2B API receiving M2M tokens). TripPlanner and the Booking customer app are **not** affected.
@@ -36,7 +38,8 @@ Cognito clients.
 
 - New user pool **`aa-partner-<env>`** for the people of partner agencies: CRM owners, agents and assistants, and,
   after P2b, Content studio users. Essentials plan, `deletion_protection = ACTIVE`, the immutable settings of ADR
-  0006 decision 1 (`username_attributes = ["email"]`, case-insensitive), account recovery `admin_only`, email change
+  0006 decision 1 (`username_attributes = ["email"]`, case-insensitive), account recovery `admin_only` (amendment A2:
+  `verified_email`), email change
   only after verification, the same WAF rate rules.
 - **Admin-create only** (invitations). People are created by the invitation flow (decision 5), never by self
   sign-up.
@@ -48,7 +51,8 @@ Cognito clients.
   the prod pool (AA-980) gets its own domain and enrolment. ADR 0006's "passkeys off" rule stays for WORKFORCE and
   EXTERNAL.
 - A lost second factor is reset by an AA admin only after the agency owner confirms it, and the reset is logged in
-  the agency's audit (runbook in AA-939).
+  the agency's audit (runbook in AA-939). Amendment A2: the agency owner resets it in the CRM, or AA support from the
+  L1 console; the reset is logged in the agency's audit.
 - Custom domain for the managed login: one more per region (3 of the 4 allowed), name fixed in AA-939
   (`partner-auth.` on the Dev parent domain proposed).
 - **When:** on Dev in AA-939 (W2), synthetic users only; the prod pool in AA-980 (W8).
@@ -91,7 +95,8 @@ the token is valid **and** the access token's verified email equals the invited 
 token's `(iss, sub)`; never bound by an email lookup), but it creates the user in the **partner pool**, and the person
 enrols the second factor before the membership becomes active. The IAM allow-list of decision 3 for the EXTERNAL
 writer applies to the partner pool too (`AdminCreateUser`, `ListUsers`, `AdminDisableUser`,
-`AdminUserGlobalSignOut` only; amendment A1 adds `AdminDeleteUser` for never-signed-in accounts only). Content studio users already active at P2b are re-enrolled by invitation, keeping
+`AdminUserGlobalSignOut` only; amendment A1 adds `AdminDeleteUser` for never-signed-in accounts only; amendment A2
+adds `AdminSetUserMFAPreference` for the authenticator reset only). Content studio users already active at P2b are re-enrolled by invitation, keeping
 their tenant and content (AA-979).
 
 ### 6. Staff groups, clients and route classes
@@ -177,6 +182,57 @@ so the denial-of-service ceiling barely moves.
 notices most leftovers); disable instead of delete (`AdminDisableUser` is allowed, but a disabled account still
 blocks a fresh claim's `AdminCreateUser` and keeps the address in the pool); a separate delete-only role for a
 Lambda (more moving parts for the same blast radius).
+
+### Amendment A2 (2026-12-10, S310): forgot password by verified e-mail, authenticator reset by the owner or AA support
+
+- **Status:** Accepted (2026-12-10, S310). AA-1397 (the tech lead's issue, scope items 2 and 3) asks for exactly
+  these two changes; this section records how they are built. Review again before the first prod pool (AA-980).
+- **Amends:** decision 1 (account recovery `admin_only`; "a lost second factor is reset by an AA admin"), decision 5
+  (the partner-pool allow-list) and the partner admin-bypass alert of decision 1.
+  [ADR 0006f](0006f-agency-member-own-password-change.md) is unchanged (it notes recovery `admin_only` as context).
+- **Related Linear:** AA-1397. Built in: AA-CIS-Infra `identity_partner.tf` (`account_recovery_setting`,
+  `crm_ecs_task_partner_pool` statement `PartnerPoolAuthenticatorReset`, `identity_partner_admin_bypass` text),
+  AA-Partner (Settings, Team page, L1 console route, agency audit rows, member guide, support runbook).
+
+**Context.** The S309 first-sign-up run on Dev found that an agency member who forgets the password or loses the phone
+with the authenticator app cannot get back in without an AWS console step: recovery is `admin_only`, the CRM API has
+no MFA call, and a removed and re-invited member keeps the old `CONFIRMED` account and its old authenticator. Only
+deleting the Cognito user and inviting again worked. Two Cognito facts shape the design: with MFA required, a user
+without an active MFA method is asked to enrol one at sign-in (`MFA_SETUP`, managed login shows the enrolment); and
+self-service recovery by e-mail resets only the password, never the second factor.
+
+**Decision.**
+
+1. **Forgot password by verified e-mail.** Account recovery becomes `verified_email` (priority 1, nothing else).
+   Managed login shows "Forgot your password?"; Cognito mails a one-hour code to the address, which the CRM claim
+   creates with `email_verified = true`. MFA stays required with TOTP only, and email MFA stays off: the mailbox
+   alone resets the password but never signs anyone in. The CRM web links to the reset page from the join pages.
+2. **Authenticator reset.** The CRM API task role may call `AdminSetUserMFAPreference` on the partner pool only (its
+   own IAM statement), to turn a member's TOTP off (`Enabled=false`); the next sign-in then enrols a new
+   authenticator after the person's own password. Then `AdminUserGlobalSignOut`. It is called only for:
+   - the **agency owner** (Team page) resetting an active member of their own agency, never themselves (a signed-in
+     member replaces their own authenticator from Settings with the step-up of ADR 0006f, without this call), with a
+     confirm step; maker-checker is not needed (owner action on the own agency);
+   - **AA support** from the L1 console (`crm-platform-admin`, with a ticket reference, like the owner recovery), for
+     a member whose owner cannot do it (the owner's own lost phone, an agency without another owner).
+   Each reset writes one agency audit row (`member_mfa_reset`, `allowed` or `denied` with the reason; member id and
+   actor only, never an address), so the owner sees it in the access log.
+3. **Still no password, attribute or e-mail write** for the CRM API. The explicit Denies on WORKFORCE and EXTERNAL
+   are unchanged.
+4. **Every partner `AdminSetUserMFAPreference` pages** (the admin-bypass alert does not exclude the CRM task role for
+   this event, as for WORKFORCE in [ADR 0006e](0006e-staff-sign-in-reset-by-admin.md)); the alert names the audit row
+   to look for. A call without a matching row is an incident.
+
+**Threat model.** A compromised CRM API (or a bug) could turn off members' authenticators. It still cannot set a
+password, so a takeover also needs the member's password; the next sign-in by whoever holds the password enrols a
+new authenticator, which is why every call pages and the member is signed out everywhere. A compromised mailbox can
+reset the password but not pass the authenticator. An owner can reset only members of the own agency (the API checks
+the membership row through the agency's row-level security), never themselves.
+
+**Alternatives considered.** Keep the AWS console runbook (one person with AWS access is a single point of failure,
+ADR 0006e context); delete the Cognito user and invite again (a new `sub`: memberships of other agencies break, and
+`AdminDeleteUser` is limited to never-signed-in accounts by A1); recovery by e-mail for the authenticator too
+(Cognito offers no such flow, and it would make the mailbox a single factor).
 
 ## Consequences
 
