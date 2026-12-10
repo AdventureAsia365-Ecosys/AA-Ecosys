@@ -55,7 +55,8 @@ def verdict(tool):
 
 d = json.load(sys.stdin)
 tool = str(d.get("tool_name") or "")
-print(d.get("agent_id") or "-", verdict(tool), tool or "-")
+# an agent_id key makes it a subagent, even an empty or blank id; only a missing key or null is the main session
+print("-" if d.get("agent_id") is None else "sub", verdict(tool), tool or "-")
 ' 2>/dev/null <<<"$input")
 rc=$?
 if [ "$rc" -ne 0 ] || [ -z "$parsed" ]; then

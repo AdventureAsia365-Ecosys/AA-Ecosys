@@ -47,7 +47,8 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
   ECS-1    A raw `aws ecs execute-command`, typed or inside a .tmp-session / scratchpad script the command runs (S237 ...
            S269, 10 repeats): the SSM terminal cuts long output silently and a dropped session can kill the script.
            tools/ecs/ecsx.sh runs the script detached and brings ALL its output back (and resumes a lost start).
-           Read-only mentions (grep, cat) pass. Override, logged (the tech lead only): prefix `AA_ECSX_BYPASS=1`.
+           Read-only mentions (grep, cat) pass. Override (the tech lead only): prefix `AA_ECSX_BYPASS=1`; the hook
+           then asks for a human confirmation (permissionDecision "ask") instead of refusing, and logs it.
   WT-1     `git worktree add` with a literal relative path, or an absolute one outside .tmp-session/wt/: the path is
            resolved from `-C <repo>` or the current directory, and worktrees landed inside child repos (S246, S247).
            A variable path ($W) passes (it cannot be read statically).
@@ -67,6 +68,15 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            PR merged). Pipefail counts when set earlier in the same shell text (`set -o pipefail`, `set -euo
            pipefail`, zsh `setopt pipefail`) or on the `bash -o pipefail -c` that runs it. Better: one ship_wave.py
            call with a chain (`'cis#N>apply:cis/NNN'`), which stops at the first red step itself.
+  OVR-1    An override switch (AA_RAM_OVERRIDE, AA_ECSX_BYPASS, AA_UAT_DISCARD_TAKES, AA_SKIP_GITLEAKS) exported
+           (`export`, `declare -x`, `typeset -x`) or written into a shell start-up file: it would then cover every
+           later command, not the one it was meant for (S310 hook test M2).
+
+Override switches (AA-1209, S310 hook test M2): a switch counts only as the prefix of the ONE simple command it
+covers (`AA_RAM_OVERRIDE=1 pytest ...`; a `cd <dir> &&` before it and `| tail` / `| grep` sinks after it are fine).
+`AA_RAM_OVERRIDE=1 true; pytest -n 8 ...`, a bare `AA_RAM_OVERRIDE=1;` or any other command in the same line make it
+not count. A subagent's switch never counts (subagent-guardrails.d/50-aa.txt refuses it outright). Every guard log
+line carries the agent_id and session_id of the hook input (empty for the main session).
 
 How it reads a command: a small shell lexer blanks quoted text and drops comments and heredoc bodies, so a rule never
 fires on text that is only an argument (`grep 'pkill -f' x`); the bodies of `bash -c '...'` / `sh -c` and of
@@ -449,13 +459,26 @@ def _strip_comments(text: str) -> str:
 # --- driver ------------------------------------------------------------------------------------------------------
 
 
+# Who ran the command (main() sets it from the hook input): every log line names it, so an override or a refusal in
+# guard-hits.log can be traced to its session and subagent (S310 hook test M2: "ECS-1 override" had no agent).
+IDENTITY: dict[str, str] = {"agent_id": "", "session_id": ""}
+
+
 def _log(rule: str, what: str) -> None:
     try:
         HITS_LOG.parent.mkdir(parents=True, exist_ok=True)
+        entry = {"rule": rule, "what": what[:300], "agent_id": IDENTITY.get("agent_id", ""),
+                 "session_id": IDENTITY.get("session_id", "")}
         with open(HITS_LOG, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"rule": rule, "what": what[:300]}, ensure_ascii=False) + "\n")
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
     except OSError:
         pass
+
+
+def is_subagent(data: dict) -> bool:
+    """A hook input from a subagent: it has an agent_id key. An empty or whitespace id still counts (S310 F05: an
+    empty agent_id was read as the main session); only a missing key or null is the main session."""
+    return "agent_id" in data and data["agent_id"] is not None
 
 
 @dataclass
@@ -463,8 +486,12 @@ class Refusal:
     rule: str
     detail: str
     fix: str
+    ask: bool = False  # not a refusal: the hook asks a human to confirm (AA_ECSX_BYPASS)
 
     def message(self) -> str:
+        if self.ask:
+            return (f"aa_shell_guard {self.rule} override: {self.detail}. AA_ECSX_BYPASS is the tech lead's switch; "
+                    f"confirm only when the tech lead asked for this raw ECS exec.")
         return f"BLOCKED by aa_shell_guard {self.rule}: {self.detail}.\n{self.fix}\n(lessons: {LESSONS})"
 
 
@@ -495,6 +522,8 @@ FIX = {
               "(`'cis#N>apply:cis/NNN'`), which stops at the first red step itself.",
     "TF-1": "Apply from the main checkout on main (git switch main && git pull), after the PR merged; Infra applies "
             "normally run in CI (terraform-apply.yml).",
+    "OVR-1": "Prefix the one command the switch is for (`AA_RAM_OVERRIDE=1 <command>`); never export it or write it "
+             "into a shell start-up file. A subagent never sets a switch: report the need in its result.",
     "UAT-1": "Package each take (python3 -I tools/uat/package.py uat <stem> \"<title>\" in that worktree), then "
              "python3 tools/uat/check_takes_uploaded.py upload --remote \"<rclone dir>\" --uat <worktree>/tools/uat "
              "<stem> (or verify after a hand upload: it writes the .uploaded marker on 0 differences); copy the zips "
@@ -507,15 +536,88 @@ RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), (
 RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1", "UAT-1")
 
 
+OVERRIDES = ("AA_RAM_OVERRIDE", "AA_ECSX_BYPASS", "AA_UAT_DISCARD_TAKES", "AA_SKIP_GITLEAKS")
+_ASSIGN = re.compile(r"[A-Za-z_]\w*=\S*")
+_SUBST_WORD = re.compile(r"\$\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)")
+# Stages that may follow the overridden command in its pipeline: they only read its output.
+_OVERRIDE_SINKS = frozenset({"tail", "head", "tee", "grep", "egrep", "wc", "sort", "uniq", "cut", "cat", "less"})
+
+
 def _prefixed(cmd: str, var: str) -> bool:
-    return bool(re.match(rf"\s*(?:\w+=\S*\s+)*{var}=1\b", cmd))
+    """`<var>=1` is the prefix of the ONE simple command it covers (S310 M2). Other words of the line may only be a
+    `cd`/`pushd` before it (joined by && or ;) and read-only pipe sinks after it. `AA_X=1 true; <cmd>`, a bare
+    `AA_X=1;`, an `export`, a second command, a subshell or a loop: the switch does not count."""
+    sk = _SUBST_WORD.sub(" SUBST ", scan(cmd).skeleton)
+    sk = _REDIRECT_OPS.sub(" ", sk)
+    if len(re.findall(rf"(?<!\w){var}=", sk)) != 1 or re.search(r"[(){}`]", sk):
+        return False
+    parts = _CHAIN_OPS.split(sk)
+    cmds: list[tuple[list[str], str]] = []  # (words, the operator before them)
+    op = ""
+    for i in range(0, len(parts), 2):
+        words = parts[i].split()
+        if words:
+            cmds.append((words, op))
+        elif op not in ("", "\n", ";"):
+            return False  # `a && && b` or a leading operator: not a plain list
+        op = parts[i + 1] if i + 1 < len(parts) else ""
+    hit = None
+    for k, (words, _) in enumerate(cmds):
+        lead = []
+        for w in words:
+            if not _ASSIGN.fullmatch(w):
+                break
+            lead.append(w)
+        if f"{var}=1" in lead and len(lead) < len(words) and words[len(lead)] not in KEYWORDS:
+            hit = k
+        elif any(w.startswith(f"{var}=") for w in words):
+            return False  # a bare assignment, `env AA_X=1 ...`, `export AA_X=1`, an argument: not a prefix
+    if hit is None:
+        return False
+    for k, (words, op) in enumerate(cmds):
+        if k < hit and (program(words)[0] not in ("cd", "pushd") or cmds[k + 1][1] not in ("&&", ";", "\n")):
+            return False
+        if k > hit and (op not in ("|", "|&") or program(words)[0] not in _OVERRIDE_SINKS):
+            return False
+    return True
 
 
-def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refusal | None:
+def _override(cmd: str, var: str, subagent: bool) -> bool:
+    """The switch counts: the main session set it as the prefix of the one command it covers."""
+    return not subagent and _prefixed(cmd, var)
+
+
+_EXPORTERS = re.compile(r"(?:^|[\s;&|(])(export|declare|typeset|local|readonly)((?:\s+-[A-Za-z]+)*)\s+"
+                        r"(?:[A-Za-z_]\w*(?:=\S*)?\s+)*[\"']?(?:" + "|".join(OVERRIDES) + r")\b")
+_RC_FILE = re.compile(r"(?:>>?|\btee\b(?:\s+-\w+)*)\s*[\"']?(?:~|\$HOME|\$\{HOME\}|/home/[^/\s]+|/root)/"
+                      r"\.(?:zshrc|zshenv|zprofile|zlogin|bashrc|bash_profile|bash_login|profile)\b")
+
+
+def _rule_override_scope(t: Text) -> str | None:
+    """OVR-1: an override switch exported, or written into a shell start-up file (S310 M2, M12)."""
+    for text in (t.skeleton, t.raw):
+        m = _EXPORTERS.search(text)
+        if m and (m.group(1) == "export" or "x" in m.group(2)):
+            return f"`{m.group(0).strip()}` (an exported override switch covers every later command)"
+    if _RC_FILE.search(t.raw) and any(v in t.raw for v in OVERRIDES):
+        return "an override switch written into a shell start-up file (it would cover every later command)"
+    return None
+
+
+RULE_IDS = RULE_IDS + ("OVR-1",)
+
+
+def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagent: bool = False) -> Refusal | None:
+    """The first refusal, or an `ask` Refusal when only the tech lead's ECS-1 bypass let the command through."""
     cwd = cwd or ROOT
     texts = texts_of(cmd)
-    override = _prefixed(cmd, "AA_RAM_OVERRIDE")
-    ecs_bypass = _prefixed(cmd, "AA_ECSX_BYPASS")
+    override = _override(cmd, "AA_RAM_OVERRIDE", subagent)
+    ecs_bypass = _override(cmd, "AA_ECSX_BYPASS", subagent)
+    ask: list[str] = []  # ECS-1 hits the bypass let through: a human confirms them
+    for t in texts:
+        hit = _rule_override_scope(t)
+        if hit:
+            return Refusal("OVR-1", hit, FIX["OVR-1"])
     # Scripts the command runs are checked for merges (SHIP-1 d) and raw ECS exec (ECS-1). Not for PKILL-1: a
     # script's own command line is `bash <path>`, so a `pgrep -f <other script>` inside it does not match itself
     # (replay S271: 2 such waits).
@@ -531,6 +633,7 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refu
             if script_runs_ecs_exec(path, code):
                 if ecs_bypass:
                     _log("ECS-1 override", f"{path}: {cmd}")
+                    ask.append(f"{path.name} runs a raw `aws ecs execute-command`")
                     continue
                 return Refusal("ECS-1", f"{path.name} runs a raw `aws ecs execute-command`", FIX["ECS-1"])
     for t in texts:
@@ -540,6 +643,7 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refu
             if hit:
                 if rule == "ECS-1" and ecs_bypass:
                     _log("ECS-1 override", cmd)
+                    ask.append(hit + where)
                     continue
                 return Refusal(rule, hit + where, FIX[rule])
     # WT-1 / TF-1 resolve paths: walk the texts in order, carrying the directory `cd` moved to (the outer text
@@ -553,7 +657,7 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refu
             return Refusal("WT-1", hit + where, FIX["WT-1"])
         hit = takes_check(t, here)
         if hit:
-            if not _prefixed(cmd, "AA_UAT_DISCARD_TAKES"):
+            if not _override(cmd, "AA_UAT_DISCARD_TAKES", subagent):
                 return Refusal("UAT-1", hit + where, FIX["UAT-1"])
             _log("UAT-1 override", hit)
         if not lane_pytest:
@@ -569,6 +673,8 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refu
     ram = core.ram_check(texts, override, proc, FIX["RAM-1"], _log)
     if ram:
         return Refusal("RAM-1", ram[0], ram[1])
+    if ask:
+        return Refusal("ECS-1", "; ".join(dict.fromkeys(ask)), FIX["ECS-1"], ask=True)
     return None
 
 
@@ -583,16 +689,25 @@ def main() -> int:
     cmd = ((data.get("tool_input") or {}).get("command")) or ""
     if not isinstance(cmd, str) or not cmd.strip():
         return 0
+    subagent = is_subagent(data)
+    IDENTITY["agent_id"] = str(data.get("agent_id")) if subagent else ""
+    IDENTITY["session_id"] = str(data.get("session_id") or "")
     try:
-        refusal = check(cmd, Path(str(data.get("cwd") or ROOT)))
+        refusal = check(cmd, Path(str(data.get("cwd") or ROOT)), subagent=subagent)
     except Exception as e:  # noqa: BLE001 - a hook bug: the orchestrator's command goes on, a subagent's does not
-        if data.get("agent_id"):
+        if subagent:
             print(f"aa_shell_guard: internal error {type(e).__name__}: {e} (refused: a subagent command is not let "
                   f"through unchecked)", file=sys.stderr)
             _log("INTERNAL", f"agent {data.get('agent_id')}: {type(e).__name__}: {cmd}")
             return 2
         print(f"aa_shell_guard: internal error {type(e).__name__}: {e} (command allowed)", file=sys.stderr)
         _log("INTERNAL", f"{type(e).__name__}: {cmd}")
+        return 0
+    if refusal and refusal.ask:
+        # the tech lead's ECS-1 bypass: Claude Code asks the human before the command runs (exit 0 + a JSON decision)
+        _log("ECS-1 ask", cmd)
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
+                                                 "permissionDecisionReason": refusal.message()}}))
         return 0
     if refusal:
         _log(refusal.rule, cmd)
