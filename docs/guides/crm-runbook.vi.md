@@ -278,7 +278,11 @@ Khi gói hoạt động lại, CRM mở lại như trước.
 có số), thanh toán đã ghi nhận, hoa hồng hoặc hoá đơn nhà cung cấp thì không xoá được: đây là chứng từ kế toán đại lý phải
 lưu (ở Việt Nam là 10 năm kể từ khi kết thúc năm tài chính; CRM nêu thời hạn do AA đặt, không bao giờ ngắn hơn). Trang
 chuyến đi nêu lý do thay cho nút **Delete**; hãy huỷ chuyến (hoặc huỷ dịch vụ). Khách của chuyến đã xong, đã mất hoặc đã
-huỷ vẫn xoá được: chuyến được giữ lại nhưng không còn khách đó. Khi rời AA Partner, hãy tải bản xuất dữ liệu đại lý trước
+huỷ mà chuyến có chứng từ như vậy (hoặc thoả thuận đã ký, hoặc đặt chỗ Adventure Asia) vẫn xoá được: chuyến được giữ lại
+nhưng không còn khách đó, cùng chứng từ kế toán (và tên người được xuất trên từng hoá đơn), còn mọi thứ khác đã ghi về
+khách trên chuyến bị xoá (nếu chuyến còn khách khác, ghi chú và tin nhắn của chuyến được giữ cho họ: biên nhận xoá nhắc
+bạn rà soát). Chuyến đã xong, đã mất hoặc đã huỷ mà không có gì phải giữ thì phải xoá chuyến trước; chuyến đang mở thì
+hoàn tất hoặc huỷ trước. Tệp PDF hoá đơn và xác nhận nhà cung cấp đứng sau hoá đơn nhà cung cấp cũng không xoá được. Khi rời AA Partner, hãy tải bản xuất dữ liệu đại lý trước
 (tải bản mới nếu bạn phát hành hoá đơn hoặc ghi nhận thanh toán sau khi bản xuất được chuẩn bị): bản xuất chứa các chứng
 từ này và bạn lưu giữ nó trong thời hạn đó. Nếu bạn không tự rời đi, AA xoá đại lý sau thời hạn rời đi ghi trên trang hết
 gói, dù bạn đã lấy bản xuất hay chưa.
