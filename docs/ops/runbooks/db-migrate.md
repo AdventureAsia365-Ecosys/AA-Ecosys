@@ -3,15 +3,15 @@ id: OPS-05-db-migrate
 title: Run DB Migrate (check, apply, set-password, run-script)
 description: How to apply a reviewed migration, set a role password or run a reviewed master script on the shared RDS through the AA-CIS-Infra DB Migrate workflow.
 type: how-to
-status: draft
+status: active
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [aa-cis-infra, aa-cis-dev-db]
 last_reviewed: 2026-11-01
 review_every_days: 90
-last_tested: 2026-10-18
-tested_where: dev-acc2
-tested_evidence: docs/sessions/2026-10-18-S242-cognito-staff-login-x1-network-dependabot.md (mig 247 apply; X1 S12 set-password and run-script on the migrator task)
+last_tested: 2026-12-10
+tested_where: drill
+tested_evidence: "docs/audits/2026-12-10-S310-core-drills/drl-03-db-migrate.md (DRL-03: check, run-script as the master, set-password with DRL-05)"
 related: [OPS-05, OPS-05-ecs-exec, OPS-11, OPS-10-deploy-gate, docs/database/schema-ownership.md, AA-807, AA-852, AA-892]
 ---
 
@@ -156,4 +156,5 @@ Expected: logged in to github.com with access to `AdventureAsia365-Ecosys`.
 | Date | Where | By | Evidence | Result |
 |---|---|---|---|---|
 | 2026-10-18 | dev-acc2 | Claude Code (main session) | S242 session log: CIS mig 247 applied; X1 S12 `set-password` and `run-script` on the migrator task | pass |
+| 2026-12-10 | drill DRL-03 + DRL-05 (Dev acc2) | Claude Code (main session) | [`audits/2026-12-10-S310-core-drills/drl-03-db-migrate.md`](../../audits/2026-12-10-S310-core-drills/drl-03-db-migrate.md) | pass: check, run-script as the master and set-password green; runbook active (S309 decision D3) |
 | 2026-10-17 | dev-acc2 | Claude Code (main session) | S241 session log: X1 S8 apply train (4 files), probe 39/16/0 | pass |
