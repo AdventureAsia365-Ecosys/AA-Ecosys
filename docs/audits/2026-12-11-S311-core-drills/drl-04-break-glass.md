@@ -1,5 +1,13 @@
 ---
+id: OPS-08-s311-drl-04-break-glass
 title: "DRL-04 break-glass admin drill (S311)"
+description: "Evidence of the DRL-04 drill on 11/12/2026: the break-glass IAM-user path with MFA, role assumed, read-only checks, session ended."
+type: report
+status: active
+owner: nghiep
+audience: [engineer, agent]
+applies_to: [ecosystem]
+last_reviewed: 2026-12-11
 ---
 
 # DRL-04 Use the break-glass admin — 11/12/2026 (S311)
