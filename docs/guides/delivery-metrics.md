@@ -138,9 +138,10 @@ it per app over the last 30 days (`non_code_red_days` in `tools/delivery/apps.js
 - A red run is **non-code** when it was **re-run green** (its newest attempt passed after an earlier one failed),
   **redeployed green later** on the same commit by the same workflow, or when each red job failed in a **known
   infrastructure step**: the first failed step matches `infra_steps` (set up, checkout, cache, cloud login, registry
-  login, browser install, deploy waits), the job matches `infra_jobs` (the pre-deploy job guard), or no step failed
-  (the runner was lost). A verdict job (`verdict_jobs`, "... result") only repeats another job's colour and is ignored
-  while another job is red. Every other red run counts as **code**.
+  login, browser install; never a step a code change can fail, such as a deploy wait), the job matches `infra_jobs`
+  (the pre-deploy job guard), or no step failed (the runner was lost). A verdict job (`verdict_jobs`, "... result")
+  only repeats another job's colour and is ignored while another job is red. Every other red run counts as **code**,
+  so an infrastructure red that matches nothing lowers the rate: it errs low, never high.
 - Runs whose jobs are not read yet are counted apart (`unread`), never guessed. The failed step is stored since
   AA-1273; older job events carry none, so the infrastructure-step signal fills in over 30 days.
 - Where to read it: the run summary of the root workflow **Delivery metrics** (one table per run: deploy runs, red,

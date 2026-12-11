@@ -142,9 +142,10 @@ nó cho từng app trong 30 ngày gần nhất (`non_code_red_days` trong `tools
 - Một lượt đỏ là **không do code** khi nó được **chạy lại thì xanh** (lần thử mới nhất đạt sau một lần thử lỗi), được
   **deploy lại xanh sau đó** trên cùng commit bởi cùng workflow, hoặc khi mọi job đỏ đều hỏng ở một **bước hạ tầng đã
   biết**: bước lỗi đầu tiên khớp `infra_steps` (set up, checkout, cache, đăng nhập cloud, đăng nhập registry, cài
-  trình duyệt, bước chờ deploy), job khớp `infra_jobs` (pre-deploy job guard), hoặc không bước nào lỗi (runner bị mất).
-  Job phán quyết (`verdict_jobs`, "... result") chỉ lặp lại màu của job khác nên bị bỏ qua khi còn job khác đỏ. Mọi
-  lượt đỏ còn lại tính là **do code**.
+  trình duyệt; không bao giờ là bước mà thay đổi code có thể làm hỏng, như bước chờ deploy), job khớp `infra_jobs`
+  (pre-deploy job guard), hoặc không bước nào lỗi (runner bị mất). Job phán quyết (`verdict_jobs`, "... result") chỉ
+  lặp lại màu của job khác nên bị bỏ qua khi còn job khác đỏ. Mọi lượt đỏ còn lại tính là **do code**, nên một lượt
+  đỏ do hạ tầng mà không khớp mẫu nào làm tỉ lệ thấp đi: tỉ lệ chỉ lệch thấp, không bao giờ lệch cao.
 - Lượt chạy chưa đọc job được đếm riêng (`unread`), không bao giờ đoán. Bước lỗi được lưu từ AA-1273; các sự kiện job
   cũ không có, nên tín hiệu bước hạ tầng đầy dần trong 30 ngày.
 - Đọc ở đâu: tóm tắt lượt chạy của workflow gốc **Delivery metrics** (mỗi lượt một bảng: số lượt deploy, đỏ, đỏ không

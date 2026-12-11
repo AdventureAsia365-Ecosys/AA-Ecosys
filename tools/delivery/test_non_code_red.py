@@ -141,6 +141,19 @@ class TestClassify(unittest.TestCase):
         b = self.block()
         self.assertEqual((b["by_cause"]["infra_step"], b["code"]), (1, 1))   # unknown step: never guessed infra
 
+    def test_a_red_deploy_wait_is_code_without_a_later_green(self):
+        # A new image that crash-loops fails exactly at the ECS wait: a step a code change can fail is never infra.
+        self.r.run("7" * 40, "failure", "2026-12-10",
+                   jobs=(("Deploy to Dev", "failure", 1, steps(("Set up job", "success"),
+                                                               ("Wait for the service to be stable", "failure"))),))
+        self.r.run("8" * 40, "failure", "2026-12-10",
+                   jobs=(("Build + deploy Lambda code", "failure", 1, steps(("Wait for updates to settle", "failure"))),))
+        b = self.block()
+        self.assertEqual((b["non_code"], b["code"]), (0, 2))
+        cfg = dm.load_config()
+        for name in ("Wait for the service to be stable", "Wait for updates to settle"):
+            self.assertFalse(any(ncr.re.search(p, name) for p in cfg["infra_steps"]), name)
+
     def test_an_earlier_green_run_of_the_commit_does_not_excuse_a_later_red(self):
         self.r.run("5" * 40, "success", "2026-12-09", jobs=(("Deploy to Dev", "success", 1, OK_STEPS),))
         self.r.run("5" * 40, "failure", "2026-12-10", jobs=(("Smoke", "failure", 1, steps(("Run", "failure"))),))

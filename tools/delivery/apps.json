@@ -29,7 +29,7 @@
   "agent_logins": ["aa-agent[bot]"],
   "deploy_triggers": ["push", "workflow_dispatch", "workflow_run", "repository_dispatch"],
   "main_triggers": ["push", "schedule", "workflow_dispatch"],
-  "_comment_non_code_red": "AA-1273 (tools/delivery/non_code_red.py): the non-code red rate of the deploy workflows over non_code_red_days, against non_code_red_target (a share; root has no settings registry, so it lives here like the other collection parameters: follow-up in docs/implementation-notes/AA-1273.md). A red run is non-code when re-run green on the same commit, redeployed green later on it, or when every red job failed in a known infrastructure step (infra_steps: the first failed step's name; infra_jobs: the job name; regular expressions). verdict_jobs only repeat another job's colour and are ignored while another job is red.",
+  "_comment_non_code_red": "AA-1273 (tools/delivery/non_code_red.py): the non-code red rate of the deploy workflows over non_code_red_days, against non_code_red_target (a share; root has no settings registry, so it lives here like the other collection parameters: follow-up in docs/implementation-notes/AA-1273.md). A red run is non-code when re-run green on the same commit, redeployed green later on it, or when every red job failed in a known infrastructure step (infra_steps: the first failed step's name; infra_jobs: the job name; regular expressions). infra_steps never names a step a code change can fail (a deploy wait such as 'Wait for the service to be stable' fails when the new image crash-loops): an infra red there is still caught by rerun_green / later_green. verdict_jobs only repeat another job's colour and are ignored while another job is red.",
   "non_code_red_days": 30,
   "non_code_red_target": 0.05,
   "infra_steps": [
@@ -39,8 +39,7 @@
     "^(Checkout|Checkout main)$",
     "Configure AWS credentials",
     "(Log ?in|Login) to (Amazon )?ECR",
-    "^Install (Playwright|the browser|Playwright \\(e2e/\\))$",
-    "^Wait for "
+    "^Install (Playwright|the browser|Playwright \\(e2e/\\))$"
   ],
   "infra_jobs": ["^Pre-deploy job guard"],
   "verdict_jobs": [" result$"],
