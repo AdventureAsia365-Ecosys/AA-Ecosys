@@ -32,7 +32,12 @@ alert. ADR 0006d solved the same problem for staff with a step-up sign-in.
    it only when the token carries the scope, belongs to the same person as the live everyday session and comes from a
    sign-in at most 5 minutes old AND made after the step-up started (`auth_time`, 60 s clock skew, as on the staff
    page: `prompt=login` is only a request, so a code issued silently from an older managed-login session must not
-   pass); it never replaces the everyday session, and it revokes the tokens of a refused step-up. Every refused step-up
+   pass); it never replaces the everyday session, and it revokes the tokens of a refused step-up. Correction (AA-1399,
+   S311): a code issued silently from a managed-login session carries a **fresh** `auth_time`, so a browser that
+   stripped `prompt=login` from the redirect could pass the `auth_time` rule within the managed-login hour. The
+   partner pool now runs Cognito session management and `partner-web` never answers silently (SSO reuse 0 minutes,
+   [ADR 0006b](0006b-partner-pool-and-mfa.md) amendment A2 correction), so `auth_time` is a real sign-in; the
+   callback also refuses a step-up token without the Cognito session id `sid` (session tracking off). Every refused step-up
    (Cognito's `error`, a missing or expired attempt, a state mismatch, a refused token) goes back to the password page
    with the person still signed in. An everyday token that carries the scope is refused.
 3. **The tokens stay on the server.** One sealed cookie (AES-256-GCM, the web's session key), httpOnly, SameSite=Strict,

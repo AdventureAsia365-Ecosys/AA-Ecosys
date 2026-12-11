@@ -3,7 +3,8 @@
 - **Status:** Accepted (2026-10-22, S247, tech lead). Proposed the same day. Amended by **A1** (2026-11-01, S263,
   section "Amendment A1" below: `AdminDeleteUser` for never-signed-in partner-pool accounts) and **A2** (2026-12-10,
   S310, section "Amendment A2" below: forgot password by verified e-mail, authenticator reset by the agency owner or
-  AA support).
+  AA support; corrected S311: Cognito session management on the partner pool, so a reset also ends the managed-login
+  session and `partner-web` never signs in silently).
 - **Scope:** AA-CIS-Infra (pools, clients, groups, domains), AA-Partner ([ADR 0010](0010-aa-partner-app.md): CRM and,
   after P2b, the tenant portal), AA-CIS-App (tenant membership, CIS admin calling `crm.ops.v1`), AA-Booking
   (B2B API receiving M2M tokens). TripPlanner and the Booking customer app are **not** affected.
@@ -244,6 +245,16 @@ self-service recovery by e-mail resets only the password, never the second facto
    actor only, never an address), so the owner sees it in the access log, and (AA-1399) a `member_sessions_end` row
    with how the sessions ended (`signed_out_everywhere`, or `crm_sessions_only` when Cognito's sign-out failed and
    only the CRM refusal holds).
+   Correction (AA-1399, live test S311): a browser that kept the managed-login cookie, with its CRM cookies removed
+   (no marker, so no `prompt=login`), still re-entered silently, because Cognito stamps a token issued from that
+   cookie with a **fresh** `auth_time`; `prompt=login` and the marker are client-held. The partner pool therefore
+   runs **Cognito session management** (AA-CIS-Infra `identity_partner.tf`): session tracking is on, so
+   `AdminUserGlobalSignOut` also ends the person's managed-login (SSO) sessions in every browser, and the
+   `partner-web` client never answers silently from an SSO session (SSO reuse 0 minutes), so every CRM sign-in asks
+   for the password and the authenticator and `auth_time` is always a real sign-in, whether or not the sign-out
+   succeeded. Tokens carry the session id `sid`; once a person has a revocation the CRM also refuses a token without
+   it (fail closed if session tracking is ever off). A change of either session setting outside Terraform pages
+   (pool-configuration alert).
 3. **Still no password, attribute or e-mail write** for the CRM API. The explicit Denies on WORKFORCE and EXTERNAL
    are unchanged.
 4. **Every partner `AdminDeleteSoftwareToken` (and `AdminSetUserMFAPreference`) pages** (the admin-bypass alert does not exclude the CRM task role for
