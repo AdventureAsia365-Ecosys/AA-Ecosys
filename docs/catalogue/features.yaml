@@ -1087,11 +1087,11 @@ features:
     module: onboarding
     name: Home, getting started and client import
     name_vi: Trang chủ, bắt đầu và nhập khách hàng
-    summary_vi: "Trang chủ với KPI, các bước bắt đầu và nhập khách hàng từ bảng tính có kiểm trùng."
-    summary: The home page with KPIs, the getting-started steps and the import of clients from a spreadsheet with duplicate checks.
-    roles: [owner, agent]
+    summary_vi: "Trang chủ là Hôm nay của đại lý: việc theo vai trò, tour AA kèm giá AA cho mọi thành viên (chủ đại lý tắt được giá), KPI, các bước bắt đầu và nhập khách hàng từ bảng tính có kiểm trùng."
+    summary: The home page is the agency Today - the work of each role, AA tours with AA prices for every member (the owner can turn the prices off), KPIs, the getting-started steps and the import of clients from a spreadsheet with duplicate checks.
+    roles: [owner, agent, assistant]
     status: live
-    surface: ["page:/home", "page:/onboarding", "page:/settings/import", "page:/clients/duplicates", "route:onboarding"]
+    surface: ["page:/home", "page:/onboarding", "page:/settings/import", "page:/clients/duplicates", "route:onboarding", "route:today"]
     owner: customer_success
   - id: CRM-F004
     app: crm
