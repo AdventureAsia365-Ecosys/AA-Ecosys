@@ -1,4 +1,4 @@
-# Nháp Jira S311 (11/12/2026) — CHƯA ĐĂNG, chờ Nghiệp duyệt
+# Nháp Jira S311 (11/12/2026) — ĐÃ ĐĂNG sau khi Nghiệp duyệt ("ok đăng đi", ~20:45): PR-41 #10821, PR-42 #10822, PR-38 #10823, PR-20 #10824; PR-44 không comment
 
 Khung soạn lúc 12:40; số liệu điền từ state-snapshot lúc chốt phiên. Chỉ việc đã ship + kiểm live.
 
