@@ -357,6 +357,19 @@ items:
     due_note: before the first real pilot data
     note: "Needs the business owner (S309 table): the authenticator set-up is in the one owner session of decision G4."
 
+  - id: GL-26
+    kind: gate
+    gate_date: golive
+    title: "Counsel or the agency's accountant confirms the 5- versus 10-year keep period per CRM accounting record type (invoices, payments, refunds, supplier bills, commissions, cancellation charges), and the CRM setting crm.retention.accounting_years matches"
+    source: "S310 CRM retention review (Accounting Law 88/2015/QH13 Art. 41; Decree 174/2016/ND-CP Art. 12-15); CRM accounting records kept by the trash purge since S310"
+    proof: []
+    refs:
+      - docs/audits/2026-12-10-S310-crm-retention-review/README.md
+    owner: tech lead
+    due: 2026-12-31
+    due_note: before Go-real
+    note: "Built as 10 years for every type (the stricter reading); a confirmed 5-year type only lowers the setting."
+
   - id: GL-18
     kind: date
     gate_date: golive

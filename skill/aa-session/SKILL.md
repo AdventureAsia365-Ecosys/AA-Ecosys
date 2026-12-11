@@ -85,7 +85,7 @@ mỗi phiên.
    milestone; mỗi dòng ghi slot (S-số + milestone); bỏ qua hay kéo lên sớm thì nói vì sao. Slot là **thứ tự, không
    phải cổng**: việc đủ điều kiện kỹ thuật thì kéo lên làm. Chỉ phụ thuộc thật mới chặn (migration phải áp trước, bảng
    job bận, MFA, tiền, quyết định chỉ Nghiệp/chị Thư đưa ra). Không tự đặt trần "≤ N việc mỗi lane".
-   - Cỡ phiên (S302, phiên ~06:30–21:00 giờ VN): Ultracode bật → 12–15 issue chạy liên tục bằng lane song song, kéo
+   - Cỡ phiên (S302, phiên 06:00–21:00 giờ VN mỗi ngày, S311): Ultracode bật → 12–15 issue chạy liên tục bằng lane song song, kéo
      tiếp việc sẵn sàng tới 21:00; tắt → ít nhất 3–5. Mỗi issue 1–3 dòng lời thường (làm gì / vì sao bây giờ).
    - Liệt kê mọi issue **In Progress**: đủ Done-when → đóng ngay kèm bằng chứng (`aa-ship`); còn ít → làm xong trong
      phiên; bị chặn → ghi rõ cái gì chặn. Ưu tiên làm xong việc dở trước việc mới.

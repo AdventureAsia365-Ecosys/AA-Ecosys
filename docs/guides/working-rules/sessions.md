@@ -37,7 +37,7 @@ hold in every session; this page does not repeat them.
 1. **Propose the issue list from the master plan.** Issues planned for this session first, then the next slot, then
    milestone order. A slot is an order, not a gate (W2): pull an item forward when its prerequisites are met. Say why
    any item is skipped or pulled ahead.
-2. **Size.** A session runs from about 06:30 to 21:00 Vietnam time. With parallel lanes on, plan 12 to 15 issues
+2. **Size.** A session runs from 06:00 to 21:00 Vietnam time, every day. With parallel lanes on, plan 12 to 15 issues
    and keep pulling ready work until the end of the day; without them, at least 3 to 5.
 3. **Converge first.** List every issue In Progress. Close what meets its Done-when, finish what is nearly done,
    and name what blocks the rest. The whole team holds at most 8 issues In Progress (cap set by the tech lead); above

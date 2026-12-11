@@ -6,7 +6,7 @@ verify live, một trang báo cáo, ngưỡng là setting); trang này không nh
 
 ## 1. Cỡ phiên, chọn việc, giải thích
 
-- **Một phiên = khoảng 06:30–21:00 giờ VN** (S302). Ultracode bật → xếp **12–15 issue** mỗi phiên (issue L tính gấp đôi),
+- **Một phiên = khoảng 06:00–21:00 giờ VN, mỗi ngày** (S302; S311 tech lead: lịch bình thường 06:00–21:00). Ultracode bật → xếp **12–15 issue** mỗi phiên (issue L tính gấp đôi),
   chạy lane song song và kéo tiếp việc sẵn sàng tới 21:00; Ultracode tắt → ít nhất 3–5. Khi xếp slot trong `plan.json`
   cũng theo cỡ đó.
 - **Chọn từ master plan** `docs/backlog/tracker/plan.json` theo thứ tự (S245): issue có `session` = phiên này, rồi slot
