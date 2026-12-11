@@ -227,10 +227,6 @@ A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-le
 | GRD-14 | Rehearsal tools (`tools/uat/*.cjs`): a list read names the route's default filter (`include_test`, `test=1`) explicitly, and a new rehearsal tool records one live run before its issue is Done | b2b-e2e rehearsal first live run (S306) |
 | GRD-15 | Partner visual: the signed-in run fails instead of skipping when the e2e session cannot open the CRM pages (no CRM membership), so a CRM page that answers 500 shows before Dev | Visual "agency host, signed in" skipped the CRM pages (S296) |
 | GRD-16 | Catalogue rewrite close: the wave close report compares the rewritten Masters with every Master on sale, not only the waves' expected sets | Masters left out of every wave of a rewrite (S277) |
-| GRD-17 | Lane fix pass on a data-deletion migration: lane.js runs an independent two-lens review again after any fix pass that touches a migration with DELETE / erase steps, not only after the first draft | Nới một ràng buộc xoá (Vận hành) |
-| GRD-20 | Session start: compare the loaded aa-session skill with the repo copy (hash) and say so when they differ; the WIP count comes from plan_sync --validate only | Đầu phiên đọc skill của repo (Vận hành) |
-| GRD-21 | Display-format change: a PR that changes a shared display rule (money, dates) runs the post-deploy smoke specs that grep the old format, or a check lists e2e/smoke strings that match the old format | Đổi cách hiển thị dùng chung (Vận hành) |
-| GRD-22 | Shell guard: refuse `git rebase --onto <ref> $VAR` / `git reset ... $VAR` when the variable may be empty (unquoted, no `${VAR:?}`) | `git rebase --onto` với biến rỗng (Vận hành) |
 
 ## 6. Environment notes for the next session
 

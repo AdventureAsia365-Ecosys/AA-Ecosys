@@ -252,6 +252,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tools/ux -p 'test_*.py'
 
+      # GRD-21 (AA-1209, S311): the display format check the app PRs call through display-format-check.yml (e2e /
+      # smoke strings still in an old money or date format when a shared display rule changes). Offline: a temporary
+      # git repo with invented files.
+      - name: Kit display format check tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tools/kit -p 'test_*.py'
+
       - name: Front-matter schema
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python tools/docs/check_frontmatter.py

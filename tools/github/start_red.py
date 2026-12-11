@@ -24,6 +24,10 @@ Checks (threshold defaults in THRESHOLDS, each a CLI flag):
   dirty        a main checkout of the workspace with changed / untracked files, off its default
                branch, or ahead of origin                                                         local git
   delivery     Delivery metrics data older than 12 h (the last green collect on master)           gh
+  skill        the aa-session skill Claude loaded (the newest ~/.claude/skills/synced/*/aa-session/
+               SKILL.md) differs from skill/aa-session/SKILL.md on origin/master (sha256): one WARN
+               line, "not found" when no loaded copy exists (GRD-20, S310: a stale loaded copy
+               counted WIP 13/8 instead of 20/8)                                                  local files + git
 
 Each check gives RED / WARN / INFO lines; one that cannot read its source gives an UNKNOWN line ("???"), never a
 silent pass. AWS is read only through the CLI profile of ship_common.aws_profile() (AA_AWS_PROFILE, else aa365-sso),
@@ -38,7 +42,10 @@ checkout's origin/master (run `git fetch` first; the line shows how old the refe
 from __future__ import annotations
 
 import argparse
+import glob
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -60,7 +67,8 @@ THRESHOLDS = {
     "drift_baseline_days": 7,     # schema drift open findings compared with the reference this many days ago
     "delivery_age_hours": 12,     # Delivery metrics data older than this
 }
-CHECKS = ("alarm", "main-red", "schedule", "migration", "terraform", "schema-drift", "rls", "dirty", "delivery")
+CHECKS = ("alarm", "main-red", "schedule", "migration", "terraform", "schema-drift", "rls", "dirty", "delivery",
+          "skill")
 REGION = "us-west-1"
 MAIN_EVENTS = frozenset({"push", "workflow_run"})
 CONCLUSIVE = RED | {"success"}
@@ -571,10 +579,51 @@ def check_dirty(workspace: Path, run: Run) -> list[dict]:
     return out or [line("dirty", "INFO", "every main checkout is clean on its default branch")]
 
 
+# GRD-20 (S311): the copy of the aa-session skill Claude loads lives outside the repo (claude.ai skill sync); when
+# it is older than the repo copy the session-start ritual runs old rules (S310: the loaded copy still listed 9 services
+# and counted WIP from In Progress only). Several synced folders can exist (one per account / org): the newest counts.
+LOADED_SKILL_GLOB = "~/.claude/skills/synced/*/aa-session/SKILL.md"
+SKILL_REL = "skill/aa-session/SKILL.md"
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def check_skill(workspace: Path, run: Run, pattern: str = LOADED_SKILL_GLOB) -> list[dict]:
+    """One line comparing the loaded aa-session skill with the repo copy on origin/master (else the working file)."""
+    loaded = sorted(glob.glob(os.path.expanduser(pattern)), key=lambda f: (os.path.getmtime(f), f))
+    if not loaded:
+        return [line("skill", "INFO", f"aa-session skill: loaded copy not found ({pattern})")]
+    r = run(["git", "-C", str(workspace), "show", f"origin/master:{SKILL_REL}"], capture_output=True, text=True,
+            timeout=30)
+    repo = r.stdout if r.returncode == 0 and r.stdout else None
+    where = "origin/master"
+    if repo is None:
+        try:
+            repo, where = (workspace / SKILL_REL).read_text(encoding="utf-8"), "the working tree"
+        except OSError:
+            return [line("skill", "UNKNOWN", f"aa-session skill: {SKILL_REL} not read (git show and the file)")]
+    newest = loaded[-1]
+    try:
+        have = Path(newest).read_text(encoding="utf-8")
+    except OSError:
+        return [line("skill", "UNKNOWN", f"aa-session skill: loaded copy {newest} not readable")]
+    more = f", newest of {len(loaded)} synced copies" if len(loaded) > 1 else ""
+    if _sha(have) == _sha(repo):
+        return [line("skill", "INFO", f"aa-session skill: the loaded copy matches {SKILL_REL} on {where} "
+                                      f"(sha256 {_sha(repo)[:12]}{more})")]
+    day = datetime.fromtimestamp(os.path.getmtime(newest), timezone.utc).strftime("%Y-%m-%d")
+    return [line("skill", "WARN", f"aa-session skill: the loaded copy ({day}{more}, sha256 {_sha(have)[:12]}) differs "
+                                  f"from {SKILL_REL} on {where} (sha256 {_sha(repo)[:12]}): follow the repo copy; "
+                                  f"upload a fresh zip (tools/skills/package_skills.sh aa-session)")]
+
+
 # --- driver -----------------------------------------------------------------------------------------------------------
 
 def collect(run: Run = subprocess.run, now: datetime | None = None, thresholds: dict | None = None,
-            only: tuple[str, ...] = CHECKS, root: Path | None = None, profile: str | None = None) -> list[dict]:
+            only: tuple[str, ...] = CHECKS, root: Path | None = None, profile: str | None = None,
+            skill_glob: str | None = None) -> list[dict]:
     now = now or datetime.now(timezone.utc)
     t = {**THRESHOLDS, **(thresholds or {})}
     root = root or Path(__file__).resolve().parents[2]
@@ -618,6 +667,8 @@ def collect(run: Run = subprocess.run, now: datetime | None = None, thresholds: 
         out += check_delivery(run, now, t["delivery_age_hours"])
     if "dirty" in only:
         out += check_dirty(workspace, run)
+    if "skill" in only:
+        out += check_skill(workspace, run, skill_glob or LOADED_SKILL_GLOB)
     order = {"RED": 0, "UNKNOWN": 1, "WARN": 2, "INFO": 3}
     out.sort(key=lambda x: order.get(x["level"], 9))
     return out

@@ -24,6 +24,10 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            main/master, or a place this guard cannot read (a variable or quoted directory, `-chdir=$X`, a detached HEAD,
            not a git checkout), or of a plan file in a lane worktree: the state then holds code that is not on main,
            and the next apply from main reverts it. `cd`, `env -C` and `-chdir` are followed.
+  GITVAR-1 `git rebase` / `git reset` with an argument that is only an unquoted variable (`$BASE`, `${SHA}`): when
+           it is empty the word vanishes and git runs on its default target (`git rebase --onto main $P1` replayed onto
+           main and dropped the branch's own commits; a hard reset to an empty `$SHA` throws the working tree away).
+           `${VAR:?}` stops the shell instead, and a quoted "$VAR" makes git refuse the empty argument; both pass.
   RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, make test, tox, npm test, a
            pytest run of a whole directory or with -n, a push that runs a pre-push hook) while MemAvailable is below
            MEM_FLOOR_MIB, or below MEM_BUSY_MIB with MAX_HEAVY_PROCS heavy processes already running. In a lane
@@ -360,6 +364,65 @@ def _rule_zsh(t: Text) -> str | None:
 def _rule_env(t: Text) -> str | None:
     if re.search(r"(?:^|[\s;&|(])export\s+(?:\$\(|`)", t.skeleton):
         return "`export $(...)`"
+    return None
+
+
+# GITVAR-1: a word that is nothing but unquoted parameter expansions vanishes when they are empty, so `git rebase
+# --onto main $BASE` becomes `git rebase --onto main` (it replays onto main from the upstream and the branch's own
+# commits can drop) and `git reset --hard $SHA` becomes `git reset --hard` (the working tree is thrown away).
+# `${VAR:?}` (or `${VAR?msg}`) stops the shell instead; a quoted "$VAR" stays an (empty) argument git refuses.
+_BARE_EXPANSION = re.compile(r"(?:\$(?:[A-Za-z_]\w*|\{[^{}]*\}|[0-9@*]))+")
+_STOPS_WHEN_EMPTY = re.compile(r"\$\{#?[A-Za-z_]\w*:?\?[^{}]*\}")
+# Operators, plus subshells and groups (`(cd x && git rebase ... $P1)`, `{ git reset --soft $B; }`): once the command
+# substitutions are replaced, a `(` / `)` left opens or closes a subshell, and a `{` / `}` word is a group (review
+# S311: splitting on the operators only left `(git` / `{` as the program and the rule never fired).
+_CMD_SPLIT = re.compile(r"(\|\||&&|[;&|\n()]|(?<!\S)[{}](?=\s|$|;))")
+GITVAR_SUBCOMMANDS = frozenset({"rebase", "reset"})
+# A substitution that exits non-zero whenever it would print nothing: `git merge-base A B` with no option
+# (--is-ancestor and --fork-point print nothing on success) and `git rev-parse --verify <ref>` without -q. Any other
+# substitution can exit 0 and print nothing (the S310 incident: `$(git log --format=%H -1 --grep=x)`), so
+# `V=$(<that>) && git reset --soft $V` is refused (review S311: trusting every exit code was fail-open).
+_NONEMPTY_SUBST = re.compile(r"\$\(\s*git(?:\s+-C\s+[^\s()$`;&|]+)?\s+(?:merge-base(?:\s+[^\s()$`;&|-][^\s()$`;&|]*){2}"
+                             r"|rev-parse\s+--verify\s+[^\s()$`;&|-][^\s()$`;&|]*)\s*\)")
+
+
+def _guarded_by_and(cmds: list[tuple[list[str], str]], k: int, word: str) -> bool:
+    """`V=$(git merge-base A B) && ... && git reset --soft $V`: the substitution fails whenever it would be empty, and
+    only `&&` (or a subshell opened after one) joins it to git, so an empty V never reaches git."""
+    names = re.findall(r"\$\{?([A-Za-z_]\w*)", word)
+    if len(names) != 1:
+        return False
+    for j in range(k - 1, -1, -1):
+        words, _ = cmds[j]
+        if words and words[0].startswith(f"{names[0]}="):  # the nearest assignment of that name decides
+            safe = words[0] == f"{names[0]}=NONEMPTY" or words[:2] == [f"{names[0]}=", "NONEMPTY"]
+            return safe and all(op in ("&&", "(") for _, op in cmds[j + 1:k + 1])
+    return False
+
+
+def _rule_git_empty_var(t: Text) -> str | None:
+    sk = _NONEMPTY_SUBST.sub("NONEMPTY", t.skeleton)
+    sk = _SUBST.sub(" SUBST ", sk)  # `$(git merge-base HEAD $B)` is one value, not a bare variable
+    parts = _CMD_SPLIT.split(sk)
+    cmds: list[tuple[list[str], str]] = []  # (words, the operator before them)
+    for i in range(0, len(parts), 2):
+        words = parts[i].split()
+        while words and (words[0] in KEYWORDS or words[0] in ("{", "}")):
+            words = words[1:]
+        cmds.append((words, parts[i - 1] if i else ""))
+    for k, (words, _) in enumerate(cmds):
+        prog, args = program(words)
+        if prog != "git":
+            continue
+        a = list(args)
+        while a and a[0].startswith("-"):  # git -C <dir> / -c k=v / --git-dir=... before the subcommand
+            a = a[2:] if a[0] in ("-C", "-c") else a[1:]
+        if not a or a[0] not in GITVAR_SUBCOMMANDS:
+            continue
+        for w in a[1:]:
+            if _BARE_EXPANSION.fullmatch(w) and _STOPS_WHEN_EMPTY.sub("", w) and not _guarded_by_and(cmds, k, w):
+                return (f"`git {a[0]} ... {w}`: the unquoted {w} vanishes when it is empty and git {a[0]} then "
+                        f"runs on a default target")
     return None
 
 
@@ -907,9 +970,13 @@ FIX = {
     "BG-1": "Keep the output: `cmd > .tmp-session/<name>.log 2>&1 &` (or the tool's own background mode), then read "
             "the log when it ends. Jobs the same command collects with a final bare `wait` pass.",
     "TF-1": "Apply from the main checkout on main, after the PR merged (or from CI).",
+    "GITVAR-1": "Make an empty value stop the command: `git rebase --onto main ${BASE:?}` / `git reset --soft "
+                "${SHA:?}` (or quote it, \"$SHA\", so git refuses the empty argument), and check `git log "
+                "main..HEAD` before you push.",
 }
 
-RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("BG-1", _rule_background))
+RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("BG-1", _rule_background),
+         ("GITVAR-1", _rule_git_empty_var))
 RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1")
 
 

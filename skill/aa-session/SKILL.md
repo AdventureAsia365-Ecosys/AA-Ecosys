@@ -64,7 +64,10 @@ mỗi phiên.
      mặc định > 12 h, cron không bắn (lượt lịch cuối cũ hơn chu kỳ + 24 h, hoặc chưa từng chạy, hoặc GitHub tắt vì không
      hoạt động), migration đã merge > 12 h mà chưa áp, Terraform main chưa apply / drift tăng, drift schema tăng trong 7
      ngày, vi phạm RLS chưa allowlist, checkout chính bẩn / lệch nhánh / có commit chưa push, tuổi số liệu Delivery
-     metrics (> 12 h đỏ). Chạy sau `git fetch` của repo gốc (đọc reference trên origin/master). Mỗi dòng RED là một việc
+     metrics (> 12 h đỏ), và một dòng `[skill]` so bản skill aa-session đã nạp (`~/.claude/skills/synced/*/`, bản mới
+     nhất) với `skill/aa-session/SKILL.md` trên origin/master bằng sha256 (WARN khi lệch: theo bản của repo, upload zip
+     mới; "not found" khi không có bản nạp; GRD-20, S311). Chạy sau `git fetch` của repo gốc (đọc reference trên
+     origin/master). Mỗi dòng RED là một việc
      trong checklist phiên; dòng `???` = nguồn không đọc được (thường là phiên SSO hết hạn), ghi rõ "chưa kiểm".
    - **Vệ sinh CI (AA-1024, S273):** `python3 tools/github/ci_hygiene.py` (chỉ đọc), chạy cạnh `guard_runs.py` — cache
      Actions mỗi repo so với trần 10 GB (top key theo dung lượng, tách main / PR / merge queue), cache của PR không còn
