@@ -272,3 +272,10 @@ Chỉ **admin** kiểm được T-series của một đại lý: TL; BO có quy�
 - `/home/nghiep/projects/AA-Ecosys/docs/audits/2026-11-26-S295-meeting-prep/live-precheck.txt`
 - `/home/nghiep/projects/AA-Ecosys/docs/audits/2026-12-07-S307-session/b2b-rehearsal-run1.txt`
 - `/home/nghiep/projects/AA-Ecosys/docs/backlog/README.md`
+
+## Cập nhật 12:25 — D2 đã áp cho info@
+
+- Vai Booking của info@ đổi `custom_b2b_desk` → `custom_content_b2b_desk_entry` (22 quyền = B2B desk + `price_version.write`, `season.write`, `supply.write`; không có `pricing.write`, không quyền duyệt nào).
+- Kiểm bằng View-as (chỉ đọc): NCC, bảng giá chờ duyệt, lịch mùa, ngày lễ → 200; tài khoản ngân hàng NCC, hoá đơn NCC, hoá đơn đại lý, lãi lỗ, vai nhân sự → 403.
+- Lưu ý: vài thao tác "nhập" có hiệu lực ngay, không qua duyệt — dừng bán theo khoảng ngày (vẫn chờ duyệt), Hết hạn hợp đồng, Ngừng NCC. Đang giữ như hiện tại (người nhập là người trong đội, có ghi vết); nếu cần chặn thêm thì làm follow-up.
+- Khi bàn giao cho Trang: gắn cùng vai này cho tài khoản Trang, không đổi gì khác.
