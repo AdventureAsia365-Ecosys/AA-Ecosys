@@ -23,6 +23,7 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `ship_copy_apply.py <owner> <NNN>` | Infra copy PR + DB Migrate on that file + readiness (below) |
 | `dbmig.sh <owner>/<file or NNN> <check or apply>` | DB Migrate on a file already on Infra main (`ship_copy_apply.py --no-copy`) |
 | `ship_open_prs.py <journal or wf_ id>` | push lane branches and open their PRs from a workflow journal (below) |
+| `migration_only.py` | library (GRD-18): the migration-only PR check `ship_open_prs.py` runs before any push (repo migration preflight with the pinned Infra tools, optional classify replay, refusal of an expand file or a settings seed); tests `test_migration_only.py` |
 | `post_agent_review.py <Repo>#<pr> --review <wf_ id, journal or JSON>` | run under `as-app.sh`: posts the lane's independent agent review onto the PR as a comment review (below) |
 | `change_control.py` + `change_control.json` | library: the human-approval rule for risky PRs in the merge gate, OFF today (below) |
 | `lane_worktrees.py` | library (S309 T2): finds the lane worktree of a merged PR and removes it when it is clean, its HEAD is the merged head and no UAT take waits; used by the wave tool after each merge and by `tools/github/wt_clean.py` |
@@ -119,6 +120,18 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
 - One call per wave (lessons S257, S271: a hand-written script that waited for each PR and its deploy before the next
   took ~4 h for 7 PRs instead of ~1 h). Every PR without `@after=` is gated and merged at once by `ship_merge.merge_one`,
   one worker per PR (non-queue repos: one squash at a time per repo).
+- Preflight (AA-1287; S310 first-pass ship 4/9): before any gate, a `PREFLIGHT` block reads the acc2 session end (as
+  `ship_common.sts_expiry`: expiry fields only), `MemAvailable` of `/proc/meminfo` and the checks of every PR the wave
+  gates at once. It refuses the wave (exit 4, nothing merged, locks released) when the session ends within
+  `--min-session-minutes` (60), when free memory is under `--min-mem-gib` (4), or when such a PR already has a red
+  check (pending checks are fine: the gate waits). A held `@after=` PR is not read (its checks run again after its
+  dependency). `--override-preflight '<reason>'` starts the wave anyway: each problem is printed with the reason, the
+  SUMMARY says `preflight OVERRIDDEN (<reason>)`, and a JSON line goes to `.tmp-session/ship-overrides.jsonl`. The
+  limits are flags (orchestrator tooling has no admin settings store). `--check-only` and `--dry-run` skip it.
+- First-pass ship rate (AA-1287): the SUMMARY ends with `first-pass ship rate: <n>/<m> (<p>%)`: the PRs this run
+  merged on their first queue attempt, with no merge-main push and no re-run of red checks, over the PRs it had to
+  ship; each other PR is listed with why (not merged and its exit, merge of main pushed, red checks re-run). PRs merged
+  before the run (a resumed wave) are listed as not counted.
 - `>apply:<owner>/<NNN>[,...]` marks a migration-only PR: after it merges, its migrations go onto Dev through
   `ship_copy_apply.py`, one owner's numbers in order as one batch. `@after=<owner>/<NNN>` holds a code PR until those
   are registered; a hold on a migration nothing in the wave applies must already be registered on Dev (else exit 2).
@@ -126,7 +139,8 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   still changes a `migrations/*.sql` the default branch already has gets `git merge --no-edit origin/<default>` (no
   rebase, no force) in its clean lane worktree or a temporary one under `.tmp-session/wt/`, the CIS
   `scripts/pre-push.sh --integration` run when the repo has it, and a push through `as-app.sh` with the repo's pre-push
-  hook (as `ship_open_prs.py`); the new head is gated. A conflict, a migration still differing from main, a failed
+  hook (as `ship_open_prs.py`; GRD-19: the hook runs in its fast mode, an inherited `AA_PREPUSH=full` dropped, and the
+  push waits the repo's `PUSH_CEILING`); the new head is gated. A conflict, a migration still differing from main, a failed
   integration run or a refused push stops that PR (exit 4) and keeps the merge for a hand fix. `--check-only` never
   touches a branch.
 - `@after=<Repo>#<pr>[,...]` (S282: Partner #325 / root #832) holds a PR until that PR has merged, for an app PR whose
@@ -257,7 +271,28 @@ Pushes (S272): every push runs the repo's pre-push through `safe-hooks/pre-push`
 (`git -c core.hooksPath=tools/github/safe-hooks push`), which drops `GIT_DIR` / `GIT_WORK_TREE` / `GIT_INDEX_FILE`
 before running the repo's own `.githooks/pre-push`. Git exports them to a hook, and unit tests that run git in a temp
 dir with them wrote into the real clone (core.bare, a fake user, fake commits, rewritten refs) in AA-CIS-App and the
-root repo. The push limit is 900 s (`AA_PUSH_TIMEOUT`, 60..3600): the CIS fast hook runs ~5,000 unit tests.
+root repo. The push limit is per repo (GRD-19, `ship_open_prs.PUSH_CEILING`): as long as that repo's full pre-push may
+take, plus a margin (CIS 30 min, Booking 30 min (its full hook ran ~25 min, S310 #467), Partner 25 min, TripPlanner
+20 min, the other repos 15 min); `AA_PUSH_TIMEOUT` (seconds, 60..3600) overrides it for every push.
+
+Migration-only PRs (GRD-18, S310: a migration-only PR with an expand file and a settings seed went red on five CI
+checks). A prs[] entry is migration-only when the lane marks it (`"migration_only": true`), its body has an
+`applies: <owner>/<NNN>` line, or its diff holds migration files and Markdown only. Before any push,
+`migration_only.py` then:
+
+- runs the repo's own `.github/scripts/migration_preflight.py` (AA-CIS-App, AA-Booking, AA-Partner) in the lane
+  worktree, with the `OWNER` / `MIG_DIR` / `READINESS_FILE` of its ci.yml `migration-preflight` job, `--infra-tools`
+  = the workspace AA-CIS-Infra clone at that job's `INFRA_TOOLS_SHA` (`git archive`; the commit is fetched when missing)
+  and `--infra-copies` = Infra main's `db/migrations/<owner>/`; a refusal of the preflight refuses the PR;
+- runs the classify replay (Infra `db/expand_check.py --classify`, every owner's origin/main migrations with the Infra
+  copies laid over them, number order) when `--classify-dsn` / `AA_CLASSIFY_DSN` names a throw-away PostgreSQL 15 +
+  pgvector superuser DSN, and passes its result to the preflight; without one it warns (the local PostgreSQL has no
+  pgvector) and CI's classify stays the authority;
+- prints a verdict per added migration file and refuses, naming the file, an expand file (header `-- migrate:
+  expand`: it ships with the code that raises readiness to it) and a settings seed (an INSERT into
+  `shared.setting_definition` / `crm.setting_definition`: the Settings Lint reads a seeded key without its reader as a
+  dead setting). A contract or destructive file passes. AA-TripPlanner-Web has no preflight script: header and seed
+  checks only, with a warning.
 
 ## CI hygiene workflow (root ADR 0021 decision 5, layers 3 and 4)
 

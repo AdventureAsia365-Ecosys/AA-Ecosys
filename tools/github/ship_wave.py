@@ -26,6 +26,16 @@ After the wave (S309 T2): for each PR it merged, the lane worktree that has the 
 and no UAT take waits for its upload (rules: lane_worktrees.py); every removal or kept worktree is printed.
 --keep-worktrees skips it; tools/github/wt_clean.py sweeps the merged worktrees of earlier waves.
 
+Preflight (AA-1287, S310 first-pass ship 4/9): before anything is gated, the wave is refused (exit 4, nothing merged)
+when the acc2 session ends within --min-session-minutes (default 60; the session end is read as ship_common.sts_expiry
+reads it, no key printed), when MemAvailable is under --min-mem-gib (default 4), or when a PR the wave gates at once
+already has a red check (a held '@after=' PR is read at its own gate). --override-preflight REASON starts it anyway:
+each problem and the reason are printed in the wave report and appended to .tmp-session/ship-overrides.jsonl. The
+SUMMARY ends with the first-pass ship rate: PRs merged by this run on their first queue attempt (no merge-main push,
+no re-run of red checks) over the PRs it had to ship (PRs merged before the run are not counted). --check-only and
+--dry-run run no preflight. The merge-main push of a held PR (AA-1084 below) runs the repo's pre-push in its fast mode
+and waits as long as that repo's full pre-push may take (ship_open_prs.PUSH_CEILING, GRD-19).
+
 One run per PR at a time (S285: two ship_wave runs on Partner #357 broke its merge push): the run takes a lock file per
 PR under .tmp-session/ship-locks/ (flock, released when the process ends, even killed) and refuses (exit 4) when
 another run holds one, naming its pid, start time and command. --dry-run and --check-only take no lock.
@@ -70,7 +80,8 @@ RESUME line: run the same command again once idle. --wait-idle N re-dispatches a
 apart, before giving up. Apply migrations before a tour lifecycle drill, not after.
 
 Exit: 0 all merged (and applied / deployed) | 2 usage, or a hold on a migration nothing in the wave applies and Dev
-has not registered | 3 a red check | 4 refused, merge failed, apply failed, or skipped because a dependency failed |
+has not registered | 3 a red check | 4 refused (preflight included), merge failed, apply failed, or skipped because a
+dependency failed |
 5 timed out (checks, queue or deploy) | 6 a deploy run of the wave failed or was cancelled, or the service went back
 to an older commit after it (--wait-deploy) | 7 held only: an apply was refused because job tables are busy
 (resumable; a real failure 1-6 anywhere in the wave wins over 7). Orchestrator only:
@@ -111,10 +122,16 @@ from ship_common import (
     parse_target,
     pr_view,
     runs_on_commit,
+    aws_profile,
+    classify_checks,
+    fmt_list,
+    is_sso_profile,
+    renew_hint,
     slug,
+    sts_expiry,
     warn_mfa,
 )
-from ship_open_prs import SAFE_HOOKS, push_failure_reason, push_timeout
+from ship_open_prs import FAST_PREPUSH, SAFE_HOOKS, push_failure_reason, push_timeout
 
 # Deployed services, their deploy paths and health endpoints: ship_deploy.SERVICES (AA-1048).
 
@@ -416,8 +433,13 @@ def update_stacked_branch(runner: Runner, repo: str, n: int) -> str | None:
         log(f"{tag}: merged {base_ref}: {head[:8]} -> {new[:8]}")
         outcome = "keep"
         stamp_integration(runner, tag, wt)
-        p = runner.run([AS_APP, "--repos", repo, "--", "git", "-c", f"core.hooksPath={SAFE_HOOKS}", "-C", wt, "push",
-                        "-q", "origin", f"HEAD:refs/heads/{br}"], timeout=push_timeout())
+        # GRD-19 (S310 Booking #467: the merge push timed out at the flat 900 s while the hook ran the full unit suite):
+        # the hook runs in its fast mode (diff against origin/<default> = the PR's own diff after the merge; an
+        # inherited AA_PREPUSH=full is dropped) and the push waits as long as that repo's full pre-push may take.
+        limit = push_timeout(repo)
+        log(f"{tag}: pushing the merge (pre-push in fast mode, limit {limit // 60} min)")
+        p = runner.run([AS_APP, "--repos", repo, "--", *FAST_PREPUSH, "git", "-c", f"core.hooksPath={SAFE_HOOKS}",
+                        "-C", wt, "push", "-q", "origin", f"HEAD:refs/heads/{br}"], timeout=limit)
         if not p.ok:
             raise ShipError(f"{tag}: push of the merge failed (no force; the merge is kept in {wt}): "
                             f"{push_failure_reason(p)}", 4)
@@ -533,6 +555,169 @@ def release_pr_locks(fds: list[int]) -> None:
             pass
 
 
+# --- AA-1287: wave preflight and the first-pass ship rate ------------------------------------------------------------
+
+# S310 first-pass ship 4/9: waves started with an acc2 session about to end (as-app.sh then fails in the middle of a
+# push or merge), with little free memory (a merge-main push runs the repo's pre-push next to the lanes' builds), or
+# with a PR already red (it fails at its gate and needs a second wave). Orchestrator tooling has no admin settings
+# store, so the limits are flags of this tool (like --wait-idle); --override-preflight REASON goes on, logged.
+MIN_SESSION_MINUTES = 60
+MIN_MEM_GIB = 4.0
+MEMINFO = Path("/proc/meminfo")
+OVERRIDE_FLAG = "--override-preflight"
+
+
+@dataclass
+class HostState:
+    profile: str
+    kind: str  # "SSO" or "MFA"
+    minutes_left: int | None  # None: the session is over or unreadable
+    renew: str  # the command the tech lead runs to renew it
+    mem_gib: float | None  # MemAvailable; None: unreadable
+
+
+def mem_available_gib(path: Path | None = None) -> float | None:
+    """MemAvailable of /proc/meminfo in GiB (the kernel's estimate of what a new process can use without swapping)."""
+    try:
+        for line in (path or MEMINFO).read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / (1024 * 1024)  # kB -> GiB
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def host_state(runner: Runner) -> HostState:
+    """The acc2 session end (ship_common.sts_expiry: only expiry fields are read, no key) and the free memory."""
+    profile = aws_profile()
+    exp = sts_expiry(runner, profile)
+    left = None
+    if exp is not None:
+        left = int((exp - datetime.fromtimestamp(runner.now(), tz=timezone.utc)).total_seconds() // 60)
+    return HostState(profile, "SSO" if is_sso_profile(profile) else "MFA", left, renew_hint(profile),
+                     mem_available_gib())
+
+
+@dataclass
+class Preflight:
+    lines: list[str] = field(default_factory=list)  # what was checked and found fine
+    problems: list[str] = field(default_factory=list)  # each one refuses the wave unless overridden
+    merged_at_start: set[str] = field(default_factory=set)  # PRs merged before this run (not in the first-pass rate)
+    override: str = ""  # the --override-preflight reason, when given
+
+
+def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: float, host=None) -> Preflight:
+    """Read the session, the memory and the checks of every PR the wave gates at once. A held PR ('@after=') is not
+    read: its checks run again after its dependency (restack push or re-run of the red ones)."""
+    pf = Preflight()
+    h = (host or host_state)(runner)
+    if h.minutes_left is None or h.minutes_left <= 0:
+        pf.problems.append(f"{h.kind} session {h.profile}: expired or unreadable (as-app.sh needs it for every push "
+                           f"and merge); tech lead runs: {h.renew}")
+    elif h.minutes_left < min_session:
+        pf.problems.append(f"{h.kind} session {h.profile}: {h.minutes_left} min left, under {min_session} min (a "
+                           f"wave with a queue round and a deploy wait outlives it); tech lead runs: {h.renew}")
+    else:
+        pf.lines.append(f"{h.kind} session {h.profile}: {h.minutes_left} min left (>= {min_session})")
+    if h.mem_gib is None:
+        pf.problems.append("free memory unreadable (/proc/meminfo MemAvailable)")
+    elif h.mem_gib < min_mem:
+        pf.problems.append(f"free memory {h.mem_gib:.1f} GiB, under {min_mem:g} GiB (a merge-main push runs the "
+                           f"repo's pre-push): wait for the heavy lanes to finish (free -m)")
+    else:
+        pf.lines.append(f"free memory {h.mem_gib:.1f} GiB (>= {min_mem:g})")
+    for it in items:
+        if it.held:
+            pf.lines.append(f"{it.tag}: held, its checks are read at its own gate")
+            continue
+        try:
+            pr = pr_view(runner, it.repo, it.n)
+        except ShipError as e:
+            pf.problems.append(f"{it.tag}: checks unreadable ({e})")
+            continue
+        state = str(pr.get("state") or "")
+        if state == "MERGED":
+            pf.merged_at_start.add(it.tag)
+            pf.lines.append(f"{it.tag}: already merged")
+            continue
+        if state != "OPEN":
+            pf.problems.append(f"{it.tag}: the PR is {state.lower() or 'unreadable'}")
+            continue
+        s = classify_checks(pr.get("statusCheckRollup"))
+        if s.red:
+            pf.problems.append(f"{it.tag}: red checks before queueing: {fmt_list(s.red, 6)} (fix and push, or leave "
+                               f"it out of this wave)")
+        elif s.pending:
+            pf.lines.append(f"{it.tag}: {len(s.green)} green, {len(s.pending)} pending (the gate waits for them)")
+        elif not s.total:
+            pf.lines.append(f"{it.tag}: no check reported yet (the gate waits for them)")
+        else:
+            pf.lines.append(f"{it.tag}: all {len(s.green)} checks green")
+    return pf
+
+
+def record_preflight_override(reason: str, problems: list[str], now: float) -> None:
+    """One JSON line in the ship override log (next to --allow-running-exec's), besides the lines in the report."""
+    path = ship_deploy.OVERRIDE_LOG
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"t": int(now), "flag": OVERRIDE_FLAG, "reason": reason, "what": problems}) + "\n")
+    except OSError as e:
+        log(f"WARN cannot append the override to {path}: {e}")
+
+
+def run_preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: float, override: str,
+                  host=None) -> Preflight:
+    """Print the preflight; refuse the wave (ShipError exit 4) on any problem unless --override-preflight REASON."""
+    pf = preflight(runner, items, min_session=min_session, min_mem=min_mem, host=host)
+    log("PREFLIGHT")
+    for line in pf.lines:
+        log(f"  ok  {line}")
+    if not pf.problems:
+        return pf
+    if not override:
+        for p in pf.problems:
+            log(f"  NO  {p}")
+        raise ShipError(f"preflight refused the wave ({len(pf.problems)} problem(s) above); nothing was merged. Fix "
+                        f"them, or {OVERRIDE_FLAG} '<reason>' to go on (logged in the wave report)", 4)
+    pf.override = override
+    for p in pf.problems:
+        log(f"  OVERRIDE ({override}): {p}")
+    record_preflight_override(override, pf.problems, runner.now())
+    return pf
+
+
+def first_pass(wave: "Wave", merged_at_start: set[str]) -> tuple[list[str], list[tuple[str, str]]]:
+    """(first-pass tags, [(tag, why not)]) over the PRs this run had to ship (merged before it: not counted). First
+    pass = merged by this run's one gate and queue attempt, with no merge-main push and no re-run of red checks."""
+    first: list[str] = []
+    other: list[tuple[str, str]] = []
+    for it in wave.items:
+        if it.tag in merged_at_start:
+            continue
+        if not wave.merged_sha.get(it.tag):
+            code, msg = wave.results.get(it.tag, (4, "not run"))
+            other.append((it.tag, f"not merged ({'held' if code == EXIT_HELD else f'exit {code}'})"))
+        elif it.tag in wave.second_pass:
+            other.append((it.tag, wave.second_pass[it.tag]))
+        else:
+            first.append(it.tag)
+    return first, other
+
+
+def first_pass_lines(wave: "Wave", merged_at_start: set[str]) -> list[str]:
+    first, other = first_pass(wave, merged_at_start)
+    total = len(first) + len(other)
+    pct = f" ({round(100 * len(first) / total)}%)" if total else ""
+    lines = [f"first-pass ship rate: {len(first)}/{total}{pct} (merged on the first queue attempt, no merge-main push, "
+             f"no check re-run)"]
+    if merged_at_start:
+        lines.append(f"  not counted (merged before this run): {', '.join(sorted(merged_at_start))}")
+    lines += [f"  not first pass: {tag}: {why}" for tag, why in other]
+    return lines
+
+
 class Wave:
     """Runs the items: merge workers, one apply worker per owner, held PRs released by their migrations."""
 
@@ -553,6 +738,7 @@ class Wave:
         self.restack_locks = {r: threading.Lock() for r in {it.repo for it in items}}
         self.results: dict[str, tuple[int, str]] = {}
         self.merged_sha: dict[str, str] = {}
+        self.second_pass: dict[str, str] = {}  # AA-1287: PRs that needed a merge-main push or a check re-run, and why
         self.merge_done = {it.tag: threading.Event() for it in items}
         keys = {k for it in items for k in it.applies + it.after}
         self.applied = {k: threading.Event() for k in keys}
@@ -603,10 +789,15 @@ class Wave:
                 # before the gate; one at a time per repo (shared clone, and the CIS pre-push is heavy).
                 with self.restack_locks[it.repo]:
                     expect = self.restack(self.runner, it.repo, it.n)
+                if expect:
+                    with self.lock:
+                        self.second_pass[it.tag] = "merge of main pushed before its gate"
             if it.after_prs and not self.check_only and not expect and self.rerun:
                 # S282: its checks ran before the PR it waits for merged (Vendored CIS copies read the old root
                 # master): re-run the red ones once; a pushed restack head runs every check anew instead.
-                self.rerun(self.runner, it.repo, it.n)
+                if self.rerun(self.runner, it.repo, it.n):
+                    with self.lock:
+                        self.second_pass[it.tag] = "red checks re-run before its gate"
             kw = dict(self.merge_kw, expect_head=expect) if expect else dict(self.merge_kw)
             if it.allow_deletes is not False:  # S309 T9: this PR's own allowance; the run-wide flag still wins
                 kw["allow_deletes"] = ship_merge.combine_allow(bool(self.merge_kw.get("allow_deletes") is True),
@@ -870,13 +1061,13 @@ def help_epilog() -> str:
     """--help shows the examples, the target forms (incl. '@after=<Repo>#<pr>') and the per-PR lock rule."""
     parts = (__doc__ or "").split("\n\n")
     keep = [p for p in parts[1:] if p.lstrip().startswith(("tools/github/", "Targets (", "One run per PR",
-                                                            "After the wave"))]
+                                                            "After the wave", "Preflight ("))]
     return "\n\n".join(keep)
 
 
 def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=None,
          fetch=ship_copy_apply.fetch_ready, restack=update_stacked_branch, rerun=rerun_failed_checks,
-         deploy_run=find_deploy_run, cleanup=None) -> int:
+         deploy_run=find_deploy_run, cleanup=None, host=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=help_epilog(),
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("targets", nargs="+", help="<Repo>#<pr>[>apply:<owner>/<NNN>,...][@after=<owner>/<NNN>|"
@@ -900,9 +1091,19 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
     ap.add_argument("--wait-idle-interval", type=float, default=IDLE_INTERVAL, help=argparse.SUPPRESS)
     ap.add_argument(ship_deploy.ALLOW_FLAG, dest="allow_running_exec", action="store_true",
                     help="merge CIS api/worker PRs although an ECS exec script runs there (tech lead's call, logged)")
+    ap.add_argument("--min-session-minutes", type=int, default=MIN_SESSION_MINUTES,
+                    help=f"preflight: refuse the wave when the acc2 session ends sooner (default {MIN_SESSION_MINUTES})")
+    ap.add_argument("--min-mem-gib", type=float, default=MIN_MEM_GIB,
+                    help=f"preflight: refuse the wave when MemAvailable is lower (default {MIN_MEM_GIB:g})")
+    ap.add_argument(OVERRIDE_FLAG, dest="override_preflight", default="", metavar="REASON",
+                    help="start the wave although the preflight refused it (each problem and the reason are printed "
+                         "in the wave report and logged)")
     a = ap.parse_args(argv)
     if a.wait_idle < 0:
         print("ERROR --wait-idle must be 0 or more", file=sys.stderr)
+        return 2
+    if OVERRIDE_FLAG in (argv if argv is not None else sys.argv[1:]) and not a.override_preflight.strip():
+        print(f"ERROR {OVERRIDE_FLAG} needs a reason", file=sys.stderr)
         return 2
     if runner is None and not os.environ.get("AA_GITLEAKS"):
         # S282: a merge push runs the repo's pre-push gitleaks; pick the binary the root resolver finds (the mise
@@ -927,12 +1128,17 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
             locks = acquire_pr_locks(items, list(argv if argv is not None else sys.argv[1:]))
         check_holds(items, fetch)
         check_pr_holds(runner, items)
+        # AA-1287: --check-only merges and pushes nothing, so it needs neither the session nor the memory
+        pf = None if a.check_only else run_preflight(runner, items, min_session=a.min_session_minutes,
+                                                     min_mem=a.min_mem_gib, override=a.override_preflight.strip(),
+                                                     host=host)
     except ShipError as e:
         release_pr_locks(locks)
         log(f"ERROR {e}")
         return e.code
     try:
-        return _run(a, runner, items, apply_fn, fetch, restack, rerun, deploy_run, cleanup or clean_lane_worktrees)
+        return _run(a, runner, items, apply_fn, fetch, restack, rerun, deploy_run, cleanup or clean_lane_worktrees,
+                    pf=pf)
     finally:
         release_pr_locks(locks)
 
@@ -955,7 +1161,7 @@ def clean_lane_worktrees(runner: Runner, wave: "Wave") -> list[str]:
 
 
 def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, deploy_run=find_deploy_run,
-         cleanup=clean_lane_worktrees) -> int:
+         cleanup=clean_lane_worktrees, pf: Preflight | None = None) -> int:
     if not a.check_only:
         warn_mfa(runner)
     if apply_fn is None:
@@ -983,6 +1189,13 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
         if any(k in it.applies for it in items):
             state = "applied" if wave.apply_ok[k] else f"HELD ({wave.held[k]})" if k in wave.held else "NOT applied"
             log(f"  apply {k[0]}/{k[1]}: {state}")
+    if pf is not None:
+        if pf.override:
+            log(f"  preflight OVERRIDDEN ({pf.override}): {'; '.join(pf.problems)}")
+        else:
+            log("  preflight: passed (session, memory, no red check before queueing)")
+        for line in first_pass_lines(wave, pf.merged_at_start):
+            log(f"  {line}")
     worst = final_exit(codes)
     if wave.held:
         log(f"RESUME: the wave is held, not failed (exit {EXIT_HELD}): once every job table is idle (no recompute or "

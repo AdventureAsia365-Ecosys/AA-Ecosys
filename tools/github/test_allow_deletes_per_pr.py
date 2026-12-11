@@ -17,7 +17,7 @@ import ship_common
 import ship_merge
 import ship_wave
 from ship_common import Result, ShipError
-from ship_fakes import FakeRunner, pr
+from ship_fakes import FakeRunner, healthy_host, pr
 
 
 def js(obj) -> Result:
@@ -135,7 +135,8 @@ class WaveToolTest(unittest.TestCase):
         self._r.__enter__()
         self._tmp = tempfile.TemporaryDirectory(prefix="allow-deletes-")
         self._p = [mock.patch.object(ship_wave, "local_checkout", lambda repo: Path(self._tmp.name) / "no-clone"),
-                   mock.patch.object(ship_wave, "LOCK_DIR", Path(self._tmp.name) / "locks")]
+                   mock.patch.object(ship_wave, "LOCK_DIR", Path(self._tmp.name) / "locks"),
+                   mock.patch.object(ship_wave, "host_state", lambda runner: healthy_host())]
         for p in self._p:
             p.start()
 
