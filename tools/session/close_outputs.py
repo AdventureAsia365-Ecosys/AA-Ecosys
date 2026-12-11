@@ -387,17 +387,19 @@ def update_backlog(text: str, line: str, closed: list[str]) -> tuple[str, list[s
     """Replace the 'Last updated' line; drop table rows whose first cell is a closed issue, except in section 2
     (a waiting row can outlive its issue, S310 AA-1011) and the GRD table. Returns the new text and the dropped rows."""
     out, dropped, found = [], [], False
-    keep_rows = False
+    waiting = grd = False
     closed_set = set(closed)
     for raw in text.splitlines():
         if LAST_UPDATED.match(raw):
             out.append(line)
             found = True
             continue
-        if raw.startswith("#"):
-            keep_rows = raw.startswith("## 2.") or "Guards to build (GRD)" in raw
+        if re.match(r"#{1,6} ", raw):
+            if re.match(r"#{1,2} ", raw):
+                waiting = raw.startswith("## 2.")
+            grd = "Guards to build (GRD)" in raw
         m = re.match(r"\|\s*(AA-\d+)\s*\|", raw)
-        if m and not keep_rows and m.group(1) in closed_set:
+        if m and not (waiting or grd) and m.group(1) in closed_set:
             dropped.append(raw)
             continue
         out.append(raw)

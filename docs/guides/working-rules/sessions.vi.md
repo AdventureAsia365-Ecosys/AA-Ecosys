@@ -86,7 +86,9 @@ mọi con số trong đó đều đã được kiểm, không phải nhớ lại
    nghiệp, [trang quyết định tuần](#trang-quyết-định-tuần) và [agenda chủ doanh nghiệp](#agenda-chủ-doanh-nghiệp).
 6. **Rồi mới viết**, từ bản chụp trạng thái và kết quả Jira: log phiên (bản ghi đầy đủ và là nguồn), một block memory
    ngắn trỏ tới log (tiêu đề, tối đa năm ý, link tới log; chỉ thêm lên đầu, không bao giờ xoá block cũ), backlog sống
-   và master plan.
+   và master plan. Bốn thứ này sinh từ **một bản ghi phiên**: điều phối điền `.tmp-session/S<nnn>-session.json`
+   (schema `tools/session/session.schema.json`) và `tools/session/close_outputs.py` sinh log, dòng index, dòng backlog
+   và mục plan, rồi in block memory; sửa thì sửa bản ghi rồi chạy lại tool.
 7. **Đóng gói các skill đã đổi**, xuất và lưu trữ các issue Linear đã đóng, và merge root PR của phiên khi docs lint xanh.
 8. **Để mọi repo sạch** trên nhánh mặc định, và để môi trường tiếp tục chạy.
 9. **Tóm tắt ba dòng:** đã làm, còn lại (và cái gì chặn), phiên sau bắt đầu từ đâu.

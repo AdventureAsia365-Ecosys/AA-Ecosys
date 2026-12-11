@@ -238,6 +238,18 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    - **Ảnh trong root PR (AA-1161):** tối đa ~5–10 ảnh chính, đã nén (`tools/docs/compress_images.py`, ≤ 500 KiB/ảnh,
      ≤ ~10 MiB cả PR — lean guard chặn ở pre-push + CI); bộ đầy đủ/video lên S3 `audit-assets/<thư mục phiên>/` hoặc Drive,
      link trong `ASSETS.md`. Không commit build artifact hay binary.
+   - **Một bản ghi phiên → 4 đầu ra (AA-1285, AA-1286):** điền `.tmp-session/S<nnn>-session.json` (schema
+     `tools/session/session.schema.json`, mẫu từ S310: `tools/session/fixtures/S310-session.json`; mọi số từ snapshot
+     bước 2 + kết quả Jira bước 4; `decisions` chỉ lời Nghiệp, `hot` ≤ 5 ý, `next_session` theo thứ tự, mỗi ý có
+     `issue` thì issue đó được xếp slot phiên sau; ghi giờ bắt đầu chốt phiên). Sau `plan_sync.py --write --session
+     S<nnn> --log-draft` (dưới đây), ở worktree root PR cuối phiên:
+     `python3 tools/session/close_outputs.py --check .tmp-session/S<nnn>-session.json` → `--print` (đọc lại) →
+     `--write`: ghi log phiên, dòng index, dòng `_Last updated_` của backlog (bỏ dòng bảng của issue đã đóng, trừ §2
+     và bảng GRD) và `session` / `next_session` / `log[0]` / slot phiên sau của `plan.json` qua writer của
+     `plan_sync`; in khối Notion HOT để điều phối prepend bằng connector (tool không gọi Notion). Sửa thì sửa bản ghi
+     rồi chạy lại (log có dấu "generated", chạy lại ghi đè; log viết tay bị từ chối trừ khi `--force`). Ghi
+     `close_minutes` (từ lúc bắt đầu chốt tới đầu ra cuối) vào bản ghi và chạy lại một lần để log có số đo.
+     Phần dưới mô tả nội dung các đầu ra đó; chỉ sửa tay cái tool không sinh (bảng backlog, checks, waiting, milestone).
    - **Log local** `docs/sessions/<yyyy-mm-dd>-S<nnn>-<slug>.md` (ghi rõ tác nhân) + index `docs/sessions/README.md`
      (có mục Jira: đã đăng / chờ). Log repo là nguồn (repo > Notion) nên giữ đủ các mục: **Quyết định của Nghiệp** (chỉ
      điều Nghiệp nói, không phải đề xuất của agent), **Đã làm theo đề xuất** (T3), **Kết quả chính** (issue + PR + bằng
@@ -252,10 +264,11 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      **Chỉ prepend.** Agent không cắt, không di chuyển, không xoá session block cũ; Nghiệp tự chuyển phiên cũ sang
      archive bằng tay. Không có connector Notion → để block trong log local cho phiên sau dán.
    - **Backlog sống** `docs/backlog/README.md` + `docs/backlog/tracker/plan.json`: issue đã đóng **rời backlog** (xoá
-     dòng của nó; không chép sang §5 — §5 chỉ trỏ tới `docs/linear-export/` + lịch sử git, export + archive giữ issue
-     đóng, S310 AA-1209); trước hết
+     dòng của nó; không chép sang mục nào — backlog chỉ trỏ tới `docs/linear-export/` + lịch sử git, export + archive
+     giữ issue đóng, S310 AA-1209; từ S311 §5 là bảng GRD); trước hết
      `python3 tools/linear/plan_sync.py --write --session S<nnn> --log-draft` (trường Linear sở hữu + nháp `log[0]`),
-     rồi mới sửa tay slot/milestone/checks/waiting/log, `--validate`, publish lại trang tracker theo
+     rồi `close_outputs.py --write` (session, `log[0]`, slot phiên sau), rồi mới sửa tay milestone/checks/waiting,
+     `--validate`, publish lại trang tracker theo
      `docs/backlog/tracker/README.md` (link nằm ở đó). Artifact thuộc tài khoản claude.ai đã publish nó: sau khi đổi
      tài khoản, `read` trước; bị từ chối ghi → publish trang mới dưới tài khoản hiện tại và cập nhật link trong README.
 6. **Chuẩn bị sẵn lane của phiên sau (S309, T5)** — để sáng hôm sau tech lead chỉ cần duyệt danh sách là lane đầu

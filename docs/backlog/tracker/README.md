@@ -33,6 +33,7 @@ One way, Linear to `plan.json`; the script never writes to Linear. Design: `docs
 | See the drift (dry run, default) | `python3 tools/linear/plan_sync.py` |
 | Session start (local, not committed) | `python3 tools/linear/plan_sync.py --write` |
 | Session close | `python3 tools/linear/plan_sync.py --write --session S<nnn> --log-draft` |
+| Session close, after the line above: session / next_session, `log[0]` and the next-session slots from the session record (AA-1286) | `python3 tools/session/close_outputs.py --write .tmp-session/S<nnn>-session.json` (writes through `plan_sync.close_session` + `dumps`) |
 | Exit 1 when drifted | `python3 tools/linear/plan_sync.py --check` |
 | Offline checks (Docs lint runs this) | `python3 tools/linear/plan_sync.py --validate` |
 | Session start: WIP, waiting and forecast lines (AA-1283) | `python3 tools/linear/plan_sync.py --validate` (RED lines into the status block; `--fail-on-red` exits 1 on them) |

@@ -205,6 +205,10 @@ _Last updated: S309, old line._
 |---|---|
 | AA-1011 | tech lead |
 
+### Invented sub-table of the waiting section
+
+| AA-1011 | still waiting |
+
 ## 3. Ordered work queue
 
 | Issue | Work |
@@ -242,6 +246,7 @@ class FileUpdateTest(unittest.TestCase):
         self.assertNotIn("old line", text)
         self.assertEqual(dropped, ["| AA-1011 | invented calendar row |"])
         self.assertIn("| AA-1011 | tech lead |", text)
+        self.assertIn("| AA-1011 | still waiting |", text)
         self.assertIn("| AA-1268 | invented open row |", text)
         self.assertIn("| GRD-1 | invented guard |", text)
 
