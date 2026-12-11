@@ -1001,7 +1001,10 @@ class PreflightTest(unittest.TestCase):
         self._tmp.cleanup()
         self._redirect.__exit__(None, None, None)
 
-    def host(self, minutes=300, mem=6.0):
+    def host(self, minutes=300, mem=6.0, kind="SSO"):
+        if kind == "MFA":
+            return lambda runner: ship_wave.HostState("aa365-admin", "MFA", minutes,
+                                                      "aws sts get-caller-identity --profile aa365-admin", mem)
         return lambda runner: ship_wave.HostState("aa365-sso", "SSO", minutes,
                                                   "aws sso login --sso-session aa-mgmt-sso --no-browser", mem)
 
@@ -1013,14 +1016,21 @@ class PreflightTest(unittest.TestCase):
         return code, rec, self.out.getvalue()
 
     def test_short_session_refuses_the_wave_and_merges_nothing(self):
-        code, rec, out = self.wave(["cis#1350", "cis#1351"], host=self.host(minutes=59))
+        code, rec, out = self.wave(["cis#1350", "cis#1351"], host=self.host(minutes=59, kind="MFA"))
         self.assertEqual(code, 4, out)
         self.assertEqual(rec.events, [])
-        self.assertIn("NO  SSO session aa365-sso: 59 min left, under 60 min", out)
-        self.assertIn("aws sso login --sso-session aa-mgmt-sso --no-browser", out)
+        self.assertIn("NO  MFA session aa365-admin: 59 min left, under 60 min", out)
+        self.assertIn("aws sts get-caller-identity --profile aa365-admin", out)
         self.assertIn("preflight refused the wave", out)
         # the refused run released its locks: the same PRs can be locked again
         ship_wave.release_pr_locks(ship_wave.acquire_pr_locks(ship_wave.parse_items(["cis#1350", "cis#1351"]), []))
+
+    def test_live_sso_session_passes_whatever_the_1h_credentials_say(self):
+        # S311: SSO credentials are 1 h and renewed by the CLI; 20 min left on them is a live sign-in, not a short one
+        code, rec, out = self.wave(["cis#1350"], host=self.host(minutes=20))
+        self.assertEqual(code, 0, out)
+        self.assertIn("merged 1350", rec.events)
+        self.assertIn("SSO session aa365-sso: live (20 min on the current 1 h credentials", out)
 
     def test_expired_session_refuses(self):
         code, _rec, out = self.wave(["cis#1350"], host=self.host(minutes=None))
@@ -1070,11 +1080,11 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("ok  AA-CIS-App#1351: held, its checks are read at its own gate", out)
 
     def test_override_goes_on_and_is_in_the_report_and_the_log(self):
-        code, rec, out = self.wave(["cis#1350"], host=self.host(minutes=20),
+        code, rec, out = self.wave(["cis#1350"], host=self.host(minutes=20, kind="MFA"),
                                    extra=["--override-preflight", "tech lead renews the session during the queue"])
         self.assertEqual(code, 0, out)
         self.assertIn("merged 1350", rec.events)
-        self.assertIn("OVERRIDE (tech lead renews the session during the queue): SSO session aa365-sso: 20 min left",
+        self.assertIn("OVERRIDE (tech lead renews the session during the queue): MFA session aa365-admin: 20 min left",
                       out)
         summary = out[out.index("SUMMARY"):]
         self.assertIn("preflight OVERRIDDEN (tech lead renews the session during the queue)", summary)
