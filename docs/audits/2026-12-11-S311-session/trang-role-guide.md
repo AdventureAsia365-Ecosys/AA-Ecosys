@@ -2,6 +2,9 @@
 
 Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code CIS `cb0e01283`, Booking origin/main `5743b134`, log S305–S310, UAT Today S309 và Linear export. Viết tắt: **BO** = business owner, **TL** = tech lead (Nghiệp).
 
+
+> **Đính chính (soát đợt 1, S311):** lỗi BK-02 (ô "Supplier answers pending" 0 nhưng mở ra 9) đã sửa từ 09/12 (Booking #457, đang chạy 2d42562b). Các dòng nhắc BK-02 bên dưới là dữ liệu UAT cũ.
+
 ## 1. Tóm tắt
 
 1. **Hôm nay chưa nên giao.** Preset `content_b2b_desk` đã có và đã qua View-as ở cả hai app (AA-1393 Done, S309). Nhưng Trang chưa có e-mail riêng. Preset hiện chỉ gắn thử vào info@, mà info@ là hộp thư chung và cũng là Reply-To của NCC (AA-1384).
