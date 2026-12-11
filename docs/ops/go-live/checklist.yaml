@@ -370,6 +370,19 @@ items:
     due_note: before Go-real
     note: "Built as 10 years for every type (the stricter reading); a confirmed 5-year type only lowers the setting."
 
+  - id: GL-27
+    kind: gate
+    gate_date: pilot_data
+    title: "Before the first paying agency: the three Booking owner self-approval switches for money are off (owner_self_approval_allowed, owner_payout_after_approval_allowed, owner_self_approval_partner_prices_allowed), so every money step has two people; the business owner is finance and the tech lead the backup"
+    source: "S311 weekly decision D5 (tech lead, 11/12/2026); S311 automation proposal section 4"
+    proof: []
+    refs:
+      - docs/audits/2026-12-11-S311-session/automation-over-approval.md
+    owner: tech lead
+    due: 2026-12-31
+    due_note: before the first paying agency
+    note: "On Dev the three switches stay on for the E2E identities; no automatic rule may approve money."
+
   - id: GL-18
     kind: date
     gate_date: golive
