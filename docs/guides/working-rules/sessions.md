@@ -87,7 +87,10 @@ Logs come last so that every number in them was checked, not remembered.
    the [business-owner agenda](#business-owner-agenda).
 6. **Then write**, from the snapshot and the Jira result: the session log (the full record and the source), a short
    memory block that points to it (title, at most five points, the link to the log; prepend only, never delete an
-   old block), the live backlog and the master plan.
+   old block), the live backlog and the master plan. These four come from **one session record**: the orchestrator
+   fills `.tmp-session/S<nnn>-session.json` (schema `tools/session/session.schema.json`) and
+   `tools/session/close_outputs.py` renders the log, its index row, the backlog line and the plan entry, and prints
+   the memory block; a fix goes into the record, then the tool runs again.
 7. **Package the changed skills**, export and archive the closed Linear issues, and merge the session's root PR
    once docs lint is green.
 8. **Leave every repo clean** on its default branch, and leave the environment running.

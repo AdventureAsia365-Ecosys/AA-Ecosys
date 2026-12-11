@@ -1,0 +1,31 @@
+{
+ "session": "S310",
+ "date": "10/12/2026",
+ "closed": [
+  "AA-1235",
+  "AA-842",
+  "AA-1282",
+  "AA-1236",
+  "AA-1229",
+  "AA-1396",
+  "AA-1237",
+  "AA-1248",
+  "AA-1299",
+  "AA-1242",
+  "AA-1397",
+  "AA-1240",
+  "AA-1230",
+  "AA-1241",
+  "AA-1011",
+  "AA-1363"
+ ],
+ "canceled": [],
+ "created": [
+  "AA-1398",
+  "AA-1399"
+ ],
+ "reopened": [
+  "AA-1276"
+ ],
+ "notes": "S310: đánh giá cách làm việc (12 đề xuất, B1 token chỉ đọc + tách AWS config, trần 2 lane nặng, trang quyết định thứ Sáu); kiểm thử hook 817 ca + 2 đợt sửa (6 PR gốc, review độc lập); 5/7 drill runbook lõi đạt (4 runbook active); CRM thùng rác 30 ngày + lượt xoá thật đầu tiên (dry run Off) + AA-1398 chứng từ kế toán (crm-100..103); AA-1399 đăng xuất mọi nơi (Infra trigger + crm-102); Booking một kiểu duyệt giá + cổng trước chuyến đi (bk-094); lịch CRM; 60 PR, 16 issue Done"
+}

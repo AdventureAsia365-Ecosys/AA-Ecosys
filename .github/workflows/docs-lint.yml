@@ -20,6 +20,7 @@ name: Docs lint
 #   - PRDs (docs/product/): required PRD fields, acceptance criteria, and every referenced path exists (AA-894)
 #   - the report registry docs/reports/*.yaml (AA-1003): shape, KPI references, templates, source tables
 #   - the tracker docs/backlog/tracker/plan.json (S263): plan_sync.py tests, shape, no account ID or ARN
+#   - unit tests of the session-close generator tools/session (AA-1285: golden renders, schema refusals)
 #   - unit tests of the orchestrator ship tools tools/github/ship_*.py (AA-1032; offline, scripted gh/aws, temp git)
 #   - unit tests of the architecture video gate tools/uat/arch (AA-1021; stdlib, invented names, temp git, no media)
 #   - unit tests of the security helpers tools/security (AA-1111: the ZAP baseline report summary, recorded fixtures)
@@ -67,6 +68,8 @@ on:
       # AA-1132: the sparse cone of the nightly repo facts read (test_repo_facts.py checks it)
       - ".github/workflows/catalogue.yml"
       - "tools/linear/**"
+      # AA-1285: the session-close generator (it writes plan.json through tools/linear/plan_sync.py)
+      - "tools/session/**"
       - "tools/github/**"
       - "tools/uat/arch/**"
       # S281: the UAT take upload check that the UAT-1 hook rule loads
@@ -233,6 +236,12 @@ jobs:
       - name: LLM spend tools tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tools/llm -p 'test_*.py'
+
+      # AA-1285 / AA-1286: the session-close generator (tools/session/close_outputs.py): golden renders of the S310
+      # example record, schema refusals, the index / backlog updates and the plan.json round trip. Offline, stdlib only.
+      - name: Session close outputs tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tools/session -p 'test_*.py'
 
       # AA-1134: the monthly cost report draft and its collector (synthetic data, stdlib only, offline).
       - name: FinOps tools tests

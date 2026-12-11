@@ -61,7 +61,6 @@ Created 01/12 from the S300 ecosystem audit (`docs/audits/2026-12-01-S300-ecosys
 | Epic | Theme | Milestone | Now | Next | Later |
 |---|---|---|---|---|---|
 | AA-1202 | UI kit patterns, app shell and power features | later | — | AA-1234, AA-1235, AA-1236, AA-1237, AA-1238, AA-1239, AA-1240, AA-1241, AA-1242, AA-1243, AA-1244, AA-1245, AA-1246, AA-1247, AA-1248, AA-1249, AA-1250, AA-1251, AA-1252, AA-1253 | 8: AA-1292, AA-1293, AA-1294, AA-1295, AA-1296, AA-1297, AA-1298, AA-1299 |
-| AA-1203 | UI trust fixes before the first agency demo | M-PILOT | AA-1214, AA-1215, AA-1216, AA-1217, AA-1218, AA-1219, AA-1220, AA-1221, AA-1222, AA-1223, AA-1224, AA-1225, AA-1226 | — | 0: — |
 | AA-1204 | CIS admin rework by journey | later | — | AA-1254, AA-1255 | 18: AA-1300, AA-1301, AA-1302, AA-1303, AA-1304, AA-1305, AA-1306, AA-1307, AA-1308, AA-1309, AA-1310, AA-1311, AA-1312, AA-1313, AA-1314, AA-1315, AA-1316, AA-1317 |
 | AA-1205 | Booking admin by journey, pricing and catalogue tools | M-PRICE | AA-1256 | AA-1257, AA-1258, AA-1259, AA-1260 | 11: AA-1318, AA-1319, AA-1320, AA-1321, AA-1322, AA-1323, AA-1324, AA-1325, AA-1326, AA-1327, AA-1328 |
 | AA-1206 | Partner CRM and Content studio rework by journey | CRM-after-R3 | — | AA-1261, AA-1262 | 13: AA-1329, AA-1330, AA-1331, AA-1332, AA-1333, AA-1334, AA-1335, AA-1336, AA-1337, AA-1338, AA-1339, AA-1340, AA-1341 |
@@ -76,43 +75,17 @@ Created 01/12 from the S300 ecosystem audit (`docs/audits/2026-12-01-S300-ecosys
 
 Now issues without a session yet (after S302, in this order unless a decision lands first): AA-1263, AA-1265, AA-1266, AA-1267, AA-1270, AA-1271, AA-1274, AA-1279, AA-1282, AA-1283, AA-1284. Decisions or paid steps named in the issue: AA-1263 (Cohere Embed for missing Vietnam places, < 1 USD), AA-1265, AA-1267 (t4g.medium only if its trigger fires, ~+30 USD/month), AA-1271, AA-1274, AA-1279, AA-1283, AA-1284.
 
-### Open issues by slot (after the S276 close: AA-1038, AA-1024, AA-1067, AA-1068 closed; AA-741 closes with the S276 root PR)
+### Open issues by slot
+
+Only issues open in Linear at the last plan sync; a closed issue's row leaves at the session close (`tools/session/close_outputs.py --write` drops the rows of the issues the session record closed).
 
 | Issue | Work | Milestone | Slot | S265 verdict | Status |
 |---|---|---|---|---|---|
-| AA-1047 | [Quality W1] One policy registry, one FactSheet, one exit contract (report mode) | M2a | S273 (Done check) | new S271 | In Review |
-| AA-1048 | [Quality W2] Claim-level ground truth and calibration of the pinned claim instrument | M2a | S282 (S281: two-step instrument live, CIS 423/426, #1518, #1524, #1526 checkpoint; the 150-claim fire sheet gave 11 TP / 34 FP, under the 20-TP bar; the 300-claim sheet was running at the close; next: panel + import, then the gated run) | new S271 | In Progress |
-| AA-1049 | [Quality W3] Rewire the T9, S1 and T2 control planes in place | M2a | S277 (S1 train on since S276: `S1_CONTROL=contract`, smoke 3/3, 0.1468 USD; left: one `s1_flag_fix` call with the switch on + the decision on 280 Masters with fixed-field drift, after AA-1076) | new S271 | In Review |
-| AA-1051 | [Quality W5] Paid writer proofs on small fixed samples under the D12 caps | M2a | S286 (S285: T9 non_inferior 2.83 USD, first_pass_yield 0.08 < 0.30; golden 1.7.0 with 218 items (S1 15 pass / 7 fail, T2 27 / 21); DRY plans S1 5.63 / cap 8, T2 5.98 / cap 6.5 (CIS 460); proof results and the report next) | new S271 | In Progress |
-| AA-1039 | [Lifecycle] Put back online after a tour restore (option A) | M2a | S277 (S276: notice-only default + move-to-draft + opt-in auto-draft, CIS 395 / #1426, Partner #262, ADR 0019 d20 amended; close with the test-wp drill evidence, or fix) | re-scope | In Review |
-| AA-1076 | [AI gateway] Batch lane for direct APIs (Anthropic first, then OpenAI): half-price bulk runs for catalogue rewrites, A3 re-atomize and backfills; prompt caching scope | M1b | S277 (before the old-Master fix run, tech lead 18:05) | new S276 | Backlog |
-| AA-1078 | [T-series ops] Make hidden failures visible: failed piece code, job cost from the ledger, flag_fix output limit | M2a | S277 | new S276 | Backlog |
-| AA-1079 | [T7/T10 judges] Debate rank-only until calibrated, brand-fit calibration on the golden set, serving model first in judge routes | M2a | S278 | new S276 | Backlog |
-| AA-1080 | [T0/T2 brand and market] Brief import fills the brand pack; unsupported markets reported, not dropped; T2 keywords follow the agency's markets | M2a | S278 | new S276 | Backlog |
-| AA-1081 | [T7 Blog topics] No-topic reason shown to the agency, at least one topic per adopted tour with a free candidate, incremental slate | M2a | S279 | new S276 | Backlog |
-| AA-1082 | [CRM ops] Agency web high availability before the pilot: two tasks or an on-demand base for aa-crm-dev-web (cost first, needs a yes) | M5 | S279 | new S276 | Backlog |
-| AA-1069 | [CRM ops] Agency service catalogue, supplier booking requests | M-OD | S277 | new S275 | Backlog |
-| AA-1070 | [CRM ops] Departure roster, vouchers, rooming list, passport / visa tracker | M-OD | S278 | new S275 | Backlog |
-| AA-1090 | [TripPlanner R8] Tenant custom domain for the agency's TripPlanner (CloudFront + ACM) | later | S282 (S281: cost ~0 USD/month approved, root #802, CIS #1521 (428–429) + #1527, TripPlanner #269, Infra #854 merged; test domain bought, ~3 USD/year; next: Infra #863 two-step Terraform + the live test-sub-domain check (HTTPS branded, removal falls back to the path) → close) | new S278 | In Review |
 | AA-1004 | [Infra] Implement the lean AWS model: company organization, Identity Center,… | M5 | S301 (S300: the infrastructure account joined the AA organization on 01/12, a day early: day-of checklist, smoke, apply 3 local + management CI, RCP TLS + tag policy Infra #1103, organization budget 450 USD; left: OC-101 02/12, OC-027/028/029 ≥03/12, OC-102 08–10/12; S298: billing transfer accepted, Infra #1069 day-of checklist) | re-scope | In Review |
 | AA-1186 | [AI] TripPlanner chat fail-closed scrub, cassette retention, first TripPlanner and CRM red-team runs | M-PILOT | S298 (TripPlanner #310/#311, CIS #1735 CIS 500, Partner #416/#417, root #1073, Infra #1075/#1077; red-team TripPlanner 13/1 (the fail is a judge false positive) + CRM 12/12, 0.0573 of 1 USD; left: `retention_live_enabled` green once cassette rows are 30 days old) | new S295 | In Review |
-| AA-1021 | AA-1021 (content series, details private) | parked | S267 | re-scope | In Progress |
-| AA-1036 | [Portal] R3 one agency app: merge portal/ into web/, one sign-in, Content hom… | M-R3 | S268 | re-scope | In Progress |
-| AA-969 | [CRM W7] CRM-37a Security review, SLOs, bounded load test | M-P1 | S269 | re-scope | Backlog |
-| AA-1040 | [Kit] AI notice and machine-readable AI-content marking across apps (EU AI Ac… | M-P1 | S269 | keep | In Progress |
-| AA-741 | [T-series audit] End-to-end T0→T11 test run on controlled tenants + per-mecha… | M2a | close with the S276 root PR (phase 3 report `docs/audits/2026-11-10-S276-aa741-phase3/`; follow-ups AA-1077…AA-1082) | re-scope | In Progress |
 | AA-855 | [UAT] Ecosystem UAT with recorded run videos: CIS admin + tenant portal, Trip… | M-P1 | S272 | re-scope | In Progress |
-| AA-911 | [Identity] Staff sign-in for Booking (and CIS) Vercel Previews, then retire t… | M5 | S273 (split A10) | re-scope | In Review |
-| AA-960 | [CRM W6] CRM-29b Tags, system tags, coverage, ready-to-travel | CRM-after-R3 | after S280 | pause | Backlog |
-| AA-963 | [CRM W6] CRM-32 Search + library | CRM-after-R3 | after S280 | pause | Backlog |
-| AA-968 | [CRM W7] CRM-36 Campaigns (R14) | CRM-after-R3 | after S280 | pause | Backlog |
-| AA-970 | [CRM W7] CRM-37b Release train, help, data page | CRM-after-R3 | after S280 | pause | Backlog |
-| AA-1011 | [CRM] Microsoft 365 + BYO calendar connect: mail send-as for M365 and SMTP, c… | CRM-after-R3 | after S280 | keep | Backlog |
-| AA-998 | [Infra] Remove acc1 (personal AWS account) from the whole ecosystem: audit, c… | M1b | ≥01/12 | keep | Backlog |
-| AA-1026 | [AI gateway] Warm paths + route governance: Anthropic key on/off runbook, Ope… | M1b | ≥01/12 | keep | In Review |
 | AA-873 | [Security] Account detection baseline: GuardDuty, Access Analyzer, S3 BPA, Cl… | M5 | pilot data date (S298: Security Hub / Inspector / Macie trial counts exported, auto-offs ran, services off, trial role + 4 service-linked roles deleted, 0 USD; GuardDuty stays on hold until the pilot data date) | keep | In Progress |
 | AA-790 | [T10 gates] New tenant-voice rubric gate + post-repair integrity check (orpha… | M2a | LLM path | keep | Backlog |
-| AA-900 | [LLM] LLM operations docs, prompt versioning and eval gate | M2a | LLM path | keep | In Progress |
 | AA-920 | [Writing memory] Inject approved rules into the four writers with a post-acti… | M2a | LLM path | keep | Backlog |
 | AA-921 | [Writing memory] Pinned example sets and tenant preference summaries | M2a | S301 (S300: tenant preference summary on Tenant 360 › Brand & voice, CIS #1755, CIS 510 live; left: the LLM part + live evidence) | keep | In Progress |
 | AA-1000 | [T10] Tier-2 LLM adjudicator for the recall classes the seed-alignment tier c… | M2a | LLM path | keep | Backlog |
@@ -120,47 +93,14 @@ Now issues without a session yet (after S302, in this order unless a decision la
 | AA-881 | [Data/Ops] PostgreSQL 15 major-upgrade rehearsal on a restored snapshot (trig… | parked | 05/2027 | keep | Backlog |
 | AA-948 | [CRM W4] CRM-20 Builder map fork (enhancement) | CRM-after-R3 | parked | re-scope | Backlog |
 | AA-704 | [ASSISTANT] In-app AI assistant for admin + tenant — answers questions about… | parked | parked | pause | Backlog |
-| AA-781 | [F9 v2] Fix place_background / opinion claim classification, replay as a one-… | parked | parked | keep | Backlog |
-| AA-782 | [T9 cost] A/B a cheaper blog writer (gpt-5.6-luna vs Sonnet) on 8 paired blog… | parked | parked | pause | Backlog |
-| AA-842 | [Observability] Investigate OpenTelemetry gen_ai tracing for every LLM call (… | parked | parked | keep | Backlog |
-| AA-1150 | [CIS + Booking] Lean staff roles step 1: three people-role presets, finance reads, make/approve capability split, one sign-in | M-ROLES | S286 (re-scoped S285; no migration) | new S285 | Todo |
-| AA-1156 | [CIS] My work: one queue page for content roles | M-ROLES | S286 | new S285 | Todo |
-| AA-1155 | [Booking + CIS] Custom staff roles: roles as data, one combined role per person | M-ROLES | S288 (T1–T14 live S286–S287; S290: info@ holds Booking `custom_product_ops_accounting` + group `booking-custom`, invitations re-sent; left: T12 closes when the business owner and info@ have signed in once, Thursday 26/11) | new S285 | In Review |
-| AA-1159 | [Booking] My work on the staff dashboard: permission-filtered queues, filtered lists, approvals waiting | M-ROLES | S287–S289 | new S285 | Backlog |
-| AA-1157 | [CIS + Booking] View as a lower role: read-only, logged, never changes the sign-in | M-ROLES | S288 (after AA-1155) | new S285 | **Done S300** (view-as live in CIS + Booking) |
-| AA-1172 | [Quality] T9 fact trap: the one prompt-injection case the data fence did not stop | M2a | S288 | new S287 | **Done S294** (guard on, D1) |
-| AA-1174 | [Security] Privacy obligations on Compliance readiness: applicability by market, Vietnam law, GDPR and other laws that apply | later | S288 | new S287 | **Done S294** (Done-with-scope, D1 S288) |
 | AA-1173 | [Security] Compliance readiness phase 2–3: immutable evidence, read-only collectors, exceptions and monthly review | later | S290 shipped (root #982, Infra #1002 Object Lock bucket, CIS #1665 479 + #1667; tamper attempts AccessDenied live); left: exception maker-checker with a second real person, first monthly review, read-only GitHub App, first Prowler weekly run (Thursday 26/11) | new S287 | In Review (S290) |
 | AA-1158 | [Booking + Infra] Approval rules for a three-person team, business-owner self-approval, supplier profile and bank-detail controls | M-ROLES | S288 part 1, S289 part 2, S290 live items (every agent probe PASS incl. payout 409 while pending and ciphertext at rest, Infra #1001) | new S285 | In Review (S290: the business owner approves the SUP-000019 bank account → 24 h payout lock check; owner self-approval flag) |
-| AA-1145 | [Booking] One supply model: pax types, structured contract terms, restrictions and allotment | M-SUP | S286 (merged: Booking #281 bk-060 + #282; verify R6 live, then Done) | new S285 | In Review |
-| AA-1146 | [CIS] Tour edits are versioned, locked and published through one review gate | M-SUP | S286 (part 1 D1 / D5, CIS 457–458: live evidence, then Done; part 2 → AA-1148) | new S285 | In Review |
 | AA-1148 | [CIS] Content workspace: create and edit tours by hand, tied to an AA supplier, with preview and change review | M-SUP | S288–S290 (S290 shipped: Booking #322 bk-073 + #323, CIS #1663 478 + #1664 + #1666, Infra #1004, root #984; live PASS; left: the two-person publish with a real second person, Thursday 26/11) | new S285 | In Review (S290) |
-| AA-1141 | [Ops] Ecosystem status P1: change annotations, alert ack/snooze, freshness, capacity forecast, cost anomaly, digest | later | S291 | new S285 | Backlog |
-| AA-1154 | [Ops] CIS admin assistant A0–A2: monitor, look up and propose ops actions with risk and predicted outcome | later | S291 (A0), S292 (A1), S293 (A2) | new S285 | In Progress |
-| AA-1178 | [CIS] Monitoring jobs never wait behind a long background job (own lane in the job runner) | later | S292 | new S292 | In Review |
-| AA-1127 | [UI fixes — CIS] Studio money and counters, numbers that disagree, spend truth, copy and QA layout | later | S286 (390 px fixes live 12/12; left: E2 daily Cost Explorer check, E3 Dev data cleanup — lane l28, approved) | new S283 | In Review |
-| AA-1111 | [Security] Pre-pilot identity hardening: workforce admin MFA, access review, account guards, ZAP baseline | later | S304: every administrator has TOTP; CIS + Booking switches proposed, tech lead approves; then Infra #935 | new S282 | In Review |
-| AA-1136 | [DevOps] Agent change hooks: code ↔ tests ↔ implementation notes, script-only, log mode first | later | warn since S292, M7 ≥ 02/12 | new S284 | In Review |
-| AA-1134 | [Ops] Docs-audit code follow-ups — 19 small code, config and settings fixes | later | S286 (Infra #920 shipped; live check, then Done) | new S283 | In Review |
 | AA-1110 | [Ops] Continuity pack: second key-holder, runbook-only drill, security tabletop, second alert channel | later | ≥01/12 (Done-when kept, A8 = no) | new S282 | In Review |
-| AA-1103 | [Playbook] New-project kit part 2 (absorbs AA-1121 since S285) | later | S291 | — | **Done S294** |
-| AA-1282 | [Docs] Sources-of-truth guard + sweep. Left (needs a live read): re-read the SEC-01 security baseline (`docs/security/baseline.md`: AA-816, legacy login, apply role boundary, TripPlanner image gate) against acc2 + GitHub and raise its `last_reviewed`; regenerate the `llm-routes` snapshot (`tools/docs/gen_llm_routes.py`) from a fresh DB snapshot | later | S310 (S309 shipped the docs lint guards + the first sweep; the issue stays In Progress until these two pages are done) | new S300 | In Progress |
 
 ## 3a. Platform roadmap keys (PLAT-01)
 
-Content and status live in the [engineering handbook §9](../engineering-handbook.md#9-roadmap). This list only orders the next picks.
-
-| Order | U-xx / key | Issue | Next step |
-|---|---|---|---|
-| 1 | U-09, U-11, AA-887–890 | AA-889, AA-890 | Done: AA-902, AA-895, AA-887 (S244–S245), AA-889 and AA-890 (19/10) |
-| 2 | U-42 | AA-846 | Done S245 (apply guard, exact pin, hidden drift, apply-role narrowing) |
-| 3 | AA-888, AA-892 follow-ups | AA-888 | AA-888 Done S245 (docs lint in every repo, red evidence). Owner option: "Docs lint" as a required check on Booking / TripPlanner main |
-| 4 | AA-893 | AA-893 | Done S245 (generated `alarms.md` + outputs, Infra #244) |
-| 5 | U-26 + U-04 | AA-878 | Done S245 (drift diff = 0, first access review); its findings closed with AA-878 |
-| 6 | U-25 → AA-891 | AA-901, AA-891 | Done S247: GitHub Apps `aa-agent` + `aa-ecosys-ci-bot` live (ADR 0010/0011), release-please in 3 apps (CIS 0.5.0, Booking 0.2.0, TripPlanner 0.4.0) |
-| 7 | AA-896, U-38 | AA-896, AA-838 | First session ≥01/11 (≈S257) |
-| 8 | U-28 + U-61, U-44, AA-894 | AA-899 | AA-879 (CI gate parity, 3 repos) and AA-894 (ERD/PRD as code, env-config register) Done S247; AA-Partner gets the same required checks from day one (AA-933); AA-899 Done S249 (OpenAPI export + oasdiff breaking-change gate, CIS #974, Booking #82) |
-| later | U-15, U-24, U-37, U-39, U-35, U-56 | AA-848, AA-877, AA-850, AA-851, AA-853, AA-881 | AA-848 Done (20/10), AA-877 Done S246, **AA-851 Done S250** (CIS 279 `shared.countries`, `catalog.v_country`); **AA-853 Done S251** (drift verdict clean, §1); **AA-850 Done S255** (registry, quarantine 294, drop 296 + 299); AA-881 at 05/2027 |
+Content and status live in the [engineering handbook §9](../engineering-handbook.md#9-roadmap). Every PLAT-01 pick is done except the PostgreSQL major-upgrade rehearsal (05/2027, §4); the order table is in the git history of this file (before the S311 trim).
 
 ## 3b. CRM / AA-Partner queue (after R3)
 
@@ -168,13 +108,6 @@ Content and status live in the [engineering handbook §9](../engineering-handboo
 
 | Issue | Work | Slot | Next action |
 |---|---|---|---|
-| AA-1036 | R3 one agency app (absorbs AA-1007) | S268–S272 | The CRM gets its new home first: `portal/` merged into `web/`, one partner-pool sign-in, tenant API keys removed, studio i18n. |
-| AA-969 | CRM-37a security review, SLOs, bounded load test | S269–S271 | Pilot milestone 1 gate (d16). The paused W6–W7 cards no longer block it; it adds the five d16 protections and reviews the merged app and the R2 scope. Every CRM card shipped during the pilot gets a security review before it is enabled for the pilot tenant. |
-| AA-960 | CRM-29b tags, coverage, ready-to-travel | after S280 | Paused (TL-15); built in the merged app, gated by feature keys. |
-| AA-963 | CRM-32 search + library | after S280 | Paused; global search covers Content and CRM by entitlement. |
-| AA-968 | CRM-36 campaigns (R14) | after S280 | Paused; passes the d21 content gate and reacts to `tour_liveness_changed` (d20). |
-| AA-970 | CRM-37b release train, help, data page | after S280 | Paused; its DPA and sub-processor part moved to AA-820 before pilot milestone 1. |
-| AA-1011 | Microsoft 365 + BYO calendar | after S280 | Needs the Entra app registration (tech lead); Account › Integrations of the merged app. |
 | AA-948 | CRM-20 builder map fork | parked | Parked until after R7 (one engine, two surfaces); needs the tech lead's call on the shared engine and a Mapbox cost yes. |
 | AA-980 | CRM-38 go-real | at go-live | Paused; the Dev guard for the one pilot tenant moved to R1 (AA-1028); 'Stripe live' dropped (b14). |
 
@@ -183,29 +116,13 @@ Content and status live in the [engineering handbook §9](../engineering-handboo
 | Issue | Work | Milestone | Status / trigger | Needs Nghiệp |
 |---|---|---|---|---|
 | AA-855 | Ecosystem UAT with recorded run videos: CIS admin + portal, TripPlanner, AA-Booking | M4 | **S262:** AA-1009 harness Done (dry run 23/23 PASS, TP-02 recorded headed EN + VI); round 1 still needs an LLM path + the UAT write permission (AA-1010). **S260:** plan + overall design audit (`docs/audits/2026-10-30-S260-uat-video-plan/`), trial videos PORTAL-PUB-01 6/6 and TP-PUB-01 v2 (EN + VI) 7/7 PASS with free local TTS; TripPlanner intro video EN + VI. Order settled: internal dry runs from S261, official round 1 after AA-994 + an LLM path + the UAT write permission. Cognito login, bilingual guides | Round 1: the three conditions |
-| AA-804 | AI platform ADR + ledger v2 — one gateway library, attempt-level llm_call_log, AI Use Register | M5 | **Done-with-scope S262** (`docs/linear-export/`). later. AI platform ADR + ledger v2 + AI Use Register before prod; ADR 0008a accepted S247 (root #168); AA-804 builds on it | Accept the ADR |
-| AA-642 | Model Gateway — one routing layer for Claude/Bedrock, OpenAI, Jev, driven by admin UI settings | later | **Done-with-scope S262** (`docs/linear-export/`). later. Model Gateway epic; last in the L1 order | — |
-| AA-703 | Identity epic (ADR 0006): Cognito workforce + external pools, staff/tenant/traveller sign-in | M1 | later. **In Progress**; Epic: post a Phase 2/3 status comment with evidence links (M1 criterion); AA-813 and AA-908 Done S250, so it closes when AA-816 and AA-911 land (both at the end of project code) | — |
-| AA-789 | T10 gates recall tunes (F17, F18, F15, F13, F16) | M2a | **Done S259** (`docs/linear-export/`): S258 tier 0 CIS #1151 (golden text 169 → 0) + seed alignment CIS #1152 (default off); the LLM part moved to AA-1000 (§3 row 0ag). S257: precision-only rev 4 CIS #1140 `0c4dd6a6` (three verifier rounds found 13 → 8 → 10 false positives, a fourth found 0; 194 unit tests with every verifier sentence as a negative). After the close the tech lead chose to solve it in full: design approved (root #333, `docs/audits/2026-10-29-S257-aa789-design/PLAN.md`), S258 $0 slices S1–S8 | — |
-| AA-814 | Facts Entry API + UI — platform and tenant-scope facts used by T2/T9 | M5 | **Done S257** (`docs/linear-export/`) | — |
-| AA-861 | TripPlanner outbox payload PII redaction after 90 days | M5 | **Done S257** (`docs/linear-export/`) | — |
-| AA-864 | Research: consolidate on one AWS account | M-R0 | **Canceled S265** (with a comment): superseded by ADR 0018 and AA-1004 (lean multi-account model, prod on its own account) | — |
-| AA-900 | LLM operations docs, prompt versioning and eval gate | M2a | **S262:** the part that needs no paid run is done — prompt register + CI gate + Experiments (CIS #1208/#1210); left: 40-sample labels (tech lead, ~2 h) + the paid trial run once an LLM path exists; TL-10: a judge gates only with ≥ 30 human-labelled pairs, ≥ 8 per class. **In Progress.** S257: prompt register + eval runbook + the `adhoc_aa900` label CIS #1136 `22d1b704`, generated LLM route table + APP-06 catalog row root #322; the R2 eval `228447e7` (job `462f72ee`) was invalid (~$0.107): the luna judge on acc3 returned AccessDenied after acc3 left its AWS Organization → re-run once luna answers (S258 #8); label guard test on the CIS branch `fix/aa-900-adhoc-label-account` (`7fbbbc6e`). S258: CIS #1148 (error classes, fail fast on `llm_access_denied`, LLM availability card) + #1160 (> 6 h old → unknown), live since the S259 deploy; S259 CIS #1173 classifies OpenAI "no credits" as `quota_exhausted`. Left: one LLM eval run against the Done-when (no LLM path since 30/10 11:20). S260: not run (no LLM path; AWS case ~04–06/11) | LLM path (§2) |
 | AA-881 | PostgreSQL 15 major-upgrade rehearsal on a restored snapshot (trigger 05/2027) | parked | 05/2027. PG 15 major-upgrade rehearsal | — |
 | AA-704 | In-app AI assistant for admin + tenant | parked | parked. In-app AI assistant — after AA-703 phases 1 and 3 | Keep on the roadmap? |
-| AA-781 | F9 v2: fix place_background / opinion claim classification | parked | parked. F9 v2 claim rules | Keep or park |
-| AA-782 | T9 cost: A/B a cheaper blog writer on 8 paired blogs | parked | parked. Cheaper T9 blog writer A/B (~$1.20) | Vendor rule |
-| AA-842 | Investigate OpenTelemetry gen_ai tracing for every LLM call (read-only report) | parked | **Report done S257** (`docs/audits/2026-10-29-S257-aa842-otel/`, Notion summary): no LLM tracing today, 41 call sites through one gateway; option B recommended (gen_ai span per logical call + child span per attempt, X-Ray Transaction Search < ~$2/month on Dev, backend choice in an ADR). The ConsoleSpanExporter spike stays off (tech lead after the close: cost, no value yet); Linear status kept per Done-when | — |
-| AA-628 | Engagement feedback loop for T-series | M-R0 | **Canceled S265** (with a comment): no real publish volume on Dev; under B2B-only the engagement data sits on the agencies' own channels. Idea kept here and for the Writing Lab Metrics tab | — |
-| AA-697 | Architecture diagrams with official AWS icons — ecosystem + each repo | S256 | **Done S257** (`docs/linear-export/`): pilot approved under the S257 session plan (root #320); drift findings closed (Booking ops-docs bucket built S256, EFS removed S257 Infra #492) | — |
-| AA-710 | B2B benchmark: Asian Trails (eConnect, API, Lemax) | M-R4 | **S265:** slot S271 (R4 start): update the note against the R4 design (AA-1037, AA-1029, AA-1030, 'Book with AA' d17), map the gaps to issues, KAN-20 draft at that session's end, then close | — |
 | AA-952…AA-980 | CRM W5–W8 (21 issues: AA-952, AA-953, AA-954, AA-955, AA-956, AA-957, AA-958, AA-959, AA-960, AA-961, AA-962, AA-963, AA-964, AA-965, AA-966, AA-967, AA-968, AA-969, AA-970, AA-971, AA-980) | later; AA-969, AA-970, AA-980 in M5 | **S262:** AA-952, AA-954, AA-956, AA-957, AA-964, AA-971 closed (`docs/linear-export/`); AA-958 → S263. AA-952 was In Progress since S259 (slice 1 = C-M3 confirm, §3 row 0ah); **re-planned at the S260 close**: slots S261–S266, go-real ≥S267, see §3b "Kế hoạch CRM W5–W8 sau S260" | AA-958 needs a free Twilio trial for the live proof; AA-965 needs an LLM path |
 
-## 5. Closed issues
+## 5. Guards to build (GRD)
 
-Not listed here any more (S310, AA-1209): the closed issues of every session are in [`docs/linear-export/`](../linear-export/README.md) and in the session logs; the per-session "Closed in S2xx/S30x" lists that used to sit here are in the git history of this file (before the S310 trim).
-
-### Guards to build (GRD)
+Closed issues are not listed in this file: see [`docs/linear-export/`](../linear-export/README.md) and the session logs.
 
 A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-lessons/SKILL.md section 3). `tools/docs/check_lessons.py` accepts a GRD id only when it is a row of this table, and an `AA-<n>` id only while that issue is open (in `issues` of `tracker/plan.json`); `--sweep` lists the lines whose id is closed or unknown. Build the guard, point the lessons at it, then drop the row.
 

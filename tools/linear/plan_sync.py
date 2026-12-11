@@ -223,6 +223,46 @@ def stamp(plan: dict, today: str, synced_at: str, session: str | None = None) ->
     return out
 
 
+LOG_KEYS = ("session", "date", "closed", "canceled", "created", "reopened", "notes")
+
+
+def close_session(plan: dict, session: str, entry: dict, next_items: list[dict] | None = None) -> tuple[dict, list[str]]:
+    """Session close (AA-1286, tools/session/close_outputs.py): set session + next_session, put `entry` at log[0]
+    (it replaces log[0] when that is the same session, so a second run does not add a second entry) and slot every
+    next-session item that names an issue of issues[] (session = next_session, next = the item's text).
+
+    Only hand-owned blocks change; the Linear-owned fields stay as the last sync left them. Returns a new plan (keys in
+    file order) and warnings (an item naming an issue the plan does not list). The caller writes it with dumps().
+    """
+    m = re.fullmatch(r"S(\d+)", session)
+    if not m:
+        raise ValueError(f"session {session!r} is not S<number>")
+    nxt = f"S{int(m.group(1)) + 1}"
+    out = copy.deepcopy(plan)
+    out["session"] = session
+    out["next_session"] = nxt
+    row = {k: copy.deepcopy(session if k == "session" else entry[k]) for k in LOG_KEYS if k == "session" or k in entry}
+    log = list(out.get("log") or [])
+    if log and isinstance(log[0], dict) and log[0].get("session") == session:
+        log[0] = row
+    else:
+        log.insert(0, row)
+    out["log"] = log
+    warnings: list[str] = []
+    by_id = {i.get("id"): i for i in out.get("issues", []) if isinstance(i, dict)}
+    for item in next_items or ():
+        ident = item.get("issue")
+        if not ident:
+            continue
+        issue = by_id.get(ident)
+        if issue is None:
+            warnings.append(f"{ident}: next-session item names an issue that is not open in plan.json (not slotted)")
+            continue
+        issue["session"] = nxt
+        issue["next"] = item["text"]
+    return out, warnings
+
+
 def dumps(plan: dict) -> str:
     """The exact file format of plan.json (indent 1, UTF-8 kept, final newline) so a rewrite does not churn."""
     return json.dumps(plan, indent=1, ensure_ascii=False) + "\n"
