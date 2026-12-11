@@ -140,6 +140,12 @@ jobs:
               print(f"| {a['name']} | {d['deployment_frequency']['n']} | {d['lead_time']['p50_h']} "
                     f"(n {d['lead_time']['n']}) | {d['change_failure_rate']['value']} | "
                     f"{d['recovery_time']['p50_h']} | {a['ci']['main']['state']} | {a['complete_since']} |")
+          # AA-1273: the flaky budget, the non-code red rate of each app's deploy workflows (tools/delivery/non_code_red.py)
+          import sys
+          sys.path.insert(0, "tools/delivery")
+          import non_code_red
+          print("")
+          print(non_code_red.markdown(s))
           PY
 
       - name: Upload skipped

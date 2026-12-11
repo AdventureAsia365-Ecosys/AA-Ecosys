@@ -9,7 +9,7 @@ audience: [engineer, devops, agent, cto]
 applies_to: [aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-11-18
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-cis-admin, GUIDE-14-metrics, AA-1108, AA-1125, AA-1135]
+related: [GUIDE-12, GUIDE-12-cis-admin, GUIDE-14-metrics, AA-1108, AA-1125, AA-1135, AA-1273]
 ---
 
 # Delivery metrics guide
@@ -127,6 +127,32 @@ A repo without a merge queue (root) has no queue point: its "Queue to merged" co
 | Merge-queue wait and ejections | Time in the queue, and how often a pull request was pushed out | Ejections cost a full CI round each |
 | Actions minutes | Job minutes per workflow (public repos run free, but waste still shows) | Remove jobs that run when nothing they test changed |
 
+### Non-code red rate (flaky budget)
+
+A deploy run that goes red for no reason in the change costs a triage and hides the real reds. The collector measures
+it per app over the last 30 days (`non_code_red_days` in `tools/delivery/apps.json`), against a target of **under
+5 %** (`non_code_red_target`; root has no settings registry, so it lives with the other collection parameters).
+
+- **Population**: the runs of the app's deploy workflows on its default branch, started by a deploy trigger, finished
+  (cancelled runs left out), every attempt. A run is **red** when its result or a job of any attempt is red.
+- A red run is **non-code** when it was **re-run green** (its newest attempt passed after an earlier one failed),
+  **redeployed green later** on the same commit by the same workflow, or when each red job failed in a **known
+  infrastructure step**: the first failed step matches `infra_steps` (set up, checkout, cache, cloud login, registry
+  login, browser install; never a step a code change can fail, such as a deploy wait), the job matches `infra_jobs`
+  (the pre-deploy job guard), or no step failed (the runner was lost). A verdict job (`verdict_jobs`, "... result")
+  only repeats another job's colour and is ignored while another job is red. Every other red run counts as **code**,
+  so an infrastructure red that matches nothing lowers the rate: it errs low, never high.
+- Runs whose jobs are not read yet are counted apart (`unread`), never guessed. The failed step is stored since
+  AA-1273; older job events carry none, so the infrastructure-step signal fills in over 30 days.
+- Where to read it: the run summary of the root workflow **Delivery metrics** (one table per run: deploy runs, red,
+  non-code red, rate, each cause, unread) and the published summary (`apps[].non_code_red`, with `recent`: the newest
+  non-code red runs with their links). A card on Platform › Delivery and its colour setting are a follow-up in AA-CIS-App.
+- **What to do above the target**: open the newest runs in `recent`. A test that fails at random is fixed, or
+  quarantined with an expiry and an owner issue (AA-Partner `e2e/quarantine.json`: the E2E Dev and Visual runs list
+  every quarantined test and fail once the quarantine expires); a recurring infrastructure step gets a retry with a
+  cap or a cache. A red Visual or E2E run on main keeps one issue per workflow (`visual-red`, `e2e-dev-red`) until
+  the next green run.
+
 ## 7. Merge queue tab
 
 AA-CIS-App, AA-Booking and AA-Partner merge through a GitHub merge queue. The tab shows each **entry**: one stay of a
@@ -175,6 +201,8 @@ moves it. Like the rest of the page it describes the system, not a person.
 - Hotfix detection relies on a `fix` pull request naming the pull request it repairs (`#123`); an unnamed fix is not
   counted.
 - Flaky jobs come from re-runs and repeated runs on one commit; per-test flakiness from JUnit reports is a later step.
+- The non-code red rate is in the Delivery metrics run summary and the published summary only; the page card is a
+  follow-up. Its target is a collection parameter in `apps.json`, not an admin setting yet.
 - The Refresh button re-reads the published summary; it does not start a new GitHub collection (the CIS API has no
   GitHub token).
 - A custom range reaches back only as far as the event store (`store_days`, 98 days); a longer or older range is

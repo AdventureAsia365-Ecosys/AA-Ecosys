@@ -143,6 +143,14 @@ the three API deploys do too (CIS api + worker together, Booking API, CRM API): 
 rolls back to the revision that ran before the deploy, checks `/health` answers the previous commit and alerts the ops
 topic with the failing checks; the dispatch input `drill_force_smoke_fail` runs the drill. TripPlanner merges
 through the GitHub merge queue like CIS, Booking and Partner once its ruleset is on (AA-1119).
+Visual runs are report-only (no rollback), but since AA-1273 a red Visual run on main keeps one `visual-red` issue
+(TripPlanner after each web deploy, Partner on the agency host), as E2E Dev keeps `e2e-dev-red`: at most one comment a
+day, closed by the next green run. Partner's issue is kept by its own workflow (`visual-report.yml`) and closes only
+on a green run that captured every page (after a fix, dispatch Visual from main with `base_url` and `pages=all`). A
+flaky Partner E2E or Visual test is quarantined for at most 30 days with an owner issue in AA-Partner
+`e2e/quarantine.json` (each run summary lists the tests it really skipped; an expired entry fails the run), and the
+non-code red rate of every deploy workflow is on the Delivery metrics run summary
+([delivery metrics](delivery-metrics.md#non-code-red-rate-flaky-budget), target under 5 %).
 
 ## DB Migrate
 
