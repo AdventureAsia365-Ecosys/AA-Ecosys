@@ -1,8 +1,8 @@
 # ADR 0006 — Amendment: agency members change their own password after a step-up sign-in (partner-web scope)
 
-- **Status:** Proposed (2026-12-08, S308). AA-1276 (ASVS 5.0 L1, chapter V6 of the CRM) needs agency members to be able
-  to change their own password; this page records how and the one ADR 0006 / 0006b rule it relaxes. Accepted when the
-  tech lead reads it (dev phase: the change may merge before, as ADR 0006d did).
+- **Status:** Accepted (2026-12-11, S311, tech lead decision D10 on the weekly decision page; proposed 2026-12-08,
+  S308). AA-1276 (ASVS 5.0 L1, chapter V6 of the CRM) needs agency members to be able to change their own password; this
+  page records how and the one ADR 0006 / 0006b rule it relaxes.
 - **Scope:** AA-CIS-Infra (the `partner-web` client of the PARTNER pool), AA-Partner (the CRM web's Settings > Your
   password page, its routes and one audit route of the CRM API). The WORKFORCE, EXTERNAL and M2M pools, CIS, Booking
   and TripPlanner are not affected.
