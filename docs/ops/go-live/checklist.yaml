@@ -360,15 +360,15 @@ items:
   - id: GL-26
     kind: gate
     gate_date: golive
-    title: "Counsel or the agency's accountant confirms the 5- versus 10-year keep period per CRM accounting record type (invoices, payments, refunds, supplier bills, commissions, cancellation charges), and the CRM setting crm.retention.accounting_years matches"
-    source: "S310 CRM retention review (Accounting Law 88/2015/QH13 Art. 41; Decree 174/2016/ND-CP Art. 12-15); CRM accounting records kept by the trash purge since S310"
+    title: "Counsel or the accountant confirms the keep period per CRM accounting record type under the entity's jurisdiction (Australia or UAE) (invoices, payments, refunds, supplier bills, commissions, cancellation charges), and the CRM setting crm.retention.accounting_years matches"
+    source: "S310 CRM retention review; S311: AA's legal entity is in Australia or the UAE (not Vietnam), so the keep periods follow that jurisdiction; CRM accounting records kept by the trash purge since S310"
     proof: []
     refs:
       - docs/audits/2026-12-10-S310-crm-retention-review/README.md
     owner: tech lead
     due: 2026-12-31
     due_note: before Go-real
-    note: "Built as 10 years for every type (the stricter reading); a confirmed 5-year type only lowers the setting."
+    note: "Built as 10 years for every type, longer than the usual 5 to 7 years of either jurisdiction; a confirmed shorter period only lowers the setting."
 
   - id: GL-27
     kind: gate
