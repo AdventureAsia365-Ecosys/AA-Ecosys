@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "session-record.v1",
+ "title": "Session close record (.tmp-session/S<nnn>-session.json)",
+ "description": "One record per session, filled by the orchestrator at the close from the state snapshot and the Jira result. tools/session/close_outputs.py renders the Vietnamese session log, its index row, the backlog 'Last updated' line, the Notion HOT block and the plan.json session entry from it (AA-1285, AA-1286). Text fields are Vietnamese except backlog_note (the backlog is English). close_outputs.py validates with a stdlib reader of the keywords used here: type, required, properties, additionalProperties, items, enum, pattern, minLength, maxLength, minItems, maxItems, minimum, $ref.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "session", "date", "agent", "environment", "hours", "title", "slug", "summary", "status",
+  "snapshot", "decisions", "results", "closed", "created", "jira", "left", "next_session", "notes"],
+ "properties": {
+  "schema": {"enum": ["session-record.v1"]},
+  "session": {"type": "string", "pattern": "^S[0-9]{3,4}$"},
+  "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The session's start day, YYYY-MM-DD (the log file name and the index row)."},
+  "agent": {"enum": ["Claude Code", "Claude Chat"]},
+  "environment": {"type": "string", "minLength": 3, "maxLength": 120, "description": "For example 'VSCode/WSL, Ultracode'."},
+  "hours": {"type": "string", "minLength": 3, "maxLength": 80, "description": "Local time window, for example '~07:00 → ~21:30 +07'."},
+  "context": {"type": "string", "maxLength": 400, "description": "Optional: what happened to the session itself (account switch, OOM, limit hit)."},
+  "title": {"type": "string", "minLength": 10, "maxLength": 400, "description": "The log H1 after the date (Vietnamese)."},
+  "index_title": {"type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: the index row link text; default the title with a capital first letter."},
+  "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80},
+  "summary": {"type": "string", "minLength": 20, "maxLength": 800, "description": "One paragraph: the plan.json log[0] notes."},
+  "pr_counts": {
+   "type": "object", "additionalProperties": false, "required": ["merged"],
+   "properties": {
+    "merged": {"type": "integer", "minimum": 0},
+    "by_repo": {"type": "array", "items": {
+     "type": "object", "additionalProperties": false, "required": ["repo", "count"],
+     "properties": {
+      "repo": {"enum": ["root", "cis", "booking", "partner", "tp", "infra", "website"]},
+      "count": {"type": "integer", "minimum": 1}
+     }}}
+   }
+  },
+  "status": {
+   "type": "object", "additionalProperties": false, "required": ["text"],
+   "properties": {
+    "text": {"type": "string", "minLength": 10, "maxLength": 1500},
+    "left_on": {"$ref": "#/$defs/lines"},
+    "left_off": {"$ref": "#/$defs/lines"}
+   }
+  },
+  "snapshot": {
+   "type": "object", "additionalProperties": false, "required": ["path"],
+   "properties": {
+    "path": {"type": "string", "pattern": "^docs/audits/[^/]+/state-snapshot\\.md$"},
+    "taken_at": {"type": "string", "maxLength": 60},
+    "ecs": {"type": "string", "maxLength": 800},
+    "migrations": {
+     "type": "object", "additionalProperties": false,
+     "properties": {
+      "cis": {"type": "string", "pattern": "^[0-9]{3,4}$"},
+      "booking": {"type": "string", "pattern": "^bk-[0-9]{3}$"},
+      "crm": {"type": "string", "pattern": "^crm-[0-9]{3}$"},
+      "tp": {"type": "string", "pattern": "^tp-[0-9]{3}$"}
+     }
+    },
+    "jobs": {"type": "string", "maxLength": 300},
+    "open_prs": {"type": "string", "maxLength": 300}
+   }
+  },
+  "decisions": {"type": "array", "items": {
+   "type": "object", "additionalProperties": false, "required": ["time", "text"],
+   "properties": {
+    "time": {"type": "string", "pattern": "^~?[0-9]{1,2}:[0-9]{2}$"},
+    "text": {"type": "string", "minLength": 3, "maxLength": 1200}
+   }}},
+  "followed_proposals": {"$ref": "#/$defs/lines"},
+  "results": {"type": "array", "minItems": 1, "items": {
+   "type": "object", "additionalProperties": false, "required": ["issues", "text"],
+   "properties": {
+    "issues": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/issue"}},
+    "label": {"type": "string", "maxLength": 80},
+    "text": {"type": "string", "minLength": 3, "maxLength": 1500},
+    "prs": {"$ref": "#/$defs/lines"},
+    "evidence": {"$ref": "#/$defs/lines"}
+   }}},
+  "infra": {"$ref": "#/$defs/lines"},
+  "evidence": {"$ref": "#/$defs/lines"},
+  "closed": {"$ref": "#/$defs/issues"},
+  "created": {"$ref": "#/$defs/issues"},
+  "canceled": {"$ref": "#/$defs/issues"},
+  "reopened": {"$ref": "#/$defs/issues"},
+  "jira": {
+   "type": "object", "additionalProperties": false, "required": ["posted", "pending"],
+   "properties": {
+    "posted": {"type": "array", "items": {
+     "type": "object", "additionalProperties": false, "required": ["key"],
+     "properties": {
+      "key": {"$ref": "#/$defs/jira_key"},
+      "comment": {"type": "string", "pattern": "^[0-9]+$"}
+     }}},
+    "pending": {"type": "array", "items": {
+     "type": "object", "additionalProperties": false, "required": ["key", "reason"],
+     "properties": {
+      "key": {"$ref": "#/$defs/jira_key"},
+      "reason": {"type": "string", "minLength": 3, "maxLength": 300}
+     }}},
+    "note": {"type": "string", "maxLength": 600}
+   }
+  },
+  "left": {"type": "array", "items": {
+   "type": "object", "additionalProperties": false, "required": ["text"],
+   "properties": {
+    "issue": {"$ref": "#/$defs/issue"},
+    "status": {"type": "string", "maxLength": 40},
+    "text": {"type": "string", "minLength": 3, "maxLength": 800}
+   }}},
+  "next_session": {"type": "array", "minItems": 1, "items": {
+   "type": "object", "additionalProperties": false, "required": ["text"],
+   "properties": {
+    "issue": {"$ref": "#/$defs/issue"},
+    "text": {"type": "string", "minLength": 3, "maxLength": 400}
+   }}},
+  "lessons": {"$ref": "#/$defs/lines"},
+  "notes": {"$ref": "#/$defs/lines"},
+  "hot": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 3, "maxLength": 300},
+   "description": "Optional: the Notion HOT bullets (at most 5, S310). Without it the tool derives 5 from the record."},
+  "backlog_note": {"type": "string", "maxLength": 600, "description": "Optional, English: appended to the backlog 'Last updated' line."},
+  "close_minutes": {"type": "integer", "minimum": 1, "description": "Optional: minutes from the close start to the last output (AA-1286 measurement)."}
+ },
+ "$defs": {
+  "issue": {"type": "string", "pattern": "^AA-[0-9]+$"},
+  "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+  "jira_key": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]+$"},
+  "lines": {"type": "array", "items": {"type": "string", "minLength": 3, "maxLength": 1500}}
+ }
+}

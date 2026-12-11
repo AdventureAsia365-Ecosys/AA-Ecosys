@@ -1,0 +1,1 @@
+| 2026-12-10 | S310 | [Đánh giá cách làm việc, kiểm thử + sửa hook, 5/7 drill runbook lõi, CRM thùng rác 30 ngày + chứng từ kế toán, đăng xuất mọi nơi, Booking một kiểu duyệt + cổng trước chuyến đi](2026-12-10-S310-ways-of-working-hooks-drills-crm-retention.md) | Claude Code | Jira: đã đăng — PR-42 #10817, PR-38 #10818, PR-44 #10819, PR-41 #10820 |

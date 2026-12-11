@@ -152,6 +152,37 @@ class FormatTest(unittest.TestCase):
         again = ps.stamp(out, "2026-01-06", "2026-01-06T00:00Z")
         self.assertEqual((again["synced_at"], again["session"]), ("2026-01-06T00:00Z", "S301"))
 
+    def test_close_session_sets_log_and_slots(self):
+        plan = make_plan([plan_issue("AA-1"), plan_issue("AA-2")])
+        plan["log"] = [{"session": "S299", "date": "01/01/2026", "closed": [], "canceled": [], "created": [],
+                        "reopened": [], "notes": "older"}]
+        entry = {"date": "05/01/2026", "closed": ["AA-9"], "canceled": [], "created": [], "reopened": [],
+                 "notes": "invented close", "ignored": "x"}
+        out, warnings = ps.close_session(plan, "S300", entry, [{"issue": "AA-2", "text": "first step"},
+                                                                 {"issue": "AA-7", "text": "gone"}, {"text": "no id"}])
+        self.assertEqual((out["session"], out["next_session"]), ("S300", "S301"))
+        self.assertEqual(list(out["log"][0]), list(ps.LOG_KEYS))
+        self.assertEqual([x["session"] for x in out["log"]], ["S300", "S299"])
+        self.assertEqual((out["issues"][1]["session"], out["issues"][1]["next"]), ("S301", "first step"))
+        self.assertEqual(out["issues"][0], plan["issues"][0])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("AA-7", warnings[0])
+        self.assertEqual(plan["session"], "S299")  # the input is not changed
+        again, _ = ps.close_session(out, "S300", dict(entry, notes="second run"))
+        self.assertEqual([x["session"] for x in again["log"]], ["S300", "S299"])
+        self.assertEqual(again["log"][0]["notes"], "second run")
+        self.assertEqual(list(again), list(plan))  # keys keep the file order
+        with self.assertRaises(ValueError):
+            ps.close_session(plan, "next", entry)
+
+    def test_close_session_on_the_real_plan_keeps_the_format(self):
+        plan = json.loads(ps.PLAN.read_text(encoding="utf-8"))
+        out, _ = ps.close_session(plan, "S9001", {"date": "02/01/2031", "closed": [], "canceled": [], "created": [],
+                                                  "reopened": [], "notes": "invented"})
+        text = ps.dumps(out)
+        self.assertEqual(ps.dumps(json.loads(text)), text)
+        self.assertEqual(ps.validate(out)[0], [])
+
     def test_js_arrays_from_index(self):
         ses, ms = ps.orders(ps.INDEX)
         self.assertIn("unscheduled", ses)
