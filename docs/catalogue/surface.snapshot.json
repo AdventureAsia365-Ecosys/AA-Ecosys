@@ -431,6 +431,7 @@
    "route:support_access",
    "route:tags",
    "route:team",
+   "route:today",
    "route:travel_ops",
    "route:travellers",
    "route:tripplanner_module",
