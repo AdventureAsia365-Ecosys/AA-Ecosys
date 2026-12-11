@@ -614,6 +614,12 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
     if h.minutes_left is None or h.minutes_left <= 0:
         pf.problems.append(f"{h.kind} session {h.profile}: expired or unreadable (as-app.sh needs it for every push "
                            f"and merge); tech lead runs: {h.renew}")
+    elif h.kind == "SSO":
+        # S311: an SSO profile's role credentials last 1 h and the CLI renews them from the Identity Center sign-in;
+        # the CLI cache holds only 1 h token ends too, so "minutes left" is never above about 60 and says nothing
+        # about the sign-in. A live session passes; an ended one fails the first as-app.sh call with a clear message.
+        pf.lines.append(f"{h.kind} session {h.profile}: live ({h.minutes_left} min on the current 1 h credentials, "
+                        f"renewed by the CLI from the sign-in)")
     elif h.minutes_left < min_session:
         pf.problems.append(f"{h.kind} session {h.profile}: {h.minutes_left} min left, under {min_session} min (a "
                            f"wave with a queue round and a deploy wait outlives it); tech lead runs: {h.renew}")
