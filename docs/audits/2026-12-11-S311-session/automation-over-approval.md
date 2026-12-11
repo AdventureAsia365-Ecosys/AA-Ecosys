@@ -74,7 +74,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 | Settlement, SaaS | Nháp đã tự tạo | A hẹp | Chỉ tự xuất hóa đơn 0đ/miễn phí. Hóa đơn có thu tiền và e-invoice do người làm (kế toán) | `drafts.py` | ~5 phút/tháng |
 | Giá dưới floor ở desk | Admin còn lại | D (sau này B hẹp) | Muốn B cần migration. Không bao giờ dưới net + biên tối thiểu, không có `off_assortment`, không cộng dồn với chiết khấu tier, có trần tháng theo đại lý và theo người tạo | `desk_bookings.py` | chưa đo |
 | Departures | — | ẩn | `b2b_fixed_departures_offered` đã off. Chỉ ẩn nav và job | — | 0 |
-| Stop-sale (duyệt sau) | Admin thứ 2 | A | Tự duyệt với actor `system:auto/stop_sale`. `date_to` đã bắt buộc nên stop-sale tự hết hạn | CHECK DB | chưa đo |
+| Stop-sale (duyệt sau) | Admin thứ 2 | C giữ nguyên, bớt nhiễu | Không tự duyệt: stop-sale đã duyệt thì không rút hay từ chối được nữa, một dòng nhập sai sẽ cần yêu cầu kết thúc + người duyệt thứ hai (thêm duyệt, mất kiểm hai người). Thay vào đó: hàng chờ và tile My work chỉ giữ stop-sale pending còn ngày (`date_to` ≥ hôm nay giờ ICT); dòng hết ngày sang mục "Past dates (nothing to decide)", vẫn quyết được. Nhãn "In effect · waiting for a second look" nói rõ ngày đã đóng bán từ lúc nhập. Không tự ghi trạng thái, không actor `system` | `date_to`, giờ ICT | ~0 (bớt dòng chết trong hàng chờ) |
 | Add-on | Admin | B | Publish khi `operability.py` qua | — | chưa đo |
 | Trả lời của DMC (#1, #13) | Trang gõ lại từ mail | A qua link (xác nhận / không nhận / giá mới) | Tech lead S311: link thân thiện, không OTP, không ký điều khoản; giá mới theo luật tự chuyển tiếp ADR 0024 (như desk nhập tay); thiếu `price_hold_hours` thì trang hỏi luôn | link ký, một lần | ~8 phút (ước, sau pilot) |
 | Nhắc DMC im lặng (#2, #14) | Trang gọi điện | A | Supplier request đã có mail nhắc 12 h/20 h. Mở rộng cho supplier booking và dòng PO | `next_reminder` | ~10 phút (ước) |
@@ -122,7 +122,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 - S `Expire review rows whose tour already has a live version`
 - S `Retire the place-card review tile and add a weekly stratified sample`
 - S `Auto-publish gate-passing S1 runs by custom roles under a spend cap`
-- S `Auto-approve the after-the-fact stop-sale approval`
+- S `Stop-sale review shows only live dates and says pending stop-sales are already in effect` (thay cho tự duyệt stop-sale sau khi rà độc lập; người thứ hai vẫn xem, chỉ bỏ dòng hết ngày khỏi hàng chờ)
 - S `Prefill the supplier's request ref when confirming a supplier booking, and show where the net came from` (net đã mang sang từ trước; đợt này chỉ điền sẵn ref, mức C một chạm)
 - S `Approve unflagged price-list rows from the list`
 - S–M `Show decided-for-you and exception counts on the Today bands`
