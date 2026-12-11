@@ -145,7 +145,7 @@ features:
     status: live
     surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_days", "route:v1_pipeline"]
     conditions:
-      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
+      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
     owner: content_lead
   - id: CIS-F006
     app: cis
