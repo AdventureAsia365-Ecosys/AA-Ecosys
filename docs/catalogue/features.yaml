@@ -912,7 +912,7 @@ features:
     summary: A sold tour becomes one supplier booking per component (each hotel night, activity or transfer), generated in one step. A component nobody can book can be closed with a reason. Staff also keep the operations documents and the checks a case passes before departure.
     roles: [booking-admin, sales, contracting]
     status: live
-    surface: ["page:/trip-checks", "route:supplier_bookings", "route:trip_checks", "route:supplier_requests", "route:supplier_gate"]
+    surface: ["page:/trip-checks", "route:supplier_bookings", "route:trip_checks", "route:supplier_requests", "route:supplier_gate", "route:supplier_links", "page:/supplier-answer/[token]"]
     conditions:
       settings: [booking.policy.supplier_answer_days, booking.policy.trip_check_reminder_days, booking.policy.pre_departure_days]
     owner: tech_lead
