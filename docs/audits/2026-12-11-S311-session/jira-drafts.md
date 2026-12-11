@@ -38,5 +38,21 @@ Câu → bằng chứng: l8/verify_today.cjs 34/34; aa1399 two-context 11/11 (�
 ## PR-44 — CRM M365/SMTP/lịch
 - Hôm nay không có thay đổi ship → không comment.
 
-## PR-20 — Báo cáo tuần (comment trên epic, tag @thule)
-Theo app: đã xong / tiếp theo / rủi ro / chi phí. <điền lúc chốt>
+## PR-20 — Báo cáo nền tảng kỳ 9 (08–11/12/2026), comment trên epic, tag @thule
+
+@thule Báo cáo nền tảng kỳ 9 (08–11/12/2026). Mọi số đo trên Dev với dữ liệu thử; chi tiết và ảnh ở comment trong tuần trên PR-25, PR-26, PR-38, PR-41, PR-42.
+
+**Tóm tắt tuần**
+
+* **Cách làm việc:** hệ thống tự quyết các việc lặp lại theo luật, người chỉ xem ngoại lệ; mọi bước duyệt liên quan tiền, giá, pháp lý vẫn giữ hai người. Mỗi thứ Sáu có một trang quyết định tuần cho tech lead (trang đầu tiên hôm nay, 10 mục đã chốt).
+* **Booking:** một kiểu duyệt cho mọi trang giá; voucher chỉ phát khi đã trả đủ và đã xác nhận đủ; huỷ và đổi ngày sau xác nhận tính phí nhà cung cấp theo bậc hợp đồng (phí huỷ với đại lý giữ nguyên); mã xác nhận nhà cung cấp điền sẵn; dừng bán chỉ còn ngày đang hiệu lực. <nếu ship: nhà cung cấp trả lời yêu cầu bằng một link trong email; cảnh báo cho chị và tech lead khi đại lý huỷ mà AA phải trả phí nhà cung cấp.>
+* **CRM cho đại lý:** trang Hôm nay theo vai; mời thành viên có giới hạn ghế; thành viên mới tự chọn mật khẩu ngay trên trang mời, mật khẩu quá phổ biến bị từ chối; thùng rác giữ 30 ngày.
+* **Nội dung (CIS):** <nếu ship: tour có hoạt động cưỡi voi giao thẳng cho người viết sửa vài chữ, không còn dồn sang chị duyệt>.
+* **Vai trò đội 3 người:** tài khoản info@ có vai nhập giá, mùa, nhà cung cấp, không có quyền duyệt; giá nhập vẫn chờ chị duyệt.
+* **An toàn:** diễn tập tài khoản khẩn cấp đạt; GuardDuty theo dõi tài khoản AWS từ 09/12, chưa có cảnh báo thật; tài liệu pháp lý viết trung tính, chờ chị ghi pháp nhân sau khi lên chạy thật.
+
+**Tiếp theo:** duyệt bảng giá hàng loạt khi nhập giá lần đầu; nội dung chờ xuất bản hiện trên Hôm nay; giới hạn chi phí AI hằng ngày; trang Quên mật khẩu riêng cho đại lý.
+
+**Cần chị:** không có việc gấp. Khi lên chạy thật, ghi pháp nhân và nước đăng ký để cập nhật các trang pháp lý.
+
+Câu → bằng chứng: các comment trong tuần + `docs/audits/2026-12-11-S311-session/` (decisions.md, trang-role-guide.md, wave1-verification.md).
