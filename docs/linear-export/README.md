@@ -354,6 +354,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1278](data-platform-schema-ops-scale/AA-1278.md) | [Infra] Add data-perimeter RCPs — TLS first, then org identity with exemptions | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
 | [AA-1283](data-platform-schema-ops-scale/AA-1283.md) | [Process] Extend the plan validator: WIP incl. In Review, waiting dates, milestone forecasts | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
 | [AA-1284](data-platform-schema-ops-scale/AA-1284.md) | [Process] Put the agent context on a diet — CLAUDE.md, memory, Kiro decision | Done | 2026-12-09 | Data Platform — Schema, Ops & Scale |
+| [AA-1287](data-platform-schema-ops-scale/AA-1287.md) | [Process] Add a ship-wave preflight | Done | 2026-12-11 | Data Platform — Schema, Ops & Scale |
 | [AA-1291](data-platform-schema-ops-scale/AA-1291.md) | [Infra] Decide and carry out the acc1 exit — company-org OU with a Bedrock-only SCP, or a new AI account | Done | 2026-12-02 | Data Platform — Schema, Ops & Scale |
 | [AA-1373](data-platform-schema-ops-scale/AA-1373.md) | [Identity] Reset a staff member's sign-in from Platform > Staff (second administrator, audited) | Done | 2026-12-04 | Data Platform — Schema, Ops & Scale |
 | [AA-1374](data-platform-schema-ops-scale/AA-1374.md) | [Infra] Make room in the CIS task role's IAM policies (inline policies at the 10,240-character limit) | Done | 2026-12-04 | Data Platform — Schema, Ops & Scale |
@@ -779,8 +780,11 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1341](partner-crm-aa-partner/AA-1341.md) | [CRM] Move CRM thresholds and targets into settings | Done | 2026-12-08 | Partner CRM — AA-Partner |
 | [AA-1385](partner-crm-aa-partner/AA-1385.md) | [Website] Accessibility check (axe) in CI for the commercial site, the sixth app | Done | 2026-12-07 | Partner CRM — AA-Partner |
 | [AA-1388](partner-crm-aa-partner/AA-1388.md) | [CRM] Build vs buy: our own agency CRM against Salesforce and HubSpot | Done | 2026-12-08 | Partner CRM — AA-Partner |
+| [AA-1395](partner-crm-aa-partner/AA-1395.md) | [Partner] Agency Today on the content-first landing: tours and AA prices for every member, CRM work beside them | Done | 2026-12-11 | Partner CRM — AA-Partner |
 | [AA-1396](partner-crm-aa-partner/AA-1396.md) | [Partner] CRM retention runs stop at twice the previous run's count (DM-7.2) | Done | 2026-12-10 | Partner CRM — AA-Partner |
 | [AA-1397](partner-crm-aa-partner/AA-1397.md) | [Partner] Member account recovery: fix change password (step-up cookie over 4 KB), add forgot password and authenticator reset, honest invite texts | Done | 2026-12-10 | Partner CRM — AA-Partner |
+| [AA-1398](partner-crm-aa-partner/AA-1398.md) | [Partner] Accounting records never leave through the CRM trash: block deletes, keep money records 10 years, accounting export at offboarding | Done | 2026-12-11 | Partner CRM — AA-Partner |
+| [AA-1399](partner-crm-aa-partner/AA-1399.md) | [Partner] An authenticator reset really signs the member out everywhere; forgot-password confirm audited; a support path for removed members | Done | 2026-12-11 | Partner CRM — AA-Partner |
 | [AA-928](partner-crm-aa-partner/AA-928.md) | [CRM W0] CRM-01a ADRs + contracts + spec errata | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-929](partner-crm-aa-partner/AA-929.md) | [CRM W0] CRM-01b Data-standards bump | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-930](partner-crm-aa-partner/AA-930.md) | [CRM W0] CRM-02 Readiness checks (read-only) | Done | 2026-10-22 | Partner CRM — AA-Partner |
@@ -895,6 +899,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1361](tripplanner-aa-booking/AA-1361.md) | [Booking] Per-booking agency deposit and balance invoices (steps 4, 5, 7) | Done | 2026-12-08 | TripPlanner & AA-Booking |
 | [AA-1362](tripplanner-aa-booking/AA-1362.md) | [Booking] Supplier payment schedule and payout gate (steps 6, 8) | Done | 2026-12-07 | TripPlanner & AA-Booking |
 | [AA-1363](tripplanner-aa-booking/AA-1363.md) | [Booking] Pre-travel hard gates: vouchers, T-7 reconfirm, 14-day alert (steps 8, 9) | Done | 2026-12-10 | TripPlanner & AA-Booking |
+| [AA-1365](tripplanner-aa-booking/AA-1365.md) | [Booking + CRM] Changes after confirmation: cancel fees, pax/date amend, decline alternatives | Done | 2026-12-11 | TripPlanner & AA-Booking |
 | [AA-1369](tripplanner-aa-booking/AA-1369.md) | [Booking + CRM] Show what an AA tour price includes and check CIS inclusions against priced hotels and meals | Done | 2026-12-04 | TripPlanner & AA-Booking |
 | [AA-1378](tripplanner-aa-booking/AA-1378.md) | [Booking] Data check before the easier DMC price entry: tour SKU duplicates and package-only contracts | Done | 2026-12-06 | TripPlanner & AA-Booking |
 | [AA-1379](tripplanner-aa-booking/AA-1379.md) | [Booking] "Package grid" sheet per DMC: one tour per row, prefilled with that DMC's tours | Done | 2026-12-07 | TripPlanner & AA-Booking |
@@ -903,6 +908,8 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1382](tripplanner-aa-booking/AA-1382.md) | [Booking] Existing templates: dropdowns on every code column, a Read me, marked Advanced | Done | 2026-12-07 | TripPlanner & AA-Booking |
 | [AA-1383](tripplanner-aa-booking/AA-1383.md) | [Booking] Supplier requests: no traveller identity to DMCs; tours priced by hand also ask their operating DMC | Done | 2026-12-06 | TripPlanner & AA-Booking |
 | [AA-1394](tripplanner-aa-booking/AA-1394.md) | [Booking] Business-owner Today: what only she decides, money this month, prices and tour content to approve | Done | 2026-12-09 | TripPlanner & AA-Booking |
+| [AA-1403](tripplanner-aa-booking/AA-1403.md) | [Booking] Prefill the supplier's request ref when confirming a supplier booking, and show where the net came from | Done | 2026-12-11 | TripPlanner & AA-Booking |
+| [AA-1408](tripplanner-aa-booking/AA-1408.md) | [Booking] Stop-sale review shows only live dates and says pending stop-sales are already in effect | Done | 2026-12-11 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |
