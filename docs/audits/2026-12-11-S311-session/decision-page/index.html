@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quyết định tuần 11/12/2026 (S311)</title>
+<meta name="claude:search" content="Trang quyết định hằng tuần gồm mười thẻ lựa chọn, mỗi thẻ có bối cảnh ngắn, các phương án và một phương án khuyến nghị đã chọn sẵn. Người đọc duyệt từng thẻ, duyệt mọi khuyến nghị bằng hai lần bấm, hoặc xin giải thích trước để giữ thẻ mở sang tuần sau. Giao diện kiểu phiếu văn phòng kế hoạch: nền xám đá, chữ đen, điểm nhấn đỏ gạch, kèm danh sách việc làm tay.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a calm, formal working memo for one reader making ten calls in one sitting.
+   IDEA: a planning-office decision docket: white slips on a stone desk, each stamped when decided.
+   PICTURE: the docket itself; each card carries a status stamp, the tally sits on top.
+   COLOUR and TYPE: stone #e7e4df ground, black ink, brick #c8371e accent, white panels; night #171513; Schibsted Grotesk.
+   LAYOUT: one column up to 860px; title, tally and approve-all, then cards, then the hand steps. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#121110,#ede9e3);
+  --muted:light-dark(#56514b,#a9a29a);--line:light-dark(#cdc8c0,#3a3530);--brick:light-dark(#c8371e,#ec6a50);
+  --on-brick:light-dark(#ffffff,#171513);--brick-soft:light-dark(#f8e4df,#3a211b);--stamp:light-dark(#121110,#ede9e3);
+  --on-stamp:light-dark(#ffffff,#171513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(16px,4vw) 64px;display:grid;gap:24px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:20px;line-height:1.25;margin:0;text-wrap:balance;font-weight:600}
+.lede{margin:0;max-width:66ch;color:var(--muted)}
+.conn{margin:0;font-size:14px;color:var(--muted)}
+.conn.err{color:var(--brick);font-weight:600}
+.tally{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.tally div{display:flex;align-items:baseline;gap:8px}
+.tally b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.tally span{color:var(--muted);font-size:14px}
+.tally .grow{flex:1 1 auto}
+.cards{display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px clamp(16px,3vw,24px);display:grid;gap:14px}
+.card[data-status=approved]{border-color:var(--stamp)}
+.card[data-status=explain]{border-color:var(--brick)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.num{font-weight:700;color:var(--brick);font-size:15px;padding-top:2px}
+.chip{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;color:var(--muted)}
+[data-status=approved] .chip{background:var(--stamp);color:var(--on-stamp);border-color:var(--stamp)}
+[data-status=explain] .chip{background:var(--brick-soft);color:var(--brick);border-color:var(--brick)}
+.ctx{margin:0}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--brick);background:var(--brick-soft)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brick)}
+.rec{display:inline-block;margin-left:8px;font-size:13px;font-weight:600;color:var(--on-brick);background:var(--brick);border-radius:4px;padding:0 6px;white-space:nowrap}
+.facts{margin:0;display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.facts div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px}
+.facts dt{font-weight:600;font-size:14px;color:var(--muted)}
+.facts dd{margin:0}
+textarea{width:100%;min-height:64px;font-size:16px;line-height:1.45;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;min-height:44px;padding:10px 18px;border-radius:8px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+button.primary{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}
+button.armed{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.msg{font-size:14px;color:var(--muted)}
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px clamp(16px,3vw,24px);display:grid;gap:10px}
+.steps ol{margin:0;padding-left:22px;display:grid;gap:8px}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){.head{grid-template-columns:auto minmax(0,1fr)}.chip{grid-column:1/-1;justify-self:start}
+  .facts div{grid-template-columns:minmax(0,1fr);gap:0}.tally .grow{display:none}.tally button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header style="display:grid;gap:12px">
+    <h1>Quyết định tuần 11/12/2026 (S311)</h1>
+    <p class="lede" id="intro"></p>
+    <p class="conn" id="conn" role="status">Đang kết nối nơi lưu…</p>
+  </header>
+
+  <section class="steps" aria-labelledby="dt">
+    <h2 id="dt">Hôm nay đã làm (không cần anh duyệt)</h2>
+    <ul id="done"></ul>
+  </section>
+
+  <section class="tally" aria-label="Tổng hợp">
+    <div><b id="n-ok">0</b><span>đã duyệt</span></div>
+    <div><b id="n-ex">0</b><span>cần giải thích</span></div>
+    <div><b id="n-open">0</b><span>còn mở</span></div>
+    <span class="grow"></span>
+    <button type="button" class="primary" id="all">Duyệt mọi khuyến nghị</button>
+  </section>
+  <p class="conn" style="margin-top:-14px">"Duyệt mọi khuyến nghị" chỉ áp cho các thẻ còn mở; thẻ đã duyệt hoặc đang chờ giải thích giữ nguyên.</p>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="steps" aria-labelledby="hs">
+    <h2 id="hs">Việc tay của anh</h2>
+    <ol id="hand"></ol>
+  </section>
+
+  <section class="steps" aria-labelledby="oa">
+    <h2 id="oa">Agenda chủ doanh nghiệp (anh mang vào buổi gặp tuần)</h2>
+    <ol id="agenda"></ol>
+  </section>
+
+  <footer>Mỗi thẻ lưu một bản ghi riêng; bấm lại sẽ ghi đè lựa chọn cũ của thẻ đó.</footer>
+</main>
+
+<script type="application/json" id="cards-data">{"title": "Quyết định tuần 11/12/2026 (S311)", "intro": "10 lựa chọn chỉ anh quyết (người thật, tiền, pháp lý, quyền, hàng rào của agent). Mỗi thẻ đã chọn sẵn phương án khuyến nghị, đã soát lại theo nghiệp vụ và an toàn trong ngày. Bấm 'Duyệt' từng thẻ hoặc 'Duyệt mọi khuyến nghị'. 'Giải thích trước' giữ thẻ mở sang tuần sau. Cập nhật 11/12 11:30.", "cards": [{"id": "D1", "title": "Tài khoản làm việc riêng cho Trang", "context": "Preset Content + B2B desk đang gắn thử trên info@ (hộp thư chung). Ai đọc info@ cũng đăng nhập được, nhật ký không biết ai làm.", "options": [{"key": "a", "label": "Tạo hộp thư trang@adventure.asia, gán preset cho nó, gỡ preset khỏi info@", "recommended": true}, {"key": "b", "label": "Giữ info@ tới khi Trang bắt đầu làm thật"}], "see": "Trang đăng nhập CIS + Booking bằng hộp thư riêng (mã một lần qua mail), nhật ký ghi đúng người.", "cost": "0 USD (hộp thư DreamHost sẵn có)", "undo": "Tắt dòng staff của Trang ở CIS › Platform › Staff, gán lại preset cho info@."}, {"id": "D2", "title": "Trang có nhập giá và DMC không", "context": "Thiết kế S308: Trang soạn giá, chị Thư duyệt. Hôm nay preset của Trang chỉ đọc giá và NCC; giá/DMC đang do anh hoặc chị Thư nhập.", "options": [{"key": "a", "label": "Có: thêm vai Booking cho Trang được NHẬP giá, mùa, NCC/hợp đồng; mọi thứ Trang nhập vẫn phải chị Thư (hoặc anh) duyệt", "recommended": true}, {"key": "b", "label": "Không: anh và chị Thư tiếp tục nhập giá và DMC"}], "see": "Trang nhập được bảng giá và hồ sơ DMC; mỗi dòng hiện 'chờ duyệt' cho chị Thư. Hệ thống chặn vai tuỳ chỉnh tự duyệt ở tầng dữ liệu, nên Trang không bao giờ duyệt được, và không thấy ngân hàng, bill, tiền.", "cost": "0 USD", "undo": "Gỡ vai đó khỏi Trang ở Booking › Roles; dữ liệu đã nhập giữ nguyên."}, {"id": "D3", "title": "Ai đọc hộp thư info@ và sales@", "context": "NCC trả lời về info@, đại lý trả lời về sales@. Hệ thống chỉ gửi đi, không tự đọc; hiện chưa ai được giao đọc.", "options": [{"key": "a", "label": "Trang đọc cả hai và nhập vào Booking; đếm khối lượng 2–4 tuần pilot để quyết tự động hoá", "recommended": true}, {"key": "b", "label": "Anh đọc info@, chị Thư đọc sales@"}], "see": "Một người chịu trách nhiệm thư NCC/đại lý; sau pilot có số liệu để làm link NCC tự trả lời.", "cost": "0 USD", "undo": "Giao lại người đọc bất cứ lúc nào."}, {"id": "D4", "title": "Chưa cho AI đọc thư NCC/đại lý", "context": "Tự động hoá đọc mail (trích xác nhận, giá mới) là chuyển dữ liệu ra nước ngoài theo Luật 91/2025 Điều 20 và cần dòng nhà xử lý phụ trong DPA.", "options": [{"key": "a", "label": "Chưa làm; trước mắt làm link để NCC tự bấm Xác nhận/Từ chối (không qua mail)", "recommended": true}, {"key": "b", "label": "Làm luôn phần AI đọc mail, xử lý pháp lý song song"}], "see": "Đợt sau làm link ký một lần để NCC bấm Xác nhận/Từ chối; Trang bớt gõ lại. Giá mới qua link vẫn chờ người duyệt cho tới khi DMC ký điều khoản trả lời điện tử.", "cost": "0 USD cho link; phần AI đọc mail để sau", "undo": "Tắt link bằng setting; quay về nhập tay."}, {"id": "D5", "title": "Tiền: ai là 'finance', và tắt tự duyệt của chủ trước khi có tiền thật", "context": "Trên Dev chị Thư đang được tự duyệt 3 loại tiền (bill NCC, trả NCC sau khi duyệt, giá đối tác). Với tiền thật thì đó là kiểm soát 1 người. Mọi luật tự động sắp làm đều không được tự duyệt tiền.", "options": [{"key": "a", "label": "Chị Thư là finance, anh thay khi vắng; tắt 3 cờ tự duyệt tiền ngay khi có đại lý trả tiền đầu tiên (thêm vào checklist go-live)", "recommended": true}, {"key": "b", "label": "Giữ tự duyệt cả khi có tiền thật"}], "see": "Mọi khoản tiền thật luôn có 2 người; trên Dev không đổi gì tới mốc đó.", "cost": "0 USD", "undo": "Bật lại cờ ở Booking › Settings (2 người)."}, {"id": "D6", "title": "Nhãn do panel AI dán có tính là nhãn người (luật TL-10)", "context": "Muốn tự publish nội dung qua cổng chất lượng cần ≥30 cặp có nhãn người. Đề xuất: panel AI dán, anh chỉ xem các chỗ panel bất đồng.", "options": [{"key": "a", "label": "Có tính, nếu anh duyệt mọi chỗ bất đồng", "recommended": true}, {"key": "b", "label": "Không: chỉ nhãn anh/chị Thư tự dán mới tính"}], "see": "Đợt 3 (tự publish nội dung) mở khoá nhanh hơn; anh chỉ xem vài chục chỗ bất đồng thay vì 30+ cặp.", "cost": "Vài USD AI cho panel mỗi lần đo", "undo": "Đổi luật; các cổng đang bật quay về chế độ chạy thử."}, {"id": "D7", "title": "Hook 'hỏi người' khi đang chạy chế độ tự động (auto mode)", "context": "Lệnh ECS exec vượt kênh an toàn giờ trả 'ask' để người xác nhận. Chưa chắc auto mode có tự đồng ý 'ask' không.", "options": [{"key": "a", "label": "Thử một lần với lệnh vô hại; nếu auto mode tự đồng ý thì đổi thành chặn cứng", "recommended": true}, {"key": "b", "label": "Đổi thành chặn cứng ngay"}], "see": "Không lệnh nào vượt kênh đọc dữ liệu an toàn mà không có người.", "cost": "0 USD", "undo": "Sửa lại luật hook (PR gốc)."}, {"id": "D8", "title": "Phiên đăng nhập SSO dài 12 giờ", "context": "Phiên portal SSO hiện ~8 giờ, hết giữa chiều trong ngày làm 06:00–21:00. Quyền AA-Admin vẫn 1 giờ, CLI tự gia hạn.", "options": [{"key": "a", "label": "12 giờ: một lần đăng nhập mỗi ngày làm việc", "recommended": true}, {"key": "b", "label": "Giữ 8 giờ"}], "see": "Anh đăng nhập SSO 1 lần/ngày thay vì 2. Đổi ở acc4 IAM Identity Center › Settings (anh làm).", "cost": "0 USD; rủi ro: token máy bị mất sống thêm 4 giờ", "undo": "Đổi lại 8 giờ trong cùng trang Settings."}, {"id": "D9", "title": "Đại lý rời đi mà không tải bản xuất kế toán", "context": "Hết 90 ngày sau khi ngừng, hệ thống xoá dữ liệu đại lý; chứng từ kế toán luật đòi giữ 10 năm. Bản xuất kế toán đã có sẵn cho đại lý tải.", "options": [{"key": "a", "label": "Giữ như đã làm: vẫn xoá, ghi nhật ký 'đã/chưa tải', trang thông báo nhắc giữ 10 năm", "recommended": true}, {"key": "b", "label": "Chặn xoá tới khi anh quyết từng đại lý"}, {"key": "c", "label": "AA giữ hộ bản xuất mã hoá 10 năm (tốn lưu trữ, phải sửa hợp đồng)"}], "see": "Không đổi gì so với hiện tại nếu chọn (a).", "cost": "0 USD với (a)", "undo": "Đổi lựa chọn trước khi có đại lý thật rời đi."}, {"id": "D10", "title": "Mật khẩu đầu tiên của đại lý: chặn mật khẩu phổ biến (ASVS V6.2.4, ADR 0006f)", "context": "ADR 0006f đang ở trạng thái đề xuất; mật khẩu tạo lần đầu chưa so với danh sách mật khẩu phổ biến.", "options": [{"key": "a", "label": "Chấp nhận ADR 0006f và chặn danh sách mật khẩu phổ biến lúc đặt mật khẩu", "recommended": true}, {"key": "b", "label": "Để sau go-live"}], "see": "Thành viên đại lý đặt mật khẩu quá phổ biến sẽ bị báo chọn mật khẩu khác.", "cost": "0 USD", "undo": "Tắt kiểm bằng setting."}], "hand_steps": ["Gắn nhãn secret-scan-baseline-reviewed cho PR AA-Partner #539 (một dòng CODEOWNERS cho file cách ly test) sau khi xem diff.", "Đặt biến E2E agent (consultant) + 2 secret trên environment e2e của AA-Partner để spec Today chạy bước consultant (không đặt thì bước tự bỏ qua)."], "done_today": ["Lỗ đăng nhập lặng sau khi chủ đại lý reset authenticator đã đóng ở Cognito (phiên quản lý bật, đăng nhập CRM luôn hỏi mật khẩu + mã); test hai trình duyệt đạt 11/11.", "Chứng từ kế toán của CRM không bị xoá khỏi thùng rác (NCC có hoá đơn, dòng booking có hoá đơn bị từ chối xoá, giữ 10 năm).", "Thùng rác CRM 30 ngày cho cả 63 đại lý; lượt xoá thật đầu tiên chạy 64 đại lý, 0 lỗi.", "Booking: phí huỷ NCC tính theo bậc hợp đồng, màn chạy thử huỷ hiện phí đại lý, phí NCC và phần AA lãi/lỗ; đổi ngày/khách sau xác nhận hỏi lại NCC và ra báo giá mới.", "CRM: trang Today của đại lý, mọi thành viên thấy tour và giá AA (chủ đại lý tắt được), dải việc theo vai.", "Diễn tập break-glass đạt; runbook break-glass chuyển sang dùng được.", "Đề xuất tự động hoá thay duyệt tay: 11 việc đợt 1 đã soát độc lập (nghiệp vụ, an toàn, thân thiện, code) và đã tạo issue theo lời anh; 4 việc đang làm."], "owner_agenda": [{"q": "Chính sách tour cưỡi voi (khoảng 45 tour đang giữ)", "options": "(i) giữ, chỉ hiện số; (ii) giữ nội dung, gắn nhãn tương tác động vật; (iii) ngừng bán hẳn", "default": "(i) giữ như hôm nay, không nhắc, không hạn"}, {"q": "Phí huỷ với đại lý khớp với bậc phí của DMC", "options": "Điều khoản đại lý lấy theo bậc của DMC + biên AA, hay AA chịu chênh lệch", "default": "Màn chạy thử huỷ báo trước phần AA lỗ; giữ chính sách mặc định tới khi chị chốt"}, {"q": "DMC trả lời qua link có giá trị ràng buộc", "options": "Đưa điều khoản 'trả lời điện tử' vào hợp đồng DMC (cần luật sư cùng mục GL-16)", "default": "Link chỉ Xác nhận/Từ chối; giá mới vẫn có người duyệt"}, {"q": "Ngày Trang bắt đầu làm với tài khoản riêng và buổi tập có giám sát", "options": "Chọn ngày; buổi tập gồm 1 tour tay, 1 lượt Review, 1 case B2B tổng hợp", "default": "Sau khi có hộp thư riêng (thẻ D1)"}, {"q": "Buổi duyệt thật đầu tiên của chị (G4, ~90 phút)", "options": "Duyệt 1 tour Trang viết, 1 tài khoản ngân hàng NCC thử, tự duyệt 1 bản giá, bật duyệt hai người cho nội dung", "default": "Anh chọn tuần; tới lúc đó tài khoản thử đóng vai chủ trên Dev"}]}</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById('cards-data').textContent);
+  const $ = s => document.querySelector(s);
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const saved = {}, dirty = {}, inflight = {}, queue = {}, ui = {};
+  let db = null, loaded = false;
+  const conn = (text, err) => { const c = $('#conn'); c.textContent = text; c.classList.toggle('err', !!err); };
+  const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+  const recKey = c => (c.options.find(o => o.recommended) || c.options[0]).key;
+  const same = (a, b) => !!a && !!b && a.choice === b.choice && (a.note || '') === (b.note || '') && a.status === b.status;
+
+  $('#intro').textContent = D.intro || '';
+  (D.hand_steps || []).forEach(t => $('#hand').append(h('li', null, t)));
+  (D.done_today || []).forEach(t => $('#done').append(h('li', null, t)));
+  (D.owner_agenda || []).forEach(a => { const li = h('li'); li.append(h('b', null, a.q)); li.append(h('div', null, 'Phương án: ' + a.options)); li.append(h('div', null, 'Mặc định đang dùng: ' + a.default)); $('#agenda').append(li); });
+
+  D.cards.forEach(c => {
+    const card = h('article', 'card'); card.dataset.status = 'open'; card.setAttribute('aria-labelledby', 't-' + c.id);
+    const head = h('header', 'head');
+    const t = h('h2', null, c.title); t.id = 't-' + c.id;
+    const chip = h('span', 'chip', 'Còn mở');
+    head.append(h('span', 'num', c.id), t, chip);
+    const fs = h('fieldset'); fs.append(h('legend', 'sr', 'Phương án cho ' + c.id));
+    c.options.forEach(o => {
+      const lab = h('label', 'opt'); const r = document.createElement('input');
+      r.type = 'radio'; r.name = 'opt-' + c.id; r.value = o.key; r.id = 'opt-' + c.id + '-' + o.key; r.checked = !!o.recommended;
+      lab.htmlFor = r.id;
+      const sp = h('span'); sp.append(h('b', null, '(' + o.key + ') '), document.createTextNode(o.label));
+      if (o.recommended) sp.append(h('span', 'rec', 'Khuyến nghị'));
+      lab.append(r, sp); fs.append(lab);
+    });
+    fs.addEventListener('change', () => { dirty[c.id] = true; });
+    const dl = h('dl', 'facts');
+    [['Anh sẽ thấy', c.see], ['Chi phí/tháng', c.cost], ['Hoàn tác', c.undo]].forEach(([k, v]) => {
+      const row = h('div'); row.append(h('dt', null, k), h('dd', null, v || '')); dl.append(row);
+    });
+    const ta = h('textarea'); ta.id = 'note-' + c.id; ta.rows = 2; ta.placeholder = 'Ghi chú (không bắt buộc)';
+    ta.setAttribute('aria-label', 'Ghi chú cho ' + c.id);
+    ta.addEventListener('input', () => { dirty[c.id] = true; });
+    const row = h('div', 'actions');
+    const ok = h('button', 'primary', 'Duyệt'); ok.type = 'button';
+    const ex = h('button', null, 'Giải thích trước'); ex.type = 'button';
+    const msg = h('span', 'msg'); msg.setAttribute('role', 'status');
+    ok.addEventListener('click', () => save(c.id, 'approved'));
+    ex.addEventListener('click', () => save(c.id, 'explain'));
+    row.append(ok, ex, msg);
+    card.append(head, h('p', 'ctx', c.context), fs, dl, ta, row);
+    $('#cards').append(card);
+    ui[c.id] = { c, card, chip, fs, ta, msg };
+  });
+
+  function summary() {
+    let a = 0, e = 0;
+    D.cards.forEach(c => { const s = saved[c.id]; if (s && s.status === 'approved') a++; else if (s && s.status === 'explain') e++; });
+    $('#n-ok').textContent = a; $('#n-ex').textContent = e; $('#n-open').textContent = D.cards.length - a - e;
+  }
+
+  // Patch one card in place from saved[id]; never touch a focused or locally edited field.
+  function paint(id) {
+    const u = ui[id], s = saved[id];
+    const st = s && (s.status === 'approved' || s.status === 'explain') ? s.status : 'open';
+    u.card.dataset.status = st;
+    u.chip.textContent = st === 'approved' ? 'Đã duyệt (' + s.choice + ')' : st === 'explain' ? 'Cần giải thích' : 'Còn mở';
+    if (s && !dirty[id]) {
+      const r = [...u.fs.querySelectorAll('input')].find(x => x.value === s.choice);
+      if (r && !r.checked) r.checked = true;
+      if (document.activeElement !== u.ta && u.ta.value !== s.note) u.ta.value = s.note;
+    }
+    summary();
+  }
+
+  function formValue(id, status) {
+    const u = ui[id]; const r = u.fs.querySelector('input:checked');
+    return { choice: r ? r.value : recKey(u.c), note: u.ta.value.trim().slice(0, 2000), status };
+  }
+
+  function save(id, status) {
+    const u = ui[id], next = formValue(id, status);
+    if (same(next, queue[id] || inflight[id] || saved[id])) { dirty[id] = false; u.msg.textContent = 'Không có gì thay đổi.'; return; }
+    next.at = new Date().toISOString();
+    if (!db) { saved[id] = next; dirty[id] = false; u.msg.textContent = 'Đã ghi trên trang này, chưa lưu lên claude.ai.'; paint(id); return; }
+    if (inflight[id]) { queue[id] = next; u.msg.textContent = 'Đang chờ lượt lưu trước…'; return; }
+    write(id, next);
+  }
+
+  // One write at a time per document; the latest queued value goes next.
+  function write(id, val) {
+    const u = ui[id]; inflight[id] = val; u.msg.textContent = 'Đang lưu…';
+    Promise.resolve().then(() => db.doc('decisions/' + id).set(val)).then(() => {
+      saved[id] = val;
+      if (same(formValue(id, val.status), val)) dirty[id] = false;
+      u.msg.textContent = 'Đã lưu lúc ' + fmt(val.at) + '.';
+    }, err => {
+      u.msg.textContent = 'Chưa lưu được (' + String((err && (err.code || err.message)) || 'lỗi') + '). Bấm lại để thử.';
+    }).finally(() => {
+      delete inflight[id]; paint(id);
+      const q = queue[id]; delete queue[id];
+      if (q && !same(q, saved[id])) write(id, q);
+    });
+  }
+
+  const all = $('#all'); let armed = 0;
+  const disarm = () => { clearTimeout(armed); armed = 0; all.textContent = 'Duyệt mọi khuyến nghị'; all.classList.remove('armed'); };
+  all.addEventListener('click', () => {
+    if (!armed) { armed = setTimeout(disarm, 5000); all.textContent = 'Bấm lần nữa để xác nhận'; all.classList.add('armed'); return; }
+    disarm();
+    D.cards.forEach(c => {
+      const s = saved[c.id];
+      if (s && (s.status === 'approved' || s.status === 'explain')) return;
+      const r = [...ui[c.id].fs.querySelectorAll('input')].find(x => x.value === recKey(c));
+      if (r) r.checked = true;
+      save(c.id, 'approved');
+    });
+  });
+
+  function onData(snap) {
+    clearTimeout(timer); loaded = true;
+    conn('Đã kết nối. Mỗi lần bấm "Duyệt" hoặc "Giải thích trước" được lưu cho thẻ đó.');
+    const seen = new Set();
+    (snap && snap.docs || []).forEach(d => {
+      const id = d.id || (d.ref && d.ref.id); if (!ui[id]) return;
+      const v = d.data ? d.data() : null; if (!v) return;
+      seen.add(id);
+      saved[id] = { choice: String(v.choice ?? ''), note: String(v.note ?? ''), status: String(v.status ?? ''), at: String(v.at ?? '') };
+      paint(id);
+    });
+    if (!(snap && snap.metadata && snap.metadata.fromCache)) {
+      D.cards.forEach(c => { if (!seen.has(c.id) && saved[c.id] && !inflight[c.id]) { delete saved[c.id]; paint(c.id); } });
+    }
+  }
+  function onErr(err) {
+    clearTimeout(timer);
+    conn('Lỗi khi đọc lựa chọn đã lưu (' + String((err && (err.code || err.message)) || 'lỗi') + '). Tải lại trang để thử lại.', true);
+  }
+
+  const timer = setTimeout(() => {
+    if (loaded) return;
+    conn(db ? 'Không tải được lựa chọn đã lưu sau 10 giây. Tải lại trang để thử lại; các nút vẫn bấm được.'
+            : 'Chưa kết nối được nơi lưu sau 10 giây; lựa chọn tạm giữ trên trang này.', true);
+  }, 10000);
+
+  summary();
+  (async () => {
+    try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; }
+    catch (e) { db = null; }
+    if (!db) { clearTimeout(timer); conn('Chưa lưu được: mở trang trên claude.ai khi đã đăng nhập.', true); return; }
+    try { db.collection('decisions').onSnapshot(onData, onErr); } catch (e) { onErr(e); }
+  })();
+}
+</script>
+</body>
+</html>

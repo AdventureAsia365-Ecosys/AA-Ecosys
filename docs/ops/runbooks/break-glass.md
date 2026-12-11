@@ -3,15 +3,15 @@ id: OPS-10
 title: Use a break-glass path
 description: The emergency ways in when the normal path is broken - the Cognito break-glass admin, the RDS master, the tenant-pool switch and the deploy-gate override - what each use must record, and the offline PDF copy of the core runbooks.
 type: how-to
-status: draft
+status: active
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [aa-workforce-dev, aa-cis-dev-admin, aa-cis-api, aa-cis-dev-db]
 last_reviewed: 2026-10-28
 review_every_days: 90
-last_tested: 2026-10-19
+last_tested: 2026-12-11
 tested_where: dev-acc2
-tested_evidence: docs/audits/2026-10-19-S244-aa816-cutover/cutover-report.md (section A end to end through managed login, AA-816 Stage S checklist B3-B7, S244)
+tested_evidence: docs/audits/2026-12-11-S311-core-drills/drl-04-break-glass.md (DRL-04, section A by the API path and the rotation, S311); earlier docs/audits/2026-10-19-S244-aa816-cutover/cutover-report.md (section A through managed login, S244)
 related: [OPS-10-deploy-gate, OPS-06, SEC-02-rotation, OPS-05-db-migrate, docs/adr/0006a-identity-phase1-amendments.md, AA-703, AA-816, AA-854]
 ---
 
@@ -121,3 +121,4 @@ rollback runbook) on the company Drive, next to the business owner's documents:
 | 2026-10-18 | dev-acc2 | Claude Code + tech lead | S242 session log, `docs/audits/2026-10-18-S242-cognito-phase1/aa854-evidence.md` (API break-glass verify) | pass (A via API only) |
 | 2026-10-19 | dev-acc2 | Claude Code (S243 main session) | `docs/audits/2026-10-19-S243-platform-lanes/aa816-breakglass-otp-probe.json` | pass: with TOTP enrolled, no client offers the email code to break-glass (password only, no token issued by the probe); cleanup clean |
 | 2026-10-19 | dev-acc2 | Claude Code (S244 main session) + tech lead | `docs/audits/2026-10-19-S244-aa816-cutover/cutover-report.md` (checklist B3-B7) | pass: managed-login sign-in (password + TOTP, alarm ALARM as designed), sign-out through managed-login `/logout`, re-ask on the next sign-in, close; legacy `password_hash` cleared (Infra #224); password + TOTP rotated by `breakglass-init`, `breakglass-verify` OK |
+| 2026-12-11 | dev-acc2 | Claude Code (S311 main session) + tech lead | `docs/audits/2026-12-11-S311-core-drills/drl-04-break-glass.md` (DRL-04) | pass: `breakglass-verify` OK (cis-admin + booking-admin, amr mfa/otp/pwd, user disabled after), token alarm ALARM then OK, password + TOTP rotated by `breakglass-init` and verified; tech lead loaded the new seed (CloudTrail read 01:05 UTC) |

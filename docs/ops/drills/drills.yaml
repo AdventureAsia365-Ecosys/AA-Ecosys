@@ -76,9 +76,10 @@ drills:
     steps: docs/ops/drills/core-runbook-drills.md#drl-04-use-the-break-glass-admin
     run_by: agent + tech lead
     activates: true
-    state: planned
-    planned: 2026-12-11
-    evidence_plan: "docs/audits/<run date>-S<nnn>-core-drills/drl-04-break-glass.md"
+    state: passed
+    last_run: 2026-12-11
+    result: "pass: breakglass-verify OK (groups cis-admin + booking-admin, amr mfa/otp/pwd, user disabled after), token alarm ALARM then OK in 7 min, password and TOTP rotated and verified, tech lead loaded the new seed"
+    evidence: docs/audits/2026-12-11-S311-core-drills/drl-04-break-glass.md
     source: "AA-1272, S309 decision D3 (the tech lead's MFA for the break-glass profile)"
 
   - id: DRL-05

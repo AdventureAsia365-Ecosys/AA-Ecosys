@@ -140,6 +140,13 @@
    "title": "Đề xuất sau họp 04/12",
    "purpose": "Trang duyệt đề xuất sau buổi họp 04/12/2026: Review Queue theo ngày, nhập liệu DMC dễ hơn, D4a/D4b/D4c, hộp thư theo vai; tech lead duyệt, 11 issue tạo từ đây (S304)",
    "source": "docs/audits/2026-12-04-S304-session/advisory/"
+  },
+  {
+   "id": "CPAB1ia5FJNB9BZRCSdinc",
+   "url": "https://claude.ai/artifact/CPAB1ia5FJNB9BZRCSdinc",
+   "title": "Quyết định tuần 11/12/2026 (S311)",
+   "purpose": "Trang quyết định tuần đầu tiên (thứ Sáu): D1–D10 + agenda chủ doanh nghiệp, tech lead duyệt 11/12 (S311); db `decisions`",
+   "source": "docs/audits/2026-12-11-S311-session/decision-page/"
   }
  ],
  "superseded": [
