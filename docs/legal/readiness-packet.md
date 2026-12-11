@@ -51,7 +51,10 @@ to involve a lawyer, and on which topics, is the business owner's call.
 are "[to be confirmed]" (Trip Planner and portal `/privacy` §1). The terms leave the operating entity open the same way.
 *Options:* (A) the company that runs adventure.asia and publishes its privacy policy; (B) another group entity, for
 example one created for the platform. *Proposed answer:* A, with its full name and registered address, so the notices,
-the partner agreement and the DPA name the same party. *Detail:* [register](register.md), section (a).
+the partner agreement and the DPA name the same party. Until it is recorded, no page names a country's law as AA's
+own: the pages say "the law of the country where AA's legal entity is registered". *To fill in (business owner, after
+prod goes live):* entity [●]; registered in [●]; its law for personal data, accounting records and invoices [●].
+*Detail:* [register](register.md), section (a).
 
 ## 2. Privacy, cookie and terms wording
 
@@ -130,11 +133,11 @@ the visitor. One point goes beyond "United States": the AI account calls Amazon 
 which can process a request (trip contents, tour text, never a name or contact detail) in a region outside the US. The
 Trip Planner, whose server carries the contact form, runs on AWS in us-west-1 since 2026-11-08, like the partner portal
 and the staff apps: no website is on Vercel any more. The pages leave the transfer safeguards
-"[to be confirmed]". The S245 research notes, for counsel to confirm: Vietnam's personal data
-protection law (Law 91/2025/QH15) and Decree 356/2025/ND-CP took effect on 2026-01-01 and require a transfer impact
-assessment, also for offshore cloud hosting, filed within 60 days of the transfer starting; for EU partners, the
-standard contractual clauses (Module 2, controller to processor) apply to US hosting; for Australian partners, APP 8
-on cross-border disclosure applies. This packet makes no legal claim of its own on these points. *Options:* (A) keep
+"[to be confirmed]". Which transfer rules apply depends on two laws, for counsel to confirm: the law of the country
+where AA's legal entity is registered (for the records AA controls itself; some laws ask for a transfer assessment, or
+a filing, also for offshore cloud hosting), and the law of each partner's country (the partner is the controller of
+its own customers' data). For EU partners, the standard contractual clauses (Module 2, controller to processor) are
+the usual basis for US hosting. This packet makes no legal claim of its own on these points. *Options:* (A) keep
 US hosting and prepare the transfer documents the chosen regimes require; (B) consider a region closer to customers
 later, which changes cost and setup. *Proposed answer:* A. *Detail:*
 [`04-economics-compliance-security.md`](../audits/2026-10-20-S245-tenant-crm/research/04-economics-compliance-security.md) §4.

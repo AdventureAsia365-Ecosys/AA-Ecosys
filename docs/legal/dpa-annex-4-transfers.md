@@ -1,6 +1,6 @@
 ---
 id: SEC-04-dpa-annex4
-title: "DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.6)"
+title: "DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.7)"
 description: "Annex 4 of the partner-agency DPA: transfer basis per agency market, EU SCC Module 2 option choices and Annex I-III cross-references, and a transfer impact assessment template."
 type: template
 status: draft
@@ -9,15 +9,21 @@ audience: [owner, cio, engineer, agent]
 applies_to: [ecosystem]
 last_reviewed: 2026-12-09
 review_every_days: 30
-related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-pack, SEC-04-vn-transfer-dossier, AA-820, AA-1269]
+related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-pack, AA-820, AA-1209, AA-1269]
 ---
 
-# DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.6)
+# DPA Annex 4: international transfers, SCC fill-ins and TIA template (draft v0.7)
 
 > [!WARNING]
 > **Draft for counsel, not legal advice.** The choice of transfer mechanism per market, the SCC options and every
 > legal assessment in the TIA are for a lawyer. Engineering filled in only the facts: where the data is, who receives
 > it and what protects it. The business owner decides whether and when counsel reviews it (ADR 0019 b10, b20).
+
+**What changed in v0.7 (2026-12-11).** §2 names no country's law as AA's own (AA-1209): AA's legal entity and its
+country are not decided yet (the business owner records them after prod goes live), so the transfer rules that bind AA
+itself are "the law of the country where AA's legal entity is registered", a new §2 row. The Vietnam row is now an
+Agency market like the others; the Article 20 transfer dossier that engineering kept for it is archived, and the
+facts it held are §1 of this annex, [Annex 1](dpa-annex-1-processing.md) and [Annex 2](dpa-annex-2-security.md).
 
 **What changed in v0.6 (2026-12-09).** The hosting row of §1 and item 1 of "Destinations to assess first" (§4) name
 the encrypted weekly backup copies of the database kept 14 days in us-west-2 (United States, same AWS account; AA-1269,
@@ -57,14 +63,17 @@ agencies pay about 3 times the cell's cost; or (c) a legal change under which SC
 ## 2. Transfer basis per Agency market
 
 The contracting entity is open (ADR 0019 b10). Its location changes the analysis: if AA contracts from outside the
-EU, the transfer from an EU Agency to AA is itself a restricted transfer.
+EU, the transfer from an EU Agency to AA is itself a restricted transfer. The law of the country where AA's legal entity
+is registered may add transfer rules of its own for the records AA controls (DPA clause 1.4); the first row below holds
+them once the business owner records the entity after prod goes live.
 
 | Agency market | Proposed mechanism | Open points **[COUNSEL]** |
 |---|---|---|
+| AA's own records (any Agency market) | What the law of the country where AA's legal entity is registered requires for the records AA controls itself (DPA clause 1.4) | Entity [●], country [●], law [●]: filled in by the business owner after prod goes live; then whether that law requires a transfer assessment or a filing for US hosting |
 | EU / EEA | EU Standard Contractual Clauses (Commission Implementing Decision (EU) 2021/914), **Module 2 (controller to processor)**, with Annexes I-III = DPA Annexes 1-3; AA's onward transfers to its US sub-processors under the sub-processors' own terms (Module 3 where needed) | Whether AA needs an EU representative (b10); the options in §3; whether any vendor relies on the EU-US Data Privacy Framework instead (check each vendor's certification, not assumed here) |
 | United Kingdom | The UK International Data Transfer Addendum to the EU SCCs | Whether needed for the first agencies |
 | Switzerland | The EU SCCs with the Swiss amendments (FDPIC as authority, Swiss law references) | Whether needed |
-| Vietnam | A cross-border transfer impact assessment dossier under Vietnam's personal data protection law (Article 20 of Law 91/2025/QH15, the S263 scope add of AA-820); engineering's facts are filled in the [Vietnam transfer dossier](vn-cross-border-transfer-dossier.md), which reuses §1, Annex 1 and Annex 2 | The decree's form, who files (the Agency as controller, AA for its own data), timing; a Vietnamese licence for AA (b10) |
+| Vietnam | The transfer duties of the Agency's own personal data law fall on the Agency as controller; AA gives it the facts of §1, Annex 1 and Annex 2 | Whether that law asks AA, as processor, for anything more; whether AA needs a local licence to serve Agencies there (b10) |
 | Australia | APP 8: reasonable steps by contract (this DPA) so that the overseas recipient does not breach the APPs | Whether the Agency's notice must name the US |
 | Mainland China | Not offered: Content only, no personal data (ADR 0019 b11) | — |
 | Others | This DPA as the contractual basis | Per market, when an agency signs |
@@ -159,5 +168,5 @@ Pick the ones that apply from Annex 2 and say what each protects against at this
    not an onward transfer by AA, so it lists no TIA for it. Counsel confirms that reading, or says which mechanism and
    TIA the webhook and e-mail paths need (DPA point C10).
 
-*Drafting note: the Vietnamese dossier of §2 and the EU TIA share sections A, B and D; write the facts once. The
-[Vietnam transfer dossier](vn-cross-border-transfer-dossier.md) holds them for the destinations above.*
+*Drafting note: any transfer assessment a market of §2 asks for and the EU TIA share sections A, B and D; write the
+facts once, from §1 of this annex, Annex 1 and Annex 2.*

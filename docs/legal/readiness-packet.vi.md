@@ -53,7 +53,10 @@ hay không, và cho chủ đề nào, là chủ doanh nghiệp quyết định.
 "[to be confirmed]" (mục 1 trang `/privacy` của Trip Planner và portal). Trang điều khoản cũng để trống pháp nhân vận
 hành. *Phương án:* (A) công ty đang vận hành adventure.asia và đăng chính sách quyền riêng tư ở đó; (B) một pháp nhân
 khác trong nhóm, ví dụ pháp nhân lập riêng cho nền tảng. *Đề xuất:* A, kèm tên đầy đủ và địa chỉ đăng ký, để chính sách,
-hợp đồng đối tác và thỏa thuận xử lý dữ liệu cùng nêu một bên. *Chi tiết:* [sổ đăng ký](register.md), mục (a).
+hợp đồng đối tác và thỏa thuận xử lý dữ liệu cùng nêu một bên. Khi chưa ghi nhận, không trang nào coi luật của một
+nước cụ thể là luật của AA: các trang ghi "luật của nước nơi pháp nhân của AA đăng ký". *Cần điền (chủ doanh nghiệp,
+sau khi lên prod):* pháp nhân [●]; đăng ký tại [●]; luật áp dụng cho dữ liệu cá nhân, chứng từ kế toán và hoá đơn [●].
+*Chi tiết:* [sổ đăng ký](register.md), mục (a).
 
 ## 2. Nội dung chính sách, cookie và điều khoản
 
@@ -129,12 +132,12 @@ Mapbox, Sentry, OpenAI); Amazon CloudFront và Mapbox phục vụ trang web và 
 "tại Mỹ": tài khoản AI gọi Amazon Bedrock qua chế độ định tuyến "global", có thể xử lý một yêu cầu (nội dung chuyến đi,
 nội dung tour, không bao giờ có tên hay thông tin liên hệ) ở một vùng ngoài nước Mỹ. Trip Planner, có máy chủ chuyển form liên hệ,
 chạy trên AWS ở us-west-1 từ ngày 08/11/2026, giống partner portal và các trang quản trị: không còn website nào trên
-Vercel. Các trang đang để biện pháp bảo vệ khi chuyển dữ liệu là "[to be confirmed]". Nghiên cứu phiên S245 ghi lại,
-để luật sư xác nhận: Luật Bảo vệ dữ liệu cá nhân của Việt Nam (Luật 91/2025/QH15) và Nghị định 356/2025/NĐ-CP có hiệu
-lực từ 01/01/2026, yêu cầu đánh giá tác động chuyển dữ liệu ra nước ngoài, kể cả khi dùng máy chủ đám mây ở nước ngoài,
-nộp trong vòng 60 ngày kể từ khi bắt đầu chuyển; với đối tác ở EU, áp dụng điều khoản hợp đồng mẫu (Module 2, bên kiểm
-soát sang bên xử lý) cho việc lưu ở Mỹ; với đối tác ở Úc, áp dụng nguyên tắc APP 8 về chuyển dữ liệu ra nước ngoài. Tài
-liệu này không tự đưa ra nhận định pháp lý nào về các điểm trên. *Phương án:* (A) giữ máy chủ ở Mỹ và chuẩn bị hồ sơ
+Vercel. Các trang đang để biện pháp bảo vệ khi chuyển dữ liệu là "[to be confirmed]". Quy định nào về chuyển dữ liệu
+được áp dụng tuỳ vào hai luật, để luật sư xác nhận: luật của nước nơi pháp nhân của AA đăng ký (cho dữ liệu AA tự kiểm
+soát; một số luật yêu cầu đánh giá tác động chuyển dữ liệu hoặc nộp hồ sơ, kể cả khi dùng máy chủ đám mây ở nước
+ngoài), và luật của nước mỗi đối tác (đối tác là bên kiểm soát dữ liệu khách hàng của chính mình). Với đối tác ở EU,
+điều khoản hợp đồng mẫu (Module 2, bên kiểm soát sang bên xử lý) là cơ sở thường dùng cho việc lưu ở Mỹ. Tài liệu này
+không tự đưa ra nhận định pháp lý nào về các điểm trên. *Phương án:* (A) giữ máy chủ ở Mỹ và chuẩn bị hồ sơ
 chuyển dữ liệu theo các luật được chọn; (B) cân nhắc chuyển sang vùng gần khách hơn về sau, việc này đổi chi phí và cách
 cài đặt. *Đề xuất:* A. *Chi tiết:*
 [`04-economics-compliance-security.md`](../audits/2026-10-20-S245-tenant-crm/research/04-economics-compliance-security.md) mục 4.

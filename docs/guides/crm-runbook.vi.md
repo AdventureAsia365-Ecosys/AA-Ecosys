@@ -281,7 +281,8 @@ Khi gói hoạt động lại, CRM mở lại như trước.
 
 **Chứng từ kế toán được giữ lại.** Chuyến đi, dịch vụ đặt chỗ hoặc nhà cung cấp có hoá đơn đã phát hành (mọi hoá đơn đã
 có số), thanh toán đã ghi nhận, hoa hồng hoặc hoá đơn nhà cung cấp thì không xoá được: đây là chứng từ kế toán đại lý phải
-lưu (ở Việt Nam là 10 năm kể từ khi kết thúc năm tài chính; CRM nêu thời hạn do AA đặt, không bao giờ ngắn hơn). Trang
+lưu (theo thời hạn luật kế toán của nước đại lý quy định, thường 5 đến 7 năm kể từ khi kết thúc năm tài chính; CRM giữ
+10 năm và nêu thời hạn do AA đặt, không bao giờ ngắn hơn). Trang
 chuyến đi nêu lý do thay cho nút **Delete**; hãy huỷ chuyến (hoặc huỷ dịch vụ). Khách của chuyến đã xong, đã mất hoặc đã
 huỷ mà chuyến có chứng từ như vậy (hoặc thoả thuận đã ký, hoặc đặt chỗ Adventure Asia) vẫn xoá được: chuyến được giữ lại
 nhưng không còn khách đó, cùng chứng từ kế toán (và tên người được xuất trên từng hoá đơn). Bản ghi riêng của khách bị

@@ -162,7 +162,7 @@ Raised as calm proposals with options; whether a lawyer is needed is her call.
 | Privacy policy, terms of use, sub-processor list, records of processing | Draft pages live (TripPlanner and portal `/privacy`, `/terms`); [register](../legal/register.md) and [readiness packet](../legal/readiness-packet.md) (AA-886) |
 | DPA for tenants (before any tenant CRM data) | [DPA draft v0.3](../legal/dpa.md) with its annexes and the [pilot contract set](../legal/pilot-contract-set.md) (replaces the v0.1 template); required before the first tenant uses a CRM (DM-6.8); counsel review pending |
 | Access and deletion requests | [DSAR and erasure runbook](../legal/dsar-erasure-runbook.md) (CIS erasure job built; tenant erasure drilled on Dev 2026-10-23; traveller part and the Booking / TripPlanner scripts still to do); runs logged in the [retention log](../legal/retention-log.md) |
-| Breach notification duties under Vietnamese data protection law | Decided case by case with the lawyer ([incident response](../ops/incident-response.md)) |
+| Breach notification duties under the personal data law of the country where AA's legal entity is registered (the business owner records the entity after prod goes live) | 72 hours as the internal target; the legal period, authority and form decided with the lawyer ([incident response](../ops/incident-response.md)) |
 
 ## Readiness list for prod (security and compliance part)
 

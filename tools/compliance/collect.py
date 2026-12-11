@@ -16,8 +16,9 @@ when not; ci_image_scan_sbom publishes its pass / fail and the date of its oldes
 fact against the admin settings (cis.compliance.*), so the thresholds are never literals here.
 
 AA-1174 (S288, privacy obligations): six legal document checks (``legal_*``, the pages listed in checks.json
-"legal_docs": records of processing, the processing agreement and its annexes, the sub-processor list, the Vietnam
-transfer dossier, the data subject request runbook, the consent capture page) publish ``overdue`` = their pages past
+"legal_docs": records of processing, the processing agreement and its annexes, the sub-processor list, the transfer
+annex (check id legal_transfer_dossier_vn kept for CIS; AA-1209 archived the Vietnam-only dossier it read before), the
+data subject request runbook, the consent capture page) publish ``overdue`` = their pages past
 their OWN review cycle (last_reviewed + review_every_days, the docs freshness rule), ``oldest_reviewed`` and
 ``doc_status`` (the pages' front-matter status) and ``drafts``: a page still in a draft status (checks.json
 "legal_draft_status") makes the check ``fail``, so a draft agreement is never graded as an adopted one; a missing,
