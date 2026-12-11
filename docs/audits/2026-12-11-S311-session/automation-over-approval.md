@@ -85,7 +85,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 | Đặt chỗ hoặc sửa qua mail (#10, #11) | Trang | C | Đẩy đại lý sang tự phục vụ. Mail đã parse thành nháp, người bấm Confirm | — | chưa đo |
 | info@ và sales@ | Không ai đọc (guide :106) | Giao người đọc | Đo khối lượng 2–4 tuần pilot rồi mới quyết X3 | — | chưa đo |
 | Yêu cầu của chủ thể dữ liệu (#18) | — | D (chỉ phân loại và chuyển) | Chuyển cho đại lý (bên kiểm soát dữ liệu) trong N giờ, N lấy từ sổ pháp lý. Không tự trả lời nội dung | — | 0 |
-| Tile BK-02 trên Today | Desk không tin số | sửa | Tile hiện 0 nhưng mở ra 9 dòng (UAT S309) | — | điều kiện để làm theo ngoại lệ |
+| Tile BK-02 trên Today | — | đã sửa | Booking #457 (09/12), live 2d42562b: ô đếm và danh sách khớp nhau | — | — |
 
 ## 4. Phải giữ người duyệt, vì sao
 
@@ -124,7 +124,6 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 - S `Auto-publish gate-passing S1 runs by custom roles under a spend cap`
 - S `Auto-approve the after-the-fact stop-sale approval`
 - S `Carry the confirmed supplier ref and net into the supplier booking`
-- S `Fix the Today supplier-answers tile count (BK-02)`
 - S `Approve unflagged price-list rows from the list`
 - S–M `Show decided-for-you and exception counts on the Today bands`
 
