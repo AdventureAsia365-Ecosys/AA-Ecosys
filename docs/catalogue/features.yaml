@@ -962,7 +962,7 @@ features:
     summary: On-request lines and departure incidents of agency bookings, the departure board and the manifest of each departure. One switch decides whether agencies are offered fixed departures (off by default, AA tours are private tours).
     roles: [booking-admin, sales, contracting]
     status: live
-    surface: ["page:/b2b-desk/**", "page:/departures", "page:/agency-bookings", "route:b2b_desk", "route:b2b_funnel_lists"]
+    surface: ["page:/b2b-desk/**", "page:/departures", "page:/agency-bookings", "route:b2b_desk", "route:b2b_desk_changes", "route:b2b_funnel_lists"]
     conditions:
       settings: [booking.policy.b2b_on_request_answer_business_days, booking.policy.departure_decision_days_default, booking.policy.b2b_fixed_departures_offered]
     owner: tech_lead
