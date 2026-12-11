@@ -34,7 +34,9 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
                relative to a `cd`, fed on stdin (`python3 < x.py`, `cat x.sh | bash`), run by `uv run`, or have no
                extension; `bash -n` (syntax check) runs nothing. A Python script counts when it starts processes
                (subprocess, os.system, ...) and holds the merge text, or imports a ship tool, or calls the GraphQL /
-               REST merge; a pure text editor that only mentions it passes (S310: a docs editor was refused).
+               REST merge; a pure text editor that only mentions it passes (S310: a docs editor was refused). A
+               Python program fed on a heredoc (`python3 - <<'EOF'`, `cat <<EOF | python3 -`) is read the same way
+               (S311; a heredoc that is a script's data, `python3 x.py <<EOF`, is not a program).
            ship_wave.py (parallel by default, chains only for migration -> copy -> apply -> code) and ship_merge.py
            with all targets are the way; neither is refused.
   RAM-1    A heavy command (next build, npm ci, playwright, vitest/jest, tsc, docker build, a pytest run of a whole
@@ -66,7 +68,13 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            `frontend/app/_kit/core/`; same path rule as kit-core-edit-guard.sh): a redirection, tee, cp/mv/install/ln/
            rsync target, sed -i / perl -i, dd of=, truncate, a `git apply` / `git am` / `patch` whose patch names such
            a file (or cannot be read, in a checkout that holds a copy), or `python3 -c` opening one for writing (S310
-           M11: 28/28 forms passed; only CI caught them). tools/kit/kit-sync.sh is the way to change a copy.
+           M11: 28/28 forms passed; only CI caught them). S311 (the S310 review's open cases): a folder that is or
+           holds a copy counts for `git checkout <ref> -- <path>` / `git restore --source <ref>` (another version over
+           the copy; a restore from the index, `--ours` / `--theirs` and a branch switch pass), `find <dir> -exec
+           sed -i|perl -i|cp|sh -c ...` and `<find|ls|git ls-files> | xargs <writer>` (`grep -l` only when its folder
+           is inside a copy: it lists the files holding the pattern), and a Python heredoc whose write target (the
+           receiver of write_text, open(..., 'w'), shutil.copy/move, os.replace) holds a core path, also through a
+           name bound to one. tools/kit/kit-sync.sh is the way to change a copy.
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `&>/dev/null &`, `nohup ...
            >/dev/null`): when it fails nobody can tell why (S236, S270). Write a log file under .tmp-session/ or use
            the Bash tool's run_in_background. `&&` after a redirect is not a background job.
@@ -84,7 +92,9 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            with P1 empty dropped the branch's commits). `${P1:?}` or a quoted "$P1" passes. GRD-22.
   OVR-1    An override switch (AA_RAM_OVERRIDE, AA_ECSX_BYPASS, AA_UAT_DISCARD_TAKES, AA_SKIP_GITLEAKS) exported
            (`export`, `declare -x`, `typeset -x`) or written into a shell start-up file: it would then cover every
-           later command, not the one it was meant for (S310 hook test M2).
+           later command, not the one it was meant for (S310 hook test M2). Also after `set -a` / `set -o allexport`
+           / zsh `setopt allexport`, a plain switch assignment or a sourced file that sets one (S311: allexport turns
+           the assignment into an export).
 
 Override switches (AA-1209, S310 hook test M2): a switch counts only as the prefix of the ONE simple command it
 covers (`AA_RAM_OVERRIDE=1 pytest ...`; a `cd <dir> &&` before it and `| tail` / `| grep` sinks after it are fine).
