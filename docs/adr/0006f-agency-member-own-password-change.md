@@ -155,7 +155,13 @@ account, throttled) and send invitation links, never passwords.
    gives it a new temporary password with the same `sub`, so every claimed invitation stays acceptable after one
    sign-in (review, S311: a new `sub` would orphan the other invitation, whose accept compares the bound `sub`). All
    calls are on the allow-list, and the delete keeps to its contract (only an account no member, live invitation or
-   Content studio invitation needs); a `CONFIRMED` account is never deleted or reset.
+   Content studio invitation needs); a `CONFIRMED` account is never deleted or reset. This decision moves where
+   `AdminDeleteUser` runs, it does not waive 0006b amendment A1 decision 2's record (re-review, S311): the claim's
+   `invitation_claim` event says `account_made_again` for a deleted and re-made account (`account_password_reissued`
+   stays the kept case), and the claim writes the clean-up's own `partner_account_delete` (invitation ids, reason
+   `account_made_again`, never the address or the subject) in every agency whose ended invitation was bound to the
+   deleted `sub`. The account is already gone when that record is written, so a failed write is logged and does not
+   fail the claim, as for the clean-up's other agencies.
 5. **Passwords and codes only in the request's memory;** one log line `crm_web_password_reset` per decided step (step
    and outcome code; for a code request Cognito refused but the page answered "sent", Cognito's error type),
    `crm_web_password_reset_throttled` from the web (per-visitor refusal) and `crm_password_reset_throttled` from the
