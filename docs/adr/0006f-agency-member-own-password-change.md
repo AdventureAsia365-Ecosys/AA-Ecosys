@@ -12,6 +12,9 @@
   [ADR 0006b](0006b-partner-pool-and-mfa.md) is unchanged (MFA required, admin-create only, recovery `admin_only`, the
   CRM API's partner-pool allow-list).
 - **Related Linear:** AA-1276 (this), AA-1166 (first ASVS round), AA-1366 (staff Security page).
+- **Amended by:** **A1** (2026-12-11, S311, tech lead decision D10 = a, section "Amendment A1" below: the invited
+  member chooses the first password on the CRM join page, checked against the common-password list; the web may call
+  `InitiateAuth` / `RespondToAuthChallenge` for that one step).
 
 ## Context
 
@@ -53,11 +56,58 @@ alert. ADR 0006d solved the same problem for staff with a step-up sign-in.
 Simpler than ADR 0006d: the partner pool requires MFA, so a password change can never leave a password-only sign-in,
 and the authenticator stays with managed login; the page changes only the password.
 
+### Amendment A1 (2026-12-11, S311): the first password is chosen on the join page
+
+- **Status:** Accepted (2026-12-11, S311, tech lead decision D10 = a on the weekly decision page).
+- **Amends:** decision 3 of this page ("the web server calls only `ChangePassword`") and its first consequence (the
+  first password unchecked, ASVS V6.2.4 partial). [ADR 0006b](0006b-partner-pool-and-mfa.md) is unchanged:
+  admin-create only, MFA required, the CRM API's partner-pool allow-list (decision 5) and the admin-bypass alert
+  (amendment A2) stay as they are.
+- **Built in:** AA-Partner web only (`web/lib/firstPassword.ts`, `POST /join/password`, `GET /join/sign-in`, the join
+  page, setting `WEB_FIRST_PASSWORD_CHECK`). No AA-CIS-Infra change, no IAM change.
+
+**Context.** Until now the join page showed the one-time password of a new invitation and managed login asked for the
+person's first own password, which the CRM never sees, so it could not be checked against the common-password list.
+Cognito Plus threat protection (paid per monthly active user) and an `AdminSetUserPassword` call from the CRM API
+(widens the decision 5 allow-list, blinds the alert) were the other options; the tech lead chose this one (D10 = a).
+
+**Decision.**
+
+1. **The join page asks for the first password (twice)** instead of showing the one-time password. A same-origin
+   `POST /join/password` refuses two different fields, a password under the pool's minimum length and one of the 3,000
+   most common passwords of 14+ characters **before** any Cognito call (`password_common`).
+2. **The web may call the public Cognito API for this one step:** `InitiateAuth` (`USER_AUTH`,
+   `PREFERRED_CHALLENGE=PASSWORD`, the `SECRET_HASH` of `partner-web`) with the one-time password sealed in the
+   invitation's claim cookie, then `RespondToAuthChallenge` `NEW_PASSWORD_REQUIRED` with the chosen password. Cognito
+   answers `MFA_SETUP` (MFA is required): the password is saved and the account is `CONFIRMED` (S311 spike on Dev,
+   E2E invitee only). The web drops that session: it never sets up the authenticator and receives or keeps no token.
+   No `Admin*` call; the web still calls only `ChangePassword` with a step-up token (decision 3 otherwise unchanged).
+3. **Then managed login as before.** On success the claim cookie is resealed without the one-time password; "Continue
+   to sign in" starts managed login with the invited address as `login_hint`; the person types the chosen password,
+   sets up the authenticator app there and accepts the invitation. A second submit goes on to sign-in.
+4. **Passwords only in the request's memory.** Never logged or stored; one log line `crm_web_first_password` with the
+   outcome code only. Friendly refusals: an expired or replaced one-time password asks for a new invitation, the
+   pool's policy refusal and Cognito throttling each have their own message.
+5. **A deploy-time switch** `WEB_FIRST_PASSWORD_CHECK` on the CRM web (on when unset; `false` = the page shows the
+   one-time password, as before, and `POST /join/password` is closed).
+
+**Consequences.**
+
+- ASVS V6.2.4 is met for invitations and for the change page.
+- Residual gaps, accepted: (1) a RESEND of an invitation that was never completed e-mails a new one-time password from
+  Cognito, and managed login then asks for the first password without the list; (2) managed login's "Forgot your
+  password?" (ADR 0006b A2) sets a password the CRM never sees; (3) every first-password call leaves from the CRM web's
+  one outbound address, so Cognito's per-IP limits (and the identity WAF per-IP rule, off by default) count all
+  invitees together.
+- The one-time password still exists for a few seconds (claim answer, sealed cookie, Cognito) but is never shown while
+  the switch is on.
+
 ## Consequences
 
 - Agency members change their own password without an AA administrator. The first password, set on managed login after
   an invitation, is still not checked against the common-password list (ASVS V6.2.4 partial; Cognito threat
-  protection on the Plus tier is a separate cost decision).
+  protection on the Plus tier is a separate cost decision). Amendment A1 (S311) moves the first password onto the
+  checked join page: V6.2.4 met for invitations, with the residual gaps it names.
 - What a step-up token could do: for at most 15 minutes, every self-service Cognito call on its own user
   (`SetUserMFAPreference`, `UpdateUserAttributes` limited to `name`, `DeleteUser` on oneself). Only the web server holds
   it in clear. With MFA required, turning TOTP off makes Cognito ask for a new authenticator at the next sign-in, not
