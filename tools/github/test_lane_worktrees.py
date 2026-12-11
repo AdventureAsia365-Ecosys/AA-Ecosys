@@ -17,7 +17,7 @@ from unittest import mock
 import lane_worktrees as lw
 import ship_wave
 from ship_common import Result
-from ship_fakes import GitSandbox, HybridRunner, pr
+from ship_fakes import GitSandbox, HybridRunner, healthy_host, pr
 
 
 def js(obj) -> Result:
@@ -166,7 +166,8 @@ class WaveCleanupTest(unittest.TestCase):
         self.head = self.box.commit(self.path, "docs/demo.md", "a lane change\n", "docs: lane")
         self._p = [mock.patch.object(ship_wave, "local_checkout", lambda repo: Path(self.box.wt)),
                    mock.patch.object(ship_wave, "LOCK_DIR", Path(self.box.tmp.name) / "locks"),
-                   mock.patch.object(lw, "TMP_WT", self.tmp_root)]
+                   mock.patch.object(lw, "TMP_WT", self.tmp_root),
+                   mock.patch.object(ship_wave, "host_state", lambda runner: healthy_host())]
         for p in self._p:
             p.start()
         self.out = io.StringIO()

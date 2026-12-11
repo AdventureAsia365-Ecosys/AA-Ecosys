@@ -21,10 +21,10 @@ import ship_deploy
 import ship_merge
 import ship_wave
 from ship_common import Result, Runner, ShipError
-from ship_fakes import FakeRunner, GitSandbox, HybridRunner, check, pr
+from ship_fakes import FakeRunner, GitSandbox, HybridRunner, check, healthy_host, pr
 
 MERGE_SHA = {1350: "c" * 40, 1351: "d" * 40, 1349: "e" * 40, 601: "f" * 40}
-HEALTHY = ship_wave.HostState("aa365-sso", "SSO", 300, "aws sso login --sso-session aa-mgmt-sso --no-browser", 6.0)
+HEALTHY = healthy_host()
 
 
 def js(obj) -> Result:

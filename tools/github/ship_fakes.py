@@ -24,6 +24,15 @@ for _git_var in ("GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_P
     os.environ.pop(_git_var, None)
 
 
+def healthy_host():
+    """A host the wave preflight lets through: an SSO session with 5 h left and 6 GiB free. Every test that runs the
+    wave tool's main() (not --dry-run / --check-only) patches its host_state with this, or the preflight reads the
+    real aws session and /proc/meminfo and may refuse the wave."""
+    import ship_wave  # lazy: ship_wave does not import this module, but keep the fakes importable on their own
+
+    return ship_wave.HostState("aa365-sso", "SSO", 300, "aws sso login --sso-session aa-mgmt-sso --no-browser", 6.0)
+
+
 def check(name: str, conclusion: str | None = "SUCCESS", status: str = "COMPLETED", wf: str = "CI",
           started: str = "2026-11-01T10:00:00Z") -> dict:
     return {"__typename": "CheckRun", "name": name, "workflowName": wf, "status": status, "conclusion": conclusion,
