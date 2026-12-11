@@ -1011,6 +1011,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.review.policy_reword_hint": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.review.reminder_hour_ict": {
    "app": "cis",
    "area": "content"
