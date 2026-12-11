@@ -78,7 +78,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 | Add-on | Admin | B | Publish khi `operability.py` qua | — | chưa đo |
 | Trả lời của DMC (#1, #13) | Trang gõ lại từ mail | A qua link (xác nhận / không nhận / giá mới) | Tech lead S311: link thân thiện, không OTP, không ký điều khoản; giá mới theo luật tự chuyển tiếp ADR 0024 (như desk nhập tay); thiếu `price_hold_hours` thì trang hỏi luôn | link ký, một lần | ~8 phút (ước, sau pilot) |
 | Nhắc DMC im lặng (#2, #14) | Trang gọi điện | A | Supplier request đã có mail nhắc 12 h/20 h. Mở rộng cho supplier booking và dòng PO | `next_reminder` | ~10 phút (ước) |
-| Mang mã + net sang supplier booking (#12) | Trang xác nhận lại, gõ lại net | A | Lấy ref và net đã xác nhận từ request (`hand_tour_bookings.py`) | ref | ~6 phút (ước) |
+| Mang mã + net sang supplier booking (#12) | Trang tra request rồi gõ lại ref khi xác nhận supplier booking | C một chạm | Net đã được mang sang sẵn (tour giá tay lấy net DMC đã xác nhận; báo giá cuối lấy net đã scale). Chỉ còn ref: hộp Confirm của booking `requested` điền sẵn ref của request đã xác nhận (cùng NCC, cùng báo giá hoặc báo giá cuối, khớp part hoặc trip plan, câu trả lời mới nhất) và ghi nguồn; người vẫn bấm Confirm từng booking. Audit ghi `ref_source` + mã request. Booking chưa có net được gắn cờ "nhập net trước PO". Không tự xác nhận (ref của request chỉ là giữ chỗ tạm) | ref, `request_answer` | ~1–2 phút mỗi supplier booking |
 | Xác nhận lại T-7 (#15), ack release (#20) | Trang | A qua link | Không trả lời trước T−`reconfirm.exception_days` thì thành ngoại lệ | `reconfirmed_at` | ~14 phút (ước) |
 | Phương án thay thế, đêm thêm (#5, #17) | Trang | A | Gửi báo giá tham khảo có hash và hạn. Đặt chỗ thật vẫn qua hold và confirm | `alternatives.py` | ~10 phút (ước) |
 | Báo đại lý trước khi hold hết hạn (#6, #7) | Trang | A + ngoại lệ | Báo ở T−`hold.agency_notice_hours`. Desk chỉ thấy khi tới T−`hold.desk_exception_hours` vẫn chưa ai làm | `hold.final_quote` | chưa đo |
@@ -123,7 +123,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 - S `Retire the place-card review tile and add a weekly stratified sample`
 - S `Auto-publish gate-passing S1 runs by custom roles under a spend cap`
 - S `Auto-approve the after-the-fact stop-sale approval`
-- S `Carry the confirmed supplier ref and net into the supplier booking`
+- S `Prefill the supplier's request ref when confirming a supplier booking, and show where the net came from` (net đã mang sang từ trước; đợt này chỉ điền sẵn ref, mức C một chạm)
 - S `Approve unflagged price-list rows from the list`
 - S–M `Show decided-for-you and exception counts on the Today bands`
 
