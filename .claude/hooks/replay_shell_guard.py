@@ -6,11 +6,14 @@
 
 Reads Claude Code transcripts (read-only; default ~/.claude/projects/-home-nghiep-projects-AA-Ecosys/*.jsonl), takes
 every Bash tool_use command once (deduplicated by text and working directory), runs the hook's rules on it from the
-directory it was typed in (the transcript's `cwd`; a folder deleted since, or --root-cwd, falls back to the workspace
-root: rules that read paths, such as KIT-1, depend on it) and prints, per rule, how many commands it would refuse. RAM-1 depends on the live memory, so the replay counts the commands the heavy classifier
-picks (they are refused only while memory is low), plus the lane pytest runs it refuses whatever the memory. Scripts a
-command ran are read from disk as they are now (a script deleted since is skipped). --out writes every hit (rule, detail, command) as JSON lines for review. Prints no command
-text unless --show N is given. Nothing is written except --out.
+directory it was typed in (the transcript's `cwd`: rules that read paths, such as KIT-1, depend on it; S311 review). A
+lane worktree deleted since stands for its repo's main checkout (`.tmp-session/wt/<lane>-cis[-x]/frontend` ->
+apps/AA-CIS-App/frontend); another missing folder, or --root-cwd, falls back to the workspace root. Prints, per rule,
+how many commands it would refuse. RAM-1 depends on the live memory, so the replay counts the commands the heavy
+classifier picks (they are refused only while memory is low), plus the lane pytest runs it refuses whatever the
+memory. Scripts a command ran are read from disk as they are now (a script deleted since is skipped). --out writes
+every hit (rule, detail, command, cwd) as JSON lines for review. Prints no command text unless --show N is given.
+Nothing is written except --out.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -27,6 +31,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aa_shell_guard as guard  # noqa: E402
 
 DEFAULT_GLOB = os.path.expanduser("~/.claude/projects/-home-nghiep-projects-AA-Ecosys/*.jsonl")
+# the repo key in a lane worktree's name (.tmp-session/wt/s311-l4-<topic>-<repo>[-<detail>]) -> its main checkout
+WT_REPOS = {"cis": "apps/AA-CIS-App", "booking": "apps/AA-Booking", "partner": "apps/AA-Partner",
+            "tp": "apps/AA-TripPlanner-Web", "website": "apps/AA-Website", "infra": "infra/AA-CIS-Infra", "root": ""}
+
+
+def resolve_cwd(cwd: str | None, root: Path) -> str | None:
+    """The directory to replay a command from: its own, a deleted lane worktree's main checkout, else None (root)."""
+    if not cwd:
+        return None
+    if os.path.isdir(cwd):
+        return cwd
+    m = re.match(r"^(.*?/\.tmp-session/wt/)([^/]+)(/.*)?$", cwd)
+    if m:
+        keys = re.findall(r"-(" + "|".join(WT_REPOS) + r")(?=-|$)", m.group(2))
+        if keys:
+            main = os.path.normpath(os.path.join(str(root), WT_REPOS[keys[-1]]) + (m.group(3) or ""))
+            if os.path.isdir(main):
+                return main
+    return None
 
 
 def commands(paths: list[str]):
@@ -63,8 +86,7 @@ def replay(cmds, proc_low: bool = False, root_cwd: bool = False) -> tuple[int, C
     heavy = 0
     for item in cmds:
         cmd, cwd = item if isinstance(item, tuple) else (item, None)
-        if root_cwd or not (cwd and os.path.isdir(cwd)):
-            cwd = None
+        cwd = None if root_cwd else resolve_cwd(cwd, guard.ROOT)
         if (cmd, cwd) in seen:
             continue
         seen.add((cmd, cwd))

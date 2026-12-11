@@ -547,9 +547,10 @@ _FIND_EXEC = ("-exec", "-execdir", "-ok", "-okdir")
 _FD_EXEC = ("-x", "--exec", "-X", "--exec-batch")
 
 
-def _writes_files(words: list[str]) -> bool:
-    """The command writes the file names it is given: sed -i / perl -i, a copier, tee, truncate, or a shell body
-    (`sh -c '...'`, unreadable here)."""
+def _writes_files(words: list[str], bodies_write: bool = True) -> bool:
+    """The command writes the file names it is given: sed -i / perl -i, a copier, tee, truncate, or a `sh -c '...'`
+    body when bodies_write (the shell bodies of the command line hold a writer; the skeleton blanks the body itself,
+    and the S311 replay found `xargs -0 -I{} sh -c 'true'`)."""
     if not words:
         return False
     prog, args = program(words)
@@ -557,7 +558,9 @@ def _writes_files(words: list[str]) -> bool:
         return any(re.fullmatch(r"-[A-Za-z]*i\S*|--in-place\S*", a) for a in args)
     if prog in _COPIERS or prog in ("tee", "truncate"):
         return True
-    return os.path.basename(words[0]) in core.SHELLS and any(re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", a) for a in args)
+    if os.path.basename(words[0]) not in core.SHELLS:
+        return False
+    return bodies_write and any(re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", a) for a in words[1:])
 
 
 def _written_args(words: list[str]) -> list[str]:
@@ -909,7 +912,7 @@ def _listing_covers(lst: Listing) -> bool:
     return True if lst.spec is None else _core_files_match(cores, lst.spec)
 
 
-def _tree_write(words: list[str], here: Path, listed: list[Listing]) -> str | None:
+def _tree_write(words: list[str], here: Path, listed: list[Listing], bodies_write: bool = True) -> str | None:
     """KIT-1 for writes that name folders: a git checkout/restore from another version, find / fd -exec <writer>,
     xargs <writer>, and a writer given a variable or a `$(...)` (a loop over a listing, `sed -i ... $(find ...)`),
     when a listing command of the same command line can name a core file. The detail, else None."""
@@ -931,7 +934,7 @@ def _tree_write(words: list[str], here: Path, listed: list[Listing]) -> str | No
     if prog in ("find", "fd", "fdfind"):
         execs = _FIND_EXEC if prog == "find" else _FD_EXEC
         for i, w in enumerate(args):
-            if w in execs and _writes_files(args[i + 1:]):
+            if w in execs and _writes_files(args[i + 1:], bodies_write):
                 hit = next((lst.root for lst in _listings(words, here, "", None) if _listing_covers(lst)), None)
                 if hit:
                     return f"`{prog} {hit} {w} {' '.join(args[i + 1:i + 3])} ...` rewrites every file under it"
@@ -946,17 +949,17 @@ def _tree_write(words: list[str], here: Path, listed: list[Listing]) -> str | No
             elif re.fullmatch(r"-I\S+|-i\S*|--replace\S*", inner[0]):
                 replace = inner[0][2:] if inner[0].startswith("-I") else "{}"
             inner = inner[2:] if inner[0] in ("-n", "-I", "-P", "-L", "-d", "-s", "-E", "-a") else inner[1:]
-        if _writes_files(inner) and program(inner)[0] in _COPIERS:
+        if _writes_files(inner, bodies_write) and program(inner)[0] in _COPIERS:
             target = _written_args(inner)
             listed_target = not target or (replace and replace in target[0]) or _unreadable_path(target[0])
             if not listed_target and (replace or "-t" in inner or "--target-directory" in inner):
                 return None  # `xargs -I{} cp {} /tmp/out/`: copies the listed files out (the target is read above)
-        if _writes_files(inner):
+        if _writes_files(inner, bodies_write):
             hit = next((lst.root for lst in listed if _listing_covers(lst)), None)
             if hit:
                 return f"`xargs {' '.join(inner[:2])}` rewrites the files listed under {hit}"
         return None
-    if _writes_files(words):
+    if _writes_files(words, bodies_write):
         for w in _written_args(words):
             m = re.fullmatch(r"SUBST(\d+)", w)
             if m:
@@ -1193,11 +1196,13 @@ def kit_check(t: Text, here: Path) -> str | None:
     walk, _ = _kit_walk(t.skeleton, here)
     # every listing of the line counts, before or after the writer (`xargs sed -i < <(find web ...)`)
     listed = [lst for words, d, o in walk for lst in _listings(words, d, t.raw, o)]
+    bodies = [b for b, _level, _pf in core.scan(t.raw).shell_bodies]
+    bodies_write = any(_writes_files(w) for b in bodies for w in simple_commands(core.scan(b).skeleton))
     for words, d, _origin in walk:
         prog = program(words)[0]
         if prog in DIR_CHANGERS or prog == "kit-sync.sh":
             continue
-        hit = _tree_write(words, d, listed)
+        hit = _tree_write(words, d, listed, bodies_write)
         if hit:
             return f"{hit} (it is, or holds, a vendored copy of the UI kit core)"
     return _kit_file_writes(t, here)

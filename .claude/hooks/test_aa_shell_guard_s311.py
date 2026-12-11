@@ -206,7 +206,8 @@ class ReviewFindingsTest(Case):
                     f"find {c} -type f | xargs -I{{}} cp {{}} /tmp/out/",
                     f"find {c} -type f | xargs cp -t /tmp/out",
                     f"for f in $(find {p}/api -type f); do sed -i s/a/b/ $f; done",
-                    f"cd {p} && find web -type f | wc -l"):
+                    f"cd {p} && find web -type f | wc -l",
+                    f"cd {p} && git ls-files -z | xargs -0 -I{{}} sh -c 'true'"):  # S311 replay: a one-word body
             self.assertIsNone(self.rule(cmd), cmd)
 
     def test_python_write_idioms_are_refused(self):
@@ -240,6 +241,27 @@ class ReviewFindingsTest(Case):
                     f"git -C {p} checkout HEAD -- $F", f"git -C {p} checkout @ -- web"):
             self.assertIsNone(self.rule(cmd), cmd)
         self.assertEqual(self.rule(f"git -C {p} checkout HEAD~1 -- web"), "KIT-1")
+
+
+class ReplayCwdTest(Case):
+    """The replay runs each command from its own directory; a deleted lane worktree stands for its main checkout."""
+
+    def test_resolve_cwd(self):
+        import replay_shell_guard as r
+        wt = self.root / ".tmp-session" / "wt"
+        self.assertEqual(r.resolve_cwd(str(self.partner), self.root), str(self.partner))
+        self.assertEqual(r.resolve_cwd(f"{wt}/s9-l1-topic-partner-web/web", self.root), str(self.partner / "web"))
+        self.assertIsNone(r.resolve_cwd(f"{wt}/s9-l1-topic-booking", self.root))  # no main checkout here
+        self.assertIsNone(r.resolve_cwd(f"{self.root}/gone", self.root))
+        self.assertIsNone(r.resolve_cwd(None, self.root))
+
+    def test_replay_passes_the_directory(self):
+        import replay_shell_guard as r
+        cmd = "find web -type f | xargs sed -i s/a/b/"
+        with unittest.mock.patch.object(r.guard, "ROOT", self.root):
+            total, counts, hits, _ = r.replay([(cmd, str(self.partner)), (cmd, str(self.root / "apps"))])
+        self.assertEqual((total, counts.get("KIT-1")), (2, 1))
+        self.assertEqual(hits[0]["cwd"], str(self.partner))
 
 
 class AllexportTest(Case):
