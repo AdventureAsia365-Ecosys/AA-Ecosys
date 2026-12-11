@@ -196,16 +196,17 @@ class HookIoTest(unittest.TestCase):
         self.assertEqual((entry["rule"], entry["agent_id"], entry["session_id"]),
                          ("ECS-1", "agent-test-7", "sess-invented-1"))
 
-    def test_orchestrator_ecs_bypass_asks_a_human(self):
+    def test_orchestrator_ecs_bypass_is_refused_since_s311(self):
+        # S311 D7: auto mode approved the hook's "ask" without a human, so the bypass is a hard refusal for Claude
         r = self.run_hook("aa-shell-guard.sh", payload("AA_ECSX_BYPASS=1 bash .tmp-session/S999/e.sh", agent=...,
                                                        cwd=str(self.root)))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        out = json.loads(r.stdout)["hookSpecificOutput"]
-        self.assertEqual((out["hookEventName"], out["permissionDecision"]), ("PreToolUse", "ask"))
-        self.assertIn("e.sh", out["permissionDecisionReason"])
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertEqual(r.stdout.strip(), "")
+        self.assertIn("ECS-1", r.stderr)
+        self.assertIn("e.sh", r.stderr)
         rules = [(e["rule"], e["agent_id"], e["session_id"]) for e in self.log()]
         self.assertIn(("ECS-1 override", "", "sess-invented-1"), rules)
-        self.assertIn(("ECS-1 ask", "", "sess-invented-1"), rules)
+        self.assertIn(("ECS-1 bypass refused", "", "sess-invented-1"), rules)
 
     def test_empty_or_blank_agent_id_is_a_subagent(self):
         for agent in ("", "   ", "\t"):

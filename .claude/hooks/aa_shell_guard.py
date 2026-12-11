@@ -56,7 +56,7 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            S269, 10 repeats): the SSM terminal cuts long output silently and a dropped session can kill the script.
            tools/ecs/ecsx.sh runs the script detached and brings ALL its output back (and resumes a lost start).
            Read-only mentions (grep, cat) pass. Override (the tech lead only): prefix `AA_ECSX_BYPASS=1`; the hook
-           then asks for a human confirmation (permissionDecision "ask") instead of refusing, and logs it.
+           then refused for Claude since S311 (auto mode approved the "ask" without a human, decision D7); logged.
   WT-1     `git worktree add` with a literal relative path, or an absolute one outside .tmp-session/wt/: the path is
            resolved from `-C <repo>` or the current directory, and worktrees landed inside child repos (S246, S247).
            A variable path ($W) passes (it cannot be read statically).
@@ -1919,11 +1919,14 @@ def main() -> int:
         _log("INTERNAL", f"{type(e).__name__}: {cmd}")
         return 0
     if refusal and refusal.ask:
-        # the tech lead's ECS-1 bypass: Claude Code asks the human before the command runs (exit 0 + a JSON decision)
-        _log("ECS-1 ask", cmd)
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
-                                                 "permissionDecisionReason": refusal.message()}}))
-        return 0
+        # S311 decision D7 (tech lead): auto mode approved the "ask" without a human (live test 11/12/2026, an echo
+        # ran in the CIS api container), so the bypass is refused for Claude. The tech lead runs a raw ECS exec in
+        # his own terminal, where this hook does not apply.
+        _log("ECS-1 bypass refused", cmd)
+        print(f"BLOCKED by aa_shell_guard ECS-1: the AA_ECSX_BYPASS override is refused for Claude since S311 (auto "
+              f"mode approved its 'ask' without a human). Use tools/ecs/ecsx.sh; a raw ECS exec is the tech lead's, "
+              f"run in his own terminal. ({refusal.detail})", file=sys.stderr)
+        return 2
     if refusal:
         _log(refusal.rule, cmd)
         print(refusal.message(), file=sys.stderr)
