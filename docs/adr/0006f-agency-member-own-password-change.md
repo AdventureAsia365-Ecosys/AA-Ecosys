@@ -135,20 +135,31 @@ account, throttled) and send invitation links, never passwords.
    runs `PreventUserExistenceErrors`, every Cognito refusal of that step reads as "sent", and every request past the
    throttle makes exactly one Cognito call (no lookup of our own). On the confirm step an unknown address reads as a
    wrong code.
-3. **Throttled per client address and per e-mail address,** before Cognito, by the CRM API (in memory, a one-hour
-   window): settings `crm.rate.password_reset_per_ip_per_hour` (30, both steps) and
-   `crm.rate.password_reset_per_address_per_hour` (5, per step), admin-editable on CIS Platform > Settings (CRM),
-   maker-checker. The API receives the SHA-256 of the lower-cased address, never the address. An API outage refuses
-   the step (fail closed). Cognito's own per-account limits stay underneath.
-4. **A re-issued invitation sends a link, never a password.** The claim of a new invitation to a never-signed-in
-   (`FORCE_CHANGE_PASSWORD`) account deletes that account (`AdminDeleteUser`) and creates it again with the first
-   claim's `AdminCreateUser` `SUPPRESS` and a new temporary password, so Cognito mails nothing; the person came through
-   the CRM's own invitation link, and the join page (A1) has them choose the first password. Both calls are on the
-   allow-list; `RESEND` is no longer used. The new account has a new `sub`, which the claim binds; a `CONFIRMED`
-   account is never deleted or reset.
+3. **Throttled per visitor and per e-mail address,** before Cognito (in memory, one-hour windows): settings
+   `crm.rate.password_reset_per_ip_per_hour` (30, both steps) and `crm.rate.password_reset_per_address_per_hour` (5,
+   per step), admin-editable on CIS Platform > Settings (CRM), maker-checker. The per-visitor count runs in the CRM
+   web, keyed on the `CloudFront-Viewer-Address` of the browser's request: the web reaches the CRM API through
+   CloudFront from one NAT address, so the API sees every visitor as that one address and cannot count them (review,
+   S311). The API counts the address digest per step and states the per-visitor setting to the web in a response
+   header on every answer. The API receives the SHA-256 of the lower-cased address, never the address. An API outage
+   refuses the step (fail closed). Cognito's own per-account limits stay underneath.
+4. **A re-issued invitation sends a link, never a password, when nothing else needs the account.** The claim of a
+   new invitation to a never-signed-in (`FORCE_CHANGE_PASSWORD`) account first asks whether anything else still needs
+   it (the partner-account clean-up's rules for that one identity: a member row, another live or accepted CRM
+   invitation in any agency, a live Content studio invitation). If nothing does, it deletes that account
+   (`AdminDeleteUser`) and creates it again with the first claim's `AdminCreateUser` `SUPPRESS` and a new temporary
+   password, so Cognito mails nothing; the person came through the CRM's own invitation link, and the join page (A1)
+   has them choose the first password. The new account has a new `sub`, which the claim binds. If another live
+   invitation is bound to it (one person opened two agencies' invitations, or a CRM and a Content studio invitation,
+   before the first sign-in), or the check cannot read, the account is kept: `AdminCreateUser` `RESEND` (as before)
+   gives it a new temporary password with the same `sub`, so every claimed invitation stays acceptable after one
+   sign-in (review, S311: a new `sub` would orphan the other invitation, whose accept compares the bound `sub`). All
+   calls are on the allow-list, and the delete keeps to its contract (only an account no member, live invitation or
+   Content studio invitation needs); a `CONFIRMED` account is never deleted or reset.
 5. **Passwords and codes only in the request's memory;** one log line `crm_web_password_reset` per decided step (step
-   and outcome code; for a code request Cognito refused but the page answered "sent", Cognito's error type), and
-   `crm_password_reset_throttled` from the API (step and which limit, never the key).
+   and outcome code; for a code request Cognito refused but the page answered "sent", Cognito's error type),
+   `crm_web_password_reset_throttled` from the web (per-visitor refusal) and `crm_password_reset_throttled` from the
+   API (step and which limit, never the key).
 6. **A deploy-time switch** `WEB_OWN_PASSWORD_RESET` (on when unset; `false` = every link goes back to managed login's
    page and the two routes answer 404).
 
@@ -163,9 +174,14 @@ the CRM's own page as well ("your user pool must have self-service account recov
 - ASVS V6.2.4 is met for invitations, re-issued invitations, the change page and the CRM's reset page.
 - **The one residual gap:** a person who opens managed login directly and uses its own "Forgot your password?" sets a
   password Cognito checks for length only, not against the common-password list. The second factor is still required.
-- Making a never-signed-in account again gives it a new `sub`: a second agency's invitation already claimed (never
-  signed in) by the same address then fails at accept (`invitation_identity_mismatch`) and that agency invites again.
-  Rare, recoverable, and no worse than before (RESEND replaced the temporary password the other claim had shown).
+- A second live invitation of one person, opened before the first sign-in, keeps the account: Cognito then e-mails
+  its temporary password (the old RESEND behaviour) and the first page's one-time password is replaced by the second
+  page's. Narrow residual: two different invitations of one address claimed in the same instant (the second reads
+  before the first commits) can still make the account again under the first; that invitation then fails at accept
+  (`invitation_identity_mismatch`) and is sent again.
+- A caller who posts to the CRM API's throttle route directly is counted per e-mail address digest only (the API no
+  longer counts client addresses on that route); restoring a per-caller count there needs a web-to-API shared secret
+  (a follow-up).
 - A reset does not end other sessions (Cognito `ConfirmForgotPassword` revokes nothing); the next sign-in still needs
   the authenticator. The reset leaves no agency access-log row (the person is in no agency yet); the AWS trail
   (CloudTrail `ForgotPassword`, the post-confirmation trigger's `password_reset_completed`) records it, as in 0006b A2.

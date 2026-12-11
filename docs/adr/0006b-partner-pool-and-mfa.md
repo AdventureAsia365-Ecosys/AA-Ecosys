@@ -6,7 +6,8 @@
   AA support; corrected S311: Cognito session management on the partner pool, so a reset also ends the managed-login
   session and `partner-web` never signs in silently). A1 decision 2 and A2 decision 1 are amended by
   [ADR 0006f](0006f-agency-member-own-password-change.md) amendment A2 (S311): a new invitation's claim also deletes and
-  re-creates a never-signed-in account (`AdminDeleteUser` + `AdminCreateUser` `SUPPRESS`, instead of `RESEND`), and the
+  re-creates a never-signed-in account that nothing else needs (`AdminDeleteUser` + `AdminCreateUser` `SUPPRESS`,
+  instead of `RESEND`, which stays for an account another live invitation is bound to), and the
   CRM web links to its own reset page.
 - **Scope:** AA-CIS-Infra (pools, clients, groups, domains), AA-Partner ([ADR 0010](0010-aa-partner-app.md): CRM and,
   after P2b, the tenant portal), AA-CIS-App (tenant membership, CIS admin calling `crm.ops.v1`), AA-Booking
