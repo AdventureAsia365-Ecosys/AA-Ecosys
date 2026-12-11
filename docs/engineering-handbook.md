@@ -216,7 +216,7 @@ while unblocked work remains.
 | 4 | Design | Boundary, contract or hard-to-reverse choice | Claude Code proposes, tech lead accepts | ADR or amendment; `CONTEXT.md`; contract version | [ADR placement](../skill/ai-nghiep/references/adr.md), [ADR template](templates/adr.md), [contracts](contracts/README.md) |
 | 5 | Build | Code on a short branch or worktree; implementation note while working | Subagent / lane / Claude Code | Conventional commits, `Refs AA-xxx` | `docs/implementation-notes/<ISSUE>.md` (and per repo) |
 | 6 | Review and test | CI; agent review for risky classes; docs checklist | CI + Claude Code + independent reviewer subagent | PR = change record (risk, rollback, cost, docs) | [PR template](../.github/pull_request_template.md) |
-| 7 | Release and deploy | Merge; image `dev-<sha>`; deploy Dev; migrations through DB Migrate | Claude Code (dev phase) | Task-definition revision; Vercel deployment; later tag + CHANGELOG | [§5](#5-versioning), [§6](#6-releasing-and-changing-features), [ops index](ops/README.md#how-each-app-is-deployed-app-01) |
+| 7 | Release and deploy | Merge; image `dev-<sha>`; deploy Dev; migrations through DB Migrate | Claude Code (dev phase) | Task-definition revision (backends and frontends); later tag + CHANGELOG | [§5](#5-versioning), [§6](#6-releasing-and-changing-features), [ops index](ops/README.md#how-each-app-is-deployed-app-01) |
 | 8 | **Verify (Done)** | Rollout COMPLETED, api and worker on the same SHA, live endpoint check, UI check | Claude Code | "Verified live" comment with evidence | [`aa-ship`](../skill/aa-ship/SKILL.md) |
 | 9 | Operate | Alarms, Sentry, incidents, backups, secrets, access | Tech lead + Claude Code | Runbook runs, incident write-ups | [§7](#7-operations) |
 | 10 | Learn | Root cause → rule → CI guard | Claude Code writes, tech lead approves | Lesson line, guard test, postmortem | [`lessons.md`](../skill/aa-lessons/lessons.md), [postmortem template](templates/postmortem.md) |
@@ -320,7 +320,7 @@ because the admin docs page goes down with CIS (AA-880).
 | Schema ownership | Infra `db/owners.yaml` (the registry, DM-1.2) | Registry test in Infra; [schema-ownership](database/schema-ownership.md) explains it | Live |
 | Contracts | JSON Schema per version | Hand-written, hash pinned in tests | Live; registry table AA-826 |
 | OpenAPI per app | FastAPI | CI export + oasdiff (AA-899) | Booking partial; CIS planned |
-| Env-config register (names only) + ERD | Live task definitions, Lambda and Vercel config; the schema dump | Infra workflows, PR into root (AA-894) | Live ([env-config](generated/env-config.md), [ERD](architecture/erd/README.md)) |
+| Env-config register (names only) + ERD | Live task definitions and Lambda config; the schema dump | Infra workflows, PR into root (AA-894) | Live ([env-config](generated/env-config.md), [ERD](architecture/erd/README.md)) |
 | Alarm, inventory, network and IAM tables | Terraform | Infra Docs Gen workflow (AA-893), nightly and after each apply | Live ([alarms](generated/alarms.md), [inventory](generated/inventory.md), [network](generated/network.md), [IAM roles](generated/iam-roles.md)) |
 | LLM route table | `shared.llm_role_config`, `shared.llm_model_catalog` | Export (AA-900) | Planned |
 | Freshness report | Front-matter | Docs lint weekly run (AA-888) | Ships with the bundle PR; runs weekly once merged (scheduled workflows run only from the default branch) |
@@ -432,8 +432,8 @@ How release-please is set up (AA-891):
 - When release tags exist, the release tag is added to the same digest; nothing is rebuilt (build once, deploy
   many).
 - The admin Apps page (AA-884) shows `service | git_sha | version | deployed_at` for every service.
-- Frontends: each Vercel deployment carries its commit; showing the short SHA in the admin footer uses an
-  underscore variable that the tech lead sets by hand.
+- Frontends: each ECS frontend image is tagged with its commit (the same `git_sha` rule as the backends); showing
+  the short SHA in the admin footer uses an underscore variable that the tech lead sets by hand.
 
 ### 5.4 Database migrations
 
@@ -530,15 +530,15 @@ How release-please is set up (AA-891):
 | Environment | Purpose | Today | Rule |
 |---|---|---|---|
 | Local | Develop, unit tests | Yes | — |
-| PR preview (Vercel) | See a frontend change before merge | Yes; Playwright UI smoke on CIS previews (the last three `ui-smoke.yml` runs were skipped: fix in AA-879) | Vercel Hobby until the first paying tenant (D-18) |
+| PR preview (`next build` + `next start` in the runner) | See a frontend change before merge | Yes; the `Visual` check of each web repo captures the public pages and the kit gallery (no preview host since the Vercel retirement, S272) | GitHub Actions minutes only |
 | **Dev** (acc2) | Integration, allowed to break, demo | Yes | **Test data only** (D-01: exact counts on 17/10/2026; Part C C7.1a forbids prod PII on Dev). No grace windows or time-gated watches: generate evidence now |
 | Staging | — | No | Not planned. When prod exists, Dev acts as pre-prod; PR previews cover UI review |
 | **Prod** | Real users | No | Its own AWS account **`aa-prod`** in us-west-1 ([ADR 0018](adr/0018-lean-aws-account-model.md), accepted S262, D-17), with its own VPC, RDS instance, cluster, Cognito pools, secrets, KMS keys and roles; [ADR 0012](adr/0012-environment-model.md) decisions 3–4 (tag-based Deny, per-environment boundaries, no agent access) stay as defence in depth. Built when a go-live date is set (ADR 0012 decision 11, D-16, AA-880, U-40). Prod targets: DM-9.6, C7.2 |
 
 **Build once, deploy many** (ADR 0012 decision 7): a backend image digest verified on Dev is copied to the prod ECR
 and deployed by a Deploy Prod workflow that the tech lead dispatches; only configuration and secrets differ.
-Frontends are rebuilt per environment in a separate Vercel prod project, because Next.js bakes public configuration
-at build time. Prod migrations are never auto-applied.
+Frontends are rebuilt per environment as their own prod images, because Next.js bakes public configuration at build
+time. Prod migrations are never auto-applied.
 
 ### 6.2 Deploy is not release: feature flags
 

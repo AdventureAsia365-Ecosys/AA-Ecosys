@@ -217,7 +217,7 @@ còn dư) thì làm ngay trong phiên, không liệt kê lại như lời nhắc
 | 4 | Thiết kế | Ranh giới, contract hoặc lựa chọn khó đảo ngược | Claude Code đề xuất, tech lead chấp nhận | ADR hoặc bản bổ sung; `CONTEXT.md`; phiên bản contract | [Nơi đặt ADR](../skill/ai-nghiep/references/adr.md), [mẫu ADR](templates/adr.md), [contracts](contracts/README.md) |
 | 5 | Xây | Code trên nhánh ngắn hoặc worktree; ghi implementation note trong lúc làm | Subagent / lane / Claude Code | Conventional commit, `Refs AA-xxx` | `docs/implementation-notes/<ISSUE>.md` (và theo từng repo) |
 | 6 | Review và test | CI; agent review cho các loại rủi ro; checklist tài liệu | CI + Claude Code + subagent review độc lập | PR = bản ghi thay đổi (rủi ro, rollback, chi phí, tài liệu) | [Mẫu PR](../.github/pull_request_template.md) |
-| 7 | Phát hành và deploy | Merge; image `dev-<sha>`; deploy Dev; migration qua DB Migrate | Claude Code (giai đoạn dev) | Revision task definition; deployment Vercel; sau này tag + CHANGELOG | [§5](#5-phiên-bản), [§6](#6-phát-hành-và-thay-đổi-tính-năng), [mục lục vận hành](ops/README.md#how-each-app-is-deployed-app-01) |
+| 7 | Phát hành và deploy | Merge; image `dev-<sha>`; deploy Dev; migration qua DB Migrate | Claude Code (giai đoạn dev) | Revision task definition (backend và frontend); sau này tag + CHANGELOG | [§5](#5-phiên-bản), [§6](#6-phát-hành-và-thay-đổi-tính-năng), [mục lục vận hành](ops/README.md#how-each-app-is-deployed-app-01) |
 | 8 | **Kiểm (Xong)** | Rollout COMPLETED, api và worker cùng SHA, kiểm endpoint live, kiểm UI | Claude Code | Comment "Verified live" kèm bằng chứng | [`aa-ship`](../skill/aa-ship/SKILL.md) |
 | 9 | Vận hành | Alarm, Sentry, sự cố, backup, secret, quyền truy cập | Tech lead + Claude Code | Các lần chạy runbook, bản ghi sự cố | [§7](#7-vận-hành) |
 | 10 | Rút bài học | Nguyên nhân gốc → luật → CI guard | Claude Code viết, tech lead duyệt | Dòng bài học, test guard, postmortem | [`lessons.md`](../skill/aa-lessons/lessons.md), [mẫu postmortem](templates/postmortem.md) |
@@ -322,7 +322,7 @@ Drive, vì trang admin docs chết cùng CIS (AA-880).
 | Quyền sở hữu schema | Infra `db/owners.yaml` (sổ đăng ký, DM-1.2) | Test sổ đăng ký trong Infra; [schema-ownership](database/schema-ownership.md) giải thích nó | Live |
 | Contract | JSON Schema theo từng phiên bản | Viết tay, hash được ghim trong test | Live; bảng sổ đăng ký AA-826 |
 | OpenAPI theo app | FastAPI | CI export + oasdiff (AA-899) | Booking một phần; CIS đã lên kế hoạch |
-| Sổ đăng ký env-config (chỉ tên) + ERD | Task definition live, cấu hình Lambda và Vercel; bản dump schema | Workflow của Infra, PR vào repo gốc (AA-894) | Live ([env-config](generated/env-config.md), [ERD](architecture/erd/README.md)) |
+| Sổ đăng ký env-config (chỉ tên) + ERD | Task definition live và cấu hình Lambda; bản dump schema | Workflow của Infra, PR vào repo gốc (AA-894) | Live ([env-config](generated/env-config.md), [ERD](architecture/erd/README.md)) |
 | Bảng alarm, inventory, network và IAM | Terraform | Workflow Docs Gen của Infra (AA-893), mỗi đêm và sau mỗi lần apply | Live ([alarm](generated/alarms.md), [inventory](generated/inventory.md), [network](generated/network.md), [IAM role](generated/iam-roles.md)) |
 | Bảng route LLM | `shared.llm_role_config`, `shared.llm_model_catalog` | Export (AA-900) | Đã lên kế hoạch |
 | Báo cáo độ mới | Front-matter | Lần chạy docs lint hằng tuần (AA-888) | Đi cùng PR gói tài liệu; chạy hằng tuần sau khi merge (workflow theo lịch chỉ chạy từ nhánh mặc định) |
@@ -432,8 +432,8 @@ Cách cài release-please (AA-891):
   buộc. Smoke sau deploy khẳng định SHA. Worker cũng báo SHA (api và worker phải khớp).
 - Khi đã có tag phát hành, tag được gắn vào cùng digest; không build lại gì (build một lần, deploy nhiều nơi).
 - Trang Apps trong admin (AA-884) hiển thị `service | git_sha | version | deployed_at` cho mọi service.
-- Frontend: mỗi deployment Vercel mang commit của nó; hiển thị SHA ngắn ở footer admin dùng một biến có dấu gạch dưới
-  mà tech lead tự tay đặt.
+- Frontend: mỗi image frontend trên ECS được gắn tag bằng commit của nó (cùng quy tắc `git_sha` như backend); hiển thị
+  SHA ngắn ở footer admin dùng một biến có dấu gạch dưới mà tech lead tự tay đặt.
 
 ### 5.4 Migration cơ sở dữ liệu
 
@@ -531,14 +531,14 @@ Cách cài release-please (AA-891):
 | Môi trường | Mục đích | Hiện nay | Luật |
 |---|---|---|---|
 | Local | Phát triển, unit test | Có | — |
-| PR preview (Vercel) | Xem thay đổi frontend trước khi merge | Có; Playwright UI smoke trên preview của CIS (ba lần chạy `ui-smoke.yml` gần nhất bị bỏ qua: sửa ở AA-879) | Vercel Hobby tới tenant trả tiền đầu tiên (D-18) |
+| PR preview (`next build` + `next start` trong runner) | Xem thay đổi frontend trước khi merge | Có; check `Visual` của mỗi repo web chụp các trang công khai và kit gallery (không còn host preview từ khi bỏ Vercel, S272) | Chỉ tốn phút GitHub Actions |
 | **Dev** (acc2) | Tích hợp, được phép hỏng, demo | Có | **Chỉ dữ liệu test** (D-01: số đếm chính xác ngày 17/10/2026; Phần C C7.1a cấm PII prod trên Dev). Không có thời gian ân hạn hay theo dõi theo mốc: tạo bằng chứng ngay |
 | Staging | — | Không | Không có kế hoạch. Khi có prod, Dev đóng vai pre-prod; PR preview lo phần review UI |
 | **Prod** | Người dùng thật | Không | Tài khoản AWS riêng **`aa-prod`** ở us-west-1 ([ADR 0018](adr/0018-lean-aws-account-model.md), chấp nhận S262, D-17), với VPC, instance RDS, cluster, pool Cognito, secret, khoá KMS và role riêng; [ADR 0012](adr/0012-environment-model.md) quyết định 3–4 (Deny theo tag, permission boundary theo môi trường, agent không truy cập prod) giữ làm lớp phòng thủ thêm. Xây khi có ngày go-live (ADR 0012 quyết định 11, D-16, AA-880, U-40). Mục tiêu prod: DM-9.6, C7.2 |
 
 **Build một lần, deploy nhiều nơi** (ADR 0012 quyết định 7): digest image backend đã kiểm trên Dev được chép sang ECR
 prod và deploy bằng workflow Deploy Prod do tech lead chạy; chỉ cấu hình và secret khác nhau. Frontend được build lại
-cho từng môi trường trong một project Vercel prod riêng, vì Next.js đóng cấu hình public vào lúc build. Migration prod
+cho từng môi trường thành image prod riêng, vì Next.js đóng cấu hình public vào lúc build. Migration prod
 không bao giờ tự áp.
 
 ### 6.2 Deploy không phải là phát hành: feature flag

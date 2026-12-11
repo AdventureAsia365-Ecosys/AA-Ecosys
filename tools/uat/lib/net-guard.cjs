@@ -4,8 +4,8 @@
 'use strict';
 
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
-// Beacons a read-only run aborts without failing (not a write to the app's data): Vercel analytics / BotID internals,
-// a Sentry tunnel or ingest, the map provider's usage events.
+// Beacons a read-only run aborts without failing (not a write to the app's data): legacy `/_vercel/` analytics paths
+// (the apps left Vercel in S272; kept harmless), a Sentry tunnel or ingest, the map provider's usage events.
 const TELEMETRY = [/\/_vercel\//, /\/monitoring(?:[?#]|$)/, /sentry/i, /^https:\/\/events\.mapbox\.com\//];
 // Session upkeep, not data: the staff shells' keep-alive (AA-CIS-App _kit/SessionKeepAlive.tsx POSTs
 // /api/auth/refresh on every admin page load). Still aborted (a refresh could rotate the saved session's refresh token);

@@ -9,7 +9,7 @@
 //   node tools/uat/dryrun.cjs --stop-on-fail          stop at the first scenario that does not PASS
 //   node tools/uat/dryrun.cjs --record TP-02          record mode for one scenario: sign its identity in, then run.sh
 //                                                     (captions -> local TTS -> take -> build -> sync check)
-//   --out <dir> (default work/dryrun/<UTC stamp>/)    --skip-egress-check (only for a run that opens no Vercel host)
+//   --out <dir> (default work/dryrun/<UTC stamp>/)    --skip-egress-check (only for a run that opens no WAF-guarded host)
 //   --include-writable                                also run the scenarios whose identity CAN write (crm: the CRM
 //                                                     has no read-only role; only the browser guard keeps them
 //                                                     read-only). Left out by default and named in the report.
@@ -20,9 +20,9 @@
 //   node tools/uat/dryrun.cjs --only W-01,W-02 --preview        their read-only part only (steps before the first
 //                                                               write; every write aborted), $0
 // Output: <out>/results.md (the table to copy to docs/audits/<date>-S<nnn>-uat-dry-run/), results.json, results.tsv.
-// Before: bash tools/uat/setup.sh once; egress VN (VPN off; Vercel challenges VPN IPs); for cis-admin / booking a fresh
-// session of the admin profile aa365-sso (the code mail is read from the e2e mailbox): aws sts get-caller-identity,
-// renewed with aws sso login --sso-session aa-mgmt-sso --no-browser.
+// Before: bash tools/uat/setup.sh once; egress VN (VPN off; the CloudFront WAF and the E2E allow-list refuse VPN IPs);
+// for cis-admin / booking a fresh session of the admin profile aa365-sso (the code mail is read from the e2e mailbox):
+// aws sts get-caller-identity, renewed with aws sso login --sso-session aa-mgmt-sso --no-browser.
 // RAM guard before each Chromium: >= 2500 MB available, waits 2 min up to 5 times.
 // Pilot guard (AA-855, lib/pilot-guard.cjs): after each identity signs in, its tenant / agency is read through the app's
 // own API; a tenant outside the synthetic allow-list (or any pilot marker) blocks every scenario of that identity, and
@@ -42,13 +42,13 @@ const WRITE_SET = path.join(HERE, 'scenarios', 'write-set.cjs');
 const PARTNER = (process.env.UAT_CRM_PARTNER || 'https://portal.lumiguides.it.com').replace(/\/+$/, '');
 const TRIPPLANNER = (process.env.UAT_TRIPPLANNER || 'https://tripplanner.lumiguides.it.com').replace(/\/+$/, '');
 const ORG = 'https://github.com/AdventureAsia365-Ecosys';
-// Where each app says which commit it runs. The two Vercel staff frontends expose no version: the head of the repo's
-// main stands in for them (both deploy from main), marked as such in the table.
+// Where each app says which commit it runs. The two staff admin frontends (ECS) expose no version: the head of the
+// repo's main stands in for them (both deploy from main), marked as such in the table.
 const VERSIONS = [
   { app: 'cis-api', url: 'https://api-cis.lumiguides.it.com/health', field: 'git_sha' },
-  { app: 'cis-admin (Vercel)', repo: `${ORG}/AA-CIS-App.git` },
+  { app: 'cis-admin (main head)', repo: `${ORG}/AA-CIS-App.git` },
   { app: 'booking-api', url: 'https://api-booking.lumiguides.it.com/booking/health', field: 'git_sha' },
-  { app: 'booking-admin (Vercel)', repo: `${ORG}/AA-Booking.git` },
+  { app: 'booking-admin (main head)', repo: `${ORG}/AA-Booking.git` },
   { app: 'crm-api', url: `${PARTNER}/crm/health`, field: 'git_sha' },
   { app: 'crm-web', url: `${PARTNER}/healthz`, field: 'git_sha' },
   { app: 'content-studio', url: `${PARTNER}/api/healthz`, field: 'sha' },
@@ -169,7 +169,7 @@ async function main() {
   }
   const country = opts.skipEgress ? 'not checked' : egress();
   if (!opts.skipEgress && country !== 'VN') {
-    console.error(`STOP: public IP country is '${country}', not VN (Vercel blocks VPN IPs). Turn the VPN off.`);
+    console.error(`STOP: public IP country is '${country}', not VN (the CloudFront WAF and the E2E allow-list refuse VPN IPs). Turn the VPN off.`);
     return 3;
   }
   if (opts.record) return record(entries, opts.record, opts);

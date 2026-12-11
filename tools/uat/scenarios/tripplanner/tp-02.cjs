@@ -2,7 +2,7 @@
 // Given: a visitor with no account. When: they open Destinations, pick the first country, look at its tours and the
 // places they visit. Then: titles, tour links and the "plan" link render. The plan link is only checked, never
 // followed: the map planner and the AI paths (search, narration) are outside the dry run (paid model calls, and
-// Vercel BotID refuses headless Chromium there). $0.
+// the CloudFront WAF challenges headless Chromium there). $0.
 const { HOSTS, step, ro, check } = require('../../lib/dryrun-page.cjs');
 
 module.exports = ro({

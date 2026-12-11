@@ -391,7 +391,7 @@ async function main() {
   if (!opts.skipEgress) {
     const country = egress();
     if (country !== 'VN') {
-      console.error(`STOP: public IP country is '${country}', not VN (Vercel blocks VPN IPs). Turn the VPN off.`);
+      console.error(`STOP: public IP country is '${country}', not VN (the CloudFront WAF and the E2E allow-list refuse VPN IPs). Turn the VPN off.`);
       return EXIT.egress;
     }
   }

@@ -154,7 +154,7 @@ async function main() {
       // The AWS WAF challenge proof carries no app data (lib/net-guard.cjs): it always goes on, preview included.
       if (readOnly && !guard.isRead(req.method()) && !guard.allowMatches(allow, req.method(), url) && !guard.isChallengeProof(url)) {
         // Aborted either way; only a write to the app itself fails the scenario. Telemetry beacons (map events, error
-        // reports, Vercel analytics), the staff session keep-alive and third-party posts are listed apart.
+        // reports, analytics), the staff session keep-alive and third-party posts are listed apart.
         (guard.classify(url, sc.baseURL) === 'write' ? blockedWrites : blockedOther).push(redact(`${req.method()} ${where()}`));
         return route.abort('blockedbyclient');
       }
@@ -256,7 +256,7 @@ async function main() {
     goto: async (p) => {
       await page.goto(new URL(p, sc.baseURL).toString(), { waitUntil: 'load' });
       for (let i = 0; i < 20 && /Security Checkpoint/i.test(await page.title()); i++) await page.waitForTimeout(1000);
-      if (/Security Checkpoint/i.test(await page.title())) throw new Error('VERCEL_CHECKPOINT: the host challenged this browser (VPN/datacenter IP?)');
+      if (/Security Checkpoint/i.test(await page.title())) throw new Error('CHECKPOINT: the host showed a bot-check page (VPN/datacenter IP?)');
       await page.mouse.move(cursor.x, cursor.y);
     },
     moveTo: async (loc) => {

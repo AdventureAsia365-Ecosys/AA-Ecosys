@@ -31,7 +31,7 @@ function helpers(page, state) {
     goto: async (p) => {
       await page.goto(new URL(p, BASE).toString(), { waitUntil: 'load' });
       for (let i = 0; i < 20 && /Security Checkpoint/i.test(await page.title()); i++) await page.waitForTimeout(1000);
-      if (/Security Checkpoint/i.test(await page.title())) throw new Error('VERCEL_CHECKPOINT (VPN/datacenter IP?)');
+      if (/Security Checkpoint/i.test(await page.title())) throw new Error('CHECKPOINT: the host showed a bot-check page (VPN/datacenter IP?)');
       await page.mouse.move(state.cursor.x, state.cursor.y);
     },
     moveXY: async (x, y, steps = 30) => { await page.mouse.move(x, y, { steps }); state.cursor = { x, y }; },

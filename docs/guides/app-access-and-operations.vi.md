@@ -20,8 +20,8 @@ Trang này là điểm vào của các runbook ứng dụng: mỗi ứng dụng 
 ngày**. Các trang được viết cho chủ doanh nghiệp, nhân sự Adventure Asia và những người ở đại lý đối tác hướng dẫn
 đồng nghiệp của mình. Đây là bản tiếng Việt của [app-access-and-operations.md](app-access-and-operations.md).
 
-Mỗi ứng dụng làm gì cho công ty có trong [hướng dẫn cho CEO](ceo.vi.md). Quyền truy cập dành cho kỹ sư (AWS, GitHub,
-Vercel) nằm ở [onboarding](../onboarding.md); trang này chỉ nói về bản thân các ứng dụng.
+Mỗi ứng dụng làm gì cho công ty có trong [hướng dẫn cho CEO](ceo.vi.md). Quyền truy cập dành cho kỹ sư (AWS,
+GitHub) nằm ở [onboarding](../onboarding.md); trang này chỉ nói về bản thân các ứng dụng.
 
 ## Các ứng dụng
 

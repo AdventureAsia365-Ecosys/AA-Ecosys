@@ -19,7 +19,7 @@ it day to day**. They are written for the business owner, Adventure Asia staff a
 who help their own colleagues. A Vietnamese version of this page is
 [app-access-and-operations.vi.md](app-access-and-operations.vi.md).
 
-What each app does for the business is in the [CEO guide](ceo.md). Engineering access (AWS, GitHub, Vercel) is in
+What each app does for the business is in the [CEO guide](ceo.md). Engineering access (AWS, GitHub) is in
 [onboarding](../onboarding.md); this page covers only the apps themselves.
 
 ## The apps

@@ -18,7 +18,7 @@ This register is a document, not a database table: data standard DM-1.5 rules ou
 now. Add a row in the same PR that adds a flag, and move it to "Removed" in the PR that deletes it.
 
 Names only. Values that are secrets never appear here. Environment variable names contain underscores: the tech lead edits
-their values by hand (Terraform in VSCode, the Vercel dashboard); agents describe the change and do not generate it.
+their values by hand (Terraform in VSCode); agents describe the change and do not generate it.
 
 **Checked against code on `main` on 2026-10-28** (CIS `api/core/aa544_tenant_pool.py`, `api/core/staff_identity.py`,
 `frontend/lib/staffSession.ts`, `services/acp_angle_gate/prompts.py`, `services/jobs/erasure_job.py`; Booking
@@ -47,7 +47,7 @@ definitions were read on 2026-10-28; Redis keys, Vercel and Lambda values are fr
 | `LLM_COST_RECONCILE` | ops (kill switch) | API ECS task env (the ops metrics sampler queues the job) | on (only `off`/`0`/`false`/`no` turn it off) | not set, so on (from the AA-1002 S10 deploy) | tech lead | none | `off` stops queueing the nightly `llm_cost_reconcile` job; a manual run from the Connections tab still works (AA-1002 S10) |
 | `LLM_CONNECTION_BUDGETS` | ops (kill switch) | API and worker ECS task env | on (only `off`/`0`/`false`/`no` turn it off) | not set, so on (from the AA-1002 S10 deploy) | tech lead | none | `off` stops enforcing and alerting the monthly budget of each LLM connection (`shared.llm_connection_cost_policy`); job budgets in `shared.spend_budget` still apply (AA-1002 S10) |
 | `WRITING_MEMORY_AUTO_MINE` | ops | worker ECS task env | off | not set, so off (2026-10-28) | tech lead | none | On lets the fact filter queue a paid `writing_memory_mine` run by itself (AA-917) |
-| Workforce sign-in domain override | ops | BFF env (Vercel) | the custom domain `staff-auth.lumiguides.it.com` (code constant) | not set (2026-10-19) | tech lead | none | Points sign-in back at the pool's prefix domain (ADR 0006a A5) |
+| Workforce sign-in domain override | ops | BFF env (ECS task definition) | the custom domain `staff-auth.lumiguides.it.com` (code constant) | not set (2026-10-19) | tech lead | none | Points sign-in back at the pool's prefix domain (ADR 0006a A5) |
 | Cost guard limits | ops | `shared.spend_budget` rows, admin **Cost Operations → Budgets** (`/admin/cost-ops?tab=budgets`) | migration seed values | see the Budgets page | tech lead | none | Per provider and scope; `hard_stop` stops paid calls. [LLM cost spike](playbooks/llm-cost-spike.md) |
 | Per-stage LLM route | ops | `shared.llm_role_config` via admin LLM config | per stage | see the LLM config page | tech lead | none | Model switch per stage (APP-06, AA-900) |
 
