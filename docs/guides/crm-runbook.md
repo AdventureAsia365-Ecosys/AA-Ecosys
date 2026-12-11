@@ -290,7 +290,8 @@ When the plan is live again, the CRM opens again as before.
 
 **Accounting records stay.** A trip, booking line or supplier with an issued invoice (any invoice that has a number), a
 recorded payment, a commission or a supplier bill cannot be deleted: these are accounting records your agency must keep
-(in Vietnam 10 years from the end of the fiscal year; the CRM names the period AA sets, never shorter). The trip page
+(for the period your country's accounting law sets, often 5 to 7 years from the end of the fiscal year; the CRM keeps
+them 10 years and names the period AA sets, never shorter). The trip page
 says so instead of offering **Delete**; cancel the trip (or the line) instead. A client of a finished, lost or cancelled
 trip that keeps such a record (or a signed agreement, or an Adventure Asia booking) can still be erased: the trip stays
 without them, with its accounting records (and the name each invoice was issued to). The client's own records go. If

@@ -40,7 +40,7 @@
 # Subset of YAML only (tools/ops/golive_gate.py parser): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-05
+updated: 2026-12-11
 
 items:
   # ── recurring duties ───────────────────────────────────────────────────────────────────────────────────────────
@@ -533,29 +533,46 @@ items:
     kind: deadline
     title: "Vietnam digital technology industry decree takes effect: counsel confirms whether it adds AI duties"
     owner: business owner
-    source: "S295 AI and security research notes (not verified)"
+    source: "S295 AI and security research notes (not verified); closed by AA-1209 (S311)"
     date: 2026-12-22
+    done: 2026-12-11
     warn_days: 14
     reminder: none
+    note: "Closed (tech lead, 11/12): AA's legal entity is not registered in Vietnam and its country is not decided; the duties of the law that applies come in through OC-122 once the business owner records the entity."
 
   - id: OC-052
     kind: deadline
     title: "Vietnam AI Law: systems running before 01/03/2026 must comply (transparency, AI labels)"
     owner: business owner
-    source: "AI Law 134/2025/QH15, S295 research notes"
+    source: "S295 research notes; closed by AA-1209 (S311)"
     date: 2027-03-01
+    done: 2026-12-11
     warn_days: 60
     reminder: none
+    note: "Closed (tech lead, 11/12): AA's legal entity is not registered in Vietnam and its country is not decided; the duties of the law that applies come in through OC-122 once the business owner records the entity."
 
   - id: OC-053
     kind: trigger
     title: "Vietnam cross-border transfer impact assessment filed after the first real Vietnamese personal data"
     owner: business owner
-    source: "PDPL 91/2025/QH15 and Decree 356/2025, docs/legal/vn-cross-border-transfer-dossier.md"
-    trigger: "first real Vietnamese personal data lands (date recorded in the transfer dossier)"
+    source: "S263 transfer dossier, archived as docs/archive/2026/vn-cross-border-transfer-dossier.md by AA-1209 (S311)"
+    trigger: "first real Vietnamese personal data lands"
     within_days: 60
+    done: 2026-12-11
     warn_days: 21
     reminder: none
+    note: "Closed (tech lead, 11/12): the dossier treated one country's law as AA's own; transfers are covered by DPA Annex 4 per agency market, and AA's own duties come in through OC-122."
+
+  - id: OC-122
+    kind: trigger
+    title: "Record AA's legal entity and its law, then map that law's duties into the legal pages and calendar"
+    owner: business owner
+    source: "AA-1209 (S311 tech lead correction): no page names a country's law as AA's own until the entity is recorded"
+    trigger: "prod goes live"
+    within_days: 30
+    warn_days: 7
+    reminder: session
+    note: "Fill the placeholders (DPA clause 1.1, DPA Annex 4 section 2, incident response, readiness packet item 1); then the tech lead adds that law's duties: breach authority and deadline (72 hours stays the internal target), transfer rules, accounting keep period (records are kept 10 years today), invoices, AI rules."
 
   # ── retention milestones ───────────────────────────────────────────────────────────────────────────────────────
   - id: OC-115

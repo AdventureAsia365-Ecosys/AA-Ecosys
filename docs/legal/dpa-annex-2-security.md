@@ -1,6 +1,6 @@
 ---
 id: SEC-04-dpa-annex2
-title: "DPA Annex 2: technical and organisational measures (draft v0.8)"
+title: "DPA Annex 2: technical and organisational measures (draft v0.9)"
 description: "Annex 2 of the partner-agency DPA (and SCC Annex II): each security measure marked Live with its code, Terraform or audit evidence and the data-standard rule or ADR it implements, or Planned with the gate it must pass; no measure is claimed that does not run."
 type: reference
 status: draft
@@ -12,7 +12,7 @@ review_every_days: 30
 related: [SEC-04-dpa-agreement, SEC-04-dpa-annex1, SEC-04-dpa-annex3, ARCH-08-data-management, SEC-08-s268-crm-security-review, OPS-03-pilot-tenant, AA-820, AA-900, AA-969, AA-970, AA-1004, AA-1035, AA-1038, AA-1048, AA-1269]
 ---
 
-# DPA Annex 2: technical and organisational measures (draft v0.8)
+# DPA Annex 2: technical and organisational measures (draft v0.9)
 
 > [!WARNING]
 > Draft for counsel, not legal advice. Part of the [Data Processing Agreement](dpa.md); also Annex II of the SCCs
@@ -25,13 +25,18 @@ standards ([Part B, data management](../architecture/data-standards/02-data-mana
 ADRs in [`docs/adr/`](../adr/). Repos: CIS = AA-CIS-App, BK = AA-Booking, CRM = AA-Partner, INF = AA-CIS-Infra.
 AA promises the Live measures; the Planned ones are listed so the Agency knows what is not there yet.
 
+**What changed in v0.9 (2026-12-11).** M-26 names no country's law as AA's own: for the records AA controls itself,
+AA notifies within the period the law of the country where AA's legal entity is registered sets, with 72 hours as its
+internal target (AA-1209; the entity and its country are recorded by the business owner after prod goes live). The
+Article 20 transfer dossier named in v0.8 below is archived. No measure changed.
+
 **What changed in v0.8 (2026-12-09).** M-1, M-29 and the "Hosting region" row of §0: encrypted weekly backup copies
 of the database are also kept in a second US region, us-west-2, in the same AWS account, each for 14 days (AA-1269,
 tech lead decision S309 D7); primary storage stays in us-west-1. M-7 says how a restore drill of such a copy is
 reached. §2 item 11 states what such a copy cannot give back yet: the CRM personal fields and the Booking supplier bank
 accounts in it open only with keys kept in us-west-1. [Annex 3](dpa-annex-3-subprocessors.md) v0.8 says the same in
 the AWS row and the public summary; the DPA (clause 10.1), [Annex 1](dpa-annex-1-processing.md), [Annex 4](dpa-annex-4-transfers.md)
-and the [Vietnam transfer dossier](vn-cross-border-transfer-dossier.md) name the second region too. No other measure
+and the Article 20 transfer dossier of that date (archived in v0.9) name the second region too. No other measure
 changed.
 
 **What changed in v0.7 (2026-11-27).** M-27 says the reviews were agent-led, not independent; M-28 replaces the
@@ -127,7 +132,7 @@ only as strong as its weakest Live row; the gaps are in §2.
 | M-23 | **CRM audit trail**: append-only, codes and ids only; every reveal of an identity field and every list shown is recorded; hourly export per agency to write-once (S3 Object Lock) storage with a hash chain, verified before any partition is dropped; the Agency owner reads and downloads its own access log; an alert when one user reveals 60 records in an hour | Live (Dev: governance-mode lock only until go-live) | CRM CONTEXT "F5 audit", "F1 / F2 complete"; `crm.audit_event` (dump) | DM-6.8, DM-7.1 |
 | M-24 | Audit trails in the other apps: CIS audit log append-only with a SHA-256 hash chain; Booking audit log of staff actions; AWS CloudTrail on every region with log file validation and KMS encryption | Live | `acp_shared.audit_log` triggers (dump; CIS migration 248); `booking.audit_logs`; INF `accounts/aa365/observability.tf` (`aws_cloudtrail.main`), `security_cloudtrail.tf` | DM-8.9 |
 | M-25 | **Pilot safeguards before any real personal data** (ADR 0019 d16): (1) only the one pilot-marked agency may hold real data on Dev; (2) agents and maintenance scripts cannot read the personal data of any agency, the pilot included (counts only); (3) clean-up, test and batch jobs skip the pilot agency; (4) a nightly export of the pilot agency, so it can be restored alone; (5) a one-agency restore drill. Details per item in the table below | **Live** (all five on Dev since 2026-11-05, AA-969 closed in session S269); one onboarding gap in §2 item 2 | Below; `docs/audits/2026-11-05-S269-aa969-loadtest/`; session log S269 | ADR 0019 d16 |
-| M-26 | Incident process: severities, a SEV1 for any exposure or loss of data, containment first, the business owner within 30 minutes, affected agencies within 2 hours, a written review. A personal-data breach branch: where AA processes for the Agency, AA tells the Agency and the Agency notifies its authority; where AA is the controller of its own records, AA runs the 72-hour clock of Vietnam's law itself | Live (process; no real incident yet) | [Incident response](../ops/incident-response.md), "Personal data breach" | DPA clause 8 |
+| M-26 | Incident process: severities, a SEV1 for any exposure or loss of data, containment first, the business owner within 30 minutes, affected agencies within 2 hours, a written review. A personal-data breach branch: where AA processes for the Agency, AA tells the Agency and the Agency notifies its authority; where AA is the controller of its own records, AA notifies within the period the law of the country where AA's legal entity is registered sets, with 72 hours as its internal target | Live (process; no real incident yet) | [Incident response](../ops/incident-response.md), "Personal data breach" | DPA clause 8 |
 | M-27 | Agent-led security review of the CRM before real data (**not an independent review**: AI coding agents did it under the tech lead's direction): no blocking finding; four major findings fixed with tests; minor follow-ups listed. A second agent-led review covered the whole ecosystem on 2026-11-27 (eight areas, each finding re-checked by a separate agent); its fixes are tracked before the pilot holds real data | Live (CRM 2026-11-04; ecosystem 2026-11-27) | `docs/audits/2026-11-04-S268-crm-security-review/`; `docs/audits/2026-11-27-S295-advisory/security-audit-public-summary.md` | AA-969; S286 D5 |
 | M-28 | **No external penetration test is promised** (decision S286 D5). Instead, AA runs its own checks: (a) an OWASP ZAP baseline scan (passive) of the public Dev entry points every month, each report triaged by a person; (b) a self-assessment against OWASP ASVS 5.0 Level 1 for each app every quarter; (c) an AI red-team run on the AI writing surfaces every month, its cost logged; (d) an AWS Well-Architected self-review (six pillars plus the SaaS and Generative AI lenses), recorded in the AWS Well-Architected Tool and repeated yearly. These are self-assessments, not independent tests. An external penetration test is reconsidered when a large or EU agency asks for one, or before AA's production environment goes live | Live: ZAP monthly (last full run 2026-11-17); ASVS L1 first run 2026-11-25 (agency app, Trip Planner), staff apps 2026-12-08 (CIS admin, Booking; [SEC-08](../security/asvs-l1-2026-12.md)); AI red-team first run 2026-11-25; Well-Architected baseline 2026-11-27. External test: not planned | Root workflow `.github/workflows/zap-baseline.yml`; [vulnerability management](../security/vulnerability-management.md) "Dynamic scan"; `docs/audits/2026-11-27-S295-well-architected/`; counts in `docs/implementation-notes/AA-1166.md` (details in the private ISMS store) | S286 D5; ADR 0019 b18 (see note there) |
 

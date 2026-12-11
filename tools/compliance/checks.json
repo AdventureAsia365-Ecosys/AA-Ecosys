@@ -9,7 +9,9 @@
     "AA-1174: legal_docs lists the docs/legal pages each legal document check reads (front matter last_reviewed,",
     "review_every_days, status; CIS grades the published `overdue` count); retention_log is the run log whose",
     "live erasure drill rows date the last_erasure_drill check. legal_draft_status: a legal page in one of these",
-    "front-matter statuses is not an adopted document, so its check fails (a definition, not a threshold)."
+    "front-matter statuses is not an adopted document, so its check fails (a definition, not a threshold).",
+    "AA-1209: legal_transfer_dossier_vn reads DPA Annex 4 (the transfer basis per market) since the Vietnam-only",
+    "dossier was archived; the check id stays because CIS maps it to a control."
   ],
   "org": "AdventureAsia365-Ecosys",
   "root_repo": "AA-Ecosys",
@@ -53,7 +55,7 @@
       "docs/legal/dpa-annex-3-subprocessors.md"
     ],
     "legal_transfer_dossier_vn": [
-      "docs/legal/vn-cross-border-transfer-dossier.md"
+      "docs/legal/dpa-annex-4-transfers.md"
     ],
     "legal_dsar_runbook_reviewed": [
       "docs/legal/dsar-erasure-runbook.md"

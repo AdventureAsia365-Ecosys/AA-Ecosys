@@ -1,6 +1,6 @@
 ---
 id: SEC-04-dpa-agreement
-title: "Data Processing Agreement for partner agencies (draft v0.8)"
+title: "Data Processing Agreement for partner agencies (draft v0.9)"
 description: "The Art. 28 Data Processing Agreement between Adventure Asia (processor) and a partner agency (controller) for the Content studio, the CRM and Booking B2B, with the breach notice timeline, sub-processor rules, transfers and return or deletion at the end; draft for counsel, not legal advice."
 type: reference
 status: draft
@@ -12,7 +12,7 @@ review_every_days: 30
 related: [SEC-04, SEC-04-dpa-pack, AA-1093, SEC-04-dpa-annex1, SEC-04-dpa-annex2, SEC-04-dpa-annex3, SEC-04-dpa-annex4, SEC-04-pilot-set, SEC-04-ai-schedule, SEC-04-dsar, AA-820, AA-1269]
 ---
 
-# Data Processing Agreement for partner agencies (draft v0.8)
+# Data Processing Agreement for partner agencies (draft v0.9)
 
 > [!WARNING]
 > **DRAFT FOR COUNSEL. NOT LEGAL ADVICE. NOT APPROVED.** Engineering wrote this text from the product facts on
@@ -23,8 +23,8 @@ related: [SEC-04, SEC-04-dpa-pack, AA-1093, SEC-04-dpa-annex1, SEC-04-dpa-annex2
 
 | | |
 |---|---|
-| Version | **Draft v0.8, 2026-12-09** (AA-1117): clause 15.5 gives the recovery targets during the pilot (15 minutes of data and 4 hours after the loss of the database server or its zone; 7 days of data and 24 hours after the loss of the region, set by the weekly copy in a second region) and clause 15.6 keeps heavy batch work out of the Agency's working hours; the pilot letter clause [●].6 points to both. v0.7 of 2026-12-09 (AA-1269): clause 10.1 names the second storage location: encrypted weekly backup copies of the database kept 14 days in us-west-2 (United States, same AWS account), us-west-1 staying the primary region; Annex 2 v0.8 (M-1, M-29 and §2 item 11: the keys of the CRM personal fields stay in us-west-1, so after the loss of that whole region a copy cannot open those fields), Annex 3 v0.8, Annex 1 v0.6 (Location) and Annex 4 v0.6 (§1, §4) follow. Annexes: Annex 1 v0.6, Annex 2 v0.8, Annex 3 v0.8, Annex 4 v0.6. v0.6 of 2026-12-04 (AA-1265): clause 11.3 gives one bound for every copy AA keeps: erased data leaves the automated backups, the manual database snapshots, the older versions of stored files and the database error log within 35 days of its deletion, because each of those copies is kept at most 30 days (data standards DM-9.7, enforced by a check on the infrastructure code); the erasure receipt states erasure + 35 days. The one exception is a copy AA must keep for a legal obligation or an incident under clause 8: AA tells the Agency, keeps it isolated and erases the data again before any restore [COUNSEL C8]. v0.5 of 2026-11-13 (AA-1093): clause 11 follows the offboarding schedule the tech lead decided on 2026-11-13: an exit window of 90 days for the CRM (after it AA erases the Agency's CRM data without a further click by the Agency's owner) and 30 days for the Content studio, Booking B2B and the Trip Planner; a full export is offered at offboarding; one erasure process across every app with a dry run, one approval and a receipt (11.4); the Trip Planner has its own row in 11.2. Annex 3 v0.5 names what serves the AI models today (Amazon Bedrock from a second AWS account held by the tech lead, the AI account behind it); Annex 1 v0.5 (§3 AI row) and Annex 4 v0.5 (§1 transfers row) follow it: the GPT stages run on Amazon Bedrock first and the OpenAI API is the last fallback. Annexes: Annex 1 v0.5, Annex 2 v0.5, Annex 3 v0.5, Annex 4 v0.5. v0.4 of 2026-11-09 (AA-820 part 2): clause 3.4 says that the AI call records keep no prompt or output text but that the CIS AI gateway keeps model replies for a short window (Annex 1 §3, Annex 2 M-20), with point C14 for counsel; the annexes follow route control version 7 (CIS 383: the OpenAI API scores and checks but no longer writes) and the Trip Planner's per-agency lead routing and traveller sign-in (Annex 1 §5). Annexes: Annex 1 v0.4, Annex 2 v0.5, Annex 3 v0.4, Annex 4 v0.4. v0.3 of 2026-11-06 (root PR #581): the pilot safeguards of clause 15.3 are in place on Dev (Annex 2 M-25), backups are 14 days (11.3), the breach timeline points to the personal-data breach branch of the incident runbook (8.3), and Annex 3 names the Anthropic API as the first path of Claude models. v0.2 of 2026-11-05 was root PR #546. Replaces the [DPA template v0.1](dpa-template.md) of 2026-10-21, whose clause 1.3 made AA the controller of travellers; ADR 0019 invariant 2 superseded that |
-| Decisions | [ADR 0019](../adr/0019-b2b-only-ecosystem-model.md) invariant 2 and b9 (agency = controller, AA = processor, on every app), b10 (contracting entity and counsel before Vietnamese or EU agencies store data), b11 (worldwide from US hosting with SCCs plus a TIA), d12 (US by default, EU cell on triggers), d16 (pilot on Dev with one agency, a pilot letter and this DPA); ADR 0008a (CRM: agency controller, AA processor) |
+| Version | **Draft v0.9, 2026-12-11** (AA-1209): the agreement names no country's law as AA's own. AA's contracting entity and its country are not decided yet; the business owner records them after prod goes live (placeholder under clause 1.1). Clause 2 (Data Protection Law), the drafting note of 8.3 and points C5 and C10 now speak of the law of the country where AA's legal entity is registered and the law of each Agency's country, with 72 hours as AA's internal target for its own breach notices; Annex 2 v0.9 (M-26) and Annex 4 v0.7 (§2, §4) follow. v0.8 of 2026-12-09 (AA-1117): clause 15.5 gives the recovery targets during the pilot (15 minutes of data and 4 hours after the loss of the database server or its zone; 7 days of data and 24 hours after the loss of the region, set by the weekly copy in a second region) and clause 15.6 keeps heavy batch work out of the Agency's working hours; the pilot letter clause [●].6 points to both. v0.7 of 2026-12-09 (AA-1269): clause 10.1 names the second storage location: encrypted weekly backup copies of the database kept 14 days in us-west-2 (United States, same AWS account), us-west-1 staying the primary region; Annex 2 v0.8 (M-1, M-29 and §2 item 11: the keys of the CRM personal fields stay in us-west-1, so after the loss of that whole region a copy cannot open those fields), Annex 3 v0.8, Annex 1 v0.6 (Location) and Annex 4 v0.6 (§1, §4) follow. Annexes: Annex 1 v0.6, Annex 2 v0.8, Annex 3 v0.8, Annex 4 v0.6. v0.6 of 2026-12-04 (AA-1265): clause 11.3 gives one bound for every copy AA keeps: erased data leaves the automated backups, the manual database snapshots, the older versions of stored files and the database error log within 35 days of its deletion, because each of those copies is kept at most 30 days (data standards DM-9.7, enforced by a check on the infrastructure code); the erasure receipt states erasure + 35 days. The one exception is a copy AA must keep for a legal obligation or an incident under clause 8: AA tells the Agency, keeps it isolated and erases the data again before any restore [COUNSEL C8]. v0.5 of 2026-11-13 (AA-1093): clause 11 follows the offboarding schedule the tech lead decided on 2026-11-13: an exit window of 90 days for the CRM (after it AA erases the Agency's CRM data without a further click by the Agency's owner) and 30 days for the Content studio, Booking B2B and the Trip Planner; a full export is offered at offboarding; one erasure process across every app with a dry run, one approval and a receipt (11.4); the Trip Planner has its own row in 11.2. Annex 3 v0.5 names what serves the AI models today (Amazon Bedrock from a second AWS account held by the tech lead, the AI account behind it); Annex 1 v0.5 (§3 AI row) and Annex 4 v0.5 (§1 transfers row) follow it: the GPT stages run on Amazon Bedrock first and the OpenAI API is the last fallback. Annexes: Annex 1 v0.5, Annex 2 v0.5, Annex 3 v0.5, Annex 4 v0.5. v0.4 of 2026-11-09 (AA-820 part 2): clause 3.4 says that the AI call records keep no prompt or output text but that the CIS AI gateway keeps model replies for a short window (Annex 1 §3, Annex 2 M-20), with point C14 for counsel; the annexes follow route control version 7 (CIS 383: the OpenAI API scores and checks but no longer writes) and the Trip Planner's per-agency lead routing and traveller sign-in (Annex 1 §5). Annexes: Annex 1 v0.4, Annex 2 v0.5, Annex 3 v0.4, Annex 4 v0.4. v0.3 of 2026-11-06 (root PR #581): the pilot safeguards of clause 15.3 are in place on Dev (Annex 2 M-25), backups are 14 days (11.3), the breach timeline points to the personal-data breach branch of the incident runbook (8.3), and Annex 3 names the Anthropic API as the first path of Claude models. v0.2 of 2026-11-05 was root PR #546. Replaces the [DPA template v0.1](dpa-template.md) of 2026-10-21, whose clause 1.3 made AA the controller of travellers; ADR 0019 invariant 2 superseded that |
+| Decisions | [ADR 0019](../adr/0019-b2b-only-ecosystem-model.md) invariant 2 and b9 (agency = controller, AA = processor, on every app), b10 (confirm the contracting entity and take counsel before the first agencies store customer data), b11 (worldwide from US hosting with SCCs plus a TIA), d12 (US by default, EU cell on triggers), d16 (pilot on Dev with one agency, a pilot letter and this DPA); ADR 0008a (CRM: agency controller, AA processor) |
 | Annexes | [Annex 1: processing per app](dpa-annex-1-processing.md) · [Annex 2: security measures](dpa-annex-2-security.md) · [Annex 3: sub-processors](dpa-annex-3-subprocessors.md) · [Annex 4: transfers, SCC fill-ins and TIA](dpa-annex-4-transfers.md) |
 | Ships with | The [pilot contract set](pilot-contract-set.md): the partner-terms clauses that incorporate this DPA and the [AI Schedule v1.0](tenant-ai-schedule.md) (Anthropic Usage Policy effective 12 November 2026), the joint-controller clause and the model privacy notice for the agency |
 | Pack plan | [DPA pack outline](dpa-pack-outline.md) (items P1-P9) |
@@ -36,7 +36,11 @@ related: [SEC-04, SEC-04-dpa-pack, AA-1093, SEC-04-dpa-annex1, SEC-04-dpa-annex2
 of that agreement (the "**Agreement**").
 
 *Drafting note [COUNSEL]: the contracting entity, its country and its licences are open (ADR 0019 b10). The answer
-decides which regimes apply to AA itself and which SCC module fits (Annex 4).*
+decides which regimes apply to AA itself and which SCC module fits (Annex 4). Until it is recorded, this DPA names no
+country's law as AA's own: it says "the law of the country where AA's legal entity is registered".*
+
+*AA's legal entity (the business owner fills this in after prod goes live): name [●]; registered in [●]; the law that
+governs AA's own duties (personal data, accounting records, invoices) [●].*
 
 **1.2 Agency Personal Data.** "**Agency Personal Data**" means personal data that the Agency, its users, or its
 clients through the Agency's forms and links, put into the Services, or that AA collects on the Agency's behalf
@@ -78,9 +82,9 @@ should be an opt-in for EU agencies (point C13).*
 ## 2. Definitions
 
 Terms not defined here have the meaning given in the Agreement, or else in the GDPR (Regulation (EU) 2016/679).
-"**Data Protection Law**" means every law on personal data that applies to the processing, which may include the GDPR,
-the UK GDPR, Vietnam's personal data protection law and its implementing decree, and the Australian Privacy Act 1988
-(APPs) **[COUNSEL: confirm the list per Agency market]**. "**Personal Data Breach**", "**data subject**" and
+"**Data Protection Law**" means every law on personal data that applies to the processing: the law of the country
+where AA's legal entity is registered, the law of the Agency's country, and the GDPR and the UK GDPR where they apply
+**[COUNSEL: confirm the list per Agency market]**. "**Personal Data Breach**", "**data subject**" and
 "**processing**" have their GDPR meaning. "**Model Provider Policies**" and "**Model Provider**" have the meaning in the
 AI Schedule clause .1. "**Sub-processor**" means a third party AA engages that processes Agency Personal Data.
 "**Services**" means the services AA provides to the Agency under the Agreement: the Content studio, the CRM and
@@ -188,13 +192,13 @@ contact point. AA sends what it knows first and the rest in phases, without undu
 | On each material change, at least every [24] hours while open | An update | Incident response: "then on each change and on resolution" |
 | Resolution + [5] business days | A written summary: timeline, cause, data concerned, fix, prevention | Incident response: write-up within 2 working days |
 
-*Drafting note: the controller's own deadline to its authority is the Agency's duty (GDPR Art. 33: 72 hours; the
-Vietnamese deadline is reported as 72 hours in the CRM research, `04-economics-compliance-security.md` §4.1, not
-checked against the decree; the S261 architecture review read Article 23 of Law 91/2025/QH15 as 72 hours for the
-controller and "promptly" for the processor, counsel to confirm). The 24-hour contractual limit leaves the Agency
-most of its window. The incident runbook has the matching branch ([Incident response](../ops/incident-response.md),
-"Personal data breach"): for Agency Personal Data AA tells the Agency under this clause and the Agency notifies its
-authority; for the records AA controls itself (clause 1.4) AA runs its own 72-hour path.*
+*Drafting note: the controller's own deadline to its authority is the Agency's duty, within the period the law of
+the Agency's country sets (GDPR Art. 33: 72 hours; other laws set their own period, counsel to confirm per Agency
+market). The 24-hour contractual limit leaves the Agency most of a 72-hour window. The incident runbook has the
+matching branch ([Incident response](../ops/incident-response.md), "Personal data breach"): for Agency Personal Data
+AA tells the Agency under this clause and the Agency notifies its authority; for the records AA controls itself
+(clause 1.4) AA notifies within the period the law of the country where AA's legal entity is registered sets, with
+72 hours as its internal target.*
 
 **8.4** AA's notice is not an admission of fault. AA does not notify authorities or data subjects about Agency
 Personal Data on the Agency's behalf unless the Agency asks it in writing or the law requires AA to.
@@ -385,12 +389,12 @@ Each is also marked inline.
 | C2 | AA as independent controller for account, security, usage and AI ledgers (AI Schedule Q8) and as supplier for Booking B2B | 1.4 |
 | C3 | Sub-processor notice and objection periods; refund on objection | 6.2 |
 | C4 | Vendor terms: AWS through a reseller; direct Anthropic and OpenAI APIs (retention, zero-retention, location); Jev | 6.3, Annex 3 |
-| C5 | Breach notice limit (24 hours proposed) and update cadence; the Vietnamese controller deadline | 8.1, 8.3 |
+| C5 | Breach notice limit (24 hours proposed) and update cadence; the controller deadline under the law of the country where AA's legal entity is registered, once that country is recorded | 8.1, 8.3 |
 | C6 | Data-subject request help period; whole-account Content studio export as a manual step | 7.2, 7.3, 11.2 |
 | C7 | Exit window lengths (CRM 90 days, other services 30 days; adopted as an interim default on 2026-12-02, register section (c)) and deleting CRM data after the window without the owner's confirmation; retention exceptions (accounting, signed agreements, audit archive seven years) | 11.1, 11.2 |
 | C8 | Backup wording after deletion; the 35-day bound and its one exception (a copy kept for a legal obligation or an incident, told to the Agency, isolated, erased again before any restore) | 11.3 |
 | C9 | Audit right scope and cost; no SOC 2 / ISO today | 12.2 |
-| C10 | Transfer mechanism per Agency market; SCC options; the Vietnamese cross-border dossier; APP 8; whether a Trip Planner lead sent to the Agency's own webhook or e-mail address is an onward transfer by AA (Annex 4 §4, open transfer question 1) | 10, Annex 4 |
+| C10 | Transfer mechanism per Agency market; SCC options; any transfer assessment that the law of an Agency's country, or of the country where AA's legal entity is registered, requires; APP 8; whether a Trip Planner lead sent to the Agency's own webhook or e-mail address is an onward transfer by AA (Annex 4 §4, open transfer question 1) | 10, Annex 4 |
 | C11 | Pilot on Dev with real data: is the pilot letter plus this DPA enough (AI Schedule Q16) | 15 |
 | C12 | Liability caps and carve-outs; governing law | 16 |
 | C13 | Anonymous cross-agency statistics: an Agency instruction AA carries out as processor, or AA's own purpose on data it anonymises (Art. 28(10) risk); the opt-out | 1.3, 1.6, Annex 1 §2 |
