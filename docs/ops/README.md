@@ -70,7 +70,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Roll back any ECS service](runbooks/rollback-ecs.md) | active | 2026-12-10 (drill) | [DRL-01](drills/core-runbook-drills.md#drl-01-roll-back-an-ecs-service) passed |
 | [Restore the shared RDS to a point in time](runbooks/restore-rds-pitr.md) | active | 2026-12-10 (drill) | [DRL-02](drills/core-runbook-drills.md#drl-02-restore-the-database-to-a-point-in-time) passed, [DRL-07](drills/core-runbook-drills.md#drl-07-restore-the-cross-region-copy) planned |
 | [Run DB Migrate (check, apply, set-password, run-script)](runbooks/db-migrate.md) | active | 2026-12-10 (drill) | [DRL-03](drills/core-runbook-drills.md#drl-03-run-db-migrate) passed |
-| [Use a break-glass path](runbooks/break-glass.md) | draft (tested) | 2026-10-19 (dev-acc2) | [DRL-04](drills/core-runbook-drills.md#drl-04-use-the-break-glass-admin) planned |
+| [Use a break-glass path](runbooks/break-glass.md) | active | 2026-12-11 (dev-acc2) | [DRL-04](drills/core-runbook-drills.md#drl-04-use-the-break-glass-admin) passed |
 | [Rotate a secret](runbooks/secret-rotation.md) | active | 2026-12-10 (drill) | [DRL-05](drills/core-runbook-drills.md#drl-05-rotate-a-database-login) passed |
 | [Handle an ACM certificate expiry alert](runbooks/certificate-expiry.md) | draft, UNTESTED | - | - |
 | [Turn on the second alert channel](runbooks/chat-alert-channel.md) | draft, UNTESTED | - | - |
@@ -97,7 +97,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Restore one tenant's CIS and TripPlanner data from its own backup](runbooks/tenant-restore-drill.md) | draft (tested) | 2026-11-15 (drill) | - |
 | [Move the TripPlanner frontend from Vercel to ECS](runbooks/tripplanner-web-ecs-cutover.md) | draft (tested) | 2026-11-08 (dev-acc2) | - |
 
-29 runbooks: 5 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
+29 runbooks: 6 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
 
 <!-- ops-drills:runbooks:end -->
 
