@@ -76,7 +76,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 | Departures | — | ẩn | `b2b_fixed_departures_offered` đã off. Chỉ ẩn nav và job | — | 0 |
 | Stop-sale (duyệt sau) | Admin thứ 2 | A | Tự duyệt với actor `system:auto/stop_sale`. `date_to` đã bắt buộc nên stop-sale tự hết hạn | CHECK DB | chưa đo |
 | Add-on | Admin | B | Publish khi `operability.py` qua | — | chưa đo |
-| Trả lời của DMC (#1, #13) | Trang gõ lại từ mail | A qua link (confirm/decline); C cho net mới | Net mới qua link chỉ thành B sau khi DMC ký schedule có điều khoản trả lời điện tử. Khi đó so với giá hợp đồng đang hiệu lực, OTP cho mọi net mới, thiếu `price_hold_hours` thì hỏi lại | link ký, một lần | ~8 phút (ước, sau pilot) |
+| Trả lời của DMC (#1, #13) | Trang gõ lại từ mail | A qua link (xác nhận / không nhận / giá mới) | Tech lead S311: link thân thiện, không OTP, không ký điều khoản; giá mới theo luật tự chuyển tiếp ADR 0024 (như desk nhập tay); thiếu `price_hold_hours` thì trang hỏi luôn | link ký, một lần | ~8 phút (ước, sau pilot) |
 | Nhắc DMC im lặng (#2, #14) | Trang gọi điện | A | Supplier request đã có mail nhắc 12 h/20 h. Mở rộng cho supplier booking và dòng PO | `next_reminder` | ~10 phút (ước) |
 | Mang mã + net sang supplier booking (#12) | Trang xác nhận lại, gõ lại net | A | Lấy ref và net đã xác nhận từ request (`hand_tour_bookings.py`) | ref | ~6 phút (ước) |
 | Xác nhận lại T-7 (#15), ack release (#20) | Trang | A qua link | Không trả lời trước T−`reconfirm.exception_days` thì thành ngoại lệ | `reconfirmed_at` | ~14 phút (ước) |
@@ -128,7 +128,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 - S–M `Show decided-for-you and exception counts on the Today bands`
 
 **Đợt 2: hộp thư và link NCC**
-- L `Supplier answer link: confirm or decline by signed single-use link`. Net mới qua link vẫn là C.
+- M `Supplier answer link: confirm, decline or give a new price from one friendly page`. Tech lead S311: nhẹ nhàng, không làm DMC thấy căng thẳng — không OTP, không ký điều khoản; link riêng mỗi yêu cầu, tự hết hạn (chạy ngầm); giá mới qua link đi theo luật tự chuyển tiếp ADR 0024 như khi desk nhập tay.
 - S–M `Supplier reminder mails for supplier bookings and purchase-order lines`
 - M `Supplier reconfirmation at T-7 and release acknowledgement by link`
 - M `Indicative alternative quote to the CRM when a DMC declines`
