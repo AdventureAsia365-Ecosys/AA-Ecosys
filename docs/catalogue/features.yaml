@@ -1063,10 +1063,11 @@ features:
     summary: Agency people sign in with the partner pool, pick their agency and move between the CRM and the Content studio.
     roles: [owner, agent, assistant]
     status: live
-    surface: ["page:/", "page:/[section]", "page:/select-agency", "page:/signed-out", "page:/settings/password", "page:/health", "page:/kit-gallery", "route:agency", "route:health", "route:ci"]
+    surface: ["page:/", "page:/[section]", "page:/select-agency", "page:/signed-out", "page:/settings/password", "page:/auth/forgot", "page:/health", "page:/kit-gallery", "route:agency", "route:health", "route:ci", "route:password_reset"]
     conditions:
       entitlements: [crm.core]
       tenant_kinds: [pilot, agency]
+      settings: [crm.rate.password_reset_per_address_per_hour, crm.rate.password_reset_per_ip_per_hour]
     depends_on: [INF-F002]
     owner: tech_lead
   - id: CRM-F002

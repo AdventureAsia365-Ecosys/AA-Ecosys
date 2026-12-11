@@ -14,7 +14,10 @@
 - **Related Linear:** AA-1276 (this), AA-1166 (first ASVS round), AA-1366 (staff Security page).
 - **Amended by:** **A1** (2026-12-11, S311, tech lead decision D10 = a, section "Amendment A1" below: the invited
   member chooses the first password on the CRM join page, checked against the common-password list; the web may call
-  `InitiateAuth` / `RespondToAuthChallenge` for that one step).
+  `InitiateAuth` / `RespondToAuthChallenge` for that one step) and **A2** (2026-12-11, S311, tech lead extension
+  "complete it and match commercial sites", section "Amendment A2" below: the CRM web's own "Forgot password" page; a
+  re-issued invitation never e-mails a Cognito temporary password; managed login's own reset link is the one residual
+  gap).
 
 ## Context
 
@@ -101,6 +104,71 @@ Cognito Plus threat protection (paid per monthly active user) and an `AdminSetUs
   invitees together.
 - The one-time password still exists for a few seconds (claim answer, sealed cookie, Cognito) but is never shown while
   the switch is on.
+
+### Amendment A2 (2026-12-11, S311): every password path like a commercial site
+
+- **Status:** Accepted (2026-12-11, S311, tech lead extension of D10: "complete it and match commercial sites").
+- **Amends:** decision 3 of this page (the web may also call the public `ForgotPassword` / `ConfirmForgotPassword` with
+  the `partner-web` `SECRET_HASH`), amendment A1's residual gaps (1) and (2), and
+  [ADR 0006b](0006b-partner-pool-and-mfa.md) amendment A1 decision 2 (where the CRM API calls `AdminDeleteUser`) and
+  A2 decision 1 ("the CRM web links to the reset page"). The partner-pool allow-list (0006b decision 5), MFA and the
+  admin-bypass alert are unchanged; no IAM change.
+- **Built in:** AA-Partner (web `/auth/forgot` and its two routes, `web/lib/passwordReset.ts`, setting
+  `WEB_OWN_PASSWORD_RESET`; API throttle `POST /crm/public/v1/password-reset/attempt` with the settings of crm-106;
+  `app/members/directory.py`). No AA-CIS-Infra change.
+
+**Context.** After A1 two paths still set a password the CRM never checks: managed login's "Forgot your password?",
+and a new invitation to an account that never finished its first sign-in, where the claim's `AdminCreateUser`
+`RESEND` makes Cognito e-mail its own temporary password and managed login then asks for the first password. Commercial
+sites own their reset page (e-mail, code, new password with a strength meter, no hint whether the address has an
+account, throttled) and send invitation links, never passwords.
+
+**Decision.**
+
+1. **Own reset page.** "Forgot your password?" (join page, signed-out page, and `/auth/sign-in?forgot=1`, which now
+   redirects there) opens `/auth/forgot` on the CRM web: the e-mail address -> Cognito `ForgotPassword` mails a
+   one-hour code -> the code and the new password twice -> `ConfirmForgotPassword` -> "Sign in" on managed login with
+   the new password and the authenticator. The same checks as A1 run before Cognito sees the password (pool minimum,
+   the 3,000 most common passwords of 14+ characters); a strength meter shows under the field (display only). No token
+   is issued; the second factor is never touched.
+2. **No account enumeration.** The code step answers the same whether or not the address has an account: `partner-web`
+   runs `PreventUserExistenceErrors`, every Cognito refusal of that step reads as "sent", and every request past the
+   throttle makes exactly one Cognito call (no lookup of our own). On the confirm step an unknown address reads as a
+   wrong code.
+3. **Throttled per client address and per e-mail address,** before Cognito, by the CRM API (in memory, a one-hour
+   window): settings `crm.rate.password_reset_per_ip_per_hour` (30, both steps) and
+   `crm.rate.password_reset_per_address_per_hour` (5, per step), admin-editable on CIS Platform > Settings (CRM),
+   maker-checker. The API receives the SHA-256 of the lower-cased address, never the address. An API outage refuses
+   the step (fail closed). Cognito's own per-account limits stay underneath.
+4. **A re-issued invitation sends a link, never a password.** The claim of a new invitation to a never-signed-in
+   (`FORCE_CHANGE_PASSWORD`) account deletes that account (`AdminDeleteUser`) and creates it again with the first
+   claim's `AdminCreateUser` `SUPPRESS` and a new temporary password, so Cognito mails nothing; the person came through
+   the CRM's own invitation link, and the join page (A1) has them choose the first password. Both calls are on the
+   allow-list; `RESEND` is no longer used. The new account has a new `sub`, which the claim binds; a `CONFIRMED`
+   account is never deleted or reset.
+5. **Passwords and codes only in the request's memory;** one log line `crm_web_password_reset` per decided step (step
+   and outcome code; for a code request Cognito refused but the page answered "sent", Cognito's error type), and
+   `crm_password_reset_throttled` from the API (step and which limit, never the key).
+6. **A deploy-time switch** `WEB_OWN_PASSWORD_RESET` (on when unset; `false` = every link goes back to managed login's
+   page and the two routes answer 404).
+
+**Research: managed login's own link (S311, AWS documentation).** The managed login branding editor and
+`CreateManagedLoginBranding` / `UpdateManagedLoginBranding` change styles and assets only; AWS states that the text
+of managed login pages cannot be modified (only localised), and no setting hides a link or sets its target. The only
+way to remove "Forgot your password?" is to turn self-service account recovery off, and `ForgotPassword` then refuses
+the CRM's own page as well ("your user pool must have self-service account recovery options set"). So the link stays.
+
+**Consequences.**
+
+- ASVS V6.2.4 is met for invitations, re-issued invitations, the change page and the CRM's reset page.
+- **The one residual gap:** a person who opens managed login directly and uses its own "Forgot your password?" sets a
+  password Cognito checks for length only, not against the common-password list. The second factor is still required.
+- Making a never-signed-in account again gives it a new `sub`: a second agency's invitation already claimed (never
+  signed in) by the same address then fails at accept (`invitation_identity_mismatch`) and that agency invites again.
+  Rare, recoverable, and no worse than before (RESEND replaced the temporary password the other claim had shown).
+- A reset does not end other sessions (Cognito `ConfirmForgotPassword` revokes nothing); the next sign-in still needs
+  the authenticator. The reset leaves no agency access-log row (the person is in no agency yet); the AWS trail
+  (CloudTrail `ForgotPassword`, the post-confirmation trigger's `password_reset_completed`) records it, as in 0006b A2.
 
 ## Consequences
 

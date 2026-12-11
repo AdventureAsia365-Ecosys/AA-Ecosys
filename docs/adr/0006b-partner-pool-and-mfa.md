@@ -4,7 +4,10 @@
   section "Amendment A1" below: `AdminDeleteUser` for never-signed-in partner-pool accounts) and **A2** (2026-12-10,
   S310, section "Amendment A2" below: forgot password by verified e-mail, authenticator reset by the agency owner or
   AA support; corrected S311: Cognito session management on the partner pool, so a reset also ends the managed-login
-  session and `partner-web` never signs in silently).
+  session and `partner-web` never signs in silently). A1 decision 2 and A2 decision 1 are amended by
+  [ADR 0006f](0006f-agency-member-own-password-change.md) amendment A2 (S311): a new invitation's claim also deletes and
+  re-creates a never-signed-in account (`AdminDeleteUser` + `AdminCreateUser` `SUPPRESS`, instead of `RESEND`), and the
+  CRM web links to its own reset page.
 - **Scope:** AA-CIS-Infra (pools, clients, groups, domains), AA-Partner ([ADR 0010](0010-aa-partner-app.md): CRM and,
   after P2b, the tenant portal), AA-CIS-App (tenant membership, CIS admin calling `crm.ops.v1`), AA-Booking
   (B2B API receiving M2M tokens). TripPlanner and the Booking customer app are **not** affected.
