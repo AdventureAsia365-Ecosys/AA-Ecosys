@@ -266,8 +266,9 @@ Deploy hỏng mà circuit breaker ECS không tự lùi → lùi app trước, s�
   chạy (merge một commit không deploy trước).
 - Visual đỏ trên `main` (AA-1273) không lùi (chỉ báo cáo) mà giữ một issue `visual-red` mỗi workflow (TripPlanner sau
   deploy web, Partner trên host agency), như E2E Dev giữ `e2e-dev-red`: tối đa một comment mỗi ngày, lượt xanh kế tiếp
-  đóng issue. Test Partner chập chờn → cách ly có hạn + issue chủ trong `e2e/quarantine.json` của AA-Partner (hết hạn
-  thì lượt chạy đỏ), không chạy lại cho qua.
+  đóng issue (Partner: workflow riêng `visual-report.yml`, chỉ đóng khi lượt xanh chụp đủ mọi trang: sau khi sửa,
+  dispatch Visual từ main với `base_url` và `pages=all`). Test Partner chập chờn → cách ly tối đa 30 ngày + issue chủ
+  trong `e2e/quarantine.json` của AA-Partner (hết hạn thì lượt chạy đỏ), không chạy lại cho qua.
 
 - Mọi service ECS (CIS api/worker, Booking, CRM api/web/portal): runbook có tham số `docs/ops/runbooks/rollback-ecs.md`
   + helper `tools/ops/ecs_rollback.sh <service> --list | --previous | --to <rev> | --to-sha <sha>` (mặc định DRY RUN, in
