@@ -1112,7 +1112,7 @@ def _py_targets(line: str) -> list[str]:
 # ... <core dir>/") (review S311). The call is read whole (an argv list over several lines).
 _PY_PROC_CALL = re.compile(r"(?:\b[A-Za-z_]\w*\s*\.\s*(?:run|call|check_call|check_output|Popen|system|popen|spawn\w*|"
                            r"exec\w*)|\bPopen|\bcheck_(?:call|output))\s*\(")
-_PY_LITERAL = re.compile(r"[rbfuRBFU]*([\"'])((?:\\.|(?!\1).)*)\1")
+_PY_LITERAL = re.compile(r"[rbfuRBFU]*([\"'])((?:\\.|(?!\1)[^\\\n])*)\1")  # disjoint branches: no ReDoS (CodeQL)
 _PROC_WRITERS = frozenset({"cp", "mv", "install", "ln", "rsync", "tee", "truncate", "dd"})
 
 
