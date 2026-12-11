@@ -5,8 +5,9 @@
     python3 .claude/hooks/replay_shell_guard.py --out hits.jsonl a.jsonl b.jsonl
 
 Reads Claude Code transcripts (read-only; default ~/.claude/projects/-home-nghiep-projects-AA-Ecosys/*.jsonl), takes
-every Bash tool_use command once (deduplicated by text), runs the hook's rules on it and prints, per rule, how many
-commands it would refuse. RAM-1 depends on the live memory, so the replay counts the commands the heavy classifier
+every Bash tool_use command once (deduplicated by text and working directory), runs the hook's rules on it from the
+directory it was typed in (the transcript's `cwd`; a folder deleted since, or --root-cwd, falls back to the workspace
+root: rules that read paths, such as KIT-1, depend on it) and prints, per rule, how many commands it would refuse. RAM-1 depends on the live memory, so the replay counts the commands the heavy classifier
 picks (they are refused only while memory is low), plus the lane pytest runs it refuses whatever the memory. Scripts a
 command ran are read from disk as they are now (a script deleted since is skipped). --out writes every hit (rule, detail, command) as JSON lines for review. Prints no command
 text unless --show N is given. Nothing is written except --out.
@@ -29,7 +30,7 @@ DEFAULT_GLOB = os.path.expanduser("~/.claude/projects/-home-nghiep-projects-AA-E
 
 
 def commands(paths: list[str]):
-    """Yield every Bash tool_use command in the transcripts."""
+    """Yield (command, cwd) for every Bash tool_use command in the transcripts (cwd None when not recorded)."""
     for p in paths:
         try:
             fh = open(p, encoding="utf-8", errors="replace")
@@ -50,27 +51,33 @@ def commands(paths: list[str]):
                     if isinstance(item, dict) and item.get("type") == "tool_use" and item.get("name") == "Bash":
                         cmd = (item.get("input") or {}).get("command")
                         if isinstance(cmd, str) and cmd.strip():
-                            yield cmd
+                            cwd = d.get("cwd")
+                            yield cmd, (cwd if isinstance(cwd, str) else None)
 
 
-def replay(cmds, proc_low: bool = False) -> tuple[int, Counter, list[dict], int]:
-    seen: set[str] = set()
+def replay(cmds, proc_low: bool = False, root_cwd: bool = False) -> tuple[int, Counter, list[dict], int]:
+    """cmds: commands, or (command, cwd) pairs."""
+    seen: set[tuple[str, str | None]] = set()
     hits: list[dict] = []
     counts: Counter = Counter()
     heavy = 0
-    for cmd in cmds:
-        if cmd in seen:
+    for item in cmds:
+        cmd, cwd = item if isinstance(item, tuple) else (item, None)
+        if root_cwd or not (cwd and os.path.isdir(cwd)):
+            cwd = None
+        if (cmd, cwd) in seen:
             continue
-        seen.add(cmd)
+        seen.add((cmd, cwd))
         try:
-            r = guard.check(cmd, proc=Path("/nonexistent-proc"))  # memory unreadable -> RAM-1 never fires here
+            # memory unreadable -> RAM-1 never fires here
+            r = guard.check(cmd, cwd=Path(cwd) if cwd else None, proc=Path("/nonexistent-proc"))
         except Exception as e:  # noqa: BLE001 - report, keep going
             counts["ERROR"] += 1
-            hits.append({"rule": "ERROR", "detail": f"{type(e).__name__}: {e}", "command": cmd})
+            hits.append({"rule": "ERROR", "detail": f"{type(e).__name__}: {e}", "command": cmd, "cwd": cwd})
             continue
         if r:
             counts[r.rule] += 1
-            hits.append({"rule": r.rule, "detail": r.detail, "command": cmd})
+            hits.append({"rule": r.rule, "detail": r.detail, "command": cmd, "cwd": cwd})
         texts = guard.texts_of(cmd)
         if any(guard.heavy_command(w) for t in texts for w in guard.simple_commands(t.skeleton)):
             heavy += 1
@@ -82,10 +89,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("paths", nargs="*", help="transcript .jsonl files (default: this project's transcripts)")
     ap.add_argument("--out", help="write every hit as JSON lines here")
     ap.add_argument("--show", type=int, default=0, help="print the first N hit commands per rule (truncated)")
+    ap.add_argument("--root-cwd", action="store_true", help="run every command from the workspace root")
     a = ap.parse_args(argv)
     paths = a.paths or sorted(glob.glob(DEFAULT_GLOB))
-    total, counts, hits, heavy = replay(commands(paths))
-    print(f"transcripts: {len(paths)}  distinct Bash commands: {total}")
+    total, counts, hits, heavy = replay(commands(paths), root_cwd=a.root_cwd)
+    print(f"transcripts: {len(paths)}  distinct (Bash command, directory) pairs: {total}")
     for rule in guard.RULE_IDS:
         if rule == "RAM-1":
             print(f"  RAM-1   heavy commands (refused only while MemAvailable is low): {heavy}; refused whatever the "

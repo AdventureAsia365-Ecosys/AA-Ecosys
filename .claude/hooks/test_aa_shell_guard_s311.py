@@ -158,6 +158,90 @@ class KitTreeWriteTest(Case):
         self.assertIn("KIT-1", r.stderr)
 
 
+class ReviewFindingsTest(Case):
+    """The S311 review's open forms: KIT-1 through xargs -I{}, `$(find ...)`, loops, git grep / fd / rg, grep -l
+    whose pattern is in the kit, Python `.open("w")` and process argv; restores from HEAD pass."""
+
+    def test_listing_forms_are_refused(self):
+        p, c = self.partner, self.core
+        for cmd in (f"cd {p} && find web -type f | xargs -I{{}} sed -i s/a/b/ {{}}",
+                    f"cd {p} && find web -type f | xargs -I {{}} sed -i s/a/b/ {{}}",
+                    f"cd {p} && sed -i s/a/b/ $(find web -type f)",
+                    f"cd {p} && sed -i s/a/b/ `find web -type f`",
+                    f"cd {p} && for f in $(find web -type f); do sed -i s/a/b/ $f; done",
+                    f"cd {p} && find web -type f | while read f; do sed -i s/a/b/ \"$f\"; done",
+                    f"xargs sed -i s/a/b/ < <(find {p}/web -type f)",
+                    f"cd {p} && git grep -l export | xargs sed -i s/a/b/",
+                    f"git -C {p} grep -l export -- web | xargs sed -i s/a/b/",
+                    f"cd {p} && fd . web | xargs sed -i s/a/b/",
+                    f"fdfind . {p}/web -x sed -i s/a/b/",
+                    f"cd {p} && rg --files web | xargs sed -i s/a/b/",
+                    f"find {c} -type f | xargs cp /tmp/new.tsx",  # xargs appends: the listed file is the target
+                    f"for f in $(ls {c}); do cp /tmp/x {c}/$f; done"):
+            self.assertEqual(self.rule(cmd), "KIT-1", cmd)
+
+    def test_grep_listing_whose_pattern_is_in_the_kit_is_refused(self):
+        p = self.partner
+        for cmd in (f"grep -rl export {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rl 'export const' {p}/web | xargs sed -i s/a/b/",  # quoted: read from the raw text
+                    f"grep -rliF EXPORT {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rlE 'const|zzz' {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rl \"$PAT\" {p}/web | xargs sed -i s/a/b/",  # a pattern that cannot be read
+                    f"grep -rL zzz {p}/web | xargs sed -i s/a/b/",  # files WITHOUT the pattern
+                    f"grep -rlv zzz {p}/web | xargs sed -i s/a/b/",
+                    f"cd {p} && rg -l export | xargs sed -i s/a/b/",
+                    f"cd {p} && grep -rl -e zzz -e export . | xargs sed -i s/a/b/"):
+            self.assertEqual(self.rule(cmd), "KIT-1", cmd)
+
+    def test_grep_listing_that_cannot_reach_the_kit_passes(self):
+        p, c = self.partner, self.core
+        for cmd in (f"grep -rl zzz-not-there {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rl 'no such text' {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rl --exclude-dir=_kit export {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rl --exclude-dir=core export {p}/web | xargs sed -i s/a/b/",
+                    f"grep -rl export {p}/web --include=*.json | xargs sed -i s/a/b/",
+                    f"grep -rl 'a+b' {p}/web | xargs sed -i s/a/b/",  # BRE: + is a literal
+                    f"cd {p} && git grep -l zzz-not-there | xargs sed -i s/a/b/",
+                    f"cp $(find {c} -name '*.tsx') /tmp/backup/",  # copies out of the kit
+                    f"find {c} -type f | xargs -I{{}} cp {{}} /tmp/out/",
+                    f"find {c} -type f | xargs cp -t /tmp/out",
+                    f"for f in $(find {p}/api -type f); do sed -i s/a/b/ $f; done",
+                    f"cd {p} && find web -type f | wc -l"):
+            self.assertIsNone(self.rule(cmd), cmd)
+
+    def test_python_write_idioms_are_refused(self):
+        c = self.core
+        for body in (f"from pathlib import Path\nPath(\"{c}/Button.tsx\").open(\"w\").write('x')\n",
+                     f"from pathlib import Path\nwith Path('{c}/Button.tsx').open(mode='w') as fh:\n"
+                     "    fh.write('x')\n",
+                     f"import subprocess\nsubprocess.run([\"sed\", \"-i\", \"s/a/b/\", \"{c}/Button.tsx\"])\n",
+                     f"import subprocess\nsubprocess.run([\n    'sed', '-i', 's/a/b/',\n    '{c}/Button.tsx',\n])\n",
+                     f"import os\nos.system('cp /tmp/x.tsx {c}/')\n",
+                     f"m = 'w'\nopen('{c}/Button.tsx', m).write('x')\n",
+                     f"import io\nio.open('{c}/Button.tsx', 'a').write('x')\n"):
+            self.assertEqual(self.rule(f"python3 - <<'EOF'\n{body}EOF"), "KIT-1", body)
+        self.assertEqual(self.rule(f"python3 -c \"from pathlib import Path; Path('{c}/Button.tsx').open('w')\""),
+                         "KIT-1")
+
+    def test_python_reads_pass(self):
+        c = self.core
+        for body in (f"from pathlib import Path\nprint(Path('{c}/Button.tsx').open().read())\n",
+                     f"from pathlib import Path\nprint(Path('{c}/Button.tsx').open(encoding='utf-8').read())\n",
+                     f"print(open('{c}/Button.tsx', 'r').read())\n",
+                     f"import subprocess\nsubprocess.run(['cp', '{c}/Button.tsx', '/tmp/Button.tsx'])\n",
+                     f"import subprocess\nsubprocess.run(['grep', '-n', 'a', '{c}/Button.tsx'])\n"):
+            self.assertIsNone(self.rule(f"python3 - <<'EOF'\n{body}EOF"), body)
+
+    def test_restores_from_head_pass(self):
+        p = self.partner
+        for cmd in (f"git -C {p} checkout HEAD -- .", f"cd {p} && git checkout HEAD -- web/app",
+                    f"git -C {p} checkout HEAD -- web/app/_kit/core/Button.tsx",
+                    f"git -C {p} restore --source=HEAD --staged --worktree .",
+                    f"git -C {p} checkout HEAD -- $F", f"git -C {p} checkout @ -- web"):
+            self.assertIsNone(self.rule(cmd), cmd)
+        self.assertEqual(self.rule(f"git -C {p} checkout HEAD~1 -- web"), "KIT-1")
+
+
 class AllexportTest(Case):
     """OVR-1: `set -a` / `set -o allexport` / zsh `setopt allexport` before a plain switch assignment (or a sourced
     file that sets one) exports the switch to every later command."""
@@ -175,6 +259,18 @@ class AllexportTest(Case):
                     f"set -a; source {self.env}; {PUSH}", f"set -a && . {self.env} && ls",
                     f"bash -c 'set -a; AA_SKIP_GITLEAKS=1; {PUSH}'"):
             self.assertEqual(self.rule(cmd), "OVR-1", cmd)
+
+    def test_sourced_file_is_read_from_the_command_directory(self):
+        (self.partner / "x.env").write_text("AA_SKIP_GITLEAKS=1\n", encoding="utf-8")
+        (self.partner / "ok.env").write_text("FOO=1\n", encoding="utf-8")
+        p = self.partner
+        self.assertEqual(self.rule(f"set -a; source x.env; {PUSH}", cwd=p), "OVR-1")
+        self.assertEqual(self.rule(f"cd apps/AA-Partner && set -a && . ./x.env && {PUSH}"), "OVR-1")
+        self.assertIsNone(self.rule("set -a; source ok.env; ls", cwd=p))
+        self.assertIsNone(self.rule("cd apps/AA-Partner && set -a && . ./ok.env && ls"))
+        for cmd in ("set -a; source $F; ls", "set -a; source missing.env; ls", 'set -a; eval "$(cat x.env)"; ls',
+                    "cd $W && set -a && . ./ok.env && ls"):
+            self.assertEqual(self.rule(cmd, cwd=p), "OVR-1", cmd)
 
     def test_passes(self):
         for cmd in ("set -A arr a b; echo $arr", "set -euo pipefail; ls", "set +a; ls",

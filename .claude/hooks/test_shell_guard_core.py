@@ -274,7 +274,16 @@ class GitEmptyVarTest(unittest.TestCase):
                     "git rebase --onto $NEW $OLD", "bash -c 'git rebase --onto main $P1'",
                     "git rebase --onto main $P1${P2:?}", "for b in a b; do git rebase --onto main $b; done",
                     "P1=$(git -C wt rev-parse HEAD); git rebase --onto main $P1",
-                    "MB=$(git merge-base HEAD main) || true && git reset --soft $MB"):
+                    "MB=$(git merge-base HEAD main) || true && git reset --soft $MB",
+                    # subshells and groups (review S311)
+                    "(cd x && git rebase --onto main $P1)", "(git rebase --onto main $P1)",
+                    "{ git rebase --onto main $P1; }", "{ git reset --soft $B; }",
+                    # a substitution that can exit 0 and print nothing does not guard the `&&` chain (review S311)
+                    "B=$(echo) && git reset --soft $B",
+                    "P1=$(git log --format=%H -1 --grep=x) && git rebase --onto main $P1",
+                    "MB=$(git merge-base --is-ancestor HEAD main) && git reset --soft $MB",
+                    "R=$(git rev-parse -q --verify main) && git rebase --onto $R",
+                    "MB=$(git merge-base HEAD main); (git reset --soft $MB)"):
             self.assertEqual(rule(cmd), "GITVAR-1", cmd)
 
     def test_passes(self):
@@ -284,7 +293,11 @@ class GitEmptyVarTest(unittest.TestCase):
                     "git reset --soft HEAD~1", "git log $BASE..HEAD", "git checkout $BRANCH",
                     "echo git rebase --onto main $P1", "git reset origin/$BRANCH", "git rebase ${BASE?unset}",
                     "git commit -m 'never git rebase --onto main $P1'",
-                    "MB=$(git merge-base HEAD origin/main) && git reset -q --soft $MB && git commit -q -m x"):
+                    "MB=$(git merge-base HEAD origin/main) && git reset -q --soft $MB && git commit -q -m x",
+                    "R=$(git rev-parse --verify main) && git rebase --onto $R",
+                    "MB=$(git -C wt merge-base HEAD main) && (cd wt && git reset --soft $MB)",
+                    "(cd x && git rebase --onto main ${P1:?})", "{ git reset --soft HEAD~1; }",
+                    "arr=(a b); git reset --soft HEAD~1"):
             self.assertIsNone(rule(cmd), cmd)
 
 

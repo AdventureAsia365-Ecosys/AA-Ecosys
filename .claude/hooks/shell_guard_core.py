@@ -373,29 +373,41 @@ def _rule_env(t: Text) -> str | None:
 # `${VAR:?}` (or `${VAR?msg}`) stops the shell instead; a quoted "$VAR" stays an (empty) argument git refuses.
 _BARE_EXPANSION = re.compile(r"(?:\$(?:[A-Za-z_]\w*|\{[^{}]*\}|[0-9@*]))+")
 _STOPS_WHEN_EMPTY = re.compile(r"\$\{#?[A-Za-z_]\w*:?\?[^{}]*\}")
-_CMD_SPLIT = re.compile(r"(\|\||&&|[;&|\n])")
+# Operators, plus subshells and groups (`(cd x && git rebase ... $P1)`, `{ git reset --soft $B; }`): once the command
+# substitutions are replaced, a `(` / `)` left opens or closes a subshell, and a `{` / `}` word is a group (review
+# S311: splitting on the operators only left `(git` / `{` as the program and the rule never fired).
+_CMD_SPLIT = re.compile(r"(\|\||&&|[;&|\n()]|(?<!\S)[{}](?=\s|$|;))")
 GITVAR_SUBCOMMANDS = frozenset({"rebase", "reset"})
+# A substitution that exits non-zero whenever it would print nothing: `git merge-base A B` with no option
+# (--is-ancestor and --fork-point print nothing on success) and `git rev-parse --verify <ref>` without -q. Any other
+# substitution can exit 0 and print nothing (the S310 incident: `$(git log --format=%H -1 --grep=x)`), so
+# `V=$(<that>) && git reset --soft $V` is refused (review S311: trusting every exit code was fail-open).
+_NONEMPTY_SUBST = re.compile(r"\$\(\s*git(?:\s+-C\s+[^\s()$`;&|]+)?\s+(?:merge-base(?:\s+[^\s()$`;&|-][^\s()$`;&|]*){2}"
+                             r"|rev-parse\s+--verify\s+[^\s()$`;&|-][^\s()$`;&|]*)\s*\)")
 
 
 def _guarded_by_and(cmds: list[tuple[list[str], str]], k: int, word: str) -> bool:
-    """`V=$(cmd) && ... && git reset --soft $V`: a failing cmd stops the chain before git runs (S311 replay)."""
+    """`V=$(git merge-base A B) && ... && git reset --soft $V`: the substitution fails whenever it would be empty, and
+    only `&&` (or a subshell opened after one) joins it to git, so an empty V never reaches git."""
     names = re.findall(r"\$\{?([A-Za-z_]\w*)", word)
     if len(names) != 1:
         return False
     for j in range(k - 1, -1, -1):
         words, _ = cmds[j]
-        if words[:2] == [f"{names[0]}=", "SUBST"] or (words and words[0] == f"{names[0]}=SUBST"):
-            return all(op == "&&" for _, op in cmds[j + 1:k + 1])
+        if words and words[0].startswith(f"{names[0]}="):  # the nearest assignment of that name decides
+            safe = words[0] == f"{names[0]}=NONEMPTY" or words[:2] == [f"{names[0]}=", "NONEMPTY"]
+            return safe and all(op in ("&&", "(") for _, op in cmds[j + 1:k + 1])
     return False
 
 
 def _rule_git_empty_var(t: Text) -> str | None:
-    sk = _SUBST.sub(" SUBST ", t.skeleton)  # `$(git merge-base HEAD $B)` is one value, not a bare variable
+    sk = _NONEMPTY_SUBST.sub("NONEMPTY", t.skeleton)
+    sk = _SUBST.sub(" SUBST ", sk)  # `$(git merge-base HEAD $B)` is one value, not a bare variable
     parts = _CMD_SPLIT.split(sk)
     cmds: list[tuple[list[str], str]] = []  # (words, the operator before them)
     for i in range(0, len(parts), 2):
         words = parts[i].split()
-        while words and words[0] in KEYWORDS:
+        while words and (words[0] in KEYWORDS or words[0] in ("{", "}")):
             words = words[1:]
         cmds.append((words, parts[i - 1] if i else ""))
     for k, (words, _) in enumerate(cmds):
