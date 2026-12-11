@@ -9,7 +9,7 @@ audience: [engineer, devops, agent, cto]
 applies_to: [aa-cis-frontend, aa-cis-api]
 last_reviewed: 2026-11-18
 review_every_days: 90
-related: [GUIDE-12, GUIDE-12-cis-admin, GUIDE-14-metrics, AA-1108, AA-1125, AA-1135]
+related: [GUIDE-12, GUIDE-12-cis-admin, GUIDE-14-metrics, AA-1108, AA-1125, AA-1135, AA-1273]
 lang: vi
 translation_of: docs/guides/delivery-metrics.md
 ---
@@ -131,6 +131,31 @@ xanh tới lúc merge.
 | Thời gian chờ hàng merge và số lần bị đẩy ra | Thời gian trong hàng, và số lần một pull request bị đẩy ra | Mỗi lần bị đẩy ra tốn một vòng CI đầy đủ |
 | Phút Actions | Số phút job theo workflow (repo public chạy miễn phí, nhưng lãng phí vẫn hiện ra) | Bỏ các job chạy khi không có gì chúng kiểm thay đổi |
 
+### Tỉ lệ đỏ không do code (ngân sách chập chờn)
+
+Một lượt deploy đỏ mà nguyên nhân không nằm trong thay đổi tốn một lượt điều tra và che các lượt đỏ thật. Collector đo
+nó cho từng app trong 30 ngày gần nhất (`non_code_red_days` trong `tools/delivery/apps.json`), so với mục tiêu **dưới
+5 %** (`non_code_red_target`; repo gốc chưa có registry thiết lập nên nó nằm cùng các tham số thu thập khác).
+
+- **Tập đo**: các lượt chạy workflow deploy của app trên nhánh mặc định, do một trigger deploy khởi động, đã xong (bỏ
+  các lượt bị huỷ), mọi lần thử. Một lượt là **đỏ** khi kết quả của nó hoặc một job ở bất kỳ lần thử nào đỏ.
+- Một lượt đỏ là **không do code** khi nó được **chạy lại thì xanh** (lần thử mới nhất đạt sau một lần thử lỗi), được
+  **deploy lại xanh sau đó** trên cùng commit bởi cùng workflow, hoặc khi mọi job đỏ đều hỏng ở một **bước hạ tầng đã
+  biết**: bước lỗi đầu tiên khớp `infra_steps` (set up, checkout, cache, đăng nhập cloud, đăng nhập registry, cài
+  trình duyệt, bước chờ deploy), job khớp `infra_jobs` (pre-deploy job guard), hoặc không bước nào lỗi (runner bị mất).
+  Job phán quyết (`verdict_jobs`, "... result") chỉ lặp lại màu của job khác nên bị bỏ qua khi còn job khác đỏ. Mọi
+  lượt đỏ còn lại tính là **do code**.
+- Lượt chạy chưa đọc job được đếm riêng (`unread`), không bao giờ đoán. Bước lỗi được lưu từ AA-1273; các sự kiện job
+  cũ không có, nên tín hiệu bước hạ tầng đầy dần trong 30 ngày.
+- Đọc ở đâu: tóm tắt lượt chạy của workflow gốc **Delivery metrics** (mỗi lượt một bảng: số lượt deploy, đỏ, đỏ không
+  do code, tỉ lệ, từng nguyên nhân, chưa đọc) và summary được công bố (`apps[].non_code_red`, kèm `recent`: các lượt
+  đỏ không do code mới nhất với link). Thẻ trên Platform › Delivery và thiết lập màu của nó là việc tiếp theo ở
+  AA-CIS-App.
+- **Làm gì khi vượt mục tiêu**: mở các lượt mới nhất trong `recent`. Test hỏng ngẫu nhiên thì sửa, hoặc cách ly có
+  hạn kèm issue chủ sở hữu (AA-Partner `e2e/quarantine.json`: lượt E2E Dev và Visual liệt kê mọi test bị cách ly và
+  đỏ khi hết hạn cách ly); bước hạ tầng lặp lại thì thêm lượt thử lại có giới hạn hoặc cache. Một lượt Visual hoặc
+  E2E đỏ trên main giữ một issue cho mỗi workflow (`visual-red`, `e2e-dev-red`) tới lượt xanh tiếp theo.
+
 ## 7. Tab hàng merge
 
 AA-CIS-App, AA-Booking và AA-Partner merge qua hàng merge của GitHub. Tab hiện từng **lượt**: một lần pull request nằm
@@ -180,6 +205,8 @@ Dùng nó để thấy mã đang thay đổi ở đâu (một điểm nóng đ�
   không được tính.
 - Job chập chờn lấy từ các lần chạy lại và các lượt chạy lặp trên một commit; độ chập chờn theo từng test từ báo cáo
   JUnit là bước sau.
+- Tỉ lệ đỏ không do code chỉ có trong tóm tắt lượt chạy Delivery metrics và summary được công bố; thẻ trên trang là
+  việc tiếp theo. Mục tiêu của nó là tham số thu thập trong `apps.json`, chưa phải thiết lập admin.
 - Nút Làm mới đọc lại bản tóm tắt đã đăng; nó không khởi động một lượt thu thập GitHub mới (API CIS không có token
   GitHub).
 - Khoảng tự chọn chỉ lùi được tới đầu kho sự kiện (`store_days`, 98 ngày); khoảng dài hơn hoặc cũ hơn bị từ chối,

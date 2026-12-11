@@ -96,6 +96,8 @@ from delivery_engine import (  # noqa: F401
     ts,
 )
 
+import non_code_red  # noqa: E402  (AA-1273, collector-only: the engine CIS copies stays unchanged)
+
 CONFIG = Path(__file__).with_name("apps.json")
 ENGINE = Path(__file__).with_name("delivery_engine.py")
 API = "https://api.github.com"
@@ -132,6 +134,12 @@ CONFIG_DEFAULTS: dict[str, Any] = {
     # AA-1135: the range picker's presets (days) and the upper edges (hours) of the merge-queue wait histogram
     "range_presets": [7, 28, 90],
     "queue_wait_bins_h": [0.25, 0.5, 1, 2, 4, 8, 24],
+    # AA-1273 (non_code_red.py): the window of the non-code red rate and the patterns of known infrastructure failures;
+    # the target is apps.json's own (`non_code_red_target`), never a default here
+    "non_code_red_days": 30,
+    "infra_steps": [],
+    "infra_jobs": [],
+    "verdict_jobs": [],
 }
 QUEUE_EVENTS = {
     "added_to_merge_queue": "added",
@@ -300,10 +308,25 @@ def run_event(repo: str, r: dict) -> dict:
     }
 
 
+FAILED_STEP = ("failure", "timed_out", "cancelled")
+
+
+def failed_step(j: dict) -> Optional[str]:
+    """AA-1273: the name of the job's first step that failed, timed out or was cancelled; "" when the job has steps and
+    none of them failed (a red job like that lost its runner); None when the answer carried no step list."""
+    steps = j.get("steps")
+    if not isinstance(steps, list):
+        return None
+    for s in sorted((s for s in steps if isinstance(s, dict)), key=lambda s: s.get("number") or 0):
+        if s.get("conclusion") in FAILED_STEP:
+            return str(s.get("name") or "")
+    return ""
+
+
 def job_event(repo: str, run: dict, j: dict) -> dict:
     start, end = ts(j.get("started_at")), ts(j.get("completed_at"))
     a = run["attributes"]
-    return {
+    e = {
         "event": "cicd.pipeline.task.run",
         "id": f"{repo}/job/{j['id']}",
         "time": j.get("completed_at") or j.get("started_at"),
@@ -323,6 +346,12 @@ def job_event(repo: str, run: dict, j: dict) -> dict:
             "aa.duration_s": round((end - start).total_seconds()) if start and end and end >= start else None,
         },
     }
+    # only on a red job (a green job's steps say nothing), and only when the answer listed the steps: older events and
+    # green jobs keep their exact shape
+    step = failed_step(j) if e["attributes"]["cicd.pipeline.task.run.result"] in RED else None
+    if step is not None:
+        e["attributes"]["aa.failed_step"] = step
+    return e
 
 
 def author_kind(user: Optional[dict], agent_logins: Iterable[str]) -> str:
@@ -890,6 +919,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         store.save(args.store)
     source = {"repo": "AA-Ecosys", "sha": args.sha or None, "run_id": args.run_id or None}
     summary = summarize(cfg, store, now, source, report)
+    non_code_red.add_to_summary(cfg, store, now, summary)
     files = output_days(cfg, store, now, all_days=args.all_days or args.cmd == "summarize")
     days = set(files)
     write_outputs(args.out, summary, files)
@@ -910,6 +940,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                         "queue_entries": (s.get("queue") or {}).get("entries"),
                         "commits": s["git"]["commits"],
                         "commit_files": s["git"]["files_coverage"],
+                        "non_code_red": (s.get("non_code_red") or {}).get("value"),
                     }
                     for s in summary["apps"]
                 ],
