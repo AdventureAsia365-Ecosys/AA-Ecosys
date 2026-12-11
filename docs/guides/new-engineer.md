@@ -69,7 +69,7 @@ gap G7); these are the shortest paths that work without AWS access.
 | AA-TripPlanner-Web | README "Local setup": `cd frontend && npm ci && npm run dev`; backend fixtures server `python -m backend.tests.dev_browse_server` run from the repo root, not `backend/` (no DB) | `cd backend && PYTHONPATH=.. pytest` (offline) |
 | AA-CIS-Infra | No local apply. `terraform fmt -check` and `terraform validate` locally; `plan` needs MFA credentials (onboarding) | CI "Terraform Plan" on the PR |
 
-Environment variable names with underscores are set by the tech lead by hand (Vercel, GitHub, AWS). Copy `.env.example`
+Environment variable names with underscores are set by the tech lead by hand (GitHub, AWS). Copy `.env.example`
 files as they are and ask for values; do not generate or rename those variables.
 
 ## Your first PR to Dev
@@ -126,7 +126,7 @@ memory > a skill. Report the mismatch; do not fix it silently.
 - Work under `/home/<you>/projects/AA-Ecosys`, never `\\wsl.localhost\...`.
 - **AWS CLI: one line per command**, always with `--profile aa365-sso --region us-west-1`. A `\` continuation
   hangs WSL2.
-- Waiting for CI or a deploy: wait a sensible time (CI 3-5 min, ECS 2-5 min, Vercel 1-2 min), then check once;
+- Waiting for CI or a deploy: wait a sensible time (CI 3-5 min, ECS 2-5 min), then check once;
   prefer `gh pr checks <n> --watch`.
 - Scratch files go in `.tmp-session/` inside the workspace.
 

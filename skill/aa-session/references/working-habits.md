@@ -53,8 +53,8 @@ verify live, một trang báo cáo, ngưỡng là setting); trang này không nh
   batch trả phí nhỏ theo W3, Playwright chặn route với dữ liệu thật), đọc kết quả rồi đóng. Chỉ dữ liệu AWS tự sinh trễ
   (Cost Explorer) là chờ thật: nói vậy và kiểm phần đã có. "Chờ ngày X" không phải lý do giữ issue In Progress. Việc dữ
   liệu theo ngày (báo cáo chi phí) làm ngay với số month-to-date rồi làm mới một lần khi tháng đóng.
-- **Tự làm bước tay** (S246, S248): đặt env var / secret bằng tool call và file, không gõ lại trong chat — Vercel qua
-  `vercel api … --input -` từ script đọc secret ở AWS (không in secret), Terraform bằng sửa file rồi grep lại. Tên có dấu
+- **Tự làm bước tay** (S246, S248): đặt env var / secret bằng tool call và file, không gõ lại trong chat — secret qua
+  script ghi thẳng vào Secrets Manager (không in secret), Terraform bằng sửa file rồi grep lại. Tên có dấu
   `_` chỉ xuất hiện trong code block/file, đọc lại danh sách tên sau khi đặt. Chỉ đưa Nghiệp việc thật sự cần anh: nhập
   mã MFA, kiểm đăng nhập trình duyệt, duyệt báo giá trả phí.
 - **Ảnh bằng chứng tự chụp** (S252): mọi ảnh (Done Linear, Jira, UI verify), kể cả trang admin, agent tự chụp bằng

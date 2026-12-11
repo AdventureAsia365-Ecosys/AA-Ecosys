@@ -24,9 +24,9 @@ Kế hoạch đầy đủ (danh mục kịch bản theo app, bảng giọng đã
 
 ## 2. Trước khi quay
 
-1. **Egress = VN.** `curl -s ipinfo.io/country` phải ra `VN`; khác thì DỪNG và nhờ Nghiệp tắt VPN (Vercel chặn IP
-   VPN/datacenter). `run.sh` tự kiểm và thoát mã 3. Triệu chứng + nguyên nhân: `aa-lessons` mục Vận hành (dòng
-   Vercel 403 Code 21).
+1. **Egress = VN.** `curl -s ipinfo.io/country` phải ra `VN`; khác thì DỪNG và nhờ Nghiệp tắt VPN (WAF CloudFront và
+   allow-list E2E từ chối IP VPN/datacenter). `run.sh` tự kiểm và thoát mã 3. Triệu chứng + nguyên nhân: `aa-lessons`
+   mục Vận hành (dòng VPN Kaspersky, 403 `GeoBlockNonAllowed`).
 2. **RAM:** một Chromium và một model TTS trong RAM tại một thời điểm (`tts.py` giải phóng Kokoro rồi mới nạp VieNeu).
 3. **Dữ liệu:** chỉ dữ liệu tổng hợp trên Dev (tenant, đại lý, khách, staff E2E). Mọi form thật để nguyên chưa gửi,
    mọi tin nhắn thật để nguyên chưa gửi; luồng cần gửi chạy trên đối tượng E2E. Không gọi LLM trả tiền khi quay.

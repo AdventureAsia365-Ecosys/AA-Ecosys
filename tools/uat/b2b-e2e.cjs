@@ -53,10 +53,11 @@
 // Output: work/b2b-e2e/<UTC stamp>/report.json (one check per step, ids and amounts only) and its screenshots; the
 // console prints the same checks. Exit 0 PASS | 2 FAIL | 5 REFUSED (a guard stopped it before any write) | 3 egress
 // not VN | 4 RAM low | 1 usage / runner error.
-// Before: bash tools/uat/setup.sh once; VPN off (Vercel challenges VPN IPs); an acc2 AWS session (lib/aws-profile.cjs;
-// the staff sign-in codes are read from the E2E mailbox). The supplier answer needs the E2E staff permission for
-// synthetic suppliers (AA-Booking, root ADR 0006a A10e); --staff picks the writer (default booking-staff). Step 10 also
-// signs in the E2E pricing maker and checker (A10e-6) and the E2E administrator (A10h), each with an e-mail code.
+// Before: bash tools/uat/setup.sh once; VPN off (the CloudFront WAF and the E2E allow-list refuse VPN IPs); an acc2
+// AWS session (lib/aws-profile.cjs; the staff sign-in codes are read from the E2E mailbox). The supplier answer needs
+// the E2E staff permission for synthetic suppliers (AA-Booking, root ADR 0006a A10e); --staff picks the writer
+// (default booking-staff). Step 10 also signs in the E2E pricing maker and checker (A10e-6) and the E2E administrator
+// (A10h), each with an e-mail code.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -1020,7 +1021,7 @@ async function main() {
   if (!opts.skipEgress) {
     const country = egress();
     if (country !== 'VN') {
-      console.error(`STOP: public IP country is '${country}', not VN (Vercel blocks VPN IPs). Turn the VPN off.`);
+      console.error(`STOP: public IP country is '${country}', not VN (the CloudFront WAF and the E2E allow-list refuse VPN IPs). Turn the VPN off.`);
       return 3;
     }
   }

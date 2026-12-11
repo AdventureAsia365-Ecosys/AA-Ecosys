@@ -33,7 +33,7 @@ done
 
 [ -d node_modules/@playwright/test ] || { echo "STOP: run bash tools/uat/setup.sh first"; exit 1; }
 c=$(curl -s --max-time 10 https://ipinfo.io/country || true)
-[ "$c" = "VN" ] || { echo "STOP: public IP country is '$c', not VN (Vercel blocks VPN IPs). Turn the VPN off."; exit 3; }
+[ "$c" = "VN" ] || { echo "STOP: public IP country is '$c', not VN (the CloudFront WAF and the E2E allow-list refuse VPN IPs). Turn the VPN off."; exit 3; }
 
 guard() {
   local a i

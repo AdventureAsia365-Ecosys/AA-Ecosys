@@ -122,9 +122,9 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 
 - Terraform `random_password` is the source. Replacing it is a local MFA apply from merged Infra `main`
   (`-replace=module.environment.random_password.tripplanner_api_key`; the CI apply takes no arguments). The Lambdas read the secret by
-  name and may cache it per instance: dispatch `deploy-lambdas.yml` from `main` to get fresh instances. The tech lead updates
-  the Vercel `aa-tripplanner` copy (register row) on Production, Preview and Development in the same window and
-  redeploys the frontend. Requests fail with 401 in between. Verify: `curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries"` 200.
+  name and may cache it per instance: dispatch `deploy-lambdas.yml` from `main` to get fresh instances. The ECS service
+  `aa-tripplanner-dev-web` reads the secret at task start (`TRIPPLANNER_API_KEY`, register row): force a new deployment
+  of it in the same window (the Vercel `aa-tripplanner` copy went with the project, AA-1038 S272). Requests fail with 401 in between. Verify: `curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries"` 200.
 
 ### 6. Tokens outside AWS (GitHub PATs, Vercel tokens, vendor accounts)
 

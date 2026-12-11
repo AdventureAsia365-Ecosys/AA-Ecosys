@@ -1445,7 +1445,7 @@ reports:
   - 'ECS services: task definition, image SHA, rollout state, api/worker SHA match'
   - 'Health: /health and /health/ready per app'
   - 'Migrations: latest per owner'
-  - Lambda versions/aliases, Vercel production commits per project
+  - Lambda versions/aliases, frontend ECS image tag per service
   - 'Job tables: queued/running per owner (shared.job, booking.job, crm.job, tripplanner.job), open waves'
   - Open PRs per repo, repo heads
 - id: OPS-16
@@ -1752,7 +1752,7 @@ reports:
   - Booking supply feed (booking.v_supply_outbox) consumption by CRM (crm.booking_feed_state)
   - LLM gateway ledger vs Cost Explorer (K-LLM-RECON, FI-01)
   - crm.ops.v1 feed freshness
-  - Vercel production commit vs main per project
+  - Frontend ECS image tag vs main per service
 - id: DATA-03
   family: data-quality
   name_en: Schema and contract change report
