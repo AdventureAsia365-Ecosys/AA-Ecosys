@@ -192,9 +192,10 @@ features:
     summary: Marketing photos synced from the content team's shared drive, per country and tour, served from the image host.
     roles: [admin, content_lead]
     status: live
-    surface: ["page:/admin/photos", "route:admin_photos"]
+    surface: ["page:/admin/photos", "route:admin_photos", "route:admin_photo_sources"]
     conditions:
       secrets: [aa-cis/dev/gdrive-photo-reader]
+      settings: [cis.photos.sync_max_parallel_sources, cis.photos.sync_max_new_per_run, cis.photos.sync_walk_max_depth]
     owner: content_lead
   - id: CIS-F010
     app: cis
