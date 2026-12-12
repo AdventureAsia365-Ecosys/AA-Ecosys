@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [cio, engineer]
 applies_to: [ecosystem]
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-12
 review_every_days: 90
 related: [SEC-04, SEC-04-dsar, AA-825, AA-839, AA-861]
 ---
@@ -50,6 +50,7 @@ What is built and what is not:
 | 2026-10-16 | `shared.tenant_api_usage` | Dev override, cutoff 2026-09-17, `max_rows` 200 | live | 200 deleted, 200 archived to S3 | `0609cb2b-d87c-4cee-9570-9be1b3edba15` | tech lead (S239, Dev override, `aa825-override/README.md:9`) | [`aa825-override/12_live_runs.json`](../audits/2026-10-16-S239-in-progress-audit/aa825-override/12_live_runs.json) |
 | 2026-10-31 | Tenant erasure drill: synthetic tenant `aa923-wm33-s261` (`30d13c8b…`), all writing-memory stores + `content_label` + `tenant_tour_versions` | offboarded, retention 0 (drill) | live | 15 deleted, 2 audit rows kept; other tenants unchanged (SHA equal) | `653f7e6f-175f-493e-981b-e4b7d77d8f6d` (DRY RUN `dba93d6e…`, verify `cf16d788…`) | tech lead (S261, drill approved; pre-erasure RDS snapshot taken then deleted) | [`AA-923/`](../audits/2026-10-31-S261-evidence/AA-923/README.md) |
 | 2026-10-31 | CRM client erasure drill (AA-967): `crm.traveler` + `crm.traveler_profile` of synthetic client `15931fb1` (agency Sen Vàng); `LIFECYCLE_DRY_RUN` off on Dev for the drill window only (Infra #547 → #548) | erasure request, no trip | live | 2 deleted (`traveler` 1, `traveler_profile` 1); 1 export withdrawn; kept 0; backup purge by 2026-11-30; second DRY RUN 404 `subject_not_found` | receipt `f9eac7bd` | tech lead (S261, drill approved; DRY RUN preview 2 rows, phase A) | `docs/audits/2026-10-31-S261-evidence/AA-967/` |
+| 2026-12-12 | Traveller data-subject request drill (GL-20), synthetic consent-test subject: lookup across `tripplanner.*` and `booking.*`, Booking DRY RUN, CIS `data_erasure` traveller DRY RUN | erasure request | DRY RUN | 0 changed. Found: TripPlanner 7 (customer 1, session 1, draft 1, events 3, outbox 1, traveller accounts 0); Booking 4 (inbox event 1, b2c trip case 1, notification 1, audit log 1; archived money rows 0); CIS 0 in every table | CIS `135c9034-3180-4051-ba10-4dfe0a47e5bb` (DRY RUN); lookup AA-CIS-Infra DB Migrate run 48942608261 | — (DRY RUN; the tech lead approved the drill, S312) | [`dsar-drill/`](../audits/2026-12-12-S312-session/dsar-drill/README.md) |
 
 The DRY RUN counts that preceded the two override runs (2,676 and 260 candidates) are in
 [`aa825-override/11_dry_runs.json`](../audits/2026-10-16-S239-in-progress-audit/aa825-override/11_dry_runs.json).
@@ -61,12 +62,13 @@ the evidence folder `docs/audits/<date>-S<nnn>-<slug>/`. Scheduled runs that rep
 ## Test data kept for the erasure test
 
 The DM-6.5 consent check of 2026-10-20 left three linked test rows in place for the first erasure test (AA-839).
-Do not delete them by hand; the [DSAR and erasure runbook](dsar-erasure-runbook.md) test removes them.
+Do not delete them by hand; the [DSAR and erasure runbook](dsar-erasure-runbook.md) test removes them. The
+2026-12-12 DRY RUN drill found the two that remain and the rows linked to them (run above); the apply is still to do.
 
 | Table | Id prefix |
 |---|---|
 | `tripplanner.customers` | `08c1831a…` |
 | `booking.inbox_events` | `a939e12a…` |
-| `booking.customers` | `b7f8649d…` |
+| `booking.customers` | `b7f8649d…` (gone: bk-045 dropped `booking.customers`, not archived) |
 
 Source: AA-886 Linear comment of 2026-10-20 (DB Migrate run-script run 39363696312).

@@ -1,0 +1,22 @@
+SCRIPT subject email_sha256=b0259db9… source=synthetic-candidate
+SCRIPT visibility tripplanner.sessions=175 tripplanner.outbox=18 (0 sessions = RLS blind: the tp_* zeros below prove nothing)
+SCRIPT anchor tripplanner.customers prefix=08c1831a hash_match=1 (expected 1)
+SCRIPT anchor booking.inbox_events prefix=a939e12a rows=1 redacted=0 hash_match=1 tp_customer_link=1 (expected rows=1 tp_customer_link=1, matched on the full customer id; hash_match=0 only if redacted)
+SCRIPT pilot_tenant tripplanner.sessions=0 tripplanner.outbox=0 (expected 0 and 0)
+SCRIPT tp_customers rows=1 pin=47bc94f9a887237e0a670d81ab7faebd ids=[08c1831a-7dd7-41a3-b72a-44afdf023062]
+SCRIPT tp_sessions rows=1 pin=fe226812175ccb7e847bce3d59ab56cd ids=[b24d9790-3f35-4dc6-bdf9-00d4c72578ee]
+SCRIPT tp_trip_drafts rows=1 pin=7a061fd605cf2049d0768bfea2f4e6d9 ids=[044e600f-bf14-4f71-a262-11f9de8df7cd]
+SCRIPT tp_trip_events rows=3 pin=97e948bdef752714071436abe3c4842b ids=[319,320,321]
+SCRIPT tp_outbox rows=1 pin=8f14e45fceea167a5a36dedd4bea2543 ids=[7]
+SCRIPT tp_traveller_accounts rows=0 pin=d41d8cd98f00b204e9800998ecf8427e ids=[]
+SCRIPT bk_inbox_events rows=1 pin=a015f4e25fc338b2569dc627481aca6a ids=[a939e12a-a295-4750-b475-3e874ffdd884]
+SCRIPT bk_trip_cases rows=1 pin=3c4332a835eb483e1ebad30a62ec4bb4 ids=[625e1bc6-61bc-453f-8eec-5606f2f84b62]
+SCRIPT bk_notifications rows=1 pin=4ff5c6e144d51ec312d67f9d0864ea12 ids=[35ad994e-70bf-4b2f-8ec9-a4941a0d6682]
+SCRIPT bk_audit_logs rows=1 pin=7ac0ece777e8742c9b141db83e6a63c0 ids=[f99f3931-c0b9-4418-b0ca-0994b6c52953]
+SCRIPT bk_retired_invoices rows=0 pin=d41d8cd98f00b204e9800998ecf8427e ids=[]
+SCRIPT bk_retired_invoice_rows rows=0 pin=d41d8cd98f00b204e9800998ecf8427e ids=[]
+SCRIPT xc_bk_inbox_events_by_tp_customer_link rows=1 pin=a015f4e25fc338b2569dc627481aca6a ids=[a939e12a-a295-4750-b475-3e874ffdd884]
+SCRIPT xc_bk_trip_cases_inbox_path_only rows=1 pin=3c4332a835eb483e1ebad30a62ec4bb4 ids=[625e1bc6-61bc-453f-8eec-5606f2f84b62]
+SCRIPT tp_outbox_state rows=1 redacted=0
+SCRIPT cis_data_erasure_jobs_holding_hash=0
+SCRIPT verdict lookup=OK failed=- tagged_rows_total=11 subject_found=True

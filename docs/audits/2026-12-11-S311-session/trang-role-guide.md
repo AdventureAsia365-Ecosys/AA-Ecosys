@@ -3,6 +3,19 @@
 Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code CIS `cb0e01283`, Booking origin/main `5743b134`, log S305–S310, UAT Today S309 và Linear export. Viết tắt: **BO** = business owner, **TL** = tech lead (Nghiệp).
 
 
+> **Đính chính (S312, 12/12/2026) — Review Queue, dòng chính sách cưỡi voi và 24 dòng thường:**
+> - Dòng chính sách cưỡi voi **không còn là việc chỉ BO quyết.** Theo quyết định của TL ở S311, người viết nội dung
+>   sửa vài chữ ở đoạn detector bắt cho hợp chính sách, rồi dòng đi duyệt/publish như mọi nội dung (người có quyền
+>   publish duyệt). Chạy live từ tick 12/12 01:04 UTC: cả 45 dòng chính sách đang chờ đã chuyển sang ghế người viết
+>   (hạn 15/12, 45 dòng audit `review.assigned` lý do `policy_reword`). BO không bị nhắc và không có dòng trễ vì
+>   chúng; ô WATCH `review_held_by_policy` chỉ hiện số (45). Approve thường trên dòng voi đã sửa bị từ chối
+>   (409 `reworded_copy_waiting`) tới khi bản sửa được publish; người viết không thấy nút Approve.
+> - **24 dòng thường ("policy none") không phải bản cũ của tour đã live:** lượt đếm thử của job đóng dòng cũ
+>   (setting `cis.content.review.expire_live_days`, mặc định 0 = chỉ đếm) ngày 12/12 ra `would_close = 0`. Job đó chỉ
+>   là lưới an toàn. 24 dòng vẫn đứng tên BO; TL dời hạn của chúng từ 12/12 sang 31/12 23:59 ICT (một dòng audit,
+>   lý do `due_moved`). Digest nhắc 12/12 đếm 24 dòng, không đếm dòng chính sách.
+> - Các dòng bên dưới đã sửa theo đính chính này; số 69/70 là số của ngày 11/12 (45 dòng chính sách + 24 dòng thường).
+
 > **Đính chính (soát đợt 1, S311):** lỗi BK-02 (ô "Supplier answers pending" 0 nhưng mở ra 9) đã sửa từ 09/12 (Booking #457, đang chạy 2d42562b). Các dòng nhắc BK-02 bên dưới là dữ liệu UAT cũ.
 
 ## 1. Tóm tắt
@@ -28,7 +41,8 @@ Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code 
 1. Mở **CIS Today** `/admin/today`. Trang thấy các ô:
    - Review Queue "ready to review" và "assigned to me";
    - Supply drafts / supply items chưa có mô tả, AA content drafts;
-   - tour bị giữ theo chính sách cưỡi voi (chỉ xem; chỉ BO quyết);
+   - tour bị giữ theo chính sách cưỡi voi: từ S312 giao cho Trang (người viết nội dung) để sửa chữ, ô "Tours to
+     reword (animal interaction)"; sửa xong thì duyệt/publish như mọi nội dung. BO chỉ thấy số;
    - "Live tours without a cover photo".
 
    Trang **không** thấy ô Place cards (cần `quality.write`). Cũng không có ô "draft của tôi đang chờ duyệt". Các ô supply copy và AA content (kể cả 19 supply item + 1 AA content đang ở dải LATE) là hàng chờ **Trang không tự đóng được**: publish cần người duyệt. Đó không phải việc trễ của Trang.
@@ -42,13 +56,13 @@ Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code 
    - nhập booking đại lý gửi qua e-mail/chat;
    - Generate / Confirm supplier booking; gửi purchase order cho NCC (Costs & profit › Purchase orders);
    - Trip checks T-7.
-4. **Review Queue:** các tour held (70 dòng, 69 còn chờ) **mặc định giao cho BO** (`cis.content.review.default_reviewer = business_owner`, hạn 12/12), không phải cho Trang. Trang chuẩn bị bản sửa (sửa ngày → Save edits) và Reject kèm ghi chú. Chỉ BO hoặc admin Approve ("bán"). Giao lại 69 dòng cho Trang không chuyển quyền quyết cho Trang (Approve trả 403 `approval_required`).
+4. **Review Queue:** ngày 11/12 các tour held (70 dòng, 69 còn chờ) **mặc định giao cho BO** (`cis.content.review.default_reviewer = business_owner`, hạn 12/12), không phải cho Trang. Từ S312: 45 dòng chính sách cưỡi voi đã sang Trang để sửa chữ (hạn 15/12); 24 dòng thường vẫn ở BO, hạn dời sang 31/12. Trang chuẩn bị bản sửa (sửa ngày → Save edits) và Reject kèm ghi chú. Chỉ BO hoặc admin Approve ("bán"). Giao lại 69 dòng cho Trang không chuyển quyền quyết cho Trang (Approve trả 403 `approval_required`).
 5. **Content workspace:** viết/sửa tour tay, tạo preview link (chỉ gửi người duyệt, không gửi đại lý), lưu draft.
 6. **Photos:** làm theo danh sách `/admin/photos?cover=missing&tab=tours` (683/845 tour live chưa có cover). Gắn ảnh vào tour (hoặc cả folder), reject ảnh sai; cover tự theo ảnh khớp đầu tiên có rendition. Ảnh mới chỉ vào CIS từ folder Google Drive AA qua Drive sync hằng ngày (AA-844), nên ảnh hiện ngày hôm sau và Trang cần quyền sửa các folder ảnh trên Drive. Việc dữ liệu CON-42: đổi tên folder được; nhập SKU hiện **chưa có cách an toàn** cho Trang (xem §8).
 7. **Place cards:** trang mở được dưới vai (View-as S309); verify/reject từng card chưa chạy live.
 8. **Upload Excel** khi có tour mới. Với tour đang bán: chỉ Merge hoặc Create new, **không** Replace/Update. **S1 rewrite** chỉ chạy khi TL yêu cầu, lần đầu ≤ 3 tour (vì tốn tiền AI). Giới hạn này là luật team (`docs/guides/ceo.md:102`), hệ thống không chặn.
 
-**Trang còn mở được:** Writing Lab `/admin/lab` (đọc), `/admin/settings` (đọc), `/admin/docs`, `/admin/notifications`. Nhắc Review Queue 08:00 đi tới người duyệt (BO), không tới Trang.
+**Trang còn mở được:** Writing Lab `/admin/lab` (đọc), `/admin/settings` (đọc), `/admin/docs`, `/admin/notifications`. Nhắc Review Queue 08:00 đi tới người duyệt (BO), không tới Trang (S312: digest chỉ đếm dòng thường, không đếm dòng chính sách).
 
 **Cuối ngày — hai trường hợp:**
 - **Dòng Review Queue** (từ lượt S1 của Trang, kể cả dòng held `HELD_SUMMARY`, hoặc Save edits trên một dòng queue): job `review_assignment_tick` lúc 08:00 ICT tự giao cho BO, hạn 3 ngày, có nhắc chuông và hiện ở ô "assigned to you" trên Today của BO. Không cần báo thêm.
@@ -66,7 +80,7 @@ Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code 
 | Viết tour tay | `/admin/content-workspace` | New tour → Basics → day cards → Images → Customer wording → Run checks → Save; Preview, History, preview link | Admin (BO) publish | **Một phần.** S290 (E2E admin, không phải writer): lệnh tạo trả HTTP 201, độ đủ 85 % → 100 %, publish bị từ chối 409 `required_missing` / `revalidate_required` (chưa chạy Run checks), tour SYNTHETIC sau đó bị trash (AA-1148). **Run checks + publish chưa từng chạy live; chưa có tour tay nào được publish.** Nút Publish vẫn hiện cho Trang rồi trả 403 `approval_required`. Không có "Gửi duyệt", draft không tạo dòng queue. Không upload/crop ảnh được. Sheet Excel không bao giờ merge/replace được tour tay (AA-1181); tour tay chưa publish hiện ở Upload "Tours Ready for Rewrite", đừng chạy S1 trên nó. Preview link mở cho bất kỳ ai có link: chỉ gửi người duyệt |
 | Sửa tour đã publish | Cùng trang | "Save as draft for review" | Admin publish | **Một phần.** Như dòng trên; không báo BO. Đổi facts/country của tour live bị chặn 403 ở đây; facts tour Excel đi qua Upload Merge |
 | Link tour với NCC | `/admin/content-workspace/supplier-links` | "Link to…" từng tour | Gợi ý hàng loạt cần `content.publish` | **Một phần.** Chưa có bằng chứng chạy live. Dữ liệu: 917 tour chưa link, lượt gợi ý ra 0 (S290) |
-| Review Queue (A2) | `/admin/review`, `/admin/review/[id]` | Lọc, đọc Reasons, sửa ngày, Save edits, Reject kèm ghi chú, Regenerate (tốn tiền), giao lại dòng | BO Approve/Publish. Policy hold (cưỡi voi) chỉ BO quyết | **Một phần.** Assign/due chạy (AA-1368, UAT CIS-07/08/09); 70 dòng held đứng tên BO. Approve/Publish hiện cho Trang nhưng trả 403. Trang reject/dismiss được mọi dòng pending không held (bỏ một bản viết lại đã trả tiền) và giao lại dòng, kể cả của BO (`POST /admin/review-queue/assign` là `review.act`). BO chưa quyết tour held nào (runbook B7). Nhắc 08:00 gửi cho người duyệt (BO); chưa có bằng chứng live |
+| Review Queue (A2) | `/admin/review`, `/admin/review/[id]` | Lọc, đọc Reasons, sửa ngày, Save edits, Reject kèm ghi chú, Regenerate (tốn tiền), giao lại dòng | BO Approve/Publish. Dòng chính sách cưỡi voi (S312): Trang sửa chữ, rồi người có quyền publish duyệt như mọi nội dung | **Một phần.** Assign/due chạy (AA-1368, UAT CIS-07/08/09); ngày 11/12 70 dòng held đứng tên BO; từ 12/12 01:04 UTC 45 dòng chính sách đã sang ghế người viết (hạn 15/12), 24 dòng thường còn ở BO (hạn 31/12). Approve/Publish hiện cho Trang nhưng trả 403. Trang reject/dismiss được mọi dòng pending không held (bỏ một bản viết lại đã trả tiền) và giao lại dòng, kể cả của BO (`POST /admin/review-queue/assign` là `review.act`). BO chưa quyết tour held nào (runbook B7). Nhắc 08:00 gửi cho người duyệt (BO); chưa có bằng chứng live |
 | Master content (A3) | `/admin/master-content` | Tìm, so version, export XLSX/DOCX | Go live / retire cần `master.admin` | **Chạy với admin.** Dưới vai Trang: chưa mở trong View-as |
 | Photos | `/admin/photos` (danh sách `?cover=missing&tab=tours`) | Gắn ảnh vào tour và/hoặc place (hoặc cả folder), reject. Cover tự theo ảnh khớp đầu tiên có rendition | Không ai (ngoại lệ đã ghi) | **Một phần.** Ghi duy nhất mở cho Trang là `POST /admin/photos/{id}/assign` (`admin_photos.py:468-507`). Không có nút "cover" riêng cho tour Excel; chọn cover tay chỉ có cho tour tay ở Content workspace. "Match places + covers", Drive sync và import sheet cần `photos.bulk` (TL). Ảnh mới chỉ vào từ Drive sync hằng ngày, không upload trong CIS. Ghép ảnh theo SKU bị chặn vì dữ liệu: 6/918 tour có SKU, 0/211 folder đã đổi tên (AA-1367, CON-42) |
 | Places | `/admin/places` | Xem | — | **Chạy (chỉ đọc).** View-as S309 |
@@ -151,7 +165,7 @@ Chỉ **admin** kiểm được T-series của một đại lý: TL; BO có quy�
 | Nội dung tour (S1 của Trang, Save edits trên dòng queue) | Trang | BO (dòng tự giao cho BO 08:00, hạn 3 ngày). Code nhận mọi CIS admin, nên TL duyệt được | CIS Review Queue | TL duyệt. Cả hai vắng thì chờ, không có escalate (chỉ dải Late của Today) |
 | Draft tay, draft tour live, fact draft (Upload Merge) | Trang | BO publish | Mở draft của tour rồi publish; fact draft: `POST /admin/tours/{id}/fact-draft/publish` | **Không có hand-off:** Trang báo BO ngoài hệ thống |
 | Supply copy, AA content | Trang (draft) | Người duyệt publish supply; AA content cần `master.admin` (BO/TL) | Supply content, AA content | Hàng chờ đứng ở Today của Trang mà Trang không đóng được |
-| Policy hold (cưỡi voi) | — | Chỉ BO | Review Queue | Chờ BO |
+| Dòng chính sách cưỡi voi (từ S312) | Trang (sửa vài chữ ở đoạn detector bắt) | Người có quyền publish (BO hoặc admin), như mọi nội dung | Review Queue | TL duyệt |
 | Đổi facts / lifecycle tour live | Trang chỉ qua Merge (fact draft); restore/set-active/retire bị chặn với tour đã từng publish. **Replace/Update ở Dup Review không bị chặn** | TL hoặc BO | Drawer tour, Upload | TL hoặc BO. Tour bị Replace nhầm chỉ approver bật lại được |
 | Retire tour (CON-43) | Trang lập danh sách | TL hoặc BO retire, kèm báo đại lý | Master content / lifecycle | Chờ |
 | Bật two-person publish cho mọi người (công tắc nội dung CIS) | TL đề xuất | BO | Platform › Settings | Đang tắt có chủ đích tới G4 |
@@ -249,7 +263,7 @@ Chỉ **admin** kiểm được T-series của một đại lý: TL; BO có quy�
    - CON-42: đổi tên folder; phần SKU chỉ giao sau khi TL chọn cách nhập (mở khoá AA-1367);
    - CON-43: Trang lập danh sách tour trùng/ngừng; TL/BO retire và báo đại lý;
    - cover cho 683 tour, làm theo `/admin/photos?cover=missing&tab=tours`;
-   - Review Queue: 69 tour held đang đứng tên BO (hạn 12/12). Trang chuẩn bị bản sửa (Save edits) và reject kèm ghi chú; BO Approve hoặc dời hạn. Giao lại cho Trang không chuyển quyền quyết.
+   - Review Queue: ngày 11/12 có 69 tour held đứng tên BO (hạn 12/12); từ S312 45 dòng cưỡi voi đã sang Trang để sửa chữ, 24 dòng thường còn ở BO (hạn 31/12). Trang chuẩn bị bản sửa (Save edits) và reject kèm ghi chú; BO Approve hoặc dời hạn. Giao lại cho Trang không chuyển quyền quyết.
 
 **File chính:**
 - `/home/nghiep/projects/AA-Ecosys/docs/guides/roles-who-does-what.md`

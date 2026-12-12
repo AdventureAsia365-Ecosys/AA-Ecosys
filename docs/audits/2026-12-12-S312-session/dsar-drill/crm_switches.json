@@ -1,0 +1,3 @@
+{"key": "crm.retention.lifecycle_dry_run", "default": "true", "approval": "maker_checker", "enforced": true, "platform_values": [{"version": 1, "value": "false", "status": "approved", "effective_from": "2026-12-10 04:47:07.001642+00:00"}], "read_at": "2026-12-12 06:43:19.462520+00:00"}
+{"key": "crm.retention.audit_dry_run", "default": "true", "approval": "maker_checker", "enforced": true, "platform_values": [], "read_at": "2026-12-12 06:43:19.462520+00:00"}
+aa-crm-dev-api:280 [{'name': 'AUDIT_RETENTION_DRY_RUN', 'value': 'false'}, {'name': 'PARTNER_ACCOUNT_CLEANUP_DRY_RUN', 'value': 'false'}, {'name': 'LIFECYCLE_DRY_RUN', 'value': 'false'}, {'name': 'JOB_RETENTION_DRY_RUN', 'value': 'false'}]

@@ -1,17 +1,17 @@
 ---
 id: SEC-04-dsar
 title: Data-subject requests and erasure runbook
-description: How to answer a traveller's access or deletion request and erase a tenant after offboarding, across Booking, TripPlanner, CIS, Cognito and S3, under the DRY RUN procedure; the tenant part was drilled on Dev, the traveller part not yet.
+description: How to answer a traveller's access or deletion request and erase a tenant after offboarding, across Booking, TripPlanner, CIS, Cognito and S3, under the DRY RUN procedure; the tenant part was drilled on Dev end to end, the traveller part as a DRY RUN only (2026-12-12).
 type: how-to
 status: draft
 owner: nghiep
 audience: [engineer, cio]
 applies_to: [aa-booking, tripplanner-lambda, aa-cis-worker, ecosystem]
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-12
 review_every_days: 90
-last_tested: 2026-10-23
+last_tested: 2026-12-12
 tested_where: dev-acc2
-tested_evidence: docs/audits/2026-10-23-S248-aa839-erasure-drill/README.md
+tested_evidence: docs/audits/2026-12-12-S312-session/dsar-drill/README.md
 related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, AA-839, AA-825, AA-877, AA-1093]
 ---
 
@@ -20,12 +20,15 @@ related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, 
 > [!WARNING]
 > Partly tested - check each step before you rely on it. The CIS tenant erasure (section 4.6) ran once on Dev on a
 > synthetic tenant on 2026-10-23. The offboarding saga across the four apps (section 4.4) is planned (AA-1093). The
-> traveller part (sections 2 and 3) has not run on Dev, and the Booking and TripPlanner scripts are not written yet.
+> traveller lookup and DRY RUN (section 2) ran once on Dev on the synthetic test subject on 2026-12-12, with 0 rows
+> changed ([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)). The traveller erasure (section 3) has
+> not run: the Booking and TripPlanner erasure scripts are not written yet (go-live gate GL-28).
 
 This page is the working procedure for a traveller who asks to see or delete their personal data (sections 1-3) and
 for erasing a tenant after offboarding (section 4). Data standards DM-6.7 points here. AA-839 moves it to `active`
 after the Dev drills of section 5. The tenant drill (DRY RUN, apply, verification) passed on 2026-10-23
-([evidence](../audits/2026-10-23-S248-aa839-erasure-drill/README.md)); the traveller drill is still to do.
+([evidence](../audits/2026-10-23-S248-aa839-erasure-drill/README.md)). The traveller drill ran as a DRY RUN on
+2026-12-12 (section 5); its apply waits for the Booking and TripPlanner erasure scripts.
 
 **What is automated.** CIS has one job kind, `data_erasure` (AA-CIS-App `services/jobs/erasure_job.py`, inventory
 `services/erasure/inventory.py`). It runs a **DRY RUN** by default: counts per CIS table and action, blockers, the
@@ -71,8 +74,10 @@ request to the tenant.
 
 ## 2. Find the data (read-only)
 
-The data sits in `booking.*` and `tripplanner.*`, which only the RDS master can read, so the lookup runs through
-**DB Migrate `mode=run-script`** as a reviewed read-only file, the same contract as
+The data sits in `booking.*` and `tripplanner.*`. No runtime role reads `tripplanner.*` (the CIS api role `cis_app`
+has no table grant there, the Booking role `booking` has no schema usage, the TripPlanner web task has no database
+URL and no ECS exec), and `booking.retired_b2c_record` is owner-only, so the lookup cannot run in an app container: it
+runs through **DB Migrate `mode=run-script`** (the master login) as a reviewed read-only file, the same contract as
 `db/scripts/dm65_consent_capture.py` in AA-CIS-Infra (`db/scripts/README.md`): `READ_ONLY = True`, output = ids, counts
 and timestamps only, never row values. Column names: [`db-schema-reference.md`](../architecture/db-schema-reference.md).
 
@@ -159,6 +164,11 @@ and the work item, nowhere else. After the erasure it matches no row.
    `sha256()` is built into PostgreSQL 11 and later (Dev runs 15.17). Python's and PostgreSQL's `lower()` agree on
    ASCII addresses; for an address with non-ASCII letters, confirm the `tp_customers` count is 1 before going on.
    Check every column name against `db-schema-reference.md` before the PR, since this outline is not run in CI.
+   A worked, reviewed version of this outline is AA-CIS-Infra `db/scripts/dsar_20261212_drill_lookup.py` (Infra #1212,
+   the 2026-12-12 drill): start from a copy of it. It prints the hash masked (first 8 hex) on every line, an md5 pin
+   of the sorted ids per tag (so a later DRY RUN can be compared tag by tag), anchor and row-level security checks, a
+   check that no row belongs to the pilot tenant, and a closing `SCRIPT verdict lookup=OK` line (exit 13 otherwise).
+   An independent reviewer (a person or an agent lane that did not write it) reviews the PR before the merge.
    Expected: CI shape check green.
 4. Merge, then dispatch DB Migrate on `main`: `mode=run-script`, `script=db/scripts/dsar_<yyyymmdd>_lookup.py`.
    Expected: exit 0 and the `SCRIPT` lines in the job log. Verify: every `bk_trip_cases` id is a b2c case (one
@@ -174,15 +184,24 @@ and the work item, nowhere else. After the erasure it matches no row.
    e-mail-shaped tokens in notification, job and audit text and compares them with the same hash, and compares the
    hash with the staff and alert-recipient e-mail columns. It takes the hash only; the API refuses an address.
 
+   The usual path is the admin page `/admin/tenants/data-erasure`, tab "Traveller (DSAR)", from a Cognito staff session
+   (admin role): type the address there (it is hashed in the browser and cleared) and start the DRY RUN. The terminal
+   equivalent sends the staff session's ID token, never the admin secret:
+
    ```bash
-   A=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
-   curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "x-admin-secret: $A" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"subject":"traveller","email_sha256":"<64-hex-characters>"}'
+   curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"subject":"traveller","email_sha256":"<64-hex-characters>"}'
    ```
 
-   Or on `/admin/tenants/data-erasure`, tab "Traveller (DSAR)": type the address there (it is hashed in the browser and
-   cleared) and start the DRY RUN. Expected: `{"job_id": "...", "mode": "dry_run"}`. Read the result with
-   `curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "x-admin-secret: $A" -H "x-admin-role: admin"`
-   (or the admin Jobs page, kind `data_erasure`). Expected: `status` `succeeded`, every `rows` 0, `blocked` false.
+   The admin secret with `x-admin-role` is refused with 403 `staff_header_trust_disabled` since S303: the main secret
+   no longer carries a staff role. When no staff session is at hand (an orchestrated drill), the engineer on duty
+   enqueues the same DRY RUN inside the CIS api container with
+   [`tools/ops/dsar_cis_dry_run.py`](../../tools/ops/dsar_cis_dry_run.py) through the ECS exec helper `tools/ecs/ecsx.sh`
+   (the script's docstring has the command). It runs the route's own payload check and enqueue, refuses anything but a
+   DRY RUN, waits for the job and prints only the job id, status, `blocked`, fingerprint and per-table rows, never the
+   hash or the salt. The 2026-12-12 drill ran it this way. Expected: `{"job_id": "...", "mode": "dry_run"}` (the
+   script prints `enqueued`). Read the result on the admin Jobs page (kind `data_erasure`), with
+   `curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "Authorization: Bearer <staff-id-token>"`,
+   or from the script's last line. Never save the raw job to a file: it holds the hash and the salt. Expected: `status` `succeeded`, every `rows` 0, `blocked` false.
    A non-zero `delete` or `redact` row is a CIS copy to erase in section 3 step 4b; a non-zero `manual` row
    (staff account, alert recipient, audit chain) is not a traveller erasure: record it and ask the tech lead. Abort: the job
    fails → read `error`; nothing was written.
@@ -356,8 +375,11 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    with `"verify": true`, and repeat the name check by hand:
 
    ```bash
-   curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "x-admin-secret: $A" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"subject":"traveller","email_sha256":"<64-hex-characters>","verify":true}'
+   curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"subject":"traveller","email_sha256":"<64-hex-characters>","verify":true}'
    ```
+
+   Without a staff session, `tools/ops/dsar_cis_dry_run.py` with `VERIFY=true` enqueues the same verification DRY RUN
+   in the CIS api container (section 2 step 6).
 
    On `/admin/tenants/data-erasure` the verification DRY RUN is started from the finished apply (it uses the hash held in
    the page's memory; after a reload, type the address again). The verification job replaces the hash in its own
@@ -537,10 +559,12 @@ These are the CIS steps the saga runs (and section 4.7 runs alone today). The st
 3. **DRY RUN.**
 
    ```bash
-   A=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
-   curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "x-admin-secret: $A" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"subject":"tenant","tenant_id":"<tenant uuid>"}'
-   curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "x-admin-secret: $A" -H "x-admin-role: admin"
+   curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/erasure/run -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"subject":"tenant","tenant_id":"<tenant uuid>"}'
+   curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "Authorization: Bearer <staff-id-token>"
    ```
+
+   Or the tenant tab of `/admin/tenants/data-erasure`. The admin secret with `x-admin-role` is refused since S303
+   (section 2 step 6).
 
    Expected: `status` `succeeded`; `result.tenant_state` `offboarded`; `result.blockers` empty; `result.unregistered`
    empty; `result.rows` lists rows per table and action (`delete`, `cascade`, `detach`, `merge`, `keep`,
@@ -620,12 +644,32 @@ tested.
 
 ## 5. Test data and the Dev drill
 
-Three linked test rows from the DM-6.5 consent check are kept for the first Dev test of the traveller part: see the
+Linked test rows from the DM-6.5 consent check are kept for the Dev test of the traveller part: see the
 [retention log](retention-log.md#test-data-kept-for-the-erasure-test). Their address is a synthetic test address;
 its hash is the traveller of the drill (CIS DRY RUN expected: all 0).
 
-The synthetic tenant of the drill is made through the admin API, never with SQL (all with the admin secret and
-`x-admin-role: admin`, as in section 4.6 step 3):
+**Traveller drill, 2026-12-12 (DRY RUN only).** The tech lead approved the drill; the subject was that synthetic
+address, nothing was changed and no apply switch was turned on
+([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)):
+
+- lookup (section 2 steps 1-4) as the reviewed read-only run-script AA-CIS-Infra
+  `db/scripts/dsar_20261212_drill_lookup.py`: verdict OK, 11 tagged rows (TripPlanner customer 1, session 1, draft 1,
+  events 3, outbox 1, traveller accounts 0; Booking inbox event 1, b2c trip case 1, notification 1, audit log 1,
+  archived money rows 0), none of the pilot tenant;
+- a Booking DRY RUN in the Booking container (role `booking`): the same pins for every Booking tag it can read;
+- the CIS DRY RUN (section 2 step 6) through `tools/ops/dsar_cis_dry_run.py`: job `135c9034…` succeeded, not
+  blocked, every CIS table 0 rows, `fingerprint_version` 2;
+- Cognito: the lookup found no traveller account (`tp_traveller_accounts` 0 rows), so section 3 step 5 has nothing
+  to delete.
+
+Not run: section 3 steps 1-10 (snapshot, the Booking and TripPlanner erasure scripts, the CIS apply, verify). The
+Booking and TripPlanner erasure scripts do not exist yet; the first apply follows once they do, with a manual snapshot
+and the CIS apply switch on for the window (section 3 step 0). The CIS DRY RUN leaves its `shared.job` row, with the
+hash and its salt, until `retention_job` deletes it after 30 days (section 3 step 8).
+
+The synthetic tenant of the drill is made through the admin API, never with SQL (all from a Cognito staff session
+with the admin role, as in section 4.6 step 3; the 2026-10-23 drill still used the admin secret with `x-admin-role`,
+which is refused since S303):
 
 1. `POST /admin/tenants` with a name and slug starting `aa839-drill-` (the response holds the tenant id);
 2. `PUT /admin/tenants/{id}/config` (one market, one channel) and `PUT /admin/tenants/{id}/brand-identity`, so the
