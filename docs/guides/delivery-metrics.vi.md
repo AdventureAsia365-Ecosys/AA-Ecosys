@@ -135,7 +135,8 @@ xanh tới lúc merge.
 
 Một lượt deploy đỏ mà nguyên nhân không nằm trong thay đổi tốn một lượt điều tra và che các lượt đỏ thật. Collector đo
 nó cho từng app trong 30 ngày gần nhất (`non_code_red_days` trong `tools/delivery/apps.json`), so với mục tiêu **dưới
-5 %** (`non_code_red_target`; repo gốc chưa có registry thiết lập nên nó nằm cùng các tham số thu thập khác).
+5 %**. Trang tô màu theo thiết lập CIS `cis.delivery.non_code_red_target_pct` (Platform › Settings › CIS › Delivery
+metrics, mặc định 5); `non_code_red_target` riêng của collector trong `apps.json` chỉ dùng để ghi nhãn tóm tắt lượt chạy.
 
 - **Tập đo**: các lượt chạy workflow deploy của app trên nhánh mặc định, do một trigger deploy khởi động, đã xong (bỏ
   các lượt bị huỷ), mọi lần thử. Một lượt là **đỏ** khi kết quả của nó hoặc một job ở bất kỳ lần thử nào đỏ.
@@ -150,8 +151,11 @@ nó cho từng app trong 30 ngày gần nhất (`non_code_red_days` trong `tools
   cũ không có, nên tín hiệu bước hạ tầng đầy dần trong 30 ngày.
 - Đọc ở đâu: tóm tắt lượt chạy của workflow gốc **Delivery metrics** (mỗi lượt một bảng: số lượt deploy, đỏ, đỏ không
   do code, tỉ lệ, từng nguyên nhân, chưa đọc) và summary được công bố (`apps[].non_code_red`, kèm `recent`: các lượt
-  đỏ không do code mới nhất với link). Thẻ trên Platform › Delivery và thiết lập màu của nó là việc tiếp theo ở
-  AA-CIS-App.
+  đỏ không do code mới nhất với link), và thẻ **Lượt deploy đỏ không do code** ở đầu tab Tổng quan của Platform ›
+  Delivery: mỗi app một dòng (app vượt mục tiêu lên trước) với tỉ lệ, **Đạt mục tiêu** / **Vượt mục tiêu** (bằng hoặc
+  trên mục tiêu) / **Quá ít lượt chạy** (dưới thiết lập "số sự kiện tối thiểu trước khi tô màu"), số lượt deploy, đỏ,
+  đỏ không do code, từng nguyên nhân và các lượt chưa đọc. Thẻ giữ khung 30 ngày riêng: bộ chọn khoảng thời gian không
+  đổi nó.
 - **Làm gì khi vượt mục tiêu**: mở các lượt mới nhất trong `recent`. Test hỏng ngẫu nhiên thì sửa, hoặc cách ly có
   hạn kèm issue chủ sở hữu (AA-Partner `e2e/quarantine.json`: lượt E2E Dev và Visual liệt kê mọi test bị cách ly và
   đỏ khi hết hạn cách ly); bước hạ tầng lặp lại thì thêm lượt thử lại có giới hạn hoặc cache. Một lượt Visual hoặc
@@ -206,8 +210,8 @@ Dùng nó để thấy mã đang thay đổi ở đâu (một điểm nóng đ�
   không được tính.
 - Job chập chờn lấy từ các lần chạy lại và các lượt chạy lặp trên một commit; độ chập chờn theo từng test từ báo cáo
   JUnit là bước sau.
-- Tỉ lệ đỏ không do code chỉ có trong tóm tắt lượt chạy Delivery metrics và summary được công bố; thẻ trên trang là
-  việc tiếp theo. Mục tiêu của nó là tham số thu thập trong `apps.json`, chưa phải thiết lập admin.
+- Tỉ lệ đỏ không do code luôn tính trên 30 ngày gần nhất của collector, dù trang đang hiện khoảng nào; thẻ chỉ hiện
+  tổng và nguyên nhân, không liệt kê từng lượt (mở `recent` trong summary được công bố hoặc tóm tắt lượt chạy để có link).
 - Nút Làm mới đọc lại bản tóm tắt đã đăng; nó không khởi động một lượt thu thập GitHub mới (API CIS không có token
   GitHub).
 - Khoảng tự chọn chỉ lùi được tới đầu kho sự kiện (`store_days`, 98 ngày); khoảng dài hơn hoặc cũ hơn bị từ chối,

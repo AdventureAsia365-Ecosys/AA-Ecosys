@@ -131,7 +131,8 @@ A repo without a merge queue (root) has no queue point: its "Queue to merged" co
 
 A deploy run that goes red for no reason in the change costs a triage and hides the real reds. The collector measures
 it per app over the last 30 days (`non_code_red_days` in `tools/delivery/apps.json`), against a target of **under
-5 %** (`non_code_red_target`; root has no settings registry, so it lives with the other collection parameters).
+5 %**. The page colours it with the CIS setting `cis.delivery.non_code_red_target_pct` (Platform › Settings › CIS ›
+Delivery metrics, default 5); the collector's own `non_code_red_target` in `apps.json` only labels its run summary.
 
 - **Population**: the runs of the app's deploy workflows on its default branch, started by a deploy trigger, finished
   (cancelled runs left out), every attempt. A run is **red** when its result or a job of any attempt is red.
@@ -146,7 +147,11 @@ it per app over the last 30 days (`non_code_red_days` in `tools/delivery/apps.js
   AA-1273; older job events carry none, so the infrastructure-step signal fills in over 30 days.
 - Where to read it: the run summary of the root workflow **Delivery metrics** (one table per run: deploy runs, red,
   non-code red, rate, each cause, unread) and the published summary (`apps[].non_code_red`, with `recent`: the newest
-  non-code red runs with their links). A card on Platform › Delivery and its colour setting are a follow-up in AA-CIS-App.
+  non-code red runs with their links), and the card **Deploys red without a code cause** at the top of the Overview tab
+  of Platform › Delivery: one row per app (apps over target first) with the rate, **Within target** / **Over target**
+  (at or above the target) / **Too few runs** (under the setting "fewest events before a colour"), deploy runs, red,
+  non-code red, each cause and the runs not read yet. The card keeps its own 30-day window: the time range picker
+  does not change it.
 - **What to do above the target**: open the newest runs in `recent`. A test that fails at random is fixed, or
   quarantined with an expiry and an owner issue (AA-Partner `e2e/quarantine.json`: the E2E Dev and Visual runs list
   every quarantined test and fail once the quarantine expires); a recurring infrastructure step gets a retry with a
@@ -201,8 +206,8 @@ moves it. Like the rest of the page it describes the system, not a person.
 - Hotfix detection relies on a `fix` pull request naming the pull request it repairs (`#123`); an unnamed fix is not
   counted.
 - Flaky jobs come from re-runs and repeated runs on one commit; per-test flakiness from JUnit reports is a later step.
-- The non-code red rate is in the Delivery metrics run summary and the published summary only; the page card is a
-  follow-up. Its target is a collection parameter in `apps.json`, not an admin setting yet.
+- The non-code red rate always covers the collector's last 30 days, whatever range the page shows; the card lists the
+  totals and causes, not each run (open `recent` in the published summary or the run summary for the links).
 - The Refresh button re-reads the published summary; it does not start a new GitHub collection (the CIS API has no
   GitHub token).
 - A custom range reaches back only as far as the event store (`store_days`, 98 days); a longer or older range is

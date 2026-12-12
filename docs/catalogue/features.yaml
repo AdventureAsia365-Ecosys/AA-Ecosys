@@ -130,9 +130,9 @@ features:
     status: live
     surface: ["page:/admin/s1-rewrite", "route:admin_pipeline/runs", "route:admin_waves"]
     conditions:
-      settings: [cis.a1.attempts_before_review, cis.spend.rerun_wave_max_tours, cis.quality.pass_line, cis.llm.prompt_data_fence]
+      settings: [cis.a1.attempts_before_review, cis.spend.rerun_wave_max_tours, cis.quality.pass_line, cis.llm.prompt_data_fence, cis.content.s1.custom_role_max_tours, cis.content.s1.custom_role_daily_usd, cis.content.s1.custom_role_auto_publish, cis.content.s1.custom_role_auto_publish_daily_max]
       connections: [anthropic-direct, openai-direct, acc3, acc2]
-      note: Paid AI calls through the AI gateway; a wave is limited by the rerun wave cap.
+      note: Paid AI calls through the AI gateway; a wave is limited by the rerun wave cap; a custom staff role's runs have a daily limit per person (tours and USD) and wait for an approver (the auto-publish switch ships in shadow).
     owner: content_lead
   - id: CIS-F005
     app: cis
@@ -578,7 +578,7 @@ features:
     status: live
     surface: ["page:/admin/platform/delivery", "route:admin_platform_delivery"]
     conditions:
-      settings: [cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries]
+      settings: [cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries, cis.delivery.non_code_red_target_pct]
     depends_on: [INF-F006]
     guide: docs/guides/delivery-metrics.md
     proven:
