@@ -284,6 +284,7 @@
    "page:/academy/quiz/[scope]/[targetId]",
    "page:/academy/review",
    "page:/academy/signed-out",
+   "page:/auth/forgot",
    "page:/automations",
    "page:/bookings",
    "page:/c/a",
@@ -419,6 +420,7 @@
    "route:ops_settings",
    "route:partner_pages",
    "route:partners",
+   "route:password_reset",
    "route:payments",
    "route:pipeline",
    "route:proposal_text",
@@ -3136,6 +3138,14 @@
    "area": "rate_limit"
   },
   "crm.rate.member_per_minute": {
+   "app": "crm",
+   "area": "rate_limit"
+  },
+  "crm.rate.password_reset_per_address_per_hour": {
+   "app": "crm",
+   "area": "rate_limit"
+  },
+  "crm.rate.password_reset_per_ip_per_hour": {
    "app": "crm",
    "area": "rate_limit"
   },
