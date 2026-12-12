@@ -1,0 +1,23 @@
+{
+  "cis_main_sha": "fbfcec2d2",
+  "route": "POST /admin/review-queue/{review_id}/approve",
+  "policy_entry": "content.publish|review.act",
+  "staff_authz.denial_reason": {
+    "content_writer (custom_content_writer, real seat)": null,
+    "customer_success (no E2E cap)": "Role 'customer_success' lacks the 'content.publish|review.act' permission",
+    "customer_success E2E (e2e-cis-cs)": "e2e_read_only",
+    "content_writer in an owner view-as session": "view_as_read_only"
+  },
+  "in_route_publish_gate (enforce_publish_gate -> content_publish_gate.refusal), writer, switch off/on": {
+    "switch_off": "approval_required",
+    "switch_on": "approval_required",
+    "http": "403 {\"code\": \"approval_required\"} (api/routers/admin_pipeline/_publish.py enforce_publish_gate)",
+    "message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft; it stays ready for them."
+  },
+  "live_api": {
+    "host": "api-cis.lumiguides.it.com",
+    "health_git_sha": "46d4b3c1bc3e98a778a8ced29691972786a30973",
+    "note": "live = #1877 (AA-1404); local main fbfcec2d2 differs only in docs/contracts/rules/workqueue.registry.v1.json"
+  },
+  "how": "CIS .venv, PYTHONPATH=apps/AA-CIS-App, pure functions staff_authz.denial_reason + content_publish_gate.refusal; no DB, no network"
+}

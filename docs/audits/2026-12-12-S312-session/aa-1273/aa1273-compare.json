@@ -1,0 +1,244 @@
+{
+  "at": "2026-12-12T11:55:07.089Z",
+  "s3_object": "s3://aa-cis-bronze-<acc2>/docs-reader/delivery/summary.json",
+  "s3_last_modified": "2026-12-12T11:22:33Z",
+  "s3_generated_at": "2026-12-12T11:20:12Z",
+  "s3_source": {
+    "repo": "AA-Ecosys",
+    "run_id": "48967904082",
+    "sha": "d58ee6e6e007da5adba3b25dbd13d9a122d45862"
+  },
+  "api_generated_at": "2026-12-12T11:20:12Z",
+  "api_source": {
+    "repo": "AA-Ecosys",
+    "sha": "d58ee6e6e007da5adba3b25dbd13d9a122d45862",
+    "run_id": "48967904082"
+  },
+  "same_summary": true,
+  "thresholds": {
+    "non_code_red_target_pct": 5,
+    "min_sample": 5
+  },
+  "target_is_5": true,
+  "apps_s3": 7,
+  "apps_api": 7,
+  "ui_rows_per_view": {
+    "en-1440": 7,
+    "en-390": 7,
+    "vi-1440": 7,
+    "vi-390": 7
+  },
+  "all_ok": true,
+  "rows": [
+    {
+      "app": "cis",
+      "s3": {
+        "days": 30,
+        "n": 450,
+        "unread": 0,
+        "green": 418,
+        "red": 32,
+        "non_code": 9,
+        "code": 23,
+        "value": 0.02,
+        "red_rate": 0.0711,
+        "by_cause": {
+          "infra_step": 2,
+          "later_green": 2,
+          "rerun_green": 5
+        }
+      },
+      "api_value": 0.02,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "2.0 %",
+      "expected_ui_rate": "2.0 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    },
+    {
+      "app": "booking",
+      "s3": {
+        "days": 30,
+        "n": 248,
+        "unread": 0,
+        "green": 241,
+        "red": 7,
+        "non_code": 4,
+        "code": 3,
+        "value": 0.0161,
+        "red_rate": 0.0282,
+        "by_cause": {
+          "infra_step": 0,
+          "later_green": 2,
+          "rerun_green": 2
+        }
+      },
+      "api_value": 0.0161,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "1.6 %",
+      "expected_ui_rate": "1.6 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    },
+    {
+      "app": "partner",
+      "s3": {
+        "days": 30,
+        "n": 245,
+        "unread": 0,
+        "green": 227,
+        "red": 18,
+        "non_code": 2,
+        "code": 16,
+        "value": 0.0082,
+        "red_rate": 0.0735,
+        "by_cause": {
+          "infra_step": 0,
+          "later_green": 1,
+          "rerun_green": 1
+        }
+      },
+      "api_value": 0.0082,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "0.8 %",
+      "expected_ui_rate": "0.8 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    },
+    {
+      "app": "tripplanner",
+      "s3": {
+        "days": 30,
+        "n": 90,
+        "unread": 0,
+        "green": 73,
+        "red": 17,
+        "non_code": 1,
+        "code": 16,
+        "value": 0.0111,
+        "red_rate": 0.1889,
+        "by_cause": {
+          "infra_step": 0,
+          "later_green": 0,
+          "rerun_green": 1
+        }
+      },
+      "api_value": 0.0111,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "1.1 %",
+      "expected_ui_rate": "1.1 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    },
+    {
+      "app": "infra",
+      "s3": {
+        "days": 30,
+        "n": 82,
+        "unread": 0,
+        "green": 79,
+        "red": 3,
+        "non_code": 0,
+        "code": 3,
+        "value": 0.0,
+        "red_rate": 0.0366,
+        "by_cause": {
+          "infra_step": 0,
+          "later_green": 0,
+          "rerun_green": 0
+        }
+      },
+      "api_value": 0,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "0.0 %",
+      "expected_ui_rate": "0.0 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    },
+    {
+      "app": "website",
+      "s3": {
+        "days": 30,
+        "n": 7,
+        "unread": 0,
+        "green": 6,
+        "red": 1,
+        "non_code": 0,
+        "code": 1,
+        "value": 0.0,
+        "red_rate": 0.1429,
+        "by_cause": {
+          "infra_step": 0,
+          "later_green": 0,
+          "rerun_green": 0
+        }
+      },
+      "api_value": 0,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "0.0 %",
+      "expected_ui_rate": "0.0 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    },
+    {
+      "app": "root",
+      "s3": {
+        "days": 30,
+        "n": 500,
+        "unread": 0,
+        "green": 491,
+        "red": 9,
+        "non_code": 0,
+        "code": 9,
+        "value": 0.0,
+        "red_rate": 0.018,
+        "by_cause": {
+          "infra_step": 0,
+          "later_green": 0,
+          "rerun_green": 0
+        }
+      },
+      "api_value": 0,
+      "api_status": "green",
+      "api_equals_s3": true,
+      "expected_status": "green",
+      "status_ok": true,
+      "ui_rate": "0.0 %",
+      "expected_ui_rate": "0.0 %",
+      "ui_rate_ok": true,
+      "ui_state": "within",
+      "ui_state_ok": true,
+      "ui_states_all_views_ok": true
+    }
+  ]
+}

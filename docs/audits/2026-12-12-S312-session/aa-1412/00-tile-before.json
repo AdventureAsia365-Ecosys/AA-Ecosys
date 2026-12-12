@@ -1,0 +1,27 @@
+{
+ "tile": {
+  "key": "cancellations_aa_loss",
+  "capability": "audit.read",
+  "group": "work",
+  "filter": {
+   "action": "b2b_cancellation.aa_loss",
+   "from": "2026-11-13",
+   "ops_days": "true"
+  },
+  "available": true,
+  "count": 0,
+  "oldest_at": null,
+  "earliest_due": null,
+  "days": 30,
+  "band": "watch",
+  "severity": "none",
+  "late": null,
+  "due_today": null,
+  "due_at": null,
+  "counts_toward_total": false,
+  "items": []
+ },
+ "list_count": 0,
+ "list_rows": [],
+ "result": "ok"
+}

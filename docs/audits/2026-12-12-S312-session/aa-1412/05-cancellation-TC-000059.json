@@ -1,0 +1,28 @@
+200
+{
+ "cancellation": {
+  "id": "71e5427a-d256-466e-8b5f-8fba94c94cf5",
+  "reason_code": "other",
+  "cancelled_at": "2026-12-12T05:19:12.045512Z",
+  "entered_via": "api",
+  "total": {
+   "amount": "5205.21",
+   "currency": "USD"
+  },
+  "fee_pct": "0.00",
+  "policy_fee": {
+   "amount": "0.00",
+   "currency": "USD"
+  },
+  "fee": {
+   "amount": "0.00",
+   "currency": "USD"
+  },
+  "refundable": {
+   "amount": "5205.21",
+   "currency": "USD"
+  },
+  "override": null,
+  "can_approve_override": false
+ }
+}

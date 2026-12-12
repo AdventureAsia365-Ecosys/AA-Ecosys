@@ -1,0 +1,557 @@
+{
+  "at": "2026-12-12T05:43:41.519Z",
+  "identity": "custom-maker",
+  "account": "e2e-custom-maker@<e2e mailbox>",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "signed_in": "new",
+  "ui_hint_cookies": {
+    "cis_role": "custom_content",
+    "cis_caps": "a4.unpublish,atoms.write,catalog.read,content.publish,content.read,content.write,docs.read,lab.read,learn.preview,master.admin,notifications.read,photos.write,quality.write,reference_price.read,review.act,tenant.read,tenant_content.read,wave.run",
+    "cis_role_name": "Content"
+  },
+  "session": {
+    "status": 200,
+    "x_error_code": null,
+    "body": {
+      "role": "custom_content",
+      "read_only": true,
+      "reason": "e2e"
+    }
+  },
+  "caps_from_cookie": {
+    "count": 18,
+    "has_content_publish": true,
+    "has_review_act": true
+  },
+  "my_work": {
+    "status": 200,
+    "role": "custom_content",
+    "policy_reword": null,
+    "tile_keys": [
+      "review_assigned_to_me",
+      "review_waiting",
+      "supply_drafts",
+      "supply_no_description",
+      "aa_content_drafts",
+      "compliance_holds",
+      "review_held_by_policy",
+      "place_cards_to_review",
+      "tours_without_cover"
+    ]
+  },
+  "policy_list": {
+    "status": 200,
+    "rows": [
+      {
+        "id": "30e5ac06-3b5a-49f8-be05-3df98f5aaf93",
+        "tour_id": "fca0fedd-4aaf-4505-9ccf-06cad9636d58",
+        "review_status": "pending",
+        "approvable": true,
+        "held": true,
+        "src_name": "GOLDEN TRIANGLE TOUR WITH VARANASI"
+      },
+      {
+        "id": "d2d67252-4c3e-4e53-9200-362ea4276f34",
+        "tour_id": "e9003118-48fb-400a-901e-a48bc1837dbf",
+        "review_status": "pending",
+        "approvable": true,
+        "held": true,
+        "src_name": "GOLDEN TRIANGLE TOUR WITH UDAIPUR"
+      },
+      {
+        "id": "a242e4c5-bd52-48a5-b37a-254eda491098",
+        "tour_id": "dfdb4017-138f-48f1-b4d0-6d5bcfc81f74",
+        "review_status": "pending",
+        "approvable": true,
+        "held": true,
+        "src_name": "Chiang Mai – Mae Hong Sorn – Pai Discovery Tour"
+      },
+      {
+        "id": "0d84a377-d901-46e5-ad3c-7f08c65b97ca",
+        "tour_id": "d4897d02-a9c9-4868-9c7f-889b1ba48c51",
+        "review_status": "pending",
+        "approvable": true,
+        "held": true,
+        "src_name": "Bangkok to the Golden Triangle: Thailand Adventure"
+      },
+      {
+        "id": "29f428ef-e08d-4750-aa64-003c02dc6e1e",
+        "tour_id": "d3dbee4f-4739-4312-b2d8-b89c3e64e8bd",
+        "review_status": "pending",
+        "approvable": true,
+        "held": true,
+        "src_name": "GOLDEN TRIANGLE TOUR WITH RANTHAMBORE FOR 6 NIGHT/"
+      }
+    ]
+  },
+  "approve": {
+    "skipped": true,
+    "why": {
+      "read_only": true,
+      "has_content_publish": true,
+      "rows": 5
+    }
+  },
+  "review_en": {
+    "url": "/admin/review?policy=elephant_riding",
+    "rows": [
+      {
+        "tour": "North India: Delhi, Jaipur, Agra & Varanasi — 9 Days",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "North India's Imperial Triangle: Delhi, Agra & Jaipur, then ",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "Northern Thailand: Chiang Mai, Mae Hong Son & Pai — 4 Days",
+        "buttons": [
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RejectApprove"
+      },
+      {
+        "tour": "Bangkok to the Golden Triangle: Biking, Hiking and Kayaking ",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "Golden Triangle & Ranthambore: Delhi, Agra, Jaipur & Tiger T",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "India's Golden Triangle & Amritsar — 8 Days",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "Rajasthan: Forts, Palaces & Desert Cities — 12 Days",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "India's Golden Triangle and Rajasthan: Delhi, Agra, Jaipur, ",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "North India: Delhi, Agra & Jaipur — 6 Days",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      },
+      {
+        "tour": "India's Golden Triangle and Kerala Backwaters — 15 Days",
+        "buttons": [
+          {
+            "text": "Regenerate",
+            "disabled": false
+          },
+          {
+            "text": "Dismiss",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "Approve",
+            "disabled": false
+          }
+        ],
+        "actions_text": "RegenerateRejectApprove"
+      }
+    ],
+    "banner": null
+  },
+  "review_vi": {
+    "url": "/admin/review?policy=elephant_riding",
+    "rows": [
+      {
+        "tour": "North India: Delhi, Jaipur, Agra & Varanasi — 9 Days",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "North India's Imperial Triangle: Delhi, Agra & Jaipur, then ",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "Northern Thailand: Chiang Mai, Mae Hong Son & Pai — 4 Days",
+        "buttons": [
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Từ chốiDuyệt"
+      },
+      {
+        "tour": "Bangkok to the Golden Triangle: Biking, Hiking and Kayaking ",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "Golden Triangle & Ranthambore: Delhi, Agra, Jaipur & Tiger T",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "India's Golden Triangle & Amritsar — 8 Days",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "Rajasthan: Forts, Palaces & Desert Cities — 12 Days",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "India's Golden Triangle and Rajasthan: Delhi, Agra, Jaipur, ",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "North India: Delhi, Agra & Jaipur — 6 Days",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      },
+      {
+        "tour": "India's Golden Triangle and Kerala Backwaters — 15 Days",
+        "buttons": [
+          {
+            "text": "Viết lại",
+            "disabled": false
+          },
+          {
+            "text": "Bỏ qua",
+            "disabled": false
+          },
+          {
+            "text": "Từ chối",
+            "disabled": false
+          },
+          {
+            "text": "Duyệt",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Viết lạiTừ chốiDuyệt"
+      }
+    ],
+    "banner": null
+  },
+  "today_en": {
+    "url": "/admin/today",
+    "reword_line": null
+  },
+  "non_get_requests": [
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh"
+  ]
+}

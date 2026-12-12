@@ -1,0 +1,53 @@
+{
+  "read_at": "2026-12-12T11:03:07.912Z",
+  "who": "booking-pricing-checker (read only)",
+  "policy_in_force": [
+    {
+      "key": "tariff_year_start",
+      "value": "11-01",
+      "status": "in_force",
+      "effective_from": "2026-01-01",
+      "reason": "Q1: the agency tariff year runs 1 November to 31 October (approved S278)."
+    },
+    {
+      "key": "diff_highlight_pct",
+      "value": "10",
+      "status": "in_force",
+      "effective_from": "2026-01-01",
+      "reason": "ADR 0005b d9: diff rows that move more than 10 % are highlighted for the checker."
+    },
+    {
+      "key": "owner_self_approval_allowed",
+      "value": true,
+      "status": "in_force",
+      "effective_from": "2026-01-01",
+      "reason": "Tech lead decision Q5: the business owner may approve her own work, flagged and audited."
+    }
+  ],
+  "pricing_rules_in_force": [
+    {
+      "channel": "b2b",
+      "status": "in_force",
+      "floor_margin": "0.1200",
+      "target_margin": "0.2000",
+      "card_fee_pct": "0.0300",
+      "valid_from": "2026-11-12"
+    },
+    {
+      "channel": "fixed_departure",
+      "status": "in_force",
+      "floor_margin": "0.1500",
+      "target_margin": "0.2500",
+      "card_fee_pct": "0.0300",
+      "valid_from": "2026-11-12"
+    },
+    {
+      "channel": "b2c_tailor_made",
+      "status": "in_force",
+      "floor_margin": "0.2000",
+      "target_margin": "0.3000",
+      "card_fee_pct": "0.0300",
+      "valid_from": "2026-10-14"
+    }
+  ]
+}

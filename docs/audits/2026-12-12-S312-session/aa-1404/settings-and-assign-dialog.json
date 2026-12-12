@@ -1,0 +1,20 @@
+{
+  "settings_key_visible_desktop": true,
+  "settings_assignee_visible_desktop": true,
+  "settings_key_visible_mobile": true,
+  "settings_assignee_visible_mobile": true,
+  "assign_button_enabled": true,
+  "policy_excluded_note": true,
+  "non_get_requests": [
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh"
+  ]
+}

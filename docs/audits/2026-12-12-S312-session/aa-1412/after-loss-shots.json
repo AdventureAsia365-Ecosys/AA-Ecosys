@@ -1,0 +1,76 @@
+[
+ {
+  "lang": "en",
+  "vp": "desktop",
+  "url": "https://booking.lumiguides.it.com/today",
+  "file": "after-loss-today-en-desktop.png",
+  "lines": [
+   "Cancelled booking · TC-000059",
+   "TC-000059\t",
+   "TC-000058\t",
+   "TC-000057\t",
+   "TC-000034\t",
+   "TC-000037\t"
+  ],
+  "console_errors": 0
+ },
+ {
+  "lang": "en",
+  "vp": "desktop",
+  "url": "https://booking.lumiguides.it.com/audit-log?action=b2b_cancellation.aa_loss&from=2026-11-13&ops_days=true",
+  "file": "after-loss-audit-list-en-desktop.png",
+  "what": "tile link target"
+ },
+ {
+  "lang": "en",
+  "vp": "mobile",
+  "url": "https://booking.lumiguides.it.com/today",
+  "file": "after-loss-today-en-mobile.png",
+  "lines": [
+   "Cancelled booking · TC-000059",
+   "TC-000059",
+   "TC-000058",
+   "TC-000057",
+   "TC-000034",
+   "TC-000037"
+  ],
+  "console_errors": 0
+ },
+ {
+  "lang": "vi",
+  "vp": "desktop",
+  "url": "https://booking.lumiguides.it.com/today",
+  "file": "after-loss-today-vi-desktop.png",
+  "lines": [
+   "Đặt chỗ đã huỷ · TC-000059",
+   "TC-000059\t",
+   "TC-000058\t",
+   "TC-000057\t",
+   "TC-000034\t",
+   "TC-000037\t"
+  ],
+  "console_errors": 0
+ },
+ {
+  "lang": "vi",
+  "vp": "desktop",
+  "url": "https://booking.lumiguides.it.com/audit-log?action=b2b_cancellation.aa_loss&from=2026-11-13&ops_days=true",
+  "file": "after-loss-audit-list-vi-desktop.png",
+  "what": "tile link target"
+ },
+ {
+  "lang": "vi",
+  "vp": "mobile",
+  "url": "https://booking.lumiguides.it.com/today",
+  "file": "after-loss-today-vi-mobile.png",
+  "lines": [
+   "Đặt chỗ đã huỷ · TC-000059",
+   "TC-000059",
+   "TC-000058",
+   "TC-000057",
+   "TC-000034",
+   "TC-000037"
+  ],
+  "console_errors": 0
+ }
+]

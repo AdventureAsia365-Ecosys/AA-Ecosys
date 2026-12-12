@@ -1,0 +1,97 @@
+{
+  "at": "2026-12-12T05:44:19.096Z",
+  "identity": "cis-cs",
+  "account": "e2e-cis-cs@<e2e mailbox>",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "signed_in": "new",
+  "ui_hint_cookies": {
+    "cis_role": "customer_success",
+    "cis_caps": "docs.read,notifications.read,reference_price.read,reference_price.write,tenant.book.account.read,tenant.book.read,tenant.book.write,tenant.member.resend,tenant.member.write,tenant.view_as,tenant_content.book.read",
+    "cis_role_name": ""
+  },
+  "session": {
+    "status": 200,
+    "x_error_code": null,
+    "body": {
+      "role": "customer_success",
+      "read_only": true,
+      "reason": "e2e"
+    }
+  },
+  "caps_from_cookie": {
+    "count": 11,
+    "has_content_publish": false,
+    "has_review_act": false
+  },
+  "my_work": {
+    "status": 403,
+    "tile_keys": {
+      "detail": "Role 'customer_success' lacks the 'review.act|content.write|quality.write|settings.approve|compliance.write|tenant.write|ops.write|photos.write|ops.read' permission"
+    }
+  },
+  "policy_list": {
+    "status": 403,
+    "rows": [],
+    "error": {
+      "detail": "Role 'customer_success' lacks the 'content.read' permission"
+    }
+  },
+  "approve": {
+    "skipped": true,
+    "why": {
+      "read_only": true,
+      "has_content_publish": false,
+      "rows": 0
+    }
+  },
+  "review_en": {
+    "url": "/admin/tenants",
+    "rows": [
+      {
+        "tour": "Growth3 posts/week",
+        "buttons": [
+          {
+            "text": "Detail",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Detail"
+      }
+    ],
+    "banner": null
+  },
+  "review_vi": {
+    "url": "/admin/tenants",
+    "rows": [
+      {
+        "tour": "Growth3 bài/tuần",
+        "buttons": [
+          {
+            "text": "Chi tiết",
+            "disabled": false
+          }
+        ],
+        "actions_text": "Chi tiết"
+      }
+    ],
+    "banner": null
+  },
+  "today_en": {
+    "url": "/admin/tenants",
+    "reword_line": null
+  },
+  "non_get_requests": [
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh",
+    "POST /api/web-vitals",
+    "POST /api/web-vitals",
+    "POST /api/auth/refresh"
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "phase": "shots",
+  "at": "2026-12-12T11:07:51.866Z",
+  "results": [
+    {
+      "label": "shot.en-1440",
+      "tag": "en-1440",
+      "lang": "en",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "button": "Approve 3 versions",
+      "rows": [
+        {
+          "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +4.0 % to +4.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n2 up, 0 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted i"
+        },
+        {
+          "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +3.0 % to +3.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n2 up, 0 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted i"
+        },
+        {
+          "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change -2.0 % to -2.0 %\nOpen quotes 24 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n0 up, 2 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted "
+        },
+        {
+          "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +20.0 % to +20.0 %\nOpen quotes 10 · departures 0 · agency rows changed 2\nlarge change: open to review\nShow the changes\nOpen"
+        }
+      ],
+      "no_side_scroll": true,
+      "console_errors": [],
+      "shot": "aa1400-sheet-en-1440.png"
+    },
+    {
+      "label": "shot.vi-1440",
+      "tag": "vi-1440",
+      "lang": "vi",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "button": "Duyệt 3 phiên bản",
+      "rows": [
+        {
+          "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi +4.0 % đến +4.0 %\nBáo giá đang mở 0 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nMở\nThay đổi so với giá đang áp dụng\n\n2 tăng, 0 giảm, 0 mới, 0 bỏ\n\nĐược đánh dấu: thay đổi hơn 10 % theo cả hai chiều.\n\nTour này chưa có thành phần: khi được duyệt, các dòng giá đại lý (b2b) là giá báo cho đại lý "
+        },
+        {
+          "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi +3.0 % đến +3.0 %\nBáo giá đang mở 0 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nMở\nThay đổi so với giá đang áp dụng\n\n2 tăng, 0 giảm, 0 mới, 0 bỏ\n\nĐược đánh dấu: thay đổi hơn 10 % theo cả hai chiều.\n\nTour này chưa có thành phần: khi được duyệt, các dòng giá đại lý (b2b) là giá báo cho đại lý "
+        },
+        {
+          "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi -2.0 % đến -2.0 %\nBáo giá đang mở 24 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nMở\nThay đổi so với giá đang áp dụng\n\n0 tăng, 2 giảm, 0 mới, 0 bỏ\n\nĐược đánh dấu: thay đổi hơn 10 % theo cả hai chiều.\n\nTour này chưa có thành phần: khi được duyệt, các dòng giá đại lý (b2b) là giá báo cho đại lý"
+        },
+        {
+          "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi +20.0 % đến +20.0 %\nBáo giá đang mở 10 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nthay đổi lớn: mở ra duyệt\nXem các thay đổi\nMở"
+        }
+      ],
+      "no_side_scroll": true,
+      "console_errors": [],
+      "shot": "aa1400-sheet-vi-1440.png"
+    },
+    {
+      "label": "shot.en-390",
+      "tag": "en-390",
+      "lang": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "button": "Approve 3 versions",
+      "rows": [
+        {
+          "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +4.0 % to +4.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n2 up, 0 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted i"
+        },
+        {
+          "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +3.0 % to +3.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n2 up, 0 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted i"
+        },
+        {
+          "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change -2.0 % to -2.0 %\nOpen quotes 24 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n0 up, 2 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted "
+        },
+        {
+          "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +20.0 % to +20.0 %\nOpen quotes 10 · departures 0 · agency rows changed 2\nlarge change: open to review\nShow the changes\nOpen"
+        }
+      ],
+      "no_side_scroll": true,
+      "console_errors": [],
+      "shot": "aa1400-sheet-en-390.png"
+    },
+    {
+      "label": "shot.vi-390",
+      "tag": "vi-390",
+      "lang": "vi",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "button": "Duyệt 3 phiên bản",
+      "rows": [
+        {
+          "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi +4.0 % đến +4.0 %\nBáo giá đang mở 0 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nMở\nThay đổi so với giá đang áp dụng\n\n2 tăng, 0 giảm, 0 mới, 0 bỏ\n\nĐược đánh dấu: thay đổi hơn 10 % theo cả hai chiều.\n\nTour này chưa có thành phần: khi được duyệt, các dòng giá đại lý (b2b) là giá báo cho đại lý "
+        },
+        {
+          "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi +3.0 % đến +3.0 %\nBáo giá đang mở 0 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nMở\nThay đổi so với giá đang áp dụng\n\n2 tăng, 0 giảm, 0 mới, 0 bỏ\n\nĐược đánh dấu: thay đổi hơn 10 % theo cả hai chiều.\n\nTour này chưa có thành phần: khi được duyệt, các dòng giá đại lý (b2b) là giá báo cho đại lý "
+        },
+        {
+          "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi -2.0 % đến -2.0 %\nBáo giá đang mở 24 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nMở\nThay đổi so với giá đang áp dụng\n\n0 tăng, 2 giảm, 0 mới, 0 bỏ\n\nĐược đánh dấu: thay đổi hơn 10 % theo cả hai chiều.\n\nTour này chưa có thành phần: khi được duyệt, các dòng giá đại lý (b2b) là giá báo cho đại lý"
+        },
+        {
+          "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nNgười lập: e2e-cis-cs · 2 dòng · thay đổi +20.0 % đến +20.0 %\nBáo giá đang mở 10 · chuyến khởi hành 0 · dòng giá đại lý đổi 2\nthay đổi lớn: mở ra duyệt\nXem các thay đổi\nMở"
+        }
+      ],
+      "no_side_scroll": true,
+      "console_errors": [],
+      "shot": "aa1400-sheet-vi-390.png"
+    },
+    {
+      "label": "shot.maker-own-en-1440",
+      "tag": "maker-own-en-1440",
+      "lang": "en",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "button": "Approve 0 versions",
+      "rows": [
+        {
+          "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +4.0 % to +4.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nyour own version\nShow the changes\nOpen"
+        },
+        {
+          "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +3.0 % to +3.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nyour own version\nShow the changes\nOpen"
+        },
+        {
+          "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change -2.0 % to -2.0 %\nOpen quotes 24 · departures 0 · agency rows changed 2\nyour own version\nShow the changes\nOpen"
+        },
+        {
+          "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +20.0 % to +20.0 %\nOpen quotes 10 · departures 0 · agency rows changed 2\nyour own version\nlarge change: open to review\nShow the changes\nOpen"
+        }
+      ],
+      "no_side_scroll": true,
+      "console_errors": [],
+      "shot": "aa1400-sheet-maker-own-en-1440.png"
+    }
+  ]
+}

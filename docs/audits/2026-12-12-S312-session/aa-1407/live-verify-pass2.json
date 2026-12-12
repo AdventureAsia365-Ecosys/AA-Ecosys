@@ -1,0 +1,193 @@
+{
+  "at": "2026-12-12T08:03:33.898Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "blocked": [],
+  "allowedNonGet": [
+    "POST /api/view-as/roles",
+    "DELETE /api/view-as/roles"
+  ],
+  "owner": {
+    "tour_draft": [
+      {
+        "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+        "status": 200,
+        "has_draft": true,
+        "publish_refusal": null,
+        "publish_refusal_message": null
+      },
+      {
+        "tour_id": "b5637dc0-343f-4b4c-a85a-8fbb174bd85e",
+        "status": 200,
+        "has_draft": true,
+        "publish_refusal": null,
+        "publish_refusal_message": null
+      }
+    ],
+    "fact_draft": [],
+    "supply": [
+      {
+        "entity_id": "55dcce87-abf1-4bd9-9582-1d2beaa2a75c",
+        "status": 200,
+        "content_status": "unpublished",
+        "has_published": false,
+        "republish_refusal": null,
+        "unpublish_refusal": null
+      },
+      {
+        "entity_id": "6d4e1902-9f6d-4c0e-9c6e-de402fabe244",
+        "status": 200,
+        "content_status": "unpublished",
+        "has_published": false,
+        "republish_refusal": null,
+        "unpublish_refusal": null
+      }
+    ],
+    "session": {
+      "role": "admin",
+      "read_only": false,
+      "content_publish": "publishes"
+    }
+  },
+  "writer": {
+    "tour_draft": [
+      {
+        "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+        "status": 200,
+        "has_draft": true,
+        "publish_refusal": "approval_required",
+        "publish_refusal_message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft; it stays ready for them."
+      },
+      {
+        "tour_id": "b5637dc0-343f-4b4c-a85a-8fbb174bd85e",
+        "status": 200,
+        "has_draft": true,
+        "publish_refusal": "approval_required",
+        "publish_refusal_message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft; it stays ready for them."
+      }
+    ],
+    "fact_draft": [],
+    "supply": [
+      {
+        "entity_id": "55dcce87-abf1-4bd9-9582-1d2beaa2a75c",
+        "status": 200,
+        "content_status": "unpublished",
+        "has_published": false,
+        "republish_refusal": null,
+        "unpublish_refusal": "approval_required"
+      },
+      {
+        "entity_id": "6d4e1902-9f6d-4c0e-9c6e-de402fabe244",
+        "status": 200,
+        "content_status": "unpublished",
+        "has_published": false,
+        "republish_refusal": null,
+        "unpublish_refusal": "approval_required"
+      }
+    ],
+    "session": {
+      "role": "custom_content_writer",
+      "read_only": true,
+      "content_publish": "approval_required"
+    }
+  },
+  "ui": {
+    "review_fit_1440": {
+      "note_right": 1627,
+      "note_width": 291,
+      "viewport": 1440,
+      "scroller": {
+        "client": 1130,
+        "scroll": 1370,
+        "right": 1404
+      },
+      "clipped": true,
+      "dismiss_icons": 25
+    },
+    "tour_detail": [
+      {
+        "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+        "original": {
+          "notes": [],
+          "publish_buttons": [
+            "Published"
+          ]
+        },
+        "rewrite": {
+          "notes": [
+            {
+              "id": "ai-notice",
+              "text": "AI can make mistakes. Check prices, dates, visa and safety information before you send or publish this.",
+              "title": null
+            },
+            {
+              "id": "draft-approval-note",
+              "text": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them.",
+              "title": null
+            }
+          ],
+          "publish_buttons": [
+            "Published"
+          ]
+        },
+        "history": {
+          "notes": [
+            {
+              "id": "history-approval-note",
+              "text": "An approver publishes",
+              "title": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+            }
+          ],
+          "make_current_buttons": []
+        }
+      }
+    ],
+    "supply_republish": {
+      "entity_id": "55dcce87-abf1-4bd9-9582-1d2beaa2a75c",
+      "notes": [
+        {
+          "id": "supply-approval-note",
+          "text": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them.",
+          "title": null
+        }
+      ],
+      "buttons": [
+        "Reject"
+      ]
+    },
+    "owner_history": {
+      "make_current_buttons": [],
+      "notes": []
+    }
+  },
+  "signin": {
+    "reused": true
+  },
+  "discovery": {
+    "review_rows_seen": 145,
+    "held_for_approval_rows": 0,
+    "reworded_copy_rows": 0,
+    "tours_checked": 80,
+    "supply_unpublished": {
+      "status": 200,
+      "n": 5
+    },
+    "supply_stale": {
+      "status": 200,
+      "n": 0
+    }
+  },
+  "ids": {
+    "draftTours": [
+      "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "b5637dc0-343f-4b4c-a85a-8fbb174bd85e"
+    ],
+    "factTours": [],
+    "supplyRepub": [
+      "55dcce87-abf1-4bd9-9582-1d2beaa2a75c",
+      "6d4e1902-9f6d-4c0e-9c6e-de402fabe244"
+    ]
+  },
+  "afterEnd": {
+    "active": false
+  }
+}

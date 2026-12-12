@@ -1,0 +1,455 @@
+{
+  "at": "2026-12-12T05:15:48.889Z",
+  "session": {
+    "status": 200,
+    "role": "admin"
+  },
+  "writer_holders_active": 1,
+  "business_owner_accounts_active": 1,
+  "tick_jobs": [
+    {
+      "id": "b8915dec-aed1-42ec-94bb-e78289756e58",
+      "status": "succeeded",
+      "created_at": "2026-12-12T01:03:57.425185+00:00",
+      "started_at": "2026-12-12T01:04:10.985628+00:00",
+      "finished_at": "2026-12-12T01:04:11.205529+00:00",
+      "created_by": "scheduler:review-assignment-tick"
+    },
+    {
+      "id": "90a0f2f6-23b5-493d-aaf9-5295b32e479b",
+      "status": "succeeded",
+      "created_at": "2026-12-11T01:03:25.975137+00:00",
+      "started_at": "2026-12-11T01:03:36.294185+00:00",
+      "finished_at": "2026-12-11T01:03:36.330220+00:00",
+      "created_by": "scheduler:review-assignment-tick"
+    },
+    {
+      "id": "fb678726-9315-49f3-8848-cad353865576",
+      "status": "succeeded",
+      "created_at": "2026-12-10T01:02:18.088617+00:00",
+      "started_at": "2026-12-10T01:02:32.226436+00:00",
+      "finished_at": "2026-12-10T01:02:32.318259+00:00",
+      "created_by": "scheduler:review-assignment-tick"
+    },
+    {
+      "id": "688ebad7-7b5d-46cb-8446-ba626f320276",
+      "status": "succeeded",
+      "created_at": "2026-12-09T01:02:44.842995+00:00",
+      "started_at": "2026-12-09T01:02:57.010643+00:00",
+      "finished_at": "2026-12-09T01:02:57.470276+00:00",
+      "created_by": "scheduler:review-assignment-tick"
+    }
+  ],
+  "tick_results": [
+    {
+      "id": "b8915dec-aed1-42ec-94bb-e78289756e58",
+      "status": "succeeded",
+      "finished_at": "2026-12-12T01:04:11.205529+00:00",
+      "result": {
+        "day": "2026-12-12",
+        "kind": "review_assignment_tick",
+        "expire": {
+          "rule": "rule@v1",
+          "dry_run": true,
+          "ages_days": [],
+          "expire_days": 0,
+          "would_close": 0,
+          "ages_days_len": 0,
+          "ages_days_head": []
+        },
+        "trigger": "schedule",
+        "assigned": 0,
+        "reviewer": "<default reviewer: business owner account>",
+        "reminders": true,
+        "auto_assign": true,
+        "policy_moved": 45,
+        "reminders_sent": 1,
+        "policy_assigned": 0,
+        "policy_assignee": "<content writer seat (custom_content_writer)>",
+        "policy_released": 0,
+        "policy_unassigned": 0,
+        "reviewers_with_rows": 1
+      }
+    },
+    {
+      "id": "90a0f2f6-23b5-493d-aaf9-5295b32e479b",
+      "status": "succeeded",
+      "finished_at": "2026-12-11T01:03:36.330220+00:00",
+      "result": {
+        "day": "2026-12-11",
+        "kind": "review_assignment_tick",
+        "trigger": "schedule",
+        "assigned": 0,
+        "reviewer": "<default reviewer: business owner account>",
+        "reminders": true,
+        "auto_assign": true,
+        "reminders_sent": 1,
+        "reviewers_with_rows": 1,
+        "expire": {}
+      }
+    },
+    {
+      "id": "fb678726-9315-49f3-8848-cad353865576",
+      "status": "succeeded",
+      "finished_at": "2026-12-10T01:02:32.318259+00:00",
+      "result": {
+        "day": "2026-12-10",
+        "kind": "review_assignment_tick",
+        "trigger": "schedule",
+        "assigned": 0,
+        "reviewer": "<default reviewer: business owner account>",
+        "reminders": true,
+        "auto_assign": true,
+        "reminders_sent": 1,
+        "reviewers_with_rows": 1,
+        "expire": {}
+      }
+    }
+  ],
+  "policy_pending": {
+    "status": 200,
+    "total": 45,
+    "aggregate": {
+      "content_writer": {
+        "n": 45,
+        "late": 0,
+        "due_today": 0,
+        "no_due": 0
+      }
+    },
+    "reworded_copy": 0,
+    "with_passages": 26,
+    "with_hint": 45,
+    "held": 45,
+    "due_states": {
+      "upcoming": 45
+    }
+  },
+  "nonpolicy_pending": {
+    "status": 200,
+    "total": 24,
+    "assigned": 24,
+    "business_owner_assigned": 24,
+    "late": 0
+  },
+  "all_pending": {
+    "total": 69,
+    "facets_policy_reviews": 45
+  },
+  "closed_auto": {
+    "status": 200,
+    "total": 0
+  },
+  "closed_yesterday": {
+    "status": 200,
+    "total": 0
+  },
+  "reviewers": {
+    "status": 200,
+    "keys": [
+      "reviewers",
+      "due_days",
+      "default_due_at",
+      "default_choice"
+    ],
+    "default_due_days": 3
+  },
+  "audit": {
+    "review.assigned": {
+      "status": 200,
+      "n": 45,
+      "by_reason": {
+        "review.assigned|policy_reword": 45
+      },
+      "system_actors": {
+        "system:auto_assign": 45
+      },
+      "first": "2026-12-12T01:04:11.042466+00:00",
+      "last": "2026-12-12T01:04:11.042466+00:00",
+      "next": null
+    },
+    "review.unassigned": {
+      "status": 200,
+      "n": 0,
+      "by_reason": {},
+      "system_actors": {},
+      "first": null,
+      "last": null,
+      "next": null
+    },
+    "review.expired": {
+      "status": 200,
+      "n": 0,
+      "by_reason": {},
+      "system_actors": {},
+      "first": null,
+      "last": null,
+      "next": null
+    },
+    "review.reopened": {
+      "status": 200,
+      "n": 0,
+      "by_reason": {},
+      "system_actors": {},
+      "first": null,
+      "last": null,
+      "next": null
+    },
+    "review.policy_reworded": {
+      "status": 200,
+      "n": 0,
+      "by_reason": {},
+      "system_actors": {},
+      "first": null,
+      "last": null,
+      "next": null
+    }
+  },
+  "settings": {
+    "cis.content.review.expire_live_days": {
+      "value": 0,
+      "default_value": 0,
+      "min_value": 0,
+      "max_value": 90,
+      "allowed_values": null,
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.policy_assignee": {
+      "value": "content_writer",
+      "default_value": "content_writer",
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": [
+        "content_writer",
+        "platform_owner",
+        "none"
+      ],
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.policy_reword_hint": {
+      "value": {
+        "en": "Reword the highlighted words so the tour no longer offers riding an elephant, for example: watch, feed or bathe the elephants, or walk beside them. Keep the rest of the text as it is.",
+        "vi": "Vi\u1ebft l\u1ea1i c\u00e1c t\u1eeb \u0111\u01b0\u1ee3c \u0111\u00e1nh d\u1ea5u \u0111\u1ec3 tour kh\u00f4ng c\u00f2n c\u01b0\u1ee1i voi, v\u00ed d\u1ee5: ng\u1eafm voi, cho voi \u0103n, t\u1eafm cho voi ho\u1eb7c \u0111i b\u1ed9 c\u1ea1nh voi. Gi\u1eef nguy\u00ean ph\u1ea7n c\u00f2n l\u1ea1i c\u1ee7a b\u00e0i."
+      },
+      "default_value": {
+        "en": "Reword the highlighted words so the tour no longer offers riding an elephant, for example: watch, feed or bathe the elephants, or walk beside them. Keep the rest of the text as it is.",
+        "vi": "Vi\u1ebft l\u1ea1i c\u00e1c t\u1eeb \u0111\u01b0\u1ee3c \u0111\u00e1nh d\u1ea5u \u0111\u1ec3 tour kh\u00f4ng c\u00f2n c\u01b0\u1ee1i voi, v\u00ed d\u1ee5: ng\u1eafm voi, cho voi \u0103n, t\u1eafm cho voi ho\u1eb7c \u0111i b\u1ed9 c\u1ea1nh voi. Gi\u1eef nguy\u00ean ph\u1ea7n c\u00f2n l\u1ea1i c\u1ee7a b\u00e0i."
+      },
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.auto_assign": {
+      "value": true,
+      "default_value": true,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.reminders_enabled": {
+      "value": true,
+      "default_value": true,
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": null,
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.due_days": {
+      "value": 3,
+      "default_value": 3,
+      "min_value": 1,
+      "max_value": 30,
+      "allowed_values": null,
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.reminder_hour_ict": {
+      "value": 8,
+      "default_value": 8,
+      "min_value": 0,
+      "max_value": 23,
+      "allowed_values": null,
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    },
+    "cis.content.review.default_reviewer": {
+      "value": "set",
+      "default_value": "business_owner",
+      "min_value": null,
+      "max_value": null,
+      "allowed_values": [
+        "business_owner",
+        "platform_owner"
+      ],
+      "approval": "single",
+      "has_guide_en": true,
+      "has_guide_vi": true,
+      "present": true
+    }
+  },
+  "settings_status": 200,
+  "my_work_owner": {
+    "status": 200,
+    "role": "admin",
+    "viewer": {
+      "is_business_owner": false
+    },
+    "review_assigned_to_me": {
+      "count": 0,
+      "late": null,
+      "due_today": null,
+      "counts_toward_total": false
+    },
+    "review_held_by_policy": {
+      "count": 45,
+      "late": null,
+      "due_today": null,
+      "counts_toward_total": false
+    },
+    "review_waiting": {
+      "count": 24,
+      "late": 0,
+      "due_today": 24,
+      "counts_toward_total": true
+    },
+    "closed_automatically": null,
+    "policy_reword": null,
+    "tile_keys": [
+      "settings_to_approve",
+      "compliance_exceptions_to_approve",
+      "erasure_to_approve",
+      "review_assigned_to_me",
+      "review_waiting",
+      "supply_drafts",
+      "supply_no_description",
+      "aa_content_drafts",
+      "compliance_holds",
+      "ops_open_problems",
+      "review_held_by_policy",
+      "place_cards_to_review",
+      "tours_without_cover"
+    ]
+  },
+  "overflow": {
+    "owner-review-policy-en-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-policy-en-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-all-en-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-all-en-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-closed-auto-en-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-closed-auto-en-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "owner-today-en-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "owner-today-en-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-policy-vi-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "owner-review-policy-vi-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "owner-today-vi-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "owner-today-vi-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "writer-view-review-policy-en-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "writer-view-review-policy-en-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "writer-view-today-en-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "writer-view-today-en-mobile": {
+      "doc": false,
+      "main": false
+    },
+    "writer-view-review-policy-vi-desktop": {
+      "doc": false,
+      "main": false
+    },
+    "writer-view-review-policy-vi-mobile": {
+      "doc": false,
+      "main": false
+    }
+  },
+  "view_as_writer_start": 201,
+  "my_work_writer_view": {
+    "status": 200,
+    "role": "custom_content_writer",
+    "tile_keys": [
+      "review_assigned_to_me",
+      "review_waiting",
+      "supply_drafts",
+      "supply_no_description",
+      "aa_content_drafts",
+      "review_held_by_policy",
+      "tours_without_cover"
+    ],
+    "policy_reword": null,
+    "closed_automatically": null
+  },
+  "writer_view_policy_total": {
+    "status": 200,
+    "total": 45
+  },
+  "writer_view_setting_change": {
+    "status": 403,
+    "body": "{\"detail\":\"view_as_read_only\"}"
+  },
+  "view_as_end": 200,
+  "expire_live_days_after": 0,
+  "note": "S312 live read on Dev as the E2E owner (e2e-owner@, admin + platform-owner marker, not the business owner). Aggregates only; staff ids redacted (public repo)."
+}

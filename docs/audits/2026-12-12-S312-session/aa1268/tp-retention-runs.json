@@ -1,0 +1,302 @@
+[
+ {
+  "job_id": "3f8769e5-a2b8-4a57-b886-b355c4bbbf0a",
+  "kind": "tp_retention_ai_rate_counter",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-11 19:33:02.197261+00:00",
+  "started_at": "2026-12-11 19:33:02.247732+00:00",
+  "finished_at": "2026-12-11 19:33:02.279230+00:00",
+  "result": {
+   "kind": "tp_retention_ai_rate_counter",
+   "mode": "dry_run",
+   "table": "tripplanner.ai_rate_counter",
+   "action": "delete",
+   "cutoff": "2026-12-09T00:00:00+00:00",
+   "newest": "2026-12-08T23:55:00+00:00",
+   "oldest": "2026-10-31T13:06:00+00:00",
+   "reason": "no approved live run of this kind yet (first run is a DRY RUN)",
+   "batches": 0,
+   "summary": "dry_run: 32566 windows older than the cutoff; nothing deleted",
+   "trigger": "schedule",
+   "windows": {
+    "windows": 2
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 32566,
+   "previous_live_affected": null
+  },
+  "error": null
+ },
+ {
+  "job_id": "3c5641ca-7072-4d70-b699-c079c4bba106",
+  "kind": "tp_retention_outbox_redact",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-11 19:33:02.180165+00:00",
+  "started_at": "2026-12-11 19:33:02.217117+00:00",
+  "finished_at": "2026-12-11 19:33:02.242983+00:00",
+  "result": {
+   "kind": "tp_retention_outbox_redact",
+   "mode": "live",
+   "parts": [
+    {
+     "part": "payload_pii",
+     "cutoff": "2026-09-12T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "batches": 0,
+     "affected": 0,
+     "candidates": 0,
+     "window_days": 90,
+     "fields_redacted": {},
+     "candidates_with_contact": 0
+    }
+   ],
+   "table": "tripplanner.outbox",
+   "action": "redact",
+   "cutoff": "2026-09-12T00:00:00+00:00",
+   "reason": "scheduled live run within the growth limit",
+   "summary": "redacted 0 rows; 0 rows before the cutoff still hold contact data",
+   "trigger": "schedule",
+   "windows": {
+    "payload_pii": 90
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 0,
+   "previous_live_affected": 0,
+   "remaining_with_contact": 0,
+   "candidates_with_contact": 0
+  },
+  "error": null
+ },
+ {
+  "job_id": "6c8113dd-ee26-4b40-a2d5-9c1c8a180b19",
+  "kind": "tp_retention_ai_rate_counter",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-10 19:33:02.114586+00:00",
+  "started_at": "2026-12-10 19:33:02.192950+00:00",
+  "finished_at": "2026-12-10 19:33:02.224382+00:00",
+  "result": {
+   "kind": "tp_retention_ai_rate_counter",
+   "mode": "dry_run",
+   "table": "tripplanner.ai_rate_counter",
+   "action": "delete",
+   "cutoff": "2026-12-08T00:00:00+00:00",
+   "newest": "2026-12-07T23:55:00+00:00",
+   "oldest": "2026-10-31T13:06:00+00:00",
+   "reason": "no approved live run of this kind yet (first run is a DRY RUN)",
+   "batches": 0,
+   "summary": "dry_run: 31414 windows older than the cutoff; nothing deleted",
+   "trigger": "schedule",
+   "windows": {
+    "windows": 2
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 31414,
+   "previous_live_affected": null
+  },
+  "error": null
+ },
+ {
+  "job_id": "1e10075c-829b-449e-b902-297383aa061d",
+  "kind": "tp_retention_outbox_redact",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-10 19:33:02.103764+00:00",
+  "started_at": "2026-12-10 19:33:02.148599+00:00",
+  "finished_at": "2026-12-10 19:33:02.184754+00:00",
+  "result": {
+   "kind": "tp_retention_outbox_redact",
+   "mode": "live",
+   "parts": [
+    {
+     "part": "payload_pii",
+     "cutoff": "2026-09-11T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "batches": 0,
+     "affected": 0,
+     "candidates": 0,
+     "window_days": 90,
+     "fields_redacted": {},
+     "candidates_with_contact": 0
+    }
+   ],
+   "table": "tripplanner.outbox",
+   "action": "redact",
+   "cutoff": "2026-09-11T00:00:00+00:00",
+   "reason": "scheduled live run within the growth limit",
+   "summary": "redacted 0 rows; 0 rows before the cutoff still hold contact data",
+   "trigger": "schedule",
+   "windows": {
+    "payload_pii": 90
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 0,
+   "previous_live_affected": 0,
+   "remaining_with_contact": 0,
+   "candidates_with_contact": 0
+  },
+  "error": null
+ },
+ {
+  "job_id": "6ad5c831-ae82-4839-ab2f-760b2378aafd",
+  "kind": "tp_retention_ai_rate_counter",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-09 19:33:02.104155+00:00",
+  "started_at": "2026-12-09 19:33:02.163910+00:00",
+  "finished_at": "2026-12-09 19:33:02.193496+00:00",
+  "result": {
+   "kind": "tp_retention_ai_rate_counter",
+   "mode": "dry_run",
+   "table": "tripplanner.ai_rate_counter",
+   "action": "delete",
+   "cutoff": "2026-12-07T00:00:00+00:00",
+   "newest": "2026-12-06T23:55:00+00:00",
+   "oldest": "2026-10-31T13:06:00+00:00",
+   "reason": "no approved live run of this kind yet (first run is a DRY RUN)",
+   "batches": 0,
+   "summary": "dry_run: 30262 windows older than the cutoff; nothing deleted",
+   "trigger": "schedule",
+   "windows": {
+    "windows": 2
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 30262,
+   "previous_live_affected": null
+  },
+  "error": null
+ },
+ {
+  "job_id": "43061071-6d39-4066-8f7c-af408e4aa0ce",
+  "kind": "tp_retention_outbox_redact",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-09 19:33:02.093792+00:00",
+  "started_at": "2026-12-09 19:33:02.124954+00:00",
+  "finished_at": "2026-12-09 19:33:02.156098+00:00",
+  "result": {
+   "kind": "tp_retention_outbox_redact",
+   "mode": "live",
+   "parts": [
+    {
+     "part": "payload_pii",
+     "cutoff": "2026-09-10T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "batches": 0,
+     "affected": 0,
+     "candidates": 0,
+     "window_days": 90,
+     "fields_redacted": {},
+     "candidates_with_contact": 0
+    }
+   ],
+   "table": "tripplanner.outbox",
+   "action": "redact",
+   "cutoff": "2026-09-10T00:00:00+00:00",
+   "reason": "scheduled live run within the growth limit",
+   "summary": "redacted 0 rows; 0 rows before the cutoff still hold contact data",
+   "trigger": "schedule",
+   "windows": {
+    "payload_pii": 90
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 0,
+   "previous_live_affected": 0,
+   "remaining_with_contact": 0,
+   "candidates_with_contact": 0
+  },
+  "error": null
+ },
+ {
+  "job_id": "b51885ad-b349-4c8c-abd4-54bb5b942a2f",
+  "kind": "tp_retention_ai_rate_counter",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-08 19:33:02.120166+00:00",
+  "started_at": "2026-12-08 19:33:02.167133+00:00",
+  "finished_at": "2026-12-08 19:33:02.199055+00:00",
+  "result": {
+   "kind": "tp_retention_ai_rate_counter",
+   "mode": "dry_run",
+   "table": "tripplanner.ai_rate_counter",
+   "action": "delete",
+   "cutoff": "2026-12-06T00:00:00+00:00",
+   "newest": "2026-12-05T23:55:00+00:00",
+   "oldest": "2026-10-31T13:06:00+00:00",
+   "reason": "no approved live run of this kind yet (first run is a DRY RUN)",
+   "batches": 0,
+   "summary": "dry_run: 29110 windows older than the cutoff; nothing deleted",
+   "trigger": "schedule",
+   "windows": {
+    "windows": 2
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 29110,
+   "previous_live_affected": null
+  },
+  "error": null
+ },
+ {
+  "job_id": "e4c3a219-d2f5-459d-9121-999d53488845",
+  "kind": "tp_retention_outbox_redact",
+  "status": "succeeded",
+  "attempt": 1,
+  "created_by": "scheduler:tp-jobs-daily",
+  "created_at": "2026-12-08 19:33:02.106279+00:00",
+  "started_at": "2026-12-08 19:33:02.140979+00:00",
+  "finished_at": "2026-12-08 19:33:02.163286+00:00",
+  "result": {
+   "kind": "tp_retention_outbox_redact",
+   "mode": "live",
+   "parts": [
+    {
+     "part": "payload_pii",
+     "cutoff": "2026-09-09T00:00:00+00:00",
+     "newest": null,
+     "oldest": null,
+     "batches": 0,
+     "affected": 0,
+     "candidates": 0,
+     "window_days": 90,
+     "fields_redacted": {},
+     "candidates_with_contact": 0
+    }
+   ],
+   "table": "tripplanner.outbox",
+   "action": "redact",
+   "cutoff": "2026-09-09T00:00:00+00:00",
+   "reason": "scheduled live run within the growth limit",
+   "summary": "redacted 0 rows; 0 rows before the cutoff still hold contact data",
+   "trigger": "schedule",
+   "windows": {
+    "payload_pii": 90
+   },
+   "limit_rows": 0,
+   "affected_total": 0,
+   "candidates_total": 0,
+   "previous_live_affected": 0,
+   "remaining_with_contact": 0,
+   "candidates_with_contact": 0
+  },
+  "error": null
+ }
+]

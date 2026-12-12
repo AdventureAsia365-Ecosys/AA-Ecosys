@@ -1,0 +1,7 @@
+{"q": "policy_by_holder", "rows": [{"holder": "content_writer", "assigned_by": "system", "n": 45, "late": 0, "min_due": "2026-12-15 16:59:59+00:00"}]}
+{"q": "hand_assignments", "rows": []}
+{"q": "move_audit", "rows": [{"action": "review.assigned", "reason": "policy_reword", "n": 45, "distinct_rows": 45, "first_at": "2026-12-12 01:04:11.042466+00:00", "last_at": "2026-12-12 01:04:11.042466+00:00"}]}
+{"q": "reminders", "rows": [{"day": "2026-12-10", "open": 69, "late": 0, "due_today": 0, "created_at": "2026-12-10 01:02:32.309636+00:00"}, {"day": "2026-12-11", "open": 69, "late": 0, "due_today": 0, "created_at": "2026-12-11 01:03:36.324320+00:00"}, {"day": "2026-12-12", "open": 24, "late": 0, "due_today": 24, "created_at": "2026-12-12 01:04:11.195909+00:00"}]}
+{"q": "expire_rows", "rows": []}
+{"q": "expire_audit", "rows": []}
+{"q": "pending_counts", "rows": [{"is_policy": false, "n": 24}, {"is_policy": true, "n": 45}]}

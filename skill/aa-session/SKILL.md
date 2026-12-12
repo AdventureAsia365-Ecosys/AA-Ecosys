@@ -106,6 +106,11 @@ mỗi phiên.
      (`aa-linear-issue` mục Spec). Chốt danh sách = duyệt requirement của các spec đó; quyết định `Hard to reverse: yes`
      trong `design.md` đưa lên trang quyết định tuần để tech lead duyệt riêng (chặn lane thì trang riêng).
 4. **Báo lệch:** state thật khác memory (revision, job treo, issue đã đóng, PR mở) → nói ngay trước khi làm.
+4b. **Quét Jira hằng ngày (S312):** mọi issue đang mở `project in (PR, KAN, CON) AND statusCategory != Done AND
+   updated >= -1d` (hoặc từ phiên trước), của Nghiệp **và của người khác** (chủ doanh nghiệp, Trang…): comment mới,
+   đổi trạng thái/người nhận, issue mới. Cập nhật nào chạm việc của hệ thống → báo kèm **đề xuất kỹ thuật cụ thể** sau
+   khi đã đọc/đếm đủ dữ liệu liên quan (không đề xuất từ mẫu; không đẩy việc thành yêu cầu quy trình cho người, không
+   soạn comment cho việc chủ doanh nghiệp đã giao cho nhân viên). Lặp lại lúc chốt phiên. Không tự đăng/đổi gì trên Jira.
 5. **Đọc bài học:** mục liên quan trong `aa-lessons/lessons.md`, và `.tmp-session/S<nnn-1>-lessons-pending.md` nếu
    phiên trước chưa chuyển hết.
 6. **Lịch vận hành (AA-1184) + rà soát định kỳ (AA-838, data standards C4.3 / C8 / DM-8.10)** — mọi việc có ngày

@@ -1,0 +1,24 @@
+{
+ "status": 200,
+ "body": {
+  "booking_id": "b4ea07fb-9f95-437d-969d-350e471540b1",
+  "dry_run": false,
+  "fee": {
+   "amount": "0.00",
+   "currency": "USD"
+  },
+  "refundable_b2b_amount": {
+   "amount": "5205.21",
+   "currency": "USD"
+  },
+  "fee_basis": {
+   "policy_id": "00000000-0000-4000-8000-0000000b5103",
+   "days_before_departure": 120,
+   "fee_pct": "0.00"
+  },
+  "cancelled_at": "2026-12-12T05:19:12.045512+00:00",
+  "trip_case_code": "TC-000059",
+  "cancellation": null,
+  "aa_view": null
+ }
+}

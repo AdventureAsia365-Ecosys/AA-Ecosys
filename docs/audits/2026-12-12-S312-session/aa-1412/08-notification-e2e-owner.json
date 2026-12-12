@@ -1,0 +1,16 @@
+{
+ "status": "200",
+ "aa_loss_notifications": [
+  {
+   "type": "cancel_cost.aa_loss",
+   "title": "AA pays supplier fees: TC-000059",
+   "entity_type": "trip_case",
+   "created_at": "2026-12-12T05:19:12.047476Z",
+   "data": {
+    "reason": "aa_loses",
+    "case_code": "TC-000059",
+    "aa_net_usd": "-216.00"
+   }
+  }
+ ]
+}

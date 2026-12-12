@@ -1,0 +1,20 @@
+{
+  "dmc": "SUP-000019",
+  "tiers_contract_id": "c0a96298-d4ea-4e9e-b39b-f0539100f331",
+  "tiers_created": true,
+  "tiers_status": "published",
+  "updated_at": "2026-12-12T05:18:41.060Z",
+  "run": "b2b20261212-1",
+  "case_code": "TC-000059",
+  "case_status": "supplier_confirming",
+  "supplier_booking": "SB-000031",
+  "cancel_basis": [
+    {
+      "code": "SB-000031",
+      "status": "confirmed",
+      "basis": "contract_tiers",
+      "fee_pct": "10.00"
+    }
+  ],
+  "made_at": "2026-12-12T05:18:41.060Z"
+}

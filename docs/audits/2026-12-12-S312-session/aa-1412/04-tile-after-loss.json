@@ -1,0 +1,210 @@
+{
+ "tile": {
+  "key": "cancellations_aa_loss",
+  "capability": "audit.read",
+  "group": "work",
+  "filter": {
+   "action": "b2b_cancellation.aa_loss",
+   "from": "2026-11-13",
+   "ops_days": "true"
+  },
+  "available": true,
+  "count": 1,
+  "oldest_at": "2026-12-12T05:19:12.047476+00:00",
+  "earliest_due": null,
+  "days": 30,
+  "band": "watch",
+  "severity": "none",
+  "late": null,
+  "due_today": null,
+  "due_at": null,
+  "counts_toward_total": false,
+  "items": [
+   {
+    "id": "aa_loss:c7b962c1-1268-4493-b4ee-e93bfa5bdb9c",
+    "label": "TC-000059",
+    "reason": "-216.00 USD \u00b7 SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+    "href": "/cases/TC-000059",
+    "since": "2026-12-12T05:19:12.047476+00:00",
+    "due_at": null
+   }
+  ]
+ },
+ "list_count": 1,
+ "list_rows": [
+  {
+   "id": "c7b962c1-1268-4493-b4ee-e93bfa5bdb9c",
+   "at": "2026-12-12T05:19:12.047476Z",
+   "action": "b2b_cancellation.aa_loss",
+   "entity_label": "TC-000059",
+   "reason": "aa_loses",
+   "aa_net_usd": "-216.00"
+  }
+ ],
+ "case": {
+  "code": "TC-000059",
+  "aa_loss_rows": 1,
+  "row": {
+   "id": "c7b962c1-1268-4493-b4ee-e93bfa5bdb9c",
+   "at": "2026-12-12T05:19:12.047476Z",
+   "actor": {
+    "type": "system",
+    "id": "system:cancel_costs",
+    "name": null
+   },
+   "action": "b2b_cancellation.aa_loss",
+   "entity_type": "trip_case",
+   "entity_id": "b4ea07fb-9f95-437d-969d-350e471540b1",
+   "entity_label": "TC-000059",
+   "summary": "Cancelled booking TC-000059: AA pays supplier fees, AA net -216.00 USD (SYNTHETIC S290 AA-1149 ground DMC (live check, not real))",
+   "before": null,
+   "after": {
+    "aa_net": {
+     "amount": "-216.00",
+     "currency": "USD"
+    },
+    "reason": "aa_loses",
+    "aa_loses": true,
+    "complete": true,
+    "policy_id": "00000000-0000-4000-8000-0000000b5103",
+    "suppliers": [
+     "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)"
+    ],
+    "aa_net_usd": "-216.00",
+    "agency_fee": {
+     "amount": "0.00",
+     "currency": "USD"
+    },
+    "policy_scope": "default",
+    "supplier_fees": [
+     {
+      "fee": {
+       "amount": "216.00",
+       "currency": "USD"
+      },
+      "net": {
+       "amount": "2160.00",
+       "currency": "USD"
+      },
+      "ref": "SB-000031",
+      "basis": "contract_tiers",
+      "source": "supplier_booking",
+      "status": "confirmed",
+      "fee_pct": "10.00",
+      "fee_usd": "216.00",
+      "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+      "contract_id": "c0a96298-d4ea-4e9e-b39b-f0539100f331",
+      "days_before": 120,
+      "service_date": "2027-04-11"
+     }
+    ],
+    "agency_fee_usd": "0.00",
+    "days_before_departure": 120,
+    "supplier_fee_total_usd": "216.00"
+   }
+  },
+  "in_tile_list": true,
+  "compare": {
+   "aa_net_usd": {
+    "row": "-216.00",
+    "dry": "-216.00",
+    "same": true
+   },
+   "aa_net": {
+    "row": {
+     "amount": "-216.00",
+     "currency": "USD"
+    },
+    "dry": {
+     "amount": "-216.00",
+     "currency": "USD"
+    },
+    "same": true
+   },
+   "agency_fee": {
+    "row": {
+     "amount": "0.00",
+     "currency": "USD"
+    },
+    "dry": {
+     "amount": "0.00",
+     "currency": "USD"
+    },
+    "same": true
+   },
+   "agency_fee_usd": {
+    "row": "0.00",
+    "dry": "0.00",
+    "same": true
+   },
+   "supplier_fee_total_usd": {
+    "row": "216.00",
+    "dry": "216.00",
+    "same": true
+   },
+   "policy_scope": {
+    "row": "default",
+    "dry": "default",
+    "same": true
+   },
+   "aa_loses": {
+    "row": true,
+    "dry": true,
+    "same": true
+   },
+   "complete": {
+    "row": true,
+    "dry": true,
+    "same": true
+   },
+   "supplier_fees": {
+    "row": [
+     {
+      "fee": {
+       "amount": "216.00",
+       "currency": "USD"
+      },
+      "net": {
+       "amount": "2160.00",
+       "currency": "USD"
+      },
+      "ref": "SB-000031",
+      "basis": "contract_tiers",
+      "source": "supplier_booking",
+      "status": "confirmed",
+      "fee_pct": "10.00",
+      "fee_usd": "216.00",
+      "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+      "contract_id": "c0a96298-d4ea-4e9e-b39b-f0539100f331",
+      "days_before": 120,
+      "service_date": "2027-04-11"
+     }
+    ],
+    "dry": [
+     {
+      "source": "supplier_booking",
+      "ref": "SB-000031",
+      "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+      "status": "confirmed",
+      "service_date": "2027-04-11",
+      "net": {
+       "amount": "2160.00",
+       "currency": "USD"
+      },
+      "contract_id": "c0a96298-d4ea-4e9e-b39b-f0539100f331",
+      "basis": "contract_tiers",
+      "days_before": 120,
+      "fee_pct": "10.00",
+      "fee": {
+       "amount": "216.00",
+       "currency": "USD"
+      },
+      "fee_usd": "216.00"
+     }
+    ],
+    "same": true
+   }
+  }
+ },
+ "result": "ok"
+}

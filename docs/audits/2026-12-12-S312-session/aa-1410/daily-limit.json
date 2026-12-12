@@ -1,0 +1,153 @@
+{
+  "at": "2026-12-12T11:55:30.687Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "endpoint": "GET /api/admin/s1/daily-limit?tours=N (backend GET /admin/s1/daily-limit, CIS 493ae35d)",
+  "note": "Read of the caller's own usage; no S1 run was started. Owner = admin (built-in role: applies false). Writer = owner with View-as custom_content_writer (read only).",
+  "owner": {
+    "session": {
+      "status": 200,
+      "role": "admin"
+    },
+    "daily_limit": {
+      "tours_0": {
+        "status": 200,
+        "body": {
+          "applies": false,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": null,
+          "tours_used": 0,
+          "tours_max": 0,
+          "tours_left": 0,
+          "usd_used": 0,
+          "usd_max": 0
+        }
+      },
+      "tours_1": {
+        "status": 200,
+        "body": {
+          "applies": false,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": null,
+          "tours_used": 0,
+          "tours_max": 0,
+          "tours_left": 0,
+          "usd_used": 0,
+          "usd_max": 0
+        }
+      },
+      "tours_10": {
+        "status": 200,
+        "body": {
+          "applies": false,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": null,
+          "tours_used": 0,
+          "tours_max": 0,
+          "tours_left": 0,
+          "usd_used": 0,
+          "usd_max": 0
+        }
+      },
+      "tours_11": {
+        "status": 200,
+        "body": {
+          "applies": false,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": null,
+          "tours_used": 0,
+          "tours_max": 0,
+          "tours_left": 0,
+          "usd_used": 0,
+          "usd_max": 0
+        }
+      }
+    }
+  },
+  "content_writer_view_as": {
+    "view_as": {
+      "active": true
+    },
+    "session": {
+      "status": 200,
+      "role": "custom_content_writer",
+      "content_publish": "approval_required"
+    },
+    "daily_limit": {
+      "tours_0": {
+        "status": 200,
+        "body": {
+          "applies": true,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": "2026-12-13T00:00:00+00:00",
+          "tours_used": 0,
+          "tours_max": 10,
+          "tours_left": 10,
+          "usd_used": 0,
+          "usd_max": 10
+        }
+      },
+      "tours_1": {
+        "status": 200,
+        "body": {
+          "applies": true,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": "2026-12-13T00:00:00+00:00",
+          "tours_used": 0,
+          "tours_max": 10,
+          "tours_left": 10,
+          "usd_used": 0,
+          "usd_max": 10
+        }
+      },
+      "tours_10": {
+        "status": 200,
+        "body": {
+          "applies": true,
+          "allowed": true,
+          "code": null,
+          "message": null,
+          "resets_at": "2026-12-13T00:00:00+00:00",
+          "tours_used": 0,
+          "tours_max": 10,
+          "tours_left": 10,
+          "usd_used": 0,
+          "usd_max": 10
+        }
+      },
+      "tours_11": {
+        "status": 200,
+        "body": {
+          "applies": true,
+          "allowed": false,
+          "code": "daily_ai_limit",
+          "message": "Today's AI limit allows 10 more tours, and this run asks for 11. Choose fewer tours, or wait until it resets at 00:00 UTC.",
+          "resets_at": "2026-12-13T00:00:00+00:00",
+          "tours_used": 0,
+          "tours_max": 10,
+          "tours_left": 10,
+          "usd_used": 0,
+          "usd_max": 10
+        }
+      }
+    }
+  },
+  "after_view_end": {
+    "active": false,
+    "session": {
+      "role": "admin"
+    }
+  },
+  "blocked_writes": []
+}

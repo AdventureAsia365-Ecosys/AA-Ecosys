@@ -1,0 +1,224 @@
+{
+  "as_of": "2026-12-12T05:43:05.536Z",
+  "pass": "n2",
+  "owner": {
+    "me": {
+      "role": "admin",
+      "read_only": false,
+      "has_audit_read": true
+    },
+    "summary_status": 200,
+    "summary_meta": {
+      "contract": "open_items.v1",
+      "app": "booking",
+      "as_of": "2026-12-12T05:43:08.566201+00:00",
+      "role": "admin",
+      "generated_at": "2026-12-12T05:43:08.626482+00:00"
+    },
+    "tiles_watch": [
+      {
+        "key": "owner_self_approvals",
+        "count": 0,
+        "counts_toward_total": false,
+        "late": null,
+        "severity": "none"
+      },
+      {
+        "key": "rule_decisions",
+        "count": 2,
+        "counts_toward_total": false,
+        "late": null,
+        "severity": "none"
+      },
+      {
+        "key": "cancellations_aa_loss",
+        "count": 1,
+        "counts_toward_total": false,
+        "late": null,
+        "severity": "none"
+      }
+    ],
+    "tile": {
+      "key": "rule_decisions",
+      "capability": "audit.read",
+      "group": "work",
+      "filter": {
+        "auto_decided": "true",
+        "from": "2026-12-11",
+        "ops_days": "true"
+      },
+      "available": true,
+      "count": 2,
+      "oldest_at": "2026-12-12T05:18:21.552886+00:00",
+      "earliest_due": null,
+      "days": 1,
+      "band": "watch",
+      "severity": "none",
+      "late": null,
+      "due_today": null,
+      "due_at": null,
+      "counts_toward_total": false
+    },
+    "audit_status": 200,
+    "audit_query": "/audit-logs?auto_decided=true&from=2026-12-11&ops_days=true&limit=200",
+    "audit_rows": 2,
+    "audit_by_rule": [
+      {
+        "rule": "supplier_full_confirm",
+        "count": 2,
+        "label": "Line accepted on the suppliers' full confirmation"
+      }
+    ],
+    "audit_rows_shape": [
+      {
+        "action": "b2b_line.accepted",
+        "actor_ref": {
+          "type": "system",
+          "id": "system:supplier_confirmation",
+          "name": null
+        },
+        "entity_type": "trip_case",
+        "entity_id": "<uuid>",
+        "at": "2026-12-12T05:18:21.552886Z",
+        "auto_rule": "supplier_full_confirm"
+      },
+      {
+        "action": "b2b_line.accepted",
+        "actor_ref": {
+          "type": "system",
+          "id": "system:supplier_confirmation",
+          "name": null
+        },
+        "entity_type": "trip_case",
+        "entity_id": "<uuid>",
+        "at": "2026-12-12T05:18:21.552886Z",
+        "auto_rule": "supplier_full_confirm"
+      }
+    ],
+    "all_rows_b2b_line_accepted_with_auto_rule": true,
+    "count_equals_list": true,
+    "audit_auto_decided_all_time_rows": 2,
+    "badge_total_fields": {},
+    "note": "entity_id redacted; both rows are the two supplier-confirmed lines of synthetic trip case TC-000059 (AA-1412 proof run, 05:18:21 UTC)"
+  },
+  "staff": {
+    "me": {
+      "role": "sales",
+      "read_only": false,
+      "has_audit_read": false
+    },
+    "has_rule_decisions_tile": false,
+    "audit_status": 403
+  },
+  "ui": [
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/today",
+      "html_lang": "en",
+      "tile_link_found": true,
+      "tile_href": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "tile_row_text": "tal 2 Decided by rules since 2026-12-11 2 waiting · oldest 24 min Open Cancelled booking · TC-00",
+      "label_matches": true,
+      "tile_count_shown": 2,
+      "tile_since_shown": "2026-12-11",
+      "audit_url_after_click": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "audit_rows_rendered": 2,
+      "audit_rows_with_rule_badge": 2,
+      "audit_rule_badges": [
+        "Decided by rule: Line accepted on the suppliers' full confirmation",
+        "Decided by rule: Line accepted on the suppliers' full confirmation"
+      ],
+      "audit_by_rule_text": [
+        "Line accepted on the suppliers' full confirmation: 2"
+      ],
+      "audit_footer": "Showing 2 entries",
+      "console_errors": []
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "mobile",
+      "page": "/today",
+      "html_lang": "en",
+      "tile_link_found": true,
+      "tile_href": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "tile_row_text": "tal 2 Decided by rules since 2026-12-11 2 waiting · oldest 25 min Open Cancelled booking · TC-00",
+      "label_matches": true,
+      "tile_count_shown": 2,
+      "tile_since_shown": "2026-12-11",
+      "audit_url_after_click": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "audit_rows_rendered": 2,
+      "audit_rows_with_rule_badge": 2,
+      "audit_rule_badges": [
+        "Decided by rule: Line accepted on the suppliers' full confirmation",
+        "Decided by rule: Line accepted on the suppliers' full confirmation"
+      ],
+      "audit_by_rule_text": [
+        "Line accepted on the suppliers' full confirmation: 2"
+      ],
+      "audit_footer": "Showing 2 entries",
+      "console_errors": []
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "desktop",
+      "page": "/today",
+      "html_lang": "vi",
+      "tile_link_found": true,
+      "tile_href": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "tile_row_text": "ổng 2 Hệ thống tự quyết từ 2026-12-11 2 đang chờ · lâu nhất 25 phút Mở Đặt chỗ đã huỷ · TC-00005",
+      "label_matches": true,
+      "tile_count_shown": 2,
+      "tile_since_shown": "2026-12-11",
+      "audit_url_after_click": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "audit_rows_rendered": 2,
+      "audit_rows_with_rule_badge": 2,
+      "audit_rule_badges": [
+        "Hệ thống tự quyết theo quy tắc: Dòng được chấp nhận vì mọi nhà cung cấp đã xác nhận đủ",
+        "Hệ thống tự quyết theo quy tắc: Dòng được chấp nhận vì mọi nhà cung cấp đã xác nhận đủ"
+      ],
+      "audit_by_rule_text": [
+        "Dòng được chấp nhận vì mọi nhà cung cấp đã xác nhận đủ: 2"
+      ],
+      "audit_footer": "Đang hiện 2 mục",
+      "console_errors": []
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "mobile",
+      "page": "/today",
+      "html_lang": "vi",
+      "tile_link_found": true,
+      "tile_href": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "tile_row_text": "ổng 2 Hệ thống tự quyết từ 2026-12-11 2 đang chờ · lâu nhất 25 phút Mở Đặt chỗ đã huỷ · TC-00005",
+      "label_matches": true,
+      "tile_count_shown": 2,
+      "tile_since_shown": "2026-12-11",
+      "audit_url_after_click": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "audit_rows_rendered": 2,
+      "audit_rows_with_rule_badge": 2,
+      "audit_rule_badges": [
+        "Hệ thống tự quyết theo quy tắc: Dòng được chấp nhận vì mọi nhà cung cấp đã xác nhận đủ",
+        "Hệ thống tự quyết theo quy tắc: Dòng được chấp nhận vì mọi nhà cung cấp đã xác nhận đủ"
+      ],
+      "audit_by_rule_text": [
+        "Dòng được chấp nhận vì mọi nhà cung cấp đã xác nhận đủ: 2"
+      ],
+      "audit_footer": "Đang hiện 2 mục",
+      "console_errors": []
+    },
+    {
+      "who": "staff(sales)",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/today",
+      "decided_by_rules_visible": false,
+      "tile_link_found": false,
+      "url": "/today"
+    }
+  ]
+}

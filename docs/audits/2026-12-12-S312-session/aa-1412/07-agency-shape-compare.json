@@ -1,0 +1,36 @@
+{
+ "agency_keys_contract": [
+  "booking_id",
+  "dry_run",
+  "fee",
+  "refundable_b2b_amount",
+  "fee_basis",
+  "cancelled_at"
+ ],
+ "after_agency_subset": {
+  "booking_id": "b4ea07fb-9f95-437d-969d-350e471540b1",
+  "dry_run": false,
+  "fee": {
+   "amount": "0.00",
+   "currency": "USD"
+  },
+  "refundable_b2b_amount": {
+   "amount": "5205.21",
+   "currency": "USD"
+  },
+  "fee_basis": {
+   "policy_id": "00000000-0000-4000-8000-0000000b5103",
+   "days_before_departure": 120,
+   "fee_pct": "0.00"
+  },
+  "cancelled_at": "2026-12-12T05:19:12.045512+00:00"
+ },
+ "after_aa_view": null,
+ "same_values_except_dry_run_and_cancelled_at": {
+  "booking_id": true,
+  "fee": true,
+  "refundable_b2b_amount": true,
+  "fee_basis": true
+ },
+ "no_supplier_or_loss_in_agency_subset": true
+}

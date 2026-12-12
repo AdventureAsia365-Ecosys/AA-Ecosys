@@ -1,0 +1,1711 @@
+{
+  "phase": "setup",
+  "at": "2026-12-12T11:05:18.413Z",
+  "results": [
+    {
+      "label": "before.versions",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/trip-plans/043868cf-a3e7-46ce-9385-82502d52feb2/price-versions",
+      "at_utc": "2026-12-12T11:05:10.743Z",
+      "status": 200,
+      "data": {
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "items": [
+          {
+            "id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 3,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2026-12-23",
+            "travel_to": "2027-02-06",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "published",
+            "source": "import",
+            "reason": "Synthetic B2B pipeline rehearsal: late-run hand prices of the hand-priced fixture tour (invented amounts)",
+            "replaces_id": "58fbadbd-2b97-4f34-ba44-5e8eda6d83eb",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-08T06:27:25.116287Z",
+            "updated_at": "2026-12-08T06:27:44.026444Z",
+            "submitted_at": "2026-12-08T06:27:25.954914Z",
+            "approved_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-booking-pricing-checker"
+            },
+            "approved_at": "2026-12-08T06:27:44.026444Z",
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "b97d6b39c50fbf45e1790878976fa487b429ced0f97d7b95dfe26552c0ff279e",
+            "row_count": 2
+          },
+          {
+            "id": "58fbadbd-2b97-4f34-ba44-5e8eda6d83eb",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 2,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-01-05",
+            "travel_to": "2027-06-04",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "published",
+            "source": "import",
+            "reason": "Synthetic B2B pipeline rehearsal: hand prices of the hand-priced fixture tour (invented amounts)",
+            "replaces_id": null,
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-06T06:00:28.900404Z",
+            "updated_at": "2026-12-06T06:18:20.358657Z",
+            "submitted_at": "2026-12-06T06:00:29.603169Z",
+            "approved_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "<staff-name>"
+            },
+            "approved_at": "2026-12-06T06:18:20.358657Z",
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "3515486d7ee5f3aae144ad31eca0495888219938813c88903c699b96074eaeb4",
+            "row_count": 2
+          },
+          {
+            "id": "b5daac6c-e7e3-4ee0-991f-bd81df32720f",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 1,
+            "label": "S279 synthetic rehearsal prices - not real",
+            "tariff_year": 2027,
+            "travel_from": "2026-11-14",
+            "travel_to": "2027-10-31",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "withdrawn",
+            "source": "import",
+            "reason": "S279 synthetic rehearsal prices - not real. Round USD numbers made up for the AA-1091 live check; no real price exists yet.",
+            "replaces_id": null,
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-11-14T12:04:55.785521Z",
+            "updated_at": "2026-11-14T12:15:55.916710Z",
+            "submitted_at": "2026-11-14T12:05:02.269370Z",
+            "approved_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-booking-pricing-checker"
+            },
+            "approved_at": "2026-11-14T12:05:26.758940Z",
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-booking-pricing-checker"
+            },
+            "withdrawn_at": "2026-11-14T12:15:55.916710Z",
+            "withdraw_reason": "S279 synthetic rehearsal prices withdrawn after the AA-1091 live check",
+            "superseded_at": null,
+            "diff_sha256": "59095c504d06e4302cea4088a21ef5eb1bcc0c336def5a7dd9999ca410a10eba",
+            "row_count": 6
+          }
+        ],
+        "in_force": [
+          {
+            "version_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "version_no": 3,
+            "from": "2026-12-23",
+            "to": "2027-02-06"
+          },
+          {
+            "version_id": "58fbadbd-2b97-4f34-ba44-5e8eda6d83eb",
+            "version_no": 2,
+            "from": "2027-02-07",
+            "to": "2027-06-04"
+          }
+        ],
+        "calendar": {
+          "id": "b92aebed-7b1b-435f-8d53-64cbb9ea01c0",
+          "name": "Gesashi Bay",
+          "default_season": "low"
+        }
+      }
+    },
+    {
+      "label": "before.matrix",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/trip-plans/043868cf-a3e7-46ce-9385-82502d52feb2/prices",
+      "at_utc": "2026-12-12T11:05:11.412Z",
+      "status": 200,
+      "data": {
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "items": [
+          {
+            "position": 1,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "valid_from": "2027-02-07",
+            "valid_to": "2027-06-04",
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1500.00",
+            "net_amount": null,
+            "net_currency": null,
+            "effective_margin": null,
+            "priced_on": null,
+            "overridden": false,
+            "computed": false,
+            "rrp_amount": "1875.00",
+            "created_by": "cog:<staff-redacted>",
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "version_id": "58fbadbd-2b97-4f34-ba44-5e8eda6d83eb",
+            "season_code": "low",
+            "priced": false
+          },
+          {
+            "position": 2,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "valid_from": "2027-02-07",
+            "valid_to": "2027-06-04",
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1200.00",
+            "net_amount": null,
+            "net_currency": null,
+            "effective_margin": null,
+            "priced_on": null,
+            "overridden": false,
+            "computed": false,
+            "rrp_amount": "1500.00",
+            "created_by": "cog:<staff-redacted>",
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "version_id": "58fbadbd-2b97-4f34-ba44-5e8eda6d83eb",
+            "season_code": "low",
+            "priced": false
+          },
+          {
+            "position": 3,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "valid_from": "2026-12-23",
+            "valid_to": "2027-02-06",
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1500.00",
+            "net_amount": null,
+            "net_currency": null,
+            "effective_margin": null,
+            "priced_on": null,
+            "overridden": false,
+            "computed": false,
+            "rrp_amount": "1875.00",
+            "created_by": "cog:<staff-redacted>",
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "version_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "season_code": "low",
+            "priced": false
+          },
+          {
+            "position": 4,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "valid_from": "2026-12-23",
+            "valid_to": "2027-02-06",
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1200.00",
+            "net_amount": null,
+            "net_currency": null,
+            "effective_margin": null,
+            "priced_on": null,
+            "overridden": false,
+            "computed": false,
+            "rrp_amount": "1500.00",
+            "created_by": "cog:<staff-redacted>",
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "version_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "season_code": "low",
+            "priced": false
+          }
+        ],
+        "from_price": {
+          "amount": "1500.00",
+          "currency": "USD",
+          "basis": "per_person",
+          "season": null
+        },
+        "reference": null,
+        "changes": [
+          {
+            "at": "2026-12-08T06:27:44.026444Z",
+            "change_source": "staff",
+            "changed_by": "cog:<staff-redacted>",
+            "rows": 4
+          },
+          {
+            "at": "2026-12-06T06:18:20.358657Z",
+            "change_source": "staff",
+            "changed_by": "cog:<staff-redacted>",
+            "rows": 2
+          },
+          {
+            "at": "2026-11-14T12:15:55.916710Z",
+            "change_source": "staff",
+            "changed_by": "cog:<staff-redacted>",
+            "rows": 12
+          },
+          {
+            "at": "2026-11-14T12:05:26.758940Z",
+            "change_source": "staff",
+            "changed_by": "cog:<staff-redacted>",
+            "rows": 15
+          },
+          {
+            "at": "2026-11-14T11:56:11.816954Z",
+            "change_source": "cost_sheet",
+            "changed_by": "system:bk_price_recompute",
+            "rows": 12
+          }
+        ]
+      }
+    },
+    {
+      "label": "A.import.dry",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=true",
+      "at_utc": "2026-12-12T11:05:11.643Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-A.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": true,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": []
+      }
+    },
+    {
+      "label": "A.import",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=false",
+      "at_utc": "2026-12-12T11:05:11.985Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-A.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": false,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": [],
+        "price_drafts": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "rows": 2,
+            "unchanged": false
+          }
+        ],
+        "recomputed": 0
+      }
+    },
+    {
+      "label": "A.file_drafts",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/79fc84fa-80b5-49e4-93b5-9b047b60f83d/import-file-drafts",
+      "at_utc": "2026-12-12T11:05:12.421Z",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 4,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-01",
+            "travel_to": "2027-03-14",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "draft",
+            "source": "import",
+            "reason": null,
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:12.473257Z",
+            "updated_at": "2026-12-12T11:05:12.473257Z",
+            "submitted_at": null,
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": null,
+            "row_count": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "A.submit_import_file",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/79fc84fa-80b5-49e4-93b5-9b047b60f83d/submit-import-file",
+      "at_utc": "2026-12-12T11:05:12.954Z",
+      "body": {
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after"
+      },
+      "status": 200,
+      "data": {
+        "submitted": 1,
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "ok": true,
+            "version_no": 4,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          }
+        ]
+      }
+    },
+    {
+      "label": "A.after_submit",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+      "at_utc": "2026-12-12T11:05:13.869Z",
+      "status": 200,
+      "data": {
+        "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+        "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "version_no": 4,
+        "label": "2027 workbook import",
+        "tariff_year": 2027,
+        "travel_from": "2027-03-01",
+        "travel_to": "2027-03-14",
+        "sale_from": null,
+        "sale_to": null,
+        "status": "pending",
+        "source": "import",
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+        "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+        "owner_self_approved": false,
+        "created_by": {
+          "id": "cog:<staff-redacted>",
+          "name": "e2e-cis-cs"
+        },
+        "created_at": "2026-12-12T11:05:12.473257Z",
+        "updated_at": "2026-12-12T11:05:14.184323Z",
+        "submitted_at": "2026-12-12T11:05:14.184323Z",
+        "approved_by": null,
+        "approved_at": null,
+        "rejected_by": null,
+        "rejected_at": null,
+        "reject_reason": null,
+        "withdrawn_by": null,
+        "withdrawn_at": null,
+        "withdraw_reason": null,
+        "superseded_at": null,
+        "diff_sha256": "59c6a3819f3d368bcc2ba84722246566c9d70109b11dcbd90c2722645271e6ef",
+        "row_count": 2,
+        "items": [
+          {
+            "position": 1,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1560.00",
+            "rrp_amount": "1950.00",
+            "net_amount": "1100.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2649",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-03-01",
+            "valid_to": "2027-03-14",
+            "priced": true
+          },
+          {
+            "position": 2,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1248.00",
+            "rrp_amount": "1560.00",
+            "net_amount": "880.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2649",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-03-01",
+            "valid_to": "2027-03-14",
+            "priced": true
+          }
+        ],
+        "diff": {
+          "rows": [
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": 1,
+              "pax_min": 1,
+              "currency": "USD",
+              "position": 1,
+              "valid_to": "2027-03-14",
+              "highlight": false,
+              "change_pct": "4.0",
+              "new_amount": "1560.00",
+              "old_amount": "1500.00",
+              "valid_from": "2027-03-01",
+              "below_floor": false
+            },
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": null,
+              "pax_min": 2,
+              "currency": "USD",
+              "position": 2,
+              "valid_to": "2027-03-14",
+              "highlight": false,
+              "change_pct": "4.0",
+              "new_amount": "1248.00",
+              "old_amount": "1200.00",
+              "valid_from": "2027-03-01",
+              "below_floor": false
+            }
+          ],
+          "removed": [],
+          "summary": {
+            "up": 2,
+            "down": 0,
+            "added": 0,
+            "changed": 2,
+            "removed": 0,
+            "unchanged": 0,
+            "highlighted": 0
+          },
+          "highlight_pct": "10",
+          "component_basis": false
+        },
+        "impact": {
+          "departures": 0,
+          "open_quotes": 0,
+          "rows_removed": 0,
+          "open_quote_ids": [],
+          "departure_dates": [],
+          "b2b_rows_changed": 2
+        }
+      }
+    },
+    {
+      "label": "B.import.dry",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=true",
+      "at_utc": "2026-12-12T11:05:14.239Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-B.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": true,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": []
+      }
+    },
+    {
+      "label": "B.import",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=false",
+      "at_utc": "2026-12-12T11:05:14.578Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-B.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": false,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": [],
+        "price_drafts": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "rows": 2,
+            "unchanged": false
+          }
+        ],
+        "recomputed": 0
+      }
+    },
+    {
+      "label": "B.file_drafts",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/7246530c-7dd9-4859-bc4a-ccb78cc11d2e/import-file-drafts",
+      "at_utc": "2026-12-12T11:05:14.938Z",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 5,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-15",
+            "travel_to": "2027-03-28",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "draft",
+            "source": "import",
+            "reason": null,
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:15.274935Z",
+            "updated_at": "2026-12-12T11:05:15.274935Z",
+            "submitted_at": null,
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": null,
+            "row_count": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "B.submit_import_file",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/7246530c-7dd9-4859-bc4a-ccb78cc11d2e/submit-import-file",
+      "at_utc": "2026-12-12T11:05:15.166Z",
+      "body": {
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after"
+      },
+      "status": 200,
+      "data": {
+        "submitted": 1,
+        "items": [
+          {
+            "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "ok": true,
+            "version_no": 5,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          }
+        ]
+      }
+    },
+    {
+      "label": "B.after_submit",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+      "at_utc": "2026-12-12T11:05:15.428Z",
+      "status": 200,
+      "data": {
+        "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+        "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "version_no": 5,
+        "label": "2027 workbook import",
+        "tariff_year": 2027,
+        "travel_from": "2027-03-15",
+        "travel_to": "2027-03-28",
+        "sale_from": null,
+        "sale_to": null,
+        "status": "pending",
+        "source": "import",
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+        "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+        "owner_self_approved": false,
+        "created_by": {
+          "id": "cog:<staff-redacted>",
+          "name": "e2e-cis-cs"
+        },
+        "created_at": "2026-12-12T11:05:15.274935Z",
+        "updated_at": "2026-12-12T11:05:15.930650Z",
+        "submitted_at": "2026-12-12T11:05:15.930650Z",
+        "approved_by": null,
+        "approved_at": null,
+        "rejected_by": null,
+        "rejected_at": null,
+        "reject_reason": null,
+        "withdrawn_by": null,
+        "withdrawn_at": null,
+        "withdraw_reason": null,
+        "superseded_at": null,
+        "diff_sha256": "b490db9993b6fa06c783e679c529b781fe8350bc3c01abb5c6264e547150b08c",
+        "row_count": 2,
+        "items": [
+          {
+            "position": 1,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1545.00",
+            "rrp_amount": "1935.00",
+            "net_amount": "1100.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2580",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-03-15",
+            "valid_to": "2027-03-28",
+            "priced": true
+          },
+          {
+            "position": 2,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1236.00",
+            "rrp_amount": "1545.00",
+            "net_amount": "880.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2580",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-03-15",
+            "valid_to": "2027-03-28",
+            "priced": true
+          }
+        ],
+        "diff": {
+          "rows": [
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": 1,
+              "pax_min": 1,
+              "currency": "USD",
+              "position": 1,
+              "valid_to": "2027-03-28",
+              "highlight": false,
+              "change_pct": "3.0",
+              "new_amount": "1545.00",
+              "old_amount": "1500.00",
+              "valid_from": "2027-03-15",
+              "below_floor": false
+            },
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": null,
+              "pax_min": 2,
+              "currency": "USD",
+              "position": 2,
+              "valid_to": "2027-03-28",
+              "highlight": false,
+              "change_pct": "3.0",
+              "new_amount": "1236.00",
+              "old_amount": "1200.00",
+              "valid_from": "2027-03-15",
+              "below_floor": false
+            }
+          ],
+          "removed": [],
+          "summary": {
+            "up": 2,
+            "down": 0,
+            "added": 0,
+            "changed": 2,
+            "removed": 0,
+            "unchanged": 0,
+            "highlighted": 0
+          },
+          "highlight_pct": "10",
+          "component_basis": false
+        },
+        "impact": {
+          "departures": 0,
+          "open_quotes": 0,
+          "rows_removed": 0,
+          "open_quote_ids": [],
+          "departure_dates": [],
+          "b2b_rows_changed": 2
+        }
+      }
+    },
+    {
+      "label": "C.import.dry",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=true",
+      "at_utc": "2026-12-12T11:05:15.651Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-C.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": true,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": []
+      }
+    },
+    {
+      "label": "C.import",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=false",
+      "at_utc": "2026-12-12T11:05:15.947Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-C.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": false,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": [],
+        "price_drafts": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "rows": 2,
+            "unchanged": false
+          }
+        ],
+        "recomputed": 0
+      }
+    },
+    {
+      "label": "C.file_drafts",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/c20fbf2e-6ea3-4408-83e7-f82c8a14b668/import-file-drafts",
+      "at_utc": "2026-12-12T11:05:16.311Z",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 6,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-29",
+            "travel_to": "2027-04-11",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "draft",
+            "source": "import",
+            "reason": null,
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:16.749976Z",
+            "updated_at": "2026-12-12T11:05:16.749976Z",
+            "submitted_at": null,
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": null,
+            "row_count": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "C.submit_import_file",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/c20fbf2e-6ea3-4408-83e7-f82c8a14b668/submit-import-file",
+      "at_utc": "2026-12-12T11:05:16.531Z",
+      "body": {
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after"
+      },
+      "status": 200,
+      "data": {
+        "submitted": 1,
+        "items": [
+          {
+            "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "ok": true,
+            "version_no": 6,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          }
+        ]
+      }
+    },
+    {
+      "label": "C.after_submit",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+      "at_utc": "2026-12-12T11:05:16.772Z",
+      "status": 200,
+      "data": {
+        "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+        "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "version_no": 6,
+        "label": "2027 workbook import",
+        "tariff_year": 2027,
+        "travel_from": "2027-03-29",
+        "travel_to": "2027-04-11",
+        "sale_from": null,
+        "sale_to": null,
+        "status": "pending",
+        "source": "import",
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+        "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+        "owner_self_approved": false,
+        "created_by": {
+          "id": "cog:<staff-redacted>",
+          "name": "e2e-cis-cs"
+        },
+        "created_at": "2026-12-12T11:05:16.749976Z",
+        "updated_at": "2026-12-12T11:05:17.387105Z",
+        "submitted_at": "2026-12-12T11:05:17.387105Z",
+        "approved_by": null,
+        "approved_at": null,
+        "rejected_by": null,
+        "rejected_at": null,
+        "reject_reason": null,
+        "withdrawn_by": null,
+        "withdrawn_at": null,
+        "withdraw_reason": null,
+        "superseded_at": null,
+        "diff_sha256": "fb3edbf3a0c14acaf48fc03ed88742b84a92db3e3c335ca210585a2775504490",
+        "row_count": 2,
+        "items": [
+          {
+            "position": 1,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1470.00",
+            "rrp_amount": "1840.00",
+            "net_amount": "1050.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2557",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-03-29",
+            "valid_to": "2027-04-11",
+            "priced": true
+          },
+          {
+            "position": 2,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1176.00",
+            "rrp_amount": "1470.00",
+            "net_amount": "840.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2557",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-03-29",
+            "valid_to": "2027-04-11",
+            "priced": true
+          }
+        ],
+        "diff": {
+          "rows": [
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": 1,
+              "pax_min": 1,
+              "currency": "USD",
+              "position": 1,
+              "valid_to": "2027-04-11",
+              "highlight": false,
+              "change_pct": "-2.0",
+              "new_amount": "1470.00",
+              "old_amount": "1500.00",
+              "valid_from": "2027-03-29",
+              "below_floor": false
+            },
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": null,
+              "pax_min": 2,
+              "currency": "USD",
+              "position": 2,
+              "valid_to": "2027-04-11",
+              "highlight": false,
+              "change_pct": "-2.0",
+              "new_amount": "1176.00",
+              "old_amount": "1200.00",
+              "valid_from": "2027-03-29",
+              "below_floor": false
+            }
+          ],
+          "removed": [],
+          "summary": {
+            "up": 0,
+            "down": 2,
+            "added": 0,
+            "changed": 2,
+            "removed": 0,
+            "unchanged": 0,
+            "highlighted": 0
+          },
+          "highlight_pct": "10",
+          "component_basis": false
+        },
+        "impact": {
+          "departures": 0,
+          "open_quotes": 24,
+          "rows_removed": 0,
+          "open_quote_ids": [
+            "06d7448e-28aa-4c7a-8fe7-6a39bb6ada31",
+            "1221ffd3-3e17-47b4-9cf8-70aaf752b66c",
+            "2038d6e9-4345-4db4-98ea-1e3f056ea3d4",
+            "25500ed3-cb30-471e-9175-ab2fd76293a6",
+            "2851d656-0c40-4115-8bec-233dffa41ab4",
+            "28dbf101-820c-4360-8386-1ad787f78f64",
+            "30b43972-d510-44fa-8dcd-25a7d8e0ace7",
+            "37369384-6647-480a-9cf4-2f0a7c1d0527",
+            "44dff8bf-2182-47af-95e5-976ac85b7963",
+            "479a66ce-918c-47d8-95cc-bdbef93f16b8",
+            "50b28da4-1319-407d-9017-c2cb3a46618d",
+            "5db1e50c-6e96-4e9d-b644-5a58200be94f",
+            "660e9d8f-eda7-49d7-b262-0f2d27b40cc9",
+            "7889325c-e508-45df-86a7-9318bd0c0bef",
+            "78f0612c-0f59-4fdb-a371-3902b850eedd",
+            "81222dd1-606f-4077-9845-2cfdcbdea8e3",
+            "a4a9a611-6567-459c-a2e5-fba3c5ed9068",
+            "b31c52ae-c540-4041-9fb6-6fbcdadece3e",
+            "b603e2cd-0b08-4438-9716-a40e4594c757",
+            "beae110f-3fa5-4d62-888d-d3022596199c"
+          ],
+          "departure_dates": [],
+          "b2b_rows_changed": 2
+        }
+      }
+    },
+    {
+      "label": "D.import.dry",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=true",
+      "at_utc": "2026-12-12T11:05:17.000Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-D.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": true,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": []
+      }
+    },
+    {
+      "label": "D.import",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-import?dry_run=false",
+      "at_utc": "2026-12-12T11:05:17.299Z",
+      "body": {
+        "data_base64": "<xlsx 6060 b64 chars>",
+        "filename": "aa1400-live-D.xlsx"
+      },
+      "status": 200,
+      "data": {
+        "dry_run": false,
+        "tours": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "title": "Okinawa Mangroves: Kayaking in Gesashi Bay",
+            "country": "Japan",
+            "sellable_before": true,
+            "sellable_after": true,
+            "components_before": 0,
+            "components_after": 0,
+            "components_changed": false,
+            "hand_rows_before": 4,
+            "hand_rows_after": 2,
+            "computed_rows_replaced": 0,
+            "net_rows_replaced": 0,
+            "departures_new": [],
+            "departures_existing": [],
+            "status_before": "hand_priced",
+            "status_after": "hand_priced",
+            "facts_changed": [],
+            "facts": {},
+            "boards_changed": 0,
+            "meetings_changed": 0,
+            "meetings": [],
+            "kept_since_export": []
+          }
+        ],
+        "totals": {
+          "tours": 1,
+          "components_changed": 0,
+          "price_tours": 1,
+          "departures_new": 0,
+          "departures_existing": 0,
+          "sellable_changes": 0,
+          "would_be_priced": 1,
+          "facts_changed": 0,
+          "boards_changed": 0,
+          "meetings_changed": 0
+        },
+        "ignored_sheets": [],
+        "price_drafts": [
+          {
+            "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "rows": 2,
+            "unchanged": false
+          }
+        ],
+        "recomputed": 0
+      }
+    },
+    {
+      "label": "D.file_drafts",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/5c885eb5-df39-4d6a-bb03-6205b17f91c3/import-file-drafts",
+      "at_utc": "2026-12-12T11:05:17.661Z",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 7,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-04-12",
+            "travel_to": "2027-04-25",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "draft",
+            "source": "import",
+            "reason": null,
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:18.213245Z",
+            "updated_at": "2026-12-12T11:05:18.213245Z",
+            "submitted_at": null,
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": null,
+            "row_count": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "D.submit_import_file",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/5c885eb5-df39-4d6a-bb03-6205b17f91c3/submit-import-file",
+      "at_utc": "2026-12-12T11:05:17.878Z",
+      "body": {
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after"
+      },
+      "status": 200,
+      "data": {
+        "submitted": 1,
+        "items": [
+          {
+            "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "ok": true,
+            "version_no": 7,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          }
+        ]
+      }
+    },
+    {
+      "label": "D.after_submit",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+      "at_utc": "2026-12-12T11:05:18.127Z",
+      "status": 200,
+      "data": {
+        "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+        "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "version_no": 7,
+        "label": "2027 workbook import",
+        "tariff_year": 2027,
+        "travel_from": "2027-04-12",
+        "travel_to": "2027-04-25",
+        "sale_from": null,
+        "sale_to": null,
+        "status": "pending",
+        "source": "import",
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+        "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+        "owner_self_approved": false,
+        "created_by": {
+          "id": "cog:<staff-redacted>",
+          "name": "e2e-cis-cs"
+        },
+        "created_at": "2026-12-12T11:05:18.213245Z",
+        "updated_at": "2026-12-12T11:05:18.843932Z",
+        "submitted_at": "2026-12-12T11:05:18.843932Z",
+        "approved_by": null,
+        "approved_at": null,
+        "rejected_by": null,
+        "rejected_at": null,
+        "reject_reason": null,
+        "withdrawn_by": null,
+        "withdrawn_at": null,
+        "withdraw_reason": null,
+        "superseded_at": null,
+        "diff_sha256": "667b4acf414f67ca8895335bff6de2d43d8f84c05de875b410caab19e9b8df94",
+        "row_count": 2,
+        "items": [
+          {
+            "position": 1,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1800.00",
+            "rrp_amount": "2250.00",
+            "net_amount": "1250.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2756",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-04-12",
+            "valid_to": "2027-04-25",
+            "priced": true
+          },
+          {
+            "position": 2,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1440.00",
+            "rrp_amount": "1800.00",
+            "net_amount": "1000.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2756",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-04-12",
+            "valid_to": "2027-04-25",
+            "priced": true
+          }
+        ],
+        "diff": {
+          "rows": [
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": 1,
+              "pax_min": 1,
+              "currency": "USD",
+              "position": 1,
+              "valid_to": "2027-04-25",
+              "highlight": true,
+              "change_pct": "20.0",
+              "new_amount": "1800.00",
+              "old_amount": "1500.00",
+              "valid_from": "2027-04-12",
+              "below_floor": false
+            },
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": null,
+              "pax_min": 2,
+              "currency": "USD",
+              "position": 2,
+              "valid_to": "2027-04-25",
+              "highlight": true,
+              "change_pct": "20.0",
+              "new_amount": "1440.00",
+              "old_amount": "1200.00",
+              "valid_from": "2027-04-12",
+              "below_floor": false
+            }
+          ],
+          "removed": [],
+          "summary": {
+            "up": 2,
+            "down": 0,
+            "added": 0,
+            "changed": 2,
+            "removed": 0,
+            "unchanged": 0,
+            "highlighted": 2
+          },
+          "highlight_pct": "10",
+          "component_basis": false
+        },
+        "impact": {
+          "departures": 0,
+          "open_quotes": 10,
+          "rows_removed": 0,
+          "open_quote_ids": [
+            "02a6b137-16a9-4cb3-b730-63b4e6d8568e",
+            "45dc57e0-ec29-4c5b-af8b-0faf69485691",
+            "501e6f8c-562c-43d0-8b08-572b0f72c953",
+            "51f7e1e6-7c78-4205-9fd5-2288e7edbcd3",
+            "82163760-beaa-490d-be1e-a202c875ba22",
+            "94197e92-a114-40c2-bc75-dbae07321e71",
+            "a66903f6-96d0-48e9-b9ed-109691ddd669",
+            "aaff23de-cf9f-4c85-89f1-3a8d58aa4e30",
+            "b3913a10-7820-451b-91c7-1f6108115467",
+            "f41e31a1-2ffb-43ac-8cef-32c4f6176043"
+          ],
+          "departure_dates": [],
+          "b2b_rows_changed": 2
+        }
+      }
+    }
+  ]
+}
