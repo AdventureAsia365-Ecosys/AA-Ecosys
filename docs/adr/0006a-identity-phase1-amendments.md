@@ -31,7 +31,8 @@
   synthetic agency, for the full B2B pipeline E2E (supplier answer to final quote); A10e-8 (06/12/2026, S306) lets the
   staff identity withdraw such a request, the rehearsal cleanup's fallback; A10e-9 (07/12/2026, S307) lets the maker
   Quick add a marked DMC and save the one-tour package price of its synthetic DMC on a synthetic trip plan, for the
-  package price live check. A11 and A12 (22/10/2026,
+  package price live check; A10e-10 (12/12/2026, S312) lets the pricing pair use the price-version review sheet (the
+  checker's batch approve, the maker's submit of one import file) on the maker's versions of synthetic plans. A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
@@ -732,7 +733,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-9) (AA-1054).
+  and A10e (with A10e-1 to A10e-10) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1125,6 +1126,36 @@ mailbox or Google account". That is too strong.
   `trip_plan.package_set` audit rows (actor the checker, `after.supplier_id` the synthetic DMC); publishing a real
   DMC's package for the tour replaces the link.
 
+##### A10e-10. Amendment: the pricing pair on the price-version review sheet (12/12/2026, S312)
+
+- **Status:** Accepted (12/12/2026, S312, the AA-1400 live check); built under the dev-phase merge rule. It widens
+  auth, so an independent review runs before merge.
+- **Why.** AA-1400 adds the review sheet of pending price versions (the checker approves the clean ones in one action,
+  each still its own approval and audit row) and "Submit all drafts of this import file" for the maker. The Dev live
+  check runs them as the A10e-2 pair, which would get 403 `e2e_read_only` on both new writes.
+- **Scope, enforced by AA-Booking** (Dev only, exact groups, all before the staff row sync or the route; allow-list in
+  `backend/app/auth/e2e_staff.py`, body checks in `e2e_staff_bodies.py`, record checks in `e2e_staff_pricing.py`):
+  - POST `/booking/catalog/price-versions/approve-batch` for the checker, and for the maker as a probe the service
+    refuses (403 `maker_checker`: a batch never approves the caller's own version, the business owner included).
+    Body: exactly `{"items": [{"id", "diff_sha256"}, ...]}`, at least one item (else 403 `e2e_read_only`). Record:
+    EVERY id is the E2E maker's version of a synthetic plan (the A10e-2 version rule, one query whose count must equal
+    the distinct ids); one real id, an unknown id or a database error refuses the whole request (403
+    `e2e_synthetic_only`).
+  - POST `/booking/catalog/price-versions/{version_id}/submit-import-file` for the maker only. Body: exactly
+    `{"reason": <text>}`. Record: the path's version is the maker's version of a synthetic plan AND every open draft
+    of the same workbook file (same maker, `source = import`, same `source_sha256`) is on a synthetic plan.
+  The reads (`GET …/review-sheet`, `GET …/{id}/import-file-drafts`) keep the identities' role permissions. No
+  route-scoped grant (`contracting` holds `price_version.write` and `price_version.approve`).
+- **Exposure added.** On Dev, whoever reads the code can approve several of the maker's pending versions of synthetic
+  plans in one request, and submit several of the maker's import drafts of synthetic plans with one reason. Each is
+  what A10e-2 already allows one at a time. Not reachable: a real person's version, a plan a real agency used.
+- **Audit and detection:** the routes are unchanged: one `price_version.approved` audit row per version naming the
+  checker, with `batch_id` and `batch_size`; `price_version.submitted` per draft; `booking_e2e_write_allowed
+  identity=pricing_checker route=…`, refusals `booking_e2e_writer_refused … reason=body | not_synthetic |
+  not_allowlisted`.
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the two writes from the allow-lists, their
+  body and record checks (`e2e_staff_pricing.py`) and their tests, deploy.
+
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
 - **Decision (tech lead, S285: D11 of the R3 permissions advisory and the AA-1155 scope "add the A10f E2E content_lead
@@ -1432,3 +1463,5 @@ all off at once).
   `docs/implementation-notes/AA-1383-hold-end.md`.
 - A10e-9 (S307): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_supply.py`,
   `docs/implementation-notes/AA-1381.md`.
+- A10e-10 (S312): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_pricing.py`,
+  `docs/implementation-notes/AA-1400.md`.
