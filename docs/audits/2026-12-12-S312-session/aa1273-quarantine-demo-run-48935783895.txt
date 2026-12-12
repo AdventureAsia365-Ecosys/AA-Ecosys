@@ -1,0 +1,21 @@
+### Quarantine (visual)
+
+| Spec | Test | Until | Status | Issue | Reason |
+|---|---|---|---|---|---|
+| `visual/visual.spec.ts` | signed-out | 2026-12-19 | skipped | #542 | AA-1273 live demo only (throwaway draft PR, never merged) |
+
+6Z ##[group]Run if npx playwright test -c playwright.visual.config.ts --project=visual-1440 --project=visual-390 --reporter=line; then
+
+#### Left out of this run by the quarantine (visual, built in the runner): 4 test(s)
+
+| Test | Entry | Issue |
+|---|---|---|
+| visual-1440 visual/visual.spec.ts signed-out light | `visual/visual.spec.ts` signed-out | #542 |
+| visual-1440 visual/visual.spec.ts signed-out dark | `visual/visual.spec.ts` signed-out | #542 |
+| visual-390 visual/visual.spec.ts signed-out light | `visual/visual.spec.ts` signed-out | #542 |
+| visual-390 visual/visual.spec.ts signed-out dark | `visual/visual.spec.ts` signed-out | #542 |
+
+
+Running 14 tests using 1 worker
+
+  -   1 [visual-1440] › visual/a11y-keyboard.spec.ts:22:5 › kit table rows and drawer work from the keyboard

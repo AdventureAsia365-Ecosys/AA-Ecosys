@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-12T05:45:16.449Z",
+  "review_id": "30e5ac06-3b5a-49f8-be05-3df98f5aaf93",
+  "tour_id": "fca0fedd-4aaf-4505-9ccf-06cad9636d58",
+  "before": {
+    "status": 200,
+    "review_status": "pending",
+    "policy_review": {
+      "held": true,
+      "approvable": true
+    }
+  },
+  "caller": {
+    "session": {
+      "status": 200,
+      "x_error_code": null,
+      "body": {
+        "role": "customer_success",
+        "read_only": true,
+        "reason": "e2e"
+      }
+    },
+    "request": {
+      "method": "POST",
+      "path": "/api/admin/review-queue/30e5ac06-3b5a-49f8-be05-3df98f5aaf93/approve",
+      "body": null,
+      "via": "CIS admin BFF, same-origin fetch from the signed-in page"
+    },
+    "response": {
+      "status": 403,
+      "x_error_code": null,
+      "body": {
+        "detail": "e2e_read_only"
+      }
+    }
+  },
+  "after": {
+    "status": 200,
+    "review_status": "pending",
+    "policy_review": {
+      "held": true,
+      "approvable": true
+    }
+  },
+  "nothing_written": true
+}

@@ -1,0 +1,14 @@
+{
+  "tour_ref": "043868cf-a3e7-46ce-9385-82502d52feb2",
+  "versions": {
+    "A": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+    "B": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+    "C": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+    "D": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+    "E": "2077e9f0-20e1-456b-9de8-f4627dba2d26",
+    "F": "06b2b68e-b938-4fbe-8143-375ca86dfd88",
+    "E_attempt1": "6e19f5f8-1400-43ab-b278-7518024fe3d7",
+    "F_attempt1": "2077e9f0-20e1-456b-9de8-f4627dba2d26"
+  },
+  "note": "A,B,C clean (UI batch), D highlighted (not clean), E/F stale-SHA batch; E_attempt1 (v8) withdrawn by the next import; all withdrawn at clean-up"
+}

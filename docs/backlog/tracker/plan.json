@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-11",
- "synced_at": "2026-12-11T13:17Z",
- "session": "S311",
- "next_session": "S312",
+ "updated": "2026-12-12",
+ "synced_at": "2026-12-12T13:55Z",
+ "session": "S312",
+ "next_session": "S313",
  "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
  "projects": {
   "data": "Data Platform",
@@ -750,6 +750,29 @@
   }
  ],
  "log": [
+  {
+   "session": "S312",
+   "date": "12/12/2026",
+   "closed": [
+    "AA-1272",
+    "AA-1412",
+    "AA-1405",
+    "AA-1268",
+    "AA-1404",
+    "AA-1409",
+    "AA-1401",
+    "AA-1276",
+    "AA-1273"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1413",
+    "AA-1414",
+    "AA-1415"
+   ],
+   "reopened": [],
+   "notes": "S312: hội tụ WIP (10 issue Done kèm kiểm live), CIS hiển thị ai duyệt thay nút bị từ chối + Send for approval + Today, trần chi AI cho S1 vai tuỳ chỉnh, Booking duyệt gộp phiên bản giá, CRM trang Quên mật khẩu + mật khẩu đầu tiên, thẻ Delivery tỷ lệ đỏ không do code, DSAR drill DRY RUN (GL-20 met), kiểm kê đầy đủ CON-44 (5.942 ảnh, 27 sheet, 618 tour) → AA-1413/1414/1415"
+  },
   {
    "session": "S310",
    "date": "10/12/2026",
@@ -2777,7 +2800,7 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S309",
+   "session": "S312",
    "size": "L",
    "next": "S309 decisions G1+G2: internal target pilot-ready by 31/12; do every date-free go-live gate row on Dev now with evidence",
    "needs": "Chủ DN: ngày go-live"
@@ -3018,7 +3041,7 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S311",
+   "session": "S312",
    "size": "",
    "next": "S311: open hook gaps (git checkout in kit copy, find -exec sed -i, python3 - heredoc, set -a) + GRD-17..22 guards; ask-under-auto-mode answer from the 12/12 decision page",
    "needs": ""
@@ -3228,18 +3251,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1268",
-   "title": "[Data] Run pilot retention live — TripPlanner outbox redact, CRM floors, live checks",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "M5",
-   "session": "S311",
-   "size": "",
-   "next": "S311: read the first live crm_lifecycle run (19:00 UTC 10/12; 7-day windows of existing agencies) and its growth stop; migration crm trash_days existing rows 7 -> 30 + column default 30; close the CRM row",
-   "needs": "Quyết định: tech lead (11 proposed retention rows)"
-  },
-  {
    "id": "AA-1269",
    "title": "[DR] Copy RDS snapshots to a second region",
    "status": "Todo",
@@ -3252,49 +3263,13 @@
    "needs": "Chi phí: cross-region snapshot copy ~1–3 USD/month (tech lead approval)"
   },
   {
-   "id": "AA-1272",
-   "title": "[Ops] Activate core runbooks and generate the ops drill table",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "S311",
-   "size": "",
-   "next": "S311: DRL-04 break-glass 11/12 (tech lead MFA), DRL-07 cross-region copy 15/12; then close (5/7 passed S310)",
-   "needs": "Quyết định: tech lead (read and activate runbooks)"
-  },
-  {
-   "id": "AA-1273",
-   "title": "[Delivery] Add a flaky budget and quarantine for deploy-web and Partner E2E",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "S311",
-   "size": "",
-   "next": "Ops · Next (audit S300, epic AA-1209)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1276",
-   "title": "[Security] Self-assess ASVS 5.0 L1 for CIS admin and Booking; fix Partner V6",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "M-PILOT",
-   "session": "S312",
-   "size": "",
-   "next": "S311: ADR 0006f Accepted (D10 a); lane l13 first password checked on the CRM join page (plan .tmp-session/S311/plans/AA-1276-first-password.md)",
-   "needs": ""
-  },
-  {
    "id": "AA-1285",
    "title": "[Process] Generate the session log and backlog line from one session record (1/2)",
    "status": "In Progress",
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S311",
+   "session": "S312",
    "size": "",
    "next": "Process · Next (audit S300, epic AA-1213)",
    "needs": ""
@@ -3306,7 +3281,7 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S311",
+   "session": "S312",
    "size": "",
    "next": "Process · Next (audit S300, epic AA-1213)",
    "needs": ""
@@ -4022,21 +3997,9 @@
   {
    "id": "AA-1400",
    "title": "[Booking] Approve clean price versions from the pending list in one review sheet (second person only)",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S313",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1401",
-   "title": "[CIS content] Dup Review Replace/Update on a published tour needs an approver",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "portal",
    "milestone": "M-PILOT",
    "session": "S312",
    "size": "",
@@ -4052,61 +4015,25 @@
    "milestone": "M-PILOT",
    "session": "S313",
    "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1404",
-   "title": "[CIS Review Queue] Keep elephant-riding policy reviews out of auto-assign, reminders and due dates",
-   "status": "In Review",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S312",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1405",
-   "title": "[Booking Today] Show a \"Decided by rules\" watch tile to the business owner and tech lead",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S312",
-   "size": "",
-   "next": "",
+   "next": "mẫu kiểm tuần thay ô 4.858 thẻ (chưa bắt đầu).",
    "needs": "cần xếp slot"
   },
   {
    "id": "AA-1406",
    "title": "[CIS Today] Show content waiting to publish, with a Send for approval step",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "M-PILOT",
    "session": "S313",
    "size": "",
-   "next": "",
+   "next": "kiểm live #1885/#1886 (AA-1406, AA-1407 PR 2, AA-1410 UI) rồi Done; sửa 2 lỗi UI AA-1410.",
    "needs": "cần xếp slot"
   },
   {
    "id": "AA-1407",
    "title": "[CIS content] Show who approves instead of refused publish buttons, and add Send for review on drafts",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S312",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1409",
-   "title": "[CIS Review Queue] Close outdated review rows once a newer version of the tour is live",
-   "status": "In Review",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "M-PILOT",
@@ -4118,11 +4045,11 @@
   {
    "id": "AA-1410",
    "title": "[CIS content] Daily AI spend cap for custom-role S1 runs, plus a shadow-only auto-publish switch",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "High",
    "project": "portal",
    "milestone": "M-PILOT",
-   "session": "S313",
+   "session": "S312",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -4140,13 +4067,37 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1412",
-   "title": "[Booking] Warn AA when a cancellation leaves AA paying supplier fees (watch tile, no fee change)",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S312",
+   "id": "AA-1413",
+   "title": "[CIS Photos] Drive source registry and full-tree photo walk: add any country by pasting a link, no hard-coded folders",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S313",
+   "size": "",
+   "next": "nhận kết quả lane l10, ship (cis/541), nạp 19 nguồn, đồng bộ Pakistan/Thailand thử, so số với kiểm kê.",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1414",
+   "title": "[CIS Photos] Scored folder-to-tour matching, country-wide place matching, wrong-country flags and a review queue",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S313",
+   "size": "",
+   "next": "lane ghép theo điểm + hàng chờ (sau AA-1413); AA-1415 đọc mọi tab + đối chiếu (137 tour thiếu, 11 tour cần xoá).",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1415",
+   "title": "[CIS Content] Read every tab of the content team's tour sheets and reconcile tours and their content with CIS",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "unscheduled",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"

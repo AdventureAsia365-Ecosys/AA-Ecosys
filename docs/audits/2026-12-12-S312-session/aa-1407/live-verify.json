@@ -1,0 +1,1565 @@
+{
+  "at": "2026-12-12T07:58:46.338Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "identity": "e2e-owner (E2E administrator, Dev only)",
+  "blocked": [],
+  "allowedNonGet": [
+    "DELETE /api/view-as/roles",
+    "POST /api/auth/refresh",
+    "POST /api/view-as/roles",
+    "POST /api/web-vitals",
+    "sentry ingest (error/perf telemetry)"
+  ],
+  "owner": {
+    "session": {
+      "status": 200,
+      "role": "admin",
+      "read_only": false,
+      "content_publish": "publishes",
+      "has_content_publish_key": true
+    },
+    "review_workspace": [
+      {
+        "review_id": "30e5ac06-3b5a-49f8-be05-3df98f5aaf93",
+        "status": 200,
+        "review_status": "pending",
+        "has_draft": false,
+        "publish_refusal": null,
+        "publish_refusal_message": null
+      },
+      {
+        "review_id": "d2d67252-4c3e-4e53-9200-362ea4276f34",
+        "status": 200,
+        "review_status": "pending",
+        "has_draft": false,
+        "publish_refusal": null,
+        "publish_refusal_message": null
+      }
+    ],
+    "tour_draft": [],
+    "fact_draft": [],
+    "workspace_facts_draft": [],
+    "versions": [
+      {
+        "tour_id": "d4897d02-a9c9-4868-9c7f-889b1ba48c51",
+        "status": 200,
+        "rows": [
+          {
+            "v": 2,
+            "status": "approved",
+            "is_current": true,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 1,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          }
+        ]
+      },
+      {
+        "tour_id": "d1426c7b-6889-402e-a0da-9dde1d4b6c3b",
+        "status": 200,
+        "rows": [
+          {
+            "v": 12,
+            "status": "approved",
+            "is_current": true,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 11,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 10,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 9,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 8,
+            "status": "hitl",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 7,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 6,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 5,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 4,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 3,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 2,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 1,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          }
+        ]
+      }
+    ],
+    "supply": [
+      {
+        "entity_id": "745f098a-1dd6-4a27-a24d-185d804725ee",
+        "status": 200,
+        "has_draft": true,
+        "has_published": false,
+        "publish_refusal": null,
+        "publish_refusal_message": null,
+        "republish_refusal": null,
+        "unpublish_refusal": null,
+        "unpublish_refusal_message": null
+      },
+      {
+        "entity_id": "b889313d-780c-4250-b425-6ee97bd6025d",
+        "status": 200,
+        "has_draft": false,
+        "has_published": true,
+        "publish_refusal": null,
+        "publish_refusal_message": null,
+        "republish_refusal": null,
+        "unpublish_refusal": null,
+        "unpublish_refusal_message": null
+      }
+    ]
+  },
+  "writer": {
+    "session": {
+      "status": 200,
+      "role": "custom_content_writer",
+      "read_only": true,
+      "content_publish": "approval_required",
+      "has_content_publish_key": true
+    },
+    "review_workspace": [
+      {
+        "review_id": "30e5ac06-3b5a-49f8-be05-3df98f5aaf93",
+        "status": 200,
+        "review_status": "pending",
+        "has_draft": false,
+        "publish_refusal": "approval_required",
+        "publish_refusal_message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft; it stays ready for them."
+      },
+      {
+        "review_id": "d2d67252-4c3e-4e53-9200-362ea4276f34",
+        "status": 200,
+        "review_status": "pending",
+        "has_draft": false,
+        "publish_refusal": "approval_required",
+        "publish_refusal_message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft; it stays ready for them."
+      }
+    ],
+    "tour_draft": [],
+    "fact_draft": [],
+    "workspace_facts_draft": [],
+    "versions": [
+      {
+        "tour_id": "d4897d02-a9c9-4868-9c7f-889b1ba48c51",
+        "status": 200,
+        "rows": [
+          {
+            "v": 2,
+            "status": "approved",
+            "is_current": true,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 1,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          }
+        ]
+      },
+      {
+        "tour_id": "d1426c7b-6889-402e-a0da-9dde1d4b6c3b",
+        "status": 200,
+        "rows": [
+          {
+            "v": 12,
+            "status": "approved",
+            "is_current": true,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 11,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 10,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 9,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 8,
+            "status": "hitl",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": null
+          },
+          {
+            "v": 7,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 6,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 5,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 4,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 3,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 2,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          },
+          {
+            "v": 1,
+            "status": "approved",
+            "is_current": false,
+            "has_flag_key": true,
+            "publish_refusal": "approval_required"
+          }
+        ]
+      }
+    ],
+    "supply": [
+      {
+        "entity_id": "745f098a-1dd6-4a27-a24d-185d804725ee",
+        "status": 200,
+        "has_draft": true,
+        "has_published": false,
+        "publish_refusal": "approval_required",
+        "publish_refusal_message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft; it stays ready for them.",
+        "republish_refusal": null,
+        "unpublish_refusal": "approval_required",
+        "unpublish_refusal_message": "Your staff role sends content changes for approval: an administrator or a content lead takes content off Booking."
+      },
+      {
+        "entity_id": "b889313d-780c-4250-b425-6ee97bd6025d",
+        "status": 200,
+        "has_draft": false,
+        "has_published": true,
+        "publish_refusal": null,
+        "publish_refusal_message": null,
+        "republish_refusal": "approval_required",
+        "unpublish_refusal": "approval_required",
+        "unpublish_refusal_message": "Your staff role sends content changes for approval: an administrator or a content lead takes content off Booking."
+      }
+    ]
+  },
+  "ui": {
+    "owner_review_policy": {
+      "approve": [
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        },
+        {
+          "t": "Approve",
+          "d": false
+        }
+      ],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        }
+      ],
+      "dismiss": 0,
+      "notes": {
+        "review-approver-wait": []
+      }
+    },
+    "writer_review_policy_en_desktop": {
+      "banner": 1,
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        }
+      ],
+      "dismiss": 0,
+      "notes": {
+        "review-approver-wait": [
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026"
+        ],
+        "review-policy-decider": []
+      },
+      "overflow": [
+        1440,
+        1440
+      ],
+      "shot": "writer-view-review-policy-en-desktop.png"
+    },
+    "writer_review_policy_en_mobile": {
+      "banner": 1,
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        }
+      ],
+      "dismiss": 0,
+      "notes": {
+        "review-approver-wait": [
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026"
+        ],
+        "review-policy-decider": []
+      },
+      "overflow": [
+        390,
+        390
+      ],
+      "shot": "writer-view-review-policy-en-mobile.png"
+    },
+    "writer_review_policy_vi_desktop": {
+      "banner": 1,
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        }
+      ],
+      "dismiss": 0,
+      "notes": {
+        "review-approver-wait": [
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026"
+        ],
+        "review-policy-decider": []
+      },
+      "overflow": [
+        1440,
+        1440
+      ],
+      "shot": "writer-view-review-policy-vi-desktop.png"
+    },
+    "writer_review_policy_vi_mobile": {
+      "banner": 1,
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        },
+        {
+          "t": "T\u1eeb ch\u1ed1i",
+          "d": false
+        }
+      ],
+      "dismiss": 0,
+      "notes": {
+        "review-approver-wait": [
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026",
+          "\u0110ang ch\u1edd Adventure Asia info, h\u1ea1n 15 thg 12, 2026"
+        ],
+        "review-policy-decider": []
+      },
+      "overflow": [
+        390,
+        390
+      ],
+      "shot": "writer-view-review-policy-vi-mobile.png"
+    },
+    "writer_review_all_en_desktop": {
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        },
+        {
+          "t": "Reject",
+          "d": false
+        }
+      ],
+      "dismiss": 0,
+      "notes": {
+        "review-approver-wait": [
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026",
+          "Waiting for Adventure Asia info, due 15 Dec 2026"
+        ]
+      },
+      "shot": "writer-view-review-all-en-desktop.png"
+    },
+    "master_versions": [
+      {
+        "title": "@keyframes kit-drawer-in { from { transform: translateX(24px); opacity: 0.6; } t",
+        "promote": 0,
+        "notes": [],
+        "rows": 1
+      },
+      {
+        "title": "@keyframes kit-drawer-in { from { transform: translateX(24px); opacity: 0.6; } t",
+        "promote": 0,
+        "notes": [
+          {
+            "text": "An approver publishes",
+            "title": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+          },
+          {
+            "text": "An approver publishes",
+            "title": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+          }
+        ],
+        "rows": 4
+      },
+      {
+        "title": "@keyframes kit-drawer-in { from { transform: translateX(24px); opacity: 0.6; } t",
+        "promote": 0,
+        "notes": [
+          {
+            "text": "An approver publishes",
+            "title": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+          },
+          {
+            "text": "An approver publishes",
+            "title": "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+          }
+        ],
+        "rows": 3
+      }
+    ],
+    "master_versions_shot": "writer-view-master-versions-en-desktop.png",
+    "tour_detail": {
+      "tour_id": "d4897d02-a9c9-4868-9c7f-889b1ba48c51",
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [],
+      "dismiss": 0,
+      "notes": {
+        "approval-note": [],
+        "tour-draft-approval-note": [],
+        "fact-draft-approval-note": [],
+        "make-current-approval-note": []
+      },
+      "anyNotes": [],
+      "shot": "writer-view-tour-detail-en-desktop.png"
+    },
+    "supply": [
+      {
+        "entity_id": "745f098a-1dd6-4a27-a24d-185d804725ee",
+        "lang": "en",
+        "mobile": false,
+        "approve": [],
+        "publish": [],
+        "promote": [],
+        "unpublish": [],
+        "reject": [
+          {
+            "t": "Reject",
+            "d": false
+          }
+        ],
+        "dismiss": 0,
+        "notes": {
+          "supply-approval-note": [
+            "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+          ],
+          "supply-republish-approval-note": [],
+          "supply-unpublish-approval-note": []
+        },
+        "testids": [
+          "supply-reject",
+          "supply-draft"
+        ],
+        "overflow": [
+          1440,
+          1440
+        ],
+        "shot": "writer-view-supply-1-en-desktop.png"
+      },
+      {
+        "entity_id": "745f098a-1dd6-4a27-a24d-185d804725ee",
+        "lang": "vi",
+        "mobile": false,
+        "approve": [],
+        "publish": [],
+        "promote": [],
+        "unpublish": [],
+        "reject": [
+          {
+            "t": "T\u1eeb ch\u1ed1i",
+            "d": false
+          }
+        ],
+        "dismiss": 0,
+        "notes": {
+          "supply-approval-note": [
+            "\u0110ang ch\u1edd duy\u1ec7t: qu\u1ea3n tr\u1ecb vi\u00ean ho\u1eb7c tr\u01b0\u1edfng nh\u00f3m n\u1ed9i dung s\u1ebd \u0111\u0103ng n\u1ed9i dung n\u00e0y. H\u00e3y l\u01b0u b\u00e0i; b\u00e0i v\u1eabn s\u1eb5n s\u00e0ng cho h\u1ecd."
+          ],
+          "supply-republish-approval-note": [],
+          "supply-unpublish-approval-note": []
+        },
+        "testids": [
+          "supply-reject",
+          "supply-draft"
+        ],
+        "overflow": [
+          1440,
+          1440
+        ],
+        "shot": "writer-view-supply-1-vi-desktop.png"
+      },
+      {
+        "entity_id": "745f098a-1dd6-4a27-a24d-185d804725ee",
+        "lang": "en",
+        "mobile": true,
+        "approve": [],
+        "publish": [],
+        "promote": [],
+        "unpublish": [],
+        "reject": [
+          {
+            "t": "Reject",
+            "d": false
+          }
+        ],
+        "dismiss": 0,
+        "notes": {
+          "supply-approval-note": [
+            "Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+          ],
+          "supply-republish-approval-note": [],
+          "supply-unpublish-approval-note": []
+        },
+        "testids": [
+          "supply-reject",
+          "supply-draft"
+        ],
+        "overflow": [
+          390,
+          390
+        ],
+        "shot": "writer-view-supply-1-en-mobile.png"
+      },
+      {
+        "entity_id": "745f098a-1dd6-4a27-a24d-185d804725ee",
+        "lang": "vi",
+        "mobile": true,
+        "approve": [],
+        "publish": [],
+        "promote": [],
+        "unpublish": [],
+        "reject": [
+          {
+            "t": "T\u1eeb ch\u1ed1i",
+            "d": false
+          }
+        ],
+        "dismiss": 0,
+        "notes": {
+          "supply-approval-note": [
+            "\u0110ang ch\u1edd duy\u1ec7t: qu\u1ea3n tr\u1ecb vi\u00ean ho\u1eb7c tr\u01b0\u1edfng nh\u00f3m n\u1ed9i dung s\u1ebd \u0111\u0103ng n\u1ed9i dung n\u00e0y. H\u00e3y l\u01b0u b\u00e0i; b\u00e0i v\u1eabn s\u1eb5n s\u00e0ng cho h\u1ecd."
+          ],
+          "supply-republish-approval-note": [],
+          "supply-unpublish-approval-note": []
+        },
+        "testids": [
+          "supply-reject",
+          "supply-draft"
+        ],
+        "overflow": [
+          390,
+          390
+        ],
+        "shot": "writer-view-supply-1-vi-mobile.png"
+      },
+      {
+        "entity_id": "b889313d-780c-4250-b425-6ee97bd6025d",
+        "lang": "en",
+        "mobile": false,
+        "approve": [],
+        "publish": [],
+        "promote": [],
+        "unpublish": [],
+        "reject": [],
+        "dismiss": 0,
+        "notes": {
+          "supply-approval-note": [],
+          "supply-republish-approval-note": [],
+          "supply-unpublish-approval-note": [
+            "An administrator or a content lead takes content off Booking."
+          ]
+        },
+        "testids": [
+          "supply-published"
+        ],
+        "overflow": [
+          1440,
+          1440
+        ],
+        "shot": "writer-view-supply-2-en-desktop.png"
+      }
+    ],
+    "review_workspace": {
+      "review_id": "30e5ac06-3b5a-49f8-be05-3df98f5aaf93",
+      "approve": [],
+      "publish": [],
+      "promote": [],
+      "unpublish": [],
+      "reject": [],
+      "dismiss": 0,
+      "notes": {},
+      "anyNotes": [
+        "ai-notice: AI can make mistakes. Check prices, dates, visa and safety information before you send or publish this.",
+        "review-approval-note: Waiting for approval: an administrator or a content lead publishes this. Save your work; it stays ready for them."
+      ],
+      "shot": "writer-view-review-workspace-en-desktop.png"
+    }
+  },
+  "console": [],
+  "signin": {
+    "reused": false
+  },
+  "ids": {
+    "reviews": [
+      "30e5ac06-3b5a-49f8-be05-3df98f5aaf93",
+      "d2d67252-4c3e-4e53-9200-362ea4276f34"
+    ],
+    "draftTours": [],
+    "factTours": [],
+    "wsTours": [],
+    "versionTours": [
+      "d4897d02-a9c9-4868-9c7f-889b1ba48c51",
+      "d1426c7b-6889-402e-a0da-9dde1d4b6c3b"
+    ],
+    "supply": [
+      "745f098a-1dd6-4a27-a24d-185d804725ee",
+      "b889313d-780c-4250-b425-6ee97bd6025d"
+    ],
+    "policyRows": 0,
+    "wsListStatus": 200,
+    "wsListCount": 4,
+    "supplyListStatus": [
+      200,
+      200
+    ],
+    "firstTour": "fca0fedd-4aaf-4505-9ccf-06cad9636d58"
+  },
+  "viewAs": {
+    "status": 200,
+    "active": true,
+    "cookie": {
+      "role": "custom_content_writer",
+      "label": "Content writer",
+      "caps": [
+        "catalog.read",
+        "content.read",
+        "content.write",
+        "docs.read",
+        "lab.read",
+        "learn.preview",
+        "notifications.read",
+        "photos.write",
+        "place_cards.review",
+        "places.read",
+        "reference_price.read",
+        "review.act"
+      ]
+    },
+    "banner": "Viewing as Content writer\nRead only: nothing can be changed. Data that depends on your own assignments may be empty.\nEnds in 29:55\nBack"
+  },
+  "afterEnd": {
+    "active": false,
+    "session": {
+      "role": "admin",
+      "content_publish": "publishes"
+    }
+  }
+}

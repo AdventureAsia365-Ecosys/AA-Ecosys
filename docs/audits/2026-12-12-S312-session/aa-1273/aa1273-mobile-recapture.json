@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-12T11:57:01.841Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "identity": "e2e-owner (E2E administrator, Dev only)",
+  "blocked": [],
+  "allowedNonGet": [
+    "en-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "en-390 POST /api/auth/refresh",
+    "en-390 POST /api/web-vitals",
+    "en-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "en-390 POST /api/web-vitals",
+    "en-390 POST /api/auth/refresh",
+    "en-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "vi-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "vi-390 POST /api/auth/refresh",
+    "vi-390 POST /api/web-vitals",
+    "vi-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "vi-390 POST /api/web-vitals",
+    "vi-390 POST /api/auth/refresh",
+    "vi-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "vi-390 POST https://o4511499415650304.ingest.us.<sentry ingest>",
+    "vi-390 POST https://o4511499415650304.ingest.us.<sentry ingest>"
+  ],
+  "api": {},
+  "ui": {
+    "en-390": {
+      "overflow_x": false,
+      "card_rows": 7,
+      "holder_found": 1,
+      "holder_text": "Delivery: target for deploy runs red without a code cause (%)\ncis.delivery.non_code_red_target_pct\nHide\nWhat it controls\nThe highest share of deploy runs that may go red for reasons outside the change (a test that fails at random, a lost runner, a cloud or registry login that timed out) before an app shows over target on the Delivery page.\nIf you raise it\nMore random red deploys are tolerated before an app shows over target; flaky steps get less attention.\nIf you lower it\nA few random red deploys are enough to show over target; useful once the deploys are steady, to keep them that way.\nWhen to change it\nLower it when every app has stayed well under it for a month; raise it only for a short, known period of unstable infrastructure.\nExample (at the default)\nWith the default of 5 %, an app with 2 random red runs out of 50 deploy runs (4 %) is within target; 3 out of 50 (6 %) is over target.\nShow the engineering note\nValue in force\n5 %\ndefault\nDefault\n5 %\nAllowed\n1 – 100 %\nLast change\nNever changed\nActions\nChange\nHistory"
+    },
+    "vi-390": {
+      "overflow_x": false,
+      "card_rows": 7,
+      "holder_found": 1,
+      "holder_text": "Delivery: target for deploy runs red without a code cause (%)\ncis.delivery.non_code_red_target_pct\nẨn\nĐiều chỉnh gì\nTỷ lệ cao nhất của các lượt deploy được phép đỏ vì lý do ngoài thay đổi (test hỏng ngẫu nhiên, mất runner, đăng nhập cloud hoặc registry quá thời gian) trước khi một app hiện vượt mục tiêu trên trang Delivery.\nNếu tăng\nChấp nhận nhiều lượt deploy đỏ ngẫu nhiên hơn trước khi app hiện vượt mục tiêu; các bước chập chờn ít được chú ý hơn.\nNếu giảm\nChỉ vài lượt deploy đỏ ngẫu nhiên là app đã hiện vượt mục tiêu; hữu ích khi deploy đã ổn định, để giữ được như vậy.\nKhi nào nên đổi\nGiảm khi mọi app đã ở dưới mức này một khoảng xa suốt một tháng; chỉ tăng trong một giai đoạn ngắn, đã biết trước, khi hạ tầng chưa ổn định.\nVí dụ (ở giá trị mặc định)\nVới mặc định 5 %, một app có 2 lượt đỏ ngẫu nhiên trên 50 lượt deploy (4 %) là đạt mục tiêu; 3 trên 50 (6 %) là vượt mục tiêu.\nXem ghi chú kỹ thuật\nGiá trị đang áp dụng\n5 %\nmặc định\nMặc định\n5 %\nCho phép\n1 – 100 %\nThay đổi gần nhất\nChưa từng đổi\nThao tác\nĐổi\nLịch sử"
+    }
+  },
+  "console": [],
+  "signin": {
+    "reused": true
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "phase": "approve-ui",
+  "at": "2026-12-12T11:08:25.242Z",
+  "results": [
+    {
+      "label": "shot.en-1440-before-approve",
+      "tag": "en-1440-before-approve",
+      "lang": "en",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "button": "Approve 3 versions",
+      "rows": [
+        {
+          "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +4.0 % to +4.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n2 up, 0 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted i"
+        },
+        {
+          "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +3.0 % to +3.0 %\nOpen quotes 0 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n2 up, 0 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted i"
+        },
+        {
+          "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+          "eligible": "true",
+          "checked": true,
+          "disabled": false,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change -2.0 % to -2.0 %\nOpen quotes 24 · departures 0 · agency rows changed 2\nOpen\nChanges against the prices in force\n\n0 up, 2 down, 0 new, 0 removed\n\nHighlighted: a change of more than 10 % either way.\n\nThis tour has no components: once approved, its agency (b2b) rows are the price agencies are quoted "
+        },
+        {
+          "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+          "eligible": "false",
+          "checked": false,
+          "disabled": true,
+          "diff_tables": 0,
+          "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +20.0 % to +20.0 %\nOpen quotes 10 · departures 0 · agency rows changed 2\nlarge change: open to review\nShow the changes\nOpen"
+        }
+      ],
+      "no_side_scroll": true,
+      "console_errors": [],
+      "shot": "aa1400-sheet-en-1440-before-approve.png"
+    },
+    {
+      "label": "ui.greyed_row",
+      "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v7 · 2027 workbook import\nMade by e2e-cis-cs · 2 rows · change +20.0 % to +20.0 %\nOpen quotes 10 · departures 0 · agency rows changed 2\nlarge change: open to review\nShow the changes\nOpen"
+    },
+    {
+      "label": "ui.confirm_list",
+      "text": "043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import\n043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import\n043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import"
+    },
+    {
+      "label": "ui.approve_batch",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/approve-batch",
+      "body": {
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "diff_sha256": "59c6a3819f3d368bcc2ba84722246566c9d70109b11dcbd90c2722645271e6ef"
+          },
+          {
+            "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "diff_sha256": "b490db9993b6fa06c783e679c529b781fe8350bc3c01abb5c6264e547150b08c"
+          },
+          {
+            "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "diff_sha256": "fb3edbf3a0c14acaf48fc03ed88742b84a92db3e3c335ca210585a2775504490"
+          }
+        ]
+      },
+      "status": 200,
+      "data": {
+        "batch_id": "52ac3ccc-da9a-4886-939c-59e1dc3927a0",
+        "batch_size": 3,
+        "approved": 3,
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "ok": true,
+            "version_no": 4,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          },
+          {
+            "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "ok": true,
+            "version_no": 5,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          },
+          {
+            "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "ok": true,
+            "version_no": 6,
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2"
+          }
+        ]
+      }
+    },
+    {
+      "label": "ui.results",
+      "text": "Result of the last batch\n043868cf-a3e7-46ce-9385-82502d52feb2 · v4 · 2027 workbook import: approved\n043868cf-a3e7-46ce-9385-82502d52feb2 · v5 · 2027 workbook import: approved\n043868cf-a3e7-46ce-9385-82502d52feb2 · v6 · 2027 workbook import: approved",
+      "console_errors": []
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "as_of": "2026-12-12T05:15:00.702Z",
+  "owner": {
+    "me": {
+      "role": "admin",
+      "read_only": false,
+      "has_audit_read": true
+    },
+    "summary_status": 200,
+    "summary_total": {
+      "contract": "open_items.v1",
+      "app": "booking",
+      "as_of": "2026-12-12T05:15:03.371247+00:00",
+      "role": "admin",
+      "generated_at": "2026-12-12T05:15:03.431488+00:00"
+    },
+    "tiles_watch": [
+      {
+        "key": "owner_self_approvals",
+        "count": 0,
+        "counts_toward_total": false,
+        "late": null
+      },
+      {
+        "key": "rule_decisions",
+        "count": 0,
+        "counts_toward_total": false,
+        "late": null
+      },
+      {
+        "key": "cancellations_aa_loss",
+        "count": 0,
+        "counts_toward_total": false,
+        "late": null
+      }
+    ],
+    "tile": {
+      "key": "rule_decisions",
+      "capability": "audit.read",
+      "group": "work",
+      "filter": {
+        "auto_decided": "true",
+        "from": "2026-12-11",
+        "ops_days": "true"
+      },
+      "available": true,
+      "count": 0,
+      "oldest_at": null,
+      "earliest_due": null,
+      "days": 1,
+      "band": "watch",
+      "severity": "none",
+      "late": null,
+      "due_today": null,
+      "due_at": null,
+      "counts_toward_total": false
+    },
+    "audit_status": 200,
+    "audit_query": "/audit-logs?auto_decided=true&from=2026-12-11&ops_days=true&limit=200",
+    "audit_rows": 0,
+    "audit_by_rule": [],
+    "audit_rows_shape": [],
+    "audit_auto_decided_all_time_rows": 0,
+    "count_equals_list": true,
+    "policy": [
+      {
+        "key": "rule_decisions_window_days",
+        "label": "Decided by rules: days shown on Today",
+        "section": "security",
+        "approver": "admin",
+        "in_use": true,
+        "minimum": "1",
+        "maximum": "31",
+        "current": {
+          "version_no": 1,
+          "value": 1,
+          "status": "in_force",
+          "effective_from": "2026-01-01"
+        },
+        "open": null
+      },
+      {
+        "key": "cancellation_aa_loss_window_days",
+        "label": "Cancellations where AA pays supplier fees: days shown on Today",
+        "section": "security",
+        "approver": "admin",
+        "in_use": true,
+        "minimum": "1",
+        "maximum": "365",
+        "current": {
+          "version_no": 1,
+          "value": 30,
+          "status": "in_force",
+          "effective_from": "2026-01-01"
+        },
+        "open": null
+      },
+      {
+        "key": "b2b_auto_accept_full_confirm",
+        "label": "Accept a line on the supplier's full confirmation",
+        "section": "desk",
+        "approver": "pricing",
+        "in_use": true,
+        "minimum": null,
+        "maximum": null,
+        "current": {
+          "version_no": 1,
+          "value": true,
+          "status": "in_force",
+          "effective_from": "2026-01-01"
+        },
+        "open": null
+      }
+    ]
+  },
+  "staff": {
+    "me": {
+      "role": "sales",
+      "read_only": false,
+      "has_audit_read": false
+    },
+    "tile_keys": [
+      "my_open_cases",
+      "trip_checks_overdue",
+      "trip_checks_unassigned",
+      "b2b_on_request",
+      "supplier_bills_overdue",
+      "supplier_bills_due_soon"
+    ],
+    "has_rule_decisions_tile": false,
+    "audit_status": 403
+  },
+  "ui": [
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/today",
+      "url": "https://booking.lumiguides.it.com/today",
+      "html_lang": "en",
+      "decided_by_rules_visible": false
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "url": "https://booking.lumiguides.it.com/audit-log?auto_decided=true&from=2026-12-11&ops_days=true"
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/pricing/policy",
+      "url": "https://booking.lumiguides.it.com/pricing/policy",
+      "labels_found_en_text": {
+        "rule_decisions_window_days": true,
+        "cancellation_aa_loss_window_days": true
+      }
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "desktop",
+      "console_errors": []
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "mobile",
+      "page": "/today",
+      "url": "https://booking.lumiguides.it.com/today",
+      "html_lang": "en",
+      "decided_by_rules_visible": false
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "mobile",
+      "page": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "url": "https://booking.lumiguides.it.com/audit-log?auto_decided=true&from=2026-12-11&ops_days=true"
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "mobile",
+      "page": "/pricing/policy",
+      "url": "https://booking.lumiguides.it.com/pricing/policy",
+      "labels_found_en_text": {
+        "rule_decisions_window_days": true,
+        "cancellation_aa_loss_window_days": true
+      }
+    },
+    {
+      "who": "owner",
+      "lang": "en",
+      "view": "mobile",
+      "console_errors": []
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "desktop",
+      "page": "/today",
+      "url": "https://booking.lumiguides.it.com/today",
+      "html_lang": "vi",
+      "decided_by_rules_visible": false
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "desktop",
+      "page": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "url": "https://booking.lumiguides.it.com/audit-log?auto_decided=true&from=2026-12-11&ops_days=true"
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "desktop",
+      "page": "/pricing/policy",
+      "url": "https://booking.lumiguides.it.com/pricing/policy",
+      "labels_found_en_text": {
+        "rule_decisions_window_days": true,
+        "cancellation_aa_loss_window_days": true
+      }
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "desktop",
+      "console_errors": []
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "mobile",
+      "page": "/today",
+      "url": "https://booking.lumiguides.it.com/today",
+      "html_lang": "vi",
+      "decided_by_rules_visible": false
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "mobile",
+      "page": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "url": "https://booking.lumiguides.it.com/audit-log?auto_decided=true&from=2026-12-11&ops_days=true"
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "mobile",
+      "page": "/pricing/policy",
+      "url": "https://booking.lumiguides.it.com/pricing/policy",
+      "labels_found_en_text": {
+        "rule_decisions_window_days": true,
+        "cancellation_aa_loss_window_days": true
+      }
+    },
+    {
+      "who": "owner",
+      "lang": "vi",
+      "view": "mobile",
+      "console_errors": []
+    },
+    {
+      "who": "staff(sales)",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/today",
+      "url": "https://booking.lumiguides.it.com/today",
+      "decided_by_rules_visible": false
+    },
+    {
+      "who": "staff(sales)",
+      "lang": "en",
+      "view": "desktop",
+      "page": "/audit-log?auto_decided=true&from=2026-12-11&ops_days=true",
+      "url": "https://booking.lumiguides.it.com/audit-log?auto_decided=true&from=2026-12-11&ops_days=true"
+    },
+    {
+      "who": "staff(sales)",
+      "lang": "en",
+      "view": "mobile",
+      "page": "/today",
+      "url": "https://booking.lumiguides.it.com/today",
+      "decided_by_rules_visible": false
+    }
+  ]
+}

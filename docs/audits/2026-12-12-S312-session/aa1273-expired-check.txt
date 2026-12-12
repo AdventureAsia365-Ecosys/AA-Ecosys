@@ -1,0 +1,9 @@
+### Quarantine (visual)
+
+| Spec | Test | Until | Status | Issue | Reason |
+|---|---|---|---|---|---|
+| `visual/visual.spec.ts` | signed-out | 2026-12-19 | **EXPIRED** (1 d ago): runs again | #542 | AA-1273 live demo only (throwaway draft PR, never merged) |
+
+1 quarantine(s) expired: this run fails. Renew the entry with a new date and reason in a pull request, or delete it once the test is fixed.
+
+::error::quarantine of e2e/visual/visual.spec.ts 'signed-out' expired on 2026-12-19 (#542)

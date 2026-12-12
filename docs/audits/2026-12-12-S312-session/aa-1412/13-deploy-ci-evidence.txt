@@ -1,0 +1,36 @@
+## /booking/health
+{"status":"ok","service":"aa-booking-api","version":"0.23.0","git_sha":"60796eab2c9a36f549af94b641e89466563740ac"}
+## /booking/health/ready (schema)
+{'status': 'ok', 'db': 'ok', 'schema_version': 'bk-097'}
+## ECS
+aa-booking-dev-api	1	1	COMPLETED	aa-booking-dev-api:242
+aa-booking-dev-admin	1	1	COMPLETED	aa-booking-dev-admin:165
+## PR #476 checks
+Analyze (actions) pass
+Analyze (javascript-typescript) pass
+Analyze (python) pass
+CodeQL pass
+Delete the closed pull request's caches pass
+Docs impact / Docs impact (warning only) pass
+Docs lint pass
+Frontend Build pass
+Integration Tests pass
+Lint pass
+Migration preflight pass
+OpenAPI breaking changes pass
+PR title pass
+Security Audit pass
+Settings Lint pass
+Spec trace / Spec trace pass
+Unit Tests pass
+Vendored CIS copies pass
+change guard notes-present pass
+change guard test-cochange pass
+lean repo guard pass
+Docs freshness report skipping
+Lychee cache (default branch) skipping
+Visual (next start, mocked API + kit gallery) skipping
+gitleaks pass
+Delete merge-queue caches older than 2 h skipping
+Docker Build Check skipping
+Visual (deployed host, public pages) skipping

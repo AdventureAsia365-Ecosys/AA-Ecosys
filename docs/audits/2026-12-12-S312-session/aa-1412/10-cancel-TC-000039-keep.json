@@ -1,0 +1,64 @@
+{
+ "status": 200,
+ "body": {
+  "booking_id": "9f57a7fb-f254-42a8-9835-73a5d89b208f",
+  "dry_run": false,
+  "fee": {
+   "amount": "0.00",
+   "currency": "USD"
+  },
+  "refundable_b2b_amount": {
+   "amount": "257.15",
+   "currency": "USD"
+  },
+  "fee_basis": {
+   "policy_id": "00000000-0000-4000-8000-0000000b5103",
+   "days_before_departure": 31,
+   "fee_pct": "0.00"
+  },
+  "cancelled_at": "2026-12-12T05:21:48.450211+00:00",
+  "trip_case_code": "TC-000039",
+  "cancellation": {
+   "id": "8e1bc283-e489-4367-b349-353bdcdefd9d",
+   "reason_code": "agency_cancelled",
+   "cancelled_at": "2026-12-12T05:21:48.450211Z",
+   "entered_via": "staff",
+   "total": {
+    "amount": "257.15",
+    "currency": "USD"
+   },
+   "fee_pct": "0.00",
+   "policy_fee": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "fee": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "refundable": {
+    "amount": "257.15",
+    "currency": "USD"
+   },
+   "override": null,
+   "can_approve_override": false
+  },
+  "aa_view": {
+   "agency_fee": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "agency_fee_usd": "0.00",
+   "supplier_fees": [],
+   "supplier_fee_total_usd": "0.00",
+   "complete": true,
+   "aa_net_usd": "0.00",
+   "aa_net": {
+    "amount": "0.00",
+    "currency": "USD"
+   },
+   "aa_loses": false,
+   "policy_scope": "default"
+  }
+ }
+}

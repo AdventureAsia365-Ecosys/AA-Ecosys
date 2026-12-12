@@ -1,0 +1,88 @@
+# AA-1405 deploy / CI evidence (read-only), captured 2026-12-12T05:44:14Z
+
+## curl https://api-booking.lumiguides.it.com/booking/health
+{"status":"ok","service":"aa-booking-api","version":"0.23.0","git_sha":"60796eab2c9a36f549af94b641e89466563740ac"}
+HTTP 200
+
+## curl https://api-booking.lumiguides.it.com/booking/health/ready
+{"status":"ok","db":"ok","schema_version":"bk-097","registered_keys":["bk-001","bk-002","bk-003","bk-004","bk-005","bk-006","bk-007","bk-008","bk-009","bk-010","bk-011","bk-012","bk-013","bk-014","bk-015","bk-016","bk-017","bk-018","bk-019","bk-020","bk-021","bk-022","bk-023","bk-024","bk-025","bk-026","bk-027","bk-028","bk-029","bk-030","bk-031","bk-032","bk-033","bk-034","bk-035","bk-036","bk-037","bk-038","bk-039","bk-040","bk-041","bk-042","bk-043","bk-044","bk-045","bk-046","bk-047","bk-048","bk-049","bk-050","bk-051","bk-052","bk-053","bk-054","bk-055","bk-056","bk-057","bk-058","bk-059","bk-060","bk-061","bk-062","bk-063","bk-064","bk-065","bk-066","bk-067","bk-068","bk-069","bk-070","bk-071","bk-072","bk-073","bk-074","bk-075","bk-076","bk-077","bk-078","bk-079","bk-080","bk-081","bk-082","bk-083","bk-084","bk-085","bk-086","bk-087","bk-088","bk-089","bk-090","bk-091","bk-092","bk-093","bk-094","bk-095","bk-096","bk-097"],"storage":{"supply_media":"configured","ops_docs":"configured","supplier_bank_key":"configured"}}
+HTTP 200
+
+## gh pr view 474 -R AdventureAsia365-Ecosys/AA-Booking
+#474 MERGED merged 2026-12-11T12:25:50Z commit ba6f3acb99a0c059ffc1d50321b7c7d6b6f2b2ba | feat: migration bk-097, the rule decisions window, the audit marker index and CHECK, and the AA-loss window
+
+## gh pr checks 474 -R AdventureAsia365-Ecosys/AA-Booking
+Analyze (actions)	pass	39s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775473477/job/149950123784	
+Analyze (javascript-typescript)	pass	1m16s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775473477/job/149950123824	
+Analyze (python)	pass	2m9s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775473477/job/149950123207	
+Visual (deployed host, public pages)	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477853/job/149950131722	
+Settings Lint	pass	18s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950230613	
+Unit Tests	pass	3m52s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950230645	
+Frontend Build	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950232445	
+Docker Build Check	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950233413	
+Docs impact / Docs impact (warning only)	pass	15s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775478080/job/149950130512	
+Docs lint	pass	26s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477901/job/149950128922	
+PR title	pass	4s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477851/job/149950129285	
+change guard test-cochange	pass	15s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477819/job/149950128842	
+OpenAPI breaking changes	pass	9s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477883/job/149950128940	
+change guard notes-present	pass	10s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477819/job/149950128897	
+Integration Tests	pass	6m0s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950230567	
+gitleaks	pass	12s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477827/job/149950128725	
+CodeQL	pass	3s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/runs/149950402651	
+lean repo guard	pass	6s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477819/job/149950128504	
+Migration preflight	pass	2m1s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950129148	
+Spec trace / Spec trace	pass	6s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775478077/job/149950129762	
+Security Audit	pass	28s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950129552	
+Delete the closed pull request's caches	pass	11s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48782291204/job/149973558340	
+Lint	pass	10s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950129503	
+Delete merge-queue caches older than 2 h	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48782291204/job/149973560795	
+Vendored CIS copies	pass	7s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477843/job/149950129496	
+Docs freshness report	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477901/job/149950131295	
+Lychee cache (default branch)	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477901/job/149950131237	
+Visual (next start, mocked API + kit gallery)	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48775477853/job/149950132345	
+(exit 0)
+
+## gh pr view 475 -R AdventureAsia365-Ecosys/AA-Booking
+#475 MERGED merged 2026-12-11T13:03:35Z commit 5823dfc8322471082d28fc854ff50303f55bb6ab | feat: Today shows the decisions the rules made on their own in a watch row that opens exactly those audit rows
+
+## gh pr checks 475 -R AdventureAsia365-Ecosys/AA-Booking
+Analyze (actions)	pass	33s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784624378/job/149981661544	
+Analyze (javascript-typescript)	pass	1m34s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784624378/job/149981660938	
+Analyze (python)	pass	1m31s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784624378/job/149981661294	
+CodeQL	pass	3s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/runs/149981900904	
+Delete the closed pull request's caches	pass	6s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48788271220/job/149994214649	
+Docs impact / Docs impact (warning only)	pass	10s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629542/job/149981670559	
+Docs lint	pass	11s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629702/job/149981672669	
+Frontend Build	pass	1m12s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981899836	
+Integration Tests	pass	4m55s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981899903	
+Lint	pass	11s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981670290	
+Migration preflight	pass	12s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981670818	
+OpenAPI breaking changes	pass	9s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629013/job/149981669291	
+PR title	pass	4s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629320/job/149981670477	
+Security Audit	pass	29s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981670945	
+Settings Lint	pass	24s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981899844	
+Spec trace / Spec trace	pass	7s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629484/job/149981671069	
+Unit Tests	pass	3m54s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981900194	
+Vendored CIS copies	pass	13s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981670817	
+change guard notes-present	pass	8s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629115/job/149981669677	
+change guard test-cochange	pass	15s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629115/job/149981669170	
+gitleaks	pass	10s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629076/job/149981669278	
+lean repo guard	pass	11s	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629115/job/149981669549	
+Delete merge-queue caches older than 2 h	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48788271220/job/149994216880	
+Docker Build Check	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629219/job/149981901945	
+Docs freshness report	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629702/job/149981674461	
+Lychee cache (default branch)	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629702/job/149981675399	
+Visual (deployed host, public pages)	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629890/job/149981677293	
+Visual (next start, mocked API + kit gallery)	skipping	0	https://github.com/AdventureAsia365-Ecosys/AA-Booking/actions/runs/48784629890/job/149981676545	
+(exit 0)
+
+## ECS (read-only describe) aa-booking-dev-api / aa-booking-dev-admin: task definition image tag + rollout
+aa-booking-dev-api task-definition/aa-booking-dev-api:242	COMPLETED	1	1
+booking api image tag 60796eab2c9a36f549af94b641e89466563740ac
+aa-booking-dev-admin task-definition/aa-booking-dev-admin:165	COMPLETED	1	1
+image: aa-booking-dev-admin:60796eab2c9a36f549af94b641e89466563740ac
+
+## Live SHA 60796eab contains the AA-1405 merges? (gh api compare, read-only)
+ba6f3acb99a0c059ffc1d50321b7c7d6b6f2b2ba...60796eab: status=ahead ahead_by=2 behind_by=0
+5823dfc8322471082d28fc854ff50303f55bb6ab...60796eab: status=ahead ahead_by=1 behind_by=0
+60796eab: feat: an agency cancellation that leaves AA paying supplier fees is recorded and shown to the business owner and the tech lead on Today (#476) (2026-12-11T13:26:15Z)

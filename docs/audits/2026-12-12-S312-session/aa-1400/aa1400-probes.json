@@ -1,0 +1,1214 @@
+{
+  "phase": "probes",
+  "at": "2026-12-12T11:05:55.205Z",
+  "results": [
+    {
+      "label": "checker.sheet",
+      "who": "booking-pricing-checker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/review-sheet",
+      "at_utc": "2026-12-12T11:05:38.130Z",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 4,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-01",
+            "travel_to": "2027-03-14",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:12.473257Z",
+            "updated_at": "2026-12-12T11:05:14.184323Z",
+            "submitted_at": "2026-12-12T11:05:14.184323Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "59c6a3819f3d368bcc2ba84722246566c9d70109b11dcbd90c2722645271e6ef",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-03-14",
+                  "highlight": false,
+                  "change_pct": "4.0",
+                  "new_amount": "1560.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-03-01",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-03-14",
+                  "highlight": false,
+                  "change_pct": "4.0",
+                  "new_amount": "1248.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-03-01",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 2,
+                "down": 0,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 0
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 0,
+              "rows_removed": 0,
+              "open_quote_ids": [],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 2,
+              "down": 0,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 0,
+              "rows": 2,
+              "min_change_pct": "4.0",
+              "max_change_pct": "4.0",
+              "below_floor": false
+            },
+            "eligible": true,
+            "reasons": []
+          },
+          {
+            "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 5,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-15",
+            "travel_to": "2027-03-28",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:15.274935Z",
+            "updated_at": "2026-12-12T11:05:15.930650Z",
+            "submitted_at": "2026-12-12T11:05:15.930650Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "b490db9993b6fa06c783e679c529b781fe8350bc3c01abb5c6264e547150b08c",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-03-28",
+                  "highlight": false,
+                  "change_pct": "3.0",
+                  "new_amount": "1545.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-03-15",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-03-28",
+                  "highlight": false,
+                  "change_pct": "3.0",
+                  "new_amount": "1236.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-03-15",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 2,
+                "down": 0,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 0
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 0,
+              "rows_removed": 0,
+              "open_quote_ids": [],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 2,
+              "down": 0,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 0,
+              "rows": 2,
+              "min_change_pct": "3.0",
+              "max_change_pct": "3.0",
+              "below_floor": false
+            },
+            "eligible": true,
+            "reasons": []
+          },
+          {
+            "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 6,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-29",
+            "travel_to": "2027-04-11",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:16.749976Z",
+            "updated_at": "2026-12-12T11:05:17.387105Z",
+            "submitted_at": "2026-12-12T11:05:17.387105Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "fb3edbf3a0c14acaf48fc03ed88742b84a92db3e3c335ca210585a2775504490",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-04-11",
+                  "highlight": false,
+                  "change_pct": "-2.0",
+                  "new_amount": "1470.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-03-29",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-04-11",
+                  "highlight": false,
+                  "change_pct": "-2.0",
+                  "new_amount": "1176.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-03-29",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 0,
+                "down": 2,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 0
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 24,
+              "rows_removed": 0,
+              "open_quote_ids": [
+                "06d7448e-28aa-4c7a-8fe7-6a39bb6ada31",
+                "1221ffd3-3e17-47b4-9cf8-70aaf752b66c",
+                "2038d6e9-4345-4db4-98ea-1e3f056ea3d4",
+                "25500ed3-cb30-471e-9175-ab2fd76293a6",
+                "2851d656-0c40-4115-8bec-233dffa41ab4",
+                "28dbf101-820c-4360-8386-1ad787f78f64",
+                "30b43972-d510-44fa-8dcd-25a7d8e0ace7",
+                "37369384-6647-480a-9cf4-2f0a7c1d0527",
+                "44dff8bf-2182-47af-95e5-976ac85b7963",
+                "479a66ce-918c-47d8-95cc-bdbef93f16b8",
+                "50b28da4-1319-407d-9017-c2cb3a46618d",
+                "5db1e50c-6e96-4e9d-b644-5a58200be94f",
+                "660e9d8f-eda7-49d7-b262-0f2d27b40cc9",
+                "7889325c-e508-45df-86a7-9318bd0c0bef",
+                "78f0612c-0f59-4fdb-a371-3902b850eedd",
+                "81222dd1-606f-4077-9845-2cfdcbdea8e3",
+                "a4a9a611-6567-459c-a2e5-fba3c5ed9068",
+                "b31c52ae-c540-4041-9fb6-6fbcdadece3e",
+                "b603e2cd-0b08-4438-9716-a40e4594c757",
+                "beae110f-3fa5-4d62-888d-d3022596199c"
+              ],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 0,
+              "down": 2,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 0,
+              "rows": 2,
+              "min_change_pct": "-2.0",
+              "max_change_pct": "-2.0",
+              "below_floor": false
+            },
+            "eligible": true,
+            "reasons": []
+          },
+          {
+            "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 7,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-04-12",
+            "travel_to": "2027-04-25",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:18.213245Z",
+            "updated_at": "2026-12-12T11:05:18.843932Z",
+            "submitted_at": "2026-12-12T11:05:18.843932Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "667b4acf414f67ca8895335bff6de2d43d8f84c05de875b410caab19e9b8df94",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-04-25",
+                  "highlight": true,
+                  "change_pct": "20.0",
+                  "new_amount": "1800.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-04-12",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-04-25",
+                  "highlight": true,
+                  "change_pct": "20.0",
+                  "new_amount": "1440.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-04-12",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 2,
+                "down": 0,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 2
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 10,
+              "rows_removed": 0,
+              "open_quote_ids": [
+                "02a6b137-16a9-4cb3-b730-63b4e6d8568e",
+                "45dc57e0-ec29-4c5b-af8b-0faf69485691",
+                "501e6f8c-562c-43d0-8b08-572b0f72c953",
+                "51f7e1e6-7c78-4205-9fd5-2288e7edbcd3",
+                "82163760-beaa-490d-be1e-a202c875ba22",
+                "94197e92-a114-40c2-bc75-dbae07321e71",
+                "a66903f6-96d0-48e9-b9ed-109691ddd669",
+                "aaff23de-cf9f-4c85-89f1-3a8d58aa4e30",
+                "b3913a10-7820-451b-91c7-1f6108115467",
+                "f41e31a1-2ffb-43ac-8cef-32c4f6176043"
+              ],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 2,
+              "down": 0,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 2,
+              "rows": 2,
+              "min_change_pct": "20.0",
+              "max_change_pct": "20.0",
+              "below_floor": false
+            },
+            "eligible": false,
+            "reasons": [
+              "highlighted"
+            ]
+          }
+        ],
+        "highlight_pct": "10",
+        "today": "2026-12-12"
+      }
+    },
+    {
+      "label": "maker.sheet",
+      "who": "booking-pricing-maker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/review-sheet",
+      "at_utc": "2026-12-12T11:05:46.192Z",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 4,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-01",
+            "travel_to": "2027-03-14",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:12.473257Z",
+            "updated_at": "2026-12-12T11:05:14.184323Z",
+            "submitted_at": "2026-12-12T11:05:14.184323Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "59c6a3819f3d368bcc2ba84722246566c9d70109b11dcbd90c2722645271e6ef",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-03-14",
+                  "highlight": false,
+                  "change_pct": "4.0",
+                  "new_amount": "1560.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-03-01",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-03-14",
+                  "highlight": false,
+                  "change_pct": "4.0",
+                  "new_amount": "1248.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-03-01",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 2,
+                "down": 0,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 0
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 0,
+              "rows_removed": 0,
+              "open_quote_ids": [],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 2,
+              "down": 0,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 0,
+              "rows": 2,
+              "min_change_pct": "4.0",
+              "max_change_pct": "4.0",
+              "below_floor": false
+            },
+            "eligible": false,
+            "reasons": [
+              "own_version"
+            ]
+          },
+          {
+            "id": "7246530c-7dd9-4859-bc4a-ccb78cc11d2e",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 5,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-15",
+            "travel_to": "2027-03-28",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:15.274935Z",
+            "updated_at": "2026-12-12T11:05:15.930650Z",
+            "submitted_at": "2026-12-12T11:05:15.930650Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "b490db9993b6fa06c783e679c529b781fe8350bc3c01abb5c6264e547150b08c",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-03-28",
+                  "highlight": false,
+                  "change_pct": "3.0",
+                  "new_amount": "1545.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-03-15",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-03-28",
+                  "highlight": false,
+                  "change_pct": "3.0",
+                  "new_amount": "1236.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-03-15",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 2,
+                "down": 0,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 0
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 0,
+              "rows_removed": 0,
+              "open_quote_ids": [],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 2,
+              "down": 0,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 0,
+              "rows": 2,
+              "min_change_pct": "3.0",
+              "max_change_pct": "3.0",
+              "below_floor": false
+            },
+            "eligible": false,
+            "reasons": [
+              "own_version"
+            ]
+          },
+          {
+            "id": "c20fbf2e-6ea3-4408-83e7-f82c8a14b668",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 6,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-03-29",
+            "travel_to": "2027-04-11",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:16.749976Z",
+            "updated_at": "2026-12-12T11:05:17.387105Z",
+            "submitted_at": "2026-12-12T11:05:17.387105Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "fb3edbf3a0c14acaf48fc03ed88742b84a92db3e3c335ca210585a2775504490",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-04-11",
+                  "highlight": false,
+                  "change_pct": "-2.0",
+                  "new_amount": "1470.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-03-29",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-04-11",
+                  "highlight": false,
+                  "change_pct": "-2.0",
+                  "new_amount": "1176.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-03-29",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 0,
+                "down": 2,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 0
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 24,
+              "rows_removed": 0,
+              "open_quote_ids": [
+                "06d7448e-28aa-4c7a-8fe7-6a39bb6ada31",
+                "1221ffd3-3e17-47b4-9cf8-70aaf752b66c",
+                "2038d6e9-4345-4db4-98ea-1e3f056ea3d4",
+                "25500ed3-cb30-471e-9175-ab2fd76293a6",
+                "2851d656-0c40-4115-8bec-233dffa41ab4",
+                "28dbf101-820c-4360-8386-1ad787f78f64",
+                "30b43972-d510-44fa-8dcd-25a7d8e0ace7",
+                "37369384-6647-480a-9cf4-2f0a7c1d0527",
+                "44dff8bf-2182-47af-95e5-976ac85b7963",
+                "479a66ce-918c-47d8-95cc-bdbef93f16b8",
+                "50b28da4-1319-407d-9017-c2cb3a46618d",
+                "5db1e50c-6e96-4e9d-b644-5a58200be94f",
+                "660e9d8f-eda7-49d7-b262-0f2d27b40cc9",
+                "7889325c-e508-45df-86a7-9318bd0c0bef",
+                "78f0612c-0f59-4fdb-a371-3902b850eedd",
+                "81222dd1-606f-4077-9845-2cfdcbdea8e3",
+                "a4a9a611-6567-459c-a2e5-fba3c5ed9068",
+                "b31c52ae-c540-4041-9fb6-6fbcdadece3e",
+                "b603e2cd-0b08-4438-9716-a40e4594c757",
+                "beae110f-3fa5-4d62-888d-d3022596199c"
+              ],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 0,
+              "down": 2,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 0,
+              "rows": 2,
+              "min_change_pct": "-2.0",
+              "max_change_pct": "-2.0",
+              "below_floor": false
+            },
+            "eligible": false,
+            "reasons": [
+              "own_version"
+            ]
+          },
+          {
+            "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+            "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+            "version_no": 7,
+            "label": "2027 workbook import",
+            "tariff_year": 2027,
+            "travel_from": "2027-04-12",
+            "travel_to": "2027-04-25",
+            "sale_from": null,
+            "sale_to": null,
+            "status": "pending",
+            "source": "import",
+            "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+            "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+            "owner_self_approved": false,
+            "created_by": {
+              "id": "cog:<staff-redacted>",
+              "name": "e2e-cis-cs"
+            },
+            "created_at": "2026-12-12T11:05:18.213245Z",
+            "updated_at": "2026-12-12T11:05:18.843932Z",
+            "submitted_at": "2026-12-12T11:05:18.843932Z",
+            "approved_by": null,
+            "approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "reject_reason": null,
+            "withdrawn_by": null,
+            "withdrawn_at": null,
+            "withdraw_reason": null,
+            "superseded_at": null,
+            "diff_sha256": "667b4acf414f67ca8895335bff6de2d43d8f84c05de875b410caab19e9b8df94",
+            "row_count": 2,
+            "diff": {
+              "rows": [
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": 1,
+                  "pax_min": 1,
+                  "currency": "USD",
+                  "position": 1,
+                  "valid_to": "2027-04-25",
+                  "highlight": true,
+                  "change_pct": "20.0",
+                  "new_amount": "1800.00",
+                  "old_amount": "1500.00",
+                  "valid_from": "2027-04-12",
+                  "below_floor": false
+                },
+                {
+                  "kind": "changed",
+                  "season": null,
+                  "channel": "b2b",
+                  "pax_max": null,
+                  "pax_min": 2,
+                  "currency": "USD",
+                  "position": 2,
+                  "valid_to": "2027-04-25",
+                  "highlight": true,
+                  "change_pct": "20.0",
+                  "new_amount": "1440.00",
+                  "old_amount": "1200.00",
+                  "valid_from": "2027-04-12",
+                  "below_floor": false
+                }
+              ],
+              "removed": [],
+              "summary": {
+                "up": 2,
+                "down": 0,
+                "added": 0,
+                "changed": 2,
+                "removed": 0,
+                "unchanged": 0,
+                "highlighted": 2
+              },
+              "highlight_pct": "10",
+              "component_basis": false
+            },
+            "impact": {
+              "departures": 0,
+              "open_quotes": 10,
+              "rows_removed": 0,
+              "open_quote_ids": [
+                "02a6b137-16a9-4cb3-b730-63b4e6d8568e",
+                "45dc57e0-ec29-4c5b-af8b-0faf69485691",
+                "501e6f8c-562c-43d0-8b08-572b0f72c953",
+                "51f7e1e6-7c78-4205-9fd5-2288e7edbcd3",
+                "82163760-beaa-490d-be1e-a202c875ba22",
+                "94197e92-a114-40c2-bc75-dbae07321e71",
+                "a66903f6-96d0-48e9-b9ed-109691ddd669",
+                "aaff23de-cf9f-4c85-89f1-3a8d58aa4e30",
+                "b3913a10-7820-451b-91c7-1f6108115467",
+                "f41e31a1-2ffb-43ac-8cef-32c4f6176043"
+              ],
+              "departure_dates": [],
+              "b2b_rows_changed": 2
+            },
+            "summary": {
+              "up": 2,
+              "down": 0,
+              "added": 0,
+              "changed": 2,
+              "removed": 0,
+              "unchanged": 0,
+              "highlighted": 2,
+              "rows": 2,
+              "min_change_pct": "20.0",
+              "max_change_pct": "20.0",
+              "below_floor": false
+            },
+            "eligible": false,
+            "reasons": [
+              "own_version",
+              "highlighted"
+            ]
+          }
+        ],
+        "highlight_pct": "10",
+        "today": "2026-12-12"
+      }
+    },
+    {
+      "label": "maker.batch_own",
+      "who": "booking-pricing-maker",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/approve-batch",
+      "at_utc": "2026-12-12T11:05:46.511Z",
+      "body": {
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "diff_sha256": "59c6a3819f3d368bcc2ba84722246566c9d70109b11dcbd90c2722645271e6ef"
+          }
+        ]
+      },
+      "status": 200,
+      "data": {
+        "batch_id": "95662299-7324-4ae7-8fec-97d67f7bb5d3",
+        "batch_size": 1,
+        "approved": 0,
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "ok": false,
+            "status": 403,
+            "code": "maker_checker",
+            "message": "a second person approves, rejects or withdraws a price version"
+          }
+        ]
+      }
+    },
+    {
+      "label": "staff.sheet",
+      "who": "booking-staff",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/review-sheet",
+      "at_utc": "2026-12-12T11:05:49.996Z",
+      "status": 403,
+      "data": {
+        "detail": "forbidden"
+      }
+    },
+    {
+      "label": "staff.batch",
+      "who": "booking-staff",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/approve-batch",
+      "at_utc": "2026-12-12T11:05:50.555Z",
+      "body": {
+        "items": [
+          {
+            "id": "79fc84fa-80b5-49e4-93b5-9b047b60f83d",
+            "diff_sha256": "59c6a3819f3d368bcc2ba84722246566c9d70109b11dcbd90c2722645271e6ef"
+          }
+        ]
+      },
+      "status": 403,
+      "data": {
+        "detail": "e2e_read_only"
+      }
+    },
+    {
+      "label": "checker.batch_not_clean",
+      "who": "booking-pricing-checker",
+      "method": "POST",
+      "path": "/booking/catalog/price-versions/approve-batch",
+      "at_utc": "2026-12-12T11:05:54.148Z",
+      "body": {
+        "items": [
+          {
+            "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "diff_sha256": "667b4acf414f67ca8895335bff6de2d43d8f84c05de875b410caab19e9b8df94"
+          }
+        ]
+      },
+      "status": 200,
+      "data": {
+        "batch_id": "e503bc86-fc28-4e90-ab3c-26cc4d06b035",
+        "batch_size": 1,
+        "approved": 0,
+        "items": [
+          {
+            "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+            "ok": false,
+            "status": 409,
+            "code": "not_eligible",
+            "message": "this version is approved on its own: open it from the tour",
+            "reasons": [
+              "highlighted"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "D.after_probe",
+      "who": "booking-pricing-checker",
+      "method": "GET",
+      "path": "/booking/catalog/price-versions/5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+      "at_utc": "2026-12-12T11:05:54.696Z",
+      "status": 200,
+      "data": {
+        "id": "5c885eb5-df39-4d6a-bb03-6205b17f91c3",
+        "trip_plan_id": "ef65786a-8885-4cc4-912f-cdf17e67c2bb",
+        "source_id": "043868cf-a3e7-46ce-9385-82502d52feb2",
+        "version_no": 7,
+        "label": "2027 workbook import",
+        "tariff_year": 2027,
+        "travel_from": "2027-04-12",
+        "travel_to": "2027-04-25",
+        "sale_from": null,
+        "sale_to": null,
+        "status": "pending",
+        "source": "import",
+        "reason": "SYNTHETIC AA-1400 live check (Dev): invented prices of the hand-priced fixture tour, withdrawn after",
+        "replaces_id": "11a5b99d-2a8d-49b7-96ea-a371cfe6fc52",
+        "owner_self_approved": false,
+        "created_by": {
+          "id": "cog:<staff-redacted>",
+          "name": "e2e-cis-cs"
+        },
+        "created_at": "2026-12-12T11:05:18.213245Z",
+        "updated_at": "2026-12-12T11:05:18.843932Z",
+        "submitted_at": "2026-12-12T11:05:18.843932Z",
+        "approved_by": null,
+        "approved_at": null,
+        "rejected_by": null,
+        "rejected_at": null,
+        "reject_reason": null,
+        "withdrawn_by": null,
+        "withdrawn_at": null,
+        "withdraw_reason": null,
+        "superseded_at": null,
+        "diff_sha256": "667b4acf414f67ca8895335bff6de2d43d8f84c05de875b410caab19e9b8df94",
+        "row_count": 2,
+        "items": [
+          {
+            "position": 1,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 1,
+            "pax_max": 1,
+            "currency": "USD",
+            "amount": "1800.00",
+            "rrp_amount": "2250.00",
+            "net_amount": "1250.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2756",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": null,
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-04-12",
+            "valid_to": "2027-04-25",
+            "priced": true
+          },
+          {
+            "position": 2,
+            "channel": "b2b",
+            "season": null,
+            "peak": false,
+            "pax_min": 2,
+            "pax_max": null,
+            "currency": "USD",
+            "amount": "1440.00",
+            "rrp_amount": "1800.00",
+            "net_amount": "1000.00",
+            "net_currency": "USD",
+            "effective_margin": "0.2756",
+            "priced_on": "2026-12-12",
+            "overridden": true,
+            "computed": false,
+            "child_amount": null,
+            "infant_amount": null,
+            "single_supplement_amount": "300.00",
+            "child_net_amount": null,
+            "infant_net_amount": null,
+            "single_supplement_net_amount": null,
+            "valid_from": "2027-04-12",
+            "valid_to": "2027-04-25",
+            "priced": true
+          }
+        ],
+        "diff": {
+          "rows": [
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": 1,
+              "pax_min": 1,
+              "currency": "USD",
+              "position": 1,
+              "valid_to": "2027-04-25",
+              "highlight": true,
+              "change_pct": "20.0",
+              "new_amount": "1800.00",
+              "old_amount": "1500.00",
+              "valid_from": "2027-04-12",
+              "below_floor": false
+            },
+            {
+              "kind": "changed",
+              "season": null,
+              "channel": "b2b",
+              "pax_max": null,
+              "pax_min": 2,
+              "currency": "USD",
+              "position": 2,
+              "valid_to": "2027-04-25",
+              "highlight": true,
+              "change_pct": "20.0",
+              "new_amount": "1440.00",
+              "old_amount": "1200.00",
+              "valid_from": "2027-04-12",
+              "below_floor": false
+            }
+          ],
+          "removed": [],
+          "summary": {
+            "up": 2,
+            "down": 0,
+            "added": 0,
+            "changed": 2,
+            "removed": 0,
+            "unchanged": 0,
+            "highlighted": 2
+          },
+          "highlight_pct": "10",
+          "component_basis": false
+        },
+        "impact": {
+          "departures": 0,
+          "open_quotes": 10,
+          "rows_removed": 0,
+          "open_quote_ids": [
+            "02a6b137-16a9-4cb3-b730-63b4e6d8568e",
+            "45dc57e0-ec29-4c5b-af8b-0faf69485691",
+            "501e6f8c-562c-43d0-8b08-572b0f72c953",
+            "51f7e1e6-7c78-4205-9fd5-2288e7edbcd3",
+            "82163760-beaa-490d-be1e-a202c875ba22",
+            "94197e92-a114-40c2-bc75-dbae07321e71",
+            "a66903f6-96d0-48e9-b9ed-109691ddd669",
+            "aaff23de-cf9f-4c85-89f1-3a8d58aa4e30",
+            "b3913a10-7820-451b-91c7-1f6108115467",
+            "f41e31a1-2ffb-43ac-8cef-32c4f6176043"
+          ],
+          "departure_dates": [],
+          "b2b_rows_changed": 2
+        }
+      }
+    }
+  ]
+}

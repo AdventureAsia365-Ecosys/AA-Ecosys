@@ -1,0 +1,523 @@
+{
+  "at": "2026-12-12T11:55:07.089Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "identity": "e2e-owner (E2E administrator, Dev only)",
+  "blocked": [],
+  "allowedNonGet": [
+    "en POST /api/auth/refresh",
+    "en POST /api/web-vitals",
+    "en POST <sentry ingest>",
+    "en-390 POST /api/auth/refresh",
+    "en-390 POST /api/web-vitals",
+    "en-390 POST <sentry ingest>",
+    "vi POST /api/auth/refresh",
+    "vi POST /api/web-vitals",
+    "vi POST <sentry ingest>",
+    "vi-390 POST /api/auth/refresh",
+    "vi-390 POST /api/web-vitals",
+    "vi-390 POST <sentry ingest>"
+  ],
+  "api": {
+    "session": {
+      "status": 200,
+      "role": "admin",
+      "read_only": false
+    },
+    "delivery": {
+      "status": 200,
+      "generated_at": "2026-12-12T11:20:12Z",
+      "source": {
+        "repo": "AA-Ecosys",
+        "sha": "d58ee6e6e007da5adba3b25dbd13d9a122d45862",
+        "run_id": "48967904082"
+      },
+      "loaded_at": "2026-12-12T11:55:16.371582+00:00",
+      "cache_ttl_s": 300,
+      "thresholds": {
+        "non_code_red_target_pct": 5,
+        "min_sample": 5
+      },
+      "apps": [
+        {
+          "id": "cis",
+          "name": "CIS",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 450,
+            "unread": 0,
+            "green": 418,
+            "red": 32,
+            "non_code": 9,
+            "code": 23,
+            "by_cause": {
+              "rerun_green": 5,
+              "later_green": 2,
+              "infra_step": 2
+            },
+            "value": 0.02,
+            "red_rate": 0.0711,
+            "status": "green"
+          },
+          "extra_keys": []
+        },
+        {
+          "id": "booking",
+          "name": "Booking",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 248,
+            "unread": 0,
+            "green": 241,
+            "red": 7,
+            "non_code": 4,
+            "code": 3,
+            "by_cause": {
+              "rerun_green": 2,
+              "later_green": 2,
+              "infra_step": 0
+            },
+            "value": 0.0161,
+            "red_rate": 0.0282,
+            "status": "green"
+          },
+          "extra_keys": []
+        },
+        {
+          "id": "partner",
+          "name": "Partner CRM",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 245,
+            "unread": 0,
+            "green": 227,
+            "red": 18,
+            "non_code": 2,
+            "code": 16,
+            "by_cause": {
+              "rerun_green": 1,
+              "later_green": 1,
+              "infra_step": 0
+            },
+            "value": 0.0082,
+            "red_rate": 0.0735,
+            "status": "green"
+          },
+          "extra_keys": []
+        },
+        {
+          "id": "tripplanner",
+          "name": "TripPlanner",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 90,
+            "unread": 0,
+            "green": 73,
+            "red": 17,
+            "non_code": 1,
+            "code": 16,
+            "by_cause": {
+              "rerun_green": 1,
+              "later_green": 0,
+              "infra_step": 0
+            },
+            "value": 0.0111,
+            "red_rate": 0.1889,
+            "status": "green"
+          },
+          "extra_keys": []
+        },
+        {
+          "id": "infra",
+          "name": "Infra",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 82,
+            "unread": 0,
+            "green": 79,
+            "red": 3,
+            "non_code": 0,
+            "code": 3,
+            "by_cause": {
+              "rerun_green": 0,
+              "later_green": 0,
+              "infra_step": 0
+            },
+            "value": 0,
+            "red_rate": 0.0366,
+            "status": "green"
+          },
+          "extra_keys": []
+        },
+        {
+          "id": "website",
+          "name": "Commercial site",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 7,
+            "unread": 0,
+            "green": 6,
+            "red": 1,
+            "non_code": 0,
+            "code": 1,
+            "by_cause": {
+              "rerun_green": 0,
+              "later_green": 0,
+              "infra_step": 0
+            },
+            "value": 0,
+            "red_rate": 0.1429,
+            "status": "green"
+          },
+          "extra_keys": []
+        },
+        {
+          "id": "root",
+          "name": "Root (docs and plans)",
+          "non_code_red": {
+            "days": 30,
+            "from": "2026-11-12T11:20:12Z",
+            "to": "2026-12-12T11:20:12Z",
+            "n": 500,
+            "unread": 0,
+            "green": 491,
+            "red": 9,
+            "non_code": 0,
+            "code": 9,
+            "by_cause": {
+              "rerun_green": 0,
+              "later_green": 0,
+              "infra_step": 0
+            },
+            "value": 0,
+            "red_rate": 0.018,
+            "status": "green"
+          },
+          "extra_keys": []
+        }
+      ]
+    },
+    "registry": {
+      "status": 200,
+      "top_keys": [
+        "app",
+        "areas",
+        "settings",
+        "two_person_approval",
+        "reader_error"
+      ],
+      "row": {
+        "key": "cis.delivery.non_code_red_target_pct",
+        "app": "cis",
+        "area": "delivery",
+        "label": "Delivery: target for deploy runs red without a code cause (%)",
+        "description": "Platform › Delivery (api/services/delivery_metrics.py) shows each app's non-code red rate: the share of its deploy-workflow runs on the default branch over the last 30 days that went red for no reason in the change (re-run green on the same commit, redeployed green later on the same commit, or every red job failed in a known infrastructure step), from the root collector tools/delivery/non_code_red.py (summary apps[].non_code_red). An app is within target while its rate is under this percent and over target at or above it; with fewer than cis.delivery.min_sample runs read it shows 'too few runs'. Starting value 5 %, the agreed target for steady deploys. The collector's own target is not used for the colour.",
+        "value_type": "pct",
+        "unit": "%",
+        "min_value": 1,
+        "max_value": 100,
+        "allowed_values": null,
+        "default_value": 5,
+        "scope_kind": "platform",
+        "impact": "low",
+        "approval": "single",
+        "evidence_required": false,
+        "env_override": null,
+        "cache_s": 60,
+        "enforced": true,
+        "guide": {
+          "en": {
+            "what": "The highest share of deploy runs that may go red for reasons outside the change (a test that fails at random, a lost runner, a cloud or registry login that timed out) before an app shows over target on the Delivery page.",
+            "raise": "More random red deploys are tolerated before an app shows over target; flaky steps get less attention.",
+            "lower": "A few random red deploys are enough to show over target; useful once the deploys are steady, to keep them that way.",
+            "when": "Lower it when every app has stayed well under it for a month; raise it only for a short, known period of unstable infrastructure.",
+            "example": "With the default of 5 %, an app with 2 random red runs out of 50 deploy runs (4 %) is within target; 3 out of 50 (6 %) is over target."
+          },
+          "vi": {
+            "what": "Tỷ lệ cao nhất của các lượt deploy được phép đỏ vì lý do ngoài thay đổi (test hỏng ngẫu nhiên, mất runner, đăng nhập cloud hoặc registry quá thời gian) trước khi một app hiện vượt mục tiêu trên trang Delivery.",
+            "raise": "Chấp nhận nhiều lượt deploy đỏ ngẫu nhiên hơn trước khi app hiện vượt mục tiêu; các bước chập chờn ít được chú ý hơn.",
+            "lower": "Chỉ vài lượt deploy đỏ ngẫu nhiên là app đã hiện vượt mục tiêu; hữu ích khi deploy đã ổn định, để giữ được như vậy.",
+            "when": "Giảm khi mọi app đã ở dưới mức này một khoảng xa suốt một tháng; chỉ tăng trong một giai đoạn ngắn, đã biết trước, khi hạ tầng chưa ổn định.",
+            "example": "Với mặc định 5 %, một app có 2 lượt đỏ ngẫu nhiên trên 50 lượt deploy (4 %) là đạt mục tiêu; 3 trên 50 (6 %) là vượt mục tiêu."
+          }
+        },
+        "value": 5,
+        "source": "default",
+        "version": null,
+        "approved_version": 0,
+        "overridden_by_env": false,
+        "env_ignored": null,
+        "refused": null,
+        "last_change": null,
+        "proposals": [],
+        "scheduled": [],
+        "tenant_overrides": []
+      }
+    }
+  },
+  "ui": {
+    "en-1440": {
+      "card_visible": true,
+      "title": "Deploys red without a code cause\nEvery app with enough runs is within target",
+      "summary": "Every app with enough runs is within target",
+      "settings_href": "/admin/platform/settings?app=cis&area=delivery",
+      "rows": [
+        {
+          "id": "cis",
+          "rate": "2.0 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "booking",
+          "rate": "1.6 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "partner",
+          "rate": "0.8 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "tripplanner",
+          "rate": "1.1 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "infra",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "website",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "root",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Within target"
+        }
+      ],
+      "card_text_head": "Deploys red without a code cause\nEvery app with enough runs is within target\nShare of each app's deploy runs on the default branch over the last 30 days that went red for a reason outside the change. Target: under 5 %. This card keeps its own window; the time range above does not change it.\nChange the target\nApp\tNon-code red rate\tAgainst target\tDeploy runs\tRed\tNon-code red\tWhy non-code\tNot read yet\nCIS\t2.0 %\t\nWithin target\n\t450\t32\t9\t5 re-run green · 2 later run green · 2 infra step\t0\nBooking\t1.6 %\t\nWithin target\n\t248\t7\t4\t2 re-run green · 2 later run green · 0 infra step\t0\nPartner CRM\t0.8 %\t\nWi",
+      "overflow_x": false,
+      "shot": "aa1273-card-en-1440.png",
+      "card_box": {
+        "w": 1132,
+        "h": 673
+      },
+      "settings_row_visible": true,
+      "guide_text": "What it controls\nThe highest share of deploy runs that may go red for reasons outside the change (a test that fails at random, a lost runner, a cloud or registry login that timed out) before an app shows over target on the Delivery page.\nIf you raise it\nMore random red deploys are tolerated before an app shows over target; flaky steps get less attention.\nIf you lower it\nA few random red deploys are enough to show over target; useful once the deploys are steady, to keep them that way.\nWhen to change it\nLower it when every app has stayed well under it for a month; raise it only for a short, known period of unstable infrastructure.\nExample (at the default)\nWith the default of 5 %, an app with 2 random red runs out of 50 deploy runs (4 %) is within target; 3 out of 50 (6 %) is over target.\nShow the engineering note",
+      "row_text": "Delivery: target for deploy runs red without a code cause (%)\ncis.delivery.non_code_red_target_pct\nHide\nWhat it controls\nThe highest share of deploy runs that may go red for reasons outside the change (a test that fails at random, a lost runner, a cloud or registry login that timed out) before an app shows over target on the Delivery page.\nIf you raise it\nMore random red deploys are tolerated before an app shows over target; flaky steps get less attention.\nIf you lower it\nA few random red deploys are enough to show over target; useful once the deploys are steady, to keep them that way.\nWhen to change it\nLower it when every app has stayed well under it for a month; raise it only for a short, known period of unstable infrastructure.\nExample (at the default)\nWith the default of 5 %, an app with 2 random red runs out of 50 deploy runs (4 %) is within target; 3 out of 50 (6 %) is over target.\nShow the engineering note\n\t\n5 %\ndefault\n\t5 %\t1 – 100 %\tNever changed\t\nChange\nHistory",
+      "setting_shot": "aa1273-setting-en-1440.png",
+      "settings_overflow_x": false
+    },
+    "en-390": {
+      "card_visible": true,
+      "title": "Deploys red without a code cause\nEvery app with enough runs is within target",
+      "summary": "Every app with enough runs is within target",
+      "settings_href": "/admin/platform/settings?app=cis&area=delivery",
+      "rows": [
+        {
+          "id": "cis",
+          "rate": "2.0 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "booking",
+          "rate": "1.6 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "partner",
+          "rate": "0.8 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "tripplanner",
+          "rate": "1.1 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "infra",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "website",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Within target"
+        },
+        {
+          "id": "root",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Within target"
+        }
+      ],
+      "card_text_head": "Deploys red without a code cause\nEvery app with enough runs is within target\nShare of each app's deploy runs on the default branch over the last 30 days that went red for a reason outside the change. Target: under 5 %. This card keeps its own window; the time range above does not change it.\nChange the target\nCIS\nNon-code red rate\n2.0 %\nAgainst target\nWithin target\nDeploy runs\n450\nRed\n32\nNon-code red\n9\nWhy non-code\n5 re-run green · 2 later run green · 2 infra step\nNot read yet\n0\nBooking\nNon-code red rate\n1.6 %\nAgainst target\nWithin target\nDeploy runs\n248\nRed\n7\nNon-code red\n4\nWhy non-code\n2 re-r",
+      "overflow_x": false,
+      "shot": "aa1273-card-en-390.png",
+      "card_box": {
+        "w": 358,
+        "h": 2085
+      },
+      "settings_row_visible": true,
+      "guide_text": "What it controls\nThe highest share of deploy runs that may go red for reasons outside the change (a test that fails at random, a lost runner, a cloud or registry login that timed out) before an app shows over target on the Delivery page.\nIf you raise it\nMore random red deploys are tolerated before an app shows over target; flaky steps get less attention.\nIf you lower it\nA few random red deploys are enough to show over target; useful once the deploys are steady, to keep them that way.\nWhen to change it\nLower it when every app has stayed well under it for a month; raise it only for a short, known period of unstable infrastructure.\nExample (at the default)\nWith the default of 5 %, an app with 2 random red runs out of 50 deploy runs (4 %) is within target; 3 out of 50 (6 %) is over target.\nShow the engineering note",
+      "row_text": "What it controls\nThe highest share of deploy runs that may go red for reasons outside the change (a test that fails at random, a lost runner, a cloud or registry login that timed out) before an app shows over target on the Delivery page.\nIf you raise it\nMore random red deploys are tolerated before an app shows over target; flaky steps get less attention.\nIf you lower it\nA few random red deploys are enough to show over target; useful once the deploys are steady, to keep them that way.\nWhen to change it\nLower it when every app has stayed well under it for a month; raise it only for a short, known period of unstable infrastructure.\nExample (at the default)\nWith the default of 5 %, an app with 2 random red runs out of 50 deploy runs (4 %) is within target; 3 out of 50 (6 %) is over target.\nShow the engineering note",
+      "setting_shot": "aa1273-setting-en-390.png",
+      "settings_overflow_x": false
+    },
+    "vi-1440": {
+      "card_visible": true,
+      "title": "Lượt deploy đỏ không do code\nMọi app có đủ lượt chạy đều đạt mục tiêu",
+      "summary": "Mọi app có đủ lượt chạy đều đạt mục tiêu",
+      "settings_href": "/admin/platform/settings?app=cis&area=delivery",
+      "rows": [
+        {
+          "id": "cis",
+          "rate": "2.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "booking",
+          "rate": "1.6 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "partner",
+          "rate": "0.8 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "tripplanner",
+          "rate": "1.1 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "infra",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "website",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "root",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        }
+      ],
+      "card_text_head": "Lượt deploy đỏ không do code\nMọi app có đủ lượt chạy đều đạt mục tiêu\nTỷ lệ lượt chạy deploy trên nhánh mặc định của mỗi app trong 30 ngày qua bị đỏ vì lý do ngoài thay đổi. Mục tiêu: dưới 5 %. Thẻ này có khung thời gian riêng; khoảng thời gian chọn ở trên không đổi nó.\nĐổi mục tiêu\nApp\tTỷ lệ đỏ không do code\tSo với mục tiêu\tLượt deploy\tĐỏ\tĐỏ không do code\tVì sao không do code\tChưa đọc\nCIS\t2.0 %\t\nĐạt mục tiêu\n\t450\t32\t9\t5 chạy lại thì qua · 2 lượt sau thì qua · 2 bước hạ tầng\t0\nBooking\t1.6 %\t\nĐạt mục tiêu\n\t248\t7\t4\t2 chạy lại thì qua · 2 lượt sau thì qua · 0 bước hạ tầng\t0\nPartner CRM\t0.8 %\t\nĐạt",
+      "overflow_x": false,
+      "shot": "aa1273-card-vi-1440.png",
+      "card_box": {
+        "w": 1132,
+        "h": 673
+      },
+      "settings_row_visible": true,
+      "guide_text": "Điều chỉnh gì\nTỷ lệ cao nhất của các lượt deploy được phép đỏ vì lý do ngoài thay đổi (test hỏng ngẫu nhiên, mất runner, đăng nhập cloud hoặc registry quá thời gian) trước khi một app hiện vượt mục tiêu trên trang Delivery.\nNếu tăng\nChấp nhận nhiều lượt deploy đỏ ngẫu nhiên hơn trước khi app hiện vượt mục tiêu; các bước chập chờn ít được chú ý hơn.\nNếu giảm\nChỉ vài lượt deploy đỏ ngẫu nhiên là app đã hiện vượt mục tiêu; hữu ích khi deploy đã ổn định, để giữ được như vậy.\nKhi nào nên đổi\nGiảm khi mọi app đã ở dưới mức này một khoảng xa suốt một tháng; chỉ tăng trong một giai đoạn ngắn, đã biết trước, khi hạ tầng chưa ổn định.\nVí dụ (ở giá trị mặc định)\nVới mặc định 5 %, một app có 2 lượt đỏ ngẫu nhiên trên 50 lượt deploy (4 %) là đạt mục tiêu; 3 trên 50 (6 %) là vượt mục tiêu.\nXem ghi chú kỹ thuật",
+      "row_text": "Delivery: target for deploy runs red without a code cause (%)\ncis.delivery.non_code_red_target_pct\nẨn\nĐiều chỉnh gì\nTỷ lệ cao nhất của các lượt deploy được phép đỏ vì lý do ngoài thay đổi (test hỏng ngẫu nhiên, mất runner, đăng nhập cloud hoặc registry quá thời gian) trước khi một app hiện vượt mục tiêu trên trang Delivery.\nNếu tăng\nChấp nhận nhiều lượt deploy đỏ ngẫu nhiên hơn trước khi app hiện vượt mục tiêu; các bước chập chờn ít được chú ý hơn.\nNếu giảm\nChỉ vài lượt deploy đỏ ngẫu nhiên là app đã hiện vượt mục tiêu; hữu ích khi deploy đã ổn định, để giữ được như vậy.\nKhi nào nên đổi\nGiảm khi mọi app đã ở dưới mức này một khoảng xa suốt một tháng; chỉ tăng trong một giai đoạn ngắn, đã biết trước, khi hạ tầng chưa ổn định.\nVí dụ (ở giá trị mặc định)\nVới mặc định 5 %, một app có 2 lượt đỏ ngẫu nhiên trên 50 lượt deploy (4 %) là đạt mục tiêu; 3 trên 50 (6 %) là vượt mục tiêu.\nXem ghi chú kỹ thuật\n\t\n5 %\nmặc định\n\t5 %\t1 – 100 %\tChưa từng đổi\t\nĐổi\nLịch sử",
+      "setting_shot": "aa1273-setting-vi-1440.png",
+      "settings_overflow_x": false
+    },
+    "vi-390": {
+      "card_visible": true,
+      "title": "Lượt deploy đỏ không do code\nMọi app có đủ lượt chạy đều đạt mục tiêu",
+      "summary": "Mọi app có đủ lượt chạy đều đạt mục tiêu",
+      "settings_href": "/admin/platform/settings?app=cis&area=delivery",
+      "rows": [
+        {
+          "id": "cis",
+          "rate": "2.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "booking",
+          "rate": "1.6 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "partner",
+          "rate": "0.8 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "tripplanner",
+          "rate": "1.1 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "infra",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "website",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        },
+        {
+          "id": "root",
+          "rate": "0.0 %",
+          "state": "within",
+          "badge": "Đạt mục tiêu"
+        }
+      ],
+      "card_text_head": "Lượt deploy đỏ không do code\nMọi app có đủ lượt chạy đều đạt mục tiêu\nTỷ lệ lượt chạy deploy trên nhánh mặc định của mỗi app trong 30 ngày qua bị đỏ vì lý do ngoài thay đổi. Mục tiêu: dưới 5 %. Thẻ này có khung thời gian riêng; khoảng thời gian chọn ở trên không đổi nó.\nĐổi mục tiêu\nCIS\nTỷ lệ đỏ không do code\n2.0 %\nSo với mục tiêu\nĐạt mục tiêu\nLượt deploy\n450\nĐỏ\n32\nĐỏ không do code\n9\nVì sao không do code\n5 chạy lại thì qua · 2 lượt sau thì qua · 2 bước hạ tầng\nChưa đọc\n0\nBooking\nTỷ lệ đỏ không do code\n1.6 %\nSo với mục tiêu\nĐạt mục tiêu\nLượt deploy\n248\nĐỏ\n7\nĐỏ không do code\n4\nVì sao không do co",
+      "overflow_x": false,
+      "shot": "aa1273-card-vi-390.png",
+      "card_box": {
+        "w": 358,
+        "h": 2221
+      },
+      "settings_row_visible": true,
+      "guide_text": "Điều chỉnh gì\nTỷ lệ cao nhất của các lượt deploy được phép đỏ vì lý do ngoài thay đổi (test hỏng ngẫu nhiên, mất runner, đăng nhập cloud hoặc registry quá thời gian) trước khi một app hiện vượt mục tiêu trên trang Delivery.\nNếu tăng\nChấp nhận nhiều lượt deploy đỏ ngẫu nhiên hơn trước khi app hiện vượt mục tiêu; các bước chập chờn ít được chú ý hơn.\nNếu giảm\nChỉ vài lượt deploy đỏ ngẫu nhiên là app đã hiện vượt mục tiêu; hữu ích khi deploy đã ổn định, để giữ được như vậy.\nKhi nào nên đổi\nGiảm khi mọi app đã ở dưới mức này một khoảng xa suốt một tháng; chỉ tăng trong một giai đoạn ngắn, đã biết trước, khi hạ tầng chưa ổn định.\nVí dụ (ở giá trị mặc định)\nVới mặc định 5 %, một app có 2 lượt đỏ ngẫu nhiên trên 50 lượt deploy (4 %) là đạt mục tiêu; 3 trên 50 (6 %) là vượt mục tiêu.\nXem ghi chú kỹ thuật",
+      "row_text": "Điều chỉnh gì\nTỷ lệ cao nhất của các lượt deploy được phép đỏ vì lý do ngoài thay đổi (test hỏng ngẫu nhiên, mất runner, đăng nhập cloud hoặc registry quá thời gian) trước khi một app hiện vượt mục tiêu trên trang Delivery.\nNếu tăng\nChấp nhận nhiều lượt deploy đỏ ngẫu nhiên hơn trước khi app hiện vượt mục tiêu; các bước chập chờn ít được chú ý hơn.\nNếu giảm\nChỉ vài lượt deploy đỏ ngẫu nhiên là app đã hiện vượt mục tiêu; hữu ích khi deploy đã ổn định, để giữ được như vậy.\nKhi nào nên đổi\nGiảm khi mọi app đã ở dưới mức này một khoảng xa suốt một tháng; chỉ tăng trong một giai đoạn ngắn, đã biết trước, khi hạ tầng chưa ổn định.\nVí dụ (ở giá trị mặc định)\nVới mặc định 5 %, một app có 2 lượt đỏ ngẫu nhiên trên 50 lượt deploy (4 %) là đạt mục tiêu; 3 trên 50 (6 %) là vượt mục tiêu.\nXem ghi chú kỹ thuật",
+      "setting_shot": "aa1273-setting-vi-390.png",
+      "settings_overflow_x": false
+    }
+  },
+  "console": [],
+  "signin": {
+    "reused": true
+  }
+}

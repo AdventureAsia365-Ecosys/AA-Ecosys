@@ -12,6 +12,7 @@ Nhật ký từng phiên làm việc (Kiro / Claude Code / phiên khác) để b
 
 ## Index
 | Ngày | Chủ đề | File |
+| 2026-12-12 | S312 | [Hội tụ WIP 10 Done; CIS hiển thị người duyệt + gửi duyệt + trần chi AI; Booking duyệt gộp giá; CRM quên mật khẩu; DSAR drill DRY RUN; CON-44 kiểm kê 5.942 ảnh + 618 tour → AA-1413/1414/1415](2026-12-12-S312-converge-approvals-ai-cap-dsar-con44.md) | Claude Code | Jira: chờ — PR-41 (nháp chờ tech lead duyệt), PR-42 (nháp chờ tech lead duyệt), PR-37 (nháp chờ tech lead duyệt), PR-38 (nháp chờ tech lead duyệt) |
 | 2026-12-11 | S311 | [Tự động hơn duyệt tay, trang quyết định tuần đầu tiên, link DMC, mật khẩu đầu tiên của đại lý, Review Queue voi, cảnh báo huỷ làm AA lỗ](2026-12-11-S311-automate-over-approval-dmc-link-first-password.md) | Claude Code | Jira: đã đăng — PR-41 #10821, PR-42 #10822, PR-38 #10823, PR-20 #10824 (báo cáo tuần kỳ 9) |
 | 2026-12-10 | S310 | [Đánh giá cách làm việc, kiểm thử + sửa hook, 5/7 drill runbook lõi, CRM thùng rác 30 ngày + chứng từ kế toán, đăng xuất mọi nơi, Booking một kiểu duyệt + cổng trước chuyến đi](2026-12-10-S310-ways-of-working-hooks-drills-crm-retention.md) | Claude Code | Jira: đã đăng — PR-42 #10817, PR-38 #10818, PR-44 #10819, PR-41 #10820 |
 | 2026-12-09 | S309 | [Trang quyết định S309 (25 lựa chọn D/G/T), đợt UI kit, cổng go-live trên Dev, GuardDuty + sao lưu vùng thứ hai, gỡ kiro-cli](2026-12-09-S309-decision-page-kit-wave-golive-dev.md) | Claude Code | Jira: đã đăng — 9 story mới PR-36…PR-44, 10 comment (10807–10816), PR-14/31/33 Done, PR-34 để chị Thư tự đóng |
