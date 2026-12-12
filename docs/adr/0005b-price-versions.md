@@ -421,6 +421,25 @@ margin on the selling price, not a markup. The staff screens show both the margi
 - **Delivery order item 9:** "FOC" and "group cancellation scale" leave the later list; reopening them needs a new
   business owner decision and a new note here.
 
+### Note — 12/12/2026 (S312): the review sheet, a second way to show the diff before approval (d9)
+
+- **What (AA-1400, Booking):** a checker approves several clean pending versions from one review sheet in one action.
+  The sheet shows each version's frozen diff in full (the same table as the version's own page) and its impact; a
+  version ticked for the batch always has its diff open, and the confirm names every ticked version. The approval
+  carries, per version, the SHA-256 of the diff the sheet showed (409 `diff_changed` on a mismatch). It
+  is a second way to meet "the approve button shows only after the diff has been shown"; the one-by-one approval stays.
+- **Never batched** (the server decides, and decides again on each version when the batch is approved): a first
+  price (d8: an added row), a highlighted change (above `diff_highlight_pct`, frozen or today's), a row below the floor
+  (frozen or today's), a row whose margin cannot be checked (no net, no component margin, no floor rule), removed
+  dates, a passed travel window, a provisional price, and the approver's own version. A batch never self-approves: the
+  business owner's own version stays a single approval with the diff open, even while `owner_self_approval_allowed`
+  is on.
+- **Unchanged:** maker-checker by two different people for every version (each gets its own approval and its own
+  `price_version.approved` audit row, with the batch id and size), the frozen-diff SHA, d8 (hand-entered and imported
+  versions always wait for a checker; the auto-publish rule of `cost_sheet` versions is not this), the withdraw by a
+  second person, no new policy parameter. The maker may submit every draft of one workbook import with one reason;
+  each version is still approved by a second person.
+
 ### Contract change: `booking.b2b.v1` 1.9 (additive)
 
 - `QuoteLine` gains `price_version_id`, `tariff_version_id` and `provisional` (a provisional line is always
