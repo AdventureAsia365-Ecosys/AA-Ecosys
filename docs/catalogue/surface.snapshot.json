@@ -2727,6 +2727,10 @@
    "app": "cis",
    "area": "today"
   },
+  "cis.today.sla_hours_content_to_publish": {
+   "app": "cis",
+   "area": "today"
+  },
   "cis.today.sla_hours_erasure_to_approve": {
    "app": "cis",
    "area": "today"

@@ -595,6 +595,7 @@ features:
     roles: [admin, content_lead, content, tenant_qa]
     status: live
     surface: ["page:/admin/today", "page:/admin/today/to-publish", "route:admin_my_work"]
+    settings: [cis.today.sla_hours_settings_to_approve, cis.today.sla_hours_compliance_exceptions_to_approve, cis.today.sla_hours_erasure_to_approve, cis.today.sla_hours_review_waiting, cis.today.sla_hours_supply_drafts, cis.today.sla_hours_supply_no_description, cis.today.sla_hours_aa_content_drafts, cis.today.sla_hours_compliance_holds, cis.today.sla_hours_ops_open_problems, cis.today.sla_hours_content_to_publish]
     owner: content_lead
   - id: CIS-F052
     app: cis
