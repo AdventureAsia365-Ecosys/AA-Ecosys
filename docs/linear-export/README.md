@@ -243,6 +243,9 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1391](cis-portal-admin-tenant-ui/AA-1391.md) | [UI kit] Apply visual refresh v2 (direction A+) to the kit and the four app shells | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1392](cis-portal-admin-tenant-ui/AA-1392.md) | [Docs] Role guide: who does what, in which app (English page + Vietnamese translation) | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1393](cis-portal-admin-tenant-ui/AA-1393.md) | [CIS + Booking] Content + B2B staff role: preset, content charter and photo/place access | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
+| [AA-1401](cis-portal-admin-tenant-ui/AA-1401.md) | [CIS content] Dup Review Replace/Update on a published tour needs an approver | Done | 2026-12-12 | CIS Portal — Admin & Tenant UI |
+| [AA-1404](cis-portal-admin-tenant-ui/AA-1404.md) | [CIS Review Queue] Keep elephant-riding policy reviews out of auto-assign, reminders and due dates | Done | 2026-12-12 | CIS Portal — Admin & Tenant UI |
+| [AA-1409](cis-portal-admin-tenant-ui/AA-1409.md) | [CIS Review Queue] Close outdated review rows once a newer version of the tour is live | Done | 2026-12-12 | CIS Portal — Admin & Tenant UI |
 | [AA-160](cis-portal-admin-tenant-ui/AA-160.md) | Notification Layer Phase 2 — EventBridge + SQS + Dispatch Lambda | Canceled | 2026-10-12 | CIS Portal — Admin & Tenant UI |
 | [AA-655](cis-portal-admin-tenant-ui/AA-655.md) | [DESIGN] One design system for the ecosystem — shared tokens + component kit (CIS Admin/Portal, TripPlanner, AA-Booking) | Duplicate | 2026-10-27 | CIS Portal — Admin & Tenant UI |
 | [AA-662](cis-portal-admin-tenant-ui/AA-662.md) | [UI kit] Shared admin/portal components — DataTable (filter, sort, columns, pagination, saved views, CSV), Drawer, Modal, PageHeader, empty/loading/error states | Done | 2026-10-05 | CIS Portal — Admin & Tenant UI |
@@ -346,10 +349,14 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1265](data-platform-schema-ops-scale/AA-1265.md) | [Data] Reconcile backup retention with the 30-day erasure promise | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
 | [AA-1266](data-platform-schema-ops-scale/AA-1266.md) | [Data] Clean the schema dump gates — TripPlanner replay, CRM partition keep rule, rule-g allowlist | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
 | [AA-1267](data-platform-schema-ops-scale/AA-1267.md) | [Data] Restore RDS memory headroom — 02:00Z load, cis-tenant catalog read, TripPlanner browse | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
+| [AA-1268](data-platform-schema-ops-scale/AA-1268.md) | [Data] Run pilot retention live — TripPlanner outbox redact, CRM floors, live checks | Done | 2026-12-12 | Data Platform — Schema, Ops & Scale |
 | [AA-1270](data-platform-schema-ops-scale/AA-1270.md) | [Ops] Add session-start RED lines for measured-but-unhandled signals | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
 | [AA-1271](data-platform-schema-ops-scale/AA-1271.md) | [DevOps] Add repo guardrails for AA-Website and release-please hygiene | Done | 2026-12-09 | Data Platform — Schema, Ops & Scale |
+| [AA-1272](data-platform-schema-ops-scale/AA-1272.md) | [Ops] Activate core runbooks and generate the ops drill table | Done | 2026-12-12 | Data Platform — Schema, Ops & Scale |
+| [AA-1273](data-platform-schema-ops-scale/AA-1273.md) | [Delivery] Add a flaky budget and quarantine for deploy-web and Partner E2E | Done | 2026-12-12 | Data Platform — Schema, Ops & Scale |
 | [AA-1274](data-platform-schema-ops-scale/AA-1274.md) | [Security] Reset the agent permission allowlist and test it in CI | Done | 2026-12-02 | Data Platform — Schema, Ops & Scale |
 | [AA-1275](data-platform-schema-ops-scale/AA-1275.md) | [Identity] Close self sign-up on the external Cognito pool after a dry run | Done | 2026-12-08 | Data Platform — Schema, Ops & Scale |
+| [AA-1276](data-platform-schema-ops-scale/AA-1276.md) | [Security] Self-assess ASVS 5.0 L1 for CIS admin and Booking; fix Partner V6 | Done | 2026-12-12 | Data Platform — Schema, Ops & Scale |
 | [AA-1277](data-platform-schema-ops-scale/AA-1277.md) | [Cost] Record a reseller invoice as a month's official AWS bill | Done | 2026-12-07 | Data Platform — Schema, Ops & Scale |
 | [AA-1278](data-platform-schema-ops-scale/AA-1278.md) | [Infra] Add data-perimeter RCPs — TLS first, then org identity with exemptions | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
 | [AA-1283](data-platform-schema-ops-scale/AA-1283.md) | [Process] Extend the plan validator: WIP incl. In Review, waiting dates, milestone forecasts | Done | 2026-12-06 | Data Platform — Schema, Ops & Scale |
@@ -909,7 +916,9 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1383](tripplanner-aa-booking/AA-1383.md) | [Booking] Supplier requests: no traveller identity to DMCs; tours priced by hand also ask their operating DMC | Done | 2026-12-06 | TripPlanner & AA-Booking |
 | [AA-1394](tripplanner-aa-booking/AA-1394.md) | [Booking] Business-owner Today: what only she decides, money this month, prices and tour content to approve | Done | 2026-12-09 | TripPlanner & AA-Booking |
 | [AA-1403](tripplanner-aa-booking/AA-1403.md) | [Booking] Prefill the supplier's request ref when confirming a supplier booking, and show where the net came from | Done | 2026-12-11 | TripPlanner & AA-Booking |
+| [AA-1405](tripplanner-aa-booking/AA-1405.md) | [Booking Today] Show a "Decided by rules" watch tile to the business owner and tech lead | Done | 2026-12-12 | TripPlanner & AA-Booking |
 | [AA-1408](tripplanner-aa-booking/AA-1408.md) | [Booking] Stop-sale review shows only live dates and says pending stop-sales are already in effect | Done | 2026-12-11 | TripPlanner & AA-Booking |
+| [AA-1412](tripplanner-aa-booking/AA-1412.md) | [Booking] Warn AA when a cancellation leaves AA paying supplier fees (watch tile, no fee change) | Done | 2026-12-12 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |
