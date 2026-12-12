@@ -399,7 +399,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
-    note: "Split out of GL-20, which is met for the DRY RUN path only. Each owner writes its own script (booking.* in the AA-Booking lane, tripplanner.* in the TripPlanner lane), run through DB Migrate run-script on the full row ids of the section 2 lookup. Until this line is met, a real traveller erasure request needs these scripts written inside the legal answer deadline."
+    note: "Split out of GL-20, which is met for the DRY RUN path only. Each owner writes its own script (the booking schema in the AA-Booking lane, the tripplanner schema in the TripPlanner lane), run through DB Migrate run-script on the full row ids of the section 2 lookup. Until this line is met, a real traveller erasure request needs these scripts written inside the legal answer deadline."
 
   - id: GL-18
     kind: date
