@@ -157,6 +157,7 @@
    "page:/admin/tenants/plans",
    "page:/admin/tenants/view-as",
    "page:/admin/today",
+   "page:/admin/today/to-publish",
    "page:/admin/upload",
    "page:/admin/usage",
    "page:/kit-gallery",
@@ -205,6 +206,7 @@
    "route:admin_pipeline/metrics",
    "route:admin_pipeline/review",
    "route:admin_pipeline/review_assign",
+   "route:admin_pipeline/review_batch",
    "route:admin_pipeline/review_days",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/tour_detail",
@@ -2722,6 +2724,10 @@
    "area": "today"
   },
   "cis.today.sla_hours_compliance_holds": {
+   "app": "cis",
+   "area": "today"
+  },
+  "cis.today.sla_hours_content_to_publish": {
    "app": "cis",
    "area": "today"
   },

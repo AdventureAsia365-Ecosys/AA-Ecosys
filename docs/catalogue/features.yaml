@@ -143,7 +143,7 @@ features:
     summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_days", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:v1_pipeline"]
     conditions:
       settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.policy_reword_hint, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
     owner: content_lead
@@ -594,7 +594,8 @@ features:
     summary: The landing page of the content roles - one tile per work queue the role may work, with the number waiting and how long the oldest has waited, each opening its page with the same filter; shown by permission, never by person.
     roles: [admin, content_lead, content, tenant_qa]
     status: live
-    surface: ["page:/admin/today", "route:admin_my_work"]
+    surface: ["page:/admin/today", "page:/admin/today/to-publish", "route:admin_my_work"]
+    settings: [cis.today.sla_hours_settings_to_approve, cis.today.sla_hours_compliance_exceptions_to_approve, cis.today.sla_hours_erasure_to_approve, cis.today.sla_hours_review_waiting, cis.today.sla_hours_supply_drafts, cis.today.sla_hours_supply_no_description, cis.today.sla_hours_aa_content_drafts, cis.today.sla_hours_compliance_holds, cis.today.sla_hours_ops_open_problems, cis.today.sla_hours_content_to_publish]
     owner: content_lead
   - id: CIS-F052
     app: cis

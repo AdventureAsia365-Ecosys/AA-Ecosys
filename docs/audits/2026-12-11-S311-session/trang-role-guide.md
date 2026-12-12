@@ -40,7 +40,9 @@ Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code 
 **Buổi sáng.**
 1. Mở **CIS Today** `/admin/today`. Trang thấy các ô:
    - Review Queue "ready to review" và "assigned to me";
-   - Supply drafts / supply items chưa có mô tả, AA content drafts;
+   - Supply drafts / supply items chưa có mô tả, AA content drafts (cập nhật S312, AA-1406: supply/AA content
+     drafts chỉ còn là ô "Keep an eye on" của Trang, không tính vào tổng, không trễ hạn; ô của Trang là "Sent for
+     approval: yours", những gì Trang đã gửi duyệt);
    - tour bị giữ theo chính sách cưỡi voi: từ S312 giao cho Trang (người viết nội dung) để sửa chữ, ô "Tours to
      reword (animal interaction)"; sửa xong thì duyệt/publish như mọi nội dung. BO chỉ thấy số;
    - "Live tours without a cover photo".
@@ -66,7 +68,7 @@ Tài liệu này tổng hợp từ research chỉ đọc ngày 11/12/2026: code 
 
 **Cuối ngày — hai trường hợp:**
 - **Dòng Review Queue** (từ lượt S1 của Trang, kể cả dòng held `HELD_SUMMARY`, hoặc Save edits trên một dòng queue): job `review_assignment_tick` lúc 08:00 ICT tự giao cho BO, hạn 3 ngày, có nhắc chuông và hiện ở ô "assigned to you" trên Today của BO. Không cần báo thêm.
-- **Draft ở Content workspace** (tour tay, "Save as draft for review" của tour live), **fact draft từ Upload Merge**, draft supply copy và AA content: **không tạo dòng queue, không báo BO**. Trang phải báo BO bằng kênh ngoài. Đây là đề xuất, chưa có quy trình ghi lại.
+- **Draft ở Content workspace** (tour tay, "Save as draft for review" của tour live), **fact draft từ Upload Merge**, draft supply copy và AA content: **không tạo dòng queue, không báo BO**. Trang phải báo BO bằng kênh ngoài. Đây là đề xuất, chưa có quy trình ghi lại. **Cập nhật S312 (AA-1406, sau khi deploy):** draft chữ của tour: Trang bấm **Send for approval** (Gửi duyệt) trên draft đã lưu; draft hiện ở ô "Sent for your approval" (Chờ bạn duyệt) trên Today của BO, cùng mọi fact draft đang mở (không cần gửi). Lưu lại draft sau khi gửi là rút lại tới khi gửi lại. Chỉ kéo về (không chuông, không e-mail). Supply copy và AA content vẫn chưa có bước gửi: chúng nằm sẵn ở ô duyệt của người duyệt.
 
 ## 3. Nhóm 1 — Nội dung (CIS)
 
@@ -163,8 +165,8 @@ Chỉ **admin** kiểm được T-series của một đại lý: TL; BO có quy�
 | Việc | Người làm | Người duyệt | Duyệt ở đâu | Khi người duyệt vắng |
 |---|---|---|---|---|
 | Nội dung tour (S1 của Trang, Save edits trên dòng queue) | Trang | BO (dòng tự giao cho BO 08:00, hạn 3 ngày). Code nhận mọi CIS admin, nên TL duyệt được | CIS Review Queue | TL duyệt. Cả hai vắng thì chờ, không có escalate (chỉ dải Late của Today) |
-| Draft tay, draft tour live, fact draft (Upload Merge) | Trang | BO publish | Mở draft của tour rồi publish; fact draft: `POST /admin/tours/{id}/fact-draft/publish` | **Không có hand-off:** Trang báo BO ngoài hệ thống |
-| Supply copy, AA content | Trang (draft) | Người duyệt publish supply; AA content cần `master.admin` (BO/TL) | Supply content, AA content | Hàng chờ đứng ở Today của Trang mà Trang không đóng được |
+| Draft tay, draft tour live, fact draft (Upload Merge) | Trang | BO publish | Mở draft của tour rồi publish; fact draft: `POST /admin/tours/{id}/fact-draft/publish` | **Không có hand-off:** Trang báo BO ngoài hệ thống. **S312 (AA-1406, sau deploy):** Trang bấm Send for approval; BO làm từ ô "Sent for your approval" trên Today (`/admin/today/to-publish`) |
+| Supply copy, AA content | Trang (draft) | Người duyệt publish supply; AA content cần `master.admin` (BO/TL) | Supply content, AA content | Hàng chờ đứng ở Today của Trang mà Trang không đóng được. **S312 (AA-1406, sau deploy):** với Trang hai ô này là "Keep an eye on" (không tính, không trễ); với người duyệt là ô duyệt |
 | Dòng chính sách cưỡi voi (từ S312) | Trang (sửa vài chữ ở đoạn detector bắt) | Người có quyền publish (BO hoặc admin), như mọi nội dung | Review Queue | TL duyệt |
 | Đổi facts / lifecycle tour live | Trang chỉ qua Merge (fact draft); restore/set-active/retire bị chặn với tour đã từng publish. **Replace/Update ở Dup Review không bị chặn** | TL hoặc BO | Drawer tour, Upload | TL hoặc BO. Tour bị Replace nhầm chỉ approver bật lại được |
 | Retire tour (CON-43) | Trang lập danh sách | TL hoặc BO retire, kèm báo đại lý | Master content / lifecycle | Chờ |
@@ -205,7 +207,7 @@ Chỉ **admin** kiểm được T-series của một đại lý: TL; BO có quy�
 ## 8. Luồng chưa thông, rủi ro và việc cần làm trước khi giao
 
 **Chưa thông:**
-- **Hand-off nội dung** chỉ thông cho dòng Review Queue (tự giao cho BO). Draft ở Content workspace, fact draft từ Upload Merge, draft supply copy và AA content không có nút "Gửi duyệt" và không báo BO. Nút Publish/Approve vẫn hiện cho Trang rồi trả 403. Các issue liên quan: AA-1148 (plan.json ghi Todo, backlog README §3 ghi In Review — hai nguồn lệch nhau), AA-1302/1304 Backlog, AA-1390 Backlog.
+- **Hand-off nội dung** chỉ thông cho dòng Review Queue (tự giao cho BO). Draft ở Content workspace, fact draft từ Upload Merge, draft supply copy và AA content không có nút "Gửi duyệt" và không báo BO. (S312, AA-1406, sau deploy: draft chữ của tour có Send for approval và ô "Sent for your approval" trên Today của BO; fact draft hiện ở cùng ô; supply copy và AA content chưa có bước gửi. AA-1410: dòng S1 bị giữ mà công tắc shadow "lẽ ra đã đăng" có huy hiệu, bộ lọc và nút duyệt hàng loạt cho BO, cùng ô "Decided for you" trên Today.) Nút Publish/Approve vẫn hiện cho Trang rồi trả 403. Các issue liên quan: AA-1148 (plan.json ghi Todo, backlog README §3 ghi In Review — hai nguồn lệch nhau), AA-1302/1304 Backlog, AA-1390 Backlog.
 - **BO chưa duyệt thật lần nào:** tour (AA-1148), bank SUP-000019 (AA-1158), tự duyệt giá (AA-1189). Tất cả chờ G4. Link "Your job here" của BO chưa kiểm (AA-1394 blocked).
 - **Auto-publish do AI** khi approver hoặc wave chạy: chưa cần BO duyệt (ghi chú AA-1393, charter).
 - **Booking:** AA-1365 In Review, AA-1364 Backlog, AA-1355 Todo. Lỗi Today BK-02 (0 vs 9) và BK-11 (404, AA-1390).
