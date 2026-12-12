@@ -240,8 +240,12 @@ Booking và trên các trang giá, mùa, stop-sale.
   đăng được, dù setting `cis.content.publish_two_person` bật hay tắt. Trong CIS nhân viên không thấy Publish, Approve,
   Make current hay Unpublish: ở chỗ đó mỗi trang cho biết ai duyệt ("Đang chờ duyệt: quản trị viên hoặc trưởng nhóm
   nội dung sẽ đăng nội dung này"), và mỗi dòng Review Queue cho biết đang chờ ai và hạn khi nào. Một lượt viết lại do
-  nhân viên khởi chạy sẽ chờ trong Review Queue. Nhân viên vẫn báo chủ doanh nghiệp khi bản nháp đã xong; bước "Send for
-  review" sẽ có cùng Today.
+  nhân viên khởi chạy sẽ chờ trong Review Queue. Trên bản nháp chữ của tour đã lưu, nhân viên bấm **Send for
+  approval** (Gửi duyệt); bản nháp khi đó chờ trên CIS Today của chủ doanh nghiệp ở ô "Sent for your approval", cạnh
+  mọi bản nháp dữ kiện đang mở (bản nháp dữ kiện không cần bước gửi). Lưu lại bản nháp là rút lại cho tới khi gửi lại.
+  Không có chuông hay e-mail: chủ doanh nghiệp thấy khi mở Today. Một lượt viết lại mà công tắc tự đăng (chạy bóng)
+  lẽ ra đã đăng được đánh dấu "Would have published" trong Review Queue, nơi chủ doanh nghiệp duyệt cùng lúc nhiều dòng
+  như vậy.
 - **Thay một tour đã đăng bằng bảng tính nhà cung cấp.** Trong CIS **Upload › Duplicate Review**, nhân viên không được
   chọn Replace cho tour đã từng đăng (đang bán, tạm dừng hoặc đã gỡ); dòng đó ghi rõ lý do. Nhân viên chọn Merge (thay
   đổi chờ chủ doanh nghiệp duyệt thành một bản nháp) hoặc Keep both (bảng tính được giữ thành một phiên bản phụ). Quản

@@ -235,8 +235,12 @@ What is true in the code today:
   `content.write` but not `content.publish`, and a custom role without `content.publish` never publishes, whatever the
   setting `cis.content.publish_two_person`. In CIS the staff member does not see Publish, Approve, Make current or Unpublish: in
   their place each page says who approves ("Waiting for approval: an administrator or a content lead publishes
-  this"), and a Review Queue row says who it waits for and when. A rewrite the staff member starts waits in the Review Queue. The staff member
-  still tells the business owner when a draft is ready; a "Send for review" step is coming with Today.
+  this"), and a Review Queue row says who it waits for and when. A rewrite the staff member starts waits in the Review Queue. On a saved
+  tour wording draft the staff member presses **Send for approval**; it then waits on the business owner's CIS Today
+  as "Sent for your approval", next to every open fact draft (a fact draft needs no send step). Saving the draft
+  again takes it back until it is sent again. Nothing rings or e-mails: the business owner sees it when opening
+  Today. A rewrite the shadow auto-publish switch would have published is marked "Would have published" in the
+  Review Queue, where the business owner can approve such rows together.
 - **Replacing a published tour from a supplier sheet.** In CIS **Upload › Duplicate Review** the staff member is not
   offered Replace on a tour that was ever published (on sale, paused or retired); the row says why. The staff member chooses
   Merge (the changes wait for the business owner as one draft) or Keep both (the sheet is kept as an extra version).
