@@ -424,8 +424,9 @@ margin on the selling price, not a markup. The staff screens show both the margi
 ### Note — 12/12/2026 (S312): the review sheet, a second way to show the diff before approval (d9)
 
 - **What (AA-1400, Booking):** a checker approves several clean pending versions from one review sheet in one action.
-  The sheet shows each version's frozen diff in full (the same table as the version's own page) and its impact, and
-  the approval carries, per version, the SHA-256 of the diff the sheet showed (409 `diff_changed` on a mismatch). It
+  The sheet shows each version's frozen diff in full (the same table as the version's own page) and its impact; a
+  version ticked for the batch always has its diff open, and the confirm names every ticked version. The approval
+  carries, per version, the SHA-256 of the diff the sheet showed (409 `diff_changed` on a mismatch). It
   is a second way to meet "the approve button shows only after the diff has been shown"; the one-by-one approval stays.
 - **Never batched** (the server decides, and decides again on each version when the batch is approved): a first
   price (d8: an added row), a highlighted change (above `diff_highlight_pct`, frozen or today's), a row below the floor
