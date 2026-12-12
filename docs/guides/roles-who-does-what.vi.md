@@ -163,8 +163,8 @@ Vai trò của bạn: Administrator trong CIS và Admin trong Booking, cả hai 
 
 ## Nhân viên content + B2B
 
-Vai trò của bạn: preset **Content + B2B desk** (có cùng Today). Preset này cho vai trò tuỳ biến "Content" trong CIS và
-vai trò Sales trong Booking. Bạn không bao giờ ghi nhận chi trả (chỉ admin làm), không bao giờ duyệt hoá đơn nhà
+Vai trò của bạn: preset **Content + B2B desk** (có cùng Today). Preset này cho vai trò tuỳ biến "Content writer" trong
+CIS và vai trò Sales trong Booking. Bạn không bao giờ ghi nhận chi trả (chỉ admin làm), không bao giờ duyệt hoá đơn nhà
 cung cấp và không bao giờ đọc đầy đủ thông tin ngân hàng (chỉ admin và finance). Sales đọc được hoá đơn nhà cung cấp
 và lịch chi trả, và thấy tên ngân hàng cùng 4 số cuối tài khoản của nhà cung cấp.
 
@@ -227,7 +227,7 @@ Booking và trên các trang giá, mùa, stop-sale.
 
 | Việc | Người lập | Người duyệt | Ở đâu |
 |---|---|---|---|
-| Nội dung tour: tour mới hoặc tour viết lại, trước khi đăng | Nhân viên | Chủ doanh nghiệp (bắt buộc khi đã làm hai thay đổi bên dưới) | CIS Content workspace và Review Queue |
+| Nội dung tour: tour mới hoặc tour viết lại, trước khi đăng | Nhân viên | Chủ doanh nghiệp (bắt buộc) | CIS Content workspace và Review Queue |
 | Giá, mùa, stop-sale, add-on | Nhân viên (khi đã được phép nhập giá, xem bên dưới), tech lead hoặc chủ doanh nghiệp | Chủ doanh nghiệp, hoặc tech lead với việc chính chủ doanh nghiệp lập | Booking **Approvals** (có cùng Today); hôm nay là dải **To approve or pay** trên Dashboard của Booking và các trang giá, mùa, stop-sale |
 | Booking dưới biên lợi nhuận sàn, phí huỷ thấp hơn, allotment | Nhân viên ở bàn B2B | Chủ doanh nghiệp (tech lead dự phòng) | Hộp duyệt của Booking (có cùng Today) |
 | Cài đặt CIS, ngoại lệ tuân thủ, xoá dữ liệu | Một admin | Admin còn lại | CIS **Needs your approval** |
@@ -235,16 +235,17 @@ Booking và trên các trang giá, mùa, stop-sale.
 
 Điều đang đúng trong code hôm nay:
 
-- **Nội dung tour.** Vai trò CIS của nhân viên vẫn còn quyền đăng: vai trò tuỳ biến "Content" giữ `content.publish`
-  và `review.act`, và khi setting `cis.content.publish_two_person` tắt (mặc định trên Dev) thì chấp nhận ở Review
-  Queue là đăng tour. Hai thay đổi của tech lead làm quy tắc này thành bắt buộc:
-  1. Bật `cis.content.publish_two_person` ở CIS **Platform › Settings**. Đây là setting maker-checker, nên chủ doanh
-     nghiệp duyệt thay đổi này.
-  2. Bỏ `content.publish` khỏi vai trò tuỳ biến "Content" trong trình sửa vai trò của CIS, hoặc cấp cho nhân viên một
-     vai trò tuỳ biến mới không có quyền này. Preset không làm được việc này: preset chỉ chọn vai trò, không chọn quyền.
-
-  Khi đã làm cả hai, lượt chấp nhận của nhân viên bị từ chối (`two_person_required`) và tour chờ chủ doanh nghiệp.
-  Trước lúc đó đây là quy tắc của đội: nhân viên gửi tour đã xong cho chủ doanh nghiệp và không tự đăng.
+- **Nội dung tour.** Đã bắt buộc. Vai trò tuỳ biến CIS "Content writer" của nhân viên giữ `review.act` và
+  `content.write` nhưng không giữ `content.publish`, và một vai trò tuỳ biến không có `content.publish` không bao giờ
+  đăng được, dù setting `cis.content.publish_two_person` bật hay tắt. Trong CIS nhân viên không thấy Publish, Approve,
+  Make current hay Unpublish: ở chỗ đó mỗi trang cho biết ai duyệt ("Đang chờ duyệt: quản trị viên hoặc trưởng nhóm
+  nội dung sẽ đăng nội dung này"), và mỗi dòng Review Queue cho biết đang chờ ai và hạn khi nào. Một lượt viết lại do
+  nhân viên khởi chạy sẽ chờ trong Review Queue. Nhân viên vẫn báo chủ doanh nghiệp khi bản nháp đã xong; bước "Send for
+  review" sẽ có cùng Today.
+- **Thay một tour đã đăng bằng bảng tính nhà cung cấp.** Trong CIS **Upload › Duplicate Review**, nhân viên không được
+  chọn Replace cho tour đã từng đăng (đang bán, tạm dừng hoặc đã gỡ); dòng đó ghi rõ lý do. Nhân viên chọn Merge (thay
+  đổi chờ chủ doanh nghiệp duyệt thành một bản nháp) hoặc Keep both (bảng tính được giữ thành một phiên bản phụ). Quản
+  trị viên hoặc trưởng nhóm nội dung mới thay thế tour.
 - **Giá.** Vai trò Sales trong Booking không nhập được giá. Khi nhân viên bắt đầu nhập giá hoặc add-on, tech lead cấp
   một vai trò tuỳ biến Booking nhân bản từ Sales. Vai trò tuỳ biến không bao giờ giữ được quyền duyệt, nên mọi giá
   nhân viên lập đều chờ chủ doanh nghiệp.

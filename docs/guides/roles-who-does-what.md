@@ -158,8 +158,8 @@ Your roles: CIS Administrator and Booking Admin, both with the business-owner ma
 
 ## Content + B2B staff member
 
-Your roles: the preset **Content + B2B desk** (coming with Today). It gives the CIS custom role "Content" and the
-Booking role Sales. You never record payouts (only an admin does), never approve supplier bills and never read
+Your roles: the preset **Content + B2B desk** (coming with Today). It gives the CIS custom role "Content writer" and
+the Booking role Sales. You never record payouts (only an admin does), never approve supplier bills and never read
 full bank details (admin and finance only). Sales can read supplier bills and the payout schedule, and sees a
 supplier's bank name and the last 4 digits of the account.
 
@@ -223,7 +223,7 @@ it in the Booking Dashboard **To approve or pay** band and on the pricing, seaso
 
 | Work | Maker | Checker | Where |
 |---|---|---|---|
-| Tour content: a new or rewritten tour before it is published | Staff member | Business owner (enforced once the two changes below are made) | CIS Content workspace and Review Queue |
+| Tour content: a new or rewritten tour before it is published | Staff member | Business owner (enforced) | CIS Content workspace and Review Queue |
 | Prices, seasons, stop-sales, add-ons | Staff member (once allowed to enter prices, see below), tech lead or business owner | Business owner, or the tech lead for the business owner's own work | Booking **Approvals** (coming with Today); today, the Booking Dashboard **To approve or pay** band and the pricing, seasons and stop-sales pages |
 | A booking below the floor margin, a lower cancellation fee, an allotment | Staff member at the B2B desk | Business owner (tech lead as backup) | Booking approval inbox (coming with Today) |
 | CIS settings, compliance exceptions, data erasure | One admin | The other admin | CIS **Needs your approval** |
@@ -231,17 +231,16 @@ it in the Booking Dashboard **To approve or pay** band and on the pricing, seaso
 
 What is true in the code today:
 
-- **Tour content.** The staff member's CIS role can still publish: the custom role "Content" holds
-  `content.publish` and `review.act`, and while the setting `cis.content.publish_two_person` is off (the Dev
-  default) an accept in the Review Queue publishes the tour. Two changes by the tech lead make the rule enforced:
-  1. Switch `cis.content.publish_two_person` on in CIS **Platform › Settings**. It is a maker-checker setting, so
-     the business owner approves the change.
-  2. Remove `content.publish` from the custom role "Content" in the CIS role editor, or give the staff member a new
-     custom role without it. A preset cannot do this: it names roles, not permissions.
-
-  With both made, the staff member's accept is refused (`two_person_required`) and the tour waits for the business
-  owner. Until then it is a team rule: the staff member sends a finished tour to the business owner and does not
-  publish it.
+- **Tour content.** Enforced. The staff member's CIS custom role "Content writer" holds `review.act` and
+  `content.write` but not `content.publish`, and a custom role without `content.publish` never publishes, whatever the
+  setting `cis.content.publish_two_person`. In CIS she does not see Publish, Approve, Make current or Unpublish: in
+  their place each page says who approves ("Waiting for approval: an administrator or a content lead publishes
+  this"), and a Review Queue row says who it waits for and when. A rewrite she starts waits in the Review Queue. She
+  still tells the business owner when a draft is ready; a "Send for review" step is coming with Today.
+- **Replacing a published tour from a supplier sheet.** In CIS **Upload › Duplicate Review** the staff member is not
+  offered Replace on a tour that was ever published (on sale, paused or retired); the row says why. She chooses
+  Merge (her changes wait for the business owner as one draft) or Keep both (the sheet is kept as an extra version).
+  An administrator or a content lead replaces the tour.
 - **Prices.** The Booking Sales role cannot enter prices. When the staff member starts to enter prices or add-ons,
   the tech lead gives a Booking custom role cloned from Sales. Custom roles can never hold an approve permission, so
   every price the staff member makes waits for the business owner.
