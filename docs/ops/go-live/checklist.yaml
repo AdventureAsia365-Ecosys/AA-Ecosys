@@ -26,7 +26,7 @@
 # Subset of YAML only (see the tool's docstring): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-09
+updated: 2026-12-12
 
 items:
   - id: GL-01
@@ -272,7 +272,10 @@ items:
     gate_date: pilot_data
     title: "Deletion and retention paths live for the pilot, or the business owner accepts in writing that they are not: the CRM lifecycle and audit-retention dry-run floors off (the admin switch stays the second gate), the CIS erasure apply step written as step 0 of the data-subject request runbook, and one traveller data-subject request drilled on synthetic data"
     source: "S295 security review, data protection (the deletion switches are off on the pilot environment while the DPA describes crypto-shredding as live)"
-    proof: []
+    proof:
+      - docs/audits/2026-12-12-S312-session/dsar-drill/README.md
+      - docs/audits/2026-12-12-S312-session/dsar-drill/crm_switches.json
+      - docs/legal/dsar-erasure-runbook.md#step-0-turn-the-cis-apply-switch-on-before-an-apply-and-off-after-it
     refs:
       - docs/legal/dsar-erasure-runbook.md#step-0-turn-the-cis-apply-switch-on-before-an-apply-and-off-after-it
       - docs/legal/dsar-erasure-runbook.md#3-erasure
@@ -282,7 +285,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
-    note: "S309: the CIS apply switch is written as step 0 of the DSAR runbook; the CRM lifecycle and audit-retention floors become Terraform variables, off on Dev (AA-CIS-Infra, the admin switches stay the gate). Open: first read the two CRM admin switches (CIS admin Platform > Settings, CRM tab: crm.retention.lifecycle_dry_run and crm.retention.audit_dry_run both on, counts only, with no pending or scheduled change; values recorded in the Infra PR), and only then the Terraform apply and a CRM deploy (DSAR runbook step 0, CRM pre-check); then one traveller DSAR drilled on the synthetic test address (runbook section 5); the drill JSON is the proof. Decision D2 (S309): both Terraform floors go off on Dev; the admin switches stay on until the tech lead approves a DRY RUN count. The CRM retention kinds crm_lifecycle and crm_audit_retention stop at 2x the previous run's count (DM-7.2, AA-Partner crm-099, settings crm.retention.growth_factor and the two floors), so once the tech lead approves their DRY RUN counts the two admin switches follow the normal schedule."
+    note: "Met on Dev in S312 (2026-12-12) as a DRY RUN, under the tech lead's drill approval of that day; the business owner has not accepted anything in writing, and the line does not rely on that alternative. What the proof shows: the CRM lifecycle and audit-retention Terraform floors are off on the running CRM api revision (LIFECYCLE_DRY_RUN and AUDIT_RETENTION_DRY_RUN false), and the two admin switches were read (crm.retention.lifecycle_dry_run approved off since 2026-12-10 04:47 UTC after the tech lead approved its DRY RUN count; crm.retention.audit_dry_run still on, the seeded default, kept on by the tech lead); the CIS apply switch is step 0 of the DSAR runbook and read false on the running CIS api and worker revisions; one traveller request on the synthetic consent-test subject was drilled as a DRY RUN across TripPlanner and Booking (a reviewed read-only AA-CIS-Infra run-script lookup, 11 tagged rows, and the Booking DRY RUN with the same pins) and CIS (data_erasure job 135c9034, every CIS table 0 rows), with 0 rows changed. Not covered: the apply of runbook section 3. It waits for the Booking and TripPlanner erasure scripts, which do not exist yet, and then needs a manual snapshot and the CIS apply switch on for the window; the first real traveller erasure runs that apply under the DRY RUN procedure. Decision D2 (S309) stands: the CRM retention kinds stop at 2x the previous run's count (DM-7.2, settings crm.retention.growth_factor and the two floors)."
 
   - id: GL-21
     kind: gate

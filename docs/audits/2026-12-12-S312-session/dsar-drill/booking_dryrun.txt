@@ -1,0 +1,13 @@
+SCRIPT db_user=booking (expected booking)
+SCRIPT subject email_sha256=b0259db9… source=env
+SCRIPT anchor booking.inbox_events prefix=a939e12a rows=1 redacted=0 hash_match=1 tp_customer_link=1 (expected rows=1 tp_customer_link=1; hash_match=0 only if redacted)
+SCRIPT bk_inbox_events rows=1 pin=a015f4e25fc338b2569dc627481aca6a ids=[a939e12a-a295-4750-b475-3e874ffdd884]
+SCRIPT bk_inbox_events_by_tp_customer_link rows=1 pin=a015f4e25fc338b2569dc627481aca6a ids=[a939e12a-a295-4750-b475-3e874ffdd884]
+SCRIPT bk_trip_cases rows=1 pin=3c4332a835eb483e1ebad30a62ec4bb4 ids=[625e1bc6-61bc-453f-8eec-5606f2f84b62]
+SCRIPT bk_trip_cases_by_tp_customer_link rows=1 pin=3c4332a835eb483e1ebad30a62ec4bb4 ids=[625e1bc6-61bc-453f-8eec-5606f2f84b62]
+SCRIPT bk_notifications rows=1 pin=4ff5c6e144d51ec312d67f9d0864ea12 ids=[35ad994e-70bf-4b2f-8ec9-a4941a0d6682]
+SCRIPT bk_notification_reads rows=0 pin=d41d8cd98f00b204e9800998ecf8427e ids=[]
+SCRIPT bk_audit_logs rows=1 pin=7ac0ece777e8742c9b141db83e6a63c0 ids=[f99f3931-c0b9-4418-b0ca-0994b6c52953]
+SCRIPT bk_trip_cases_state rows=1 with_notes=0 with_snapshot=1 soft_deleted=0 (notes: name check by hand in the Booking admin, runbook 2.5)
+SCRIPT not_visible_to_role_booking bk_trip_cases_via_tp_trip_id, bk_retired_invoices, bk_retired_invoice_rows: read them in the master lookup
+SCRIPT verdict dryrun=OK failed=- hash_tags_rows_total=4

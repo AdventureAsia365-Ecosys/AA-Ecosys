@@ -2,6 +2,19 @@
 
 Nguồn chính: `/home/nghiep/projects/AA-Ecosys/.tmp-session/wt/s311-root/docs/audits/2026-12-11-S311-session/trang-role-guide.md` và code. Đề xuất đã kiểm lại trong code, đã áp dụng góp ý của 3 bản phản biện. Tôi không ghi file, không gọi AWS và không đưa dữ liệu cá nhân vào đây.
 
+> **Đính chính (S312, 12/12/2026) — Review Queue, dòng chính sách cưỡi voi và 24 dòng thường:**
+> - Dòng chính sách cưỡi voi **không còn là việc chỉ BO quyết.** Theo quyết định của TL ở S311, người viết nội dung
+>   sửa vài chữ ở đoạn detector bắt cho hợp chính sách, rồi dòng đi duyệt/publish như mọi nội dung (người có quyền
+>   publish duyệt). Chạy live từ tick 12/12 01:04 UTC: cả 45 dòng chính sách đang chờ đã chuyển sang ghế người viết
+>   (hạn 15/12, 45 dòng audit `review.assigned` lý do `policy_reword`). BO không bị nhắc và không có dòng trễ vì
+>   chúng; ô WATCH `review_held_by_policy` chỉ hiện số (45). Approve thường trên dòng voi đã sửa bị từ chối
+>   (409 `reworded_copy_waiting`) tới khi bản sửa được publish; người viết không thấy nút Approve.
+> - **24 dòng thường ("policy none") không phải bản cũ của tour đã live:** lượt đếm thử của job đóng dòng cũ
+>   (setting `cis.content.review.expire_live_days`, mặc định 0 = chỉ đếm) ngày 12/12 ra `would_close = 0`. Job đó chỉ
+>   là lưới an toàn. 24 dòng vẫn đứng tên BO; TL dời hạn của chúng từ 12/12 sang 31/12 23:59 ICT (một dòng audit,
+>   lý do `due_moved`). Digest nhắc 12/12 đếm 24 dòng, không đếm dòng chính sách.
+> - Các dòng bên dưới đã sửa theo đính chính này; số 69/70 là số của ngày 11/12 (45 dòng chính sách + 24 dòng thường).
+
 ## 1. Tóm tắt
 
 1. Nguyên tắc: hệ thống tự quyết theo quy tắc. Người chỉ xem ngoại lệ. Duyệt quy tắc (ngưỡng) thay cho duyệt từng món.
@@ -35,7 +48,7 @@ Nguồn chính: `/home/nghiep/projects/AA-Ecosys/.tmp-session/wt/s311-root/docs/
 3. **Mỗi vai một digest ngoại lệ, mỗi ngày một lần, gửi 08:00 ICT.**
    - Bước 1: thêm dòng "Đã quyết thay bạn hôm qua" và số ngoại lệ vào băng Today sẵn có (Booking `owner_today/decide.py`, băng Late của CIS).
    - Digest qua e-mail và gộp liên app đi sau. Việc này cần endpoint peers của AA-1390 (`/admin/today/peers` đang trả 404).
-   - Danh sách trống thì không gửi. Hold chính sách voi chỉ hiện số, không nhắc.
+   - Danh sách trống thì không gửi. Dòng chính sách voi: BO chỉ thấy số, không bị nhắc (từ S312 dòng đó nằm ở người viết nội dung để sửa chữ).
 4. **Đo chất lượng bằng lấy mẫu.**
    - Lấy mẫu theo số món mỗi đường, không theo %: tối thiểu `cis.content.sample_min_per_week` (ví dụ 5). Đọc mọi món cho tới khi 30 món liên tiếp sạch.
    - Panel AI dán nhãn, ghi chi phí vào `shared.llm_call_log`. TL chỉ kiểm lại những món panel bất đồng.
@@ -51,10 +64,10 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 
 | Việc | Hôm nay ai làm | Đề xuất | Quy tắc + ngưỡng | Tín hiệu | Tiết kiệm/ngày |
 |---|---|---|---|---|---|
-| Nhắc chuông Review Queue | Hệ thống giao 69 dòng giữ cho BO, hạn 12/12 | A (tắt) | `cis.content.review.reminders_enabled=false` ngay; bỏ dòng `is_policy_only_hold` khỏi auto-assign (`services/quality/review_assignment.py` chưa lọc) | loại hold | tránh 10–20 phút ồn cho BO (ước) |
+| Nhắc chuông Review Queue | Hệ thống giao 24 dòng thường cho BO (S312: TL dời hạn sang 31/12); 45 dòng voi đã sang người viết | A (tuỳ chọn) | Dòng voi không còn là lý do tắt nhắc: từ tick 12/12 01:04 UTC chúng sang người viết (`policy_reword`) và digest không đếm chúng. Có đặt `cis.content.review.reminders_enabled=false` hay không chỉ còn tuỳ 24 dòng thường (đảo lại được) | loại dòng | ít hơn ước ban đầu (chỉ 24 dòng) |
 | S1 rewrite do custom role chạy | Bị giữ chờ BO (`content_publish_gate.py:90`) | A | Publish khi `approve_gate.blockers` rỗng; chặn chi tiêu trước khi gọi LLM bằng `cis.content.s1.custom_role_max_tours` (3) và `..._daily_usd`, dùng lại mẫu `cis.spend.*` và `shared/cost_guard.py` | gate S1, chi phí | 5–20 phút/tuần |
-| Review: 24 dòng "policy none" | Không ai làm (TL S277) | B | Tour đã có bản live: quá `cis.content.review.expire_days` thì đóng dòng là `expired_kept_live`. Tour chưa có bản live: vào digest tuần. Không tự sửa (tránh tốn tiền LLM) | có bản live, tuổi dòng | 0 (gỡ tồn đọng) |
-| Review: hold chính sách voi (~45–69) | BO, chưa quyết | D/C | BO chọn chính sách (mục 6). Trang C duyệt theo nhóm điểm đến, mỗi tour hiện đoạn văn detector bắt được. Không thêm câu phúc lợi động vật | `is_policy_only_hold` | 0 |
+| Review: 24 dòng thường ("policy none") | BO (S312: TL dời hạn sang 31/12) | B (lưới an toàn) | Đã làm ở S312: dòng có version cũ hơn Master đang live, quá `cis.content.review.expire_live_days` ngày (mặc định 0 = chỉ đếm), thì đóng bằng trạng thái sẵn có `dismissed`, ghi chú "Closed automatically: tour is live" (không thêm trạng thái `expired_kept_live`). Lượt đếm 12/12: `would_close = 0`, tức 24 dòng này **không** phải bản cũ của tour đã live; chúng vẫn chờ người duyệt. Tour chưa có bản live: chỉ đếm. Không tự sửa (tránh tốn tiền LLM) | version so với Master live, tuổi dòng | 0 (24 dòng không đóng được tự động) |
+| Review: dòng chính sách voi (45) | Người viết nội dung (TL quyết S311, live 12/12, hạn 15/12) | C | Người viết sửa vài chữ ở đoạn detector bắt (mỗi dòng hiện đoạn đó và gợi ý `cis.content.review.policy_reword_hint`), rồi duyệt/publish như mọi nội dung. Approve thường trên dòng đã sửa bị từ chối (409 `reworded_copy_waiting`) tới khi bản sửa được publish. Không thêm câu phúc lợi động vật | marker `row_is_policy_sql` | 0 |
 | Fact draft (Upload › Merge) | Trang lưu nháp rồi nhắn BO ngoài hệ thống | B | Tự publish khi: 0 conflict; không đổi price text; số đại lý bị ảnh hưởng ≤ `cis.content.fact_draft.auto_max_agencies`; chạy lại grounding tất định của văn bản live so với facts mới mà không lỗi. Không đạt thì C | merge plan, `impact.py` | chưa đo |
 | Dup Review Replace/Update tour live | Trang tắt được tour đang bán | A + chặn | Gắn `_publish.refuse_live_change` đang có vào Replace/Update, chỉ `master.admin` được làm | trạng thái live | rủi ro, không tính phút |
 | Tour soạn tay ở Content workspace | BO duyệt | B, có giai đoạn thử | Bộ gate riêng cho văn người viết: `publish_check`, `human_attest`, brand pre-audit, sanitizer (không dùng score hay grounding). 10 tour đầu của người mới: panel đọc sau khi publish. Gặp lỗi thì đếm lại từ đầu | gate tất định | chưa đo |
@@ -104,7 +117,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
   - nhận dòng mà NCC chưa "yes";
   - yêu cầu của chủ thể dữ liệu;
   - đưa mail vào LLM, vì đó là chuyển dữ liệu ra nước ngoài (Luật 91/2025 Điều 20, `docs/legal/dpa-annex-4-transfers.md`).
-- **Thương hiệu và pháp lý nội dung:** chính sách voi (BO, 08/10), mục visa/sức khỏe/nhập cảnh, gỡ hold compliance.
+- **Thương hiệu và pháp lý nội dung:** chính sách voi (BO, 08/10; từ S311 là việc sửa chữ của người viết, rồi duyệt như mọi nội dung), mục visa/sức khỏe/nhập cảnh, gỡ hold compliance.
 - **Điểm yếu hiện tại:** trên Dev, `owner_self_approval_allowed`, `owner_payout_after_approval_allowed` và `owner_self_approval_partner_prices_allowed` đang ON. Cần checklist cutover cho tenant trả tiền đầu tiên: tắt self-approval cho các loại tiền, rồi rà lại mọi quy tắc A/B. Phải kiểm từng quy tắc xem input của desk có chảy thẳng vào giá hoặc khoản phải trả mà không có admin nào xem không.
 
 ## 5. Lộ trình 3 đợt (tên issue đề xuất, chưa tạo)
@@ -157,6 +170,9 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
    - (iii) tự retire.
 
    Mặc định: (i), chỉ hiện số, không nhắc.
+
+   Đã chốt (TL, S311): không phải quyết định của BO. Người viết nội dung sửa vài chữ cho hợp chính sách, rồi tour đi
+   duyệt/publish bình thường; live từ 12/12 (45 dòng).
 2. **TL-10:** nhãn do panel AI dán, được TL duyệt các chỗ bất đồng, có tính là "human-labelled" không? Mặc định: có. Không có quyết định này thì không quy tắc nội dung nào lên `on` được.
 3. **Bỏ duyệt bắt buộc:** role hold S1 (C1) và "A review is mandatory" của supply copy (`writer.py:15`). Mặc định: bỏ cho C1 ngay ở đợt 1. Supply copy giữ C theo lô tới khi đo đủ. Cả hai đảo lại được.
 4. **"Finance" và self-approval:** ai là finance trong 3 người, và ai thay khi BO hoặc TL vắng. Mặc định: BO là finance, TL thay. Ba cờ self-approval của BO tắt cho các loại tiền khi có tenant trả tiền đầu tiên; checklist cutover nằm trong đợt 2.
@@ -166,7 +182,7 @@ A = tự động; B = tự động, người chỉ xem ngoại lệ; C = duyệt
 Ngưỡng khởi điểm cho P1/P8/P18 chưa đưa vào danh sách quyết định này. Chưa có dữ liệu thật thì chạy shadow, rồi đặt ngưỡng theo dữ liệu pilot qua Pricing › Policy (2 người).
 
 **Nguồn đã kiểm trong code:**
-- `/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/quality/review_assignment.py`: có `reminders_enabled`, không lọc policy hold.
+- `/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/quality/review_assignment.py`: có `reminders_enabled`, không lọc policy hold (ngày 11/12; từ S312 tick chuyển dòng chính sách sang người viết).
 - `/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/services/jobs/photo_sync_job.py`: có `name_fallback`.
 - `/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/routers/admin_pipeline/_publish.py:76`: `refuse_live_change`.
 - `/home/nghiep/projects/AA-Ecosys/apps/AA-CIS-App/api/services/content_publish_gate.py`
