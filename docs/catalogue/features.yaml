@@ -578,7 +578,7 @@ features:
     status: live
     surface: ["page:/admin/platform/delivery", "route:admin_platform_delivery"]
     conditions:
-      settings: [cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries]
+      settings: [cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries, cis.delivery.non_code_red_target_pct]
     depends_on: [INF-F006]
     guide: docs/guides/delivery-metrics.md
     proven:
