@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [ecosystem]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-12
 review_every_days: 30
 related: [GUIDE-12, GUIDE-12-owner-pricing, GUIDE-12-cis-admin, GUIDE-12-booking, GUIDE-12-booking-pricing, GUIDE-12-crm, GUIDE-12-content-studio, GUIDE-12-tripplanner, GUIDE-04]
 nav: guides

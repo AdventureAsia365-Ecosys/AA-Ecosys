@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [owner, staff, engineer]
 applies_to: [ecosystem]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-12
 review_every_days: 30
 related: [GUIDE-12, GUIDE-12-owner-pricing, GUIDE-12-cis-admin, GUIDE-12-booking, GUIDE-12-booking-pricing, GUIDE-12-crm, GUIDE-12-content-studio, GUIDE-12-tripplanner, GUIDE-04]
 nav: guides
@@ -233,13 +233,13 @@ What is true in the code today:
 
 - **Tour content.** Enforced. The staff member's CIS custom role "Content writer" holds `review.act` and
   `content.write` but not `content.publish`, and a custom role without `content.publish` never publishes, whatever the
-  setting `cis.content.publish_two_person`. In CIS she does not see Publish, Approve, Make current or Unpublish: in
+  setting `cis.content.publish_two_person`. In CIS the staff member does not see Publish, Approve, Make current or Unpublish: in
   their place each page says who approves ("Waiting for approval: an administrator or a content lead publishes
-  this"), and a Review Queue row says who it waits for and when. A rewrite she starts waits in the Review Queue. She
+  this"), and a Review Queue row says who it waits for and when. A rewrite the staff member starts waits in the Review Queue. The staff member
   still tells the business owner when a draft is ready; a "Send for review" step is coming with Today.
 - **Replacing a published tour from a supplier sheet.** In CIS **Upload › Duplicate Review** the staff member is not
-  offered Replace on a tour that was ever published (on sale, paused or retired); the row says why. She chooses
-  Merge (her changes wait for the business owner as one draft) or Keep both (the sheet is kept as an extra version).
+  offered Replace on a tour that was ever published (on sale, paused or retired); the row says why. The staff member chooses
+  Merge (the changes wait for the business owner as one draft) or Keep both (the sheet is kept as an extra version).
   An administrator or a content lead replaces the tour.
 - **Prices.** The Booking Sales role cannot enter prices. When the staff member starts to enter prices or add-ons,
   the tech lead gives a Booking custom role cloned from Sales. Custom roles can never hold an approve permission, so
