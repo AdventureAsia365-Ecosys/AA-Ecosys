@@ -1025,6 +1025,22 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.s1.custom_role_auto_publish": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.s1.custom_role_auto_publish_daily_max": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.s1.custom_role_daily_usd": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.s1.custom_role_max_tours": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.supplier_link.bulk_max": {
    "app": "cis",
    "area": "content"
