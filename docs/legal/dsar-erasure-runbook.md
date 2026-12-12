@@ -22,7 +22,7 @@ related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, 
 > synthetic tenant on 2026-10-23. The offboarding saga across the four apps (section 4.4) is planned (AA-1093). The
 > traveller lookup and DRY RUN (section 2) ran once on Dev on the synthetic test subject on 2026-12-12, with 0 rows
 > changed ([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)). The traveller erasure (section 3) has
-> not run: the Booking and TripPlanner erasure scripts are not written yet.
+> not run: the Booking and TripPlanner erasure scripts are not written yet (go-live gate GL-28).
 
 This page is the working procedure for a traveller who asks to see or delete their personal data (sections 1-3) and
 for erasing a tenant after offboarding (section 4). Data standards DM-6.7 points here. AA-839 moves it to `active`

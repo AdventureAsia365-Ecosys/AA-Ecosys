@@ -23,7 +23,8 @@ the full hash is only in the AA-CIS-Infra Actions log of the lookup run and on t
 - GL-20: the CRM floors are off, the admin switches are recorded, the CIS apply step is step 0 of the runbook (S309),
   and one traveller request is drilled on synthetic data as a DRY RUN across TripPlanner, Booking and CIS.
 - Not run: the apply (runbook 3.3–3.10). The Booking and TripPlanner erasure scripts do not exist yet; an apply also
-  needs a manual snapshot and the CIS apply switch on for the window. Cognito: no traveller account (0 rows), so the
+  needs a manual snapshot and the CIS apply switch on for the window. Tracked as go-live gate line GL-28 (pilot data,
+  tech lead). Cognito: no traveller account (0 rows), so the
   Cognito step is skipped.
 - Runbook fixes found by the drill: the CIS curl in section 2 step 6 needs a staff session now (the admin-secret
   header path is off); the lookup has to run as a reviewed `run-script` because no runtime role reads `tripplanner.*`.

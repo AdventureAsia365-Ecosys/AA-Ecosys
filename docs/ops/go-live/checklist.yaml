@@ -285,7 +285,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
-    note: "Met on Dev in S312 (2026-12-12) as a DRY RUN, under the tech lead's drill approval of that day; the business owner has not accepted anything in writing, and the line does not rely on that alternative. What the proof shows: the CRM lifecycle and audit-retention Terraform floors are off on the running CRM api revision (LIFECYCLE_DRY_RUN and AUDIT_RETENTION_DRY_RUN false), and the two admin switches were read (crm.retention.lifecycle_dry_run approved off since 2026-12-10 04:47 UTC after the tech lead approved its DRY RUN count; crm.retention.audit_dry_run still on, the seeded default, kept on by the tech lead); the CIS apply switch is step 0 of the DSAR runbook and read false on the running CIS api and worker revisions; one traveller request on the synthetic consent-test subject was drilled as a DRY RUN across TripPlanner and Booking (a reviewed read-only AA-CIS-Infra run-script lookup, 11 tagged rows, and the Booking DRY RUN with the same pins) and CIS (data_erasure job 135c9034, every CIS table 0 rows), with 0 rows changed. Not covered: the apply of runbook section 3. It waits for the Booking and TripPlanner erasure scripts, which do not exist yet, and then needs a manual snapshot and the CIS apply switch on for the window; the first real traveller erasure runs that apply under the DRY RUN procedure. Decision D2 (S309) stands: the CRM retention kinds stop at 2x the previous run's count (DM-7.2, settings crm.retention.growth_factor and the two floors)."
+    note: "Met on Dev in S312 (2026-12-12) as a DRY RUN, under the tech lead's drill approval of that day; the business owner has not accepted anything in writing, and the line does not rely on that alternative. What the proof shows: the CRM lifecycle and audit-retention Terraform floors are off on the running CRM api revision (LIFECYCLE_DRY_RUN and AUDIT_RETENTION_DRY_RUN false), and the two admin switches were read (crm.retention.lifecycle_dry_run approved off since 2026-12-10 04:47 UTC after the tech lead approved its DRY RUN count; crm.retention.audit_dry_run still on, the seeded default, kept on by the tech lead); the CIS apply switch is step 0 of the DSAR runbook and read false on the running CIS api and worker revisions; one traveller request on the synthetic consent-test subject was drilled as a DRY RUN across TripPlanner and Booking (a reviewed read-only AA-CIS-Infra run-script lookup, 11 tagged rows, and the Booking DRY RUN with the same pins) and CIS (data_erasure job 135c9034, every CIS table 0 rows), with 0 rows changed. Not covered: the apply of runbook section 3. It waits for the Booking and TripPlanner erasure scripts, which do not exist yet, and then needs a manual snapshot and the CIS apply switch on for the window; the first real traveller erasure runs that apply under the DRY RUN procedure. That gap is tracked as its own line, GL-28 (the Booking and TripPlanner erasure scripts and one apply drilled on the synthetic subject). Decision D2 (S309) stands: the CRM retention kinds stop at 2x the previous run's count (DM-7.2, settings crm.retention.growth_factor and the two floors)."
 
   - id: GL-21
     kind: gate
@@ -385,6 +385,21 @@ items:
     due: 2026-12-31
     due_note: before the first paying agency
     note: "On Dev the three switches stay on for the E2E identities; no automatic rule may approve money."
+
+  - id: GL-28
+    kind: gate
+    gate_date: pilot_data
+    title: "Traveller erasure apply path: the Booking and TripPlanner erasure scripts of the data-subject request runbook section 3 written and reviewed, and one apply drilled on Dev on the synthetic consent-test subject (manual snapshot, the CIS apply switch on for the window and off after it, verification of runbook section 3)"
+    source: "S312 GL-20 drill (DRY RUN only: the apply of runbook section 3 was not run because the Booking and TripPlanner erasure scripts do not exist); S312 independent review of the GL-20 proof"
+    proof: []
+    refs:
+      - docs/legal/dsar-erasure-runbook.md#3-erasure
+      - docs/legal/dsar-erasure-runbook.md#5-test-data-and-the-dev-drill
+      - docs/audits/2026-12-12-S312-session/dsar-drill/README.md
+    owner: tech lead
+    due: 2026-12-31
+    due_note: before the first real pilot data
+    note: "Split out of GL-20, which is met for the DRY RUN path only. Each owner writes its own script (booking.* in the AA-Booking lane, tripplanner.* in the TripPlanner lane), run through DB Migrate run-script on the full row ids of the section 2 lookup. Until this line is met, a real traveller erasure request needs these scripts written inside the legal answer deadline."
 
   - id: GL-18
     kind: date
