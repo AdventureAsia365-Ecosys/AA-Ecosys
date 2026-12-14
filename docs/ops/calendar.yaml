@@ -40,7 +40,7 @@
 # Subset of YAML only (tools/ops/golive_gate.py parser): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-11
+updated: 2026-12-15
 
 items:
   # ── recurring duties ───────────────────────────────────────────────────────────────────────────────────────────
@@ -187,11 +187,11 @@ items:
     owner: agent
     source: "S300 ecosystem audit R44 (AA-1184 scope, comment of 01/12), Infra accounts/acc1-bedrock"
     cadence: monthly
-    anchor: 2026-12-15
+    anchor: 2026-12-19
     evidence: "docs/audits/**/*manual-plan-llm-serving*"
     warn_days: 3
     reminder: auto
-    note: "Read-only plan with the tech lead's sign-in to that account; expected result: no changes. Retire the line if the account leaves the ecosystem."
+    note: "Read-only plan with the tech lead's sign-in to that account; expected result: no changes. Retire the line if the account leaves the ecosystem. S313 (15/12): not run, that profile had no sign-in session and break-glass is not used for a routine plan; first slot moved to 19/12, run once the tech lead signs in."
 
   - id: OC-109
     kind: recurring
@@ -392,9 +392,11 @@ items:
     source: "AA-1004, AA-873; S303 post-move checks (docs/audits/2026-12-03-S303-session/aa1004-postmove.md)"
     window_from: 2026-12-03
     date: 2026-12-14
+    done: 2026-12-15
+    evidence: docs/audits/2026-12-15-S313-mgmt-cost-guards/README.md
     warn_days: 2
     reminder: session
-    note: "S307 (07/12): both custom monitors of the management account have never been evaluated (LastEvaluatedDate empty; aa-management-spend since 30/10, aa-nonprod-spend since 01/12) and the default services monitor last ran 02/12; the infrastructure account has only 6 days of cost in the company payer (01-06/12, about 10 USD a day), below the history anomaly detection needs. Re-dated to 14/12: read LastEvaluatedDate again; still empty then, recreate the nonprod monitor or switch it to the AWS-managed linked-account monitor. Before: Tags activated 29/11 and the nonprod budget created at the management apply. Left: on or after 08/12 read the anomaly monitors of the management account (last evaluated after 01/12, subscriptions in place) and record the result; the member account's old monitor stopped evaluating on 01/12 as the runbook expected."
+    note: "S313 (15/12): the five cost allocation tags of the tagging standard are active, the organization, nonprod and management budgets are in place; the anomaly monitors still never ran, because Cost Anomaly Detection does not work for a bill-source account under the Billing Transfer (AWS documentation), so recreating them would not help and no Terraform change was made. Budgets are the cost alert until the Billing Transfer ends; read the monitors again then."
 
   - id: OC-029
     kind: deadline
@@ -614,10 +616,10 @@ items:
     owner: agent
     source: "AA-1269, S309 decision D7 (Infra #1187, root #1211)"
     window_from: 2026-12-13
-    date: 2026-12-15
+    date: 2026-12-18
     warn_days: 1
     reminder: session
-    note: "The backup plan copies every Sunday 05:00 UTC to the vault in us-west-2. After the first run: the vault holds one recovery point; then restore it once in us-west-2 per the restore procedure, record the time, delete the restored instance."
+    note: "The backup plan copies every Sunday 05:00 UTC to the vault in us-west-2. S313 (15/12): the first copy is read (13/12, completed, encrypted, kept 14 days; docs/audits/2026-12-15-S313-dr-copy-read); re-dated to 18/12 for the restore drill (restore once in us-west-2 per the restore procedure, record the time, delete the restored instance), an orchestrator step."
 
   - id: OC-119
     kind: deadline

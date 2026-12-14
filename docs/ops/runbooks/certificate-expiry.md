@@ -20,6 +20,8 @@ related: [OPS-04, SEC-02, SEC-02-rotation, AA-1183]
 > [!WARNING]
 > UNTESTED - do not follow in an incident without checking each step.
 > The rule has never fired on a real certificate; its test event is part of AA-1183's done-when.
+> The read-only sections (Read the state, Verify the result) ran on all 11 certificates on 2026-12-15 (Tested log);
+> the Fix steps have never run.
 
 ## Why it matters
 
@@ -71,3 +73,9 @@ aws acm describe-certificate --certificate-arn <arn> --region <region> --profile
 
 Nothing here changes a live resource outside Terraform. A wrong DNS change is rolled back with
 [Roll back a Terraform change](rollback-terraform.md).
+
+## Tested log
+
+| Date | Where | By | Evidence | Result |
+|---|---|---|---|---|
+| 2026-12-15 | dev-acc2, read-only: Read the state + Verify the result on all 11 certificates (us-west-1, us-east-1) | Claude Code | `docs/audits/2026-12-15-S313-runbook-review/README.md` | pass: all ISSUED and ELIGIBLE, every validation CNAME resolves; the register had two stale expiry dates and one missing certificate (fixed); Fix steps untested |
