@@ -116,12 +116,40 @@
   "hot": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 3, "maxLength": 300},
    "description": "Optional: the Notion HOT bullets (at most 5, S310). Without it the tool derives 5 from the record."},
   "backlog_note": {"type": "string", "maxLength": 600, "description": "Optional, English: appended to the backlog 'Last updated' line."},
-  "close_minutes": {"type": "integer", "minimum": 1, "description": "Optional: minutes from the close start to the last output (AA-1286 measurement)."}
+  "close_minutes": {"type": "integer", "minimum": 1, "description": "Optional: minutes from the close start to the last output (AA-1286 measurement)."},
+  "metrics": {
+   "type": "object", "additionalProperties": false,
+   "description": "Optional (AA-1418 scope 7): session metrics to compare process changes across sessions; set with tools/session/record.py metric.",
+   "properties": {
+    "started_at": {"$ref": "#/$defs/stamp"},
+    "tool_calls": {"type": "integer", "minimum": 0, "description": "Tool calls of the orchestrator over the whole session."},
+    "snapshot_tool_calls": {"type": "integer", "minimum": 0, "description": "Tool calls of the start-of-session state check (tools/session/snapshot.py: 1)."},
+    "first_pr_minutes": {"type": "integer", "minimum": 0, "description": "Minutes from the session start to the first PR opened."},
+    "interventions": {"type": "integer", "minimum": 0, "description": "Times the tech lead had to step in (a correction, a missed rule, an unblock), not approvals asked for by design."}
+   }
+  },
+  "lessons_pending": {"type": "string", "pattern": "^\\.tmp-session/S[0-9]{3,4}-lessons-pending\\.md$", "description": "Optional (AA-1419): the pending lessons file of the session; record.py todo lists its lines to move into skill/aa-lessons."},
+  "journal": {"type": "array", "description": "Optional (AA-1419): what happened, appended as it happens by tools/session/record.py add (one call per verified issue, decision or evidence). Mirrors into results / decisions / evidence / closed / created; jira_drafts.py reads the result entries.",
+   "items": {
+    "type": "object", "additionalProperties": false, "required": ["at", "kind", "text"],
+    "properties": {
+     "at": {"$ref": "#/$defs/stamp"},
+     "kind": {"enum": ["result", "decision", "evidence", "closed", "created", "lesson", "note"]},
+     "issues": {"$ref": "#/$defs/issues"},
+     "prs": {"$ref": "#/$defs/lines"},
+     "evidence": {"$ref": "#/$defs/lines"},
+     "jira": {"type": "array", "items": {"$ref": "#/$defs/jira_key"}},
+     "jira_text": {"type": "string", "minLength": 3, "maxLength": 600, "description": "Vietnamese line for the Jira draft, written for the business reader (no internal ids)."},
+     "shipped": {"type": "boolean", "description": "result only: verified live (aa-ship). Only shipped results reach a Jira draft."},
+     "text": {"type": "string", "minLength": 3, "maxLength": 1500}
+    }
+   }}
  },
  "$defs": {
   "issue": {"type": "string", "pattern": "^AA-[0-9]+$"},
   "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
   "jira_key": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]+$"},
+  "stamp": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"},
   "lines": {"type": "array", "items": {"type": "string", "minLength": 3, "maxLength": 1500}}
  }
 }

@@ -220,6 +220,20 @@ def migration_phrase(m: dict) -> str:
 
 # ----------------------------------------------------------------------------------------------------------- render
 
+METRIC_LABELS = (("tool_calls", "Tổng lượt gọi tool của điều phối"),
+                 ("snapshot_tool_calls", "Lượt gọi tool cho bước kiểm trạng thái đầu phiên"),
+                 ("first_pr_minutes", "Phút từ đầu phiên tới PR đầu tiên"),
+                 ("interventions", "Số lần Nghiệp phải can thiệp"))
+
+
+def metrics_lines(m: dict) -> list[str]:
+    """The session metrics block (AA-1418 scope 7); a metric not measured says so, never a guessed number."""
+    lines = [f"- {label}: {m[key]}" if key in m else f"- {label}: chưa đo" for key, label in METRIC_LABELS]
+    if m.get("started_at"):
+        lines.insert(0, f"- Bắt đầu phiên: {m['started_at']}")
+    return lines
+
+
 def render_log(rec: dict) -> str:
     s, nxt = rec["session"], next_session(rec["session"])
     d = dt.date.fromisoformat(rec["date"])
@@ -297,6 +311,8 @@ def render_log(rec: dict) -> str:
         out += ["## Lưu ý kỹ thuật cho phiên sau", ""] + [f"- {_sentence(x)}" for x in rec["notes"]] + [""]
     if rec.get("close_minutes"):
         out += [f"Chốt phiên: {rec['close_minutes']} phút (từ bản ghi phiên tới đầu ra cuối cùng).", ""]
+    if rec.get("metrics"):
+        out += ["## Số đo phiên (AA-1418)", ""] + metrics_lines(rec["metrics"]) + [""]
     out.append(MARKER.format(session=s))
     return "\n".join(out) + "\n"
 
