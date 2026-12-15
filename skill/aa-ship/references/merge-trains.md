@@ -54,6 +54,22 @@ live: §3. Công cụ và mã thoát: `tools/github/README.md` (AA-1032).
     có key trong `/health/ready` (AA-920); `--allow-out-of-order` chỉ khi chắc file độc lập;
   - run đỏ chỉ được chấp nhận khi log của chính nó có `exit code: 17` (khoá apply bị giữ, ví dụ Migration Apply đang
     chạy cùng file) và key xuất hiện; đỏ vì lý do khác → exit 1.
+- **Số migration gán lúc ship (AA-1425 F):** trước khi gate bất cứ gì, `ship_wave.py` lấy kế hoạch của
+  `tools/github/mig_number.py` cho mỗi PR thêm file migration: số phải là main max + 1, + 2, … của owner (tính bản
+  copy Infra trên main + PR copy đang mở, và file của PR cùng owner đứng trước trong wave theo key `>apply:`). Số đã
+  có trên main, số không liền kề, hay placeholder `NEXT_<owner>` → wave bị từ chối (exit 4), log in từng file
+  `cũ -> mới`, lệnh `mig_number.py <worktree> --apply --reserve <floor>` và key `>apply:` mới, cùng
+  `--map OLD:NEW` cho PR code `@after=` chờ nó. `--renumber`: tool tự làm trong worktree lane sạch đúng head (hoặc
+  worktree tạm `.tmp-session/wt/ship-wave-mig-<repo>-<n>-<pid>`) — một commit `chore: renumber migration …` (đổi tên
+  file, `schema_versions`, bảng tạm `mNNN_`, test đặt tên theo số, implementation notes, sinh lại
+  `compiled_defaults.json` bằng generator của app), `pre-push.sh --integration` khi repo có, push qua `as-app.sh`
+  (không force), rồi dời key trong wave; PR code chờ nó nhận commit `--map`. Key `>apply:` khai báo không khớp file
+  PR thêm → exit 2. PR mở ngoài wave trùng số chỉ là ghi chú. `mig_number.py` không bao giờ push (lane dùng được,
+  dry run mặc định). Trong code (file migration cũng vậy) chỉ đổi dạng tham chiếu đã biết (stem, `mNNN_`,
+  `migration NNN`, `cis/NNN`, `bk-NNN`, `VALUES ('NNN'` của `schema_versions`, `version = 'NNN'`, `AA-x (NNN)`); comment
+  của file migration và test theo số thì đổi mọi số. Literal trùng số (`varchar(NNN)`, `BETWEEN 0 AND NNN`, UUID) không
+  bao giờ bị đổi mà được liệt kê; `--renumber` chạy `--strict` nên khi còn dòng như vậy tool từ chối (exit 4, không
+  push gì) → renumber tay và đọc các dòng đó.
 - **Nhiều migration một owner trong một wave:** gộp thành một PR chỉ migration (số liên tiếp) hoặc merge liền nhau
   theo đúng thứ tự số, rồi một lần chờ copy + apply cho cả nhóm (Migration Apply chạy hết theo thứ tự trong một task).
   Bước, idle check và output của DB Migrate: `docs/ops/runbooks/db-migrate.md` (không chép vào train).

@@ -93,6 +93,16 @@ tiền mỗi wave, ổn định hơn tiết kiệm nhỏ, cap AI Dev/prod, khôn
   apply phủ hết. Bước, idle check, log `ran as: <owner>`, Schema Dump/Isolation Probe: `docs/ops/runbooks/db-migrate.md`.
   PR code dựng từ `origin/main`, không xếp chồng lên nhánh migration; nhánh lỡ xếp chồng thì `ship_wave.py` tự merge
   main vào trước gate (không force; xung đột → dừng PR đó) — `references/merge-trains.md` mục Migration (AA-1084).
+  - **Số migration gán lúc ship, không lúc lane bắt đầu (AA-1425 F, S313: hai lane cùng lấy CIS 542).** Lane ghi số
+    đoán hoặc placeholder `NEXT_<owner>_<slug>.sql` (`NEXT_cis`, `NEXT_bk`, `NEXT_crm`, `NEXT_tp`; file thứ hai
+    `NEXT_cis2`); trong file và test, token `NEXT_<owner>` đứng thay số (`'NEXT_cis'`, `'bk-NEXT_bk'`). Trước gate,
+    `ship_wave.py` đối chiếu mọi PR có file migration với main max + 1 của owner (tính cả bản copy Infra và PR cùng
+    owner đứng trước trong wave): lệch / placeholder → từ chối cả wave (exit 4, chưa merge gì) kèm lệnh sửa
+    `python3 tools/github/mig_number.py <worktree> --apply` + key `>apply:` mới (+ `--map OLD:NEW` cho PR code chờ nó);
+    `--renumber` làm luôn (một commit, push bằng App, dời key `>apply:` / `@after=`). PR mở khác cùng số chỉ là ghi chú
+    (ai ship trước giữ số). Chạy tay trước khi ship: `python3 tools/github/mig_number.py <worktree>` (dry run).
+    Tool chỉ đổi dạng tham chiếu đã biết trong code; literal trùng số (`varchar(NNN)`) được liệt kê, `--renumber`
+    (`--strict`) khi đó từ chối, không push → renumber tay.
   - Migration đổi bảng/khoá/FK của schema có trang ERD thiết kế `enforce=true`
     (`docs/architecture/erd/design/<schema>.md`, repo gốc) → sửa trang đó trong cùng đợt thay đổi, không thì DB Schema
     Dump đêm đó đỏ bước drift.
@@ -182,6 +192,15 @@ tiền mỗi wave, ổn định hơn tiết kiệm nhỏ, cap AI Dev/prod, khôn
   SIGTERM, job còn chạy được release và task mới claim lại (G1–G4). Lý do bị chặn nằm ở `blocked_by` trong log
   preflight. Override chỉ Nghiệp, ghi lý do (`docs/ops/runbooks/deploy-gate-override.md`). Bị chặn → chờ job đó xong
   / đóng wave, hoặc hỏi Nghiệp nếu job treo, không tự override.
+- **Không chạy job dài trên một app khi app đó đang ship (S313: hai job `photo_sync` Laos + Sri Lanka chết lúc deploy
+  CIS thay worker; job thường không thuộc kind `deploy_blocking` nên deploy gate không chặn).** Photo sync, "Sync now",
+  backfill, script ECS exec dài → xếp sau đợt ship của app đó (hoặc ship trước rồi mới chạy). `ship_wave.py` đọc lại
+  bảng job của app (như snapshot: `tools/session/job_tables.py` qua ECS exec, chỉ đếm kind/status) **ngay trước merge**
+  mỗi PR backend (sau gate, không chỉ lúc xếp hàng): còn job running hoặc wave mở → chờ (`--job-wait N`, 5 phút/lần)
+  rồi giữ PR (exit 7, chạy lại được); không đọc được → từ chối; `--override-jobs '<lý do>'` là quyết định của tech
+  lead (ghi log). Run ECS exec phiên này mở sau khi wave bắt đầu (`.tmp-session/ecsx/<run id>.out`) → WARN trước mỗi
+  merge backend và trong SUMMARY; preflight cảnh báo run mở trong 1 giờ qua. Job bấm từ UI/API thì tool không thấy:
+  điều phối tự giữ luật này.
 - **Wave đang chạy** → không merge PR backend/pipeline CIS, không DB Migrate (PR chỉ FE thì được); Deploy Dev CIS tự
   chặn khi wave mở. Booking/Partner không đọc wave CIS (design Q4). Driver wave có cờ tạm dừng trước wave kế: đặt cờ →
   chờ wave đang chạy đóng → deploy → verify → gỡ cờ (`aa-wave-rerun`). DB Migrate `apply` vẫn chờ **mọi** bảng job rảnh

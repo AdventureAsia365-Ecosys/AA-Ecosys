@@ -79,12 +79,34 @@ migration, the owner's higher ones and the code PRs waiting on them (nothing ran
 RESUME line: run the same command again once idle. --wait-idle N re-dispatches a held apply up to N times, 5 minutes
 apart, before giving up. Apply migrations before a tour lifecycle drill, not after.
 
+Migration numbers at ship (AA-1425 F): lanes no longer own a number (they write NNN or a NEXT_<owner> placeholder).
+Before anything is gated, every PR of the wave that adds a migration file is checked with mig_number.py's plan: its
+files must be the owner's main max + 1, + 2, ... (the app's Migration preflight rule at merge time) counting the
+Infra copies and the files of the wave's earlier PRs of the same owner; another open PR outside the wave that adds
+the same number is a note (whichever ships first keeps it). A placeholder, a number taken on main or a number that is
+not the next one refuses the wave (exit 4, nothing merged) naming the exact fix: `mig_number.py <worktree> --apply`,
+the push, and the new '>apply:' key (plus `--map OLD:NEW` for the code PR that waits on it). --renumber does it here:
+in the PR's clean lane worktree (or a temporary one) one renumber commit, pushed as the App with the repo's pre-push
+hook, then the wave's '>apply:' and '@after=' keys move with it and each waiting code PR gets its `--map` commit too.
+A declared '>apply:' key that is not the file the PR adds is a usage error (exit 2).
+
+Job tables right before a backend merge (S313: two photo_sync jobs died when a CIS deploy replaced the worker; the CI
+deploy gate blocks only deploy-blocking kinds): once a PR that deploys a service with a job table (CIS api/worker:
+shared.job and open rerun waves, Booking api: booking.job, CRM api: crm.job) is green, the tool reads that table
+the way the session snapshot does (tools/session/job_tables.py through ECS exec, counts of kind and status only;
+probe output under .tmp-session/ship-wave-jobs/), right before the merge, then gates and merges at once. A running
+job or an open wave waits (--job-wait N re-reads, 5 min apart, default 3), then holds the PR (exit 7, resumable);
+an unreadable table refuses it (exit 4). --override-jobs REASON merges anyway (logged like the other overrides). An
+ECS exec run this session started after the wave began (.tmp-session/ecsx/<run id>.out, the run id carries its start
+time) is a WARN before each backend merge and in the SUMMARY; the preflight warns about runs started in the last hour.
+Rule (skill aa-ship): no long job (photo sync, Sync now, a backfill) on an app while that app ships.
+
 Exit: 0 all merged (and applied / deployed) | 2 usage, or a hold on a migration nothing in the wave applies and Dev
-has not registered | 3 a red check | 4 refused (preflight included), merge failed, apply failed, or skipped because a
-dependency failed |
+has not registered | 3 a red check | 4 refused (preflight and migration numbers included), merge failed, apply failed,
+or skipped because a dependency failed |
 5 timed out (checks, queue or deploy) | 6 a deploy run of the wave failed or was cancelled, or the service went back
-to an older commit after it (--wait-deploy) | 7 held only: an apply was refused because job tables are busy
-(resumable; a real failure 1-6 anywhere in the wave wins over 7). Orchestrator only:
+to an older commit after it (--wait-deploy) | 7 held only: an apply was refused because job tables are busy, or a
+backend PR waited for a busy job table (resumable; a real failure 1-6 anywhere in the wave wins over 7). Orchestrator only:
 .claude/hooks/subagent-guardrails.sh refuses any subagent command naming this tool (the merges run inside it). Holds
 no secrets.
 """
@@ -104,6 +126,7 @@ from pathlib import Path
 
 import gitleaks_resolve
 import lane_worktrees
+import mig_number
 import ship_copy_apply
 import ship_deploy
 import ship_merge
@@ -662,15 +685,19 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
     return pf
 
 
-def record_preflight_override(reason: str, problems: list[str], now: float) -> None:
+def record_override(flag: str, reason: str, what: list[str], now: float) -> None:
     """One JSON line in the ship override log (next to --allow-running-exec's), besides the lines in the report."""
     path = ship_deploy.OVERRIDE_LOG
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"t": int(now), "flag": OVERRIDE_FLAG, "reason": reason, "what": problems}) + "\n")
+            fh.write(json.dumps({"t": int(now), "flag": flag, "reason": reason, "what": what}) + "\n")
     except OSError as e:
         log(f"WARN cannot append the override to {path}: {e}")
+
+
+def record_preflight_override(reason: str, problems: list[str], now: float) -> None:
+    record_override(OVERRIDE_FLAG, reason, problems, now)
 
 
 def run_preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: float, override: str,
@@ -680,6 +707,10 @@ def run_preflight(runner: Runner, items: list[Item], *, min_session: int, min_me
     log("PREFLIGHT")
     for line in pf.lines:
         log(f"  ok  {line}")
+    # AA-1425 F (S313): a run started this last hour may still run; a deploy of its app replaces the task under it
+    for run in session_exec_runs(runner.now() - RECENT_EXEC_S):
+        log(f"  WARN ECS exec run started by this session in the last {RECENT_EXEC_S // 60} min: {run}; if it still "
+            f"runs, leave its app's backend PRs out of this wave until it ends (skill aa-ship)")
     if not pf.problems:
         return pf
     if not override:
@@ -692,6 +723,281 @@ def run_preflight(runner: Runner, items: list[Item], *, min_session: int, min_me
         log(f"  OVERRIDE ({override}): {p}")
     record_preflight_override(override, pf.problems, runner.now())
     return pf
+
+
+# --- AA-1425 F: job tables right before a backend merge, ECS exec runs of this session -------------------------------
+
+# Repo -> (its job table, the service whose container reads it with its own DATABASE_URL), as tools/session/snapshot.py
+# reads them (root ADR 0003a: one job table per owner).
+JOB_TABLES = {"AA-CIS-App": ("shared.job", "aa-cis-dev-api"), "AA-Booking": ("booking.job", "aa-booking-dev-api"),
+              "AA-Partner": ("crm.job", "aa-crm-dev-api")}
+JOB_SCRIPT = Path(__file__).resolve().parent.parent / "session" / "job_tables.py"
+JOB_PROBE_DIR = ROOT / ".tmp-session" / "ship-wave-jobs"  # the probe's own ECS exec output (not a session run)
+JOB_PROBE_TIMEOUT = 900
+JOB_READ_TTL = 90.0  # a read this young is reused by another PR of the same repo (parallel queue workers)
+JOB_WAIT = 3  # --job-wait default: re-reads of a busy table before the PR is held (CLI flag, orchestrator tooling)
+JOB_INTERVAL = 300.0
+JOBS_OVERRIDE_FLAG = "--override-jobs"
+JOBS_LINE = re.compile(r"^JOBS (?P<table>\S+) queued=(?P<q>\d+) running=(?P<r>\d+)(?: kinds=\[(?P<kinds>.*)\])?$")
+WAVES_LINE = re.compile(r"^WAVES open=(?P<n>\d+)")
+ECSX_LOCAL_DIR = ROOT / ".tmp-session" / "ecsx"  # tools/ecs/ecsx.sh keeps <run id>.out here
+RUN_ID = re.compile(r"^(?P<t>\d{8}T\d{6})-(?P<pid>\d+)-(?P<script>.+)\.out$")
+RECENT_EXEC_S = 3600  # the preflight warns about runs started this recently (they may still run)
+
+
+@dataclass
+class JobState:
+    table: str
+    queued: int = 0
+    running: int = 0
+    waves: int = 0
+    kinds: str = ""
+    error: str = ""
+
+    @property
+    def busy(self) -> bool:
+        return not self.error and (self.running > 0 or self.waves > 0)
+
+    def text(self) -> str:
+        if self.error:
+            return f"{self.table}: unreadable ({self.error})"
+        return (f"{self.table}: running {self.running}, queued {self.queued}" + (f" [{self.kinds}]" if self.kinds else "")
+                + (f", open rerun waves {self.waves}" if self.waves else ""))
+
+
+def parse_job_state(table: str, r: Result) -> JobState:
+    lines = [x.strip() for x in (r.out or "").splitlines()]
+    m = next((JOBS_LINE.match(x) for x in lines if JOBS_LINE.match(x)), None)
+    if not r.ok or m is None:
+        return JobState(table, error=r.last_line()[:200] or f"exit {r.rc}")
+    waves = next((int(w.group("n")) for x in lines if (w := WAVES_LINE.match(x))), 0)
+    return JobState(table, int(m.group("q")), int(m.group("r")), waves, m.group("kinds") or "")
+
+
+def read_job_table(runner: Runner, repo: str) -> JobState:
+    """The repo's job table, read inside its api container by tools/session/job_tables.py (a fixed repo script: kind
+    and status counts only, no payload) through tools/ecs/ecsx.sh, as the session snapshot reads it."""
+    table, service = JOB_TABLES[repo]
+    r = runner.run(["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", str(ship_deploy.ECSX_SH),
+                    str(JOB_SCRIPT), f"JOB_TABLE={table}"], timeout=JOB_PROBE_TIMEOUT)
+    return parse_job_state(table, r)
+
+
+def session_exec_runs(since: float, folder: Path | None = None) -> list[str]:
+    """ECS exec runs this workspace started at or after `since` (epoch seconds), from the local copies ecsx.sh keeps
+    (.tmp-session/ecsx/<UTC start>-<pid>-<script>.out): ['<run id> (<script>)', ...], oldest first."""
+    out = []
+    try:
+        names = sorted(os.listdir(folder or ECSX_LOCAL_DIR))
+    except OSError:
+        return []
+    for name in names:
+        m = RUN_ID.match(name)
+        if not m:
+            continue
+        try:
+            t = datetime.strptime(m.group("t"), "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc).timestamp()
+        except ValueError:
+            continue
+        if t >= since:
+            out.append(f"{name[:-4]} ({m.group('script')})")
+    return out
+
+
+# --- AA-1425 F: migration numbers at ship ---------------------------------------------------------------------------
+
+
+@dataclass
+class MigFix:
+    item: Item
+    owner: mig_number.Owner
+    plan: mig_number.Plan
+    declared: list[str]  # the item's '>apply:' numbers of this owner
+
+
+def migration_plans(runner: Runner, items: list[Item], files_of=None) -> list[MigFix]:
+    """mig_number's plan for every wave PR that adds a migration file: main max + 1 counting the Infra copies and the
+    files of the wave's earlier PRs of the same owner (in '>apply:' order, then argument order)."""
+    files_of = files_of or (lambda repo, n: ship_deploy.changed_files(runner, repo, n))
+    tags = {it.tag for it in items}
+    found: dict[str, list[tuple[Item, list[str]]]] = {}
+    main_names: dict[str, set[str]] = {}
+    for it in items:
+        owner = mig_number.owner_of_repo(it.repo)
+        if owner is None:
+            continue
+        try:
+            files = files_of(it.repo, it.n)
+        except ShipError as e:
+            log(f"WARN {it.tag}: {e}; its migration number is not checked here (the CI preflight still is)")
+            continue
+        mine = [f for f in files if mig_number.is_branch_migration(owner, f)]
+        if not mine:
+            continue
+        if owner.key not in main_names:
+            main_names[owner.key] = set(mig_number.gh_names(runner, owner.repo, owner.mig_dir,
+                                                            default_branch(owner.repo)))
+        added = [f for f in mine if Path(f).name not in main_names[owner.key]]
+        if added:
+            found.setdefault(owner.key, []).append((it, added))
+    fixes: list[MigFix] = []
+    for key, entries in found.items():
+        owner = mig_number.OWNERS[key]
+        taken = mig_number.numbers_of(main_names[key]) | mig_number.infra_numbers(runner, owner)
+        claims = mig_number.open_claims(runner, owner)
+
+        def order(entry: tuple[Item, list[str]]) -> tuple:
+            it, added = entry
+            declared = [int(n) for o, n in it.applies if o == key]
+            nums = sorted(mig_number.numbers_of(added))
+            return (min(declared or nums or [10 ** 6]), items.index(it))
+
+        reserved: set[int] = set()
+        for it, added in sorted(entries, key=order):
+            own = {n: [t for t in who if t != it.tag and t not in tags] for n, who in claims.items()}
+            p = mig_number.plan(owner, added, taken, reserved=reserved, claims=own)
+            reserved |= set(p.targets)
+            fixes.append(MigFix(it, owner, p, [n for o, n in it.applies if o == key]))
+    return fixes
+
+
+def _key_moves(fix: MigFix) -> dict[Key, Key]:
+    o = fix.owner.key
+    return {(o, r.old_token): (o, r.new_num) for r in fix.plan.renames if r.old_token.isdigit()}
+
+
+def declared_problems(fixes: list[MigFix]) -> list[str]:
+    """A '>apply:' key that is not a file the PR adds (before its renumber) is a typo in the wave command."""
+    out = []
+    for f in fixes:
+        if not f.declared:
+            continue
+        current = sorted(m.group(1) for m in (mig_number.NUM_FILE.match(x) for x in f.plan.files) if m)
+        if sorted(f.declared) not in (current, sorted(mig_number.fmt(n) for n in f.plan.targets)):
+            out.append(f"{f.item.tag} declares >apply:{','.join(f'{f.owner.key}/{n}' for n in f.declared)} but adds "
+                       f"{', '.join(f.plan.files)}")
+    return out
+
+
+def waiting_on(items: list[Item], fix: MigFix) -> list[Item]:
+    """The wave's code PRs that wait on this PR's migrations (by the old or the new key)."""
+    moves = _key_moves(fix)
+    keys = set(moves) | set(moves.values()) | set(fix.item.applies)
+    return [it for it in items if it is not fix.item and set(it.after) & keys]
+
+
+def _map_arg(fix: MigFix) -> str:
+    return ",".join(f"{o[1]}:{n[1]}" for o, n in _key_moves(fix).items())
+
+
+def fix_commands(fix: MigFix, items: list[Item]) -> list[str]:
+    """The exact hand fix of one PR whose numbers move (and of the code PRs that wait on them)."""
+    res = f" --reserve {fix.plan.floor}"
+    lines = [f"{fix.item.tag}: {'; '.join(fix.plan.lines()[1:])}",
+             f"  fix: in a worktree of its branch: python3 tools/github/mig_number.py <worktree> --apply{res}, push it, "
+             f"then name it '{fix.item.tag}>apply:{','.join(f'{fix.owner.key}/{k[len(fix.owner.prefix):]}' for k in fix.plan.keys)}'"]
+    for dep in waiting_on(items, fix) if _key_moves(fix) else []:
+        lines.append(f"  and {dep.tag} (waits on it): python3 tools/github/mig_number.py <its worktree> --map "
+                     f"{_map_arg(fix)} --apply, push it, then '@after=' the new key(s)")
+    return lines
+
+
+def _worktree_for(runner: Runner, repo: str, n: int) -> tuple[str, str, str, str, bool]:
+    """(clone, branch, head, worktree, temporary) for one open PR: its clean lane worktree at the head, else a
+    temporary detached worktree under TMP_WT. ShipError (exit 4) when the clone or the head cannot be read."""
+    tag = f"{repo}#{n}"
+    pr = pr_view(runner, repo, n)
+    br, head = str(pr.get("headRefName") or ""), str(pr.get("headRefOid") or "")
+    co = local_checkout(repo)
+    if pr.get("state") != "OPEN" or not br or not head or not (Path(co) / ".git").exists():
+        raise ShipError(f"{tag}: not open, no head or no local clone at {co}: renumber it by hand", 4)
+    base = default_branch(repo)
+    f = _git(runner, co, "fetch", "-q", "origin", f"+refs/heads/{base}:refs/remotes/origin/{base}",
+             f"+refs/heads/{br}:refs/remotes/origin/{br}", timeout=300)
+    if not f.ok:
+        raise ShipError(f"{tag}: git fetch failed ({f.last_line()})", 4)
+    wt = lane_worktree(runner, co, br, head)
+    if wt is not None:
+        return str(co), br, head, wt, False
+    TMP_WT.mkdir(parents=True, exist_ok=True)
+    wt = str(TMP_WT / f"ship-wave-mig-{repo}-{n}-{os.getpid()}")
+    r = _git(runner, co, "worktree", "add", "-q", "--detach", wt, head, timeout=600)
+    if not r.ok:
+        raise ShipError(f"{tag}: cannot add a worktree at {wt}: {r.last_line()}", 4)
+    return str(co), br, head, wt, True
+
+
+def push_renumber(runner: Runner, repo: str, n: int, args: list[str]) -> str:
+    """Run mig_number.py (args after the worktree) in a worktree of the PR, then push the commit as the App with the
+    repo's pre-push hook (no force). Return the new head. A temporary worktree is removed unless the push failed."""
+    tag = f"{repo}#{n}"
+    co, br, head, wt, temp = _worktree_for(runner, repo, n)
+    outcome = "undo"
+    try:
+        # --strict: an old number left in code outside a known form (varchar(N), a literal) refuses, nothing changed
+        rc = mig_number.main([wt, *args, "--apply", "--strict", "--no-fetch", "--base",
+                              f"origin/{default_branch(repo)}"], runner=runner)
+        if rc != 0:
+            raise ShipError(f"{tag}: mig_number.py exit {rc} in {wt}: nothing pushed (the lines above say why)", 4)
+        new = _git(runner, wt, "rev-parse", "HEAD").out.strip()
+        if not new or new == head:
+            log(f"{tag}: nothing to renumber")
+            return head
+        outcome = "keep"
+        stamp_integration(runner, tag, wt)
+        limit = push_timeout(repo)
+        p = runner.run([AS_APP, "--repos", repo, "--", *FAST_PREPUSH, "git", "-c", f"core.hooksPath={SAFE_HOOKS}",
+                        "-C", wt, "push", "-q", "origin", f"HEAD:refs/heads/{br}"], timeout=limit)
+        if not p.ok:
+            raise ShipError(f"{tag}: push of the renumber failed (no force; the commit is kept in {wt}): "
+                            f"{push_failure_reason(p)}", 4)
+        outcome = "done"
+        log(f"{tag}: pushed the renumber {head[:8]} -> {new[:8]} to {br}")
+        return new
+    finally:
+        if temp and outcome != "keep":
+            _git(runner, co, "worktree", "remove", "--force", wt, timeout=300)
+        elif not temp and outcome == "undo":
+            _git(runner, wt, "reset", "-q", "--keep", head)
+
+
+def check_migration_numbers(runner: Runner, items: list[Item], *, renumber: bool, files_of=None,
+                            push=push_renumber) -> dict[str, str]:
+    """Refuse (exit 4) a wave whose migration numbers are not the ship-time ones, naming the fix; with --renumber
+    renumber and push here, then move the wave's keys. Return {tag: why} of the PRs pushed (not first pass)."""
+    fixes = migration_plans(runner, items, files_of)
+    if not fixes:
+        return {}
+    log("MIGRATION NUMBERS")
+    for f in fixes:
+        for line in f.plan.lines()[1:]:
+            log(f"  {f.item.tag}: {line.strip()}")
+    bad = declared_problems(fixes)
+    if bad:
+        raise ShipError("; ".join(bad) + ": fix the wave command", 2)
+    todo = [f for f in fixes if f.plan.renames]
+    if not todo:
+        return {}
+    if not renumber:
+        lines = [line for f in todo for line in fix_commands(f, items)]
+        for line in lines:
+            log(f"  NO  {line}")
+        raise ShipError(f"migration numbers move for {', '.join(f.item.tag for f in todo)} (main or the wave took "
+                        f"them, or a placeholder): nothing was merged. Run the fix above, or add --renumber", 4)
+    pushed: dict[str, str] = {}
+    for f in todo:
+        # --reserve <floor>: mig_number then counts what the wave's earlier PRs of this owner take, as planned here
+        push(runner, f.item.repo, f.item.n, ["--owner", f.owner.key, "--reserve", str(f.plan.floor)])
+        pushed[f.item.tag] = "migration renumbered and pushed before its gate"
+        moves = _key_moves(f)
+        deps = waiting_on(items, f) if moves else []
+        f.item.applies = [moves.get(k, k) for k in f.item.applies]
+        for dep in deps:
+            push(runner, dep.repo, dep.n, ["--owner", f.owner.key, "--map", _map_arg(f)])
+            dep.after = [moves.get(k, k) for k in dep.after]
+            pushed[dep.tag] = "its migration's number moved: --map pushed before its gate"
+        log(f"{f.item.tag}: now '>apply:{','.join(f'{o}/{n}' for o, n in f.item.applies)}'")
+    return pushed
 
 
 def first_pass(wave: "Wave", merged_at_start: set[str]) -> tuple[list[str], list[tuple[str, str]]]:
@@ -729,9 +1035,21 @@ class Wave:
 
     def __init__(self, runner: Runner, items: list[Item], *, merge_kw: dict, apply_fn, fetch, check_only: bool,
                  restack=update_stacked_branch, wait_idle: int = 0, idle_interval: float = IDLE_INTERVAL,
-                 rerun=rerun_failed_checks):
+                 rerun=rerun_failed_checks, job_probe=None, job_wait: int = JOB_WAIT,
+                 job_interval: float = JOB_INTERVAL, job_override: str = "", files_of=None, exec_dir: Path | None = None):
         self.runner = runner
         self.rerun = rerun
+        # AA-1425 F: the job table re-read right before a backend merge (None: off, e.g. --check-only)
+        self.job_probe = job_probe
+        self.job_wait = max(0, job_wait)
+        self.job_interval = job_interval
+        self.job_override = job_override
+        self.files_of = files_of or (lambda repo, n: ship_deploy.changed_files(runner, repo, n))
+        self.exec_dir = exec_dir
+        self.started = runner.now()
+        self.job_reads: dict[str, tuple[float, JobState]] = {}
+        self.job_locks = {r: threading.Lock() for r in JOB_TABLES}
+        self.exec_warned: set[str] = set()
         self.wait_idle = max(0, wait_idle)
         self.idle_interval = idle_interval
         self.held: dict[Key, str] = {}  # migrations held by busy job tables (nothing ran): the wave is resumable
@@ -755,6 +1073,78 @@ class Wave:
     def _set(self, tag: str, code: int, msg: str) -> None:
         with self.lock:
             self.results[tag] = (code, msg)
+
+    # -- AA-1425 F: job tables and ECS exec runs right before a backend merge ------------------------------------
+
+    def backend(self, it: Item) -> bool:
+        """Does the merge deploy a service that runs this repo's jobs (CIS api/worker, Booking api, CRM api)? An
+        unreadable file list counts as yes."""
+        if it.repo not in JOB_TABLES:
+            return False
+        try:
+            files = self.files_of(it.repo, it.n)
+        except ShipError as e:
+            log(f"{it.tag}: {e}; treating it as a backend PR for the job table re-read")
+            return True
+        return any(s.name == "api" for s in ship_deploy.touched_services(it.repo, files))
+
+    def read_jobs(self, repo: str, fresh: bool = False) -> JobState:
+        with self.job_locks[repo]:
+            t, state = self.job_reads.get(repo, (None, None))
+            if not fresh and t is not None and self.runner.now() - t < JOB_READ_TTL:
+                return state
+            try:
+                state = self.job_probe(self.runner, repo)
+            except Exception as e:  # noqa: BLE001 - an unreadable table is reported, never a crash
+                state = JobState(JOB_TABLES[repo][0], error=f"{type(e).__name__}: {e}")
+            self.job_reads[repo] = (self.runner.now(), state)
+            return state
+
+    def job_recheck(self, it: Item) -> None:
+        """Right before the merge: the repo's job table must have no running job and (CIS) no open rerun wave. Busy:
+        re-read up to --job-wait times, then hold (EXIT_HELD, resumable). Unreadable: refuse (exit 4).
+        --override-jobs merges anyway, logged."""
+        tries = 0
+        while True:
+            state = self.read_jobs(it.repo, fresh=tries > 0)
+            if not state.error and not state.busy:
+                log(f"{it.tag}: job table idle right before the merge ({state.text()})")
+                return
+            what = state.text()
+            if self.job_override:
+                log(f"WARN {it.tag}: {JOBS_OVERRIDE_FLAG} ({self.job_override}): merging although {what}")
+                record_override(JOBS_OVERRIDE_FLAG, self.job_override, [f"{it.tag}: {what}"], self.runner.now())
+                return
+            if state.error:
+                raise ShipError(f"{it.tag} REFUSED: cannot read its job table right before the merge ({what}); "
+                                f"renew the session or {JOBS_OVERRIDE_FLAG} '<reason>' (the tech lead's call)", 4)
+            if tries >= self.job_wait:
+                raise ShipError(f"{it.tag}: held: {what} right before the merge (its deploy replaces the task under "
+                                f"the job, S313); run the wave again once idle, or --job-wait N", EXIT_HELD)
+            tries += 1
+            log(f"{it.tag}: {what}: waiting {int(self.job_interval)}s before the merge (--job-wait "
+                f"{tries}/{self.job_wait})")
+            self.runner.sleep(self.job_interval)
+
+    def warn_exec_runs(self, tag: str = "") -> list[str]:
+        """ECS exec runs this session started after the wave began (each named once)."""
+        new = [x for x in session_exec_runs(self.started, self.exec_dir) if x not in self.exec_warned]
+        for x in new:
+            self.exec_warned.add(x)
+            log(f"WARN {tag + ': ' if tag else ''}ECS exec run started by this session after the wave began: {x}; a "
+                f"deploy of that app replaces the task under it if it still runs (skill aa-ship: no long job while "
+                f"the app ships)")
+        return new
+
+    def gate_then_recheck(self, it: Item, kw: dict) -> str | None:
+        """A backend PR: gate it (wait for every check), re-read the job table, then the caller merges (merge_one
+        gates again in seconds: the checks are green). Return the merge SHA when the PR is already merged."""
+        sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=True, **kw)
+        if sha:
+            return sha
+        self.job_recheck(it)
+        self.warn_exec_runs(it.tag)
+        return None
 
     def merge(self, it: Item) -> None:
         try:
@@ -808,6 +1198,13 @@ class Wave:
             if it.allow_deletes is not False:  # S309 T9: this PR's own allowance; the run-wide flag still wins
                 kw["allow_deletes"] = ship_merge.combine_allow(bool(self.merge_kw.get("allow_deletes") is True),
                                                                it.allow_deletes)
+            if self.job_probe and not self.check_only and self.backend(it):
+                # AA-1425 F (S313): the job table is read after the checks are green, right before the merge
+                done = self.gate_then_recheck(it, kw)
+                if done:
+                    self.merged_sha[it.tag] = done
+                    self._set(it.tag, 0, f"MERGED {done[:8]}")
+                    return
             lock = self.repo_locks.get(it.repo)
             if lock:
                 with lock:
@@ -1073,7 +1470,8 @@ def help_epilog() -> str:
 
 def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=None,
          fetch=ship_copy_apply.fetch_ready, restack=update_stacked_branch, rerun=rerun_failed_checks,
-         deploy_run=find_deploy_run, cleanup=None, host=None) -> int:
+         deploy_run=find_deploy_run, cleanup=None, host=None, job_probe=read_job_table,
+         mig_check=check_migration_numbers) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=help_epilog(),
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("targets", nargs="+", help="<Repo>#<pr>[>apply:<owner>/<NNN>,...][@after=<owner>/<NNN>|"
@@ -1104,7 +1502,23 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
     ap.add_argument(OVERRIDE_FLAG, dest="override_preflight", default="", metavar="REASON",
                     help="start the wave although the preflight refused it (each problem and the reason are printed "
                          "in the wave report and logged)")
+    ap.add_argument("--renumber", action="store_true",
+                    help="a PR whose migration number moved (main or the wave took it, or a NEXT_<owner> placeholder): "
+                         "renumber it with mig_number.py, push as the App, move its '>apply:' / '@after=' keys")
+    ap.add_argument("--job-wait", type=int, default=JOB_WAIT, metavar="N",
+                    help=f"a backend PR whose job table is busy right before its merge: re-read up to N times, "
+                         f"5 min apart, then hold it (exit 7; default {JOB_WAIT})")
+    ap.add_argument("--job-wait-interval", type=float, default=JOB_INTERVAL, help=argparse.SUPPRESS)
+    ap.add_argument(JOBS_OVERRIDE_FLAG, dest="override_jobs", default="", metavar="REASON",
+                    help="merge backend PRs although their job table is busy or unreadable (the tech lead's call, "
+                         "logged)")
     a = ap.parse_args(argv)
+    if a.job_wait < 0:
+        print("ERROR --job-wait must be 0 or more", file=sys.stderr)
+        return 2
+    if JOBS_OVERRIDE_FLAG in (argv if argv is not None else sys.argv[1:]) and not a.override_jobs.strip():
+        print(f"ERROR {JOBS_OVERRIDE_FLAG} needs a reason", file=sys.stderr)
+        return 2
     if a.wait_idle < 0:
         print("ERROR --wait-idle must be 0 or more", file=sys.stderr)
         return 2
@@ -1138,13 +1552,15 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
         pf = None if a.check_only else run_preflight(runner, items, min_session=a.min_session_minutes,
                                                      min_mem=a.min_mem_gib, override=a.override_preflight.strip(),
                                                      host=host)
+        # AA-1425 F: migration numbers are assigned at ship (refused, or renumbered with --renumber)
+        renumbered = mig_check(runner, items, renumber=a.renumber and not a.check_only) if mig_check else {}
     except ShipError as e:
         release_pr_locks(locks)
         log(f"ERROR {e}")
         return e.code
     try:
         return _run(a, runner, items, apply_fn, fetch, restack, rerun, deploy_run, cleanup or clean_lane_worktrees,
-                    pf=pf)
+                    pf=pf, job_probe=job_probe, renumbered=renumbered)
     finally:
         release_pr_locks(locks)
 
@@ -1167,7 +1583,8 @@ def clean_lane_worktrees(runner: Runner, wave: "Wave") -> list[str]:
 
 
 def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, deploy_run=find_deploy_run,
-         cleanup=clean_lane_worktrees, pf: Preflight | None = None) -> int:
+         cleanup=clean_lane_worktrees, pf: Preflight | None = None, job_probe=None,
+         renumbered: dict[str, str] | None = None) -> int:
     if not a.check_only:
         warn_mfa(runner)
     if apply_fn is None:
@@ -1178,7 +1595,10 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
     wave = Wave(runner, items, apply_fn=apply_fn, fetch=fetch, check_only=a.check_only, restack=restack,
                 merge_kw={"timeout": a.timeout, "interval": max(30.0, a.interval), "allow_deletes": a.allow_deletes,
                           "queue_timeout": a.queue_timeout, "allow_running_exec": a.allow_running_exec},
-                wait_idle=a.wait_idle, idle_interval=a.wait_idle_interval, rerun=rerun)
+                wait_idle=a.wait_idle, idle_interval=a.wait_idle_interval, rerun=rerun,
+                job_probe=None if a.check_only else job_probe, job_wait=a.job_wait,
+                job_interval=a.job_wait_interval, job_override=a.override_jobs.strip())
+    wave.second_pass.update(renumbered or {})
     wave.run()
     codes: list[int] = []
     if a.wait_deploy and not a.check_only:
@@ -1187,6 +1607,10 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
         for line in cleanup(runner, wave):
             log(line)
     log("SUMMARY")
+    if not a.check_only:
+        wave.warn_exec_runs()  # runs started since the last backend merge (each named once)
+    for run in sorted(wave.exec_warned):
+        log(f"  WARN ECS exec run started after the wave began: {run}")
     for it in items:
         code, msg = wave.results.get(it.tag, (4, "not run"))
         log(f"  {it.tag}: {'ok' if code == 0 else 'held' if code == EXIT_HELD else f'exit {code}'} - {msg}")
@@ -1203,7 +1627,7 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
         for line in first_pass_lines(wave, pf.merged_at_start):
             log(f"  {line}")
     worst = final_exit(codes)
-    if wave.held:
+    if wave.held or any(c == EXIT_HELD for c, _ in wave.results.values()):
         log(f"RESUME: the wave is held, not failed (exit {EXIT_HELD}): once every job table is idle (no recompute or "
             f"other job queued/running, no open rerun wave), run the same ship_wave.py command again (merged PRs are "
             f"kept, registered migrations are not dispatched again), or add --wait-idle N")
