@@ -288,8 +288,9 @@ jobs:
         run: python -m unittest discover -s tools/kit -p 'test_*.py'
 
       # AA-1415 (phase 1): the content sheets <-> CIS tour reconcile (tools/content/sheets_reconcile.py) on invented
-      # sheet and CIS records: title normalising, the score, one-to-one assignment, field differences, the removal list,
-      # live overlap pairs and a cut export output refused. Offline, stdlib only.
+      # sheet and CIS records: title normalising, the score, one-to-one assignment, the CIS state (active / phasing out /
+      # retired or inactive / trashed), field differences, the removal list, live overlap pairs and a cut export output
+      # refused. Offline, stdlib only.
       - name: Content sheets reconcile tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tools/content -p 'test_*.py'

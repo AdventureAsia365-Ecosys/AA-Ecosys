@@ -1,6 +1,7 @@
 """AA-1415 phase 1 — tools/content/sheets_reconcile.py on invented sheet and CIS records: title normalising, the
-score (never an exact string alone), one-to-one assignment with active CIS tours before trashed ones, cross-border
-candidates, field differences, the removal list, live overlap pairs, the export-output parser (cut output refused),
+score (never an exact string alone), one-to-one assignment with active CIS tours before retired and trashed ones, the
+CIS state (lifecycle_stage retired / phasing_out, master inactive), cross-border candidates, field differences, the
+removal list, live overlap pairs, the export-output parser (cut output refused),
 per-country counts and the CLI. Invented names and places only; no network.
 
 Run: python3 -m unittest discover -s tools/content -p 'test_*.py'
@@ -28,10 +29,13 @@ def s_tour(key, title, country="Bhutan", days=5, itin=5, countries=None, aliases
                 source={"file": "INVENTED/SHEET", "file_id": "f1", "tab": "Tour Data", "row": 2})
 
 
-def c_tour(tid, title, country="Bhutan", days=5, itin=5, state="active", published=True, **flags):
+def c_tour(tid, title, country="Bhutan", days=5, itin=5, state="active", published=True, lifecycle_stage="active",
+           master_status="", **flags):
     t = dict(tour_id=tid, country=country, country_iso2=None, title=title, days=days, itinerary_day_count=itin,
-             has_itinerary=True, source_status="trashed" if state == "trashed" else state,
-             deleted=state == "trashed", master_status="active" if published else None, published=published,
+             has_itinerary=True, source_status=state if state in ("trashed", "superseded") else "active",
+             deleted=state == "trashed", lifecycle_stage=lifecycle_stage,
+             master_status=master_status if master_status != "" else ("active" if published else None),
+             published=published,
              pipeline_status="published" if published else "ingested", source_file="INVENTED.xlsx",
              entry_origin="sheet")
     for k in sr.CIS_FLAG.values():
@@ -187,6 +191,69 @@ class ReconcileTest(unittest.TestCase):
         self.assertTrue(res["overlap_pairs_live"][0]["both_published"])
         self.assertEqual(res["totals"]["removal_still_active"], 1)
 
+    def test_cis_state_reads_lifecycle_stage_and_master_status(self):
+        self.assertEqual(sr.cis_state(c_tour("c1", "A")), "active")
+        self.assertEqual(sr.cis_state(c_tour("c1", "A", lifecycle_stage="retired")), "retired")
+        self.assertEqual(sr.cis_state(c_tour("c1", "A", master_status="inactive")), "retired")
+        self.assertEqual(sr.cis_state(c_tour("c1", "A", lifecycle_stage="phasing_out")), "active")
+        self.assertEqual(sr.cis_state(c_tour("c1", "A", state="trashed", lifecycle_stage="retired")), "trashed")
+        self.assertEqual(sr.cis_state(c_tour("c1", "A", master_status="trashed")), "trashed")
+        self.assertEqual(sr.cis_state(c_tour("c1", "A", state="superseded", master_status="inactive")), "superseded")
+        # An export without the lifecycle field (older shape) still reads as active.
+        self.assertEqual(sr.cis_state({"tour_id": "c1", "source_status": "active"}), "active")
+
+    def test_retired_or_inactive_tour_is_not_still_active(self):
+        res = run([s_tour("CN-1", "Lotus Plain Tour", country="China", removal=True),
+                   s_tour("CN-2", "Jade Gorge Hike", country="China")],
+                  [c_tour("c1", "Lotus Plain Tour", country="China", lifecycle_stage="retired",
+                          master_status="inactive"),
+                   c_tour("c2", "Jade Gorge Hike", country="China", master_status="inactive"),
+                   c_tour("c3", "Amber Lake Ride", country="China", lifecycle_stage="retired")],
+                  pairs=[{"country": "China", "a": "CN-1", "b": "CN-2", "kind": "overlap_tab"}])
+        self.assertEqual(res["removal_still_active"], [])
+        self.assertEqual(res["removal_phasing_out"], [])
+        self.assertEqual(res["overlap_pairs_live"], [])
+        self.assertEqual({m["sheet_key"]: m["cis_state"] for m in res["matched"]},
+                         {"CN-1": "retired", "CN-2": "retired"})
+        self.assertEqual([(c["cis_tour_id"], c["cis_state"]) for c in res["cis_not_in_sheets"]], [("c3", "retired")])
+        row = res["per_country"][0]
+        self.assertEqual((row["cis_active"], row["cis_retired"], row["matched_active"], row["matched_retired_only"],
+                          row["cis_not_in_sheets"], row["removal_still_active"]), (0, 3, 0, 2, 0, 0))
+
+    def test_assignment_order_active_then_retired_then_trashed(self):
+        res = run([s_tour("BT-1", "Misty Ridge Walk"), s_tour("BT-2", "Cloud Pass Trek")],
+                  [c_tour("t1", "Misty Ridge Walk", state="trashed"),
+                   c_tour("r1", "Misty Ridge Walk", lifecycle_stage="retired"),
+                   c_tour("a1", "Misty Ridge Walk"),
+                   c_tour("t2", "Cloud Pass Trek", state="trashed"),
+                   c_tour("r2", "Cloud Pass Trek", master_status="inactive")])
+        self.assertEqual({m["sheet_key"]: m["cis_tour_id"] for m in res["matched"]}, {"BT-1": "a1", "BT-2": "r2"})
+        row = res["per_country"][0]
+        self.assertEqual((row["matched_active"], row["matched_retired_only"], row["matched_trash_only"],
+                          row["cis_retired"], row["cis_trashed"]), (1, 1, 0, 2, 2))
+
+    def test_phasing_out_tour_is_live_but_flagged(self):
+        res = run([s_tour("CN-1", "Lotus Plain Tour", country="China", removal=True),
+                   s_tour("CN-2", "Lotus Plain Highlights", country="China", days=7, itin=7),
+                   s_tour("CN-3", "Jade Gorge Hike", country="China", removal=True)],
+                  [c_tour("c1", "Lotus Plain Tour", country="China", lifecycle_stage="phasing_out"),
+                   c_tour("c2", "Lotus Plain Highlights", country="China", days=7, itin=7),
+                   c_tour("c3", "Jade Gorge Hike", country="China")],
+                  pairs=[{"country": "China", "a": "CN-1", "b": "CN-2", "kind": "overlap_tab"}])
+        self.assertEqual([r["sheet_key"] for r in res["removal_still_active"]], ["CN-3"])
+        self.assertEqual([r["sheet_key"] for r in res["removal_phasing_out"]], ["CN-1"])
+        self.assertEqual(len(res["overlap_pairs_live"]), 1)
+        self.assertTrue(res["overlap_pairs_live"][0]["phasing_out"])
+        by = {m["sheet_key"]: m for m in res["matched"]}
+        self.assertEqual((by["CN-1"]["cis_state"], by["CN-1"]["phasing_out"]), ("active", True))
+        row = res["per_country"][0]
+        self.assertEqual((row["cis_active"], row["cis_phasing_out"], row["removal_still_active"],
+                          row["removal_phasing_out"]), (3, 1, 1, 1))
+        md = sr.render_markdown(res)
+        self.assertIn("Removal-list tours already phasing out in CIS: 1", md)
+        rows = list(csv.DictReader(io.StringIO(sr.render_csv(res))))
+        self.assertEqual({r["sheet_key"]: r["phasing_out"] for r in rows}, {"CN-1": "yes", "CN-2": "", "CN-3": ""})
+
     def test_stable_result(self):
         a = run([s_tour("BT-1", "Misty Ridge Walk"), s_tour("BT-2", "Misty Ridge Walk")],
                 [c_tour("c1", "Misty Ridge Walk"), c_tour("c2", "Misty Ridge Walk")])
@@ -236,7 +303,7 @@ class OutputTest(unittest.TestCase):
                               str(d / "r.json"), "--out-md", str(d / "r.md"), "--out-csv", str(d / "r.csv")])
             self.assertEqual(rc, 0)
             md = (d / "r.md").read_text()
-            self.assertIn("| Bhutan | 2 | 2 | 0 | 1 | 0 | 1 | 1 | 1 | 0 | 0 |", md)
+            self.assertIn("| Bhutan | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 |", md)
             self.assertIn("best_time_to_go (sheet only) 1", md)
             rows = list(csv.DictReader(io.StringIO((d / "r.csv").read_text())))
             self.assertEqual(sorted(r["status"] for r in rows), ["cis_only", "matched", "sheet_only"])

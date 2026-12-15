@@ -124,20 +124,20 @@ Ghi chú:
 Cột phía sheet đã chắc chắn. Cột phía CIS: **(chờ)** tới khi có `.tmp-session/S313/aa1415/cis.json`, rồi chạy lại
 `sheets_reconcile.py` (lệnh ở mục 6) và thay bảng này bằng bảng Markdown script in ra.
 
-| Nước | Trong sheet | CIS đang hoạt động | CIS thùng rác | Khớp (đang hoạt động) | Chỉ khớp bản thùng rác | Sheet có, CIS chưa có | CIS có, sheet không có | Khớp nhưng lệch | Tin cậy thấp | Danh sách xoá còn hoạt động |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Bhutan | 33 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| China | 121 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Laos | 61 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Mongolia | 17 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Pakistan | 19 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Philippines | 72 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| South Korea | 30 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Sri Lanka | 222 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Taiwan | 43 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Thailand | 0 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Vietnam | 0 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| **Tổng** | **618** | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Nước | Trong sheet | CIS đang hoạt động | CIS đang phase out | CIS đã retire / inactive | CIS thùng rác | Khớp (đang hoạt động) | Chỉ khớp bản đã retire | Chỉ khớp bản thùng rác | Sheet có, CIS chưa có | CIS có, sheet không có | Khớp nhưng lệch | Tin cậy thấp | Danh sách xoá còn hoạt động | Danh sách xoá đang phase out |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bhutan | 33 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| China | 121 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Laos | 61 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Mongolia | 17 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Pakistan | 19 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Philippines | 72 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| South Korea | 30 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Sri Lanka | 222 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Taiwan | 43 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Thailand | 0 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Vietnam | 0 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| **Tổng** | **618** | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
 
 ### 3.2 Bảng tạm: cùng script, phía CIS lấy từ lượt đi route admin của S312 (12/12)
 
@@ -148,37 +148,46 @@ Dữ liệu CIS ở đây là `cis-tours.json` của S312 (`GET /admin/tours`), 
   Pakistan 15) vì thế có thể là do route, chưa chắc CIS mất thật**; export DB đọc đúng cột `best_time_to_go`.
 - route đếm ngày lịch trình theo dòng "Day n"; export DB đếm cả "Days 5–6", "DAY 01 |", "Day One".
 
-| Nước | Trong sheet | CIS đang hoạt động | CIS thùng rác | Khớp (đang hoạt động) | Chỉ khớp bản thùng rác | Sheet có, CIS chưa có | CIS có, sheet không có | Khớp nhưng lệch | Tin cậy thấp | Danh sách xoá còn hoạt động |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Bhutan | 33 | 32 | 7 | 32 | 1 | 0 | 0 | 33 | 0 | 0 |
-| China | 121 | 121 | 0 | 121 | 0 | 0 | 0 | 3 | 0 | 11 |
-| Laos | 61 | 46 | 5 | 50 | 5 | 6 | 0 | 14 | 6 | 0 |
-| Mongolia | 17 | 17 | 0 | 17 | 0 | 0 | 0 | 14 | 0 | 0 |
-| Pakistan | 19 | 18 | 0 | 18 | 0 | 1 | 0 | 15 | 0 | 0 |
-| Philippines | 72 | 46 | 1 | 46 | 1 | 25 | 0 | 1 | 0 | 0 |
-| South Korea | 30 | 30 | 0 | 30 | 0 | 0 | 0 | 1 | 1 | 0 |
-| Sri Lanka | 222 | 126 | 0 | 125 | 0 | 97 | 1 | 42 | 6 | 0 |
-| Taiwan | 43 | 36 | 0 | 35 | 0 | 8 | 1 | 21 | 0 | 0 |
-| Thailand | 0 | 43 | 1 | 0 | 0 | 0 | 40 | 0 | 0 | 0 |
-| Vietnam | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **618** | **516** | **14** | **474** | **7** | **137** | **42** | **144** | **13** | **11** |
+| Nước | Trong sheet | CIS đang hoạt động | CIS đang phase out | CIS đã retire / inactive | CIS thùng rác | Khớp (đang hoạt động) | Chỉ khớp bản đã retire | Chỉ khớp bản thùng rác | Sheet có, CIS chưa có | CIS có, sheet không có | Khớp nhưng lệch | Tin cậy thấp | Danh sách xoá còn hoạt động | Danh sách xoá đang phase out |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bhutan | 33 | 32 | 0 | 0 | 7 | 32 | 0 | 1 | 0 | 0 | 33 | 0 | 0 | 0 |
+| China | 121 | 121 | 0 | 0 | 0 | 121 | 0 | 0 | 0 | 0 | 3 | 0 | 11 | 0 |
+| Laos | 61 | 45 | 0 | 1 | 5 | 49 | 1 | 5 | 6 | 0 | 14 | 6 | 0 | 0 |
+| Mongolia | 17 | 17 | 0 | 0 | 0 | 17 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
+| Pakistan | 19 | 18 | 0 | 0 | 0 | 18 | 0 | 0 | 1 | 0 | 15 | 0 | 0 | 0 |
+| Philippines | 72 | 46 | 0 | 0 | 1 | 46 | 0 | 1 | 25 | 0 | 1 | 0 | 0 | 0 |
+| South Korea | 30 | 30 | 0 | 0 | 0 | 30 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| Sri Lanka | 222 | 126 | 0 | 0 | 0 | 125 | 0 | 0 | 97 | 1 | 42 | 6 | 0 | 0 |
+| Taiwan | 43 | 36 | 0 | 0 | 0 | 35 | 0 | 0 | 8 | 1 | 21 | 0 | 0 | 0 |
+| Thailand | 0 | 37 | 0 | 6 | 1 | 0 | 0 | 0 | 0 | 34 | 0 | 0 | 0 | 0 |
+| Vietnam | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Tổng** | **618** | **509** | **0** | **7** | **14** | **473** | **1** | **7** | **137** | **36** | **144** | **13** | **11** | **0** |
 
-Bảng này **khớp từng số** với bảng tổng của S312 (`tour-content-report.md` mục 1: 618 / 516 / 14 / 474 / 7 / 137 / 42),
-dù script S312 và script mới viết riêng. Khác duy nhất: tin cậy thấp 13 so với 9, vì script mới coi cả tour cùng tên
-nhưng lệch số ngày là tin cậy thấp (Ride the Trail 12/14, Luang Prabang - Hoi An 17/18, LK-032, LK-106).
+Trước khi tách trạng thái retire, bảng này **khớp từng số** với bảng tổng của S312 (`tour-content-report.md` mục 1:
+618 / 516 / 14 / 474 / 7 / 137 / 42), dù script S312 và script mới viết riêng. Khác biệt:
+- tin cậy thấp 13 so với 9, vì script mới coi cả tour cùng tên nhưng lệch số ngày là tin cậy thấp (Ride the Trail
+  12/14, Luang Prabang - Hoi An 17/18, LK-032, LK-106);
+- script giờ tách trạng thái CIS thành đang hoạt động / đã retire / thùng rác: tour có `lifecycle_stage = retired` hoặc
+  bản master `inactive` (đã ngưng bán nhưng chưa vào thùng rác) là "đã retire", không tính vào "đang hoạt động", "CIS
+  có, sheet không có", "danh sách xoá còn hoạt động" hay cặp trùng còn sống. Tour `phasing_out` vẫn tính là đang hoạt
+  động (còn bán) nhưng có cột riêng, và tour trong danh sách xoá đang phase out được tách khỏi cột "còn hoạt động".
+  Route admin S312 trả `master_status` (7 tour `inactive`: 1 Lào, 6 Thái) nhưng không có `lifecycle_stage`, nên cột
+  phase out ở bảng tạm là 0; export DB mới đọc được cột đó.
 
 Đọc bảng:
 - 137 tour sheet chưa có trong CIS: Philippines 25 day trip (không có lịch trình theo ngày), Sri Lanka 97 (tour trong ngày
   31, Sri Lanka + Maldives 7, chỉ Maldives 8, Horizon 43, 4 tour template, 4 tour Beach and Wildlife), Taiwan 8, Lào 6,
   Pakistan 1. 35 trong số đó không có lịch trình, nên đường Upload hiện tại sẽ bỏ chúng (mục 4).
-- 42 tour CIS không có trong sheet: 40 tour Thái từ `THAILAND.xlsx` (file không nằm trong thư mục CON-44 nào),
-  "Sri Lanka Highlights Express" (file lẻ `HV-LK-006_…xlsx`) và bản listing website trùng của Dabajianshan (Taiwan).
+- 36 tour CIS đang hoạt động không có trong sheet: 34 tour Thái từ `THAILAND.xlsx` (file không nằm trong thư mục CON-44
+  nào), "Sri Lanka Highlights Express" (file lẻ `HV-LK-006_…xlsx`) và bản listing website trùng của Dabajianshan
+  (Taiwan). Thêm 6 tour Thái cùng file đã `inactive` (S312 đếm chung thành 42).
+- 1 tour chỉ khớp bản đã retire: SOUTHERN LAOS (LA-06, master `inactive`; S312 đếm là khớp đang hoạt động).
 - 7 tour chỉ khớp bản trong thùng rác: GLIMPSE OF BHUTAN (BT-WT-12), 5 tour Lào (LA-14, LA-55, LA-56, LA-57, LA-58),
   BUTANDING (TAP-10, trùng BRC-02).
 - **11 tour trong danh sách xoá của China vẫn đang published**: aa-210, aa-53, aa-158, aa-208, aa-209, aa-52, aa-103,
   aa-105, aa-157, aa-51, aa-156 (tên ở `tour-content-report.md` mục 2 China).
-- 166 cặp trùng / chồng có cả hai tour đang hoạt động trong CIS (Sri Lanka 63, Laos 20, Bhutan 17, Pakistan 16,
-  China 18, Mongolia 10, Philippines 10, South Korea 9, Taiwan 3). Phần lớn là cặp cùng tuyến khác nhà cung cấp hoặc
+- 164 cặp trùng / chồng có cả hai tour đang hoạt động trong CIS (Sri Lanka 63, Laos 18, Bhutan 17, Pakistan 16,
+  China 18, Mongolia 10, Philippines 10, South Korea 9, Taiwan 3; S312 đếm 166 vì gồm 2 cặp Lào có LA-06 đã inactive). Phần lớn là cặp cùng tuyến khác nhà cung cấp hoặc
   bản classic/luxury, không phải lỗi; danh sách để nhân viên content xem, không tự gỡ.
 
 Khác biệt trường ở tour đã khớp (số tour; "chỉ sheet có" = CIS mất trường đó):

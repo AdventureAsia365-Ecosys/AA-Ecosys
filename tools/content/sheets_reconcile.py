@@ -13,11 +13,18 @@ Matching never relies on an exact string alone: each sheet tour is scored agains
 (any country of a cross-border sheet tour): title similarity over the title and its aliases (normalised: accents,
 case, punctuation, "&", the "N days / N nights" part and a "(Guided)" suffix removed; equal, prefix, token overlap,
 sequence ratio), plus the day count and the country. Assignment is one-to-one, best score first, active CIS tours
-before trashed ones, so a tour that only lives in the trash shows as such.
+first, then retired ones, then trashed ones, so a tour that only lives in the trash or was retired shows as such.
+
+CIS state of a tour (cis_state): "trashed" (deleted, or source / master trashed), "superseded" (older source version,
+left out), "retired" (lifecycle_stage retired, or the master set to inactive: off sale but not in the trash) or
+"active". An active tour whose lifecycle_stage is phasing_out stays active (still sold) but carries phasing_out=true:
+it counts in its own column, and a removal-list tour that is already phasing out is listed apart from the removal-list
+tours still fully active.
 
 Output: per country counts (in sheets, in CIS, matched, missing either way, matched only in the trash, differing),
-the per-tour lists, the field differences of matched tours, removal-list tours still active in CIS and overlap pairs
-whose both tours are live. Written as JSON (--out-json), Markdown tables (--out-md) and one CSV row per tour (--out-csv).
+the per-tour lists, the field differences of matched tours, removal-list tours still active in CIS (and those already
+phasing out) and overlap pairs whose both tours are live (active or phasing out, never retired or trashed). Written
+as JSON (--out-json), Markdown tables (--out-md) and one CSV row per tour (--out-csv).
 
 The two score limits are CLI options here because this is an offline audit tool with no settings store; when the
 reconcile moves into CIS (AA-1415 scope 3) they become admin settings.
@@ -168,15 +175,22 @@ def parse_cis_text(text: str) -> dict:
     for t in doc["tours"]:
         t["_cc"] = country_code(t.get("country"), t.get("country_iso2"))
         t["_state"] = cis_state(t)
+        t["_phasing_out"] = t["_state"] == "active" and t.get("lifecycle_stage") == "phasing_out"
     return doc
 
 
+CIS_STATES = ("active", "retired", "trashed")  # assignment order; superseded rows are left out
+
+
 def cis_state(t: dict) -> str:
-    """active (live source row), trashed (deleted / trashed source or master) or superseded (older version)."""
+    """trashed (deleted / trashed source or master), superseded (older version), retired (lifecycle_stage retired or
+    master inactive: off sale, not in the trash) or active (live; phasing_out is a flag on an active tour)."""
     if t.get("deleted") or t.get("source_status") == "trashed" or t.get("master_status") == "trashed":
         return "trashed"
     if t.get("source_status") == "superseded":
         return "superseded"
+    if t.get("lifecycle_stage") == "retired" or t.get("master_status") == "inactive":
+        return "retired"
     return "active"
 
 
@@ -240,18 +254,19 @@ def reconcile(sheets: dict, cis: dict, min_score: float = DEFAULT_MIN_SCORE,
     by_key = {s["key"]: s for s in stours}
     by_id = {c["tour_id"]: c for c in ctours}
     taken_s, taken_c = set(), set()
-    active = [c for c in ctours if c["_state"] == "active"]
-    trashed = [c for c in ctours if c["_state"] == "trashed"]
-    pairs = [(k, i, sc, h, "active") for k, i, sc, h in _assign(stours, active, min_score, taken_s, taken_c)]
-    pairs += [(k, i, sc, h, "trashed") for k, i, sc, h in _assign(stours, trashed, min_score, taken_s, taken_c)]
+    pairs = []
+    for state in CIS_STATES:
+        group = [c for c in ctours if c["_state"] == state]
+        pairs += [(k, i, sc, h, state) for k, i, sc, h in _assign(stours, group, min_score, taken_s, taken_c)]
 
     matched = []
     for skey, cid, score, how, state in sorted(pairs, key=lambda p: (by_key[p[0]]["country"], p[0])):
         s, c = by_key[skey], by_id[cid]
         matched.append(dict(
             country=s["country"], sheet_key=skey, sheet_title=s["title"], cis_tour_id=cid, cis_title=c.get("title"),
-            cis_country=c.get("country"), cis_state=state, published=bool(c.get("published")),
-            pipeline_status=c.get("pipeline_status"), score=score, how=how,
+            cis_country=c.get("country"), cis_state=state, phasing_out=c["_phasing_out"],
+            published=bool(c.get("published")), lifecycle_stage=c.get("lifecycle_stage"),
+            master_status=c.get("master_status"), pipeline_status=c.get("pipeline_status"), score=score, how=how,
             confidence="high" if score >= high_score else "low", diffs=field_diffs(s, c),
             source=s.get("source")))
     missing = [dict(country=s["country"], sheet_key=s["key"], sheet_title=s["title"], days=s.get("days"),
@@ -259,25 +274,28 @@ def reconcile(sheets: dict, cis: dict, min_score: float = DEFAULT_MIN_SCORE,
                     has_itinerary=bool(s.get("itinerary_day_count")))
                for s in stours if s["key"] not in taken_s]
     cis_only = [dict(cis_country=c.get("country"), cis_tour_id=c["tour_id"], cis_title=c.get("title"),
-                     cis_state=c["_state"], published=bool(c.get("published")), days=c.get("days"),
+                     cis_state=c["_state"], phasing_out=c["_phasing_out"], published=bool(c.get("published")),
+                     lifecycle_stage=c.get("lifecycle_stage"), master_status=c.get("master_status"), days=c.get("days"),
                      source_file=c.get("source_file"), entry_origin=c.get("entry_origin"))
                 for c in ctours if c["tour_id"] not in taken_c]
 
     mstate = {m["sheet_key"]: m for m in matched}
-    removal_active = []
+    removal_active, removal_phasing = [], []
     for s in stours:
         if s.get("removal"):
             m = mstate.get(s["key"])
             if m and m["cis_state"] == "active":
-                removal_active.append(dict(country=s["country"], sheet_key=s["key"], title=s["title"],
-                                           cis_tour_id=m["cis_tour_id"], published=m["published"]))
+                (removal_phasing if m["phasing_out"] else removal_active).append(dict(
+                    country=s["country"], sheet_key=s["key"], title=s["title"], cis_tour_id=m["cis_tour_id"],
+                    published=m["published"]))
     overlap_live = []
     for p in sheets.get("overlap_pairs") or []:
         ma, mb = mstate.get(p.get("a")), mstate.get(p.get("b"))
         if ma and mb and ma["cis_state"] == mb["cis_state"] == "active":
             overlap_live.append(dict(country=p.get("country"), a=p["a"], b=p["b"], kind=p.get("kind"),
                                      a_cis=ma["cis_tour_id"], b_cis=mb["cis_tour_id"],
-                                     both_published=ma["published"] and mb["published"]))
+                                     both_published=ma["published"] and mb["published"],
+                                     phasing_out=ma["phasing_out"] or mb["phasing_out"]))
 
     countries = sorted({s["country"] for s in stours} | {c.get("country") or "(none)" for c in ctours})
     per_country = []
@@ -290,8 +308,11 @@ def reconcile(sheets: dict, cis: dict, min_score: float = DEFAULT_MIN_SCORE,
             country=country,
             sheet_tours=len(st),
             cis_active=sum(1 for c in in_cis if c["_state"] == "active"),
+            cis_phasing_out=sum(1 for c in in_cis if c["_phasing_out"]),
+            cis_retired=sum(1 for c in in_cis if c["_state"] == "retired"),
             cis_trashed=sum(1 for c in in_cis if c["_state"] == "trashed"),
             matched_active=sum(1 for m in mt if m["cis_state"] == "active"),
+            matched_retired_only=sum(1 for m in mt if m["cis_state"] == "retired"),
             matched_trash_only=sum(1 for m in mt if m["cis_state"] == "trashed"),
             missing_in_cis=sum(1 for m in missing if m["country"] == country),
             cis_not_in_sheets=sum(1 for c in cis_only if c["cis_state"] == "active"
@@ -300,11 +321,13 @@ def reconcile(sheets: dict, cis: dict, min_score: float = DEFAULT_MIN_SCORE,
             low_confidence=sum(1 for m in mt if m["confidence"] == "low"),
             differing=sum(1 for m in mt if m["diffs"]),
             removal_still_active=sum(1 for r in removal_active if r["country"] == country),
+            removal_phasing_out=sum(1 for r in removal_phasing if r["country"] == country),
         ))
     totals = {k: sum(r[k] for r in per_country) for k in per_country[0] if k != "country"} if per_country else {}
     return dict(schema="aa1415.reconcile.v1", min_score=min_score, high_score=high_score,
                 per_country=per_country, totals=totals, matched=matched, missing_in_cis=missing,
-                cis_not_in_sheets=cis_only, removal_still_active=removal_active, overlap_pairs_live=overlap_live,
+                cis_not_in_sheets=cis_only, removal_still_active=removal_active,
+                removal_phasing_out=removal_phasing, overlap_pairs_live=overlap_live,
                 field_loss=_field_loss(matched))
 
 
@@ -322,10 +345,13 @@ def _field_loss(matched: list[dict]) -> dict:
 
 def render_markdown(res: dict) -> str:
     cols = [("country", "Country"), ("sheet_tours", "In sheets"), ("cis_active", "CIS active"),
+            ("cis_phasing_out", "CIS phasing out"), ("cis_retired", "CIS retired / inactive"),
             ("cis_trashed", "CIS trashed"), ("matched_active", "Matched (active)"),
-            ("matched_trash_only", "Only in CIS trash"), ("missing_in_cis", "Sheet, not in CIS"),
-            ("cis_not_in_sheets", "CIS active, not in sheets"), ("differing", "Matched, differing"),
-            ("low_confidence", "Low confidence"), ("removal_still_active", "Removal list, still active")]
+            ("matched_retired_only", "Only in CIS retired"), ("matched_trash_only", "Only in CIS trash"),
+            ("missing_in_cis", "Sheet, not in CIS"), ("cis_not_in_sheets", "CIS active, not in sheets"),
+            ("differing", "Matched, differing"), ("low_confidence", "Low confidence"),
+            ("removal_still_active", "Removal list, still active"),
+            ("removal_phasing_out", "Removal list, phasing out")]
     lines = ["| " + " | ".join(h for _, h in cols) + " |", "|" + "---|" * len(cols)]
     for r in res["per_country"]:
         lines.append("| " + " | ".join(str(r[k]) for k, _ in cols) + " |")
@@ -336,6 +362,9 @@ def render_markdown(res: dict) -> str:
         lines.append(f"- {country}: " + "; ".join(f"{k} {n}" for k, n in c.items()))
     lines += ["", f"Removal-list tours still active in CIS: {len(res['removal_still_active'])}"]
     for r in res["removal_still_active"]:
+        lines.append(f"- {r['country']} {r['sheet_key']} {r['title']} (published: {'yes' if r['published'] else 'no'})")
+    lines += ["", f"Removal-list tours already phasing out in CIS: {len(res['removal_phasing_out'])}"]
+    for r in res["removal_phasing_out"]:
         lines.append(f"- {r['country']} {r['sheet_key']} {r['title']} (published: {'yes' if r['published'] else 'no'})")
     live = res["overlap_pairs_live"]
     lines += ["", f"Overlap pairs with both tours live in CIS: {len(live)}"]
@@ -348,20 +377,20 @@ def render_markdown(res: dict) -> str:
 def render_csv(res: dict) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    w.writerow(["status", "country", "sheet_key", "sheet_title", "cis_tour_id", "cis_title", "cis_state", "score",
-                "confidence", "diffs", "source_file", "source_tab", "source_row"])
+    w.writerow(["status", "country", "sheet_key", "sheet_title", "cis_tour_id", "cis_title", "cis_state",
+                "phasing_out", "score", "confidence", "diffs", "source_file", "source_tab", "source_row"])
     for m in res["matched"]:
         src = m.get("source") or {}
         w.writerow(["matched", m["country"], m["sheet_key"], m["sheet_title"], m["cis_tour_id"], m["cis_title"],
-                    m["cis_state"], m["score"], m["confidence"], "; ".join(m["diffs"]), src.get("file"),
-                    src.get("tab"), src.get("row")])
+                    m["cis_state"], "yes" if m["phasing_out"] else "", m["score"], m["confidence"],
+                    "; ".join(m["diffs"]), src.get("file"), src.get("tab"), src.get("row")])
     for m in res["missing_in_cis"]:
         src = m.get("source") or {}
-        w.writerow(["sheet_only", m["country"], m["sheet_key"], m["sheet_title"], "", "", "", "", "", "",
+        w.writerow(["sheet_only", m["country"], m["sheet_key"], m["sheet_title"], "", "", "", "", "", "", "",
                     src.get("file"), src.get("tab"), src.get("row")])
     for c in res["cis_not_in_sheets"]:
-        w.writerow(["cis_only", c["cis_country"], "", "", c["cis_tour_id"], c["cis_title"], c["cis_state"], "", "",
-                    "", c.get("source_file"), "", ""])
+        w.writerow(["cis_only", c["cis_country"], "", "", c["cis_tour_id"], c["cis_title"], c["cis_state"],
+                    "yes" if c["phasing_out"] else "", "", "", "", c.get("source_file"), "", ""])
     return buf.getvalue()
 
 
