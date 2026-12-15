@@ -10,7 +10,7 @@ import json
 import unittest
 
 import ci_watch as cw
-from ship_common import Result, ShipError
+from ship_common import Result, ShipError, job_log
 from ship_fakes import FakeRunner, check, pr, run_row
 
 SHA = "c" * 40
@@ -100,11 +100,16 @@ class RunTest(unittest.TestCase):
 class RedRunReadingTest(unittest.TestCase):
     """S313 lessons 245, 248, 279 (AA-1425): log tails through the job-log API, a lost runner, a policy refusal."""
 
-    def runner(self, log_text: str, job: str = "pytest (unit)") -> FakeRunner:
+    API = "repos/AdventureAsia365-Ecosys/AA-CIS-App"
+
+    def runner(self, log_text: str, job: str = "pytest (unit)", conclusion: str = "failure",
+               notes: tuple | None = ()) -> FakeRunner:
         r = FakeRunner()
-        r.on(("gh", "run", "view"), run_view("completed", "failure",
-                                             jobs=[{"name": job, "conclusion": "failure", "databaseId": 4242}]))
-        r.on(("gh", "api", "repos/AdventureAsia365-Ecosys/AA-CIS-App/actions/jobs/4242/logs"), Result(0, log_text))
+        r.on(("gh", "run", "view"), run_view("completed", conclusion,
+                                             jobs=[{"name": job, "conclusion": conclusion, "databaseId": 4242}]))
+        r.on(("gh", "api", f"{self.API}/actions/jobs/4242/logs"), Result(0, log_text))
+        r.on(("gh", "api", f"{self.API}/check-runs/4242/annotations"),
+             Result(1, "", "HTTP 502") if notes is None else js([{"message": m} for m in notes]))
         return r
 
     def test_failed_job_log_tail_comes_from_the_job_log_api(self):
@@ -139,8 +144,11 @@ class RedRunReadingTest(unittest.TestCase):
                                                + exit_1,
             "pytest installed, no exit line": "Successfully installed pytest-8.4.1\nwould reformat api/lantern.py\n",
             "pytest stopped by itself": progress + exit_1,
-            "job time limit": progress + "##[error]The job has exceeded the maximum execution time of 20m0s\n"
-                                         "##[error]The operation was canceled.\n",
+            # the log of a job time limit says only this; so does a job a person or a failed matrix twin canceled
+            "canceled mid-run": progress + "##[error]The operation was canceled.\n",
+            "step time limit": progress + "##[error]The action 'Run tests' has timed out after 10 minutes.\n",
+            "failed test only in the dots": progress + "..F.....",
+            "errored test in the dots": "pytest tests\ntests/unit/test_a.py ..E... [ 12%]\n" + progress,
             "runner gone after a failed test": progress + "FAILED tests/unit/test_a.py::test_b\n"
                                                "##[error]The runner has received a shutdown signal.\n",
         }
@@ -148,13 +156,58 @@ class RedRunReadingTest(unittest.TestCase):
             self.assertFalse(cw.runner_lost(text), name)
         lost = {
             "log stops": progress,
-            "canceled mid-run": progress + "##[error]The operation was canceled.\n",
             "shutdown signal": "pytest tests/unit\n##[error]The runner has received a shutdown signal. This can happen "
                                "when the runner service is stopped\n##[error]Process completed with exit code 143.\n",
             "second pytest run cut": passed + progress,
         }
         for name, text in lost.items():
             self.assertTrue(cw.runner_lost(text), name)
+        self.assertFalse(cw.runner_lost(progress, None), "annotations unreadable: a time limit is not ruled out")
+        self.assertTrue(cw.runner_lost(progress, "The hosted runner lost communication with the server."))
+
+    def test_time_limit_in_the_annotations_is_a_real_red(self):
+        # AA-Ecosys job 151506908579: conclusion cancelled, the log names no time limit
+        log_text = "pytest -n 4 tests/unit\n............ [ 48%]\n##[error]The operation was canceled.\n"
+        code, out = main(["run:cis:555"], self.runner(log_text, conclusion="cancelled", notes=(
+            "The job has exceeded the maximum execution time of 15m0s", "The operation was canceled.")))
+        self.assertEqual(code, 1)
+        self.assertIn("RED (time limit: The job has exceeded the maximum execution time of 15m0s)", out)
+        self.assertNotIn("runner lost", out)
+        self.assertIn("annotations unreadable", main(["run:cis:555"], self.runner(log_text, notes=None))[1])
+
+    def test_superseded_run_is_neither_red_nor_lost_nor_green(self):
+        note = ("Canceling since a higher priority waiting request for api-contract-1893 exists",)
+        cut = "pytest tests/unit\n............ [ 48%]\n"
+        code, out = main(["run:cis:555"], self.runner(cut, conclusion="cancelled", notes=note))
+        self.assertEqual(code, 3)
+        self.assertIn("SUPERSEDED AA-CIS-App run 555", out)
+        for word in ("RED", "GREEN", "runner lost"):
+            self.assertNotIn(word, out)
+        # a job that failed before the newer run came is still a red
+        r = self.runner(cut, conclusion="cancelled", notes=note)
+        r.rules.insert(0, (("gh", "run", "view"), [run_view("completed", "cancelled", jobs=[
+            {"name": "unit", "conclusion": "cancelled", "databaseId": 4242},
+            {"name": "lint", "conclusion": "failure"}])]))
+        self.assertEqual(main(["run:cis:555"], r)[0], 1)
+
+    def test_job_log_passes_the_escape_flag_and_works_on_an_older_gh(self):
+        raw = "2026-12-15T01:00:00Z \x1b[36;1mpytest\x1b[0m \x1b]0;title\x07\x1b[32m..\x1b[0m\x1b[31mF\x1b[0m\n"
+
+        def new_gh(argv):  # 2.103: refuses the answer without the flag
+            return Result(0, raw) if "--allow-escape-sequences" in argv else \
+                Result(1, "", "the response contains terminal escape sequences; pass --allow-escape-sequences")
+
+        def old_gh(argv):
+            return Result(1, "", "unknown flag: --allow-escape-sequences\n\nUsage: gh api <endpoint>") \
+                if "--allow-escape-sequences" in argv else Result(0, raw)
+
+        for gh, calls in ((new_gh, 1), (old_gh, 2)):
+            r = FakeRunner().on(("gh", "api"), gh)
+            res = job_log(r, "o/r", 7)
+            self.assertEqual((res.rc, res.out), (0, "2026-12-15T01:00:00Z pytest ..F\n"))
+            self.assertEqual(len(r.calls), calls)
+        r = FakeRunner().on(("gh", "api"), Result(1, "", "HTTP 404"))  # a real failure is not asked twice
+        self.assertEqual((job_log(r, "o/r", 7).rc, len(r.calls)), (1, 1))
 
     def test_startup_failure_on_pull_request_target_points_at_the_org_policy(self):
         r = FakeRunner()

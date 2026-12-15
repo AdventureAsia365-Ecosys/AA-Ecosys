@@ -22,7 +22,7 @@ FAKES = {
     "openssl": 'if [ "$1" = base64 ]; then python3 -c "import sys,base64; '
                'sys.stdout.write(base64.b64encode(sys.stdin.buffer.read()).decode())"; else cat >/dev/null; '
                'printf sig; fi\n',
-    "curl": 'case "$*" in *access_tokens*) echo \'{"token": "app-installation-token"}\' ;; '
+    "curl": 'printf "argv: %s\\n" "$*" >>"$HOME/curl.log"; sed "s/^/stdin: /" >>"$HOME/curl.log"; case "$*" in *access_tokens*) echo \'{"token": "app-installation-token"}\' ;; '
             '*) echo \'{"id": 42}\' ;; esac\n',
     "gh": 'if [ "$1" = auth ] && [ "$2" = git-credential ]; then cat >/dev/null; '
           'printf "username=x-access-token\\npassword=%s\\n" "$GH_TOKEN"; else echo "gh $*"; fi\n',
@@ -69,6 +69,21 @@ class CredentialHelperTest(unittest.TestCase):
         p = subprocess.run(["bash", str(HERE / "as-app.sh"), "--", "bash", "-c", "echo $GH_TOKEN"],
                            capture_output=True, text=True, env=self.env, timeout=60)
         self.assertEqual(p.stdout.strip(), "app-installation-token", p.stderr)
+
+    def test_the_jwt_reaches_curl_on_stdin_not_in_its_arguments(self):
+        for args in ([], ["--repos", "AA-Booking,AA-Partner"]):
+            log = self.home / "curl.log"
+            log.unlink(missing_ok=True)
+            p = subprocess.run(["bash", str(HERE / "as-app.sh"), *args, "--", "cat"], input="caller stdin",
+                               capture_output=True, text=True, env=self.env, timeout=60)
+            self.assertEqual((p.returncode, p.stdout), (0, "caller stdin"), p.stderr)  # stdin is the command's
+            lines = log.read_text().splitlines()
+            argv = [x for x in lines if x.startswith("argv: ")]
+            self.assertEqual(len(argv), 2)
+            self.assertFalse([x for x in argv if "Bearer" in x or "Authorization" in x])
+            self.assertEqual(len([x for x in lines if x.startswith("stdin: Authorization: Bearer ")]), 2)
+            self.assertEqual('"repositories": ["AA-Booking", "AA-Partner"]' in argv[1], bool(args))
+            self.assertNotIn("Bearer", p.stdout + p.stderr)
 
     def test_git_without_gh_is_refused(self):
         (self.bin / "gh").unlink()

@@ -166,6 +166,13 @@ EXIT_HELD = ship_copy_apply.EXIT_HELD
 IDLE_INTERVAL = 300.0  # --wait-idle: seconds between re-dispatches of a held apply (CLI flag, orchestrator tooling)
 
 
+def held_text(detail: str) -> str:
+    """Why an apply is held: busy job tables, or an expand file still waiting behind lower files (AA-1425)."""
+    if detail.startswith("waiting "):
+        return f"apply held: {detail}"
+    return f"apply held: job tables busy ({detail or 'busy'})"
+
+
 def final_exit(codes: list[int]) -> int:
     """A real failure (1-6) wins over a hold (EXIT_HELD), which wins over success: a hold must never hide a failure,
     and a held wave must not look failed."""
@@ -1287,13 +1294,13 @@ class Wave:
                 tries = 0
                 while rc == EXIT_HELD and tries < self.wait_idle:
                     tries += 1
-                    log(f"{owner}/{nnn}: apply held: job tables busy ({detail or 'busy'}); re-dispatching in "
+                    log(f"{owner}/{nnn}: {held_text(detail)}; re-dispatching in "
                         f"{int(self.idle_interval)}s (--wait-idle {tries}/{self.wait_idle})")
                     self.runner.sleep(self.idle_interval)
                     rc, detail = self._apply(owner, nnn)
                 self.apply_ok[key] = rc == 0
                 if rc == EXIT_HELD:
-                    held_by = f"apply held: job tables busy ({detail or 'busy'})"
+                    held_by = held_text(detail)
                     self.held[key] = held_by
                     failed = f"{owner}/{nnn} {held_by}"
                     self._set(it.tag, EXIT_HELD, f"merged {self.merged_sha.get(it.tag, '')[:8]} but {failed}")
