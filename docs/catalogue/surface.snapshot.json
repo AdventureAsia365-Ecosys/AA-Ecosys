@@ -159,6 +159,7 @@
    "page:/admin/today",
    "page:/admin/today/to-publish",
    "page:/admin/upload",
+   "page:/admin/upload/reconcile",
    "page:/admin/usage",
    "page:/kit-gallery",
    "page:/login",
@@ -234,6 +235,7 @@
    "route:admin_session",
    "route:admin_settings",
    "route:admin_settings_registry",
+   "route:admin_sheet_reconcile",
    "route:admin_supply_content",
    "route:admin_tenant360",
    "route:admin_tenant_addon_requests",
@@ -1050,6 +1052,10 @@
    "area": "content"
   },
   "cis.content.sheet_backfill.min_match_score": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.sheet_reconcile.min_score": {
    "app": "cis",
    "area": "content"
   },
