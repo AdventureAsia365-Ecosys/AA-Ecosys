@@ -106,7 +106,16 @@ DOC_IMPACT_STUB = """import json, os, sys
 top = sys.argv[sys.argv.index("--repo-dir") + 1]
 hits = [{"id": "d1", "files": ["a"], "pages": ["docs/a.md"], "touched": [], "open": ["docs/a.md"]}] \\
     if os.path.exists(os.path.join(top, "DOC_OPEN")) else []
-print(json.dumps(hits))
+req = os.path.exists(os.path.join(top, "REQ_OPEN"))
+if req:  # a `required` entry left open, its page holding a bracket like the real error text
+    hits.append({"id": "demo-route-control", "files": ["tools/llm/demo_route.py"],
+                 "pages": ["docs/architecture/demo-gateway.md"], "touched": [],
+                 "open": ["docs/architecture/demo-gateway.md"]})
+print(json.dumps(hits, indent=1))
+if req and "--required" in sys.argv:
+    print("::error title=Docs impact (demo-route-control)::1 changed file(s) need docs/architecture/demo-gateway.md "
+          "in the same change (a root page from an app PR: a `Docs-impact: <root PR link>` line) [see map]")
+    sys.exit(1)
 """
 
 SURFACE_STUB = """import os, sys
@@ -141,8 +150,15 @@ class Base(unittest.TestCase):
         os.environ.pop("SURFACE_DRIFT", None)
         self.tools_patch = mock.patch.object(lc, "CODE_ROOT", self.tools)
         self.tools_patch.start()
+        # RAM-1 reads a fake /proc: plenty of memory and no heavy process unless a test says otherwise.
+        self.proc = self.base / "proc"
+        self.meminfo(8000)
+        self.proc_patch = mock.patch.object(lc, "PROC", self.proc)
+        self.proc_patch.start()
+        os.environ.pop("GUARD_RAM_OVERRIDE", None)
 
     def tearDown(self):
+        self.proc_patch.stop()
         self.tools_patch.stop()
         self.env.stop()
         self.tmp.cleanup()
@@ -164,6 +180,14 @@ class Base(unittest.TestCase):
         sh(self.base, "git", "clone", "-q", str(origin), str(wt))
         sh(wt, "git", "checkout", "-q", "-b", "feat/demo")
         return wt
+
+    def meminfo(self, avail_mib: int) -> None:
+        write(self.proc, "meminfo", f"MemTotal: 10000000 kB\nMemAvailable: {avail_mib * 1024} kB\n")
+
+    def heavy_proc(self, pid: int, argv: list[str], rss_mib: int = 900) -> None:
+        (self.proc / str(pid)).mkdir(parents=True)
+        (self.proc / str(pid) / "cmdline").write_bytes("\x00".join(argv).encode() + b"\x00")
+        write(self.proc, f"{pid}/status", f"Name: x\nVmRSS: {rss_mib * 1024} kB\n")
 
     def commit(self, wt: Path, rel: str, text: str, msg: str = "feat: demo change") -> None:
         write(wt, rel, text)
@@ -240,6 +264,23 @@ class FullRunTest(Base):
         self.assertEqual(res[(wt.name, "doc-impact")]["status"], "WARN")
         self.assertIn("docs/a.md", res[(wt.name, "doc-impact")]["reason"])
         self.assertTrue(res[(wt.name, "doc-impact")]["log"].endswith("doc-impact.log"))
+
+    def test_an_open_required_doc_entry_fails_in_the_root_and_warns_in_an_app(self):
+        root = self.repo("AA-Ecosys", default="master")
+        app = self.booking()
+        for wt in (root, app):
+            write(wt, "REQ_OPEN", "")
+            write(wt, "DOC_OPEN", "")
+        rc, res = self.run_json(str(root), str(app), "--only", "doc-impact")
+        self.assertEqual(rc, 1, res)
+        r = res[(root.name, "doc-impact")]
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("demo-route-control", r["reason"])
+        self.assertIn("docs/architecture/demo-gateway.md", r["reason"])
+        a = res[(app.name, "doc-impact")]
+        self.assertEqual(a["status"], "WARN")
+        self.assertIn("Docs-impact: <root PR link>", a["reason"])
+        self.assertIn("--required", (self.base / "out" / root.name / "doc-impact.log").read_text())
 
     def test_a_migration_change_runs_the_preflight_with_the_ci_env_and_infra_tools(self):
         wt = self.booking()
@@ -353,6 +394,65 @@ class HeavyTest(Base):
         self.assertEqual([k for k, _ in marks], ["start", "end"] * 3, "never two pre-push runs at once")
         starts, ends = [t for k, t in marks if k == "start"], [t for k, t in marks if k == "end"]
         self.assertTrue(all(starts[i + 1] >= ends[i] for i in range(2)))
+
+    def test_low_memory_refuses_the_prepush_and_names_the_heavy_pids(self):
+        self.assertTrue(lc.GUARD_CORE.is_file(), "the shell guard core sits next to this tool")
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        self.meminfo(3000)
+        for pid in (4101, 4102, 4103):
+            self.heavy_proc(pid, ["python3", "-m", "pytest", "tests/unit"])
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        r = res[(wt.name, "prepush")]
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("RAM-1: MemAvailable 3000 MiB", r["reason"])
+        self.assertIn("pid 4101 pytest", r["reason"])
+        self.assertFalse(self.times.exists(), "the pre-push never started")
+        os.environ["GUARD_RAM_OVERRIDE"] = "1"
+        hits = self.base / "guard-hits.log"
+        with mock.patch.object(lc._guard_core(), "HITS_LOG", hits):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual((rc, res[(wt.name, "prepush")]["status"]), (0, "PASS"))
+        self.assertIn("RAM-1 override", hits.read_text(), "an override is logged like the hook's")
+
+    def test_below_the_floor_refuses_with_no_heavy_process(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        self.meminfo(1500)
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        self.assertIn("heavy running: none", res[(wt.name, "prepush")]["reason"])
+
+    def hold_lock(self, seconds: float) -> subprocess.Popen:
+        lock = self.base / "out" / lc.HEAVY_LOCK
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        code = ("import fcntl, sys, time\n"
+                "fh = open(sys.argv[1], 'a+')\nfcntl.flock(fh, fcntl.LOCK_EX)\n"
+                "fh.write('pid other-lane'); fh.flush()\nprint('held', flush=True)\ntime.sleep(float(sys.argv[2]))\n")
+        holder = subprocess.Popen([sys.executable, "-c", code, str(lock), str(seconds)], stdout=subprocess.PIPE,
+                                  text=True)
+        self.assertEqual(holder.stdout.readline().strip(), "held")
+        self.addCleanup(holder.stdout.close)
+        self.addCleanup(holder.wait)
+        return holder
+
+    def test_a_second_lane_checks_process_waits_for_the_heavy_lock(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        self.hold_lock(1.5)
+        with mock.patch.object(lc, "HEAVY_LOCK_POLL_S", 0.1):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 0, res)
+        self.assertIn("waited", res[(wt.name, "prepush")]["reason"])
+
+    def test_a_lock_held_past_the_limit_fails_without_running(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        holder = self.hold_lock(5)
+        with mock.patch.object(lc, "HEAVY_LOCK_POLL_S", 0.1), mock.patch.object(lc, "PREPUSH_TIMEOUT_S", 0.4):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        holder.kill()
+        self.assertEqual(rc, 1)
+        self.assertIn("another lane_checks heavy check", res[(wt.name, "prepush")]["reason"])
+        self.assertIn("pid other-lane", res[(wt.name, "prepush")]["reason"])
+        self.assertFalse(self.times.exists())
 
     def test_cis_integration_flag_reaches_only_the_cis_prepush(self):
         cis = self.repo("AA-CIS-App", files={"scripts/pre-push.sh": PREPUSH_OK})

@@ -20,13 +20,20 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
   prepush     scripts/pre-push.sh in its default fast mode (what the git hook runs at push; --integration adds
               `--integration` for AA-CIS-App, which writes the stamp its push hook requires). HEAVY: the pre-push runs
               of all worktrees go one at a time (RAM-1, S309: the ~10 GB machine ran out of memory with parallel
-              suites).
+              suites), across processes too: a heavy check holds <out-dir>/.heavy.lock (fcntl), so two lanes that
+              call lane_checks at once queue (the wait shows in the reason). With the lock held it applies the shell
+              guard's RAM-1 rule (.claude/hooks/shell_guard_core.py: MemAvailable floor, busy floor with
+              MAX_HEAVY_PROCS heavy processes running) and FAILs with the heavy pids instead of starting when memory
+              is short (GUARD_RAM_OVERRIDE=1 overrides, logged like the hook).
               A FAIL whose log ends in an install step (pip / npm / pip-audit) is run once more (lesson S296).
   gitleaks    gitleaks git --log-opts=origin/<default>..HEAD [--config .gitleaks.toml] --redact, the binary picked by
               tools/github/gitleaks_resolve.py (the CI pin 8.30.1 first). No working binary = FAIL (CI runs it).
   change-guard  tools/sync/change_guard.py check --json. Findings FAIL in AA-CIS-App, AA-Booking, AA-Partner and
               AA-TripPlanner-Web (CI blocks there, AA-1136) and WARN elsewhere.
-  doc-impact  tools/docs/doc_impact.py check --base origin/<default>: OPEN pages = WARN (warn only, AA-1132).
+  doc-impact  tools/docs/doc_impact.py check --base origin/<default> --required: OPEN pages = WARN (warn only,
+              AA-1132), except an open entry marked `required` (AA-1282, route control): FAIL in the root (its docs
+              lint blocks) and WARN in an app (its Docs impact job fails unless the PR body carries a
+              `Docs-impact: <root PR link>` line, which this run cannot see).
   catalogue   tools/catalogue/surface.py check, only for the root and the four app repos with a catalogue surface.
               Runs once per call over an apps root (under the log folder) holding each app worktree of this call
               (a symlink) and, for the other apps, what the tool reads of their origin/main (git archive; a main
@@ -44,6 +51,9 @@ Test: python3 tools/workflows/test_lane_checks.py
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
+import importlib.util
 import io
 import json
 import os
@@ -87,6 +97,11 @@ GIT_LOCAL_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRE
                   "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_NAMESPACE", "GIT_CEILING_DIRECTORIES")
 MISE_PINS = {"MISE_SHELLCHECK_VERSION": "0.10.0"}  # the CI pin; the mise shim has no global version (lesson S296)
 PREPUSH_TIMEOUT_S = 1800
+HEAVY_LOCK = ".heavy.lock"  # in the log folder: one heavy check at a time across lane_checks processes (RAM-1)
+HEAVY_LOCK_POLL_S = 5.0
+# The RAM-1 numbers live in the shell guard (guard settings of the developer machine); read them from there.
+GUARD_CORE = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "shell_guard_core.py"
+PROC = Path("/proc")
 LIGHT_TIMEOUT_S = 300
 REASON_MAX = 160
 
@@ -226,6 +241,76 @@ def changed(t: Target, *paths: str) -> list[str]:
     return [ln for ln in out.splitlines() if ln.strip()] if rc == 0 else []
 
 
+def _guard_core():
+    """The shell guard's core module (RAM-1 thresholds and /proc readers), or None when it is not there."""
+    name = "aa_shell_guard_core"
+    if name in sys.modules:
+        return sys.modules[name]
+    try:
+        spec = importlib.util.spec_from_file_location(name, GUARD_CORE)
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod  # its dataclasses look their module up while the file runs
+        spec.loader.exec_module(mod)
+        return mod
+    except (OSError, ImportError, SyntaxError):
+        sys.modules.pop(name, None)
+        return None
+
+
+def ram_refusal() -> str:
+    """'' when a heavy check may start now, else why not (the shell guard's RAM-1 rule, read from /proc)."""
+    core = _guard_core()
+    if core is None:
+        return ""
+    avail = core.mem_available_mib(PROC)
+    if avail is None:
+        return ""
+    running = [p for p in core.processes(PROC) if p[2]]
+    if avail >= core.MEM_FLOOR_MIB and not (avail < core.MEM_BUSY_MIB and len(running) >= core.MAX_HEAVY_PROCS):
+        return ""
+    pids = ", ".join(f"pid {p[0]} {p[2]} {p[1]} MiB" for p in running[:3]) or "none"
+    why = (f"RAM-1: MemAvailable {avail} MiB (floor {core.MEM_FLOOR_MIB}; {core.MEM_BUSY_MIB} with "
+           f"{core.MAX_HEAVY_PROCS}+ heavy running); heavy running: {pids}")
+    if os.environ.get("GUARD_RAM_OVERRIDE") == "1":
+        with contextlib.suppress(Exception):
+            core._log("RAM-1 override", f"lane_checks: {why}")
+        return ""
+    return f"{why}; wait for it to end, then re-run"
+
+
+@contextlib.contextmanager
+def heavy_slot(ctx: Ctx):
+    """Hold the cross-process heavy lock, then apply RAM-1. Yields (refusal or '', seconds waited for the lock)."""
+    ctx.out_dir.mkdir(parents=True, exist_ok=True)
+    path = ctx.out_dir / HEAVY_LOCK
+    t0 = time.monotonic()
+    with open(path, "a+", encoding="utf-8") as fh:
+        while True:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() - t0 >= PREPUSH_TIMEOUT_S:
+                    fh.seek(0)
+                    holder = clip(fh.read(), 60) or "?"
+                    yield (f"RAM-1: another lane_checks heavy check held {path.name} for {PREPUSH_TIMEOUT_S} s "
+                           f"({holder})"), time.monotonic() - t0
+                    return
+                time.sleep(HEAVY_LOCK_POLL_S)
+        try:
+            fh.seek(0)
+            fh.truncate()
+            fh.write(f"pid {os.getpid()} since {time.strftime('%H:%M:%S')}")
+            fh.flush()
+            yield ram_refusal(), time.monotonic() - t0
+        finally:
+            fh.seek(0)
+            fh.truncate()
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 # --- checks -------------------------------------------------------------------------------------------------------
 
 
@@ -336,12 +421,30 @@ def check_change_guard(ctx: Ctx, t: Target) -> tuple[str, str]:
 def check_doc_impact(ctx: Ctx, t: Target) -> tuple[str, str]:
     tool = ctx.tools_root / "tools" / "docs" / "doc_impact.py"
     rc, out = run_cmd([sys.executable, "-B", str(tool), "check", "--repo", t.repo, "--base", t.base,
-                       "--repo-dir", str(t.path), "--json"], t.path, log_file(ctx, t, "doc-impact"), LIGHT_TIMEOUT_S)
+                       "--repo-dir", str(t.path), "--json", "--required"], t.path, log_file(ctx, t, "doc-impact"),
+                      LIGHT_TIMEOUT_S)
+    # --json prints the JSON list first; --required may add `::error title=Docs impact (<id>)::...` lines after it.
+    required = re.findall(r"^::error title=Docs impact \(([^)]+)\)::", out, re.M)
+    start = re.search(r"^\[", out, re.M)
     try:
-        hits = json.loads(out[out.index("["): out.rindex("]") + 1])
+        hits, _ = json.JSONDecoder().raw_decode(out, start.start()) if start else (None, 0)
+        if not isinstance(hits, list):
+            raise ValueError
     except ValueError:
-        return "WARN", f"exit {rc}, no JSON: {clip(last_line(out), 100)}"
+        if rc == 1 and required:
+            hits = []
+        else:
+            return "WARN", f"exit {rc}, no JSON: {clip(last_line(out), 100)}"
     open_pages = sorted({p for h in hits for p in (h.get("open") or [])})
+    if rc == 1 and required:
+        req = {h.get("id"): h for h in hits if h.get("id") in required}
+        pages = sorted({p for h in req.values() for p in (h.get("pages") or [])}) or ["the mapped page"]
+        if t.repo == ROOT_REPO:
+            return "FAIL", (f"required doc entr{'y' if len(required) == 1 else 'ies'} {', '.join(required)} open: "
+                            f"update {clip(', '.join(pages), 80)} in this PR (the root docs lint blocks, AA-1282)")
+        return "WARN", (f"required doc entr{'y' if len(required) == 1 else 'ies'} {', '.join(required)} open: a root "
+                        f"PR updating {clip(', '.join(pages), 60)} and a `Docs-impact: <root PR link>` line in "
+                        f"pr_body, or the Docs impact job fails")
     if not open_pages:
         return "PASS", f"{len(hits)} doc-map entr{'y' if len(hits) == 1 else 'ies'} hit, no open page"
     return "WARN", (f"{len(open_pages)} open page(s) to update or list as 'docs:' follow-up: "
@@ -471,7 +574,16 @@ RUNNERS = {"prepush": check_prepush, "gitleaks": check_gitleaks, "change-guard":
 def run_one(ctx: Ctx, t: Target, check: str) -> Result:
     t0 = time.monotonic()
     try:
-        status, reason = RUNNERS[check](ctx, t)
+        if check in HEAVY:
+            with heavy_slot(ctx) as (refusal, waited):
+                if refusal:
+                    status, reason = "FAIL", clip(refusal, REASON_MAX)
+                else:
+                    status, reason = RUNNERS[check](ctx, t)
+                    if waited >= 1:
+                        reason += f" (waited {waited:.0f} s for another heavy check)"
+        else:
+            status, reason = RUNNERS[check](ctx, t)
     except Exception as e:  # noqa: BLE001 - one broken check must not hide the others
         status, reason = "FAIL", f"lane_checks error: {type(e).__name__}: {clip(e, 100)}"
     log = log_file(ctx, t, check)
@@ -480,7 +592,8 @@ def run_one(ctx: Ctx, t: Target, check: str) -> Result:
 
 
 def run_all(ctx: Ctx, checks: tuple[str, ...], workers: int = 4) -> list[Result]:
-    """Light checks in a small pool; the heavy ones (pre-push) one at a time, in a lane of their own (RAM-1)."""
+    """Light checks in a small pool; the heavy ones (pre-push) one at a time, in a lane of their own, and each under
+    the cross-process heavy lock + RAM-1 memory gate (heavy_slot), so two lane_checks calls never overlap them."""
     results: list[Result] = []
     jobs = []
     for t in ctx.targets:

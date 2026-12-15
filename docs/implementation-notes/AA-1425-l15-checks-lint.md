@@ -20,6 +20,20 @@ other lanes; this lane does not touch `lane.js` or the skills.
   while the light checks share a pool of 4. A pre-push FAIL whose log tail names an install step (pip install,
   pip-audit, npm ci, ECONNRESET) runs once more (lesson S296 "rerun once before calling it red"); both runs stay in
   the log.
+- **RAM-1 across processes (review fix).** A single worker only serialises the pre-push runs of one call, and the
+  shell guard does not see `python3 tools/workflows/lane_checks.py` as heavy, so two lanes calling it at once would
+  start two pre-push suites with no memory gate. Each heavy check now takes an `fcntl` lock on
+  `<out-dir>/.heavy.lock` (default `<workspace>/.tmp-session/lane-checks/`, shared by every worktree of the
+  workspace), waiting at most the pre-push timeout; then it applies the shell guard's own RAM-1 rule, imported from
+  `.claude/hooks/shell_guard_core.py` (its `mem_available_mib`, `processes`, `MEM_FLOOR_MIB`, `MEM_BUSY_MIB`,
+  `MAX_HEAVY_PROCS`; no second copy of the numbers). A refusal is a FAIL naming MemAvailable and the heavy pids;
+  `GUARD_RAM_OVERRIDE=1` overrides and is logged in `guard-hits.log` like the hook's. The lock holder writes its pid
+  into the lock file, so a timed-out waiter names it. No guard module = no memory gate (the lock still holds).
+- **Required doc entries (review fix).** The doc impact call passes `--required`. An open entry marked `required`
+  (AA-1282, route control) is a FAIL in the root, where `docs-lint.yml` "Required doc pages" blocks, and a WARN in an
+  app, where the Docs impact job fails unless the PR body has a `Docs-impact: <root PR link>` line (lane_checks cannot
+  see the PR body). The JSON list is decoded from its first line (`raw_decode`), not sliced to the last `]`, since
+  the `::error` lines after it can hold brackets.
 - **gitleaks** comes from `tools/github/gitleaks_resolve.py` (the pre-push and PR opener resolver: AA_GITLEAKS, the
   checked `.tmp-session/gitleaks-8301/gitleaks`, the mise install of the pin, PATH). No working binary = FAIL, as CI
   runs it anyway. The same binary goes to the pre-push scripts as `AA_GITLEAKS`.
@@ -47,8 +61,9 @@ other lanes; this lane does not touch `lane.js` or the skills.
 
 ## Changed
 
-- `tools/workflows/lane_checks.py` (new), `tools/workflows/test_lane_checks.py` (new, 15 tests: fake repos with a bare
-  origin, stub pre-push / preflight / tools, a fake gitleaks).
+- `tools/workflows/lane_checks.py` (new), `tools/workflows/test_lane_checks.py` (new, 20 tests: fake repos with a bare
+  origin, stub pre-push / preflight / tools, a fake gitleaks, a fake /proc for RAM-1, a second process holding the
+  heavy lock).
 - `.claude/hooks/post_edit_format.py`: lint step (`Linter`, `pick_linter`, `run_linter`, `parse_findings`,
   `run_lint`), `main` runs format then lint and prints one combined note; `post-edit-format.sh` header.
 - `.claude/hooks/test_post_edit_format.py`: 16 new lint tests (seeded error reported, clean file lint-clean, no
@@ -60,6 +75,10 @@ other lanes; this lane does not touch `lane.js` or the skills.
   6 s; under 1 s left it logs `lint-no-time`. eslint on a CIS page took ~1–2.5 s on this machine (S313).
 - flake8 lints any edited `.py` of AA-CIS-App, also outside CI's `api/ services/ shared/` scope (tests, scripts):
   report only, so a finding there is advice, not a red CI.
+- The RAM-1 gate refuses instead of waiting for memory: the lane re-runs later. Waiting inside the lock would hold
+  every other lane's heavy check behind a machine that may stay busy for a long time.
+- `lane_checks.py` is still not in the shell guard's heavy command list; its own gate covers it. Adding it there is
+  left to the lane that owns `.claude/hooks/shell_guard_core.py`.
 - The catalogue check reads other apps from `origin/main` as last fetched; a stale ref can still show a difference.
 - The timeouts of lane_checks (pre-push 1800 s, others 300 s) and the hook's lint timeout are tool constants of
   developer tooling, not product thresholds, so they are not admin settings.
