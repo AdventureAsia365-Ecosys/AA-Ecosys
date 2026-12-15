@@ -1,0 +1,1183 @@
+{
+  "at": "2026-12-14T23:54:42.607Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "blocked": [],
+  "allowedNonGet": [
+    "POST /api/view-as/roles",
+    "DELETE /api/view-as/roles"
+  ],
+  "console": [],
+  "httpErrors": [],
+  "owner": {
+    "session": {
+      "status": 200,
+      "role": "admin",
+      "read_only": false,
+      "content_publish": "publishes"
+    },
+    "summary": {
+      "status": 200,
+      "bands": {
+        "approve": [
+          "settings_to_approve:0",
+          "compliance_exceptions_to_approve:0",
+          "erasure_to_approve:1",
+          "review_assigned_to_me:0(nc)",
+          "review_waiting:24",
+          "content_to_publish:0",
+          "supply_drafts:19",
+          "aa_content_drafts:1"
+        ],
+        "work": [
+          "supply_no_description:0",
+          "compliance_holds:0"
+        ],
+        "platform": [
+          "ops_open_problems:0"
+        ],
+        "watch": [
+          "review_held_by_policy:45(nc)",
+          "place_cards_to_review:4858(nc)",
+          "tours_without_cover:683(nc)",
+          "s1_decided_for_you:0(nc)"
+        ]
+      },
+      "tiles": [
+        {
+          "key": "review_assigned_to_me",
+          "capability": "review.act",
+          "group": "approve",
+          "counts_toward_total": false,
+          "filter": {
+            "assignee": "me",
+            "policy": "none"
+          },
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "decide",
+          "severity": "info",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/review?assignee=me&policy=none",
+          "late": null,
+          "due_today": null,
+          "items": []
+        },
+        {
+          "key": "review_waiting",
+          "capability": "review.act",
+          "group": "approve",
+          "counts_toward_total": true,
+          "filter": {
+            "policy": "none"
+          },
+          "available": true,
+          "count": 24,
+          "oldest_at": "2026-10-08T03:52:58.238680Z",
+          "total": null,
+          "band": "decide",
+          "severity": "info",
+          "due_at": "2026-12-31T16:59:59Z",
+          "sla_hours": 48,
+          "href": "/admin/review?policy=none",
+          "late": 0,
+          "due_today": 0,
+          "items": [
+            {
+              "label": "Ghorepani Poonhill Trek",
+              "href": "/admin/review?policy=none&tour_id=a6f6512e-40a7-4617-ae5d-106699d0dd8c",
+              "entered_at": "2026-10-08T03:52:58.238680Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Best of Kerala",
+              "href": "/admin/review?policy=none&tour_id=313ce808-ae53-48ea-8dfd-e2afb38b5374",
+              "entered_at": "2026-10-08T03:54:03.565750Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Best of wildlife in South India",
+              "href": "/admin/review?policy=none&tour_id=6a5ecf78-11ad-4be5-b26b-127101837313",
+              "entered_at": "2026-10-08T03:59:12.573425Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Citadel Rajasthan With Architectural Wonders And The Ganges",
+              "href": "/admin/review?policy=none&tour_id=da3ca995-471f-4178-9619-bd84c5342ae7",
+              "entered_at": "2026-10-08T04:02:11.642340Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Colors Of Rajasthan With Taj",
+              "href": "/admin/review?policy=none&tour_id=d8e02692-21b6-4d6d-bdcd-671af27d70fc",
+              "entered_at": "2026-10-08T04:03:02.622717Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            }
+          ]
+        },
+        {
+          "key": "content_to_publish",
+          "capability": "content.publish",
+          "group": "approve",
+          "counts_toward_total": true,
+          "filter": {},
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "decide",
+          "severity": "info",
+          "due_at": null,
+          "sla_hours": 48,
+          "href": "/admin/today/to-publish",
+          "late": 0,
+          "due_today": 0,
+          "items": []
+        },
+        {
+          "key": "supply_drafts",
+          "capability": "content.write",
+          "group": "approve",
+          "counts_toward_total": true,
+          "filter": {
+            "has_draft": "1"
+          },
+          "available": true,
+          "count": 19,
+          "oldest_at": "2026-10-25T16:39:39.841398Z",
+          "total": null,
+          "band": "late",
+          "severity": "danger",
+          "due_at": "2026-10-28T16:39:39.841398Z",
+          "sla_hours": 72,
+          "href": "/admin/supply-content?has_draft=1",
+          "late": 19,
+          "due_today": 0,
+          "items": [
+            {
+              "label": "SYNTHETIC S251 AA-835 Evidence Riverside Lodge",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-10-25T16:39:39.841398Z",
+              "due_at": "2026-10-28T16:39:39.841398Z"
+            },
+            {
+              "label": "SYNTHETIC S267 Lumen Ridge Lodge",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-04T08:42:05.607715Z",
+              "due_at": "2026-11-07T08:42:05.607715Z"
+            },
+            {
+              "label": "SYNTHETIC S267 Ridge guide",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-04T08:42:12.650159Z",
+              "due_at": "2026-11-07T08:42:12.650159Z"
+            },
+            {
+              "label": "SYNTHETIC S267 Valley jeep",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-04T08:42:18.668475Z",
+              "due_at": "2026-11-07T08:42:18.668475Z"
+            },
+            {
+              "label": "SYNTHETIC S280 activity 1 (not real)",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-14T11:53:32.752675Z",
+              "due_at": "2026-11-17T11:53:32.752675Z"
+            }
+          ]
+        },
+        {
+          "key": "supply_no_description",
+          "capability": "content.write",
+          "group": "work",
+          "counts_toward_total": true,
+          "filter": {
+            "status": "draft"
+          },
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "do",
+          "severity": "info",
+          "due_at": null,
+          "sla_hours": 168,
+          "href": "/admin/supply-content?status=draft",
+          "late": 0,
+          "due_today": 0,
+          "items": []
+        },
+        {
+          "key": "aa_content_drafts",
+          "capability": "content.write",
+          "group": "approve",
+          "counts_toward_total": true,
+          "filter": {
+            "status": "draft"
+          },
+          "available": true,
+          "count": 1,
+          "oldest_at": "2026-10-25T03:57:36.637768Z",
+          "total": null,
+          "band": "late",
+          "severity": "danger",
+          "due_at": "2026-10-28T03:57:36.637768Z",
+          "sla_hours": 72,
+          "href": "/admin/aa-content?status=draft",
+          "late": 1,
+          "due_today": 0,
+          "items": [
+            {
+              "label": "Trước khi đi: Bhutan",
+              "href": "/admin/aa-content?status=draft",
+              "entered_at": "2026-10-25T03:57:36.637768Z",
+              "due_at": "2026-10-28T03:57:36.637768Z"
+            }
+          ]
+        },
+        {
+          "key": "review_held_by_policy",
+          "capability": "review.act",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "policy": "elephant_riding"
+          },
+          "available": true,
+          "count": 45,
+          "oldest_at": "2026-11-11T06:15:26.922182Z",
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/review?policy=elephant_riding",
+          "late": null,
+          "due_today": null,
+          "items": []
+        },
+        {
+          "key": "s1_decided_for_you",
+          "capability": "review.act",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "would_publish": "1"
+          },
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/review?would_publish=1",
+          "late": null,
+          "due_today": null,
+          "items": []
+        }
+      ]
+    },
+    "toPublish": {
+      "status": 200,
+      "count": 0,
+      "n_items": 0,
+      "items": []
+    },
+    "toPublishMine": {
+      "status": 200,
+      "count": 0,
+      "n_items": 0,
+      "items": []
+    },
+    "elephant": {
+      "status": 200,
+      "total": 45,
+      "facets_policy": 45,
+      "rows_read": 45,
+      "held_tours": 45,
+      "in_to_publish": []
+    },
+    "wouldPublish": {
+      "all": {
+        "status": 200,
+        "total": 69,
+        "facet": 0,
+        "rows_flagged_on_page": 0
+      },
+      "filtered": {
+        "status": 200,
+        "total": 0,
+        "facet": 0,
+        "rows": 0,
+        "all_flagged": true
+      }
+    },
+    "draftApi": {
+      "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "status": 200,
+      "has_draft": true,
+      "publish_refusal": null,
+      "sent_for_approval": null,
+      "checks_passed": false
+    }
+  },
+  "writer": {
+    "session": {
+      "status": 200,
+      "role": "custom_content_writer",
+      "read_only": true,
+      "content_publish": "approval_required"
+    },
+    "summary": {
+      "status": 200,
+      "bands": {
+        "work": [
+          "review_assigned_to_me:0(nc)",
+          "supply_no_description:0"
+        ],
+        "watch": [
+          "review_waiting:24(nc)",
+          "supply_drafts:19(nc)",
+          "aa_content_drafts:1(nc)",
+          "review_held_by_policy:45(nc)",
+          "sent_for_approval:0(nc)",
+          "tours_without_cover:683(nc)"
+        ]
+      },
+      "tiles": [
+        {
+          "key": "review_assigned_to_me",
+          "capability": "review.act",
+          "group": "work",
+          "counts_toward_total": false,
+          "filter": {
+            "assignee": "me",
+            "policy": "none"
+          },
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "do",
+          "severity": "info",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/review?assignee=me&policy=none",
+          "late": null,
+          "due_today": null,
+          "items": []
+        },
+        {
+          "key": "review_waiting",
+          "capability": "review.act",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "policy": "none"
+          },
+          "available": true,
+          "count": 24,
+          "oldest_at": "2026-10-08T03:52:58.238680Z",
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": "2026-12-31T16:59:59Z",
+          "sla_hours": null,
+          "href": "/admin/review?policy=none",
+          "late": null,
+          "due_today": null,
+          "items": [
+            {
+              "label": "Ghorepani Poonhill Trek",
+              "href": "/admin/review?policy=none&tour_id=a6f6512e-40a7-4617-ae5d-106699d0dd8c",
+              "entered_at": "2026-10-08T03:52:58.238680Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Best of Kerala",
+              "href": "/admin/review?policy=none&tour_id=313ce808-ae53-48ea-8dfd-e2afb38b5374",
+              "entered_at": "2026-10-08T03:54:03.565750Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Best of wildlife in South India",
+              "href": "/admin/review?policy=none&tour_id=6a5ecf78-11ad-4be5-b26b-127101837313",
+              "entered_at": "2026-10-08T03:59:12.573425Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Citadel Rajasthan With Architectural Wonders And The Ganges",
+              "href": "/admin/review?policy=none&tour_id=da3ca995-471f-4178-9619-bd84c5342ae7",
+              "entered_at": "2026-10-08T04:02:11.642340Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            },
+            {
+              "label": "Colors Of Rajasthan With Taj",
+              "href": "/admin/review?policy=none&tour_id=d8e02692-21b6-4d6d-bdcd-671af27d70fc",
+              "entered_at": "2026-10-08T04:03:02.622717Z",
+              "due_at": "2026-12-31T16:59:59Z"
+            }
+          ]
+        },
+        {
+          "key": "supply_drafts",
+          "capability": "content.write",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "has_draft": "1"
+          },
+          "available": true,
+          "count": 19,
+          "oldest_at": "2026-10-25T16:39:39.841398Z",
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/supply-content?has_draft=1",
+          "late": null,
+          "due_today": null,
+          "items": [
+            {
+              "label": "SYNTHETIC S251 AA-835 Evidence Riverside Lodge",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-10-25T16:39:39.841398Z",
+              "due_at": null
+            },
+            {
+              "label": "SYNTHETIC S267 Lumen Ridge Lodge",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-04T08:42:05.607715Z",
+              "due_at": null
+            },
+            {
+              "label": "SYNTHETIC S267 Ridge guide",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-04T08:42:12.650159Z",
+              "due_at": null
+            },
+            {
+              "label": "SYNTHETIC S267 Valley jeep",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-04T08:42:18.668475Z",
+              "due_at": null
+            },
+            {
+              "label": "SYNTHETIC S280 activity 1 (not real)",
+              "href": "/admin/supply-content?has_draft=1",
+              "entered_at": "2026-11-14T11:53:32.752675Z",
+              "due_at": null
+            }
+          ]
+        },
+        {
+          "key": "supply_no_description",
+          "capability": "content.write",
+          "group": "work",
+          "counts_toward_total": true,
+          "filter": {
+            "status": "draft"
+          },
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "do",
+          "severity": "info",
+          "due_at": null,
+          "sla_hours": 168,
+          "href": "/admin/supply-content?status=draft",
+          "late": 0,
+          "due_today": 0,
+          "items": []
+        },
+        {
+          "key": "aa_content_drafts",
+          "capability": "content.write",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "status": "draft"
+          },
+          "available": true,
+          "count": 1,
+          "oldest_at": "2026-10-25T03:57:36.637768Z",
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/aa-content?status=draft",
+          "late": null,
+          "due_today": null,
+          "items": [
+            {
+              "label": "Trước khi đi: Bhutan",
+              "href": "/admin/aa-content?status=draft",
+              "entered_at": "2026-10-25T03:57:36.637768Z",
+              "due_at": null
+            }
+          ]
+        },
+        {
+          "key": "review_held_by_policy",
+          "capability": "review.act",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "policy": "elephant_riding"
+          },
+          "available": true,
+          "count": 45,
+          "oldest_at": "2026-11-11T06:15:26.922182Z",
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/review?policy=elephant_riding",
+          "late": null,
+          "due_today": null,
+          "items": []
+        },
+        {
+          "key": "sent_for_approval",
+          "capability": "content.write",
+          "group": "watch",
+          "counts_toward_total": false,
+          "filter": {
+            "mine": "1"
+          },
+          "available": true,
+          "count": 0,
+          "oldest_at": null,
+          "total": null,
+          "band": "watch",
+          "severity": "neutral",
+          "due_at": null,
+          "sla_hours": null,
+          "href": "/admin/today/to-publish?mine=1",
+          "late": null,
+          "due_today": null,
+          "items": []
+        }
+      ]
+    },
+    "toPublishMine": {
+      "status": 200,
+      "count": 0,
+      "n_items": 0,
+      "items": []
+    },
+    "toPublishAll": {
+      "status": 200
+    },
+    "draftApi": {
+      "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "status": 200,
+      "has_draft": true,
+      "publish_refusal": "approval_required",
+      "publish_refusal_message": "Your staff role sends tour content for approval: an administrator or a content lead publishes it. Save your draft (for a tour's wording, also press Send for approval); it then waits for them on Today.",
+      "sent_for_approval": null
+    }
+  },
+  "ui": {
+    "owner_today_tile": {
+      "present": 0,
+      "text": "",
+      "band": null
+    },
+    "owner-today-en-desktop": {
+      "shot": "owner-today-en-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "late",
+          "text": "AA content · Trước khi đi: Bhutan47 d latewaiting 50 dAA content: draftsOpen"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "late",
+          "text": "19Supply copy: drafts to review47 d late19 waiting · oldest 50 dOpen"
+        },
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "decide",
+          "text": "24Review Queue: ready to reviewdue 31 Dec 202624 waiting · oldest 67 dOpen"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Held by policy45 waiting · oldest 33 dOpen"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "48 waiting on you · 20 late"
+    },
+    "owner-today-en-mobile": {
+      "shot": "owner-today-en-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "late",
+          "text": "AA content · Trước khi đi: Bhutan47 d latewaiting 50 dAA content: draftsOpen"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "late",
+          "text": "19Supply copy: drafts to review47 d late19 waiting · oldest 50 dOpen"
+        },
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "decide",
+          "text": "24Review Queue: ready to reviewdue 31 Dec 202624 waiting · oldest 67 dOpen"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Held by policy45 waiting · oldest 33 dOpen"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "48 waiting on you · 20 late"
+    },
+    "owner-today-vi-desktop": {
+      "shot": "owner-today-vi-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "late",
+          "text": "AA content · Trước khi đi: Bhutantrễ 47 ngàychờ 50 ngàyAA content: bản nhápMở"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "late",
+          "text": "19Nội dung NCC: bản nháp chờ duyệttrễ 47 ngày19 đang chờ · lâu nhất 50 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-erasure_to_approve:a1fa045b-1545-4c35-bfdc-900eeee9dda7",
+          "band": "decide",
+          "text": "Data erasure · E2E Pilot Rehearsal Markerhạn 18 thg 12, 2026chờ 6 giờXoá dữ liệu chờ duyệtMở"
+        },
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "decide",
+          "text": "24Review Queue: sẵn sàng duyệthạn 31 thg 12, 202624 đang chờ · lâu nhất 67 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Bị giữ theo chính sách45 đang chờ · lâu nhất 33 ngàyMở"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "48 việc đang chờ bạn · 20 việc trễ"
+    },
+    "owner-today-vi-mobile": {
+      "shot": "owner-today-vi-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "late",
+          "text": "AA content · Trước khi đi: Bhutantrễ 47 ngàychờ 50 ngàyAA content: bản nhápMở"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "late",
+          "text": "19Nội dung NCC: bản nháp chờ duyệttrễ 47 ngày19 đang chờ · lâu nhất 50 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-erasure_to_approve:a1fa045b-1545-4c35-bfdc-900eeee9dda7",
+          "band": "decide",
+          "text": "Data erasure · E2E Pilot Rehearsal Markerhạn 18 thg 12, 2026chờ 6 giờXoá dữ liệu chờ duyệtMở"
+        },
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "decide",
+          "text": "24Review Queue: sẵn sàng duyệthạn 31 thg 12, 202624 đang chờ · lâu nhất 67 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Bị giữ theo chính sách45 đang chờ · lâu nhất 33 ngàyMở"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "48 việc đang chờ bạn · 20 việc trễ"
+    },
+    "owner-to-publish-en-desktop": {
+      "shot": "owner-to-publish-en-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "title": "Sent for your approval",
+      "rows": 0,
+      "badge": [
+        "0 waiting",
+        "0 waiting"
+      ],
+      "links": []
+    },
+    "owner-to-publish-en-mobile": {
+      "shot": "owner-to-publish-en-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "title": "Sent for your approval",
+      "rows": 0,
+      "badge": [
+        "0 waiting",
+        "0 waiting"
+      ],
+      "links": []
+    },
+    "owner-to-publish-vi-desktop": {
+      "shot": "owner-to-publish-vi-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "title": "Chờ bạn duyệt",
+      "rows": 0,
+      "badge": [
+        "0 đang chờ",
+        "0 đang chờ"
+      ],
+      "links": []
+    },
+    "owner-to-publish-vi-mobile": {
+      "shot": "owner-to-publish-vi-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "title": "Chờ bạn duyệt",
+      "rows": 0,
+      "badge": [
+        "0 đang chờ",
+        "0 đang chờ"
+      ],
+      "links": []
+    },
+    "owner_review_would_publish": {
+      "filter_value": "1",
+      "filter_option": "Would have published (0)",
+      "rows": 0,
+      "badges": 0,
+      "approve_batch": false
+    },
+    "writer-today-en-desktop": {
+      "shot": "writer-today-en-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "watch",
+          "text": "24Review Queue: ready to reviewdue 31 Dec 202624 waiting · oldest 67 dOpen"
+        },
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "watch",
+          "text": "AA content · Trước khi đi: Bhutanwaiting 50 dAA content: draftsOpen"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "watch",
+          "text": "19Supply copy: drafts to review19 waiting · oldest 50 dOpen"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Held by policy45 waiting · oldest 33 dOpen"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "Nothing counted is waiting on you. The rows below are shown but not in the total."
+    },
+    "writer-today-en-mobile": {
+      "shot": "writer-today-en-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "watch",
+          "text": "24Review Queue: ready to reviewdue 31 Dec 202624 waiting · oldest 67 dOpen"
+        },
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "watch",
+          "text": "AA content · Trước khi đi: Bhutanwaiting 50 dAA content: draftsOpen"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "watch",
+          "text": "19Supply copy: drafts to review19 waiting · oldest 50 dOpen"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Held by policy45 waiting · oldest 33 dOpen"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "Nothing counted is waiting on you. The rows below are shown but not in the total."
+    },
+    "writer-today-vi-desktop": {
+      "shot": "writer-today-vi-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "watch",
+          "text": "24Review Queue: sẵn sàng duyệthạn 31 thg 12, 202624 đang chờ · lâu nhất 67 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "watch",
+          "text": "AA content · Trước khi đi: Bhutanchờ 50 ngàyAA content: bản nhápMở"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "watch",
+          "text": "19Nội dung NCC: bản nháp chờ duyệt19 đang chờ · lâu nhất 50 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Bị giữ theo chính sách45 đang chờ · lâu nhất 33 ngàyMở"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "Không có việc nào tính vào tổng đang chờ bạn. Các dòng dưới đây chỉ để xem, không cộng vào tổng."
+    },
+    "writer-today-vi-mobile": {
+      "shot": "writer-today-vi-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "rows": [
+        {
+          "id": "kit-needs-row-review_waiting",
+          "band": "watch",
+          "text": "24Review Queue: sẵn sàng duyệthạn 31 thg 12, 202624 đang chờ · lâu nhất 67 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "band": "watch",
+          "text": "AA content · Trước khi đi: Bhutanchờ 50 ngàyAA content: bản nhápMở"
+        },
+        {
+          "id": "kit-needs-row-supply_drafts",
+          "band": "watch",
+          "text": "19Nội dung NCC: bản nháp chờ duyệt19 đang chờ · lâu nhất 50 ngàyMở"
+        },
+        {
+          "id": "kit-needs-row-review_held_by_policy",
+          "band": "watch",
+          "text": "45Bị giữ theo chính sách45 đang chờ · lâu nhất 33 ngàyMở"
+        }
+      ],
+      "empty": [
+        "kit-needs-empty-toggle"
+      ],
+      "summary": "Không có việc nào tính vào tổng đang chờ bạn. Các dòng dưới đây chỉ để xem, không cộng vào tổng."
+    },
+    "writer-to-publish-mine-en-desktop": {
+      "shot": "writer-to-publish-mine-en-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "title": "Sent for approval: yours",
+      "rows": 0,
+      "badge": [
+        "0 waiting",
+        "0 waiting"
+      ],
+      "links": []
+    },
+    "writer-to-publish-mine-en-mobile": {
+      "shot": "writer-to-publish-mine-en-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "title": "Sent for approval: yours",
+      "rows": 0,
+      "badge": [
+        "0 waiting",
+        "0 waiting"
+      ],
+      "links": []
+    },
+    "writer-to-publish-mine-vi-desktop": {
+      "shot": "writer-to-publish-mine-vi-desktop.png",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "title": "Đã gửi duyệt: của bạn",
+      "rows": 0,
+      "badge": [
+        "0 đang chờ",
+        "0 đang chờ"
+      ],
+      "links": []
+    },
+    "writer-to-publish-mine-vi-mobile": {
+      "shot": "writer-to-publish-mine-vi-mobile.png",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "title": "Đã gửi duyệt: của bạn",
+      "rows": 0,
+      "badge": [
+        "0 đang chờ",
+        "0 đang chờ"
+      ],
+      "links": []
+    },
+    "writer-draft-en-desktop": {
+      "href": "/admin/master-content?tour=736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "url": "/admin/master-content?tour=736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "publish": [],
+      "send": [],
+      "save": [],
+      "runChecks": [],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": [
+          "Waiting for approval: an administrator or a content lead publishes this. Save your work (for a tour's wording, also press Send for approval); it then waits for them on Today."
+        ],
+        "staff-view-as-banner": [
+          "Viewing as Content writerRead only: nothing can be changed. Data that depends on your own assignments may be empty.Ends in 28:41Back"
+        ]
+      }
+    },
+    "writer-draft-vi-desktop": {
+      "href": "/admin/master-content?tour=736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "url": "/admin/master-content?tour=736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "overflow": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "main": [
+          1204,
+          1204
+        ]
+      },
+      "publish": [],
+      "send": [],
+      "save": [],
+      "runChecks": [],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": [
+          "Đang chờ duyệt: quản trị viên hoặc trưởng nhóm nội dung sẽ đăng nội dung này. Hãy lưu bài (với phần chữ của tour, bấm thêm Gửi duyệt); bài sẽ chờ họ ở trang Hôm nay."
+        ],
+        "staff-view-as-banner": [
+          "Đang xem với vai trò Content writerChỉ xem: mọi thay đổi đều bị từ chối. Dữ liệu phụ thuộc vào phân công của chính bạn có thể trống.Kết thúc sau 28:29Quay lại"
+        ]
+      }
+    },
+    "writer-draft-en-mobile": {
+      "href": "/admin/master-content?tour=736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "url": "/admin/master-content?tour=736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "overflow": {
+        "doc": [
+          390,
+          390
+        ],
+        "main": [
+          390,
+          390
+        ]
+      },
+      "publish": [],
+      "send": [],
+      "save": [],
+      "runChecks": [],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": [
+          "Waiting for approval: an administrator or a content lead publishes this. Save your work (for a tour's wording, also press Send for approval); it then waits for them on Today."
+        ],
+        "staff-view-as-banner": [
+          "Viewing as Content writerRead only: nothing can be changed. Data that depends on your own assignments may be empty.Ends in 28:15Back"
+        ]
+      }
+    }
+  },
+  "signin": {
+    "reused": false
+  },
+  "ids": {
+    "draftTour": "736c9e88-cc39-4e64-bec4-66afe1a5839b"
+  },
+  "viewAs": {
+    "status": 200,
+    "active": true
+  },
+  "afterEnd": {
+    "active": false
+  },
+  "finalViewAsActive": false
+}

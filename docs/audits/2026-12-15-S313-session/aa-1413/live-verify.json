@@ -1,0 +1,420 @@
+{
+  "issue": "AA-1413",
+  "title": "[CIS Photos] Drive source registry and full-tree photo walk",
+  "verified_at": "2026-12-15T03:26:00Z",
+  "host": "https://aa-cis.lumiguides.it.com (Dev CIS admin, admin BFF /api/admin/photos/*)",
+  "deploy": {
+    "api_health_ready": "status ok, schema_version 542, git_sha 8ddf870ad9584d4c9aab1d0cc291a223787644eb (CIS #1892)",
+    "note": "During the second round a new CIS deploy rolled out: /health/ready git_sha 9d0673cb (CIS #1895) at 02:27Z; #1896 (CIS 543) merged, migration apply in progress.",
+    "round3": "Round 3 on main 862fafbb (schema 543), api/worker/admin rollout COMPLETED per the orchestrator; /health/ready showed 862fafbb before and after the round (no deploy during it)."
+  },
+  "actor": "Dev-only E2E owner (admin), Cognito sign-in; no code, token or Drive id is kept in this folder",
+  "writes_made": [
+    "POST /api/admin/photos/sources x5 (Laos, Pakistan, Sri Lanka place library, Thailand place library, Vietnam place library), each 200",
+    "POST /api/admin/photos/sources/{id}/sync x2 (Pakistan, Thailand place library), each 200 created=true",
+    "POST /api/admin/photos/sources/{id}/sync x3 at 02:16Z (Laos, Sri Lanka place library, Vietnam place library), each 200 created=true",
+    "POST /api/admin/photos/sources/{id}/sync x2 at 03:05:57Z (Laos run 2, Sri Lanka place library), each 200 created=true",
+    "PATCH /api/admin/photos/sources/{Laos id} {\"active\": false}: 200; GET after: 12 sources, 11 active (only Laos off). Reason: worker OOM (aa-cis-dev-worker:973, 1024 MiB, exit 137 at 03:16:58Z and 03:23:33Z) on large Laos files. Turn it back on after the memory fix ships."
+  ],
+  "sources": {
+    "before": {
+      "total": 7,
+      "active": 7
+    },
+    "after_add": {
+      "total": 12,
+      "active": 12
+    },
+    "added": [
+      {
+        "label": "Laos - Tiger Trail Travel (CON-44)",
+        "country": "LA",
+        "kind": "auto",
+        "supplier_hint": "Tiger Trail Travel",
+        "source_id": "812fb3d9-17bd-4636-90c7-860e4eece963"
+      },
+      {
+        "label": "Pakistan (CON-44)",
+        "country": "PK",
+        "kind": "tour_folders",
+        "source_id": "6a3a1f6a-5bca-4d91-8093-68ad886cb4c4"
+      },
+      {
+        "label": "Sri Lanka place library (CON-44)",
+        "country": "LK",
+        "kind": "place_library",
+        "source_id": "b0914976-e8ef-463f-b043-3e6d3c37bfc4"
+      },
+      {
+        "label": "Thailand place library (CON-44)",
+        "country": "TH",
+        "kind": "place_library",
+        "source_id": "fc7f33bd-4414-45bc-ada9-7a48bc687ee0"
+      },
+      {
+        "label": "Vietnam place library (CON-44)",
+        "country": "VN",
+        "kind": "place_library",
+        "source_id": "a6d083a5-768b-455c-8fec-7f6d7b742682"
+      }
+    ],
+    "after_laos_off": {
+      "total": 12,
+      "active": 11,
+      "inactive": [
+        "Laos - Tiger Trail Travel (CON-44)"
+      ]
+    }
+  },
+  "previews": [
+    {
+      "source": "Laos",
+      "status": 200,
+      "ms": 9200,
+      "readable": true,
+      "suggested_country": "LA",
+      "suggested_kind": "auto",
+      "folders": 119,
+      "photos": 2070,
+      "distinct_md5": 904,
+      "sheets": 7,
+      "max_depth": 4,
+      "complete": true,
+      "skipped": {
+        "doc": 97,
+        "sheet": 7
+      },
+      "children_total": 7,
+      "walk_max_depth": 12
+    },
+    {
+      "source": "Pakistan",
+      "status": 200,
+      "ms": 3101,
+      "readable": true,
+      "suggested_country": "PK",
+      "suggested_kind": "auto",
+      "folders": 18,
+      "photos": 328,
+      "distinct_md5": 136,
+      "sheets": 2,
+      "max_depth": 1,
+      "complete": true,
+      "skipped": {
+        "sheet": 2
+      },
+      "children_total": 18
+    },
+    {
+      "source": "Sri Lanka place library",
+      "status": 200,
+      "ms": 717,
+      "readable": true,
+      "suggested_country": "LK",
+      "suggested_kind": "place_library",
+      "folders": 0,
+      "photos": 177,
+      "distinct_md5": 173,
+      "max_depth": 0,
+      "complete": true,
+      "skipped": {
+        "desktop_ini": 1
+      }
+    },
+    {
+      "source": "Thailand place library",
+      "status": 200,
+      "ms": 702,
+      "readable": true,
+      "suggested_country": "TH",
+      "suggested_kind": "place_library",
+      "folders": 0,
+      "photos": 92,
+      "distinct_md5": 90,
+      "max_depth": 0,
+      "complete": true,
+      "skipped": {}
+    },
+    {
+      "source": "Vietnam place library",
+      "status": 200,
+      "ms": 696,
+      "readable": true,
+      "suggested_country": "VN",
+      "suggested_kind": "place_library",
+      "folders": 0,
+      "photos": 43,
+      "distinct_md5": 43,
+      "max_depth": 0,
+      "complete": true,
+      "skipped": {
+        "desktop_ini": 1
+      }
+    }
+  ],
+  "sync_runs": [
+    {
+      "source": "Pakistan (CON-44)",
+      "job_id": "7de67dff-d7c4-4970-9d6e-62896e468467",
+      "status": "succeeded",
+      "started": "2026-12-15T02:07:43Z",
+      "finished": "2026-12-15T02:12:43Z",
+      "totals": {
+        "images": 328,
+        "downloaded": 136,
+        "reused": 192,
+        "unchanged": 0,
+        "deferred": 0,
+        "gone": 0,
+        "errors": 0,
+        "matched_tour": 291,
+        "matched_by_name": 291,
+        "folders_by_name": 16,
+        "folders_unmatched": 2,
+        "unmatched": 37,
+        "matched_destination": 217,
+        "destination_ambiguous": 17,
+        "destination_weak": 9
+      },
+      "skipped": {
+        "sheet": 2
+      },
+      "complete": true,
+      "photos_stored": 328,
+      "photos_gone": 0,
+      "photos_error": 0,
+      "unmatched_folders": [
+        {
+          "folder": "20 days - K2 BC Concordia Trek via Gondogoro La",
+          "photos": 28
+        },
+        {
+          "folder": "6 days - Skardu Adventure",
+          "photos": 9
+        }
+      ]
+    },
+    {
+      "source": "Thailand place library (CON-44)",
+      "job_id": "22ae4ee3-3d34-4e0f-b035-7858fb767296",
+      "status": "succeeded",
+      "started": "2026-12-15T02:07:48Z",
+      "finished": "2026-12-15T02:11:19Z",
+      "totals": {
+        "images": 92,
+        "downloaded": 90,
+        "reused": 2,
+        "unchanged": 0,
+        "deferred": 0,
+        "gone": 0,
+        "errors": 0,
+        "matched_tour": 0,
+        "unmatched": 92
+      },
+      "skipped": {},
+      "complete": true,
+      "photos_stored": 92,
+      "photos_gone": 0,
+      "photos_error": 0
+    },
+    {
+      "source": "Vietnam place library (CON-44)",
+      "job_id": "e65d9068-e365-4f0b-890c-60e661e5eee9",
+      "status": "succeeded",
+      "queued": "2026-12-15T02:16:15Z",
+      "started": "2026-12-15T02:20:39Z",
+      "finished": "2026-12-15T02:22:12Z",
+      "totals": {
+        "images": 43,
+        "downloaded": 43,
+        "reused": 0,
+        "unchanged": 0,
+        "deferred": 0,
+        "gone": 0,
+        "errors": 0,
+        "matched_tour": 0,
+        "unmatched": 43
+      },
+      "skipped": {
+        "desktop_ini": 1
+      },
+      "complete": true,
+      "photos_stored": 43,
+      "photos_gone": 0,
+      "photos_error": 0,
+      "note": "queued about 4 min behind the parallel-source limit, then ran"
+    },
+    {
+      "source": "Laos - Tiger Trail Travel (CON-44)",
+      "run": 1,
+      "job_id": "1431c1c6-6b67-40c4-868b-2a9bd86306dd",
+      "status": "failed",
+      "started": "2026-12-15T02:16:15Z",
+      "second_attempt_started": "2026-12-15T02:20:39Z",
+      "finished": "2026-12-15T02:26:51Z",
+      "error": "lease expired (worker stopped); no attempts left",
+      "progress_at_stop": "150 of 2070",
+      "photos_stored_after": 154,
+      "deferred": "not reported (the run did not finish)",
+      "runs_made": 1,
+      "note": "Not re-run: the failure is a worker stop, not deferred > 0; CIS 543 migration apply and the #1896 deploy were in flight (a new job would hold the apply and likely be stopped again)."
+    },
+    {
+      "source": "Sri Lanka place library (CON-44)",
+      "job_id": "386ccc1c-04b7-4e6f-a57e-24651b4eebc5",
+      "status": "failed",
+      "started": "2026-12-15T02:16:15Z",
+      "second_attempt_started": "2026-12-15T02:22:17Z",
+      "finished": "2026-12-15T02:26:51Z",
+      "error": "lease expired (worker stopped); no attempts left",
+      "progress_at_stop": "140 of 177",
+      "photos_stored_after": 149
+    },
+    {
+      "source": "Sri Lanka place library (CON-44)",
+      "round": 3,
+      "job_id": "944a325b-2bbb-4432-a916-f402b2687d93",
+      "status": "succeeded",
+      "started": "2026-12-15T03:05:58Z",
+      "finished": "2026-12-15T03:07:00Z",
+      "totals": {
+        "images": 177,
+        "downloaded": 25,
+        "reused": 3,
+        "unchanged": 149,
+        "deferred": 0,
+        "gone": 0,
+        "errors": 0,
+        "matched_tour": 0,
+        "unmatched": 177
+      },
+      "skipped": {
+        "desktop_ini": 1
+      },
+      "complete": true,
+      "photos_stored": 177,
+      "photos_gone": 0,
+      "photos_error": 0
+    },
+    {
+      "source": "Laos - Tiger Trail Travel (CON-44)",
+      "run": 2,
+      "job_id": "f9dfe3a1-7c13-48b1-883f-05da2102e651",
+      "status": "failed",
+      "started": "2026-12-15T03:05:58Z",
+      "second_attempt_started": "2026-12-15T03:18:09Z",
+      "finished": "2026-12-15T03:24:42Z",
+      "error": "lease expired (worker stopped); no attempts left",
+      "progress_at_stop": "1750 of 2070",
+      "photos_stored_after": 1758,
+      "deferred": "not reported (the run did not finish)",
+      "note": "No deploy in this window (git_sha 862fafbb unchanged). The worker stopped twice while it was walking Laos (attempt 1 lost between about 03:12 and 03:18Z, attempt 2 lost before 03:24:42Z). Stopped here as instructed; runs made for Laos: 2 of 5."
+    }
+  ],
+  "other_sources_unchanged": "The 7 seeded rows (Bhutan 753, China 1156, Mongolia 230, Philippines 113, South Korea 360, Sri Lanka tours 54, Taiwan 566) have identical label, kind, active, counts, last walk, photos_stored/gone/error, updated_at and latest job before and after the two runs.",
+  "ui": {
+    "screenshots": [
+      "sources-desktop-1440.png",
+      "sources-desktop-1440-all-rows.png",
+      "sources-preview-laos-desktop.png",
+      "sources-mobile-390.png"
+    ],
+    "network_guard": "only GET/HEAD/OPTIONS and POST .../sources/preview allowed during the shots: 0 writes blocked, 0 HTTP >= 400, 0 console errors",
+    "mobile_390_horizontal_overflow_px": 0,
+    "drive_link_in_shots": "the pasted link in the Preview drawer is blurred by CSS; the table shows only the text 'Open in Drive'"
+  },
+  "done_when": [
+    {
+      "item": "Every one of the 12 CON-44 sources is added from the admin page on Dev, with no deploy. After the sync, each source's stored photo count equals the read-only inventory of 12/12, apart from md5 duplicates and items skipped with a stated reason.",
+      "result": "not-proven",
+      "evidence": "12 sources, 12 active, no deploy. 11 of 12 store exactly the inventory count (see stored_vs_inventory). Laos 1,758/2,070: both Laos runs failed with \"lease expired (worker stopped)\" (run 1 at 02:26:51Z during the #1895 rollout; run 2 at 03:24:42Z with no deploy)."
+    },
+    {
+      "item": "A new test country is added by pasting a link. It syncs on the next run with no code change.",
+      "result": "pass",
+      "evidence": "Pakistan (no source before) and Thailand added by link with no code change or deploy; Sync now jobs succeeded with 328 and 92 photos stored. The nightly scheduled run itself was not observed in this check."
+    },
+    {
+      "item": "Skipped items: 0, or each with a reason. Lao folders at depth 4 are read.",
+      "result": "pass",
+      "evidence": "Pakistan skipped {sheet: 2}; Thailand none; previews: Laos {doc: 97, sheet: 7}, Sri Lanka and Vietnam {desktop_ini: 1}. No depth_limit anywhere. Laos Preview (same walk_tree as the sync, limit 12) reads max_depth 4, 119 folders, 2,070 photos = critic-verified inventory. The Laos sync itself has not run yet. Vietnam sync skipped {desktop_ini: 1}. The Laos sync stopped at 150/2,070 (worker stop), so depth 4 is proven by the Preview walk only. Sri Lanka place library sync: {desktop_ini: 1}, complete. The Laos sync stopped at 1,750/2,070, so depth 4 is still proven by the Preview walk only (photos from the deeper folders are among the 1,758 stored, not checked per folder)."
+    },
+    {
+      "item": "Gone: deleting one test photo in a synthetic Drive folder marks it gone after the next complete walk.",
+      "result": "proven by test, not live",
+      "evidence": "No Drive folder was created (rule). AA-CIS-App tests: tests/unit/test_aa1413_drive_sources.py test_sync_one_source_marks_gone_only_after_a_complete_real_walk (l.366), test_the_walk_skips_other_sources_and_the_gone_sweep_spares_their_folders (l.397), test_an_empty_walk_never_marks_the_source_gone (l.431), test_matching_a_gone_photo_is_refused (l.502); tests/integration/test_aa1413_photo_sources_pg.py test_mark_gone_and_the_way_back (l.101), test_mark_gone_spares_the_folder_of_another_source (l.137), test_the_sheet_template_never_names_a_gone_photo (l.151). Live: photos_gone = 0 on all 12 sources."
+    },
+    {
+      "item": "Two sources of one country sync on the same night.",
+      "result": "not-proven",
+      "evidence": "Sri Lanka has two sources; the place library run failed (worker stop) and the tours source was not run today. Not proven live. Different-country sources do run in parallel: PK + TH at 02:07Z, then LA + LK with VN queued behind the parallel limit at 02:16Z."
+    },
+    {
+      "item": "Migration reviewed by an independent lane. CI green, deploy COMPLETED, live check on Dev with screenshots of the Sources page.",
+      "result": "pass (live part only)",
+      "evidence": "Live check and screenshots in this folder; /health/ready schema_version 542, git_sha 8ddf870a. Review, CI and rollout status are recorded by the orchestrator, not re-checked here."
+    }
+  ],
+  "observations": [
+    "Follow-up (cosmetic): kind badges read 'Auto' but 'tour folders' / 'place library'. Cause: frontend/app/admin/photos/SourcesPanel.messages.ts:39-43 (en) are lower case; the kit Badge (frontend/app/_kit/core/Badge.tsx, enumLabel) turns a one-word string into sentence case but leaves multi-word strings as they are. Fix: sentence-case the en messages ('Tour folders', 'Place library', 'Sheets', 'Root (child folders)').",
+    "Preview suggests kind 'auto' for Pakistan; the source was saved as tour_folders (same sync behaviour, only place_library differs).",
+    "The 7 seeded sources show 'never' read and no counts: the new walk has not run on them since the deploy.",
+    "Ops: the worker stopped during both Laos runs. Run 1 (02:16-02:26Z) overlapped the CIS #1895 rollout. Run 2 (03:05-03:24Z) had no deploy (git_sha 862fafbb all along), yet both attempts lost their worker: suspect the worker task itself dies on Laos (large files, up to 32.6 MB; 3.58 GB in all). Check the aa-cis-dev-worker stopped-task reason and memory between 03:10 and 03:25Z (not read here: no AWS in this lane). The #1895 rollout while photo_sync jobs ran also needs a look at the shared.job deploy guard."
+  ],
+  "stored_vs_inventory": {
+    "Bhutan (CON-32)": [
+      753,
+      753
+    ],
+    "China (CON-24)": [
+      1156,
+      1156
+    ],
+    "South Korea (CON-18)": [
+      360,
+      360
+    ],
+    "Laos - Tiger Trail Travel (CON-44)": [
+      1758,
+      2070
+    ],
+    "Mongolia - Jinchin Tour (CON-19)": [
+      230,
+      230
+    ],
+    "Pakistan (CON-44)": [
+      328,
+      328
+    ],
+    "Philippines (CON-30)": [
+      113,
+      113
+    ],
+    "Sri Lanka tours (CON-36)": [
+      54,
+      54
+    ],
+    "Sri Lanka place library (CON-44)": [
+      177,
+      177
+    ],
+    "Taiwan (CON-28)": [
+      566,
+      566
+    ],
+    "Thailand place library (CON-44)": [
+      92,
+      92
+    ],
+    "Vietnam place library (CON-44)": [
+      43,
+      43
+    ],
+    "_format": "[photos_stored at 03:25Z, CON-44 inventory photos (critic-verified 12/12)]",
+    "_total": [
+      5630,
+      5942
+    ],
+    "_missing": "Laos 312 (run 2 failed: worker stopped, no deploy)"
+  }
+}

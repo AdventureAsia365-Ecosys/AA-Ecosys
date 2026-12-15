@@ -1,0 +1,74 @@
+{
+  "cancellation": {
+    "id": "77bbebb8-46cd-4ac5-83e0-b111896dce56",
+    "reason_code": "client_cancelled",
+    "cancelled_at": "2026-12-15T04:10:14.691146Z",
+    "entered_via": "staff",
+    "total": {
+      "amount": "5205.21",
+      "currency": "USD"
+    },
+    "fee_pct": "0.00",
+    "policy_fee": {
+      "amount": "0.00",
+      "currency": "USD"
+    },
+    "fee": {
+      "amount": "864.00",
+      "currency": "USD"
+    },
+    "refundable": {
+      "amount": "4341.21",
+      "currency": "USD"
+    },
+    "override": null,
+    "can_approve_override": false
+  },
+  "supplier_cancels": [
+    {
+      "id": "4c478b8c-4e91-4bc8-aea2-88598bd55e20",
+      "ref": "SR-000223",
+      "source": "supplier_request",
+      "supplier": "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+      "told_via": "staff",
+      "status": "confirmed",
+      "fee_basis": "no_net",
+      "contract_fee": null,
+      "passed_on": {
+        "amount": "0.00",
+        "currency": "USD"
+      },
+      "dmc_fee": {
+        "amount": "150.00",
+        "currency": "USD"
+      },
+      "confirmed_at": "2026-12-15T04:10:24.149461Z",
+      "confirmed_by": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+      "asked_at": "2026-12-15T04:10:14.691849Z"
+    },
+    {
+      "id": "591a04f3-75fd-4a0e-998b-059487cc14c5",
+      "ref": "SR-000224",
+      "source": "supplier_request",
+      "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+      "told_via": "request_mail",
+      "status": "confirmed",
+      "fee_basis": "contract_tiers",
+      "contract_fee": {
+        "amount": "864.00",
+        "currency": "USD"
+      },
+      "passed_on": {
+        "amount": "864.00",
+        "currency": "USD"
+      },
+      "dmc_fee": {
+        "amount": "864.00",
+        "currency": "USD"
+      },
+      "confirmed_at": "2026-12-15T04:10:23.068963Z",
+      "confirmed_by": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+      "asked_at": "2026-12-15T04:10:14.691849Z"
+    }
+  ]
+}

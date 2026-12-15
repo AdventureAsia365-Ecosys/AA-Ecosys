@@ -1,0 +1,284 @@
+{
+  "check": "S313 read-only live UI check, AA-1410 + AA-1406 F3/F4",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "cis_main": "862fafbb",
+  "cis_migration": "543",
+  "runs": [
+    "2026-12-15T03:08:02.564Z",
+    "2026-12-15T03:10:24.887Z"
+  ],
+  "actor": "Dev-only E2E owner (admin); item 3 via View-as Content writer (custom_content_writer)",
+  "browser": "Playwright default chromium (headless shell build 1217), --disable-gpu",
+  "network_guard": {
+    "allowed_non_get": [
+      "i3 POST /api/view-as/roles",
+      "i3 DELETE /api/view-as/roles",
+      "i3 POST /api/view-as/roles",
+      "i3 DELETE /api/view-as/roles"
+    ],
+    "blocked_app_writes": [],
+    "blocked_background_only": [
+      "POST /api/auth/refresh",
+      "POST /api/web-vitals",
+      "POST Sentry ingest (error reporting)"
+    ],
+    "http_errors": [],
+    "note": "Console 'net::ERR_FAILED' lines are the guard aborting Sentry, web-vitals and token-refresh POSTs; no settings proposal was sent."
+  },
+  "view_as_ended": true,
+  "items": {
+    "1_aa1410_guide_direction": {
+      "pass": true,
+      "api": {
+        "status": 200,
+        "value_in_force": "shadow",
+        "loosen_order": [
+          "off",
+          "shadow",
+          "on"
+        ],
+        "guide": {
+          "en": {
+            "raise": "Off, the stricter choice, keeps every rewrite waiting for an approver and stops marking the ones that would have gone live. Moving toward off takes effect on your own approval.",
+            "lower": "On, the looser choice, lets clean rewrites go live without waiting, but nobody reads them first. On stays locked until the business owner signs it off and the checks behind it are done; moving toward on needs a second administrator."
+          },
+          "vi": {
+            "raise": "Off, lựa chọn chặt hơn, giữ mọi lượt viết lại chờ người duyệt và không đánh dấu những lượt lẽ ra đã lên bán nữa. Chuyển về phía off có hiệu lực khi chính bạn duyệt.",
+            "lower": "On, lựa chọn nới hơn, cho phép lượt viết lại sạch lên bán không phải chờ, nhưng không ai đọc trước. On bị khoá tới khi chủ doanh nghiệp ký duyệt và các kiểm tra đi kèm đã xong; chuyển về phía on cần một quản trị viên thứ hai."
+          }
+        },
+        "checks": {
+          "en_raise": true,
+          "en_lower": true,
+          "vi_raise": true,
+          "vi_lower": true
+        }
+      },
+      "ui": {
+        "en_stricter_choice": "Off, the stricter choice, keeps every rewrite waiting for an approver and stops marking the ones that would have gone live. Moving toward off takes effect on your own approval.",
+        "en_looser_choice": "On, the looser choice, lets clean rewrites go live without waiting, but nobody reads them first. On stays locked until the business owner signs it off and the checks behind it are done; moving toward on needs a second administrator.",
+        "vi": [
+          {
+            "dt": "Lựa chọn chặt hơn",
+            "dd": "Off, lựa chọn chặt hơn, giữ mọi lượt viết lại chờ người duyệt và không đánh dấu những lượt lẽ ra đã lên bán nữa. Chuyển về phía off có hiệu lực khi chính bạn duyệt."
+          },
+          {
+            "dt": "Lựa chọn nới hơn",
+            "dd": "On, lựa chọn nới hơn, cho phép lượt viết lại sạch lên bán không phải chờ, nhưng không ai đọc trước. On bị khoá tới khi chủ doanh nghiệp ký duyệt và các kiểm tra đi kèm đã xong; chuyển về phía on cần một quản trị viên thứ hai."
+          }
+        ],
+        "mobile_390_same_text": true,
+        "cancelled": true
+      },
+      "evidence": [
+        "i1-auto-publish-dialog-en-desktop.png",
+        "i1-auto-publish-guide-en-desktop.png",
+        "i1-vi-desktop-auto-publish-dialog.png",
+        "i1-en-mobile-auto-publish-dialog.png"
+      ]
+    },
+    "2_aa1410_looser_value_dialog": {
+      "pass": true,
+      "keys": {
+        "cis.content.s1.custom_role_max_tours": {
+          "current": 10,
+          "typed": "11",
+          "second_person": "This raises a daily AI limit or the automatic publishing switch: it is sent as a proposal, and a second administrator approves it.",
+          "checkboxes": [],
+          "self_approve_texts": [],
+          "submit": {
+            "text": "Propose",
+            "disabled": false
+          },
+          "cancelled": true,
+          "pass": true
+        },
+        "cis.content.s1.custom_role_daily_usd": {
+          "current": 10,
+          "typed": "11",
+          "second_person": "This raises a daily AI limit or the automatic publishing switch: it is sent as a proposal, and a second administrator approves it.",
+          "checkboxes": [],
+          "self_approve_texts": [],
+          "submit": {
+            "text": "Propose",
+            "disabled": false
+          },
+          "cancelled": true,
+          "pass": true
+        },
+        "cis.content.s1.custom_role_auto_publish": {
+          "current": "shadow",
+          "typed": "on",
+          "second_person": "This raises a daily AI limit or the automatic publishing switch: it is sent as a proposal, and a second administrator approves it.",
+          "checkboxes": [],
+          "self_approve_texts": [],
+          "submit": {
+            "text": "Propose",
+            "disabled": false
+          },
+          "cancelled": true,
+          "pass": true
+        },
+        "cis.content.s1.custom_role_auto_publish_daily_max": {
+          "current": 5,
+          "typed": "6",
+          "second_person": "This raises a daily AI limit or the automatic publishing switch: it is sent as a proposal, and a second administrator approves it.",
+          "checkboxes": [],
+          "self_approve_texts": [],
+          "submit": {
+            "text": "Propose",
+            "disabled": false
+          },
+          "cancelled": true,
+          "pass": true
+        }
+      },
+      "mobile_390": {
+        "key": "cis.content.s1.custom_role_daily_usd",
+        "second_person_visible": true,
+        "shot": "i2-daily_usd-looser-en-mobile.png",
+        "cancelled": true
+      },
+      "evidence": [
+        "i2-custom_role_max_tours-looser-en-desktop.png",
+        "i2-custom_role_daily_usd-looser-en-desktop.png",
+        "i2-custom_role_auto_publish-looser-en-desktop.png",
+        "i2-custom_role_auto_publish_daily_max-looser-en-desktop.png",
+        "i2-daily_usd-looser-en-mobile.png"
+      ]
+    },
+    "3_aa1406_f3_watch_no_due": {
+      "pass": true,
+      "view_as_active_during_check": true,
+      "watch_rows_collapsed": 5,
+      "watch_rows_expanded": 8,
+      "rows": [
+        {
+          "row": "review_waiting",
+          "due_chips": 0
+        },
+        {
+          "row": "aa_content_drafts:c54368d6-5dd7-4e2d-8884-4818b73f0baf",
+          "due_chips": 0
+        },
+        {
+          "row": "supply_drafts",
+          "due_chips": 0
+        },
+        {
+          "row": "review_held_by_policy",
+          "due_chips": 0
+        },
+        {
+          "row": "alerts_unread",
+          "due_chips": 0
+        },
+        {
+          "row": "aa_content_drafts:f920dc9c-b210-4b80-8d2d-cbaa7346c044",
+          "due_chips": 0
+        },
+        {
+          "row": "aa_content_drafts:fd29400d-162e-4921-8d8a-b44b70be9a3f",
+          "due_chips": 0
+        },
+        {
+          "row": "tours_without_cover",
+          "due_chips": 0
+        }
+      ],
+      "mobile_due_chips_total": 0,
+      "api_watch_tiles": [
+        {
+          "key": "review_waiting",
+          "count": 24,
+          "due_at": null,
+          "items_due": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "key": "supply_drafts",
+          "count": 19,
+          "due_at": null,
+          "items_due": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "key": "aa_content_drafts",
+          "count": 3,
+          "due_at": null,
+          "items_due": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "key": "review_held_by_policy",
+          "count": 45,
+          "due_at": null,
+          "items_due": []
+        },
+        {
+          "key": "sent_for_approval",
+          "count": 0,
+          "due_at": null,
+          "items_due": []
+        },
+        {
+          "key": "tours_without_cover",
+          "count": 653,
+          "due_at": null,
+          "items_due": []
+        }
+      ],
+      "view_as_ended": true,
+      "evidence": [
+        "i3-writer-today-watch-en-desktop.png",
+        "i3-writer-today-watch-expanded-en-desktop.png",
+        "i3-writer-today-watch-en-mobile.png",
+        "i3-writer-today-watch-expanded-en-mobile.png"
+      ]
+    },
+    "4_aa1406_f4_would_publish_empty": {
+      "pass": true,
+      "zero_matches": true,
+      "request": [
+        {
+          "url": "/api/admin/review-queue?status=pending&page=1&page_size=25&would_publish=1",
+          "total": null,
+          "n": 0,
+          "would_publish": 0
+        }
+      ],
+      "desktop": {
+        "wouldPublishEmpty": true,
+        "body": true,
+        "genericEmpty": false,
+        "everyReviewed": false,
+        "rows": 0
+      },
+      "mobile": {
+        "wouldPublishEmpty": true,
+        "body": true,
+        "genericEmpty": false,
+        "everyReviewed": false,
+        "rows": 0
+      },
+      "evidence": [
+        "i4-owner-review-would-publish-en-desktop.png",
+        "i4-owner-review-would-publish-en-mobile.png"
+      ]
+    }
+  },
+  "overall_pass": true
+}

@@ -1,0 +1,148 @@
+{
+  "lane": "S313 live UI verification, read only",
+  "run_at_utc": "2026-12-14T23:54Z..2026-12-15T00:03Z (06:54-07:03 +07)",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "deployed": {
+    "aa-cis-dev-admin": "dev-1a4b53747 (rollout COMPLETED)",
+    "aa-cis-dev-api": "dev-1a4b53747 (rollout COMPLETED)",
+    "contains": ["AA-CIS-App #1885 (c397300af, AA-1406 + AA-1407 Send for approval)", "AA-CIS-App #1886 (1a4b53747, would-publish filter)"],
+    "pr_1885_checks": "32 pass, 6 skipping"
+  },
+  "identities": {
+    "owner": "Dev-only E2E owner (role admin, read_only false, content_publish 'publishes')",
+    "writer": "View-as custom_content_writer (read_only true, content_publish 'approval_required')"
+  },
+  "guard": {
+    "blocked_writes": 0,
+    "allowed_non_get": ["POST /api/view-as/roles", "DELETE /api/view-as/roles"],
+    "view_as_active_at_end": false,
+    "console_errors": 0,
+    "responses_ge_400": 0
+  },
+  "aa_1406": [
+    {
+      "done_when": "Business owner's Today shows the content-to-publish tile in the approve band, with a count and up to 5 named items that open the draft (screenshot + /admin/my-work JSON)",
+      "result": "pass (tile, band, count, link); items not proven (needs a write)",
+      "observed": {
+        "tile": {"key": "content_to_publish", "label_en": "Sent for your approval", "label_vi": "Chờ bạn duyệt", "group": "approve", "counts_toward_total": true, "count": 0, "sla_hours": 48, "due_at": null, "href": "/admin/today/to-publish"},
+        "list_api": {"route": "GET /api/admin/my-work/content-to-publish?mine=0", "status": 200, "count": 0, "items": 0},
+        "count_matches_list": true,
+        "ui": "count 0 folds into 'Nothing waiting in 7 queues' as 'Sent for your approval · 0'; clicking it opens /admin/today/to-publish with badge '0 waiting' and empty state 'Nothing waiting'",
+        "why_no_items": "Dev has no wording draft with a current sent mark and no open fact draft (the open draft on tour 736c9e88 was never sent); putting one there needs POST /admin/tours/{id}/draft/send"
+      },
+      "evidence": ["owner-today-empty-fold-en-desktop.png", "owner-today-en-desktop.png", "owner-today-en-mobile.png", "owner-today-vi-desktop.png", "owner-today-vi-mobile.png", "owner-to-publish-en-desktop.png", "owner-to-publish-en-mobile.png", "owner-to-publish-vi-desktop.png", "owner-to-publish-vi-mobile.png", "raw-run.json (owner.summary, owner.toPublish)", "raw-run-pass2.json (owner_fold_en)"],
+      "covered_by_tests": ["tests/unit/test_aa1406_content_to_publish.py::test_the_business_owner_gets_content_to_publish_in_approve", "tests/integration/test_aa1406_content_to_publish_pg.py::test_the_list_route_equals_the_tile_count"]
+    },
+    {
+      "done_when": "Writer presses Send for approval on a wording draft; audit row tour_version.sent_for_approval exists; owner's count goes up by 1",
+      "result": "not proven live (needs a write)",
+      "observed": {"writer_draft_api": {"tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b", "publish_refusal": "approval_required", "sent_for_approval": null}, "send_button_in_view_as": "absent: View-as is read only, and DraftSendControl shows the button only in a session that may write"},
+      "covered_by_tests": ["tests/unit/test_aa1406_content_to_publish.py::test_send_writes_one_mark_and_one_audit_row", "::test_send_twice_is_idempotent", "::test_send_never_publishes", "::test_the_send_route_needs_content_write_only", "tests/integration/test_aa1406_content_to_publish_pg.py::test_only_a_current_mark_counts"]
+    },
+    {
+      "done_when": "Saving that draft again clears the mark and the count goes back down (test + Dev)",
+      "result": "not proven live (needs a write); test exists",
+      "covered_by_tests": ["tests/unit/test_aa1406_content_to_publish.py::test_send_again_after_a_save_writes_a_new_mark", "::test_the_save_flags_the_mark_and_a_new_draft_never_inherits_it", "::test_a_mark_is_current_only_while_the_text_and_the_last_save_match", "tests/integration/test_aa1406_content_to_publish_pg.py::test_only_a_current_mark_counts", "::test_a_workspace_facts_save_marks_the_wording_changed"]
+    },
+    {
+      "done_when": "Safety: as the writer, publishing a draft directly still returns 403 approval_required, and her Today has no approve-band tile",
+      "result": "partial: Today part pass; direct publish 403 not proven live (needs a write)",
+      "observed": {
+        "writer_bands": {"approve": [], "work": ["review_assigned_to_me:0 (not counted)", "supply_no_description:0"], "watch": ["review_waiting:24", "supply_drafts:19", "aa_content_drafts:1", "review_held_by_policy:45", "sent_for_approval:0", "tours_without_cover:683"]},
+        "writer_total": "Nothing counted is waiting on you",
+        "writer_draft_api_publish_refusal": "approval_required (GET /api/admin/tours/736c9e88.../draft)"
+      },
+      "evidence": ["writer-today-en-desktop.png", "writer-today-en-mobile.png", "writer-today-vi-desktop.png", "writer-today-vi-mobile.png", "raw-run.json (writer.summary, writer.draftApi)"],
+      "covered_by_tests": ["tests/unit/test_aa1406_content_to_publish.py::test_the_writer_gets_no_approve_tile", "tests/unit/test_aa1393_* (publish gate 403)"]
+    },
+    {
+      "done_when": "Safety: a tour with a pending elephant_riding hold is not counted in content_to_publish; it appears only in review_held_by_policy with no due time and no notification row",
+      "result": "pass on the live counts (exclusion not exercised: the list is empty); notification row not checked (no DB read in this lane); see finding F1",
+      "observed": {"pending_elephant_rows": 45, "held_tours": 45, "held_tours_in_to_publish": 0, "review_held_by_policy": {"owner_group": "watch", "writer_group": "watch", "count": 45, "counts_toward_total": false, "due_at": null, "sla_hours": null}},
+      "evidence": ["raw-run.json (owner.elephant, owner.summary)", "owner-today-empty-fold-en-desktop.png"],
+      "covered_by_tests": ["tests/integration/test_aa1406_content_to_publish_pg.py::test_an_elephant_hold_is_not_counted", "tests/unit/test_aa1406_content_to_publish.py::test_there_is_no_notification_on_send"]
+    },
+    {
+      "done_when": "Safety: with the two-person switch ON, the viewer's own drafts are excluded from their tile (evidence: a test)",
+      "result": "not proven live (test evidence, as the item asks)",
+      "covered_by_tests": ["tests/integration/test_aa1406_content_to_publish_pg.py::test_the_viewers_own_drafts_are_excluded"]
+    },
+    {
+      "done_when": "For the writer, supply_drafts and aa_content_drafts appear in watch (not late, not in the total); for the business owner in the approve band",
+      "result": "pass",
+      "observed": {
+        "owner": {"supply_drafts": {"group": "approve", "count": 19, "late": 19, "sla_hours": 72}, "aa_content_drafts": {"group": "approve", "count": 1, "late": 1, "sla_hours": 72}},
+        "writer": {"supply_drafts": {"group": "watch", "count": 19, "late": null, "due_at": null, "counts_toward_total": false}, "aa_content_drafts": {"group": "watch", "count": 1, "late": null, "due_at": null, "counts_toward_total": false}}
+      },
+      "evidence": ["owner-today-en-desktop.png", "writer-today-en-desktop.png", "writer-today-vi-desktop.png", "raw-run.json"]
+    },
+    {
+      "done_when": "test_aa1156_my_work keeps FE/BE keys equal; the new tests pass in CI",
+      "result": "pass (CI, not a live check)",
+      "observed": {"pr_1885_checks": "32 pass, 6 skipping"}
+    },
+    {
+      "done_when": "Role guide hand-off rows updated in the same wave",
+      "result": "pass",
+      "observed": "docs/audits/2026-12-11-S311-session/trang-role-guide.md lines 71, 168, 210 carry the S312 AA-1406 update (Send for approval; owner works from 'Sent for your approval' on Today)"
+    }
+  ],
+  "aa_1406_extra_checks_requested": [
+    {
+      "check": "Writer sees a Send for approval step instead of a publish button",
+      "result": "partial: no Publish button and the approval note says to press Send for approval (pass); the Send button itself not proven live (View-as is read only)",
+      "observed": {
+        "writer_draft_buttons_visible": ["Refresh"],
+        "writer_draft_note": "Waiting for approval: an administrator or a content lead publishes this. Save your work (for a tour's wording, also press Send for approval); it then waits for them on Today.",
+        "owner_draft_buttons_visible": ["Save draft (disabled, no edit)", "Run checks", "Refresh", "Publish (disabled: checks did not pass)", "Discard draft"],
+        "owner_send_button": "absent (the owner may publish, as designed)"
+      },
+      "evidence": ["writer-draft-actions-en-desktop.png", "writer-draft-actions-en-mobile.png", "writer-draft-en-desktop.png", "writer-draft-vi-desktop.png", "owner-draft-actions-en-desktop.png", "raw-run-pass3.json"]
+    },
+    {
+      "check": "Would-publish filter (Review Queue, PR #1886)",
+      "result": "pass (empty case only)",
+      "observed": {"pending_rows": 69, "facet_would_publish": 0, "filtered_total": 0, "ui_filter_value": "Would have published (0)", "ui_rows": 0, "today_tile": "s1_decided_for_you watch, 0, not counted, href /admin/review?would_publish=1"},
+      "evidence": ["owner-review-would-publish-en-desktop.png", "raw-run.json (owner.wouldPublish)"],
+      "note": "No held run is marked would_publish on Dev, so a non-empty filtered list was not seen; see finding F4"
+    },
+    {
+      "check": "Writer's own list /admin/today/to-publish?mine=1",
+      "result": "pass",
+      "observed": {"tile": "sent_for_approval watch, 0, not counted", "list": "0 waiting, empty state 'You have nothing waiting for approval.'", "fold_link_opens": "/admin/today/to-publish?mine=1"},
+      "evidence": ["writer-to-publish-mine-en-desktop.png", "writer-to-publish-mine-en-mobile.png", "writer-to-publish-mine-vi-desktop.png", "writer-to-publish-mine-vi-mobile.png", "writer-today-empty-fold-en-desktop.png", "raw-run-pass2.json"]
+    },
+    {
+      "check": "Mobile 390 overflow on Today, to-publish and the draft drawer",
+      "result": "pass",
+      "observed": "document and main scrollWidth equal clientWidth on every 390 capture"
+    }
+  ],
+  "aa_1407_pr2": [
+    {
+      "done_when": "On a draft the writer sees Send for review (and who approves), never a refused publish button",
+      "result": "partial: who approves shown and no publish button (pass); Send button not proven live (View-as is read only)",
+      "evidence": ["writer-draft-actions-en-desktop.png", "writer-draft-actions-en-mobile.png", "writer-draft-vi-desktop.png"]
+    },
+    {
+      "done_when": "Writer sends a checked draft; owner's Today 'Sent for your approval' = 1; audit row with the writer's actor; an edit withdraws and the count drops to 0",
+      "result": "not proven live (needs a write)",
+      "covered_by_tests": ["tests/unit/test_aa1406_content_to_publish.py::test_send_writes_one_mark_and_one_audit_row", "tests/integration/test_aa1406_content_to_publish_pg.py::test_only_a_current_mark_counts"]
+    },
+    {
+      "done_when": "Owner publishes the sent draft; the published text_sha equals the pinned sha",
+      "result": "not proven live (needs a write); no test in #1885 compares the published sha with the pinned one, and no warning or diff on a sha mismatch was found (see finding F2)"
+    },
+    {
+      "done_when": "The writer's Today shows 'waiting for approver' instead of LATE for the relabelled tiles",
+      "result": "partial: no LATE (tiles moved to watch, not counted, no due) passes; the label text is unchanged ('Supply copy: drafts to review', 'AA content: drafts'), and the review_waiting watch row still shows 'due 31 Dec 2026' (finding F3)",
+      "evidence": ["writer-today-en-desktop.png", "writer-today-vi-desktop.png"]
+    }
+  ],
+  "findings": [
+    {"id": "F1", "severity": "spec deviation (by design in #1885)", "text": "AA-1406 Done-when says a tour with a pending elephant_riding hold is not counted. #1885 excludes only a wording draft whose base version has the pending Review Queue row; an open fact draft on a held tour still counts (test_a_fact_draft_counts_on_a_tour_with_a_pending_review). Not observable on Dev today (0 fact drafts). Needs the tech lead to accept the narrower rule or a follow-up."},
+    {"id": "F2", "severity": "scope gap vs AA-1407 PR 2", "text": "Send for approval in #1885 covers tour wording drafts only. Not shipped: Send on fact drafts, supply copy and AA content; gating Send on passed checks (SendButton is disabled only while dirty, busy or already sent; POST /draft/send does not check checks_passed); an explicit Withdraw; a warning or diff when the owner publishes a text whose sha differs from the sent one. Live repro of the checks gap needs a write; the code paths are frontend/app/admin/_components/DraftSendControl.tsx SendButton and api/routers/admin_pipeline/drafts.py send_tour_draft."},
+    {"id": "F3", "severity": "minor", "text": "Writer Today (View-as Content writer): the watch row 'Review Queue: ready to review' shows a 'due 31 Dec 2026' chip (tile due_at from the rows' assignment due, sla_hours null). The row is not counted and not late, but a due date on a watch row the writer cannot act on reads as a deadline. Repro: View-as custom_content_writer, open /admin/today, Keep an eye on band, first row."},
+    {"id": "F4", "severity": "minor UX", "text": "Review Queue with ?would_publish=1 and 0 matching rows shows 'Review queue is empty / Every tour has been reviewed' and header '0 Pending' while 69 rows are pending under other filters. Repro: owner, open /admin/review?would_publish=1."}
+  ]
+}

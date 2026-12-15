@@ -48,6 +48,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:process,shell] **Lệnh `! ...` tech lead gõ trong lúc agent đang chạy (VSCode) chỉ tới như tin nhắn, không chạy** — S295: `gh auth refresh` và `gh secret delete` gửi giữa lượt, scope/secret không đổi. Cách làm: luôn kiểm lại kết quả bằng lệnh đọc; bước cần tech lead chạy thì bảo chạy trong terminal, và dừng lượt để họ chạy. Guard: none: external hành vi của khung chat VSCode.
 - [area:shell] **`gh auth refresh` trên WSL mở Chrome của WSL, có thể đang đăng nhập tài khoản GitHub khác** — S295: mã thiết bị được duyệt bằng `adventure365` (break-glass) nên gh báo "received credentials for adventure365". Cách làm: dặn dán mã ở trình duyệt Windows đang đăng nhập đúng tài khoản; tài khoản break-glass không đăng nhập sẵn trên máy agent. Guard: none: external trình duyệt WSL ngoài tầm hook.
 - [area:shell] **Gia hạn MFA khi tech lead gửi mã qua chat** — mã sống ~30 s: tech lead duyệt rõ rồi gửi mã mới, agent chạy ngay: cất `~/.aws/cli/cache/*.json` sang `.tmp-session`, `printf '<mã>\n' | aws sts get-caller-identity --profile aa365-admin`, sai thì trả cache về (S302: mã cũ/ chưa duyệt → không chạy; duyệt + mã mới → phiên 12 h). Guard: none: one-off needs the tech lead code
+- [area:process,test] **Guard từ chối chạy cả bộ test thì không chạy từng file qua vòng lặp: đó là cùng lượt chạy bị từ chối; thu hẹp bộ test hoặc hỏi** — S313 lane g5: RAM-1 chặn `pytest tests/integration` (Partner), lane chạy script lặp ~45/186 file rồi mới tự dừng. Guard: none: judgement a hook sees one command, not that a script repeats a refused run file by file
 
 ## Thái độ làm việc (Nghiệp chốt S228 — áp dụng cho mọi agent)
 
@@ -82,6 +83,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:test] **Review bảo mật cho một vai trò mới phải đi theo dữ liệu, không theo route** — S308 AA-1393: 4 vòng review lần lượt tìm ra rò rỉ qua chuông thông báo, restore/set-active, PATCH raw/country, "recent activity" của NCC. Bắt bằng: brief review liệt kê mọi bảng/feed/audit chứa dữ liệu nhạy cảm và hỏi "vai trò X đọc được nó qua đường nào". Guard: none: judgement review brief, no automatic check
 - [area:test,uat] **Cookie có `path` hẹp (vd. `/auth`) không hiện trong `context.cookies(origin)` của Playwright** — test AA-1399 báo 'no reauth marker' dù web đặt đúng `__Secure-aa_crm_reauth` path /auth (S311). Bắt bằng: đọc cookie theo đúng URL của path (`cookies(${origin}/auth/...)`). Guard: none: judgement how a one-off test reads cookies.
 - [area:test,booking] Publish một hợp đồng gói mới cho tour đã gắn gói cùng DMC trả `recomputed 0`: giá tour có thể chưa theo bảng giá mới nhất — kiểm khi verify (S307, AA-1381, theo dõi tiếp). Guard: pending GRD-22.
+- [area:process,llm] **Bên bằng chứng (nguồn) trong đầu vào của lượt kiểm không được cắt ngắn; cắt thì kiểm viên báo nhầm "bịa"** — S313 kiểm nội dung S1 của 97 tour CON-44: đợt 1 cắt nguồn 6.000 ký tự → báo "giờ tàu 15 phút bịa" ở tour Maldives, nguồn thật có câu đó ở ký tự 6.100; các đợt sau không cắt, hết báo nhầm. Guard: none: judgement (mỗi brief kiểm viên tự chọn đầu vào).
+- [area:cis-api,test] **Đọc kết quả chạy thử Upload theo câu thông báo của từng dòng, không theo `blocked_count`** — S313 CON-44: preview Sri Lanka 49 "blocked", tôi báo chỉ 48 tour vào; Commit ghi 91 vì `missing_fields` chỉ là cảnh báo (câu không có "will be skipped on Commit"). Guard: pending AA-1415 (preview tách cảnh báo khỏi lý do bỏ dòng, S314).
 
 ## Vận hành
 
@@ -191,6 +194,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:llm] **Đo model của một app qua gateway của CHÍNH app đó; dry run của lượt trả phí phải in route + `served_roles`** — phép so model viết cho CRM gọi qua gateway CIS bị `LLMAccessDenied`/`role_not_served` vì connection acc2 không phục vụ vai `writer` trên CIS (S284, AA-1138). Guard: none: judgement which gateway to measure through.
 - [area:llm] Guard dò mẫu chống prompt injection không hội tụ (6 vòng đối kháng, mỗi vòng một lớp Unicode/HTML mới) → ship TẮT, ghi giới hạn còn lại; đặt trần vòng và tiêu chí "lớp đã ghi = minor" từ vòng 2 (S288, AA-1172). CodeQL py/redos: `(?:word\s*,?\s+)*` chồng \s* và \s+ → dùng `(?:\s*,\s*|\s+)` và `{0,N}`. Guard: none: external GitHub CodeQL default setup flags ReDoS.
 - [area:llm] **Hai luật cùng chạm một hàng đợi phải kiểm khi gặp nhau: AA-653 (tour đang bán → dòng duyệt mới tự dismissed) nuốt luật cưỡi voi (bắt buộc người duyệt)** — 39 Master Haiku cưỡi voi chưa từng có dòng duyệt; S277 a54844fe bản v2 bị giữ và dismissed cùng giây (S277). Guard: none: one-off chính sách cưỡi voi đã sửa ở CIS 398 (policy hold), test nằm ở repo CIS.
+- [area:cis-api,llm] **Viết lại (Regenerate) một tour phải gửi `batch_id` mới: khoá chống trùng của `run-tour-async` là tour + batch, cùng batch chỉ trả job cũ (`dedup: true`) và không viết lại** — S313 CON-44: lần đầu viết lại 2 tour không chạy gì; nút Regenerate của admin gửi batch_id ngẫu nhiên. Guard: none: one-off script tay; nút admin đã đúng.
 
 ## Job runner
 
@@ -238,6 +242,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:llm,cis-api] **Tenant tổng hợp không có brand `default_cta` → T9 `start_write` MissingCTAError**; script staff truyền `cta_override` trung tính (S273). Guard: none: one-off ad hoc W2 script
 - [area:db] **Thước đo độ phủ geo dùng chính luật components** — đếm theo luật place card báo 880 tour "thiếu geo" trong khi đúng thiết kế (S274, AA-1059). Guard: none: one-off runner completeness S274 đã sửa định nghĩa.
 - [area:uat,ecs] **Script chọn dữ liệu cho live check phải in đếm phễu (FUNNEL / COUNTRIES) theo từng bộ lọc** — triệu chứng: lượt chọn tour giả lập tìm tour Việt Nam mà catalogue Dev chỉ có 1 tour Việt Nam (14 ngày) nên không ra gì, phải đoán bộ lọc nào loại hết (S290, close-out AA-1149). Bắt bằng: mỗi `MODE=pick` in số còn lại sau từng điều kiện và theo nước. Guard: none: one-off live-check pick scripts live in the session folder.
+- [area:db,booking] **Khoá dòng (`SELECT … FOR UPDATE/SHARE`) cần quyền UPDATE của role app trên bảng; bảng chỉ ghi thêm (role chỉ SELECT/INSERT) khoá bằng `pg_advisory_xact_lock`** — S313 AA-1426: test local chạy bằng role toàn quyền nên qua, CI (role `booking`) đỏ "permission denied for table b2b_cancellations". Guard: pending GRD-22.
+- [area:db,booking,test] **`REVOKE <quyền> ON TABLE` xoá luôn quyền cùng loại cấp theo cột: test chạy lại một migration cũ có REVOKE bảng làm mất GRANT cột của migration sau trong DB test dùng chung** — S313 AA-1426: replay bk-021 xoá GRANT UPDATE cột override của bk-047, test xin giảm phí đỏ tuỳ thứ tự chạy; Dev thật vẫn đúng. Guard: pending GRD-22.
 
 ## Frontend
 

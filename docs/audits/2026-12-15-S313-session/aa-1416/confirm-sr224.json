@@ -1,0 +1,25 @@
+{
+  "id": "591a04f3-75fd-4a0e-998b-059487cc14c5",
+  "ref": "SR-000224",
+  "source": "supplier_request",
+  "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+  "told_via": "request_mail",
+  "status": "confirmed",
+  "fee_basis": "contract_tiers",
+  "contract_fee": {
+    "amount": "864.00",
+    "currency": "USD"
+  },
+  "passed_on": {
+    "amount": "864.00",
+    "currency": "USD"
+  },
+  "dmc_fee": {
+    "amount": "864.00",
+    "currency": "USD"
+  },
+  "confirmed_at": "2026-12-15T04:10:23.068963Z",
+  "confirmed_by": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+  "asked_at": "2026-12-15T04:10:14.691849Z"
+}
+PASS confirm 200
