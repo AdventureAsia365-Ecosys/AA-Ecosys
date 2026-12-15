@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -146,6 +147,35 @@ class Check(unittest.TestCase):
         got = p.latest_release("aquasecurity/trivy", "v", run=run, fetch=lambda url: seen.append(url) or rows)
         self.assertEqual(got, ("0.70.0", "u70"))
         self.assertEqual(seen, ["https://api.github.com/repos/aquasecurity/trivy/releases?per_page=100"])
+
+    @staticmethod
+    def _ip_listed(cmd, **kw):
+        return subprocess.CompletedProcess(cmd, 1, "", "gh: the `aquasecurity` organization has an IP allow list enabled")
+
+    @staticmethod
+    def _http_error(code, reason):
+        def fetch(url):
+            raise urllib.error.HTTPError(url, code, reason, None, None)
+        return fetch
+
+    def test_rate_limited_anonymous_read_uses_the_latest_release_page(self):
+        # S313: shared runner IP, "HTTP Error 403: rate limit exceeded" turned the weekly hygiene run red
+        latest = [{"tag_name": "v0.72.0", "html_url": "u72"}]
+        for code, reason in ((403, "rate limit exceeded"), (429, "Too Many Requests")):
+            got = p.latest_release("aquasecurity/trivy", "v", run=self._ip_listed,
+                                   fetch=self._http_error(code, reason), redirect=lambda up: latest)
+            self.assertEqual(got, ("0.72.0", "u72"))
+
+    def test_other_anonymous_errors_stay_errors(self):
+        for code, reason in ((403, "Forbidden"), (404, "Not Found")):
+            with self.assertRaises(urllib.error.HTTPError):
+                p.latest_release("aquasecurity/trivy", "v", run=self._ip_listed, fetch=self._http_error(code, reason),
+                                 redirect=lambda up: self.fail("no fallback"))
+
+    def test_no_release_page_redirect_is_an_error(self):
+        with self.assertRaises(ValueError):
+            p.latest_release("aquasecurity/trivy", "v", run=self._ip_listed,
+                             fetch=self._http_error(403, "rate limit exceeded"), redirect=lambda up: [])
 
     def test_bare_image_tag_matches_v_release_tags(self):
         # AA-1111: ghcr image tag 2.17.0, upstream release tags v2.17.0 plus weekly w<date> builds

@@ -130,7 +130,33 @@ def _anonymous_get(url: str) -> list:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def latest_release(upstream: str, prefix: str, run=subprocess.run, fetch=_anonymous_get) -> tuple[str, str]:
+def _latest_redirect(upstream: str) -> list:
+    """The newest full release of a public repo from the web page github.com/<upstream>/releases/latest, which redirects
+    to /releases/tag/<tag>. Not a REST call, so the anonymous REST limit of a shared runner IP does not apply."""
+    import urllib.parse
+    import urllib.request
+    req = urllib.request.Request(f"https://github.com/{upstream}/releases/latest", method="HEAD",
+                                 headers={"User-Agent": "aa-ecosys-pin-freshness"})
+    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 (fixed https://github.com URL)
+        url = resp.geturl()
+    _, found, tag = url.partition("/releases/tag/")
+    return [{"tag_name": urllib.parse.unquote(tag), "html_url": url}] if found else []
+
+
+def _public_releases(upstream: str, fetch, redirect) -> list:
+    """Releases of a public repo read with no token; a rate-limited REST read (S313: the hygiene run went red on it)
+    falls back to the releases/latest page. Any other error is raised as before."""
+    import urllib.error
+    try:
+        return fetch(f"https://api.github.com/repos/{upstream}/releases?per_page=100")
+    except urllib.error.HTTPError as exc:
+        if exc.code != 429 and not (exc.code == 403 and "rate limit" in str(exc).lower()):
+            raise
+        return redirect(upstream)
+
+
+def latest_release(upstream: str, prefix: str, run=subprocess.run, fetch=_anonymous_get,
+                   redirect=_latest_redirect) -> tuple[str, str]:
     """(version, url) of the newest non-draft, non-prerelease release whose tag is <prefix><digit>...
 
     An upstream org with an IP allow list (aquasecurity, S274) refuses EVERY token from outside its list, the
@@ -141,7 +167,7 @@ def latest_release(upstream: str, prefix: str, run=subprocess.run, fetch=_anonym
     except h.cc.GhError as exc:
         if not IP_ALLOW_LIST.search(str(exc)):
             raise
-        rows = fetch(f"https://api.github.com/repos/{upstream}/releases?per_page=100")
+        rows = _public_releases(upstream, fetch, redirect)
         out = "\n".join(f"{r.get('tag_name', '')}\t{r.get('html_url', '')}" for r in rows
                         if isinstance(r, dict) and not r.get("draft") and not r.get("prerelease"))
     best = _newest(out, prefix)
