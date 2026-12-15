@@ -210,6 +210,7 @@
    "route:admin_pipeline/review_batch",
    "route:admin_pipeline/review_days",
    "route:admin_pipeline/runs",
+   "route:admin_pipeline/sheet_backfill",
    "route:admin_pipeline/tour_detail",
    "route:admin_pipeline/tours",
    "route:admin_pipeline/uploads",
@@ -1044,6 +1045,14 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.sheet_backfill.max_items": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.sheet_backfill.min_match_score": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.supplier_link.bulk_max": {
    "app": "cis",
    "area": "content"
@@ -1063,6 +1072,14 @@
   "cis.content.trash_retention_days": {
    "app": "cis",
    "area": "retention"
+  },
+  "cis.content.upload.header_scan_rows": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.llm_column_map_min_pct": {
+   "app": "cis",
+   "area": "content"
   },
   "cis.delivery.cfr_amber_pct": {
    "app": "cis",
