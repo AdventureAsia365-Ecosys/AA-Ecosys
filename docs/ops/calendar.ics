@@ -399,14 +399,14 @@ END:VEVENT
 BEGIN:VEVENT
 UID:oc-024@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
-DTSTART;VALUE=DATE:20261211
-DTEND;VALUE=DATE:20261212
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
 SUMMARY:OC-024 LLM serving account: root e-mail moved to the company mailbo
  x\, company contact details
 DESCRIPTION:OC-024 (deadline) · owner: tech lead · source: S282 account o
  wnership switch\; AA-1291 (acc1 exit\, go/no-go 11/12)\nRe-dated S302 (tec
  h lead 02/12): decided together with the acc1 exit\, which may make this s
- tep moot.
+ tep moot. Re-dated S314 (tech lead 16/12): to 15/01/2027.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -765,19 +765,13 @@ UID:oc-119@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
-SUMMARY:OC-119 Read the GuardDuty usage and cost of the first week on the D
- ev account
+SUMMARY:(done) OC-119 Read the GuardDuty usage and cost of the first week o
+ n the Dev account
 DESCRIPTION:OC-119 (deadline) · owner: agent · source: AA-873\, S309 deci
  sion G7 (Infra #1186\, enabled 09/12)\nGuardDuty was switched on early\, b
  efore pilot data (tech lead choice). Read the usage statistics and the Cos
  t Explorer line\, then keep it on or switch it off with the tech lead.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-119 Read the GuardDuty usage and cost of the first week on t
- he Dev account
-TRIGGER:-P2D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-120@ops-calendar.aa-ecosys
@@ -803,20 +797,14 @@ UID:oc-121@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
-SUMMARY:OC-121 Read the first-week cost of AI gateway tracing on Dev and pr
- opose the prod setting
+SUMMARY:(done) OC-121 Read the first-week cost of AI gateway tracing on Dev
+  and propose the prod setting
 DESCRIPTION:OC-121 (deadline) · owner: agent · source: AA-842 (Done-with-
  scope S310)\, S309 decision G11\, tracing switched on 09/12\nRead Incoming
  Bytes of the span log group of the CIS api and the X-Ray line of the bill 
  for 09/12-16/12\, next to the estimate (under 1 USD a month on Dev). Then 
  propose keep\, sample or off for prod to the tech lead.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-121 Read the first-week cost of AI gateway tracing on Dev an
- d propose the prod setting
-TRIGGER:-P2D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-060@ops-calendar.aa-ecosys

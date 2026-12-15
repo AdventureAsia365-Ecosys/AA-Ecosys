@@ -98,7 +98,7 @@ Calendar version 1, updated 2026-12-15: **87 lines** (16 recurring, 52 deadline,
 | OC-021 | deadline | Reseller contract appendix for the billing transfer: send the six additions, then sign | due 2026-11-30 | business owner | `docs/audits/2026-12-04-S304-session/meeting-decisions.md` | session | 2026-12-04 |
 | OC-022 | deadline | Export the infrastructure account's cost history before it leaves the reseller organization | from 2026-11-25, due 2026-11-28 | agent | `docs/audits/2026-11-25-S294-aa1004-acc2-cost-history` | session | 2026-11-25 |
 | OC-023 | deadline | Pull the November Cost Explorer figures as late as possible before the transfer | due 2026-11-30 | agent | `docs/audits/2026-11-30-S299-acc2-cost-history` | session | 2026-11-30 |
-| OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2026-12-11 | tech lead | — | session | — |
+| OC-024 | deadline | LLM serving account: root e-mail moved to the company mailbox, company contact details | from 2026-11-25, due 2027-01-15 | tech lead | — | session | — |
 | OC-025 | deadline | Before and after the billing transfer: re-run the daily LLM probe and re-read the failure domains | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-026 | deadline | AI gateway: set the direct OpenAI connection's monthly cap back from 25 USD to 10 USD | due 2026-12-01 | agent | — | session | 2026-12-01 |
 | OC-027 | deadline | After the transfer: remove the reseller's admin role, add alternate contacts, AI opt-out policy | from 2026-12-03 | agent | `docs/audits/2026-12-04-S304-session/` | session | 2026-12-04 |
@@ -124,9 +124,9 @@ Calendar version 1, updated 2026-12-15: **87 lines** (16 recurring, 52 deadline,
 | OC-116 | deadline | First live retention of the LLM call log and the decision log: approve a DRY RUN first | from 2027-03-01, due 2027-03-16 | tech lead | — | session | — |
 | OC-117 | deadline | Apply the ElastiCache service update elasticache-dec-patch-update-202612 to the CIS Dev cache | from 2026-12-07, due 2027-01-03 | tech lead | — | session | 2026-12-07 |
 | OC-118 | deadline | Read the first weekly DR copy of the Dev database in the second region, then run the restore drill | from 2026-12-13, due 2026-12-18 | agent | — | session | — |
-| OC-119 | deadline | Read the GuardDuty usage and cost of the first week on the Dev account | from 2026-12-16, due 2026-12-16 | agent | — | session | — |
+| OC-119 | deadline | Read the GuardDuty usage and cost of the first week on the Dev account | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
 | OC-120 | deadline | Check the TripPlanner chat cassette retention job ran and close the chat record issue | from 2026-12-29, due 2026-12-29 | agent | — | session | — |
-| OC-121 | deadline | Read the first-week cost of AI gateway tracing on Dev and propose the prod setting | from 2026-12-16, due 2026-12-16 | agent | — | session | — |
+| OC-121 | deadline | Read the first-week cost of AI gateway tracing on Dev and propose the prod setting | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
 | OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-061 | deadline | Read and triage the first scheduled weekly Prowler scan | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-062 | deadline | Read the first scheduled monthly ZAP scan and triage High findings | due 2026-12-03 | agent | `docs/audits/2026-12-03-S303-session/zap-baseline.md` | session | 2026-12-03 |

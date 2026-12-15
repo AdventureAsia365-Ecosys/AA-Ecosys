@@ -359,10 +359,10 @@ items:
     owner: tech lead
     source: "S282 account ownership switch; AA-1291 (acc1 exit, go/no-go 11/12)"
     window_from: 2026-11-25
-    date: 2026-12-11
+    date: 2027-01-15
     warn_days: 3
     reminder: session
-    note: "Re-dated S302 (tech lead 02/12): decided together with the acc1 exit, which may make this step moot."
+    note: "Re-dated S302 (tech lead 02/12): decided together with the acc1 exit, which may make this step moot. Re-dated S314 (tech lead 16/12): to 15/01/2027."
 
   - id: OC-025
     kind: deadline
@@ -640,6 +640,8 @@ items:
     source: "AA-873, S309 decision G7 (Infra #1186, enabled 09/12)"
     window_from: 2026-12-16
     date: 2026-12-16
+    done: 2026-12-16
+    evidence: docs/audits/2026-12-16-S314-cost-reads/README.md
     warn_days: 2
     reminder: session
     note: "GuardDuty was switched on early, before pilot data (tech lead choice). Read the usage statistics and the Cost Explorer line, then keep it on or switch it off with the tech lead."
@@ -662,6 +664,8 @@ items:
     source: "AA-842 (Done-with-scope S310), S309 decision G11, tracing switched on 09/12"
     window_from: 2026-12-16
     date: 2026-12-16
+    done: 2026-12-16
+    evidence: docs/audits/2026-12-16-S314-cost-reads/README.md
     warn_days: 2
     reminder: session
     note: "Read IncomingBytes of the span log group of the CIS api and the X-Ray line of the bill for 09/12-16/12, next to the estimate (under 1 USD a month on Dev). Then propose keep, sample or off for prod to the tech lead."
