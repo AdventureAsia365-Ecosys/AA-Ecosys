@@ -2,6 +2,8 @@
 # S235 (architect R6): the Bash guardrail does not cover MCP tools. Block MCP write tools for SUBAGENTS only # kit:drop
 # kit:only # The Bash guardrail does not cover MCP tools. Block MCP write tools for SUBAGENTS only
 # (hook input has agent_id); the orchestrator (no agent_id) keeps full access. Subagents may still read.
+# One exception for every session, the orchestrator too: creating, forking or deleting a GitHub repository is the tech
+# lead's call (he does it himself), so those three tools are refused whoever calls them.
 # Test: bash .claude/hooks/test_subagent_mcp_guardrails.sh
 # Deny by default for a subagent: a blocklist of a few servers let most write tools of every other server through
 # (calendar events, mail, chat, file sharing, artifact publishing...). A subagent may call an MCP tool only when
@@ -68,6 +70,10 @@ if [ "$rc" -ne 0 ] || [ -z "$parsed" ]; then
   exit 0
 fi
 read -r agent verdict tool <<<"$parsed"
+if [[ "$tool" =~ ^mcp__.*[Gg]it[Hh]ub.*__(create|fork|delete)_repository$ ]]; then
+  echo "BLOCKED ($tool): a new, forked or deleted GitHub repository needs the tech lead first; ask him, he does it himself." >&2
+  exit 2
+fi
 [ "$agent" = "-" ] && exit 0
 [ "$verdict" = "allow" ] && exit 0
 echo "BLOCKED for subagents ($tool): a subagent may only call MCP tools that read (get/list/search/read/fetch/...); only the orchestrator writes through MCP. Report what you need in your result instead." >&2

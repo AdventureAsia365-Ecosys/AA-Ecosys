@@ -95,6 +95,33 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            vanishes and git runs on its default target (S310 root #1232/#1233: `git rebase --onto origin/master $P1`
            with P1 empty dropped the branch's commits). `${P1:?}` or a quoted "$P1" passes; subshells and `{ }`
            groups are read. GRD-22.
+  ZSH-2    (core) an unquoted word that starts with `=` at the zsh level (`echo ======`, `[ "$a" == b ]`): zsh reads
+           it as a command lookup and the command fails. ZSH-1 also refuses a bare `$L` argument when L was set from a
+           file listing in the same command (`L=$(git grep -l x); sed -i ... $L`).
+  PAID-1   `aws guardduty create-detector` / `update-detector --enable`, `aws securityhub enable-security-hub`,
+           `aws configservice put-|start-configuration-recorder`, `aws inspector2 enable`, `aws macie2 enable-macie`,
+           `aws detective create-graph`: a paid AWS service is turned on only on the tech lead's explicit yes with the
+           monthly cost (he runs it). Reads (list-detectors, describe-*) pass.
+  ORG-1    A new repository (`gh repo create|fork`), an org-wide secret or variable (`--org`), or a writing `gh api`
+           on orgs/<o>/repos, orgs/<o>/rulesets, orgs/<o>/actions/permissions or App installation repositories: ask
+           the tech lead first (he runs it). The GitHub MCP create/fork/delete repository tools are refused by
+           subagent-mcp-guardrails.sh for every session.
+  LABEL-1  A PR label set by the PR create / edit flags (also through as-app.sh): add it over REST,
+           `gh api -X POST repos/<o>/<r>/issues/<n>/labels -f labels[]=<name>`, after the final push
+           (secret-scan.yml drops its baseline label on a push).
+  AWSCE-1  `aws ce ...` with more than one `--group-by` flag: the CLI keeps only the last; give both keys to one flag.
+  ENV-2    `eval "$(aws configure export-credentials ... --format env-no-export)"`: the variables are set but not
+           exported, so a child `aws` / terraform still runs on its default profile. Use `--format env` or
+           `env $(... --format env-no-export | tr '\n' ' ') <command>`.
+  PW-1     Running (node / python) a hand-written .tmp-session / scratchpad Playwright script that pins the browser
+           binary (executablePath / executable_path to ms-playwright/chromium-NNNN): use the default launch.
+  PG-1     Main session only: `pg_ctl` / `initdb` / `postgres -D` on a data dir under a lane's scratch folder
+           (<scratchpad>/<lane key>-*); the orchestrator's own cluster is <scratchpad>/orch-pg*.
+  RMIMPORT-1 `rm -r` / `git clean` of a .tmp-session/S<nnn>/ folder (or a folder under it) while a .py/.mjs/.cjs/.js
+           script of another session folder imports or requires a file under it (GRD-13, S280).
+  SHIP-1 (e) and ECS-1 (in a script) also refuse a ship step sent to the background with a bare `&` inside the command
+           (use run_in_background), and a hand-written .tmp-session / scratchpad script (.sh, .py, or a node .js/.cjs/
+           .mjs) that starts tools/ecs/ecsx.sh or ecsx_local.py itself; SHIP-1 (d) counts ship_wave like ship_merge.
   OVR-1    An override switch (AA_RAM_OVERRIDE, AA_ECSX_BYPASS, AA_UAT_DISCARD_TAKES, AA_SKIP_GITLEAKS) exported
            (`export`, `declare -x`, `typeset -x`) or written into a shell start-up file: it would then cover every
            later command, not the one it was meant for (S310 hook test M2). Also after `set -a` / `set -o allexport`
@@ -138,7 +165,8 @@ from pathlib import Path
 import shell_guard_core as core
 from shell_guard_core import (  # noqa: F401  (re-exported: the tests, lane_start_guard and replay use them from here)
     DIR_CHANGERS, KEYWORDS, MAX_SCRIPT_BYTES, UNKNOWN_DIR, Scan, Text, _cd, _in_worktree, _move, _pytest_args,
-    _pytest_targets, _rule_background, _rule_env, _rule_git_empty_var, _rule_pkill, _rule_zsh, _unknown,
+    _pytest_targets, _rule_background, _rule_env, _rule_git_empty_var, _rule_pkill, _rule_zsh, _rule_zsh_equals,
+    _unknown, NOTHING_RAN,
     _xdist_workers,
     commands_with_loop_depth, heavy_command, lane_pytest_check, mem_available_mib, processes, program, scan,
     simple_commands, tf_check, texts_of, worktree_check,
@@ -160,7 +188,7 @@ LESSONS = "skill/aa-lessons/guards.md"
 
 
 MERGE_IN_SCRIPT = re.compile(
-    r"mergeq\.sh|\bgh\s+pr\s+merge\b|[\"']gh[\"']\s*,\s*[\"']pr[\"']\s*,\s*[\"']merge[\"']|\bship_(?:merge|train)\b"
+    r"mergeq\.sh|\bgh\s+pr\s+merge\b|[\"']gh[\"']\s*,\s*[\"']pr[\"']\s*,\s*[\"']merge[\"']|\bship_(?:merge|train|wave)\b"
     r"|\b(?:merge|enqueue)PullRequest\b|\bpulls/[^\s/'\"]+/merge\b(?!/)")
 # A merge through the API (S271 review: `as-app.sh -- gh api -X PUT repos/<org>/<repo>/pulls/<n>/merge`, 3 times in
 # the transcripts). Read from the raw text: scan() blanks a quoted path or GraphQL query.
@@ -1479,8 +1507,9 @@ PY_SPAWN = re.compile(r"\bsubprocess\b|\bos\s*\.\s*(?:system|popen|exec\w*|spawn
 PY_GH_WORD = re.compile(r"[\"'](?:[^\"'\s]*/)?gh[\"']")  # the program as an argv word, any path
 PY_PR_WORD = re.compile(r"[\"']pr[\"']")
 PY_MERGE_WORD = re.compile(r"[\"']merge[\"']")
-PY_MERGE_IMPORT = re.compile(r"^\s*(?:import\s+[\w.]*ship_(?:merge|train)\b|from\s+[\w.]+\s+import\s+[^\n]*\bship_"
-                             r"(?:merge|train)\b|from\s+[\w.]*ship_(?:merge|train)\s+import\b)", re.MULTILINE)
+PY_MERGE_IMPORT = re.compile(r"^\s*(?:import\s+[\w.]*ship_(?:merge|train|wave)\b|from\s+[\w.]+\s+import\s+[^\n]*"
+                             r"\bship_(?:merge|train|wave)\b|from\s+[\w.]*ship_(?:merge|train|wave)\s+import\b)",
+                             re.MULTILINE)
 
 
 def script_merges(path: Path, code: str) -> bool:
@@ -1614,6 +1643,310 @@ def _strip_comments(text: str) -> str:
 
 
 
+# --- S313 lessons that became guards (AA-1425 C follow-up, lane g1) ---------------------------------------------
+# Each rule cites its lesson; every pattern was replayed over the past Bash commands of the session transcripts
+# (python3 .claude/hooks/replay_shell_guard.py) and narrowed until no legitimate past command was refused.
+
+# PAID-1: turning on a paid AWS security / audit service (GuardDuty, Security Hub, Config recorder, Inspector, Macie,
+# Detective) bills every month from that moment; the tech lead says yes to that one item, with its monthly cost, first
+# (S255: GuardDuty was turned on under a general approval and had to be turned off again).
+PAID_OPS = {("guardduty", "create-detector"): None, ("guardduty", "update-detector"): "--enable",
+            ("securityhub", "enable-security-hub"): None, ("configservice", "put-configuration-recorder"): None,
+            ("configservice", "start-configuration-recorder"): None, ("inspector2", "enable"): None,
+            ("macie2", "enable-macie"): None, ("detective", "create-graph"): None}
+
+
+def _rule_paid_service(t: Text) -> str | None:
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog != "aws":
+            continue
+        op = _aws_service_op(args)
+        if op in PAID_OPS and "help" not in args and (PAID_OPS[op] is None or PAID_OPS[op] in args):
+            return f"`aws {op[0]} {op[1]}` turns on a paid AWS service (billed every month from then on)"
+    return None
+
+
+# ORG-1: a new repository or an org-wide GitHub setting needs the tech lead first (a repo was once created without
+# asking; org secrets, variables, rulesets, Actions permissions and App installations change every repo at once).
+_ORG_API_PATH = re.compile(r"^/?(?:orgs/[^/\s]+/(?:repos|rulesets|actions/permissions|installations)(?:/|$)"
+                           r"|(?:user/)?installations/[^/\s]+/repositories(?:/|$)|user/repos/?$)")
+
+
+def _rule_org_resource(t: Text) -> str | None:
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog != "gh":
+            continue
+        if args[:2] in (["repo", "create"], ["repo", "fork"]):
+            return f"`gh repo {args[1]}` (a new repository)"
+        if args[:1] in (["secret"], ["variable"]) and len(args) > 1 and args[1] in ("set", "delete", "remove") and any(
+                a in ("--org", "-o") or a.startswith("--org=") for a in args[2:]):
+            return f"`gh {args[0]} {args[1]} --org` (an organisation-wide {args[0]})"
+        if args[:1] == ["api"] and _api_method(args[1:]) != "GET":
+            path = next((a for a in args[1:] if _ORG_API_PATH.match(a)), None)
+            if path:
+                return f"a writing `gh api {path}` (an organisation-level GitHub resource)"
+    return None
+
+
+# LABEL-1: a label set with the PR create / edit flags can fail silently with the App token (S246, a GraphQL error), and
+# secret-scan.yml drops its baseline label on every push (S252, S256): add it over REST, after the final push.
+def _rule_pr_label(t: Text) -> str | None:
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog != "gh" or args[:1] != ["pr"]:
+            continue
+        if args[1:2] == ["create"] and any(a in ("--label", "-l") or a.startswith("--label=") for a in args[2:]):
+            return "a label on the PR create command"
+        if args[1:2] == ["edit"] and any(a == "--add-label" or a.startswith("--add-label=") for a in args[2:]):
+            return "`--add-label` on the PR edit command"
+    return None
+
+
+# AWSCE-1: the AWS CLI keeps only the LAST of repeated `--group-by` flags (a cost report came back grouped by one key).
+def _rule_ce_group_by(t: Text) -> str | None:
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog == "aws" and _aws_service_op(args)[0] == "ce":
+            n = sum(1 for a in args if a == "--group-by" or a.startswith("--group-by="))
+            if n > 1:
+                return f"`aws ce ...` with {n} `--group-by` flags (the CLI keeps only the last one)"
+    return None
+
+
+# ENV-2: `eval "$(aws configure export-credentials ... --format env-no-export)"` sets shell variables that are NOT
+# exported, so the next `aws` / terraform child process still uses its default profile (S279: a budgets call ran
+# against the default account instead of the one meant).
+_EVAL_ENV_NO_EXPORT = re.compile(r"\beval\s+[\"']?(?:\$\(|`)\s*(?:\S*/)?aws\b[^)`]*\bconfigure\s+export-credentials\b"
+                                 r"[^)`]*\benv-no-export\b")
+
+
+def _rule_env_eval(t: Text) -> str | None:
+    if t.raw and any(program(w)[0] == "eval" for w in simple_commands(t.skeleton)) and \
+            _EVAL_ENV_NO_EXPORT.search(t.raw):
+        return "`eval \"$(aws configure export-credentials ... --format env-no-export)\"` (the variables are not exported)"
+    return None
+
+
+# SHIP-1 (e): a ship step sent to the background with `&` inside the command can be stopped when the command's shell
+# exits (S286: empty log, the PR never merged), and nothing reads its exit. run_in_background keeps both.
+def _rule_ship_background(t: Text) -> str | None:
+    sk = _REDIRECT_OPS.sub(" ", t.skeleton)
+    sk = re.sub(r"\$\(|[(){}`]", " ", sk)
+    parts = _CHAIN_OPS.split(sk)
+    stages: list[list[str]] = []
+    for i in range(0, len(parts), 2):
+        words = parts[i].split()
+        while words and words[0] in KEYWORDS:
+            words = words[1:]
+        stages.append(words)
+        op = parts[i + 1] if i + 1 < len(parts) else ""
+        if op in ("|", "|&"):
+            continue
+        if op == "&":
+            step = next((s for s in (_ship_step(w) for w in stages) if s), None)
+            if step:
+                return (f"`{step} ... &` (a ship step sent to the background inside the command, so its exit is never "
+                        f"read); run it in the foreground, or with the Bash tool's run_in_background")
+        stages = []
+    return None
+
+
+# ECS-1 (in-script exec wrapper, S313): a hand-written live script that spawns tools/ecs/ecsx.sh (or ecsx_local.py)
+# itself hides the SQL it sends from the PII hook, which reads only the Bash command. The script writes its payload
+# and waits; the orchestrator runs the exec wrapper as its own Bash command.
+_ECSX_NAME = re.compile(r"\becsx(?:\.sh|_local\.py)\b")
+_JS_SPAWN = re.compile(r"\bchild_process\b|\b(?:spawn|spawnSync|execFile|execFileSync|execSync|execa)\s*\(")
+NODE_SCRIPT = re.compile(r".+\.[cm]?js")
+
+
+def script_spawns_ecsx(path: Path, code: str) -> bool:
+    """The script starts the ECS exec wrapper itself (Python / node through a process call, shell as a command)."""
+    if not _ECSX_NAME.search(code):
+        return False
+    if path.suffix == ".py":
+        return bool(PY_SPAWN.search(code))
+    if path.suffix in (".js", ".cjs", ".mjs"):
+        return bool(_JS_SPAWN.search(code))
+    for t in texts_of(code, "bash", str(path)):
+        for words in simple_commands(t.skeleton):
+            prog, args = program(words)
+            if prog in ("ecsx.sh", "ecsx_local.py") or (re.fullmatch(r"python[0-9.]*", prog) and args
+                                                        and os.path.basename(args[0]) == "ecsx_local.py"):
+                return True
+    return False
+
+
+# PW-1: a hand-written Playwright script that pins the browser binary (executablePath to ms-playwright/chromium-1217)
+# breaks once that build is removed (S313: `npx playwright install` removed build 1217, then 1248, under two scripts).
+_PW_PIN = re.compile(r"ms-playwright/chromium[\w-]*-\d+|chromium-\d{4}")
+_PW_EXEC = re.compile(r"\bexecutable_?[Pp]ath\b")
+
+
+def script_pins_chromium(code: str) -> bool:
+    return bool(_PW_EXEC.search(code) and _PW_PIN.search(code))
+
+
+NODE_VALUE_OPTS = frozenset({"-r", "--require", "--import", "--loader", "-e", "--eval", "-p", "--print"})
+
+
+def _node_scripts_run(t: Text, cwd: Path) -> list[Path]:
+    """.tmp-session / scratchpad node scripts this text runs (`node [opts] <file>.js|cjs|mjs`)."""
+    out: list[Path] = []
+    here = cwd
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog in DIR_CHANGERS:
+            here = _move(here, prog, args)
+            continue
+        if prog != "node":
+            continue
+        a = list(args)
+        while a and a[0].startswith("-"):
+            if a[0] in ("-e", "--eval", "-p", "--print"):
+                a = []
+                break
+            a = a[2:] if a[0] in NODE_VALUE_OPTS else a[1:]
+        if not a or not NODE_SCRIPT.fullmatch(a[0]) or "$" in a[0] or "`" in a[0]:
+            continue
+        p = os.path.expanduser(a[0])
+        if p.startswith("/"):
+            path = Path(os.path.normpath(p))
+        elif p.startswith(".tmp-session/"):
+            path = ROOT / p
+        elif _unknown(here):
+            continue
+        else:
+            path = Path(os.path.normpath(str(here / p)))
+        if _hand_written(path):
+            out.append(path)
+    return out
+
+
+# PG-1 (main session only): the orchestrator runs its scratch Postgres in its own cluster (<scratchpad>/orch-pg*),
+# never in a lane's data dir (<scratchpad>/<lane key>-*, lane.js COMMON): the wrong database, and the running lane can
+# break (S283).
+_SCRATCH_DIR = re.compile(r"^/tmp/claude-[^/]+/(?:[^/]+/)*scratchpad/([^/]+)")
+PG_PROGRAMS = frozenset({"pg_ctl", "initdb", "postgres", "pg_ctlcluster"})
+
+
+def _rule_pg_lane_dir(t: Text) -> str | None:
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog not in PG_PROGRAMS:
+            continue
+        dirs = [w.split("=", 1)[1] for w in words if w.startswith("PGDATA=")]
+        for i, a in enumerate(args):
+            if a in ("-D", "--pgdata") and i + 1 < len(args):
+                dirs.append(args[i + 1])
+            elif a.startswith("-D") and len(a) > 2:
+                dirs.append(a[2:])
+            elif a.startswith("--pgdata="):
+                dirs.append(a.split("=", 1)[1])
+        if prog == "initdb":
+            dirs += [a for a in args if not a.startswith("-") and "/" in a][:1]
+        for d in dirs:
+            m = _SCRATCH_DIR.match(os.path.expanduser(d))
+            if m and not m.group(1).startswith("orch-pg"):
+                return (f"`{prog}` on {d}: a lane's scratch Postgres folder (the orchestrator's own cluster is "
+                        f"<scratchpad>/orch-pg)")
+    return None
+
+
+# RMIMPORT-1 (GRD-13): `rm -r` / `git clean` of a session folder .tmp-session/S<nnn>/ while a script of another
+# session folder imports or requires a file under it (S280: a clean-up removed S270/live/aa741/aa741_lib.mjs, which a
+# trial runner in S275 still imported, so the trial failed). Long-lived helpers belong in tools/.
+_SESSION_DIR = re.compile(r"^(.*/\.tmp-session)/(S\d+)(?:/|$)")
+_IMPORT_LINE = re.compile(r"\bimport\b|\brequire\s*\(|\bsys\.path\b|spec_from_file_location|\brunpy\b|\bimportlib\b")
+_QUOTED = re.compile(r"[\"']([^\"'\n]+)[\"']")
+IMPORT_SCAN_MAX_FILES = 20000
+_SCAN_SUFFIXES = (".py", ".mjs", ".cjs", ".js")
+_SCAN_SKIP = frozenset({"node_modules", ".git", "__pycache__", ".venv", "venv", "wt"})
+
+
+def _importer_of(target: Path, sessions: Path, own: str) -> str | None:
+    """'<file> imports <spec>' for the first script of another session folder that imports a file under target."""
+    seen = 0
+    try:
+        tops = sorted(d for d in sessions.iterdir() if d.is_dir() and re.fullmatch(r"S\d+\S*", d.name)
+                      and d.name != own and not d.name.startswith(own + "-"))
+    except OSError:
+        return None
+    tgt = os.path.normpath(str(target))
+    for top in tops:
+        for dirpath, dirnames, filenames in os.walk(top):
+            dirnames[:] = [d for d in dirnames if d not in _SCAN_SKIP]
+            for fn in filenames:
+                if not fn.endswith(_SCAN_SUFFIXES):
+                    continue
+                seen += 1
+                if seen > IMPORT_SCAN_MAX_FILES:
+                    return None
+                f = Path(dirpath) / fn
+                code = _read(f)
+                if not code or own not in code:
+                    continue
+                for line in code.splitlines():
+                    if own not in line or not _IMPORT_LINE.search(line):
+                        continue
+                    for spec in _QUOTED.findall(line):
+                        if own not in spec:
+                            continue
+                        if spec.startswith("/"):
+                            cand = spec
+                        elif ".tmp-session/" in spec:
+                            cand = str(sessions.parent / spec[spec.index(".tmp-session/"):])
+                        else:
+                            cand = str(f.parent / spec)
+                        cand = os.path.normpath(cand)
+                        if cand == tgt or cand.startswith(tgt + "/"):
+                            return f"{f.relative_to(sessions.parent)} imports {spec}"
+    return None
+
+
+def session_dir_check(t: Text, here: Path) -> str | None:
+    """RMIMPORT-1: the session folder a `rm -r` / `git clean` removes is still imported by another session's script."""
+    for words in simple_commands(t.skeleton):
+        prog, args = program(words)
+        if prog in DIR_CHANGERS:
+            here = _move(here, prog, args)
+            continue
+        if prog == "rm" and any(RM_RECURSIVE.match(x) for x in args):
+            paths, base = [x for x in args if not x.startswith("-")], here
+        elif prog == "git":
+            a, base = list(args), here
+            while a and a[0].startswith("-"):
+                if a[0] == "-C" and len(a) > 1:
+                    base = _cd(base, a[1:2])
+                a = a[2:] if a[0] in ("-C", "-c") else a[1:]
+            if a[:1] != ["clean"]:
+                continue
+            paths = [x for x in a[1:] if not x.startswith("-")]
+        else:
+            continue
+        for p in paths:
+            if any(c in p for c in "$`*?") or p.startswith(("'", '"')):
+                continue
+            p = os.path.expanduser(p)
+            if p.startswith("/"):
+                full = p
+            elif p.startswith(".tmp-session/"):
+                full = str(ROOT / p)
+            elif _unknown(base):
+                continue
+            else:
+                full = str(base / p)
+            full = os.path.normpath(full)
+            m = _SESSION_DIR.match(full + "/")
+            if not m or not os.path.isdir(full):
+                continue
+            who = _importer_of(Path(full), Path(m.group(1)), m.group(2))
+            if who:
+                return f"`{prog} ... {p}`: {who} (a script of another session still loads a file under it)"
+    return None
+
+
 # --- driver ------------------------------------------------------------------------------------------------------
 
 
@@ -1650,7 +1983,7 @@ class Refusal:
         if self.ask:
             return (f"aa_shell_guard {self.rule} override: {self.detail}. AA_ECSX_BYPASS is the tech lead's switch; "
                     f"confirm only when the tech lead asked for this raw ECS exec.")
-        return f"BLOCKED by aa_shell_guard {self.rule}: {self.detail}.\n{self.fix}\n(lessons: {LESSONS})"
+        return f"BLOCKED by aa_shell_guard {self.rule}: {self.detail}.\n{self.fix}\n(lessons: {LESSONS})\n{NOTHING_RAN}"
 
 
 FIX = {
@@ -1658,7 +1991,25 @@ FIX = {
                "background task with TaskStop, kill a PID you saved (`echo $! > pidfile`; `kill $(cat pidfile)`), "
                "wait with `wait <pid>` or a loop on `kill -0 <pid>`, or match the exact name with `pkill -x <name>`.",
     "ZSH-1": "The Bash tool runs zsh, which does not split an unquoted $VAR. Use `for x in ${=VAR}`, a real array "
-             "(`A=(a b)`), or wrap the loop in `bash -c '...'` / a bash script.",
+             "(`A=(a b)`), or wrap the loop in `bash -c '...'` / a bash script. A file list: `sed -i ... ${=L}`, or "
+             "`git grep -l -z x | xargs -0 -r sed -i ...`.",
+    "ZSH-2": "Quote the word (`echo '======'`), or test with `[[ $a == b ]]` / `[ \"$a\" = b ]`.",
+    "PAID-1": "A paid AWS service is turned on only after the tech lead's explicit yes with the monthly cost (skill "
+              "ai-nghiep, decision page); he runs it, or it goes through Terraform with an approval ref. Reads "
+              "(list-detectors, describe-*) are fine.",
+    "ORG-1": "Ask the tech lead first (decision page): a new repository and org-wide GitHub settings change every "
+             "repo; he creates it himself. Repo-level reads (gh repo view, gh api GET) are fine.",
+    "LABEL-1": "Add the label over REST after the final push: tools/github/as-app.sh --repos <Repo> -- gh api -X POST "
+               "repos/<org>/<repo>/issues/<n>/labels -f 'labels[]=<name>'.",
+    "AWSCE-1": "Give every key to ONE flag: --group-by Type=DIMENSION,Key=SERVICE Type=DIMENSION,Key=USAGE_TYPE.",
+    "ENV-2": "Use --format env (exported), or pass the values to one command: env $(aws configure export-credentials "
+             "--profile <p> --format env-no-export | tr '\\n' ' ') aws ... (inside bash -c).",
+    "PW-1": "Launch with the defaults (chromium.launch({ headless: true })): Playwright finds its own browser; never "
+            "pin executablePath to an ms-playwright/chromium-NNNN build.",
+    "PG-1": "Run the orchestrator's scratch Postgres in its own cluster: initdb / pg_ctl -D <scratchpad>/orch-pg "
+            "-o '-p 55433'. A lane's cluster (<scratchpad>/<lane key>-*) belongs to that lane.",
+    "RMIMPORT-1": "Move the shared helper into tools/ (or copy it into the importing session folder) first, then "
+                  "remove the old session folder; or remove only the folders nothing imports.",
     "ENV-1": "When the inner command fails or prints nothing, `export` prints the whole environment (tokens "
              "included). Use: C=$(aws configure export-credentials --profile aa365-sso --format env-no-export "
              "</dev/null); grep -q '^AWS_ACCESS_KEY_ID=' <<<\"$C\" || exit 1; env -u AWS_PROFILE "
@@ -1694,10 +2045,13 @@ FIX = {
 }
 
 
-RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("SHIP-1", _rule_ship_command),
+RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ZSH-2", _rule_zsh_equals), ("ENV-1", _rule_env),
+         ("ENV-2", _rule_env_eval), ("SHIP-1", _rule_ship_command), ("SHIP-1", _rule_ship_background),
          ("ECS-1", _rule_ecs_exec), ("BG-1", _rule_background), ("PIPE-1", _rule_pipe_exit),
-         ("GITVAR-1", _rule_git_empty_var))
-RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1", "UAT-1")
+         ("GITVAR-1", _rule_git_empty_var), ("PAID-1", _rule_paid_service), ("ORG-1", _rule_org_resource),
+         ("LABEL-1", _rule_pr_label), ("AWSCE-1", _rule_ce_group_by))
+RULE_IDS = tuple(dict.fromkeys(r for r, _ in RULES)) + ("RAM-1", "WT-1", "TF-1", "UAT-1", "PW-1", "PG-1",
+                                                       "RMIMPORT-1")
 
 
 OVERRIDES = ("AA_RAM_OVERRIDE", "AA_ECSX_BYPASS", "AA_UAT_DISCARD_TAKES", "AA_SKIP_GITLEAKS")
@@ -1816,6 +2170,23 @@ _SWITCH_LINE = re.compile(r"^\s*(?:export\s+)?(" + "|".join(OVERRIDES) + r")=", 
 RULE_IDS = RULE_IDS + ("OVR-1",)
 
 
+def _strip_js_comments(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(("//", "*", "/*")))
+
+
+def _script_checks(path: Path, code: str) -> Refusal | None:
+    """The S313 checks of a hand-written script the command runs: it starts the ECS exec wrapper itself (ECS-1), or
+    pins a Playwright browser build (PW-1)."""
+    if script_spawns_ecsx(path, code):
+        return Refusal("ECS-1", f"{path.name} starts the ECS exec wrapper (tools/ecs/ecsx.sh / ecsx_local.py) itself, "
+                       f"out of the PII hook's sight", "Let the script write its payload and wait (`--inject wait`); "
+                       "run tools/ecs/ecsx.sh <payload> as its own Bash command (orchestrator only).")
+    if script_pins_chromium(code):
+        return Refusal("PW-1", f"{path.name} pins the Playwright browser build (executablePath to "
+                       f"ms-playwright/chromium-NNNN)", FIX["PW-1"])
+    return None
+
+
 def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagent: bool = False) -> Refusal | None:
     """The first refusal, or an `ask` Refusal when only the tech lead's ECS-1 bypass let the command through."""
     cwd = cwd or ROOT
@@ -1845,6 +2216,14 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
                     ask.append(f"{path.name} runs a raw `aws ecs execute-command`")
                     continue
                 return Refusal("ECS-1", f"{path.name} runs a raw `aws ecs execute-command`", FIX["ECS-1"])
+            hit = _script_checks(path, code)
+            if hit:
+                return hit
+        for path in _node_scripts_run(t, cwd):
+            body = _read(path)
+            hit = _script_checks(path, _strip_js_comments(body)) if body is not None else None
+            if hit:
+                return hit
     for t in texts:
         where = "" if t.origin == "command" else f" (in {Path(t.origin).name})"
         for rule, fn in RULES:
@@ -1855,6 +2234,11 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
                     ask.append(hit + where)
                     continue
                 return Refusal(rule, hit + where, FIX[rule])
+    if not subagent:
+        for t in texts:
+            hit = _rule_pg_lane_dir(t)
+            if hit:
+                return Refusal("PG-1", hit, FIX["PG-1"])
     # WT-1 / TF-1 resolve paths: walk the texts in order, carrying the directory `cd` moved to (the outer text
     # first, then the bash -c / heredoc bodies it runs).
     here = cwd
@@ -1867,6 +2251,9 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
         hit = kit_check(t, here)
         if hit:
             return Refusal("KIT-1", hit + where, FIX["KIT-1"])
+        hit = session_dir_check(t, here)
+        if hit:
+            return Refusal("RMIMPORT-1", hit + where, FIX["RMIMPORT-1"])
         hit = takes_check(t, here)
         if hit:
             if not _override(cmd, "AA_UAT_DISCARD_TAKES", subagent):

@@ -13,6 +13,14 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
   ZSH-1    In a zsh top-level shell, `for x in $VAR` and `set -- $VAR` do not split $VAR into words: the loop runs once
            with the whole string. Only at the zsh level: the same text inside `bash -c '...'`, a bash heredoc or a
            script run by bash is fine. A zsh array (`VAR=(a b)` in the same command) is fine. Use `for x in ${=VAR}`.
+           Also a bare `$VAR` argument of a file writer (sed -i, perl -i, rm, git add/rm/checkout/restore) when VAR was
+           set in the same command from a search (`L=$(git grep -l x); sed -i s/a/b/ $L`: sed gets one file name
+           holding every path, so nothing is edited). `${=VAR}`, an array and `xargs -0` pass; a reader (`sed -n`,
+           `cat`, pytest) and `ls` of one name pass, since a one-file result works (a replay of past commands: 4 of 5
+           such reads worked).
+  ZSH-2    In a zsh top-level shell an unquoted word that starts with `=` is a command lookup (`echo ======` fails
+           with "= not found", and so does `[ "$a" == b ]`). Quote it (`echo '==='`); `[[ ... ]]`, `(( ... ))`,
+           `a=b cmd`, `--opt=x` and the same text inside `bash -c` pass.
   ENV-1    `export $(...)`: when the inner command fails or prints nothing, `export` prints the whole environment,
            tokens included. Pass the variables to one command with `env $(...) <command>` after checking the output.
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `nohup ... >/dev/null`): when it
@@ -42,6 +50,9 @@ fires on text that is only an argument (`grep 'pkill -f' x`); a quoted literal t
 `bash -c '...'` / `sh -c` and of `bash <<EOF` heredocs are read again as bash. Static reading, so a heuristic: a
 command built at run time (eval, a variable holding the program name) is not seen.
 
+Every refusal message ends with NOTHING_RAN: a refused command runs nothing at all, the file writes of its heredocs
+included, so an agent must not assume a `cat > f <<EOF` part of it happened.
+
 Failure: unreadable input passes (exit 0); an error inside the hook passes with a warning on stderr (the hook saves an
 agent from a mistake; CI runs its tests). Refusals are appended to .tmp-session/guard-hits.log.
 
@@ -66,6 +77,9 @@ MEM_FLOOR_MIB = 2048  # refuse a heavy command below this MemAvailable
 MEM_BUSY_MIB = 4096  # ... or below this when MAX_HEAVY_PROCS heavy processes already run
 MAX_HEAVY_PROCS = 3
 MAX_SCRIPT_BYTES = 1_000_000
+# The last line of every refusal: a refused Bash command runs nothing, its heredoc file writes included (an agent once
+# went on as if the `cat > x <<EOF` half of a refused command had written its file).
+NOTHING_RAN = "Nothing in this command ran (heredoc file writes included): rerun the writes separately."
 
 SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
 WRAPPERS = frozenset({"sudo", "nohup", "setsid", "command", "time", "exec", "nice", "env", "stdbuf", "builtin"})
@@ -118,9 +132,9 @@ _HEREDOC_SHELL = re.compile(
 _PLAIN_WORD = re.compile(r"[\w./@%+=:,-]+")
 
 
-def scan(cmd: str) -> Scan:
-    """Blank quoted text (a one-word literal keeps its text), drop comments and heredoc bodies; collect bash -c / bash
-    heredoc bodies."""
+def scan(cmd: str, keep_plain: bool = True) -> Scan:
+    """Blank quoted text (a one-word literal keeps its text unless keep_plain is False), drop comments and heredoc
+    bodies; collect bash -c / bash heredoc bodies."""
     out: list[str] = []
     bodies: list[tuple[str, str]] = []
     pending: list[tuple[str, bool, str | None]] = []  # heredocs opened on this line: (delim, strip_tabs, level)
@@ -144,7 +158,7 @@ def scan(cmd: str) -> Scan:
             if m:
                 bodies.append((lit, "zsh" if m.group(1) == "zsh" else "bash", "pipefail" in m.group(0)))
                 out.append(q + q)
-            elif _PLAIN_WORD.fullmatch(lit):
+            elif keep_plain and _PLAIN_WORD.fullmatch(lit):
                 out.append(lit)  # `"gh" pr merge`, `git pu''sh`, `cd "apps/x"`: a one-word literal reads as its text
             elif not lit and ((out and out[-1][-1:] not in ("", " ", "\t", "\n", ";", "&", "|", "("))
                               or (j + 1 < n and cmd[j + 1] not in " \t\n;&|)")):
@@ -358,6 +372,65 @@ def _rule_zsh(t: Text) -> str | None:
     for m in re.finditer(r"(?:^|[\s;&|(])set\s+--\s+\$\{?([A-Za-z_]\w*)\}?(?=[\s;)]|$)", sk):
         if m.group(1) not in safe:
             return f"`set -- ${m.group(1)}` (zsh does not split ${m.group(1)}: $1 gets the whole string)"
+    lists = _listing_vars(t.raw or sk) - safe
+    if lists:
+        for words in simple_commands(sk):
+            prog, args = program(words)
+            if not _writes_file_args(prog, args):
+                continue
+            for w in args:
+                m = re.fullmatch(r"\$\{?([A-Za-z_]\w*)\}?", w)
+                if m and m.group(1) in lists:
+                    return (f"`{prog} ... ${m.group(1)}` with {m.group(1)} set from a file search (zsh does not split "
+                            f"${m.group(1)}: {prog} gets one name holding every path)")
+    return None
+
+
+_IN_PLACE_FLAG = re.compile(r"-[A-Za-z]*i\S*|--in-place\S*")
+
+
+def _writes_file_args(prog: str, args: list[str]) -> bool:
+    """An in-place editor, rm, or a git command that changes the files it names."""
+    if prog in ("sed", "gsed", "perl"):
+        return any(_IN_PLACE_FLAG.fullmatch(a) for a in args)
+    if prog == "git":
+        a = list(args)
+        while a and a[0].startswith("-"):
+            a = a[2:] if a[0] in ("-C", "-c") else a[1:]
+        return a[:1] in (["add"], ["rm"], ["checkout"], ["restore"])
+    return prog == "rm"
+
+
+# `V=$(<search> [| filter ...])` (or V="$(...)"): the value is a list of paths, one per line.
+_LIST_ASSIGN = re.compile(r"(?:^|[\s;&|(])([A-Za-z_]\w*)=[\"]?\$\(([^()]*)\)")
+_LISTERS = re.compile(
+    r"^\s*(?:(?:find|fd|fdfind)\b|(?:e?grep|rg)\b[^|]*\s-[A-Za-z]*[lL]\b|rg\b[^|]*\s--files\b"
+    r"|git(?:\s+-C\s+\S+)?\s+(?:ls-files\b|grep\b[^|]*\s-[A-Za-z]*[lL]\b|diff\b[^|]*\s--name-only\b))")
+_LIST_FILTERS = re.compile(r"^\s*(?:sort|uniq|e?grep|sed|awk|cut|tr|rg)\b|^\s*(?:head|tail)\b(?![^|]*\s-n?\s*1\b)")
+
+
+def _listing_vars(text: str) -> set[str]:
+    """Variables a command substitution of a file listing sets (the last stage still a list: no `| head -1`, `| wc`)."""
+    out = set()
+    for m in _LIST_ASSIGN.finditer(text):
+        stages = m.group(2).split("|")
+        if _LISTERS.match(stages[0]) and all(_LIST_FILTERS.match(x) for x in stages[1:]):
+            out.add(m.group(1))
+    return out
+
+
+# ZSH-2: `[[ ... ]]` and `(( ... ))` read `==` themselves; anything else starting with `=` is a command lookup.
+_ZSH_TEST_REGIONS = re.compile(r"\[\[.*?\]\]|\(\(.*?\)\)", re.S)
+_EQUALS_WORD = re.compile(r"(?:^|(?<=[\s;&|(]))(=[^\s;&|()<>]+)")
+
+
+def _rule_zsh_equals(t: Text) -> str | None:
+    if t.level != "zsh":
+        return None
+    sk = _ZSH_TEST_REGIONS.sub(" ", scan(t.raw, keep_plain=False).skeleton if t.raw else t.skeleton)
+    m = _EQUALS_WORD.search(sk)
+    if m:
+        return f"an unquoted word starting with `=` ({m.group(1)[:20]}): zsh reads it as a command lookup"
     return None
 
 
@@ -950,7 +1023,7 @@ class Refusal:
     footer: str = ""
 
     def message(self) -> str:
-        return f"BLOCKED by {self.guard} {self.rule}: {self.detail}.\n{self.fix}{self.footer}"
+        return f"BLOCKED by {self.guard} {self.rule}: {self.detail}.\n{self.fix}{self.footer}\n{NOTHING_RAN}"
 
 
 FIX = {
@@ -960,6 +1033,7 @@ FIX = {
                "name with `pkill -x <name>`.",
     "ZSH-1": "zsh does not split an unquoted $VAR. Use `for x in ${=VAR}`, a real array (`A=(a b)`), or wrap the loop "
              "in `bash -c '...'` / a bash script.",
+    "ZSH-2": "Quote the word (`echo '======'`), or test with `[[ $a == b ]]` / `[ \"$a\" = b ]`.",
     "ENV-1": "When the inner command fails or prints nothing, `export` prints the whole environment (tokens "
              "included). Capture the output first, check it is not empty, then pass it to one command: "
              "C=$(<command>); [ -n \"$C\" ] || exit 1; env $(tr '\\n' ' ' <<<\"$C\") <command>  (inside bash -c).",
@@ -975,8 +1049,8 @@ FIX = {
                 "main..HEAD` before you push.",
 }
 
-RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("BG-1", _rule_background),
-         ("GITVAR-1", _rule_git_empty_var))
+RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ZSH-2", _rule_zsh_equals), ("ENV-1", _rule_env),
+         ("BG-1", _rule_background), ("GITVAR-1", _rule_git_empty_var))
 RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1")
 
 

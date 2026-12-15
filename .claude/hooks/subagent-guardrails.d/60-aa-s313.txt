@@ -18,3 +18,18 @@
 # case only; a check for every session (read the script, refuse when it spawns the exec wrapper) belongs in the shell
 # guard (aa_shell_guard.py ECS-1, a follow-up). The replay found 0 subagent commands with --inject.
 (^|[;&|(`] *)([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*(timeout +[0-9]+[smh]? +)?(node|python[0-9.]*|bash|sh|zsh|tsx|npx +tsx)( +[^ ;&|]+)* +--inject[ =]+auto( |$|[;&|)])
+#
+# A lane works in the worktrees made under .tmp-session/wt/, never in its own clone of a program repo inside a checkout
+# or under that folder. Refused: cloning an AA-* repo of the org into apps/ or infra/ or .tmp-session/wt/ (named, or
+# through a `cd` right before the clone). Not refused, since the replay of past subagent commands (S313) showed real
+# uses: a clone into a scratch folder (blobless CI simulations), of project-template, or of a local path. Refusing every
+# clone would have stopped 26 distinct past commands; this form stops the 3 of the S295 incident (a clone inside an
+# isolation worktree was deleted with it, local commits included) and no other.
+(^|[;&|( ])git( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)* +["']?((\./)?(apps|infra)/|[^ ;&|"']*\.tmp-session/wt/)
+(^|[;&|( ])cd +["']?[^ ;&|]*\.tmp-session/wt(/[^ ;&|]*)?["']? *(&&|;) *git( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)*( *$| *[;&|]| +[0-9]?>| +[^-/$~ ;&|])
+#
+# Creating a repository or changing org-wide GitHub settings is the tech lead's call (S298: a lane created a public
+# repo). 00-generic.txt refuses repo create / delete / edit, secrets and every writing API call; these two were open.
+# ORG-1 of aa_shell_guard.py covers the main session. The replay found no past use of either.
+gh +repo +fork
+gh +variable +(set|delete)( +-[^h-]| +--[^h]| +[^- ]|$)
