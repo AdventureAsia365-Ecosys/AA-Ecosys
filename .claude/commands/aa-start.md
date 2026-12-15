@@ -1,0 +1,26 @@
+---
+description: Start an AA_Ecosys session in a fixed order - one state snapshot, the recorded state, the proposed issue list (skill aa-session).
+argument-hint: S<nnn> (the new session number)
+---
+
+Start AA_Ecosys session $ARGUMENTS. Follow skill `aa-session` ("Bắt đầu phiên"); this command fixes the order and the
+calls so every session starts the same way. Talk to the tech lead in Vietnamese.
+
+1. **State in one call** (orchestrator, main checkout, never from a lane worktree):
+   `python3 tools/session/snapshot.py --live --out .tmp-session/$ARGUMENTS-start-snapshot.md`
+   Keep its 10-15 summary lines for the status block; open the evidence file only for a DRIFT or UNKNOWN line.
+   Count the tool calls of this step for the session metrics (target: 1).
+2. **Start the session record:** `python3 tools/session/record.py lessons $ARGUMENTS`, then
+   `python3 tools/session/record.py add $ARGUMENTS note --text "session start"` (sets `metrics.started_at`).
+3. **Recorded state, short:** the two newest session blocks of Notion `memory.md` HOT plus the section
+   "Việc cần làm đầu phiên sau" of the newest log in `docs/sessions/`; the live backlog `docs/backlog/README.md`
+   ("Time-gated checks", "Waiting on Nghiệp"); `.tmp-session/$ARGUMENTS-lanes.json` when the last close prepared it.
+   Then `python3 tools/linear/plan_sync.py --write` (local, not committed) and read `docs/backlog/tracker/plan.json`.
+4. **Jira scan** (skill `aa-session` steps 1 and 4b): new issues and comments on PR, KAN, CON since the last close,
+   read-only.
+5. **Status block** (Vietnamese): the snapshot summary as printed, drift against memory, Jira news, then the proposed
+   issue list with slots (skill `aa-session` step 3: converge In Progress first, WIP from the `plan` line).
+6. Wait for the tech lead to confirm the list; then skill `aa-session` step 7 (plan.json, tracker) before any lane.
+
+During the session, after each verified issue, decision or evidence: one `python3 tools/session/record.py add
+$ARGUMENTS <kind> ...` call (skill `aa-session`, "Kết thúc phiên" step 5).

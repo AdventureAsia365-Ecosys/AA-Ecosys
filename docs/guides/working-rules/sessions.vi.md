@@ -30,7 +30,7 @@ Các quy tắc W1 đến W7 của [sổ tay kỹ thuật](../../engineering-hand
 |---|---|
 | Đọc trạng thái đã ghi trước: memory của phiên, log phiên gần nhất, [backlog sống](../../backlog/README.md) và master plan | Phiên sau bắt đầu từ chỗ phiên trước dừng, không từ trí nhớ |
 | Khi các nguồn lệch nhau, repo thắng trang Notion chuẩn, trang đó thắng memory, memory thắng skill. Báo chỗ lệch; không bao giờ lặng lẽ chọn một bên | Một thứ tự chung cho mọi người đọc ([sổ tay §2.2](../../engineering-handbook.vi.md#22-nguồn-sự-thật-cho-trạng-thái-quy-trình)) |
-| Kiểm trạng thái thật trước khi làm: danh tính của AWS profile, các service ECS, các bảng job, AI gateway, các lượt chạy guard theo lịch | Một trạng thái có thể đổi thì được kiểm live, hoặc ghi là "chưa kiểm" (W5) |
+| Kiểm trạng thái thật trước khi làm: danh tính của AWS profile, các service ECS, các bảng job, AI gateway, các lượt chạy guard theo lịch. Một lệnh làm hết: `tools/session/snapshot.py`, in bản tóm tắt OK / DRIFT ngắn và giữ bằng chứng thô trong một file | Một trạng thái có thể đổi thì được kiểm live, hoặc ghi là "chưa kiểm" (W5); script kiểm cùng một cách mỗi lần và để output thô ngoài context của agent |
 | Ghi giờ hết hạn của phiên MFA và xử lý trước giờ đó | Một chuỗi merge dài chết giữa chừng khi phiên hết hạn |
 
 ## Bắt đầu phiên
@@ -79,15 +79,20 @@ mọi con số trong đó đều đã được kiểm, không phải nhớ lại
 2. **Chụp trạng thái thật** trước khi viết bất kỳ log nào: task definition và phiên bản image của từng service, các
    endpoint health, migration mới nhất của mỗi chủ schema, các bảng job và wave đang mở, head và PR đang mở của từng
    repo, và những gì được cố ý để bật cho phiên sau. Chỉ tên và số, không bao giờ account ID hay giá trị secret.
+   `tools/session/snapshot.py --live --out <thư mục audit>/state-snapshot.md` chụp trong một lệnh; bước live của nó
+   (ECS exec) chỉ điều phối chạy.
 3. **Bài học** chuyển từ file chờ vào sổ bài học.
 4. **Nháp Jira** đưa tech lead xem một lần, nguyên văn, được duyệt rồi mới đăng
-   ([quy tắc giao tiếp](stakeholder-communication.vi.md)). Việc này làm mỗi phiên.
+   ([quy tắc giao tiếp](stakeholder-communication.vi.md)). Việc này làm mỗi phiên. Nháp sinh từ bản ghi phiên và bản
+   chụp (`tools/session/jira_drafts.py`): chỉ việc đã ship, không mã nội bộ.
 5. **Thứ Sáu** (hoặc phiên cuối tuần), từ 12/12/2026, cùng lượt duyệt đó mang thêm gói tuần: báo cáo tuần cho chủ doanh
    nghiệp, [trang quyết định tuần](#trang-quyết-định-tuần) và [agenda chủ doanh nghiệp](#agenda-chủ-doanh-nghiệp).
 6. **Rồi mới viết**, từ bản chụp trạng thái và kết quả Jira: log phiên (bản ghi đầy đủ và là nguồn), một block memory
    ngắn trỏ tới log (tiêu đề, tối đa năm ý, link tới log; chỉ thêm lên đầu, không bao giờ xoá block cũ), backlog sống
    và master plan. Bốn thứ này sinh từ **một bản ghi phiên**: điều phối điền `.tmp-session/S<nnn>-session.json`
-   (schema `tools/session/session.schema.json`) và `tools/session/close_outputs.py` sinh log, dòng index, dòng backlog
+   (schema `tools/session/session.schema.json`) trong lúc phiên chạy, mỗi issue đã verify, quyết định hay bằng chứng
+   một lệnh `tools/session/record.py add`, cộng số đo phiên (lượt gọi tool, số phút tới PR đầu tiên, số lần tech lead
+   can thiệp), và `tools/session/close_outputs.py` sinh log, dòng index, dòng backlog
    và mục plan, rồi in block memory; sửa thì sửa bản ghi rồi chạy lại tool.
 7. **Đóng gói các skill đã đổi**, xuất và lưu trữ các issue Linear đã đóng, và merge root PR của phiên khi docs lint xanh.
 8. **Để mọi repo sạch** trên nhánh mặc định, và để môi trường tiếp tục chạy.
