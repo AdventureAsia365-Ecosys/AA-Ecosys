@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff workspace prototype: one tour, one form</title>
+<style>
+  :root {
+    --page: #EFEAE0; --sunken: #F8F5EF; --card: #FFFFFF; --ink: #18212C; --body: #2E343D; --muted: #565E6B;
+    --line: #E1D9CB; --input: #8C8577; --accent: #DB9628; --accent-deep: #875D12; --link: #1D4ED8;
+    --side: #1E2C42; --side2: #172235; --side-text: #CBD3DF;
+    --ok-t: #17694A; --ok-s: #DCF1E5; --ok-b: #8FCBAA;
+    --warn-t: #A04005; --warn-s: #FFE6D1; --warn-b: #F2A66B;
+    --bad-t: #B42318; --bad-s: #FDE6E3; --bad-b: #F0A99F;
+    --info-t: #1D4ED8; --info-s: #DFE8FD; --info-b: #9DB8F4;
+    --disc-t: #6D28D9; --disc-s: #EEE8FD; --disc-b: #C4B0F4;
+    --neu-t: #475160; --neu-s: #EEF0F3; --neu-b: #C9CED6;
+    --elev1: 0 1px 2px rgba(23,34,53,.08), 0 2px 8px rgba(23,34,53,.06);
+    --elev3: 0 12px 32px rgba(23,34,53,.22);
+  }
+  [data-theme="dark"] {
+    --page: #0E131A; --sunken: #131A23; --card: #19212C; --ink: #EDF1F6; --body: #D3D9E1; --muted: #A3ABB7;
+    --line: #2A3542; --input: #6B7686; --accent: #E8A838; --accent-deep: #F0C070; --link: #8FB0F5;
+    --side: #182232; --side2: #141C27; --side-text: #C9CFD8;
+    --ok-t: #5CC497; --ok-s: #13301F; --ok-b: #2E6B4E; --warn-t: #F5A65B; --warn-s: #3A2410; --warn-b: #7A4A1E;
+    --bad-t: #F47C73; --bad-s: #3B1D1B; --bad-b: #7A3530; --info-t: #A5BEF7; --info-s: #1C2847; --info-b: #34508C;
+    --disc-t: #C1A6F5; --disc-s: #2A1F42; --disc-b: #4E3A80; --neu-t: #BAC2CD; --neu-s: #222B36; --neu-b: #3A4553;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Poppins", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+         color: var(--body); background: var(--page); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .side { background: linear-gradient(180deg, var(--side), var(--side2)); color: var(--side-text); padding: 16px 12px; }
+  .brand { font-weight: 600; color: #fff; font-size: 15px; padding: 4px 8px 14px; }
+  .brand small { display: block; font-weight: 400; color: var(--side-text); font-size: 11px; }
+  .navgrp { font-size: 11px; text-transform: none; color: #8E9AAD; margin: 14px 8px 6px; }
+  .nav button { all: unset; display: flex; justify-content: space-between; width: 100%; padding: 7px 10px;
+                border-radius: 8px; cursor: pointer; color: var(--side-text); box-sizing: border-box; }
+  .nav button:hover { background: rgba(255,255,255,.06); }
+  .nav button[aria-current="page"] { background: rgba(219,150,40,.16); color: #F3C677; font-weight: 600; }
+  .nav .count { background: #D92D20; color: #fff; border-radius: 10px; font-size: 11px; padding: 0 7px; }
+  .nav .ext { font-size: 11px; color: #8E9AAD; }
+  .main { padding: 0 28px 48px; min-width: 0; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .search { flex: 1; max-width: 560px; display: flex; align-items: center; gap: 8px; background: var(--card);
+            border: 1px solid var(--input); border-radius: 10px; padding: 7px 12px; color: var(--muted); cursor: pointer; }
+  .kbd { border: 1px solid var(--line); border-radius: 5px; font-size: 11px; padding: 0 5px; margin-left: auto; }
+  .who { margin-left: auto; font-size: 12px; color: var(--muted); text-align: right; }
+  .note { background: var(--info-s); border: 1px solid var(--info-b); color: var(--info-t); border-radius: 8px;
+          padding: 8px 12px; font-size: 12px; margin: 12px 0 0; }
+  h1 { color: var(--ink); font-size: 22px; margin: 18px 0 2px; font-weight: 600; }
+  h2 { color: var(--ink); font-size: 16px; margin: 0 0 10px; font-weight: 600; }
+  h3 { color: var(--ink); font-size: 14px; margin: 0 0 6px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .card { background: var(--card); border-radius: 12px; box-shadow: var(--elev1); border-top: 1px solid rgba(255,255,255,.6);
+          padding: 16px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; border: 1px solid; font-size: 12px;
+          padding: 1px 8px; white-space: nowrap; }
+  .chip.ok { color: var(--ok-t); background: var(--ok-s); border-color: var(--ok-b); }
+  .chip.warn { color: var(--warn-t); background: var(--warn-s); border-color: var(--warn-b); }
+  .chip.bad { color: var(--bad-t); background: var(--bad-s); border-color: var(--bad-b); }
+  .chip.info { color: var(--info-t); background: var(--info-s); border-color: var(--info-b); }
+  .chip.disc { color: var(--disc-t); background: var(--disc-s); border-color: var(--disc-b); }
+  .chip.neu { color: var(--neu-t); background: var(--neu-s); border-color: var(--neu-b); }
+  .ok::before { content: "✓"; } .warn::before { content: "!"; font-weight: 700; } .bad::before { content: "✕"; }
+  .info::before { content: "i"; font-style: italic; font-weight: 700; } .disc::before { content: "↗"; }
+  .neu::before { content: "•"; }
+  .btn { all: unset; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 14px;
+         font-size: 13px; cursor: pointer; border: 1px solid var(--input); color: var(--ink); background: var(--card); }
+  .btn.primary { background: linear-gradient(180deg, #E5AE55, var(--accent)); color: #1B1406; border-color: #B97F1F;
+                 font-weight: 600; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 2px 4px rgba(135,93,18,.25); }
+  .btn.link { border: 0; padding: 0; color: var(--link); background: none; }
+  .btn:focus-visible, .nav button:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); background: var(--sunken); padding: 7px 10px;
+       border-bottom: 1px solid var(--line); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .band { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-weight: 600; color: var(--ink); }
+  .band .n { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center; padding: 10px 12px;
+         border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .t { color: var(--ink); font-weight: 500; }
+  .row .m { color: var(--muted); font-size: 12px; }
+  .src { font-size: 11px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 1px 6px; }
+  .kpi { background: var(--card); border-radius: 12px; box-shadow: var(--elev1); padding: 12px 14px; border-top: 3px solid var(--accent); }
+  .kpi .v { font-size: 28px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .tw-head { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
+  .ring { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+          background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+  .ring span { width: 74px; height: 74px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+               font-weight: 600; font-size: 20px; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tw { display: grid; grid-template-columns: 200px 1fr; gap: 16px; }
+  .secnav { position: sticky; top: 12px; align-self: start; }
+  .secnav a { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; color: var(--body); }
+  .secnav a:hover { background: var(--sunken); text-decoration: none; }
+  .secnav a.cur { background: var(--card); box-shadow: var(--elev1); color: var(--ink); font-weight: 600; }
+  .sec-h { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-bottom: 8px; }
+  .kv { display: grid; grid-template-columns: 170px 1fr auto; gap: 6px 12px; font-size: 13px; }
+  .kv .k { color: var(--muted); }
+  .missing { color: var(--bad-t); }
+  .thumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .thumb { aspect-ratio: 4/3; border-radius: 8px; background: linear-gradient(135deg, #C9B99A, #8FA3B8); position: relative; }
+  .thumb.cover::after { content: "Cover"; position: absolute; left: 6px; top: 6px; background: #000a; color: #fff;
+                        font-size: 10px; padding: 1px 6px; border-radius: 4px; }
+  .thumb.empty { background: repeating-linear-gradient(45deg, var(--sunken), var(--sunken) 6px, var(--card) 6px, var(--card) 12px);
+                 border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 11px; }
+  .drawer-wrap { display: grid; grid-template-columns: 1fr 520px; gap: 0; }
+  .drawer { background: var(--card); box-shadow: var(--elev3); border-radius: 12px 0 0 12px; padding: 18px; }
+  .field { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field .val { border: 1px solid var(--input); border-radius: 8px; padding: 6px 8px; background: var(--card); color: var(--ink); }
+  .field .val.changed { border: 2px solid var(--accent-deep); }
+  .route { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 12px; }
+  .summary { background: var(--sunken); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  .tab { all: unset; padding: 8px 12px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab[aria-selected="true"] { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 80px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .palette { max-width: 640px; margin: 24px auto; background: var(--card); border-radius: 14px; box-shadow: var(--elev3); overflow: hidden; }
+  .palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; font: inherit;
+                   font-size: 16px; background: var(--card); color: var(--ink); }
+  .pal-grp { padding: 8px 16px 4px; font-size: 11px; color: var(--muted); }
+  .pal-item { display: flex; justify-content: space-between; padding: 8px 16px; }
+  .pal-item.sel { background: var(--sunken); }
+  .screen { display: none; }
+  .screen.on { display: block; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; margin: 6px 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .steps { display: flex; gap: 0; margin: 10px 0 4px; }
+  .step { flex: 1; text-align: center; font-size: 12px; padding: 6px; border-top: 3px solid var(--line); color: var(--muted); }
+  .step.done { border-color: var(--ok-t); color: var(--ok-t); }
+  .step.cur { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+  @media (max-width: 1100px) { .grid4 { grid-template-columns: repeat(2, 1fr); } .drawer-wrap { grid-template-columns: 1fr; }
+    .tw { grid-template-columns: 1fr; } .secnav { position: static; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Staff navigation">
+    <div class="brand">Adventure Asia staff<small>Prototype · sample data only</small></div>
+    <div class="navgrp">Your work</div>
+    <nav class="nav" aria-label="Screens">
+      <button data-screen="today" aria-current="page"><span>Today</span><span class="count">7</span></button>
+      <button data-screen="tour"><span>Tour workspace</span></button>
+      <button data-screen="edit"><span>Edit tour (one form)</span></button>
+      <button data-screen="agency"><span>Agency &amp; B2B case</span><span class="count">3</span></button>
+      <button data-screen="gaps"><span>Tours missing data</span></button>
+      <button data-screen="search"><span>Search (Ctrl K)</span></button>
+    </nav>
+    <div class="navgrp">More</div>
+    <nav class="nav" aria-label="Other pages">
+      <button tabindex="-1"><span>Upload and Duplicate Review</span></button>
+      <button tabindex="-1"><span>Photo library</span></button>
+      <button tabindex="-1"><span>Place cards</span></button>
+      <button tabindex="-1"><span>Booking: B2B desk</span><span class="ext">↗</span></button>
+      <button tabindex="-1"><span>Booking: Cases</span><span class="ext">↗</span></button>
+    </nav>
+    <div class="navgrp">View</div>
+    <nav class="nav"><button id="theme"><span>Dark / light</span></button></nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="search" data-screen-link="search" role="button" tabindex="0">⌕ Search tours, agencies, cases <span class="kbd">Ctrl K</span></div>
+      <div class="who">Signed in: Content + B2B desk<br><span class="small">CIS · Booking · checked 08:12 ICT</span></div>
+    </div>
+    <div class="note">Prototype for the tech lead's review (AA tour workspace research). Static, sample data, invented
+      tour and agency names. Every number here is illustrative; the measured Dev counts are in the research README.</div>
+
+    <!-- ───────────────────────── TODAY ───────────────────────── -->
+    <section class="screen on" id="today" aria-label="Today">
+      <h1>Good morning. Next deadline: 2 agency requests due by 17:00 ICT.</h1>
+      <p class="sub">Your work across tour content (CIS) and B2B bookings (Booking). Each app counts its own rows;
+        names and links stay in the app that owns them.</p>
+      <div class="legend">
+        <span class="chip neu">All roles</span><span class="chip info">Content</span><span class="chip info">B2B desk</span>
+        <span class="src">CIS · checked 08:12 ICT</span><span class="src">Booking · checked 08:12 ICT</span>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="band" style="padding:10px 12px 0">Late <span class="n">2</span></div>
+        <div class="row"><div><div class="t">On-request line: Lantern River Cruise, 4 pax, 12 Mar</div>
+          <div class="m">Northwind Journeys · supplier has not answered · waiting 2 days</div></div>
+          <span class="src">Booking</span><span class="chip bad">Late 6 h</span><button class="btn primary" data-screen-link="agency">Open case</button></div>
+        <div class="row"><div><div class="t">Change request: add 1 night before Glimmer Valley Trek</div>
+          <div class="m">Blue Kite Travel · amendment · waiting 1 day</div></div>
+          <span class="src">Booking</span><span class="chip bad">Late 2 h</span><button class="btn" data-screen-link="agency">Open case</button></div>
+        <div class="band" style="padding:10px 12px 0">Due today <span class="n">2</span></div>
+        <div class="row"><div><div class="t">Quote for 2 tours, 6 pax</div><div class="m">Blue Kite Travel · new request</div></div>
+          <span class="src">Booking</span><span class="chip warn">Due 17:00</span><button class="btn">Quote</button></div>
+        <div class="row"><div><div class="t">Glimmer Valley Trek: approver asked for changes</div>
+          <div class="m">Wording draft returned by the business owner: "season text too long"</div></div>
+          <span class="src">CIS</span><span class="chip warn">Due 17:00</span><button class="btn" data-screen-link="tour">Open tour</button></div>
+        <div class="band" style="padding:10px 12px 0">Do <span class="n">3</span></div>
+        <div class="row"><div><div class="t">Tours missing data: 128 tours, oldest first</div>
+          <div class="m">Folded row: opens the oldest tour; the list is "Tours missing data"</div></div>
+          <span class="src">CIS</span><span class="chip neu">128</span><button class="btn" data-screen-link="gaps">See the list</button></div>
+        <div class="row"><div><div class="t">Photos waiting for a tour: 603 photos in 43 folders</div>
+          <div class="m">Assign a folder once; new photos in it follow</div></div>
+          <span class="src">CIS</span><span class="chip neu">43</span><button class="btn">Assign</button></div>
+        <div class="row"><div><div class="t">Review Queue: label claims on 4 rewrites</div>
+          <div class="m">Your own S1 runs wait for an approver after you label them</div></div>
+          <span class="src">CIS</span><span class="chip neu">4</span><button class="btn">Label</button></div>
+        <div class="band" style="padding:10px 12px 0">Watch <span class="n">not counted</span></div>
+        <div class="row"><div><div class="t">Sent for approval: yours (3 drafts)</div>
+          <div class="m">The business owner approves tour content; nothing to do until she answers</div></div>
+          <span class="src">CIS</span><span class="chip info">Waiting</span><button class="btn link">See them</button></div>
+      </div>
+      <div class="grid4">
+        <div class="kpi"><div class="v">71%</div><div class="l">Median tour completeness</div></div>
+        <div class="kpi"><div class="v">12</div><div class="l">Open B2B cases you handle</div></div>
+        <div class="kpi"><div class="v">3</div><div class="l">Agencies with a request this week</div></div>
+        <div class="kpi"><div class="v">5</div><div class="l">Your drafts waiting for approval</div></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── TOUR WORKSPACE ───────────────────────── -->
+    <section class="screen" id="tour" aria-label="Tour workspace">
+      <div class="card" style="margin-top:16px">
+        <div class="tw-head">
+          <div>
+            <div class="small muted"><a href="#" data-screen-link="gaps">Tours</a> / Bhutan</div>
+            <h1 style="margin-top:4px">Glimmer Valley Trek</h1>
+            <div class="muted small">8 days · Supplier: Invented Highlands DMC · Key BT-GVT-08 · last published 3 Dec 2026</div>
+            <div class="chips">
+              <span class="chip ok">AA site: live</span>
+              <span class="chip ok">Booking: sellable</span>
+              <span class="chip warn">Prices: version waiting approval</span>
+              <span class="chip info">3 agencies sell it</span>
+              <span class="chip ok">TripPlanner: shown</span>
+              <span class="chip warn">Facts changed after publish</span>
+            </div>
+          </div>
+          <div style="text-align:center">
+            <div class="ring" style="--p:72"><span>72%</span></div>
+            <div class="small muted" style="margin-top:6px">Completeness · 14 of 20</div>
+          </div>
+        </div>
+        <div class="chips" style="margin-top:12px">
+          <span class="small muted">Missing:</span>
+          <span class="chip bad">Best time to go</span><span class="chip bad">Cover photo not chosen</span>
+          <span class="chip bad">Exclusions</span><span class="chip warn">SEO research expired</span>
+          <span class="chip warn">2 places unresolved</span><span class="chip bad">No future departure</span>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px">
+          <button class="btn primary" data-screen-link="edit">Edit this tour</button>
+          <button class="btn">Rewrite (S1)</button>
+          <button class="btn">Preview on AA site</button>
+          <button class="btn">Start a B2B case with this tour</button>
+        </div>
+      </div>
+
+      <div class="tw">
+        <nav class="secnav" aria-label="Sections">
+          <a class="cur" href="#s-content">Content <span class="chip ok">ok</span></a>
+          <a href="#s-facts">Facts <span class="chip bad">2</span></a>
+          <a href="#s-itin">Itinerary <span class="chip ok">ok</span></a>
+          <a href="#s-photos">Photos <span class="chip bad">1</span></a>
+          <a href="#s-places">Places <span class="chip warn">2</span></a>
+          <a href="#s-prices">Prices &amp; DMCs <span class="chip warn">2</span></a>
+          <a href="#s-agencies">Agencies &amp; channels</a>
+          <a href="#s-history">History &amp; approvals <span class="chip info">1</span></a>
+        </nav>
+        <div>
+          <div class="card" id="s-content">
+            <div class="sec-h"><h2>Content</h2><span class="src">CIS master · published version 4</span></div>
+            <div class="kv">
+              <div class="k">Overview</div><div>Five valleys, two passes and a lake camp on an invented route…</div><span class="chip ok">ok</span>
+              <div class="k">Highlights</div><div>6 highlights</div><span class="chip ok">ok</span>
+              <div class="k">SEO title and meta</div><div>Glimmer Valley Trek, 8 days in the high valleys</div><span class="chip ok">ok</span>
+              <div class="k">Card text (mobile)</div><div class="missing">Missing</div><span class="chip bad">missing</span>
+              <div class="k">SEO research</div><div>Keyword data expired 9 Nov 2026</div><span class="chip warn">stale</span>
+            </div>
+          </div>
+          <div class="card" id="s-facts">
+            <div class="sec-h"><h2>Facts</h2><span class="src">CIS source tour · from the supplier sheet, tab 1, row 12</span></div>
+            <div class="kv">
+              <div class="k">Duration</div><div>8 days</div><span class="chip warn">changed after publish</span>
+              <div class="k">Group size</div><div>2–12</div><span class="chip ok">ok</span>
+              <div class="k">Best time to go</div><div class="missing">Missing (the sheet has it: lost at import)</div><span class="chip bad">missing</span>
+              <div class="k">Inclusions</div><div>Guides, permits, camping gear</div><span class="chip ok">ok</span>
+              <div class="k">Exclusions</div><div class="missing">Missing</div><span class="chip bad">missing</span>
+              <div class="k">Country</div><div>Bhutan</div><span class="chip ok">ok</span>
+            </div>
+          </div>
+          <div class="card" id="s-itin">
+            <div class="sec-h"><h2>Itinerary</h2><span class="src">CIS master · 8 days parsed · atoms 41</span></div>
+            <table><tr><th>Day</th><th>Title</th><th>Places</th><th>Photos</th></tr>
+              <tr><td>1</td><td>Arrive, drive to the valley lodge</td><td>Invented Gate Town</td><td class="num">3</td></tr>
+              <tr><td>2</td><td>Trek to the lake camp</td><td>Mirror Lake <span class="chip warn">unresolved</span></td><td class="num">0</td></tr>
+              <tr><td>3–4</td><td>Over the high pass</td><td>Cloud Pass</td><td class="num">2</td></tr></table>
+          </div>
+          <div class="card" id="s-photos">
+            <div class="sec-h"><h2>Photos</h2><span class="src">CIS photo library · Drive folder "GLIMMER VALLEY"</span></div>
+            <div class="thumbs"><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+              <div class="thumb"></div><div class="thumb empty">Day 2: none</div><div class="thumb empty">Choose cover</div></div>
+            <p class="small muted">14 photos · cover not chosen (the first photo is shown) · 9 photos have no licence stated.
+              Assigning a photo saves now (recorded exception); a cover change shows on every site at once.</p>
+          </div>
+          <div class="card" id="s-places">
+            <div class="sec-h"><h2>Places</h2><span class="src">CIS places · read only for your role</span></div>
+            <p class="small">11 places found in the itinerary · 2 not matched to a known place · 1 without a place card.</p>
+            <button class="btn">Report a problem to the content lead</button>
+          </div>
+          <div class="card" id="s-prices">
+            <div class="sec-h"><h2>Prices &amp; DMCs</h2><span class="src">Booking · checked 08:12 ICT</span></div>
+            <div class="kv">
+              <div class="k">Sellable</div><div>Yes · channel B2B</div><span class="chip ok">ok</span>
+              <div class="k">Supplier (DMC)</div><div>Invented Highlands DMC · active</div><span class="chip ok">ok</span>
+              <div class="k">Price version</div><div>2027 tariff waiting for the business owner (submitted 3 days ago)</div><span class="chip warn">waiting</span>
+              <div class="k">From price</div><div>Shown to agencies from the current version</div><span class="chip ok">ok</span>
+              <div class="k">Departures</div><div class="missing">No future departure</div><span class="chip bad">missing</span>
+              <div class="k">Reference price (CIS)</div><div>Set · reviewed</div><span class="chip ok">ok</span>
+            </div>
+            <p class="small muted">Prices are entered by the pricing maker and approved by the business owner. You read them
+              here; <a href="#">Ask pricing for a change</a> creates a request on their Today. <a href="#">Open in Booking ↗</a></p>
+          </div>
+          <div class="card" id="s-agencies">
+            <div class="sec-h"><h2>Agencies &amp; channels</h2><span class="src">CIS agencies · Booking assortment</span></div>
+            <table><tr><th>Channel</th><th>State</th><th>Detail</th></tr>
+              <tr><td>AA site and TripPlanner</td><td><span class="chip ok">shown</span></td><td>Live since 3 Dec 2026</td></tr>
+              <tr><td>Agencies that picked it (Content studio)</td><td><span class="chip info">3</span></td><td>1 agency edited its own text: a new publish keeps theirs</td></tr>
+              <tr><td>Agencies allowed to sell it (Booking)</td><td><span class="chip info">all agencies</span></td><td>No agency-specific rule</td></tr>
+              <tr><td>Open B2B cases with this tour</td><td><span class="chip neu">2</span></td><td><a href="#" data-screen-link="agency">Northwind Journeys, Blue Kite Travel</a></td></tr></table>
+          </div>
+          <div class="card" id="s-history">
+            <div class="sec-h"><h2>History &amp; approvals</h2><span class="src">CIS review queue · Booking price versions</span></div>
+            <table><tr><th>When</th><th>What</th><th>Who</th><th>State</th></tr>
+              <tr><td>Today 07:40</td><td>Wording draft returned: "season text too long"</td><td>Business owner</td><td><span class="chip warn">changes asked</span></td></tr>
+              <tr><td>12 Dec</td><td>Duration 7 → 8 days (fact change)</td><td>You</td><td><span class="chip info">waiting approval</span></td></tr>
+              <tr><td>12 Dec</td><td>2027 tariff submitted</td><td>Pricing maker</td><td><span class="chip info">waiting approval</span></td></tr>
+              <tr><td>3 Dec</td><td>Version 4 published</td><td>Business owner</td><td><span class="chip ok">published</span></td></tr></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── EDIT FORM ───────────────────────── -->
+    <section class="screen" id="edit" aria-label="Edit tour">
+      <h1>Edit Glimmer Valley Trek</h1>
+      <p class="sub">One form. Each change goes where it belongs: what you may change saves now, the rest is sent to the
+        person who approves it, and the form says who that is before you press Save.</p>
+      <div class="drawer-wrap">
+        <div class="card">
+          <h3>Why one form</h3>
+          <p class="small">Today the same tour is edited in Master Content (wording draft), the Upload page (facts from a
+            new sheet), the Content workspace (hand-made tours), Photos, Reference prices and Booking. Here the fields stay
+            grouped like the tour workspace; the routing comes from the API (the same rule the server enforces), never
+            from the page.</p>
+          <table><tr><th>Change</th><th>Goes to</th><th>Approver</th></tr>
+            <tr><td>Wording, highlights, SEO, card text</td><td>Draft, then Send for approval</td><td>Business owner, tech lead or content lead</td></tr>
+            <tr><td>Facts of a published tour</td><td>Fact change request</td><td>Business owner, tech lead or content lead</td></tr>
+            <tr><td>Facts of a tour never published</td><td>Saves now</td><td>–</td></tr>
+            <tr><td>Photo, cover, place card status</td><td>Saves now (recorded exception)</td><td>– (an approver can undo)</td></tr>
+            <tr><td>Places</td><td>Problem report</td><td>Content lead</td></tr>
+            <tr><td>Prices, DMC, departures, agency rules</td><td>Request in Booking</td><td>Pricing maker, then business owner</td></tr>
+            <tr><td>Retire or pause</td><td>Request</td><td>Business owner, tech lead or content lead</td></tr></table>
+        </div>
+        <div class="drawer" role="dialog" aria-label="Edit drawer">
+          <h2>Changes to save</h2>
+          <div class="field"><label>Best time to go (fact)</label><div class="val changed">March to May, September to November</div>
+            <div class="route"><span class="chip info">Sent for approval</span><span>Published tour: a fact change waits for the business owner, tech lead or content lead</span></div></div>
+          <div class="field"><label>Exclusions (fact)</label><div class="val changed">International flights, travel insurance, tips</div>
+            <div class="route"><span class="chip info">Sent for approval</span><span>Same request as above (one fact change)</span></div></div>
+          <div class="field"><label>Overview (wording)</label><div class="val changed">Five valleys, two passes and a lake camp…</div>
+            <div class="route"><span class="chip info">Sent for approval</span><span>Wording draft, then Send for approval</span></div></div>
+          <div class="field"><label>Cover photo</label><div class="val changed">Photo 3 of 14 (valley at dawn)</div>
+            <div class="route"><span class="chip ok">Saves now</span><span>Shows on the AA site, TripPlanner and agency pages at once</span></div></div>
+          <div class="field"><label>Departures</label><div class="val">No future departure</div>
+            <div class="route"><span class="chip disc">Request</span><span>Booking: the pricing maker adds departures (you cannot edit them)</span></div></div>
+          <div class="field"><label>Reason (required for approval)</label><div class="val">Supplier sheet has the season and exclusions; they were lost at import</div></div>
+          <div class="summary">
+            <strong>When you press Save:</strong> 1 change saves now · 1 fact change and 1 wording draft go to the
+            <strong>business owner</strong> (or the tech lead, or a content lead) · 1 request goes to <strong>pricing</strong>
+            in Booking. Nothing goes live until it is approved.
+          </div>
+          <div style="display:flex; gap:8px; margin-top:12px; justify-content:flex-end">
+            <button class="btn">Cancel</button><button class="btn primary">Save and send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── AGENCY & CASE ───────────────────────── -->
+    <section class="screen" id="agency" aria-label="Agency and B2B case">
+      <div class="card" style="margin-top:16px">
+        <div class="small muted">Agencies / Northwind Journeys</div>
+        <h1 style="margin-top:4px">Northwind Journeys</h1>
+        <div class="chips"><span class="chip ok">Active</span><span class="chip neu">Tier: Standard</span>
+          <span class="chip info">Sells: all AA tours</span><span class="chip neu">Billing in USD</span>
+          <span class="chip warn">2 requests waiting on AA</span></div>
+        <div class="tabs" role="tablist" style="margin-top:12px">
+          <button class="tab" role="tab" aria-selected="true">Requests &amp; cases</button>
+          <button class="tab" role="tab" aria-selected="false">Bookings</button>
+          <button class="tab" role="tab" aria-selected="false">Tours they sell</button>
+          <button class="tab" role="tab" aria-selected="false">Prices &amp; tier</button>
+          <button class="tab" role="tab" aria-selected="false">Account (CIS) ↗</button>
+        </div>
+        <table><tr><th>Case</th><th>Tour</th><th>Stage</th><th>Next step</th><th>Due</th></tr>
+          <tr><td>NW-1042</td><td><a href="#" data-screen-link="tour">Lantern River Cruise</a></td><td>On request</td><td>Chase supplier for 2 cabins</td><td><span class="chip bad">late 6 h</span></td></tr>
+          <tr><td>NW-1039</td><td><a href="#" data-screen-link="tour">Glimmer Valley Trek</a></td><td>Booked</td><td>Change: add 1 night before</td><td><span class="chip warn">today</span></td></tr>
+          <tr><td>NW-1031</td><td>Copper Ridge Walk</td><td>Cancellation asked</td><td>Cancel supplier lines, pass fees to agency</td><td><span class="chip neu">Fri</span></td></tr></table>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Case NW-1039 · Glimmer Valley Trek · 4 pax · 12 Mar 2027</h2>
+          <div class="steps"><div class="step done">Request</div><div class="step done">Quote</div><div class="step done">Booked</div>
+            <div class="step cur">Change</div><div class="step">Travel</div><div class="step">Closed</div></div>
+          <p><strong>Next step:</strong> add 1 hotel night before day 1 and re-quote the difference.</p>
+          <table><tr><th>Line</th><th>Supplier</th><th>State</th></tr>
+            <tr><td>Tour 8 days</td><td>Invented Highlands DMC</td><td><span class="chip ok">confirmed</span></td></tr>
+            <tr><td>Extra night (new)</td><td>Invented Valley Lodge</td><td><span class="chip warn">ask supplier</span></td></tr></table>
+          <div style="display:flex; gap:8px; margin-top:10px"><button class="btn primary">Ask supplier</button>
+            <button class="btn">Re-quote</button><button class="btn link">Open tour workspace</button></div>
+        </div>
+        <div class="card">
+          <h2>Tour panel (read from CIS)</h2>
+          <p class="small muted">The case shows the tour as the agency sees it: title, days, inclusions, exclusions, cover.</p>
+          <div class="kv"><div class="k">Days</div><div>8</div><span></span>
+            <div class="k">Inclusions</div><div>Guides, permits, camping gear</div><span></span>
+            <div class="k">Exclusions</div><div class="missing">Missing in CIS</div><span class="chip bad">ask content</span></div>
+          <p class="small">Missing data here is a row on the content Today, so the agency answer and the tour fix are one
+            flow, not two apps.</p>
+          <h3 style="margin-top:12px">Cancellation rule (Booking)</h3>
+          <p class="small">An agency cancellation cancels the supplier lines and passes the supplier fees to the agency;
+            AA never absorbs them. A lower fee is an approval.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── GAP REPORT ───────────────────────── -->
+    <section class="screen" id="gaps" aria-label="Tours missing data">
+      <h1>Tours missing data</h1>
+      <p class="sub">Per country, what CIS and Booking still miss. Sample numbers; the real Dev counts are in the
+        research README (measurement scripts). Click a country to list its tours, oldest gap first.</p>
+      <div class="card" style="overflow:auto">
+        <table>
+          <tr><th>Country</th><th class="num">Tours</th><th>Median completeness</th><th class="num">No cover chosen</th>
+            <th class="num">No best time</th><th class="num">No exclusions</th><th class="num">Places not built</th>
+            <th class="num">Not sellable</th><th class="num">No current price</th><th class="num">In sheet, not in CIS</th></tr>
+          <tr><td><a href="#">Sri Lanka</a></td><td class="num">126</td><td><div class="bar"><i style="width:58%"></i></div> 58%</td><td class="num">121</td><td class="num">126</td><td class="num">71</td><td class="num">14</td><td class="num">110</td><td class="num">118</td><td class="num">97</td></tr>
+          <tr><td><a href="#">China</a></td><td class="num">121</td><td><div class="bar"><i style="width:69%"></i></div> 69%</td><td class="num">64</td><td class="num">121</td><td class="num">19</td><td class="num">6</td><td class="num">98</td><td class="num">104</td><td class="num">0</td></tr>
+          <tr><td><a href="#">Laos</a></td><td class="num">46</td><td><div class="bar"><i style="width:54%"></i></div> 54%</td><td class="num">46</td><td class="num">45</td><td class="num">2</td><td class="num">3</td><td class="num">40</td><td class="num">44</td><td class="num">6</td></tr>
+          <tr><td><a href="#">Philippines</a></td><td class="num">46</td><td><div class="bar"><i style="width:47%"></i></div> 47%</td><td class="num">46</td><td class="num">46</td><td class="num">31</td><td class="num">5</td><td class="num">44</td><td class="num">46</td><td class="num">25</td></tr>
+          <tr><td><a href="#">Bhutan</a></td><td class="num">32</td><td><div class="bar"><i style="width:74%"></i></div> 74%</td><td class="num">9</td><td class="num">32</td><td class="num">12</td><td class="num">1</td><td class="num">20</td><td class="num">22</td><td class="num">0</td></tr>
+          <tr><td colspan="10" class="muted small">… one row per country; Total row; CSV export; each cell opens the filtered tour list.</td></tr>
+        </table>
+      </div>
+      <div class="grid3">
+        <div class="kpi"><div class="v">137</div><div class="l">Tours in the content sheets, not in CIS (sample from the sheet check)</div></div>
+        <div class="kpi"><div class="v">2,710</div><div class="l">Drive photos not loaded yet (sample from the folder check)</div></div>
+        <div class="kpi"><div class="v">11</div><div class="l">Tours on a removal list still live (sample)</div></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── SEARCH ───────────────────────── -->
+    <section class="screen" id="search" aria-label="Search">
+      <div class="palette" role="dialog" aria-label="Search">
+        <input value="glimmer" aria-label="Search">
+        <div class="pal-grp">Tours (CIS)</div>
+        <div class="pal-item sel"><span>Glimmer Valley Trek · Bhutan · 8 days</span><a href="#" data-screen-link="tour">Tour workspace</a></div>
+        <div class="pal-item"><span>Glimmer Lakes Short Walk · Bhutan · 1 day</span><span class="chip warn">not live</span></div>
+        <div class="pal-grp">In Booking</div>
+        <div class="pal-item"><span>Cases and quotes that mention "glimmer"</span><a href="#">Search in Booking ↗</a></div>
+        <div class="pal-grp">Agencies</div>
+        <div class="pal-item"><span>No agency named "glimmer"</span><span class="muted small">agencies you look after only</span></div>
+        <div class="pal-grp">Pages</div>
+        <div class="pal-item"><span>Photo library</span><span class="muted small">CIS</span></div>
+        <p class="small muted" style="padding:8px 16px">Each app searches its own records. A tour is found by name, SKU,
+          supplier code or catalogue key; Booking opens with the query already typed. No names cross apps.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  (function () {
+    var screens = document.querySelectorAll(".screen");
+    var navButtons = document.querySelectorAll(".nav button[data-screen]");
+    function show(id) {
+      screens.forEach(function (s) { s.classList.toggle("on", s.id === id); });
+      navButtons.forEach(function (b) {
+        if (b.getAttribute("data-screen") === id) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      window.scrollTo(0, 0);
+    }
+    navButtons.forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-screen")); }); });
+    document.querySelectorAll("[data-screen-link]").forEach(function (el) {
+      el.addEventListener("click", function (e) { e.preventDefault(); show(el.getAttribute("data-screen-link")); });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); show(el.getAttribute("data-screen-link")); } });
+    });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); show("search"); }
+    });
+    document.getElementById("theme").addEventListener("click", function () {
+      var r = document.documentElement;
+      r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+    document.querySelectorAll(".tabs").forEach(function (tl) {
+      tl.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          tl.querySelectorAll(".tab").forEach(function (o) { o.setAttribute("aria-selected", o === t ? "true" : "false"); });
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
