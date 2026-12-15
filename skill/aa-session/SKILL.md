@@ -142,6 +142,12 @@ mỗi phiên.
   script, điều phối chạy. Mỗi lane một thư mục scratch riêng; script dùng lâu hơn một lượt để trong
   `.tmp-session/S<nnn>/`, không để trong scratchpad. Lane song song dưới Ultracode (Workflow `tools/workflows/lane.js`,
   RAM, resume) → `references/parallel-lanes.md`.
+- **Đọc một lần, gọi một lần (AA-1425):** trước khi launch lane, lưu issue Linear ra file rồi dựng **context pack**
+  (`python3 tools/workflows/context_pack.py --help`), truyền `"context_pack": "<file>"` trong `args`: mọi bước của lane
+  chỉ đọc pack, không đọc lại issue / CONTEXT.md / lessons. Lane trả **kết quả ngắn** (`prs[]` gọn, `notes_vi` ≤ 6
+  dòng, `detail_file`); chỉ mở `detail_file` khi cần (thân PR, test, finding). Kiểm cuối lane: `lane_checks.py`; số
+  migration gán lúc ship: `mig_number.py`; trạng thái ship / PR / CI / rollout: `ship_status.py`; đọc DB:
+  `tools/db/q.sh` (chỉ điều phối). Tool nào có thì dùng, xem `--help`; chi tiết ở `references/parallel-lanes.md`.
 - **Push / PR / merge** chỉ điều phối, qua `tools/github/as-app.sh` (GitHub App `aa-agent`), theo `aa-ship`.
 - **Bước auto mode chặn** (đổi quyền IAM/Cognito, ghi secret…) → gom vào một cửa sổ, báo trước bước nào cần, xong thì
   báo ngay "bật lại auto mode được rồi".

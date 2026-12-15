@@ -10,13 +10,27 @@ const path = require('node:path')
 const SRC = fs.readFileSync(path.join(__dirname, 'lane.js'), 'utf8').replace(/^export const meta/m, 'const meta')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 
-async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result, prepResult = null } = {}) {
+// The Record stage (AA-1425 B) gets the lane detail between <<<JSON / JSON>>> lines; by default the scripted agent
+// "writes" it faithfully (recorded holds the parsed detail); recordResult overrides what it returns.
+const recordedOf = prompt => {
+  const m = String(prompt).match(/\n<<<JSON\n([\s\S]*)\nJSON>>>$/)
+  return m ? m[1] : null
+}
+async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result, prepResult = null, recordResult } = {}) {
   const calls = []
   const logs = []
+  let recorded = null
   const agent = async (prompt, opts) => {
     calls.push({ prompt, ...opts })
     if (opts.phase === 'Implement') return implResult
     if (opts.phase === 'Prep') return prepResult
+    if (opts.phase === 'Record') {
+      const text = recordedOf(prompt)
+      recorded = text === null ? null : JSON.parse(text)
+      if (recordResult !== undefined) return typeof recordResult === 'function' ? recordResult(text, prompt) : recordResult
+      const file = (String(prompt).match(/write the JSON .*? to (\S+), character/s) || [])[1]
+      return { detail_file: file, written: true, chars: [...text].length }
+    }
     if (opts.phase === 'Review') return { verdict: reviewFindings.length ? 'changes' : 'approve', findings: reviewFindings }
     if (opts.phase === 'Re-review') return { verdict: rereviewFindings.length ? 'changes' : 'approve', findings: rereviewFindings }
     if (String(opts.label).startsWith('fix2:')) return fix2Result || { ...implResult, fix_touched: [] }
@@ -27,7 +41,7 @@ async function runLane(args, { implResult, reviewFindings = [], fixResult, rerev
   const log = msg => logs.push(msg)
   const fn = new AsyncFunction('args', 'agent', 'phase', 'parallel', 'log', SRC)
   const out = await fn(args, agent, phase, parallel, log)
-  return { out, calls, logs }
+  return { out, calls, logs, recorded }
 }
 
 const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026' }
@@ -241,7 +255,7 @@ test('deletionMigrations: a migration the fix touched counts by content or by na
 test('a fix pass that touched a deletion migration gets the two-lens review again', async () => {
   const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
   const fixResult = { ...impl, fix_touched: [touched('api/migrations/101_client_close.sql', true)] }
-  const { out, calls } = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
+  const { out, calls, recorded } = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
   const fix = calls.find(c => c.phase === 'Fix')
   assert.ok(fix.schema.required.includes('fix_touched'))
   assert.match(fix.prompt, /fix_touched: one entry \{repo, file, deletes\}/)
@@ -252,8 +266,8 @@ test('a fix pass that touched a deletion migration gets the two-lens review agai
   assert.ok(re.every(r => r.prompt.includes('AA-Partner:api/migrations/101_client_close.sql')))
   assert.ok(re.every(r => /WHOLE diff/.test(r.prompt)))
   assert.deepEqual(out.review_plan.rereview, { reasons: ['AA-Partner:api/migrations/101_client_close.sql'], agents: 2, findings: 0 })
-  assert.equal(out.rereviews.length, 2)
-  assert.equal(out.fix2, null)
+  assert.equal(recorded.rereviews.length, 2)
+  assert.equal(recorded.fix2, null)
 })
 
 test('no re-review without a fix pass, or when the fix touched no deletion migration', async () => {
@@ -265,7 +279,7 @@ test('no re-review without a fix pass, or when the fix touched no deletion migra
   r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
   assert.equal(r.calls.filter(c => c.phase === 'Fix').length, 1)
   assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 0)
-  assert.deepEqual(r.out.rereviews, [])
+  assert.deepEqual(r.recorded.rereviews, [])
 })
 
 test('re-review findings get one more fix pass; a second deletion change is flagged, never looped', async () => {
@@ -295,9 +309,9 @@ function modelsBlock() {
 
 test('stageModels: defaults, overrides of implement / prep / fix, refusals', () => {
   const { stageModels } = modelsBlock()
-  assert.deepEqual(stageModels(undefined), { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus' })
-  assert.deepEqual(stageModels({ implement: 'sonnet', prep: 'haiku', fix: null }),
-    { implement: 'sonnet', prep: 'haiku', review: 'opus', fix: null, rereview: 'opus' })
+  assert.deepEqual(stageModels(undefined), { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus', record: 'haiku' })
+  assert.deepEqual(stageModels({ implement: 'sonnet', prep: 'haiku', fix: null, record: 'sonnet' }),
+    { implement: 'sonnet', prep: 'haiku', review: 'opus', fix: null, rereview: 'opus', record: 'sonnet' })
   assert.throws(() => stageModels({ review: 'haiku' }), /reviews always run on the strongest model/)
   assert.throws(() => stageModels({ rereview: 'sonnet' }), /reviews always run on the strongest model/)
   assert.throws(() => stageModels({ review: 'opus' }), /refused/, 'even naming opus: the review model is not an argument')
@@ -318,7 +332,9 @@ test('every review and re-review runs on opus; implement and fix inherit unless 
   assert.ok(byPhase('Fix').every(c => c.model === undefined))
   assert.equal(byPhase('Prep')[0].model, 'sonnet')
   assert.equal(byPhase('Prep')[0].effort, 'low')
-  assert.deepEqual(r.out.review_plan.models, { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus' })
+  assert.deepEqual(r.out.review_plan.models, { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus', record: 'haiku' })
+  assert.equal(byPhase('Record')[0].model, 'haiku')
+  assert.equal(byPhase('Record')[0].effort, 'low')
   r = await runLane({ ...BASE, models: { implement: 'sonnet', fix: 'sonnet' } },
     { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
   assert.equal(byPhase('Implement')[0].model, 'sonnet')
@@ -429,4 +445,127 @@ test('a refused PR text goes to the fix pass; what is still wrong after it is re
   r = await runLane(BASE, { implResult: { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md'])] } })
   assert.equal(r.calls.filter(c => c.phase === 'Fix').length, 0)
   assert.deepEqual(r.out.pr_text, [])
+})
+
+// --- AA-1425 A: context pack -----------------------------------------------------------------------------------------
+const PACK = '/home/nghiep/projects/AA-Ecosys/.tmp-session/S313/pack-l1-demo.md'
+
+test('with a context pack every stage reads only the pack; reviewers get the diff and the review-prep facts', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
+  const fixResult = { ...impl, fix_touched: [touched('api/migrations/101_client_close.sql', true)] }
+  const { calls } = await runLane({ ...BASE, context_pack: PACK }, { implResult: impl, reviewFindings: [MAJOR], fixResult })
+  const by = ph => calls.filter(c => c.phase === ph)
+  for (const c of [...by('Implement'), ...by('Fix')]) {
+    assert.match(c.prompt, new RegExp(`read ONLY the context pack ${PACK.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`))
+    assert.match(c.prompt, /do not re-read them \(no Linear get_issue, no whole CONTEXT\.md, no lessons\.md\)/)
+    assert.ok(!/read the repo CONTEXT\.md, the area sections of skill\/aa-lessons\/lessons\.md, the Linear issue/.test(c.prompt))
+  }
+  assert.match(by('Prep')[0].prompt, /do not read the Linear issue, CONTEXT\.md, lessons\.md or the context pack/)
+  for (const c of [...by('Review'), ...by('Re-review')]) {
+    assert.ok(c.prompt.includes(`read ONLY the context pack ${PACK}`), c.label)
+    assert.match(c.prompt, /no fresh exploration of the repo/)
+  }
+  for (const c of by('Review')) {
+    assert.match(c.prompt, /Review-prep facts \(git, already gathered/)
+    assert.match(c.prompt, /risk class high/)
+    assert.match(c.prompt, /AA-Partner: api\/migrations\/101_client_close\.sql/)
+  }
+})
+
+test('without a context pack the prompts keep the old reading rule and no pack text', async () => {
+  const { calls } = await runLane(BASE, { implResult: IMPL })
+  const impl = calls.find(c => c.phase === 'Implement')
+  assert.match(impl.prompt, /read the repo CONTEXT\.md, the area sections of skill\/aa-lessons\/lessons\.md, the Linear issue/)
+  for (const c of calls) {
+    assert.ok(!/context pack \//.test(c.prompt), `${c.label} names no pack`)
+    assert.ok(!/Review-prep facts/.test(c.prompt), `${c.label} has no review-prep block`)
+  }
+})
+
+test('a bad context_pack is refused before any agent runs', async () => {
+  await assert.rejects(runLane({ ...BASE, context_pack: '' }, { implResult: IMPL }), /context_pack must be the path/)
+  await assert.rejects(runLane({ ...BASE, context_pack: 7 }, { implResult: IMPL }), /context_pack must be the path/)
+})
+
+test('COMMON carries the lane_checks, mig_number, q.sh and short-result rules, each conditional', async () => {
+  const { calls } = await runLane(BASE, { implResult: IMPL })
+  const p = calls.find(c => c.phase === 'Implement').prompt
+  assert.match(p, /if \/home\/nghiep\/projects\/AA-Ecosys\/tools\/workflows\/lane_checks\.py exists, run/)
+  assert.match(p, /Without the tool, run the checks one by one/)
+  assert.match(p, /if tools\/github\/mig_number\.py exists on the root origin\/master, write a NEW migration with\s+the NEXT_<owner> placeholder/)
+  assert.match(p, /tools\/db\/q\.sh \(ECS exec, AA-1425 G\) are orchestrator-only/)
+  assert.match(p, /at most 8 live_steps per PR, each one line, and notes_vi at most 6 lines/)
+})
+
+// --- AA-1425 B: short lane result + detail file ------------------------------------------------------------------------
+function compactBlock() {
+  const risk = SRC.match(/\/\/ --- risk:begin[^\n]*\n([\s\S]*?)\/\/ --- risk:end ---/)[1]
+  const m = SRC.match(/\/\/ --- compact:begin[^\n]*\n([\s\S]*?)\/\/ --- compact:end ---/)
+  assert.ok(m, 'lane.js keeps its compact block between the compact:begin / compact:end markers')
+  return new Function(`${risk}\n${m[1]}\nreturn { compactPr, compactResult, capLines, detailPath }`)()
+}
+
+test('capLines / compactPr: live steps capped at 8 one-line entries, title and counts only', () => {
+  const { capLines, compactPr, detailPath } = compactBlock()
+  const steps = Array.from({ length: 11 }, (_, i) => `step ${i}\n  continued`)
+  const capped = capLines(steps, 8, 'live steps')
+  assert.equal(capped.length, 8)
+  assert.equal(capped[0], 'step 0 continued')
+  assert.equal(capped[7], '... 4 more live steps in detail_file')
+  assert.equal(capLines(['x'.repeat(900)], 8, 'x')[0].length, 400)
+  const c = compactPr(pr('AA-Ecosys', ['docs/a.md', 'docs/b.md'], { pr_body: 'Refs AA-900\n\nlong body', tests: ['t1'] }))
+  assert.deepEqual(Object.keys(c).sort(), ['branch', 'changed_files_count', 'live_steps', 'repo', 'risk', 'title', 'worktree'])
+  assert.equal(c.changed_files_count, 2)
+  assert.equal(c.risk, 'low')
+  assert.equal(c.title, 'docs: demo slice')
+  assert.equal(detailPath('S313', 'l1-demo'), '/home/nghiep/projects/AA-Ecosys/.tmp-session/S313/lane-l1-demo-detail.json')
+  assert.equal(detailPath('S3/13', 'a b'), '/home/nghiep/projects/AA-Ecosys/.tmp-session/S3_13/lane-a_b-detail.json')
+})
+
+test('the lane returns the short result; the full detail goes to the detail file', async () => {
+  const notes = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8'].join('\n')
+  const steps = Array.from({ length: 10 }, (_, i) => `curl check ${i}`)
+  const impl = { ...IMPL, notes_vi: notes, followups: ['lesson: a | guard: none: one-off'],
+    prs: [pr('AA-Ecosys', ['docs/a.md'], { pr_body: 'Refs AA-900\n\nA long body with tests.', tests: ['node --test x'], live_steps: steps })] }
+  const { out, recorded, calls } = await runLane(BASE, { implResult: impl, reviewFindings: [{ severity: 'minor', file: 'docs/a.md', issue: 'typo' }],
+    prepResult: { prs: [{ repo: 'AA-Ecosys', branch: 'b', changed_files: ['docs/a.md', 'docs/c.md'] }] } })
+  const rec = calls.find(c => c.phase === 'Record')
+  assert.match(rec.prompt, /With the Write tool \(not Bash/)
+  assert.equal(out.detail_file, '/home/nghiep/projects/AA-Ecosys/.tmp-session/S285/lane-l1-demo-detail.json')
+  assert.equal(out.detail, undefined)
+  assert.equal(out.ready, true)
+  assert.equal(out.prs.length, 1)
+  assert.equal(out.prs[0].live_steps.length, 8)
+  assert.equal(out.prs[0].changed_files_count, 2, 'the union with the Prep list')
+  assert.equal(out.prs[0].pr_body, undefined)
+  assert.equal(out.notes_vi.split('\n').length, 6)
+  assert.deepEqual(out.findings, { blocking: 0, major: 0, minor: 1 })
+  assert.deepEqual(out.followups, ['lesson: a | guard: none: one-off'])
+  assert.equal(out.impl, undefined)
+  assert.equal(out.reviews, undefined)
+  // the detail file holds what the short result leaves out
+  assert.equal(recorded.prs[0].pr_body, 'Refs AA-900\n\nA long body with tests.')
+  assert.deepEqual(recorded.prs[0].tests, ['node --test x'])
+  assert.deepEqual(recorded.prs[0].changed_files, ['docs/a.md', 'docs/c.md'])
+  assert.equal(recorded.prs[0].live_steps.length, 10)
+  assert.equal(recorded.notes_vi, notes)
+  assert.equal(recorded.reviews[0].findings[0].issue, 'typo')
+  assert.ok(JSON.stringify(out).length < JSON.stringify(recorded).length)
+})
+
+test('a detail file that was not written as given brings the full detail back inline', async () => {
+  for (const recordResult of [null, { detail_file: 'x', written: true, chars: 1 }, (text, prompt) => ({
+    detail_file: (prompt.match(/to (\S+), character/) || [])[1], written: false, chars: [...text].length })]) {
+    const { out, logs } = await runLane(BASE, { implResult: IMPL, recordResult })
+    assert.equal(out.detail_file, null)
+    assert.equal(out.detail.prs[0].pr_body, 'Refs AA-900')
+    assert.ok(logs.some(l => /full detail returned inline/.test(l)))
+  }
+})
+
+test('a lane that is not ready returns at once with ready=false and its reason', async () => {
+  const { out, calls } = await runLane(BASE, { implResult: { ready: false, blocked_reason: 'lamp oil missing', prs: [], summary: 's', notes_vi: 'n' } })
+  assert.equal(out.ready, false)
+  assert.equal(out.blocked_reason, 'lamp oil missing')
+  assert.equal(calls.length, 1)
 })
