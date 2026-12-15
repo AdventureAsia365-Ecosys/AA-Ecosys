@@ -102,6 +102,29 @@ if [[ -n ${ECSX_SCRIPT_TIMEOUT:-} ]] && ! printf '%s\n' "$@" | grep -q '^ECSX_SC
 fi
 base=$(basename "$script" .py); base=${base//[^A-Za-z0-9_-]/_}
 id=$(date -u +%Y%m%dT%H%M%S)-$$-$base
+seen() { aws s3api head-object --bucket "$B" --key "$1" "${P[@]}" >/dev/null 2>&1; }
+
+# S313 lesson guards (AA-1425 slice C). Script lint first: Sentry pair, CIS settings cache, pool size
+# (ecsx_local.py lint_script; ECSX_SKIP_LINT=1 skips it).
+python3 "$here/ecsx_local.py" --lint "$script" "$@" || { echo "ecsx: fix the script (or ECSX_SKIP_LINT=1, the tech lead's call)" >&2; exit 2; }
+# GRD-1: a long exec script started while the same service still rolls out is cut by the deploy (lesson log).
+if [[ ${ECSX_ALLOW_ROLLOUT:-} != 1 ]]; then
+  deps=$(aws ecs describe-services --cluster aa-cis-dev-cluster --services "$SVC" "${P[@]}" --query 'services[0].deployments[].[status,rolloutState]' --output text)
+  ndeps=$(printf '%s\n' "$deps" | grep -c . || true)
+  if (( ndeps > 1 )) || grep -q IN_PROGRESS <<<"$deps"; then
+    echo "ecsx: $SVC is still rolling out ($ndeps deployments: $(tr '\t\n' ' ,' <<<"$deps")): ship the wave first, then start the script (override ECSX_ALLOW_ROLLOUT=1)" >&2; exit 2
+  fi
+fi
+# Lessons 205/222: a wait timeout or "session output not seen" does not mean the script stopped. Refuse a second start
+# of the same script base while an earlier run's heartbeat is fresh and it has no .done (s3 mode; local mode has no
+# marker outside the container). Override ECSX_ALLOW_RERUN=1.
+if [[ $MODE == s3 && ${ECSX_ALLOW_RERUN:-} != 1 ]]; then
+  listing=$(aws s3api list-objects-v2 --bucket "$B" --prefix scripts/out/ "${P[@]}" --query 'Contents[].[Key,LastModified]' --output text)
+  for k in $(python3 "$here/ecsx_local.py" --fresh-running "$base" 120 <<<"$listing"); do
+    seen "${k%.running}.done" && continue
+    echo "ecsx: an earlier run of $base is still alive (fresh heartbeat s3://$B/$k, no .done): read its result from s3://$B/${k%.running} when .done appears; never start a paid script twice (override ECSX_ALLOW_RERUN=1)" >&2; exit 2
+  done
+fi
 
 if [[ $MODE == local ]]; then
   exec python3 "$here/ecsx_local.py" --task "$TASK" --container "$CTR" --id "$id" "$script" "$@"
@@ -120,7 +143,6 @@ mkdir -p "$LOCAL_DIR"; LOCAL_OUT=$(cd "$LOCAL_DIR" && pwd)/$id.out
 start() {
   timeout 90 aws ecs execute-command --cluster aa-cis-dev-cluster --task "$TASK" --container "$CTR" --interactive --command "sh -c 'curl -sf \"$U1\" -o /tmp/$id.py && curl -sf \"$U2\" -o /tmp/$id.runner.py && $* python3 /tmp/$id.runner.py /tmp/$id.py $B $OUT'" "${P[@]}" 2>&1 | grep -q "ECSX_STARTED"
 }
-seen() { aws s3api head-object --bucket "$B" --key "$1" "${P[@]}" >/dev/null 2>&1; }
 if ! start "$@"; then
   echo "ecsx: started (session output not seen, normal when SSM drops it); checking the heartbeat" >&2
   # The runner writes $OUT.running as soon as it runs (then every 30 s). None after ~30 s: the start was lost before
