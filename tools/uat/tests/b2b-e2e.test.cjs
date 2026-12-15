@@ -245,6 +245,11 @@ test('AA-1361 late run: one full invoice, nothing next to it, due before departu
   assert.match(L.pickBookingInvoice([full, { ...full, number: 'AAT-2026-000132' }], [HOLD], { late: true }).problems[0], /2 full/);
   assert.deepEqual(L.pickBookingInvoice([{ ...dep, status: 'void' }, full], [CASE], { late: true }).problems, []); // a voided one is gone
   assert.equal(L.pickBookingInvoice([full, dep], [CASE]).invoice, dep); // the usual run still takes the deposit
+  // S313: a usual run that finds only a full invoice stops the wait and fails, naming --days-ahead
+  const onlyFull = L.pickBookingInvoice([full], [CASE]);
+  assert.equal(onlyFull.invoice, full);
+  assert.match(onlyFull.problems[0], /full invoice AAT-2026-000130.*--days-ahead/);
+  assert.deepEqual(L.pickBookingInvoice([{ ...full, status: 'void' }], [CASE]), { invoice: null, problems: [] });
   assert.deepEqual(L.checkFullInvoice(full, '2026-12-27'), []);
   assert.ok(L.checkFullInvoice({ ...full, due_date: '2026-12-27' }, '2026-12-27').some((p) => /not before the departure/.test(p)));
   assert.ok(L.checkFullInvoice(dep, '2026-12-27').some((p) => /expected full/.test(p)));
