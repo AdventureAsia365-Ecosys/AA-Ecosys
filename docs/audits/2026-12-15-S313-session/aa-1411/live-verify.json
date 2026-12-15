@@ -1,0 +1,546 @@
+{
+  "issue": "AA-1411",
+  "session": "S313",
+  "at_utc": "2026-12-15T03:16:56.320Z",
+  "env": "dev",
+  "run": "b2b20261215-4",
+  "verdict": "PASS",
+  "error": null,
+  "method": "agent link (hash injected beside the mailed link: Dev mails go to the staff inbox only)",
+  "shas": {
+    "start": {
+      "crm-api": "797275d0",
+      "booking-api": "f8d53264"
+    },
+    "end": {
+      "crm-api": "797275d0",
+      "booking-api": "f8d53264"
+    }
+  },
+  "done_when": [
+    {
+      "done_when": "On Dev, a synthetic supplier request gets a link (the system issues and mails it)",
+      "pass": true,
+      "checks": [
+        {
+          "id": "link-issued-by-system",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218: mail sent (Dev: to the staff inbox), system links 1, valid 14.00 d; SR-000219: mail sent (Dev: to the staff inbox), system links 1, valid 14.00 d; SR-000220: mail sent (Dev: to the staff inbox), system links 1, valid 14.00 d; setting: answers on, valid 14 d"
+        },
+        {
+          "id": "links-injected",
+          "ok": true,
+          "warn": false,
+          "detail": "4 agent link(s) stored as extra links of SR-000218, SR-000219, SR-000220 (hash only)"
+        }
+      ]
+    },
+    {
+      "done_when": "Confirm works through the link and unblocks the gate (both AA items bookable, the hold confirmed)",
+      "pass": true,
+      "checks": [
+        {
+          "id": "link-confirm",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218 via its link on a 390 px page, no sign-in: page open -> saved; request confirmed, answered_by supplier:link"
+        },
+        {
+          "id": "answers",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218 confirmed, SR-000219 confirmed_new_net; new net 1800.00 -> 2160.00 USD (+20 %); final quotes made: 1"
+        },
+        {
+          "id": "aa-confirmed-options",
+          "ok": true,
+          "warn": false,
+          "detail": "both AA items are bookable (every supplier confirmed)"
+        },
+        {
+          "id": "hold-confirmed",
+          "ok": true,
+          "warn": false,
+          "detail": "2 AA line(s) confirmed; the agency's AA bookings list says confirmed"
+        }
+      ]
+    },
+    {
+      "done_when": "New price works: the agency price is recalculated with AA margin kept and the agency gets the notice",
+      "pass": true,
+      "checks": [
+        {
+          "id": "link-new_price",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000219 via its link on a 390 px page, no sign-in: page open -> saved; request confirmed_new_net, answered_by supplier:link, new net 2160.00 USD, held 48 h"
+        },
+        {
+          "id": "final-quote",
+          "ok": true,
+          "warn": false,
+          "detail": "provisional 4737.67 -> final 5205.21 USD (higher, change 467.54, expected 467.53: same margin)"
+        },
+        {
+          "id": "notice-bell",
+          "ok": true,
+          "warn": false,
+          "detail": "the owner's bell has \"AA updated the price\" for the trip"
+        },
+        {
+          "id": "notice-builder",
+          "ok": true,
+          "warn": false,
+          "detail": "the trip's builder row shows the price update notice (higher)"
+        },
+        {
+          "id": "notice-builder-page",
+          "ok": true,
+          "warn": false,
+          "detail": "the builder page shows the price update notice (higher)"
+        }
+      ]
+    },
+    {
+      "done_when": "\"Can't do it\" works and leads to the decline alternatives",
+      "pass": true,
+      "checks": [
+        {
+          "id": "third-request",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000220: the hand tour's DMC asked again from the desk (agency reference AA1411-b2b20261215-4-decline), synthetic agency and DMC, open"
+        },
+        {
+          "id": "link-decline",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000220 via its link (390 px, no sign-in, scroll width 390): page open -> saved; request declined (supplier_unavailable), answered_by supplier:link; reopened: open"
+        },
+        {
+          "id": "decline-alternatives",
+          "ok": true,
+          "warn": false,
+          "detail": "alternatives before the decline: 409 not_declined; after: 200, 1 item(s) (kind tour, 0 candidate(s))"
+        }
+      ]
+    },
+    {
+      "done_when": "A used or expired link shows a friendly \"already answered / closed\" page, never an error",
+      "pass": true,
+      "checks": [
+        {
+          "id": "link-single-use",
+          "ok": true,
+          "warn": false,
+          "detail": "a replay of the answered page: 200 result stale, state answered; the request unchanged (declined, supplier_unavailable)"
+        },
+        {
+          "id": "link-after-override",
+          "ok": true,
+          "warn": false,
+          "detail": "the link page after the desk's answer: state answered, \"ADVENTURE ASIA Yêu cầu đặt dịch vụ SR-000220 EN VI Câu trả lời của quý đối tác: Đã xác nhận mã SYNTHETIC-AA1411-b2b20261\""
+        },
+        {
+          "id": "link-closed-friendly",
+          "ok": true,
+          "warn": false,
+          "detail": "withdraw 200; the link page: state closed, \"ADVENTURE ASIA Yêu cầu đặt dịch vụ SR-000220 EN VI Yêu cầu này đã được trả lời hoặc đã đóng Cảm ơn quý đối tác, không cầ\""
+        },
+        {
+          "id": "link-expired-friendly",
+          "ok": true,
+          "warn": false,
+          "detail": "an expired link of SR-000220: state expired, \"ADVENTURE ASIA Yêu cầu đặt dịch vụ SR-000220 EN VI Đường link này đã hết hạn Vui lòng dùng link trong email mới nhất của\", no error, 390 px wide"
+        },
+        {
+          "id": "link-locked-confirm",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218 after the booking: state locked, \"ADVENTURE ASIA Yêu cầu đặt dịch vụ SR-000218 EN VI Yêu cầu này đã được trả lời hoặc đã đóng Cảm ơn quý đối tác, không cầ\""
+        },
+        {
+          "id": "link-locked-new_price",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000219 after the booking: state locked, \"ADVENTURE ASIA Booking request SR-000219 EN VI This request is already answered or closed Thank you, nothing more is nee\""
+        }
+      ]
+    },
+    {
+      "done_when": "The page works on a phone (390 px) and has no login",
+      "pass": true,
+      "checks": [
+        {
+          "id": "link-confirm",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218 via its link on a 390 px page, no sign-in: page open -> saved; request confirmed, answered_by supplier:link"
+        },
+        {
+          "id": "link-new_price",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000219 via its link on a 390 px page, no sign-in: page open -> saved; request confirmed_new_net, answered_by supplier:link, new net 2160.00 USD, held 48 h"
+        },
+        {
+          "id": "link-decline",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000220 via its link (390 px, no sign-in, scroll width 390): page open -> saved; request declined (supplier_unavailable), answered_by supplier:link; reopened: open"
+        },
+        {
+          "id": "link-expired-friendly",
+          "ok": true,
+          "warn": false,
+          "detail": "an expired link of SR-000220: state expired, \"ADVENTURE ASIA Yêu cầu đặt dịch vụ SR-000220 EN VI Đường link này đã hết hạn Vui lòng dùng link trong email mới nhất của\", no error, 390 px wide"
+        }
+      ]
+    },
+    {
+      "done_when": "Audit rows show supplier:link for each answer; a desk override after a link answer keeps both",
+      "pass": true,
+      "checks": [
+        {
+          "id": "audit-confirm",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218 audit (200): supplier_request.confirmed [supplier:link], supplier_request.sent"
+        },
+        {
+          "id": "audit-new_price",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000219 audit (200): supplier_request.confirmed_new_net [supplier:link], supplier_request.sent"
+        },
+        {
+          "id": "desk-override-history",
+          "ok": true,
+          "warn": false,
+          "detail": "desk override 200 -> confirmed, answered_by the E2E owner; audit (200): supplier_request.confirmed, supplier_request.declined [supplier:link], supplier_request.sent"
+        }
+      ]
+    },
+    {
+      "done_when": "The desk sees \"answered by the DMC via link\" (scope 5)",
+      "pass": true,
+      "checks": [
+        {
+          "id": "desk-shows-link",
+          "ok": true,
+          "warn": false,
+          "detail": "the desk row says: \"test) 16 Dec 2026, 10:13 GMT+7 — Supplier declined Answered by the DMC via link · 15 Dec 2026, 10:14 Alternatives The time to answ\""
+        },
+        {
+          "id": "desk-shows-link-new-price",
+          "ok": true,
+          "warn": false,
+          "detail": "the desk row says: \"00 USD Confirmed, new price Answered by the DMC via link · 15 Dec 2026, 10:15 Note: SYNTHETIC test answer (AA-1411 l\""
+        }
+      ]
+    },
+    {
+      "done_when": "No supplier data reached the agency; synthetic data cleaned up",
+      "pass": true,
+      "checks": [
+        {
+          "id": "no-leak-quote",
+          "ok": true,
+          "warn": false,
+          "detail": "55 agency-facing answer(s) and 2 screen(s) walked: none of 10 supplier value(s), 2 supplier net(s)"
+        },
+        {
+          "id": "no-leak-run",
+          "ok": true,
+          "warn": false,
+          "detail": "81 agency-facing answer(s) and 4 screen(s) walked: none of 10 supplier value(s), 2 supplier net(s)"
+        },
+        {
+          "id": "link-after-cleanup-confirm",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000218 after the trip was cancelled: state closed"
+        },
+        {
+          "id": "link-after-cleanup-new_price",
+          "ok": true,
+          "warn": false,
+          "detail": "SR-000219 after the trip was cancelled: state closed"
+        }
+      ]
+    }
+  ],
+  "link_pages": {
+    "SR-000220": {
+      "before": "open",
+      "phone": true,
+      "scroll": 390,
+      "robots": "noindex, nofollow",
+      "saved": true,
+      "shots": [
+        "02-decline-1-open-390.png",
+        "03-decline-2-filled-390.png",
+        "04-decline-3-saved-390.png",
+        "05-decline-4-reopened-390.png"
+      ],
+      "result": "saved",
+      "after_state": "answered",
+      "summary": "Câu trả lời của quý đối tác: Không làm được (Không còn phục vụ được) 10:14 15 thg 12, 2026 GMT+7",
+      "reopened": "open"
+    },
+    "SR-000218": {
+      "before": "open",
+      "phone": true,
+      "scroll": 390,
+      "robots": "noindex, nofollow",
+      "saved": true,
+      "shots": [
+        "09-confirm-1-open-390.png",
+        "10-confirm-2-filled-390.png",
+        "11-confirm-3-saved-390.png",
+        "12-confirm-4-reopened-390.png"
+      ],
+      "result": "saved",
+      "after_state": "answered",
+      "summary": "Câu trả lời của quý đối tác: Đã xác nhận 10:15 15 thg 12, 2026 GMT+7",
+      "reopened": "open"
+    },
+    "SR-000219": {
+      "before": "open",
+      "phone": true,
+      "scroll": 390,
+      "robots": "noindex, nofollow",
+      "saved": true,
+      "shots": [
+        "13-new_price-1-open-390.png",
+        "14-new_price-2-filled-390.png",
+        "15-new_price-3-saved-390.png",
+        "16-new_price-4-reopened-390.png"
+      ],
+      "hold_asked": true,
+      "result": "saved",
+      "after_state": "answered",
+      "summary": "Your answer: Confirmed at 2160.00 USD price held 48 h · 15 Dec 2026, 10:15 GMT+7 “SYNTHETIC test answer (AA-1411 live proof)”",
+      "reopened": "open"
+    }
+  },
+  "inject": {
+    "ok": true,
+    "settings": {
+      "answers_on": true,
+      "valid_days": 14,
+      "per_minute": 20
+    },
+    "requests": [
+      {
+        "code": "SR-000218",
+        "status": "open",
+        "mail_status": "sent",
+        "redirected": true,
+        "synthetic_supplier": true,
+        "synthetic_agency": true,
+        "system_links": 1,
+        "system_link_valid_days": "14.00"
+      },
+      {
+        "code": "SR-000219",
+        "status": "open",
+        "mail_status": "sent",
+        "redirected": true,
+        "synthetic_supplier": true,
+        "synthetic_agency": true,
+        "system_links": 1,
+        "system_link_valid_days": "14.00"
+      },
+      {
+        "code": "SR-000220",
+        "status": "open",
+        "mail_status": "sent",
+        "redirected": true,
+        "synthetic_supplier": true,
+        "synthetic_agency": true,
+        "system_links": 1,
+        "system_link_valid_days": "14.00"
+      }
+    ],
+    "links": [
+      {
+        "code": "SR-000218",
+        "mail_no": 90,
+        "expired": false,
+        "expires_at": "2026-12-29T03:14:14.920332+00:00"
+      },
+      {
+        "code": "SR-000219",
+        "mail_no": 90,
+        "expired": false,
+        "expires_at": "2026-12-29T03:14:14.920332+00:00"
+      },
+      {
+        "code": "SR-000220",
+        "mail_no": 90,
+        "expired": false,
+        "expires_at": "2026-12-29T03:14:14.920332+00:00"
+      },
+      {
+        "code": "SR-000220",
+        "mail_no": 91,
+        "expired": true,
+        "expires_at": "2026-12-14T03:14:14.920332+00:00"
+      }
+    ]
+  },
+  "third_request_ask": {
+    "status": 200,
+    "keys": [
+      "agency_ref",
+      "quote_id",
+      "lines"
+    ],
+    "code": null
+  },
+  "audit": {
+    "SR-000220": {
+      "status": 200,
+      "rows": [
+        {
+          "action": "supplier_request.confirmed",
+          "by_link": false,
+          "at": "2026-12-15T03:14:47.100907Z"
+        },
+        {
+          "action": "supplier_request.declined",
+          "by_link": true,
+          "at": "2026-12-15T03:14:35.090601Z"
+        },
+        {
+          "action": "supplier_request.sent",
+          "by_link": false,
+          "at": "2026-12-15T03:13:37.595284Z"
+        }
+      ],
+      "answers": [
+        {
+          "action": "supplier_request.confirmed",
+          "by_link": false,
+          "at": "2026-12-15T03:14:47.100907Z"
+        },
+        {
+          "action": "supplier_request.declined",
+          "by_link": true,
+          "at": "2026-12-15T03:14:35.090601Z"
+        }
+      ]
+    },
+    "SR-000218": {
+      "status": 200,
+      "rows": [
+        {
+          "action": "supplier_request.confirmed",
+          "by_link": true,
+          "at": "2026-12-15T03:15:00.093755Z"
+        },
+        {
+          "action": "supplier_request.sent",
+          "by_link": false,
+          "at": "2026-12-15T03:13:35.163173Z"
+        }
+      ],
+      "answers": [
+        {
+          "action": "supplier_request.confirmed",
+          "by_link": true,
+          "at": "2026-12-15T03:15:00.093755Z"
+        }
+      ]
+    },
+    "SR-000219": {
+      "status": 200,
+      "rows": [
+        {
+          "action": "supplier_request.confirmed_new_net",
+          "by_link": true,
+          "at": "2026-12-15T03:15:10.983361Z"
+        },
+        {
+          "action": "supplier_request.sent",
+          "by_link": false,
+          "at": "2026-12-15T03:13:35.163173Z"
+        }
+      ],
+      "answers": [
+        {
+          "action": "supplier_request.confirmed_new_net",
+          "by_link": true,
+          "at": "2026-12-15T03:15:10.983361Z"
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    "docs/audits/2026-12-15-S313-session/aa-1411/01-expired-link-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/02-decline-1-open-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/03-decline-2-filled-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/04-decline-3-saved-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/05-decline-4-reopened-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/06-desk-decline-by-link.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/07-decline-5-after-desk-override-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/08-decline-6-closed-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/09-confirm-1-open-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/10-confirm-2-filled-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/11-confirm-3-saved-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/12-confirm-4-reopened-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/13-new_price-1-open-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/14-new_price-2-filled-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/15-new_price-3-saved-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/16-new_price-4-reopened-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/17-confirm-5-after-booking-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/18-new_price-5-after-booking-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/19-desk-new-price-by-link.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/20-confirm-6-after-cleanup-390.png",
+    "docs/audits/2026-12-15-S313-session/aa-1411/21-new_price-6-after-cleanup-390.png"
+  ],
+  "blocked_writes": [],
+  "writes": [
+    {
+      "phase": "preflight",
+      "counts": {
+        "dmc_email": 4
+      }
+    },
+    {
+      "phase": "pipeline",
+      "counts": {
+        "trip": 1,
+        "stage": 3,
+        "builder": 1,
+        "block": 2,
+        "aa_option": 2,
+        "option_sell": 2,
+        "publish": 1,
+        "send": 1,
+        "hold": 1,
+        "aa1411_ask": 1,
+        "aa1411_link": 4,
+        "answer": 1,
+        "sr_withdraw": 1,
+        "accept": 1,
+        "invoice": 1,
+        "issue": 1,
+        "payment": 1
+      }
+    },
+    {
+      "phase": "cleanup b2b20261215-4",
+      "counts": {
+        "cancel": 2
+      }
+    },
+    {
+      "phase": "aa1411 cleanup",
+      "counts": {}
+    }
+  ],
+  "tool_report": ".tmp-session/S313/aa1411/work/2026-12-15T03-12-45-661Z/report.json"
+}

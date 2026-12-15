@@ -1,0 +1,255 @@
+{
+  "tile": {
+    "key": "cancellations_contract_mismatch",
+    "capability": "audit.read",
+    "group": "work",
+    "filter": {
+      "action": "b2b_cancellation.contract_mismatch",
+      "from": "2026-11-16",
+      "ops_days": "true"
+    },
+    "available": true,
+    "count": 4,
+    "oldest_at": "2026-12-15T03:16:46.713291+00:00",
+    "earliest_due": null,
+    "days": 30,
+    "band": "watch",
+    "severity": "none",
+    "late": null,
+    "due_today": null,
+    "due_at": null,
+    "counts_toward_total": false,
+    "items": [
+      {
+        "id": "contract_mismatch:04a11e05-b21b-44af-aae6-f6e390386c08",
+        "label": "TC-000064",
+        "reason": "150.00 USD \u00b7 SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+        "href": "/cases/TC-000064",
+        "since": "2026-12-15T04:10:24.145405+00:00",
+        "due_at": null
+      },
+      {
+        "id": "contract_mismatch:93ef896c-c6a2-4dc3-b90d-a709010bb467",
+        "label": "TC-000064",
+        "reason": "? \u00b7 SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+        "href": "/cases/TC-000064",
+        "since": "2026-12-15T04:10:14.691849+00:00",
+        "due_at": null
+      },
+      {
+        "id": "contract_mismatch:f49acea8-8a83-4f36-a1bb-e9c6db384147",
+        "label": "TC-000063",
+        "reason": "? \u00b7 SYNTHETIC S290 AA-1149 ground DMC (live check, not real), SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+        "href": "/cases/TC-000063",
+        "since": "2026-12-15T03:45:45.130817+00:00",
+        "due_at": null
+      },
+      {
+        "id": "contract_mismatch:34ffeb43-a0a2-4c8b-9cad-5eae4a301839",
+        "label": "TC-000062",
+        "reason": "? \u00b7 SYNTHETIC S289 AA-1151 activities DMC (live check, not real), SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+        "href": "/cases/TC-000062",
+        "since": "2026-12-15T03:16:46.713291+00:00",
+        "due_at": null
+      }
+    ]
+  },
+  "list": {
+    "items": [
+      {
+        "id": "04a11e05-b21b-44af-aae6-f6e390386c08",
+        "at": "2026-12-15T04:10:24.145405Z",
+        "actor": {
+          "type": "system",
+          "id": "system:cancel_charge",
+          "name": null
+        },
+        "action": "b2b_cancellation.contract_mismatch",
+        "entity_type": "trip_case",
+        "entity_id": "e9b75657-cf52-4ac5-93af-d59545316d87",
+        "entity_label": "TC-000064",
+        "summary": "Cancelled booking TC-000064: SYNTHETIC S289 AA-1151 activities DMC (live check, not real) confirmed a fee above its contract terms",
+        "before": null,
+        "after": {
+          "gap": null,
+          "ref": "SR-000223",
+          "reason": "dmc_fee_above_contract",
+          "dmc_fee": {
+            "amount": "150.00",
+            "currency": "USD"
+          },
+          "supplier": "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+          "passed_on": "0.00",
+          "suppliers": [
+            "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)"
+          ],
+          "contract_fee": null
+        }
+      },
+      {
+        "id": "93ef896c-c6a2-4dc3-b90d-a709010bb467",
+        "at": "2026-12-15T04:10:14.691849Z",
+        "actor": {
+          "type": "system",
+          "id": "system:cancel_charge",
+          "name": null
+        },
+        "action": "b2b_cancellation.contract_mismatch",
+        "entity_type": "trip_case",
+        "entity_id": "e9b75657-cf52-4ac5-93af-d59545316d87",
+        "entity_label": "TC-000064",
+        "summary": "Cancelled booking TC-000064: a supplier fee could not be computed from the contract terms (SYNTHETIC S289 AA-1151 activities DMC (live check, not real))",
+        "before": null,
+        "after": {
+          "gap": null,
+          "rule": "max_policy_or_supplier",
+          "lines": [
+            {
+              "fee": null,
+              "ref": "SR-000223",
+              "basis": "no_net",
+              "supplier": "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+              "passed_on": null
+            },
+            {
+              "fee": {
+                "amount": "864.00",
+                "currency": "USD"
+              },
+              "ref": "SR-000224",
+              "basis": "contract_tiers",
+              "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+              "passed_on": "864.00"
+            }
+          ],
+          "reason": "fee_unknown",
+          "suppliers": [
+            "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)"
+          ],
+          "agency_fee": {
+            "amount": "864.00",
+            "currency": "USD"
+          },
+          "policy_fee": {
+            "amount": "0.00",
+            "currency": "USD"
+          },
+          "supplier_fees_passed_on": {
+            "amount": "864.00",
+            "currency": "USD"
+          }
+        }
+      },
+      {
+        "id": "f49acea8-8a83-4f36-a1bb-e9c6db384147",
+        "at": "2026-12-15T03:45:45.130817Z",
+        "actor": {
+          "type": "system",
+          "id": "system:cancel_charge",
+          "name": null
+        },
+        "action": "b2b_cancellation.contract_mismatch",
+        "entity_type": "trip_case",
+        "entity_id": "9c3af2f1-9d8f-4907-8b9e-c88868f41091",
+        "entity_label": "TC-000063",
+        "summary": "Cancelled booking TC-000063: a supplier fee could not be computed from the contract terms (SYNTHETIC S290 AA-1149 ground DMC (live check, not real), SYNTHETIC S289 AA-1151 activities DMC (live check, not real))",
+        "before": null,
+        "after": {
+          "gap": null,
+          "rule": null,
+          "lines": [
+            {
+              "fee": null,
+              "ref": "SR-000221",
+              "basis": "no_tiers",
+              "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+              "passed_on": null
+            },
+            {
+              "fee": null,
+              "ref": "SR-000222",
+              "basis": "no_net",
+              "supplier": "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+              "passed_on": null
+            }
+          ],
+          "reason": "fee_unknown",
+          "suppliers": [
+            "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+            "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)"
+          ],
+          "agency_fee": {
+            "amount": "0.00",
+            "currency": "USD"
+          },
+          "policy_fee": {
+            "amount": "0.00",
+            "currency": "USD"
+          },
+          "supplier_fees_passed_on": {
+            "amount": "0.00",
+            "currency": "USD"
+          }
+        }
+      },
+      {
+        "id": "34ffeb43-a0a2-4c8b-9cad-5eae4a301839",
+        "at": "2026-12-15T03:16:46.713291Z",
+        "actor": {
+          "type": "system",
+          "id": "system:cancel_charge",
+          "name": null
+        },
+        "action": "b2b_cancellation.contract_mismatch",
+        "entity_type": "trip_case",
+        "entity_id": "a4cf43b4-b7d5-4fc0-b721-ecd182853ff5",
+        "entity_label": "TC-000062",
+        "summary": "Cancelled booking TC-000062: a supplier fee could not be computed from the contract terms (SYNTHETIC S289 AA-1151 activities DMC (live check, not real), SYNTHETIC S290 AA-1149 ground DMC (live check, not real))",
+        "before": null,
+        "after": {
+          "gap": null,
+          "rule": null,
+          "lines": [
+            {
+              "fee": null,
+              "ref": "SR-000218",
+              "basis": "no_net",
+              "supplier": "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+              "passed_on": null
+            },
+            {
+              "fee": null,
+              "ref": "SR-000219",
+              "basis": "no_tiers",
+              "supplier": "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)",
+              "passed_on": null
+            }
+          ],
+          "reason": "fee_unknown",
+          "suppliers": [
+            "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+            "SYNTHETIC S290 AA-1149 ground DMC (live check, not real)"
+          ],
+          "agency_fee": {
+            "amount": "0.00",
+            "currency": "USD"
+          },
+          "policy_fee": {
+            "amount": "0.00",
+            "currency": "USD"
+          },
+          "supplier_fees_passed_on": {
+            "amount": "0.00",
+            "currency": "USD"
+          }
+        }
+      }
+    ],
+    "next_before": null,
+    "names": {
+      "e9b75657-cf52-4ac5-93af-d59545316d87": "TC-000064",
+      "a4cf43b4-b7d5-4fc0-b721-ecd182853ff5": "TC-000062",
+      "9c3af2f1-9d8f-4907-8b9e-c88868f41091": "TC-000063"
+    }
+  }
+}

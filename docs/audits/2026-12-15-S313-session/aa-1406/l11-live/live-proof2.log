@@ -1,0 +1,9 @@
+PASS 0 observer count before {"count":0}
+PASS 1 synthetic AA content draft created {"status":201,"group":"zz-s313-l11-mxo4d3mh"}
+PASS 2 send -> observer count +1 {"status":200,"count":1}
+PASS 3 edit -> count back (changed since sent) {"status":200,"count":0}
+PASS 4 send again -> +1 {"count":1}
+PASS 5 withdraw -> count back; a second withdraw is 409 not_sent {"count":0,"second":409}
+PASS 6 writer direct publish -> 403 {"skipped":"no writer identity"}
+PASS 7 an empty draft is not sent (409 checks_not_passed) {"status":409}
+PASS 8 cleanup: synthetic item retired {"status":200}

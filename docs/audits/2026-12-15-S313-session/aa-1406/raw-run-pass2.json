@@ -1,0 +1,123 @@
+{
+  "pass": 2,
+  "at": "2026-12-15T00:00:09.241Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "blocked": [],
+  "allowedNonGet": [
+    "POST /api/view-as/roles",
+    "DELETE /api/view-as/roles"
+  ],
+  "console": [],
+  "httpErrors": [],
+  "owner": {},
+  "writer": {},
+  "ui": {
+    "owner_fold_en": {
+      "toggle": 1,
+      "toggleText": "Nothing waiting in 7 queues",
+      "empty": [
+        {
+          "id": "kit-needs-empty-settings_to_approve",
+          "text": "Settings to approve · 0",
+          "href": "/admin/platform/settings?pending=1"
+        },
+        {
+          "id": "kit-needs-empty-compliance_exceptions_to_approve",
+          "text": "Compliance exceptions to approve · 0",
+          "href": "/admin/platform/compliance?tab=exceptions"
+        },
+        {
+          "id": "kit-needs-empty-review_assigned_to_me",
+          "text": "Review Queue: assigned to you · 0",
+          "href": "/admin/review?assignee=me&policy=none"
+        },
+        {
+          "id": "kit-needs-empty-content_to_publish",
+          "text": "Sent for your approval · 0",
+          "href": "/admin/today/to-publish"
+        },
+        {
+          "id": "kit-needs-empty-supply_no_description",
+          "text": "Hotels and services with no description · 0",
+          "href": "/admin/supply-content?status=draft"
+        },
+        {
+          "id": "kit-needs-empty-compliance_holds",
+          "text": "Compliance holds · 0",
+          "href": "/admin/tenant-qa/compliance"
+        },
+        {
+          "id": "kit-needs-empty-s1_decided_for_you",
+          "text": "Decided for you: would have published · 0",
+          "href": "/admin/review?would_publish=1"
+        }
+      ],
+      "keyPresent": 1,
+      "afterClick": {
+        "url": "/admin/today/to-publish",
+        "title": "Sent for your approval",
+        "rows": 0,
+        "badge": [
+          "0 waiting",
+          "0 waiting"
+        ],
+        "links": []
+      }
+    },
+    "owner_draft_en_desktop": {
+      "tour_id": "736c9e88-cc39-4e64-bec4-66afe1a5839b",
+      "publish": [],
+      "send": [],
+      "save": [],
+      "runChecks": [],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": [],
+        "staff-view-as-banner": []
+      }
+    },
+    "writer_fold_en": {
+      "toggle": 1,
+      "toggleText": "Nothing waiting in 3 queues",
+      "empty": [
+        {
+          "id": "kit-needs-empty-review_assigned_to_me",
+          "text": "Review Queue: assigned to you · 0",
+          "href": "/admin/review?assignee=me&policy=none"
+        },
+        {
+          "id": "kit-needs-empty-supply_no_description",
+          "text": "Hotels and services with no description · 0",
+          "href": "/admin/supply-content?status=draft"
+        },
+        {
+          "id": "kit-needs-empty-sent_for_approval",
+          "text": "Sent for approval: yours · 0",
+          "href": "/admin/today/to-publish?mine=1"
+        }
+      ],
+      "keyPresent": 1,
+      "afterClick": {
+        "url": "/admin/today/to-publish?mine=1",
+        "title": "Sent for approval: yours",
+        "rows": 0,
+        "badge": [
+          "0 waiting",
+          "0 waiting"
+        ],
+        "links": []
+      }
+    }
+  },
+  "signin": {
+    "reused": true
+  },
+  "viewAs": {
+    "active": true
+  },
+  "afterEnd": {
+    "active": false
+  },
+  "finalViewAsActive": false
+}

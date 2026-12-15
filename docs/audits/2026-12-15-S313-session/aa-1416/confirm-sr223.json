@@ -1,0 +1,22 @@
+{
+  "id": "4c478b8c-4e91-4bc8-aea2-88598bd55e20",
+  "ref": "SR-000223",
+  "source": "supplier_request",
+  "supplier": "SYNTHETIC S289 AA-1151 activities DMC (live check, not real)",
+  "told_via": "staff",
+  "status": "confirmed",
+  "fee_basis": "no_net",
+  "contract_fee": null,
+  "passed_on": {
+    "amount": "0.00",
+    "currency": "USD"
+  },
+  "dmc_fee": {
+    "amount": "150.00",
+    "currency": "USD"
+  },
+  "confirmed_at": "2026-12-15T04:10:24.149461Z",
+  "confirmed_by": "cog:49d9493e-b081-708b-c68b-5cb5c224d87c",
+  "asked_at": "2026-12-15T04:10:14.691849Z"
+}
+PASS confirm 200

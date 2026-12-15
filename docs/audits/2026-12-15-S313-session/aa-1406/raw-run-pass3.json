@@ -1,0 +1,106 @@
+{
+  "pass": 3,
+  "at": "2026-12-15T00:01:42.335Z",
+  "host": "https://aa-cis.lumiguides.it.com",
+  "blocked": [],
+  "allowedNonGet": [
+    "POST /api/view-as/roles",
+    "DELETE /api/view-as/roles"
+  ],
+  "console": [],
+  "httpErrors": [],
+  "owner": {},
+  "writer": {},
+  "ui": {
+    "owner_draft": {
+      "buttons": [
+        {
+          "t": "Refresh",
+          "d": false
+        },
+        {
+          "t": "Published",
+          "d": true
+        },
+        {
+          "t": "Save draft",
+          "d": true
+        },
+        {
+          "t": "Run checks",
+          "d": false
+        },
+        {
+          "t": "Refresh",
+          "d": false
+        },
+        {
+          "t": "Publish",
+          "d": true
+        },
+        {
+          "t": "Discard draft",
+          "d": false
+        }
+      ],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": []
+      }
+    },
+    "writer_draft": {
+      "buttons": [
+        {
+          "t": "Refresh",
+          "d": false
+        },
+        {
+          "t": "Published",
+          "d": true
+        },
+        {
+          "t": "Refresh",
+          "d": false
+        }
+      ],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": [
+          "Waiting for approval: an administrator or a content lead publishes this. Save your work (for a tour's wording, also press Send for approval); it then waits for them on Today."
+        ]
+      }
+    },
+    "writer_draft_mobile": {
+      "buttons": [
+        {
+          "t": "Refresh",
+          "d": false
+        },
+        {
+          "t": "Published",
+          "d": true
+        },
+        {
+          "t": "Refresh",
+          "d": false
+        }
+      ],
+      "testids": {
+        "draft-send-for-approval": [],
+        "draft-sent-note": [],
+        "draft-approval-note": [
+          "Waiting for approval: an administrator or a content lead publishes this. Save your work (for a tour's wording, also press Send for approval); it then waits for them on Today."
+        ]
+      }
+    }
+  },
+  "viewAs": {
+    "active": true
+  },
+  "afterEnd": {
+    "active": false
+  },
+  "finalViewAsActive": false
+}
