@@ -100,7 +100,8 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   fix pass ran), or a JSON file with the lane result, its `reviews[]` or one review. Posts a review with event
   `COMMENT` on the PR head (the App authored the PR, so GitHub refuses `APPROVE` / `REQUEST_CHANGES` from it); the
   first line is `Agent review: approve | request changes | blocking` (blocking = a blocking finding; request changes =
-  a major finding or a reviewer verdict `changes`), then lenses, finding counts and table, reviewer run id and the
+  a major finding or a reviewer verdict `changes`; `fixed, re-review pending` when a fix pass ran after a non-approve
+  review, with the pre-fix verdict on the next line), then lenses, finding counts and table, reviewer run id and the
   reviewed head. A hidden marker `<!-- aa-agent-review head=<sha> -->` makes it idempotent: the same head updates
   the review (`PUT .../reviews/<id>`), a new head adds one. Refuses without `GH_TOKEN` (a run outside `as-app.sh` would
   post as the logged-in person), on a PR that is not open, and when `--head` differs from the PR head. `--dry-run`

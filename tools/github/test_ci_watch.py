@@ -97,6 +97,52 @@ class RunTest(unittest.TestCase):
         self.assertEqual(watch[watch.index("-R") + 1], "AdventureAsia365-Ecosys/AA-CIS-App")
 
 
+class RedRunReadingTest(unittest.TestCase):
+    """S313 lessons 245, 248, 279 (AA-1425): log tails through the job-log API, a lost runner, a policy refusal."""
+
+    def runner(self, log_text: str, job: str = "pytest (unit)") -> FakeRunner:
+        r = FakeRunner()
+        r.on(("gh", "run", "view"), run_view("completed", "failure",
+                                             jobs=[{"name": job, "conclusion": "failure", "databaseId": 4242}]))
+        r.on(("gh", "api", "repos/AdventureAsia365-Ecosys/AA-CIS-App/actions/jobs/4242/logs"), Result(0, log_text))
+        return r
+
+    def test_failed_job_log_tail_comes_from_the_job_log_api(self):
+        text = "".join(f"2026-12-15T01:00:{i:02d}.0000000Z line {i}\n" for i in range(40))
+        text += "2026-12-15T01:01:00.0000000Z FAILED tests/unit/test_lantern.py::test_glow - AssertionError\n"
+        code, out = main(["run:cis:555"], self.runner("pytest -x -q\n" + text))
+        self.assertEqual(code, 1)
+        self.assertIn("[pytest (unit)] FAILED tests/unit/test_lantern.py::test_glow", out)
+        self.assertIn("[pytest (unit)] line 39", out)
+        self.assertNotIn("line 10\n", out)  # only the tail
+        self.assertNotIn("2026-12-15T01:01:00", out)  # timestamps dropped
+        self.assertNotIn("runner lost", out)
+
+    def test_log_cut_mid_run_with_no_failed_test_is_runner_lost(self):
+        cut = "pytest -n 4 tests/unit\n" + "".join(f"tests/unit/test_{i}.py ....... [{i}%]\n" for i in range(1, 57))
+        code, out = main(["run:cis:555"], self.runner(cut))
+        self.assertEqual(code, 1)
+        self.assertIn("RED (runner lost, no test failed): requeue", out)
+        summary = cut + "=========================== short test summary info ============================\n"
+        self.assertNotIn("runner lost", main(["run:cis:555"], self.runner(summary))[1])
+        self.assertNotIn("runner lost", main(["run:cis:555"], self.runner("npm run lint\nerror x\n", "lint"))[1])
+
+    def test_startup_failure_on_pull_request_target_points_at_the_org_policy(self):
+        r = FakeRunner()
+        row = run_row("Secret scan", conclusion="startup_failure", event="pull_request_target")
+        row.update({"url": "https://github.com/example/run/2", "jobs": []})
+        r.on(("gh", "run", "view"), js(row))
+        code, out = main(["run:root:556"], r)
+        self.assertEqual(code, 1)
+        self.assertIn("check the org Actions policy for this workflow before editing it", out)
+        plain = run_row("CI", conclusion="startup_failure", event="pull_request")
+        self.assertEqual(cw.startup_policy_hints([plain]), [])
+        r = FakeRunner()
+        r.on(("gh", "run", "list", "--commit"), js([run_row("CI", event="push"), row]))
+        code, out = main([f"commit:root:{SHA}", "--settle", "1"], r)
+        self.assertIn("org Actions policy", out)
+
+
 class CommitTest(unittest.TestCase):
     def test_follow_on_deploy_is_waited_for(self):
         ci_pending = run_row("CI", status="in_progress", conclusion=None, event="push")

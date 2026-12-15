@@ -47,6 +47,11 @@ from ship_common import (
     slug,
 )
 
+# S313 lesson guards (AA-1425 slice C): read a red run before fixing anything.
+LOG_TAIL_LINES = 15  # lines of each failed job's log printed under a red run target
+TS_PREFIX = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z\s?")
+PYTEST_FAILED = re.compile(r"(^|\s)(FAILED|ERROR) \S+|short test summary info|\d+ (failed|errors?)\b")
+POLICY_HINT = "check the org Actions policy for this workflow before editing it"
 DEFAULT_MAX_MINUTES = 90
 DEFAULT_SETTLE_S = 90
 DEFAULT_INTERVAL_S = 30
@@ -67,6 +72,7 @@ class Outcome:
     summary: CheckSummary = field(default_factory=CheckSummary)
     detail: str = ""
     minutes: int = 0
+    tails: list[str] = field(default_factory=list)  # failed jobs' log tails (run targets)
 
     def line(self) -> str:
         s = self.summary
@@ -79,7 +85,22 @@ class Outcome:
         else:
             body = self.detail
         extra = f" | {self.detail}" if self.detail and self.state != "ERROR" else ""
-        return f"{self.state} {self.target.label}: {body} ({self.minutes} min){extra}"
+        head = f"{self.state} {self.target.label}: {body} ({self.minutes} min){extra}"
+        return "\n".join([head, *self.tails])
+
+
+def startup_policy_hints(runs: list[dict]) -> list[str]:
+    """S313 lesson 248: startup_failure of a pull_request_target workflow (Secret Scan) is the org Actions policy
+    refusing the workflow, not a broken workflow file."""
+    return [f"{r.get('workflowName') or r.get('name') or '?'} startup_failure on pull_request_target: {POLICY_HINT}"
+            for r in runs if (r.get("conclusion") or "").lower() == "startup_failure"
+            and (r.get("event") or "") == "pull_request_target"]
+
+
+def runner_lost(log_text: str) -> bool:
+    """S313 lesson 245: a pytest job whose log has no failed test (no FAILED/ERROR line, no short test summary) was
+    cut off mid-run (the runner was lost), not failed by a test: requeue it instead of fixing a test."""
+    return "pytest" in log_text and not PYTEST_FAILED.search(log_text)
 
 
 def parse(text: str) -> Target:
@@ -154,10 +175,27 @@ class Watcher:
                         "--interval", str(self.interval_s)], timeout=max(1.0, self._left(start)))
             data = self._run_view(t.repo, t.ref)
         s = classify_runs([data])
-        failed = [j.get("name", "?") for j in data.get("jobs") or []
-                  if (j.get("conclusion") or "").lower() not in ("success", "skipped", "neutral", "")]
-        detail = (f"failed jobs: {fmt_list(failed, 5)}; " if failed and s.red else "") + str(data.get("url") or "")
-        return self._verdict(t, s, start, detail.strip("; "))
+        failed_jobs = [j for j in data.get("jobs") or []
+                       if (j.get("conclusion") or "").lower() not in ("success", "skipped", "neutral", "")]
+        failed = [j.get("name", "?") for j in failed_jobs]
+        notes, tails = startup_policy_hints([data]), []
+        if s.red:
+            # S313 lesson 279: `gh run view --log` can come back empty for a finished run; the job-log API does not.
+            for j in [j for j in failed_jobs if j.get("databaseId")][:5]:
+                res = self.r.run(["gh", "api", f"repos/{slug(t.repo)}/actions/jobs/{j.get('databaseId')}/logs"],
+                                 timeout=120)
+                if not res.ok:
+                    tails.append(f"  [{j.get('name', '?')}] log unreadable: {res.last_line()}")
+                    continue
+                if runner_lost(res.out):
+                    notes.append(f"{j.get('name', '?')}: RED (runner lost, no test failed): requeue")
+                lines = [TS_PREFIX.sub("", x).rstrip() for x in res.out.splitlines() if x.strip()]
+                tails.extend(f"  [{j.get('name', '?')}] {x}" for x in lines[-LOG_TAIL_LINES:])
+        detail = "; ".join([*( [f"failed jobs: {fmt_list(failed, 5)}"] if failed and s.red else []), *notes,
+                            str(data.get("url") or "")]).strip("; ")
+        o = self._verdict(t, s, start, detail)
+        o.tails = tails
+        return o
 
     # -- every run on a commit -----------------------------------------------------------------------------------
     def watch_commit(self, t: Target, start: float, sha: str) -> Outcome:
@@ -175,7 +213,7 @@ class Watcher:
                             "--interval", str(self.interval_s)], timeout=max(1.0, self._left(start)))
                 continue
             if settled_count == len(runs) and runs:
-                return self._verdict(t, s, start, f"commit {sha[:10]}")
+                return self._verdict(t, s, start, "; ".join([f"commit {sha[:10]}", *startup_policy_hints(runs)]))
             # all finished: wait once for runs that start from these (deploy on workflow_run), then read again
             settled_count = len(runs)
             self.r.sleep(self.settle_s if runs else self.interval_s)

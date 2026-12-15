@@ -128,6 +128,18 @@ class BodyTest(unittest.TestCase):
         body = par.build_body([rv("changes", finding("major"))], head=HEAD, lenses=[], run_id="r", fix_ran=True)
         self.assertIn("Fix pass: ran after this review", body)
 
+    def test_a_fix_pass_after_a_major_finding_is_not_request_changes(self):
+        # S313 lesson 221 (AA-1425): the posted head includes the fix; the first line must not keep the pre-fix verdict
+        body = par.build_body([rv("changes", finding("major"))], head=HEAD, lenses=[], run_id="r", fix_ran=True)
+        lines = body.splitlines()
+        self.assertEqual(lines[0], "Agent review: fixed, re-review pending")
+        self.assertEqual(lines[1], "Pre-fix verdict: request changes")
+        # no fix pass: the verdict stays; an approve stays approve after a fix pass on minor findings
+        self.assertEqual(par.build_body([rv("changes", finding("major"))], head=HEAD, lenses=[], run_id="r")
+                         .splitlines()[0], "Agent review: request changes")
+        self.assertEqual(par.build_body([rv("approve", finding("minor"))], head=HEAD, lenses=[], run_id="r",
+                                        fix_ran=True).splitlines()[0], "Agent review: approve")
+
 
 class InputTest(unittest.TestCase):
     def setUp(self):
