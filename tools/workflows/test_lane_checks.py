@@ -104,13 +104,13 @@ print(json.dumps({"repo": "x", "issues": ["AA-9001"], "findings": findings, "err
 
 DOC_IMPACT_STUB = """import json, os, sys
 top = sys.argv[sys.argv.index("--repo-dir") + 1]
-hits = [{"id": "d1", "files": ["a"], "pages": ["docs/a.md"], "touched": [], "open": ["docs/a.md"]}] \\
+hits = [{"id": "d1", "files": ["a"], "pages": ["docs/a.md"], "touched": [], "open": True}] \\
     if os.path.exists(os.path.join(top, "DOC_OPEN")) else []
 req = os.path.exists(os.path.join(top, "REQ_OPEN"))
 if req:  # a `required` entry left open, its page holding a bracket like the real error text
     hits.append({"id": "demo-route-control", "files": ["tools/llm/demo_route.py"],
                  "pages": ["docs/architecture/demo-gateway.md"], "touched": [],
-                 "open": ["docs/architecture/demo-gateway.md"]})
+                 "open": True})
 print(json.dumps(hits, indent=1))
 if req and "--required" in sys.argv:
     print("::error title=Docs impact (demo-route-control)::1 changed file(s) need docs/architecture/demo-gateway.md "

@@ -435,7 +435,8 @@ def check_doc_impact(ctx: Ctx, t: Target) -> tuple[str, str]:
             hits = []
         else:
             return "WARN", f"exit {rc}, no JSON: {clip(last_line(out), 100)}"
-    open_pages = sorted({p for h in hits for p in (h.get("open") or [])})
+    # doc_impact.py --json: "open" is true when no page of the entry was touched (a list of pages never was its shape)
+    open_pages = sorted({p for h in hits if h.get("open") for p in (h.get("pages") or [])})
     if rc == 1 and required:
         req = {h.get("id"): h for h in hits if h.get("id") in required}
         pages = sorted({p for h in req.values() for p in (h.get("pages") or [])}) or ["the mapped page"]
