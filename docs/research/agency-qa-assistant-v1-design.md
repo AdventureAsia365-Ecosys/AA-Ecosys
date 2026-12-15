@@ -4,8 +4,9 @@
 - Trigger: S309 decision card D9 (`docs/audits/2026-12-09-S309-session/decisions.md`, row D9): the tech lead chose
   "make the first version now" instead of waiting for a real agency.
 - Code read on `main` of AA-Partner (6f479be1), AA-CIS-App (00e7481a3) and AA-TripPlanner-Web (b16ac7d), root
-  `master` (7b72d878). Every claim about existing code cites `repo path:line`. Costs are estimates from the prices in
-  the repos; nothing was called.
+  `master` (7b72d878). Every claim about existing code cites `repo path:line`; claims about the AA-Partner context
+  cite its page and section (the `CONTEXT.md` line numbers of 6f479be1 were replaced when AA-1353 split that file).
+  Costs are estimates from the prices in the repos; nothing was called.
 - Out of scope: the CIS admin half of AA-704 (the staff assistant). It is the AA-1154 ops assistant on the Ecosystem
   status page (AA-CIS-App `api/services/ops_assist/__init__.py:1`); this note covers the agency side only.
 
@@ -99,7 +100,8 @@ Notes on the list:
 - Every path above is already on an allow-list. v1 adds **no new read route** and no new allow-list line for a tool.
   A unit test in the web checks that each tool's (method, path) matches `BFF_ROUTES` or `matchTenantRoute`.
 - Left out of v1 on purpose: the AA booking terms (`GET /crm/v1/aa/terms`, `api/app/routers/aa.py:270`) and anything
-  near refunds, visas or insurance, to stay clear of the AI boundary for high-risk advice (AA-Partner `CONTEXT.md:3625`).
+  near refunds, visas or insurance, to stay clear of the AI boundary for high-risk advice
+  (AA-Partner `CONTEXT.md`, "AI boundary for high-risk advice").
 
 ## 4. Knowledge sources and retrieval
 
@@ -166,16 +168,16 @@ browser panel (CRM layout + studio layout)
   "no grants in either direction" rule the privacy promise rests on.
 - The controls that must apply to an agency's AI use already live in that gateway: stage profile and kill switch, app
   profile, connection caps, per-agency rate cap, per-agency budget, AI switch, F3 scrub with known values, ledger
-  (`AA-Partner api/app/llm/gateway.py:315` and `CONTEXT.md:3439`).
+  (`AA-Partner api/app/llm/gateway.py:315` and `docs/context/ai-gateway-and-search.md`, "CRM-33a AI gateway").
 - "Apps own code, Infra owns resources" (`docs/ecosystem-architecture.md:67`): the assistant is a feature of the agency
   app, so its code lives in AA-Partner. CIS keeps answering its existing tenant reads with the person's studio token;
   v1 needs no new CIS API.
 
 **Why the tools run in the BFF, not in the API.** The BFF already holds both credentials and both allow-lists. Running
 the tools there keeps "same identity, same checks as the page" literally true, keeps studio reads behind the studio
-allow-list of AA-1188 (`AA-Partner CONTEXT.md:834`), and keeps the CRM API free of a studio token. Rejected
-alternative: the API calls its own service functions under the member's `tenant_tx()`; it would skip the HTTP route's
-checks and could not reach CIS without a token it must not hold.
+allow-list of AA-1188 (AA-Partner `docs/context/web.md`, "Studio BFF allow-list"), and keeps the CRM API free of a
+studio token. Rejected alternative: the API calls its own service functions under the member's `tenant_tx()`; it would
+skip the HTTP route's checks and could not reach CIS without a token it must not hold.
 
 **Accepted risk.** The answer route trusts the tool results the BFF posts. Both routes are server-only (the browser
 cannot reach them through `/bff`), and the API checks every result against its schema. A member who forged results
@@ -186,7 +188,7 @@ could only mislead their own answer, inside the same caps.
 - New CRM action `ASSISTANT_USE`, allowed to owner, agent and assistant (a row of `_TABLE`,
   `AA-Partner api/app/permissions.py:160`).
 - Both turn routes take a long slot (`tenant_tx(..., long=True)`), like the AI draft, because they hold a model call
-  (`AA-Partner CONTEXT.md:220`, fair share).
+  (AA-Partner `docs/context/route-classes-and-tenancy.md`, "Tenancy and data rules", fair share).
 - The plan and answer calls run in separate transactions; no connection is held while the BFF runs the tools.
 - A studio token for another agency, or none, means the studio tools are skipped and the answer says so with a link to
   open the studio for this agency.
@@ -198,11 +200,11 @@ validate: `AA-Partner api/app/llm/gateway.py:107`). One stage for both calls, so
 cap; the two calls differ by `prompt_version` (`crm-assist-plan-1`, `crm-assist-answer-1`).
 
 **Route (the CRM's route control):** rows in `crm.llm_stage_profile` and `crm.llm_stage_route`, read by the gateway at
-each call (`AA-Partner CONTEXT.md:3533`). Seed the same route as `crm_draft_reply`: Claude Haiku 5.5 through its `us.`
-profile on connection `bedrock_acc1` first, Amazon Nova Lite on acc2 last (`AA-Partner
-api/migrations/078_crm_draft_route_haiku_acc1.sql:146`), 2 attempts, 20 s deadline. The CRM is Bedrock only (root ADR
-0008a §5), so the CIS route order "Anthropic API first" does not apply. Output caps per call through
-`app.llm.stage_caps`: plan 300 tokens, answer 700 tokens (settings, section 9).
+each call (AA-Partner `docs/context/ai-gateway-and-search.md`, "Stage profiles and the shared core"). Seed the same
+route as `crm_draft_reply`: Claude Haiku 5.5 through its `us.` profile on connection `bedrock_acc1` first, Amazon Nova
+Lite on acc2 last (`AA-Partner api/migrations/078_crm_draft_route_haiku_acc1.sql:146`), 2 attempts, 20 s deadline. The
+CRM is Bedrock only (root ADR 0008a §5), so the CIS route order "Anthropic API first" does not apply. Output caps per
+call through `app.llm.stage_caps`: plan 300 tokens, answer 700 tokens (settings, section 9).
 
 **Cost per question (estimate):**
 
@@ -210,7 +212,7 @@ api/migrations/078_crm_draft_route_haiku_acc1.sql:146`), 2 attempts, 20 s deadli
 |---|---|---|---|
 | Call 1, plan | about 1,350 input tokens (instructions, tool catalogue, page context, question), 150 output | Haiku 5.5 at 0.11 / 0.55 USD per million tokens (`AA-Partner api/migrations/078_crm_draft_route_haiku_acc1.sql:157`) | 0.0002 |
 | Call 2, answer | about 3,500 input tokens (instructions and 5 doc chunks in the system block, question and tool data), 400 output | same | 0.0006 |
-| Guardrail scrub | the scrubbed user prompts only (question, page context, tool data): about 5 text units | 0.10 USD per 1,000 units (`AA-Partner CONTEXT.md:3439`, gateway v2) | 0.0005 |
+| Guardrail scrub | the scrubbed user prompts only (question, page context, tool data): about 5 text units | 0.10 USD per 1,000 units (AA-Partner `docs/context/ai-gateway-and-search.md`, "CRM-33a AI gateway", gateway v2) | 0.0005 |
 | **Total** | | | **about 0.0013, call it 0.002 with retries** |
 
 10 USD a month is then about 5,000 questions. The Nova Lite fallback is cheaper.
@@ -264,11 +266,13 @@ agency. The turn rows sit in a `crm` table with FORCE RLS like every agency tabl
 test it.
 
 **PII scrub reuse.** Both calls go through the F3 scrubber of the gateway (known values, patterns, Bedrock Guardrails;
-fail closed: `AA-Partner CONTEXT.md:3378`). When `trip_status` or `trip_invoices` ran, call 2 passes the trip's known
-values (`AA-Partner api/app/privacy/known.py:67`), so a client name typed in the question becomes `<PERSON_1>`. The
-answer's placeholders are restored only in the member's session (`AA-Partner CONTEXT.md:3378`, placeholder map); the
-turn row stores the answer as the model wrote it, with placeholders, under the vault DEK, as AI drafts do
-(`AA-Partner CONTEXT.md:3482`). Logs go through the log scrubber (`api/app/observability/scrub.py`).
+fail closed: AA-Partner `docs/context/data-lifecycle-and-pii.md`, "F3 PII scrubber"). When `trip_status` or
+`trip_invoices` ran, call 2 passes the trip's known values (`AA-Partner api/app/privacy/known.py:67`), so a client name
+typed in the question becomes `<PERSON_1>`. The answer's placeholders are restored only in the member's session
+(AA-Partner `docs/context/data-lifecycle-and-pii.md`, "F3 PII scrubber", placeholder map); the turn row stores the
+answer as the model wrote it, with placeholders, under the vault DEK, as AI drafts do (AA-Partner
+`docs/context/ai-gateway-and-search.md`, "AI drafts in the trip workspace"). Logs go through the log scrubber
+(`api/app/observability/scrub.py`).
 
 **Refusals.** The model returns a refusal code; the panel shows fixed EN / VI wording for it, so the model never
 authors refusal text:
@@ -276,7 +280,7 @@ authors refusal text:
 | Code | When | Panel says |
 |---|---|---|
 | `out_of_scope` | not about the agency app (poems, general travel tips) | "I answer questions about AA Partner only." + Help link |
-| `high_risk_advice` | insurance, visas, immigration, refunds, claims, credit for a specific client (AA-Partner `CONTEXT.md:3625`) | "A qualified member of your team must decide this." + the relevant page |
+| `high_risk_advice` | insurance, visas, immigration, refunds, claims, credit for a specific client (AA-Partner `CONTEXT.md`, "AI boundary for high-risk advice") | "A qualified member of your team must decide this." + the relevant page |
 | `other_agency` | another agency's data | "I can only see your agency." |
 | `internal_data` | AA internal data (hold reasons, supplier identity, other roles' margins) | "That is not shown in AA Partner." + the page that shows what is |
 | `write_not_supported` | "move this trip", "send the invoice" | "I can't make changes. You can do it here:" + deep link |
@@ -320,8 +324,8 @@ Every fixture is invented; contacts use reserved example domains.
 ## 8. Observability and admin view
 
 - **Ledger and cost:** every call and guardrail attempt is a `crm.llm_call` row (section 6). CIS admin AI providers ›
-  Calls already lists CRM rows over `crm.ops.v1` `GET /llm/calls` (`AA-Partner CONTEXT.md:3549`); filter stage
-  `crm_assistant`. The cost pages read `crm.llm_usage_daily` over `GET /llm/usage`
+  Calls already lists CRM rows over `crm.ops.v1` `GET /llm/calls` (AA-Partner `docs/context/ai-gateway-and-search.md`,
+  "CIS sees the rows"); filter stage `crm_assistant`. The cost pages read `crm.llm_usage_daily` over `GET /llm/usage`
   (`AA-Partner api/app/llm/usage.py:16`), so "External Spend" shows the assistant without new CIS code.
 - **Turn record** `crm.assistant_turn` (one row per question, FORCE RLS): turn id, agency, member, time, language,
   area and page key, `topic` code, tools run with their status, retrieved chunk ids and top score, outcome
@@ -330,8 +334,8 @@ Every fixture is invented; contacts use reserved example domains.
   `shared_with_aa`. Retention 90 days (setting), purged by a `crm.job` retention kind; a DM-7.1 row in the root data
   standards.
 - **Log line** `crm_assistant_turn` per turn: ids, codes, counts, cost, latency; never text.
-- **Ops check** `assistant_month_cap_near` in the job sampler next to `llm_app_spend_near` (`AA-Partner
-  CONTEXT.md:540`): one AA ops e-mail at 75, 90 and 100 % of the stage cap.
+- **Ops check** `assistant_month_cap_near` in the job sampler next to `llm_app_spend_near` (AA-Partner
+  `docs/context/jobs-ci-release.md`, "Ops checks"): one AA ops e-mail at 75, 90 and 100 % of the stage cap.
 - **Agency side:** each member sees their own last 20 questions in the panel. The owner sees, on Settings › AI, this
   month's questions, the assistant's share of the AI spend and the unanswered count.
 - **AA side:** a new `crm.ops.v1` read `GET /crm/ops/v1/assistant/summary?from&to` (any OPS reader): per day and agency,
@@ -342,9 +346,10 @@ Every fixture is invented; contacts use reserved example domains.
 
 ## 9. Settings
 
-Every threshold is a row of the CRM settings registry (`crm.setting_definition`, edited on CIS Platform › Settings,
-CRM tab; maker-checker as the registry defines it: `AA-Partner CONTEXT.md:3838`). Approval `maker_checker` for all;
-self-approval stays possible only while `crm.settings.two_person_approval` is off (dev phase). No env override.
+Every threshold is a row of the CRM settings registry (`crm.setting_definition`, edited on CIS Platform › Settings, CRM
+tab; maker-checker as the registry defines it: AA-Partner `docs/context/configuration-and-settings.md`, "Admin-editable
+platform settings"). Approval `maker_checker` for all; self-approval stays possible only while
+`crm.settings.two_person_approval` is off (dev phase). No env override.
 
 | Key | Type, default, bounds | Scope | What it does |
 |---|---|---|---|

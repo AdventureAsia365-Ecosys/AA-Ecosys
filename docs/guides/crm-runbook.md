@@ -406,5 +406,10 @@ visibility), `web/app/_kit/local/CrmShell.tsx` (the Apps group), `web/lib/i18n.t
 portal", "F4 roles and team", "L1 console", "AA support access L2 + break-glass L3", "AA staff console", "Domain
 terms", "AA prices", "Booking conditions with AA") and the implementation notes of the 30/11 to 03/12 changes;
 AA-Booking `backend/app/b2b/tariff.py` (the AA prices CSV columns); AA-CIS-App
-`frontend/app/admin/tenants/agencies/messages.ts`. Decisions: root ADR 0010, 0006b, 0008a. Keep
+`frontend/app/admin/tenants/agencies/messages.ts`.
+Since AA-1353 (S313) those sections, except "Domain terms", are on AA-Partner `docs/context/` pages: `web.md` ("Web"),
+`tenant-portal-history.md` ("Tenant portal"), `foundations-roles-audit.md` ("F4 roles and team", "L1 console"),
+`support-access-and-hosts.md` ("AA support access L2 + break-glass L3", "AA staff console") and `b2b-client-aa-lines.md`
+("AA prices", "Booking conditions with AA").
+Decisions: root ADR 0010, 0006b, 0008a. Keep
 [crm-runbook.vi.md](crm-runbook.vi.md) in step with this page.

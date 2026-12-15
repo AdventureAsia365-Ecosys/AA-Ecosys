@@ -319,9 +319,9 @@ Read statically from AA-Partner main at `396f39df` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
-The schedules are in AA-Partner `CONTEXT.md`, section "Job runner (`crm.job`, ADR 0003a)". None blocks a deploy
-since AA-993 G4b (`DEPLOY_BLOCKING_KINDS` is empty in `api/app/jobs/kinds.py`). Stop all CRM jobs only by scaling
-`aa-crm-dev-api`, which also stops the CRM API. Notes on the kinds added by AA-1093 (hand-written):
+The schedules are in AA-Partner `docs/context/jobs-ci-release.md`, section "Job runner (`crm.job`, ADR 0003a)". None
+blocks a deploy since AA-993 G4b (`DEPLOY_BLOCKING_KINDS` is empty in `api/app/jobs/kinds.py`). Stop all CRM jobs only
+by scaling `aa-crm-dev-api`, which also stops the CRM API. Notes on the kinds added by AA-1093 (hand-written):
 
 | Kind | Notes |
 |---|---|
