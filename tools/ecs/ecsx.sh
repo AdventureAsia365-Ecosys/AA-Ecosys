@@ -43,8 +43,9 @@ Environment:
 Refused before anything runs (AA-1425; each override is the tech lead's call):
   the service is still rolling out (a deploy would cut the script)       ECSX_ALLOW_ROLLOUT=1
   s3 mode: an earlier run of the same script is alive (fresh heartbeat)  ECSX_ALLOW_RERUN=1
-  the script reports to Sentry without ECSX_KEEP_SENTRY=1 (a VAR=value pair), reads shared.settings before
-  settings.ensure_fresh(), or opens an asyncpg pool with max_size < 6    ECSX_SKIP_LINT=1
+  the script reports to Sentry without ECSX_KEEP_SENTRY=1 (a VAR=value pair), or reads shared.settings before
+  settings.ensure_fresh()                                                ECSX_SKIP_LINT=1
+Only a warning: an asyncpg pool with max_size 1 to 4 (a script that calls app services can hang on it).
 Local mode: rc=0 with no output at all exits 5 (a lost capture); ECSX_ALLOW_EMPTY=1 when the script prints nothing.
 
 ECSX_SCRIPT_TIMEOUT longer than ECSX_TIMEOUT is refused (the result would never come back). A start the SSM session
@@ -111,7 +112,7 @@ base=$(basename "$script" .py); base=${base//[^A-Za-z0-9_-]/_}
 id=$(date -u +%Y%m%dT%H%M%S)-$$-$base
 seen() { aws s3api head-object --bucket "$B" --key "$1" "${P[@]}" >/dev/null 2>&1; }
 
-# S313 lesson guards (AA-1425 slice C). Script lint first: Sentry pair, CIS settings cache, pool size
+# S313 lesson guards (AA-1425 slice C). Script lint first: Sentry pair, CIS settings cache; a small pool only warns
 # (ecsx_local.py lint_script; ECSX_SKIP_LINT=1 skips it).
 python3 "$here/ecsx_local.py" --lint "$script" "$@" || { echo "ecsx: fix the script (or ECSX_SKIP_LINT=1, the tech lead's call)" >&2; exit 2; }
 # GRD-1: a long exec script started while the same service still rolls out is cut by the deploy (lesson log).

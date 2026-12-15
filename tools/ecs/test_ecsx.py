@@ -480,22 +480,35 @@ class ScriptLintTest(unittest.TestCase):
         self.assertEqual(L.lint_script("settings = {}\nsettings.get('a')\nserver_settings.get('b')\n", []), [])
 
     def test_pool_size(self):
-        bad = "pool = await asyncpg.create_pool(os.environ['DATABASE_URL'], min_size=1, max_size=2)\n"
-        self.assertIn("max_size=2", L.lint_script(bad, [])[0])
+        # about 20 committed CIS scripts open a pool of 1 to 4 for their own queries: a warning, never a refusal
+        for n in (1, 2, 4):
+            small = f"pool = await asyncpg.create_pool(os.environ['DATABASE_URL'], min_size=1, max_size={n})\n"
+            self.assertIn(f"max_size={n}", L.lint_warnings(small)[0])
+            self.assertEqual(L.lint_script(small, []), [])
         good = "pool = await asyncpg.create_pool(dsn=str(x), min_size=1,\n    max_size=6)\n"
-        self.assertEqual(L.lint_script(good, []), [])
-        self.assertEqual(L.lint_script("pool = await get_pool()\n", []), [])
+        self.assertEqual(L.lint_warnings(good), [])
+        self.assertEqual(L.lint_warnings("pool = await get_pool()\n"), [])
+
+    def test_small_pool_warns_and_the_script_still_runs(self):
+        text = "# asyncpg.create_pool(dsn, max_size=2)\nprint('ran')\n"
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.py"
+            p.write_text(text)
+            err = io.StringIO()
+            with mock.patch.object(sys, "stderr", err):
+                self.assertEqual(L.main(["--lint", str(p)]), 0)
+            self.assertIn("WARN asyncpg.create_pool(max_size=2)", err.getvalue())
 
     def test_the_container_scripts_of_this_repo_pass(self):
         tools = Path(L.HERE).parent
-        # one-off S278 route switch, already applied; the lint refuses a new run until its pool is raised
+        # one-off S278 route switch, already applied, with a pool of 3 for its own queries
         done = {"aa1095_acc1_route_order.py"}
         checked = 0
         for p in sorted(tools.rglob("*.py")):
             text = p.read_text(encoding="utf-8", errors="replace")
             if "create_pool(" in text and not p.name.startswith("test_") and p.name not in done | {"ecsx_local.py"}:
                 checked += 1
-                self.assertEqual(L.lint_script(text, []), [], str(p.relative_to(tools)))
+                self.assertEqual(L.lint_script(text, []) + L.lint_warnings(text), [], str(p.relative_to(tools)))
         self.assertGreaterEqual(checked, 4)
 
     def test_fresh_running_parses_the_listing(self):

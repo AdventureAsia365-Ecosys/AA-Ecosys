@@ -60,7 +60,7 @@ SETTINGS_IMPORT_RE = re.compile(r"^\s*(from\s+shared\s+import\s+[^\n]*\bsettings
                                 r"import\s+shared\.settings)", re.M)
 SETTINGS_GET_RE = re.compile(r"(?<![\w.])settings\.get\(")
 POOL_MAX_RE = re.compile(r"create_pool\((?:[^()]|\([^()]*\))*?\bmax_size\s*=\s*(\d+)", re.S)
-MIN_POOL_MAX_SIZE = 6  # S270: an app service that takes a second connection inside the first waits for ever on a pool of 2
+SMALL_POOL_MAX_SIZE = 4  # S270: an app service that takes a second connection inside the first can hang on a small pool
 RUNNING_RE = r"^scripts/out/\d{8}T\d{6}-\d+-%s\.txt\.running$"
 
 
@@ -71,8 +71,6 @@ def lint_script(text: str, pairs: list[str]) -> list[str]:
       needs the pair, or its event silently goes nowhere.
     - CIS settings cache (GRD-7): shared.settings.get() reads an in-process cache that a bare script never loaded;
       it does not return the live value unless settings.ensure_fresh(pool) ran first.
-    - Pool size (S270): an app service that acquires a connection while it holds one deadlocks a small pool
-      (create_staff hung with max_size=2, with no output); the pool opens connections on demand, so 6 costs nothing.
     """
     out = []
     if SENTRY_CALL_RE.search(text) and "ECSX_KEEP_SENTRY=1" not in pairs:
@@ -81,11 +79,16 @@ def lint_script(text: str, pairs: list[str]) -> list[str]:
     if SETTINGS_IMPORT_RE.search(text) and SETTINGS_GET_RE.search(text) and "ensure_fresh(" not in text:
         out.append("settings.get() without settings.ensure_fresh(): the settings cache is empty in a script; call "
                    "settings.install(pool) and await settings.ensure_fresh(pool) before get()")
-    for m in POOL_MAX_RE.finditer(text):
-        if int(m.group(1)) < MIN_POOL_MAX_SIZE:
-            out.append(f"asyncpg.create_pool(max_size={m.group(1)}): app services need a pool with max_size >= "
-                       f"{MIN_POOL_MAX_SIZE} (or use the app pool)")
     return out
+
+
+def lint_warnings(text: str) -> list[str]:
+    """Printed, never a refusal. Pool size (S270): an app service that acquires a connection while it holds one
+    deadlocks a small pool (create_staff hung with max_size=2, with no output). Many committed scripts that run only
+    their own queries use 1 to 4 and are fine, so the text cannot decide it."""
+    return [f"asyncpg.create_pool(max_size={m.group(1)}): a script that calls app services can hang with no output on "
+            f"a pool this small; use max_size=6 (or the app pool) if it does"
+            for m in POOL_MAX_RE.finditer(text) if int(m.group(1)) <= SMALL_POOL_MAX_SIZE]
 
 
 def fresh_running(listing: str, base: str, now: float, max_age_s: int = 120) -> list[str]:
@@ -346,8 +349,12 @@ def poll(aws: Aws, run_id: str, offset: int, restart=None, sink=None) -> tuple[b
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["--lint"]:  # the shell side: --lint <script.py> [VAR=value ...]
-        problems = [] if os.environ.get("ECSX_SKIP_LINT") == "1" else \
-            lint_script(Path(argv[1]).read_text(errors="replace"), argv[2:])
+        if os.environ.get("ECSX_SKIP_LINT") == "1":
+            return 0
+        text = Path(argv[1]).read_text(errors="replace")
+        for w in lint_warnings(text):
+            log(f"WARN {w}")
+        problems = lint_script(text, argv[2:])
         for p in problems:
             log(f"refused: {p}")
         return 2 if problems else 0
