@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, "/app")
 
-from shared.llm_client.call_log import record_call_sync  # noqa: E402
+from shared.llm_client.call_log import billed_fields, record_call_sync  # noqa: E402
 from shared.llm_client.client import LLMClient  # noqa: E402
 from shared.llm_client.models import LLMRequest  # noqa: E402
 
@@ -44,7 +44,7 @@ record_call_sync(stage=STAGE, role="validate", model=resp.model_used, tokens_in=
                  tokens_out=resp.output_tokens, cost_usd=resp.cost_usd,
                  quality_signal={"probe": "aa1002_anthropic_key", "connection": CONNECTION,
                                  "provider_model": resp.provider_model},
-                 stop_reason=resp.stop_reason, provider=resp.provider)
+                 stop_reason=resp.stop_reason, provider=resp.provider, **billed_fields(resp))
 print(json.dumps({"ok": resp.content.strip().upper().startswith("OK"), "content": resp.content[:40],
                   "model_used": resp.model_used, "provider": resp.provider, "provider_model": resp.provider_model,
                   "tokens_in": resp.input_tokens, "tokens_out": resp.output_tokens, "cost_usd": resp.cost_usd,

@@ -7,8 +7,10 @@ Run: python3 -m unittest discover -s tools/llm -p 'test_*.py'
 from __future__ import annotations
 
 import asyncio
+import sys
 import types
 import unittest
+from unittest import mock
 
 import aa1194_failover_drill as fd
 
@@ -318,6 +320,59 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertIn("RESTORE FAILED for vendor-a", text)
         self.assertIn("restored: NO, still different: {'vendor-a': True}", text)
+
+
+class GatewayFactoryTest(unittest.TestCase):
+    """S313 lesson 321 (AA-1425): _gateway() builds a class from the CIS modules. In S298 `x = staticmethod(x)` in that
+    class body raised NameError at the first live run (a class body cannot read an enclosing function's local of the same
+    name it assigns), and no test called the factory. The modules are stubs: names only, no CIS code, no call."""
+
+    def stubs(self) -> dict[str, types.ModuleType]:
+        def module(name: str, **attrs) -> types.ModuleType:
+            m = types.ModuleType(name)
+            m.__dict__.update(attrs)
+            return m
+
+        class Client:
+            def generate(self, request):
+                return ("generated", request.model_tier)
+
+        class Request(types.SimpleNamespace):
+            pass
+
+        breaker = module("shared.llm_client.breaker", failure_class=lambda e: "throttled")
+        caps = module("shared.llm_client.caps_settings", run_cap_usd=lambda kind: 1.5 if kind == "adhoc" else None)
+        scope = module("shared.llm_client.data_scope", vendor_twins=lambda key: {"twin-of": key})
+        mods = {
+            "api": module("api"), "api.services": module("api.services"),
+            "api.services.llm_route_trace": module("api.services.llm_route_trace", TEST_MAX_TOKENS=8,
+                                                   TEST_SYSTEM_PROMPT="s", TEST_USER_PROMPT="u"),
+            "shared": module("shared"),
+            "shared.cost_guard": module("shared.cost_guard", BudgetExceeded=type("BudgetExceeded", (Exception,), {})),
+            "shared.llm_client": module("shared.llm_client", breaker=breaker, caps_settings=caps, data_scope=scope),
+            "shared.llm_client.breaker": breaker, "shared.llm_client.caps_settings": caps,
+            "shared.llm_client.data_scope": scope,
+            "shared.llm_client.call_log": module("shared.llm_client.call_log", billed_fields=lambda r: {"billed": r},
+                                                 record_call_with_pool=lambda pool, **kw: ("recorded", kw)),
+            "shared.llm_client.client": module("shared.llm_client.client", LLMClient=Client,
+                                               estimate_call_usd=lambda req, key: 0.25),
+            "shared.llm_client.models": module("shared.llm_client.models", LLMRequest=Request),
+        }
+        return mods
+
+    def test_the_gateway_class_builds_and_forwards(self):
+        mods = self.stubs()
+        with mock.patch.dict(sys.modules, mods):
+            gw = fd._gateway()
+            self.assertEqual(gw.billed_fields("reply"), {"billed": "reply"})
+            self.assertEqual(gw.failure_class(ValueError()), "throttled")
+            self.assertEqual(gw.record_call_with_pool(None, stage="x"), ("recorded", {"stage": "x"}))
+            self.assertEqual(gw.vendor_twins("m"), {"twin-of": "m"})
+            self.assertEqual(gw.generate("claude-alpha"), ("generated", "claude-alpha"))
+            self.assertEqual(gw.estimate("claude-alpha"), 0.25)
+            self.assertEqual(gw.run_cap_usd(), 1.5)
+            self.assertTrue(gw.is_cap_stop(mods["shared.cost_guard"].BudgetExceeded()))
+            self.assertFalse(gw.is_cap_stop(ValueError()))
 
 
 if __name__ == "__main__":
