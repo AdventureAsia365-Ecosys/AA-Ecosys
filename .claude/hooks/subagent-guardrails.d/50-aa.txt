@@ -22,6 +22,39 @@
 # without its `=` in a shell command (`grep -n AA_SKIP_GITLEAKS x` passes).
 (^|[^A-Za-z0-9_])AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)=
 (^|[ ;&|(])(export|declare|typeset|readonly|local)( +-[A-Za-z]+)*( +[A-Za-z_][A-Za-z0-9_]*(=[^ ]*)?)* +["']?AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)([^A-Za-z0-9_]|$)
+#
+# AA-1420 (S313): the four AA-1209 gaps the S310 hook test left open, closed for SUBAGENTS here as well. The shell guard
+# (aa_shell_guard.py KIT-1 / SHIP-1 / ECS-1 / OVR-1) closed them for every session in S311 with a file-system read;
+# these regexes are a coarser, stricter second layer that reads nothing. Accepted false positives, for subagents only
+# (they use the Edit tool or ask the orchestrator instead): an index restore naming two kit core paths in one command, a
+# find / xargs copy-out of kit core files with an in-place writer in the same line, any allexport + source in one command.
+# Gap 1: `git checkout <tree-ish> -- <kit core path>` or `git restore --source <tree-ish>` writes another version over a
+# vendored kit core copy (ADR 0016). HEAD and @ (put back the committed copy) and the index (no tree-ish) pass; any
+# other tree-ish (origin/main, a sha, HEAD~1, a branch) over a core path, over `.`, after `cd` into a core folder or
+# with `-C` pointing into one is refused.
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +checkout( +-[^- ;&|][^ ;&|]*| +--[^ ;&|]+)* +([^-H@ ;&|][^ ;&|]*|H|H[^E ;&|][^ ;&|]*|HE|HE[^A ;&|][^ ;&|]*|HEA|HEA[^D ;&|][^ ;&|]*|HEAD[^ ;&|]+|@[^ ;&|]+)( +[^;&|]*)? +[^ ;&|]*(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])ui)/core
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +checkout( +-[^- ;&|][^ ;&|]*| +--[^ ;&|]+)* +([^-H@ ;&|][^ ;&|]*|H|H[^E ;&|][^ ;&|]*|HE|HE[^A ;&|][^ ;&|]*|HEA|HEA[^D ;&|][^ ;&|]*|HEAD[^ ;&|]+|@[^ ;&|]+)( +--)? +\.( |$|[;&|)])
+git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +restore( +[^ ;&|]+)* +(--source[ =]|-s *)([^-H@ ;&|][^ ;&|]*|H|H[^E ;&|][^ ;&|]*|HE|HE[^A ;&|][^ ;&|]*|HEA|HEA[^D ;&|][^ ;&|]*|HEAD[^ ;&|]+|@[^ ;&|]+)( +[^ ;&|]+)* +([^ ;&|]*(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])ui)/core|\.( |$|[;&|)]))
+(^|[;&|( ])cd +[^;&|]*(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])ui)/core[^;&|]*([;&|]+.*)? git( +[^ ;&|]+)* +(checkout( +-[^ ;&|]*)* +([^-H@ ;&|][^ ;&|]*|H[^E ;&|][^ ;&|]*|HE[^A ;&|][^ ;&|]*|HEA[^D ;&|][^ ;&|]*|HEAD[^ ;&|]+|@[^ ;&|]+) +[^ ;&|]|restore( +[^ ;&|]+)* +(--source[ =]|-s *)([^-H@ ;&|]|H[^E]|HEAD[^ ;&|]|@[^ ;&|]))
+git( +[^ ;&|]+)* +-C *[^ ;&|]*(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])ui)/core[^ ;&|]*( +[^ ;&|]+)* +(checkout|restore)( |$)
+# Gap 2: an in-place writer fed by a listing (find -exec / -execdir / -ok, fd -x, xargs) over a kit core path, in
+# either order, or a find rooted at `.` / `..` / no root (the listing then covers every vendored copy of the checkout;
+# `find backend ...` is a narrower root and passes here, the shell guard KIT-1 still walks it for a vendored copy).
+(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])ui)/core.*(-exec|-execdir|-ok|-okdir|-x|-X|xargs)( +[^ ;&|]+)* +(sed( +[^;&|]*)? +(-[a-zA-Z]*i[a-zA-Z.]*|--in-place)|perl +(-[a-zA-Z]+ +)*-[a-zA-Z]*i)( |$)
+(-exec|-execdir|-ok|-okdir|-x|-X|xargs)( +[^ ;&|]+)* +(sed( +[^;&|]*)? +(-[a-zA-Z]*i[a-zA-Z.]*|--in-place)|perl +(-[a-zA-Z]+ +)*-[a-zA-Z]*i)( .*)?(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])ui)/core
+(^|[;&|( ])find( +\.{1,2}/?)?( +-[^;&|]*)? +-(exec|execdir|ok|okdir) +(sed( +[^;&|]*)? +(-[a-zA-Z]*i[a-zA-Z.]*|--in-place)|perl +(-[a-zA-Z]+ +)*-[a-zA-Z]*i)( |$)
+# Gap 3: a Python program read from stdin or -c (python3 - <<EOF, python3 <<EOF, cat <<EOF | python3 -, python3 -c)
+# that runs a git push, a GitHub write or an AWS write as an argv list (the folded form drops the quotes, so
+# ["git", "push"] reads [git, push]). Kit core writes and boto3 calls inside such a program are NOT matched here: a
+# replay of 165,427 past subagent commands (S313) found ~350 heredoc edits of ordinary files whose text imports a kit
+# core path or calls boto3, so only the shell guard (KIT-1 and ECS-1, which parse the program) can tell a write.
+(python[0-9.]*( +-[A-Za-z]+)* +(-c +|- *<<|<<|-( |$))|\| *python[0-9.]*( +-[A-Za-z]+)* +-( |$)).*\[ *git( *, *[^],]+)*, *push *[],]
+(python[0-9.]*( +-[A-Za-z]+)* +(-c +|- *<<|<<|-( |$))|\| *python[0-9.]*( +-[A-Za-z]+)* +-( |$)).*\[ *gh *, *(pr *, *(merge|create|close|ready|edit|comment)|workflow *, *run|run *, *rerun|secret|release *, *create)
+(python[0-9.]*( +-[A-Za-z]+)* +(-c +|- *<<|<<|-( |$))|\| *python[0-9.]*( +-[A-Za-z]+)* +-( |$)).*\[ *aws( *, *[^],]+)*, *(update-[a-z-]+|run-task|stop-[a-z-]+|start-[a-z-]+|delete-[a-z-]+|put-[a-z-]+|create-[a-z-]+|modify-[a-z-]+|execute-command|send-command|invoke|register-[a-z-]+|batch-delete[a-z-]*|rm) *[],]
+# Gap 4: allexport on (set -a, set -ae, set -o allexport, setopt allexport / ALL_EXPORT) and then a file sourced or text
+# eval'd in the same command: every assignment of that file, an AA_ override switch included, is exported to every
+# later command. A subagent exports the one variable it needs by name instead.
+(^|[;&|(]) *(set +-[a-zA-Z]*a[a-zA-Z]*|set +-o +allexport|setopt +(allexport|all_export|ALL_EXPORT))([ ;&|)].*)?[;&|(] *(source|\.|eval)( +[^ ;&|]|$)
 # AA-1418 (S313): the session snapshot runs ECS exec (job tables, AI gateway) inside its own subprocesses with --live.
 # A subagent may run the read-only snapshot (no --live); the script itself also refuses --live from a lane worktree or
 # with AA_SUBAGENT set (tools/session/test_snapshot.py), this line refuses the command before it starts.

@@ -32,18 +32,21 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `ship_deploy.py` | library, read-only: deployed services per repo (deploy workflow push paths + health URL) and the ECS exec guard used by `ship_merge.py` / `ship_wave.py` (below) |
 | `train-lib.sh` | shell functions for a background train; `waitdeploy` waits for a `git_sha` on a health endpoint |
 | `guard_runs.py [--json] [--no-red-lines]` | session start, read-only: the latest scheduled run of every workflow in the 6 repos, red first; a red one that a later green dispatch / push run on the default branch fixed reads "superseded" and is not red; then the `start_red.py` lines |
+| `ci_watch.py <target>... [--max-minutes N] [--settle S]` | AA-1420, read-only: watches CI and deploy runs so the orchestrator can start it with Bash `run_in_background` and work on something else. Targets: `cis#12` (every check of a PR), `run:cis:<id>` (`gh run watch`), `commit:cis:<sha>` (every run on a commit, then a settle wait for runs started by `workflow_run`, such as Deploy Dev), `main:cis` (the newest default-branch commit). Prints one GREEN / RED / WAIT line per target; exit 0 green, 1 red, 3 still pending at the limit, 2 read error |
 | `start_red.py [--json] [--only <checks>]` | session start, read-only (AA-1270): RED lines for measured-but-unhandled signals: CloudWatch alarm in ALARM > 24 h (aws, profile `AA_AWS_PROFILE` / `aa365-sso`), a workflow red on a default branch > 12 h, a cron whose last scheduled run is older than its period + 24 h or that never fired, a migration merged on its owner's main > 12 h ago and not applied, Infra Terraform Drift not empty or growing, schema drift open findings growing over 7 days, RLS catalogue violations, dirty / off-branch / ahead main checkouts, Delivery metrics data age (> 12 h). Each threshold is a flag; an unreadable source prints `???` |
 | `ci_hygiene.py [--json] [--clean]` | session start: Actions cache usage vs the 10 GB cap per repo, stale pull request / merge-queue caches (`--clean` deletes only those), uncached external downloads in workflows (WL5), artifact retention (WL7, warn), public org repositories not in the known list; read-only without `--clean`. `--retention-scan <checkout>` prints WL7 warnings for one checkout (root Workflow Lint) |
 | `pin_freshness.py [--json]` | read-only: self-managed pins (release-bin and lychee `pins.txt`, spaCy wheel URL, ghcr image tags) of the six repos vs the newest GitHub release |
 | `hygiene_issues.py sync --kind hygiene\|pins --report <json> [--apply]` | turns a `ci_hygiene.py` / `pin_freshness.py` report into one root issue per finding type (open, update, close); plan only without `--apply`. `read-failures --kind ... --report <json>` lists the failed reads (exit 3 when there is one). Run by the CI hygiene workflow |
 | `root_pin.py set <sha> --repo-dir <child> ... [--commit --refs AA-n]` / `check --repo-dir <child> ...` | the AA-Ecosys pin of the app repos' `change-guard.yml` + `spec-trace.yml` (three references, moved together): `set` rewrites them to one root commit and refuses one that is not on `origin/master` (a root PR head never reaches master: squash merge); `check` refuses differing or off-master pins. Run after the root PR merged, before the child PRs are pushed |
 
-All Python tools are stdlib only, print no token, key or credential, and warn when the acc2 session ends within
-30 minutes: only the `Expiration` field of `aws configure export-credentials` is read and, for an SSO profile, the
-`expiresAt` field of the CLI's sign-in cache (the CLI renews the 1 h role credentials until then). The warning names
-the renew command for the profile kind (`aws sso login ...` or `aws sts get-caller-identity ...`).
-`python3 tools/github/ship_common.py mfa [profile]` prints the same line for the session start block. Run them from the main
-checkout: `python3 tools/github/<tool>.py --help`.
+All Python tools are stdlib only, print no token, key or credential, and warn when the acc2 session is over; only
+the `Expiration` field of `aws configure export-credentials` is read. For the MFA profile (`aa365-admin`) that is the
+session end, so the tools also warn when it ends within 30 minutes (train: 60). For an SSO profile it is only the end
+of the current 1 h role credentials, which the CLI renews from the sign-in, so there is no minutes warning (AA-1420,
+S313: it fired every hour; the CLI's sign-in cache holds only the 1 h access-token end too and is not read). The
+warning names the renew command for the profile kind (`aws sso login ...` or `aws sts get-caller-identity ...`).
+`python3 tools/github/ship_common.py mfa [profile]` prints the session line (SSO: live or not; MFA: end and minutes
+left). Run them from the main checkout: `python3 tools/github/<tool>.py --help`.
 
 ## ship_merge.py
 

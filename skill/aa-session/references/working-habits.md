@@ -91,10 +91,10 @@ verify live, một trang báo cáo, ngưỡng là setting); trang này không nh
 
 - **Giờ nói với Nghiệp theo giờ VN** (S300), vd. "19:15 giờ VN"; UTC chỉ trong ngoặc khi tool cần. Log, snapshot, text
   Linear/PR giữ UTC có chữ Z.
-- **MFA / phiên SSO** (S285): xem bước 2 của SKILL.md (chỉ báo một lần khi đã hết hạn thật). Đường dự phòng `aa365-admin`
+- **MFA / phiên SSO** (S285, S313): xem bước 2 của SKILL.md (không ghi giờ hết hạn SSO, chỉ báo một lần khi đã hết hạn thật). Đường dự phòng `aa365-admin`
   khi Nghiệp không ngồi ở terminal (S302): sau khi anh duyệt rõ ("tôi duyệt, làm đi"), xin một mã **mới** (mã sống ~30 s)
   và chạy ngay `printf '<mã>\n' | aws sts get-caller-identity --profile aa365-admin --query Account --output text` (kỳ
-  vọng ra account hạ tầng; cache hết hạn thì CLI tự hỏi mã), rồi `python3 tools/github/ship_common.py mfa`. Không bao giờ
+  vọng ra account hạ tầng; cache hết hạn thì CLI tự hỏi mã), rồi `python3 tools/github/ship_common.py mfa aa365-admin`. Không bao giờ
   di chuyển `~/.aws/cli/cache` (bị auto mode + permission chặn ba lần ở S303), không dùng lại mã cũ, không in mã ở chỗ khác.
 
 ## 6. Lane, RAM, tư vấn song song

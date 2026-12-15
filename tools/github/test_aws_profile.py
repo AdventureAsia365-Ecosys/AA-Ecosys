@@ -1,18 +1,16 @@
 """AA-1004 (S305): every acc2 root tool defaults to the Identity Center profile aa365-sso, AA_AWS_PROFILE overrides it.
 
-Offline: a temporary AWS config and sign-in cache; every aws call is scripted (FakeRunner) or never made.
+Offline: a temporary AWS config; every aws call is scripted (FakeRunner) or never made.
 Run: python -m unittest discover -s tools/github -p 'test_*.py'
 """
 
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import importlib.util
 import io
 import json
 import os
-import re
 import sys
 import tempfile
 import unittest
@@ -71,21 +69,10 @@ class _Hermetic(unittest.TestCase):
         env["AWS_CONFIG_FILE"] = str(cfg)
         self._env = mock.patch.dict(os.environ, env, clear=True)
         self._env.start()
-        self.cache = self.dir / "sso-cache"
-        self.cache.mkdir()
-        self._cache = mock.patch.object(ship_common, "SSO_CACHE_DIR", self.cache)
-        self._cache.start()
 
     def tearDown(self):
-        self._cache.stop()
         self._env.stop()
         self._tmp.cleanup()
-
-    def sign_in_until(self, session: str, when: str) -> None:
-        name = hashlib.sha1(session.encode(), usedforsecurity=False).hexdigest() + ".json"
-        (self.cache / name).write_text(json.dumps({"startUrl": "https://example.awsapps.com/start",
-                                                   "accessToken": "SIGNIN-VALUE-not-to-print",
-                                                   "expiresAt": when}), encoding="utf-8")
 
 
 class ProfileChoiceTest(_Hermetic):
@@ -142,43 +129,60 @@ class SsoExpiryTest(_Hermetic):
         r.t = self.T0
         return r
 
-    def test_sign_in_end_beats_the_one_hour_credentials(self):
-        self.sign_in_until("aa-mgmt-sso", "2026-10-28T10:00:00Z")
+    def test_sso_profile_reports_live_without_an_expiry(self):
+        # AA-1420 (S313): the 1 h credentials (and the CLI's 1 h access-token end) are not the sign-in end; the line
+        # says live, gives no minutes and no reminder, and no warning is printed
         r = self.runner("2026-10-28T03:20:00+00:00")
         code, line = ship_common.sts_expiry_line(r)
         self.assertEqual(code, 0)
-        self.assertIn("SSO aa365-sso: ends", line)
-        self.assertIn("(2026-10-28T10:00Z), 420 min left", line)
+        self.assertEqual(line, "SSO aa365-sso: signed in (the CLI renews the role credentials from the sign-in; "
+                               "no reminder)")
         argv = r.called("aws", "configure", "export-credentials")[0]
         self.assertEqual(argv[argv.index("--profile") + 1], "aa365-sso")
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            ship_common.warn_mfa(r, need_minutes=30)
+            ship_common.warn_mfa(r, need_minutes=60)
         self.assertEqual(out.getvalue(), "")
+        self.assertFalse(ship_common.session_end_known("aa365-sso"))
+        self.assertFalse(ship_common.session_end_known("legacy-sso"))
+        self.assertTrue(ship_common.session_end_known("aa365-admin"))
 
-    def test_last_credentials_outlive_an_ended_sign_in(self):
-        self.sign_in_until("aa-mgmt-sso", "2026-10-28T02:50:00Z")
-        exp = ship_common.sts_expiry(self.runner("2026-10-28T03:40:00Z"))
-        self.assertEqual(exp.isoformat(), "2026-10-28T03:40:00+00:00")
-
-    def test_no_cache_falls_back_to_the_credentials(self):
+    def test_expiry_is_the_credentials_expiration(self):
         exp = ship_common.sts_expiry(self.runner("2026-10-28T03:40:00Z"))
         self.assertEqual(exp.isoformat(), "2026-10-28T03:40:00+00:00")
         self.assertIsNone(ship_common.sts_expiry(self.runner(None)))
 
-    def test_mfa_profile_ignores_the_sign_in_cache(self):
-        self.sign_in_until("aa-mgmt-sso", "2026-10-28T10:00:00Z")
-        exp = ship_common.sts_expiry(self.runner("2026-10-28T03:40:00Z"), "aa365-admin")
-        self.assertEqual(exp.isoformat(), "2026-10-28T03:40:00+00:00")
+    def test_mfa_profile_keeps_the_countdown_and_the_warning(self):
+        os.environ["AA_AWS_PROFILE"] = "aa365-admin"
+        r = self.runner("2026-10-28T03:40:00Z")
+        code, line = ship_common.sts_expiry_line(r)
+        self.assertEqual(code, 0)
+        self.assertIn("MFA aa365-admin: ends", line)
+        self.assertIn("(2026-10-28T03:40Z), 40 min left; remind the tech lead at", line)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ship_common.warn_mfa(r, need_minutes=60)
+        self.assertIn("WARN MFA session aa365-admin ends in 40 min", out.getvalue())
+
+    def test_no_sign_in_cache_is_read(self):
+        # the CLI's token cache is never opened (it holds the access and refresh tokens)
+        real_open = open
+        seen = []
+
+        def spy(path, *a, **k):
+            seen.append(str(path))
+            return real_open(path, *a, **k)
+
+        with mock.patch("builtins.open", spy), mock.patch.object(Path, "read_text", side_effect=AssertionError):
+            ship_common.sts_expiry_line(self.runner("2026-10-28T03:40:00Z"))
+        self.assertFalse([p for p in seen if "/sso/cache" in p], seen)
 
     def test_failed_export_means_signed_out_and_prints_no_secret(self):
-        self.sign_in_until("aa-mgmt-sso", "2026-10-28T10:00:00Z")
         r = FakeRunner().on(("aws",), Result(255, "", "Token has expired"))
         with contextlib.redirect_stdout(io.StringIO()) as out:
             ship_common.warn_mfa(r)
         text = out.getvalue()
         self.assertIn("WARN SSO session aa365-sso: expired or unreadable", text)
         self.assertIn("aws sso login --sso-session aa-mgmt-sso --no-browser", text)
-        for secret in ("SIGNIN-VALUE", "SECRET-not", "AKIA"):
+        for secret in ("SECRET-not", "AKIA"):
             self.assertNotIn(secret, text)
 
     def test_exec_guard_hint_follows_the_profile(self):

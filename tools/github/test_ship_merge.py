@@ -479,11 +479,8 @@ class MfaTest(unittest.TestCase):
         env["AWS_CONFIG_FILE"] = str(cfg)
         self._env = mock.patch.dict(os.environ, env, clear=True)
         self._env.start()
-        self._cache = mock.patch.object(ship_common, "SSO_CACHE_DIR", Path(self._tmp.name) / "sso")
-        self._cache.start()
 
     def tearDown(self):
-        self._cache.stop()
         self._env.stop()
         self._tmp.cleanup()
 
@@ -492,21 +489,37 @@ class MfaTest(unittest.TestCase):
         creds = {"Version": 1, "AccessKeyId": "AKIAEXAMPLE", "SecretAccessKey": secret, "SessionToken": secret,
                  "Expiration": "2026-10-28T03:20:00+00:00"}
         r = FakeRunner().on(("aws", "configure", "export-credentials"), js(creds))
-        r.t = 1_793_156_400.0  # 2026-10-28T03:00:00Z: 20 minutes left
+        r.t = 1_793_156_400.0  # 2026-10-28T03:00:00Z: 20 minutes left on the credentials
+        # AA-1420 (S313): the MFA profile keeps the minutes warning; its credentials end with the session
+        os.environ["AA_AWS_PROFILE"] = "aa365-admin"
         with contextlib.redirect_stdout(io.StringIO()) as out:
             ship_common.warn_mfa(r, need_minutes=30)
-        self.assertIn("SSO session aa365-sso ends in 20 min", out.getvalue())
-        self.assertIn("aws sso login --sso-session aa-mgmt-sso --no-browser", out.getvalue())
+        self.assertIn("MFA session aa365-admin ends in 20 min", out.getvalue())
+        self.assertIn("aws sts get-caller-identity --profile aa365-admin", out.getvalue())
         self.assertNotIn(secret, out.getvalue())
         self.assertNotIn("AKIA", out.getvalue())
+
+    def test_sso_profile_gets_no_false_expiry_warning(self):
+        # AA-1420 (S313): the SSO profile's 1 h role credentials are renewed by the CLI; 20 minutes left on them is
+        # not the end of the sign-in, so no warning
+        creds = {"Version": 1, "AccessKeyId": "AKIAEXAMPLE", "Expiration": "2026-10-28T03:20:00+00:00"}
+        r = FakeRunner().on(("aws", "configure", "export-credentials"), js(creds))
+        r.t = 1_793_156_400.0
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ship_common.warn_mfa(r, need_minutes=60)
+        self.assertEqual(out.getvalue(), "")
 
     def test_session_start_line(self):
         r = FakeRunner().on(("aws",), js({"Expiration": "2026-10-28T08:00:00+00:00", "SessionToken": "x" * 20}))
         r.t = 1_793_156_400.0  # 03:00Z
-        code, line = ship_common.sts_expiry_line(r)
+        code, line = ship_common.sts_expiry_line(r, "aa365-admin")
         self.assertEqual(code, 0)
         self.assertIn("(2026-10-28T08:00Z), 300 min left; remind the tech lead at", line)
         self.assertNotIn("x" * 20, line)
+        code, line = ship_common.sts_expiry_line(r)
+        self.assertEqual(code, 0)
+        self.assertIn("SSO aa365-sso: signed in", line)
+        self.assertNotRegex(line, r"min left|remind the|ends ")
         code, line = ship_common.sts_expiry_line(FakeRunner().on(("aws",), Result(255, "", "expired")))
         self.assertEqual(code, 1)
         self.assertIn("SSO aa365-sso: expired or not signed in", line)
