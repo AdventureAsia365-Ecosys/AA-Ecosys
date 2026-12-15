@@ -118,7 +118,8 @@ features:
     surface: ["page:/admin/upload", "route:admin_pipeline/uploads", "route:admin_pipeline/sheet_backfill"]
     conditions:
       settings: [cis.content.trash_retention_days, cis.content.upload.header_scan_rows,
-                 cis.content.upload.llm_column_map_min_pct, cis.content.sheet_backfill.min_match_score]
+                 cis.content.upload.llm_column_map_min_pct, cis.content.sheet_backfill.min_match_score,
+                 cis.content.sheet_backfill.max_items]
     owner: content_lead
   - id: CIS-F004
     app: cis
