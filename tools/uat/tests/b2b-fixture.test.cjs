@@ -365,7 +365,7 @@ test('parseArgs --price-window: the hand-off\'s tour, 15..60 days by default, --
   assert.throws(() => F.parseArgs(['--price-window', '--to-days', '331'], {}, { hand_tour: T_FIT }), /330/);
   assert.throws(() => F.parseArgs(['--price-window', '--from-days', '1.5'], {}, { hand_tour: T_FIT }), /whole number/);
   assert.throws(() => F.parseArgs(['--price-window', '--to-days', '-3'], {}, { hand_tour: T_FIT }), /whole number/);
-  assert.throws(() => F.parseArgs(['--apply', '--dry-run'], {}), /--price-window only/);
+  assert.throws(() => F.parseArgs(['--apply', '--dry-run'], {}), /--price-window or --cancel-tiers only/);
   assert.throws(() => F.parseArgs(['--plan', '--from-days', '15'], {}), /--price-window only/);
   assert.throws(() => F.parseArgs(['--price-window', '--plan'], {}), /one mode/);
 });
