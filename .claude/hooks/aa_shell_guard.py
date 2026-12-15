@@ -1863,7 +1863,7 @@ MAX_CALL_CHARS = 4000  # how far the arguments of one call are read (a bound for
 _CALLBACK = re.compile(r"=>|\bfunction\b")
 
 
-def _call_args(code: str, start: int) -> str:
+def _started_args(code: str, start: int) -> str:
     """The arguments of a call whose `(` ends at start, up to its `)` or to an inline callback (`execFile('curl', [...],
     (e, out) => { ... })`: the callback runs later, it is not what the call starts)."""
     depth, i, end = 1, start, min(len(code), start + MAX_CALL_CHARS)
@@ -1920,7 +1920,7 @@ def _spawn_helpers(code: str, call: re.Pattern) -> set[str]:
         name, params = next((d.group(g), d.group(g + 1)) for g in (1, 3, 5) if d.group(g))
         names = [m.group(1) for m in re.finditer(r"(?:^|,)\s*(?:\.\.\.|\*{1,2})?\s*(\w+)", params)]
         body_end = defs[i + 1].start() if i + 1 < len(defs) else len(code)
-        if names and any(re.search(rf"\b(?:{'|'.join(names)})\b", _call_args(code, m.end()))
+        if names and any(re.search(rf"\b(?:{'|'.join(names)})\b", _started_args(code, m.end()))
                          for m in call.finditer(code, d.end(), body_end)):
             out.add(name)
     return out
@@ -1964,7 +1964,7 @@ def script_spawns_ecsx(path: Path, code: str, cmd: str = "") -> bool:
         held_re = re.compile(rf"(?<![\w$.])(?:{'|'.join(sorted(held))})\b") if held else None
         for c in calls:
             for m in c.finditer(code):
-                args = _call_args(code, m.end())
+                args = _started_args(code, m.end())
                 if _ECSX_NAME.search(args) or (held_re and held_re.search(_code_only(args))):
                     return True
         return False

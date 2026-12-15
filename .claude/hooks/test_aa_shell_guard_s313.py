@@ -6,6 +6,7 @@ string is ever run. Run: python3 .claude/hooks/test_aa_shell_guard_s313.py   (ro
 
 from __future__ import annotations
 
+import ast
 import os
 import sys
 import tempfile
@@ -323,6 +324,13 @@ class NothingRanTest(RuleCase):
             r = g.check(cmd, proc=NO_PROC)
             self.assertTrue(r.message().endswith(core.NOTHING_RAN), cmd)
         self.assertTrue(core.check("pkill -f x", proc=NO_PROC).message().endswith(core.NOTHING_RAN))
+
+    def test_no_helper_is_defined_twice(self):
+        # a second top-level `def` of a name silently replaces the first, so another rule reads the wrong helper
+        for mod in (g, core):
+            tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
+            names = [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+            self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [], mod.__name__)
 
     def test_every_rule_has_a_fix_text(self):
         for rule in g.RULE_IDS:
