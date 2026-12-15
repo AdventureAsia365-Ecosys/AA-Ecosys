@@ -1,0 +1,467 @@
+"""Tests for lane_checks.py (AA-1425 slice D). Run: python3 tools/workflows/test_lane_checks.py
+
+Fake repos in temp folders (a bare origin per repo, a clone as the "worktree"), stub scripts for pre-push and the
+migration preflight, a fake tools root (change guard, doc impact, catalogue surface, gitleaks resolver) and a fake
+gitleaks. Invented names only; no network, no AWS, no real gitleaks.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import lane_checks as lc  # noqa: E402
+
+GIT_ENV = {"GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.invalid", "GIT_COMMITTER_NAME": "Test",
+           "GIT_COMMITTER_EMAIL": "test@example.invalid", "GIT_CONFIG_NOSYSTEM": "1"}
+
+
+def sh(cwd: Path, *args: str) -> str:
+    env = {**os.environ, **GIT_ENV, "HOME": str(cwd)}
+    for k in lc.GIT_LOCAL_VARS:
+        env.pop(k, None)
+    return subprocess.run(list(args), cwd=str(cwd), capture_output=True, text=True, check=True, env=env).stdout
+
+
+def write(top: Path, rel: str, text: str, exe: bool = False) -> Path:
+    p = top / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+    if exe:
+        p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return p
+
+
+PREPUSH_OK = """#!/usr/bin/env bash
+echo "env AWS_PROFILE=${AWS_PROFILE:-unset} AWS_CONFIG_FILE=$AWS_CONFIG_FILE AA_GITLEAKS=${AA_GITLEAKS:-unset}"
+echo "args: $*"
+echo "start $(date +%s.%N)" >> "$TIMES"
+sleep 0.3
+echo "end $(date +%s.%N)" >> "$TIMES"
+echo "pre-push: 4 ok, 0 failed"
+printf '\\033[32mINF\\033[0m no leaks found\\n' >&2
+"""
+
+PREPUSH_FLAKY_INSTALL = """#!/usr/bin/env bash
+n=$(cat .runs 2>/dev/null || echo 0); n=$((n+1)); echo "$n" > .runs
+if [ "$n" = 1 ]; then echo "npm ci failed: ECONNRESET"; echo "FAIL frontend_lint"; exit 1; fi
+echo "pre-push: all green"
+"""
+
+PREPUSH_RED = """#!/usr/bin/env bash
+printf '\\033[31mok   unit\\033[0m\\n'
+echo "FAIL ruff check: 2 findings"
+echo "pre-push: 1 check(s) FAILED in 3s (fast mode). Re-run the failing command to see it:"
+echo "  ruff check ."
+exit 1
+"""
+
+PREFLIGHT_STUB = """import sys, pathlib
+pathlib.Path("preflight-argv.json").write_text(__import__("json").dumps(sys.argv[1:]))
+print("Migration preflight: ok")
+"""
+
+CI_YML = """jobs:
+  lint:
+    runs-on: ubuntu-latest
+  migration-preflight:
+    name: Migration preflight
+    env:
+      OWNER: booking
+      MIG_DIR: migrations
+      READINESS_FILE: backend/app/db.py
+      READY_URL: https://example.invalid/ready
+  frontend-build:
+    env:
+      OWNER: wrong
+"""
+
+FAKE_GITLEAKS = """#!/bin/sh
+if [ "$1" = "version" ]; then echo "8.30.1"; exit 0; fi
+echo "$*" >> "$(dirname "$0")/gitleaks-argv.log"
+if git log --format=%s "$(echo "$2" | sed 's/--log-opts=//')" | grep -q LEAKY; then
+  echo "WRN leaks found: 1"; exit 1
+fi
+echo "INF no leaks found"
+"""
+
+CHANGE_GUARD_STUB = """import json, os, sys
+top = sys.argv[sys.argv.index("--repo-dir") + 1]
+findings = ["no-note"] if os.path.exists(os.path.join(top, "NEEDS_NOTE")) else []
+print(json.dumps({"repo": "x", "issues": ["AA-9001"], "findings": findings, "error": ""}))
+"""
+
+DOC_IMPACT_STUB = """import json, os, sys
+top = sys.argv[sys.argv.index("--repo-dir") + 1]
+hits = [{"id": "d1", "files": ["a"], "pages": ["docs/a.md"], "touched": [], "open": ["docs/a.md"]}] \\
+    if os.path.exists(os.path.join(top, "DOC_OPEN")) else []
+req = os.path.exists(os.path.join(top, "REQ_OPEN"))
+if req:  # a `required` entry left open, its page holding a bracket like the real error text
+    hits.append({"id": "demo-route-control", "files": ["tools/llm/demo_route.py"],
+                 "pages": ["docs/architecture/demo-gateway.md"], "touched": [],
+                 "open": ["docs/architecture/demo-gateway.md"]})
+print(json.dumps(hits, indent=1))
+if req and "--required" in sys.argv:
+    print("::error title=Docs impact (demo-route-control)::1 changed file(s) need docs/architecture/demo-gateway.md "
+          "in the same change (a root page from an app PR: a `Docs-impact: <root PR link>` line) [see map]")
+    sys.exit(1)
+"""
+
+SURFACE_STUB = """import os, sys
+root = sys.argv[sys.argv.index("--apps-root") + 1]
+for d, _, files in sorted(os.walk(os.path.join(root, "apps"), followlinks=True)):
+    for f in files:
+        print("seen", os.path.relpath(os.path.join(d, f), root))
+if os.environ.get("SURFACE_DRIFT"):
+    print("surface drift: cis: new route:demo_widgets")
+    print("The committed surface snapshot is stale")
+    sys.exit(1)
+"""
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.ws = self.base / "ws"
+        self.ws.mkdir()
+        self.tools = self.base / "tools-root"
+        write(self.tools, "tools/sync/change_guard.py", CHANGE_GUARD_STUB)
+        write(self.tools, "tools/docs/doc_impact.py", DOC_IMPACT_STUB)
+        write(self.tools, "tools/catalogue/surface.py", SURFACE_STUB)
+        self.gitleaks = write(self.base / "bin", "gitleaks", FAKE_GITLEAKS, exe=True)
+        write(self.tools, "tools/github/gitleaks_resolve.py", f"print({str(self.gitleaks)!r})\n")
+        self.times = self.base / "times.log"
+        env = {"TIMES": str(self.times), "AWS_PROFILE": "should-not-leak", **GIT_ENV}
+        self.env = mock.patch.dict(os.environ, env)
+        self.env.start()
+        os.environ.pop("AA_GITLEAKS", None)
+        os.environ.pop("SURFACE_DRIFT", None)
+        self.tools_patch = mock.patch.object(lc, "CODE_ROOT", self.tools)
+        self.tools_patch.start()
+        # RAM-1 reads a fake /proc: plenty of memory and no heavy process unless a test says otherwise.
+        self.proc = self.base / "proc"
+        self.meminfo(8000)
+        self.proc_patch = mock.patch.object(lc, "PROC", self.proc)
+        self.proc_patch.start()
+        os.environ.pop("GUARD_RAM_OVERRIDE", None)
+
+    def tearDown(self):
+        self.proc_patch.stop()
+        self.tools_patch.stop()
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def repo(self, name: str, folder: str | None = None, default: str = "main", files: dict | None = None) -> Path:
+        """A bare origin <name>.git with one commit on `default`, and a clone on a lane branch."""
+        origin = self.base / "origins" / f"{name}.git"
+        seed = self.base / "seed" / name
+        seed.mkdir(parents=True)
+        sh(seed, "git", "init", "-q", "-b", default)
+        for rel, text in {"README.md": "demo\n", **(files or {})}.items():
+            write(seed, rel, text, exe=rel.endswith(".sh"))
+        sh(seed, "git", "add", "-A")
+        sh(seed, "git", "commit", "-q", "-m", "chore: seed")
+        origin.parent.mkdir(parents=True, exist_ok=True)
+        sh(self.base, "git", "clone", "-q", "--bare", str(seed), str(origin))
+        wt = self.base / "wt" / (folder or f"s1-lane-{name}")
+        wt.parent.mkdir(parents=True, exist_ok=True)
+        sh(self.base, "git", "clone", "-q", str(origin), str(wt))
+        sh(wt, "git", "checkout", "-q", "-b", "feat/demo")
+        return wt
+
+    def meminfo(self, avail_mib: int) -> None:
+        write(self.proc, "meminfo", f"MemTotal: 10000000 kB\nMemAvailable: {avail_mib * 1024} kB\n")
+
+    def heavy_proc(self, pid: int, argv: list[str], rss_mib: int = 900) -> None:
+        (self.proc / str(pid)).mkdir(parents=True)
+        (self.proc / str(pid) / "cmdline").write_bytes("\x00".join(argv).encode() + b"\x00")
+        write(self.proc, f"{pid}/status", f"Name: x\nVmRSS: {rss_mib * 1024} kB\n")
+
+    def commit(self, wt: Path, rel: str, text: str, msg: str = "feat: demo change") -> None:
+        write(wt, rel, text)
+        sh(wt, "git", "add", "-A")
+        sh(wt, "git", "commit", "-q", "-m", msg)
+
+    def run_main(self, *args: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            rc = lc.main([*args, "--workspace", str(self.ws), "--out-dir", str(self.base / "out")])
+        return rc, out.getvalue()
+
+    def run_json(self, *args: str) -> tuple[int, dict]:
+        rc, out = self.run_main(*args, "--json")
+        doc = json.loads(out)
+        return rc, {(r["worktree"], r["check"]): r for r in doc["results"]}
+
+
+class DetectTest(Base):
+    def test_repo_from_origin_url_and_base_per_repo(self):
+        root = self.repo("AA-Ecosys", default="master")
+        app = self.repo("AA-Booking")
+        self.assertEqual((lc.detect(root).repo, lc.detect(root).base), ("AA-Ecosys", "origin/master"))
+        self.assertEqual((lc.detect(app).repo, lc.detect(app).base), ("AA-Booking", "origin/main"))
+
+    def test_unknown_repo_and_missing_base_fail_the_detect_line(self):
+        other = self.repo("Some-Tool")
+        rc, res = self.run_json(str(other))
+        self.assertEqual(rc, 1)
+        self.assertEqual(res[(other.name, "detect")]["status"], "FAIL")
+        self.assertIn("unknown repo Some-Tool", res[(other.name, "detect")]["reason"])
+        wt = self.repo("AA-Website")
+        sh(wt, "git", "update-ref", "-d", "refs/remotes/origin/main")
+        self.assertIn("git fetch first", lc.detect(wt).error)
+        self.assertIn("not a git checkout", lc.detect(self.base).error)
+
+
+class FullRunTest(Base):
+    def booking(self) -> Path:
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK, ".gitleaks.toml": "title = 'x'\n",
+                                            ".github/workflows/ci.yml": CI_YML,
+                                            ".github/scripts/migration_preflight.py": PREFLIGHT_STUB})
+        self.commit(wt, "backend/app/service.py", "VALUE = 1\n")
+        return wt
+
+    def test_all_checks_pass_one_line_each_and_logs_are_written(self):
+        wt = self.booking()
+        rc, out = self.run_main(str(wt))
+        self.assertEqual(rc, 0, out)
+        lines = out.strip().splitlines()
+        self.assertEqual(len(lines), len(lc.CHECKS) + 1, out)
+        by_check = {ln.split()[2]: ln.split()[3] for ln in lines[:-1]}
+        self.assertEqual(by_check, {"prepush": "PASS", "gitleaks": "PASS", "change-guard": "PASS",
+                                    "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP"})
+        self.assertIn("fast: pre-push: 4 ok, 0 failed", out, "the summary line, not the last stderr line")
+        self.assertIn("no leak in 1 commit(s) (gitleaks 8.30.1)", out)
+        self.assertTrue(lines[-1].startswith("lane_checks: 5 PASS, 0 FAIL, 0 WARN, 1 SKIP"))
+        logs = self.base / "out" / wt.name
+        for check in ("prepush", "gitleaks", "change-guard", "doc-impact", "catalogue"):
+            self.assertTrue((logs / f"{check}.log").is_file(), check)
+        prepush = (logs / "prepush.log").read_text()
+        self.assertIn("AWS_PROFILE=unset AWS_CONFIG_FILE=/dev/null", prepush, "AWS is hidden from every check")
+        self.assertIn(f"AA_GITLEAKS={self.gitleaks}", prepush, "pre-push scans with the same gitleaks")
+        argv = (self.gitleaks.parent / "gitleaks-argv.log").read_text()
+        self.assertIn("--log-opts=origin/main..HEAD", argv)
+        self.assertIn("--config .gitleaks.toml", argv)
+        self.assertIn("--redact", argv)
+
+    def test_json_output_and_warn_does_not_fail(self):
+        wt = self.booking()
+        write(wt, "DOC_OPEN", "")
+        rc, res = self.run_json(str(wt))
+        self.assertEqual(rc, 0)
+        self.assertEqual(res[(wt.name, "doc-impact")]["status"], "WARN")
+        self.assertIn("docs/a.md", res[(wt.name, "doc-impact")]["reason"])
+        self.assertTrue(res[(wt.name, "doc-impact")]["log"].endswith("doc-impact.log"))
+
+    def test_an_open_required_doc_entry_fails_in_the_root_and_warns_in_an_app(self):
+        root = self.repo("AA-Ecosys", default="master")
+        app = self.booking()
+        for wt in (root, app):
+            write(wt, "REQ_OPEN", "")
+            write(wt, "DOC_OPEN", "")
+        rc, res = self.run_json(str(root), str(app), "--only", "doc-impact")
+        self.assertEqual(rc, 1, res)
+        r = res[(root.name, "doc-impact")]
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("demo-route-control", r["reason"])
+        self.assertIn("docs/architecture/demo-gateway.md", r["reason"])
+        a = res[(app.name, "doc-impact")]
+        self.assertEqual(a["status"], "WARN")
+        self.assertIn("Docs-impact: <root PR link>", a["reason"])
+        self.assertIn("--required", (self.base / "out" / root.name / "doc-impact.log").read_text())
+
+    def test_a_migration_change_runs_the_preflight_with_the_ci_env_and_infra_tools(self):
+        wt = self.booking()
+        (self.ws / "infra" / "AA-CIS-Infra" / "db" / "migrations" / "booking").mkdir(parents=True)
+        self.commit(wt, "migrations/031_demo_widgets.sql", "-- migrate: expand\nSELECT 1;\n")
+        rc, res = self.run_json(str(wt), "--only", "migration-preflight")
+        self.assertEqual(rc, 0, res)
+        self.assertEqual(res[(wt.name, "migration-preflight")]["status"], "PASS")
+        self.assertIn("031_demo_widgets.sql", res[(wt.name, "migration-preflight")]["reason"])
+        argv = json.loads((wt / "preflight-argv.json").read_text())
+        base = sh(wt, "git", "merge-base", "origin/main", "HEAD").strip()
+        self.assertEqual(argv[:8], ["--app", "booking", "--migrations-dir", "migrations", "--readiness-file",
+                                    "backend/app/db.py", "--base", base])
+        infra = str(self.ws.resolve() / "infra" / "AA-CIS-Infra")
+        self.assertEqual(argv[argv.index("--infra-tools") + 1], infra)
+        self.assertEqual(argv[argv.index("--infra-copies") + 1], f"{infra}/db/migrations/booking")
+
+    def test_preflight_env_falls_back_when_ci_yml_has_no_job(self):
+        wt = self.repo("AA-Partner")
+        self.assertEqual(lc.preflight_env(lc.detect(wt)), ("crm", "api/migrations", "api/app/db.py"))
+
+
+class FailureTest(Base):
+    def test_a_red_prepush_fails_with_its_failing_line_and_exit_1(self):
+        wt = self.repo("AA-Partner", files={"scripts/pre-push.sh": PREPUSH_RED})
+        self.commit(wt, "api/app/a.py", "A = 1\n")
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        r = res[(wt.name, "prepush")]
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("FAIL ruff check: 2 findings; pre-push: 1 check(s) FAILED", r["reason"])
+        self.assertNotIn("\x1b", r["reason"])
+
+    def test_an_install_step_failure_is_run_once_more(self):
+        wt = self.repo("AA-TripPlanner-Web", files={"scripts/pre-push.sh": PREPUSH_FLAKY_INSTALL})
+        self.commit(wt, "frontend/a.ts", "export const a = 1;\n")
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 0, res)
+        self.assertIn("run twice: install step", res[(wt.name, "prepush")]["reason"])
+        log = (self.base / "out" / wt.name / "prepush.log").read_text()
+        self.assertIn("ECONNRESET", log)
+        self.assertIn("run 2", log)
+
+    def test_a_gitleaks_finding_fails_and_says_rewrite(self):
+        wt = self.repo("AA-Booking")
+        self.commit(wt, "a.txt", "x\n", msg="feat: LEAKY demo")
+        rc, res = self.run_json(str(wt), "--only", "gitleaks")
+        self.assertEqual(rc, 1)
+        self.assertIn("1 finding(s): rewrite the branch", res[(wt.name, "gitleaks")]["reason"])
+        argv = (self.gitleaks.parent / "gitleaks-argv.log").read_text()
+        self.assertNotIn("--config", argv, "no .gitleaks.toml: no --config")
+
+    def test_no_commit_ahead_skips_gitleaks_and_no_binary_fails(self):
+        wt = self.repo("AA-Booking")
+        _, res = self.run_json(str(wt), "--only", "gitleaks")
+        self.assertEqual(res[(wt.name, "gitleaks")]["status"], "SKIP")
+        self.commit(wt, "a.txt", "x\n")
+        write(self.tools, "tools/github/gitleaks_resolve.py",
+              "import sys\nprint('no working gitleaks found', file=sys.stderr)\nsys.exit(1)\n")
+        rc, res = self.run_json(str(wt), "--only", "gitleaks")
+        self.assertEqual(rc, 1)
+        self.assertIn("no working gitleaks", res[(wt.name, "gitleaks")]["reason"])
+
+    def test_change_guard_blocks_in_app_repos_and_warns_elsewhere(self):
+        app = self.repo("AA-CIS-App")
+        infra = self.repo("AA-CIS-Infra")
+        for wt in (app, infra):
+            write(wt, "NEEDS_NOTE", "")
+        rc, res = self.run_json(str(app), str(infra), "--only", "change-guard")
+        self.assertEqual(rc, 1)
+        self.assertEqual(res[(app.name, "change-guard")]["status"], "FAIL")
+        self.assertEqual(res[(infra.name, "change-guard")]["status"], "WARN")
+        self.assertIn("no-note (AA-9001)", res[(app.name, "change-guard")]["reason"])
+
+    def test_an_unknown_check_name_is_refused(self):
+        with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()), \
+                mock.patch("sys.stderr", new_callable=io.StringIO):
+            lc.main(["/nowhere", "--only", "lint-everything"])
+
+
+class CatalogueTest(Base):
+    def test_app_worktree_is_linked_and_other_apps_come_from_origin_main(self):
+        cis_main = self.repo("AA-CIS-App", folder="main-cis",
+                             files={"frontend/app/widgets/page.tsx": "export default 1\n"})
+        write(cis_main, "frontend/app/local-only/page.tsx", "uncommitted\n")
+        (self.ws / "apps").mkdir()
+        (self.ws / "apps" / "AA-CIS-App").symlink_to(cis_main, target_is_directory=True)
+        lane = self.repo("AA-Booking", files={"backend/app/routers/demo.py": "x = 1\n"})
+        infra = self.repo("AA-CIS-Infra")
+        rc, res = self.run_json(str(lane), str(infra), "--only", "catalogue")
+        self.assertEqual(rc, 0, res)
+        self.assertEqual(res[(infra.name, "catalogue")]["status"], "SKIP")
+        log = (self.base / "out" / "_catalogue.log").read_text()
+        self.assertIn("seen apps/AA-Booking/backend/app/routers/demo.py", log)
+        self.assertIn("seen apps/AA-CIS-App/frontend/app/widgets/page.tsx", log)
+        self.assertNotIn("local-only", log, "a main checkout's working tree is never read")
+        os.environ["SURFACE_DRIFT"] = "1"
+        rc, res = self.run_json(str(lane), "--only", "catalogue")
+        self.assertEqual(rc, 1)
+        self.assertIn("surface drift", res[(lane.name, "catalogue")]["reason"])
+        self.assertIn("origin/main not readable", res[(lane.name, "catalogue")]["reason"], "Partner / TP absent")
+
+
+class HeavyTest(Base):
+    def test_prepush_runs_one_at_a_time_across_worktrees(self):
+        wts = [self.repo(name, files={"scripts/pre-push.sh": PREPUSH_OK})
+               for name in ("AA-Booking", "AA-Partner", "AA-Website")]
+        rc, out = self.run_main(*map(str, wts), "--only", "prepush,doc-impact")
+        self.assertEqual(rc, 0, out)
+        marks = [(kind, float(t)) for kind, t in (ln.split() for ln in self.times.read_text().splitlines())]
+        self.assertEqual([k for k, _ in marks], ["start", "end"] * 3, "never two pre-push runs at once")
+        starts, ends = [t for k, t in marks if k == "start"], [t for k, t in marks if k == "end"]
+        self.assertTrue(all(starts[i + 1] >= ends[i] for i in range(2)))
+
+    def test_low_memory_refuses_the_prepush_and_names_the_heavy_pids(self):
+        self.assertTrue(lc.GUARD_CORE.is_file(), "the shell guard core sits next to this tool")
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        self.meminfo(3000)
+        for pid in (4101, 4102, 4103):
+            self.heavy_proc(pid, ["python3", "-m", "pytest", "tests/unit"])
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        r = res[(wt.name, "prepush")]
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("RAM-1: MemAvailable 3000 MiB", r["reason"])
+        self.assertIn("pid 4101 pytest", r["reason"])
+        self.assertFalse(self.times.exists(), "the pre-push never started")
+        os.environ["GUARD_RAM_OVERRIDE"] = "1"
+        hits = self.base / "guard-hits.log"
+        with mock.patch.object(lc._guard_core(), "HITS_LOG", hits):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual((rc, res[(wt.name, "prepush")]["status"]), (0, "PASS"))
+        self.assertIn("RAM-1 override", hits.read_text(), "an override is logged like the hook's")
+
+    def test_below_the_floor_refuses_with_no_heavy_process(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        self.meminfo(1500)
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        self.assertIn("heavy running: none", res[(wt.name, "prepush")]["reason"])
+
+    def hold_lock(self, seconds: float) -> subprocess.Popen:
+        lock = self.base / "out" / lc.HEAVY_LOCK
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        code = ("import fcntl, sys, time\n"
+                "fh = open(sys.argv[1], 'a+')\nfcntl.flock(fh, fcntl.LOCK_EX)\n"
+                "fh.write('pid other-lane'); fh.flush()\nprint('held', flush=True)\ntime.sleep(float(sys.argv[2]))\n")
+        holder = subprocess.Popen([sys.executable, "-c", code, str(lock), str(seconds)], stdout=subprocess.PIPE,
+                                  text=True)
+        self.assertEqual(holder.stdout.readline().strip(), "held")
+        self.addCleanup(holder.stdout.close)
+        self.addCleanup(holder.wait)
+        return holder
+
+    def test_a_second_lane_checks_process_waits_for_the_heavy_lock(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        self.hold_lock(1.5)
+        with mock.patch.object(lc, "HEAVY_LOCK_POLL_S", 0.1):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 0, res)
+        self.assertIn("waited", res[(wt.name, "prepush")]["reason"])
+
+    def test_a_lock_held_past_the_limit_fails_without_running(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK})
+        holder = self.hold_lock(5)
+        with mock.patch.object(lc, "HEAVY_LOCK_POLL_S", 0.1), mock.patch.object(lc, "PREPUSH_TIMEOUT_S", 0.4):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        holder.kill()
+        self.assertEqual(rc, 1)
+        self.assertIn("another lane_checks heavy check", res[(wt.name, "prepush")]["reason"])
+        self.assertIn("pid other-lane", res[(wt.name, "prepush")]["reason"])
+        self.assertFalse(self.times.exists())
+
+    def test_cis_integration_flag_reaches_only_the_cis_prepush(self):
+        cis = self.repo("AA-CIS-App", files={"scripts/pre-push.sh": PREPUSH_OK})
+        web = self.repo("AA-Website", files={"scripts/pre-push.sh": PREPUSH_OK})
+        rc, _ = self.run_main(str(cis), str(web), "--only", "prepush", "--integration")
+        self.assertEqual(rc, 0)
+        self.assertIn("args: --integration", (self.base / "out" / cis.name / "prepush.log").read_text())
+        self.assertIn("args: \n", (self.base / "out" / web.name / "prepush.log").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

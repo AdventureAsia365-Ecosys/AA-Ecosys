@@ -319,8 +319,9 @@ class MainAndWrapperTest(Base):
         self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "PostToolUse")
         self.assertIn("reformatted", out["hookSpecificOutput"]["additionalContext"])
         log = [json.loads(line) for line in (self.base / "log.jsonl").read_text().splitlines()]
-        self.assertEqual(log[-1]["hook"], "post_edit_format")
-        self.assertEqual(log[-1]["outcome"], "formatted")
+        self.assertEqual([r["hook"] for r in log], ["post_edit_format", "post_edit_lint"])
+        self.assertEqual(log[0]["outcome"], "formatted")
+        self.assertEqual(log[1]["outcome"], "no-linter", "the repo's CI runs no linter")
 
     def test_switch_off(self):
         self.ruff_repo()
@@ -331,10 +332,12 @@ class MainAndWrapperTest(Base):
         self.assertEqual((self.top / "api/orders.py").read_text(), "x = 1  \n")
 
     def test_an_internal_error_is_logged_never_raised(self):
-        with mock.patch.object(pf, "run", side_effect=RuntimeError("boom")):
+        with mock.patch.object(pf, "run", side_effect=RuntimeError("boom")), \
+                mock.patch.object(pf, "run_lint", side_effect=RuntimeError("bang")):
             self.assertEqual(self.run_main(self.event("api/orders.py")), "")
-        log = [json.loads(line) for line in (self.base / "log.jsonl").read_text().splitlines()]
-        self.assertIn("RuntimeError: boom", log[-1]["error"])
+        log = {r["hook"]: r for r in map(json.loads, (self.base / "log.jsonl").read_text().splitlines())}
+        self.assertIn("RuntimeError: boom", log["post_edit_format"]["error"])
+        self.assertIn("RuntimeError: bang", log["post_edit_lint"]["error"])
 
     def test_wrapper_exits_0_on_garbage_and_on_a_crash(self):
         wrapper = HERE / "post-edit-format.sh"
@@ -343,6 +346,241 @@ class MainAndWrapperTest(Base):
             res = subprocess.run([str(wrapper)], input=stdin, capture_output=True, text=True, timeout=20, check=False)
             self.assertEqual(res.returncode, 0, res.stderr)
         self.assertTrue(wrapper.read_text().rstrip().endswith("exit 0"))
+
+
+# --- AA-1425 slice E: lint in report mode ----------------------------------------------------------------------------
+
+# A fake ruff: `ruff format` strips trailing blanks (as FAKE_FORMATTER); `ruff check` reports every stdin line that
+# holds "UNUSED" as F401 (exit 1), else exit 0. It records its argv so a test can prove --no-fix / stdin.
+FAKE_RUFF = """#!/bin/sh
+for a in "$@"; do echo "$a" >> "$(dirname "$0")/ruff-argv.log"; done
+if [ "$1" = "format" ]; then
+  input=$(cat; printf x); input=${input%x}; printf '%s' "$input" | sed 's/[ \t]*$//'; exit 0
+fi
+name=""; prev=""
+for a in "$@"; do [ "$prev" = "--stdin-filename" ] && name="$a"; prev="$a"; done
+out=$(cat | grep -n UNUSED | cut -d: -f1 | while read -r n; do echo "$name:$n:1: F401 name imported but unused"; done)
+[ -z "$out" ] && exit 0
+printf '%s\nFound some errors.\n' "$out"; exit 1
+"""
+
+# A fake flake8: E999 on a line "BROKEN", W605 on "SLASH"; path from --stdin-display-name.
+FAKE_FLAKE8 = """#!/bin/sh
+name=""; prev=""
+for a in "$@"; do [ "$prev" = "--stdin-display-name" ] && name="$a"; prev="$a"; done
+pwd > "$(dirname "$0")/flake8-cwd.log"
+out=$(cat | awk -v f="$name" '/BROKEN/ {print f ":" NR ":1: E999 SyntaxError: invalid syntax"} /SLASH/ {print f ":" NR ":5: W605 invalid escape sequence"}')
+[ -z "$out" ] && exit 0
+printf '%s\n' "$out"; exit 1
+"""
+
+# A fake eslint: reads the path (last argument); every line with "debugger" is a no-debugger error.
+FAKE_ESLINT = """#!/bin/sh
+for a in "$@"; do last="$a"; done
+for a in "$@"; do echo "$a" >> "$(dirname "$0")/eslint-argv.log"; done
+msgs=$(grep -n debugger "$last" | cut -d: -f1 | awk 'BEGIN{ORS=","} {print "{\\"ruleId\\":\\"no-debugger\\",\\"severity\\":2,\\"message\\":\\"Unexpected debugger statement.\\",\\"line\\":" $1 ",\\"column\\":1}"}')
+msgs=${msgs%,}
+printf '[{"filePath":"%s","messages":[%s],"errorCount":0}]' "$last" "$msgs"
+[ -n "$msgs" ] && exit 1
+exit 0
+"""
+
+CI_RUFF = "jobs:\n  lint:\n    steps:\n      - run: ruff check .\n      - run: ruff format --check .\n"
+
+
+class LintBase(Base):
+    def lint(self, rel: str, budget: float | None = 8.0) -> tuple[dict, str]:
+        return pf.run_lint(self.event(rel), budget_s=budget)
+
+    def ruff_lint_repo(self) -> None:
+        self.commit("pyproject.toml", "[tool.ruff]\nline-length = 120\n")
+        self.commit(".github/workflows/ci.yml", CI_RUFF)
+        make_exec(self.top / ".venv/bin/ruff", FAKE_RUFF)
+
+
+class RuffLintTest(LintBase):
+    def test_a_seeded_lint_error_is_reported_and_the_file_is_not_touched(self):
+        self.ruff_lint_repo()
+        write(self.top, "api/orders.py", "import os  # UNUSED\nx = 1\n")
+        rec, text = self.lint("api/orders.py")
+        self.assertEqual((rec["outcome"], rec["linter"], rec["findings"]), ("lint-findings", "ruff check", 1))
+        self.assertEqual(rec["codes"], ["F401"])
+        self.assertIn("post-edit lint (ruff check, report only", text)
+        self.assertIn("api/orders.py:1:1: F401 name imported but unused", text)
+        self.assertNotIn("Found some errors", text)
+        self.assertEqual((self.top / "api/orders.py").read_text(), "import os  # UNUSED\nx = 1\n")
+        argv = (self.top / ".venv/bin/ruff-argv.log").read_text().split("\n")
+        for flag in ("check", "--no-fix", "--no-cache", "--stdin-filename", "-"):
+            self.assertIn(flag, argv)
+        self.assertNotIn("--fix", argv)
+
+    def test_a_clean_file_reports_lint_clean_and_says_nothing(self):
+        self.ruff_lint_repo()
+        write(self.top, "api/clean.py", "x = 1\n")
+        rec, text = self.lint("api/clean.py")
+        self.assertEqual((rec["outcome"], rec["findings"]), ("lint-clean", 0))
+        self.assertEqual(text, "")
+
+    def test_at_most_five_findings_are_shown(self):
+        self.ruff_lint_repo()
+        write(self.top, "api/many.py", "".join(f"v{i} = 1  # UNUSED\n" for i in range(8)))
+        rec, text = self.lint("api/many.py")
+        self.assertEqual(rec["findings"], 8)
+        self.assertEqual(sum(1 for line in text.splitlines() if ": F401 " in line), 5)
+        self.assertIn("... and 3 more", text)
+
+    def test_ruff_config_without_ci_ruff_check_is_no_linter(self):
+        # AA-CIS-App style: a ruff config (complexity ratchet) but CI lints with flake8 only, and here not even that
+        self.commit("pyproject.toml", "[tool.ruff]\n")
+        make_exec(self.top / ".venv/bin/ruff", FAKE_RUFF)
+        write(self.top, "api/a.py", "import os  # UNUSED\n")
+        rec, text = self.lint("api/a.py")
+        self.assertEqual(rec["outcome"], "no-linter")
+        self.assertEqual(text, "")
+        self.assertFalse((self.top / ".venv/bin/ruff-argv.log").exists())
+
+    def test_a_repo_without_a_linter_is_no_linter(self):
+        write(self.top, "tools/a.py", "import os  # UNUSED\n")
+        write(self.top, "web/a.ts", "debugger\n")
+        write(self.top, "docs/a.md", "text\n")
+        for rel in ("tools/a.py", "web/a.ts", "docs/a.md"):
+            self.assertEqual(self.lint(rel)[0]["outcome"], "no-linter", rel)
+
+    def test_a_venv_binary_that_cannot_start_falls_back_to_path(self):
+        self.commit("pyproject.toml", "[tool.ruff]\n")
+        self.commit(".github/workflows/ci.yml", CI_RUFF)
+        make_exec(self.top / ".venv/bin/ruff", "#!/nonexistent/moved-venv/python3\n")
+        make_exec(self.bin / "ruff", FAKE_RUFF)
+        write(self.top, "api/a.py", "import os  # UNUSED\n")
+        rec, _ = self.lint("api/a.py")
+        self.assertEqual(rec["outcome"], "lint-findings")
+        self.assertTrue((self.bin / "ruff-argv.log").exists())
+
+    def test_a_tool_error_exit_is_lint_failed(self):
+        self.commit("pyproject.toml", "[tool.ruff]\n")
+        self.commit(".github/workflows/ci.yml", CI_RUFF)
+        make_exec(self.top / ".venv/bin/ruff", "#!/bin/sh\necho 'error: bad config' >&2\nexit 2\n")
+        write(self.top, "api/a.py", "x = 1\n")
+        self.assertEqual(self.lint("api/a.py")[0]["outcome"], "lint-failed")
+
+    def test_no_time_left_skips_the_lint(self):
+        self.ruff_lint_repo()
+        write(self.top, "api/a.py", "import os  # UNUSED\n")
+        self.assertEqual(self.lint("api/a.py", budget=0.2)[0]["outcome"], "lint-no-time")
+        self.assertFalse((self.top / ".venv/bin/ruff-argv.log").exists())
+
+    def test_skipped_paths_and_untrusted_checkouts_get_no_lint(self):
+        self.ruff_lint_repo()
+        for rel, why in (("web/app/_kit/core/a.py", "kit-core"), ("web/node_modules/p/a.py", "vendored-or-build"),
+                         ("api/build/a.py", "vendored-or-build")):
+            write(self.top, rel, "import os  # UNUSED\n")
+            self.assertEqual(self.lint(rel)[0]["outcome"], why, rel)
+        with tempfile.TemporaryDirectory() as other:
+            top = new_repo(Path(other), "Clone")
+            write(top, "pyproject.toml", "[tool.ruff]\n")
+            write(top, ".github/workflows/ci.yml", CI_RUFF)
+            make_exec(top / ".venv/bin/ruff", FAKE_RUFF)
+            write(top, "a.py", "import os  # UNUSED\n")
+            rec, _ = pf.run_lint({"tool_input": {"file_path": str(top / "a.py")}}, budget_s=8.0)
+            self.assertEqual(rec["outcome"], "outside-workspace")
+            self.assertFalse((top / ".venv/bin/ruff-argv.log").exists(), "an untrusted repo-local ruff never runs")
+
+
+class Flake8LintTest(LintBase):
+    def test_flake8_when_ci_runs_flake8_with_its_config_dir(self):
+        self.commit(".flake8", "[flake8]\nmax-line-length = 120\n")
+        self.commit(".github/workflows/ci.yml", "jobs:\n  lint:\n    steps:\n      - run: flake8 api/ shared/\n")
+        make_exec(self.bin / "flake8", FAKE_FLAKE8)
+        write(self.top, "api/svc/b.py", "x = 1\nBROKEN\ny = SLASH\n")
+        rec, text = self.lint("api/svc/b.py")
+        self.assertEqual((rec["outcome"], rec["linter"], rec["findings"]), ("lint-findings", "flake8", 2))
+        self.assertIn("api/svc/b.py:2:1: E999 SyntaxError", text)
+        self.assertIn("api/svc/b.py:3:5: W605", text)
+        self.assertEqual(Path((self.bin / "flake8-cwd.log").read_text().strip()).resolve(), self.top.resolve())
+        write(self.top, "api/svc/c.py", "x = 1\n")
+        self.assertEqual(self.lint("api/svc/c.py")[0]["outcome"], "lint-clean")
+
+
+class EslintLintTest(LintBase):
+    def eslint_repo(self) -> None:
+        self.commit("web/eslint.config.mjs", "export default [];\n")
+        self.commit(".github/workflows/ci.yml", "jobs:\n  web:\n    steps:\n      - run: npx eslint --max-warnings 0\n")
+
+    def test_eslint_needs_ci_a_config_and_a_local_install(self):
+        self.eslint_repo()
+        write(self.top, "web/app/page.tsx", "export const a = 1;\ndebugger;\n")
+        self.assertEqual(self.lint("web/app/page.tsx")[0]["outcome"], "no-linter", "no local install: never npx")
+        make_exec(self.top / "web/node_modules/.bin/eslint", FAKE_ESLINT)
+        rec, text = self.lint("web/app/page.tsx")
+        self.assertEqual((rec["outcome"], rec["linter"], rec["findings"]), ("lint-findings", "eslint", 1))
+        self.assertIn("web/app/page.tsx:2:1: no-debugger (error) Unexpected debugger statement.", text)
+        argv = (self.top / "web/node_modules/.bin/eslint-argv.log").read_text().split("\n")
+        self.assertIn("json", argv)
+        self.assertNotIn("--fix", argv)
+        self.assertEqual((self.top / "web/app/page.tsx").read_text(), "export const a = 1;\ndebugger;\n")
+        write(self.top, "web/app/ok.tsx", "export const b = 2;\n")
+        self.assertEqual(self.lint("web/app/ok.tsx")[0]["outcome"], "lint-clean")
+
+    def test_eslint_not_in_ci_means_no_linter(self):
+        self.commit("web/eslint.config.mjs", "export default [];\n")
+        make_exec(self.top / "web/node_modules/.bin/eslint", FAKE_ESLINT)
+        write(self.top, "web/app/page.tsx", "debugger;\n")
+        self.assertEqual(self.lint("web/app/page.tsx")[0]["outcome"], "no-linter")
+
+    def test_an_eslint_link_that_points_outside_the_checkout_is_not_run(self):
+        self.eslint_repo()
+        with tempfile.TemporaryDirectory() as other:
+            planted = Path(other) / "eslint"
+            make_exec(planted, PLANTED)
+            (self.top / "web/node_modules/.bin").mkdir(parents=True)
+            (self.top / "web/node_modules/.bin/eslint").symlink_to(planted)
+            write(self.top, "web/app/page.tsx", "debugger;\n")
+            self.assertEqual(self.lint("web/app/page.tsx")[0]["outcome"], "no-linter")
+            self.assertFalse((Path(other) / "ran.marker").exists())
+
+
+class LintMainTest(LintBase):
+    def run_main(self, data) -> str:
+        with mock.patch("sys.stdin", io.StringIO(json.dumps(data))), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(pf.main(), 0)
+        return out.getvalue()
+
+    def log(self) -> list[dict]:
+        return [json.loads(line) for line in (self.base / "log.jsonl").read_text().splitlines()]
+
+    def test_format_and_lint_notes_go_out_together_and_both_are_logged(self):
+        self.ruff_lint_repo()
+        self.commit("api/orders.py", "x = 1\n")
+        write(self.top, "api/orders.py", "import os  # UNUSED  \nx = 1\n")
+        out = json.loads(self.run_main(self.event("api/orders.py")))
+        note = out["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("reformatted with ruff format", note)
+        self.assertIn("F401", note)
+        self.assertEqual((self.top / "api/orders.py").read_text(), "import os  # UNUSED\nx = 1\n")
+        by_hook = {r["hook"]: r["outcome"] for r in self.log()}
+        self.assertEqual(by_hook, {"post_edit_format": "formatted", "post_edit_lint": "lint-findings"})
+
+    def test_lint_switch_off_keeps_the_format(self):
+        self.ruff_lint_repo()
+        write(self.top, "api/new.py", "import os  # UNUSED\n")
+        os.environ["AA_LINT_HOOK"] = "off"
+        try:
+            self.assertEqual(self.run_main(self.event("api/new.py")), "")
+        finally:
+            os.environ.pop("AA_LINT_HOOK")
+        self.assertEqual([r["hook"] for r in self.log()], ["post_edit_format"])
+        self.assertFalse(any(line == "check" for line in
+                             (self.top / ".venv/bin/ruff-argv.log").read_text().split("\n")))
+
+    def test_format_switch_off_still_lints(self):
+        self.ruff_lint_repo()
+        write(self.top, "api/new.py", "import os  # UNUSED  \n")
+        os.environ["AA_FORMAT_HOOK"] = "off"
+        out = json.loads(self.run_main(self.event("api/new.py")))
+        self.assertIn("F401", out["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual((self.top / "api/new.py").read_text(), "import os  # UNUSED  \n", "format is off")
+        self.assertEqual([r["hook"] for r in self.log()], ["post_edit_lint"])
 
 
 if __name__ == "__main__":
