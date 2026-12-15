@@ -319,21 +319,8 @@ class ZshWordTest(unittest.TestCase):
             with self.subTest(cmd=cmd):
                 self.assertIsNone(rule(cmd))
 
-    def test_a_word_starting_with_equals_is_refused_at_the_zsh_level(self):
-        for cmd in ("echo ======; make build", "echo =x", '[ "$a" == b ] && echo same', "tail a.log; echo ===",
-                    "zsh -c 'echo ====='"):
-            with self.subTest(cmd=cmd):
-                self.assertEqual(rule(cmd), "ZSH-2")
-
-    def test_quoted_tests_assignments_and_bash_pass(self):
-        for cmd in ("echo '======'", 'echo "==="; ls', "[[ $a == b ]] && echo x", "(( a == 1 )) && echo x", "a=b env",
-                    "tool --opt=x", "[ $a = b ]", "echo =", "bash -c 'echo ===; [ $a == b ]'", "ls # ===== x",
-                    "bash <<'EOF'\necho ====\nEOF", "cat > f <<'EOF'\n=====\nEOF", "python3 -c 'print(1 ==2)'"):
-            with self.subTest(cmd=cmd):
-                self.assertIsNone(rule(cmd))
-
     def test_every_refusal_ends_with_nothing_ran(self):
-        self.assertTrue(c.check("echo ====", cwd=PROJECT, proc=NO_PROC).message().endswith(c.NOTHING_RAN))
+        self.assertTrue(c.check("export $(x)", cwd=PROJECT, proc=NO_PROC).message().endswith(c.NOTHING_RAN))
         self.assertIn("heredoc", c.NOTHING_RAN)
 
 

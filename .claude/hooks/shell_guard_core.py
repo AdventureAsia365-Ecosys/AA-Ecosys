@@ -18,9 +18,6 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            holding every path, so nothing is edited). `${=VAR}`, an array and `xargs -0` pass; a reader (`sed -n`,
            `cat`, pytest) and `ls` of one name pass, since a one-file result works (a replay of past commands: 4 of 5
            such reads worked).
-  ZSH-2    In a zsh top-level shell an unquoted word that starts with `=` is a command lookup (`echo ======` fails
-           with "= not found", and so does `[ "$a" == b ]`). Quote it (`echo '==='`); `[[ ... ]]`, `(( ... ))`,
-           `a=b cmd`, `--opt=x` and the same text inside `bash -c` pass.
   ENV-1    `export $(...)`: when the inner command fails or prints nothing, `export` prints the whole environment,
            tokens included. Pass the variables to one command with `env $(...) <command>` after checking the output.
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `nohup ... >/dev/null`): when it
@@ -132,9 +129,9 @@ _HEREDOC_SHELL = re.compile(
 _PLAIN_WORD = re.compile(r"[\w./@%+=:,-]+")
 
 
-def scan(cmd: str, keep_plain: bool = True) -> Scan:
-    """Blank quoted text (a one-word literal keeps its text unless keep_plain is False), drop comments and heredoc
-    bodies; collect bash -c / bash heredoc bodies."""
+def scan(cmd: str) -> Scan:
+    """Blank quoted text (a one-word literal keeps its text), drop comments and heredoc bodies; collect bash -c / bash
+    heredoc bodies."""
     out: list[str] = []
     bodies: list[tuple[str, str]] = []
     pending: list[tuple[str, bool, str | None]] = []  # heredocs opened on this line: (delim, strip_tabs, level)
@@ -158,7 +155,7 @@ def scan(cmd: str, keep_plain: bool = True) -> Scan:
             if m:
                 bodies.append((lit, "zsh" if m.group(1) == "zsh" else "bash", "pipefail" in m.group(0)))
                 out.append(q + q)
-            elif keep_plain and _PLAIN_WORD.fullmatch(lit):
+            elif _PLAIN_WORD.fullmatch(lit):
                 out.append(lit)  # `"gh" pr merge`, `git pu''sh`, `cd "apps/x"`: a one-word literal reads as its text
             elif not lit and ((out and out[-1][-1:] not in ("", " ", "\t", "\n", ";", "&", "|", "("))
                               or (j + 1 < n and cmd[j + 1] not in " \t\n;&|)")):
@@ -418,21 +415,6 @@ def _listing_vars(text: str) -> set[str]:
         if _LISTERS.match(stages[0]) and all(_LIST_FILTERS.match(x) for x in stages[1:]):
             out.add(m.group(1))
     return out
-
-
-# ZSH-2: `[[ ... ]]` and `(( ... ))` read `==` themselves; anything else starting with `=` is a command lookup.
-_ZSH_TEST_REGIONS = re.compile(r"\[\[.*?\]\]|\(\(.*?\)\)", re.S)
-_EQUALS_WORD = re.compile(r"(?:^|(?<=[\s;&|(]))(=[^\s;&|()<>]+)")
-
-
-def _rule_zsh_equals(t: Text) -> str | None:
-    if t.level != "zsh":
-        return None
-    sk = _ZSH_TEST_REGIONS.sub(" ", scan(t.raw, keep_plain=False).skeleton if t.raw else t.skeleton)
-    m = _EQUALS_WORD.search(sk)
-    if m:
-        return f"an unquoted word starting with `=` ({m.group(1)[:20]}): zsh reads it as a command lookup"
-    return None
 
 
 def _rule_env(t: Text) -> str | None:
@@ -1033,8 +1015,8 @@ FIX = {
                "`kill $(cat pidfile)`), wait with `wait <pid>` or a loop on `kill -0 <pid>`, or match the exact "
                "name with `pkill -x <name>`.",
     "ZSH-1": "zsh does not split an unquoted $VAR. Use `for x in ${=VAR}`, a real array (`A=(a b)`), or wrap the loop "
-             "in `bash -c '...'` / a bash script.",
-    "ZSH-2": "Quote the word (`echo '======'`), or test with `[[ $a == b ]]` / `[ \"$a\" = b ]`.",
+             "in `bash -c '...'` / a bash script. A file list: `sed -i ... ${=L}`, or `git grep -l -z x | xargs -0 -r "
+             "sed -i ...`.",
     "ENV-1": "When the inner command fails or prints nothing, `export` prints the whole environment (tokens "
              "included). Capture the output first, check it is not empty, then pass it to one command: "
              "C=$(<command>); [ -n \"$C\" ] || exit 1; env $(tr '\\n' ' ' <<<\"$C\") <command>  (inside bash -c).",
@@ -1050,8 +1032,8 @@ FIX = {
                 "main..HEAD` before you push.",
 }
 
-RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ZSH-2", _rule_zsh_equals), ("ENV-1", _rule_env),
-         ("BG-1", _rule_background), ("GITVAR-1", _rule_git_empty_var))
+RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("BG-1", _rule_background),
+         ("GITVAR-1", _rule_git_empty_var))
 RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1")
 
 

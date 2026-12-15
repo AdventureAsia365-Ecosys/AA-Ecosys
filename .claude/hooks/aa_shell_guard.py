@@ -95,9 +95,6 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            vanishes and git runs on its default target (S310 root #1232/#1233: `git rebase --onto origin/master $P1`
            with P1 empty dropped the branch's commits). `${P1:?}` or a quoted "$P1" passes; subshells and `{ }`
            groups are read. GRD-22.
-  ZSH-2    (core) an unquoted word that starts with `=` at the zsh level (`echo ======`, `[ "$a" == b ]`): zsh reads
-           it as a command lookup and the command fails. ZSH-1 also refuses a bare `$L` argument when L was set from a
-           file listing in the same command (`L=$(git grep -l x); sed -i ... $L`).
   PAID-1   `aws guardduty create-detector` / `update-detector --enable`, `aws securityhub enable-security-hub`,
            `aws configservice put-|start-configuration-recorder`, `aws inspector2 enable`, `aws macie2 enable-macie`,
            `aws detective create-graph`: a paid AWS service is turned on only on the tech lead's explicit yes with the
@@ -165,9 +162,8 @@ from pathlib import Path
 import shell_guard_core as core
 from shell_guard_core import (  # noqa: F401  (re-exported: the tests, lane_start_guard and replay use them from here)
     DIR_CHANGERS, KEYWORDS, MAX_SCRIPT_BYTES, UNKNOWN_DIR, Scan, Text, _cd, _in_worktree, _move, _pytest_args,
-    _pytest_targets, _rule_background, _rule_env, _rule_git_empty_var, _rule_pkill, _rule_zsh, _rule_zsh_equals,
-    _unknown, NOTHING_RAN,
-    _xdist_workers,
+    _pytest_targets, _rule_background, _rule_env, _rule_git_empty_var, _rule_pkill, _rule_zsh, _unknown,
+    NOTHING_RAN, _xdist_workers,
     commands_with_loop_depth, heavy_command, lane_pytest_check, mem_available_mib, processes, program, scan,
     simple_commands, tf_check, texts_of, worktree_check,
 )
@@ -1993,7 +1989,6 @@ FIX = {
     "ZSH-1": "The Bash tool runs zsh, which does not split an unquoted $VAR. Use `for x in ${=VAR}`, a real array "
              "(`A=(a b)`), or wrap the loop in `bash -c '...'` / a bash script. A file list: `sed -i ... ${=L}`, or "
              "`git grep -l -z x | xargs -0 -r sed -i ...`.",
-    "ZSH-2": "Quote the word (`echo '======'`), or test with `[[ $a == b ]]` / `[ \"$a\" = b ]`.",
     "PAID-1": "A paid AWS service is turned on only after the tech lead's explicit yes with the monthly cost (skill "
               "ai-nghiep, decision page); he runs it, or it goes through Terraform with an approval ref. Reads "
               "(list-detectors, describe-*) are fine.",
@@ -2045,8 +2040,8 @@ FIX = {
 }
 
 
-RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ZSH-2", _rule_zsh_equals), ("ENV-1", _rule_env),
-         ("ENV-2", _rule_env_eval), ("SHIP-1", _rule_ship_command), ("SHIP-1", _rule_ship_background),
+RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("ENV-2", _rule_env_eval),
+         ("SHIP-1", _rule_ship_command), ("SHIP-1", _rule_ship_background),
          ("ECS-1", _rule_ecs_exec), ("BG-1", _rule_background), ("PIPE-1", _rule_pipe_exit),
          ("GITVAR-1", _rule_git_empty_var), ("PAID-1", _rule_paid_service), ("ORG-1", _rule_org_resource),
          ("LABEL-1", _rule_pr_label), ("AWSCE-1", _rule_ce_group_by))

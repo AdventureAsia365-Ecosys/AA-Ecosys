@@ -256,7 +256,7 @@ class SessionFolderTest(RuleCase):
 class NothingRanTest(RuleCase):
     def test_every_refusal_says_that_nothing_ran(self):
         for cmd in ("pkill -f x", "cat > a.py <<'EOF'\nprint(1)\nEOF\naws macie2 enable-macie",
-                    f"pg_ctl -D {SCRATCH}/l3-pg start", "echo ====="):
+                    f"pg_ctl -D {SCRATCH}/l3-pg start"):
             r = g.check(cmd, proc=NO_PROC)
             self.assertTrue(r.message().endswith(core.NOTHING_RAN), cmd)
         self.assertTrue(core.check("pkill -f x", proc=NO_PROC).message().endswith(core.NOTHING_RAN))
