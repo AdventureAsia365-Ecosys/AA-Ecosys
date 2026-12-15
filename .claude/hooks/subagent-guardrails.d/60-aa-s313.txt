@@ -1,0 +1,20 @@
+# AA block of the subagent guardrail, S313 lessons that became guards (AA-1425 C). Same format as 00-generic.txt:
+# one extended regex per line, matched against the Bash command of a SUBAGENT (the orchestrator is never checked here).
+#
+# The stash stack is shared by every worktree of a repo, so a `git stash pop` in one lane can apply another lane's work
+# (S303, S309; lane.js COMMON says "never git stash"). Refused: a bare `git stash` (with options), push, pop, apply,
+# save, drop, clear, create, store, branch. `git stash list` and `git stash show` only read and pass. A replay of every
+# past subagent command (S313) found 27 stash uses, all of the refused kind; set work aside with a WIP commit instead.
+(^|[;&|(`] *)git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +stash( +-[^ ;&|]+)*( +(push|pop|apply|save|drop|clear|create|store|branch)([ ;&|)]|$)| *$| *[;&|)])
+#
+# Squashing a lane branch with `git reset --soft origin/main` (a bare default-branch ref) takes the diff against that
+# ref: a stale or newer ref makes the squash commit revert main (S250). Reset to the merge-base instead:
+# `git fetch && git reset --soft $(git merge-base HEAD origin/main)` (lane.js COMMON). The replay found 0 such commands.
+(^|[;&|(`] *)git( +-[cC] *[^ ]+| +--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source) +[^ ]+| +--[a-z-]+(=[^ ]+)?)* +reset( +-[^ ;&|]+)* +--soft( +-[^ ;&|]+)* +(origin/)?(main|master)( |$|[;&|)])
+#
+# A live script that runs ECS exec itself (`--inject auto` of the S313 AA-1411 script ran tools/ecs/ecs*.sh from
+# inside node) hides the SQL it sends from the PII hook, which reads only the Bash command. The script writes its
+# payload and waits (`--inject wait`); the orchestrator runs the exec wrapper directly. This line covers the subagent
+# case only; a check for every session (read the script, refuse when it spawns the exec wrapper) belongs in the shell
+# guard (aa_shell_guard.py ECS-1, a follow-up). The replay found 0 subagent commands with --inject.
+(^|[;&|(`] *)([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*(timeout +[0-9]+[smh]? +)?(node|python[0-9.]*|bash|sh|zsh|tsx|npx +tsx)( +[^ ;&|]+)* +--inject[ =]+auto( |$|[;&|)])
