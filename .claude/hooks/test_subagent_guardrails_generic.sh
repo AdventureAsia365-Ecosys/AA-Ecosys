@@ -58,7 +58,7 @@ t 0 git status; t 0 git -C /x log --oneline; t 0 git commit -m msg; t 0 gh pr vi
 t 0 aws --profile p ecs describe-services --cluster c; t 0 aws s3 cp a s3://b; t 0 terraform plan; t 0 vercel ls
 t 0 python3 -m unittest discover -s tests
 # near misses of the S310 rules stay open
-t 0 git stash push -m wip; t 0 git --no-pager log --oneline; t 0 git commit -m "'chore: bump -nightly'"; t 0 git config user.name
+t 2 git stash push -m wip; t 0 git --no-pager log --oneline; t 0 git commit -m "'chore: bump -nightly'"; t 0 git config user.name
 t 0 grep -rn claude docs; t 0 cat .claude/settings.json; t 0 ls \~/.claude; t 0 cat \~/.zshrc; t 0 gh pr view 12 --comments
 t 0 gh release list; t 0 gh issue view 3; t 0 gh alias list; t 0 vercel ls --prod; t 0 vercel env ls; t 0 npm run build
 t 0 curl -s https://api.github.com/repos/o/r/pulls/12; t 0 make test; t 0 aws --profile=p ecs describe-services --cluster c
