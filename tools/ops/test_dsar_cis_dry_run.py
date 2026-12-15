@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dsar_cis_dry_run as d  # noqa: E402
+from pg_fakes import check_args  # noqa: E402
 
 H = hashlib.sha256(b"invented-traveller-for-a-unit-test").hexdigest()
 SALT = hashlib.sha256(b"invented-salt").hexdigest()
@@ -29,6 +30,7 @@ class FakePool:
         self.queries = []
 
     async def fetchrow(self, sql, *args):
+        check_args(sql, args)  # like asyncpg (AA-1425)
         self.queries.append((sql, args))
         return self.rows.pop(0) if self.rows else None
 

@@ -10,23 +10,16 @@ import asyncio
 import contextlib
 import io
 import json
-import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aa1191_vnd_dry_run as d  # noqa: E402
+from pg_fakes import Denied, InterfaceMismatch, check_args  # noqa: E402
 
 TENANTS = ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
-
-
-class InterfaceMismatch(Exception):
-    """Stands in for asyncpg's InterfaceError on an argument count mismatch."""
-
-
-class Denied(Exception):
-    sqlstate = "42501"
 
 
 class FakeTx:
@@ -55,6 +48,7 @@ class FakeConn:
 
     async def execute(self, sql, *args):
         self.statements.append(sql)
+        check_args(sql, args)
         if "SET LOCAL ROLE" in sql and not self.role_ok:
             raise Denied("permission denied to set role")
         if "set_config('app.tenant_id'" in sql:
@@ -62,11 +56,7 @@ class FakeConn:
 
     async def fetch(self, sql, *args):
         self.statements.append(sql)
-        # like asyncpg: the argument count must match the $n placeholders (S297: a parameter sent to a query with
-        # no $1 raised InterfaceError and the whole cis section read as "skipped")
-        wanted = len(set(re.findall(r"\$(\d+)", sql)))
-        if len(args) != wanted:
-            raise InterfaceMismatch(f"the server expects {wanted} argument(s), {len(args)} were passed")
+        check_args(sql, args)
         for prefix in self.deny:
             if prefix in sql:
                 raise Denied(f"permission denied for {prefix}")
@@ -115,6 +105,17 @@ class DryRunTest(unittest.TestCase):
         self.assertIn("tenants_billing_currency_vnd", report["cis"])
         self.assertEqual(report["booking"], {"skipped": "Denied 42501"})
         self.assertEqual(report["crm"], {"skipped": "Denied 42501"})
+
+    def test_a_broken_statement_is_an_error_never_skipped(self):
+        # S313 lesson 241 (AA-1425): only a refused or absent schema / table reads as "skipped"
+        broken = dict(d.CIS_QUERIES, extra="SELECT count(*) AS n FROM shared.plan WHERE id = $2 AND x = $1")
+        with mock.patch.object(d, "CIS_QUERIES", broken), self.assertRaises(InterfaceMismatch):
+            run(FakeConn())
+        with mock.patch.object(d, "CRM_QUERIES", {"x": "SELECT 'a' AS kind, 1 AS n FROM crm.proposal"}), \
+                self.assertRaises(InterfaceMismatch):
+            run(FakeConn())  # the crm section sends CURRENCY to a query without $1
+        absent = type("UndefinedTableError", (Exception,), {"sqlstate": "42P01"})("no such table")
+        self.assertEqual(d._skipped(absent), {"skipped": "UndefinedTableError 42P01"})
 
     def test_only_reads_and_the_crm_context_switch(self):
         conn = FakeConn()

@@ -49,7 +49,14 @@ def td(ref):
                                "containerDefinitions": [c]}}
 
 cmd = " ".join(args[:2])
-if cmd == "ecs describe-services":
+if cmd == "ecs list-services":
+    names = [st["fam"]] + list(st.get("others", {}))
+    print(json.dumps(["arn:aws:ecs:us-west-1:111122223333:service/c/" + n for n in names]))
+elif cmd == "ecs describe-services" and len([a for a in args[args.index("--services") + 1:] if a.startswith("aa-")]) > 1:
+    own = dict(service()["services"][0], serviceName=st["fam"])
+    print(json.dumps({"services": [own] + [{"serviceName": n, "deployments": [{"status": "PRIMARY", "rolloutState": r}]}
+                                           for n, r in st.get("others", {}).items()]}))
+elif cmd == "ecs describe-services":
     print(json.dumps(service()))
 elif cmd == "ecs describe-task-definition":
     print(json.dumps(td(opt("--task-definition"))))
@@ -196,6 +203,25 @@ class EcsRollbackTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(f"image tag dev-{SHA_A}", r.stdout)
         self.assertIn("CIS api and worker must run the same image", r.stdout)
+
+    def test_apply_is_refused_while_another_service_rolls_out(self):
+        # S313 lesson 240 (AA-1425): the drill runs last, after every deploy of the wave is COMPLETED
+        state = booking_state()
+        state["others"] = {"aa-crm-dev-web": "IN_PROGRESS", "aa-cis-dev-api": "COMPLETED"}
+        r, calls, _ = self.run_tool(state, "aa-booking-dev-api", "--previous", "--apply")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("another service is still rolling out (aa-crm-dev-web)", r.stderr)
+        self.assertNotIn("update-service", calls)
+        r, calls, _ = self.run_tool(state, "aa-booking-dev-api", "--previous")  # a dry run only warns
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("WARNING: still rolling out: aa-crm-dev-web", r.stdout)
+        r, calls, _ = self.run_tool(state, "aa-booking-dev-api", "--previous", "--apply", "--allow-other-rollouts")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("update-service", calls)
+        state["others"] = {f"aa-svc-{i}": "COMPLETED" for i in range(12)}  # two describe calls, nothing in progress
+        r, _, after = self.run_tool(state, "aa-booking-dev-api", "--previous", "--apply")
+        self.assertEqual((r.returncode, after["running"]), (0, 12), r.stderr)
+        self.assertNotIn("still rolling out", r.stdout)
 
     def test_refusals(self):
         cases = {
