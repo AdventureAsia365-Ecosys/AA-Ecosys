@@ -29,6 +29,11 @@ For each of the 7 repos:
     file (`curl -sI URL -o "$RUNNER_TEMP/h.txt"`) and grep the file. The root Workflow Lint fails on it
     (--pipe-scan); the daily run reports it for all seven repos.
 
+  * Repo-level Actions secrets (warn, S313 lesson 275): one that no workflow or composite action of the default
+    branch references is dead (delete it), and one with a deploy name (DEPLOY, HOOK, a role or a private key) belongs
+    in an environment whose deployment branch policy allows main only, so a PR branch cannot use it. Read with the
+    local gh login; a token without Secrets: read reads as "not readable", never as clean.
+
     python3 tools/github/ci_hygiene.py                  # table; RED lines go into the opening status block
     python3 tools/github/ci_hygiene.py --json
     python3 tools/github/ci_hygiene.py --clean          # delete the stale pull request / merge-queue caches
@@ -420,6 +425,32 @@ def allowlist_findings(files: list[tuple[str, str]], patterns: list[str],
     return findings, unread
 
 
+DEPLOY_SECRET = re.compile(r"DEPLOY|HOOK|(^|_)ROLE(_|$)|PRIVATE_KEY|SSH_KEY|AWS_(ACCESS|SECRET)")
+
+
+def repo_secrets(repo: str, run=subprocess.run) -> list[str] | None:
+    """Names of the repo-level Actions secrets (never values: GitHub does not return them). None = not readable."""
+    r = run(["gh", "api", "--paginate", f"repos/{ORG}/{repo}/actions/secrets?per_page=100", "--jq", ".secrets[].name"],
+            capture_output=True, text=True, timeout=60)
+    return None if r.returncode != 0 else [x.strip() for x in r.stdout.splitlines() if x.strip()]
+
+
+def secret_findings(names: list[str], files: list[tuple[str, str]]) -> list[str]:
+    """Repo-level secrets nothing on the default branch references, and deploy secrets outside an environment."""
+    text = "\n".join(body for _, body in files)
+    inherit = re.search(r"secrets:\s*inherit", text) is not None
+    out = []
+    for n in sorted(set(names)):
+        used = re.search(r"secrets\s*(\.\s*" + re.escape(n) + r"\b|\[\s*['\"]" + re.escape(n) + r"['\"]\s*\])", text)
+        if not used:
+            maybe = " (a workflow passes `secrets: inherit`: check the reusable workflow too)" if inherit else ""
+            out.append(f"repo secret {n}: no workflow on the default branch references it{maybe}; delete it")
+        elif DEPLOY_SECRET.search(n):
+            out.append(f"repo secret {n}: a deploy secret at repo level; move it to an environment with a main-only "
+                       f"deployment branch policy")
+    return out
+
+
 def org_repos(run=subprocess.run) -> list[dict]:
     """name / visibility / archived of every repository of the org the token can see (all public ones)."""
     out = cc.gh(["api", "--paginate", f"orgs/{ORG}/repos?per_page=100", "--jq",
@@ -471,6 +502,8 @@ def collect(repo: str, *, warn_gb: float, clean: bool = False, local_root: Path 
     else:
         row["wl8"], row["wl8_unread"] = allowlist_findings(files, patterns, fetch or (lambda r: remote_action(r, run)))
     row["files"] = len(files)
+    names = repo_secrets(repo, run)
+    row["secrets"] = None if names is None else secret_findings(names, files)
     after = row["bytes"] - row["deleted_bytes"]
     # S282: CodeQL default setup saves one overlay database per analysed commit (~250 MB each) that no later run
     # reads, and no workflow input can limit it. Above the cap GitHub evicts least-recently-used entries first, i.e.
@@ -518,6 +551,10 @@ def print_table(rows: list[dict], unreadable: list[str], warn_gb: float, clean: 
             print(f"     warn {f}")
         if r["wl4"] and not verbose:
             print(f"     warn: {len(r['wl4'])} cache step(s) that also save on pull request / queue refs (WL4; --verbose)")
+        if r.get("secrets") is None:
+            print("     warn: repo-level Actions secrets not readable (Secrets: read is needed)")
+        for f in r.get("secrets") or []:
+            print(f"     warn {f}")
         for f in r.get("wl7", []) if verbose else []:
             print(f"     warn {f}")
         if r.get("wl7") and not verbose:

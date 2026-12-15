@@ -91,6 +91,10 @@ class FakeGh:
             return subprocess.CompletedProcess(cmd, 0, "".join(json.dumps(x) + "\n" for x in st["caches"]), "")
         if "/pulls" in path:
             return subprocess.CompletedProcess(cmd, 0, "".join(f"{n}\n" for n in st["open"]), "")
+        if "/actions/secrets" in path:
+            if "secrets" not in st:
+                return subprocess.CompletedProcess(cmd, 1, "", "gh: Not Found (HTTP 404)")
+            return subprocess.CompletedProcess(cmd, 0, "".join(f"{n}\n" for n in st["secrets"]), "")
         if "/git/trees/" in path:
             return subprocess.CompletedProcess(cmd, 0, "\n".join([*st["files"], "README.md", ".github/x.yml"]), "")
         if "/contents/" in path:
@@ -253,6 +257,33 @@ COMPOSITE_UPLOAD = textwrap.dedent("""
           with:
             path: x
     """)
+
+
+class RepoSecrets(unittest.TestCase):
+    """S313 lesson 275 (AA-1425): dead repo secrets and deploy secrets outside an environment (warn)."""
+
+    WF = ("on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./push.sh\n"
+          "        env:\n          TOKEN: ${{ secrets.DEMO_READ_TOKEN }}\n"
+          "          HOOK: ${{ secrets['DEMO_PAGES_DEPLOY_HOOK'] }}\n")
+
+    def test_unreferenced_and_deploy_secrets(self):
+        out = h.secret_findings(["DEMO_READ_TOKEN", "VERCEL_DEPLOY_HOOK", "DEMO_PAGES_DEPLOY_HOOK"],
+                                [(".github/workflows/ci.yml", self.WF)])
+        self.assertEqual(len(out), 2, out)
+        self.assertTrue(any(x.startswith("repo secret VERCEL_DEPLOY_HOOK: no workflow") for x in out))
+        self.assertTrue(any("DEMO_PAGES_DEPLOY_HOOK: a deploy secret at repo level" in x for x in out))
+        self.assertEqual(h.secret_findings(["DEMO_READ_TOKEN"], [("a.yml", self.WF)]), [])
+        self.assertIn("secrets: inherit", h.secret_findings(["DEMO_OLD"], [("a.yml", "secrets: inherit\n")])[0])
+
+    def test_collect_reports_them_without_red_and_says_when_unreadable(self):
+        state = {"AA-Booking": {"caches": [], "open": [], "files": {".github/workflows/a.yml": CLEAN_WF},
+                                "secrets": ["VERCEL_DEPLOY_HOOK"]}}
+        row = h.collect("AA-Booking", warn_gb=8, run=FakeGh(state=state), now=NOW, log=lambda m: None, allowlist=[])
+        self.assertEqual(len(row["secrets"]), 1)
+        self.assertEqual(row["red"], [])
+        row = h.collect("AA-TripPlanner-Web", warn_gb=8, run=FakeGh(state={}), now=NOW, log=lambda m: None,
+                        allowlist=[])
+        self.assertIsNone(row["secrets"])
 
 
 class Retention(unittest.TestCase):
