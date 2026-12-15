@@ -66,7 +66,10 @@ THRESHOLDS = {
     "migration_grace_hours": 12,  # a migration merged on its owner's main longer ago than this and not applied
     "drift_baseline_days": 7,     # schema drift open findings compared with the reference this many days ago
     "delivery_age_hours": 12,     # Delivery metrics data older than this
+    "never_ran_days": 3,          # an active workflow added this many days ago with no run of any event yet
 }
+NEVER_RAN_WINDOW_DAYS = 30  # only workflows added this recently are read for "never ran" (one gh call each)
+SCHEMA_BOT_HEAD = "bot/db-schema-reference"
 CHECKS = ("alarm", "main-red", "schedule", "migration", "terraform", "schema-drift", "rls", "dirty", "delivery",
           "skill")
 REGION = "us-west-1"
@@ -350,6 +353,30 @@ def check_schedules(repo: str, wfs: list[dict], texts: dict, run: Run, now: date
     return out + [x for x in pmap(one, [w for w in wfs if w.get("state") == "active"]) if x]
 
 
+def check_never_ran(repo: str, wfs: list[dict], texts: dict, run: Run, now: datetime, days: float) -> list[dict]:
+    """S313 lesson 459: a new workflow must run for real once before the work is reported done. A scheduled one is
+    covered by check_schedules ("its cron never fired"); this lists an active, recently added workflow without a cron
+    (dispatch-only, paths-filtered, workflow_run; a reusable workflow_call-only file is skipped) that has no run of any event `days` after it was added."""
+    def one(wf: dict) -> dict | None:
+        text = texts.get(wf.get("path"))
+        if text is None or crons_of(text) or str(wf.get("path", "")).startswith("dynamic/"):
+            return None
+        if triggers_of(text) <= {"workflow_call"}:
+            return None  # a reusable workflow runs in its callers' repos, never under its own name
+        age = hours_since(wf.get("created_at"), now)
+        if age is None or age < days * 24 or age > NEVER_RAN_WINDOW_DAYS * 24:
+            return None
+        total = gh_json(f"repos/{ORG}/{repo}/actions/workflows/{wf['id']}/runs?per_page=1", ".total_count", run)
+        if total != 0:
+            return None  # ran at least once, or not readable (the main-red / schedule reads report gh failures)
+        return line("schedule", "RED", f"{repo} {wf.get('name')}: no run of any event since it was added "
+                                       f"{str(wf.get('created_at'))[:10]} ({fmt_h(age)} ago): run it once for real "
+                                       f"(workflow_dispatch or a PR that touches its paths) before calling it done",
+                    wf.get("html_url"))
+
+    return [x for x in pmap(one, [w for w in wfs if w.get("state") == "active"]) if x]
+
+
 # --- schema reference: migrations, drift, RLS -----------------------------------------------------------------------
 
 def read_reference(root: Path, run: Run, before: datetime | None = None) -> tuple[str | None, str]:
@@ -418,7 +445,28 @@ def check_schema_drift(ref: str, old: str | None, old_where: str, days: int) -> 
                                          f"({prev[1]} {days} days ago)")]
 
 
+def schema_bot_prs(run: Run) -> list[str]:
+    """Open bot/db-schema-reference PRs on the root repo (DB Schema Dump publishes the newer reference there)."""
+    urls = gh_json(f"repos/{ORG}/AA-Ecosys/pulls?state=open&head={ORG}:{SCHEMA_BOT_HEAD}", "[.[].html_url]", run)
+    return [str(u) for u in urls] if isinstance(urls, list) else []
+
+
 def check_migrations(ref: str, run: Run, now: datetime, grace: float) -> list[dict]:
+    out = _check_migrations(ref, run, now, grace)
+    bot = schema_bot_prs(run)
+    if not bot:
+        return out
+    # S313 lesson 259: the reference on master lags while the dump bot PR waits; "merged but not applied" is then
+    # usually false. Say so once and keep the lines as information.
+    stale = [x for x in out if x["level"] == "RED"]
+    if not stale:
+        return out
+    return [line("migration", "INFO", f"schema reference stale: merge the bot PR ({', '.join(bot)}), then read "
+                                      "these again", bot[0])] + \
+        [dict(x, level="INFO", text=x["text"] + " [reference stale: bot PR open]") if x in stale else x for x in out]
+
+
+def _check_migrations(ref: str, run: Run, now: datetime, grace: float) -> list[dict]:
     applied = applied_versions(ref)
     if len(applied) < len(OWNERS):
         return [line("migration", "UNKNOWN", "schema reference has no 'Latest migration per owner' line for every "
@@ -647,6 +695,7 @@ def collect(run: Run = subprocess.run, now: datetime | None = None, thresholds: 
                 out += check_main_red(repo, wfs, texts, run, now, t["main_red_hours"])
             if "schedule" in only:
                 out += check_schedules(repo, wfs, texts, run, now, t["schedule_grace_hours"])
+                out += check_never_ran(repo, wfs, texts, run, now, t["never_ran_days"])
     if {"migration", "schema-drift", "rls"} & set(only):
         ref, where = read_reference(workspace, run)
         if ref is None:

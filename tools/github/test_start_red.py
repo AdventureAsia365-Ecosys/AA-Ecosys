@@ -173,6 +173,25 @@ class ScheduleTest(unittest.TestCase):
         nightly = next(x for x in out if "Nightly" in x["text"])
         self.assertIn("last scheduled run 2.7 d ago (cron every ~24 h, allowed 2.0 d)", nightly["text"])
 
+    def test_new_workflow_with_no_run_of_any_event(self):
+        # S313 lesson 459 (AA-1425): a dispatch-only workflow merged 3+ days ago that never ran
+        wfs = [wf(11, "Hand check", "h.yml", created="2026-12-02T00:00:00Z"),
+               wf(12, "Ran once", "r.yml", created="2026-12-02T00:00:00Z"),
+               wf(13, "Too new", "t.yml", created="2026-12-05T00:00:00Z"),
+               wf(14, "Old", "o.yml", created="2026-09-01T00:00:00Z"),
+               wf(15, "Cron one", "c.yml", created="2026-12-01T00:00:00Z"),
+               wf(16, "Reusable", "u.yml", created="2026-12-01T00:00:00Z")]
+        dispatch = "on:\n  workflow_dispatch:\n"
+        texts = {"h.yml": dispatch, "r.yml": dispatch, "t.yml": dispatch, "o.yml": dispatch,
+                 "c.yml": "on:\n  schedule:\n    - cron: '1 1 * * *'\n", "u.yml": "on:\n  workflow_call:\n"}
+        base = f"repos/{ORG}/AA-Ecosys/actions/workflows"
+        fake = Fake(gh={f"{base}/11/runs?per_page=1": 0, f"{base}/12/runs?per_page=1": 1})
+        out = s.check_never_ran("AA-Ecosys", wfs, texts, fake, NOW, 3)
+        self.assertEqual([(x["level"], x["text"].split(":")[0]) for x in out], [("RED", "AA-Ecosys Hand check")])
+        self.assertIn("no run of any event since it was added 2026-12-02", out[0]["text"])
+        read = [c[4] for c in fake.calls]
+        self.assertEqual(sorted(read), [f"{base}/11/runs?per_page=1", f"{base}/12/runs?per_page=1"])
+
     def test_workflow_file_from_local_checkout_then_gh(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
@@ -246,6 +265,19 @@ class MigrationTest(unittest.TestCase):
         self.assertFalse(any(x["text"].startswith(("booking", "tripplanner")) for x in out))
         red = next(x for x in out if x["level"] == "RED")
         self.assertIn("merged on AA-CIS-App main 20 h ago, not applied on Dev (latest applied 524", red["text"])
+
+    def test_open_schema_bot_pr_turns_red_into_info(self):
+        # S313 lesson 259 (AA-1425): the reference on master lags while the dump bot PR waits
+        fake = self.fake()
+        bot = f"repos/{ORG}/AA-Ecosys/pulls?state=open&head={ORG}:bot/db-schema-reference"
+        fake.gh[bot] = ["https://github.com/x/AA-Ecosys/pull/9"]
+        out = s.check_migrations(REF.format(rls=0, drift=0), fake, NOW, 12)
+        self.assertFalse([x for x in out if x["level"] == "RED"])
+        self.assertTrue(out[0]["text"].startswith("schema reference stale: merge the bot PR"))
+        self.assertIn("[reference stale: bot PR open]", next(x for x in out if x["text"].startswith("cis 525"))["text"])
+        fake.gh[bot] = []  # no bot PR: the RED stays
+        self.assertTrue([x for x in s.check_migrations(REF.format(rls=0, drift=0), fake, NOW, 12)
+                         if x["level"] == "RED"])
 
     def test_prefixed_keys_and_missing_owner_line(self):
         out = s.check_migrations(REF.format(rls=0, drift=0), self.fake(("086_y.sql", "087_new.sql")), NOW, 12)
