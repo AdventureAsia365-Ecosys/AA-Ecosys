@@ -258,9 +258,9 @@ class LaneStartGuardTest(unittest.TestCase):
         self.assertIsNone(self.kit_check(t0 + 60, key="l17-tabs", goal=self.KIT, resume=True))
         wt.rmdir()
         self.assertIsNone(self.kit_check(t0 + 60, key="l18-money", goal=self.KIT, resumeFromRunId="wf_x"))
-        self.assertIsNone(self.kit_check(t0 + 60, key="l18-money", goal=self.KIT,
+        self.assertIsNone(self.kit_check(t0 + 60, key="l19-money", goal=self.KIT,
                                          kit_parallel="skip: disjoint components, tech lead ok"))
-        self.assertIn("kit skip l18-money", (self.root / g.HITS_LOG).read_text())
+        self.assertIn("kit skip l19-money", (self.root / g.HITS_LOG).read_text())
         self.assertIsNotNone(self.kit_check(t0 + 60, key="l20-fields", goal=self.KIT, kit_parallel="skip:"))
         # another session's kit lane does not count
         self.plan({"session": "S272", "issues": [{"id": "AA-900", "session": "S272"}]})
