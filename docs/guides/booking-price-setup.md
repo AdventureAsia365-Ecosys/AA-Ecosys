@@ -537,5 +537,8 @@ me lines), `price_import_cells.py`, `pricing/workbench/_parts/ImportDrawer.tsx`;
 AA-1382 (S307): `backend/app/supply/package_price.py`, `backend/app/suppliers/quick_add.py`,
 `backend/app/supply/template_lists.py` (the dropdown columns), `workbook_lists.py` (the Read me line),
 `pricing/workbench/_parts/PackagePriceDrawer.tsx`, `suppliers/_parts/QuickAddDmcDrawer.tsx`.
+Since AA-1353 (S313) those `CONTEXT.md` sections are on AA-Booking `docs/context/pricing.md` ("Tour price chain",
+"Agency price tiers", "DMC package rate") and `docs/context/supply-model.md` ("Hotel contracts through DMCs", "Add-on
+offers", "Supplier pack").
 Decisions: root ADR 0005, 0005b and 0019. Keep
 [booking-price-setup.vi.md](booking-price-setup.vi.md) in step with this page.

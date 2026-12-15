@@ -387,5 +387,6 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
   0008a §5–6 (CRM).
 - Ghi chú triển khai trong AA-CIS-App `docs/implementation-notes/`: `AA-1002.md` (các lát S1–S10),
   `AA-804-ledger-v2.md`, `AA-1017.md`, `AA-1017-w4a-mig324.md`, `AA-1018.md`, `AA-642-s8.md`.
-- Bối cảnh repo: `CONTEXT.md` của AA-CIS-App, AA-TripPlanner-Web và AA-Partner (các mục về cổng AI).
+- Bối cảnh repo (các mục về cổng AI): `CONTEXT.md` của AA-CIS-App, `docs/context/ai-bedrock.md` của AA-TripPlanner-Web
+  và `docs/context/ai-gateway-and-search.md` của AA-Partner.
 - Tên cột: [`db-schema-reference.md`](db-schema-reference.md).

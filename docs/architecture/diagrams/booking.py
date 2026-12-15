@@ -1,7 +1,8 @@
 """AA-Booking view: staff admin, API with its booking.job worker, data and contracts (AA-697).
 
-Facts: apps/AA-Booking CONTEXT.md ("Role in the ecosystem", "Runtime and request path", "Staff authentication",
-"B2B API", "Deferred work") and docs/ecosystem-architecture.md sections 3.4, 4.1, 4.2, 4.6. Subnet tiers from
+Facts: apps/AA-Booking CONTEXT.md ("Role in the ecosystem") and its docs/context/ pages runtime-and-ops.md ("Runtime and
+request path"), staff-auth-and-approvals.md ("Staff authentication"), b2b-api.md ("B2B API") and jobs-and-erasure.md
+("Deferred work"), and docs/ecosystem-architecture.md sections 3.4, 4.1, 4.2, 4.6. Subnet tiers from
 AA-CIS-Infra modules/vpc; AA-Partner's API runs on the same ECS cluster (ecosystem view).
 """
 from diagrams.aws.compute import ECR, Fargate

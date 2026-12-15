@@ -382,5 +382,6 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
   ADR 0008a §5–6 (CRM).
 - Implementation notes in AA-CIS-App `docs/implementation-notes/`: `AA-1002.md` (slices S1–S10), `AA-804-ledger-v2.md`,
   `AA-1017.md`, `AA-1017-w4a-mig324.md`, `AA-1018.md`, `AA-642-s8.md`.
-- Repo context: AA-CIS-App, AA-TripPlanner-Web and AA-Partner `CONTEXT.md` (sections on the AI gateway).
+- Repo context (sections on the AI gateway): AA-CIS-App `CONTEXT.md`, AA-TripPlanner-Web `docs/context/ai-bedrock.md`
+  and AA-Partner `docs/context/ai-gateway-and-search.md`.
 - Column names: [`db-schema-reference.md`](db-schema-reference.md).

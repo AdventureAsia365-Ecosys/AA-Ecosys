@@ -548,6 +548,8 @@ names), so only the `sub` match is affected.
   cacheable, assembly stateful + AI, jobs for `tripplanner.job`), event-sourced trip, schema `tripplanner.*`.
 - [`architecture/ai-gateway.md`](architecture/ai-gateway.md): the AI gateway as built, with the live / planned table.
 - `apps/AA-Booking/CONTEXT.md` and `apps/AA-Partner/CONTEXT.md`: Booking and the partner CRM / Content studio.
+- Each app `CONTEXT.md` above is a short core page (at most 300 lines in Booking, Partner and TripPlanner); its
+  "Detail pages" table links the rest under that repo's `docs/context/`.
 - `infra/AA-CIS-Infra/CONTEXT.md`: account model, S3 state, OIDC / CI-CD, how to apply, DB Migrate,
   the "apps own code, Infra owns resources" boundary.
 - `docs/adr/`: ecosystem ADRs; `docs/database/schema-ownership.md`: schema owners.

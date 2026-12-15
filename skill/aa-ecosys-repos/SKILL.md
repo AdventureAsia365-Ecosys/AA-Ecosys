@@ -7,7 +7,8 @@ description: Bản đồ repo và kiến trúc AA_Ecosys (org AdventureAsia365-E
 
 Skill này giữ **cấu trúc ổn định**. Danh sách router/page/job kind trong `references/` là ảnh chụp; khi nghi lệch,
 chạy lại lệnh sinh ở mục "Tìm nhanh" thay vì tin bảng. Chi tiết từng repo: `CONTEXT.md` của repo đó (đọc trước khi
-thiết kế hoặc sửa code — luật steering); cả hệ: `docs/ecosystem-architecture.md`.
+thiết kế hoặc sửa code — luật steering; CIS, Booking, Partner, TripPlanner: CONTEXT.md là trang lõi ≤ 300 dòng, bảng
+"Detail pages" của nó chỉ trang `docs/context/` của vùng sửa, đọc cả trang đó); cả hệ: `docs/ecosystem-architecture.md`.
 
 ## Repo
 
@@ -78,7 +79,7 @@ suy từ tên. Bảng stage → file → bảng DB: `references/pipeline.md`. Mo
   `tenant.membership.v1` bằng token M2M (AA-Partner — CRM không có grant trên schema CIS). Không app nào ghi schema
   của app khác (ADR 0002: chỉ CIS ghi nội dung).
 - Frontend: Next 16 + React Compiler, UI kit `app/_kit/`, react-query, inline style + brand token. Xem `aa-ui-verify`.
-- Auth (chi tiết: mục sign-in trong `CONTEXT.md` mỗi repo, ADR 0006/0006a/0006b):
+- Auth (chi tiết: mục sign-in trong `CONTEXT.md` hoặc trang `docs/context/` mỗi repo, ADR 0006/0006a/0006b):
   - Staff: Cognito WORKFORCE (email OTP, managed login `staff-auth.lumiguides.it.com`); CIS xác minh access token ở
     `api/core/staff_identity.py`; `verify_admin_secret` (header `x-admin-secret`) vẫn nhận secret cho gọi
     server-to-server. Booking nhận cùng pool (client `booking-staff`).

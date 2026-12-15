@@ -1,8 +1,9 @@
 """AA-TripPlanner-Web view: map-first web app, three Lambdas (two split by statefulness, one job worker), data and AI
 (AA-697, AA-1020).
 
-Facts: apps/AA-TripPlanner-Web CONTEXT.md ("Architecture at a glance", "Backend", "Guest identity", "AI (Bedrock)",
-"Deploy & CI"), docs/ecosystem-architecture.md sections 4.1-4.3 and docs/architecture/ai-gateway.md (2026-11-01). Subnet tiers from AA-CIS-Infra modules/vpc
+Facts: apps/AA-TripPlanner-Web CONTEXT.md ("Architecture at a glance") and its docs/context/ pages backend-and-jobs.md
+("Backend", "Guest identity"), ai-bedrock.md ("AI (Bedrock)") and logs-deploy-ci.md ("Deploy & CI"),
+docs/ecosystem-architecture.md sections 4.1-4.3 and docs/architecture/ai-gateway.md (2026-11-01). Subnet tiers from AA-CIS-Infra modules/vpc
 (the Lambdas run in the private subnets, AA-Booking on the shared ECS cluster).
 """
 from diagrams.aws.compute import Fargate, Lambda

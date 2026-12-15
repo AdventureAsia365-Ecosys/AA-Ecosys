@@ -1,6 +1,6 @@
 # AA-TripPlanner-Web
 
-Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md`; yêu cầu sản phẩm: Notion "AA_TripPlanner_AI — PRD Canonical v0.3
+Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md` (trang lõi) + `docs/context/*.md`; yêu cầu sản phẩm: Notion "AA_TripPlanner_AI — PRD Canonical v0.3
 (Map-First)".
 
 - `frontend/` Next.js standalone trên ECS `aa-tripplanner-dev-web` sau CloudFront (`deploy-web-dev.yml`; Vercel đã bỏ ở
@@ -47,7 +47,7 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md`; yêu cầu sản ph�
   `backend/tests/fixtures/chat_pii_corpus.json` là cổng CI: thêm case khi phát hiện lọt.
 - Red-team AI của chat lập kế hoạch: invoke trực tiếp chỉ cho operator của assembly Lambda (`{"redteam": {...}}`, chỉ
   dev / test / local; mặc định dry run, chạy thật cần `apply` + `stop_usd`), stage ledger `adhoc_aa1166_redteam_tp`
-  (chi tiết: CONTEXT.md mục operator-only invokes).
+  (chi tiết: `docs/context/backend-and-jobs.md` mục operator-only direct invokes).
 - Chịu lỗi provider (AA-1280): route Bedrock thử acc3 rồi acc1 (role invoker acc1, env `BEDROCK_*_PAYER` do Infra
   `tripplanner_llm_acc1.tf` đặt), nên acc3 từ chối thì acc1 trả lời. Phần chia budget theo connection
   (`catalog.v_llm_connection_cap_v2`, dòng của TripPlanner sửa ở CIS AI gateway > Budgets) chặn fail-closed: không đọc

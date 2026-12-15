@@ -539,5 +539,8 @@ me), `pack_import.py`, `CONTEXT.md` ("Supplier pack"). AA-1187 bước 3 (S298):
 AA-1382 (S307): `backend/app/supply/package_price.py`, `backend/app/suppliers/quick_add.py`,
 `backend/app/supply/template_lists.py` (các cột có danh sách chọn), `workbook_lists.py` (dòng Read me),
 `pricing/workbench/_parts/PackagePriceDrawer.tsx`, `suppliers/_parts/QuickAddDmcDrawer.tsx`.
+Từ AA-1353 (S313), các mục `CONTEXT.md` đó nằm ở `docs/context/pricing.md` ("Tour price chain", "Agency price tiers",
+"DMC package rate") và `docs/context/supply-model.md` ("Hotel contracts through DMCs", "Add-on offers", "Supplier pack")
+của AA-Booking.
 Quyết định: ADR gốc 0005, 0005b và 0019. Giữ trang này khớp với
 [booking-price-setup.md](booking-price-setup.md).

@@ -263,7 +263,7 @@ Dành cho nhân viên xử lý yêu cầu cấp quyền, sự cố đăng nhập
 | S2 Quyền vào app, tài khoản nhân viên và vai trò | cấp và thu quyền vào app trong danh bạ nhân viên; giải thích từng vai trò | S1 | trang mục lục GUIDE-12 và runbook từng app; vai trò nhân viên của CIS |
 | S3 Vòng đời tenant và onboarding pilot | tạo, tạm ngưng và xoá một tenant; chạy diễn tập pilot | S2 | control plane của tenant; runbook pilot |
 | S4 Sự cố đăng nhập và thư | chẩn đoán lỗi đăng nhập Cognito và thư bị trả về của SES | S2 | playbook đăng nhập Cognito; runbook SES bounce |
-| S5 Quyền hỗ trợ vào dữ liệu đại lý | mở và đóng cửa sổ hỗ trợ do chủ đại lý cấp và biết cái gì được ghi audit | S3 | `CONTEXT.md` của Partner (AA support access) |
+| S5 Quyền hỗ trợ vào dữ liệu đại lý | mở và đóng cửa sổ hỗ trợ do chủ đại lý cấp và biết cái gì được ghi audit | S3 | `apps/AA-Partner/docs/context/support-access-and-hosts.md` của Partner (AA support access) |
 
 ### 3.6 Người vận hành nội dung (khoảng 10 giờ)
 
@@ -284,9 +284,9 @@ Dành cho nhân viên xử lý yêu cầu cấp quyền, sự cố đăng nhập
 |---|---|---|---|
 | B1 Cơ bản về Booking admin | đăng nhập, tìm từng màn hình, biết từng vai trò | F1, F3, F4 | `docs/guides/booking-admin-runbook.md` |
 | B2 Giá, phiên bản giá và maker-checker | nhập giá nhà cung cấp và quy tắc giá, công bố một phiên bản giá với tư cách người thứ hai | B1 | ADR 0005, 0005b; `docs/guides/booking-price-setup.md` |
-| B3 Hồ sơ chuyến đi, lịch khởi hành và vận hành | chạy một hồ sơ chuyến đi; quản lý lịch khởi hành, allotment, voucher và huỷ | B2 | `CONTEXT.md` của Booking |
-| B4 Nhà cung cấp, hoá đơn và chi trả | đặt dịch vụ nhà cung cấp, đối chiếu hoá đơn, giải ngân chi trả | B3 | `CONTEXT.md` của Booking |
-| B5 Tài chính và lợi nhuận | đọc chi phí đã quy đổi tỷ giá, đơn đặt hàng và lợi nhuận theo hồ sơ, lịch khởi hành và đại lý | B4, F5 | `CONTEXT.md` của Booking §Finance |
+| B3 Hồ sơ chuyến đi, lịch khởi hành và vận hành | chạy một hồ sơ chuyến đi; quản lý lịch khởi hành, allotment, voucher và huỷ | B2 | `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` và `apps/AA-Booking/docs/context/agency-booking-operations.md` của Booking |
+| B4 Nhà cung cấp, hoá đơn và chi trả | đặt dịch vụ nhà cung cấp, đối chiếu hoá đơn, giải ngân chi trả | B3 | `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` (Supplier bookings) và `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` (Supplier bills) của Booking |
+| B5 Tài chính và lợi nhuận | đọc chi phí đã quy đổi tỷ giá, đơn đặt hàng và lợi nhuận theo hồ sơ, lịch khởi hành và đại lý | B4, F5 | `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` của Booking §Finance |
 | B6 Bán cho đại lý | áp dụng quy tắc bán lại B2B và bậc giá đại lý | B2 | ADR 0005a; bậc giá |
 
 ### 3.8 Chủ đại lý và nhân viên đại lý (tầng đối tác, khoảng 5 giờ; EN và VI từ ngày đầu)

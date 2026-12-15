@@ -1,7 +1,7 @@
 # AA-Booking (AAA)
 
 Live trên Dev (`https://api-booking.lumiguides.it.com/booking/health`). Mọi thứ chạy trên acc2; các account AAA (Quanskill) ở
-ap-southeast-1 không thuộc hệ sinh thái. Nguồn sự thật: `apps/AA-Booking/CONTEXT.md` + root ADR 0004 / 0004a / 0005a.
+ap-southeast-1 không thuộc hệ sinh thái. Nguồn sự thật: `apps/AA-Booking/CONTEXT.md` (trang lõi) + `docs/context/*.md` + root ADR 0004 / 0004a / 0005a.
 
 - Layout: `backend/` (FastAPI, asyncpg SQL thuần, `app/` theo miền, `app/jobs/` = runner `booking.job`), `frontend/`
   (staff admin Next.js, ECS `aa-booking-dev-admin` qua `deploy-admin-dev.yml`; Vercel đã bỏ ở AA-911, S272), `migrations/` (key `bk-NNN`, nằm ngoài deploy paths). Customer app

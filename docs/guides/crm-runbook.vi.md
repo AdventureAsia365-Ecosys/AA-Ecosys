@@ -385,5 +385,10 @@ và vai trò thấy gì), `web/app/_kit/local/CrmShell.tsx` (nhóm Apps), `web/l
 `api/app/platform_settings/compiled_defaults.json` (các cài đặt kết thúc gói), `CONTEXT.md` (các mục "Web", "Tenant
 portal", "F4 roles and team", "L1 console", "AA support access L2 + break-glass L3", "AA staff console", "Domain
 terms", "AA prices", "Booking conditions with AA") và ghi chú triển khai của các thay đổi từ 30/11 tới 03/12; AA-Booking
-`backend/app/b2b/tariff.py` (các cột CSV của giá AA); AA-CIS-App `frontend/app/admin/tenants/agencies/messages.ts`. Quyết định: ADR gốc 0010, 0006b, 0008a. Giữ trang này
+`backend/app/b2b/tariff.py` (các cột CSV của giá AA); AA-CIS-App `frontend/app/admin/tenants/agencies/messages.ts`.
+Từ AA-1353 (S313), các mục đó, trừ "Domain terms", nằm ở các trang `docs/context/` của AA-Partner: `web.md` ("Web"),
+`tenant-portal-history.md` ("Tenant portal"), `foundations-roles-audit.md` ("F4 roles and team", "L1 console"),
+`support-access-and-hosts.md` ("AA support access L2 + break-glass L3", "AA staff console") và `b2b-client-aa-lines.md`
+("AA prices", "Booking conditions with AA").
+Quyết định: ADR gốc 0010, 0006b, 0008a. Giữ trang này
 khớp với [crm-runbook.md](crm-runbook.md).

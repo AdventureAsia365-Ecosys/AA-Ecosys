@@ -1,10 +1,11 @@
 """AA-Partner view: agency CRM and the tenant Content studio behind CloudFront, data and contracts (AA-697, AA-1020).
 
-Facts: apps/AA-Partner CONTEXT.md ("Role in the ecosystem", "Route classes", "Job runner", "Web", "Tenant portal",
-"LLM gateway", "F3 PII scrubber"), infra/AA-CIS-Infra CONTEXT.md (crm_edge.tf, crm_agency_edge.tf, crm_portal.tf)
-and docs/ecosystem-architecture.md sections 1, 4.1, 4.3, 4.6 (reviewed 2026-11-01); S3 and KMS from the live aa365
-state (2026-10-28); the AA staff console (crm-staff client, crm-033) and the gateway ledger (crm-032) from CONTEXT.
-Subnet tiers from AA-CIS-Infra modules/vpc.
+Facts: apps/AA-Partner CONTEXT.md ("Role in the ecosystem") and its docs/context/ pages route-classes-and-tenancy.md
+("Route classes"), jobs-ci-release.md ("Job runner"), web.md ("Web"), tenant-portal-history.md ("Tenant portal"),
+crm-core-modules.md ("LLM gateway") and data-lifecycle-and-pii.md ("F3 PII scrubber"), infra/AA-CIS-Infra
+CONTEXT.md (crm_edge.tf, crm_agency_edge.tf, crm_portal.tf) and docs/ecosystem-architecture.md sections 1, 4.1, 4.3,
+4.6 (reviewed 2026-11-01); S3 and KMS from the live aa365 state (2026-10-28); the AA staff console (crm-staff client,
+crm-033) and the gateway ledger (crm-032) from CONTEXT. Subnet tiers from AA-CIS-Infra modules/vpc.
 """
 from diagrams.aws.compute import ECR, Fargate
 from diagrams.aws.database import RDSPostgresqlInstance

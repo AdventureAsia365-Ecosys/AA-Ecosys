@@ -294,7 +294,7 @@ entries:
   - id: infra-accounts-acc1-bedrock-main
     repo: AA-CIS-Infra
     code: ["accounts/acc1-bedrock/main.tf"]
-    pages: ["AA-TripPlanner-Web:CONTEXT.md"]
+    pages: ["AA-TripPlanner-Web:docs/context/ai-bedrock.md"]
     source: audit-s283
   - id: infra-accounts-acc1-bedrock-versions
     repo: AA-CIS-Infra
@@ -314,7 +314,7 @@ entries:
   - id: infra-db-migrations-cis-tenant
     repo: AA-CIS-Infra
     code: ["db/migrations/cis/*_tenant_*.sql"]
-    pages: ["AA-TripPlanner-Web:CONTEXT.md"]
+    pages: ["AA-TripPlanner-Web:docs/context/data-model.md"]
     source: audit-s283
   - id: infra-db-migrations-roles
     repo: AA-CIS-Infra
@@ -349,7 +349,7 @@ entries:
   - id: infra-modules-environment-crm-llm
     repo: AA-CIS-Infra
     code: ["modules/environment/crm_llm.tf"]
-    pages: ["AA-Partner:CONTEXT.md"]
+    pages: ["AA-Partner:CONTEXT.md", "AA-Partner:docs/context/configuration-and-settings.md"]
     source: audit-s283
   - id: infra-modules-rds-main
     repo: AA-CIS-Infra

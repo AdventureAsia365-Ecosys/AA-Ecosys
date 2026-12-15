@@ -250,7 +250,7 @@ For staff who handle access requests, sign-in problems and first response, witho
 | S2 App access, staff accounts and roles | grant and remove app access in the staff directory; explain each role | S1 | GUIDE-12 index and app runbooks; CIS staff roles |
 | S3 Tenant lifecycle and pilot onboarding | create, suspend and erase a tenant; run the pilot rehearsal | S2 | tenant control plane; pilot runbooks |
 | S4 Sign-in and mail problems | diagnose a Cognito login failure and an SES bounce | S2 | Cognito login playbook; SES bounce runbook |
-| S5 Support access to agency data | open and close an owner-granted support window and know what is audited | S3 | Partner `CONTEXT.md` (AA support access) |
+| S5 Support access to agency data | open and close an owner-granted support window and know what is audited | S3 | Partner `apps/AA-Partner/docs/context/support-access-and-hosts.md` (AA support access) |
 
 ### 3.6 Content operator (about 10 hours)
 
@@ -271,9 +271,9 @@ For staff who handle access requests, sign-in problems and first response, witho
 |---|---|---|---|
 | B1 Booking admin basics | sign in, find each screen, know each role | F1, F3, F4 | `docs/guides/booking-admin-runbook.md` |
 | B2 Pricing, versions and maker-checker | enter supplier rates and price rules, publish a price version as the second person | B1 | ADR 0005, 0005b; `docs/guides/booking-price-setup.md` |
-| B3 Trip cases, departures and operations | run a trip case; manage departures, allotments, vouchers and cancellations | B2 | Booking `CONTEXT.md` |
-| B4 Suppliers, bills and payouts | book suppliers, match bills, release payouts | B3 | Booking `CONTEXT.md` |
-| B5 Finance and profit | read FX-normalised cost, purchase orders and profit per case, departure and agency | B4, F5 | Booking `CONTEXT.md` §Finance |
+| B3 Trip cases, departures and operations | run a trip case; manage departures, allotments, vouchers and cancellations | B2 | Booking `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md`; `apps/AA-Booking/docs/context/agency-booking-operations.md` |
+| B4 Suppliers, bills and payouts | book suppliers, match bills, release payouts | B3 | Booking `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` (Supplier bookings); `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` (Supplier bills) |
+| B5 Finance and profit | read FX-normalised cost, purchase orders and profit per case, departure and agency | B4, F5 | Booking `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` §Finance |
 | B6 Selling to agencies | apply the B2B resale rules and agency price tiers | B2 | ADR 0005a; price tiers |
 
 ### 3.8 Agency owner and agent (partner tier, about 5 hours; EN and VI from day one)

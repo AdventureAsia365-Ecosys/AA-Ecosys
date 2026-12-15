@@ -266,6 +266,27 @@ TRANSP:TRANSPARENT
 RRULE:FREQ=MONTHLY
 END:VEVENT
 BEGIN:VEVENT
+UID:oc-123@ops-calendar.aa-ecosys
+DTSTAMP:20261215T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:OC-123 Monthly Dead Table Registry review with C8: re-check each ro
+ w's state against the schema dump
+DESCRIPTION:OC-123 (recurring) · owner: agent · source: AA-1353\, S300 ec
+ osystem audit R19\, data standards DM-3.8 / DM-3.9\, docs/architecture/dea
+ d-table-registry.md\nRun with the monthly capacity and cost review\; put d
+ ead-table-review.md in its folder: rows checked\, states changed\, new can
+ didates.\nEvidence: docs/audits/**/*dead-table-review*
+TRANSP:TRANSPARENT
+RRULE:FREQ=MONTHLY
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-123 Monthly Dead Table Registry review with C8: re-check eac
+ h row's state against the schema dump
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:oc-020@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261202
