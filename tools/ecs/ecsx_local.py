@@ -53,6 +53,64 @@ VERIFY_PY = ("import sys,hashlib,pathlib;a=sys.argv[1:];"
              "for i in range(0,len(a),2)) else 9)")
 
 
+# S313 lesson guards (AA-1425): a pre-ship lint of the script text, run by ecsx.sh for both modes before anything
+# reaches a container. Each refusal names its fix; ECSX_SKIP_LINT=1 skips the whole lint (the tech lead's call).
+SENTRY_CALL_RE = re.compile(r"\bsentry_sdk\.(capture_message|capture_exception|init)\s*\(")
+SETTINGS_IMPORT_RE = re.compile(r"^\s*(from\s+shared\s+import\s+[^\n]*\bsettings\b|from\s+shared\.settings\s+import|"
+                                r"import\s+shared\.settings)", re.M)
+SETTINGS_GET_RE = re.compile(r"(?<![\w.])settings\.get\(")
+POOL_MAX_RE = re.compile(r"create_pool\((?:[^()]|\([^()]*\))*?\bmax_size\s*=\s*(\d+)", re.S)
+SMALL_POOL_MAX_SIZE = 4  # S270: an app service that takes a second connection inside the first can hang on a small pool
+RUNNING_RE = r"^scripts/out/\d{8}T\d{6}-\d+-%s\.txt\.running$"
+
+
+def lint_script(text: str, pairs: list[str]) -> list[str]:
+    """Refusals for a script about to run in a container (empty list = fine).
+
+    - Sentry (S291): ecsx_runner drops SENTRY_DSN unless ECSX_KEEP_SENTRY=1, so a script that reports to Sentry
+      needs the pair, or its event silently goes nowhere.
+    - CIS settings cache (GRD-7): shared.settings.get() reads an in-process cache that a bare script never loaded;
+      it does not return the live value unless settings.ensure_fresh(pool) ran first.
+    """
+    out = []
+    if SENTRY_CALL_RE.search(text) and "ECSX_KEEP_SENTRY=1" not in pairs:
+        out.append("this script reports to Sentry; prefix ECSX_KEEP_SENTRY=1 as a VAR=value pair after the script "
+                   "path (ecsx_runner drops SENTRY_DSN without it)")
+    if SETTINGS_IMPORT_RE.search(text) and SETTINGS_GET_RE.search(text) and "ensure_fresh(" not in text:
+        out.append("settings.get() without settings.ensure_fresh(): the settings cache is empty in a script; call "
+                   "settings.install(pool) and await settings.ensure_fresh(pool) before get()")
+    return out
+
+
+def lint_warnings(text: str) -> list[str]:
+    """Printed, never a refusal. Pool size (S270): an app service that acquires a connection while it holds one
+    deadlocks a small pool (create_staff hung with max_size=2, with no output). Many committed scripts that run only
+    their own queries use 1 to 4 and are fine, so the text cannot decide it."""
+    return [f"asyncpg.create_pool(max_size={m.group(1)}): a script that calls app services can hang with no output on "
+            f"a pool this small; use max_size=6 (or the app pool) if it does"
+            for m in POOL_MAX_RE.finditer(text) if int(m.group(1)) <= SMALL_POOL_MAX_SIZE]
+
+
+def fresh_running(listing: str, base: str, now: float, max_age_s: int = 120) -> list[str]:
+    """Keys of scripts/out/<ts>-<pid>-<base>.txt.running markers whose heartbeat is newer than max_age_s, read from
+    `aws s3api list-objects-v2 --query 'Contents[].[Key,LastModified]' --output text` (lesson log: a second start of
+    a paid script while the first one still runs)."""
+    from datetime import datetime
+    key_re = re.compile(RUNNING_RE % re.escape(base))
+    keys = []
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) < 2 or not key_re.match(parts[0]):
+            continue
+        try:
+            ts = datetime.fromisoformat(parts[1].replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            continue
+        if now - ts < max_age_s:
+            keys.append(parts[0])
+    return keys
+
+
 def env_int(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 
@@ -271,6 +329,12 @@ def poll(aws: Aws, run_id: str, offset: int, restart=None, sink=None) -> tuple[b
         offset = res.offset
         if res.finished:
             log(f"{res.state} bytes={res.size}")
+            if res.rc == 0 and res.size == 0 and os.environ.get("ECSX_ALLOW_EMPTY") != "1":
+                # Lesson log: rc=0 with 0 bytes is a lost capture far more often than a silent script. Never rerun on
+                # our own (the script may write); the files stay for a look.
+                log(f"empty output with rc=0: capture likely lost; rerun by hand if the script is read-only, or set "
+                    f"ECSX_ALLOW_EMPTY=1 if it prints nothing; files kept: /tmp/ecsx-{run_id}.*")
+                return False, 5
             return True, res.rc
         if res.state == "dead" and offset >= res.size:
             log(f"the script process is gone without a result (a deploy, OOM or crash killed it) after {offset} "
@@ -284,6 +348,20 @@ def poll(aws: Aws, run_id: str, offset: int, restart=None, sink=None) -> tuple[b
 
 
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["--lint"]:  # the shell side: --lint <script.py> [VAR=value ...]
+        if os.environ.get("ECSX_SKIP_LINT") == "1":
+            return 0
+        text = Path(argv[1]).read_text(errors="replace")
+        for w in lint_warnings(text):
+            log(f"WARN {w}")
+        problems = lint_script(text, argv[2:])
+        for p in problems:
+            log(f"refused: {p}")
+        return 2 if problems else 0
+    if argv[:1] == ["--fresh-running"]:  # the shell side: listing on stdin -> live marker keys, one per line
+        max_age = int(argv[2]) if len(argv) > 2 else 120
+        print("\n".join(fresh_running(sys.stdin.read(), argv[1], time.time(), max_age)))
+        return 0
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--task", required=True)
     ap.add_argument("--container", required=True)

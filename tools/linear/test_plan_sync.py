@@ -300,6 +300,21 @@ class FlowTest(unittest.TestCase):
         self.assertTrue(info[1].startswith("waiting for a date, not counted (6): AA-301 (at go-live), AA-302 (parked)"))
         self.assertNotIn("AA-307", info[1])
 
+    def test_rows_that_wait_on_a_closed_issue_are_red(self):
+        # S313 lesson 201 (AA-1425): AA-40 was closed at the last sync, yet rows still wait for it
+        plan = make_plan([plan_issue("AA-41"), plan_issue("AA-45", needs="sau AA-40; người duyệt: tech lead"),
+                          plan_issue("AA-46", needs="Sau AA-40, AA-41"),
+                          plan_issue("AA-47", needs="evidence in AA-40, then after AA-41"), plan_issue("AA-90")])
+        plan["waiting"] = [{"who": "Tech lead", "text": "chờ site WordPress (AA-40)"},
+                           {"who": "Tech lead", "issue": "AA-41", "text": "như AA-40 đã làm"},
+                           {"who": "Tech lead", "issue": "AA-95", "text": "opened after the last sync"}]
+        plan["checks"] = [{"due": "20/12", "issue": "AA-40", "text": "đọc lại số"}]
+        red, _, _ = ps.flow_report(plan, TODAY)
+        self.assertEqual(len(red), 3, red)
+        self.assertTrue(red[0].startswith("waiting row 'chờ site WordPress (AA-40)' names AA-40"))
+        self.assertTrue(red[1].startswith("checks row 'đọc lại số' names AA-40"))
+        self.assertTrue(red[2].startswith("AA-45: needs still waits for AA-40"))
+
     def test_a_date_that_has_come_counts_again(self):
         extra = [plan_issue("AA-311", status="In Review", session="≥04/12"),
                  plan_issue("AA-312", status="In Review", needs="waiting:date until 2026-12-01 reseller bill")]

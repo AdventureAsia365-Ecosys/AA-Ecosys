@@ -39,6 +39,10 @@ Flow rules (AA-1283, S306; also part of --validate, printed as RED / WARN / INFO
   passed until, a waiting:date with no or a passed until = WARN.
 - milestones may carry "baseline" (the first planned finish) and "forecast" (today's expected finish), ISO dates: a
   forecast in the past, or a passed baseline with no forecast, on an open milestone = WARN.
+- a waiting / checks row, or a needs line, that waits on an issue no longer in issues[] (closed at the last sync) =
+  RED: the next session still reports "waiting for ..." for work that is done (AA-1425, S313 lesson 201). Read: the
+  row's "issue" field; without one, every id of its text; in needs only the ids right after sau / after / chờ / until.
+  An id newer than the newest one in issues[] is not synced yet and never flagged.
 The cap and the 21 days can be overridden in an optional top-level "rules" block of plan.json.
 
 Stdlib only. Never writes to Linear.
@@ -460,6 +464,39 @@ def wip_summary(plan: dict, today: dt.date) -> dict:
     }
 
 
+ANY_ISSUE_ID = re.compile(r"(?<![/\w-])AA-(\d+)(?!\w)")
+NEEDS_WAITS_FOR = re.compile(r"\b(?:sau|after|chờ|until|waits? for|waiting for)\s+(?:khi\s+)?"
+                             r"(AA-\d+(?!\w)(?:\s*(?:,|\+|và|and)\s*AA-\d+(?!\w))*)", re.IGNORECASE)
+
+
+def stale_waits(plan: dict) -> list[str]:
+    """Rows that still wait on a closed issue (RED lines of the flow report)."""
+    open_ids = {issue_num(i["id"]) for i in plan.get("issues", []) if i.get("id")}
+    newest = max(open_ids, default=0)
+
+    def closed(nums: list[int]) -> list[int]:
+        return sorted({n for n in nums if n not in open_ids and n < newest})
+
+    out: list[str] = []
+    for name in ("waiting", "checks"):
+        for row in plan.get(name) or []:
+            own = [int(n) for n in ANY_ISSUE_ID.findall(str(row.get("issue") or ""))]
+            nums = own or [int(n) for n in ANY_ISSUE_ID.findall(str(row.get("text") or ""))]
+            gone = closed(nums)
+            if gone and len(gone) == len(set(nums)):  # it also names open work: the row is still about something open
+                ids = ", ".join(f"AA-{n}" for n in gone)
+                out.append(f"{name} row '{str(row.get('text') or '')[:60]}' names {ids}, closed at the last sync: "
+                           f"remove the row (or move it to the issue that is still open)")
+    for i in plan.get("issues", []):
+        # "Sau AA-1, AA-2": still waiting while one of the two is open
+        groups = [[int(x) for x in ANY_ISSUE_ID.findall(g)] for g in NEEDS_WAITS_FOR.findall(str(i.get("needs") or ""))]
+        gone = sorted({n for g in groups if len(closed(g)) == len(set(g)) for n in g})
+        if gone:
+            out.append(f"{i['id']}: needs still waits for {', '.join(f'AA-{n}' for n in gone)}, closed at the last sync: "
+                       f"clear it")
+    return out
+
+
 def flow_report(plan: dict, today: dt.date) -> tuple[list[str], list[str], list[str]]:
     """(red, warnings, info): WIP over the cap, waiting:human past the limit, waiting dates and milestone forecasts."""
     red: list[str] = []
@@ -474,6 +511,8 @@ def flow_report(plan: dict, today: dt.date) -> tuple[list[str], list[str], list[
     if s["parked"]:
         info.append(f"waiting for a date, not counted ({len(s['parked'])}): "
                     + ", ".join(f"{i} ({why})" for i, why in s["parked"]))
+
+    red.extend(stale_waits(plan))
 
     limit = rules["waiting_human_max_days"]
     for i in plan.get("issues", []):

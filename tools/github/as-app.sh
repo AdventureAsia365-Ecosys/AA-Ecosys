@@ -96,14 +96,27 @@ unset key
 
 api="https://api.github.com"
 hdr=(-H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+# The JWT reaches curl on stdin (-H @-), never as an argument: every user of the machine can read arguments in ps.
+auth() { printf 'Authorization: Bearer %s\n' "$jwt"; }
 
-install_id=$(curl -fsS "${hdr[@]}" -H "Authorization: Bearer $jwt" "$api/orgs/$github_org/installation" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])') || { echo "as-app: the App has no installation on $github_org (install it first)" >&2; exit 1; }
+install_id=$(auth | curl -fsS "${hdr[@]}" -H @- "$api/orgs/$github_org/installation" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])') || { echo "as-app: the App has no installation on $github_org (install it first)" >&2; exit 1; }
 
 body='{}'
 if [ -n "$repos" ]; then
   body=$(python3 -c 'import json,sys; print(json.dumps({"repositories": [r.strip() for r in sys.argv[1].split(",") if r.strip()]}))' "$repos")
 fi
-token=$(curl -fsS -X POST "${hdr[@]}" -H "Authorization: Bearer $jwt" -d "$body" "$api/app/installations/$install_id/access_tokens" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])') || { echo "as-app: token request refused (repo not in the installation?)" >&2; exit 1; }
+token=$(auth | curl -fsS -X POST "${hdr[@]}" -H @- -d "$body" "$api/app/installations/$install_id/access_tokens" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])') || { echo "as-app: token request refused (repo not in the installation?)" >&2; exit 1; }
 unset jwt
 
+# S313 lesson 261 (AA-1425): git asks its credential helpers in order, and a `store` helper (or ~/.git-credentials from
+# an old personal token) answers before `gh auth git-credential`, so the push went out as the person, not the App. The
+# two settings below go to every git process of the command (GIT_CONFIG_COUNT, read after the config files): the empty
+# value clears every configured helper, then only gh answers, with the token in GH_TOKEN.
+if gh_bin="$(command -v gh)"; then
+  n="${GIT_CONFIG_COUNT:-0}"
+  export GIT_CONFIG_COUNT=$((n + 2)) "GIT_CONFIG_KEY_$n=credential.helper" "GIT_CONFIG_VALUE_$n="
+  export "GIT_CONFIG_KEY_$((n + 1))=credential.helper" "GIT_CONFIG_VALUE_$((n + 1))=!'$gh_bin' auth git-credential"
+elif [ "$(basename -- "$1")" = git ]; then
+  echo "as-app: gh is not on PATH; git would use another credential helper, not the App token" >&2; exit 4
+fi
 GH_TOKEN="$token" GITHUB_TOKEN="$token" exec "$@"

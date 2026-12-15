@@ -68,6 +68,7 @@
 // (A10h), each with an e-mail code.
 'use strict';
 const { execFileSync } = require('child_process');
+const { launch } = require('./lib/launch.cjs');
 const fs = require('fs');
 const path = require('path');
 const L = require('./lib/b2b-e2e.cjs');
@@ -229,7 +230,7 @@ class Run {
       console.error(`RAM too low (${availableMb()} MB available)`);
       process.exit(4);
     }
-    this.browser = await chromium.launch({ headless: true });
+    this.browser = await launch(chromium, { headless: true });
     this.rules = L.writeRules({ partner: this.crm.PARTNER, client: this.crm.CLIENT, booking: this.crm.BOOKING });
     // Session upkeep is not data: the shells' token refresh goes through (any number of times).
     const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

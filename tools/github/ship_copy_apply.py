@@ -12,7 +12,8 @@ Target: NNN, <prefix>-NNN or the file name.
    and squash-merged through the aa-agent App; a MERGED one is fine; CLOSED ones are ignored. No PR yet -> wait
    (--copy-timeout); the file already on Infra main without a PR is fine too.
 2. Class from the file header on Infra main: `-- migrate: expand` -> Migration Apply applies it after the copy merges,
-   so no dispatch (unless --dispatch-expand); `-- migrate: destructive` -> refused unless --allow-destructive
+   so no dispatch (unless --dispatch-expand), and lower files of the owner it applies first are waited for; a lower
+   file only a person applies (destructive, DELETE, out of order) -> exit 4 at once; `-- migrate: destructive` -> refused unless --allow-destructive
    (DRY RUN process first, aa-cis-schema references/destructive-ops.md); anything else is contract -> dispatch.
 3. Dispatch DB Migrate and follow ITS OWN run: under a local lock, remember the dispatch runs that exist, dispatch,
    then take the one new run whose title is "DB Migrate <mode> <owner>/<file>" (Infra run-name). Before Infra has the
@@ -34,11 +35,14 @@ the tool refuses (exit 4) while an OPEN bot/migration-copy/<owner>-<lower NNN> P
 An apply refused because a job table is busy or a rerun wave is open (the run's log: `exit code: 7`, "apply refused: a
 job table is busy", "MIGRATE ERROR: refusing apply — busy") prints "apply held: job tables busy (<table: kinds>)" and
 exits 7: nothing ran, the file goes on once idle (S281: a tour trash/restore queued a platform recompute of 16-52 min).
+An expand file still waiting behind lower files at --run-timeout exits 7 too (run it again later). The wait ends at once
+with exit 4 when the file's number is below the owner's highest registered key, or when the newest Migration Apply run
+refused it or a lower file (lint, bytes, classify, gap: auto_apply_stop).
 
 Exit: 0 applied / checked and (apply) the key is registered | 1 run not green or key not registered |
 2 usage, dispatch failed or run not found | 3 copy PR red | 4 refused (destructive, closed, out of order) |
-5 timed out | 7 apply held: a job table busy or a rerun wave open (nothing ran; re-dispatch once idle). dbmig.sh calls this with --no-copy. Orchestrator only: .claude/hooks/subagent-guardrails.sh refuses any
-subagent command that names this tool or dbmig.sh (the merge and the dispatch run inside, out of the hook's sight).
+5 timed out | 7 apply held: a job table busy, a rerun wave open or lower files still waiting (run again later).
+dbmig.sh calls this with --no-copy. Orchestrator only: .claude/hooks/subagent-guardrails.sh refuses any subagent command that names this tool or dbmig.sh (the merge and the dispatch run inside, out of the hook's sight).
 Holds no secrets.
 """
 
@@ -55,7 +59,7 @@ from contextlib import contextmanager
 from datetime import datetime
 
 import ship_merge
-from ship_common import AS_APP, ROOT, Runner, ShipError, gh_json, log, warn_mfa
+from ship_common import AS_APP, ROOT, Runner, ShipError, gh_json, job_log, log, warn_mfa
 
 INFRA = "AA-CIS-Infra"
 INFRA_SLUG = f"AdventureAsia365-Ecosys/{INFRA}"
@@ -87,8 +91,20 @@ BUSY_REFUSED = re.compile(r"^(exit code: 7\b|(##\[error\]|::error::)apply refuse
 # unreadable / open-wave forms.
 BUSY_LINE = re.compile(r"^(?:MIGRATE )?busy: (\S+) (.*)$")
 BUSY_KINDS = re.compile(r"kinds=\[([^\]]*)\]")
-# Exit code of an apply held by busy job tables (nothing ran; re-dispatch once idle). Distinct from 1 (a real
-# failure) so a wave can stay resumable; same number as DB Migrate's own refusal.
+# SQL that is not code (comments, strings, dollar-quoted bodies), and a DELETE statement (Infra DELETE_RE).
+SQL_NOT_CODE = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'|(\$\w*\$).*?\1", re.DOTALL)
+DELETE_STATEMENT = re.compile(r"^(WITH\b.*\b)?DELETE FROM\b")
+# Migration Apply's own report of where it stopped an owner (auto_apply_stop). Two stop kinds pass without a person: the
+# lower copy PR merges later, or a later run has the classify evidence. The task exits are the file's own fault (lint,
+# ownership post-check, expand post-check, lock risk, index); a lock or a busy table is retried by the next run.
+APPLY_WORKFLOW = "migration-apply.yml"
+AUTO_MANUAL = re.compile(r"^MANUAL: (\S+)$")
+AUTO_FAILED = re.compile(r"^MIGRATE auto: \w+: FAILED (\S+) exit (\d+)\b")
+AUTO_WAIT_KINDS = frozenset({"not-copied", "no-evidence"})
+AUTO_FAILED_EXITS = frozenset({"4", "9", "14", "15", "16"})
+# Exit code of an apply held by busy job tables, or of an expand file still waiting behind lower files (nothing ran;
+# run it again later). Distinct from 1 (a real failure) so a wave can stay resumable; same number as DB Migrate's own
+# refusal.
 EXIT_HELD = 7
 
 
@@ -199,10 +215,33 @@ def check_order(runner: Runner, owner: str, num: str, *, fetch=None, applied: bo
                         f"--allow-out-of-order", 4)
 
 
+SYNC_WORKFLOW = "migration-sync.yml"
+SYNC_RULE_TIMEOUT = re.compile(r"rule did not run because of a timeout", re.I)
+
+
+def sync_rule_timeout_run(runner: Runner) -> int | None:
+    """GRD-3 (S313 lesson 147): the latest Migration Sync run, when it failed with GitHub's transient ruleset error
+    "The rule did not run because of a timeout (HTTP 403)" (S282: high load, not a ci-bot set-up problem); else None."""
+    runs = gh_json(runner, ["gh", "run", "list", "-R", INFRA_SLUG, "-w", SYNC_WORKFLOW, "-L", "1",
+                            "--json", "databaseId,status,conclusion"]) or []
+    if not runs or runs[0].get("status") != "completed" or runs[0].get("conclusion") != "failure":
+        return None
+    rid = int(runs[0]["databaseId"])
+    v = gh_json(runner, ["gh", "run", "view", str(rid), "-R", INFRA_SLUG, "--json", "jobs"])
+    for job in (v or {}).get("jobs") or []:
+        r = job_log(runner, INFRA_SLUG, job.get("databaseId"))
+        if r.ok and SYNC_RULE_TIMEOUT.search(r.out):
+            return rid
+    return None
+
+
 def ensure_copy(runner: Runner, owner: str, num: str, name: str | None, *, timeout: float, interval: float,
                 gate_timeout: float, in_order: bool = True) -> str:
-    """Wait for / merge the copy PR; return the file name on Infra main."""
+    """Wait for / merge the copy PR; return the file name on Infra main. When no copy PR appeared in time because the
+    latest Migration Sync run hit the transient ruleset timeout, its failed jobs are re-run once and the wait starts
+    again (GRD-3)."""
     t0 = runner.now()
+    reran = False
     while True:
         pr = find_copy_pr(runner, owner, num)
         if pr and pr.get("state") == "OPEN":
@@ -216,16 +255,37 @@ def ensure_copy(runner: Runner, owner: str, num: str, name: str | None, *, timeo
         found = file_on_main(runner, owner, num, name)
         if found:
             return found
+        if runner.now() - t0 >= timeout and not pr and not reran:
+            rid = sync_rule_timeout_run(runner)
+            if rid is not None:
+                reran = True
+                res = runner.run([AS_APP, "--repos", INFRA, "--", "gh", "run", "rerun", str(rid), "--failed", "-R",
+                                  INFRA_SLUG], timeout=120)
+                if res.ok:
+                    log(f"copy {owner}-{num}: Migration Sync run {rid} failed with the transient ruleset timeout; "
+                        f"re-running its failed jobs once and waiting again")
+                    t0 = runner.now()
+                    runner.sleep(interval)
+                    continue
+                log(f"WARN copy {owner}-{num}: cannot re-run Migration Sync run {rid}: {res.last_line()}")
         if runner.now() - t0 >= timeout:
             what = f"PR #{pr['number']} merged but" if pr else "no copy PR and"
             raise ShipError(f"copy {owner}-{num}: {what} no file on Infra main after {int(timeout)}s", 5)
         runner.sleep(interval)
 
 
+def file_text(runner: Runner, path: str) -> str:
+    """The file's SQL on Infra main."""
+    data = gh_json(runner, ["gh", "api", f"repos/{INFRA_SLUG}/contents/db/migrations/{path}?ref=main"])
+    return base64.b64decode((data or {}).get("content", "")).decode("utf-8", "replace")
+
+
 def file_class(runner: Runner, path: str) -> str:
     """expand | destructive | contract, from the leading comment block of the file on Infra main."""
-    data = gh_json(runner, ["gh", "api", f"repos/{INFRA_SLUG}/contents/db/migrations/{path}?ref=main"])
-    text = base64.b64decode((data or {}).get("content", "")).decode("utf-8", "replace")
+    return class_of(file_text(runner, path))
+
+
+def class_of(text: str) -> str:
     directives: list[str] = []
     for line in text.splitlines():
         s = line.strip()
@@ -241,6 +301,49 @@ def file_class(runner: Runner, path: str) -> str:
     if any(d.startswith("expand") for d in directives):
         return "expand"
     return "contract"
+
+
+def deletes_rows(text: str) -> bool:
+    """A statement of the file is a DELETE (comments, strings and dollar-quoted bodies left out): Migration Apply never
+    applies a contract file with one (Infra db/run_migration.py STOP_DELETE, the authority for this rule)."""
+    code = SQL_NOT_CODE.sub(" ", text).upper()
+    return any(DELETE_STATEMENT.search(" ".join(s.split())) for s in code.split(";"))
+
+
+def registered_head(owner: str, fetch) -> tuple[list[str], int]:
+    """(registered keys, the owner's highest registered number); ([], 0) when the readiness body cannot be read: no
+    out-of-order claim then."""
+    try:
+        registered = fetch(READY_URL[owner]).get("registered_keys") or []
+    except Exception:  # noqa: BLE001 - unknown
+        return [], 0
+    prefix = KEY_PREFIX[owner]
+    return registered, max((int(k[len(prefix):]) for k in registered
+                            if re.fullmatch(re.escape(prefix) + r"\d{3,4}", str(k))), default=0)
+
+
+def hand_apply_below(runner: Runner, owner: str, pending: list[str], fetch) -> list[str]:
+    """Of the pending lower keys, the ones Migration Apply never applies by itself, each with the reason: below the
+    owner's highest registered key (out of order), destructive, or a contract file with a DELETE. Any other expand or
+    contract file is applied in its turn (Dev, root ADR 0017a), so it is only waited for."""
+    registered, head = registered_head(owner, fetch)
+    prefix = KEY_PREFIX[owner]
+    names = {x.split("_")[0]: x for x in main_files(runner, owner) if x.endswith(".sql")}
+    out = []
+    for key in pending:
+        num = key[len(prefix):]
+        if key in registered:
+            continue  # applied since the first read
+        if int(num) < head:
+            out.append(f"{key} (out of order: {ready_key(owner, f'{head:03d}')} is already registered)")
+            continue
+        text = file_text(runner, f"{owner}/{names[num]}")
+        kind = class_of(text)
+        if kind == "destructive":
+            out.append(f"{key} (destructive)")
+        elif kind == "contract" and deletes_rows(text):
+            out.append(f"{key} (contract file with a DELETE)")
+    return out
 
 
 # --- dispatch + own run ------------------------------------------------------------------------------------------
@@ -325,10 +428,40 @@ def run_log(runner: Runner, run_id: int) -> list[str]:
     v = gh_json(runner, ["gh", "run", "view", str(run_id), "-R", INFRA_SLUG, "--json", "jobs"])
     out: list[str] = []
     for job in (v or {}).get("jobs") or []:
-        r = runner.run(["gh", "api", f"repos/{INFRA_SLUG}/actions/jobs/{job.get('databaseId')}/logs"], timeout=120)
+        r = job_log(runner, INFRA_SLUG, job.get("databaseId"))
         if r.ok:
             out.extend(re.sub(r"^\S+Z\s", "", line).strip() for line in r.out.splitlines())
+        else:
+            log(f"WARN run {run_id}: log of job {job.get('databaseId')} unreadable: {r.last_line()}")
     return out
+
+
+def auto_apply_stop(runner: Runner, owner: str, keys: list[str], seen: set[int]) -> str | None:
+    """Why the newest Migration Apply run stopped the owner at one of `keys` for a reason that waiting does not cure,
+    else None: its summary job prints "MANUAL: kind:owner/file,..." (Infra db/apply_pending.py), its task "MIGRATE auto:
+    <owner>: FAILED <file> exit <n>". Each finished run is read once (`seen`); an unreadable one never ends a wait."""
+    try:
+        runs = gh_json(runner, ["gh", "run", "list", "-R", INFRA_SLUG, "-w", APPLY_WORKFLOW, "-L", "1",
+                                "--json", "databaseId,status"]) or []
+        if not runs or runs[0].get("status") != "completed" or int(runs[0]["databaseId"]) in seen:
+            return None
+        rid = int(runs[0]["databaseId"])
+        lines = run_log(runner, rid)
+    except ShipError:
+        return None
+    if lines:
+        seen.add(rid)
+    for line in lines:
+        m = AUTO_MANUAL.match(line)
+        stops = [x.partition(":")[::2] for x in m.group(1).split(",")] if m else []
+        m = AUTO_FAILED.match(line)
+        if m and m.group(2) in AUTO_FAILED_EXITS:
+            stops.append((f"failed, exit {m.group(2)}", m.group(1)))
+        for kind, path in stops:
+            f = re.fullmatch(re.escape(owner) + r"/(\d{3,4})_\S+\.sql", path)
+            if f and ready_key(owner, f.group(1)) in keys and kind not in AUTO_WAIT_KINDS:
+                return f"Migration Apply run {rid} stopped at {path} ({kind})"
+    return None
 
 
 def key_log_lines(lines: list[str], limit: int = 25) -> list[str]:
@@ -382,8 +515,10 @@ def ready_now(owner: str, num: str, fetch=None) -> bool:
 
 
 def check_ready(runner: Runner, owner: str, num: str, *, timeout: float, interval: float = 30,
-                fetch=fetch_ready) -> bool | None:
-    """True/False = key registered or not after waiting; None = the owner has no readiness endpoint."""
+                fetch=fetch_ready, stopped=None) -> bool | None:
+    """True/False = key registered or not after waiting; None = the owner has no readiness endpoint. `stopped` (asked
+    after each read but the first, so a run that a just merged copy starts is listed by then) returns why waiting is
+    useless, which ends the wait with exit 4."""
     url = READY_URL.get(owner)
     if not url:
         log(f"ready: {owner} has no readiness endpoint; check docs/architecture/db-schema-reference.md after the "
@@ -398,6 +533,10 @@ def check_ready(runner: Runner, owner: str, num: str, *, timeout: float, interva
             d = {"status": f"unreachable ({type(e).__name__})"}
         keys = d.get("registered_keys") or []
         ok = key in keys
+        why = stopped() if stopped and not ok and runner.now() > t0 else None
+        if why:
+            raise ShipError(f"{key} is not applied and waiting will not change it: {why}. Read that run, fix the cause "
+                            f"(or apply the file by hand: DB Migrate check, then apply), then rerun this", 4)
         if ok or runner.now() - t0 >= timeout:
             req = f" required_schema={d['required_schema']}" if "required_schema" in d else ""
             log(f"ready {url}: status={d.get('status')} schema_version={d.get('schema_version')}{req} "
@@ -448,8 +587,42 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch=fetc
             raise ShipError(f"{path} is destructive: follow the DRY RUN process, then rerun with "
                             f"--allow-destructive", 4)
         if a.mode == "apply" and kind == "expand" and not (a.dispatch_expand or explicit):
+            pending: list[str] = []
+            key = ready_key(owner, num)
+            registered, head = registered_head(owner, fetch) if READY_URL.get(owner) else ([], 0)
+            if key not in registered and int(num) < head:
+                raise ShipError(f"{key} is out of order: {ready_key(owner, f'{head:03d}')} is already registered, so "
+                                f"Migration Apply never applies it. Apply it by hand (DB Migrate check, then apply: "
+                                f"--dispatch-expand), or give the file a new number in the owner repo", 4)
+            if not a.allow_out_of_order and READY_URL.get(owner) and key not in registered:
+                # S313 lesson 292: Migration Apply applies in owner order and stops at a file only a person applies, so
+                # an expand file numbered after one is never applied on its own; waiting run_timeout only fails late.
+                # Lower files it does apply (expand, and contract on Dev once the job tables are idle) are waited for.
+                by_hand = []
+                try:
+                    pending = unapplied_below(runner, owner, num, fetch)
+                    by_hand = hand_apply_below(runner, owner, pending, fetch) if pending else []
+                except ShipError as e:
+                    log(f"WARN {path}: owner order not checked ({e})")
+                if by_hand:
+                    raise ShipError(f"{ready_key(owner, num)} is expand but Migration Apply stops before it at "
+                                    f"{', '.join(by_hand)}. Land the lower file first by hand (DB Migrate check then "
+                                    f"apply; destructive: DRY RUN first), then rerun this", 4)
+                if pending:
+                    log(f"{path}: waiting for {', '.join(pending)}, which Migration Apply applies first (a contract "
+                        f"file once every job table is idle; by hand while DB_AUTO_APPLY_CONTRACT is 'false')")
             log(f"{path}: expand file, Migration Apply applies it after the copy merge; not dispatching")
-            ok = check_ready(runner, owner, num, timeout=a.run_timeout, interval=a.interval, fetch=fetch)
+            seen: set[int] = set()
+            ok = check_ready(runner, owner, num, timeout=a.run_timeout, interval=a.interval, fetch=fetch,
+                             stopped=lambda: auto_apply_stop(runner, owner, [*pending, key], seen))
+            if ok is False and pending:
+                # A lower contract file waits for idle job tables (S281: a recompute of 16-52 min): late, not failed.
+                held = f"waiting for Migration Apply behind {', '.join(pending)}"
+                log(f"apply held: {held}; {path} is not applied yet after {int(a.run_timeout)}s and no run refused it. "
+                    f"Run this again later (exit {EXIT_HELD}: resumable)")
+                if report is not None:
+                    report["held"] = held
+                return EXIT_HELD
             return 0 if ok in (True, None) else 1
         if a.mode == "apply" and READY_URL.get(owner) and ready_now(owner, num, fetch):
             # Dev Migration Apply may have applied it already (expand, or contract when idle: AA-1032 part 1).

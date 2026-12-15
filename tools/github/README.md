@@ -15,7 +15,7 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 
 | Tool | What it does |
 |---|---|
-| `as-app.sh [--repos a,b] -- <cmd>` | runs one command with an `aa-agent` installation token |
+| `as-app.sh [--repos a,b] -- <cmd>` | runs one command with an `aa-agent` installation token; git inside it ignores every configured credential helper and uses that token (AA-1425) |
 | `mergeq.sh <Repo> <pr> [--dequeue]` | merge-queue enqueue and wait (CIS, Booking, Partner); used by `ship_merge.py` |
 | `ship_merge.py <targets>` | gate + merge one or more PRs (below) |
 | `ship_wave.py <targets>` | a whole wave: independent PRs in parallel, migration chains in order, one deploy wait per app (below) |
@@ -33,9 +33,9 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `train-lib.sh` | shell functions for a background train; `waitdeploy` waits for a `git_sha` on a health endpoint |
 | `guard_runs.py [--json] [--no-red-lines]` | session start, read-only: the latest scheduled run of every workflow in the 6 repos, red first; a red one that a later green dispatch / push run on the default branch fixed reads "superseded" and is not red; then the `start_red.py` lines |
 | `ship_status.py [--since <iso>] [--logs <files or dir>] [--section ...] [--json]` | AA-1425 G, read-only: one call for the ship state, at most ~40 lines: every wave log (SUMMARY: merged / refused / skipped / held + reason, applies, first-pass rate; a log with no SUMMARY yet: the newest line per PR, RUNNING when a wave process writes it), running wave processes, open PRs per repo (human / bot, CI red / pending / green) and the default-branch CI, the 8 ECS services (rollout, revision, image tag) and the health git_sha per app vs the image (below) |
-| `ci_watch.py <target>... [--max-minutes N] [--settle S]` | AA-1420, read-only: watches CI and deploy runs so the orchestrator can start it with Bash `run_in_background` and work on something else. Targets: `cis#12` (every check of a PR), `run:cis:<id>` (`gh run watch`), `commit:cis:<sha>` (every run on a commit, then a settle wait for runs started by `workflow_run`, such as Deploy Dev), `main:cis` (the newest default-branch commit). Prints one GREEN / RED / WAIT line per target; exit 0 green, 1 red, 3 still pending at the limit, 2 read error |
-| `start_red.py [--json] [--only <checks>]` | session start, read-only (AA-1270): RED lines for measured-but-unhandled signals: CloudWatch alarm in ALARM > 24 h (aws, profile `AA_AWS_PROFILE` / `aa365-sso`), a workflow red on a default branch > 12 h, a cron whose last scheduled run is older than its period + 24 h or that never fired, a migration merged on its owner's main > 12 h ago and not applied, Infra Terraform Drift not empty or growing, schema drift open findings growing over 7 days, RLS catalogue violations, dirty / off-branch / ahead main checkouts, Delivery metrics data age (> 12 h). Each threshold is a flag; an unreadable source prints `???` |
-| `ci_hygiene.py [--json] [--clean]` | session start: Actions cache usage vs the 10 GB cap per repo, stale pull request / merge-queue caches (`--clean` deletes only those), uncached external downloads in workflows (WL5), artifact retention (WL7, warn), public org repositories not in the known list; read-only without `--clean`. `--retention-scan <checkout>` prints WL7 warnings for one checkout (root Workflow Lint) |
+| `ci_watch.py <target>... [--max-minutes N] [--settle S]` | AA-1420, read-only: watches CI and deploy runs so the orchestrator can start it with Bash `run_in_background` and work on something else. Targets: `cis#12` (every check of a PR), `run:cis:<id>` (`gh run watch`), `commit:cis:<sha>` (every run on a commit, then a settle wait for runs started by `workflow_run`, such as Deploy Dev), `main:cis` (the newest default-branch commit). Prints one GREEN / RED / WAIT / SUPERSEDED line per target (SUPERSEDED: a newer run replaced a `run:` target, no verdict); under a red run target also the tail of each failed job's log (job-log API), "runner lost, no test failed: requeue" for a pytest log cut off mid-run (never for a gate that failed after pytest passed, an F or E in the progress dots, or a job or step time limit, which is read from the annotations and named as a real red), and the org Actions policy hint for a `startup_failure` on `pull_request_target` (AA-1425); exit 0 green, 1 red, 3 still pending at the limit or superseded, 2 read error |
+| `start_red.py [--json] [--only <checks>]` | session start, read-only (AA-1270): RED lines for measured-but-unhandled signals: CloudWatch alarm in ALARM > 24 h (aws, profile `AA_AWS_PROFILE` / `aa365-sso`), a workflow red on a default branch > 12 h, a cron whose last scheduled run is older than its period + 24 h or that never fired, a new workflow with no run of any event 3 days after it was added (AA-1425), a migration merged on its owner's main > 12 h ago and not applied (information only while the `bot/db-schema-reference` PR is open), Infra Terraform Drift not empty or growing, schema drift open findings growing over 7 days, RLS catalogue violations, dirty / off-branch / ahead main checkouts, Delivery metrics data age (> 12 h). Each threshold is a flag; an unreadable source prints `???` |
+| `ci_hygiene.py [--json] [--clean]` | session start: Actions cache usage vs the 10 GB cap per repo, stale pull request / merge-queue caches (`--clean` deletes only those), uncached external downloads in workflows (WL5), artifact retention (WL7, warn), repo-level Actions secrets no workflow references and deploy secrets outside an environment (warn, AA-1425; needs a login that may list secrets), public org repositories not in the known list; read-only without `--clean`. `--retention-scan <checkout>` prints WL7 warnings for one checkout (root Workflow Lint) |
 | `pin_freshness.py [--json]` | read-only: self-managed pins (release-bin and lychee `pins.txt`, spaCy wheel URL, ghcr image tags) of the six repos vs the newest GitHub release |
 | `hygiene_issues.py sync --kind hygiene\|pins --report <json> [--apply]` | turns a `ci_hygiene.py` / `pin_freshness.py` report into one root issue per finding type (open, update, close); plan only without `--apply`. `read-failures --kind ... --report <json>` lists the failed reads (exit 3 when there is one). Run by the CI hygiene workflow |
 | `root_pin.py set <sha> --repo-dir <child> ... [--commit --refs AA-n]` / `check --repo-dir <child> ...` | the AA-Ecosys pin of the app repos' `change-guard.yml` + `spec-trace.yml` (three references, moved together): `set` rewrites them to one root commit and refuses one that is not on `origin/master` (a root PR head never reaches master: squash merge); `check` refuses differing or off-master pins. Run after the root PR merged, before the child PRs are pushed |
@@ -100,7 +100,8 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   fix pass ran), or a JSON file with the lane result, its `reviews[]` or one review. Posts a review with event
   `COMMENT` on the PR head (the App authored the PR, so GitHub refuses `APPROVE` / `REQUEST_CHANGES` from it); the
   first line is `Agent review: approve | request changes | blocking` (blocking = a blocking finding; request changes =
-  a major finding or a reviewer verdict `changes`), then lenses, finding counts and table, reviewer run id and the
+  a major finding or a reviewer verdict `changes`; `fixed, re-review pending` when a fix pass ran after a non-approve
+  review, with the pre-fix verdict on the next line), then lenses, finding counts and table, reviewer run id and the
   reviewed head. A hidden marker `<!-- aa-agent-review head=<sha> -->` makes it idempotent: the same head updates
   the review (`PUT .../reviews/<id>`), a new head adds one. Refuses without `GH_TOKEN` (a run outside `as-app.sh` would
   post as the logged-in person), on a PR that is not open, and when `--head` differs from the PR head. `--dry-run`
@@ -236,7 +237,12 @@ per repo, `aws ecs describe-services`, a curl per health endpoint) with one read
 - Finds `bot/migration-copy/<owner>-<NNN>` in any state: an open PR is gated and merged, a merged one is fine,
   closed ones are ignored; waits up to `--copy-timeout` for the bot.
 - Reads the file header on Infra main: expand files are left to Migration Apply (no dispatch, readiness is
-  checked); destructive files are refused without `--allow-destructive`; contract files are dispatched.
+  checked). Pending lower files that Migration Apply takes first are waited for; behind one it never applies
+  (destructive, a contract file with a DELETE, or a number below the owner's newest registered key) the tool exits 4 at
+  once and says to land that file first. It also exits 4 at once when the file's own number is below the owner's newest
+  registered key, and during the wait when the newest Migration Apply run refused the file or a lower one (lint, bytes,
+  classify, gap). Still waiting behind lower files at `--run-timeout` is exit 7: run it again later. Destructive files are refused without `--allow-destructive`; contract files are
+  dispatched.
 - Follows **its own** DB Migrate run: under a local lock it notes the existing runs, dispatches, and takes the new run
   titled `DB Migrate <mode> <owner>/<file>` (Infra `run-name`); before that title exists it takes the one new run
   and refuses to guess between two. Then it polls that run, prints its conclusion and key log lines, and reads the
@@ -255,7 +261,8 @@ per repo, `aws ecs describe-services`, a curl per health endpoint) with one read
   busy", `MIGRATE ERROR: refusing apply — busy`) prints `apply held: job tables busy (<table: kinds>)` from the
   `MIGRATE busy:` lines and exits 7 (nothing ran; re-dispatch once idle).
 - Exit 0 applied and registered, 1 run red or key missing, 2 dispatch/run not found, 3 copy PR red, 4 refused
-  (destructive, closed, out of order), 5 timeout, 7 apply held by busy job tables.
+  (destructive, closed, out of order, refused by Migration Apply), 5 timeout, 7 apply held by busy job tables or still
+  waiting behind lower files.
 
 ## ship_open_prs.py
 

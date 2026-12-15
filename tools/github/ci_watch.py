@@ -14,7 +14,7 @@ Targets (several in one call are watched in parallel):
   main:cis                the newest commit of the repo's default branch, then as commit:
 
 Exit: 0 every target green; 1 a target red (failed or cancelled check / run); 3 a target still pending at
---max-minutes; 2 a usage or read error. Usage:
+--max-minutes, or a run: target a newer run replaced (SUPERSEDED: watch that one); 2 a usage or read error. Usage:
   python3 tools/github/ci_watch.py cis#1234 main:booking --max-minutes 60
 Skill aa-ship section "Chờ CI / deploy" and aa-session describe when to start it. Tests: test_ci_watch.py.
 
@@ -39,6 +39,8 @@ from ship_common import (
     default_branch,
     fmt_list,
     gh_json,
+    job_annotations,
+    job_log,
     log,
     normalize_repo,
     parse_target,
@@ -47,6 +49,23 @@ from ship_common import (
     slug,
 )
 
+# S313 lesson guards (AA-1425 slice C): read a red run before fixing anything.
+LOG_TAIL_LINES = 15  # lines of each failed job's log printed under a red run target
+TS_PREFIX = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z\s?")
+PYTEST_FAILED = re.compile(r"(^|\s)(FAILED|ERROR) \S+|short test summary info|\d+ (failed|errors?)\b")
+# A pytest job was cut off: its progress stops before pytest's last line, or the runner itself says it went away.
+PYTEST_PROGRESS = re.compile(r"\[\s*\d{1,3}%\]")
+PYTEST_RESULT = re.compile(r"\b(\d+ (passed|skipped|deselected|xfailed|xpassed)\b.*|no tests ran) in \d[\d.]*\s?s")
+# Without -v a failed test is only an F (or an E) among the progress dots: "tests/unit/test_a.py ..F. [ 48%]".
+PYTEST_RED_DOTS = re.compile(r"(?:^|\s)[.sxXpP]*[FE][.sxXpPFE]*\s*(?:\[\s*\d{1,3}%\]\s*)?$", re.MULTILINE)
+RUNNER_GONE = re.compile(r"runner has received a shutdown signal|lost communication with the server", re.IGNORECASE)
+STEP_FAILED = re.compile(r"##\[error\]Process completed with exit code", re.IGNORECASE)
+# Why GitHub stopped a job. The job time limit and the superseding run are named in the annotations, not in the log.
+TIME_LIMIT = re.compile(r"[^\n]*(?:exceeded the maximum execution time|The action .+ has timed out after \d+)[^\n]*",
+                        re.IGNORECASE)
+SUPERSEDED = re.compile(r"Canceling since a higher priority waiting request", re.IGNORECASE)
+CANCELED = re.compile(r"The operation was canceled", re.IGNORECASE)
+POLICY_HINT = "check the org Actions policy for this workflow before editing it"
 DEFAULT_MAX_MINUTES = 90
 DEFAULT_SETTLE_S = 90
 DEFAULT_INTERVAL_S = 30
@@ -63,10 +82,11 @@ class Target:
 @dataclass
 class Outcome:
     target: Target
-    state: str  # GREEN | RED | WAIT | ERROR
+    state: str  # GREEN | RED | WAIT | SUPERSEDED | ERROR
     summary: CheckSummary = field(default_factory=CheckSummary)
     detail: str = ""
     minutes: int = 0
+    tails: list[str] = field(default_factory=list)  # failed jobs' log tails (run targets)
 
     def line(self) -> str:
         s = self.summary
@@ -76,10 +96,47 @@ class Outcome:
             body = f"red: {fmt_list(s.red, 6)}"
         elif self.state == "WAIT":
             body = f"still pending: {fmt_list(s.pending, 6)}"
+        elif self.state == "SUPERSEDED":
+            body = "a newer run of the same workflow replaced it, no verdict: watch the newer run"
         else:
             body = self.detail
         extra = f" | {self.detail}" if self.detail and self.state != "ERROR" else ""
-        return f"{self.state} {self.target.label}: {body} ({self.minutes} min){extra}"
+        head = f"{self.state} {self.target.label}: {body} ({self.minutes} min){extra}"
+        return "\n".join([head, *self.tails])
+
+
+def startup_policy_hints(runs: list[dict]) -> list[str]:
+    """S313 lesson 248: startup_failure of a pull_request_target workflow (Secret Scan) is the org Actions policy
+    refusing the workflow, not a broken workflow file."""
+    return [f"{r.get('workflowName') or r.get('name') or '?'} startup_failure on pull_request_target: {POLICY_HINT}"
+            for r in runs if (r.get("conclusion") or "").lower() == "startup_failure"
+            and (r.get("event") or "") == "pull_request_target"]
+
+
+def time_limit(log_text: str, notes: str | None) -> str:
+    """The message of the job or step time limit that ended the job, else ""."""
+    m = TIME_LIMIT.search(f"{notes or ''}\n{log_text}")
+    return TS_PREFIX.sub("", m.group(0)).replace("##[error]", "").strip() if m else ""
+
+
+def runner_lost(log_text: str, notes: str | None = "") -> bool:
+    """S313 lesson 245: a pytest job that was cut off mid-run (the runner was lost), not failed by a test or by another
+    step: requeue it instead of fixing a test. `notes` is the job's annotations (None: unreadable). True needs evidence
+    of the cut: the runner says it went away, or pytest progress with no result line after it, no step that ended by
+    itself and nobody who canceled the job. A failed test (also an F or E in the progress dots), a later gate that
+    failed after pytest passed (coverage, lint), a job or step time limit and a superseded run are never a lost runner;
+    with unreadable annotations only the runner's own message counts, because a time limit cannot be ruled out."""
+    if "pytest" not in log_text or PYTEST_FAILED.search(log_text) or PYTEST_RED_DOTS.search(log_text):
+        return False
+    both = f"{notes or ''}\n{log_text}"
+    if TIME_LIMIT.search(both) or SUPERSEDED.search(both):
+        return False
+    if RUNNER_GONE.search(both):
+        return True
+    if notes is None or CANCELED.search(both) or STEP_FAILED.search(log_text):
+        return False
+    progress = list(PYTEST_PROGRESS.finditer(log_text))
+    return bool(progress) and not PYTEST_RESULT.search(log_text, progress[-1].end())
 
 
 def parse(text: str) -> Target:
@@ -154,10 +211,43 @@ class Watcher:
                         "--interval", str(self.interval_s)], timeout=max(1.0, self._left(start)))
             data = self._run_view(t.repo, t.ref)
         s = classify_runs([data])
-        failed = [j.get("name", "?") for j in data.get("jobs") or []
-                  if (j.get("conclusion") or "").lower() not in ("success", "skipped", "neutral", "")]
-        detail = (f"failed jobs: {fmt_list(failed, 5)}; " if failed and s.red else "") + str(data.get("url") or "")
-        return self._verdict(t, s, start, detail.strip("; "))
+        failed_jobs = [j for j in data.get("jobs") or []
+                       if (j.get("conclusion") or "").lower() not in ("success", "skipped", "neutral", "")]
+        failed = [j.get("name", "?") for j in failed_jobs]
+        notes, tails = startup_policy_hints([data]), []
+        replaced = False
+        real = any((j.get("conclusion") or "").lower() != "cancelled" for j in failed_jobs)
+        if s.red:
+            # S313 lesson 279: `gh run view --log` can come back empty for a finished run; the job-log API does not.
+            for j in [j for j in failed_jobs if j.get("databaseId")][:5]:
+                name = j.get("name", "?")
+                why = job_annotations(self.r, slug(t.repo), j["databaseId"])
+                if why and SUPERSEDED.search(why):
+                    replaced = True
+                    continue
+                res = job_log(self.r, slug(t.repo), j["databaseId"])
+                limit = time_limit(res.out, why)
+                if limit:
+                    real = True
+                    notes.append(f"{name}: RED (time limit: {limit})")
+                elif why is None:
+                    notes.append(f"{name}: annotations unreadable, a time limit is not ruled out")
+                if not res.ok:
+                    tails.append(f"  [{name}] log unreadable: {res.last_line()}; annotations: "
+                                 f"{'; '.join((why or 'none').splitlines())}")
+                    continue
+                if runner_lost(res.out, why):
+                    notes.append(f"{name}: RED (runner lost, no test failed): requeue")
+                lines = [TS_PREFIX.sub("", x).rstrip() for x in res.out.splitlines() if x.strip()]
+                tails.extend(f"  [{name}] {x}" for x in lines[-LOG_TAIL_LINES:])
+        detail = "; ".join([*( [f"failed jobs: {fmt_list(failed, 5)}"] if failed and s.red else []), *notes,
+                            str(data.get("url") or "")]).strip("; ")
+        o = self._verdict(t, s, start, detail)
+        if replaced and not real:
+            o.state, o.detail = "SUPERSEDED", str(data.get("url") or "")
+            tails = []
+        o.tails = tails
+        return o
 
     # -- every run on a commit -----------------------------------------------------------------------------------
     def watch_commit(self, t: Target, start: float, sha: str) -> Outcome:
@@ -175,7 +265,7 @@ class Watcher:
                             "--interval", str(self.interval_s)], timeout=max(1.0, self._left(start)))
                 continue
             if settled_count == len(runs) and runs:
-                return self._verdict(t, s, start, f"commit {sha[:10]}")
+                return self._verdict(t, s, start, "; ".join([f"commit {sha[:10]}", *startup_policy_hints(runs)]))
             # all finished: wait once for runs that start from these (deploy on workflow_run), then read again
             settled_count = len(runs)
             self.r.sleep(self.settle_s if runs else self.interval_s)
@@ -232,11 +322,11 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         code = 2
     elif "RED" in states:
         code = 1
-    elif "WAIT" in states:
+    elif "WAIT" in states or "SUPERSEDED" in states:
         code = 3
     else:
         code = 0
-    names = {0: "all green", 1: "RED", 2: "read error", 3: "still pending"}
+    names = {0: "all green", 1: "RED", 2: "read error", 3: "still pending or superseded"}
     bad = [o.target.label for o in outcomes if o.state != "GREEN"]
     log(f"ci_watch: {names[code]}" + (f" in {', '.join(bad)}" if bad else ""))
     return code

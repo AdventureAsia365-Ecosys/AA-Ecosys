@@ -14,9 +14,12 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 UAT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(UAT / "lib"))
+from mem_guard import require_memory  # noqa: E402
 MODELS = UAT / "models"
 LUFS, TP, LRA = -16.0, -1.5, 11.0
 
@@ -51,6 +54,7 @@ def synth(items: list[tuple[str, str, str]], cache: Path) -> dict[str, dict]:
     todo = [(i, t, v) for i, t, v in items if not (cache / f"{clip_name(t, v)}.wav").exists()]
     if todo:
         from kokoro_onnx import Kokoro
+        require_memory("Kokoro")
 
         kokoro = Kokoro(str(MODELS / "kokoro-v1.0.int8.onnx"), str(MODELS / "voices-v1.0.bin"))
         for sid, text, voice in todo:

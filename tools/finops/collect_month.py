@@ -339,7 +339,7 @@ async def run(part: str, months: list[str], refresh: bool, now: datetime) -> dic
             return await refresh_service_snapshot(p, start, end, fetch_fn=ce.fetch_all_accounts_cost,
                                                   record_fn=ce.record_snapshot)
 
-        pool = await asyncpg.create_pool(dsn, ssl="require", min_size=1, max_size=2, server_settings=settings)
+        pool = await asyncpg.create_pool(dsn, ssl="require", min_size=1, max_size=6, server_settings=settings)
         try:
             data = await collect_cis(pool, months, today, cost_fn=platform_cost.cost_by_app,
                                      refresh_fn=platform_cost.refresh_app_snapshot if refresh else None,

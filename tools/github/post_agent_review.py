@@ -9,10 +9,12 @@ The review is evidence on the PR (ISO 27001 A.8.32, SOC 2 CC8.1): who reviewed, 
 which reviewer run it was. It is posted by the aa-agent App, which authored the PR, and GitHub refuses APPROVE or
 REQUEST_CHANGES from a PR's own author, so the event is always COMMENT and the verdict is the body's first line:
 
-    Agent review: approve | request changes | blocking
+    Agent review: approve | request changes | blocking | fixed, re-review pending
 
 blocking = at least one blocking finding; request changes = a major finding or a reviewer verdict "changes";
-approve otherwise. An agent review is not a human approval: from the trigger in aa-ship §1 the merge gate asks for an
+approve otherwise. When a fix pass ran after a review that was not "approve", the posted head is the fixed one, so the
+first line says "fixed, re-review pending" and the pre-fix verdict moves to its own line (S313 lesson 221: the PR
+showed "request changes" for findings the head no longer had). An agent review is not a human approval: from the trigger in aa-ship §1 the merge gate asks for an
 APPROVED review by a human (tools/github/change_control.json), and this comment never counts as one.
 
 --review takes what the lane workflow (tools/workflows/lane.js) returns, in any of these shapes:
@@ -52,6 +54,7 @@ from ship_common import Runner, ShipError, gh_json, log, parse_target, slug
 MARKER_PREFIX = "<!-- aa-agent-review head="
 MARKER_RE = re.compile(r"<!-- aa-agent-review head=([0-9a-f]{7,40})(?: [^>]*)? -->")
 VERDICTS = ("approve", "request changes", "blocking")
+FIXED_PENDING = "fixed, re-review pending"  # first line after a fix pass on a non-approve review
 SEVERITIES = ("blocking", "major", "minor")
 MAX_ROWS = 40  # findings listed in the table; the counts line always covers all of them
 MAX_CELL = 300  # characters per table cell
@@ -208,8 +211,10 @@ def build_body(reviews: list[dict], *, head: str, lenses: list[str], run_id: str
     rows.sort(key=lambda t: t[0])
     counts = {s: sum(1 for _, _, f in rows if str(f.get("severity") or "").lower() == s) for s in SEVERITIES}
     votes = [str(r.get("verdict") or "?").lower() for r in reviews]
+    first = FIXED_PENDING if fix_ran and verdict != "approve" else verdict
     lines = [
-        f"Agent review: {verdict}",
+        f"Agent review: {first}",
+        *([f"Pre-fix verdict: {verdict}"] if first != verdict else []),
         "",
         f"Lenses: {'; '.join(_cell(n) for n in names)}",
         f"Findings: {counts['blocking']} blocking, {counts['major']} major, {counts['minor']} minor "

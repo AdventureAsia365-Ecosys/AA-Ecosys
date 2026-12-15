@@ -10,6 +10,7 @@
 // narration (AI) and free-text search (embedding) requests are aborted; sign-in calls are aborted.
 // The demo form is filled with obviously fake data and never submitted. One Chromium, closed at the end.
 const fs = require('fs');
+const { launch } = require('../lib/launch.cjs');
 const path = require('path');
 const { chromium, expect } = require('@playwright/test');
 
@@ -296,7 +297,7 @@ async function main() {
     segs[segs.length - 1].steps.push({ n: i + 1, ...s });
   }
 
-  const browser = await chromium.launch({
+  const browser = await launch(chromium, {
     headless: true, slowMo: 50,
     args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
   });

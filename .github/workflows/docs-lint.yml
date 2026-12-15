@@ -24,7 +24,9 @@ name: Docs lint
 #   - unit tests of the orchestrator ship tools tools/github/ship_*.py (AA-1032; offline, scripted gh/aws, temp git)
 #   - unit tests of the architecture video gate tools/uat/arch (AA-1021; stdlib, invented names, temp git, no media)
 #   - unit tests of the security helpers tools/security (AA-1111: the ZAP baseline report summary, recorded fixtures)
-#   - unit tests of the UAT take upload check tools/uat/check_takes_uploaded.py (S281; stdlib, scripted rclone)
+#   - unit tests of the UAT take upload check tools/uat/check_takes_uploaded.py (S281; stdlib, scripted rclone), and of
+#     the UAT helpers (AA-1425: node --test tools/uat/tests/*.test.cjs, no browser and no network; the TTS memory guard)
+#   - unit tests of the Jira comment tools tools/jira (AA-1425: a table inside a list item, which Jira refuses)
 #   - unit tests of the ops helpers tools/ops (AA-1023: ecs_rollback.sh against a scripted aws/curl, the game-day seed)
 #   - unit tests of the FinOps report tools tools/finops (AA-896, AA-1134: report draft and collector, synthetic data)
 #   - unit tests of the content sheets <-> CIS reconcile tools/content (AA-1415 phase 1: invented records, offline)
@@ -75,10 +77,9 @@ on:
       # AA-1285: the session-close generator (it writes plan.json through tools/linear/plan_sync.py)
       - "tools/session/**"
       - "tools/github/**"
-      - "tools/uat/arch/**"
-      # S281: the UAT take upload check that the UAT-1 hook rule loads
-      - "tools/uat/check_takes_uploaded.py"
-      - "tools/uat/tests/test_check_takes_uploaded.py"
+      # S281: the UAT take upload check that the UAT-1 hook rule loads; AA-1425: the UAT sign-in, launch and state guards
+      - "tools/uat/**"
+      - "tools/jira/**"
       - "tools/ops/**"
       - "tools/finops/**"
       - "tools/llm/**"
@@ -228,7 +229,15 @@ jobs:
       # Stdlib only, invented take names, a scripted rclone.
       - name: UAT take upload check tests
         if: ${{ !cancelled() }}
-        run: python -m unittest discover -s tools/uat/tests -p 'test_check_takes_uploaded.py'
+        run: |
+          python -m unittest discover -s tools/uat/tests -p 'test_check_takes_uploaded.py'
+          python -m unittest discover -s tools/uat/tests -p 'test_mem_guard.py'
+          node --test tools/uat/tests/*.test.cjs
+
+      # AA-1425 (S313 lesson 217). Offline, stdlib only.
+      - name: Jira comment tools tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tools/jira -p 'test_*.py'
 
       # AA-1023: the ECS rollback helper (dry run by default) against a scripted aws and curl, and the game-day seed
       # script's logic on a fake connection. Offline; needs bash and jq (on the runner image).
@@ -427,6 +436,15 @@ jobs:
       - name: Repos in llms.txt
         if: ${{ !cancelled() }}
         run: python tools/docs/check_docs_text.py llms-repos
+
+      # AA-1425 (S313 lesson 71): "thứ Sáu 12/12/2026" was a Saturday. Only the lines the pull request adds are read.
+      - name: Weekday names match their dates
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          python tools/docs/check_weekdays.py --base FETCH_HEAD --two-dot
 
       # Failing since the existing pages were cleaned up (AA-888, S245). The scope (what is ignored and why) and the
       # rule settings are in .markdownlint-cli2.jsonc; the action pins markdownlint-cli2 0.23.2.

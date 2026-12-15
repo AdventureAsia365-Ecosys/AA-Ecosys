@@ -317,6 +317,13 @@ class RealGitleaksTest(unittest.TestCase):
         # stripping the backticks alone does not help: the colon is what the rule reads as an assignment
         self.assertEqual(len(self.scan(S276_SHAPE.replace("`", "") + "\n")), 1)
 
+    def test_drive_links_never_reach_the_export(self):
+        # S313 lesson 64 (AA-1425): invented link, built at run time
+        link = "https://drive.google" + ".com/drive/folders/1" + "Ab3" * 10 + "?usp=sharing"
+        out = le.render(issue(comment=f"Files in [02 Reports]({link}).", desc=f"See {link}"))
+        self.assertNotIn("google.com", out)
+        self.assertIn("[02 Reports]({drive-link}).", out)
+
     def test_a_pasted_value_after_a_secret_label_still_fires_after_render(self):
         self.assertEqual([x["rule"] for x in self.scan(le.render(issue(comment=VALUE_SHAPE)))], ["generic-api-key"])
 

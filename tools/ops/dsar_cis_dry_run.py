@@ -155,7 +155,7 @@ async def _main() -> int:   # pragma: no cover - runs only inside the CIS api co
             raise InputError(str(e)) from None
 
     ssl: Any = False if os.environ.get("DB_SSL") == "disable" else "require"
-    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl=ssl, min_size=1, max_size=2)
+    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl=ssl, min_size=1, max_size=6)
     try:
         return await run(pool, os.environ, kind=ej.KIND, validate=validate, enqueue=enqueue)
     finally:

@@ -1123,6 +1123,30 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(rec.events, [])
 
+    def test_the_job_table_read_passes_the_rollout_and_rerun_refusals(self):
+        # AA-1425: a wave reads the job table while its own earlier deploy rolls out
+        r = FakeRunner().on((str(ship_wave.JOB_SCRIPT),), Result(0, "JOBS shared.job queued=0 running=0\n"))
+        self.assertEqual(ship_wave.read_job_table(r, "AA-CIS-App").error, "")
+        self.assertIn("ECSX_ALLOW_ROLLOUT=1", r.calls[0])
+        self.assertIn("ECSX_ALLOW_RERUN=1", r.calls[0])
+
+    def test_a_release_please_pr_with_a_workflow_pr_of_the_same_repo_is_refused(self):
+        # S313 lesson 243: a release PR plus a PR of the same repo that changes .github/workflows/ (#354 with #358)
+        items = ship_wave.parse_items(["booking#354", "booking#358", "cis#1350"])
+        r = scripted([354, 358, 1350], Recorder(), files={358: [".github/workflows/ci.yml", "app/x.py"],
+                                                          1350: [".github/workflows/deploy.yml"]})
+        r.rules.insert(0, (("gh", "pr", "view", "354"), [js(pr(354, branch="release-please--branches--main"))]))
+        pf = ship_wave.preflight(r, items, min_session=60, min_mem=4, host=self.host())
+        text = " ".join(pf.problems)
+        self.assertIn("AA-Booking#354 is a release-please PR and AA-Booking#358 changes .github/workflows/ci.yml", text)
+        self.assertNotIn("AA-CIS-App#1350", text)  # another repo's workflow PR is not affected
+        # the release-please PR alone, or with a PR that changes no workflow, passes
+        for wave, files in ((["booking#354"], {}), (["booking#354", "booking#358"], {358: ["app/x.py"]})):
+            r = scripted([354, 358], Recorder(), files=files)
+            r.rules.insert(0, (("gh", "pr", "view", "354"), [js(pr(354, branch="release-please--branches--main"))]))
+            pf = ship_wave.preflight(r, ship_wave.parse_items(wave), min_session=60, min_mem=4, host=self.host())
+            self.assertEqual(pf.problems, [], wave)
+
     def test_check_only_and_dry_run_run_no_preflight(self):
         def boom(runner):
             raise AssertionError("no preflight in --check-only / --dry-run")

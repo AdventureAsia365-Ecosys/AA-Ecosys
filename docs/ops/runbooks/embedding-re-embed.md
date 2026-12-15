@@ -96,8 +96,9 @@ Expected: the acc2 account of the [account map](../../onboarding.md#account-map)
 ## 2. Read the registry ($0)
 
 ```bash
-ADMIN_SECRET=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
-curl -s https://api-cis.lumiguides.it.com/admin/job-runner/embedding-spaces -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" | python3 -m json.tool
+# <staff-id-token>: the ID token of a signed-in administrator (Cognito staff session in the admin web). The admin
+# secret with x-admin-role is refused since S303 (403 staff_header_trust_disabled).
+curl -s https://api-cis.lumiguides.it.com/admin/job-runner/embedding-spaces -H "Authorization: Bearer <staff-id-token>" | python3 -m json.tool
 ```
 
 Expected: `"source": "registry"` (not `builtin`), two spaces (`cohere-embed-v4/1536/v1` active,
@@ -107,8 +108,8 @@ Expected: `"source": "registry"` (not `builtin`), two spaces (`cohere-embed-v4/1
 ## 3. Dry run per column ($0, no provider call)
 
 ```bash
-curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/embedding-reembed/run -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"mode": "dry_run", "column": "acp_contract.question_embedding.embedding", "space_key": "titan-embed-text-v2/1024/v1"}'
-curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" | python3 -m json.tool
+curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/embedding-reembed/run -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"mode": "dry_run", "column": "acp_contract.question_embedding.embedding", "space_key": "titan-embed-text-v2/1024/v1"}'
+curl -s https://api-cis.lumiguides.it.com/admin/job-runner/jobs/<job_id> -H "Authorization: Bearer <staff-id-token>" | python3 -m json.tool
 ```
 
 Expected result: `rows`, `blank_rows`, `chars`, `estimated_tokens`, `estimated_usd`, `requests`, `prepared: false`
@@ -120,8 +121,8 @@ answers 422/failed "no re-embed text source": it has no writer, see [published_t
 Switching `acc2-usw2` on moves no stage route: nothing routes to Titan unless a column's space says so.
 
 ```bash
-curl -s -X PATCH https://api-cis.lumiguides.it.com/admin/llm-connections/acc2-usw2 -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"enabled": true}'
-curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/embedding-reembed/run -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"mode": "probe", "space_key": "titan-embed-text-v2/1024/v1"}'
+curl -s -X PATCH https://api-cis.lumiguides.it.com/admin/llm-connections/acc2-usw2 -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"enabled": true}'
+curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/embedding-reembed/run -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"mode": "probe", "space_key": "titan-embed-text-v2/1024/v1"}'
 ```
 
 Expected probe result: `"ok": true`, `"model_used": "titan-embed-text-v2"`, `"account": "acc2-usw2"`,
@@ -150,7 +151,7 @@ text that is gone. Once per column of the group.
 ## 6. Fill the shadow (paid, capped, resumable)
 
 ```bash
-curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/embedding-reembed/run -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" -H "content-type: application/json" -d '{"mode": "fill", "column": "acp_contract.question_embedding.embedding", "cost_cap_usd": 1}'
+curl -s -X POST https://api-cis.lumiguides.it.com/admin/job-runner/embedding-reembed/run -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"mode": "fill", "column": "acp_contract.question_embedding.embedding", "cost_cap_usd": 1}'
 ```
 
 Watch the job on the Jobs page (progress: `written`, `blank`, `calls`, `spent_usd`, `job_spent_usd`, `last_key`).

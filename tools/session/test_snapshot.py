@@ -321,6 +321,12 @@ class LiveSectionsTest(unittest.TestCase):
         checks = sn.sec_gateway(ctx_for(r, live=True))
         self.assertEqual(levels(checks), ["WARN"])
 
+    def test_short_reads_pass_the_rollout_and_rerun_refusals(self):
+        r = FakeRunner()
+        sn.ecsx(ctx_for(r, live=True), "x.py", "aa-cis-dev-api")
+        env = r.calls[-1][1]
+        self.assertEqual((env["ECSX_ALLOW_ROLLOUT"], env["ECSX_ALLOW_RERUN"]), ("1", "1"))
+
 
 class JobTablesTest(unittest.TestCase):
     def test_only_job_tables_accepted(self):
@@ -337,7 +343,7 @@ class JobTablesTest(unittest.TestCase):
         self.assertEqual(job_tables.jobs_line("crm.job", []), "JOBS crm.job queued=0 running=0")
 
 
-def repo_rules(r: FakeRunner, prs=None, ci="success") -> FakeRunner:
+def repo_rules(r: FakeRunner, prs=None, ci="success", behind="") -> FakeRunner:
     prs = prs or {}
     for repo in sn.REPOS:
         slug = f"{sn.ORG}/{repo}"
@@ -346,6 +352,7 @@ def repo_rules(r: FakeRunner, prs=None, ci="success") -> FakeRunner:
         r.add(lambda a, s=slug: a[:3] == ["gh", "pr", "list"] and s in a, out=json.dumps(prs.get(repo, [])))
         r.add(lambda a, s=slug: a[:3] == ["gh", "run", "list"] and s in a,
               out=json.dumps([{"workflowName": "CI", "status": "completed", "conclusion": ci}]))
+    r.add(lambda a: a[0] == "git" and "diff" in a and "HEAD...origin/master" in a, out=behind)
     return r
 
 
@@ -360,6 +367,18 @@ class ReposTest(unittest.TestCase):
         self.assertEqual(checks[0].level, "DRIFT")
         self.assertIn("AA-Booking: open PR #7", checks[0].text)
         self.assertFalse(any("AA-Ecosys" in c.text for c in checks if c.level == "DRIFT"))
+
+    def test_main_checkout_behind_on_claude_settings_is_drift(self):
+        # S313 lesson 313 (AA-1425)
+        checks = sn.sec_repos(ctx_for(repo_rules(FakeRunner(), behind=".claude/settings.json\n")))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("main checkout behind origin/master on .claude/settings.json|hooks", checks[0].text)
+        self.assertIn("env changes apply from a new session", checks[0].text)
+        checks = sn.sec_repos(ctx_for(repo_rules(FakeRunner(), behind=".claude/CLAUDE.md\n")))
+        self.assertEqual(levels(checks), ["OK"])
+        r = repo_rules(FakeRunner())
+        r.rules.insert(0, (lambda a: "HEAD...origin/master" in a, sn.Result(128, "", "fatal: bad revision")))
+        self.assertEqual(sn.sec_repos(ctx_for(r))[0].level, "UNKNOWN")  # never a silent pass
 
     def test_red_ci_is_drift(self):
         checks = sn.sec_repos(ctx_for(repo_rules(FakeRunner(), ci="failure")))
@@ -448,6 +467,38 @@ class LanesTest(unittest.TestCase):
     def test_no_lane(self):
         git("worktree", "remove", str(self.wt), cwd=self.ws)
         self.assertEqual(self.section()[0].text, "no lane worktree under .tmp-session/wt/")
+
+
+class HostTest(unittest.TestCase):
+    """S313 lessons 332 and 220 (AA-1425): free space of the host drive, and the first gh on PATH."""
+
+    def ctx(self, free_gb: float, gh: str = "gh version 2.103.3 (2026-10-26)\n", missing: bool = False) -> sn.Context:
+        def statvfs(path):
+            if missing:
+                raise FileNotFoundError(2, "No such file or directory")
+            return mock.Mock(f_bavail=int(free_gb * 1e9 / 4096), f_frsize=4096)
+        r = FakeRunner().add(has("gh", "--version"), out=gh).add(has("du"), out="5200000\t/home/x/.cache/uv\n")
+        ctx = ctx_for(r)
+        ctx.statvfs = statvfs
+        return ctx
+
+    def test_low_space_is_drift_and_names_the_fix(self):
+        checks = sn.sec_host(self.ctx(4))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("uv cache prune", checks[0].text)
+        self.assertIn("npm cache clean", checks[0].text)
+        self.assertIn("5.2 GB", checks[0].text)
+        checks = sn.sec_host(self.ctx(60))
+        self.assertEqual(levels(checks), ["OK"])
+        self.assertIn("60 GB free", checks[0].text)
+        self.assertEqual(levels(sn.sec_host(self.ctx(0, missing=True))), ["WARN"])
+
+    def test_old_gh_is_drift(self):
+        checks = sn.sec_host(self.ctx(60, gh="gh version 2.45.0 (2024-03-04)\n"))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("gh version 2.45.0 is first on PATH", checks[0].text)
+        self.assertEqual(levels(sn.sec_host(self.ctx(60, gh="gh version 2.72.0\n"))), ["OK"])
+        self.assertIn("UNKNOWN", levels(sn.sec_host(self.ctx(60, gh=""))))
 
 
 class DriverTest(unittest.TestCase):

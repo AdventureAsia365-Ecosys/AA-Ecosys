@@ -23,6 +23,8 @@ import soundfile as sf
 
 HERE = Path(__file__).resolve().parent
 UAT = HERE.parent
+sys.path.insert(0, str(UAT / "lib"))
+from mem_guard import require_memory  # noqa: E402
 os.environ.setdefault("HF_HOME", str(UAT / "models" / "hf"))
 SR = 44100
 DENOISE = os.environ.get("UAT_CLONE_DENOISE", "1") == "1"  # 0 = clip already clean
@@ -54,6 +56,7 @@ def windows(wav: np.ndarray, sr: int, n: int = 3):
 
 def enroll(n_win: int) -> None:
     from vieneu import Vieneu
+    require_memory("VieNeu")
     tts = Vieneu(precision="int8")  # the generator is unused here; int8 keeps this process small
     for k in range(1, n_win + 1):
         emb, codes = tts.encode_reference(str(HERE / "work" / f"ref_w{k}.wav"), denoise=DENOISE)
@@ -63,6 +66,7 @@ def enroll(n_win: int) -> None:
 
 def synth(n_win: int) -> None:
     from vieneu import Vieneu
+    require_memory("VieNeu")
     tts = Vieneu()
     for k in range(1, n_win + 1):
         z = np.load(HERE / "work" / f"voice_w{k}.npz")

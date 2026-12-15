@@ -15,11 +15,13 @@
 // for e2e-mail addresses (the C prospects use @example.invalid, which never receives mail).
 // Anonymous client-host writes are limited to 5 per minute per address: paceClientWrite() keeps them >= 14 s apart.
 const { execFileSync } = require('child_process');
+const { launch } = require('./launch.cjs');
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const awsProfile = require('./aws-profile.cjs');
+const net = require('./net-check.cjs');
 
 const PARTNER = (process.env.UAT_CRM_PARTNER || 'https://portal.lumiguides.it.com').replace(/\/+$/, '');
 const CLIENT = (process.env.UAT_CRM_CLIENT || 'https://go-dev.lumiguides.it.com').replace(/\/+$/, '');
@@ -169,26 +171,62 @@ function onPartnerApp(page) {
   return u.origin === PARTNER && !/\/(login|signin|sign-in)/.test(u.pathname) && u.pathname !== '/signed-out';
 }
 
+const E2E_REPO = 'AdventureAsia365-Ecosys/AA-Partner';
+const E2E_WORKFLOW = 'e2e-dev.yml';
+
+/** The runs of the AA-Partner "E2E Dev" suite going on now (ids), or null when gh cannot tell. */
+function e2eDevRuns() {
+  const ids = [];
+  for (const status of ['in_progress', 'queued']) {
+    try {
+      const out = execFileSync('gh', ['run', 'list', '--repo', E2E_REPO, '--workflow', E2E_WORKFLOW, '--status', status, '--limit', '5',
+        '--json', 'databaseId'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20_000 });
+      ids.push(...JSON.parse(out || '[]').map((r) => r.databaseId));
+    } catch {
+      return null;
+    }
+  }
+  return ids;
+}
+
+/**
+ * The E2E suite signs in as the same agency accounts, and the API counts 600 requests a minute per account: a live check
+ * next to it turned both red with 429 (S301, S313 lesson 244). Refuses while a run is going on; UAT_DURING_E2E=1 overrides.
+ */
+function assertE2eIdle({ runs = e2eDevRuns, env = process.env } = {}) {
+  if (env.CI || env.UAT_DURING_E2E === '1') return;
+  const ids = runs();
+  if (ids === null) console.warn('crm-signin: cannot read the E2E Dev runs (gh); check that none is running before a long live check');
+  else if (ids.length) {
+    throw new Error(`AA-Partner E2E Dev is running (run ${ids.join(', ')}) with the same agency accounts (shared 600 requests a minute): `
+      + 'wait for it to finish, or UAT_DURING_E2E=1');
+  }
+}
+
 /**
  * A valid storageState file for identity A, B, RO or RA: the saved one, renewed through /auth/refresh, when the CRM still
  * accepts it, else a fresh managed login. Runs its own headless Chromium, closed before returning (one browser at a time). Returns the file path.
  * `file` (default work/crm/.state-<who>.json) lets the dry run keep its own session file apart from the review set.
  */
 async function ensureState(who, file = statePath(who)) {
+  net.assertEgress();
+  assertE2eIdle();
   const { chromium } = require('@playwright/test');
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   fs.chmodSync(dir, 0o700);
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(chromium, { headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US',
       ...(fs.existsSync(file) ? { storageState: file } : {}) });
     const page = await context.newPage();
+    const geo = net.watchGeoBlock(page);
     // Through /auth/refresh, not straight to /pipeline (AA-1014): a saved session renews its 30-minute access token
     // here, so each chunk starts with a full token and none expires mid-recording (an expired token made the reports
     // export fail in the S262 review video). No refresh cookie -> /auth/sign-in -> the managed login below.
     await page.goto(`${PARTNER}/auth/refresh?next=${encodeURIComponent('/pipeline')}`, { waitUntil: 'domcontentloaded' });
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+    if (geo()) throw new Error(`crm-signin: ${geo()}`);
     let reused = onPartnerApp(page);
     if (reused) {
       await landOnAgency(page, IDENTITIES[who].agency);
@@ -300,7 +338,7 @@ async function readMailCode(recipient, sinceMs, timeoutMs = 90_000) {
 
 module.exports = {
   PARTNER, CLIENT, BOOKING, WORK, IDENTITIES, TRAVELLER_MASK,
-  ensureState, statePath, bffCall, paceClientWrite, watch429, assertNo429, echoedCode, readMailCode, totp,
+  ensureState, assertE2eIdle, statePath, bffCall, paceClientWrite, watch429, assertNo429, echoedCode, readMailCode, totp,
   secretCreds, secretError, freshTotp, PROFILE, REGION,
 };
 

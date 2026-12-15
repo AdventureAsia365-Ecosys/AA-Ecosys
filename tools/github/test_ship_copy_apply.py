@@ -107,6 +107,49 @@ class CopyPrTest(unittest.TestCase):
             self.assertEqual(sca.file_class(r, "crm/040_x.sql"), want, text)
 
 
+class SyncRuleTimeoutTest(unittest.TestCase):
+    """GRD-3 (S313 lesson 147): no copy PR because Migration Sync hit the transient ruleset timeout -> re-run once."""
+
+    def runner(self, log_text: str, appears_after_rerun: bool = True) -> FakeRunner:
+        state = {"rerun": False}
+
+        def app(argv):
+            if "rerun" in argv:
+                state["rerun"] = True
+            return Result(0, "")
+
+        def files(argv):
+            return Result(0, "036_w.sql\n038_x.sql\n" if state["rerun"] and appears_after_rerun else "036_w.sql\n")
+
+        r = FakeRunner()
+        r.on(("gh", "pr", "list"), js([]))
+        r.on(("gh", "run", "list", sca.SYNC_WORKFLOW),
+             js([{"databaseId": 55, "status": "completed", "conclusion": "failure"}]))
+        r.on(("gh", "run", "view", "55", "jobs"), js({"jobs": [{"databaseId": 66}]}))
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/actions/jobs/66/logs"), Result(0, log_text))
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/contents/db/migrations/crm?ref=main"), files)
+        r.on((ship_common.AS_APP,), app)
+        return r
+
+    def test_transient_timeout_is_rerun_once_then_the_copy_is_found(self):
+        r = self.runner("2026-11-16T03:00:00Z ##[error]The rule did not run because of a timeout (HTTP 403)\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = sca.ensure_copy(r, "crm", "038", None, timeout=60, interval=30, gate_timeout=60)
+        self.assertEqual(got, "038_x.sql")
+        self.assertEqual(len([c for c in r.called(ship_common.AS_APP) if "rerun" in c]), 1)
+
+    def test_rerun_happens_once_and_another_failure_is_not_rerun(self):
+        r = self.runner("##[error]The rule did not run because of a timeout\n", appears_after_rerun=False)
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ShipError) as cm:
+            sca.ensure_copy(r, "crm", "038", None, timeout=60, interval=30, gate_timeout=60)
+        self.assertEqual(cm.exception.code, 5)
+        self.assertEqual(len([c for c in r.called(ship_common.AS_APP) if "rerun" in c]), 1)
+        r = self.runner("##[error]App is not configured for this repository\n")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ShipError):
+            sca.ensure_copy(r, "crm", "038", None, timeout=60, interval=30, gate_timeout=60)
+        self.assertFalse(r.called(ship_common.AS_APP))
+
+
 class OwnRunTest(unittest.TestCase):
     def test_takes_the_run_titled_for_this_file_not_the_latest(self):
         # S263: another file's apply was dispatched right after ours; "the latest run" was the other one.
@@ -347,6 +390,123 @@ class MainFlowTest(unittest.TestCase):
         r = self.runner("-- migrate: destructive\nDROP TABLE crm.old;\n")
         self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-038"])), 4)
         self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+
+    EXPAND = "-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n"
+
+    def expand_behind(self, lower: str) -> FakeRunner:
+        """crm-038 is expand, its copy is merged, and crm-037 holds the SQL `lower`."""
+        r = self.runner(self.EXPAND, copy_state="MERGED")
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/contents/db/migrations/crm/037_x.sql?ref=main"), content(lower))
+        return r
+
+    def test_expand_behind_a_file_only_a_person_applies_is_refused_at_once(self):
+        # S313 lesson 292: Migration Apply stops at crm-037, so it never takes the expand crm-038
+        for lower, why in (("-- migrate: destructive\nDROP TABLE crm.old;\n", "crm-037 (destructive)"),
+                           ("DELETE FROM crm.old;\n", "crm-037 (contract file with a DELETE)")):
+            r = self.expand_behind(lower)
+            self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036"])), 4)
+            out = self.out.getvalue()
+            self.assertIn(why, out)
+            self.assertIn("Land the lower file first", out)
+            self.assertNotIn("--allow-out-of-order", out)  # never advise the order AA-920 broke
+            self.assertEqual(r.slept, 0)
+            self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+
+    def test_expand_behind_an_out_of_order_file_is_refused_at_once(self):
+        # crm-037 is registered above the missing crm-036: Migration Apply leaves 036 to a person (CIS 336 case).
+        r = self.expand_behind(self.EXPAND)
+        self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-037"])), 4)
+        self.assertIn("crm-036 (out of order: crm-037 is already registered)", self.out.getvalue())
+        self.assertEqual(r.slept, 0)
+
+    def test_expand_below_the_newest_registered_key_is_refused_at_once(self):
+        for extra in ([], ["--allow-out-of-order"]):  # Migration Apply never takes it, whatever the flag
+            r = self.runner(self.EXPAND, copy_state="MERGED")
+            code = sca.main(["crm", "038", *extra], runner=r, fetch=self.ready(["crm-036", "crm-037", "crm-039"]))
+            self.assertEqual(code, 4)
+            self.assertIn("crm-038 is out of order: crm-039 is already registered", self.out.getvalue())
+            self.assertEqual(r.slept, 0)
+
+    def apply_run(self, r: FakeRunner, log_text: str, status: str = "completed") -> FakeRunner:
+        """The newest Migration Apply run, with one job that logged `log_text`."""
+        r.rules.insert(0, (("gh", "run", "list", sca.APPLY_WORKFLOW), [js([{"databaseId": 90, "status": status}])]))
+        r.on(("gh", "run", "view", "90", "jobs"), js({"jobs": [{"databaseId": 91}]}))
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/actions/jobs/91/logs"), Result(0, log_text))
+        return r
+
+    def test_healthy_wait_behind_a_lower_file_ends_held_not_failed(self):
+        for log_text, status in (("", "in_progress"),
+                                 ("2026-12-15T01:54:00Z   MANUAL: not-copied:crm/037_x.sql\n", "completed"),
+                                 ("2026-12-15T01:54:00Z   MANUAL: lint:cis/037_x.sql,gap:crm/050_y.sql\n", "completed"),
+                                 ("2026-12-15T01:54:00Z MIGRATE auto: crm: FAILED crm/037_x.sql exit 6; later\n",
+                                  "completed")):
+            r = self.apply_run(self.expand_behind("CREATE POLICY p ON crm.task USING (true);\n"), log_text, status)
+            report: dict = {}
+            code = sca.main(["crm", "038", "--run-timeout", "90"], runner=r, fetch=self.ready(["crm-036"]),
+                            report=report)
+            self.assertEqual(code, sca.EXIT_HELD, log_text)
+            self.assertEqual(report["held"], "waiting for Migration Apply behind crm-037")
+            self.assertGreaterEqual(r.slept, 90)
+            self.assertLessEqual(len(r.called("gh", "run", "view", "90")), 1, "a finished run is read once")
+
+    def test_wait_stops_when_migration_apply_refused_the_file_or_a_lower_one(self):
+        for log_text, why in (
+                ("2026-12-15T01:54:00Z   MANUAL: refused-classify:crm/037_x.sql\n", "crm/037_x.sql (refused-classify)"),
+                ("2026-12-15T01:54:00Z   MANUAL: contract:cis/540_z.sql,gap:crm/038_crm_workflows.sql\n",
+                 "crm/038_crm_workflows.sql (gap)"),
+                ("2026-12-15T01:54:00Z   MANUAL: lint:crm/037_x.sql\n", "(lint)"),
+                ("2026-12-15T01:54:00Z   MANUAL: refused-bytes:crm/037_x.sql\n", "(refused-bytes)"),
+                ("2026-12-15T01:54:00Z MIGRATE auto: crm: FAILED crm/037_x.sql exit 15; later crm files wait\n",
+                 "crm/037_x.sql (failed, exit 15)")):
+            r = self.apply_run(self.expand_behind(self.EXPAND), log_text)
+            self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036"])), 4, log_text)
+            self.assertIn(why, self.out.getvalue())
+            self.assertEqual(r.slept, 30, "one interval, so the run of a just merged copy is listed")
+
+    def test_job_logs_are_read_from_a_gh_that_refuses_terminal_codes(self):
+        # gh 2.103.3 refuses a job log without --allow-escape-sequences: the busy refusal read as a plain red run.
+        def gh(argv):
+            return Result(0, BUSY_LOG.replace("exit code: 7", "\x1b[31mexit code: 7")) \
+                if "--allow-escape-sequences" in argv else Result(1, "", "the response contains terminal escape "
+                                                                         "sequences; pass --allow-escape-sequences")
+
+        r = self.runner("CREATE TABLE crm.task (id int);\n", conclusion="failure", copy_state="MERGED")
+        r.rules.insert(0, (("gh", "api", f"repos/{sca.INFRA_SLUG}/actions/jobs/77/logs"), [gh]))
+        self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036", "crm-037"])), sca.EXIT_HELD)
+        r.rules.insert(0, (("gh", "api", f"repos/{sca.INFRA_SLUG}/actions/jobs/77/logs"), [Result(1, "", "HTTP 502")]))
+        self.assertEqual(sca.run_log(r, 11), [])
+        self.assertIn("log of job 77 unreadable: HTTP 502", self.out.getvalue())
+
+    def test_expand_behind_a_file_migration_apply_takes_waits_for_it(self):
+        # Copies merged close together: Migration Apply takes 037 (expand, or contract on Dev when idle), then 038.
+        for lower in (self.EXPAND, "CREATE POLICY p ON crm.task USING (true); -- not a DELETE FROM x;\n"):
+            r = self.expand_behind(lower)
+
+            def fetch(url, r=r):
+                keys = ["crm-036"] + (["crm-037"] if r.slept else []) + (["crm-038"] if r.slept > 30 else [])
+                return {"status": "ok", "schema_version": keys[-1], "registered_keys": keys}
+
+            self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=fetch), 0)
+            self.assertGreater(r.slept, 30)
+            self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+        self.assertIn("waiting for crm-037, which Migration Apply applies first", self.out.getvalue())
+
+    def test_deletes_rows_reads_code_only(self):
+        for text, want in (("DELETE FROM crm.old;\n", True),
+                           ("CREATE INDEX i ON a (b);\nWITH x AS (SELECT 1)\n  DELETE\n FROM crm.old;", True),
+                           ("-- DELETE FROM crm.old;\nSELECT 1;", False),
+                           ("COMMENT ON TABLE a IS 'x; DELETE FROM b';", False),
+                           ("CREATE FUNCTION f() RETURNS void AS $f$ BEGIN; DELETE FROM a; END $f$ LANGUAGE plpgsql;",
+                            False),
+                           ("ALTER TABLE a ADD FOREIGN KEY (b) REFERENCES c ON DELETE CASCADE;", False)):
+            self.assertEqual(sca.deletes_rows(text), want, text)
+
+    def test_expand_with_every_lower_file_applied_waits_as_before(self):
+        r = self.runner("-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n", copy_state="MERGED")
+        code = sca.main(["crm", "038", "--run-timeout", "90"], runner=r, fetch=self.ready(["crm-036", "crm-037"]))
+        self.assertEqual(code, 1)  # never registered within the (short) wait
+        self.assertGreater(r.slept, 0)
+        self.assertIn("key crm-038 registered=no", self.out.getvalue())
 
     def test_red_run_and_unregistered_key_fail(self):
         r = self.runner("CREATE TABLE crm.task (id int);\n", conclusion="failure", job_log=LOCK_LOG)

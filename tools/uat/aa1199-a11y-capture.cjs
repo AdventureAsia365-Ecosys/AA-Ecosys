@@ -23,6 +23,7 @@
 // (AA1199_AXE overrides). Cost: $0 (page loads; Secrets Manager reads for the sign-ins).
 'use strict';
 const fs = require('fs');
+const { launch } = require('./lib/launch.cjs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { ensureState, CIS, BOOKING, PARTNER } = require(path.join(__dirname, 'lib', 'signin.cjs'));
@@ -191,7 +192,7 @@ function summary(rows) {
   if (!fs.existsSync(AXE)) throw new Error(`axe-core not found at ${AXE} (npm ci in apps/AA-CIS-App/frontend, or AA1199_AXE)`);
   const axeSource = fs.readFileSync(AXE, 'utf8');
   fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await launch(chromium);
   const rows = [];
   try {
     for (const k of keys) await runApp(browser, k, APPS[k], axeSource, rows);

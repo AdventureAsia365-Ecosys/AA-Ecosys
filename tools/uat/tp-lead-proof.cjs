@@ -35,6 +35,7 @@
 // tools/uat/work/tp-lead-proof-<mode>-<time>.json). Exit 0 = every check passed, 1 = a failure (one-line reason).
 'use strict';
 const crypto = require('crypto');
+const { launch } = require('./lib/launch.cjs');
 const fs = require('fs');
 const path = require('path');
 
@@ -347,7 +348,7 @@ async function main(argv) {
     receiver = listen(o, webhookKey(await webhookMaster(o), o.tenant),
       () => ({ leadId, travellerEmail: traveller(run).email }));
   }
-  const browser = await chromium.launch({ headless: process.env.UAT_HEADED !== '1' });
+  const browser = await launch(chromium, { headless: process.env.UAT_HEADED !== '1' });
   try {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     // $0: no search, no narration; the chat only in sessions-cap mode (its one refused turn).

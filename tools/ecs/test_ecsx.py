@@ -295,6 +295,20 @@ elif a[:2] == ["s3", "cp"]:
         p = local(dst) if dst.startswith("s3://") else dst
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "wb").write(data)
+elif a[:2] == ["ecs", "describe-services"]:
+    print(os.environ.get("FAKE_DEPLOYMENTS", "PRIMARY\tCOMPLETED").replace("|", "\n"))
+elif a[:2] == ["s3api", "list-objects-v2"]:
+    import datetime
+    root = os.path.join(S3, opt("--bucket"))
+    rows = []
+    for dp, _, files in os.walk(root):
+        for fn in files:
+            full = os.path.join(dp, fn)
+            key = os.path.relpath(full, root)
+            if key.startswith(opt("--prefix")):
+                ts = datetime.datetime.fromtimestamp(os.path.getmtime(full), datetime.timezone.utc)
+                rows.append(key + "\t" + ts.isoformat().replace("+00:00", "Z"))
+    print("\n".join(rows) or "None")
 elif a[:2] == ["s3", "presign"]:
     print("file://" + local(a[2]))
 elif a[:2] == ["s3", "rm"]:
@@ -319,18 +333,20 @@ else:
 class S3ModeTest(unittest.TestCase):
     """ecsx.sh S3 mode end to end against the scripted aws above: heartbeat, one restart, local copy, rc."""
 
-    def run_ecsx(self, d: Path, script_text: str, *pairs: str, drop: int = 0) -> subprocess.CompletedProcess:
+    def run_ecsx(self, d: Path, script_text: str, *pairs: str, drop: int = 0, script_name: str = "probe.py",
+                 **extra: str) -> subprocess.CompletedProcess:
         bin_dir, s3, tmp, app, out = (d / x for x in ("bin", "s3", "tmp", "app", "out"))
         for x in (bin_dir, s3, tmp, app):
             x.mkdir(exist_ok=True)
         (bin_dir / "aws").write_text(FAKE_AWS)
         (bin_dir / "aws").chmod(0o755)
-        script = d / "probe.py"
+        script = d / script_name
         script.write_text(script_text)
         env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", FAKE_S3=str(s3), FAKE_LOG=str(d / "aws.log"),
                    ECSX_TMP_DIR=str(tmp), ECSX_APP_DIR=str(app), ECSX_S3_DIR=str(s3), ECSX_OUT_DIR=str(out),
                    ECSX_START_WAIT="3", ECSX_HEARTBEAT_S="1", ECSX_TIMEOUT="60", FAKE_DROP_STARTS=str(drop),
                    ECSX_BUCKET="bucket-x", ECSX_SERVICE="aa-cis-dev-api")
+        env.update(extra)
         return subprocess.run(["bash", str(Path(L.HERE) / "ecsx.sh"), str(script), *pairs], env=env,
                               capture_output=True, text=True, timeout=120)
 
@@ -382,6 +398,163 @@ class S3ModeTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("AFTER the script path", r.stderr)
         self.assertIn("ECSX_SCRIPT_TIMEOUT=600", r.stderr)
+
+    # S313 lesson guards (AA-1425): rollout preflight, live earlier run, script lint (both refuse before any upload)
+    def test_service_mid_rollout_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_ecsx(Path(d), "print(1)\n", FAKE_DEPLOYMENTS="PRIMARY\tIN_PROGRESS|ACTIVE\tCOMPLETED")
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("ship the wave first", r.stderr)
+            self.assertNotIn("s3 cp", (Path(d) / "aws.log").read_text())
+
+    def test_one_completed_deployment_passes_and_override_works(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_ecsx(Path(d), "print(1)\n").returncode, 0)
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_ecsx(Path(d), "print(1)\n", FAKE_DEPLOYMENTS="PRIMARY\tIN_PROGRESS", ECSX_ALLOW_ROLLOUT="1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def _marker(self, d: Path, base: str, done: bool = False, age_s: int = 0) -> None:
+        out = d / "s3" / "bucket-x" / "scripts" / "out"
+        out.mkdir(parents=True, exist_ok=True)
+        run = out / f"20991231T000000-42-{base}.txt.running"
+        run.write_text("hb")
+        if age_s:
+            t = time.time() - age_s
+            os.utime(run, (t, t))
+        if done:
+            (out / f"20991231T000000-42-{base}.txt.done").write_text("rc=0")
+
+    def test_second_start_while_the_first_run_is_alive_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._marker(Path(d), "aa9999_replay")
+            r = self.run_ecsx(Path(d), "print(1)\n", script_name="aa9999_replay.py")
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("still alive", r.stderr)
+            self.assertIn("ECSX_ALLOW_RERUN=1", r.stderr)
+
+    def test_start_after_done_stale_or_other_script_passes(self):
+        for kw in ({"done": True}, {"age_s": 600}):
+            with tempfile.TemporaryDirectory() as d:
+                self._marker(Path(d), "aa9999_replay", **kw)
+                r = self.run_ecsx(Path(d), "print(1)\n", script_name="aa9999_replay.py")
+                self.assertEqual(r.returncode, 0, (kw, r.stderr))
+        with tempfile.TemporaryDirectory() as d:
+            self._marker(Path(d), "other_replay")  # "-aa9999_replay" is not a suffix of it
+            self.assertEqual(self.run_ecsx(Path(d), "print(1)\n", script_name="aa9999_replay.py").returncode, 0)
+        with tempfile.TemporaryDirectory() as d:
+            self._marker(Path(d), "aa9999_replay")
+            r = self.run_ecsx(Path(d), "print(1)\n", script_name="aa9999_replay.py", ECSX_ALLOW_RERUN="1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_sentry_script_without_the_pair_is_refused_before_upload(self):
+        text = "import os\nif os.environ.get('NEVER_SET'):\n    import sentry_sdk\n    sentry_sdk.capture_message('probe')\n"
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_ecsx(Path(d), text)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("prefix ECSX_KEEP_SENTRY=1", r.stderr)
+            self.assertNotIn("s3 cp", (Path(d) / "aws.log").read_text())
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_ecsx(Path(d), text, "ECSX_KEEP_SENTRY=1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class ScriptLintTest(unittest.TestCase):
+    """S313 lessons 51, 143, 196 (AA-1425): the pre-ship lint of ecsx_local.lint_script."""
+
+    def test_sentry(self):
+        self.assertTrue(L.lint_script("import sentry_sdk\nsentry_sdk.capture_exception(e)\n", []))
+        self.assertTrue(L.lint_script("sentry_sdk.init(dsn=x)\n", ["LIMIT=1"]))
+        self.assertEqual(L.lint_script("sentry_sdk.capture_message('x')\n", ["ECSX_KEEP_SENTRY=1"]), [])
+        self.assertEqual(L.lint_script("print('no sentry here')\n", []), [])
+
+    def test_settings_cache(self):
+        bad = ("from shared import settings\n"
+               "async def main(pool):\n    env = settings.get('cis.spend.environment')\n")
+        self.assertIn("ensure_fresh", L.lint_script(bad, [])[0])
+        good = ("from shared import settings\n"
+                "async def main(pool):\n    settings.install(pool)\n    await settings.ensure_fresh(pool)\n"
+                "    env = settings.get('cis.spend.environment')\n")
+        self.assertEqual(L.lint_script(good, []), [])
+        # a dict called settings, or server_settings.get(), is not the CIS settings module
+        self.assertEqual(L.lint_script("settings = {}\nsettings.get('a')\nserver_settings.get('b')\n", []), [])
+
+    def test_pool_size(self):
+        # about 20 committed CIS scripts open a pool of 1 to 4 for their own queries: a warning, never a refusal
+        for n in (1, 2, 4):
+            small = f"pool = await asyncpg.create_pool(os.environ['DATABASE_URL'], min_size=1, max_size={n})\n"
+            self.assertIn(f"max_size={n}", L.lint_warnings(small)[0])
+            self.assertEqual(L.lint_script(small, []), [])
+        good = "pool = await asyncpg.create_pool(dsn=str(x), min_size=1,\n    max_size=6)\n"
+        self.assertEqual(L.lint_warnings(good), [])
+        self.assertEqual(L.lint_warnings("pool = await get_pool()\n"), [])
+
+    def test_small_pool_warns_and_the_script_still_runs(self):
+        text = "# asyncpg.create_pool(dsn, max_size=2)\nprint('ran')\n"
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.py"
+            p.write_text(text)
+            err = io.StringIO()
+            with mock.patch.object(sys, "stderr", err):
+                self.assertEqual(L.main(["--lint", str(p)]), 0)
+            self.assertIn("WARN asyncpg.create_pool(max_size=2)", err.getvalue())
+
+    def test_the_container_scripts_of_this_repo_pass(self):
+        tools = Path(L.HERE).parent
+        # one-off S278 route switch, already applied, with a pool of 3 for its own queries
+        done = {"aa1095_acc1_route_order.py"}
+        checked = 0
+        for p in sorted(tools.rglob("*.py")):
+            text = p.read_text(encoding="utf-8", errors="replace")
+            if "create_pool(" in text and not p.name.startswith("test_") and p.name not in done | {"ecsx_local.py"}:
+                checked += 1
+                self.assertEqual(L.lint_script(text, []) + L.lint_warnings(text), [], str(p.relative_to(tools)))
+        self.assertGreaterEqual(checked, 4)
+
+    def test_fresh_running_parses_the_listing(self):
+        listing = ("scripts/out/20991231T000000-7-aa_x.txt.running\t2099-12-31T00:00:00Z\n"
+                   "scripts/out/20991231T000000-7-aa_x.txt\t2099-12-31T00:00:00Z\n"
+                   "scripts/out/20991231T000000-8-b-aa_x.txt.running\t2099-12-31T00:00:00Z\nNone\n")
+        from datetime import datetime, timezone
+        now = datetime(2099, 12, 31, 0, 1, tzinfo=timezone.utc).timestamp()
+        self.assertEqual(L.fresh_running(listing, "aa_x", now), ["scripts/out/20991231T000000-7-aa_x.txt.running"])
+        self.assertEqual(L.fresh_running(listing, "aa_x", now + 600), [])
+
+
+class EmptyOutputTest(unittest.TestCase):
+    """S313 lesson 303 (AA-1425): rc=0 with 0 bytes is refused (exit 5), never rerun on our own."""
+
+    def stub(self, data: bytes):
+        import zlib
+
+        class Stub:
+            calls = 0
+
+            def exec(self, command, timeout=None):
+                Stub.calls += 1
+                return (f"ECSX_CHUNK 0 {len(data)} {len(data)} rc=0 {zlib.crc32(data):08x} "
+                        f"{base64.b64encode(data).decode() or '-'}\n")
+        return Stub()
+
+    def run_poll(self, data: bytes, **env):
+        stdout = io.TextIOWrapper(io.BytesIO())
+        stub = self.stub(data)
+        with mock.patch.dict(os.environ, dict({"ECSX_POLL": "0"}, **env)), mock.patch.object(sys, "stdout", stdout), \
+                mock.patch.object(time, "sleep", lambda s: None):
+            res = L.poll(stub, "t8", 0)
+        return res, stdout.buffer.getvalue(), stub.calls
+
+    def test_empty_rc0_exits_5_without_a_rerun(self):
+        env = {k: v for k, v in os.environ.items() if k != "ECSX_ALLOW_EMPTY"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            res, out, calls = self.run_poll(b"")
+        self.assertEqual((res, out, calls), ((False, 5), b"", 1))
+
+    def test_output_and_allow_empty_pass(self):
+        res, out, _ = self.run_poll(b"x" * 30)
+        self.assertEqual((res, out), ((True, 0), b"x" * 30))
+        res, _, _ = self.run_poll(b"", ECSX_ALLOW_EMPTY="1")
+        self.assertEqual(res, (True, 0))
 
 
 class RunnerCapsTest(unittest.TestCase):

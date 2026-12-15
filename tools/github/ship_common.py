@@ -230,6 +230,31 @@ def gh_json(runner: Runner, argv: list[str], timeout: float = 60) -> object:
         raise ShipError(f"{' '.join(argv[:4])}: not JSON ({e})", 2) from e
 
 
+# Colour and other terminal codes in a job log: CSI (ESC [ ... letter) and OSC (ESC ] ... BEL or ESC \\).
+ANSI_CODE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))")
+
+
+def job_log(runner: Runner, repo_slug: str, job_id: object, timeout: float = 120) -> Result:
+    """The log of one Actions job, terminal codes removed: the one log reader of the ship tools (AA-1425). gh 2.103
+    refuses an answer with terminal codes (rc 1, nothing on stdout) without --allow-escape-sequences, and every job log
+    has them; an older gh does not know the flag, so it is asked again without it."""
+    argv = ["gh", "api", f"repos/{repo_slug}/actions/jobs/{job_id}/logs"]
+    r = runner.run([*argv, "--allow-escape-sequences"], timeout=timeout)
+    if not r.ok and "unknown flag" in r.err:
+        r = runner.run(argv, timeout=timeout)
+    return Result(r.rc, ANSI_CODE.sub("", r.out), r.err)
+
+
+def job_annotations(runner: Runner, repo_slug: str, job_id: object) -> str | None:
+    """The annotation messages of one Actions job, one per line; None when they cannot be read. Only they name a job
+    time limit: the log then ends with "The operation was canceled." """
+    try:
+        rows = gh_json(runner, ["gh", "api", f"repos/{repo_slug}/check-runs/{job_id}/annotations"])
+    except ShipError:
+        return None
+    return "\n".join(str(x.get("message") or "") for x in rows) if isinstance(rows, list) else None
+
+
 def pr_view(runner: Runner, repo: str, n: int) -> dict:
     data = gh_json(runner, ["gh", "pr", "view", str(n), "-R", slug(repo), "--json", PR_FIELDS])
     if not isinstance(data, dict):

@@ -198,11 +198,39 @@ function extractInviteLink(raw) {
   return null;
 }
 
+// The only addresses SES accepts for the sub-domain (receipt rules e2e-cognito -> inbound/ and e2e-cognito-admin ->
+// inbound-admin/, AA-CIS-Infra accounts/aa365/e2e_mailbox.tf and tools/identity/crm_e2e_users.json). Anything else bounces,
+// so a wait on it can only time out (S310: a sign-up with a time-stamped address waited 3 minutes for a code that SES had
+// refused; S313 lesson 122). A new E2E identity is added to the Terraform rule first, then here.
+const E2E_DOMAIN = 'e2e-mail.lumiguides.it.com';
+const ACCEPTED = {
+  'inbound/': ['e2e', 'e2e-booking', 'e2e-test-traveller', 'e2e-test-traveller-2', 'e2e-test-traveller-3',
+    'e2e-test-studio-viewer', 'e2e-test-studio-editor',
+    ...['sen-vang-owner', 'sen-vang-agent', 'sen-vang-assistant', 'southern-cross-owner', 'southern-cross-agent',
+      'harbour-lights-owner', 'harbour-lights-assistant', 'lt-agent', 'pilot-rehearsal-01-owner',
+      'pilot-rehearsal-01-agent'].map((u) => `e2e-test-crm-${u}`)],
+  'inbound-admin/': ['e2e-cis-admin', 'e2e-crm-staff', 'e2e-cis-cs', 'e2e-booking-staff', 'e2e-booking-maker',
+    'e2e-booking-checker', 'e2e-booking-pricing-checker', 'e2e-cis-content-lead', 'e2e-custom-maker', 'e2e-owner'],
+};
+
+/** Throws at once for an address (or an address / prefix pair) no mail can arrive for. */
+function assertAccepted(recipient, prefix) {
+  const [local, domain] = String(recipient || '').trim().toLowerCase().split('@');
+  if (domain !== E2E_DOMAIN) throw new Error(`${recipient} is not an ${E2E_DOMAIN} address: no mail to it reaches the test mailbox`);
+  const home = Object.keys(ACCEPTED).find((p) => ACCEPTED[p].includes(local));
+  if (!home) {
+    throw new Error(`${recipient}: SES bounces mail to it (not in the e2e-cognito receipt rules, AA-CIS-Infra e2e_mailbox.tf); `
+      + 'use a listed E2E identity, never a generated address');
+  }
+  if (prefix !== home) throw new Error(`${recipient}: its mail lands under ${home}, not ${prefix}`);
+}
+
 /**
  * Poll `prefix` until a NEW message (not in `before`, written after `since`) to `recipient` yields `extract(raw)`.
  * Hard cap `timeoutMs`. The error never carries mail content.
  */
 async function waitForMail({ recipient, prefix, before, since, timeoutMs, extract, what }) {
+  assertAccepted(recipient, prefix);
   const deadline = Date.now() + timeoutMs;
   const notBefore = since.getTime() - CLOCK_SKEW_MS;
   const checked = new Set(before);
@@ -238,5 +266,5 @@ function waitForInviteLink({ recipient, prefix = 'inbound/', before = new Set(),
   return waitForMail({ recipient, prefix, before, since, timeoutMs, extract: extractInviteLink, what: 'invitation link' });
 }
 
-module.exports = { baseline, waitForCode, waitForInviteLink, waitForMail, extractCode, extractInviteLink, isAddressedTo, textBodies,
+module.exports = { assertAccepted, baseline, waitForCode, waitForInviteLink, waitForMail, extractCode, extractInviteLink, isAddressedTo, textBodies,
   parseHeaders, splitHeadBody, awsErrorCode };

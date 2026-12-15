@@ -11,7 +11,7 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage: tools/ops/ecs_rollback.sh <service> --list
-       tools/ops/ecs_rollback.sh <service> (--previous | --to <revision> | --to-sha <git sha>) [--apply] [--allow-config-diff]
+       tools/ops/ecs_rollback.sh <service> (--previous | --to <revision> | --to-sha <git sha>) [--apply] [--allow-config-diff] [--allow-other-rollouts]
 
 <service>   aa-cis-dev-api | aa-cis-dev-worker | aa-cis-dev-admin | aa-booking-dev-api | aa-booking-dev-admin |
             aa-crm-dev-api | aa-crm-dev-web | aa-tripplanner-dev-web
@@ -28,6 +28,8 @@ Usage: tools/ops/ecs_rollback.sh <service> --list
 --apply     run the update-service, wait for services-stable, verify (default: print the commands only)
 --allow-config-diff   let --apply through when the target's environment names or secret references differ from
             the running revision (a Terraform change in between; the tech lead decides, runbook step 4)
+--allow-other-rollouts   let --apply through while another service of the cluster is still rolling out (an incident;
+            a drill runs last, after every deploy of the wave is COMPLETED)
 
 Environment: ROLLBACK_PROFILE (default AA_AWS_PROFILE, else aa365-sso), ROLLBACK_REGION (default us-west-1),
 ROLLBACK_CLUSTER (default aa-cis-dev-cluster), ROLLBACK_LIST (revisions read, default 10),
@@ -49,7 +51,7 @@ SLEEP_S="${ROLLBACK_SLEEP_S:-10}"
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 case "$1" in -h|--help) usage; exit 0 ;; esac
 SERVICE="$1"; shift
-MODE=""; ARG=""; APPLY=0; ALLOW_DIFF=0
+MODE=""; ARG=""; APPLY=0; ALLOW_DIFF=0; ALLOW_OTHERS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --list) MODE=list ;;
@@ -58,6 +60,7 @@ while [ $# -gt 0 ]; do
     --to-sha) MODE=sha; ARG="${2:-}"; shift ;;
     --apply) APPLY=1 ;;
     --allow-config-diff) ALLOW_DIFF=1 ;;
+    --allow-other-rollouts) ALLOW_OTHERS=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -189,6 +192,19 @@ case "$SERVICE" in
 esac
 echo "NOTE: a rollback restarts the container like a deploy: check the app's deploy gate first (runbook rollback-ecs, Preconditions)"
 
+# S313 lesson 240 (AA-1425): a rollback drill of the CIS api while aa-crm-dev-web was still deploying mixed two changes
+# in one window. Any other service of the cluster with a deployment IN_PROGRESS refuses --apply.
+OTHERS=""
+NAMES="$(aws_ ecs list-services --cluster "$CLUSTER" --query 'serviceArns' --output json | jq -r '.[] | split("/") | last')"
+while read -r batch; do                                   # describe-services takes at most 10 services a call
+  [ -n "$batch" ] || continue
+  # shellcheck disable=SC2086 # one word per service name
+  BUSY="$(aws_ ecs describe-services --cluster "$CLUSTER" --services $batch --output json | jq -r --arg me "$SERVICE" '.services[]? | select(.serviceName != $me) | select([.deployments[]?.rolloutState] | index("IN_PROGRESS")) | .serviceName')"
+  OTHERS+="${BUSY:+$BUSY }"
+done < <(xargs -n 10 <<<"$NAMES")
+OTHERS="$(xargs <<<"$OTHERS")"
+[ -z "$OTHERS" ] || echo "WARNING: still rolling out: $OTHERS (wait for COMPLETED; --apply refuses without --allow-other-rollouts)"
+
 if [ "$APPLY" != 1 ]; then
   echo
   echo "DRY RUN: nothing changed. Re-run with --apply to run the command above."
@@ -196,6 +212,9 @@ if [ "$APPLY" != 1 ]; then
 fi
 if [ "$CONFIG_DIFF" = 1 ] && [ "$ALLOW_DIFF" != 1 ]; then
   die "configuration differs (above): --apply refused without --allow-config-diff (the tech lead decides)"
+fi
+if [ -n "$OTHERS" ] && [ "$ALLOW_OTHERS" != 1 ]; then
+  die "another service is still rolling out ($OTHERS): run the rollback after every deploy of the wave is COMPLETED, or pass --allow-other-rollouts in an incident"
 fi
 
 # 6. Apply, wait, verify.

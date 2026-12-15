@@ -188,6 +188,21 @@ Limits and recovery:
 - Sentry is off for the script (every service): the runner drops `SENTRY_DSN` and sets `SENTRY_REQUIRED=false`, so an
   exception in an ad hoc script never shows up as an app issue. Pass `ECSX_KEEP_SENTRY=1` to keep it on.
 
+Refusals before anything runs (both modes, AA-1425). The tool stops, and prints the override (the tech lead's call),
+when:
+
+- the service is still rolling out, because the deploy would cut the script (`ECSX_ALLOW_ROLLOUT=1`);
+- in S3 mode, an earlier run of the same script still writes its heartbeat and has no `.done` marker: read that run's
+  result from S3, never start a paid script twice (`ECSX_ALLOW_RERUN=1`);
+- the script calls `sentry_sdk` without the `ECSX_KEEP_SENTRY=1` pair, or reads `shared.settings` before
+  `settings.ensure_fresh(pool)` (`ECSX_SKIP_LINT=1`).
+
+An asyncpg pool with `max_size` 1 to 4 only prints a warning: raise it to 6 when the script calls app services, which can
+take a second connection while they hold the first and then hang with no output.
+
+In local mode a run that ends with `rc=0` and no output at all exits with code 5: the capture was most likely lost. Rerun
+it by hand when the script only reads, or set `ECSX_ALLOW_EMPTY=1` when it prints nothing.
+
 ## Port-forward for a GUI client (optional)
 
 ECS exec also carries the `AWS-StartPortForwardingSessionToRemoteHost` document, so DBeaver can reach the DB through

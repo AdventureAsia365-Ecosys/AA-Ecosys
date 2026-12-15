@@ -103,6 +103,53 @@ class LeanGuardRepoTests(unittest.TestCase):
         self.assertIn("REFUSED  docs/audits/s1/shot.png: image-size", out)
         self.assertIn("tools/docs/compress_images.py", out)
 
+    def test_literal_provider_key_is_refused_also_in_gitleaks_toml(self):
+        # S313 lesson 174 (AA-1425): built at run time so no scan of this file sees a key
+        google = "AIza" + "Sy" + "a1B2c3D4e5" * 3 + "xyz"
+        self.repo.put(".gitleaks.toml", f'[allowlist]\nregexes = [\n  \'{google}\',\n]\n'.encode())
+        self.repo.commit("copy the default rule file")
+        rc, out = self.run_guard()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("REFUSED  .gitleaks.toml: provider-key: literal Google API key, line 3", out)
+        self.assertNotIn(google, out)  # never print the value
+
+    def test_new_drive_link_is_refused_but_an_old_one_and_a_name_pass(self):
+        # S313 lesson 64 (AA-1425); the links are built at run time and invented
+        link = "https://drive.google" + ".com/drive/folders/1" + "Ab3" * 10
+        self.repo.put("docs/old.md", f"Set: {link}\n".encode())
+        self.repo.commit("old link")
+        self.repo.git("branch", "-f", "base")
+        self.repo.put("docs/old.md", f"Set: {link}\nDrive folder 02 Reports (link in private memory).\n".encode())
+        self.repo.commit("edit a page that already has the link")
+        self.assertEqual(self.run_guard()[0], 0)
+        self.repo.put("docs/new.md", f"# New\n\nSee {link}\n".encode())
+        self.repo.commit("a new page with the link")
+        rc, out = self.run_guard()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("REFUSED  docs/new.md: drive-link: new Google Drive link on line 3", out)
+        self.assertNotIn("docs/old.md", out)
+
+    def test_pattern_form_short_text_and_allowed_file_pass(self):
+        self.repo.put(".gitleaks.toml", b'regexes = ["AIza(?:S)y[0-9A-Za-z_-]{33}", "AIza[0-9A-Za-z_-]{35}"]\n')
+        self.repo.put("docs/x.md", b"Keys start with AIzaSy; a GitHub token starts with ghp_ and sk_live_ is Stripe.\n")
+        self.repo.put("tests/fixture.txt", ("xoxb-" + "1" * 24 + "\n").encode())
+        self.repo.put(".lean-allow", b"tests/fixture.txt invented Slack token for the redaction test\n")
+        self.repo.commit("pattern form")
+        rc, out = self.run_guard()
+        self.assertEqual(rc, 0, out)
+
+    def test_push_during_a_rebase_is_refused_and_ci_is_not_affected(self):
+        # S313 lesson 183 (AA-1425): manual pushes only; CI (--github) never sees a rebase of its own
+        self.repo.commit("work")
+        git_dir = Path(self.repo.git("rev-parse", "--absolute-git-dir").strip())
+        (git_dir / "rebase-merge").mkdir()
+        rc, out = self.run_guard()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("a rebase is in progress", out)
+        self.assertEqual(self.run_guard("--github")[0], 0)
+        (git_dir / "rebase-merge").rmdir()
+        self.assertEqual(self.run_guard()[0], 0)
+
     def test_dist_zip_is_refused(self):
         self.repo.put("dist/x.zip", b"PK\x03\x04" + b"\x00" * 100)
         self.repo.commit("add a build zip")

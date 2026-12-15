@@ -8,7 +8,8 @@ female preset "Thục Đoan" by default; override with env UAT_VI_VOICE (e.g. "A
 It runs in the sibling venv venv-vi through lib/vi_vieneu.py (one model load for all steps).
 Piper vi_VN-vais1000 (Northern accent) was rejected by the tech lead; never use it.
 durations.json maps step number -> the longer of the two clips (seconds); record.cjs holds each step that long.
-Runs offline, $0, no API call. Kokoro is freed before VieNeu loads, so only one model is in RAM at a time.
+Runs offline, $0, no API call. Kokoro is freed before VieNeu loads, so only one model is in RAM at a time, and each load needs 6 GiB
+available (lib/mem_guard.py, AA-1425).
 """
 import gc
 import json
@@ -20,6 +21,8 @@ from pathlib import Path
 import soundfile as sf
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "lib"))
+from mem_guard import require_memory  # noqa: E402
 MODELS = HERE / "models"
 EN_VOICE = "af_heart"
 VI_PY = HERE / "venv-vi" / "bin" / "python"
@@ -33,6 +36,7 @@ def main(work: Path) -> None:
     (work / "audio" / "vi").mkdir(parents=True, exist_ok=True)
 
     from kokoro_onnx import Kokoro
+    require_memory("Kokoro")
 
     kokoro = Kokoro(str(MODELS / "kokoro-v1.0.int8.onnx"), str(MODELS / "voices-v1.0.bin"))
     durations = {}

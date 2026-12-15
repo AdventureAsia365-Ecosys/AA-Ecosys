@@ -166,6 +166,13 @@ EXIT_HELD = ship_copy_apply.EXIT_HELD
 IDLE_INTERVAL = 300.0  # --wait-idle: seconds between re-dispatches of a held apply (CLI flag, orchestrator tooling)
 
 
+def held_text(detail: str) -> str:
+    """Why an apply is held: busy job tables, or an expand file still waiting behind lower files (AA-1425)."""
+    if detail.startswith("waiting "):
+        return f"apply held: {detail}"
+    return f"apply held: job tables busy ({detail or 'busy'})"
+
+
 def final_exit(codes: list[int]) -> int:
     """A real failure (1-6) wins over a hold (EXIT_HELD), which wins over success: a hold must never hide a failure,
     and a held wave must not look failed."""
@@ -633,6 +640,7 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
     """Read the session, the memory and the checks of every PR the wave gates at once. A held PR ('@after=') is not
     read: its checks run again after its dependency (restack push or re-run of the red ones)."""
     pf = Preflight()
+    heads: dict[str, str] = {}
     h = (host or host_state)(runner)
     if h.minutes_left is None or h.minutes_left <= 0:
         pf.problems.append(f"{h.kind} session {h.profile}: expired or unreadable (as-app.sh needs it for every push "
@@ -665,6 +673,7 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
             pf.problems.append(f"{it.tag}: checks unreadable ({e})")
             continue
         state = str(pr.get("state") or "")
+        heads[it.tag] = str(pr.get("headRefName") or "")
         if state == "MERGED":
             pf.merged_at_start.add(it.tag)
             pf.lines.append(f"{it.tag}: already merged")
@@ -682,7 +691,34 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
             pf.lines.append(f"{it.tag}: no check reported yet (the gate waits for them)")
         else:
             pf.lines.append(f"{it.tag}: all {len(s.green)} checks green")
+    pf.problems.extend(release_please_problems(runner, items, heads, pf.merged_at_start))
     return pf
+
+
+RELEASE_PLEASE_HEAD = "release-please--"
+
+
+def release_please_problems(runner: Runner, items: list[Item], heads: dict[str, str], merged: set[str]) -> list[str]:
+    """S313 lesson 243: a release-please PR enters the merge queue alone. Queued with a PR of the same repo that changes
+    .github/workflows/, the queue's merge group ran the release PR against the changed workflows and both went red
+    (Booking #354 with #358). Only read when the wave holds a release-please PR."""
+    out = []
+    for rp in items:
+        if not heads.get(rp.tag, "").startswith(RELEASE_PLEASE_HEAD) or rp.tag in merged:
+            continue
+        for it in items:
+            if it is rp or it.repo != rp.repo or it.tag in merged:
+                continue
+            try:
+                files = ship_deploy.changed_files(runner, it.repo, it.n)
+            except ShipError as e:
+                out.append(f"{it.tag}: files unreadable ({e}) next to the release-please PR {rp.tag}")
+                continue
+            wf = [f for f in files if f.startswith(".github/workflows/")]
+            if wf:
+                out.append(f"{rp.tag} is a release-please PR and {it.tag} changes {fmt_list(wf, 3)}: ship the "
+                           f"release-please PR alone (its own wave), then the workflow PR")
+    return out
 
 
 def record_override(flag: str, reason: str, what: list[str], now: float) -> None:
@@ -778,8 +814,10 @@ def read_job_table(runner: Runner, repo: str) -> JobState:
     """The repo's job table, read inside its api container by tools/session/job_tables.py (a fixed repo script: kind
     and status counts only, no payload) through tools/ecs/ecsx.sh, as the session snapshot reads it."""
     table, service = JOB_TABLES[repo]
-    r = runner.run(["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", str(ship_deploy.ECSX_SH),
-                    str(JOB_SCRIPT), f"JOB_TABLE={table}"], timeout=JOB_PROBE_TIMEOUT)
+    # AA-1425: a read of a few seconds is safe while an earlier deploy of the wave rolls out or another reader runs
+    r = runner.run(["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", "ECSX_ALLOW_ROLLOUT=1",
+                    "ECSX_ALLOW_RERUN=1", str(ship_deploy.ECSX_SH), str(JOB_SCRIPT), f"JOB_TABLE={table}"],
+                   timeout=JOB_PROBE_TIMEOUT)
     return parse_job_state(table, r)
 
 
@@ -1256,13 +1294,13 @@ class Wave:
                 tries = 0
                 while rc == EXIT_HELD and tries < self.wait_idle:
                     tries += 1
-                    log(f"{owner}/{nnn}: apply held: job tables busy ({detail or 'busy'}); re-dispatching in "
+                    log(f"{owner}/{nnn}: {held_text(detail)}; re-dispatching in "
                         f"{int(self.idle_interval)}s (--wait-idle {tries}/{self.wait_idle})")
                     self.runner.sleep(self.idle_interval)
                     rc, detail = self._apply(owner, nnn)
                 self.apply_ok[key] = rc == 0
                 if rc == EXIT_HELD:
-                    held_by = f"apply held: job tables busy ({detail or 'busy'})"
+                    held_by = held_text(detail)
                     self.held[key] = held_by
                     failed = f"{owner}/{nnn} {held_by}"
                     self._set(it.tag, EXIT_HELD, f"merged {self.merged_sha.get(it.tag, '')[:8]} but {failed}")

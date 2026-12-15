@@ -86,6 +86,19 @@ def _rows(records: list[Any]) -> list[dict[str, Any]]:
     return [{k: (int(v) if k == "n" else v) for k, v in dict(r).items()} for r in records]
 
 
+# S313 lesson 241 (AA-1425): "skipped" means this login may not read the section (or the schema is not there). Anything
+# else (asyncpg InterfaceError on a wrong argument count, a typo) is a broken script and must stop the run: S297 read
+# a whole section as "skipped" because one query got a parameter it did not use.
+SKIPPED_SQLSTATES = frozenset({"42501", "3F000", "42P01"})  # insufficient_privilege, invalid_schema_name, undefined_table
+
+
+def _skipped(exc: Exception) -> dict[str, Any]:
+    state = getattr(exc, "sqlstate", None)
+    if state not in SKIPPED_SQLSTATES:
+        raise exc
+    return {"skipped": f"{type(exc).__name__} {state}"}
+
+
 async def _section(conn: Any, name: str, queries: dict[str, str]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     try:
@@ -93,7 +106,7 @@ async def _section(conn: Any, name: str, queries: dict[str, str]) -> dict[str, A
             for key, sql in queries.items():
                 out[key] = _rows(await conn.fetch(sql, *((CURRENCY,) if "$1" in sql else ())))
     except Exception as exc:  # noqa: BLE001 — a login without access to this app's schema: report, go on
-        return {"skipped": f"{type(exc).__name__} {getattr(exc, 'sqlstate', '')}".strip()}
+        return _skipped(exc)
     return out
 
 
@@ -121,7 +134,7 @@ async def _crm(conn: Any) -> dict[str, Any]:
                 agencies_with_vnd += int(found)
             await conn.execute("SELECT set_config('app.tenant_id', '', true)")
     except Exception as exc:  # noqa: BLE001 — not the master login (no crm_owner, no shared): report, go on
-        return {"skipped": f"{type(exc).__name__} {getattr(exc, 'sqlstate', '')}".strip()}
+        return _skipped(exc)
     out: dict[str, Any] = {
         k: [{**dict(key), "n": n} for key, n in sorted(v.items(), key=str)] for k, v in totals.items()
     }
