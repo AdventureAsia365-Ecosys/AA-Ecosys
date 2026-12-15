@@ -1320,6 +1320,33 @@ class PushRenumberTest(unittest.TestCase):
         self.assertNotIn("--force", push)
         self.assertIn("HEAD:refs/heads/feat/beta", push)
 
+    def test_literal_equal_to_the_number_refuses_and_pushes_nothing(self):
+        """S313 review: varchar(541) in the migration is a value, not a reference; the unattended renumber (--strict)
+        refuses instead of pushing a commit that leaves it, or changes it, without a human reading it."""
+        s, o = self.s, self.s.other
+        s.commit(o, "api/migrations/540_base.sql", "-- Migration 540\n", "feat: base")
+        s.git(o, "push", "-q", "origin", "HEAD:main")
+        s.git(o, "checkout", "-q", "-b", "feat/beta")
+        s.commit(o, "api/migrations/541_beta.sql", "CREATE TABLE shared.beta (name varchar(541));\n"
+                 "INSERT INTO shared.schema_versions VALUES ('541');\n", "feat: beta\n\nRefs AA-9")
+        s.git(o, "push", "-q", "origin", "feat/beta")
+        head = s.git(o, "rev-parse", "HEAD")
+        s.git(o, "checkout", "-q", "main")
+        s.commit(o, "api/migrations/541_alpha.sql", "-- alpha\n", "feat: alpha (#1)")
+        s.git(o, "push", "-q", "origin", "main")
+
+        r = HybridRunner()
+        r.on(("gh", "pr", "view", "7"), js(pr(7, head=head, branch="feat/beta")))
+        r.on(("gh", "pr", "list"), js([]))
+        r.on((ship_common.AS_APP,), lambda argv: Runner().run(argv[argv.index("--") + 1:], timeout=120))
+        with self.assertRaises(ShipError) as cm:
+            ship_wave.push_renumber(r, "AA-CIS-App", 7, ["--owner", "cis", "--reserve", "541"])
+        self.assertEqual(cm.exception.code, 4)
+        self.assertEqual(r.called(ship_common.AS_APP), [])
+        s.git(s.wt, "fetch", "-q", "origin")
+        self.assertEqual(s.git(s.wt, "rev-parse", "origin/feat/beta"), head)
+        self.assertEqual(os.listdir(os.path.join(s.tmp.name, "tmp-wt")), [])  # temporary worktree removed
+
 
 class JobRecheckTest(unittest.TestCase):
     """S313: the job table is read after the gate, right before the merge, for a backend PR only."""

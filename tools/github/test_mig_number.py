@@ -114,8 +114,54 @@ class PlanTest(unittest.TestCase):
 
     def test_rewrite_one_pass_never_chains(self):
         text = "'544' and '545'; migration 544; 545_b.sql"
-        out = mig_number.rewrite(text, self.CIS, {"544": "545", "545": "546"}, broad=False, stems={"545_b": "546_b"})
+        out = mig_number.rewrite(text, self.CIS, {"544": "545", "545": "546"}, broad=False, stems={"545_b": "546_b"},
+                                 path="docs/implementation-notes/AA-9.md")
         self.assertEqual(out, "'545' and '546'; migration 545; 546_b.sql")
+
+    def test_rewrite_placeholder_and_number_never_chain(self):
+        # 543_a moves down to 542 while the placeholder takes 543: the placeholder's 543 is not moved again
+        out = mig_number.rewrite("'543' then 'NEXT_cis'; migration 543", self.CIS, {"543": "542", "NEXT_cis": "543"},
+                                 broad=True, stems={}, path="tests/unit/test_a_542.py")
+        self.assertEqual(out, "'542' then '543'; migration 542")
+
+    def test_migration_literals_equal_to_the_number_stay(self):
+        """S313 review: varchar(N), BETWEEN 0 AND N, INTERVAL 'N seconds', a UUID holding N and a bare SELECT N are
+        values, not references: unchanged, and listed as left in code."""
+        sql = ("-- Migration 542: widgets; keeps 542 rows at most (comment: rewritten)\n"
+               "CREATE TABLE shared.widget (id uuid DEFAULT '5c542e1a-0000-4000-8000-000000000542', "
+               "name varchar(542), pct int CHECK (pct BETWEEN 0 AND 542));\n"
+               "SELECT 542; SELECT now() - INTERVAL '542 seconds';\n"
+               "DO $$ BEGIN RAISE NOTICE 'migration 542 ok'; END $$;\n"
+               "INSERT INTO shared.schema_versions (version, applied_at, description)\n"
+               "VALUES ('542', now(), 'AA-9 (542): widgets');\n")
+        new, left = mig_number._rewrite(sql, self.CIS, {"542": "544"}, broad=True, stems={},
+                                        path="api/migrations/544_widget.sql")
+        self.assertIn("-- Migration 544: widgets; keeps 544 rows at most", new)
+        self.assertIn("'5c542e1a-0000-4000-8000-000000000542'", new)
+        self.assertIn("varchar(542)", new)
+        self.assertIn("BETWEEN 0 AND 542", new)
+        self.assertIn("SELECT 542;", new)
+        self.assertIn("INTERVAL '542 seconds'", new)
+        self.assertIn("'migration 544 ok'", new)
+        self.assertIn("VALUES ('544', now(), 'AA-9 (544): widgets')", new)
+        self.assertEqual([x.split(":", 1)[0] for x in left], ["2", "3"])  # the two code lines with a bare 542
+
+    def test_prefixed_owner_literals_stay(self):
+        crm = mig_number.OWNERS["crm"]
+        sql = ("-- Migration crm-120: limits (120 per hour)\n"
+               "ALTER TABLE crm.x ADD COLUMN note varchar(120), "
+               "ADD COLUMN wait interval DEFAULT INTERVAL '120 seconds';\n"
+               "INSERT INTO shared.schema_versions (version) VALUES ('crm-120');\n")
+        new, left = mig_number._rewrite(sql, crm, {"120": "121"}, broad=True, stems={},
+                                        path="api/migrations/121_limits.sql")
+        self.assertEqual(new, sql.replace("crm-120", "crm-121").replace("(120 per hour)", "(121 per hour)"))
+        self.assertEqual([x.split(":", 1)[0] for x in left], ["2"])
+
+    def test_quoted_number_in_app_code_is_listed_not_changed(self):
+        new, left = mig_number._rewrite('LIMIT = "541"\nREQUIRED_CIS_SCHEMA = 541\n', self.CIS, {"541": "542"},
+                                        broad=False, stems={}, path="api/core/readiness.py")
+        self.assertEqual(new, 'LIMIT = "541"\nREQUIRED_CIS_SCHEMA = 542\n')
+        self.assertEqual(left, ['1: LIMIT = "541"'])
 
     def test_rewrite_restricted_leaves_other_numbers(self):
         text = "AA-541 PR #541; row count 541; REQUIRED_CIS_SCHEMA = 541; cis/541; m541_edit; CIS 541"
@@ -243,6 +289,41 @@ class RenumberGitTest(unittest.TestCase):
         code, out = run([r.wt, "--owner", "cis", "--offline", "--reserve", "541,542"])
         self.assertEqual(code, 1, out)
         self.assertIn("541_delta.sql -> 543_delta.sql (543)", out)
+
+    def lane_with_literals(self) -> str:
+        r = self.r
+        r.lane(r.other, "feat/alpha")
+        r.commit(r.other, {"api/migrations/541_alpha.sql": "-- Migration 541: alpha\n"}, "feat: alpha\n\nRefs AA-8")
+        r.s.git(r.other, "push", "-q", "origin", "HEAD:main")
+        r.s.git(r.wt, "checkout", "-q", "-b", "feat/eps")
+        sql = ("-- Migration 541: eps (at most 541 per page)\n"
+               "CREATE TABLE shared.eps (name varchar(541), pct int CHECK (pct BETWEEN 0 AND 541));\n"
+               "INSERT INTO shared.schema_versions (version) VALUES ('541');\n")
+        r.commit(r.wt, {"api/migrations/541_eps.sql": sql}, "feat: eps\n\nRefs AA-13")
+        return sql
+
+    def test_literal_left_is_listed_and_kept(self):
+        sql = self.lane_with_literals()
+        code, out = run([self.r.wt, "--owner", "cis", "--offline", "--apply"])
+        self.assertEqual(code, 0, out)
+        new = self.r.read(self.r.wt, "api/migrations/542_eps.sql")
+        self.assertIn("varchar(541)", new)
+        self.assertIn("BETWEEN 0 AND 541", new)
+        self.assertIn("VALUES ('542')", new)
+        self.assertIn("-- Migration 542: eps (at most 542 per page)", new)
+        self.assertIn("old number left unchanged", out)
+        self.assertIn("api/migrations/542_eps.sql:2: CREATE TABLE shared.eps", out)
+        self.assertNotEqual(new, sql)
+
+    def test_strict_refuses_and_changes_nothing(self):
+        self.lane_with_literals()
+        head = self.r.s.git(self.r.wt, "rev-parse", "HEAD")
+        code, out = run([self.r.wt, "--owner", "cis", "--offline", "--apply", "--strict"])
+        self.assertEqual(code, 4, out)
+        self.assertIn("renumber this branch by hand", out)
+        self.assertEqual(self.r.s.git(self.r.wt, "rev-parse", "HEAD"), head)
+        self.assertEqual(self.r.s.git(self.r.wt, "status", "--porcelain"), "")
+        self.assertTrue(os.path.exists(os.path.join(self.r.wt, "api/migrations/541_eps.sql")))
 
     def test_dirty_worktree_refused(self):
         self.second_lane()

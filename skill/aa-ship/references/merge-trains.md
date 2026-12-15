@@ -65,7 +65,11 @@ live: §3. Công cụ và mã thoát: `tools/github/README.md` (AA-1032).
   `compiled_defaults.json` bằng generator của app), `pre-push.sh --integration` khi repo có, push qua `as-app.sh`
   (không force), rồi dời key trong wave; PR code chờ nó nhận commit `--map`. Key `>apply:` khai báo không khớp file
   PR thêm → exit 2. PR mở ngoài wave trùng số chỉ là ghi chú. `mig_number.py` không bao giờ push (lane dùng được,
-  dry run mặc định).
+  dry run mặc định). Trong code (file migration cũng vậy) chỉ đổi dạng tham chiếu đã biết (stem, `mNNN_`,
+  `migration NNN`, `cis/NNN`, `bk-NNN`, `VALUES ('NNN'` của `schema_versions`, `version = 'NNN'`, `AA-x (NNN)`); comment
+  của file migration và test theo số thì đổi mọi số. Literal trùng số (`varchar(NNN)`, `BETWEEN 0 AND NNN`, UUID) không
+  bao giờ bị đổi mà được liệt kê; `--renumber` chạy `--strict` nên khi còn dòng như vậy tool từ chối (exit 4, không
+  push gì) → renumber tay và đọc các dòng đó.
 - **Nhiều migration một owner trong một wave:** gộp thành một PR chỉ migration (số liên tiếp) hoặc merge liền nhau
   theo đúng thứ tự số, rồi một lần chờ copy + apply cho cả nhóm (Migration Apply chạy hết theo thứ tự trong một task).
   Bước, idle check và output của DB Migrate: `docs/ops/runbooks/db-migrate.md` (không chép vào train).

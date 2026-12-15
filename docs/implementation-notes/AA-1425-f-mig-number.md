@@ -19,11 +19,24 @@ their tests, and the `aa-ship` skill.
 - **Placeholders.** `NEXT_<owner>[<n>]_<slug>.sql` (owner spellings cis, bk/booking, crm, tp/tripplanner); inside the
   branch's files the token stands for the bare number. Not matched by the app preflight's `NNN_name.sql` pattern, so
   a placeholder PR never reaches merge without the renumber.
-- **Rewrite rules are narrow outside the migration file.** The migration file and test files named by the number get
-  every number token (not after a digit, `.`, `#`, `AA-`, `PR-`); every other file the branch changes gets only known
-  forms: own stem `542_slug`, `m542_`, quoted `'542'`, `migration 542` / `CIS 542` / `cis/542`,
-  `REQUIRED_CIS_SCHEMA = 542`, the prefixed key (`bk-098`) and `booking/098`. All old numbers map in one regex pass,
-  so 544 -> 545 and 545 -> 546 never chain. `compiled_defaults.json` is regenerated with the app's own generator (CIS
+- **Only known reference forms move in code, the migration file included (review fix, S313).** A migration often
+  holds a literal equal to its own number (`varchar(100)`, `BETWEEN 0 AND 100`, `INTERVAL '120 seconds'`, a UUID
+  ending in ...542), and `--renumber` pushes the commit with no human reading it, so an "every number token" rule in
+  the migration file could change a CHECK bound, a column width or a seed id on the shared Dev RDS. Known forms: own
+  stem `542_slug`, `m542_`, `M542`, `test_542_`, `migration 542` / `CIS 542` / `cis/542` / `migration:542`,
+  `AA-1413 (542)`, the schema_versions row (`INSERT INTO shared.schema_versions ... VALUES ('542'`,
+  `version = '542'`), `REQUIRED_CIS_SCHEMA = 542`, the prefixed key (`bk-098`) and `booking/098`; a bare quoted
+  `'542'` only in notes (.md) and test files. Comments of the migration file and of tests named by the number (SQL
+  `--`, Python `#`) are prose: every number token there moves (not inside a word or number, not after `.`, `#` or an
+  id prefix such as `AA-`, `PR-`, `bk-`). Checked against real CIS 540/541, Booking bk-097 and CRM crm-106 files and
+  the CIS 540 integration test: every reference moved, nothing else changed, nothing left over.
+- **Left-over numbers are listed; the unattended run refuses.** A bare old number left in the code of the migration
+  file or a numbered test (or a quoted one in another code file) is printed as "old number left unchanged" with its
+  line. `--strict` refuses (exit 4) before anything moves; the wave tool's `--renumber` always passes it, so it pushes
+  nothing and the PR is renumbered by hand. Every changed line of the migration file is printed into the wave log.
+- **One pass.** Every rule's matches are collected on the original text first (earlier rules win an overlap), then
+  applied, so 544 -> 545 and 545 -> 546 never chain, and a placeholder's new number is never moved again by a number
+  rule (the earlier sequential passes could chain 543 -> 542 after `NEXT_cis` -> 543). `compiled_defaults.json` is regenerated with the app's own generator (CIS
   `scripts/settings/gen_compiled_defaults.py`, Partner `api/scripts/gen_settings_defaults.py`), never edited by text.
 - **Job table read right before the merge, the way the session snapshot reads it.** There is no public job endpoint
   and the CI deploy gate blocks only deploy-blocking kinds (photo_sync is not one). The tool runs the fixed repo
@@ -43,6 +56,9 @@ their tests, and the `aa-ship` skill.
   rewrite, one-commit apply, `--map` for code PRs, `--reserve` for the wave, `--offline`.
 - `tools/github/ship_wave.py`: migration number check (+ `--renumber`), job table re-read before backend merges
   (`--job-wait`, `--override-jobs`), ECS exec run warnings, RESUME line also for job holds, generic `record_override`.
+- Review fix: `mig_number.py` known-forms rewrite, comment spans, left-over list and `--strict`; the wave tool
+  passes `--strict` to its renumber; tests for literals (`varchar(N)`, `BETWEEN 0 AND N`, `INTERVAL`, UUID), strict
+  refusal on git, and a refused unattended renumber that pushes nothing.
 - `tools/github/test_mig_number.py` (new), `tools/github/test_ship_wave.py` (migration numbers, push of a renumber on
   real git, job re-read order, waits, hold, override, exec run warnings; fake rules for the new reads in `scripted`).
 - `skill/aa-ship/SKILL.md` (migration numbers at ship; no long job on an app while it ships),
@@ -60,7 +76,8 @@ their tests, and the `aa-ship` skill.
 ## Should know
 
 - `mig_number.py` never pushes; a lane may run it (dry run by default). `ship_wave.py` is orchestrator only.
-- After a renumber, read the migration file once: ids derived from the number (Booking's policy ids) are not changed.
+- After a renumber, read the lines `mig_number.py` lists as left unchanged; an id derived from the number in another
+  spelling (Booking's policy ids ...b980000...) is neither changed nor listed.
 - The app's `migration_refs.py` CI check still refuses an added line naming the old `NNN_slug`.
 - Lane C of AA-1425 plans a guard against in-script ECS exec: the job probe here runs only the fixed repo script
   `tools/session/job_tables.py` (same as `tools/session/snapshot.py --live`) and needs the same allowance.

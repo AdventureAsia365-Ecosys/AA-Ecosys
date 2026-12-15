@@ -101,6 +101,8 @@ tiền mỗi wave, ổn định hơn tiết kiệm nhỏ, cap AI Dev/prod, khôn
     `python3 tools/github/mig_number.py <worktree> --apply` + key `>apply:` mới (+ `--map OLD:NEW` cho PR code chờ nó);
     `--renumber` làm luôn (một commit, push bằng App, dời key `>apply:` / `@after=`). PR mở khác cùng số chỉ là ghi chú
     (ai ship trước giữ số). Chạy tay trước khi ship: `python3 tools/github/mig_number.py <worktree>` (dry run).
+    Tool chỉ đổi dạng tham chiếu đã biết trong code; literal trùng số (`varchar(NNN)`) được liệt kê, `--renumber`
+    (`--strict`) khi đó từ chối, không push → renumber tay.
   - Migration đổi bảng/khoá/FK của schema có trang ERD thiết kế `enforce=true`
     (`docs/architecture/erd/design/<schema>.md`, repo gốc) → sửa trang đó trong cùng đợt thay đổi, không thì DB Schema
     Dump đêm đó đỏ bước drift.

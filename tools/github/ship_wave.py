@@ -934,10 +934,11 @@ def push_renumber(runner: Runner, repo: str, n: int, args: list[str]) -> str:
     co, br, head, wt, temp = _worktree_for(runner, repo, n)
     outcome = "undo"
     try:
-        rc = mig_number.main([wt, *args, "--apply", "--no-fetch", "--base", f"origin/{default_branch(repo)}"],
-                             runner=runner)
+        # --strict: an old number left in code outside a known form (varchar(N), a literal) refuses, nothing changed
+        rc = mig_number.main([wt, *args, "--apply", "--strict", "--no-fetch", "--base",
+                              f"origin/{default_branch(repo)}"], runner=runner)
         if rc != 0:
-            raise ShipError(f"{tag}: mig_number.py exit {rc} in {wt}", 4)
+            raise ShipError(f"{tag}: mig_number.py exit {rc} in {wt}: nothing pushed (the lines above say why)", 4)
         new = _git(runner, wt, "rev-parse", "HEAD").out.strip()
         if not new or new == head:
             log(f"{tag}: nothing to renumber")

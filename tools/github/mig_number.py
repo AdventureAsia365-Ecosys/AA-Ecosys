@@ -26,21 +26,27 @@ wave (ship_wave.py passes them). --offline reads neither GitHub nor the network 
 local clone).
 
 --apply, on a clean worktree, in ONE commit (`chore: renumber ...`, the branch's own `Refs` line):
-  - `git mv` the migration file to its new name;
-  - in the migration file and in the branch's test files named by the number (renamed too): every number token
-    (not after a digit, '.', '#', 'AA-' or 'PR-');
-  - in every other file the branch changes: the file's stem (`542_slug`), temp names (`m542_`), quoted '542',
-    'migration 542' / 'CIS 542' / 'cis/542', `REQUIRED_CIS_SCHEMA = 542`, and for Booking / CRM / TripPlanner the
-    key (`bk-098`, `crm-106`, `tp-037`) and `booking/098`;
+  - `git mv` the migration file to its new name (and the branch's test files named by the number);
+  - in every file the branch changes, code included, ONLY the known reference forms: the file's stem (`542_slug`),
+    temp names (`m542_`), `M542` / `test_542_`, 'migration 542' / 'CIS 542' / 'cis/542' / 'migration:542',
+    'AA-1413 (542)', the schema_versions row (`INSERT INTO shared.schema_versions ... VALUES ('542'`,
+    `version = '542'`), `REQUIRED_CIS_SCHEMA = 542`, for Booking / CRM / TripPlanner the key (`bk-098`, `crm-106`, `tp-037`) and
+    `booking/098`; in notes (.md) and test files also a quoted '542'. A literal that equals the number
+    (`varchar(542)`, `BETWEEN 0 AND 542`, `INTERVAL '542 seconds'`, a UUID ...000542) is never touched;
+  - in the comments of the migration file and of the tests named by the number (SQL `--`, Python `#`): every number
+    token (not inside a word or number, not after '.', '#' or an id prefix like 'AA-', 'PR-', 'bk-');
   - `compiled_defaults.json` regenerated with the app's generator (CIS scripts/settings/gen_compiled_defaults.py,
     Partner api/scripts/gen_settings_defaults.py) when the branch changes it or the migration has a settings block.
-Every changed line is printed. Forms the rules do not know (an id derived from the number, like Booking's policy id
-...b980000...) are not changed: the plan says to read the file once. The app's `migration_refs.py` check in CI
+Every changed line is printed (all of them for the migration file). An old number still in the code of the migration
+file or a numbered test, or quoted in another code file, is listed as "left unchanged"; --strict (the wave tool's
+--renumber passes it) then refuses with exit 4 and changes nothing, so a human renumbers that branch. An id derived
+from the number in another spelling (Booking's policy id ...b980000...) is neither changed nor listed. The app's `migration_refs.py` check in CI
 refuses an added line that still names the old `NNN_slug`.
 
 --map OLD:NEW[,OLD:NEW]: a code PR (MIG-4: no migration file) that names its migration by number; the same rules for
 the branch's other files, no file renamed, no generator run. Exit: 0 nothing to do (or done with --apply) | 1 a
-renumber is needed (dry run) | 2 usage or an unreadable source | 4 --apply refused (dirty worktree, failed generator).
+renumber is needed (dry run) | 2 usage or an unreadable source | 4 --apply refused (dirty worktree, failed generator,
+--strict with an old number left outside a known form).
 Never pushes: the orchestrator pushes (ship_wave.py --renumber does it as the App). Holds no secrets.
 """
 
@@ -272,46 +278,122 @@ def open_claims(runner: Runner, owner: Owner, *, skip_numbers: set[int] = frozen
 
 
 # --- rewrite ---------------------------------------------------------------------------------------------------------
+#
+# Only KNOWN reference forms are rewritten in code, in every file (the migration file included): a migration often
+# holds a literal that happens to equal its own number (varchar(100), BETWEEN 0 AND 100, INTERVAL '120 seconds', a
+# UUID with ...542 in it), and the renumber commit of the wave tool's --renumber is pushed without a human reading it.
+# Comments of the migration file and of tests named by the number (SQL '--', Python '#') are prose: there every
+# number token is rewritten. A bare number left in the code of those files is reported; --strict refuses the renumber.
 
-# A number token in the migration file itself and in tests named by the number: not after a digit, '.', '#', 'AA-',
-# 'PR-' (issue and PR ids) and not before a digit.
-_BROAD_PRE = r"(?<![0-9.#])(?<!AA-)(?<!PR-)"
+_TOKEN_PRE = r"(?<![0-9A-Za-z.#])(?<![A-Za-z]-)"  # not inside a word or a number, not an id (AA-541, PR #541, bk-541)
+_TOKEN_POST = r"(?![0-9A-Za-z])"
+_COMMENT = {".sql": "--", ".py": "#"}
 
 
 def _alt(nums) -> str:
     return "|".join(re.escape(x) for x in sorted(nums, key=len, reverse=True))
 
 
-def rewrite(text: str, owner: Owner, mapping: dict[str, str], *, broad: bool, stems: dict[str, str]) -> str:
-    """Replace a renumbered migration's references. mapping {old token: new 3-digit number}: old tokens are numbers
-    ('542') or placeholders ('NEXT_cis'); every old token maps in ONE pass, so 544->545 and 545->546 never chain."""
-    ph = {k: v for k, v in mapping.items() if not k.isdigit()}
-    nums = {k: v for k, v in mapping.items() if k.isdigit()}
-    if ph:
-        text = PLACEHOLDER.sub(lambda m: ph.get(m.group(0), m.group(0)), text)
-    for old, new in stems.items():  # the file's own stem: 542_slug -> 544_slug (after the placeholder pass)
-        text = re.sub(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])", new, text)
-    if not nums:
-        return text
-    alt = _alt(nums)
-
-    def sub(m: re.Match) -> str:  # every pattern below: (kept prefix)(old number)
-        return m.group(1) + nums[m.group(2)]
-
-    if broad:
-        return re.sub(_BROAD_PRE + r"()(" + alt + r")(?![0-9])", sub, text)
+def _known_forms(owner: Owner, alt: str, *, loose_quotes: bool) -> list[str]:
+    """Regexes whose group 'n' is an old number in a form that can only name the migration."""
+    n = r"(?P<n>" + alt + r")"
     pats = [
-        r"(?<![A-Za-z0-9_])(m)(" + alt + r")(?=_[a-z])",  # temp names m542_edit
-        r"(?<=['\"])()(" + alt + r")(?=['\"])",  # '542' / "542"
-        r"(?i)(?<![A-Za-z0-9])((?:migration|mig|cis|version)[ _/-]?)(" + alt + r")(?![0-9])",
-        r"(REQUIRED_CIS_SCHEMA\s*=\s*)(" + alt + r")(?![0-9])",
+        r"(?<![A-Za-z0-9_])m" + n + r"(?=_[a-z])",  # temp names m542_edit
+        r"(?<![A-Za-z0-9_])M" + n + r"(?![0-9A-Za-z_])",  # a test's M542 path constant
+        r"(?<![A-Za-z0-9])test_" + n + r"(?=_)",  # def test_542_registered
+        r"(?i)(?<![A-Za-z0-9])(?:migration|mig|cis|version)[ _/:-]?" + n + r"(?![0-9])",  # migration 542, cis/542
+        r"REQUIRED_CIS_SCHEMA\s*=\s*" + n + r"(?![0-9])",
+        r"(?<![A-Za-z0-9])AA-[0-9]+ \(" + n + r"\)",  # a COMMENT ON text: 'AA-1413 (542): ...'
+        # the schema_versions row: INSERT INTO shared.schema_versions ... VALUES ('542', ...) and WHERE version = '542'
+        r"(?is)insert\s+into\s+(?:shared\.)?schema_versions\b[^;]*?values\s*\(\s*['\"]" + n + r"(?=['\"])",
+        r"(?i)(?<![A-Za-z0-9_])version\s*(?:=|<>|!=)\s*['\"]" + n + r"(?=['\"])",
     ]
     if owner.prefix:
-        pats += [r"(?<![A-Za-z0-9])(" + re.escape(owner.prefix) + r")(" + alt + r")(?![0-9])",
-                 r"(?<![A-Za-z0-9])(" + re.escape(owner.key) + r"/)(" + alt + r")(?![0-9])"]
-    for pat in pats:
-        text = re.sub(pat, sub, text)
-    return text
+        pats += [r"(?<![A-Za-z0-9])" + re.escape(owner.prefix) + n + r"(?![0-9])",  # bk-098, 'bk-098'
+                 r"(?<![A-Za-z0-9])" + re.escape(owner.key) + r"/" + n + r"(?![0-9])"]  # booking/098
+    if loose_quotes:  # notes and tests name the key as '542' / "542" (a wrong change there turns CI red)
+        pats.append(r"(?<=['\"])" + n + r"(?=['\"])")
+    return pats
+
+
+def _comment_spans(text: str, marker: str) -> list[tuple[int, int]]:
+    """(start, end) of each line comment: from the marker (outside a quoted string on that line) to the line end."""
+    spans, pos = [], 0
+    for line in text.splitlines(keepends=True):
+        quote = ""
+        for i, ch in enumerate(line):
+            if quote:
+                if ch == quote:
+                    quote = ""
+            elif ch in "'\"":
+                quote = ch
+            elif line.startswith(marker, i):
+                spans.append((pos + i, pos + len(line.rstrip("\r\n"))))
+                break
+        pos += len(line)
+    return spans
+
+
+def _inside(spans, a: int, b: int) -> bool:
+    return any(s[0] <= a and b <= s[1] for s in spans)
+
+
+def _rewrite(text: str, owner: Owner, mapping: dict[str, str], *, broad: bool, stems: dict[str, str],
+             path: str = "") -> tuple[str, list[str]]:
+    """(new text, ['<line>: <text>' of old numbers left in code]). ONE pass over the original text: every match of
+    every rule is collected first (earlier rules win an overlap), so 544->545 and 545->546 never chain."""
+    ph = {k: v for k, v in mapping.items() if not k.isdigit()}
+    nums = {k: v for k, v in mapping.items() if k.isdigit()}
+    edits: list[tuple[int, int, str]] = []
+
+    def take(a: int, b: int, new: str) -> None:
+        if all(b <= s or a >= e for s, e, _ in edits):
+            edits.append((a, b, new))
+
+    for old, new in stems.items():  # the file's own stem: 542_slug -> 544_slug
+        for m in re.finditer(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])", text):
+            take(m.start(), m.end(), new)
+    if ph:
+        for m in PLACEHOLDER.finditer(text):
+            if m.group(0) in ph:
+                take(m.start(), m.end(), ph[m.group(0)])
+    left: list[str] = []
+    if nums:
+        alt = _alt(nums)
+        p = Path(path)
+        is_test = "tests" in p.parts or p.name.startswith("test_")
+        for pat in _known_forms(owner, alt, loose_quotes=not path or p.suffix == ".md" or is_test):
+            for m in re.finditer(pat, text):
+                take(m.start("n"), m.end("n"), nums[m.group("n")])
+        marker = _COMMENT.get(p.suffix, "")
+        comments = _comment_spans(text, marker) if broad and marker else []
+        token = re.compile(_TOKEN_PRE + r"(?P<n>" + alt + r")" + _TOKEN_POST)
+        for s, e in comments:
+            for m in token.finditer(text, s, e):
+                take(m.start("n"), m.end("n"), nums[m.group("n")])
+        if broad or (path and p.suffix != ".md"):
+            # what is left: a bare old number in the code of a broad file, a quoted one in any other code file
+            rest = token if broad else re.compile(r"(?<=['\"])(?P<n>" + alt + r")(?=['\"])")
+            lines = text.splitlines()
+            for m in rest.finditer(text):
+                a, b = m.span("n")
+                if _inside(comments, a, b) or _inside(edits, a, b):
+                    continue
+                line_no = text.count("\n", 0, a) + 1
+                left.append(f"{line_no}: {lines[line_no - 1].strip()[:150]}")
+    out, pos = [], 0
+    for a, b, new in sorted(edits):
+        out += [text[pos:a], new]
+        pos = b
+    out.append(text[pos:])
+    return "".join(out), list(dict.fromkeys(left))
+
+
+def rewrite(text: str, owner: Owner, mapping: dict[str, str], *, broad: bool, stems: dict[str, str],
+            path: str = "") -> str:
+    """Replace a renumbered migration's references. mapping {old token: new 3-digit number}: old tokens are numbers
+    ('542') or placeholders ('NEXT_cis'). broad: the migration file or a test named by the number (comments too)."""
+    return _rewrite(text, owner, mapping, broad=broad, stems=stems, path=path)[0]
 
 
 def test_named(path: str, nums: set[str]) -> bool:
@@ -343,40 +425,33 @@ def _diff_lines(path: str, before: str, after: str, limit: int = 8) -> list[str]
 
 
 def apply(runner: Runner, wt, owner: Owner, *, base: str, mapping: dict[str, str], renames: list[Rename],
-          message: str) -> list[str]:
+          message: str, strict: bool = False) -> list[str]:
     """Rewrite the branch (see the module help) and commit once. Return the changed paths. ShipError exit 4 when the
-    worktree is dirty or the generator fails."""
+    worktree is dirty, the generator fails, or (strict) an old number is left in code where no known form names it:
+    then nothing is changed. Every rewrite is planned in memory first, then the files move and are written."""
     wt = str(wt)
     st = _git(runner, wt, "status", "--porcelain", "--untracked-files=no")
     if not st.ok or st.out.strip():
         raise ShipError(f"{wt}: modified tracked files: commit or set them aside (a WIP commit) before renumbering", 4)
     nums = {k for k in mapping if k.isdigit()}
-    stems = {}
-    mig_paths: set[str] = set()
-    for r in renames:
-        old, new = f"{owner.mig_dir}/{r.old_name}", f"{owner.mig_dir}/{r.new_name}"
-        stems[r.old_name[:-4]] = r.new_name[:-4]
-        mv = _git(runner, wt, "mv", old, new)
-        if not mv.ok:
-            raise ShipError(f"git mv {old} {new} failed: {mv.last_line()}", 4)
-        log(f"renamed {old} -> {new}")
-        mig_paths.add(new)
-    changed = set(mig_paths)
-    paths = [p for p in branch_files(runner, wt, base, "--diff-filter=AMR") if p not in {
-        f"{owner.mig_dir}/{r.old_name}" for r in renames}] + sorted(mig_paths)
-    for path in dict.fromkeys(paths):
-        target = path
-        if path not in mig_paths and PLACEHOLDER.search(Path(path).name):
-            target = (Path(path).parent / rewrite(Path(path).name, owner, mapping, broad=False, stems={})).as_posix()
-        elif path not in mig_paths and nums and test_named(path, nums):
-            target = renamed_test(path, {k: mapping[k] for k in nums})
-        if target != path:
-            mv = _git(runner, wt, "mv", path, target)
-            if not mv.ok:
-                raise ShipError(f"git mv {path} {target} failed: {mv.last_line()}", 4)
-            log(f"renamed {path} -> {target}")
-            changed.add(target)
-        full = os.path.join(wt, target)
+    stems = {r.old_name[:-4]: r.new_name[:-4] for r in renames}
+    moves = [(f"{owner.mig_dir}/{r.old_name}", f"{owner.mig_dir}/{r.new_name}") for r in renames]
+    mig_paths = {new for _, new in moves}
+    old_migs = {old for old, _ in moves}
+    paths = [p for p in branch_files(runner, wt, base, "--diff-filter=AMR") if p not in old_migs]
+    writes: list[tuple[str, str, str]] = []  # (target, before, after)
+    left: list[str] = []
+    for src, target in moves + [(p, p) for p in dict.fromkeys(paths) if p not in mig_paths]:
+        named = False
+        if src not in old_migs and PLACEHOLDER.search(Path(src).name):
+            target = (Path(src).parent / rewrite(Path(src).name, owner, mapping, broad=False, stems={})).as_posix()
+            named = True
+        elif src not in old_migs and nums and test_named(src, nums):
+            target = renamed_test(src, {k: mapping[k] for k in nums})
+            named = True
+        if target != src and src not in old_migs:
+            moves.append((src, target))
+        full = os.path.join(wt, src)
         if not os.path.isfile(full) or target == owner.defaults:
             continue
         try:
@@ -384,14 +459,30 @@ def apply(runner: Runner, wt, owner: Owner, *, base: str, mapping: dict[str, str
                 before = fh.read()
         except (OSError, UnicodeDecodeError):
             continue  # binary or unreadable: not a reference holder
-        broad = target in mig_paths or target != path
-        after = rewrite(before, owner, mapping, broad=broad, stems=stems)
+        after, rest = _rewrite(before, owner, mapping, broad=target in mig_paths or named, stems=stems, path=target)
+        left += [f"  {target}:{x}" for x in rest]
         if after != before:
-            with open(full, "w", encoding="utf-8") as fh:
-                fh.write(after)
-            for line in _diff_lines(target, before, after):
-                log(line)
-            changed.add(target)
+            writes.append((target, before, after))
+    if left:
+        log("old number left unchanged (no known reference form: a literal, or a form the rules do not know):")
+        for line in left:
+            log(line)
+        if strict:
+            raise ShipError(f"{len(left)} line(s) above still hold an old migration number outside a known form: "
+                            f"renumber this branch by hand (nothing was changed in {wt})", 4)
+    changed: set[str] = set()
+    for src, target in moves:
+        mv = _git(runner, wt, "mv", src, target)
+        if not mv.ok:
+            raise ShipError(f"git mv {src} {target} failed: {mv.last_line()}", 4)
+        log(f"renamed {src} -> {target}")
+        changed.add(target)
+    for target, before, after in writes:
+        with open(os.path.join(wt, target), "w", encoding="utf-8") as fh:
+            fh.write(after)
+        for line in _diff_lines(target, before, after, limit=1000 if target in mig_paths else 8):
+            log(line)
+        changed.add(target)
     if owner.gen and renames and _needs_defaults(wt, owner, paths, mig_paths):
         cwd = os.path.join(wt, owner.gen_cwd)
         g = runner.run(["bash", "-c", 'cd -- "$1" && exec python3 "$2"', "mig-number", cwd, owner.gen], timeout=300)
@@ -474,6 +565,8 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     ap.add_argument("--reserve", default="", help="numbers taken by PRs shipped earlier in the wave (544,545)")
     ap.add_argument("--map", dest="mapping", default="", help="code PR: OLD:NEW[,...] references only, no file")
     ap.add_argument("--offline", action="store_true", help="no GitHub reads (no open PRs; Infra from the local clone)")
+    ap.add_argument("--strict", action="store_true",
+                    help="refuse (exit 4, nothing changed) when an old number is left in code outside a known form")
     a = ap.parse_args(argv)
     runner = runner or Runner()
     wt = os.path.abspath(a.worktree)
@@ -499,7 +592,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 log("dry run: --apply rewrites and commits")
                 return 1
             changed = apply(runner, wt, owner, base=a.base, mapping=mapping, renames=[],
-                            message=commit_message(owner, [], refs, mapping))
+                            message=commit_message(owner, [], refs, mapping), strict=a.strict)
             log(f"committed {len(changed)} file(s)" if changed else "nothing to change")
             return 0
         reserved = {int(x) for x in a.reserve.split(",") if x.strip().isdigit()}
@@ -512,12 +605,12 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         if not a.apply:
             log(f"dry run: renumber with: python3 tools/github/mig_number.py {wt} --apply"
                 + (f" --reserve {a.reserve}" if a.reserve else ""))
-            log("note: read the migration file once after the renumber for forms the rules do not know (an id "
-                "derived from the number)")
+            log("note: only known reference forms move in code; --apply lists any old number left in code (a "
+                "literal like varchar(N), or an id derived from the number): read those lines once")
             return 1
         mapping = {r.old_token: r.new_num for r in p.renames}
         changed = apply(runner, wt, owner, base=a.base, mapping=mapping, renames=p.renames,
-                        message=commit_message(owner, p.renames, refs))
+                        message=commit_message(owner, p.renames, refs), strict=a.strict)
         log(f"committed {len(changed)} file(s); new keys: {', '.join(p.keys)} (push is the orchestrator's step)")
         return 0
     except ShipError as e:
