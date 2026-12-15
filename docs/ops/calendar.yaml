@@ -216,6 +216,18 @@ items:
     reminder: session
     note: "Paid: needs the tech lead's explicit yes for a monthly cadence (the earlier approval covered single runs). A reminder only until then; after the yes the evidence becomes the run folder."
 
+  - id: OC-123
+    kind: recurring
+    title: "Monthly Dead Table Registry review with C8: re-check each row's state against the schema dump"
+    owner: agent
+    source: "AA-1353, S300 ecosystem audit R19, data standards DM-3.8 / DM-3.9, docs/architecture/dead-table-registry.md"
+    cadence: monthly
+    anchor: 2027-01-01
+    evidence: "docs/audits/**/*dead-table-review*"
+    warn_days: 3
+    reminder: auto
+    note: "Run with the monthly capacity and cost review; put dead-table-review.md in its folder: rows checked, states changed, new candidates."
+
   # ── secrets, certificates, domains and exceptions: dates read from their registers ─────────────────────────────
   - id: OC-010
     kind: deadline
