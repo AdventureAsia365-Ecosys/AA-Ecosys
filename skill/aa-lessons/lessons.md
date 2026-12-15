@@ -222,19 +222,6 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 
 - [area:db] **Dump toạ độ ít chữ số hơn DB thì so tuyến phải có dung sai** — 130/281 "lệch" chỉ do làm tròn 6 vs 7 chữ số (S258, AA-997 p4_tune).
 
-  mig 307 (alias → catalog, RESTRICT) làm đỏ test 259 (xoá dòng `sonnet`); mig 309 (health → connection) làm đỏ test
-  304 (drop bảng để chạy lại), và chạy lại 304 làm mất grant cột của 310 trong test 306 (S259, AA-1002 #1168/#1176);
-  lặp S260: FK mới tới `llm_provider_connection` lại làm đỏ test replay 304 (CIS #1190); lặp S264 với CHECK chứ không phải FK:
-  mig 340 thêm `llm` vào `spend_budget_provider_check`, test replay 304 để lại CHECK cũ → shard CI có thứ tự file khác đỏ
-  3 lần (CIS #1249/#1252); lặp S265 (lần 4): mig 348 thêm FK `llm_capacity_limit` → `llm_provider_connection`, shard 1/4
-  đỏ `DependentObjectsStillExist` (CIS #1267). Còn một lỗi thứ tự có sẵn trên main: 304 chạy trước 322 thì
-  `test_cis_app_cannot_move_a_secret_or_an_endpoint` đỏ (mất grant cột của 322), CI xanh chỉ vì hai file khác shard.
-  Migration MỚI đổi CHECK/FK/grant của bảng mà một test cũ chạy lại → thêm nó vào `LATER` + `_undo` của test cũ đó (không
-  chỉ sửa test của migration mới), và test của migration mới tự chạy lại body re-runnable của chính nó trong fixture.
-  Bắt bằng: `grep -rn "DELETE FROM\|DROP TABLE" tests/integration | grep <bảng>`; chạy các file đó trên Postgres local
-  (`/usr/lib/postgresql/16/bin`, socket dir ngắn) trước khi push; thêm FK tới bảng của 304 → thêm migration mới vào
-  `LATER` + `_undo` của `test_aa1002_migration_304`. Đã lặp 4 lần → nên làm guard: test quét mọi migration có
-  `REFERENCES shared.llm_provider_connection` (hoặc ALTER CHECK/grant của bảng 304 drop) và đòi file đó có trong `LATER`.
 - [area:db] **Vòng lặp xuyên đại lý không được cắt cứng danh sách (`agencies[:500]`) — phải phân trang** — board S-02 bỏ sót đại lý tuỳ UUID khi CI có ~700 đại lý, integration test trượt ngẫu nhiên (S262, AA-956, Partner #160). Bắt bằng: test với số đại lý > trần; lens review "cross-tenant loop không cắt im lặng".
 - [area:db] **Ngân sách AI theo entitlement phải fail closed trên mọi đường: trial hết hạn chờ tick, override 0, gói add-on chứa key platform, sửa gói bỏ key** — 'không có dòng' = không giới hạn là mặc định nguy hiểm (S266, AA-1028 lát 3).
 - [area:db] **Fixture test xoá bảng có FK tự tham chiếu (`reverted_from`) theo `created_by` sẽ vỡ khi test khác cùng shard để lại dòng trỏ vào** (S270, CIS #1329, test 376). Bắt bằng: xoá cả dải version trong một câu lệnh (FK NO ACTION kiểm cuối câu lệnh) hoặc dọn dòng trỏ trước.
