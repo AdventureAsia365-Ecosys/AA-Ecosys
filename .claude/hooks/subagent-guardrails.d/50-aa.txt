@@ -55,3 +55,8 @@ git( +[^ ;&|]+)* +-C *[^ ;&|]*(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])u
 # eval'd in the same command: every assignment of that file, an AA_ override switch included, is exported to every
 # later command. A subagent exports the one variable it needs by name instead.
 (^|[;&|(]) *(set +-[a-zA-Z]*a[a-zA-Z]*|set +-o +allexport|setopt +(allexport|all_export|ALL_EXPORT))([ ;&|)].*)?[;&|(] *(source|\.|eval)( +[^ ;&|]|$)
+# AA-1418 (S313): the session snapshot runs ECS exec (job tables, AI gateway) inside its own subprocesses with --live.
+# A subagent may run the read-only snapshot (no --live); the script itself also refuses --live from a lane worktree or
+# with AA_SUBAGENT set (tools/session/test_snapshot.py), this line refuses the command before it starts.
+(^|[ /"'=(`;&|])snapshot\.py[^;&|]* --live([ ;&|)]|$)
+(^|[ ;&|(])-m +([A-Za-z_][A-Za-z0-9_]*\.)*snapshot[^;&|]* --live([ ;&|)]|$)

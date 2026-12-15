@@ -78,17 +78,21 @@ Logs come last so that every number in them was checked, not remembered.
 2. **Snapshot the real state** before writing any log: task definitions and image versions per service, health
    endpoints, the latest migration per owner, the job tables and open waves, the head and open PRs of each repo,
    and anything left switched on deliberately for the next session. Names and numbers only, never an account ID or
-   a secret value.
+   a secret value. `tools/session/snapshot.py --live --out <audit folder>/state-snapshot.md` takes it in one call;
+   its live steps (ECS exec) run for the orchestrator only.
 3. **Lessons** move from the pending file into the lessons log.
 4. **Jira drafts** are shown to the tech lead once, verbatim, approved, then posted
-   ([stakeholder rules](stakeholder-communication.md)). This happens every session.
+   ([stakeholder rules](stakeholder-communication.md)). This happens every session. The drafts are generated from the
+   session record and the snapshot (`tools/session/jira_drafts.py`): shipped work only, no internal ids.
 5. **On Friday** (or the last session of the week), from 12 December 2026, the same approval round also carries the
    weekly package: the weekly report for the business owner, the [weekly decision page](#weekly-decision-page) and
    the [business-owner agenda](#business-owner-agenda).
 6. **Then write**, from the snapshot and the Jira result: the session log (the full record and the source), a short
    memory block that points to it (title, at most five points, the link to the log; prepend only, never delete an
    old block), the live backlog and the master plan. These four come from **one session record**: the orchestrator
-   fills `.tmp-session/S<nnn>-session.json` (schema `tools/session/session.schema.json`) and
+   fills `.tmp-session/S<nnn>-session.json` (schema `tools/session/session.schema.json`) during the session, one
+   `tools/session/record.py add` call per verified issue, decision or piece of evidence, plus the session metrics
+   (tool calls, minutes to the first PR, tech lead interventions), and
    `tools/session/close_outputs.py` renders the log, its index row, the backlog line and the plan entry, and prints
    the memory block; a fix goes into the record, then the tool runs again.
 7. **Package the changed skills**, export and archive the closed Linear issues, and merge the session's root PR

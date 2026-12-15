@@ -24,11 +24,15 @@ t 2 tools/ecs/ecsx.sh tools/ops/gameday_seed_job.py ACTION=seed; t 2 ECSX_SERVIC
 t 2 bash /home/x/tools/ecs/ecsx.sh --resume r1 0; t 2 cd tools/ecs \&\& ./ecsx.sh s.py
 t 2 vercel rollback https://x.vercel.app --scope t; t 2 npx vercel promote https://x.vercel.app; t 2 vercel --scope t redeploy u
 t 2 vercel deploy --prod
+t 2 python3 tools/session/snapshot.py --live; t 2 python3 tools/session/snapshot.py --section jobs --live --out x.md
+t 2 cd tools/session \&\& python3 -m snapshot --live; t 2 /home/x/tools/session/snapshot.py --out a.md --live
 # must allow (0)
 t 0 python3 -m unittest discover -s tools/ops -p 'test_*.py'; t 0 python3 tools/ops/test_ecs_rollback.py
 t 0 python3 tools/ecs/test_ecsx.py; t 0 python3 -m unittest tools/ops/test_gameday_seed_job.py; t 0 vercel ls; t 0 vercel inspect u
 t 0 python -m unittest discover -s tools/github -p 'test_*.py'; t 0 python3 tools/github/test_ship_merge.py; t 0 python3 tools/github/test_ship_wave.py
 t 0 python3 -m unittest test_ship_copy_apply
+t 0 python3 tools/session/snapshot.py --out x.md; t 0 python3 tools/session/snapshot.py --section ecs,health
+t 0 python3 -m unittest discover -s tools/session -p 'test_*.py'; t 0 python3 tools/session/test_snapshot.py
 t 0 python3 tools/github/ship_common.py mfa; t 0 bash tools/llm/test_anthropic_key_plug_in.sh
 t 0 git status; t 0 git -C /x log --oneline; t 0 git commit -m msg; t 0 gh pr view 1; t 0 gh api repos/x; t 0 gh pr checks 1
 t 0 aws --profile p ecs describe-services --cluster c; t 0 aws s3 cp a s3://b; t 0 terraform plan; t 0 aws --profile p secretsmanager get-secret-value --secret-id x
