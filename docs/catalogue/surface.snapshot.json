@@ -1636,6 +1636,14 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.photos.sync_decode_budget_mb": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.photos.sync_max_file_mb": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.photos.sync_max_new_per_run": {
    "app": "cis",
    "area": "content"

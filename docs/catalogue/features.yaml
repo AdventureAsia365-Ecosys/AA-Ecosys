@@ -195,7 +195,8 @@ features:
     surface: ["page:/admin/photos", "route:admin_photos", "route:admin_photo_sources"]
     conditions:
       secrets: [aa-cis/dev/gdrive-photo-reader]
-      settings: [cis.photos.sync_max_parallel_sources, cis.photos.sync_max_new_per_run, cis.photos.sync_walk_max_depth]
+      settings: [cis.photos.sync_max_parallel_sources, cis.photos.sync_max_new_per_run, cis.photos.sync_walk_max_depth,
+                 cis.photos.sync_max_file_mb, cis.photos.sync_decode_budget_mb]
     owner: content_lead
   - id: CIS-F010
     app: cis
