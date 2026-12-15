@@ -9,7 +9,9 @@ Reads the PreToolUse hook input (JSON) on stdin. Exit 0: publish. Exit 2: refuse
   - `edit_version`: every edits[].new_text;
   - `publish_files`: each file named in files[] whose served name is a page or a script, read from disk;
   - the built-in Artifact tool: file_path and the files it names, read from disk the same way.
-Only code counts: <script> bodies, on<event>="..." attributes, script files, and an edit fragment without any tag.
+Only code counts: <script> bodies, on<event>="..." attributes and script files. An edit fragment is code when every tag
+in it stands inside a quoted string (`el.innerHTML = '<b>hi</b>'`); a fragment of markup counts up to a </script> it
+does not open, and where its text holds an unmistakable call (`if (confirm(`, `window.alert('x'`) outside <code> / <pre>.
 Prose that mentions confirm() passes, as do a method call (`dialog.prompt(`) and a call to a function the page defines
 itself under that name. A file that cannot be read passes: the publish tool reports it. Any error passes: this hook
 saves a broken button, it protects nothing.
@@ -31,8 +33,15 @@ SCRIPT = (".js", ".mjs", ".cjs")
 MAX_FILE_BYTES = 33_554_432  # the publish tool's own limit for one file
 
 _SCRIPT_BODY = re.compile(r"<script\b[^>]*>(.*?)(?:</script\s*>|\Z)", re.S | re.I)
-_HANDLER = re.compile(r"\son[a-z]+\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", re.I)
-_TAG = re.compile(r"</?[A-Za-z][^>]*>")
+_HANDLER = re.compile(r"(?:^|\s)on[a-z]+\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", re.I)
+# A JavaScript string; a quote right after a letter is an apostrophe (don't), not the start of one.
+_STRING = re.compile(r"`(?:\\.|[^`\\])*`|(?<!\w)'(?:\\.|[^'\\\n])*'|(?<!\w)\"(?:\\.|[^\"\\\n])*\"", re.S)
+# A real tag, with the strings emptied first: `i<n && j>0` is a comparison.
+_TAG = re.compile(r"<!(?:--|doctype)|</?[a-z][\w-]*(?:\s+[\w:@.-]+(?:\s*=\s*(?:\"\"|[^\s>\"'=]+))?)*\s*/?>", re.I)
+_SCRIPT_TAIL = re.compile(r"\A((?:(?!<script\b).)*?)</script\s*>", re.S | re.I)
+_SHOWN_CODE = re.compile(r"<(code|pre)\b[^>]*>.*?</\1\s*>", re.S | re.I)
+_CALL_IN_TEXT = re.compile(r"\b(?:if|while)\s*\(\s*!?\s*(?:(?:window|self|globalThis)\s*\.\s*)?(?:confirm|alert|prompt)\("
+                           r"|\b(?:window|self|globalThis)\.(?:confirm|alert|prompt)\(\s*['\"`\w]")
 _DIALOG = re.compile(r"(?:^|[^.\w$])(?:(?:window|self|globalThis)\s*\.\s*)?(confirm|alert|prompt)\s*\(")
 _COMMENT = re.compile(r"/\*.*?\*/|(?m:^\s*//[^\n]*$)", re.S)
 # A name the page defines itself: `function confirm(`, `const prompt =`, a method `confirm() {`.
@@ -41,9 +50,11 @@ _OWN = r"(?:\bfunction\s+{n}\b|\b(?:const|let|var)\s+{n}\b|(?:^|[\s,{{]){n}\s*\(
 
 def code_of(text: str, kind: str) -> str:
     """The script parts of a page ('page'), a script file ('script') or an edit fragment ('fragment')."""
-    if kind == "script" or (kind == "fragment" and not _TAG.search(text)):
+    if kind == "script" or (kind == "fragment" and not _TAG.search(_STRING.sub('""', text))):
         return text
     parts = _SCRIPT_BODY.findall(text) + [a or b for a, b in _HANDLER.findall(text)]
+    if kind == "fragment":
+        parts += _SCRIPT_TAIL.findall(text) + _CALL_IN_TEXT.findall(_SHOWN_CODE.sub(" ", text))
     return "\n".join(parts)
 
 

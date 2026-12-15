@@ -91,6 +91,13 @@ O=https://github.com/AdventureAsia365-Ecosys
 t 2 "git clone $O/AA-Booking.git apps/AA-Booking"; t 2 "git clone -q $O/AA-CIS-Infra infra/AA-CIS-Infra"
 t 2 "git clone --branch fix/x $O/AA-CIS-App.git /w/.tmp-session/wt/fix-x"; t 2 "cd .tmp-session/wt && git clone --branch fix/x $O/AA-CIS-App.git x-fix"
 t 2 "mkdir -p .tmp-session/wt && git -c a.b=c clone $O/AA-Partner.git .tmp-session/wt/p"; t 2 "cd /w/.tmp-session/wt; git clone $O/AA-Partner.git"
+W=/home/nghiep/projects/AA-Ecosys  # subagents use absolute paths, or `cd` to the folder first
+t 2 "git clone $O/AA-Booking.git $W/apps/AA-Booking"; t 2 "git clone -q $O/AA-CIS-Infra.git \"$W/infra/AA-CIS-Infra\""
+t 2 "cd apps && git clone $O/AA-Booking.git"; t 2 "cd $W/apps && git clone $O/AA-Booking.git"; t 2 "cd $W/infra; git clone $O/AA-CIS-Infra.git infra-2"
+t 2 $'cd apps\ngit clone https://github.com/AdventureAsia365-Ecosys/AA-Booking.git'; t 2 "git -C $W/apps clone $O/AA-Booking.git"
+t 2 "git clone $O/AA-Booking.git ../../apps/AA-Booking"; t 2 "git clone $O/AA-Booking.git ~/projects/AA-Ecosys/apps/b"
+t 0 "git clone -q $O/AA-Booking.git /tmp/s/apps/AA-Booking"; t 0 "cd /tmp/s/apps && git clone -q $O/AA-Booking.git"
+t 0 "cd $W/apps && git clone -q $O/AA-Booking.git /tmp/s/b"; t 0 "cd $W/apps/AA-Booking && git fetch -q origin && git log -1"
 t 0 "git -C apps/AA-Booking worktree add /home/nghiep/projects/AA-Ecosys/.tmp-session/wt/s313-l2-booking -b x origin/main"
 t 0 "cd /tmp/s/scratchpad && git clone -q --filter=blob:none $O/AA-Booking.git app"; t 0 "git clone -q /w/apps/AA-Partner /tmp/s/app"
 t 0 "cd /w/.tmp-session/wt && git clone -q $O/project-template s293-h-template"; t 0 "cd /w/.tmp-session/wt/x && git clone -q $O/AA-Booking.git /tmp/s/b"

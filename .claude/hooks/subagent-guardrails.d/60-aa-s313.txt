@@ -15,18 +15,20 @@
 # A live script that runs ECS exec itself (`--inject auto` of the S313 AA-1411 script ran tools/ecs/ecs*.sh from
 # inside node) hides the SQL it sends from the PII hook, which reads only the Bash command. The script writes its
 # payload and waits (`--inject wait`); the orchestrator runs the exec wrapper directly. This line covers the subagent
-# case only; a check for every session (read the script, refuse when it spawns the exec wrapper) belongs in the shell
-# guard (aa_shell_guard.py ECS-1, a follow-up). The replay found 0 subagent commands with --inject.
+# case only; for every session the shell guard reads the script and refuses one that spawns the exec wrapper
+# (aa_shell_guard.py ECS-1). The replay found 0 subagent commands with --inject.
 (^|[;&|(`] *)([A-Za-z_][A-Za-z0-9_]*=[^ ]* +)*(timeout +[0-9]+[smh]? +)?(node|python[0-9.]*|bash|sh|zsh|tsx|npx +tsx)( +[^ ;&|]+)* +--inject[ =]+auto( |$|[;&|)])
 #
 # A lane works in the worktrees made under .tmp-session/wt/, never in its own clone of a program repo inside a checkout
-# or under that folder. Refused: cloning an AA-* repo of the org into apps/ or infra/ or .tmp-session/wt/ (named, or
-# through a `cd` right before the clone). Not refused, since the replay of past subagent commands (S313) showed real
-# uses: a clone into a scratch folder (blobless CI simulations), of project-template, or of a local path. Refusing every
+# or under that folder. Refused: cloning an AA-* repo of the org into apps/ or infra/ of the workspace (relative, or
+# absolute under an AA-Ecosys folder) or .tmp-session/wt/: named, through a `cd` right before the clone, or `git -C`.
+# Not refused, since the replay of past subagent commands (S313) showed real uses: a clone into a scratch folder
+# (blobless CI simulations, also under an apps/ folder there), of project-template, or of a local path. Refusing every
 # clone would have stopped 26 distinct past commands; this form stops the 3 of the S295 incident (a clone inside an
 # isolation worktree was deleted with it, local commits included) and no other.
-(^|[;&|( ])git( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)* +["']?((\./)?(apps|infra)/|[^ ;&|"']*\.tmp-session/wt/)
-(^|[;&|( ])cd +["']?[^ ;&|]*\.tmp-session/wt(/[^ ;&|]*)?["']? *(&&|;) *git( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)*( *$| *[;&|]| +[0-9]?>| +[^-/$~ ;&|])
+(^|[;&|( ])git( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)* +["']?(((\.\.?/)*|[^ ;&|"']*AA-Ecosys/|\$\{?(PWD|CLAUDE_PROJECT_DIR)\}?["']?/)(apps|infra)|[^ ;&|"']*\.tmp-session/wt)/
+(^|[;&|( ])cd +["']?(((\.\.?/)*|[^ ;&|"']*AA-Ecosys/|\$\{?(PWD|CLAUDE_PROJECT_DIR)\}?["']?/)(apps|infra)|[^ ;&|"']*\.tmp-session/wt)(/[^ ;&|"']*)?["']? *(&&|;| ) *git( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)*( *$| *[;&|]| +[0-9]?>| +[^-/$~ ;&|])
+(^|[;&|( ])git( +-[cC] *[^ ]+)* +-C *["']?(((\.\.?/)*|[^ ;&|"']*AA-Ecosys/|\$\{?(PWD|CLAUDE_PROJECT_DIR)\}?["']?/)(apps|infra)|[^ ;&|"']*\.tmp-session/wt)(/[^ ;&|"']*)?["']?( +-[cC] *[^ ]+)* +clone( +[^ ;&|]+)* +["']?[^ ;&|]*AdventureAsia365-Ecosys/AA-[A-Za-z-]+(\.git)?["']?( +-[^ ;&|]+)*( *$| *[;&|]| +[0-9]?>| +[^-/$~ ;&|])
 #
 # Creating a repository or changing org-wide GitHub settings is the tech lead's call (S298: a lane created a public
 # repo). 00-generic.txt refuses repo create / delete / edit, secrets and every writing API call; these two were open.

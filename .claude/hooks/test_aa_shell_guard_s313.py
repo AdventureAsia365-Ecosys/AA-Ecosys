@@ -129,6 +129,25 @@ class ShipBackgroundTest(RuleCase):
                      "tools/github/dbmig.sh cis/330 apply > .tmp-session/x.log & wait",
                      "python3 tools/github/ship_wave.py cis#1 2>&1 | tee .tmp-session/x.log &")
 
+    def test_a_step_anywhere_in_the_background_list_or_group_is_refused(self):
+        step = "python3 tools/github/ship_wave.py cis#1"
+        self.refused("SHIP-1",
+                     f"{step} > l 2>&1 && echo ok &", f"{step} || echo bad > y &", f"({step}; echo $? > rc) &",
+                     f"{{ {step} > l; echo $? > rc; }} &",
+                     f"cd /w && ({step} > l 2>&1; echo rc=$? >> l) > /dev/null 2>&1 &",
+                     f"({step} > l; echo done) & wait", f"echo start\n{step} &&\n  echo ok &\ntail -1 l",
+                     f"for p in a b; do sleep 1; done; if true; then {step}; fi &", f"(sleep 1 && {{ {step}; }}) &",
+                     f"({step} &)", f"{step} \\\n  --wait-deploy &", f"run() {{ {step} & }}; run", f"X=$({step}) &",
+                     f"bash -c '{step} > l; echo $? > rc' &", f"nohup bash -c '{step}' > l 2>&1 & echo started")
+
+    def test_a_step_before_or_after_the_background_list_passes(self):
+        step = "python3 tools/github/ship_wave.py cis#1"
+        self.passes(f"{step}; sleep 1 > l &", f"{step}\nsleep 1 > l & wait", f"(sleep 1; echo x) > l & {step}",
+                    f"{{ {step}; echo $? > rc; }}; sleep 1 > l &", f"({step}; sleep 1 > l &)",
+                    f"sleep 1 > l & ({step})", f"case $x in a) {step} ;; esac; sleep 1 > l &",
+                    f"bash -c '{step}'; sleep 1 > l &", f"{step} > a\\&b", f"bash -c 'sleep 1' > l & {step}")
+        self.assertIsNone(g._rule_ship_background(core.texts_of(f"{step}; sleep 1 &")[0]))
+
     def test_foreground_and_other_jobs_pass(self):
         self.passes("python3 tools/github/ship_wave.py cis#1 > .tmp-session/x.log 2>&1",
                     "python3 tools/github/ship_wave.py cis#1 &> .tmp-session/x.log && tail -3 .tmp-session/x.log",
@@ -176,6 +195,50 @@ class HandWrittenScriptTest(RuleCase):
         sh = self.script("msg.sh", "echo 'now run tools/ecs/ecsx.sh payload.py'\n")
         self.passes(f"node {cjs} --inject wait", f"node {msg}", f"bash {sh}", f"node --check {self.dir}/gone.cjs",
                     f"cat {cjs}", f"node -e 'require(\"{cjs}\")'")
+
+    def test_a_script_that_calls_curl_and_prints_the_wrapper_command_passes(self):
+        cjs = self.script("printed.cjs", """const { execFile } = require('child_process')
+const cmd = `cd /w && tools/ecs/ecsx.sh q.py PAYLOAD=$(cat p.b64)`
+const ip = () => new Promise((res) => execFile('curl', ['-s', 'https://example.test/ip'], (e, out) => {
+  console.log(`then run: ${cmd}, or tools/ecs/ecsx.sh by hand`); res(out) }))
+console.log('The orchestrator runs: ' + cmd)
+""")
+        py = self.script("printed.py", "import subprocess\nCMD = 'tools/ecs/ecsx.sh q.py'\n"
+                                       "subprocess.run(['curl', '-s', 'https://example.test'])\nprint('run', CMD)\n")
+        self.passes(f"node {cjs}", f"node {cjs} --run", f"python3 {py}")
+
+    def test_the_wrapper_in_a_variable_an_alias_or_a_helper_is_refused(self):
+        for name, text in {
+            "held.cjs": "const cp = require('child_process')\nconst WRAP = path.join(ROOT, 'tools/ecs/ecsx.sh')\n"
+                        "cp.spawnSync('bash', [WRAP, 'q.py'])\n",
+            "tpl.cjs": "const W = 'tools/ecs/ecsx.sh'\nexecSync(`cd /w && ${W} q.py`)\n",
+            "promise.mjs": "const pexec = util.promisify(execFile)\nawait pexec('bash', ['tools/ecs/ecsx.sh', 'q.py'])\n",
+            "alias.mjs": "import { spawn as go } from 'node:child_process'\ngo('tools/ecs/ecsx.sh', ['q.py'])\n",
+            "helper.cjs": "function sh(cmd, ...args) { return spawnSync(cmd, args) }\nsh('tools/ecs/ecsx.sh', 'q.py')\n",
+            "held.py": "import subprocess as sp\nCMD = ['bash', 'tools/ecs/ecsx.sh', 'q.py']\nsp.run(CMD, check=True)\n",
+            "from.py": "from subprocess import run as go\ngo(\n    ['tools/ecs/ecsx.sh', 'q.py'],\n)\n",
+            "helper.py": "import subprocess\ndef sh(args):\n    return subprocess.run(args)\n"
+                         "sh(['tools/ecs/ecsx.sh', 'q.py'])\n",
+            "fstr.py": "import os\nW = 'tools/ecs/ecsx.sh'\nos.system(f'{W} q.py')\n",
+        }.items():
+            self.refused("ECS-1", f"{'python3' if name.endswith('.py') else 'node'} {self.script(name, text)}")
+
+    def test_a_script_with_both_inject_modes_is_judged_by_its_mode(self):
+        body = """const { execFile } = require('child_process')
+const out = { inject: '%s' }
+if (process.argv[2] === '--inject') out.inject = process.argv[3]
+if (out.inject === 'auto') execFile('bash', ['tools/ecs/ecsx.sh', 'q.py'])
+else console.log('The orchestrator runs: tools/ecs/ecsx.sh q.py')
+"""
+        wait, auto = self.script("wait.cjs", body % "wait"), self.script("auto.cjs", body % "auto")
+        self.passes(f"node {wait} --run", f"node {wait} --inject wait", f"node {auto} --inject=wait")
+        self.refused("ECS-1", f"node {wait} --inject auto", f"node {wait} --inject=auto", f"node {auto} --run",
+                     f"node {wait} --inject \"$MODE\"")
+        py = self.script("auto.py", "import argparse, subprocess\np = argparse.ArgumentParser()\n"
+                                    "p.add_argument('--inject', default='auto')\nif p.parse_args().inject == 'auto':\n"
+                                    "    subprocess.run(['tools/ecs/ecsx.sh', 'q.py'])\n")
+        self.passes(f"python3 {py} --inject wait")
+        self.refused("ECS-1", f"python3 {py}")
 
     def test_a_pinned_browser_build_is_refused(self):
         pin = self.script("verify.cjs", "const b = await chromium.launch({ executablePath: "

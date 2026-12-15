@@ -48,11 +48,36 @@ class ArtifactPublishGuardTest(unittest.TestCase):
         self.assertIsNone(publish("<html><script>const confirm = async q => ask(q)\nconfirm('x')</script></html>"))
         self.assertIsNone(publish("<html><script>function alert(t) { toast(t) }\nalert('x')</script></html>"))
 
-    def test_edits_and_files(self):
+    def test_edits(self):
         edit = {"edits": [{"old_text": "a", "new_text": "b"}, {"old_text": "c", "new_text": "if (confirm('x')) go()"}]}
         self.assertIn("edits[1].new_text", g.check({"tool_name": MCP + "edit_version", "tool_input": edit}))
         edit["edits"][1]["new_text"] = "<p>We confirm (by mail) within a day.</p>"
         self.assertIsNone(g.check({"tool_name": MCP + "edit_version", "tool_input": edit}))
+
+    def test_an_edit_of_script_code_that_builds_html(self):
+        def edit(text: str) -> str | None:
+            return g.check({"tool_name": MCP + "edit_version", "tool_input": {"edits": [{"old_text": "a",
+                                                                                         "new_text": text}]}})
+
+        for js in ("el.innerHTML = '<b>hi</b>';\nif (confirm('Approve all?')) go()",
+                   "function f(){ if(!window.confirm(`Delete <b>${n}</b>?`)) return }",
+                   'row.innerHTML = "<td class=\\"x\\">" + n + "</td>"; const why = prompt("Why?")',
+                   "for (let i = 0; i<n && m>0; i++) alert(i)",
+                   "if (confirm('x')) go()\n</script>\n<p>End</p>",
+                   "onclick=\"if(confirm('x'))go()\">Approve all</button>",
+                   "if(confirm('x'))go()\">Approve all</button>",
+                   "<button onclick=\"alert('x')\">Go</button>", "<p>a</p><script>alert('x')"):
+            with self.subTest(refused=js):
+                self.assertIn("edits[0].new_text calls", edit(js) or "")
+        for ok in ("<p>We confirm (by mail) within a day; don't reply, it's automatic.</p>",
+                   "<p>A tap never calls confirm() or window.confirm() here.</p>",
+                   "<p>Refused: <code>if (confirm('x')) go()</code>.</p>",
+                   "el.innerHTML = '<b>Tap again to confirm</b>'; armed = true; dialog.prompt('x')",
+                   "const confirm = async q => ask(`<b>${q}</b>`)\nconfirm('x')"):
+            with self.subTest(passes=ok):
+                self.assertIsNone(edit(ok))
+
+    def test_files(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "page.html").write_text(TWO_STEP, encoding="utf-8")
             (Path(d) / "app.js").write_text("export const ask = () => confirm('x')\n", encoding="utf-8")

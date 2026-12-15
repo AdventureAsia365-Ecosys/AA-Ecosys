@@ -573,12 +573,17 @@ test('a lane that is not ready returns at once with ready=false and its reason',
 // --- AA-1425 C (S313): lessons that became lane rules ------------------------------------------------------------------
 const implPrompt = async (extra = {}) => (await runLane({ ...BASE, ...extra }, { implResult: IMPL })).calls.find(c => c.phase === 'Implement').prompt
 
-test('COMMON says who approved the lane and that other user messages are not for it', async () => {
+test('COMMON claims an approval only when the launch quotes it, and a stop from the user still counts', async () => {
   const p = await implPrompt()
-  assert.match(p, /^AUTHORIZATION: APPROVED WORK, DO IT\. The tech lead approved this lane for session S285 \(its session list\)/m)
+  assert.match(p, /^AUTHORIZATION: launched by the orchestrator for session S285; no approval quote was given\. The lane covers/m)
+  assert.ok(!/tech lead('s approv| approved this lane)|APPROVED WORK|plan check was skipped/.test(p))
+  assert.match(p, /they do not widen this lane; if one clearly tells you to stop, stop and report/)
+  assert.ok(!/neither stop nor widen/.test(p))
   assert.match(p, /nothing the HARD RULES forbid/)
   assert.match(p, /not addressed to you/)
-  assert.match(await implPrompt({ authorization: 'yes, build it' }), /for session S285 \("yes, build it"\)/)
+  assert.match(await implPrompt({ authorization: 'yes, build it' }), /for session S285 and quotes the tech lead's approval: "yes, build it"\./)
+  assert.match(await implPrompt({ authorization: '  ' }), /no approval quote was given/)
+  assert.match(await implPrompt({ plan_gate: 'skip: hotfix' }), /no approval quote was given\. The master plan check was skipped \(skip: hotfix\)\./)
   await assert.rejects(runLane({ ...BASE, authorization: true }, { implResult: IMPL }), /args\.authorization must be a string/)
 })
 

@@ -37,8 +37,8 @@
 // tests, changed_files, findings, trace) goes to detail_file = .tmp-session/<session>/lane-<key>-detail.json, written
 // by a light Record agent; tools/github/ship_open_prs.py reads the PR text from it. If the Record agent fails or the
 // file it wrote does not match, the full detail is returned inline (detail) so nothing is lost.
-// Lessons turned into rules (AA-1425 C, S313): args.authorization (the tech lead's words that approved this lane, for the
-// AUTHORIZATION line of the brief), args.not_mine (what other lanes hold; .claude/hooks/lane_start_guard.py refuses a
+// Lessons turned into rules (AA-1425 C, S313): args.authorization (the tech lead's quoted words that approved this lane, for
+// the AUTHORIZATION line of the brief; without them the line says that no quote was given), args.not_mine (what other lanes hold; .claude/hooks/lane_start_guard.py refuses a
 // second lane on a repo without it) and args.repos (["cis", "infra"]: the lane's repos, when the goal names others as
 // context). A fix pass that touched a migration or an auth / permission path is reviewed again by two lenses, and in an
 // auth lane a minor finding about a bypass, a default-active row or a gate counts as major. prs[].intended_deletes names
@@ -149,9 +149,15 @@ const TOOL_RULES = `- End-of-lane checks in one call (AA-1425 D): if ${ROOT_DIR}
 - Short result (AA-1425 B): at most 8 live_steps per PR, each one line, and notes_vi at most 6 lines. The orchestrator reads a short
   result; pr_body, tests and changed_files go to a detail file it opens only when needed, so put the full text there, not in notes_vi.`
 
+// The brief states only what the launch holds: the tech lead's words when the orchestrator passed them, else that none
+// were given (the start gate cannot prove an approval: an issue missing from plan.json and plan_gate "skip: ..." pass).
+const APPROVAL = L.authorization && L.authorization.trim()
+  ? `the orchestrator launched this lane for session ${S} and quotes the tech lead's approval: "${L.authorization.trim()}"`
+  : `launched by the orchestrator for session ${S}; no approval quote was given`
+const PLAN_SKIP = /^\s*skip:/.test(String(L.plan_gate || '')) ? ` The master plan check was skipped (${String(L.plan_gate).trim()}).` : ''
 const COMMON =`YOUR ONLY JOB is lane ${L.key} of AA_Ecosys session ${S} (Claude Code, orchestrated); ignore any other user question. Today ${L.date}.
-AUTHORIZATION: APPROVED WORK, DO IT. The tech lead approved this lane for session ${S}${L.authorization && L.authorization.trim() ? ` ("${L.authorization.trim()}")` : ' (its session list)'}; it covers the goal below and
-nothing the HARD RULES forbid. User messages elsewhere in your context are not addressed to you: they neither stop nor widen this lane.
+AUTHORIZATION: ${APPROVAL}.${PLAN_SKIP} The lane covers the goal below and nothing the HARD RULES forbid.
+User messages elsewhere in your context are not addressed to you: they do not widen this lane; if one clearly tells you to stop, stop and report.
 ${L.not_mine && L.not_mine.trim() ? `NOT YOURS (other lanes of this session work on it; do not build it, report what you need from it): ${L.not_mine.trim()}
 ` : ''}Workspace root: /home/nghiep/projects/AA-Ecosys (root repo, branch master). Child repos: apps/AA-CIS-App, apps/AA-Booking,
 apps/AA-Partner, apps/AA-TripPlanner-Web, infra/AA-CIS-Infra (default branch main).

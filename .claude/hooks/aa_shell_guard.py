@@ -116,9 +116,11 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            (<scratchpad>/<lane key>-*); the orchestrator's own cluster is <scratchpad>/orch-pg*.
   RMIMPORT-1 `rm -r` / `git clean` of a .tmp-session/S<nnn>/ folder (or a folder under it) while a .py/.mjs/.cjs/.js
            script of another session folder imports or requires a file under it (GRD-13, S280).
-  SHIP-1 (e) and ECS-1 (in a script) also refuse a ship step sent to the background with a bare `&` inside the command
-           (use run_in_background), and a hand-written .tmp-session / scratchpad script (.sh, .py, or a node .js/.cjs/
-           .mjs) that starts tools/ecs/ecsx.sh or ecsx_local.py itself; SHIP-1 (d) counts ship_wave like ship_merge.
+  SHIP-1 (e) and ECS-1 (in a script) also refuse a ship step sent to the background with a bare `&` inside the command,
+           alone or anywhere in the and-or list, group or `bash -c` the `&` ends (use run_in_background), and a
+           hand-written .tmp-session / scratchpad script (.sh, .py, or a node .js/.cjs/.mjs) that gives
+           tools/ecs/ecsx.sh or ecsx_local.py to a process call; printing the command passes, and so does a script
+           with an `--inject` option left on wait. SHIP-1 (d) counts ship_wave like ship_merge.
   OVR-1    An override switch (AA_RAM_OVERRIDE, AA_ECSX_BYPASS, AA_UAT_DISCARD_TAKES, AA_SKIP_GITLEAKS) exported
            (`export`, `declare -x`, `typeset -x`) or written into a shell start-up file: it would then cover every
            later command, not the one it was meant for (S310 hook test M2). Also after `set -a` / `set -o allexport`
@@ -156,7 +158,7 @@ import json
 import os
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import shell_guard_core as core
@@ -1727,44 +1729,245 @@ def _rule_env_eval(t: Text) -> str | None:
 
 # SHIP-1 (e): a ship step sent to the background with `&` inside the command can be stopped when the command's shell
 # exits (S286: empty log, the PR never merged), and nothing reads its exit. run_in_background keeps both.
-def _rule_ship_background(t: Text) -> str | None:
-    sk = _REDIRECT_OPS.sub(" ", t.skeleton)
-    sk = re.sub(r"\$\(|[(){}`]", " ", sk)
-    parts = _CHAIN_OPS.split(sk)
-    stages: list[list[str]] = []
-    for i in range(0, len(parts), 2):
-        words = parts[i].split()
-        while words and words[0] in KEYWORDS:
-            words = words[1:]
-        stages.append(words)
-        op = parts[i + 1] if i + 1 < len(parts) else ""
-        if op in ("|", "|&"):
+_BG_TOKENS = re.compile(r"(\$\(|[<>]\(|\(|\)|`|\|\||&&|\|&|;;&|;;|;&|\||;|\n|&)")
+_BG_HEADS = {"for": "loop", "select": "loop", "while": "loop", "until": "loop", "if": "loop", "case": "case"}
+
+
+@dataclass
+class _Group:
+    """One nesting level of shell code: ( ), { }, $( ), a loop / if / case, or the top level."""
+
+    kind: str
+    pending: list = field(default_factory=list)  # commands of the and-or list being read
+    seen: list = field(default_factory=list)  # every command of the group, nested groups included
+    words: list = field(default_factory=list)  # the command being read
+    joined: bool = False  # the last operator was && || or |, so a newline continues the list
+
+    def end_command(self) -> None:
+        if self.words:
+            self.pending.append(self.words)
+            self.seen.append(self.words)
+            self.words = []
+            self.joined = False
+
+
+def background_commands(skeleton: str) -> list[list[str]]:
+    """Every simple command that a bare `&` sends to the background. The shell backgrounds the whole and-or list
+    before the `&` (`a && b | c &`), and a group in that list with everything in it (`(a; b) &`, `{ a; b; } &`,
+    `for ...; done &`). `;`, a newline and `&` end the list at their own nesting level only."""
+    sk = re.sub(r"\\\n", " ", skeleton)
+    sk = _REDIRECT_OPS.sub(" ", re.sub(r"\\.", "_", sk))
+    stack = [_Group("top")]
+    found: list[list[str]] = []
+
+    def close(kind: str) -> None:
+        if not any(g.kind == kind for g in stack[1:]):
+            return  # a stray closing word
+        while True:
+            g = stack.pop()
+            g.end_command()
+            stack[-1].pending += g.seen
+            stack[-1].seen += g.seen
+            stack[-1].joined = False
+            if g.kind == kind:
+                return
+
+    for n, part in enumerate(_BG_TOKENS.split(sk)):
+        top = stack[-1]
+        if n % 2 == 0:
+            for w in part.split():
+                top = stack[-1]
+                if top.words:
+                    if w == "{" and top.words[0] == "function":
+                        top.words = []
+                        stack.append(_Group("{"))
+                    else:
+                        top.words.append(w)
+                elif w == "{":
+                    stack.append(_Group("{"))
+                elif w == "}":
+                    close("{")
+                elif w in _BG_HEADS:
+                    stack.append(_Group(_BG_HEADS[w]))
+                    if w in ("for", "select", "case"):
+                        stack[-1].words.append(w)  # the rest is a word list, not a command
+                elif w in ("done", "fi"):
+                    close("loop")
+                elif w == "esac":
+                    close("case")
+                elif w not in KEYWORDS:
+                    top.words.append(w)
+        elif part in ("$(", "<(", ">(", "("):
+            stack.append(_Group("("))
+        elif part == "`":
+            if any(g.kind == "`" for g in stack):
+                close("`")
+            else:
+                stack.append(_Group("`"))
+        elif part == ")":
+            if top.kind == "case":
+                top.words = []  # the pattern of a case branch
+                continue
+            empty = top.kind == "(" and not top.words and not top.seen
+            close("(")
+            if empty and len(stack[-1].words) == 1:
+                stack[-1].words = []  # `name() { ...; }`: the body is read as a group
+        elif part in ("&&", "||", "|", "|&"):
+            top.end_command()
+            top.joined = True
+        elif part == "\n" and top.joined and not top.words:
             continue
-        if op == "&":
-            step = next((s for s in (_ship_step(w) for w in stages) if s), None)
-            if step:
-                return (f"`{step} ... &` (a ship step sent to the background inside the command, so its exit is never "
-                        f"read); run it in the foreground, or with the Bash tool's run_in_background")
-        stages = []
+        else:
+            top.end_command()
+            if part == "&":
+                found += top.pending
+            top.pending = []
+    return found
+
+
+def _runs_inline_shell(words: list[str]) -> bool:
+    """`bash -c '...'` or `bash <<EOF` (the quoted text / heredoc is the program)."""
+    i = next((i for i, w in enumerate(words) if os.path.basename(w) in core.SHELLS), None)
+    return i is not None and any(re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*|<<.*", w) for w in words[i + 1:])
+
+
+def _rule_ship_background(t: Text) -> str | None:
+    if "&" not in t.skeleton:
+        return None
+    behind = background_commands(t.skeleton)
+    step = next((s for s in map(_ship_step, behind) if s), None)
+    if not step and any(_runs_inline_shell(w) for w in behind):  # `bash -c '<ship step>; echo $? > rc' &`
+        step = next((s for body in texts_of(t.raw)[1:] for s in map(_ship_step, simple_commands(body.skeleton)) if s),
+                    None)
+    if step:
+        return (f"`{step} ... &` (a ship step sent to the background inside the command, so its exit is never "
+                f"read); run it in the foreground, or with the Bash tool's run_in_background")
     return None
 
 
 # ECS-1 (in-script exec wrapper, S313): a hand-written live script that spawns tools/ecs/ecsx.sh (or ecsx_local.py)
 # itself hides the SQL it sends from the PII hook, which reads only the Bash command. The script writes its payload
-# and waits; the orchestrator runs the exec wrapper as its own Bash command.
-_ECSX_NAME = re.compile(r"\becsx(?:\.sh|_local\.py)\b")
-_JS_SPAWN = re.compile(r"\bchild_process\b|\b(?:spawn|spawnSync|execFile|execFileSync|execSync|execa)\s*\(")
+# and waits; the orchestrator runs the exec wrapper as its own Bash command. Only a process call that gets the wrapper
+# counts: a script that calls curl and prints the ecsx command for the orchestrator passes.
+_ECSX = r"\becsx(?:\.sh|_local\.py)\b"
+_ECSX_NAME = re.compile(_ECSX)
+_JS_SPAWNERS = r"(?:spawnSync|spawn|execFileSync|execFile|execSync|exec|execaSync|execaCommand|execa|fork)"
+_PY_SPAWNERS = (r"(?:subprocess\s*\.\s*\w+|os\s*\.\s*(?:system|popen|exec\w*|spawn\w*|posix_spawn\w*)"
+                r"|pexpect\s*\.\s*\w+|(?:asyncio\s*\.\s*)?create_subprocess_(?:exec|shell)|pty\s*\.\s*spawn"
+                r"|commands\s*\.\s*getoutput|Popen|check_output|check_call)")
+_PY_FROM = re.compile(r"^\s*from\s+(?:subprocess|os|pexpect|asyncio)\s+import\s+([^\n]+)", re.MULTILINE)
+_PY_FROM_NAME = re.compile(r"(run|call|Popen|check_\w+|get\w*output|system|popen|exec\w+|spawn\w*|posix_spawn\w*"
+                           r"|create_subprocess_\w+)(?:\s+as\s+(\w+))?")
 NODE_SCRIPT = re.compile(r".+\.[cm]?js")
+MAX_CALL_CHARS = 4000  # how far the arguments of one call are read (a bound for code the reader gets wrong)
+_CALLBACK = re.compile(r"=>|\bfunction\b")
 
 
-def script_spawns_ecsx(path: Path, code: str) -> bool:
-    """The script starts the ECS exec wrapper itself (Python / node through a process call, shell as a command)."""
+def _call_args(code: str, start: int) -> str:
+    """The arguments of a call whose `(` ends at start, up to its `)` or to an inline callback (`execFile('curl', [...],
+    (e, out) => { ... })`: the callback runs later, it is not what the call starts)."""
+    depth, i, end = 1, start, min(len(code), start + MAX_CALL_CHARS)
+    while i < end:
+        c = code[i]
+        if c in "'\"`":
+            q = c * 3 if c != "`" and code.startswith(c * 3, i) else c
+            i += len(q)
+            while i < end and not code.startswith(q, i):
+                i += 2 if code[i] == "\\" else 1
+            i += len(q)
+            continue
+        if c in "=f" and _CALLBACK.match(code, i):
+            break
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    return code[start:i]
+
+
+def _spawner_names(code: str, python: bool) -> str:
+    """A pattern of the names that start a process in this script: the library calls and their local names."""
+    base = _PY_SPAWNERS if python else _JS_SPAWNERS
+    names: set[str] = set()
+    if python:
+        for m in _PY_FROM.finditer(code):
+            for item in m.group(1).strip("() \t\r").split(","):
+                known = _PY_FROM_NAME.fullmatch(item.strip())
+                if known:
+                    names.add(known.group(2) or known.group(1))
+        names |= {m.group(1) + r"\s*\.\s*\w+" for m in re.finditer(r"\bimport\s+(?:subprocess|pexpect)\s+as\s+(\w+)",
+                                                                  code)}
+    else:
+        names |= {m.group(1) for m in re.finditer(rf"\b{_JS_SPAWNERS}(?:\s+as\s+|\s*:\s*)(\w+)", code)}
+    # `const run = promisify(execFile)`, `run = subprocess.run`
+    names |= {m.group(1) for m in re.finditer(rf"\b(\w+)\s*=\s*(?:[\w.]+\(\s*)?(?:\w+\.)?{base}\b(?!\s*[\w.(])", code)}
+    return "(?:" + "|".join([base, *sorted(names)]) + ")"
+
+
+_DEF = re.compile(r"\bfunction\s+(\w+)\s*\(([^()]*)\)|\b(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function\s*)?"
+                  r"\(([^()]*)\)|^[ \t]*(?:async[ \t]+)?def[ \t]+(\w+)[ \t]*\(([^()]*)\)", re.MULTILINE)
+
+
+def _spawn_helpers(code: str, call: re.Pattern) -> set[str]:
+    """Functions of the script that start a process with one of their parameters (`function sh(cmd, args) {
+    spawnSync(cmd, args) }`): a call of one of them with the wrapper starts it."""
+    out: set[str] = set()
+    defs = list(_DEF.finditer(code))
+    for i, d in enumerate(defs):
+        name, params = next((d.group(g), d.group(g + 1)) for g in (1, 3, 5) if d.group(g))
+        names = [m.group(1) for m in re.finditer(r"(?:^|,)\s*(?:\.\.\.|\*{1,2})?\s*(\w+)", params)]
+        body_end = defs[i + 1].start() if i + 1 < len(defs) else len(code)
+        if names and any(re.search(rf"\b(?:{'|'.join(names)})\b", _call_args(code, m.end()))
+                         for m in call.finditer(code, d.end(), body_end)):
+            out.add(name)
+    return out
+
+
+def _code_only(args: str) -> str:
+    """Call arguments without the text of plain strings; a template literal or f-string keeps its {placeholders}."""
+    args = re.sub(r"`([^`]*)`|\bf\"([^\"\n]*)\"|\bf'([^'\n]*)'",
+                  lambda m: " ".join(re.findall(r"\{([^{}]*)\}", next((g for g in m.groups() if g), ""))), args)
+    return re.sub(r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", " ", args)
+
+
+_INJECT_OPT = re.compile(r"[\"']--inject[\"']")
+_INJECT_AUTO_DEFAULT = re.compile(r"(?:(?<![=!<>])[=:]|\|\||\?\?|\bor\b)\s*[\"']auto[\"']")
+
+
+def _waits_for_injection(code: str, cmd: str) -> bool:
+    """The script has the `--inject wait|auto` option and this command leaves it on wait: every --inject of the
+    command says wait, or there is none and the script does not default to auto."""
+    if not _INJECT_OPT.search(code):
+        return False
+    modes = re.findall(r"--inject(?:\s+|=)[\"']?([^\s\"';&|)]*)", cmd)
+    return all(m == "wait" for m in modes) if modes else not _INJECT_AUTO_DEFAULT.search(code)
+
+
+def script_spawns_ecsx(path: Path, code: str, cmd: str = "") -> bool:
+    """The script starts the ECS exec wrapper itself: Python / node through a process call that gets the wrapper (in
+    the call, in a variable given to it, or through a helper function of the script), shell as a command. A script
+    with an `--inject wait|auto` option passes while the command cmd leaves it on wait."""
     if not _ECSX_NAME.search(code):
         return False
-    if path.suffix == ".py":
-        return bool(PY_SPAWN.search(code))
-    if path.suffix in (".js", ".cjs", ".mjs"):
-        return bool(_JS_SPAWN.search(code))
+    if path.suffix in (".py", ".js", ".cjs", ".mjs"):
+        if _waits_for_injection(code, cmd):
+            return False
+        call = re.compile(r"(?<![\w$])" + _spawner_names(code, path.suffix == ".py") + r"\s*\(")
+        calls = [call]
+        helpers = _spawn_helpers(code, call)
+        if helpers:
+            calls.append(re.compile(rf"(?<![\w$])(?:{'|'.join(sorted(helpers))})\s*\("))
+        held = {m.group(1) for m in re.finditer(rf"\b([A-Za-z_]\w*)\s*=(?![=>])[^\n;]*{_ECSX}", code)}
+        held_re = re.compile(rf"(?<![\w$.])(?:{'|'.join(sorted(held))})\b") if held else None
+        for c in calls:
+            for m in c.finditer(code):
+                args = _call_args(code, m.end())
+                if _ECSX_NAME.search(args) or (held_re and held_re.search(_code_only(args))):
+                    return True
+        return False
     for t in texts_of(code, "bash", str(path)):
         for words in simple_commands(t.skeleton):
             prog, args = program(words)
@@ -2169,13 +2372,15 @@ def _strip_js_comments(text: str) -> str:
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(("//", "*", "/*")))
 
 
-def _script_checks(path: Path, code: str) -> Refusal | None:
+def _script_checks(path: Path, code: str, cmd: str) -> Refusal | None:
     """The S313 checks of a hand-written script the command runs: it starts the ECS exec wrapper itself (ECS-1), or
     pins a Playwright browser build (PW-1)."""
-    if script_spawns_ecsx(path, code):
+    if script_spawns_ecsx(path, code, cmd):
         return Refusal("ECS-1", f"{path.name} starts the ECS exec wrapper (tools/ecs/ecsx.sh / ecsx_local.py) itself, "
-                       f"out of the PII hook's sight", "Let the script write its payload and wait (`--inject wait`); "
-                       "run tools/ecs/ecsx.sh <payload> as its own Bash command (orchestrator only).")
+                       f"out of the PII hook's sight", "A script with an `--inject` option: run it with `--inject wait`. "
+                       "Any other: take the call that starts the wrapper out of the script; it writes its payload, "
+                       "prints the ecsx command (printing is fine) and waits. Run tools/ecs/ecsx.sh <payload> as its "
+                       "own Bash command (orchestrator only).")
     if script_pins_chromium(code):
         return Refusal("PW-1", f"{path.name} pins the Playwright browser build (executablePath to "
                        f"ms-playwright/chromium-NNNN)", FIX["PW-1"])
@@ -2211,12 +2416,12 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
                     ask.append(f"{path.name} runs a raw `aws ecs execute-command`")
                     continue
                 return Refusal("ECS-1", f"{path.name} runs a raw `aws ecs execute-command`", FIX["ECS-1"])
-            hit = _script_checks(path, code)
+            hit = _script_checks(path, code, t.raw)
             if hit:
                 return hit
         for path in _node_scripts_run(t, cwd):
             body = _read(path)
-            hit = _script_checks(path, _strip_js_comments(body)) if body is not None else None
+            hit = _script_checks(path, _strip_js_comments(body), t.raw) if body is not None else None
             if hit:
                 return hit
     for t in texts:
