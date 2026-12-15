@@ -156,6 +156,23 @@ class BuildTest(unittest.TestCase):
                                  subagent=None)
         self.assertEqual(again, path)  # same query, same file
 
+    def test_the_printed_command_passes_the_pii_hook_in_the_next_call(self):
+        """The hook reads the script named on the ecsx.sh line: the printed command passes, and the same run in the call
+        that also writes the script is refused (why q.sh prints the command instead of running it)."""
+        import pilot_pii_guard as hook
+        protected = hook.load_protected(REFERENCE)
+        path, command = q_build.build("crm", "SELECT count(*) AS n FROM crm.guest_card", out_dir=self.out,
+                                      subagent=None)
+        call = {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(self.tmp)}
+        self.assertIsNone(hook.check(call, protected))
+        both = dict(call, tool_input={"command": f"python3 tools/db/q_build.py crm -c 'SELECT 1' && {command}"})
+        self.assertIn("write the script in one Bash call", hook.check(both, protected) or "")
+        bad = self.out / "crm-handwritten.py"
+        bad.write_text(path.read_text(encoding="utf-8").replace(
+            "SELECT count(*) AS n FROM crm.guest_card", "SELECT g.nickname FROM crm.guest_card g"), encoding="utf-8")
+        refused = hook.check(dict(call, tool_input={"command": command.replace(str(path), str(bad))}), protected)
+        self.assertIn("crm.guest_card.nickname", refused or "")
+
     def test_personal_data_read_is_refused_and_the_file_removed(self):
         with self.assertRaises(q_build.Refused) as cm:
             q_build.build("crm", "SELECT g.nickname FROM crm.guest_card g", out_dir=self.out, subagent=None)
