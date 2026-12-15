@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from unittest import mock
 
@@ -316,6 +317,34 @@ class CommandTest(unittest.TestCase):
             self.assertIsNone(self.refused("gh workflow run db-migrate.yml -f mode=apply -f owner=cis"))
         finally:
             g.INFRA = old
+
+    def test_run_script_merged_after_the_last_fetch_is_read_from_origin_main(self):
+        """S299: origin/main is fetched first, so a new script is found and a changed one is not read in its old text."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+        def git(d, *a):
+            subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t@example.test", *a], check=True,
+                           capture_output=True, env=env)
+
+        work, infra = Path(self.tmp, "up"), Path(self.tmp, "clone")
+        (work / "db/scripts").mkdir(parents=True)
+        safe = "SQL = 'SELECT count(*) FROM crm.traveler'\n"
+        (work / "db/scripts/aa1_x.py").write_text(safe)
+        git(work, "init", "-q", "-b", "main")
+        git(work, "add", "-A")
+        git(work, "commit", "-qm", "one")
+        git(work, "clone", "-q", str(work), str(infra))
+        (work / "db/scripts/aa1_new.py").write_text(safe)
+        (work / "db/scripts/aa1_x.py").write_text(SCRIPT)
+        git(work, "add", "-A")
+        git(work, "commit", "-qm", "two")
+        run = "gh workflow run db-migrate.yml -f mode=run-script -f script=db/scripts/"
+        with unittest.mock.patch.object(g, "INFRA", infra), unittest.mock.patch.dict(os.environ, env, clear=True):
+            self.assertIsNone(self.refused(run + "aa1_new.py"))
+            self.assertIn("aa1_x.py: crm.traveler.email", self.refused(run + "aa1_x.py"))
+            msg = self.refused(run + "aa1_never_merged.py")
+            self.assertIn("cannot be read on origin/main", msg)
+            self.assertTrue(msg.endswith(g.NOTHING_RAN))
 
     def test_other_commands_pass(self):
         for cmd in ("git status", f"cat {self.tmp}/leak.py", f"python3 {self.tmp}/leak.py",

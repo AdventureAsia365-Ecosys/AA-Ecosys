@@ -374,12 +374,13 @@ def _rule_zsh(t: Text) -> str | None:
             return f"`set -- ${m.group(1)}` (zsh does not split ${m.group(1)}: $1 gets the whole string)"
     lists = _listing_vars(t.raw or sk) - safe
     if lists:
-        for words in simple_commands(sk):
+        # `${L}` reads as `$L` (simple_commands splits at braces)
+        for words in simple_commands(re.sub(r"\$\{([A-Za-z_]\w*)\}", r"$\1", sk)):
             prog, args = program(words)
             if not _writes_file_args(prog, args):
                 continue
             for w in args:
-                m = re.fullmatch(r"\$\{?([A-Za-z_]\w*)\}?", w)
+                m = re.fullmatch(r"\$([A-Za-z_]\w*)", w)
                 if m and m.group(1) in lists:
                     return (f"`{prog} ... ${m.group(1)}` with {m.group(1)} set from a file search (zsh does not split "
                             f"${m.group(1)}: {prog} gets one name holding every path)")

@@ -266,20 +266,21 @@ class ReviewFixesTest(Case):
             self.assertEqual(self.rule(f"terraform apply {args}", cwd=infra), "TF-1", args)
 
     def test_large_python_literal_is_fast(self):
-        """C6: the Python merge check is linear: a 1 MB base64-like literal with slashes takes well under 0.5 s."""
+        """C6: the Python merge check is linear: a 1 MB base64-like literal with slashes takes well under 0.5 s
+        of CPU time (wall-clock time goes red on a busy runner)."""
         import time
         chunk = "Ab3+/x9Kq/Zr7mP1/ship_" * 1
         code = "import subprocess\nDATA = \"" + ("aB9/+kQz" * 131072) + chunk + "\"\nprint(len(DATA))\n"
         self.assertGreater(len(code), 1_000_000)
-        t0 = time.monotonic()
+        t0 = time.process_time()
         merged = g.script_merges(Path("big.py"), code)
-        self.assertLess(time.monotonic() - t0, 0.5)
+        self.assertLess(time.process_time() - t0, 0.5)
         self.assertFalse(merged)
         big = self.s / "big.py"
         big.write_text(code, encoding="utf-8")
-        t0 = time.monotonic()
+        t0 = time.process_time()
         self.assertIsNone(self.rule(f"python3 {big}"))
-        self.assertLess(time.monotonic() - t0, 2.0)
+        self.assertLess(time.process_time() - t0, 2.0)
 
 
 if __name__ == "__main__":

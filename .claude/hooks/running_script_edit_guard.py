@@ -37,7 +37,8 @@ def script_of(argv: list[str]) -> str | None:
             break
         if not a[0].startswith("--") and re.search(r"[cns]", a[0][1:]):
             return None
-        a = a[2:] if a[0] in ("-o", "+o", "-O", "+O", "--rcfile", "--init-file") else a[1:]
+        takes_value = re.fullmatch(r"[-+][A-Za-z]*[oO]", a[0]) or a[0] in ("--rcfile", "--init-file")
+        a = a[2:] if takes_value else a[1:]
     return a[0] if a else None
 
 

@@ -244,7 +244,7 @@ class SessionFolderTest(RuleCase):
         self.put("S276/a.cjs", "const lib = require('../S270/live/demo/lib.cjs')\n")
         self.assertEqual(self.rm("rm -rf .tmp-session/S270"), "RMIMPORT-1")
         (self.ws / ".tmp-session/S276/a.cjs").unlink()
-        self.put("S276/b.py", "import sys\nsys.path.insert(0, '/x/.tmp-session/S270/live/demo')\n")
+        self.put("S276/b.py", f"import sys\nsys.path.insert(0, '{self.ws}/.tmp-session/S270/live/demo')\n")
         self.assertEqual(self.rm("rm -rf .tmp-session/S270"), "RMIMPORT-1")
 
     def test_a_mention_or_the_same_session_does_not_count(self):
