@@ -198,7 +198,7 @@ async def main() -> int:
 
     from api.services import llm_connections, llm_family_order, llm_route_control
 
-    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl="require", min_size=1, max_size=3)
+    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl="require", min_size=1, max_size=6)
     try:
         return await run(pool, actor=actor, apply=os.environ.get("APPLY") == "1", environ=os.environ,
                          rc=llm_route_control, fo=llm_family_order, lc=llm_connections)

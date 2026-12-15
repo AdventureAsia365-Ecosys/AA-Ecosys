@@ -60,7 +60,7 @@ SETTINGS_IMPORT_RE = re.compile(r"^\s*(from\s+shared\s+import\s+[^\n]*\bsettings
                                 r"import\s+shared\.settings)", re.M)
 SETTINGS_GET_RE = re.compile(r"(?<![\w.])settings\.get\(")
 POOL_MAX_RE = re.compile(r"create_pool\((?:[^()]|\([^()]*\))*?\bmax_size\s*=\s*(\d+)", re.S)
-MIN_POOL_MAX_SIZE = 6  # lesson log: app services open several connections at once; a smaller pool hangs the script
+MIN_POOL_MAX_SIZE = 6  # S270: an app service that takes a second connection inside the first waits for ever on a pool of 2
 RUNNING_RE = r"^scripts/out/\d{8}T\d{6}-\d+-%s\.txt\.running$"
 
 
@@ -71,7 +71,8 @@ def lint_script(text: str, pairs: list[str]) -> list[str]:
       needs the pair, or its event silently goes nowhere.
     - CIS settings cache (GRD-7): shared.settings.get() reads an in-process cache that a bare script never loaded;
       it does not return the live value unless settings.ensure_fresh(pool) ran first.
-    - Pool size: a script that calls app services with asyncpg.create_pool(max_size < 6) hangs.
+    - Pool size (S270): an app service that acquires a connection while it holds one deadlocks a small pool
+      (create_staff hung with max_size=2, with no output); the pool opens connections on demand, so 6 costs nothing.
     """
     out = []
     if SENTRY_CALL_RE.search(text) and "ECSX_KEEP_SENTRY=1" not in pairs:

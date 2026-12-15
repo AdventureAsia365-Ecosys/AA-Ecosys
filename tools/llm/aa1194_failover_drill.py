@@ -416,7 +416,7 @@ async def main() -> int:
 
     families = tuple(f.strip() for f in (os.environ.get("DRILL_FAMILIES") or ",".join(DEFAULT_FAMILIES)).split(",")
                      if f.strip())
-    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl="require", min_size=1, max_size=3)
+    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl="require", min_size=1, max_size=6)
     try:
         return await run(pool, actor=actor, apply=os.environ.get("APPLY") == "1",
                          calls=clamp_calls(os.environ.get("DRILL_CALLS"), min(MAX_CALLS_PER_HOP, TEST_MAX_REQUESTS)),

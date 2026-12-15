@@ -34,7 +34,7 @@ FIELDS = ("kind", "model_key", "connection_enabled", "ok", "reply_usable", "erro
 async def main():
     if not ACTOR:
         sys.exit("PROBE_ACTOR=<who-and-why> is required (it is the audit actor of every test)")
-    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl="require", min_size=1, max_size=2)
+    pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], ssl="require", min_size=1, max_size=6)
     try:
         async with pool.acquire() as db:
             keys = [r["connection_key"] for r in

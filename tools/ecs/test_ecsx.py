@@ -486,6 +486,16 @@ class ScriptLintTest(unittest.TestCase):
         self.assertEqual(L.lint_script(good, []), [])
         self.assertEqual(L.lint_script("pool = await get_pool()\n", []), [])
 
+    def test_the_container_scripts_of_this_repo_pass(self):
+        tools = Path(L.HERE).parent
+        checked = 0
+        for p in sorted(tools.rglob("*.py")):
+            text = p.read_text(encoding="utf-8", errors="replace")
+            if "create_pool(" in text and not p.name.startswith("test_") and p.name != "ecsx_local.py":
+                checked += 1
+                self.assertEqual(L.lint_script(text, []), [], str(p.relative_to(tools)))
+        self.assertGreaterEqual(checked, 5)
+
     def test_fresh_running_parses_the_listing(self):
         listing = ("scripts/out/20991231T000000-7-aa_x.txt.running\t2099-12-31T00:00:00Z\n"
                    "scripts/out/20991231T000000-7-aa_x.txt\t2099-12-31T00:00:00Z\n"
