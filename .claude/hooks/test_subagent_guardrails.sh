@@ -81,6 +81,11 @@ t 2 "set -a; . ./.tmp-session/x.env; set +a; pytest -q"; t 2 "set -a && source .
 t 2 "set -o allexport; . ./x.env"; t 2 "setopt allexport; source x.env"; t 2 "set -a; eval \"\$(cat x.env)\""
 t 0 "set -euo pipefail; source .venv/bin/activate"; t 0 "set +a; source .venv/bin/activate"; t 0 "set -a; FOO=1 pytest -q"
 t 0 "set -A arr one two; print \$arr"; t 0 "source .venv/bin/activate && pytest -q"
+# AA-1425 G (S313): the bounded DB query helper is orchestrator only; its tests and the read-only ship status stay open
+t 2 tools/db/q.sh cis -c "SELECT 1"; t 2 bash tools/db/q.sh aa-crm-dev-api x.sql --count-only; t 2 cd tools/db \&\& ./q.sh cis x.sql
+t 2 /home/x/tools/db/q.sh booking -c "SELECT 1"; t 2 bash -c "tools/db/q.sh cis x.sql"; t 2 X=1 q.sh cis x.sql
+t 0 python3 -m unittest discover -s tools/db -p 'test_*.py'; t 0 python3 tools/db/test_q.py; t 0 bash tools/ops/seq.sh
+t 0 python3 tools/github/ship_status.py --section waves,procs; t 0 python3 tools/github/test_ship_status.py
 # AA-1103 split: the patterns live in subagent-guardrails.d/; without any pattern file a subagent is refused (fail closed)
 T=$(mktemp -d); cp "$H" "$T/"; H="$T/subagent-guardrails.sh"; t 2 git status; rm -rf "$T"
 echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]

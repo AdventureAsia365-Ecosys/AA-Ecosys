@@ -60,3 +60,8 @@ git( +[^ ;&|]+)* +-C *[^ ;&|]*(web/app/_kit|(^|[ "'=*])(app/)?_kit|(^|[ /"'=*])u
 # with AA_SUBAGENT set (tools/session/test_snapshot.py), this line refuses the command before it starts.
 (^|[ /"'=(`;&|])snapshot\.py[^;&|]* --live([ ;&|)]|$)
 (^|[ ;&|(])-m +([A-Za-z_][A-Za-z0-9_]*\.)*snapshot[^;&|]* --live([ ;&|)]|$)
+# AA-1425 G (S313): tools/db/q.sh builds an ECS exec query script for the orchestrator (bounded, read-only, PII-checked;
+# the run is the next Bash call through the ECS exec wrapper). Any mention is refused, as for the ship tools: a subagent
+# asks the orchestrator for the query in its result. tools/db/q_build.py also refuses inside a lane worktree or with
+# AA_SUBAGENT set; its tests (tools/db/test_q.py) stay open.
+(^|[ /"'=(`;&|])q\.sh([ ;&|)"'`]|$)
