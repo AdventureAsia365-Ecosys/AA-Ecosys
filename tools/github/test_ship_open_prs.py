@@ -83,6 +83,54 @@ class JournalTest(unittest.TestCase):
         with self.assertRaises(ShipError):
             sop.load_prs(self.path)
 
+    def test_the_prep_stage_prs_without_title_or_worktree_are_skipped(self):
+        """AA-1425 (S313 bug): the Prep stage's prs[] (repo, branch, changed_files) came last and was picked."""
+        impl = {"ready": True, "prs": [lane_pr("/x", branch="impl")]}
+        prep = {"prs": [{"repo": "AA-Partner", "branch": "impl", "changed_files": ["a.py"]}]}
+        review = {"verdict": "approve", "findings": []}
+        write_journal(self.path, [impl, prep, review])
+        prs, res = sop.load_prs(self.path)
+        self.assertEqual(prs[0]["pr_title"], "feat: lantern catalogue sorts by glow")
+        self.assertIs(res["ready"], True)
+        write_journal(self.path, [prep])
+        with self.assertRaisesRegex(ShipError, "pr_title"):
+            sop.load_prs(self.path)
+
+    def test_the_detail_file_a_record_result_names_wins(self):
+        """AA-1425 B: the lane's Record stage names its detail file; that file holds the final PRs and bodies."""
+        detail = Path(self.tmp.name) / "S9" / "lane-l1-detail.json"
+        detail.parent.mkdir()
+        final = lane_pr("/x", branch="fixed", pr_body="Refs AA-9001\n\nThe full body.", changed_files=["a.py"])
+        detail.write_text(json.dumps({"lane": "l1", "ready": True, "prs": [final]}), encoding="utf-8")
+        impl = {"ready": True, "prs": [lane_pr("/x", branch="impl")]}
+        record = {"detail_file": str(detail), "written": True, "chars": 10}
+        write_journal(self.path, [impl, record])
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            prs, res = sop.load_prs(self.path)
+        self.assertEqual(prs[0]["branch"], "fixed")
+        self.assertEqual(prs[0]["pr_body"], "Refs AA-9001\n\nThe full body.")
+        self.assertEqual(res["lane"], "l1")
+        # a relative detail path is read from the workspace root
+        with mock.patch.object(sop, "ROOT", Path(self.tmp.name)):
+            write_journal(self.path, [impl, {**record, "detail_file": "S9/lane-l1-detail.json"}])
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sop.load_prs(self.path)[0][0]["branch"], "fixed")
+        # the detail file itself as the argument
+        self.assertEqual(sop.load_prs(detail)[0][0]["branch"], "fixed")
+        # a detail file that is gone: back to the journal's last full prs[], with a warning
+        detail.unlink()
+        write_journal(self.path, [impl, record])
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(err):
+            self.assertEqual(sop.load_prs(self.path)[0][0]["branch"], "impl")
+        self.assertIn("missing or has no full prs[]", err.getvalue())
+
+    def test_a_detail_file_without_full_prs_is_refused(self):
+        bad = Path(self.tmp.name) / "lane-x-detail.json"
+        bad.write_text(json.dumps({"lane": "x", "prs": [{"repo": "AA-Partner", "branch": "b"}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ShipError, "detail file"):
+            sop.load_prs(bad)
+
     def test_find_journal_by_run_id(self):
         home = Path(self.tmp.name)
         d = home / ".claude/projects/p/s/subagents/workflows/wf_abc-123"
@@ -276,6 +324,22 @@ class OpenTest(unittest.TestCase):
         self.assertIn("opened https://github.com/AdventureAsia365-Ecosys/AA-Partner/pull/77", out.getvalue())
         self.assertIn("live: curl /crm/health", out.getvalue())
         self.assertEqual(list(Path(self.sb.tmp.name).glob("pr-body-*")), [])
+
+    def test_a_short_lane_result_opens_with_the_body_of_its_detail_file(self):
+        """AA-1425 B: the journal's last prs[] is the Prep stage's; the Record result names the detail file."""
+        detail = Path(self.sb.tmp.name) / ".tmp-session" / "S9" / "lane-l1-detail.json"
+        detail.parent.mkdir(parents=True)
+        detail.write_text(json.dumps({"lane": "l1", "ready": True, "prs": [lane_pr(self.sb.wt)]}), encoding="utf-8")
+        prep = {"prs": [{"repo": "AA-Partner", "branch": "feat/lanterns", "changed_files": ["lantern.py"]}]}
+        write_journal(self.journal, [{"ready": True, "prs": [lane_pr(self.sb.wt, pr_body="Refs AA-9001\n\nold")]},
+                                     prep, {"detail_file": ".tmp-session/S9/lane-l1-detail.json", "written": True,
+                                            "chars": 1}])
+        r, seen = self.runner()
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(sop.main([str(self.journal)], runner=r), 0, out.getvalue())
+        self.assertEqual(seen["title"], "feat: lantern catalogue sorts by glow")
+        self.assertIn("A small invented change to the lantern catalogue.", seen["body"])
+        self.assertIn("lane detail file .tmp-session/S9/lane-l1-detail.json", out.getvalue())
 
     def test_a_push_that_skipped_the_integration_stamp_says_so_in_the_body(self):
         write_journal(self.journal, [{"ready": True, "prs": [lane_pr(self.sb.wt)]}])

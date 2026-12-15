@@ -172,13 +172,15 @@ jobs:
           python -m unittest discover -s .claude/hooks -p 'test_*.py'
 
       # AA-1137: the spec trace checker (fixture specs in temporary folders, the committed AA-1137 spec and the three
-      # templates under skill/aa-linear-issue/templates/spec/ as passing fixtures) and lane.js against a scripted agent().
+      # templates under skill/aa-linear-issue/templates/spec/ as passing fixtures) and lane.js against a scripted agent();
+      # AA-1425: the Python tools of tools/workflows (context_pack.py) in temporary git repos.
       # Offline, stdlib + the node of the runner image.
       - name: Spec tools tests
         if: ${{ !cancelled() }}
         run: |
           python -m unittest discover -s tools/spec -p 'test_*.py'
           node --test tools/workflows/test_lane.cjs
+          python -m unittest discover -s tools/workflows -p 'test_*.py'
 
       # AA-1137: specs ship in the public app repos (DM-6.10), so a literal account or resource ID under .kiro/specs
       # fails here, while docs pages of this repo only warn (the step below).

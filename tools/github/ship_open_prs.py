@@ -7,8 +7,12 @@
     tools/github/ship_open_prs.py wf_85982363-f71 --refs AA-1024   # a body with no Refs line gets one as line 1
 
 The journal of a tools/workflows/lane.js run holds one {"type": "result", "result": {...}} line per agent. The PRs
-are the prs[] of the LAST result that carries prs[] (the fix pass replaces the implement pass), in merge order, with
-the lane's title and body as given. A final result with ready=false is refused unless --allow-not-ready.
+are the prs[] of the LAST result whose prs[] has full PR entries (repo, branch, worktree, pr_title: the fix pass
+replaces the implement pass; the Prep stage's prs[] of changed files is skipped, the S313 bug), in merge order, with
+the lane's title and body as given. Since AA-1425 B a lane writes its full detail to
+.tmp-session/<session>/lane-<key>-detail.json and its Record result names that file (detail_file): the PRs, bodies and
+changed files then come from that file; the argument may also be the detail file itself. Old journals work as before.
+A final result with ready=false is refused unless --allow-not-ready.
 
 Every PR is checked before anything is pushed (all or nothing): the worktree exists, the branch exists locally and is
 ahead of origin/<base>, no rebase in progress and no modified tracked file (lesson S254), the title is a conventional
@@ -100,10 +104,50 @@ def find_journal(arg: str) -> Path:
     raise ShipError(f"no journal at '{arg}' (a journal.jsonl path or a workflow run id wf_...)", 2)
 
 
+# A lane PR entry the tool can open (AA-1425, S313): the Prep stage of lane.js also returns prs[] (repo, branch,
+# changed_files only); picking that one refused every PR with an empty title and worktree.
+FULL_PR_KEYS = ("repo", "branch", "worktree", "pr_title")
+
+
+def full_prs(prs: object) -> bool:
+    return (isinstance(prs, list) and bool(prs)
+            and all(isinstance(p, dict) and all(p.get(k) for k in FULL_PR_KEYS) for p in prs))
+
+
+def read_detail(ref: str) -> dict | None:
+    """A lane detail file (AA-1425 B: .tmp-session/<session>/lane-<key>-detail.json, relative paths from the workspace
+    root) with a full prs[], or None."""
+    p = Path(ref).expanduser()
+    if not p.is_absolute():
+        p = ROOT / p
+    try:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return obj if isinstance(obj, dict) and full_prs(obj.get("prs")) else None
+
+
 def load_prs(path: Path) -> tuple[list[dict], dict]:
-    """prs[] of the last result that carries prs[], plus that result (for ready / blocked_reason)."""
+    """prs[] to open, plus the result that holds them (for ready / blocked_reason).
+
+    - a lane detail file given directly (a .json object with prs[]): its prs[];
+    - a journal whose lane wrote a detail file (a result with detail_file, the Record stage of lane.js since AA-1425 B):
+      that file's prs[] (it is written after the fix pass, with pr_body and the full changed_files);
+    - otherwise (old journals, or a detail file that is gone): the LAST result whose prs[] has full PR entries (repo,
+      branch, worktree, pr_title); the fix pass replaces the implement pass, Prep and review results are skipped."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".json":
+        try:
+            obj = json.loads(text)
+        except ValueError:
+            obj = None
+        if isinstance(obj, dict):
+            if full_prs(obj.get("prs")):
+                return obj["prs"], obj
+            raise ShipError(f"{path}: no prs[] with {', '.join(FULL_PR_KEYS)} in this detail file", 2)
     last: dict | None = None
-    for line in path.read_text(encoding="utf-8").splitlines():
+    detail_ref = ""
+    for line in text.splitlines():
         line = line.strip()
         if not line:
             continue
@@ -111,11 +155,22 @@ def load_prs(path: Path) -> tuple[list[dict], dict]:
             rec = json.loads(line)
         except json.JSONDecodeError:
             continue
-        res = rec.get("result") if rec.get("type") == "result" else None
-        if isinstance(res, dict) and isinstance(res.get("prs"), list) and res["prs"]:
+        res = rec.get("result") if isinstance(rec, dict) and rec.get("type") == "result" else None
+        if not isinstance(res, dict):
+            continue
+        if isinstance(res.get("detail_file"), str) and res["detail_file"].strip():
+            detail_ref = res["detail_file"].strip()
+        if full_prs(res.get("prs")):
             last = res
+    if detail_ref:
+        detail = read_detail(detail_ref)
+        if detail is not None:
+            log(f"lane detail file {detail_ref}")
+            return detail["prs"], detail
+        log(f"WARN the journal names the lane detail file {detail_ref}, which is missing or has no full prs[]; "
+            f"using the last full prs[] of the journal")
     if last is None:
-        raise ShipError(f"{path}: no result with prs[]", 2)
+        raise ShipError(f"{path}: no result with prs[] that has {', '.join(FULL_PR_KEYS)}", 2)
     return last["prs"], last
 
 
@@ -465,7 +520,7 @@ def id_list(text: str, flag: str) -> list[str]:
 
 def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("journal", help="journal.jsonl path or workflow run id (wf_...)")
+    ap.add_argument("journal", help="journal.jsonl path, workflow run id (wf_...) or a lane detail file (.json)")
     ap.add_argument("--only", default="", help="open only the PRs whose repo name contains this text")
     ap.add_argument("--extra-refs", default="", help="comma-separated issue ids to add to the Refs line")
     ap.add_argument("--refs", default="", help="comma-separated issue ids: a body with no Refs line gets 'Refs "
