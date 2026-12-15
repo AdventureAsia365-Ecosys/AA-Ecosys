@@ -394,6 +394,20 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    the synthetic agency's monthly settlement draft may carry the fee line afterwards (a draft, never issued for the
    synthetic agency).
 
+   `--keep-case` (with `--run` only; refused with `--check` or `--cleanup`): the run stops after step 9 (the client
+   accepted, the deposit recorded, AA confirmed the hold, Booking issued its per-booking invoice), skips step 10 (no
+   supplier booking, bill or payout on the case) and its own cleanup, and hands the confirmed case to a walk that needs
+   one (the AA-1416 agency-cancel walk: dry run, cancel, DMC confirmations, the contract mismatch tile). It prints and
+   writes to `report.json` (`kept_case`) and to `tools/uat/work/b2b-e2e/kept-case.json` (600) the trip case id and
+   code, the CRM trip id, the departure, the per-booking invoice and the two DMC lines (each DMC's code and id and its
+   confirmed supplier request; supplier bookings only if someone ran Generate). Ids, codes and dates only. Pick
+   `--days-ahead` inside a paid tier of both DMCs' contracts when the walk needs a fee (for example `--days-ahead 40`
+   for a 20-59 day tier). The run stays owed in `state.json`, so after the walk `node tools/uat/b2b-e2e.cjs --cleanup`
+   cleans it; the next `--run` would clean it too, so run the walk first. The cleanup works on a case the walk already
+   cancelled: a trip already cancelled is not cancelled again, requests the booking cancel withdrew (or that end while
+   the cleanup runs) are not leftovers, the invoice Booking voided passes, and `kept-case.json` is removed once its run
+   is clean. A `--keep-case` run that stops before its hand-off is cleaned at its end as usual.
+
 | Step | What is checked |
 |---|---|
 | 1 | The agency lead and its trip: an invented client (an address on `.invalid`, a phone from the Ofcom drama range 020 7946 0xxx), at Inquiry, then Proposal |
@@ -414,7 +428,8 @@ the deposit invoice, the supplier bill's payout gate) go to
 `tools/uat/work/b2b-e2e/<time>/`. The run never asserts a free cancellation (that guard is being removed). A run that
 stopped half way is cleaned at its end. Each run starts from a fresh state; a run whose cleanup left something stays
 owed in `state.json` (`unclean`, with what is left), the next `--run` first retries it (its leftovers only warn there)
-and `--cleanup` retries every owed run (its leftovers fail).
+and `--cleanup` retries every owed run (its leftovers fail). A `--keep-case` run is the exception: it ends with its
+case kept and owed, and `--cleanup` cleans it after the walk.
 
 ## LLM spend cap
 

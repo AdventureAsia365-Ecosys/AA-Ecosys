@@ -48,13 +48,14 @@ const USAGE = [
   'usage: node tools/uat/b2b-e2e.cjs --run|--check|--cleanup [--contract-tour <id>] [--hand-tour <id>]',
   '       [--days-ahead <n>] [--staff <identity>] [--finance <identity>] [--out <dir>] [--skip-egress-check]',
   '       [--set-synthetic-dmc-email]   (or env AA1411_DMC_EMAIL=1: the two DMCs get an e2e-mail address first)',
+  '       [--keep-case]   (with --run only: stop after step 9, keep the confirmed case for a walk; --cleanup later)',
   '  tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json',
   '         { "contract_tour": "<id>", "hand_tour": "<id>" }',
 ].join('\n');
 
 function parseArgs(argv, env = process.env, handoff = {}) {
   const out = { mode: null, contractTour: null, handTour: null, daysAhead: DEFAULTS.daysAhead, staff: DEFAULTS.staff,
-    finance: DEFAULTS.finance, out: null, skipEgress: false, dmcEmail: false };
+    finance: DEFAULTS.finance, out: null, skipEgress: false, dmcEmail: false, keepCase: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = () => {
@@ -72,12 +73,16 @@ function parseArgs(argv, env = process.env, handoff = {}) {
     else if (a === '--out') out.out = val();
     else if (a === '--skip-egress-check') out.skipEgress = true;
     else if (a === '--set-synthetic-dmc-email') out.dmcEmail = true;
+    else if (a === '--keep-case') out.keepCase = true;
     else throw new Error(`unknown argument ${a}\n${USAGE}`);
   }
   if (!out.mode) throw new Error(USAGE);
   // the AA-1411 link proof (its script sets this env) asks for the same step
   if (String(env.AA1411_DMC_EMAIL || '') === '1') out.dmcEmail = true;
   if (out.dmcEmail && out.mode === 'cleanup') throw new Error('--set-synthetic-dmc-email goes with --run or --check');
+  // AA-1416 (S313): --keep-case keeps a run's confirmed case for a later walk; only a --run makes one, and a --cleanup
+  // or a --check that kept something would contradict itself.
+  if (out.keepCase && out.mode !== 'run') throw new Error(`--keep-case goes with --run only (not --${out.mode}): a later --cleanup cleans the kept case`);
   out.contractTour = out.contractTour || String(env.UAT_B2B_CONTRACT_TOUR || handoff.contract_tour || '').trim() || null;
   out.handTour = out.handTour || String(env.UAT_B2B_HAND_TOUR || handoff.hand_tour || '').trim() || null;
   if (out.mode !== 'cleanup') {
@@ -816,6 +821,55 @@ function afterCleanup(state, run, leftovers, nowIso) {
   return s;
 }
 
+// ── --keep-case (AA-1416): the confirmed case a later walk uses ─────────────────────────────────────────────────────
+
+/**
+ * The hand-off of a kept case (written to the run's report.json and to work/b2b-e2e/kept-case.json; ids, codes, dates
+ * and statuses only, never a name, an address, a phone or a link). `caseRead` = Booking's GET
+ * /trip-cases/<id>/supplier-bookings ({ trip_case: { id, code, status }, items }); `requests` = the desk rows of the
+ * proposal; `tours` = { contract, hand } each with its DMC { id, code }; `handCode` = the hand-priced tour's request.
+ * The DMC lines of the case are its confirmed supplier requests (one per DMC); its supplier bookings exist only once
+ * someone runs Generate (step 10, which a kept run skips), so `supplier_bookings` is usually empty.
+ */
+function keptCase({ run, state = {}, plan = {}, daysAhead = null, caseRead = null, requests = [], tours = {}, handCode = null }) {
+  const tc = (caseRead && caseRead.trip_case) || {};
+  const dmc = (kind) => (tours[kind] && tours[kind].supplier) || {};
+  const lines = (requests || []).filter((r) => r && r.proposal_ref === proposalRef(state.proposal_id)).map((r) => {
+    const kind = r.code === handCode ? 'hand' : 'contract';
+    return { kind, tour: (tours[kind] && tours[kind].id) || null, supplier_id: r.supplier_id || dmc(kind).id || null,
+      supplier_code: dmc(kind).code || null, request_code: r.code, request_status: r.status };
+  }).sort((a, b) => (a.kind === b.kind ? a.request_code.localeCompare(b.request_code) : a.kind === 'contract' ? -1 : 1));
+  const bookings = ((caseRead && caseRead.items) || []).map((b) => ({ id: b.id, code: b.code || null,
+    supplier_id: bookingSupplierId(b), status: b.status }));
+  return {
+    run,
+    trip_case_id: tc.id || state.booking_id || null,
+    trip_case_code: tc.code || null,
+    trip_case_status: tc.status || null,
+    crm_trip_id: state.trip_id || null,
+    proposal_id: state.proposal_id || null,
+    departure: plan.start || null,
+    days_ahead: daysAhead,
+    booking_invoice: state.booking_invoice || null,
+    dmc_lines: lines,
+    supplier_bookings: bookings,
+    cleanup: 'node tools/uat/b2b-e2e.cjs --cleanup',
+  };
+}
+
+/** The console lines of a kept case (the same ids as the hand-off; no personal data). */
+function keptCaseLines(k) {
+  const out = [`kept case ${k.trip_case_code || '-'} (trip case ${k.trip_case_id || '-'}, ${k.trip_case_status || '?'}), CRM trip ${k.crm_trip_id || '-'}, departure ${k.departure || '-'}`];
+  for (const l of k.dmc_lines) out.push(`  DMC line ${l.kind}: ${l.supplier_code || '?'} (supplier ${l.supplier_id || '-'}), request ${l.request_code} ${l.request_status}`);
+  if (k.supplier_bookings.length) {
+    for (const b of k.supplier_bookings) out.push(`  supplier booking ${b.code || '-'} ${b.id} (supplier ${b.supplier_id || '-'}) ${b.status}`);
+  } else {
+    out.push('  supplier bookings: none (Generate is step 10, which --keep-case skips; the DMC lines are the confirmed requests)');
+  }
+  out.push(`  clean it after the walk: ${k.cleanup}`);
+  return out;
+}
+
 // ── report ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** One check row: { id, step, ok, detail, warn }. `warn` marks a check that does not decide the verdict. */
@@ -859,5 +913,5 @@ module.exports = {
   bookingSupplierId, pickBillable, whyNoBillable, billBody, payoutProbe,
   checkPayoutGate, noticeVerdict, writeRules, CLEANUP_RULES, PREFLIGHT_RULES, rulesFor, dmcE2eEmail, proofNeeded, dmcEmailProblem,
   decideWrite, safeUrl,
-  PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
+  PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, keptCase, keptCaseLines, check, verdict, renderSummary, redact,
 };

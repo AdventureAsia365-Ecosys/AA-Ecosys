@@ -11,8 +11,9 @@ const path = require('path');
 
 const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), 'b2b-e2e-test-'));
 process.env.UAT_B2B_STATE_FILE = path.join(SCRATCH, 'state.json');
+process.env.UAT_B2B_KEPT_FILE = path.join(SCRATCH, 'kept-case.json');
 const L = require('../lib/b2b-e2e.cjs');
-const { codeOf, findKey, Run } = require('../b2b-e2e.cjs');
+const { codeOf, findKey, Run, execute } = require('../b2b-e2e.cjs');
 
 const P = 'https://portal.example-lumi.lumiguides.it.com';
 const C = 'https://go.example-lumi.lumiguides.it.com';
@@ -791,4 +792,219 @@ test('setSyntheticDmcEmails: each DMC gets its address once, a real supplier sto
   noCode.tours.hand.supplier = null;
   noCode.tours.contract.supplier = null;
   await assert.rejects(noCode.setSyntheticDmcEmails(), /no single DMC/);
+});
+
+// ── AA-1416: --keep-case (a confirmed case kept for the walk, cleaned by a later --cleanup) ─────────────────────────
+
+const KEPT_FILE = process.env.UAT_B2B_KEPT_FILE;
+const readState = () => JSON.parse(fs.readFileSync(process.env.UAT_B2B_STATE_FILE, 'utf8'));
+const TOURS = { contract: { id: 'tour-lantern-5d', supplier: { id: SUP_C, code: 'SUP-000041' } },
+  hand: { id: 'tour-ember-4d', supplier: { id: SUP_H, code: 'SUP-000042' } } };
+
+async function quietly(fn) {
+  const quiet = console.log;
+  console.log = () => {};
+  try {
+    return await fn();
+  } finally {
+    console.log = quiet;
+  }
+}
+
+test('parseArgs --keep-case: with --run only, never with --cleanup or --check', () => {
+  const tours = { contract_tour: 'tour-a', hand_tour: 'tour-b' };
+  assert.equal(L.parseArgs(['--run'], {}, tours).keepCase, false);
+  const a = L.parseArgs(['--run', '--keep-case', '--days-ahead', '40'], {}, tours);
+  assert.equal(a.keepCase, true);
+  assert.equal(a.daysAhead, 40);
+  assert.throws(() => L.parseArgs(['--cleanup', '--keep-case'], {}), /--keep-case goes with --run only \(not --cleanup\)/);
+  assert.throws(() => L.parseArgs(['--check', '--keep-case'], {}, tours), /--keep-case goes with --run only \(not --check\)/);
+  assert.match(L.USAGE, /--keep-case/);
+});
+
+test('keptCase: the trip case, the CRM trip and one line per DMC (contract first); ids only', () => {
+  const state = { trip_id: TRIP, proposal_id: PID, booking_id: CASE, booking_invoice: 'AAT-2026-000123' };
+  const requests = [sr('SR-000102', SUP_H, 'SYNTHETIC Ember DMC', { status: 'confirmed' }),
+    sr('SR-000101', SUP_C, 'SYNTHETIC Lantern DMC', { status: 'confirmed_new_net' }),
+    { ...sr('SR-000199', SUP_C, 'x'), proposal_ref: 'crm-proposal:other' }];
+  const caseRead = { trip_case: { id: CASE, code: 'TC-000077', status: 'confirmed', channel: 'b2b' }, items: [] };
+  const k = L.keptCase({ run: 'b2b20261215-1', state, plan: { start: '2027-01-24' }, daysAhead: 40, caseRead, requests,
+    tours: TOURS, handCode: 'SR-000102' });
+  assert.equal(k.trip_case_id, CASE);
+  assert.equal(k.trip_case_code, 'TC-000077');
+  assert.equal(k.crm_trip_id, TRIP);
+  assert.equal(k.departure, '2027-01-24');
+  assert.deepEqual(k.dmc_lines, [
+    { kind: 'contract', tour: 'tour-lantern-5d', supplier_id: SUP_C, supplier_code: 'SUP-000041', request_code: 'SR-000101', request_status: 'confirmed_new_net' },
+    { kind: 'hand', tour: 'tour-ember-4d', supplier_id: SUP_H, supplier_code: 'SUP-000042', request_code: 'SR-000102', request_status: 'confirmed' },
+  ]);
+  assert.deepEqual(k.supplier_bookings, []);
+  assert.equal(k.cleanup, 'node tools/uat/b2b-e2e.cjs --cleanup');
+  assert.ok(!JSON.stringify(k).includes('SYNTHETIC Ember DMC')); // no supplier name, no person
+  const lines = L.keptCaseLines(k).join('\n');
+  assert.match(lines, /kept case TC-000077/);
+  assert.match(lines, /supplier bookings: none/);
+  // supplier bookings Generate made, when there are some, are listed with their supplier
+  const withSb = L.keptCase({ run: 'r', state, caseRead: { ...caseRead, items: [{ id: SB1, code: 'SB-000011', supplier: { id: SUP_C }, status: 'pending' }] } });
+  assert.deepEqual(withSb.supplier_bookings, [{ id: SB1, code: 'SB-000011', supplier_id: SUP_C, status: 'pending' }]);
+  // no case read: the run's own ids still go out
+  assert.equal(L.keptCase({ run: 'r', state }).trip_case_id, CASE);
+});
+
+/** A Run on stubbed Booking reads for keepCase(): the case read and the desk list of the run's proposal. */
+function keepStub(run) {
+  run.staff = {};
+  run.tours = TOURS;
+  run.handRequest = 'SR-000102';
+  run.bk = async (page, method, p) => (p === `trip-cases/${CASE}/supplier-bookings`
+    ? { status: 200, data: { trip_case: { id: CASE, code: 'TC-000077', status: 'confirmed', channel: 'b2b' }, items: [] } }
+    : { status: 404, data: {} });
+  run.bkOk = async () => ({ items: [sr('SR-000101', SUP_C, 'SYNTHETIC Lantern DMC', { status: 'confirmed_new_net' }),
+    sr('SR-000102', SUP_H, 'SYNTHETIC Ember DMC', { status: 'confirmed' })] });
+  return run;
+}
+
+test('keepCase: the hand-off goes to the state, the report and kept-case.json; the run stays owed', async () => {
+  await quietly(async () => {
+    fs.rmSync(KEPT_FILE, { force: true });
+    const st = L.startRunState({}, { run: 'b2b20261215-1', trip_id: TRIP, proposal_id: PID, booking_id: CASE, booked: true });
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify(st));
+    const run = keepStub(new Run({ mode: 'run', keepCase: true, daysAhead: 40, out: path.join(SCRATCH, 'out-keep') }));
+    run.run = 'b2b20261215-1';
+    run.s = st;
+    await run.keepCase({ start: '2027-01-24' });
+    const file = JSON.parse(fs.readFileSync(KEPT_FILE, 'utf8'));
+    assert.equal(file.trip_case_code, 'TC-000077');
+    assert.deepEqual(file.dmc_lines.map((l) => l.request_code), ['SR-000101', 'SR-000102']);
+    assert.equal((fs.statSync(KEPT_FILE).mode & 0o777).toString(8), '600');
+    const saved = readState();
+    assert.equal(saved.kept_case.trip_case_id, CASE);
+    assert.deepEqual(L.cleanupQueue(saved).map((x) => x.run), ['b2b20261215-1']); // owed: --cleanup finds it
+    assert.equal(run.checks.find((c) => c.id === 'kept-case').ok, true);
+    const report = run.report('PASS');
+    assert.equal(report.kept_case.trip_case_code, 'TC-000077');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(SCRATCH, 'out-keep', 'report.json'), 'utf8')).kept_case.crm_trip_id, TRIP);
+  });
+});
+
+/**
+ * A Run for execute(): the sign-ins, the preflight and the browser stubbed; the pipeline stub starts a fresh run state
+ * (as pipeline() does) and, with --keep-case, hands the case over through the real keepCase(). `cleaned` records every
+ * run a cleanup was asked for (the real cleanupAll walks the queue).
+ */
+function executeStub(opts) {
+  const run = keepStub(new Run({ ...opts, out: path.join(SCRATCH, `out-${opts.keepCase ? 'keep' : 'plain'}`) }));
+  run.cleaned = [];
+  for (const m of ['open', 'startOwner', 'startStaff', 'startFinance', 'preflight', 'close']) run[m] = async () => {};
+  run.health = async () => ({ 'crm-api': 'abc', 'booking-api': 'def' });
+  run.cleanup = async (s) => { run.cleaned.push(s.run); return []; };
+  run.pipeline = async function pipeline() {
+    this.run = 'b2b20261215-2';
+    this.s = L.startRunState(readState(), { run: this.run, trip_id: TRIP, proposal_id: PID, booking_id: CASE, booked: true });
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify(this.s));
+    if (this.opts.keepCase) await this.keepCase({ start: '2027-01-24' });
+    this.finished = true;
+  };
+  return run;
+}
+
+test('execute --run --keep-case: the earlier owed run is cleaned, the kept run is not and stays owed', async () => {
+  await quietly(async () => {
+    const earlier = { run: 'b2b20261215-1', trip_id: TRIP, proposal_id: PID, cleaned_at: null };
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify(earlier));
+    const run = executeStub({ mode: 'run', keepCase: true, daysAhead: 40 });
+    const { verdict } = await execute(run, run.opts);
+    assert.equal(verdict, 'PASS');
+    assert.deepEqual(run.cleaned, ['b2b20261215-1']); // never the kept run
+    const st = readState();
+    assert.equal(st.run, 'b2b20261215-2');
+    assert.equal(st.cleaned_at, null);
+    assert.deepEqual(L.cleanupQueue(st).map((x) => x.run), ['b2b20261215-2']);
+    assert.equal(JSON.parse(fs.readFileSync(KEPT_FILE, 'utf8')).run, 'b2b20261215-2');
+    // without --keep-case the same run is cleaned at its end, as before
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify(earlier));
+    const plain = executeStub({ mode: 'run', keepCase: false, daysAhead: 40 });
+    await execute(plain, plain.opts);
+    assert.deepEqual(plain.cleaned, ['b2b20261215-1', 'b2b20261215-2']);
+    assert.deepEqual(L.cleanupQueue(readState()), []);
+  });
+});
+
+test('execute --run --keep-case: a run that stopped before its hand-off is cleaned (nothing worth keeping)', async () => {
+  await quietly(async () => {
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify({}));
+    const run = executeStub({ mode: 'run', keepCase: true, daysAhead: 40 });
+    run.pipeline = async function pipeline() {
+      this.run = 'b2b20261215-3';
+      fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify(L.startRunState({}, { run: this.run })));
+      throw new Error('the hold was not confirmed');
+    };
+    const { verdict, error } = await execute(run, run.opts);
+    assert.equal(verdict, 'FAIL');
+    assert.match(error, /not confirmed/);
+    assert.deepEqual(run.cleaned, ['b2b20261215-3']);
+  });
+});
+
+test('cleanup of a kept case the walk already cancelled: no write, every check ok, the hand-off removed', async () => {
+  await quietly(async () => {
+    const kept = { run: 'b2b20261215-2', trip_id: TRIP, proposal_id: PID, booking_id: CASE, booking_invoice: 'AAT-2026-000123',
+      crm_invoice_id: OPT_C, booked: true, kept_case: { run: 'b2b20261215-2', trip_case_id: CASE }, cleaned_at: null };
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify(kept));
+    fs.writeFileSync(KEPT_FILE, JSON.stringify(kept.kept_case));
+    const run = new Run({ mode: 'cleanup', holdEndMs: 1, pollMs: 1 });
+    run.crm = { PARTNER: P, CLIENT: C, BOOKING: B };
+    run.rules = L.writeRules({ partner: P, client: C, booking: B });
+    run.owner = {};
+    run.staff = {};
+    run.finance = {};
+    run.calls = [];
+    run.bffRaw = async (method, p) => { run.calls.push(`${method} ${p}`); return { status: 200, data: { trip: { stage: 'cancelled' } } }; };
+    run.bff = async (method, p) => { run.calls.push(`${method} ${p}`); return {}; };
+    run.bk = async (page, method, p) => { run.calls.push(`${method} ${p}`); return { status: 409, data: { detail: { error: 'invalid' } } }; };
+    run.bkOk = async (page, method, p) => {
+      run.calls.push(`${method} ${p}`);
+      if (p.startsWith('agency-invoices/')) return { number: 'AAT-2026-000123', status: 'void' };
+      return { items: [sr('SR-000101', SUP_C, 'x', { status: 'cancelled', cancel_reason: 'booking_cancelled' }),
+        sr('SR-000102', SUP_H, 'x', { status: 'cancelled', cancel_reason: 'booking_cancelled' })] };
+    };
+    await run.cleanupAll();
+    assert.deepEqual(run.calls.filter((c) => !c.startsWith('GET ')), []); // nothing written
+    const ids = Object.fromEntries(run.checks.map((c) => [c.id, c]));
+    assert.match(ids['cleanup-cancel'].detail, /trip already cancelled \(kept case\)/);
+    assert.equal(ids['cleanup-cancel'].ok, true);
+    assert.equal(ids['cleanup-requests'].ok, true);
+    assert.match(ids['cleanup-requests'].detail, /SR-000101, SR-000102 withdrawn by the hold end/);
+    assert.equal(ids['cleanup-invoice'].ok, true);
+    assert.equal(run.checks.every((c) => c.ok), true);
+    const st = readState();
+    assert.ok(st.cleaned_at);
+    assert.deepEqual(L.cleanupQueue(st), []);
+    assert.ok(!fs.existsSync(KEPT_FILE));
+    // a second --cleanup has nothing left to do
+    const again = new Run({ mode: 'cleanup' });
+    await again.cleanupAll();
+    assert.deepEqual(again.checks, []);
+  });
+});
+
+test('cleanup: a request the walk withdrew between the read and the withdraw is not a leftover', async () => {
+  await quietly(async () => {
+    fs.writeFileSync(process.env.UAT_B2B_STATE_FILE, JSON.stringify({ run: 'b2b20261215-4', trip_id: TRIP, proposal_id: PID, cleaned_at: null }));
+    const run = stubRun({ withdrawFails: false, holdEnds: false });
+    let reads = 0;
+    // the first read sees SR-000101 open; by the time the staff withdraw goes, a booking cancel had ended it
+    run.bffRaw = async (method, p) => { run.calls.push(`${method} ${p}`); return { status: 200, data: { trip: { stage: 'lost' } } }; };
+    run.bkOk = async () => {
+      reads += 1;
+      return { items: [sr('SR-000101', SUP_C, 'x', reads > 1 ? { status: 'cancelled', cancel_reason: 'booking_cancelled' } : {})] };
+    };
+    run.bk = async (page, method, p) => { run.calls.push(`${method} ${p}`); return { status: 409, data: { detail: { error: 'not_live' } } }; };
+    await run.cleanupAll();
+    assert.ok(run.calls.includes('POST b2b-desk/supplier-requests/SR-000101/withdraw'));
+    const ended = run.checks.find((c) => c.id === 'cleanup-requests');
+    assert.equal(ended.ok, true);
+    assert.match(ended.detail, /SR-000101 already ended/);
+    assert.ok(readState().cleaned_at);
+  });
 });
