@@ -46,6 +46,12 @@ test('parseArgs: one mode, two different tours, env and hand-off fallbacks, staf
   assert.equal(L.parseArgs(['--cleanup', '--days-ahead', '20'], {}).daysAhead, 20); // AA-1361: a late booking run
   assert.throws(() => L.parseArgs(['--cleanup', '--staff', 'cis-admin'], {}), /--staff/);
   assert.throws(() => L.parseArgs(['--cleanup', '--bogus'], {}), /unknown argument/);
+  // AA-1411: the synthetic DMC e-mail step, by flag or by the link proof's env; never with a cleanup
+  assert.equal(L.parseArgs(['--check'], { UAT_B2B_CONTRACT_TOUR: 'tour-a', UAT_B2B_HAND_TOUR: 'tour-b' }).dmcEmail, false);
+  assert.equal(L.parseArgs(['--check', '--set-synthetic-dmc-email'], {}, { contract_tour: 'tour-a', hand_tour: 'tour-b' }).dmcEmail, true);
+  assert.equal(L.parseArgs(['--run'], { AA1411_DMC_EMAIL: '1' }, { contract_tour: 'tour-a', hand_tour: 'tour-b' }).dmcEmail, true);
+  assert.equal(L.parseArgs(['--run'], { AA1411_DMC_EMAIL: '0' }, { contract_tour: 'tour-a', hand_tour: 'tour-b' }).dmcEmail, false);
+  assert.throws(() => L.parseArgs(['--cleanup', '--set-synthetic-dmc-email'], {}), /--run or --check/);
 });
 
 test('run tags count up per day; the lead is invented; the trip plan chains the two tours', () => {
@@ -275,8 +281,8 @@ test('rulesFor: each phase has its own rules, and caps counted from zero per pha
   const rules = L.writeRules({ partner: P, client: C, booking: B });
   rules.push({ name: 'session', method: 'POST', re: /^https:\/\/portal\.example-lumi\.lumiguides\.it\.com\/auth\/refresh$/, max: Infinity });
   const pre = L.rulesFor(rules, 'preflight');
-  assert.deepEqual(pre.map((r) => r.name), ['session']);
-  assert.equal(L.decideWrite(pre, {}, 'POST', `${P}/bff/trips`).allow, false); // a preflight writes nothing
+  assert.deepEqual(pre.map((r) => r.name), ['dmc_email', 'session']); // the synthetic DMC e-mail only (AA-1411)
+  assert.equal(L.decideWrite(pre, {}, 'POST', `${P}/bff/trips`).allow, false); // a preflight writes nothing else
   const clean = L.rulesFor(rules, 'cleanup');
   assert.deepEqual(clean.map((r) => r.name).sort(), [...L.CLEANUP_RULES].sort());
   assert.equal(L.decideWrite(clean, {}, 'POST', `${P}/bff/trips`).allow, false); // a cleanup never creates
@@ -648,4 +654,141 @@ test('cleanupPayout: a live payout voided, the bill cancelled, the confirmed sup
   } finally {
     console.log = quiet;
   }
+});
+
+// ── AA-1411: the synthetic DMC e-mail (one narrow write, proved synthetic first) ─────────────────────────────────────
+
+const SUP_URL = `${B}/api/booking/suppliers/SUP-000042`;
+const SYN_SUP = { id: SUP_H, code: 'SUP-000042', company_name: 'SYNTHETIC Ember DMC', contact_email: null };
+const GOOD_BODY = { contact_email: 'dmc-sup42@e2e-mail.lumiguides.it.com' };
+
+test('dmcE2eEmail: one e2e-mail address per supplier code, none without a code', () => {
+  assert.equal(L.dmcE2eEmail('SUP-000042'), 'dmc-sup42@e2e-mail.lumiguides.it.com');
+  assert.equal(L.dmcE2eEmail('SUP-1234567'), 'dmc-sup1234567@e2e-mail.lumiguides.it.com');
+  for (const bad of [null, '', 'HTL-000042', 'SUP-42', 'sup-000042', 'SUP-000042x']) assert.equal(L.dmcE2eEmail(bad), null);
+});
+
+test('decideWrite dmc_email: allowed for a synthetic supplier, one key, an e2e-mail address', () => {
+  const rules = L.rulesFor(L.writeRules({ partner: P, client: C, booking: B }), 'preflight');
+  assert.deepEqual(L.proofNeeded(rules, 'patch', SUP_URL), { rule: 'dmc_email', kind: 'synthetic_supplier', code: 'SUP-000042' });
+  const counts = {};
+  const d = L.decideWrite(rules, counts, 'PATCH', SUP_URL, { body: GOOD_BODY, supplier: SYN_SUP });
+  assert.deepEqual(d, { allow: true, rule: 'dmc_email', reason: 'allowed' });
+  assert.equal(counts.dmc_email, 1);
+  const upper = { contact_email: 'DMC-SUP42@E2E-MAIL.LUMIGUIDES.IT.COM' };
+  assert.equal(L.decideWrite(rules, {}, 'PATCH', SUP_URL, { body: upper, supplier: SYN_SUP }).allow, true);
+  // its cap: two DMCs, each set by the step and once more by a caller
+  const capped = {};
+  for (let i = 0; i < 4; i++) assert.equal(L.decideWrite(rules, capped, 'PATCH', SUP_URL, { body: GOOD_BODY, supplier: SYN_SUP }).allow, true);
+  assert.match(L.decideWrite(rules, capped, 'PATCH', SUP_URL, { body: GOOD_BODY, supplier: SYN_SUP }).reason, /cap/);
+});
+
+test('decideWrite dmc_email: refused without proof, for a real supplier, an extra key or another domain', () => {
+  const rules = L.writeRules({ partner: P, client: C, booking: B });
+  const refused = (proof, url = SUP_URL, method = 'PATCH') => {
+    const counts = {};
+    const d = L.decideWrite(rules, counts, method, url, proof);
+    assert.equal(d.allow, false, JSON.stringify(proof));
+    assert.equal(counts.dmc_email, undefined); // a refused write never counts
+    return d.reason;
+  };
+  // no proof at all (a caller that never read the supplier, e.g. a context without the guard's read)
+  assert.match(refused(undefined), /could not be read/);
+  assert.match(refused({ body: GOOD_BODY, supplier: null }), /could not be read/);
+  // the supplier is not synthetic, or is another supplier than the path's
+  assert.match(refused({ body: GOOD_BODY, supplier: { ...SYN_SUP, company_name: 'Lantern Ridge Travel' } }), /not synthetic/);
+  assert.match(refused({ body: GOOD_BODY, supplier: { ...SYN_SUP, company_name: 'Lantern SYNTHETIC Travel' } }), /not synthetic/);
+  assert.match(refused({ body: GOOD_BODY, supplier: { ...SYN_SUP, company_name: null } }), /not synthetic/);
+  assert.match(refused({ body: GOOD_BODY, supplier: { ...SYN_SUP, code: 'SUP-000043' } }), /not the one written/);
+  // the body: exactly one key, contact_email
+  assert.match(refused({ body: { ...GOOD_BODY, company_name: 'SYNTHETIC Ember DMC' }, supplier: SYN_SUP }), /only set contact_email/);
+  assert.match(refused({ body: { contact_name: 'Ember Desk' }, supplier: SYN_SUP }), /only set contact_email/);
+  assert.match(refused({ body: {}, supplier: SYN_SUP }), /only set contact_email/);
+  assert.match(refused({ body: null, supplier: SYN_SUP }), /not a JSON object/);
+  assert.match(refused({ body: [GOOD_BODY], supplier: SYN_SUP }), /not a JSON object/);
+  // the address: on the e2e-mail domain only
+  for (const addr of ['ops@ember-dmc.example.com', 'dmc@e2e-mail.lumiguides.it.com.example.com', 'dmc@sub.e2e-mail.lumiguides.it.com',
+    'dmc@lumiguides.it.com', 'a@b@e2e-mail.lumiguides.it.com', '@e2e-mail.lumiguides.it.com', ' dmc@e2e-mail.lumiguides.it.com', null, 42]) {
+    assert.match(refused({ body: { contact_email: addr }, supplier: SYN_SUP }), /not an address on e2e-mail/, String(addr));
+  }
+  // another method or another path stays off the list, even with a good proof
+  const proof = { body: GOOD_BODY, supplier: SYN_SUP };
+  assert.match(refused(proof, SUP_URL, 'PUT'), /not on the allow-list/);
+  assert.match(refused(proof, SUP_URL, 'POST'), /not on the allow-list/);
+  assert.match(refused(proof, SUP_URL, 'DELETE'), /not on the allow-list/);
+  assert.match(refused(proof, `${B}/api/booking/suppliers/SUP-000042/deactivate`, 'POST'), /not on the allow-list/);
+  assert.match(refused(proof, `${B}/api/booking/suppliers/SUP-000042/contracts`), /not on the allow-list/);
+  assert.match(refused(proof, `${B}/api/booking/suppliers/${SUP_H}`), /not on the allow-list/); // codes only, not ids
+  assert.match(refused(proof, `${B}/api/booking/hotels/HTL-000042`), /not on the allow-list/);
+  assert.match(refused(proof, `${P}/api/booking/suppliers/SUP-000042`), /not on the allow-list/);
+  // never in a cleanup
+  assert.equal(L.decideWrite(L.rulesFor(rules, 'cleanup'), {}, 'PATCH', SUP_URL, proof).allow, false);
+  assert.equal(L.proofNeeded(L.rulesFor(rules, 'cleanup'), 'PATCH', SUP_URL), null);
+  assert.equal(L.proofNeeded(rules, 'GET', SUP_URL), null);
+});
+
+/** A Run whose guard reads `supplier` (status `status`) for any supplier, with a stubbed request of `method` `url`. */
+function guardRun({ supplier, status = 200 }) {
+  const run = new Run({ mode: 'run' });
+  run.crm = { PARTNER: P, CLIENT: C, BOOKING: B };
+  run.rules = L.writeRules({ partner: P, client: C, booking: B });
+  run.setPhase('preflight');
+  const gets = [];
+  const ctx = { request: { get: async (url) => {
+    gets.push(url);
+    return { status: () => status, json: async () => supplier };
+  } } };
+  const req = (method, url, body) => ({ method: () => method, url: () => url, postData: () => (body === undefined ? null : typeof body === 'string' ? body : JSON.stringify(body)) });
+  return { run, ctx, req, gets };
+}
+
+test('Run.decide: the guard reads the supplier itself before the PATCH and judges the body', async () => {
+  const ok = guardRun({ supplier: SYN_SUP });
+  assert.equal((await ok.run.decide(ok.ctx, ok.req('PATCH', SUP_URL, GOOD_BODY))).allow, true);
+  assert.deepEqual(ok.gets, [`${B}/api/booking/suppliers/SUP-000042`]);
+  assert.match((await ok.run.decide(ok.ctx, ok.req('PATCH', SUP_URL, 'contact_email=x'))).reason, /not a JSON object/);
+  assert.match((await ok.run.decide(ok.ctx, ok.req('PATCH', SUP_URL, { contact_email: 'ops@ember-dmc.example.com' }))).reason, /e2e-mail/);
+  // reads and other writes never trigger the supplier read
+  ok.gets.length = 0;
+  assert.equal((await ok.run.decide(ok.ctx, ok.req('GET', SUP_URL))).allow, true);
+  assert.equal((await ok.run.decide(ok.ctx, ok.req('POST', `${P}/bff/trips`, {}))).allow, false); // preflight
+  assert.deepEqual(ok.gets, []);
+  const real = guardRun({ supplier: { ...SYN_SUP, company_name: 'Lantern Ridge Travel' } });
+  assert.match((await real.run.decide(real.ctx, real.req('PATCH', SUP_URL, GOOD_BODY))).reason, /not synthetic/);
+  const gone = guardRun({ supplier: SYN_SUP, status: 404 });
+  assert.match((await gone.run.decide(gone.ctx, gone.req('PATCH', SUP_URL, GOOD_BODY))).reason, /could not be read/);
+  const broken = guardRun({ supplier: SYN_SUP });
+  broken.ctx.request.get = async () => { throw new Error('socket hang up'); };
+  assert.match((await broken.run.decide(broken.ctx, broken.req('PATCH', SUP_URL, GOOD_BODY))).reason, /could not be read/);
+});
+
+test('setSyntheticDmcEmails: each DMC gets its address once, a real supplier stops the run before any write', async () => {
+  const make = (suppliers) => {
+    const run = new Run({ mode: 'check', dmcEmail: true });
+    run.tours = { contract: { supplier: { id: SUP_C, code: 'SUP-000041' } }, hand: { supplier: { id: SUP_H, code: 'SUP-000042' } } };
+    run.bookingPage = async (who) => { run.who = who; return {}; };
+    run.calls = [];
+    run.bk = async (page, method, p, body) => {
+      run.calls.push(`${method} ${p}${body ? ` ${JSON.stringify(body)}` : ''}`);
+      if (method === 'GET') return { status: 200, data: suppliers[p.split('/')[1]] };
+      return { status: 200, data: {} };
+    };
+    return run;
+  };
+  const run = make({
+    'SUP-000041': { code: 'SUP-000041', company_name: 'SYNTHETIC Lantern DMC', contact_email: null },
+    'SUP-000042': { code: 'SUP-000042', company_name: 'SYNTHETIC Ember DMC', contact_email: 'DMC-SUP42@e2e-mail.lumiguides.it.com' },
+  });
+  await run.setSyntheticDmcEmails();
+  assert.equal(run.who, L.DEFAULTS.payer); // the E2E administrator
+  assert.deepEqual(run.calls, ['GET suppliers/SUP-000041', 'PATCH suppliers/SUP-000041 {"contact_email":"dmc-sup41@e2e-mail.lumiguides.it.com"}',
+    'GET suppliers/SUP-000042']);
+  assert.deepEqual(run.checks.map((c) => [c.id, c.ok]), [['dmc-email-contract', true], ['dmc-email-hand', true]]);
+  const real = make({ 'SUP-000041': { code: 'SUP-000041', company_name: 'Lantern Ridge Travel', contact_email: null } });
+  await assert.rejects(real.setSyntheticDmcEmails(), /not a synthetic supplier/);
+  assert.deepEqual(real.calls, ['GET suppliers/SUP-000041']);
+  const noCode = make({});
+  noCode.tours.hand.supplier = null;
+  noCode.tours.contract.supplier = null;
+  await assert.rejects(noCode.setSyntheticDmcEmails(), /no single DMC/);
 });

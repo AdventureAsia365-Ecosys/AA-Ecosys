@@ -5,6 +5,10 @@
 //   node tools/uat/b2b-e2e.cjs --run     --contract-tour <id> --hand-tour <id>   the whole pipeline, then the cleanup
 //   node tools/uat/b2b-e2e.cjs --cleanup                                          clean every run still owing a cleanup
 //   (tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json)
+//   --set-synthetic-dmc-email (or env AA1411_DMC_EMAIL=1) with --run or --check: after the supplier guard, the E2E
+//   administrator gives each of the two synthetic DMCs an e2e-mail address (dmc-sup<n>@e2e-mail.lumiguides.it.com) so
+//   Booking mails their requests with the DMC link (AA-1411); the only write a preflight makes, refused by the guard
+//   unless the supplier reads SYNTHETIC and the body is exactly { contact_email: <e2e-mail address> }
 //
 // On the synthetic agency "E2E Pilot Rehearsal Travel" (pilot-rehearsal-01; the pilot guard pins the owner's session
 // to it) and synthetic suppliers only (Booking's SYNTHETIC mark), the run makes and checks, in order:
@@ -229,11 +233,32 @@ class Run {
     this.setPhase('preflight');
   }
 
+  /**
+   * The write guard's decision on one request of `ctx`. A proof rule (dmc_email) first reads the supplier of the path
+   * through the context's own session (a read, never routed) and the request's JSON body; L.decideWrite judges both.
+   */
+  async decide(ctx, req) {
+    const need = L.proofNeeded(this.activeRules, req.method(), req.url());
+    let proof;
+    if (need) {
+      let body = null;
+      try { body = JSON.parse(req.postData() || 'null'); } catch { /* not JSON: refused */ }
+      let supplier = null;
+      try {
+        const res = await ctx.request.get(`${this.crm.BOOKING}/api/booking/suppliers/${encodeURIComponent(need.code)}`,
+          { headers: { Accept: 'application/json' }, timeout: 30_000 });
+        if (res.status() === 200) supplier = await res.json();
+      } catch { /* unreadable: refused */ }
+      proof = { body, supplier };
+    }
+    return L.decideWrite(this.activeRules, this.counts, req.method(), req.url(), proof);
+  }
+
   async context(storageState) {
     const ctx = await this.browser.newContext({ viewport: DESKTOP, locale: 'en-US', ...(storageState ? { storageState } : {}) });
-    await ctx.route('**/*', (route) => {
+    await ctx.route('**/*', async (route) => {
       const req = route.request();
-      const d = L.decideWrite(this.activeRules, this.counts, req.method(), req.url());
+      const d = await this.decide(ctx, req);
       if (d.allow) return route.continue();
       if (!/web-?vitals|monitoring|_vercel|sentry/i.test(req.url())) this.blocked.push(`${req.method()} ${L.safeUrl(req.url())} (${d.reason})`);
       return route.abort('blockedbyclient');
@@ -398,6 +423,30 @@ class Run {
     const hand = this.tours.hand.supplier;
     const contract = this.tours.contract.supplier;
     if (hand && contract && hand.id === contract.id) throw new Stop('the two tours have the same DMC: pick tours with different DMCs', { refused: true });
+    if (o.dmcEmail) await this.setSyntheticDmcEmails();
+  }
+
+  /**
+   * --set-synthetic-dmc-email (AA-1411): each tour's synthetic DMC gets its e2e-mail address (L.dmcE2eEmail), set by
+   * the E2E administrator (root ADR 0006a A10h) unless it already has it. Booking then mails the supplier requests
+   * (to the staff notify inbox on Dev) and issues the DMC link; a DMC with no address gets no link (mail no_email).
+   */
+  async setSyntheticDmcEmails() {
+    const page = await this.bookingPage(L.DEFAULTS.payer);
+    for (const kind of ['contract', 'hand']) {
+      const code = this.tours[kind].supplier && this.tours[kind].supplier.code;
+      const mail = L.dmcE2eEmail(code);
+      if (!mail) throw new Stop(`--set-synthetic-dmc-email: the ${kind} tour has no single DMC with a code`, { refused: true });
+      const cur = await this.bk(page, 'GET', `suppliers/${encodeURIComponent(code)}`);
+      if (cur.status !== 200) throw new Stop(`--set-synthetic-dmc-email: ${code} could not be read (${cur.status} ${codeOf(cur.data)})`, { refused: true });
+      if (!L.isSynthetic(cur.data && cur.data.company_name)) throw new Stop(`--set-synthetic-dmc-email: ${code} is not a synthetic supplier`, { refused: true });
+      if (String(cur.data.contact_email || '').toLowerCase() === mail) {
+        this.note(`dmc-email-${kind}`, 'pre', true, `${code} already has its e2e-mail address`);
+        continue;
+      }
+      const r = await this.bk(page, 'PATCH', `suppliers/${encodeURIComponent(code)}`, { contact_email: mail });
+      this.must(`dmc-email-${kind}`, 'pre', r.status < 300, `${code}: e2e-mail address set (${r.status} ${codeOf(r.data)})`.trim());
+    }
   }
 
   // ── the pipeline ──

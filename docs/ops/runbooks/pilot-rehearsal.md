@@ -377,6 +377,16 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    `--run` signs in three more Booking identities (the E2E pricing maker and checker, the E2E administrator), each with
    an e-mail code from `inbound-admin/`. REFUSED (exit
    5) names the fixture that is missing.
+
+   `--set-synthetic-dmc-email` (or env `AA1411_DMC_EMAIL=1`), with `--run` or `--check`: after the supplier guard, the
+   E2E administrator gives each tour's synthetic DMC an address on the E2E mail domain
+   (`dmc-sup<n>@e2e-mail.lumiguides.it.com`, skipped when it already has it), so Booking mails its supplier requests
+   (to the staff notify inbox on Dev) with the DMC's answer link; a DMC with no address gets `mail_status` `no_email`
+   and no link. It is the only write a preflight may make. The write guard lets
+   `PATCH /api/booking/suppliers/<SUP-code>` through only after its own read of that supplier shows a company name
+   starting with `SYNTHETIC`, and only for a body of exactly `{ "contact_email": "<address on the E2E mail domain>" }`;
+   any other key, domain, method or path, a supplier it cannot read, or a request from a context without that read,
+   is refused (fail closed).
 2. `node tools/uat/b2b-e2e.cjs --run --contract-tour <id> --hand-tour <id>` (or the env `UAT_B2B_CONTRACT_TOUR` /
    `UAT_B2B_HAND_TOUR`, or `tools/uat/work/b2b-e2e/handoff.json`): about 15-25 minutes, most of it waiting for
    `crm_booking_sync` and Booking's jobs. `--days-ahead <n>` (default 120, 14 to 330) moves the trip start; below 30 the

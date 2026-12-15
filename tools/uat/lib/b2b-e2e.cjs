@@ -10,6 +10,12 @@ const TOUR_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 // Booking marks every synthetic supply record by its name (AA-Booking app/auth/e2e_staff_bodies.py
 // SYNTHETIC_SUPPLY_MARK): the E2E staff may answer only for those suppliers, and this run asks no one else.
 const SYNTHETIC_SUPPLY_MARK = 'SYNTHETIC';
+// The E2E mail domain (root ADR 0006a A10): an address there never reaches a supplier, and on Dev every supplier request
+// mail goes to the staff notify inbox anyway. --set-synthetic-dmc-email gives a synthetic DMC one, so Booking issues
+// the request mail and its DMC link (a DMC with no address gets mail_status no_email and no link; AA-1411).
+const E2E_MAIL_DOMAIN = 'e2e-mail.lumiguides.it.com';
+const E2E_MAIL = /^[a-z0-9][a-z0-9._+-]{0,63}@e2e-mail\.lumiguides\.it\.com$/;
+const SUPPLIER_CODE_SRC = 'SUP-\\d{3,12}';
 // The synthetic rehearsal agency (root docs/ops/runbooks/pilot-rehearsal.md, Fixtures; lib/rehearsal-admin.cjs).
 const AGENCY = Object.freeze({ slug: 'pilot-rehearsal-01', name: 'E2E Pilot Rehearsal Travel', id: '41ea21ee-77ee-5474-bd6d-aa738d2da990' });
 // The run's test parameters (not product settings: what this rehearsal records, never what the app enforces).
@@ -41,13 +47,14 @@ const MODES = ['--run', '--check', '--cleanup'];
 const USAGE = [
   'usage: node tools/uat/b2b-e2e.cjs --run|--check|--cleanup [--contract-tour <id>] [--hand-tour <id>]',
   '       [--days-ahead <n>] [--staff <identity>] [--finance <identity>] [--out <dir>] [--skip-egress-check]',
+  '       [--set-synthetic-dmc-email]   (or env AA1411_DMC_EMAIL=1: the two DMCs get an e2e-mail address first)',
   '  tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json',
   '         { "contract_tour": "<id>", "hand_tour": "<id>" }',
 ].join('\n');
 
 function parseArgs(argv, env = process.env, handoff = {}) {
   const out = { mode: null, contractTour: null, handTour: null, daysAhead: DEFAULTS.daysAhead, staff: DEFAULTS.staff,
-    finance: DEFAULTS.finance, out: null, skipEgress: false };
+    finance: DEFAULTS.finance, out: null, skipEgress: false, dmcEmail: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = () => {
@@ -64,9 +71,13 @@ function parseArgs(argv, env = process.env, handoff = {}) {
     else if (a === '--finance') out.finance = val();
     else if (a === '--out') out.out = val();
     else if (a === '--skip-egress-check') out.skipEgress = true;
+    else if (a === '--set-synthetic-dmc-email') out.dmcEmail = true;
     else throw new Error(`unknown argument ${a}\n${USAGE}`);
   }
   if (!out.mode) throw new Error(USAGE);
+  // the AA-1411 link proof (its script sets this env) asks for the same step
+  if (String(env.AA1411_DMC_EMAIL || '') === '1') out.dmcEmail = true;
+  if (out.dmcEmail && out.mode === 'cleanup') throw new Error('--set-synthetic-dmc-email goes with --run or --check');
   out.contractTour = out.contractTour || String(env.UAT_B2B_CONTRACT_TOUR || handoff.contract_tour || '').trim() || null;
   out.handTour = out.handTour || String(env.UAT_B2B_HAND_TOUR || handoff.hand_tour || '').trim() || null;
   if (out.mode !== 'cleanup') {
@@ -629,6 +640,11 @@ function writeRules({ partner, client, booking }) {
   const pub = (name, p, max) => ({ name, method: 'POST', re: new RegExp(`^${esc(client)}/crm/public/v1/${p}(?:[?#]|$)`), max });
   const bk = (name, p, max) => ({ name, method: 'POST', re: new RegExp(`^${esc(booking)}/api/booking/${p}(?:[?#]|$)`), max });
   return [
+    // --set-synthetic-dmc-email (AA-1411): a synthetic DMC's contact e-mail set to an e2e-mail address, and nothing
+    // else. The guard reads the supplier first (its company name must start with SYNTHETIC) and the body must be
+    // exactly { contact_email: <e2e-mail address> } (dmcEmailProblem); without that proof the write is refused.
+    { name: 'dmc_email', method: 'PATCH', re: new RegExp(`^${esc(booking)}/api/booking/suppliers/(${SUPPLIER_CODE_SRC})(?:[?#]|$)`),
+      max: 4, proof: 'synthetic_supplier' }, // technical-constant: two DMCs, each set by the step and once by a caller
     // a second try only after a 409 duplicate_traveler (the invented phone already on file): nothing was created
     bff('trip', 'POST', 'trips', DEFAULTS.phoneTries),
     bff('stage', 'POST', `trips/${U}/stage`, 6),
@@ -664,16 +680,54 @@ function writeRules({ partner, client, booking }) {
   ];
 }
 
-// The writes a cleanup may make (plus the session refresh); a preflight makes none. Each phase (the preflight, the
-// pipeline, the cleanup of one run) counts against the caps from zero, so the cleanup of an earlier run never eats the
-// caps of this run's pipeline or of its own cleanup.
+// The writes a cleanup may make (plus the session refresh); a preflight makes only the synthetic DMC e-mail of
+// --set-synthetic-dmc-email (proved synthetic first). Each phase (the preflight, the pipeline, the cleanup of one run)
+// counts against the caps from zero, so the cleanup of an earlier run never eats the caps of this run's pipeline or of
+// its own cleanup.
 const CLEANUP_RULES = ['stage', 'withdraw', 'cancel', 'sr_withdraw', 'payout_void', 'bill_cancel', 'sb_cancel', 'session'];
+const PREFLIGHT_RULES = ['dmc_email', 'session'];
 
-/** The rules of one phase: 'preflight' (session upkeep only), 'cleanup' (CLEANUP_RULES) or 'pipeline' (all). */
+/** The rules of one phase: 'preflight' (PREFLIGHT_RULES), 'cleanup' (CLEANUP_RULES) or 'pipeline' (all). */
 function rulesFor(rules, phase) {
   if (phase === 'pipeline') return rules;
-  const names = phase === 'cleanup' ? CLEANUP_RULES : ['session'];
+  const names = phase === 'cleanup' ? CLEANUP_RULES : PREFLIGHT_RULES;
   return rules.filter((r) => names.includes(r.name));
+}
+
+/** The e2e-mail address of a synthetic DMC: "SUP-000015" -> "dmc-sup15@e2e-mail.lumiguides.it.com"; null for no code. */
+function dmcE2eEmail(code) {
+  const m = /^SUP-(\d{3,12})$/.exec(String(code || ''));
+  return m ? `dmc-sup${Number(m[1])}@${E2E_MAIL_DOMAIN}` : null;
+}
+
+/**
+ * What a write of a proof rule still needs before the guard lets it through: { rule, code } (the supplier the guard
+ * must read first), or null when the request matches no proof rule of the phase.
+ */
+function proofNeeded(rules, method, url) {
+  const m = String(method || '').toUpperCase();
+  const rule = rules.find((r) => r.proof && r.method === m && r.re.test(url));
+  if (!rule) return null;
+  return { rule: rule.name, kind: rule.proof, code: rule.re.exec(url)[1] };
+}
+
+/**
+ * Why the dmc_email write is refused, or null: `proof` = { body, supplier } (the request's JSON body and the guard's
+ * own GET of the supplier in the path). Allowed only for a supplier whose code is the path's and whose company name
+ * starts with SYNTHETIC, with a body of exactly one key, contact_email, an address on the e2e-mail domain.
+ */
+function dmcEmailProblem(code, proof) {
+  const { body, supplier } = proof || {};
+  if (!supplier || typeof supplier !== 'object') return 'the supplier could not be read before the write';
+  if (supplier.code !== code) return 'the supplier read is not the one written';
+  if (!isSynthetic(supplier.company_name)) return 'the supplier is not synthetic';
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return 'the body is not a JSON object';
+  const keys = Object.keys(body);
+  if (keys.length !== 1 || keys[0] !== 'contact_email') return 'the body may only set contact_email';
+  if (typeof body.contact_email !== 'string' || !E2E_MAIL.test(body.contact_email.toLowerCase())) {
+    return `contact_email is not an address on ${E2E_MAIL_DOMAIN}`;
+  }
+  return null;
 }
 
 const READS = ['GET', 'HEAD', 'OPTIONS'];
@@ -682,9 +736,10 @@ const FIRST_PARTY = /(^|\.)lumiguides\.it\.com$/;
 /**
  * The guard's decision on one browser request: { allow, rule, reason }. Reads pass; a write to a non-app host passes
  * (third-party beacons are not this run's data); a write to an app host passes only through a rule under its max,
- * and counts against it (`counts` is mutated).
+ * and counts against it (`counts` is mutated). A proof rule (dmc_email) also needs `proof` ({ body, supplier }, read by
+ * the caller before the write): without it, or with a proof that fails, the write is refused (fail closed).
  */
-function decideWrite(rules, counts, method, url) {
+function decideWrite(rules, counts, method, url, proof) {
   const m = String(method || 'GET').toUpperCase();
   if (READS.includes(m)) return { allow: true, rule: null, reason: 'read' };
   let host;
@@ -692,6 +747,10 @@ function decideWrite(rules, counts, method, url) {
   if (!FIRST_PARTY.test(host)) return { allow: true, rule: null, reason: 'third party' };
   const rule = rules.find((r) => r.method === m && r.re.test(url));
   if (!rule) return { allow: false, rule: null, reason: 'not on the allow-list' };
+  if (rule.proof) {
+    const why = rule.proof === 'synthetic_supplier' ? dmcEmailProblem(rule.re.exec(url)[1], proof) : 'unknown proof';
+    if (why) return { allow: false, rule: rule.name, reason: why };
+  }
   const n = (counts[rule.name] || 0) + 1;
   if (n > rule.max) return { allow: false, rule: rule.name, reason: `over the run's cap (${rule.max})` };
   counts[rule.name] = n;
@@ -792,12 +851,13 @@ function redact(text) {
 }
 
 module.exports = {
-  UUID, AGENCY, DEFAULTS, SYNTHETIC_SUPPLY_MARK, AGENCY_FORBIDDEN_KEYS, EXIT, USAGE,
+  UUID, AGENCY, DEFAULTS, SYNTHETIC_SUPPLY_MARK, E2E_MAIL_DOMAIN, AGENCY_FORBIDDEN_KEYS, EXIT, USAGE,
   parseArgs, dayIn, nextRun, traveller, inventedAddress, inventedPhone, phoneSeed, addDays, tripPlan, isSynthetic, checkProduct, componentName, packagesOf,
   checkPlanSuppliers, planSupplierOf,
   proposalRef, requestsFor, requestEnds, LIVE_REQUEST, HOLD_END_REASONS, checkRequests, newNet, leaves, keys, forbiddenFrom, findLeaks, findTextLeaks, findIdentity,
   checkFinal, pickDepositInvoice, checkInvoice, balanceDueOn, lateRun, pickBookingInvoice, checkFullInvoice, quoteRefusedHint, deskUrl, LIVE_SUPPLIER_BOOKING,
   bookingSupplierId, pickBillable, whyNoBillable, billBody, payoutProbe,
-  checkPayoutGate, noticeVerdict, writeRules, CLEANUP_RULES, rulesFor, decideWrite, safeUrl,
+  checkPayoutGate, noticeVerdict, writeRules, CLEANUP_RULES, PREFLIGHT_RULES, rulesFor, dmcE2eEmail, proofNeeded, dmcEmailProblem,
+  decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, check, verdict, renderSummary, redact,
 };
