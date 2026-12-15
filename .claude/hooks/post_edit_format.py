@@ -528,6 +528,10 @@ def _off(name: str) -> bool:
 
 
 def main() -> int:
+    # The 10 s budget counts from this hook call, not from the module import (a test process imports it once and
+    # calls main many times: S313, CI ran 374 tests in 16 s and the late lint tests found no time left).
+    global _T0
+    _T0 = time.perf_counter()
     do_format, do_lint = not _off("AA_FORMAT_HOOK"), not _off("AA_LINT_HOOK")
     if not (do_format or do_lint):
         return 0
