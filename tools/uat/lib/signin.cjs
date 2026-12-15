@@ -46,6 +46,11 @@
 //              Booking admin: a plain administrator session (NOT an E2E writer: Booking does not limit it to synthetic
 //              records, the caller does, rule D6). Only tools/uat/b2b-e2e.cjs step 10 uses it, on the run's own
 //              synthetic trip case (Generate, the payout attempt, the cleanup), every write capped by the run's guard.
+//   booking-custom-maker  the Dev-only custom-role maker e2e-custom-maker@ (root ADR 0006a A10g) on the Booking admin: the
+//              content + operations custom role; Booking lets it make and switch off its own SYNTHETIC supplier only.
+//   cis-owner / cis-content-lead  the Dev-only E2E administrator e2e-owner@ (A10h) and the content lead
+//              e2e-cis-content-lead@ (A10f, read-only in CIS today) on the CIS admin. These three are used only by
+//              tools/uat/owner-walks.cjs (AA-1158, AA-1148), whose write allow-list holds them to synthetic records.
 //   studio-rehearsal  the E2E OWNER of the synthetic pilot rehearsal agency pilot-rehearsal-01 (AA-1086 REH-*;
 //              lib/rehearsal.cjs): secret crm/dev/e2e-test-crm/pilot-rehearsal-01-owner (UAT_STUDIO_REHEARSAL_SECRET), same
 //              partner flow; the studio opens on "E2E Pilot Rehearsal Travel". Needs the owner's Content studio
@@ -105,12 +110,17 @@ const STAFF = {
   // (AA-Booking app/auth/e2e_owner.py E2E_OWNER_EMAIL); codes in the admin-only prefix.
   'booking-pricing-checker': { origin: BOOKING, email: 'e2e-booking-pricing-checker@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'booking-owner': { origin: BOOKING, email: 'e2e-owner@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
+  'booking-custom-maker': { origin: BOOKING, email: 'e2e-custom-maker@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
+  'cis-owner': { origin: CIS, email: 'e2e-owner@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
+  'cis-content-lead': { origin: CIS, email: 'e2e-cis-content-lead@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'crm-staff': { origin: PARTNER, email: 'e2e-crm-staff@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
 };
 // The Booking staff sessions kept only while staff/me names their own address (the A10e writers and the A10h
 // administrator).
 const BOOKING_WRITERS = ['booking-staff', 'booking-maker', 'booking-checker', 'booking-pricing-maker', 'booking-pricing-checker',
-  'booking-owner'];
+  'booking-owner', 'booking-custom-maker'];
+// The CIS staff sessions of the owner walks: the role GET /admin/session must answer for each.
+const CIS_ROLES = { 'cis-owner': 'admin', 'cis-content-lead': 'content_lead' };
 // The CRM identities of the pilot rehearsal: lib/crm-signin.cjs identity per harness identity.
 const CRM_REHEARSAL = { 'crm-rehearsal': 'RO', 'crm-rehearsal-agent': 'RA' };
 
@@ -230,6 +240,16 @@ async function cisAlive(page) {
   const u = new URL(page.url());
   if (u.origin !== CIS || u.pathname !== '/admin/overview') return false;
   return page.getByRole('button', { name: 'Account menu' }).isVisible({ timeout: 15_000 }).catch(() => false);
+}
+
+/** Is the CIS session alive with `role`? Today opens for every staff role; /api/admin/session names the role. */
+async function cisRoleAlive(page, role) {
+  await page.goto(`${CIS}/admin/today`, { waitUntil: 'domcontentloaded' });
+  if (new URL(page.url()).pathname.startsWith('/login')) return false;
+  const res = await page.context().request.get(`${CIS}/api/admin/session`, { timeout: 20_000 });
+  if (res.status() !== 200) return false;
+  const hint = await res.json().catch(() => null);
+  return !!hint && hint.role === role;
 }
 
 /**
@@ -386,7 +406,7 @@ async function ensureState(who) {
     }
     return { file, reused: existed };
   }
-  if (!['cis-admin', 'booking', 'crm-staff', ...BOOKING_WRITERS, ...STUDIO_IDENTITIES].includes(who)) throw new Error(`unknown identity ${who}`);
+  if (!['cis-admin', 'booking', 'crm-staff', ...Object.keys(CIS_ROLES), ...BOOKING_WRITERS, ...STUDIO_IDENTITIES].includes(who)) throw new Error(`unknown identity ${who}`);
   // A studio identity's secret is read before any browser starts: a missing one (the editor not enrolled yet) is a
   // clear BLOCKED reason, not a crash half-way through a sign-in. Never printed.
   let studioCreds = null;
@@ -420,6 +440,13 @@ async function signInOnce(who, chromium, file, saved, studioCreds) {
         if (!reused) {
           await staffLogin(page, STAFF['cis-admin']);
           if (!(await cisAlive(page))) throw new Error('signed in, but /admin/overview did not open (is the user still cis-admin?)');
+        }
+      } else if (CIS_ROLES[who]) {
+        reused = await cisRoleAlive(page, CIS_ROLES[who]);
+        if (!reused) {
+          await context.clearCookies();
+          await staffLogin(page, STAFF[who]);
+          if (!(await cisRoleAlive(page, CIS_ROLES[who]))) throw new Error(`signed in, but the CIS session is not ${CIS_ROLES[who]}`);
         }
       } else if (who === 'crm-staff') {
         reused = await crmStaffAlive(page);
@@ -471,7 +498,7 @@ async function signInOnce(who, chromium, file, saved, studioCreds) {
   }
 }
 
-module.exports = { ensureState, statePath, partnerLogin, toStaffAuth, withFreshRetry, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, BOOKING_WRITERS };
+module.exports = { ensureState, statePath, partnerLogin, toStaffAuth, withFreshRetry, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, STAFF, BOOKING_WRITERS, CIS_ROLES };
 
 if (require.main === module) {
   (async () => {
