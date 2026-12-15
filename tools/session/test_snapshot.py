@@ -321,6 +321,12 @@ class LiveSectionsTest(unittest.TestCase):
         checks = sn.sec_gateway(ctx_for(r, live=True))
         self.assertEqual(levels(checks), ["WARN"])
 
+    def test_short_reads_pass_the_rollout_and_rerun_refusals(self):
+        r = FakeRunner()
+        sn.ecsx(ctx_for(r, live=True), "x.py", "aa-cis-dev-api")
+        env = r.calls[-1][1]
+        self.assertEqual((env["ECSX_ALLOW_ROLLOUT"], env["ECSX_ALLOW_RERUN"]), ("1", "1"))
+
 
 class JobTablesTest(unittest.TestCase):
     def test_only_job_tables_accepted(self):

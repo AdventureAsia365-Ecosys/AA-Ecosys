@@ -807,8 +807,10 @@ def read_job_table(runner: Runner, repo: str) -> JobState:
     """The repo's job table, read inside its api container by tools/session/job_tables.py (a fixed repo script: kind
     and status counts only, no payload) through tools/ecs/ecsx.sh, as the session snapshot reads it."""
     table, service = JOB_TABLES[repo]
-    r = runner.run(["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", str(ship_deploy.ECSX_SH),
-                    str(JOB_SCRIPT), f"JOB_TABLE={table}"], timeout=JOB_PROBE_TIMEOUT)
+    # AA-1425: a read of a few seconds is safe while an earlier deploy of the wave rolls out or another reader runs
+    r = runner.run(["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", "ECSX_ALLOW_ROLLOUT=1",
+                    "ECSX_ALLOW_RERUN=1", str(ship_deploy.ECSX_SH), str(JOB_SCRIPT), f"JOB_TABLE={table}"],
+                   timeout=JOB_PROBE_TIMEOUT)
     return parse_job_state(table, r)
 
 

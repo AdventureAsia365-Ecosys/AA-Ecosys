@@ -1123,8 +1123,15 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(rec.events, [])
 
+    def test_the_job_table_read_passes_the_rollout_and_rerun_refusals(self):
+        # AA-1425: a wave reads the job table while its own earlier deploy rolls out
+        r = FakeRunner().on((str(ship_wave.JOB_SCRIPT),), Result(0, "JOBS shared.job queued=0 running=0\n"))
+        self.assertEqual(ship_wave.read_job_table(r, "AA-CIS-App").error, "")
+        self.assertIn("ECSX_ALLOW_ROLLOUT=1", r.calls[0])
+        self.assertIn("ECSX_ALLOW_RERUN=1", r.calls[0])
+
     def test_a_release_please_pr_with_a_workflow_pr_of_the_same_repo_is_refused(self):
-        # S313 lesson 243: a release PR plus a PR of the same repo that changes .github/workflows/ (Booking #354 with #358)
+        # S313 lesson 243: a release PR plus a PR of the same repo that changes .github/workflows/ (#354 with #358)
         items = ship_wave.parse_items(["booking#354", "booking#358", "cis#1350"])
         r = scripted([354, 358, 1350], Recorder(), files={358: [".github/workflows/ci.yml", "app/x.py"],
                                                           1350: [".github/workflows/deploy.yml"]})

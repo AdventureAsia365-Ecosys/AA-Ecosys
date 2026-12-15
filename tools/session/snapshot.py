@@ -483,7 +483,8 @@ def ecsx(ctx: Context, script: str, service: str, *pairs: str, timeout: float = 
     """Run one container script through tools/ecs/ecsx.sh (orchestrator only: live_refusal() first)."""
     if ctx.subagent or not ctx.live:  # defence in depth: never reached from a subagent
         raise RuntimeError("live step refused")
-    env = {"ECSX_SERVICE": service, "ECSX_PROFILE": ctx.profile}
+    # AA-1425: the snapshot's reads take seconds; a rollout or another reader of the same script never blocks them
+    env = {"ECSX_SERVICE": service, "ECSX_PROFILE": ctx.profile, "ECSX_ALLOW_ROLLOUT": "1", "ECSX_ALLOW_RERUN": "1"}
     return ctx.runner.run([str(ctx.tools_root / "tools" / "ecs" / "ecsx.sh"), script, *pairs], timeout=timeout,
                           env=env, cwd=str(ctx.tools_root))
 
