@@ -9,7 +9,8 @@ description: Sổ bài học (lesson log) của AA_Ecosys — ghi ngay một ngu
 
 Log: [`lessons.md`](lessons.md), chia theo mục; mỗi dòng mang thẻ vùng `[area:…]` (mục 3). Mỗi dòng là **một nguyên
 tắc**, không phải nhật ký sự cố. Bài học đã có guard: [`guards.md`](guards.md); bài học một sự cố đã cũ:
-[`archive/`](archive/2026H2.md) (mục 7). Sổ giữ ≤ 300 dòng (AA-1425).
+[`archive/`](archive/2026H2.md) (mục 7). Mục tiêu sổ ≤ 300 dòng (AA-1425); sau triage đầu tiên còn 397, giảm tiếp
+bằng cách biến dòng thành guard, không bằng cách lưu trữ bài học mới.
 
 | Mục trong `lessons.md` | Đọc trước khi |
 |---|---|
@@ -130,7 +131,7 @@ lên tài khoản claude.ai đang dùng (Settings → Capabilities → Skills, t
 
 ## 7. Giữ sổ gọn: guard hoặc lưu trữ (AA-1425)
 
-Sổ chỉ giữ bài học còn phải ĐỌC; tối đa ~300 dòng. Khi triage (cuối phiên hoặc khi sổ vượt trần):
+Sổ chỉ giữ bài học còn phải ĐỌC; mục tiêu ~300 dòng. Khi triage (cuối phiên hoặc khi sổ vượt trần):
 
 1. Dòng có máy chặn đã tồn tại (test / CI / hook / lint / tool / luật `lane.js`, kiểm bằng grep hoặc chạy thử) → chuyển
    sang [`guards.md`](guards.md) (cùng mục, kèm đường dẫn guard), xoá khỏi `lessons.md`.
@@ -138,8 +139,11 @@ Sổ chỉ giữ bài học còn phải ĐỌC; tối đa ~300 dòng. Khi triage
    `.claude/hooks/subagent-guardrails.d/*.txt` chỉ cho subagent), rồi như bước 1; chưa làm được → giữ dòng với
    `Bắt bằng: (đề xuất) …` và `Guard: pending GRD-<n>`.
 3. Dòng còn lại mang thẻ vùng (mục 3).
-4. Chuyển sang `archive/<năm>H<1|2>.md` (cùng mục, cuối dòng ghi lý do): một sự cố có phiên mới nhất cũ hơn 60 ngày,
-   `Guard: none: one-off`, hành vi nền tảng / nhà cung cấp chỉ gặp một phiên, hoặc trùng ý một dòng còn giữ. Lane không
-   đọc archive; gặp lại đúng lỗi lần hai → đưa dòng về `lessons.md` kèm guard (mục 3, "lặp lại → guard").
+4. Chuyển sang `archive/<năm>H<1|2>.md` (cùng mục, cuối dòng ghi lý do) CHỈ hai loại: dòng một sự cố (một lần, hay về
+   code / công cụ đã gỡ) có phiên mới nhất cũ hơn 60 ngày, và dòng trùng ý một dòng còn giữ. Bài học trong 60 ngày ở lại
+   (kể cả hành vi nền tảng / nhà cung cấp, `Guard: none: one-off`) dù sổ vượt ~300: báo số thật so với mục tiêu; nới
+   luật lưu trữ cần tech lead duyệt. Lane không đọc archive; gặp lại đúng lỗi lần hai → đưa dòng về `lessons.md` kèm
+   guard (mục 3, "lặp lại → guard").
 
-Triage đầu tiên: AA-1425 (S313, 15/12/2026), 656 → 300 dòng: 202 sang `guards.md`, 159 sang `archive/2026H2.md`.
+Triage đầu tiên: AA-1425 (S313, 15/12/2026), 656 → 397 dòng: 202 sang `guards.md`, 62 sang `archive/2026H2.md`
+(35 sự cố cũ hơn 60 ngày, 27 dòng trùng); còn 97 dòng trên mục tiêu 300.

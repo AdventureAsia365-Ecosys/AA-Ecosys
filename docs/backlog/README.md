@@ -146,6 +146,7 @@ A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-le
 | GRD-14 | Rehearsal tools (`tools/uat/*.cjs`): a list read names the route's default filter (`include_test`, `test=1`) explicitly, and a new rehearsal tool records one live run before its issue is Done | b2b-e2e rehearsal first live run (S306) |
 | GRD-15 | Partner visual: the signed-in run fails instead of skipping when the e2e session cannot open the CRM pages (no CRM membership), so a CRM page that answers 500 shows before Dev | Visual "agency host, signed in" skipped the CRM pages (S296) |
 | GRD-16 | Catalogue rewrite close: the wave close report compares the rewritten Masters with every Master on sale, not only the waves' expected sets | Masters left out of every wave of a rewrite (S277) |
+| GRD-17 | `aa_shell_guard` ECS-1 for every session: refuse a command that runs a `.tmp-session/` or scratchpad script which itself spawns `tools/ecs/ecsx.sh` (the PII hook reads only the command text, so it never sees the SQL such a script sends); the subagent pattern `60-aa-s313.txt` covers only `--inject auto` | In-script ECS exec bypasses the PII hook (S313) |
 
 ## 6. Environment notes for the next session
 
