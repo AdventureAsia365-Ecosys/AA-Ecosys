@@ -13,6 +13,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 
 ## Cách làm việc
 
+- **lane_start_guard coi lane là xong khi nó đã ghi file kết quả (detail file) sau lần khởi động, không chỉ dựa sổ đăng ký lane** (S313) → `.claude/hooks/lane_start_guard.py` + `.claude/hooks/test_lane_start_guard.py` (guard mới S313, AA-1425)
 - **Tham số `@pytest.mark.parametrize` không sinh lúc import bằng uuid4()/random/time** (S278: #1454, #1456 cùng đỏ lint) → `apps/AA-CIS-App/tests/unit/test_s276_parametrize_determinism_lint.py` + `tools/workflows/lane.js` (COMMON)
 - **Không bịt finding gitleaks bằng comment allow inline của gitleaks: Secret Scan đọc mọi commit BASE..HEAD, phải viết lại dòng và squash nhánh** (S278 Booking #235) → `tools/workflows/lane.js` (COMMON) + Secret Scan workflow
 - **Prompt cho agent trong workflow phải nói rõ "chỉ làm task này"** (S239) → `tools/workflows/lane.js`
