@@ -127,6 +127,35 @@ class RedRunReadingTest(unittest.TestCase):
         self.assertNotIn("runner lost", main(["run:cis:555"], self.runner(summary))[1])
         self.assertNotIn("runner lost", main(["run:cis:555"], self.runner("npm run lint\nerror x\n", "lint"))[1])
 
+    def test_runner_lost_needs_evidence_of_a_cut(self):
+        progress = "pytest -n 4 tests/unit\n........................ [ 48%]\n........................ [ 96%]\n"
+        exit_1 = "##[error]Process completed with exit code 1.\n"
+        passed = progress + "........ [100%]\n1203 passed, 4 warnings in 81.20s (0:01:21)\n"
+        not_lost = {
+            "passed, then the coverage gate failed": passed
+                                                     + "##[error]coverage 84.90% is below the floor 86%\n" + exit_1,
+            "passed, then a later step failed without an exit line": passed + "##[error]upload refused\n",
+            "pytest installed, linter failed": "Successfully installed pytest-8.4.1\nwould reformat api/lantern.py\n"
+                                               + exit_1,
+            "pytest installed, no exit line": "Successfully installed pytest-8.4.1\nwould reformat api/lantern.py\n",
+            "pytest stopped by itself": progress + exit_1,
+            "job time limit": progress + "##[error]The job has exceeded the maximum execution time of 20m0s\n"
+                                         "##[error]The operation was canceled.\n",
+            "runner gone after a failed test": progress + "FAILED tests/unit/test_a.py::test_b\n"
+                                               "##[error]The runner has received a shutdown signal.\n",
+        }
+        for name, text in not_lost.items():
+            self.assertFalse(cw.runner_lost(text), name)
+        lost = {
+            "log stops": progress,
+            "canceled mid-run": progress + "##[error]The operation was canceled.\n",
+            "shutdown signal": "pytest tests/unit\n##[error]The runner has received a shutdown signal. This can happen "
+                               "when the runner service is stopped\n##[error]Process completed with exit code 143.\n",
+            "second pytest run cut": passed + progress,
+        }
+        for name, text in lost.items():
+            self.assertTrue(cw.runner_lost(text), name)
+
     def test_startup_failure_on_pull_request_target_points_at_the_org_policy(self):
         r = FakeRunner()
         row = run_row("Secret scan", conclusion="startup_failure", event="pull_request_target")

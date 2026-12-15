@@ -12,7 +12,8 @@ Target: NNN, <prefix>-NNN or the file name.
    and squash-merged through the aa-agent App; a MERGED one is fine; CLOSED ones are ignored. No PR yet -> wait
    (--copy-timeout); the file already on Infra main without a PR is fine too.
 2. Class from the file header on Infra main: `-- migrate: expand` -> Migration Apply applies it after the copy merges,
-   so no dispatch (unless --dispatch-expand); `-- migrate: destructive` -> refused unless --allow-destructive
+   so no dispatch (unless --dispatch-expand), and lower files of the owner it applies first are waited for; a lower
+   file only a person applies (destructive, DELETE, out of order) -> exit 4 at once; `-- migrate: destructive` -> refused unless --allow-destructive
    (DRY RUN process first, aa-cis-schema references/destructive-ops.md); anything else is contract -> dispatch.
 3. Dispatch DB Migrate and follow ITS OWN run: under a local lock, remember the dispatch runs that exist, dispatch,
    then take the one new run whose title is "DB Migrate <mode> <owner>/<file>" (Infra run-name). Before Infra has the
@@ -87,6 +88,9 @@ BUSY_REFUSED = re.compile(r"^(exit code: 7\b|(##\[error\]|::error::)apply refuse
 # unreadable / open-wave forms.
 BUSY_LINE = re.compile(r"^(?:MIGRATE )?busy: (\S+) (.*)$")
 BUSY_KINDS = re.compile(r"kinds=\[([^\]]*)\]")
+# SQL that is not code (comments, strings, dollar-quoted bodies), and a DELETE statement (Infra DELETE_RE).
+SQL_NOT_CODE = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'|(\$\w*\$).*?\1", re.DOTALL)
+DELETE_STATEMENT = re.compile(r"^(WITH\b.*\b)?DELETE FROM\b")
 # Exit code of an apply held by busy job tables (nothing ran; re-dispatch once idle). Distinct from 1 (a real
 # failure) so a wave can stay resumable; same number as DB Migrate's own refusal.
 EXIT_HELD = 7
@@ -258,10 +262,18 @@ def ensure_copy(runner: Runner, owner: str, num: str, name: str | None, *, timeo
         runner.sleep(interval)
 
 
+def file_text(runner: Runner, path: str) -> str:
+    """The file's SQL on Infra main."""
+    data = gh_json(runner, ["gh", "api", f"repos/{INFRA_SLUG}/contents/db/migrations/{path}?ref=main"])
+    return base64.b64decode((data or {}).get("content", "")).decode("utf-8", "replace")
+
+
 def file_class(runner: Runner, path: str) -> str:
     """expand | destructive | contract, from the leading comment block of the file on Infra main."""
-    data = gh_json(runner, ["gh", "api", f"repos/{INFRA_SLUG}/contents/db/migrations/{path}?ref=main"])
-    text = base64.b64decode((data or {}).get("content", "")).decode("utf-8", "replace")
+    return class_of(file_text(runner, path))
+
+
+def class_of(text: str) -> str:
     directives: list[str] = []
     for line in text.splitlines():
         s = line.strip()
@@ -277,6 +289,42 @@ def file_class(runner: Runner, path: str) -> str:
     if any(d.startswith("expand") for d in directives):
         return "expand"
     return "contract"
+
+
+def deletes_rows(text: str) -> bool:
+    """A statement of the file is a DELETE (comments, strings and dollar-quoted bodies left out): Migration Apply never
+    applies a contract file with one (Infra db/run_migration.py STOP_DELETE, the authority for this rule)."""
+    code = SQL_NOT_CODE.sub(" ", text).upper()
+    return any(DELETE_STATEMENT.search(" ".join(s.split())) for s in code.split(";"))
+
+
+def hand_apply_below(runner: Runner, owner: str, pending: list[str], fetch) -> list[str]:
+    """Of the pending lower keys, the ones Migration Apply never applies by itself, each with the reason: below the
+    owner's highest registered key (out of order), destructive, or a contract file with a DELETE. Any other expand or
+    contract file is applied in its turn (Dev, root ADR 0017a), so it is only waited for."""
+    try:
+        registered = fetch(READY_URL[owner]).get("registered_keys") or []
+    except Exception:  # noqa: BLE001 - unknown: no out-of-order claim, the file headers still decide
+        registered = []
+    prefix = KEY_PREFIX[owner]
+    head = max((int(k[len(prefix):]) for k in registered if re.fullmatch(re.escape(prefix) + r"\d{3,4}", str(k))),
+               default=0)
+    names = {x.split("_")[0]: x for x in main_files(runner, owner) if x.endswith(".sql")}
+    out = []
+    for key in pending:
+        num = key[len(prefix):]
+        if key in registered:
+            continue  # applied since the first read
+        if int(num) < head:
+            out.append(f"{key} (out of order: {ready_key(owner, f'{head:03d}')} is already registered)")
+            continue
+        text = file_text(runner, f"{owner}/{names[num]}")
+        kind = class_of(text)
+        if kind == "destructive":
+            out.append(f"{key} (destructive)")
+        elif kind == "contract" and deletes_rows(text):
+            out.append(f"{key} (contract file with a DELETE)")
+    return out
 
 
 # --- dispatch + own run ------------------------------------------------------------------------------------------
@@ -485,17 +533,22 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch=fetc
                             f"--allow-destructive", 4)
         if a.mode == "apply" and kind == "expand" and not (a.dispatch_expand or explicit):
             if not a.allow_out_of_order and READY_URL.get(owner) and not ready_now(owner, num, fetch):
-                # S313 lesson 292: Migration Apply applies in owner order and stops at a pending (contract) file, so
-                # an expand file numbered after it is never applied on its own; waiting run_timeout only fails late.
+                # S313 lesson 292: Migration Apply applies in owner order and stops at a file only a person applies, so
+                # an expand file numbered after one is never applied on its own; waiting run_timeout only fails late.
+                # Lower files it does apply (expand, and contract on Dev once the job tables are idle) are waited for.
+                pending, by_hand = [], []
                 try:
                     pending = unapplied_below(runner, owner, num, fetch)
+                    by_hand = hand_apply_below(runner, owner, pending, fetch) if pending else []
                 except ShipError as e:
                     log(f"WARN {path}: owner order not checked ({e})")
-                    pending = []
+                if by_hand:
+                    raise ShipError(f"{ready_key(owner, num)} is expand but Migration Apply stops before it at "
+                                    f"{', '.join(by_hand)}. Land the lower file first by hand (DB Migrate check then "
+                                    f"apply; destructive: DRY RUN first), then rerun this", 4)
                 if pending:
-                    raise ShipError(f"{ready_key(owner, num)} is expand but {', '.join(pending)} "
-                                    f"{'is' if len(pending) == 1 else 'are'} not applied: Migration Apply will skip "
-                                    f"it; rerun with --dispatch-expand --allow-out-of-order", 4)
+                    log(f"{path}: waiting for {', '.join(pending)}, which Migration Apply applies first (a contract "
+                        f"file once every job table is idle; by hand while DB_AUTO_APPLY_CONTRACT is 'false')")
             log(f"{path}: expand file, Migration Apply applies it after the copy merge; not dispatching")
             ok = check_ready(runner, owner, num, timeout=a.run_timeout, interval=a.interval, fetch=fetch)
             return 0 if ok in (True, None) else 1

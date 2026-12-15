@@ -51,6 +51,12 @@ from ship_common import (
 LOG_TAIL_LINES = 15  # lines of each failed job's log printed under a red run target
 TS_PREFIX = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z\s?")
 PYTEST_FAILED = re.compile(r"(^|\s)(FAILED|ERROR) \S+|short test summary info|\d+ (failed|errors?)\b")
+# A pytest job was cut off: its progress stops before pytest's last line, or the runner itself says it went away.
+PYTEST_PROGRESS = re.compile(r"\[\s*\d{1,3}%\]")
+PYTEST_RESULT = re.compile(r"\b(\d+ (passed|skipped|deselected|xfailed|xpassed)\b.*|no tests ran) in \d[\d.]*\s?s")
+RUNNER_GONE = re.compile(r"runner has received a shutdown signal|lost communication with the server", re.IGNORECASE)
+STEP_FAILED = re.compile(r"##\[error\]Process completed with exit code|exceeded the maximum execution time",
+                         re.IGNORECASE)
 POLICY_HINT = "check the org Actions policy for this workflow before editing it"
 DEFAULT_MAX_MINUTES = 90
 DEFAULT_SETTLE_S = 90
@@ -98,9 +104,17 @@ def startup_policy_hints(runs: list[dict]) -> list[str]:
 
 
 def runner_lost(log_text: str) -> bool:
-    """S313 lesson 245: a pytest job whose log has no failed test (no FAILED/ERROR line, no short test summary) was
-    cut off mid-run (the runner was lost), not failed by a test: requeue it instead of fixing a test."""
-    return "pytest" in log_text and not PYTEST_FAILED.search(log_text)
+    """S313 lesson 245: a pytest job that was cut off mid-run (the runner was lost), not failed by a test or by another
+    step: requeue it instead of fixing a test. True needs evidence of the cut: the runner says it went away, or pytest
+    progress with no result line after it and no step that ended by itself (exit code line, job time limit). A failed
+    test, or a later gate that failed after pytest passed (coverage, lint), is never a lost runner."""
+    if "pytest" not in log_text or PYTEST_FAILED.search(log_text):
+        return False
+    if RUNNER_GONE.search(log_text):
+        return True
+    progress = list(PYTEST_PROGRESS.finditer(log_text))
+    return bool(progress) and not PYTEST_RESULT.search(log_text, progress[-1].end()) \
+        and not STEP_FAILED.search(log_text)
 
 
 def parse(text: str) -> Target:

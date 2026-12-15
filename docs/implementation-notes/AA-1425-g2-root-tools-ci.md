@@ -12,10 +12,16 @@ belong to other lanes.
 - **ECS exec** (lessons 51, 143, 196, 205, 222, 254, 303): the script lint lives in `ecsx_local.py` and runs for both
   modes. The settings rule needs an import of `shared.settings`, so a dict named `settings` does not match. An empty
   `rc=0` result exits 5 and is never rerun by the tool, because a script may write.
-- **Ship tools**: an expand file behind an unapplied lower file stops at once (292) unless its own key is already
-  registered; when the readiness body cannot be read it warns and waits as before. The Migration Sync rerun (147) happens
+- **Ship tools**: an expand file stops at once (292) only behind a lower file that a person must apply: destructive, a
+  contract file with a DELETE, or a number below the owner's highest registered key. Any other pending lower file is
+  applied by Migration Apply in its turn (contract files too on Dev, root ADR 0017a), so the tool logs which keys it
+  waits for and waits as before. The message says to land the lower file first, never to bypass the order. When the
+  readiness body or a lower file cannot be read it warns and waits. The Migration Sync rerun (147) happens
   once, only on GitHub's transient ruleset timeout. The root-branch check (46) is for the root repo only: app branches
   go through the merge queue.
+- **Lost runner (245)**: "requeue" needs evidence that the pytest job was cut off: the runner's shutdown message, or
+  progress lines with no result line after them and no step that ended by itself (exit code line, job time limit). A
+  coverage or lint gate that fails after pytest passed stays a plain RED.
 - **The App token (261)** is enforced by configuration, not by a refusal: the wrapper passes an empty
   `credential.helper` and then the gh helper to every git process. A refusal would have blocked every push on a machine
   with an old credentials file; this makes the wrong token impossible.
@@ -49,6 +55,8 @@ belong to other lanes.
 
 ## Should know
 
+- The agent token cannot read the Infra variable `DB_AUTO_APPLY_CONTRACT` (403). While it is 'false', an expand file
+  behind a contract file still waits until the timeout; the log line names the variable.
 - Not wired here: the Jira check (217) needs a PreToolUse entry in `.claude/settings.json` (matcher
   `mcp__claude_ai_Atlassian__addOrEditJiraIssueComment`, command `python3 tools/jira/check_comment_html.py`).
 - `lean_guard.py` and its test are vendored byte-identical into the six child repos: copy both there for the same rules.

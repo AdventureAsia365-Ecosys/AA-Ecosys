@@ -391,15 +391,57 @@ class MainFlowTest(unittest.TestCase):
         self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-038"])), 4)
         self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
 
-    def test_expand_after_an_unapplied_lower_file_is_refused_at_once(self):
-        # S313 lesson 292: crm-037 is pending, so Migration Apply never takes the expand crm-038
-        r = self.runner("-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n", copy_state="MERGED")
-        self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036"])), 4)
-        out = self.out.getvalue()
-        self.assertIn("crm-038 is expand but crm-037 is not applied", out)
-        self.assertIn("--dispatch-expand --allow-out-of-order", out)
+    EXPAND = "-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n"
+
+    def expand_behind(self, lower: str) -> FakeRunner:
+        """crm-038 is expand, its copy is merged, and crm-037 holds the SQL `lower`."""
+        r = self.runner(self.EXPAND, copy_state="MERGED")
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/contents/db/migrations/crm/037_x.sql?ref=main"), content(lower))
+        return r
+
+    def test_expand_behind_a_file_only_a_person_applies_is_refused_at_once(self):
+        # S313 lesson 292: Migration Apply stops at crm-037, so it never takes the expand crm-038
+        for lower, why in (("-- migrate: destructive\nDROP TABLE crm.old;\n", "crm-037 (destructive)"),
+                           ("DELETE FROM crm.old;\n", "crm-037 (contract file with a DELETE)")):
+            r = self.expand_behind(lower)
+            self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036"])), 4)
+            out = self.out.getvalue()
+            self.assertIn(why, out)
+            self.assertIn("Land the lower file first", out)
+            self.assertNotIn("--allow-out-of-order", out)  # never advise the order AA-920 broke
+            self.assertEqual(r.slept, 0)
+            self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+
+    def test_expand_behind_an_out_of_order_file_is_refused_at_once(self):
+        # crm-039 is registered above the missing crm-037: Migration Apply leaves 037 to a person (CIS 336 case).
+        r = self.expand_behind(self.EXPAND)
+        self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036", "crm-039"])), 4)
+        self.assertIn("crm-037 (out of order: crm-039 is already registered)", self.out.getvalue())
         self.assertEqual(r.slept, 0)
-        self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+
+    def test_expand_behind_a_file_migration_apply_takes_waits_for_it(self):
+        # Copies merged close together: Migration Apply takes 037 (expand, or contract on Dev when idle), then 038.
+        for lower in (self.EXPAND, "CREATE POLICY p ON crm.task USING (true); -- not a DELETE FROM x;\n"):
+            r = self.expand_behind(lower)
+
+            def fetch(url, r=r):
+                keys = ["crm-036"] + (["crm-037"] if r.slept else []) + (["crm-038"] if r.slept > 30 else [])
+                return {"status": "ok", "schema_version": keys[-1], "registered_keys": keys}
+
+            self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=fetch), 0)
+            self.assertGreater(r.slept, 30)
+            self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+        self.assertIn("waiting for crm-037, which Migration Apply applies first", self.out.getvalue())
+
+    def test_deletes_rows_reads_code_only(self):
+        for text, want in (("DELETE FROM crm.old;\n", True),
+                           ("CREATE INDEX i ON a (b);\nWITH x AS (SELECT 1)\n  DELETE\n FROM crm.old;", True),
+                           ("-- DELETE FROM crm.old;\nSELECT 1;", False),
+                           ("COMMENT ON TABLE a IS 'x; DELETE FROM b';", False),
+                           ("CREATE FUNCTION f() RETURNS void AS $f$ BEGIN; DELETE FROM a; END $f$ LANGUAGE plpgsql;",
+                            False),
+                           ("ALTER TABLE a ADD FOREIGN KEY (b) REFERENCES c ON DELETE CASCADE;", False)):
+            self.assertEqual(sca.deletes_rows(text), want, text)
 
     def test_expand_with_every_lower_file_applied_waits_as_before(self):
         r = self.runner("-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n", copy_state="MERGED")
