@@ -40,6 +40,13 @@ Environment:
   ECSX_OUT_DIR        where the local copy of the output goes (default .tmp-session/ecsx/<run id>.out)
   ECSX_START_WAIT     s3 mode: seconds to wait for the runner's heartbeat before starting a lost run once (30)
 
+Refused before anything runs (AA-1425; each override is the tech lead's call):
+  the service is still rolling out (a deploy would cut the script)       ECSX_ALLOW_ROLLOUT=1
+  s3 mode: an earlier run of the same script is alive (fresh heartbeat)  ECSX_ALLOW_RERUN=1
+  the script reports to Sentry without ECSX_KEEP_SENTRY=1 (a VAR=value pair), reads shared.settings before
+  settings.ensure_fresh(), or opens an asyncpg pool with max_size < 6    ECSX_SKIP_LINT=1
+Local mode: rc=0 with no output at all exits 5 (a lost capture); ECSX_ALLOW_EMPTY=1 when the script prints nothing.
+
 ECSX_SCRIPT_TIMEOUT longer than ECSX_TIMEOUT is refused (the result would never come back). A start the SSM session
 lost is started again once (the runner claims the run id, so a script never runs twice). The output is printed and
 also kept in .tmp-session/ecsx/<run id>.out.

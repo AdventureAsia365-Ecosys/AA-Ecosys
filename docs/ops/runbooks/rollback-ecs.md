@@ -169,7 +169,9 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    evidence.
    Rollback: none - read-only.
 
-5. Apply. `--allow-config-diff` only when step 4 showed a difference that was accepted.
+5. Apply. `--allow-config-diff` only when step 4 showed a difference that was accepted. The tool refuses while another
+   service of the cluster is still rolling out: run a drill last, after every deploy of the wave is COMPLETED.
+   `--allow-other-rollouts` is for an incident only.
 
    ```bash
    bash tools/ops/ecs_rollback.sh <service> <target> --apply # WRITE
