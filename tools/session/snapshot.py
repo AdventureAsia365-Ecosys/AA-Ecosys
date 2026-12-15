@@ -14,8 +14,9 @@ into the model's context; this tool runs them and keeps the raw output in a file
     python3 tools/session/snapshot.py --live --out <path>               # + job tables and AI gateway (orchestrator)
     python3 tools/session/snapshot.py --json
 
-Sections (--section, comma-separated; default all): sts, ecs, health, migrations, jobs, gateway, repos, guards,
-calendar, plan, lanes. Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
+Sections (--section, comma-separated; default all): sts, ecs, health, migrations, jobs, gateway, repos (with the main
+checkout's .claude settings and hooks against origin/master), guards, calendar, plan, lanes, host (free space of the
+Windows drive that holds the WSL disk, package caches, the gh version). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
 UNKNOWN (a source could not be read: never a silent pass) or SKIP (not run).
 
 Live steps. `jobs` and `gateway` run scripts inside the app containers through tools/ecs/ecsx.sh (ECS exec). They run
@@ -69,7 +70,8 @@ SERVICES = ("aa-cis-dev-api", "aa-cis-dev-worker", "aa-cis-dev-admin", "aa-booki
             "aa-crm-dev-api", "aa-crm-dev-web", "aa-tripplanner-dev-web")
 # acc2 ends in these digits (a suffix, not an account ID: the full number never goes into the public repo).
 ACC2_SUFFIX = "5195"
-SECTIONS = ("sts", "ecs", "health", "migrations", "jobs", "gateway", "repos", "guards", "calendar", "plan", "lanes")
+SECTIONS = ("sts", "ecs", "health", "migrations", "jobs", "gateway", "repos", "guards", "calendar", "plan", "lanes",
+            "host")
 LIVE_SECTIONS = frozenset({"jobs", "gateway"})
 # The repos of the session-end check: the root repo and the six app / infra repos (local dir under the workspace).
 REPOS = {"AA-Ecosys": "", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
@@ -88,6 +90,12 @@ HEALTH = (
 KEY_PREFIX = {"cis": "", "booking": "bk-", "crm": "crm-", "tripplanner": "tp-"}
 # Job tables: (table, service whose container reads it with its own DATABASE_URL).
 JOB_TABLES = (("shared.job", "aa-cis-dev-api"), ("booking.job", "aa-booking-dev-api"), ("crm.job", "aa-crm-dev-api"))
+# AA-1425 (S313 lessons 313, 332, 220): the host section.
+HOST_DRIVE = Path("/mnt/d")   # the WSL disk image grows on this drive and never shrinks by itself
+HOST_MIN_FREE_GB = 20.0
+CACHE_DIRS = ("~/.cache/uv", "~/.npm")
+GH_MIN = (2, 72)  # older gh (Ubuntu's 2.45) fails `gh pr edit` on the retired project API
+GH_VERSION = re.compile(r"gh version (\d+)\.(\d+)(?:\.(\d+))?")
 LEVELS = ("DRIFT", "UNKNOWN", "WARN", "OK", "SKIP")
 SUMMARY_MAX_LINES = 15
 
@@ -189,7 +197,8 @@ class Context:
 
     def __init__(self, runner: Runner | None = None, fetch: Fetch = http_get, profile: str | None = None,
                  workspace: Path | None = None, tools_root: Path = CHECKOUT, live: bool = False,
-                 subagent: str | None = None, fetch_git: bool = True, now: datetime | None = None):
+                 subagent: str | None = None, fetch_git: bool = True, now: datetime | None = None,
+                 statvfs: Callable[[str], os.statvfs_result] = os.statvfs):
         self.runner = runner or Runner()
         self.fetch = fetch
         self.profile = profile or ship_common.aws_profile()
@@ -198,6 +207,7 @@ class Context:
         self.live = live
         self.subagent = subagent
         self.fetch_git = fetch_git
+        self.statvfs = statvfs
         self.now = now or datetime.now(timezone.utc)
         self._ecs: dict | None = None
         self._health: dict | None = None
@@ -569,6 +579,21 @@ def gh(ctx: Context, *args: str) -> object | None:
         return None
 
 
+def main_checkout_settings(ctx: Context) -> Check:
+    """S313 lesson 313: a merged .claude/settings.json or hook change works only once the MAIN checkout is pulled (the
+    session reads its files), and an `env` change only from a new session."""
+    ctx.git_fetch("")
+    r = ctx.git("", "diff", "--name-only", "HEAD...origin/master", "--", ".claude")
+    if not r.ok:
+        return Check("repos", "UNKNOWN", f"main checkout not compared with origin/master ({first_line(r)})")
+    behind = [x for x in r.out.splitlines() if x == ".claude/settings.json" or x.startswith(".claude/hooks/")]
+    if not behind:
+        return Check("repos", "OK", "", ["main checkout: .claude settings and hooks at origin/master"])
+    return Check("repos", "DRIFT", "main checkout behind origin/master on .claude/settings.json|hooks "
+                                   f"({', '.join(behind[:3])}): git pull; env changes apply from a new session",
+                 ["main checkout lacks: " + ", ".join(behind)])
+
+
 def sec_repos(ctx: Context) -> list[Check]:
     def one(repo: str) -> Check:
         slug, branch = f"{ORG}/{repo}", default_branch(repo)
@@ -599,7 +624,7 @@ def sec_repos(ctx: Context) -> list[Check]:
         return Check("repos", "WARN" if bots else "OK", f"{repo}: {len(bots)} bot PR(s)" if bots else f"{repo} ok",
                      detail)
 
-    out = pmap(one, list(REPOS))
+    out = pmap(one, list(REPOS)) + [main_checkout_settings(ctx)]
     bad = [c for c in out if c.level in ("DRIFT", "UNKNOWN")]
     bots = sum(1 for c in out if c.level == "WARN")
     ok_line = (f"{len(REPOS)} repos: no open human PR, last CI on the default branch green"
@@ -741,10 +766,47 @@ def sec_lanes(ctx: Context) -> list[Check]:
     return [Check("lanes", "OK", f"{len(rows)} lane worktree(s), every commit pushed", ev)]
 
 
+def sec_host(ctx: Context) -> list[Check]:
+    out = []
+    # --- disk: the vhdx only grows, so a full host drive stops every lane
+    caches = []
+    for d in CACHE_DIRS:
+        r = ctx.runner.run(["du", "-sk", os.path.expanduser(d)], timeout=60)
+        kb = r.out.split()[0] if r.ok and r.out.split() else ""
+        caches.append(f"{d} {int(kb) / 1e6:.1f} GB" if kb.isdigit() else f"{d} not read")
+    n_wt = len(lane_worktrees(ctx))
+    ev = [f"caches: {', '.join(caches)}; lane worktrees under .tmp-session/wt: {n_wt}"]
+    try:
+        st = ctx.statvfs(str(HOST_DRIVE))
+        free = st.f_bavail * st.f_frsize / 1e9
+        text = f"{HOST_DRIVE} {free:.0f} GB free"
+        if free < HOST_MIN_FREE_GB:
+            out.append(Check("host", "DRIFT", f"{text}, under {HOST_MIN_FREE_GB:.0f} GB: uv cache prune, npm cache clean "
+                                              f"--force, remove merged lane worktrees (wt_clean.py); shrinking the WSL "
+                                              f"disk itself is the tech lead's manual step ({ev[0]})", ev))
+        else:
+            out.append(Check("host", "OK", text, ev))
+    except OSError as e:
+        out.append(Check("host", "WARN", f"{HOST_DRIVE} not read ({e.strerror or e}): free host space unknown", ev))
+    # --- gh: the first one on PATH
+    r = ctx.runner.run(["gh", "--version"], timeout=20)
+    m = GH_VERSION.search(r.out)
+    if not m:
+        out.append(Check("host", "UNKNOWN", f"gh version not read ({first_line(r)})"))
+    elif (int(m.group(1)), int(m.group(2))) < GH_MIN:
+        out.append(Check("host", "DRIFT", f"{m.group(0)} is first on PATH, older than {GH_MIN[0]}.{GH_MIN[1]} (gh pr "
+                                          f"edit fails): put ~/.local/bin before /usr/bin", [m.group(0)]))
+    else:
+        out[0].evidence.append(m.group(0))
+        if out[0].level == "OK":
+            out[0].text += f"; {m.group(0)}"
+    return sorted(out, key=lambda c: LEVELS.index(c.level))
+
+
 RUNNERS: dict[str, Callable[[Context], list[Check]]] = {
     "sts": sec_sts, "ecs": sec_ecs, "health": sec_health, "migrations": sec_migrations, "jobs": sec_jobs,
     "gateway": sec_gateway, "repos": sec_repos, "guards": sec_guards, "calendar": sec_calendar, "plan": sec_plan,
-    "lanes": sec_lanes,
+    "lanes": sec_lanes, "host": sec_host,
 }
 
 
