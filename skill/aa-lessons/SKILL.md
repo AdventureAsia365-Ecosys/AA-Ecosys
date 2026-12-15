@@ -151,5 +151,6 @@ Sổ chỉ giữ bài học còn phải ĐỌC; mục tiêu ~300 dòng. Khi tria
    luật lưu trữ cần tech lead duyệt. Lane không đọc archive; gặp lại đúng lỗi lần hai → đưa dòng về `lessons.md` kèm
    guard (mục 3, "lặp lại → guard").
 
-Triage đầu tiên: AA-1425 (S313, 15/12/2026), 656 → 397 dòng: 202 sang `guards.md`, 62 sang `archive/2026H2.md`
-(35 sự cố cũ hơn 60 ngày, 27 dòng trùng); còn 97 dòng trên mục tiêu 300.
+Triage đầu tiên: AA-1425 (S313, 15/12/2026), 656 → 397 dòng (202 sang `guards.md`, 62 sang archive). Đợt hai cùng ngày
+phân loại từng dòng (một agent phân loại, một agent phản biện): 128 bài học thành guard mới ở 6 repo, 82 đã có guard,
+1 lỗi thời → 186 dòng. Còn lại: 127 dòng cần người phán đoán, số còn lại chờ guard lớn hơn (`GRD-<n>`, có slot).

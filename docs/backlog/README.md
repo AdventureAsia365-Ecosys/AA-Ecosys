@@ -130,23 +130,20 @@ A lesson whose guard is not built yet says `Guard: pending GRD-<n>` (skill/aa-le
 
 | GRD | Guard to build | Lessons it covers (skill/aa-lessons/lessons.md) |
 |---|---|---|
-| GRD-1 | `ship_wave` / `ship_merge` refuse to start a long ECS exec script while a wave still deploys the same service (heartbeat before start) | Long exec script during a wave (S306) |
 | GRD-2 | Timing tests (ReDoS guards) measure `time.process_time()` or count steps, never wall-clock | Wall-clock test red under load (S306) |
-| GRD-3 | Ship tooling gaps: rerun a Migration Sync run that failed on a ruleset timeout once; read TripPlanner migrations as registered; refuse a ship tool started with a bare `&` | S282 Migration Sync 403, S285 TripPlanner `@after`, S286 ship with `&` |
-| GRD-4 | `lane.js` brief and review rules: start with "APPROVED WORK, DO IT"; `migStart` for every owner the lane may touch; the parts other lanes hold; authz minors count as major; writing-flow changes ship behind a flag that defaults to main | S272, S274, S285, S286, S309 lane lessons |
-| GRD-5 | `plan_sync.py --validate` fails on a `waiting` / `checks` / `needs` row that names an issue closed at the last sync | Closing an issue clears its waiting rows (S274) |
-| GRD-6 | Test hygiene: a pre-push run of the test files a PR changed; DB tests assert sorted rows, never uuid order | S271 test fix pushed unrun, S271 uuid order |
+| GRD-3 | `ship_wave` reads the TripPlanner migrations that are already registered, so `@after=tripplanner/NNN` works for an earlier apply | S285 TripPlanner `@after` |
+| GRD-6 | DB tests assert sorted rows, never uuid order | S271 uuid order |
 | GRD-7 | `ecsx` runner: CIS scripts call `settings.ensure_fresh(pool)` before reading a setting; a value with spaces is refused with the one-variable-per-value fix | S281 stale setting read, S274 ARGS with spaces |
-| GRD-8 | Workflow checks: `guard_runs.py` lists a scheduled workflow with no run 48 hours after its merge; `workflow_lint.py` flags `cmd; STATUS=$?` under the default `bash -e` | S274 CI hygiene never ran, S281 Classify step |
 | GRD-9 | Infra follow-through: after a local apply that adds IAM, a CI no-op Terraform Apply before the next CI apply | S274 CI apply broke on refresh |
 | GRD-10 | Partner: a change to studio copy or a label formatter runs the `e2e/smoke-portal/` text grep before merge, not only after Deploy Web Dev | S285 smoke-portal red after #349 |
-| GRD-11 | Labelling panels: row numbers instead of hashes, schema `minItems` / `maxItems`, a row-count check after the run | S272 W2 panel placeholders |
-| GRD-12 | CIS test: every active route stage in the route snapshot has a call site that passes that stage | S274 `segment_research` route without a call site |
-| GRD-13 | Session helpers: a check that refuses a `tools/` file importing a `.tmp-session/` or scratchpad path, and lists `.tmp-session/S<nnn>/` scripts that a later session's script imports (move them into `tools/` with a test) | Helper scripts lost from the scratchpad and `.tmp-session` (S247, S281) |
 | GRD-14 | Rehearsal tools (`tools/uat/*.cjs`): a list read names the route's default filter (`include_test`, `test=1`) explicitly, and a new rehearsal tool records one live run before its issue is Done | b2b-e2e rehearsal first live run (S306) |
 | GRD-15 | Partner visual: the signed-in run fails instead of skipping when the e2e session cannot open the CRM pages (no CRM membership), so a CRM page that answers 500 shows before Dev | Visual "agency host, signed in" skipped the CRM pages (S296) |
 | GRD-16 | Catalogue rewrite close: the wave close report compares the rewritten Masters with every Master on sale, not only the waves' expected sets | Masters left out of every wave of a rewrite (S277) |
-| GRD-17 | `aa_shell_guard` ECS-1 for every session: refuse a command that runs a `.tmp-session/` or scratchpad script which itself spawns `tools/ecs/ecsx.sh` (the PII hook reads only the command text, so it never sees the SQL such a script sends); the subagent pattern `60-aa-s313.txt` covers only `--inject auto` | In-script ECS exec bypasses the PII hook (S313) |
+| GRD-18 | CIS test and lint pack (11 lessons): a changed SQL constant runs the integration tests that use it; a CHECK allows every value new code writes; source-row routes create their FK parents; a job that swallows item errors still retries; timing tests without wall-clock limits; typed router views; server-side paging; popovers outside scroll containers; role selectors in E2E | Lessons of area `cis-api`, `frontend`, `test`; next slot S315 |
+| GRD-19 | CIS LLM pack (8 lessons): stop thresholds as hard gates; a probe of each new model with every role before the catalog change; every provider call path behind the chokepoint; panel runs that re-score all arms with the same judges and all four lenses; connection notes appended, not replaced; pick scripts filter on a CTA | Lessons of area `llm`, `pipeline`; next slot S315 |
+| GRD-20 | Infra pack (6 lessons): "who can read this secret" counts managed policies and boundaries; no dispatch that needs IAM not applied yet; running task revision equals the newest after an ECS apply; the CI apply role may act on a resource before it changes; budget subscribers and anomaly monitors verified after apply | Lessons of area `infra`; next slot S316 |
+| GRD-21 | Root tools pack (19 lessons): no message to an agent inside a workflow; secret format check and probe before storing; running tasks restarted after a key rotation; every product build a required check; Git Data API pushes on the right base; vendored-file PRs shipped with their consumer sync; a zero count on an RLS table reported as unknown; seed clean-up checks its users first; the rest of the list in lessons.md | Lessons of area `process`, `ship`, `db`, `uat`; next slot S316 |
+| GRD-22 | Booking and Partner pack (3 lessons): a new package contract recomputes the tour price; regex changes scanned before the merge queue; status-only BFF routes answer 200 with a kind | Lessons of area `booking`, `partner`; next slot S315 |
 
 ## 6. Environment notes for the next session
 
