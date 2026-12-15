@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""One call for the end-of-lane checks of one or more worktrees (AA-1425 slice D, S313).
+
+    python3 tools/workflows/lane_checks.py <worktree> [<worktree> ...] [--json] [--integration] [--only a,b]
+
+A lane used to end with 6-10 separate commands (pre-push, gitleaks, change guard, doc impact, catalogue surface,
+migration preflight) whose whole output went into its context. This runs them all and prints ONE line per check:
+
+    s313-l15-x-root  AA-Ecosys  gitleaks        PASS  no leak in 2 commit(s) (gitleaks 8.30.1)  [0.4 s]
+
+The raw output of each check goes to <workspace>/.tmp-session/lane-checks/<worktree name>/<check>.log (the line
+names it on a FAIL / WARN). Exit 1 when any check FAILs, else 0. --json prints the same results as one JSON object.
+
+Repo detection: the worktree's origin URL (…/<Repo>.git), else the name of its main checkout. Known repos: AA-Ecosys
+(root, base origin/master), AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra, AA-Website (base
+origin/main). The script never fetches: run `git fetch` first when the base may be stale.
+
+Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something, never a failure):
+
+  prepush     scripts/pre-push.sh in its default fast mode (what the git hook runs at push; --integration adds
+              `--integration` for AA-CIS-App, which writes the stamp its push hook requires). HEAVY: the pre-push runs
+              of all worktrees go one at a time (RAM-1, S309: the ~10 GB machine ran out of memory with parallel
+              suites).
+              A FAIL whose log ends in an install step (pip / npm / pip-audit) is run once more (lesson S296).
+  gitleaks    gitleaks git --log-opts=origin/<default>..HEAD [--config .gitleaks.toml] --redact, the binary picked by
+              tools/github/gitleaks_resolve.py (the CI pin 8.30.1 first). No working binary = FAIL (CI runs it).
+  change-guard  tools/sync/change_guard.py check --json. Findings FAIL in AA-CIS-App, AA-Booking, AA-Partner and
+              AA-TripPlanner-Web (CI blocks there, AA-1136) and WARN elsewhere.
+  doc-impact  tools/docs/doc_impact.py check --base origin/<default>: OPEN pages = WARN (warn only, AA-1132).
+  catalogue   tools/catalogue/surface.py check, only for the root and the four app repos with a catalogue surface.
+              Runs once per call over an apps root (under the log folder) holding each app worktree of this call
+              (a symlink) and, for the other apps, what the tool reads of their origin/main (git archive; a main
+              checkout's working tree is often behind). A stale snapshot = FAIL (the scheduled Catalogue run goes red,
+              S291).
+  migration-preflight  .github/scripts/migration_preflight.py with --infra-tools (the workspace's AA-CIS-Infra
+              checkout), only when the branch changes the migrations folder or the readiness file named in the repo's
+              ci.yml migration-preflight job; SKIP otherwise.
+
+Every child runs with the AWS config hidden (no profile, no credentials file, no instance metadata) and without git's
+repo-local variables, so a check never reaches AWS and never writes into another checkout. Python stdlib only.
+Test: python3 tools/workflows/test_lane_checks.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+CODE_ROOT = Path(__file__).resolve().parents[2]
+
+CHECKS = ("prepush", "gitleaks", "change-guard", "doc-impact", "catalogue", "migration-preflight")
+HEAVY = {"prepush"}
+ROOT_REPO = "AA-Ecosys"
+DEFAULT_BRANCH = {ROOT_REPO: "master"}  # every other repo: main
+KNOWN_REPOS = (ROOT_REPO, "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra", "AA-Website")
+APP_FOLDER = {"AA-CIS-App": "apps", "AA-Booking": "apps", "AA-Partner": "apps", "AA-TripPlanner-Web": "apps",
+              "AA-Website": "apps", "AA-CIS-Infra": "infra"}
+CHANGE_GUARD_BLOCKS = {"AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web"}  # AA-1136, S302
+CATALOGUE_APPS = ("AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web")  # tools/catalogue/surface.py APPS
+CATALOGUE_REPOS = {ROOT_REPO, *CATALOGUE_APPS}
+# What tools/catalogue/surface.py reads of each app; an app not in this call is read from its origin/main (git archive),
+# not from its main checkout's working tree, which is often behind (S313: a stale checkout showed false drift).
+CATALOGUE_PATHS = {"AA-CIS-App": ("frontend/app", "api/routers", "shared/settings/compiled_defaults.json",
+                                  "api/migrations"),
+                   "AA-Booking": ("frontend/app", "backend/app/routers", "backend/app/pricing/policy_params.py"),
+                   "AA-Partner": ("web/app", "api/app/routers", "api/app/platform_settings/compiled_defaults.json"),
+                   "AA-TripPlanner-Web": ("frontend/app", "backend")}
+INFRA = "AA-CIS-Infra"
+# Fallback when a repo's ci.yml cannot be read: owner, migrations folder, readiness file (the migration-preflight env).
+PREFLIGHT_FALLBACK = {"AA-CIS-App": ("cis", "api/migrations", "api/core/readiness.py"),
+                      "AA-Booking": ("booking", "migrations", "backend/app/db.py"),
+                      "AA-Partner": ("crm", "api/migrations", "api/app/db.py")}
+INSTALL_STEP = re.compile(r"pip install|pip-audit|npm ci|npm ERR|ECONNRESET|ETIMEDOUT|Could not install", re.I)
+GIT_LOCAL_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR",
+                  "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_NAMESPACE", "GIT_CEILING_DIRECTORIES")
+MISE_PINS = {"MISE_SHELLCHECK_VERSION": "0.10.0"}  # the CI pin; the mise shim has no global version (lesson S296)
+PREPUSH_TIMEOUT_S = 1800
+LIGHT_TIMEOUT_S = 300
+REASON_MAX = 160
+
+
+@dataclass
+class Result:
+    worktree: str
+    repo: str
+    check: str
+    status: str  # PASS | FAIL | WARN | SKIP
+    reason: str
+    log: str = ""
+    seconds: float = 0.0
+
+
+@dataclass
+class Target:
+    path: Path
+    name: str  # the worktree folder name (log folder)
+    repo: str
+    base: str  # origin/<default>
+    error: str = ""
+
+
+@dataclass
+class Ctx:
+    workspace: Path  # the AA-Ecosys main checkout
+    tools_root: Path  # the root checkout whose tools/ run (this script's own)
+    out_dir: Path  # <workspace>/.tmp-session/lane-checks
+    integration: bool = False
+    targets: list[Target] = field(default_factory=list)
+    _catalogue: dict = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+
+
+# --- helpers ------------------------------------------------------------------------------------------------------
+
+
+def child_env(extra: dict | None = None) -> dict:
+    """The environment of every check: no AWS profile / credentials / metadata, no git repo-local variables."""
+    env = {k: v for k, v in os.environ.items() if k not in GIT_LOCAL_VARS and k != "AWS_PROFILE"}
+    env.update({"AWS_CONFIG_FILE": "/dev/null", "AWS_SHARED_CREDENTIALS_FILE": "/dev/null",
+                "AWS_EC2_METADATA_DISABLED": "true"})
+    for k, v in MISE_PINS.items():
+        env.setdefault(k, v)
+    env.update(extra or {})
+    return env
+
+
+def git(cwd: Path, *args: str) -> tuple[int, str]:
+    try:
+        res = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=60, check=False,
+                             env=child_env())
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+    return res.returncode, (res.stdout if res.returncode == 0 else res.stderr).strip()
+
+
+def run_cmd(argv: list[str], cwd: Path, log: Path, timeout: float, extra_env: dict | None = None) -> tuple[int, str]:
+    """Run one check command; its stdout + stderr go to `log` (and are returned). rc 124 = timeout, 127 = no binary."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    head = f"$ {' '.join(argv)}\n# cwd: {cwd}\n"
+    try:
+        res = subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True, timeout=timeout, check=False,
+                             env=child_env(extra_env), stdin=subprocess.DEVNULL)
+        rc, out = res.returncode, (res.stdout or "") + (res.stderr or "")
+    except subprocess.TimeoutExpired as e:
+        rc, out = 124, f"{_text(e.stdout)}{_text(e.stderr)}\n# timeout after {timeout:.0f} s"
+    except OSError as e:
+        rc, out = 127, f"# could not start: {e}"
+    log.write_text(f"{head}{out}\n# exit {rc}\n", encoding="utf-8")
+    return rc, out
+
+
+def _text(b) -> str:
+    if b is None:
+        return ""
+    return b.decode("utf-8", errors="replace") if isinstance(b, bytes) else str(b)
+
+
+def clip(text: str, limit: int = REASON_MAX) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def last_line(out: str, pattern: str | None = None) -> str:
+    lines = [ln.strip() for ln in out.splitlines() if ln.strip() and not ln.startswith("# ")]
+    if pattern:
+        hits = [ln for ln in lines if re.search(pattern, ln)]
+        if hits:
+            return hits[-1]
+    return lines[-1] if lines else ""
+
+
+def workspace_root(tools_root: Path) -> Path:
+    """The AA-Ecosys main checkout (the tools may run from a lane worktree of the root repo)."""
+    rc, common = git(tools_root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if rc == 0 and common:
+        return Path(common).resolve().parent
+    return tools_root
+
+
+def detect(path: Path) -> Target:
+    path = path.resolve()
+    name = path.name
+    rc, top = git(path, "rev-parse", "--show-toplevel")
+    if rc != 0:
+        return Target(path, name, "?", "", error=f"not a git checkout: {clip(top, 80)}")
+    path = Path(top)
+    name = path.name
+    repo = ""
+    rc, url = git(path, "remote", "get-url", "origin")
+    if rc == 0 and url:
+        repo = re.sub(r"\.git$", "", url.rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1])
+    if repo not in KNOWN_REPOS:
+        rc, common = git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        main_name = Path(common).resolve().parent.name if rc == 0 else ""
+        repo = main_name if main_name in KNOWN_REPOS else repo
+    if repo not in KNOWN_REPOS:
+        return Target(path, name, repo or "?", "", error=f"unknown repo {repo or '(no origin)'}")
+    base = f"origin/{DEFAULT_BRANCH.get(repo, 'main')}"
+    if git(path, "rev-parse", "--verify", "-q", f"{base}^{{commit}}")[0] != 0:
+        return Target(path, name, repo, base, error=f"{base} not found (git fetch first)")
+    return Target(path, name, repo, base)
+
+
+def log_file(ctx: Ctx, t: Target, check: str) -> Path:
+    return ctx.out_dir / t.name / f"{check}.log"
+
+
+def changed(t: Target, *paths: str) -> list[str]:
+    rc, out = git(t.path, "diff", "--name-only", "--no-renames", f"{t.base}...HEAD", "--", *paths)
+    return [ln for ln in out.splitlines() if ln.strip()] if rc == 0 else []
+
+
+# --- checks -------------------------------------------------------------------------------------------------------
+
+
+def check_prepush(ctx: Ctx, t: Target) -> tuple[str, str]:
+    script = t.path / "scripts" / "pre-push.sh"
+    if not script.is_file():
+        return "SKIP", "no scripts/pre-push.sh"
+    argv = ["bash", str(script)]
+    if ctx.integration and t.repo == "AA-CIS-App":
+        argv.append("--integration")
+    log = log_file(ctx, t, "prepush")
+    rc, out = run_cmd(argv, t.path, log, PREPUSH_TIMEOUT_S, _gitleaks_env(ctx))
+    retried = ""
+    if rc not in (0, 124) and INSTALL_STEP.search("\n".join(out.splitlines()[-40:])):
+        first = log.read_text(encoding="utf-8")
+        rc, out = run_cmd(argv, t.path, log, PREPUSH_TIMEOUT_S, _gitleaks_env(ctx))
+        log.write_text(f"{first}\n# --- run 2 (the first failed at an install step) ---\n"
+                       f"{log.read_text(encoding='utf-8')}", encoding="utf-8")
+        retried = " (run twice: install step)"
+    mode = " --integration" if "--integration" in argv else ""
+    if rc == 0:
+        return "PASS", f"fast{mode}: {clip(last_line(out), 110)}{retried}"
+    if rc == 124:
+        return "FAIL", f"timeout after {PREPUSH_TIMEOUT_S} s"
+    return "FAIL", f"exit {rc}{retried}: {clip(last_line(out, r'(?i)fail|error|red'), 120)}"
+
+
+_GITLEAKS: dict = {}
+
+
+def resolve_gitleaks(ctx: Ctx) -> tuple[str, str]:
+    """(path, version) of the gitleaks the scans use, ('', why) when none works. Resolved once per call."""
+    with ctx._lock:
+        if "exe" not in _GITLEAKS:
+            resolver = ctx.tools_root / "tools" / "github" / "gitleaks_resolve.py"
+            try:
+                res = subprocess.run([sys.executable, "-B", str(resolver), "--root", str(ctx.workspace)],
+                                     capture_output=True, text=True, timeout=120, check=False, env=child_env())
+                exe = res.stdout.strip() if res.returncode == 0 else ""
+                why = "" if exe else clip(last_line(res.stderr) or "no working gitleaks", 100)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                exe, why = "", f"resolver failed: {e}"
+            version = ""
+            if exe:
+                try:
+                    v = subprocess.run([exe, "version"], capture_output=True, text=True, timeout=30, check=False)
+                    m = re.search(r"\d+\.\d+\.\d+", v.stdout + v.stderr)
+                    version = m.group(0) if m else "?"
+                except (OSError, subprocess.TimeoutExpired):
+                    exe, why = "", "gitleaks version failed"
+            _GITLEAKS.update(exe=exe, version=version or why)
+        return _GITLEAKS["exe"], _GITLEAKS["version"]
+
+
+def _gitleaks_env(ctx: Ctx) -> dict:
+    """AA_GITLEAKS for the pre-push scripts that scan too, so they use the same binary (unless already set)."""
+    if os.environ.get("AA_GITLEAKS"):
+        return {}
+    exe, _ = resolve_gitleaks(ctx)
+    return {"AA_GITLEAKS": exe} if exe else {}
+
+
+def check_gitleaks(ctx: Ctx, t: Target) -> tuple[str, str]:
+    rc, count = git(t.path, "rev-list", "--count", f"{t.base}..HEAD")
+    if rc == 0 and count.strip() == "0":
+        return "SKIP", f"no commit ahead of {t.base}"
+    exe, version = resolve_gitleaks(ctx)
+    if not exe:
+        return "FAIL", (f"no working gitleaks ({version}); put the checked 8.30.1 binary at "
+                        f".tmp-session/gitleaks-8301/gitleaks or set AA_GITLEAKS")
+    argv = [exe, "git", f"--log-opts={t.base}..HEAD", "--redact", "--no-banner", "--exit-code", "1"]
+    if (t.path / ".gitleaks.toml").is_file():
+        argv += ["--config", ".gitleaks.toml"]
+    argv.append(".")
+    rc, out = run_cmd(argv, t.path, log_file(ctx, t, "gitleaks"), LIGHT_TIMEOUT_S)
+    if rc == 0:
+        return "PASS", f"no leak in {count.strip() or '?'} commit(s) (gitleaks {version})"
+    m = re.search(r"leaks found:\s*(\d+)", out)
+    if rc == 1 and m:
+        return "FAIL", (f"{m.group(1)} finding(s): rewrite the branch (git reset --soft $(git merge-base HEAD "
+                        f"{t.base}) and recommit), never an allow comment")
+    return "FAIL", f"exit {rc}: {clip(last_line(out), 110)}"
+
+
+def check_change_guard(ctx: Ctx, t: Target) -> tuple[str, str]:
+    tool = ctx.tools_root / "tools" / "sync" / "change_guard.py"
+    rc, out = run_cmd([sys.executable, "-B", str(tool), "check", "--repo-dir", str(t.path), "--json"], t.path,
+                      log_file(ctx, t, "change-guard"), LIGHT_TIMEOUT_S, {"AA_SYNC_HOOKS": "log"})
+    try:
+        rep = json.loads(out[out.index("{"): out.rindex("}") + 1])
+    except ValueError:
+        return "FAIL", f"exit {rc}, no JSON report: {clip(last_line(out), 100)}"
+    if rep.get("error"):
+        return "WARN", f"could not check: {clip(rep['error'], 120)}"
+    findings = rep.get("findings") or []
+    if not findings:
+        return "PASS", f"issues {','.join(rep.get('issues') or []) or '-'}; note + test present or not needed"
+    status = "FAIL" if t.repo in CHANGE_GUARD_BLOCKS else "WARN"
+    issues = ",".join(rep.get("issues") or []) or "no issue id"
+    return status, (f"{', '.join(findings)} ({issues}): update docs/implementation-notes/<ISSUE>.md or write "
+                    f"'No note needed: …' / 'No test needed: …' there")
+
+
+def check_doc_impact(ctx: Ctx, t: Target) -> tuple[str, str]:
+    tool = ctx.tools_root / "tools" / "docs" / "doc_impact.py"
+    rc, out = run_cmd([sys.executable, "-B", str(tool), "check", "--repo", t.repo, "--base", t.base,
+                       "--repo-dir", str(t.path), "--json"], t.path, log_file(ctx, t, "doc-impact"), LIGHT_TIMEOUT_S)
+    try:
+        hits = json.loads(out[out.index("["): out.rindex("]") + 1])
+    except ValueError:
+        return "WARN", f"exit {rc}, no JSON: {clip(last_line(out), 100)}"
+    open_pages = sorted({p for h in hits for p in (h.get("open") or [])})
+    if not open_pages:
+        return "PASS", f"{len(hits)} doc-map entr{'y' if len(hits) == 1 else 'ies'} hit, no open page"
+    return "WARN", (f"{len(open_pages)} open page(s) to update or list as 'docs:' follow-up: "
+                    f"{clip(', '.join(open_pages), 110)}")
+
+
+def _catalogue_run(ctx: Ctx) -> tuple[str, str, str]:
+    """Run the surface check once per call (status, reason, log path)."""
+    with ctx._lock:
+        if ctx._catalogue:
+            return ctx._catalogue["status"], ctx._catalogue["reason"], ctx._catalogue["log"]
+        by_repo = {t.repo: t for t in ctx.targets if not t.error}
+        root_t = by_repo.get(ROOT_REPO)
+        tools = root_t.path if root_t else ctx.tools_root
+        overlay = ctx.out_dir / "_catalogue-apps-root" / "apps"
+        if overlay.exists():
+            shutil.rmtree(overlay)
+        overlay.mkdir(parents=True)
+        missing = []
+        for app in CATALOGUE_APPS:
+            if app in by_repo:
+                (overlay / app).symlink_to(by_repo[app].path, target_is_directory=True)
+            elif not export_main(ctx.workspace / "apps" / app, CATALOGUE_PATHS[app], overlay / app):
+                missing.append(app)
+        log = ctx.out_dir / "_catalogue.log"
+        rc, out = run_cmd([sys.executable, "-B", str(tools / "tools" / "catalogue" / "surface.py"), "check",
+                           "--apps-root", str(overlay.parent)], tools, log, LIGHT_TIMEOUT_S)
+        note = f" (origin/main not readable, read as absent: {', '.join(missing)})" if missing else ""
+        if rc == 0:
+            status, reason = "PASS", f"surface snapshot current{note}"
+        else:
+            status, reason = "FAIL", (f"surface drift: surface.py refresh + map each new entry in "
+                                      f"docs/catalogue/features.yaml (root PR){note}: {clip(last_line(out), 70)}")
+        ctx._catalogue.update(status=status, reason=reason, log=str(log))
+        return status, reason, str(log)
+
+
+def export_main(src: Path, paths: tuple[str, ...], dest: Path) -> bool:
+    """Extract `paths` of `src`'s origin/main into `dest` (git archive; nothing of src's working tree is read)."""
+    dest.mkdir(parents=True, exist_ok=True)
+    if git(src, "rev-parse", "--verify", "-q", "origin/main^{commit}")[0] != 0:
+        return False
+    present = [p for p in paths if git(src, "cat-file", "-e", f"origin/main:{p}")[0] == 0]
+    if not present:
+        return True
+    try:
+        res = subprocess.run(["git", "-C", str(src), "archive", "--format=tar", "origin/main", "--", *present],
+                             capture_output=True, timeout=LIGHT_TIMEOUT_S, check=False, env=child_env())
+        if res.returncode != 0:
+            return False
+        with tarfile.open(fileobj=io.BytesIO(res.stdout)) as tar:
+            tar.extractall(dest, filter="data")
+    except (OSError, subprocess.TimeoutExpired, tarfile.TarError):
+        return False
+    return True
+
+
+def check_catalogue(ctx: Ctx, t: Target) -> tuple[str, str]:
+    if t.repo not in CATALOGUE_REPOS:
+        return "SKIP", "repo has no catalogue surface"
+    status, reason, log = _catalogue_run(ctx)
+    target_log = log_file(ctx, t, "catalogue")
+    target_log.parent.mkdir(parents=True, exist_ok=True)
+    target_log.write_text(Path(log).read_text(encoding="utf-8") if Path(log).is_file() else "", encoding="utf-8")
+    return status, reason
+
+
+def preflight_env(t: Target) -> tuple[str, str, str] | None:
+    """(owner, migrations dir, readiness file) from the repo's ci.yml migration-preflight job, else the fallback."""
+    ci = t.path / ".github" / "workflows" / "ci.yml"
+    try:
+        text = ci.read_text(encoding="utf-8")
+    except OSError:
+        return PREFLIGHT_FALLBACK.get(t.repo)
+    m = re.search(r"^  migration-preflight:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)", text, re.M | re.S)
+    if not m:
+        return PREFLIGHT_FALLBACK.get(t.repo)
+    job = m.group(1)
+
+    def env(key: str) -> str:
+        found = re.search(rf"^\s+{key}:\s*([^\s#]+)", job, re.M)
+        return found.group(1).strip("'\"") if found else ""
+
+    owner, mig, ready = env("OWNER"), env("MIG_DIR"), env("READINESS_FILE")
+    return (owner, mig, ready) if owner and mig and ready else PREFLIGHT_FALLBACK.get(t.repo)
+
+
+def check_migration_preflight(ctx: Ctx, t: Target) -> tuple[str, str]:
+    script = t.path / ".github" / "scripts" / "migration_preflight.py"
+    if not script.is_file():
+        return "SKIP", "repo has no migration preflight"
+    cfg = preflight_env(t)
+    if not cfg:
+        return "FAIL", "cannot read OWNER / MIG_DIR / READINESS_FILE of the migration-preflight job"
+    owner, mig, ready = cfg
+    touched = changed(t, mig, ready)
+    if not touched:
+        return "SKIP", f"no change under {mig}/ or {ready}"
+    rc, base = git(t.path, "merge-base", t.base, "HEAD")
+    if rc != 0:
+        return "FAIL", f"no merge base with {t.base}"
+    argv = [sys.executable, "-B", str(script), "--app", owner, "--migrations-dir", mig, "--readiness-file", ready,
+            "--base", base]
+    infra = ctx.workspace / "infra" / INFRA
+    note = ""
+    if (infra / "db").is_dir():
+        argv += ["--infra-tools", str(infra)]
+        if (infra / "db" / "migrations" / owner).is_dir():
+            argv += ["--infra-copies", str(infra / "db" / "migrations" / owner)]
+    else:
+        note = " (no local AA-CIS-Infra checkout: header checks only)"
+    rc, out = run_cmd(argv, t.path, log_file(ctx, t, "migration-preflight"), LIGHT_TIMEOUT_S)
+    files = ", ".join(Path(f).name for f in touched)
+    if rc == 0:
+        return "PASS", clip(f"{files}{note}", 140)
+    return "FAIL", f"exit {rc} ({clip(files, 50)}){note}: {clip(last_line(out, r'(?i)error|fail|refus'), 90)}"
+
+
+RUNNERS = {"prepush": check_prepush, "gitleaks": check_gitleaks, "change-guard": check_change_guard,
+           "doc-impact": check_doc_impact, "catalogue": check_catalogue,
+           "migration-preflight": check_migration_preflight}
+
+
+# --- orchestration --------------------------------------------------------------------------------------------------
+
+
+def run_one(ctx: Ctx, t: Target, check: str) -> Result:
+    t0 = time.monotonic()
+    try:
+        status, reason = RUNNERS[check](ctx, t)
+    except Exception as e:  # noqa: BLE001 - one broken check must not hide the others
+        status, reason = "FAIL", f"lane_checks error: {type(e).__name__}: {clip(e, 100)}"
+    log = log_file(ctx, t, check)
+    return Result(t.name, t.repo, check, status, reason, str(log) if log.is_file() else "",
+                  round(time.monotonic() - t0, 1))
+
+
+def run_all(ctx: Ctx, checks: tuple[str, ...], workers: int = 4) -> list[Result]:
+    """Light checks in a small pool; the heavy ones (pre-push) one at a time, in a lane of their own (RAM-1)."""
+    results: list[Result] = []
+    jobs = []
+    for t in ctx.targets:
+        if t.error:
+            results.append(Result(t.name, t.repo, "detect", "FAIL", t.error))
+            continue
+        jobs.extend((t, c) for c in checks)
+    heavy = [(t, c) for t, c in jobs if c in HEAVY]
+    light = [(t, c) for t, c in jobs if c not in HEAVY]
+    with ThreadPoolExecutor(max_workers=1) as heavy_pool, ThreadPoolExecutor(max_workers=workers) as light_pool:
+        futures = [heavy_pool.submit(run_one, ctx, t, c) for t, c in heavy]
+        futures += [light_pool.submit(run_one, ctx, t, c) for t, c in light]
+        results.extend(f.result() for f in futures)
+    order = {c: i for i, c in enumerate(("detect", *CHECKS))}
+    names = [t.name for t in ctx.targets]
+    results.sort(key=lambda r: (names.index(r.worktree) if r.worktree in names else 0, order.get(r.check, 99)))
+    return results
+
+
+def render(results: list[Result], out_dir: Path) -> str:
+    wn = max([len(r.worktree) for r in results] + [8])
+    rn = max([len(r.repo) for r in results] + [4])
+    lines = []
+    for r in results:
+        where = f"  -> {r.log}" if r.status in ("FAIL", "WARN") and r.log else ""
+        lines.append(f"{r.worktree:<{wn}}  {r.repo:<{rn}}  {r.check:<19} {r.status:<4}  {r.reason}  "
+                     f"[{r.seconds:.1f} s]{where}")
+    counts = {s: sum(1 for r in results if r.status == s) for s in ("PASS", "FAIL", "WARN", "SKIP")}
+    lines.append(f"lane_checks: {counts['PASS']} PASS, {counts['FAIL']} FAIL, {counts['WARN']} WARN, "
+                 f"{counts['SKIP']} SKIP; raw output: {out_dir}/<worktree>/<check>.log")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("worktrees", nargs="+", type=Path)
+    ap.add_argument("--json", action="store_true", help="print the results as one JSON object")
+    ap.add_argument("--integration", action="store_true", help="AA-CIS-App: pre-push.sh --integration (the stamp)")
+    ap.add_argument("--only", default="", help=f"comma list of checks to run (default all: {','.join(CHECKS)})")
+    ap.add_argument("--skip", default="", help="comma list of checks to leave out")
+    ap.add_argument("--out-dir", type=Path, default=None,
+                    help="log folder (default <workspace>/.tmp-session/lane-checks)")
+    ap.add_argument("--workspace", type=Path, default=None, help=argparse.SUPPRESS)
+    args = ap.parse_args(argv)
+
+    only = [c for c in args.only.split(",") if c]
+    skip = {c for c in args.skip.split(",") if c}
+    unknown = [c for c in [*only, *skip] if c not in CHECKS]
+    if unknown:
+        ap.error(f"unknown check(s): {', '.join(unknown)} (known: {', '.join(CHECKS)})")
+    checks = tuple(c for c in (only or CHECKS) if c not in skip)
+
+    workspace = (args.workspace or workspace_root(CODE_ROOT)).resolve()
+    out_dir = (args.out_dir or workspace / ".tmp-session" / "lane-checks").resolve()
+    ctx = Ctx(workspace=workspace, tools_root=CODE_ROOT, out_dir=out_dir, integration=args.integration)
+    ctx.targets = [detect(p) for p in args.worktrees]
+    names = [t.name for t in ctx.targets]
+    for t in ctx.targets:  # two worktrees with one folder name would share a log folder
+        if names.count(t.name) > 1:
+            t.name = f"{t.path.parent.name}-{t.name}"
+    _GITLEAKS.clear()
+    results = run_all(ctx, checks)
+    failed = any(r.status == "FAIL" for r in results)
+    if args.json:
+        print(json.dumps({"ok": not failed, "out_dir": str(out_dir), "results": [asdict(r) for r in results]},
+                         indent=1))
+    else:
+        print(render(results, out_dir))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
