@@ -132,11 +132,11 @@ page yet) are listed in [README §2.3](README.md#23-gaps-that-block-courses), no
 
 | Item | Kind | Source | Audience | Module |
 |---|---|---|---|---|
-| Browse and assembly Lambda split | technique | `apps/AA-TripPlanner-Web/CONTEXT.md` §Backend | E | E14 |
-| Event-sourced trips | concept | `apps/AA-TripPlanner-Web/CONTEXT.md` §Data model | E | E14 |
-| Jobs Lambda and `tripplanner.job` | concept | `apps/AA-TripPlanner-Web/CONTEXT.md` §Jobs Lambda | E D | E14 |
-| Guest identity and traveller sign-in | concept | `apps/AA-TripPlanner-Web/CONTEXT.md` §Guest identity | E | E14 |
-| Edge shared secret, fail closed | technique | `apps/AA-TripPlanner-Web/CONTEXT.md` §Backend | E | E14 |
+| Browse and assembly Lambda split | technique | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Backend | E | E14 |
+| Event-sourced trips | concept | `apps/AA-TripPlanner-Web/docs/context/data-model.md` §Data model | E | E14 |
+| Jobs Lambda and `tripplanner.job` | concept | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Jobs Lambda | E D | E14 |
+| Guest identity and traveller sign-in | concept | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Guest identity | E | E14 |
+| Edge shared secret, fail closed | technique | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Backend | E | E14 |
 | Per-visitor AI rate limits | technique | `docs/ecosystem-architecture.md` §3.3 | E | E14 |
 | TripPlanner runbook | guide | `docs/guides/tripplanner-runbook.md` | S O | S2 |
 
@@ -150,11 +150,11 @@ page yet) are listed in [README §2.3](README.md#23-gaps-that-block-courses), no
 | Booking admin runbook | guide | `docs/guides/booking-admin-runbook.md` | B S | B1 |
 | Pricing and supplier rates (ADR 0005) | decision | `docs/adr/0005-pricing-and-supplier-rates.md` | E B | B2 |
 | Price versions and maker-checker | standard | `docs/adr/0005b-price-versions.md`; `docs/guides/booking-price-setup.md` | E B T | B2 |
-| Tour price chain and agency price tiers | concept | `apps/AA-Booking/CONTEXT.md` (Tour price chain, Agency price tiers) | E B | B2 |
-| Trip case lifecycle and trip checks | concept | `apps/AA-Booking/CONTEXT.md` §Trip checks | E B | B3 |
-| Departures, allotments and booking operations | concept | `apps/AA-Booking/CONTEXT.md` (Agency booking operations) | E B | B3 |
-| Supplier bookings, bills and payouts | concept | `apps/AA-Booking/CONTEXT.md` (Supplier bookings, Supplier bills) | E B | B4 |
-| Finance: FX-normalised cost, purchase orders, profit | concept | `apps/AA-Booking/CONTEXT.md` §Finance | E B | B5 |
+| Tour price chain and agency price tiers | concept | `apps/AA-Booking/docs/context/pricing.md` (Tour price chain, Agency price tiers) | E B | B2 |
+| Trip case lifecycle and trip checks | concept | `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` §Trip checks | E B | B3 |
+| Departures, allotments and booking operations | concept | `apps/AA-Booking/docs/context/agency-booking-operations.md` | E B | B3 |
+| Supplier bookings, bills and payouts | concept | `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` (Supplier bookings); `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` (Supplier bills) | E B | B4 |
+| Finance: FX-normalised cost, purchase orders, profit | concept | `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` §Finance | E B | B5 |
 | B2B resale rules (warning below from price, VND quotes) | decision | `docs/adr/0005a-b2b-resale-warn-and-vnd.md` | E B | B6 |
 
 ## 8. Partner CRM (13)
@@ -162,16 +162,16 @@ page yet) are listed in [README §2.3](README.md#23-gaps-that-block-courses), no
 | Item | Kind | Source | Audience | Module |
 |---|---|---|---|---|
 | AA-Partner app (ADR 0010) | decision | `docs/adr/0010-aa-partner-app.md`; `apps/AA-Partner/CONTEXT.md` | E T | E13 |
-| Tenant fair-share gate | technique | `apps/AA-Partner/CONTEXT.md` (Tenancy and data rules) | E | E13 |
-| Signed client links | technique | `apps/AA-Partner/CONTEXT.md` (Route classes) | E | E13 |
-| PII scrubber before AI calls | technique | `apps/AA-Partner/CONTEXT.md` (F3 PII scrubber) | E | E13 |
-| Route classes and identity verifier | technique | `apps/AA-Partner/CONTEXT.md` (Route classes) | E | E5 |
+| Tenant fair-share gate | technique | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` (Tenancy and data rules) | E | E13 |
+| Signed client links | technique | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` (Route classes) | E | E13 |
+| PII scrubber before AI calls | technique | `apps/AA-Partner/docs/context/data-lifecycle-and-pii.md` (F3 PII scrubber) | E | E13 |
+| Route classes and identity verifier | technique | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` (Route classes) | E | E5 |
 | Content studio sign-in by token exchange | decision | `docs/adr/0010a-content-studio-partner-sign-in.md` | E | E5 |
 | Content studio runbook | guide | `docs/guides/content-studio-runbook.md` | A S | A2 |
 | CRM modules (pipeline, proposals, invoices, mail, SMS, workflows, reports) | concept | `docs/guides/crm-runbook.md`; `docs/product/partner-crm/prd.md` | E A | A3 |
 | Agency users, roles and settings | guide | `docs/guides/crm-runbook.md` | A | A7 |
-| AA support access windows (L2) and break-glass (L3) | standard | `apps/AA-Partner/CONTEXT.md` (AA support access) | E S A | S5 |
-| Data portability and deletion | concept | `apps/AA-Partner/CONTEXT.md` (Data lifecycle) | E A | A5 |
+| AA support access windows (L2) and break-glass (L3) | standard | `apps/AA-Partner/docs/context/support-access-and-hosts.md` (AA support access) | E S A | S5 |
+| Data portability and deletion | concept | `apps/AA-Partner/docs/context/data-lifecycle-and-pii.md` (Data lifecycle) | E A | A5 |
 | Bring-your-own vendor accounts, shared responsibility | decision | `docs/research/partner-crm-spec.md` | T A | A5 |
 | CRM keys runbook | runbook | `docs/ops/runbooks/crm-keys.md` | D | E9 |
 
@@ -284,7 +284,7 @@ page yet) are listed in [README §2.3](README.md#23-gaps-that-block-courses), no
 | Item | Kind | Source | Audience | Module |
 |---|---|---|---|---|
 | Observability baseline and alarm on symptoms | standard | `docs/engineering-handbook.md` §7.1 | E D | E9 |
-| Structured logs with request ids | standard | `apps/AA-Booking/CONTEXT.md`; `apps/AA-TripPlanner-Web/CONTEXT.md` | E | E9 |
+| Structured logs with request ids | standard | `apps/AA-Booking/docs/context/runtime-and-ops.md`; `apps/AA-TripPlanner-Web/docs/context/logs-deploy-ci.md` | E | E9 |
 | Alarm catalog with runbook links | register | `docs/generated/alarms.md`; `tools/docs/check_alarm_runbooks.py` | D | E9 |
 | Operations index and symptom table | guide | `docs/ops/README.md` | D S | S1 |
 | Incident response and postmortems | process | `docs/ops/incident-response.md`; `docs/ops/postmortems/README.md`; `docs/templates/postmortem.md` | D S T | S1 |
@@ -308,7 +308,7 @@ page yet) are listed in [README §2.3](README.md#23-gaps-that-block-courses), no
 | Public-repo safe writing | standard | `docs/STYLE.md` (Where a page may live); `docs/adr/0014-repo-visibility-and-github-plan.md` | all | F4 |
 | Compliance and privacy register (DPA, sub-processors, DSAR) | register | `docs/legal/register.md`; `docs/legal/readiness-packet.md` | T O | O5 |
 | Tenant AI schedule and DPA pack | template | `docs/legal/tenant-ai-schedule.md`; `docs/legal/dpa.md` | A O | A5 |
-| Search over encrypted personal data: blind indexes, exact match only, proof of no plaintext index | technique | `docs/implementation-notes/AA-963.md` (AA-Partner); `apps/AA-Partner/CONTEXT.md` | E | E13 |
+| Search over encrypted personal data: blind indexes, exact match only, proof of no plaintext index | technique | `docs/implementation-notes/AA-963.md` (AA-Partner); `apps/AA-Partner/docs/context/ai-gateway-and-search.md` (CRM-32 global search) | E | E13 |
 
 ## 18. Cost and FinOps (8)
 

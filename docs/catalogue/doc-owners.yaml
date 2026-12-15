@@ -32,10 +32,15 @@ files:
     owner: tech-lead
   - path: AA-Booking:CONTEXT.md
     owner: tech-lead
+  # AA-1353: each app CONTEXT.md is a short core page; the job kinds moved to a detail page under docs/context/
+  - path: AA-Booking:docs/context/jobs-and-erasure.md
+    owner: tech-lead
     depends_on: [booking-job-kinds]
   - path: AA-Booking:.claude/CLAUDE.md
     owner: tech-lead
   - path: AA-Partner:CONTEXT.md
+    owner: tech-lead
+  - path: AA-Partner:docs/context/jobs-ci-release.md
     owner: tech-lead
     depends_on: [partner-job-kinds]
   - path: AA-Partner:.claude/CLAUDE.md

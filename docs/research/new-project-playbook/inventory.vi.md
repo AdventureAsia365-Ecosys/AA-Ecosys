@@ -79,8 +79,8 @@ và T38 cũng thuộc Quản trị (chúng là chuẩn bắt buộc, có phiên 
 | T20 | Control plane tenant, vòng đời, role DB có ngữ cảnh RLS đóng khi lỗi | `apps/AA-CIS-App/CONTEXT.md`<br>[`docs/architecture/data-standards/01-engineering.md`](../../../docs/architecture/data-standards/01-engineering.md) §4 | P | Câu hỏi Copier: đa tenant có hay không. Có thì thêm mẫu RLS bật FORCE từ ngày đầu. |
 | T21 | Bảo mật BFF: chặn ghi chéo site, sáu header bảo mật, không cấp CORS | `apps/AA-CIS-App/CONTEXT.md` | G | Có sẵn trong khung web. |
 | T22 | Định danh: mỗi đối tượng một pool, định danh = (iss, sub), BFF code + PKCE, token máy theo scope | [`docs/adr/0006-ecosystem-identity.md`](../../../docs/adr/0006-ecosystem-identity.md)<br>[`docs/ecosystem-architecture.md`](../../../docs/ecosystem-architecture.md) §4.6 | P | Checklist định danh không phụ thuộc nhà cung cấp; Cognito là cấu hình AA. |
-| T23 | Secret chung ở edge, đóng khi lỗi; mỗi tiền tố route một loại token; link khách hàng băm | `apps/AA-TripPlanner-Web/CONTEXT.md`<br>`apps/AA-Partner/CONTEXT.md` | G | Thành mục mẫu trong security baseline. |
-| T24 | Cổng chia phần công bằng giữa tenant (chống hàng xóm ồn) | `apps/AA-Partner/CONTEXT.md` | G | Thuộc tuỳ chọn đa tenant. |
+| T23 | Secret chung ở edge, đóng khi lỗi; mỗi tiền tố route một loại token; link khách hàng băm | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md`<br>`apps/AA-Partner/docs/context/route-classes-and-tenancy.md` | G | Thành mục mẫu trong security baseline. |
+| T24 | Cổng chia phần công bằng giữa tenant (chống hàng xóm ồn) | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` | G | Thuộc tuỳ chọn đa tenant. |
 
 ### Bộ chạy job
 

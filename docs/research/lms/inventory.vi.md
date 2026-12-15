@@ -136,11 +136,11 @@ ngữ `docs/glossary.vi.md`).
 
 | Mục | Loại | Nguồn | Đối tượng | Module |
 |---|---|---|---|---|
-| Browse and assembly Lambda split | kỹ thuật | `apps/AA-TripPlanner-Web/CONTEXT.md` §Backend | E | E14 |
-| Event-sourced trips | khái niệm | `apps/AA-TripPlanner-Web/CONTEXT.md` §Data model | E | E14 |
-| Jobs Lambda and `tripplanner.job` | khái niệm | `apps/AA-TripPlanner-Web/CONTEXT.md` §Jobs Lambda | E D | E14 |
-| Guest identity and traveller sign-in | khái niệm | `apps/AA-TripPlanner-Web/CONTEXT.md` §Guest identity | E | E14 |
-| Edge shared secret, fail closed | kỹ thuật | `apps/AA-TripPlanner-Web/CONTEXT.md` §Backend | E | E14 |
+| Browse and assembly Lambda split | kỹ thuật | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Backend | E | E14 |
+| Event-sourced trips | khái niệm | `apps/AA-TripPlanner-Web/docs/context/data-model.md` §Data model | E | E14 |
+| Jobs Lambda and `tripplanner.job` | khái niệm | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Jobs Lambda | E D | E14 |
+| Guest identity and traveller sign-in | khái niệm | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Guest identity | E | E14 |
+| Edge shared secret, fail closed | kỹ thuật | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md` §Backend | E | E14 |
 | Per-visitor AI rate limits | kỹ thuật | `docs/ecosystem-architecture.md` §3.3 | E | E14 |
 | TripPlanner runbook | hướng dẫn | `docs/guides/tripplanner-runbook.md` | S O | S2 |
 
@@ -154,11 +154,11 @@ ngữ `docs/glossary.vi.md`).
 | Booking admin runbook | hướng dẫn | `docs/guides/booking-admin-runbook.md` | B S | B1 |
 | Pricing and supplier rates (ADR 0005) | quyết định | `docs/adr/0005-pricing-and-supplier-rates.md` | E B | B2 |
 | Price versions and maker-checker | tiêu chuẩn | `docs/adr/0005b-price-versions.md`; `docs/guides/booking-price-setup.md` | E B T | B2 |
-| Tour price chain and agency price tiers | khái niệm | `apps/AA-Booking/CONTEXT.md` (Tour price chain, Agency price tiers) | E B | B2 |
-| Trip case lifecycle and trip checks | khái niệm | `apps/AA-Booking/CONTEXT.md` §Trip checks | E B | B3 |
-| Departures, allotments and booking operations | khái niệm | `apps/AA-Booking/CONTEXT.md` (Agency booking operations) | E B | B3 |
-| Supplier bookings, bills and payouts | khái niệm | `apps/AA-Booking/CONTEXT.md` (Supplier bookings, Supplier bills) | E B | B4 |
-| Finance: FX-normalised cost, purchase orders, profit | khái niệm | `apps/AA-Booking/CONTEXT.md` §Finance | E B | B5 |
+| Tour price chain and agency price tiers | khái niệm | `apps/AA-Booking/docs/context/pricing.md` (Tour price chain, Agency price tiers) | E B | B2 |
+| Trip case lifecycle and trip checks | khái niệm | `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` §Trip checks | E B | B3 |
+| Departures, allotments and booking operations | khái niệm | `apps/AA-Booking/docs/context/agency-booking-operations.md` | E B | B3 |
+| Supplier bookings, bills and payouts | khái niệm | `apps/AA-Booking/docs/context/trip-cases-and-supplier-bookings.md` (Supplier bookings); `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` (Supplier bills) | E B | B4 |
+| Finance: FX-normalised cost, purchase orders, profit | khái niệm | `apps/AA-Booking/docs/context/supplier-bills-and-finance.md` §Finance | E B | B5 |
 | B2B resale rules (warning below from price, VND quotes) | quyết định | `docs/adr/0005a-b2b-resale-warn-and-vnd.md` | E B | B6 |
 
 ## 8. CRM đối tác (13)
@@ -166,16 +166,16 @@ ngữ `docs/glossary.vi.md`).
 | Mục | Loại | Nguồn | Đối tượng | Module |
 |---|---|---|---|---|
 | AA-Partner app (ADR 0010) | quyết định | `docs/adr/0010-aa-partner-app.md`; `apps/AA-Partner/CONTEXT.md` | E T | E13 |
-| Tenant fair-share gate | kỹ thuật | `apps/AA-Partner/CONTEXT.md` (Tenancy and data rules) | E | E13 |
-| Signed client links | kỹ thuật | `apps/AA-Partner/CONTEXT.md` (Route classes) | E | E13 |
-| PII scrubber before AI calls | kỹ thuật | `apps/AA-Partner/CONTEXT.md` (F3 PII scrubber) | E | E13 |
-| Route classes and identity verifier | kỹ thuật | `apps/AA-Partner/CONTEXT.md` (Route classes) | E | E5 |
+| Tenant fair-share gate | kỹ thuật | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` (Tenancy and data rules) | E | E13 |
+| Signed client links | kỹ thuật | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` (Route classes) | E | E13 |
+| PII scrubber before AI calls | kỹ thuật | `apps/AA-Partner/docs/context/data-lifecycle-and-pii.md` (F3 PII scrubber) | E | E13 |
+| Route classes and identity verifier | kỹ thuật | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` (Route classes) | E | E5 |
 | Content studio sign-in by token exchange | quyết định | `docs/adr/0010a-content-studio-partner-sign-in.md` | E | E5 |
 | Content studio runbook | hướng dẫn | `docs/guides/content-studio-runbook.md` | A S | A2 |
 | CRM modules (pipeline, proposals, invoices, mail, SMS, workflows, reports) | khái niệm | `docs/guides/crm-runbook.md`; `docs/product/partner-crm/prd.md` | E A | A3 |
 | Agency users, roles and settings | hướng dẫn | `docs/guides/crm-runbook.md` | A | A7 |
-| AA support access windows (L2) and break-glass (L3) | tiêu chuẩn | `apps/AA-Partner/CONTEXT.md` (AA support access) | E S A | S5 |
-| Data portability and deletion | khái niệm | `apps/AA-Partner/CONTEXT.md` (Data lifecycle) | E A | A5 |
+| AA support access windows (L2) and break-glass (L3) | tiêu chuẩn | `apps/AA-Partner/docs/context/support-access-and-hosts.md` (AA support access) | E S A | S5 |
+| Data portability and deletion | khái niệm | `apps/AA-Partner/docs/context/data-lifecycle-and-pii.md` (Data lifecycle) | E A | A5 |
 | Bring-your-own vendor accounts, shared responsibility | quyết định | `docs/research/partner-crm-spec.md` | T A | A5 |
 | CRM keys runbook | runbook | `docs/ops/runbooks/crm-keys.md` | D | E9 |
 
@@ -288,7 +288,7 @@ ngữ `docs/glossary.vi.md`).
 | Mục | Loại | Nguồn | Đối tượng | Module |
 |---|---|---|---|---|
 | Observability baseline and alarm on symptoms | tiêu chuẩn | `docs/engineering-handbook.md` §7.1 | E D | E9 |
-| Structured logs with request ids | tiêu chuẩn | `apps/AA-Booking/CONTEXT.md`; `apps/AA-TripPlanner-Web/CONTEXT.md` | E | E9 |
+| Structured logs with request ids | tiêu chuẩn | `apps/AA-Booking/docs/context/runtime-and-ops.md`; `apps/AA-TripPlanner-Web/docs/context/logs-deploy-ci.md` | E | E9 |
 | Alarm catalog with runbook links | sổ đăng ký | `docs/generated/alarms.md`; `tools/docs/check_alarm_runbooks.py` | D | E9 |
 | Operations index and symptom table | hướng dẫn | `docs/ops/README.md` | D S | S1 |
 | Incident response and postmortems | quy trình | `docs/ops/incident-response.md`; `docs/ops/postmortems/README.md`; `docs/templates/postmortem.md` | D S T | S1 |
@@ -312,7 +312,7 @@ ngữ `docs/glossary.vi.md`).
 | Public-repo safe writing | tiêu chuẩn | `docs/STYLE.md` (Where a page may live); `docs/adr/0014-repo-visibility-and-github-plan.md` | tất cả | F4 |
 | Compliance and privacy register (DPA, sub-processors, DSAR) | sổ đăng ký | `docs/legal/register.md`; `docs/legal/readiness-packet.md` | T O | O5 |
 | Tenant AI schedule and DPA pack | mẫu | `docs/legal/tenant-ai-schedule.md`; `docs/legal/dpa.md` | A O | A5 |
-| Search over encrypted personal data: blind indexes, exact match only, proof of no plaintext index | kỹ thuật | `docs/implementation-notes/AA-963.md` (AA-Partner); `apps/AA-Partner/CONTEXT.md` | E | E13 |
+| Search over encrypted personal data: blind indexes, exact match only, proof of no plaintext index | kỹ thuật | `docs/implementation-notes/AA-963.md` (AA-Partner); `apps/AA-Partner/docs/context/ai-gateway-and-search.md` (CRM-32 global search) | E | E13 |
 
 ## 18. Chi phí và FinOps (8)
 

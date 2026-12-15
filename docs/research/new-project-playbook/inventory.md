@@ -79,8 +79,8 @@ approver).
 | T20 | Tenant control plane, lifecycle, DB role with RLS context that fails closed | `apps/AA-CIS-App/CONTEXT.md`<br>[`docs/architecture/data-standards/01-engineering.md`](../../../docs/architecture/data-standards/01-engineering.md) §4 | P | Copier question: multi-tenant yes or no. Yes adds the RLS template with FORCE from day 1. |
 | T21 | BFF security: cross-site write guard, six security headers, no CORS grant | `apps/AA-CIS-App/CONTEXT.md` | G | Ships inside the web skeleton. |
 | T22 | Identity: one pool per audience, identity = (iss, sub), BFF code + PKCE, scoped machine tokens | [`docs/adr/0006-ecosystem-identity.md`](../../../docs/adr/0006-ecosystem-identity.md)<br>[`docs/ecosystem-architecture.md`](../../../docs/ecosystem-architecture.md) §4.6 | P | Provider-neutral identity checklist; Cognito is the AA profile. |
-| T23 | Edge shared secret that fails closed; one token class per route prefix; hashed client links | `apps/AA-TripPlanner-Web/CONTEXT.md`<br>`apps/AA-Partner/CONTEXT.md` | G | Pattern items in the security baseline. |
-| T24 | Tenant fair-share gate (noisy-neighbour control) | `apps/AA-Partner/CONTEXT.md` | G | Part of the multi-tenant option. |
+| T23 | Edge shared secret that fails closed; one token class per route prefix; hashed client links | `apps/AA-TripPlanner-Web/docs/context/backend-and-jobs.md`<br>`apps/AA-Partner/docs/context/route-classes-and-tenancy.md` | G | Pattern items in the security baseline. |
+| T24 | Tenant fair-share gate (noisy-neighbour control) | `apps/AA-Partner/docs/context/route-classes-and-tenancy.md` | G | Part of the multi-tenant option. |
 
 ### Job runner
 
