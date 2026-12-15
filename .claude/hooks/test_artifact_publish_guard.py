@@ -43,6 +43,10 @@ class ArtifactPublishGuardTest(unittest.TestCase):
             with self.subTest(js=js):
                 self.assertIsNotNone(publish(f"<html><script>\n{js}\n</script></html>"))
 
+    def test_a_script_end_tag_with_extra_text_still_ends_the_script(self):
+        self.assertIsNotNone(publish("<html><script>confirm('a')</script\t\n bar></html>"))
+        self.assertIsNone(publish("<html><script>go()</script\t\n bar><p>The text says confirm(x)</p></html>"))
+
     def test_an_in_page_two_step_button_passes(self):
         self.assertIsNone(publish(TWO_STEP))
         self.assertIsNone(publish("<html><script>const confirm = async q => ask(q)\nconfirm('x')</script></html>"))

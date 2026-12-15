@@ -32,13 +32,13 @@ PAGE = (".html", ".htm", ".svg")
 SCRIPT = (".js", ".mjs", ".cjs")
 MAX_FILE_BYTES = 33_554_432  # the publish tool's own limit for one file
 
-_SCRIPT_BODY = re.compile(r"<script\b[^>]*>(.*?)(?:</script\s*>|\Z)", re.S | re.I)
+_SCRIPT_BODY = re.compile(r"<script\b[^>]*>(.*?)(?:</script\b[^>]*>|\Z)", re.S | re.I)
 _HANDLER = re.compile(r"(?:^|\s)on[a-z]+\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", re.I)
 # A JavaScript string; a quote right after a letter is an apostrophe (don't), not the start of one.
 _STRING = re.compile(r"`(?:\\.|[^`\\])*`|(?<!\w)'(?:\\.|[^'\\\n])*'|(?<!\w)\"(?:\\.|[^\"\\\n])*\"", re.S)
 # A real tag, with the strings emptied first: `i<n && j>0` is a comparison.
 _TAG = re.compile(r"<!(?:--|doctype)|</?[a-z][\w-]*(?:\s+[\w:@.-]+(?:\s*=\s*(?:\"\"|[^\s>\"'=]+))?)*\s*/?>", re.I)
-_SCRIPT_TAIL = re.compile(r"\A((?:(?!<script\b).)*?)</script\s*>", re.S | re.I)
+_SCRIPT_TAIL = re.compile(r"\A((?:(?!<script\b).)*?)</script\b[^>]*>", re.S | re.I)
 _SHOWN_CODE = re.compile(r"<(code|pre)\b[^>]*>.*?</\1\s*>", re.S | re.I)
 _CALL_IN_TEXT = re.compile(r"\b(?:if|while)\s*\(\s*!?\s*(?:(?:window|self|globalThis)\s*\.\s*)?(?:confirm|alert|prompt)\("
                            r"|\b(?:window|self|globalThis)\.(?:confirm|alert|prompt)\(\s*['\"`\w]")
