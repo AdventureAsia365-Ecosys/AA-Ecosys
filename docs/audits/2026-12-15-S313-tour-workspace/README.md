@@ -280,10 +280,9 @@ chiếu.
 | `assortment_rules` | 4 luật cấp nước: deny 2 (1 đại lý), inherit 2 (1 đại lý) |
 | `price_versions_waiting` (số bản giá chờ business owner, cũ nhất bao nhiêu ngày) | 0 bản chờ; cũ nhất: không có (`null`) |
 
-**Không đo (S313):** các truy vấn đều có trong file; ô "không đo (S313)" = 0 ô. Hai chỗ chưa đọc hết: (1) dòng
-`by_country` của Booking trong file lưu bị cắt (đã bù bằng bản đầy đủ của cùng lần chạy, xem trên); (2) chưa có số **theo
-từng tour**: cả hai file chỉ chứa số đếm cộng theo nước (script cố ý chỉ ra số đếm, không ra tên hay khoá tour), nên
-"mỗi tour thiếu gì" chưa trả lời được từ các file này.
+**Không đo (S313):** các truy vấn đều có trong file; ô "không đo (S313)" = 0 ô. Hai điều cần biết: (1) dòng
+`by_country` của Booking trong file lưu bị cắt (đã bù bằng bản đầy đủ của cùng lần chạy, xem trên); (2) hai file này chỉ
+chứa số đếm theo nước; số **theo từng tour** đo ngày 16/12, ở mục 3.5.
 
 **Đọc nhanh (số liệu trên, chưa diễn giải thêm)**
 
@@ -326,6 +325,33 @@ Ba chỗ số CON-44 nói thẳng với thiết kế:
   không phải của chị.
 - "Mùa đi mất" là **lỗi nhập**, không phải nội dung thiếu: sửa bộ map cột (AA-1415) rồi chạy lại đúng 48 tour; trong
   workspace nó hiện "Missing (the sheet has it: lost at import)".
+
+### 3.5 Đo lại theo từng tour, 16/12 (S314, sau khi nạp dữ liệu CON-44)
+
+Đo lúc 23:41 UTC ngày 15/12 (06:41 ngày 16/12 giờ VN), cùng script, thêm truy vấn `per_tour`. Mỗi tour một dòng trong
+[per-tour-completeness-2026-12-16.csv](per-tour-completeness-2026-12-16.csv): khoá catalogue, nước, live, điểm, các mục
+bắt buộc còn thiếu (trong 20 mục của mục 2.3). File không có tên tour. Bảng 3.3 giữ số trước khi nạp để so sánh.
+
+- **1014 tour** (trước khi nạp: 917), **929 live** (trước: 845), 25 chưa publish lần nào.
+- Thiếu nhiều nhất trong 1014 tour: cover 1014, from_price 1005, season 899, group_size 820, photo 806, exclusions 500, price_text 334, overview 287.
+- Điểm trung vị: 70. Tour có ảnh: 208.
+
+| Nước | Tour | Live | Điểm trung vị | Điểm thấp nhất | 5 mục thiếu nhiều nhất (số tour) |
+|---|---|---|---|---|---|
+| BT | 32 | 32 | 80 | 65 | group_size 32, cover 32, from_price 31, price_text 13, inclusions 12 |
+| CN | 121 | 108 | 75 | 60 | group_size 121, season 121, cover 121, from_price 121, photo 52 |
+| IN | 236 | 181 | 70 | 25 | photo 236, cover 236, from_price 235, season 215, group_size 183 |
+| JP | 79 | 79 | 70 | 50 | season 79, photo 79, cover 79, from_price 76, exclusions 67 |
+| KR | 30 | 30 | 80 | 70 | cover 30, from_price 30, season 27, photo 14, group_size 11 |
+| LA | 49 | 48 | 80 | 65 | season 49, cover 49, from_price 48, photo 21, overview 12 |
+| LK | 217 | 213 | 65 | 40 | group_size 217, cover 217, from_price 217, photo 214, season 210 |
+| MN | 17 | 17 | 75 | 70 | overview 17, group_size 17, cover 17, from_price 17, price_text 16 |
+| NP | 86 | 82 | 70 | 60 | photo 86, cover 86, from_price 86, group_size 76, season 64 |
+| PH | 46 | 44 | 60 | 35 | overview 46, season 46, photo 46, cover 46, from_price 45 |
+| PK | 18 | 18 | 85 | 65 | cover 18, from_price 18, price_text 7, season 5, supplier 4 |
+| TH | 43 | 37 | 70 | 50 | season 43, photo 43, cover 43, from_price 42, group_size 35 |
+| TW | 39 | 39 | 75 | 70 | season 39, cover 39, from_price 38, exclusions 23, price_text 23 |
+| VN | 1 | 1 | 70 | 70 | overview 1, season 1, price_text 1, photo 1, cover 1 |
 
 ## 4. Thiết kế chỗ làm việc
 
@@ -509,7 +535,7 @@ CON-44 (AA-1413, AA-1414, AA-1415) chạy song song và làm điểm đầy đ�
 
 ## 7. Giới hạn của nghiên cứu này
 
-- Số Dev ở mục 3.3 là một lần đo (15/12/2026 khoảng 09:11 UTC), chỉ số đếm theo nước, **không có số theo từng tour**; dòng `by_country` của Booking trong file lưu bị cắt và được bù từ bản đầy đủ của cùng lần chạy. Số trong `prototype.html` vẫn là số mẫu.
+- Số Dev ở mục 3.3 là một lần đo (15/12/2026 khoảng 09:11 UTC), chỉ số đếm theo nước; số theo từng tour ở mục 3.5 (16/12); dòng `by_country` của Booking trong file lưu bị cắt và được bù từ bản đầy đủ của cùng lần chạy. Số trong `prototype.html` vẫn là số mẫu.
 - Kiểm kê đọc code `origin/main` 15/12, không mở từng trang live; số trang tính theo route có trong snapshot catalogue.
 - Không đọc được schema `crm` (không login nào của script có quyền); mục kênh đại lý lấy từ CIS và Booking.
 - Thiết kế không đổi luật duyệt nào; câu hỏi còn mở của charter (wave chạy lại tour mà chị đã sửa nguồn có phải chờ
