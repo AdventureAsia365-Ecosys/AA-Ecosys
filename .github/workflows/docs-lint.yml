@@ -428,6 +428,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: python tools/docs/check_docs_text.py llms-repos
 
+      # AA-1425 (S313 lesson 71): "thứ Sáu 12/12/2026" was a Saturday. Only the lines the pull request adds are read.
+      - name: Weekday names match their dates
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          python tools/docs/check_weekdays.py --base FETCH_HEAD --two-dot
+
       # Failing since the existing pages were cleaned up (AA-888, S245). The scope (what is ignored and why) and the
       # rule settings are in .markdownlint-cli2.jsonc; the action pins markdownlint-cli2 0.23.2.
       - name: Markdown style

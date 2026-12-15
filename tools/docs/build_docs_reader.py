@@ -545,7 +545,7 @@ def classify(relpath: str, text: str) -> tuple[dict, str] | None:
 
 def collect(root: Path = REPO_ROOT) -> Result:
     result = Result()
-    for relpath in list_markdown(SCOPE, root):
+    for relpath in list_markdown(SCOPE, root, include_untracked=False):
         path = root / relpath
         try:
             text = path.read_text(encoding="utf-8")

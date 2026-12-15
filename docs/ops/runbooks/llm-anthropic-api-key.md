@@ -148,9 +148,9 @@ Switch the connection off (every stage returns to its AWS deployments within 5 m
 API again):
 
 ```bash
-ADMIN_SECRET=$(aws secretsmanager get-secret-value --secret-id aa-cis/dev/admin-secret --query SecretString --output text --profile aa365-sso --region us-west-1)
-curl -s -X PATCH https://api-cis.lumiguides.it.com/admin/llm-connections/anthropic-direct -H "X-Admin-Secret: $ADMIN_SECRET" -H "x-admin-role: admin" -H "x-admin-user-id: tech-lead" -H "content-type: application/json" -d '{"enabled": false}'  # WRITE
-unset ADMIN_SECRET
+# <staff-id-token>: the ID token of a signed-in administrator (Cognito staff session in the admin web). The admin
+# secret with x-admin-role is refused since S303 (403 staff_header_trust_disabled).
+curl -s -X PATCH https://api-cis.lumiguides.it.com/admin/llm-connections/anthropic-direct -H "Authorization: Bearer <staff-id-token>" -H "content-type: application/json" -d '{"enabled": false}'  # WRITE
 ```
 
 The Connections tab of `/admin/ai-gateway` has the same switch. The secret can stay: a disabled connection never

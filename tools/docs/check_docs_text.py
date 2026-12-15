@@ -79,12 +79,14 @@ RETIRED_SCOPE = AWS_SCOPE
 class RetiredPhrase(NamedTuple):
     """A phrase that is wrong today. `truth` is what runs instead. With `history_ok` a line that says the thing is gone
     (RETIRED_HISTORY) passes; `allow` (checked on the line and the next ALLOW_WINDOW lines) passes a line whose
-    paragraph states today's fact or negates the phrase ("no `develop` branch")."""
+    paragraph states today's fact or negates the phrase ("no `develop` branch"). `in_fence` also checks fenced code
+    blocks (a command a reader would copy); every other phrase is checked in prose only."""
 
     pattern: re.Pattern[str]
     truth: str
     history_ok: bool = True
     allow: re.Pattern[str] | None = None
+    in_fence: bool = False
 
 
 ACC1_TRUTH = ("acc1 serves Bedrock first since S278 (AA-1095); acc3 is the fallback behind it (root ADR 0001a, "
@@ -150,6 +152,15 @@ RETIRED_PHRASES: list[RetiredPhrase] = [
         re.compile(r"(?i)\bdecision 10\b[^.;|]{0,60}\b(?:still |is )?Proposed\b"),
         "ADR 0009 decision 10 is Accepted since 17/11/2026 (S283); the CIS gateway scrubs free-text stages before any "
         "call (CIS 451).", history_ok=False),
+    # S313 lesson 136 (AA-1425): header trust ended in S303 (AA-1111): the CIS API answers 403
+    # staff_header_trust_disabled to the admin secret sent with x-admin-role / x-admin-user-id. The secret alone
+    # (machine routes) is still live, so only the two staff headers are matched, in commands as well as prose.
+    RetiredPhrase(
+        re.compile(r"""-H\s+['"]x-admin-(?:role|user-id)\b""", re.I),
+        "Header trust ended in S303 (AA-1111): the CIS API refuses x-admin-role / x-admin-user-id with 403 "
+        "staff_header_trust_disabled. Use a staff session (-H \"Authorization: Bearer <staff-id-token>\") or an "
+        "in-container script.", history_ok=False,
+        allow=re.compile(r"(?i)refus|staff_header_trust|\b403\b"), in_fence=True),
     # RDS backups only: the tenant export prefixes really are kept 7 days (bucket rule exports-expire).
     RetiredPhrase(re.compile(r"(?i)\b(?:7|seven)[- ]days?\b[^.|;]{0,40}\b(?:PITR|(?:automated|RDS) backups?)\b|"
                              r"\b(?:PITR|(?:automated|RDS) backups?)\b[^.|;*]{0,40}\b(?:7|seven)[- ]days?\b"),
@@ -249,12 +260,12 @@ def check_resource_ids(root: Path, files: list[str]) -> list[Finding]:
     return findings
 
 
-def _retired_hit(lines: list[str], n: int) -> tuple[str, RetiredPhrase] | None:
+def _retired_hit(lines: list[str], n: int, fenced: bool = False) -> tuple[str, RetiredPhrase] | None:
     """The first retired phrase line n (1-based) states as live, with the text it matched, or None."""
     line = lines[n - 1]
     history = bool(RETIRED_HISTORY.search(line)) or "~~" in line  # struck-through items are closed
     for phrase in RETIRED_PHRASES:
-        if history and phrase.history_ok:
+        if fenced and not phrase.in_fence or history and phrase.history_ok:
             continue
         m = phrase.pattern.search(line)
         if m and not (phrase.allow and phrase.allow.search(" ".join(lines[n - 1:n + ALLOW_WINDOW]))):
@@ -275,7 +286,7 @@ def check_retired_phrases(root: Path, files: list[str]) -> list[Finding]:
             if line.lstrip().startswith("```"):
                 fenced = not fenced
                 continue
-            hit = None if fenced or IGNORE_MARKER in line else _retired_hit(lines, n)
+            hit = None if IGNORE_MARKER in line else _retired_hit(lines, n, fenced)
             if hit:
                 findings.append(Finding(relpath, n, "Retired phrase",
                                         f"'{hit[0]}' describes a retired thing as live. {hit[1].truth}",

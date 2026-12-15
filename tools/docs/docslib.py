@@ -89,18 +89,29 @@ def is_template(relpath: str) -> bool:
     return relpath.startswith(TEMPLATE_PREFIX)
 
 
-def list_markdown(roots: list[str], root: Path = REPO_ROOT) -> list[str]:
+def list_markdown(roots: list[str], root: Path = REPO_ROOT, include_untracked: bool | None = None) -> list[str]:
     """Tracked .md files under the given repo-relative roots (git ls-files).
 
-    Falls back to a filesystem walk outside a git checkout (unit tests use temp dirs).
+    Outside CI the new files not yet added to git (and not ignored) are listed too: a local lint run before the
+    first `git add` used to report a new page with bad front-matter as fine (S313 lesson 93, AA-1425).
+    `include_untracked` forces it on or off. Falls back to a filesystem walk outside a git checkout (unit tests
+    use temp dirs).
     """
+    if include_untracked is None:
+        include_untracked = not os.environ.get("CI")
     try:
         out = subprocess.run(
             ["git", "-C", str(root), "ls-files", "-z", "--", *roots],
             check=True,
             capture_output=True,
         ).stdout.decode("utf-8")
-        files = [f for f in out.split("\0") if f.endswith(".md")]
+        if include_untracked:
+            out += subprocess.run(
+                ["git", "-C", str(root), "ls-files", "-z", "--others", "--exclude-standard", "--", *roots],
+                check=True,
+                capture_output=True,
+            ).stdout.decode("utf-8")
+        files = list({f: None for f in out.split("\0") if f.endswith(".md")})
         if files or (root / ".git").exists():
             return sorted(files)
     except (OSError, subprocess.CalledProcessError):

@@ -10,7 +10,14 @@ repo's guard workflow), on the files a change ADDS or CHANGES between a base and
   image-total    raster images adding up to more than IMAGE_TOTAL_MAX_BYTES (10 MiB) in the range;
   dist-zip       a *.zip under a dist/ folder (a build artifact: build it in CI or Terraform, store it in S3/ECR);
   executable     an ELF, Mach-O or PE (Windows) executable or library, whatever its name;
-  file-size      any file over FILE_MAX_BYTES (5 MiB).
+  file-size      any file over FILE_MAX_BYTES (5 MiB);
+  provider-key   a literal provider API key (Google `AIza...`, GitHub, Slack, Stripe live, Anthropic), in any text file,
+                 .gitleaks.toml included: a tool's default rule file copied into a repo carried sample Google keys in
+                 its allow-list, which gitleaks then never reported (S313 lesson 174). Write the pattern form instead
+                 (`AIza(?:S)y...`).
+
+At push time (without --github) it also refuses while a rebase is in progress: the pushed HEAD is then a half-rewritten
+commit of the branch (S313 lesson 183).
 
 A path listed in the repo's `.lean-allow` file with a reason is exempt from every rule (and does not count towards
 image-total). One entry per line: `<path or glob> <reason>`; a line starting with `#` is a comment; `*` also
@@ -38,6 +45,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -52,6 +60,14 @@ HEADER_BYTES = 4096
 
 RASTER_SUFFIXES = frozenset(
     {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".avif", ".ico"}
+)
+# Whole-token forms only (prefix + the provider's full key length), so prose and regexes about keys never match.
+PROVIDER_KEYS: tuple[tuple[str, re.Pattern[bytes]], ...] = (
+    ("Google API key", re.compile(rb"(?<![0-9A-Za-z_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])")),
+    ("GitHub token", re.compile(rb"(?<![0-9A-Za-z_])gh[pousr]_[0-9A-Za-z]{36}(?![0-9A-Za-z_])")),
+    ("Slack token", re.compile(rb"(?<![0-9A-Za-z_-])xox[abprs]-[0-9A-Za-z-]{20,}")),
+    ("Stripe live key", re.compile(rb"(?<![0-9A-Za-z_])[rs]k_live_[0-9A-Za-z]{24,}")),
+    ("Anthropic API key", re.compile(rb"(?<![0-9A-Za-z_-])sk-ant-api\d\d-[0-9A-Za-z_-]{80,}")),
 )
 ALLOW_FILE = ".lean-allow"
 CATCH_ALL = frozenset({"*", "**", "**/*", "*/*", "/*", "./*"})
@@ -73,6 +89,10 @@ HINTS = {
     "executable": (
         "binaries never go into git: download them in CI with a pinned sha256 (.github/actions/release-bin) or "
         "keep them outside the repo"
+    ),
+    "provider-key": (
+        "remove the literal (a real key: rotate it now, history keeps it); a sample or a rule writes the pattern "
+        "form, for example AIza(?:S)y..., never 39 literal characters"
     ),
     "file-size": (
         "keep it out of git (S3, Drive or a workflow artifact); if it truly belongs in the repo, add "
@@ -98,6 +118,7 @@ class Change:
     oid: str
     size: int
     header: bytes
+    provider_key: str = ""  # "Google API key, line 12": a literal provider key found in the text
 
 
 @dataclass
@@ -185,6 +206,8 @@ def evaluate(changes: list[Change], allow: list[AllowEntry]) -> Report:
         kind = binary_kind(c.header)
         if kind:
             rep.findings.append((c.path, "executable", f"{kind} executable or library ({human(c.size)})"))
+        if c.provider_key:
+            rep.findings.append((c.path, "provider-key", f"literal {c.provider_key}"))
         flagged = any(f[0] == c.path for f in rep.findings)  # one finding per file is enough to refuse it
         if c.size > FILE_MAX_BYTES and not flagged:
             rep.findings.append((c.path, "file-size", f"file is {human(c.size)}, the limit is {human(FILE_MAX_BYTES)}"))
@@ -298,6 +321,33 @@ def blob_header(repo: str, oid: str) -> bytes:
     return buf
 
 
+def find_provider_key(data: bytes) -> str:
+    """"Google API key, line 12" for the first literal provider key of a text file, "" when there is none."""
+    if b"\0" in data[:HEADER_BYTES]:
+        return ""
+    for name, rx in PROVIDER_KEYS:
+        m = rx.search(data)
+        if m:
+            line = data.count(b"\n", 0, m.start()) + 1
+            return f"{name}, line {line}"
+    return ""
+
+
+def blob_text(repo: str, oid: str, size: int) -> bytes:
+    """The whole blob when it is small enough to be checked (file-size refuses a bigger one anyway)."""
+    if size > FILE_MAX_BYTES:
+        return b""
+    return git(repo, "cat-file", "blob", oid)
+
+
+def rebase_in_progress(repo: str) -> bool:
+    for name in ("rebase-merge", "rebase-apply"):
+        path = git(repo, "rev-parse", "--git-path", name).decode().strip()
+        if os.path.exists(path if os.path.isabs(path) else os.path.join(repo, path)):
+            return True
+    return False
+
+
 def collect(repo: str, base: str, head: str, do_prefetch: bool = False) -> list[Change]:
     pairs = changed_blobs(repo, base, head)
     oids = sorted({oid for _, oid in pairs})
@@ -305,7 +355,9 @@ def collect(repo: str, base: str, head: str, do_prefetch: bool = False) -> list[
         prefetch(repo, oids)
     sizes = blob_sizes(repo, oids)
     headers = {oid: blob_header(repo, oid) for oid in oids}
-    return [Change(path, oid, sizes.get(oid, 0), headers.get(oid, b"")) for path, oid in pairs]
+    keys = {oid: "" if b"\0" in headers[oid] else find_provider_key(blob_text(repo, oid, sizes.get(oid, 0)))
+            for oid in oids}
+    return [Change(path, oid, sizes.get(oid, 0), headers.get(oid, b""), keys.get(oid, "")) for path, oid in pairs]
 
 
 def read_allow(repo: str, head: str) -> list[AllowEntry]:
@@ -340,7 +392,8 @@ def render(rep: Report, base: str, github: bool) -> list[str]:
         f" (limit {human(IMAGE_TOTAL_MAX_BYTES)}); {verdict}"
     )
     if rep.findings:
-        lines.append("Policy: AA-1161 (screenshots compressed and few, build artifacts and binaries never in git).")
+        lines.append("Policy: AA-1161 (screenshots compressed and few, build artifacts, binaries and keys never in "
+                     "git).")
     return lines
 
 
@@ -355,6 +408,10 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         repo = git(args.repo, "rev-parse", "--show-toplevel").decode().strip()
+        if not args.github and rebase_in_progress(repo):
+            print("REFUSED  a rebase is in progress (.git/rebase-merge or rebase-apply): finish it (git rebase "
+                  "--continue) or drop it (git rebase --abort), then push")
+            return 1
         if not ref_exists(repo, args.base):
             if args.allow_missing_base:
                 print(f"lean guard: base {args.base} not found (git fetch origin?); skipped here, CI still checks it")

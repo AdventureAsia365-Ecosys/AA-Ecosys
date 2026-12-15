@@ -7,11 +7,12 @@
 #     backtick names (Terraform addresses fail, the rest warn) and the new audit images gate (AA-1132 A7, A9), plus the
 #     docs impact of the change (warn only, AA-1132 A6), the required doc pages of a route-control change, the retired
 #     phrases of the docs pages and the repos named in docs/llms.txt (AA-1282), the spec tools tests and the resource-ID check of
-#     .kiro/specs as an error (AA-1137),
+#     .kiro/specs as an error (AA-1137), weekday names next to dates on the added lines (AA-1425),
 #     markdownlint-cli2 0.23.2, lychee offline links;
 #   - .github/workflows/contracts.yml : contract/ADR unit tests, check_contracts.py, check_adr_numbers.py;
 #   - .github/workflows/lean-guard.yml : AA-1161 tools/repo/lean_guard.py on the pushed commits (always, local runs;
-#     refuses an image > 500 KiB, > 10 MiB of images, dist/*.zip, executables, files > 5 MiB not in .lean-allow), and
+#     refuses an image > 500 KiB, > 10 MiB of images, dist/*.zip, executables, files > 5 MiB not in .lean-allow, a literal
+#     provider key and, locally, a push while a rebase is in progress), and
 #     its unit tests when tools/repo/ changes; tools/repo/gitleaksignore_guard.py (S290: no pinned fingerprint of
 #     .gitleaksignore dropped, a history rewrite adds pins) when .gitleaksignore or tools/repo/ changes;
 #   - .github/workflows/secret-scan.yml: gitleaks on the pushed commits, only when a working gitleaks is found
@@ -112,7 +113,7 @@ plan_checks() {
     echo docs-unit
     echo frontmatter; echo prd-refs; echo adr-index; echo aws-multiline; echo alarm-runbooks; echo resource-ids
     echo gen-sections; echo doc-map; echo doc-owners; echo required-docs; echo code-refs; echo audit-images; echo docs-impact
-    echo retired-phrases; echo llms-repos
+    echo retired-phrases; echo llms-repos; echo weekdays
     echo spec-unit; echo lane-unit; echo spec-ids
     if [ "$md" = 1 ]; then echo markdownlint; fi
     echo lychee
@@ -313,6 +314,13 @@ run_planned() {
           run_check "$id" "docs-lint.yml: Required doc pages (route control)" py-deps "$PY" tools/docs/doc_impact.py check --repo AA-Ecosys --base "$BASE" --required
         else echo "skip required-docs: base $BASE not found"; SKIPPED+=("$id"); fi ;;
       retired-phrases) run_check "$id" "docs-lint.yml: Retired phrases (docs pages)" - "$PY" tools/docs/check_docs_text.py retired-phrases --mode error --scope docs ;;
+      weekdays)
+        # AA-1425 (S313 lesson 71): a weekday written next to a date is that date's weekday, on the added lines only
+        local wbase="$BASE"
+        if [ "$CI_MODE" = 1 ] && [ -n "${BASE_SHA:-}" ]; then wbase="$BASE_SHA"; fi
+        if git rev-parse -q --verify "$wbase^{commit}" >/dev/null; then
+          run_check "$id" "docs-lint.yml: Weekday names match their dates" - "$PY" tools/docs/check_weekdays.py --base "$wbase"
+        else echo "skip weekdays: base $wbase not found"; SKIPPED+=("$id"); fi ;;
       llms-repos) run_check "$id" "docs-lint.yml: Repos in llms.txt" - "$PY" tools/docs/check_docs_text.py llms-repos ;;
       code-refs) run_check "$id" "docs-lint.yml: Backtick names" py-deps "$PY" tools/docs/check_code_refs.py --summary --strict-rules tf-address ;;
       audit-images)
@@ -390,7 +398,7 @@ self_test() {
     got=$(printf '%s\n' "$@" | plan_checks "$mode" "$ci" | tr '\n' ' ' | sed 's/ $//')
     if [ "$got" = "$want" ]; then ok "$name"; else bad "$name"; echo "     want: $want"; echo "     got:  $got"; fi
   }
-  local DOCS="docs-unit frontmatter prd-refs adr-index aws-multiline alarm-runbooks resource-ids gen-sections doc-map doc-owners required-docs code-refs audit-images docs-impact retired-phrases llms-repos spec-unit lane-unit spec-ids"
+  local DOCS="docs-unit frontmatter prd-refs adr-index aws-multiline alarm-runbooks resource-ids gen-sections doc-map doc-owners required-docs code-refs audit-images docs-impact retired-phrases llms-repos weekdays spec-unit lane-unit spec-ids"
   local CONTRACTS="contracts-unit adr-unit contracts adr-numbers"
   local ALL="$DOCS markdownlint lychee $CONTRACTS lean-unit baseline-guard"
   # check selection

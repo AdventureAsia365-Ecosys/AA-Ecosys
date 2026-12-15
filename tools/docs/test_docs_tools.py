@@ -14,10 +14,13 @@ from __future__ import annotations
 import contextlib
 import datetime as dt
 import io
+import os
 import shutil
+import subprocess
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import check_adr_index
@@ -188,6 +191,30 @@ class AllMarkdownScopeTest(TempRepo):
         self.assertIn("aws-multiline: 2 files checked, 1 errors", out.getvalue())
 
 
+class UntrackedPagesTest(TempRepo):
+    """S313 lesson 93 (AA-1425): a page written but not yet added to git is linted locally (CI sees tracked files only)."""
+
+    def git(self, *args: str) -> None:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                       check=True, capture_output=True, env=env)
+
+    def test_new_page_is_listed_outside_ci_and_ignored_files_never_are(self) -> None:
+        self.git("init", "-q", "-b", "master")
+        self.write("docs/a.md", "# A\n")
+        self.write(".gitignore", "scratch/\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "start")
+        self.write("docs/templates/new-page.md", "---\ntitle: [unclosed\n---\n# New\n")
+        self.write("docs/scratch/x.md", "# ignored\n")
+        with mock.patch.dict(os.environ, {"CI": ""}):
+            self.assertEqual(docslib.list_markdown(["docs"], self.root), ["docs/a.md", "docs/templates/new-page.md"])
+        with mock.patch.dict(os.environ, {"CI": "true"}):
+            self.assertEqual(docslib.list_markdown(["docs"], self.root), ["docs/a.md"])
+        self.assertEqual(docslib.list_markdown(["docs"], self.root, include_untracked=False), ["docs/a.md"])
+
+
 class RetiredPhrasesTest(TempRepo):
     """AA-1134: phrases that describe a retired thing as live (the S283 docs audit, AA-1118 lint slice 1)."""
 
@@ -244,6 +271,18 @@ class RetiredPhrasesTest(TempRepo):
         self.assertEqual(self.found("Chat model calls: Claude on the Anthropic API, GPT calls on acc1 first.\n"), [])
         self.assertEqual(self.found("The failover drill ran on 29/11; the next is scheduled monthly.\n"), [])
         self.assertEqual(self.found("Decisions 11 and 12 are Proposed; decision 10 is Accepted.\n"), [])
+
+    def test_header_trust_curl_is_flagged_also_in_a_code_fence(self) -> None:
+        # S313 lesson 136 (AA-1425): x-admin-role / x-admin-user-id with the admin secret answers 403 since S303
+        curl = 'curl -s https://example.invalid/admin/x -H "X-Admin-Secret: $S" -H "x-admin-role: admin"\n'
+        self.assertEqual(self.found("```bash\n" + curl + "```\n"), ['-H "x-admin-role'])
+        self.assertEqual(len(self.found(curl.replace('"x-admin-role: admin"', "'x-admin-user-id: tl'"))), 1)
+        # a staff token, the machine secret alone, and a line that says the pair is refused all pass
+        self.assertEqual(self.found('```bash\ncurl -H "Authorization: Bearer <staff-id-token>" https://x\n```\n'), [])
+        self.assertEqual(self.found('curl -H "x-admin-secret: $S" https://x/deploy-gate\n'), [])
+        self.assertEqual(self.found('-H "x-admin-role: admin" is refused with 403 staff_header_trust_disabled\n'), [])
+        # every other phrase is still not read inside a fence
+        self.assertEqual(self.found("```text\nRuns on acc3 only.\n```\n"), [])
 
     def test_llms_txt_names_every_workspace_repo(self) -> None:
         tree = ("├── apps/\n│   ├── AA-Harbour/   → app\n│   └── AA-Lighthouse/ → site\n├── infra/\n"
