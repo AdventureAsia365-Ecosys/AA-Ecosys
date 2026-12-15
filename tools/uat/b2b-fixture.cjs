@@ -51,6 +51,7 @@
 // mailbox, admin prefix). Cost 0 USD (no model, no paid API).
 'use strict';
 const { execFileSync } = require('child_process');
+const { launch } = require('./lib/launch.cjs');
 const fs = require('fs');
 const path = require('path');
 const F = require('./lib/b2b-fixture.cjs');
@@ -550,7 +551,7 @@ async function main() {
   const signin = require('./lib/signin.cjs');
   const booking = signin.BOOKING;
   const state = await signin.ensureState(F.DEFAULTS.identity); // { file, reused } (lesson S304)
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(chromium, { headless: true });
   const writeMode = opts.mode === 'plan' || opts.dryRun ? 'plan' : opts.mode;
   let result = { code: EXIT.error, report: null };
   const pins = F.newPins(); // the ids a pinned write may name: filled by the tool after its guard, read by every route guard

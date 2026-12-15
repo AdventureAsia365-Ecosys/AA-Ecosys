@@ -39,6 +39,7 @@
 // Setup once: bash tools/uat/setup.sh (pins @playwright/test). One Chromium, closed at the end.
 // Exit: 0 PASS, 2 a step FAILed, 5 pilot_guard (no video), 1 crash.
 const fs = require('fs');
+const { launch } = require('./lib/launch.cjs');
 const path = require('path');
 const { chromium, expect } = require('@playwright/test');
 
@@ -98,7 +99,7 @@ async function main() {
   const storageState = process.env.UAT_STORAGE_STATE || sc.storageState;
   const headed = process.env.UAT_HEADED === '1' || !!sc.headed;
   if (headed && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) throw new Error(`${sc.id}: a headed run needs a display (WSLg DISPLAY)`);
-  const browser = await chromium.launch({ headless: !headed, slowMo: fast ? 0 : 60 });
+  const browser = await launch(chromium, { headless: !headed, slowMo: fast ? 0 : 60 });
   // The pilot guard runs in its own unrecorded context, before the recorded one exists (no frame of a refused tenant).
   let verdict;
   try {

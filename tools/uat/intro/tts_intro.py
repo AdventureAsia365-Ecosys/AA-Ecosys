@@ -20,11 +20,14 @@ import soundfile as sf
 
 HERE = Path(__file__).resolve().parent
 UAT = HERE.parent
+sys.path.insert(0, str(UAT / "lib"))
+from mem_guard import require_memory  # noqa: E402
 GAP_S = 0.35  # silence between two sentences of one step
 
 
 def en_synth():
     from kokoro_onnx import Kokoro
+    require_memory("Kokoro")
 
     k = Kokoro(str(UAT / "models" / "kokoro-v1.0.int8.onnx"), str(UAT / "models" / "voices-v1.0.bin"))
 

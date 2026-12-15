@@ -21,6 +21,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mem_guard import require_memory  # noqa: E402
+
 DEFAULT_VOICE = "Thục Đoan"  # female, Southern (Nam), storytelling
 
 
@@ -45,6 +48,7 @@ def flatten_snapshots(hub: Path) -> int:
 def load():
     from vieneu import Vieneu
 
+    require_memory("VieNeu")  # tts.py freed Kokoro before this process started
     hub = Path(os.environ["HF_HOME"]) / "hub"
     flatten_snapshots(hub)
     try:

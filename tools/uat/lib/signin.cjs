@@ -65,12 +65,14 @@
 // work/dryrun/.state-<identity>.json (chmod 600, gitignored). No screenshot or trace is ever taken here.
 'use strict';
 const fs = require('fs');
+const { launch } = require('./launch.cjs');
 const path = require('path');
 const crm = require('./crm-signin.cjs');
 const mailbox = require('./mailbox.cjs');
 const { redact } = require('./dryrun-core.cjs');
 const studioAudit = require('./studio-audit.cjs');
 const rehearsal = require('./rehearsal.cjs');
+const net = require('./net-check.cjs');
 
 const CIS = (process.env.UAT_CIS_ADMIN || 'https://aa-cis.lumiguides.it.com').replace(/\/+$/, '');
 const BOOKING = crm.BOOKING;
@@ -147,6 +149,33 @@ async function reachCodeStep(page) {
   return code;
 }
 
+/** The hop to the managed login. A timeout here is marked: with a saved session it is usually that stale session. */
+async function toStaffAuth(page) {
+  try {
+    await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000, waitUntil: 'commit' });
+  } catch (e) {
+    e.cognitoHop = true;
+    throw e;
+  }
+}
+
+/**
+ * Runs `attempt(withSavedState)`. When it fails at the hop to the managed login while a saved session file was loaded, the
+ * file is deleted and the sign-in runs once more in a fresh context (S280, S313 lesson 265: a stale saved session kept
+ * the app from redirecting to Cognito, and the timeout looked like a broken login).
+ */
+async function withFreshRetry(file, attempt) {
+  const saved = fs.existsSync(file);
+  try {
+    return await attempt(saved);
+  } catch (e) {
+    if (!saved || !e.cognitoHop) throw e;
+    fs.rmSync(file, { force: true });
+    console.warn('signin: the saved session was stale (no redirect to the managed login); deleted it, signing in again once');
+    return attempt(false);
+  }
+}
+
 /** Staff app (CIS admin or Booking admin): /login -> "Sign in with company email" -> e-mail code -> back on the app. */
 async function staffLogin(page, cfg) {
   await page.goto(`${cfg.origin}/login`, { waitUntil: 'domcontentloaded' });
@@ -154,7 +183,7 @@ async function staffLogin(page, cfg) {
     .or(page.getByRole('button', { name: /sign in with company email/i })).first();
   await go.waitFor({ state: 'visible', timeout: 20_000 });
   await go.click();
-  await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000, waitUntil: 'commit' });
+  await toStaffAuth(page);
   await fillSettled(page, page.getByLabel(/email/i).first(), cfg.email);
   const before = await mailbox.baseline(cfg.prefix);
   const since = new Date();
@@ -172,7 +201,7 @@ async function staffLogin(page, cfg) {
  */
 async function crmStaffLogin(page, cfg) {
   await page.goto(`${cfg.origin}/staff/auth/sign-in?next=${encodeURIComponent('/staff/ops')}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForURL((u) => u.host === STAFF_AUTH_HOST, { timeout: 30_000, waitUntil: 'commit' });
+  await toStaffAuth(page);
   await fillSettled(page, page.getByLabel(/email/i).first(), cfg.email);
   const before = await mailbox.baseline(cfg.prefix);
   const since = new Date();
@@ -368,15 +397,22 @@ async function ensureState(who) {
       throw new Error(`${who}: BLOCKED: ${redact(String(e.message || e).split('\n')[0])}`);
     }
   }
+  net.assertEgress();
   const { chromium } = require('@playwright/test');
   fs.mkdirSync(WORK, { recursive: true, mode: 0o700 });
   fs.chmodSync(WORK, 0o700);
   const file = statePath(who);
-  const browser = await chromium.launch({ headless: true });
+  return withFreshRetry(file, (saved) => signInOnce(who, chromium, file, saved, studioCreds));
+}
+
+/** One sign-in (or session check) of ensureState in its own browser. */
+async function signInOnce(who, chromium, file, saved, studioCreds) {
+  const browser = await launch(chromium, { headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US',
-      ...(fs.existsSync(file) ? { storageState: file } : {}) });
+      ...(saved ? { storageState: file } : {}) });
     const page = await context.newPage();
+    const geo = net.watchGeoBlock(page);
     let reused = false;
     try {
       if (who === 'cis-admin') {
@@ -420,7 +456,10 @@ async function ensureState(who) {
       }
     } catch (e) {
       const where = (() => { try { const u = new URL(page.url()); return `${u.host}${u.pathname}`; } catch { return '?'; } })();
-      throw new Error(`${who}: ${redact(String(e.message || e).split('\n')[0])} (at ${redact(where)})`);
+      if (geo()) throw new Error(`${who}: ${geo()}`);
+      const err = new Error(`${who}: ${redact(String(e.message || e).split('\n')[0])} (at ${redact(where)})`);
+      err.cognitoHop = Boolean(e.cognitoHop);
+      throw err;
     }
     // Written by us with mode 600 from the first byte.
     fs.writeFileSync(file, JSON.stringify(await context.storageState()), { mode: 0o600 });
@@ -432,7 +471,7 @@ async function ensureState(who) {
   }
 }
 
-module.exports = { ensureState, statePath, partnerLogin, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, BOOKING_WRITERS };
+module.exports = { ensureState, statePath, partnerLogin, toStaffAuth, withFreshRetry, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, BOOKING_WRITERS };
 
 if (require.main === module) {
   (async () => {

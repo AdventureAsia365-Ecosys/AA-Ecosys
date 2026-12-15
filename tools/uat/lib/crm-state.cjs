@@ -1,5 +1,6 @@
 // CRM review run state (skill aa-uat-video; plan docs/audits/2026-10-31-S261-crm-progress-video-plan §3): the ids the
-// prep scenario and the chunks share, in work/crm/state.json (gitignored). Link tokens and other credentials go to
+// prep scenario and the chunks share, in work/crm/state.json of the main checkout (gitignored; one run counter for every
+// worktree). Link tokens and other credentials go to
 // work/crm/.secrets.json (chmod 600), never into state.json, logs or captions. Cost $0, local files only.
 //
 //   const st = require('../../lib/crm-state.cjs');
@@ -13,10 +14,27 @@
 // CLI (an Adventure Asia incident is raised outside the CRM; crm-rev-12 shows it only when this says it is open):
 //   node tools/uat/lib/crm-state.cjs incident open <trip id>   -> state.json incident = { trip_id, open: true }
 //   node tools/uat/lib/crm-state.cjs incident clear            -> incident.open = false
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const DIR = path.join(__dirname, '..', 'work', 'crm');
+/**
+ * The run folder of the MAIN checkout, also from a worktree (S313 lesson 473): a worktree's own gitignored state counted
+ * the runs of a day from 1 again, so a new run reused the names of an earlier one still on Dev.
+ */
+function sharedDir(here = __dirname) {
+  const local = path.join(here, '..', 'work', 'crm');
+  try {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+    const common = execFileSync('git', ['-C', here, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env }).trim();
+    return path.basename(common) === '.git' ? path.join(path.dirname(common), 'tools', 'uat', 'work', 'crm') : local;
+  } catch {
+    return local; // no git: a plain copy of the folder
+  }
+}
+
+const DIR = sharedDir();
 const STATE = path.join(DIR, 'state.json');
 const SECRETS = path.join(DIR, '.secrets.json');
 
@@ -125,7 +143,7 @@ function link(name, tripId) {
   return v[name];
 }
 
-module.exports = { DIR, STATE, today, load, save, newRun, runTag, remember, loadSecrets, saveSecrets, clearSecrets, saveLink, link };
+module.exports = { DIR, STATE, sharedDir, today, load, save, newRun, runTag, remember, loadSecrets, saveSecrets, clearSecrets, saveLink, link };
 
 if (require.main === module) {
   const [what, mode, tripId] = process.argv.slice(2);

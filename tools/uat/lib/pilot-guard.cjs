@@ -28,6 +28,7 @@
 // A refusal names the tenant by the first 8 characters of its id, never by its name (the pilot's name is real data).
 'use strict';
 const crypto = require('crypto');
+const { launch } = require('./launch.cjs');
 const fs = require('fs');
 const path = require('path');
 
@@ -275,7 +276,7 @@ async function check(browser, storageState, { scopes, only = null }, { origin = 
 /** check() with its own headless Chromium (the dry-run runner, once per identity). */
 async function checkState(storageState, guardScopes, opts) {
   const { chromium } = require('@playwright/test');
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(chromium, { headless: true });
   try {
     return await check(browser, storageState, guardScopes, opts);
   } finally {

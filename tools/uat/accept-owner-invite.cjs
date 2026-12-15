@@ -29,6 +29,7 @@
 // Exit: 0 accepted and the studio opens on the agency | 1 any failure (one-line reason).
 'use strict';
 const fs = require('fs');
+const { launch } = require('./lib/launch.cjs');
 
 // Identities this script may accept a studio invitation for: the E2E owner of a synthetic agency, and (S300) the
 // studio viewer on that same agency. Both persons already have a partner-pool account (the CRM seed's E2E users).
@@ -86,7 +87,7 @@ async function claimAndAccept(link, creds) {
   const { chromium, expect } = require('@playwright/test');
   const { partnerLogin } = require('./lib/signin.cjs');
   const origin = joinOrigin(link);
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(chromium, { headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
     const page = await context.newPage();
@@ -151,7 +152,7 @@ async function chooserLists(identity, tenantName, readyMs) {
   const { chromium } = require('@playwright/test');
   const { statePath, PARTNER } = require('./lib/signin.cjs');
   const until = Date.now() + readyMs;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(chromium, { headless: true });
   try {
     const context = await browser.newContext({ storageState: statePath(identity), viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();

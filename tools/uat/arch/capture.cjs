@@ -12,6 +12,7 @@
 // One Chromium at a time (RAM rule); cost $0.
 'use strict';
 const fs = require('fs');
+const { launch } = require('../lib/launch.cjs');
 const path = require('path');
 const { chromium } = require('playwright');
 
@@ -59,7 +60,7 @@ async function main() {
   const compiled = compile(JSON.parse(fs.readFileSync(patPath, 'utf8')));
   fs.mkdirSync(path.join(outDir, 'dom'), { recursive: true });
   const [width, height] = SIZES[aspect];
-  const browser = await chromium.launch();
+  const browser = await launch(chromium);
   let blocked = [];
   try {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 });
