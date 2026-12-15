@@ -29,7 +29,7 @@ hold in every session; this page does not repeat them.
 |---|---|
 | Read the recorded state first: the session memory, the latest session log, the [live backlog](../../backlog/README.md) and the master plan | The next session starts where the last one stopped, not from memory |
 | When sources disagree, repo beats the canonical Notion page, which beats memory, which beats a skill. Report the disagreement; never pick silently | One order for every reader ([handbook §2.2](../../engineering-handbook.md#22-sources-of-truth-for-process-state)) |
-| Check the real state before acting: the caller identity of the AWS profile, the ECS services, the job tables, the AI gateway, the scheduled guard runs. One call does it: `tools/session/snapshot.py`, which prints a short OK / DRIFT summary and keeps the raw evidence in a file | A status that can change is checked live or reported as "not checked" (W5); a script checks the same way every time and keeps raw output out of the agent's context |
+| Check the real state before acting: the caller identity of the AWS profile, the ECS services, the job tables, the AI gateway, the scheduled guard runs | A status that can change is checked live or reported as "not checked" (W5) |
 | Record when the MFA session expires and act before it does | A long merge train dies half way when the session expires |
 
 ## Session start

@@ -30,7 +30,7 @@ Các quy tắc W1 đến W7 của [sổ tay kỹ thuật](../../engineering-hand
 |---|---|
 | Đọc trạng thái đã ghi trước: memory của phiên, log phiên gần nhất, [backlog sống](../../backlog/README.md) và master plan | Phiên sau bắt đầu từ chỗ phiên trước dừng, không từ trí nhớ |
 | Khi các nguồn lệch nhau, repo thắng trang Notion chuẩn, trang đó thắng memory, memory thắng skill. Báo chỗ lệch; không bao giờ lặng lẽ chọn một bên | Một thứ tự chung cho mọi người đọc ([sổ tay §2.2](../../engineering-handbook.vi.md#22-nguồn-sự-thật-cho-trạng-thái-quy-trình)) |
-| Kiểm trạng thái thật trước khi làm: danh tính của AWS profile, các service ECS, các bảng job, AI gateway, các lượt chạy guard theo lịch. Một lệnh làm hết: `tools/session/snapshot.py`, in bản tóm tắt OK / DRIFT ngắn và giữ bằng chứng thô trong một file | Một trạng thái có thể đổi thì được kiểm live, hoặc ghi là "chưa kiểm" (W5); script kiểm cùng một cách mỗi lần và để output thô ngoài context của agent |
+| Kiểm trạng thái thật trước khi làm: danh tính của AWS profile, các service ECS, các bảng job, AI gateway, các lượt chạy guard theo lịch | Một trạng thái có thể đổi thì được kiểm live, hoặc ghi là "chưa kiểm" (W5) |
 | Ghi giờ hết hạn của phiên MFA và xử lý trước giờ đó | Một chuỗi merge dài chết giữa chừng khi phiên hết hạn |
 
 ## Bắt đầu phiên
