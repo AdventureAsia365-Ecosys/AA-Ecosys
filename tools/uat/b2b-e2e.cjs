@@ -9,6 +9,10 @@
 //   administrator gives each of the two synthetic DMCs an e2e-mail address (dmc-sup<n>@e2e-mail.lumiguides.it.com) so
 //   Booking mails their requests with the DMC link (AA-1411); the only write a preflight makes, refused by the guard
 //   unless the supplier reads SYNTHETIC and the body is exactly { contact_email: <e2e-mail address> }
+//   --keep-case (with --run only; AA-1416): the run stops after step 9 (the booking confirmed, the deposit recorded,
+//   Booking's invoice issued), skips step 10 and its own cleanup, and hands the confirmed case over (report.json
+//   kept_case and work/b2b-e2e/kept-case.json: the trip case id and code, the CRM trip id, the two DMC lines; ids
+//   only). The run stays owed in the state, so the next --cleanup (or --run) cleans it, also after a walk cancelled it.
 //
 // On the synthetic agency "E2E Pilot Rehearsal Travel" (pilot-rehearsal-01; the pilot guard pins the owner's session
 // to it) and synthetic suppliers only (Booking's SYNTHETIC mark), the run makes and checks, in order:
@@ -74,6 +78,8 @@ const WORK = path.join(HERE, 'work', 'b2b-e2e');
 const STATE = process.env.UAT_B2B_STATE_FILE || path.join(WORK, 'state.json');
 const SECRETS = path.join(WORK, '.secrets.json');
 const HANDOFF = path.join(WORK, 'handoff.json');
+// --keep-case (AA-1416): the kept case for the walk (UAT_B2B_KEPT_FILE: the unit tests' scratch file).
+const KEPT = process.env.UAT_B2B_KEPT_FILE || path.join(WORK, 'kept-case.json');
 const BOOKING_API = (process.env.UAT_BOOKING_API || 'https://api-booking.lumiguides.it.com').replace(/\/+$/, '');
 const DESKTOP = { width: 1440, height: 900 };
 // How long the run waits for each asynchronous step (technical-constant: test timeouts, not product settings). The
@@ -559,6 +565,7 @@ class Run {
     const mail = [...new Set(srs.map((r) => r.mail_status))].join(', ');
     this.note('requests-mail', '4', true, `mail ${mail}; the e-mail carries the request code, the due time and these item texts only`, { warn: true });
     if (rq.problems.length) throw new Stop('the supplier requests are not as expected: nothing is answered');
+    this.handRequest = rq.hand.code;
 
     // 5. the staff answers: hand confirmed, contract at a new net (the last answer makes the final quote)
     const last = rq.contract[0];
@@ -682,16 +689,48 @@ class Run {
     await this.shot(this.staff, '02-booking-b2b-desk-supplier-requests', deskShown ? deskRow : null);
     this.note('desk-row', '9', deskShown, deskShown ? `the B2B desk (filter All, search ${last.code}) lists ${last.code}` : `${last.code} is not on the B2B desk under the filter All with its code searched`);
 
-    // 10. the supplier payout gate (AA-1362): a stop inside it fails its check, the rest of the run goes on
-    try {
-      await this.payoutGate();
-    } catch (e) {
-      this.note('payout-gate', '10', false, `stopped: ${L.redact(e.message || e)}`);
+    // 10. the supplier payout gate (AA-1362): a stop inside it fails its check, the rest of the run goes on. A kept
+    // case (AA-1416) stops before it: no supplier booking, bill or payout on the case the walk cancels.
+    if (o.keepCase) {
+      this.note('payout-gate', '10', true, 'skipped: --keep-case keeps the confirmed case for a walk', { warn: true });
+    } else {
+      try {
+        await this.payoutGate();
+      } catch (e) {
+        this.note('payout-gate', '10', false, `stopped: ${L.redact(e.message || e)}`);
+      }
     }
 
     // 7 (again): every agency-facing answer of the whole run
     await this.leakCheck('no-leak-run', '7');
+    if (o.keepCase) await this.keepCase(plan);
     this.finished = true;
+  }
+
+  /**
+   * --keep-case (AA-1416): hand the confirmed case over to a walk. Reads (the staff's case read and the desk list) only;
+   * the hand-off goes to the state (`kept_case`, so the run stays owed and --cleanup finds it), to the report and to
+   * work/b2b-e2e/kept-case.json. An unreadable case read only warns: the ids the run already has still go out.
+   */
+  async keepCase(plan) {
+    const ref = this.s.booking_id;
+    let caseRead = null;
+    if (ref) {
+      const r = await this.bk(this.staff, 'GET', `trip-cases/${encodeURIComponent(ref)}/supplier-bookings`);
+      if (r.status === 200 && r.data && typeof r.data === 'object') caseRead = r.data;
+      else this.note('kept-case-read', 'keep', false, `the trip case read answered ${r.status} ${codeOf(r.data)}`.trim(), { warn: true });
+    }
+    const list = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500&include_test=true');
+    const kept = L.keptCase({ run: this.run, state: this.s, plan, daysAhead: this.opts.daysAhead, caseRead,
+      requests: list.items, tours: this.tours, handCode: this.handRequest });
+    this.s = saveState({ kept_case: kept });
+    ensureWork();
+    fs.mkdirSync(path.dirname(KEPT), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(KEPT, `${JSON.stringify(kept, null, 2)}\n`, { mode: 0o600 });
+    this.kept = kept;
+    for (const line of L.keptCaseLines(kept)) console.log(line);
+    this.must('kept-case', 'keep', !!kept.trip_case_id && kept.dmc_lines.length >= 2,
+      `${kept.trip_case_code || kept.trip_case_id || 'no trip case'} kept with ${kept.dmc_lines.length} DMC line(s); hand-off ${path.relative(process.cwd(), KEPT)}`);
   }
 
   /**
@@ -885,6 +924,8 @@ class Run {
         this.leftovers.push(`${s.run}: ${left[0]}`);
       }
       writeState(L.afterCleanup(readJson(STATE), s.run, left, new Date().toISOString()));
+      // a kept case (AA-1416) that is now clean leaves no hand-off behind for a walk to pick up by mistake
+      if (!left.length && (readJson(KEPT) || {}).run === s.run) fs.rmSync(KEPT, { force: true });
       this.note(s.run === this.run ? 'cleanup' : `cleanup-${s.run}`, 'C', !left.length,
         left.length ? `${s.run}: left ${left.join('; ')} (the next --run or --cleanup retries it)` : `${s.run} cleaned`,
         { warn: !deciding });
@@ -945,7 +986,10 @@ class Run {
         }, WAIT.cleanup, 'the trip cancelled').catch((e) => { keep(e.message); return 'cancelling'; });
       }
       this.note('cleanup-cancel', 'C', stage === 'cancelled', `${s.run}: trip ${stage}`, { warn: this.cleanupWarn });
-    } else if (stage && !['lost', 'cancelled'].includes(stage)) {
+    } else if (stage === 'cancelled') {
+      // AA-1416: a kept case the walk (or anyone) already cancelled: nothing to cancel, the rest still runs
+      this.note('cleanup-cancel', 'C', true, `${s.run}: trip already cancelled${s.kept_case ? ' (kept case)' : ''}`, { warn: this.cleanupWarn });
+    } else if (stage && stage !== 'lost') {
       if (s.proposal_id) {
         await step('withdraw the proposal', async () => {
           const w = await this.bffRaw('POST', `proposals/${s.proposal_id}/withdraw`);
@@ -995,18 +1039,24 @@ class Run {
     if (!ends) ends = await step('list the supplier requests', read);
     if (!ends) return;
     const fallback = [];
+    const ended = [];
     for (const r of ends.live) {
       const done = await step(`withdraw ${r.code}`, async () => {
         const w = await this.bk(this.staff, 'POST', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}/withdraw`);
-        if (w.status >= 300) throw new Error(`${r.code} still ${r.status} (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
-        return true;
+        if (w.status < 300) return 'withdrawn';
+        // AA-1416: the request may have ended meanwhile (a walk's booking cancel withdraws it): read before keeping it
+        const again = await read().catch(() => null);
+        if (again && !again.live.some((x) => x.code === r.code)) return 'ended';
+        throw new Error(`${r.code} still ${r.status} (withdraw answered ${w.status} ${codeOf(w.data)}): a staff member withdraws it`);
       });
-      if (done) fallback.push(r.code);
+      if (done === 'withdrawn') fallback.push(r.code);
+      else if (done === 'ended') ended.push(r.code);
     }
     const parts = [];
     if (ends.byHoldEnd.length) parts.push(`${ends.byHoldEnd.join(', ')} withdrawn by the hold end`);
     if (fallback.length) parts.push(`${fallback.join(', ')} withdrawn by staff (fallback)`);
-    const ok = !(holdEndAsked && ends.live.length);
+    if (ended.length) parts.push(`${ended.join(', ')} already ended`);
+    const ok = !(holdEndAsked && ends.live.some((r) => !ended.includes(r.code)));
     this.note('cleanup-requests', 'C', ok, `${s.run}: ${parts.join('; ') || 'no live supplier request'}${holdEndAsked ? '' : ' (no hold end asked: the proposal was already closed)'}`,
       { warn: this.cleanupWarn });
   }
@@ -1053,7 +1103,7 @@ class Run {
     const r = { run: this.run || (readJson(STATE) || {}).run || null, mode: this.opts.mode, verdict, started_at: this.startedAt,
       finished_at: new Date().toISOString(), tours: { contract: this.opts.contractTour, hand: this.opts.handTour },
       shas: this.shas, checks: this.checks, screenshots: this.screens, blocked_writes: this.blocked, leftovers: this.leftovers,
-      writes: this.writes, ...extra };
+      writes: this.writes, ...(this.kept ? { kept_case: this.kept } : {}), ...extra };
     fs.writeFileSync(path.join(this.out, 'report.json'), `${JSON.stringify(r, null, 2)}\n`);
     console.log(L.renderSummary(r));
     console.log(`report: ${path.relative(process.cwd(), path.join(this.out, 'report.json'))}`);
@@ -1075,6 +1125,17 @@ async function main() {
     }
   }
   const run = new Run(opts);
+  const { verdict, error } = await execute(run, opts);
+  if (run.blocked.length) console.log(`writes the guard refused: ${run.blocked.join(', ')}`);
+  run.report(verdict, error ? { error } : {});
+  return L.EXIT[verdict];
+}
+
+/**
+ * One mode on a Run: { verdict, error }. A --run cleans its own run at the end, unless --keep-case kept it (AA-1416:
+ * the hand-off was written; a kept run that stopped before its hand-off has nothing worth keeping and is cleaned).
+ */
+async function execute(run, opts) {
   run.startedAt = new Date().toISOString();
   let verdict = 'FAIL';
   let error = null;
@@ -1097,7 +1158,8 @@ async function main() {
         try {
           await run.pipeline();
         } finally {
-          if (run.run) await run.cleanupAll({ only: run.run });
+          if (run.run && !(opts.keepCase && run.kept)) await run.cleanupAll({ only: run.run });
+          else if (run.kept) console.log(`${run.run} kept (not cleaned): node tools/uat/b2b-e2e.cjs --cleanup after the walk`);
         }
       }
     }
@@ -1113,9 +1175,7 @@ async function main() {
   } finally {
     await run.close();
   }
-  if (run.blocked.length) console.log(`writes the guard refused: ${run.blocked.join(', ')}`);
-  run.report(verdict, error ? { error } : {});
-  return L.EXIT[verdict];
+  return { verdict, error };
 }
 
 if (require.main === module) {
@@ -1125,4 +1185,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { codeOf, findKey, Run };
+module.exports = { codeOf, findKey, Run, execute };
