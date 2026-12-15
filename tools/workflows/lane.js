@@ -27,6 +27,16 @@
 // PR text (S310 C3 item 1): before the lane returns, each pr_title / pr_body is checked with the rule of the root
 // pr-title.yml (conventional title without an issue id; no closing keyword; every issue id on the Refs line); a
 // problem goes to the fix pass as a major finding, and what is left is returned in pr_text.
+// Context pack (AA-1425 A, S313): args.context_pack (a file path, built by tools/workflows/context_pack.py) holds the
+// issue with its Done-when, the matching CONTEXT.md sections and the lessons of the touched areas. With it, every
+// stage prompt says "read ONLY this pack, do not re-read the issue / CONTEXT / lessons", and reviewers get the diff,
+// the review-prep facts (changed files, risk class) and the pack instead of a fresh exploration. Without it the lane
+// behaves as before.
+// Short result (AA-1425 B): the workflow returns compact JSON (prs[] with repo, branch, worktree, title,
+// changed_files_count, risk, live_steps <= 8 lines; notes_vi <= 6 lines; review counts). The full detail (pr_body,
+// tests, changed_files, findings, trace) goes to detail_file = .tmp-session/<session>/lane-<key>-detail.json, written
+// by a light Record agent; tools/github/ship_open_prs.py reads the PR text from it. If the Record agent fails or the
+// file it wrote does not match, the full detail is returned inline (detail) so nothing is lost.
 
 export const meta = {
   name: 'aa-lane',
@@ -37,6 +47,7 @@ export const meta = {
     { title: 'Review', detail: 'independent reviewers by lens', model: 'opus' },
     { title: 'Fix', detail: 'apply blocking/major findings' },
     { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration that deletes or erases', model: 'opus' },
+    { title: 'Record', detail: 'write the full lane detail to a file; return the short result', model: 'haiku' },
   ],
 }
 
@@ -55,6 +66,10 @@ if (args.tasks !== undefined && !args.spec) throw new Error('lane.js: args.tasks
 if (args.reviewers !== undefined && args.reviewers !== 1 && args.reviewers !== 2) {
   throw new Error(`lane.js: args.reviewers must be 1 or 2 (got ${JSON.stringify(args.reviewers)})`)
 }
+// AA-1425 A: the context pack is a file path the orchestrator built with tools/workflows/context_pack.py.
+if (args.context_pack !== undefined && (typeof args.context_pack !== 'string' || !args.context_pack.trim())) {
+  throw new Error('lane.js: args.context_pack must be the path of a context pack file (a string)')
+}
 if (args.spec !== undefined) {
   if (typeof args.spec !== 'string' || !args.spec.trim()) throw new Error('lane.js: args.spec must be a folder path (a string)')
   if (!Array.isArray(args.tasks) || args.tasks.length === 0 || !args.tasks.every(t => typeof t === 'string' && t.trim())) {
@@ -65,8 +80,9 @@ if (args.spec !== undefined) {
 // Model per stage. null = inherit the session model (the orchestrator runs on the strongest one). Review and
 // re-review are pinned to the strongest model and cannot be overridden: a lighter reviewer would weaken the lenses.
 const MODEL_ALIASES = ['haiku', 'sonnet', 'opus']
-const DEFAULT_STAGE_MODELS = { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus' }
-const OVERRIDABLE_STAGES = ['implement', 'prep', 'fix']
+// record (AA-1425 B): a light agent only writes the lane detail file and reports its size.
+const DEFAULT_STAGE_MODELS = { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus', record: 'haiku' }
+const OVERRIDABLE_STAGES = ['implement', 'prep', 'fix', 'record']
 function stageModels(argModels) {
   const out = { ...DEFAULT_STAGE_MODELS }
   if (argModels === undefined) return out
@@ -99,8 +115,31 @@ const slug = S.toLowerCase()
 const mig = L.migStart
   ? Object.entries(L.migStart).map(([o, n]) => `${o} from ${n}`).join(', ')
   : 'see the owner main'
+// AA-1425 A: the context pack replaces each stage's own reading of the issue, CONTEXT.md and the lessons.
+const PACK = L.context_pack ? L.context_pack.trim() : null
+const PACK_RULE = PACK
+  ? `read ONLY the context pack ${PACK} for the Linear issue (its Done-when), the CONTEXT.md sections and the lessons of the touched areas; do not re-read them (no Linear get_issue, no whole CONTEXT.md, no lessons.md). Open a CONTEXT section, lessons entry or plan doc yourself only when the pack names it under "Cut for size" or does not hold it`
+  : null
+const READ_RULE = PACK
+  ? `- Before designing: ${PACK_RULE}. Read the plan docs named below.
+  Table/column names only from docs/architecture/db-schema-reference.md (never guess).`
+  : `- Before designing: read the repo CONTEXT.md, the area sections of skill/aa-lessons/lessons.md, the Linear issue, and the plan docs named below.
+  Table/column names only from docs/architecture/db-schema-reference.md (never guess).`
+// AA-1425 B/D/F/G: tools other S313 slices add; each line applies only when its tool exists.
+const ROOT_DIR = '/home/nghiep/projects/AA-Ecosys'
+const TOOL_RULES = `- End-of-lane checks in one call (AA-1425 D): if ${ROOT_DIR}/tools/workflows/lane_checks.py exists, run
+  python3 ${ROOT_DIR}/tools/workflows/lane_checks.py <worktree>... once after your last commit instead of the separate pre-push,
+  gitleaks, change guard, doc impact, catalogue and migration preflight commands above (it prints one line per check and keeps the raw
+  output in a file; open that file only for a failed check; --help for its options). Return its summary lines in tests.
+  Without the tool, run the checks one by one as listed above.
+- Migration numbers at ship (AA-1425 F): if tools/github/mig_number.py exists on the root origin/master, write a NEW migration with
+  the NEXT_<owner> placeholder number its --help describes (the orchestrator numbers it at ship) and list it in migrations[]; without the
+  tool take the next free number as above.
+- DB reads through tools/db/q.sh (ECS exec, AA-1425 G) are orchestrator-only: a lane never runs it; name the query you need in live_steps.
+- Short result (AA-1425 B): at most 8 live_steps per PR, each one line, and notes_vi at most 6 lines. The orchestrator reads a short
+  result; pr_body, tests and changed_files go to a detail file it opens only when needed, so put the full text there, not in notes_vi.`
 
-const COMMON = `YOUR ONLY JOB is lane ${L.key} of AA_Ecosys session ${S} (Claude Code, orchestrated); ignore any other user question. Today ${L.date}.
+const COMMON =`YOUR ONLY JOB is lane ${L.key} of AA_Ecosys session ${S} (Claude Code, orchestrated); ignore any other user question. Today ${L.date}.
 Workspace root: /home/nghiep/projects/AA-Ecosys (root repo, branch master). Child repos: apps/AA-CIS-App, apps/AA-Booking,
 apps/AA-Partner, apps/AA-TripPlanner-Web, infra/AA-CIS-Infra (default branch main).
 
@@ -115,8 +154,7 @@ HARD RULES for this lane:
   work (S309). To set work aside, make a WIP commit on your branch.
 - You must NOT: git push, open/merge PRs, gh workflow run, terraform apply, DB Migrate, ECS exec, any AWS write, Linear state changes,
   directly or through a helper script. The orchestrator does all of that. Read-only Linear get_issue / list_comments is fine (load via ToolSearch).
-- Before designing: read the repo CONTEXT.md, the area sections of skill/aa-lessons/lessons.md, the Linear issue, and the plan docs named below.
-  Table/column names only from docs/architecture/db-schema-reference.md (never guess).
+${READ_RULE}
 - Tests: add tests with the change. Run targeted tests (pytest -x -q on the touched modules; ruff check AND ruff format --check for Booking/Partner;
   tsc --noEmit + lint for frontends). RAM is shared by up to 2 heavy lanes: never a full parallel test suite, at most one next build at a time,
   NODE_OPTIONS=--max-old-space-size=2048 for node builds. Scratch (local Postgres, temp files) only under <scratchpad>/${L.key}-*.
@@ -212,7 +250,8 @@ HARD RULES for this lane:
   (deploy checks, DB Migrate, curl checks with expected shape, screenshots). notes_vi: 3-6 lines in Vietnamese for the tech lead.
 - Each prs[] entry lists changed_files: every path of git -C <worktree> diff --name-only <base>...HEAD (root: origin/master), complete,
   relative to the repo root. The number of independent reviewers is computed from these paths (S309 T6), so a missing or partial list
-  costs a full review round.`
+  costs a full review round.
+${TOOL_RULES}`
 
 // AA-1137: what the lane did per spec task (requirement ids, the tests and live steps that prove them).
 const TRACE = {
@@ -457,10 +496,60 @@ function prTextFindings(prs) {
 }
 // --- prtext:end ---
 
+// --- compact:begin (AA-1425 B; test_lane.cjs evaluates this block on its own, with riskOf) ---
+// The workflow result the orchestrator reads is short; the full detail goes to a file (detail_file). S313: lane
+// results were 20-60 k characters and the orchestrator read almost all of it.
+const LIVE_STEPS_MAX = 8
+const NOTES_VI_MAX = 6
+const LINE_MAX = 400
+const oneLine = t => {
+  const s = String(t == null ? '' : t).replace(/\s*\n\s*/g, ' ').trim()
+  return s.length > LINE_MAX ? `${s.slice(0, LINE_MAX - 1)}…` : s
+}
+function capLines(lines, max, what) {
+  const out = (Array.isArray(lines) ? lines : []).map(oneLine).filter(Boolean)
+  if (out.length <= max) return out
+  return [...out.slice(0, max - 1), `... ${out.length - max + 1} more ${what} in detail_file`]
+}
+const safeName = x => String(x).replace(/[^A-Za-z0-9._-]/g, '_')
+function detailPath(session, key) {
+  return `/home/nghiep/projects/AA-Ecosys/.tmp-session/${safeName(session)}/lane-${safeName(key)}-detail.json`
+}
+function compactPr(p) {
+  const files = Array.isArray(p.changed_files) ? p.changed_files : []
+  const out = {
+    repo: p.repo, branch: p.branch, worktree: p.worktree, title: oneLine(p.pr_title),
+    changed_files_count: files.length, risk: riskOf([p]).level,
+    live_steps: capLines(p.live_steps, LIVE_STEPS_MAX, 'live steps'),
+  }
+  if (p.base) out.base = p.base
+  if ((p.migrations || []).length) out.migrations = p.migrations
+  return out
+}
+function compactResult({ lane, final, reviewPlan, reviews, rereviews, prText, detailFile }) {
+  const count = sev => [...(reviews || []), ...(rereviews || [])].flatMap(r => (r && r.findings) || []).filter(f => f.severity === sev).length
+  const out = {
+    lane,
+    ready: final.ready !== false,
+    summary: oneLine(final.summary),
+    notes_vi: capLines(String(final.notes_vi || '').split('\n'), NOTES_VI_MAX, 'lines').join('\n'),
+    prs: (final.prs || []).map(compactPr),
+    followups: capLines(final.followups, 12, 'followups'),
+    findings: { blocking: count('blocking'), major: count('major'), minor: count('minor') },
+    review_plan: reviewPlan,
+    pr_text: prText,
+    detail_file: detailFile,
+  }
+  if (final.blocked_reason) out.blocked_reason = oneLine(final.blocked_reason)
+  return out
+}
+// --- compact:end ---
+
 phase('Implement')
 const impl = await agent(`${COMMON}\n\nLANE ${L.key}: ${L.goal}${SPEC_BRIEF}`, { label: `impl:${L.key}`, phase: 'Implement', schema: IMPL_RUN, ...modelOpt(MODELS, 'implement') })
 if (!impl || !impl.ready || !impl.prs || impl.prs.length === 0) {
-  return { lane: L.key, impl, reviews: [], fix: null }
+  // not ready: no review, no detail file; the orchestrator reads blocked_reason (impl is small when nothing was built)
+  return { lane: L.key, ready: false, blocked_reason: (impl && impl.blocked_reason) || 'implement stage returned nothing', impl, reviews: [], fix: null }
 }
 
 const prList = impl.prs.map(p => `- ${p.repo} worktree ${p.worktree} branch ${p.branch} (base ${p.base || 'origin/main'})`).join('\n')
@@ -485,7 +574,8 @@ const PREP = {
 phase('Prep')
 const prep = await agent(`YOUR ONLY JOB is to list the changed files of these local branches for AA_Ecosys session ${S}, lane ${L.key}.
 Read only: never edit, stage, commit, stash or push. For each branch run git -C <worktree> diff --name-only <base>...HEAD (the base
-in brackets; root repo origin/master, others origin/main when none is given) and return every path, relative to the repo root.
+in brackets; root repo origin/master, others origin/main when none is given) and return every path, relative to the repo root.${PACK ? `
+This stage needs no issue context: do not read the Linear issue, CONTEXT.md, lessons.md or the context pack ${PACK}.` : ''}
 ${prList}`, { label: `prep:${L.key}`, phase: 'Prep', schema: PREP, effort: 'low', ...modelOpt(MODELS, 'prep') })
 const prepByBranch = new Map(((prep && prep.prs) || []).map(p => [`${p.repo}|${p.branch}`, p.changed_files || []]))
 const prepMissing = []
@@ -522,6 +612,11 @@ const fileList = reviewPrs.map(p => `${p.repo}: ${(p.changed_files || []).join('
 const reviewLenses = reviewerCount === 1
   ? [`${lenses.join('; AND ')}; AND risk class (this lane was classed ${risk.level} risk and gets one reviewer: confirm the diff changes only these files and none of them touches CI/workflows, secrets, IAM, migrations, auth/permissions, money or data deletion; a file missing from this list or a risky change is a blocking finding "risk class understated: <file>"):\n${fileList}`]
   : lenses
+// AA-1425 A: with a context pack, reviewers start from the diff, the review-prep facts and the pack (no fresh exploration).
+const reviewFacts = PACK ? `
+Review-prep facts (git, already gathered; do not list or explore the repo again): risk class ${risk.level}${risk.reasons.length ? ` (${risk.reasons.slice(0, 8).join('; ')})` : ''}; changed files:
+${fileList}
+Context: ${PACK_RULE}. Read the diff and, only where a changed line calls into it, the code it calls; no fresh exploration of the repo.` : ''
 const reviewPlan = { reviewers: reviewerCount, agents: reviewLenses.length, risk: risk.level, reasons: risk.reasons.slice(0, 12), forced: Boolean(L.reviewers),
   models: { ...MODELS }, prep_missing: prepMissing }
 
@@ -531,7 +626,7 @@ const reviews = (await parallel(reviewLenses.map((lens, i) => () => agent(
 First confirm each worktree exists and has commits beyond its base; if not, return verdict "changes" with one blocking finding saying so.
 Review ONLY the diff of these local branches against their base (git -C <worktree> diff <base>...HEAD); read surrounding code as needed.
 ${prList}
-Context of the lane goal: ${L.goal}${traceNote}
+Context of the lane goal: ${L.goal}${traceNote}${reviewFacts}
 Do not edit files. Report concrete findings only (file + line + why + fix). Severity blocking = would break prod/dev, leak data, or fail CI;
 major = wrong behaviour or missing required part of the slice; minor = style. Default verdict approve if no blocking/major.`,
   { label: `review:${L.key}:${i}`, phase: 'Review', schema: REVIEW, ...modelOpt(MODELS, 'review') })))).filter(Boolean)
@@ -564,7 +659,8 @@ if (deletionHits.length) {
 The lane's fix pass changed a migration that deletes or erases data: ${deletionHits.join(', ')}. Review the WHOLE diff again after
 that fix (git -C <worktree> diff <base>...HEAD), not only the fix commits:
 ${prList2}
-Context of the lane goal: ${L.goal}
+Context of the lane goal: ${L.goal}${PACK ? `
+Context: ${PACK_RULE}. Read the diff and the code it calls; no fresh exploration of the repo.` : ''}
 Check in particular: every table and column the old constraint, erase list or trigger protected is still erased, kept or
 refused as intended (lesson S310: loosening a deletion constraint left trip-level personal data behind while the receipt
 said "erased"); the order of the erase steps; the DRY RUN / receipt counts match what is deleted; nothing outside the
@@ -599,7 +695,51 @@ if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
 }
 // S310 C3 item 1: the PR text of the final prs[] is checked again; what is left goes back to the orchestrator, which
 // rewrites it before opening the PR (pr-title.yml would refuse it).
-const finalPrs = [fix2, fix, impl].find(r => r && Array.isArray(r.prs) && r.prs.length).prs
+const finalRun = [fix2, fix, impl].find(r => r && Array.isArray(r.prs) && r.prs.length)
+const finalPrs = finalRun.prs
 const prText = finalPrs.map(p => ({ repo: p.repo, branch: p.branch, problems: prTextProblems(p) })).filter(p => p.problems.length)
 if (prText.length) log(`lane ${L.key}: PR text the root pr-title.yml would refuse is still in ${prText.map(p => p.repo).join(', ')}; fix it before opening the PR`)
-return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix, rereviews, fix2, pr_text: prText }
+
+// AA-1425 B: the full detail goes to a file; the workflow returns the short result. changed_files of each PR is the
+// union of the lane's list and what the Prep stage read from git (as the review count used).
+const unionFiles = p => {
+  const seen = prepByBranch.get(`${p.repo}|${p.branch}`) || []
+  const own = Array.isArray(p.changed_files) ? p.changed_files : []
+  return [...new Set([...own, ...seen])]
+}
+const final = { ...finalRun, prs: finalPrs.map(p => ({ ...p, changed_files: unionFiles(p) })) }
+const findingsOf = rs => (rs || []).map(r => ({ verdict: r.verdict, findings: r.findings || [] }))
+const detail = {
+  lane: L.key, session: S, ready: final.ready !== false, blocked_reason: final.blocked_reason || null,
+  summary: final.summary, notes_vi: final.notes_vi, followups: final.followups || [], prs: final.prs,
+  trace: final.trace, resumed_state: impl.resumed_state, context_pack: PACK,
+  review_plan: reviewPlan, reviews: findingsOf(reviews), rereviews: findingsOf(rereviews),
+  fix: fix ? { summary: fix.summary, fix_touched: fix.fix_touched || [] } : null,
+  fix2: fix2 ? { summary: fix2.summary, fix_touched: fix2.fix_touched || [] } : null,
+  impl_summary: impl.summary, pr_text: prText,
+}
+const detailFile = detailPath(S, L.key)
+const detailText = JSON.stringify(detail, null, 1)
+const RECORD = {
+  type: 'object',
+  properties: { detail_file: { type: 'string' }, written: { type: 'boolean' }, chars: { type: 'number' } },
+  required: ['detail_file', 'written', 'chars'],
+}
+phase('Record')
+const rec = await agent(`YOUR ONLY JOB is to save one JSON file for AA_Ecosys session ${S}, lane ${L.key}. Do nothing else.
+1. Create the folder of ${detailFile} if it is missing (mkdir -p).
+2. With the Write tool (not Bash: the text names ship tools a Bash command may not carry), write the JSON between the
+   <<<JSON and JSON>>> lines below to ${detailFile}, character for character, without the marker lines.
+3. Check it: python3 -c "import json,sys; t=open(sys.argv[1],encoding='utf-8').read(); json.loads(t); print(len(t))" ${detailFile}
+Return {detail_file, written: true when step 3 parsed it, chars: the number step 3 printed}.
+<<<JSON
+${detailText}
+JSON>>>`, { label: `record:${L.key}`, phase: 'Record', schema: RECORD, effort: 'low', ...modelOpt(MODELS, 'record') })
+const expectChars = [...detailText].length
+const short = compactResult({ lane: L.key, final, reviewPlan, reviews, rereviews, prText, detailFile })
+if (!rec || rec.written !== true || rec.chars !== expectChars || rec.detail_file !== detailFile) {
+  // nothing is lost: the full detail comes back inline when the file is missing or differs
+  log(`lane ${L.key}: the detail file was not written as given (${rec ? `written=${rec.written}, chars ${rec.chars} of ${expectChars}` : 'record agent failed'}); full detail returned inline`)
+  return { ...short, detail_file: null, detail }
+}
+return short
