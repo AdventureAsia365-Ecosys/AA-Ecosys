@@ -16,12 +16,29 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
+import mig_number
 import ship_common
 import ship_deploy
 import ship_merge
 import ship_wave
 from ship_common import Result, Runner, ShipError
 from ship_fakes import FakeRunner, GitSandbox, HybridRunner, check, healthy_host, pr
+
+_EMPTY_ECSX: tempfile.TemporaryDirectory | None = None
+
+
+def setUpModule():
+    """No test reads the workspace's real .tmp-session/ecsx (this session's ECS exec runs would show as WARN lines)."""
+    global _EMPTY_ECSX
+    _EMPTY_ECSX = tempfile.TemporaryDirectory(prefix="ecsx-empty-")
+    ship_wave._REAL_ECSX_DIR = ship_wave.ECSX_LOCAL_DIR
+    ship_wave.ECSX_LOCAL_DIR = Path(_EMPTY_ECSX.name)
+
+
+def tearDownModule():
+    ship_wave.ECSX_LOCAL_DIR = ship_wave._REAL_ECSX_DIR
+    _EMPTY_ECSX.cleanup()
+
 
 MERGE_SHA = {1350: "c" * 40, 1351: "d" * 40, 1349: "e" * 40, 601: "f" * 40}
 HEALTHY = healthy_host()
@@ -92,6 +109,13 @@ def scripted(numbers, rec: Recorder, *, wait_for: dict | None = None, repo_of: d
             return Result(0, f"MERGED {n}")
         return answer
 
+    # AA-1425 F: the job table re-read right before a backend merge answers idle; the migration number sources list
+    # main up to the lowest migration of the PRs (each PR's own files are then the next numbers) and no open PR.
+    r.on((str(ship_wave.JOB_SCRIPT),), Result(0, "JOBS shared.job queued=0 running=0\nWAVES open=0\n"))
+    nums = sorted(n for paths in (files or {}).values() for p in paths
+                  if "migrations/" in p and (n := mig_number.number_of(Path(p).name)) is not None)
+    r.on(("--jq", ".[].name"), Result(0, "".join(f"{i:03d}_m.sql\n" for i in range(1, (nums[0] if nums else 1)))))
+    r.on(("gh", "pr", "list"), js([]))
     for n in numbers:
         r.on(("gh", "pr", "view", str(n)), view(n))
         r.on((ship_common.MERGEQ, str(n)), merge(n))
@@ -1150,6 +1174,263 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("aws sts get-caller-identity --profile lantern-mfa", h.renew)
         self.assertNotIn("SecretAccessKey", repr(h))
         self.assertEqual(r.called("export-credentials")[0][-2:], ["--format", "process"])
+
+
+# --- AA-1425 F: migration numbers at ship, job table right before a backend merge ------------------------------------
+
+
+def mig_runner(main_max: int, *, open_prs: list | None = None) -> FakeRunner:
+    """GitHub reads of the migration number check: CIS main (and the Infra copies) up to main_max, open PRs."""
+    r = FakeRunner()
+    r.on(("--jq", ".[].name"), Result(0, "".join(f"{i:03d}_m.sql\n" for i in range(530, main_max + 1))))
+    r.on(("gh", "pr", "list", "-R", f"{ship_common.ORG}/AA-CIS-App"), js(open_prs or []))
+    r.on(("gh", "pr", "list"), js([]))
+    return r
+
+
+class MigrationNumbersTest(unittest.TestCase):
+    def setUp(self):
+        self.out = io.StringIO()
+        self._redirect = contextlib.redirect_stdout(self.out)
+        self._redirect.__enter__()
+
+    def tearDown(self):
+        self._redirect.__exit__(None, None, None)
+
+    def check(self, targets, files, *, main_max=541, renumber=False, open_prs=None):
+        items = ship_wave.parse_items(targets)
+        pushes = []
+
+        def push(runner, repo, n, args):
+            pushes.append((n, args))
+            return "b" * 40
+
+        r = mig_runner(main_max, open_prs=open_prs)
+        moved = ship_wave.check_migration_numbers(r, items, renumber=renumber, files_of=lambda repo, n: files[n],
+                                                  push=push)
+        return items, pushes, moved
+
+    def test_collision_with_main_refused_without_renumber(self):
+        files = {7: ["api/migrations/541_beta.sql"], 8: ["api/core/readiness.py"]}
+        with self.assertRaises(ShipError) as e:
+            self.check(["cis#7>apply:cis/541", "cis#8@after=cis/541"], files)
+        self.assertEqual(e.exception.code, 4)
+        out = self.out.getvalue()
+        self.assertIn("541_beta.sql -> 542_beta.sql (542)", out)
+        self.assertIn("python3 tools/github/mig_number.py <worktree> --apply --reserve 541", out)
+        self.assertIn("'AA-CIS-App#7>apply:cis/542'", out)
+        self.assertIn("AA-CIS-App#8 (waits on it): python3 tools/github/mig_number.py <its worktree> --map 541:542", out)
+
+    def test_renumber_pushes_and_moves_the_wave_keys(self):
+        files = {7: ["api/migrations/541_beta.sql"], 8: ["api/core/readiness.py"], 9: ["docs/x.md"]}
+        items, pushes, moved = self.check(["cis#7>apply:cis/541", "cis#8@after=cis/541", "cis#9"], files,
+                                          renumber=True)
+        self.assertEqual(pushes, [(7, ["--owner", "cis", "--reserve", "541"]),
+                                  (8, ["--owner", "cis", "--map", "541:542"])])
+        self.assertEqual(items[0].applies, [("cis", "542")])
+        self.assertEqual(items[1].after, [("cis", "542")])
+        self.assertEqual(set(moved), {"AA-CIS-App#7", "AA-CIS-App#8"})
+
+    def test_next_number_passes_and_another_open_pr_is_a_note(self):
+        files = {7: ["api/migrations/542_beta.sql"]}
+        claim = [{"number": 99, "headRefName": "feat/other", "files": [{"path": "api/migrations/542_other.sql"}]}]
+        _, pushes, moved = self.check(["cis#7>apply:cis/542"], files, open_prs=claim)
+        self.assertEqual((pushes, moved), ([], {}))
+        self.assertIn("542 also claimed by AA-CIS-App#99", self.out.getvalue())
+
+    def test_two_wave_prs_of_one_owner_take_consecutive_numbers(self):
+        files = {7: ["api/migrations/542_a.sql"], 8: ["api/migrations/542_b.sql"]}
+        with self.assertRaises(ShipError):
+            self.check(["cis#7>apply:cis/542", "cis#8"], files)
+        self.assertIn("AA-CIS-App#8: 542_b.sql -> 543_b.sql (543)", self.out.getvalue())
+        self.assertIn("AA-CIS-App#7: 542_a.sql: ok (542)", self.out.getvalue())
+
+    def test_placeholder_is_numbered_at_ship(self):
+        files = {7: ["api/migrations/NEXT_cis_gamma.sql"]}
+        with self.assertRaises(ShipError):
+            self.check(["cis#7"], files)
+        self.assertIn("NEXT_cis_gamma.sql -> 542_gamma.sql (542)", self.out.getvalue())
+        # the orchestrator may already name the key mig_number gives it
+        items, pushes, _ = self.check(["cis#7>apply:cis/542"], files, renumber=True)
+        self.assertEqual(pushes, [(7, ["--owner", "cis", "--reserve", "541"])])
+        self.assertEqual(items[0].applies, [("cis", "542")])
+
+    def test_declared_key_that_is_not_the_file_is_a_usage_error(self):
+        with self.assertRaises(ShipError) as e:
+            self.check(["cis#7>apply:cis/560"], {7: ["api/migrations/542_beta.sql"]})
+        self.assertEqual(e.exception.code, 2)
+
+    def test_main_refuses_a_collision_before_anything_merges(self):
+        rec = Recorder()
+        r = scripted([7], rec, files={7: ["api/migrations/541_beta.sql"]})
+        r.rules.insert(0, (("--jq", ".[].name"), [Result(0, "540_m.sql\n541_m.sql\n")]))
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(ship_wave, "LOCK_DIR", Path(tmp)), \
+                mock.patch.object(ship_wave, "host_state", lambda runner: HEALTHY):
+            code = ship_wave.main(["cis#7>apply:cis/541"], runner=r, apply_fn=lambda o, n: 0, fetch=lambda u: {})
+        self.assertEqual(code, 4, self.out.getvalue())
+        self.assertNotIn("merge-start 7", rec.events)
+        self.assertIn("--renumber", self.out.getvalue())
+
+
+class PushRenumberTest(unittest.TestCase):
+    """push_renumber on real git: the PR branch took 541 while main merged another 541; the renumber commit is pushed
+    (scripted App push runs the real git push) and the branch on origin now adds 542."""
+
+    def setUp(self):
+        self.s = GitSandbox()
+        self.addCleanup(self.s.close)
+        self.out = io.StringIO()
+        self._redirect = contextlib.redirect_stdout(self.out)
+        self._redirect.__enter__()
+        self.addCleanup(self._redirect.__exit__, None, None, None)
+        tmp_wt = os.path.join(self.s.tmp.name, "tmp-wt")
+        for p in (mock.patch.object(ship_wave, "local_checkout", lambda repo: Path(self.s.wt)),
+                  mock.patch.object(ship_wave, "TMP_WT", Path(tmp_wt)),
+                  mock.patch.object(mig_number, "infra_numbers", lambda runner, owner, offline=False: set()),
+                  mock.patch.dict(os.environ, {"AA_PREPUSH_SKIP_INTEGRATION": "1"})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_renumber_commit_is_pushed_to_the_pr_branch(self):
+        s, o = self.s, self.s.other
+        s.commit(o, "api/migrations/540_base.sql", "-- Migration 540\n", "feat: base")
+        s.git(o, "push", "-q", "origin", "HEAD:main")
+        s.git(o, "checkout", "-q", "-b", "feat/beta")
+        s.commit(o, "api/migrations/541_beta.sql", "INSERT INTO shared.schema_versions VALUES ('541');\n",
+                 "feat: beta\n\nRefs AA-9")
+        s.git(o, "push", "-q", "origin", "feat/beta")
+        head = s.git(o, "rev-parse", "HEAD")
+        s.git(o, "checkout", "-q", "main")
+        s.commit(o, "api/migrations/541_alpha.sql", "-- alpha\n", "feat: alpha (#1)")
+        s.git(o, "push", "-q", "origin", "main")
+
+        r = HybridRunner()
+        r.on(("gh", "pr", "view", "7"), js(pr(7, head=head, branch="feat/beta")))
+        r.on(("gh", "pr", "list"), js([]))
+        r.on((ship_common.AS_APP,), lambda argv: Runner().run(argv[argv.index("--") + 1:], timeout=120))
+        new = ship_wave.push_renumber(r, "AA-CIS-App", 7, ["--owner", "cis", "--reserve", "541"])
+        s.git(s.wt, "fetch", "-q", "origin")
+        self.assertEqual(new, s.git(s.wt, "rev-parse", "origin/feat/beta"))
+        names = s.git(s.wt, "diff", "--name-only", "origin/main...origin/feat/beta").split()
+        self.assertEqual(names, ["api/migrations/542_beta.sql"])
+        self.assertIn("'542'", s.git(s.wt, "show", "origin/feat/beta:api/migrations/542_beta.sql"))
+        self.assertEqual(os.listdir(os.path.join(s.tmp.name, "tmp-wt")), [])  # temporary worktree removed
+        push = r.called(ship_common.AS_APP)[0]
+        self.assertNotIn("--force", push)
+        self.assertIn("HEAD:refs/heads/feat/beta", push)
+
+
+class JobRecheckTest(unittest.TestCase):
+    """S313: the job table is read after the gate, right before the merge, for a backend PR only."""
+
+    def setUp(self):
+        self.out = io.StringIO()
+        self._redirect = contextlib.redirect_stdout(self.out)
+        self._redirect.__enter__()
+        self._tmp = tempfile.TemporaryDirectory(prefix="ship-wave-")
+        self.exec_dir = Path(self._tmp.name) / "ecsx"
+        self.exec_dir.mkdir()
+        for p in (mock.patch.object(ship_wave, "local_checkout", lambda repo: Path(self._tmp.name) / "no-clone"),
+                  mock.patch.object(ship_wave, "LOCK_DIR", Path(self._tmp.name) / "ship-locks"),
+                  mock.patch.object(ship_wave, "host_state", lambda runner: HEALTHY),
+                  mock.patch.object(ship_wave, "ECSX_LOCAL_DIR", self.exec_dir),
+                  mock.patch.object(ship_deploy, "OVERRIDE_LOG", Path(self._tmp.name) / "overrides.jsonl")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tearDown(self):
+        self._redirect.__exit__(None, None, None)
+        self._tmp.cleanup()
+
+    def wave(self, files: list[str], states: list[str], *extra: str, exec_run: str = "") -> tuple[int, FakeRunner,
+                                                                                                    Recorder]:
+        rec = Recorder()
+        r = scripted([1350], rec, files={1350: files})
+
+        def probe(argv):
+            rec.add("jobs read")
+            if exec_run:  # this session starts an ECS exec run while the wave runs
+                (self.exec_dir / exec_run).write_text("x\n", encoding="utf-8")
+            return Result(0, states.pop(0) if len(states) > 1 else states[0])
+
+        r.rules.insert(0, ((str(ship_wave.JOB_SCRIPT),), [probe]))
+        code = ship_wave.main(["cis#1350", "--job-wait-interval", "60", *extra], runner=r, apply_fn=lambda o, n: 0,
+                              fetch=lambda u: {})
+        return code, r, rec
+
+    IDLE = "JOBS shared.job queued=2 running=0 kinds=[a:queued=2]\nWAVES open=0\n"
+    BUSY = "JOBS shared.job queued=0 running=2 kinds=[photo_sync:running=2]\nWAVES open=0\n"
+
+    def test_backend_pr_reads_the_table_after_the_gate_right_before_the_merge(self):
+        code, r, rec = self.wave(["api/routes/x.py"], [self.IDLE])
+        self.assertEqual(code, 0, self.out.getvalue())
+        self.assertLess(rec.events.index("jobs read"), rec.events.index("merge-start 1350"))
+        probe = next(i for i, c in enumerate(r.calls) if str(ship_wave.JOB_SCRIPT) in c)
+        views = [i for i, c in enumerate(r.calls) if c[:3] == ["gh", "pr", "view"]]
+        self.assertLess(views[0], probe)  # gated first
+        self.assertTrue(any(i > probe for i in views))  # gated again (seconds) after the read, then merged
+        argv = r.calls[probe]
+        self.assertIn("ECSX_SERVICE=aa-cis-dev-api", argv)
+        self.assertIn("JOB_TABLE=shared.job", argv)
+        self.assertIn("job table idle right before the merge (shared.job: running 0, queued 2", self.out.getvalue())
+
+    def test_docs_or_frontend_pr_reads_no_table(self):
+        code, r, rec = self.wave(["frontend/app/page.tsx", "docs/x.md"], [self.BUSY])
+        self.assertEqual(code, 0, self.out.getvalue())
+        self.assertNotIn("jobs read", rec.events)
+
+    def test_a_job_started_since_the_gate_waits_then_merges(self):
+        code, r, rec = self.wave(["api/routes/x.py"], [self.BUSY, self.IDLE])
+        self.assertEqual(code, 0, self.out.getvalue())
+        self.assertEqual(rec.events.count("jobs read"), 2)
+        self.assertIn("photo_sync:running=2", self.out.getvalue())
+        self.assertGreaterEqual(r.slept, 60)
+
+    def test_still_busy_holds_the_pr_resumable(self):
+        code, r, rec = self.wave(["api/routes/x.py"], [self.BUSY], "--job-wait", "1")
+        self.assertEqual(code, ship_wave.EXIT_HELD, self.out.getvalue())
+        self.assertNotIn("merge-start 1350", rec.events)
+        self.assertIn("RESUME", self.out.getvalue())
+
+    def test_unreadable_table_refuses_and_override_merges_logged(self):
+        code, _, rec = self.wave(["api/routes/x.py"], ["ecsx: no running task"])
+        self.assertEqual(code, 4, self.out.getvalue())
+        self.assertNotIn("merge-start 1350", rec.events)
+        code, _, rec = self.wave(["api/routes/x.py"], [self.BUSY], "--override-jobs", "tech lead: job is idempotent")
+        self.assertEqual(code, 0, self.out.getvalue())
+        logged = (Path(self._tmp.name) / "overrides.jsonl").read_text(encoding="utf-8")
+        self.assertIn("--override-jobs", logged)
+        self.assertIn("tech lead: job is idempotent", logged)
+
+    def test_check_only_reads_no_table(self):
+        code, r, rec = self.wave(["api/routes/x.py"], [self.BUSY], "--check-only")
+        self.assertEqual(code, 0, self.out.getvalue())
+        self.assertNotIn("jobs read", rec.events)
+
+    def test_exec_run_started_after_the_wave_began_is_warned(self):
+        # the fake clock starts on 2026-10-26T07:33:20Z; a run id one minute later is "after the wave began"
+        code, _, _ = self.wave(["api/routes/x.py"], [self.IDLE], exec_run="20261026T073420-4242-inject_links.out")
+        self.assertEqual(code, 0, self.out.getvalue())
+        out = self.out.getvalue()
+        self.assertIn("ECS exec run started by this session after the wave began: 20261026T073420-4242-inject_links "
+                      "(inject_links)", out)
+        self.assertIn("WARN ECS exec run started after the wave began: 20261026T073420-4242-inject_links", out)
+
+    def test_session_exec_runs_reads_the_run_id_time(self):
+        for name in ("20261026T070000-1-old.out", "20261026T080000-2-new_one.out", "notes.txt"):
+            (self.exec_dir / name).write_text("", encoding="utf-8")
+        since = datetime(2026, 10, 26, 7, 30, tzinfo=timezone.utc).timestamp()
+        self.assertEqual(ship_wave.session_exec_runs(since, self.exec_dir),
+                         ["20261026T080000-2-new_one (new_one)"])
+
+    def test_parse_job_state(self):
+        st = ship_wave.parse_job_state("crm.job", Result(0, "noise\nJOBS crm.job queued=1 running=0\n"))
+        self.assertFalse(st.busy)
+        st = ship_wave.parse_job_state("shared.job", Result(0, "JOBS shared.job queued=0 running=0\nWAVES open=1\n"))
+        self.assertTrue(st.busy)
+        st = ship_wave.parse_job_state("shared.job", Result(2, "", "ecsx: no running task"))
+        self.assertTrue(st.error)
 
 
 if __name__ == "__main__":
