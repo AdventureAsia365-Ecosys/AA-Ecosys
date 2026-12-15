@@ -1,8 +1,9 @@
 // Pure parts of the B2B rehearsal fixture tool (tools/uat/b2b-fixture.cjs; AA-1383 proof, AA-1355 rehearsal X5):
 // arguments, the candidate hand-priced tours, the synthetic DMC pick, the price setup workbook, the price version
 // state, the late price window (AA-1361: which dates of today+15 .. today+60 no published version prices), the write
-// allow-list per identity and mode, and the tech lead's steps. No browser, no network, no AWS: unit tests in
-// tools/uat/tests/b2b-fixture.test.cjs. Every name, code and amount the tests use is invented.
+// allow-list per identity and mode, the contract DMC's cancellation tiers (AA-1416: --cancel-tiers), and the tech lead's
+// steps. No browser, no network, no AWS: unit tests in tools/uat/tests/b2b-fixture*.test.cjs. Every name, code and
+// amount the tests use is invented.
 'use strict';
 
 const E2E = require('./b2b-e2e.cjs');
@@ -40,8 +41,21 @@ const DEFAULTS = Object.freeze({
   dmcName: 'SYNTHETIC Rehearsal DMC Two', // invented; starts with the mark
   reason: 'Synthetic B2B pipeline rehearsal: hand prices of the hand-priced fixture tour (invented amounts)',
   lateReason: 'Synthetic B2B pipeline rehearsal: late-run hand prices of the hand-priced fixture tour (invented amounts)',
+  // AA-1416 live walk (--cancel-tiers): the contract DMC's newest published contract in force on every date of
+  // today + 15 .. today + 180 (ICT) carries these cancellation tiers (min_days:fee_pct; 60+ days out 0 %, 20..59 days
+  // 40 %, 0..19 days 100 %); the walk cancels a case whose service day is today + 55 (a 40 % tier).
+  cancelTiers: '60:0,20:40,0:100',
+  cancelFromDays: 15, // technical-constant
+  cancelToDays: 180, // technical-constant
+  cancelWalkDays: 55, // technical-constant: the read-back day (Booking's TIERS_SQL on today + 55)
+  // The Dev-only E2E owner (lib/signin.cjs booking-owner, root ADR 0006a A10h): a plain administrator session, the one
+  // E2E identity Booking lets create a contract and write its terms (the E2E pricing maker's allow-list has neither).
+  // Booking does not limit it to synthetic records: this tool does (the cancel-tiers guard, rule D6).
+  owner: 'booking-owner',
+  tiersTitleSuffix: ' (cancellation tiers)', // the draft's title: the copied contract's title + this
+  tiersNote: 'Synthetic B2B pipeline rehearsal: copy of the in-force contract with cancellation tiers (fixture tool)',
 });
-const MODES = ['--plan', '--apply', '--price-window'];
+const MODES = ['--plan', '--apply', '--price-window', '--cancel-tiers'];
 const USAGE = [
   'usage: node tools/uat/b2b-fixture.cjs --plan|--apply [--hand-tour <id>] [--contract-tour <id>] [--contract-dmc <SUP-code>]',
   '       node tools/uat/b2b-fixture.cjs --price-window [--dry-run] [--hand-tour <id>] [--from-days <n>] [--to-days <n>]',
@@ -53,11 +67,16 @@ const USAGE = [
   '                  published price, the maker imports and submits a hand price version for that window and the E2E',
   '                  pricing checker approves it (root ADR 0006a A10e-2); the hand tour is the hand-off\'s by default.',
   '                  --dry-run: reads only and prints what it would write',
+  '       node tools/uat/b2b-fixture.cjs --cancel-tiers [--dry-run] [--contract-dmc SUP-000019] [--tiers 60:0,20:40,0:100]',
+  '  --cancel-tiers  the contract DMC\'s newest published contract in force on every date of today+15 .. today+180 days',
+  '                  carries the tiers (min_days:fee_pct): the E2E owner drafts a copy of the in-force contract (same',
+  '                  validity, terms and commercial rules) with the tiers, and the E2E pricing checker publishes it; only',
+  '                  for a SYNTHETIC DMC the E2E pricing maker made. Nothing is written when the tiers are already in force.',
 ].join('\n');
 
 function parseArgs(argv, env = process.env, handoff = {}) {
   const out = { mode: null, handTour: null, contractTour: null, contractDmc: DEFAULTS.contractDmc, skipEgress: false,
-    dryRun: false, fromDays: null, toDays: null };
+    dryRun: false, fromDays: null, toDays: null, tiers: null };
   const days = (a, v) => {
     if (!/^\d+$/.test(String(v))) throw new Error(`${a} is not a whole number of days`);
     return Number(v);
@@ -78,12 +97,18 @@ function parseArgs(argv, env = process.env, handoff = {}) {
     else if (a === '--dry-run') out.dryRun = true;
     else if (a === '--from-days') out.fromDays = days(a, val());
     else if (a === '--to-days') out.toDays = days(a, val());
+    else if (a === '--tiers') out.tiers = val();
     else throw new Error(`unknown argument ${a}\n${USAGE}`);
   }
   if (!out.mode) throw new Error(USAGE);
-  if (out.mode !== 'price-window' && (out.dryRun || out.fromDays !== null || out.toDays !== null)) {
-    throw new Error('--dry-run, --from-days and --to-days go with --price-window only (--plan is the read-only run of --apply)');
+  if (out.mode !== 'price-window' && (out.fromDays !== null || out.toDays !== null)) {
+    throw new Error('--from-days and --to-days go with --price-window only');
   }
+  if (!['price-window', 'cancel-tiers'].includes(out.mode) && out.dryRun) {
+    throw new Error('--dry-run goes with --price-window or --cancel-tiers only (--plan is the read-only run of --apply)');
+  }
+  if (out.mode !== 'cancel-tiers' && out.tiers !== null) throw new Error('--tiers goes with --cancel-tiers only');
+  if (out.mode === 'cancel-tiers') out.tiers = parseTiers(out.tiers === null ? DEFAULTS.cancelTiers : out.tiers);
   if (out.mode === 'price-window') {
     out.fromDays = out.fromDays === null ? DEFAULTS.lateFromDays : out.fromDays;
     out.toDays = out.toDays === null ? DEFAULTS.lateToDays : out.toDays;
@@ -398,29 +423,250 @@ function codeOf(data) {
   return String(data.error || (typeof d === 'string' ? d : '') || '');
 }
 
+// ── the contract DMC's cancellation tiers (AA-1416, --cancel-tiers) ───────────────────────────────────────────────
+
+const TIER_MAX = 20; // technical-constant: Booking's MAX_TIERS (app/b2b/cancellation.py parse_tiers)
+const TIER_MAX_DAYS = 730; // technical-constant: Booking's MAX_DAYS of a tier
+
+/** A fee % as Booking prints it (two decimals, e.g. "40.00"), or null when it is not 0..100 with at most 2 decimals. */
+function pctText(v) {
+  const t = String(v === null || v === undefined ? '' : v).trim();
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(t)) return null;
+  const n = Number(t);
+  if (!(n >= 0 && n <= 100)) return null;
+  return n.toFixed(2);
+}
+
+/**
+ * Booking's tier rules (app/b2b/cancellation.py parse_tiers) on a list of { min_days, fee_pct }: 1..20 tiers, whole
+ * min_days 0..730, unique, one of them 0, fee 0..100 with at most 2 decimals, never lower as the day gets closer.
+ * Returns the tiers sorted by min_days descending, fee_pct as "40.00" text (Booking's tiers_out shape).
+ */
+function checkTiers(list) {
+  if (!Array.isArray(list) || list.length < 1 || list.length > TIER_MAX) throw new Error(`the tiers are 1 to ${TIER_MAX} min_days:fee_pct pairs`);
+  const out = list.map((t) => {
+    const days = t && t.min_days;
+    if (!Number.isInteger(days) || days < 0 || days > TIER_MAX_DAYS) throw new Error(`a tier's min_days is a whole number 0 to ${TIER_MAX_DAYS}`);
+    const pct = pctText(t.fee_pct);
+    if (pct === null) throw new Error('a tier\'s fee_pct is a number 0 to 100 with at most 2 decimals');
+    return { min_days: days, fee_pct: pct };
+  }).sort((a, b) => b.min_days - a.min_days);
+  if (new Set(out.map((t) => t.min_days)).size !== out.length) throw new Error('each min_days appears once');
+  if (!out.some((t) => t.min_days === 0)) throw new Error('a tier with min_days 0 is required (a cancel on or after the service day)');
+  for (let i = 1; i < out.length; i++) {
+    if (Number(out[i - 1].fee_pct) > Number(out[i].fee_pct)) throw new Error('the fee must not fall as the service day gets closer');
+  }
+  return out;
+}
+
+/** --tiers "60:0,20:40,0:100" (min_days:fee_pct, comma separated) -> checkTiers' list. */
+function parseTiers(text) {
+  const parts = String(text || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) throw new Error('--tiers needs min_days:fee_pct pairs, e.g. 60:0,20:40,0:100');
+  return checkTiers(parts.map((p) => {
+    const m = /^(\d{1,4}):(\d{1,3}(?:\.\d{1,2})?)$/.exec(p);
+    if (!m) throw new Error(`--tiers: "${p}" is not min_days:fee_pct (e.g. 20:40)`);
+    return { min_days: Number(m[1]), fee_pct: m[2] };
+  }));
+}
+
+/** One comparable text of a tier list ("60:0.00,20:40.00,0:100.00"), or '' for none or a list Booking would refuse. */
+function tiersKey(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  try {
+    return checkTiers(list.map((t) => ({ min_days: t && t.min_days, fee_pct: t && t.fee_pct }))).map((t) => `${t.min_days}:${t.fee_pct}`).join(',');
+  } catch {
+    return '';
+  }
+}
+
+/** The fee % for a cancel `daysBefore` the service under `tiers` (Booking's fee_pct_for), or null without tiers. */
+function feePctFor(tiers, daysBefore) {
+  if (!Array.isArray(tiers) || !tiers.length) return null;
+  const d = Math.max(daysBefore, 0);
+  const hit = tiers.filter((t) => t.min_days <= d).sort((a, b) => b.min_days - a.min_days)[0];
+  return hit ? pctText(hit.fee_pct) : null;
+}
+
+const stamp = (v) => {
+  const t = v ? Date.parse(String(v)) : NaN;
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * Booking's TIERS_SQL / dmc SUPPLIER_CONTRACT_SQL pick for one supplier and day: among its published contracts with
+ * valid_from <= day <= valid_to (open end allowed), the newest published_at first (none last), then the greatest id
+ * (app/supply/newest_contract.py NEWEST_CONTRACT_FIRST). `contracts` = GET /suppliers/<ref>/contracts items. Or null.
+ */
+function newestContractOn(contracts, day) {
+  const live = (contracts || []).filter((k) => k && k.status === 'published' && dayOf(k.valid_from) && dayOf(k.valid_from) <= day
+    && (!k.valid_to || dayOf(k.valid_to) >= day));
+  live.sort((a, b) => {
+    const x = stamp(a.published_at);
+    const y = stamp(b.published_at);
+    if (x !== y) return x === null ? 1 : y === null ? -1 : y - x;
+    return String(b.id || '').toLowerCase().localeCompare(String(a.id || '').toLowerCase());
+  });
+  return live[0] || null;
+}
+
+/** The ISO dates from..to inclusive. */
+function daysOf(window) {
+  const out = [];
+  for (let d = window.from; d <= window.to; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+/** The --cancel-tiers window and read-back day (ICT): { window: { from, to }, walkDay }. */
+function tiersWindow(today) {
+  return { window: { from: addDays(today, DEFAULTS.cancelFromDays), to: addDays(today, DEFAULTS.cancelToDays) },
+    walkDay: addDays(today, DEFAULTS.cancelWalkDays) };
+}
+
+/**
+ * Which contract answers each date of `window` (newestContractOn): { byDay: [{ day, id }], ids: [distinct ids], gaps:
+ * [{ from, to }] (dates no published contract covers) }.
+ */
+function contractsByDay(contracts, window) {
+  const byDay = daysOf(window).map((day) => ({ day, id: (newestContractOn(contracts, day) || {}).id || null }));
+  const ids = [...new Set(byDay.map((d) => d.id).filter(Boolean))];
+  const gaps = [];
+  for (const d of byDay) {
+    if (d.id) continue;
+    const last = gaps[gaps.length - 1];
+    if (last && addDays(last.to, 1) === d.day) last.to = d.day;
+    else gaps.push({ from: d.day, to: d.day });
+  }
+  return { byDay, ids, gaps };
+}
+
+/**
+ * The cancel-tiers guard (checked before the first write and again before the publish): the supplier reads SYNTHETIC
+ * the way Booking's E2E rules read it (its name starts with the mark AND the E2E pricing maker created it, AA-Booking
+ * app/auth/e2e_staff.py SUPPLIER_SYNTHETIC_SQL), it is active (a contract of an inactive supplier is never published),
+ * and every contract named belongs to it. Returns the problems ([] = pass).
+ */
+function tiersGuard({ supplier, makerId, contracts = [] }) {
+  const problems = [];
+  if (!supplier || !supplier.id) return ['the supplier was not found'];
+  if (!isMarked(supplier.company_name)) problems.push(`${supplier.code} is not synthetic (its name does not start with ${MARK}): never written by this tool`);
+  if (!sameId(personId(supplier.created_by), makerId)) problems.push(`${supplier.code} was not made by the E2E pricing maker: Booking does not count it synthetic`);
+  if (supplier.status !== 'active') problems.push(`${supplier.code} is ${supplier.status || 'not active'}`);
+  for (const k of contracts) {
+    if (!k || !sameId(k.supplier_id, supplier.id)) problems.push(`contract ${(k && k.id) || '?'} does not belong to ${supplier.code}`);
+  }
+  return problems;
+}
+
+const TERM_FIELDS = ['cancellation_tiers', 'deposit_pct', 'deposit_due_days', 'balance_due_days_before', 'credit_days_after', 'child_pct'];
+
+/** The full terms body (PUT /contracts/<id>/terms, every field; a field left out is cleared) = `base` with `tiers`. */
+function termsWithTiers(base, tiers) {
+  const out = {};
+  for (const f of TERM_FIELDS) out[f] = base && base[f] !== undefined ? base[f] : null;
+  out.cancellation_tiers = tiers.map((t) => ({ min_days: t.min_days, fee_pct: t.fee_pct }));
+  return out;
+}
+
+/** One comparable text of a terms object (TERM_FIELDS, tiers normalized, % as two-decimal text). */
+function termsKey(terms) {
+  const t = terms || {};
+  return TERM_FIELDS.map((f) => {
+    if (f === 'cancellation_tiers') return tiersKey(t[f]);
+    const v = t[f];
+    if (v === null || v === undefined) return '';
+    return /_pct$/.test(f) ? (pctText(v) || String(v)) : String(v);
+  }).join('|');
+}
+
+/** One comparable text of the DMC commercial rules (GET …/commercial-rules `rules`; null values dropped). */
+function rulesKey(rules) {
+  const r = rules || {};
+  return Object.keys(r).filter((k) => r[k] !== null && r[k] !== undefined).sort().map((k) => `${k}=${String(r[k])}`).join('|');
+}
+
+/** The draft contract's create body (POST /suppliers/<ref>/contracts): the base's fields, its validity widened to the window. */
+function draftBody(base, window) {
+  const suffix = DEFAULTS.tiersTitleSuffix;
+  const title = String(base.title || 'Contract').replace(/ \(cancellation tiers\)$/, '');
+  const from = dayOf(base.valid_from) < window.from ? dayOf(base.valid_from) : window.from;
+  const to = base.valid_to ? (dayOf(base.valid_to) > window.to ? dayOf(base.valid_to) : window.to) : null;
+  const notes = [DEFAULTS.tiersNote, base.notes].filter(Boolean).join('\n\n').slice(0, 5000);
+  const body = { title: `${title.slice(0, 200 - suffix.length)}${suffix}`, valid_from: from, valid_to: to, currency: base.currency, notes };
+  for (const f of ['reference', 'payment_terms', 'cancellation_policy']) if (base[f]) body[f] = base[f];
+  return body;
+}
+
+/**
+ * What --cancel-tiers does (pure): `contracts` = the supplier's contracts, `termsOf` = { <contract id>: terms } of
+ * the contracts that answer a date of the window, `tiers` = the wanted tiers.
+ * { state, base, byDay, gaps, wrong, draft, body } — covered: every date's contract already has the tiers (nothing
+ * to write); refused: no published contract on the walk day (nothing to copy); create: a new draft copy of `base`
+ * (the walk day's contract) with the tiers; resume: `draft`, a draft of an earlier run (the copy's title and
+ * validity, made by `ownerId`), is completed and published instead of a second one. `wrong` = the dates whose
+ * contract lacks the tiers.
+ */
+function tiersPlan({ contracts, termsOf, tiers, window, walkDay, ownerId = null }) {
+  const want = tiersKey(tiers);
+  const { byDay, gaps } = contractsByDay(contracts, window);
+  const has = (id) => !!id && tiersKey(((termsOf || {})[id] || {}).cancellation_tiers) === want;
+  const wrong = byDay.filter((d) => !has(d.id)).map((d) => d.day);
+  const base = newestContractOn(contracts, walkDay);
+  if (!wrong.length) return { state: 'covered', base, byDay, gaps, wrong, draft: null, body: null, others: [] };
+  if (!base) return { state: 'refused', base: null, byDay, gaps, wrong, draft: null, body: null, others: [] };
+  const body = draftBody(base, window);
+  const copies = (contracts || []).filter((k) => k && k.status === 'draft' && k.title === body.title
+    && dayOf(k.valid_from) === body.valid_from && (dayOf(k.valid_to) || null) === body.valid_to);
+  const draft = ownerId ? copies.find((k) => sameId(personId(k.created_by), ownerId)) || null : null;
+  // copies made by someone else are never touched; without the owner's id (a dry run) a copy may still be the owner's
+  const others = copies.filter((k) => k !== draft && (!ownerId || !sameId(personId(k.created_by), ownerId)));
+  return { state: draft ? 'resume' : 'create', base, byDay, gaps, wrong, draft, body, others };
+}
+
 // ── writes ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // The only writes the tool makes, through the Booking admin's BFF (/api/booking/<path>), each held to one identity
 // and the modes that make it. The maker never approves; the checker only approves, and only in --price-window (a
 // version of the late run's window, A10e-2). Reject, withdraw, sellable switches, commercial PUTs, workbench actions
 // and supplier activation are never on it.
+// --cancel-tiers (AA-1416): the E2E owner creates one draft contract for the pinned supplier and writes its terms and
+// commercial rules (the pinned draft only); the E2E pricing checker publishes it (body exactly {"status":"published"},
+// the pinned draft only). `pin` = the captured id must be in the caller's pins (the supplier or the contracts that
+// passed the cancel-tiers guard); no pins, no such write.
 const VERSION_ID = UUID.source.slice(1, -1);
+const SUPPLIER_REF = `(SUP-\\d{1,12}|${VERSION_ID})`;
+const isPublishBody = (b) => !!b && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && b.status === 'published';
 const WRITES = Object.freeze([
   { name: 'supplier-create', who: 'maker', modes: ['apply'], method: 'POST', re: /^suppliers$/ },
   { name: 'price-import', who: 'maker', modes: ['apply', 'price-window'], method: 'POST', re: /^catalog\/price-import\?dry_run=(true|false)$/ },
   { name: 'version-submit', who: 'maker', modes: ['apply', 'price-window'], method: 'POST', re: new RegExp(`^catalog/price-versions/${VERSION_ID}/submit$`, 'i') },
   { name: 'version-approve', who: 'checker', modes: ['price-window'], method: 'POST', re: new RegExp(`^catalog/price-versions/${VERSION_ID}/approve$`, 'i') },
+  { name: 'contract-create', who: 'owner', modes: ['cancel-tiers'], method: 'POST', re: new RegExp(`^suppliers/${SUPPLIER_REF}/contracts$`, 'i'), pin: 'suppliers' },
+  { name: 'contract-terms', who: 'owner', modes: ['cancel-tiers'], method: 'PUT', re: new RegExp(`^contracts/(${VERSION_ID})/terms$`, 'i'), pin: 'contracts' },
+  { name: 'contract-rules', who: 'owner', modes: ['cancel-tiers'], method: 'PUT', re: new RegExp(`^contracts/(${VERSION_ID})/commercial-rules$`, 'i'), pin: 'contracts' },
+  { name: 'contract-publish', who: 'checker', modes: ['cancel-tiers'], method: 'PATCH', re: new RegExp(`^contracts/(${VERSION_ID})$`, 'i'), pin: 'contracts', body: isPublishBody },
 ]);
 
+/** Empty pins (the ids a pinned write may name), shared by the tool's call() and the browser route guards. */
+const newPins = () => ({ suppliers: new Set(), contracts: new Set() });
+
 /**
- * Throws unless (method, path) is one of WRITES for that identity (`who`: maker | checker) and mode (a read passes).
- * Returns the rule name or 'read'. --plan and a --dry-run make no write at all (the caller passes mode 'plan').
+ * Throws unless (method, path) is one of WRITES for that identity (`who`: maker | checker | owner) and mode (a read
+ * passes); a pinned rule also needs its captured id in `pins`, a rule with a body check the exact `body`. Returns the
+ * rule name or 'read'. --plan and a --dry-run make no write at all (the caller passes mode 'plan').
  */
-function assertWrite(method, p, { who = 'maker', mode = 'apply' } = {}) {
+function assertWrite(method, p, { who = 'maker', mode = 'apply', pins = null, body } = {}) {
   const m = String(method || '').toUpperCase();
   if (['GET', 'HEAD', 'OPTIONS'].includes(m)) return 'read';
-  const rule = WRITES.find((w) => w.method === m && w.re.test(String(p || '')) && w.who === who && w.modes.includes(mode));
-  if (!rule) throw new Error(`write refused by the fixture tool: ${m} /api/booking/${String(p || '').split('?')[0]} (${who}, ${mode})`);
+  const path = String(p || '');
+  const rule = WRITES.find((w) => {
+    if (w.method !== m || w.who !== who || !w.modes.includes(mode)) return false;
+    const hit = w.re.exec(path);
+    if (!hit) return false;
+    if (w.pin && !(pins && pins[w.pin] && [...pins[w.pin]].some((x) => String(x).toLowerCase() === String(hit[1]).toLowerCase()))) return false;
+    return !w.body || w.body(body);
+  });
+  if (!rule) throw new Error(`write refused by the fixture tool: ${m} /api/booking/${path.split('?')[0]} (${who}, ${mode})`);
   return rule.name;
 }
 
@@ -474,5 +720,7 @@ module.exports = {
   DEFAULTS, USAGE, MODES, parseArgs, todayIct, windows, lateWindow, uncovered, pricedSpans, latePlan, lateTourCheck,
   approveBody, isMarked, excludedDmcs, synthDmcs, pickDmc, newDmcBody,
   prefilter, covers, versionState, futureDepartures, judge, workbookSheets, importOutcome, codeOf, WRITES, assertWrite,
-  handoff, techLeadSteps, renderSteps,
+  newPins, handoff, techLeadSteps, renderSteps,
+  parseTiers, checkTiers, tiersKey, feePctFor, newestContractOn, tiersWindow, contractsByDay, tiersGuard, termsWithTiers,
+  termsKey, rulesKey, draftBody, tiersPlan,
 };

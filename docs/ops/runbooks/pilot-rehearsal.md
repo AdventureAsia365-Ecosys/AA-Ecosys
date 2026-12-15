@@ -366,6 +366,25 @@ names start with `SYNTHETIC`, the mark Booking's E2E staff rules read):
 
    The hand tour comes from `--hand-tour`, `UAT_B2B_HAND_TOUR` or the hand-off. The checker signs in (an e-mail code
    from `inbound-admin/`) only when it has a version to approve. The version stays published, like the `--apply` one.
+5. Before the **agency-cancel walk** (a `--keep-case` run, below): `node tools/uat/b2b-fixture.cjs --cancel-tiers
+   --dry-run` (read only), then `node tools/uat/b2b-fixture.cjs --cancel-tiers`. Booking reads a DMC's cancellation
+   fee from the tiers of its newest published contract in force on the service day. This mode makes that contract
+   carry the tiers on every date of today + 15 to today + 180 for the contract DMC (`--contract-dmc`, default
+   `SUP-000019`). The default tiers are `--tiers 60:0,20:40,0:100` (`min_days:fee_pct`: 60 days or more 0 %, 20 to 59
+   days 40 %, under 20 days 100 %). A published contract cannot change, so the mode adds one:
+   - the Dev-only E2E administrator (`e2e-owner@`, A10h; the E2E pricing maker may not create a contract or write its
+     terms) creates a draft copy of the contract in force on today + 55: the same title with " (cancellation tiers)",
+     validity widened to the window, the same currency and wording. It writes the full terms (every value of the copied
+     contract, with the tiers) and the copied DMC commercial rules;
+   - the E2E pricing checker publishes it (A10e-3: contracts of the maker's synthetic supplier; it wrote nothing on the
+     draft, so it is the second person).
+
+   The new contract has no rates, so the older contract keeps pricing. It answers the tiers, payment terms and
+   commercial rules from then on. Guard (exit 5, before the first write and again before the publish): the DMC's name
+   starts with `SYNTHETIC`, the E2E pricing maker made it, it is active, and every contract written belongs to it.
+   Each write is pinned to those ids. Run again: nothing is written when the tiers are already in force; a draft of an
+   earlier run is completed instead of a second one. It prints the contract id and tiers Booking finds on today + 55.
+   The contract stays published.
 
 The agency-side check (the tour quotable through `GET /bff/aa/products/<id>`) can only pass once the tour is sellable:
 that is step 1 below.
@@ -397,7 +416,8 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    `--keep-case` (with `--run` only; refused with `--check` or `--cleanup`): the run stops after step 9 (the client
    accepted, the deposit recorded, AA confirmed the hold, Booking issued its per-booking invoice), skips step 10 (no
    supplier booking, bill or payout on the case) and its own cleanup, and hands the confirmed case to a walk that needs
-   one (the AA-1416 agency-cancel walk: dry run, cancel, DMC confirmations, the contract mismatch tile). It prints and
+   one (the AA-1416 agency-cancel walk: dry run, cancel, DMC confirmations, the contract mismatch tile; run fixture
+   step 5 `--cancel-tiers` first, so the contract DMC's line has a fee tier). It prints and
    writes to `report.json` (`kept_case`) and to `tools/uat/work/b2b-e2e/kept-case.json` (600) the trip case id and
    code, the CRM trip id, the departure, the per-booking invoice and the two DMC lines (each DMC's code and id and its
    confirmed supplier request; supplier bookings only if someone ran Generate). Ids, codes and dates only. Pick

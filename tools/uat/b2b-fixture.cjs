@@ -29,6 +29,21 @@
 // date of the window must be priced. Run again: nothing is written when the window is covered (idempotent); another
 // person's version waiting on those dates stops it (exit 5). The newer version wins only on its own dates (Booking's
 // overlap rule), so the --apply version keeps pricing the later dates. The checker signs in only when it approves.
+// --cancel-tiers [--dry-run] [--contract-dmc SUP-000019] [--tiers 60:0,20:40,0:100] (AA-1416 live walk: the agency
+// cancel passes each DMC's contract fee on): makes the contract DMC's newest published contract in force on every date
+// of today+15 .. today+180 days (ICT) carry the cancellation tiers (min_days:fee_pct), the pick Booking's TIERS_SQL
+// (app/b2b/cancel_costs.py) and the DMC commercial rules make. A published contract is fixed, so it adds a contract:
+// the E2E owner (lib/signin.cjs booking-owner, root ADR 0006a A10h; the E2E pricing maker may neither create a contract
+// nor write its terms) creates a draft copy of the contract in force on today+55 (its title + " (cancellation tiers)",
+// its validity widened to the window, currency, wording), PUTs its full terms (every value of the copied contract,
+// the tiers replaced) and its DMC commercial rules, and the E2E pricing checker (A10e-3: publishes contracts of the
+// maker's synthetic supplier; the owner wrote the draft, so the checker is the second person) publishes it. The older
+// contract keeps pricing (the new one has no rates); the newest published one answers the tiers and rules. Guard
+// (before the first write and again before the publish; exit 5): the DMC reads SYNTHETIC (name with the mark, made
+// by the E2E pricing maker), is active, and every contract written belongs to it; each write is pinned to those ids
+// in the call and in the browser route guard. Idempotent: no write when every date already has the tiers; a draft of
+// an earlier run (same title and dates, the owner's) is completed instead of a second one. --dry-run reads only (as
+// the maker; the owner and the checker never sign in). Read back: the walk day's contract id and tiers.
 // Output: tools/uat/work/b2b-e2e/handoff.json { contract_tour, hand_tour } (read by b2b-e2e.cjs) and
 // tools/uat/work/b2b-e2e/fixture-<UTC stamp>.json (ids, codes, states; no tour text). Exit 0 done | 5 REFUSED (no
 // candidate, a guard) | 6 waiting for a person (the DMC activation) | 3 egress not VN | 4 not set up | 1 error.
@@ -74,25 +89,31 @@ function writeJson(file, value) {
  * /api/booking/<path> (the browser's fetch on a real run, a fake in the unit tests).
  */
 class Fixture {
-  constructor(opts, { api, checker = null, booking, now = () => new Date(), log = console.log, handoffFile = HANDOFF }) {
+  constructor(opts, { api, checker = null, owner = null, booking, now = () => new Date(), log = console.log, handoffFile = HANDOFF,
+    pins = F.newPins() }) {
     this.opts = opts;
     this.rawApi = api;
-    this.checker = checker; // async () => the checker's api (signed in on first use), --price-window only
+    this.checker = checker; // async () => the checker's api (signed in on first use), --price-window / --cancel-tiers
+    this.owner = owner; // async () => the E2E owner's api (signed in on first use), --cancel-tiers only
     this.booking = booking;
     this.now = now;
     this.log = log;
     this.handoffFile = handoffFile;
+    this.pins = pins; // the ids a pinned write may name (shared with the browser route guards)
     this.writes = [];
   }
 
-  /** One call as the maker (or `who` = 'checker'); throws on any write that is not the fixture's for that identity. */
+  /**
+   * One call as the maker (or `who` = 'checker' | 'owner'); throws on any write that is not the fixture's for that
+   * identity, mode, pinned ids and body.
+   */
   async call(method, p, body, who = 'maker') {
     const mode = this.opts.mode === 'plan' || this.opts.dryRun ? 'plan' : this.opts.mode;
-    const rule = F.assertWrite(method, p, { who, mode });
+    const rule = F.assertWrite(method, p, { who, mode, pins: this.pins, body });
     let api = this.rawApi;
-    if (who === 'checker') {
-      if (!this.checker) throw new Error('no checker session');
-      api = await this.checker();
+    if (who === 'checker' || who === 'owner') {
+      if (!this[who]) throw new Error(`no ${who} session`);
+      api = await this[who]();
     }
     const r = await api(method, p, body);
     if (rule !== 'read') this.writes.push({ who, rule, status: r.status });
@@ -364,6 +385,136 @@ class Fixture {
     for (const l of [...done, `read back: every date of ${window.from}..${window.to} is priced`]) this.log(l);
     return { code: EXIT.done, report: report({ done, state_after: st.state }) };
   }
+
+  // ── --cancel-tiers: the contract DMC's cancellation tiers (AA-1416 live walk) ──
+
+  async readAs(who, p) {
+    const r = await this.call('GET', p, undefined, who);
+    if (r.status !== 200) throw new Error(`GET /api/booking/${p.split('?')[0]} answered ${r.status} ${F.codeOf(r.data)}`.trim());
+    return r.data;
+  }
+
+  /** The supplier, its contracts and the terms of every contract that answers a date of the window (as `who`). */
+  async tiersState(who, ctx) {
+    const code = encodeURIComponent(this.opts.contractDmc);
+    const supplier = await this.readAs(who, `suppliers/${code}`);
+    const contracts = ((await this.readAs(who, `suppliers/${code}/contracts`)) || {}).items || [];
+    const { ids } = F.contractsByDay(contracts, ctx.window);
+    const termsOf = {};
+    for (const id of ids) termsOf[id] = ((await this.readAs(who, `contracts/${encodeURIComponent(id)}/terms`)) || {}).terms || {};
+    const plan = F.tiersPlan({ contracts, termsOf, tiers: this.opts.tiers, window: ctx.window, walkDay: ctx.walkDay, ownerId: ctx.ownerId || null });
+    return { supplier, contracts, termsOf, plan };
+  }
+
+  /** Throws Stop (exit 5) when the cancel-tiers guard fails for the supplier and the contracts named. */
+  guard(supplier, makerId, contracts) {
+    const problems = F.tiersGuard({ supplier, makerId, contracts });
+    if (problems.length) throw new Stop(`refused: ${problems.join('; ')}`);
+  }
+
+  /** The read back: Booking's TIERS_SQL pick on the walk day, and every date of the window. */
+  tiersReadBack(st, ctx) {
+    const k = F.newestContractOn(st.contracts, ctx.walkDay);
+    const tiers = k ? (st.termsOf[k.id] || {}).cancellation_tiers : null;
+    const fmt = (list) => (list || []).map((t) => `${t.min_days}+ days ${t.fee_pct} %`).join(', ');
+    return { contract: k ? k.id : null, tiers: tiers || null, ok: st.plan.state === 'covered',
+      line: `read back: ${this.opts.contractDmc} on ${ctx.walkDay}: contract ${k ? k.id : 'none'}, tiers ${tiers ? fmt(tiers) : 'none'}`
+        + ` (fee ${F.feePctFor(tiers, F.DEFAULTS.cancelWalkDays) || '?'} % for a cancel today)` };
+  }
+
+  async cancelTiers() {
+    const o = this.opts;
+    const today = F.todayIct(this.now());
+    const { window, walkDay } = F.tiersWindow(today);
+    const me = await this.read('staff/me');
+    if (!me || !me.cis_user_id) throw new Stop('staff/me gave no user id: the maker\'s session is not usable');
+    const want = F.tiersKey(o.tiers);
+    let ctx = { window, walkDay, ownerId: null };
+    let st = await this.tiersState('maker', ctx);
+    const st0 = st;
+    const span = (g) => (g.from === g.to ? g.from : `${g.from}..${g.to}`);
+    this.log(`today (ICT) ${today}; DMC ${o.contractDmc} (${st.supplier.id}); window ${window.from}..${window.to}; walk day ${walkDay}; tiers ${want}`);
+    this.log(`contracts answering the window: ${st.plan.byDay.length ? [...new Set(st.plan.byDay.map((d) => d.id || 'none'))].join(', ') : 'none'}`
+      + `${st.plan.gaps.length ? `; no contract on ${st.plan.gaps.map(span).join(', ')}` : ''}`);
+    const report = (extra) => ({ mode: 'cancel-tiers', dry_run: !!o.dryRun, at: this.now().toISOString(), today, dmc: o.contractDmc,
+      window, walk_day: walkDay, tiers: o.tiers, state_before: st0.plan.state, base: st0.plan.base ? st0.plan.base.id : null,
+      dates_without_tiers: st0.plan.wrong.length, writes: this.writes, ...extra });
+    // guard 1: before anything else, even a dry run (the supplier and the contract that would be copied)
+    this.guard(st.supplier, me.cis_user_id, st.plan.base ? [st.plan.base] : []);
+    if (st.plan.state === 'covered') {
+      const rb = this.tiersReadBack(st, ctx);
+      for (const l of [`nothing to write: every date of ${window.from}..${window.to} already has the tiers`, rb.line]) this.log(l);
+      return { code: EXIT.done, report: report({ done: [], state_after: 'covered', read_back: rb }) };
+    }
+    if (st.plan.state === 'refused') {
+      throw new Stop(`${o.contractDmc} has no published contract in force on ${walkDay}: nothing to copy the tiers onto`);
+    }
+    const b = st.plan.body;
+    const plan = `the E2E owner drafts "${b.title}" (${b.valid_from}..${b.valid_to || 'open'}, ${b.currency}; the terms and commercial rules`
+      + ` of contract ${st.plan.base.id} with tiers ${want}), and the E2E pricing checker publishes it`;
+    this.log(`${o.dryRun ? 'dry run, would' : 'plan'}: ${plan}`);
+    for (const k of st.plan.others) this.log(`  a draft ${k.id} with the same title and dates exists (not the E2E owner's, or the owner is not signed in yet): never touched`);
+    if (o.dryRun) return { code: EXIT.done, report: report({ done: [], state_after: st.plan.state, plan }) };
+
+    const done = [];
+    const ownerMe = await this.readAs('owner', 'staff/me');
+    if (!ownerMe || !ownerMe.cis_user_id) throw new Stop('staff/me gave no user id: the E2E owner\'s session is not usable');
+    ctx = { ...ctx, ownerId: ownerMe.cis_user_id };
+    st = await this.tiersState('maker', ctx);
+    if (st.plan.state === 'covered') throw new Stop('the tiers came into force meanwhile: run again to read back', EXIT.error);
+    if (st.plan.state === 'refused') throw new Stop(`${o.contractDmc} has no published contract in force on ${walkDay} any more`);
+    this.guard(st.supplier, me.cis_user_id, [st.plan.base, ...(st.plan.draft ? [st.plan.draft] : [])]);
+    this.pins.suppliers.add(st.supplier.code);
+    this.pins.suppliers.add(st.supplier.id);
+    const base = st.plan.base;
+    let draft = st.plan.draft;
+    if (draft) {
+      done.push(`resumed the draft ${draft.id} of an earlier run`);
+    } else {
+      const r = await this.call('POST', `suppliers/${encodeURIComponent(st.supplier.code)}/contracts`, st.plan.body, 'owner');
+      if (r.status !== 201 && r.status !== 200) throw new Stop(`creating the draft contract answered ${r.status} ${F.codeOf(r.data)}`.trim());
+      draft = r.data;
+      if (!draft || !draft.id || draft.status !== 'draft') throw new Stop('the new contract is not a draft', EXIT.error);
+      done.push(`the E2E owner created the draft ${draft.id}`);
+    }
+    this.guard(st.supplier, me.cis_user_id, [draft]);
+    this.pins.contracts.add(draft.id);
+    const did = encodeURIComponent(draft.id);
+    const baseTerms = st.termsOf[base.id] || (((await this.readAs('maker', `contracts/${encodeURIComponent(base.id)}/terms`)) || {}).terms) || {};
+    const terms = F.termsWithTiers(baseTerms, o.tiers);
+    const haveTerms = ((await this.readAs('maker', `contracts/${did}/terms`)) || {}).terms || {};
+    if (F.termsKey(haveTerms) !== F.termsKey(terms)) {
+      const r = await this.call('PUT', `contracts/${draft.id}/terms`, terms, 'owner');
+      if (r.status !== 200) throw new Stop(`writing the draft's terms answered ${r.status} ${F.codeOf(r.data)}`.trim());
+      done.push('the E2E owner wrote the terms (the copied contract\'s, with the tiers)');
+    }
+    const baseRules = ((await this.readAs('maker', `contracts/${encodeURIComponent(base.id)}/commercial-rules`)) || {}).rules || {};
+    const haveRules = ((await this.readAs('maker', `contracts/${did}/commercial-rules`)) || {}).rules || {};
+    if (F.rulesKey(haveRules) !== F.rulesKey(baseRules)) {
+      const r = await this.call('PUT', `contracts/${draft.id}/commercial-rules`, baseRules, 'owner');
+      if (r.status !== 200) throw new Stop(`writing the draft's commercial rules answered ${r.status} ${F.codeOf(r.data)}`.trim());
+      done.push('the E2E owner wrote the commercial rules (the copied contract\'s)');
+    }
+
+    // guard 2: read again right before the publish (supplier, draft, its terms)
+    const supplier2 = await this.readAs('maker', `suppliers/${encodeURIComponent(o.contractDmc)}`);
+    const draft2 = await this.readAs('maker', `contracts/${did}`);
+    this.guard(supplier2, me.cis_user_id, [draft2]);
+    if (draft2.status !== 'draft') throw new Stop(`the draft ${draft.id} is ${draft2.status}, not a draft`, EXIT.error);
+    const check = ((await this.readAs('maker', `contracts/${did}/terms`)) || {}).terms || {};
+    if (F.termsKey(check) !== F.termsKey(terms)) throw new Stop(`the draft ${draft.id}'s terms differ from the ones written: not published`, EXIT.error);
+    const r = await this.call('PATCH', `contracts/${draft.id}`, { status: 'published' }, 'checker');
+    if (r.status !== 200) throw new Stop(`the checker's publish of ${draft.id} answered ${r.status} ${F.codeOf(r.data)}`.trim());
+    done.push(`the E2E pricing checker published ${draft.id} (${r.data && r.data.status})`);
+
+    st = await this.tiersState('maker', ctx);
+    const rb = this.tiersReadBack(st, ctx);
+    for (const l of [...done, rb.line]) this.log(l);
+    if (!rb.ok || rb.contract !== draft.id) {
+      throw new Stop(`read back: ${st.plan.wrong.length} date(s) of ${window.from}..${window.to} still lack the tiers (walk day contract ${rb.contract || 'none'})`, EXIT.error);
+    }
+    return { code: EXIT.done, report: report({ done, state_after: st.plan.state, contract: draft.id, read_back: rb }) };
+  }
 }
 
 // ── the real run: a signed-in Booking admin page ────────────────────────────────────────────────────────────────────
@@ -402,6 +553,7 @@ async function main() {
   const browser = await chromium.launch({ headless: true });
   const writeMode = opts.mode === 'plan' || opts.dryRun ? 'plan' : opts.mode;
   let result = { code: EXIT.error, report: null };
+  const pins = F.newPins(); // the ids a pinned write may name: filled by the tool after its guard, read by every route guard
   // One signed-in Booking admin page per identity, its api through the page's own fetch.
   const session = async (who, file) => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', storageState: file });
@@ -415,7 +567,9 @@ async function main() {
       if (u.origin === booking && /^\/api\/auth\/refresh$/.test(u.pathname)) return route.continue();
       if (writeMode !== 'plan' && u.origin === booking && u.pathname.startsWith('/api/booking/')) {
         try {
-          F.assertWrite(m, `${u.pathname.slice('/api/booking/'.length)}${u.search}`, { who, mode: writeMode });
+          let body;
+          try { body = req.postDataJSON(); } catch { body = undefined; }
+          F.assertWrite(m, `${u.pathname.slice('/api/booking/'.length)}${u.search}`, { who, mode: writeMode, pins, body: body === null ? undefined : body });
           return route.continue();
         } catch { /* refused below */ }
       }
@@ -443,10 +597,16 @@ async function main() {
       if (!checkerApi) checkerApi = await session('checker', (await signin.ensureState(F.DEFAULTS.checker)).file);
       return checkerApi;
     };
-    const fx = new Fixture(opts, { api, checker, booking });
+    let ownerApi = null;
+    const owner = async () => {
+      if (!ownerApi) ownerApi = await session('owner', (await signin.ensureState(F.DEFAULTS.owner)).file);
+      return ownerApi;
+    };
+    const fx = new Fixture(opts, { api, checker, owner, booking, pins });
     try {
       if (opts.mode === 'plan') result = await fx.plan();
       else if (opts.mode === 'price-window') result = await fx.priceWindow();
+      else if (opts.mode === 'cancel-tiers') result = await fx.cancelTiers();
       else result = await fx.apply();
     } catch (e) {
       console.error(`stopped: ${E2E.redact(e.message || e)}`);
