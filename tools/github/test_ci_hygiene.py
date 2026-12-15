@@ -94,7 +94,7 @@ class FakeGh:
         if "/actions/secrets" in path:
             if "secrets" not in st:
                 return subprocess.CompletedProcess(cmd, 1, "", "gh: Not Found (HTTP 404)")
-            return subprocess.CompletedProcess(cmd, 0, "".join(f"{n}\n" for n in st["repo_names"]), "")
+            return subprocess.CompletedProcess(cmd, 0, "".join(f"{n}\n" for n in st["secrets"]), "")
         if "/git/trees/" in path:
             return subprocess.CompletedProcess(cmd, 0, "\n".join([*st["files"], "README.md", ".github/x.yml"]), "")
         if "/contents/" in path:
