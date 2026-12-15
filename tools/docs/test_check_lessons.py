@@ -218,7 +218,37 @@ class MainTest(RepoCase):
         self.assertEqual(code, 1, out)
         p.write_text(p.read_text().replace("(S200, S271 again).", "(S200, S271). Guard: pending GRD-3."),
                      encoding="utf-8")
+        code, out = self.run_main("--base", "master")
+        self.assertEqual(code, 1, out)  # AA-1425: a changed line needs its area tag too
+        self.assertIn("title=Lesson needs an area tag::no area tag", out)
+        p.write_text(p.read_text().replace("- **Old principle without", "- [area:ship] **Old principle without"),
+                     encoding="utf-8")
         self.assertEqual(self.run_main("--base", "master")[0], 0)
+
+    def test_tagging_an_old_line_does_not_make_it_changed(self):
+        # AA-1425: re-tagging every old line must not ask the old lines for a Guard field
+        p = self.root / cl.LESSONS
+        p.write_text(p.read_text().replace("- **Old principle", "- [area:db,booking] **Old principle"),
+                     encoding="utf-8")
+        code, out = self.run_main("--base", "master")
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 new or changed lesson line(s)", out)
+
+    def test_area_tag_forms(self):
+        self.add_line("- [area:nonsense] **Bad tag** — x (S313). Guard: pending GRD-3")
+        self.add_line("- [area:db,ci,ship,ecs] **Too many** — x (S313). Guard: pending GRD-3")
+        self.add_line("- [area:db,db] **Twice** — x (S313). Guard: pending GRD-3")
+        self.add_line("- [area:ecs,uat] **Good** — x (S313). Guard: pending GRD-3")
+        code, out = self.run_main("--base", "master")
+        self.assertEqual(code, 1, out)
+        self.assertIn("unknown area tag(s) nonsense", out)
+        self.assertEqual(out.count("1 to 3 distinct area tags"), 2, out)
+        self.assertNotIn("line=12", out)
+
+    def test_pending_file_needs_no_tag(self):
+        pend = self.root / "pending.md"
+        pend.write_text("# S999 pending\n\n- **A** — b (S999). Guard: pending GRD-3\n")
+        self.assertEqual(self.run_main("--pending", str(pend))[0], 0)
 
     def test_pending_file_and_sweep(self):
         pend = self.root / "pending.md"
@@ -251,6 +281,9 @@ class MainTest(RepoCase):
         lines = cl.lesson_lines(real.read_text(encoding="utf-8"))
         self.assertGreater(len(lines), 50)
         self.assertTrue(all(t.startswith("- ") for _, t in lines))
+        # AA-1425: every committed entry carries a valid area tag
+        bad = [(n, cl.tag_problem(t)) for n, t in lines if cl.tag_problem(t)]
+        self.assertEqual(bad, [])
 
 
 if __name__ == "__main__":

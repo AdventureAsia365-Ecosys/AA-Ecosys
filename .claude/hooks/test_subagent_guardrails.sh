@@ -86,6 +86,15 @@ t 2 tools/db/q.sh cis -c "SELECT 1"; t 2 bash tools/db/q.sh aa-crm-dev-api x.sql
 t 2 /home/x/tools/db/q.sh booking -c "SELECT 1"; t 2 bash -c "tools/db/q.sh cis x.sql"; t 2 X=1 q.sh cis x.sql
 t 0 python3 -m unittest discover -s tools/db -p 'test_*.py'; t 0 python3 tools/db/test_q.py; t 0 bash tools/ops/seq.sh
 t 0 python3 tools/github/ship_status.py --section waves,procs; t 0 python3 tools/github/test_ship_status.py
+# AA-1425 C (S313, 60-aa-s313.txt): git stash, a squash reset to a bare default-branch ref, a live script run with --inject auto
+t 2 git stash; t 2 "git stash -q && pytest -q x; git stash pop -q"; t 2 "git -C /w stash push -m wip"; t 2 "git stash -u"
+t 2 "cd /w && git stash pop"; t 2 "git stash apply stash@{0}"; t 2 "git stash drop"; t 2 "git stash save wip"
+t 0 "git stash list"; t 0 "git stash show -p stash@{0}"; t 0 "git stash list | head -0"; t 0 "grep -n stash tools/workflows/lane.js"
+t 2 "git reset --soft origin/main"; t 2 "git fetch && git reset --soft origin/master && git commit -m x"; t 2 "git -C /w reset --soft main"
+t 0 'git reset --soft $(git merge-base HEAD origin/main)'; t 0 "git reset --soft HEAD~1"; t 0 "git reset --soft origin/main-old"
+t 2 "node ../../.tmp-session/S313/aa1411/dmc_link_test.cjs --run --inject auto"; t 2 "cd tools/uat && timeout 300 node /x/check.cjs --inject=auto"
+t 2 "python3 /tmp/s/scratchpad/live.py --run --inject auto 2>&1 | tail -5"
+t 0 "node ../../.tmp-session/S313/aa1411/dmc_link_test.cjs --run --inject wait"; t 0 "grep -n -- '--inject auto' x.cjs"
 # AA-1103 split: the patterns live in subagent-guardrails.d/; without any pattern file a subagent is refused (fail closed)
 T=$(mktemp -d); cp "$H" "$T/"; H="$T/subagent-guardrails.sh"; t 2 git status; rm -rf "$T"
 echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]

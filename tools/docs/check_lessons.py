@@ -13,7 +13,12 @@ skill/aa-lessons/lessons.md (a top-level `- ` bullet under a `## ` section) ends
                                                      (plan_sync keeps only issues that are not Done there)
   Guard: none: judgement|external|one-off <why>      no machine check is possible; the reason needs 3+ words
 
-Checks: the field is there and well formed; a test/hook/tool/ci/lane target exists (a root path is checked here; a
+AA-1425 (S313): every entry starts with an area tag, `- [area:<tag>[,<tag>]] **principle** ...`; the tags are AREAS of
+tools/lessons/for_area.py (which prints the entries of the areas a change touches). A new or changed line needs 1-3 known
+tags; a change of the tag alone does not make a line "changed" (the comparison drops the tag), so re-tagging old lines
+does not ask them for a Guard field.
+
+Checks: the area tag (lessons.md lines only, not a pending file); the field is there and well formed; a test/hook/tool/ci/lane target exists (a root path is checked here; a
 path in a child repo, apps/... or infra/..., is checked in that checkout when it exists, else on the child's main
 through the GitHub contents API when LESSONS_REMOTE_CHECK=1 (CI; public repos, the workflow token; an API error only
 warns);
@@ -44,6 +49,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from docslib import REPO_ROOT, Finding, emit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lessons"))
+from for_area import AREAS, TAG_RE  # noqa: E402
 
 LESSONS = Path("skill/aa-lessons/lessons.md")
 HOOK_GUARD = Path(".claude/hooks/aa_shell_guard.py")
@@ -110,6 +118,26 @@ def pending_problem(pid: str, planned: Planned) -> str | None:
         return None
     return (f"{pid} is not an open issue (not in the `issues` of {PLAN}): it is closed or unknown, so point the line "
             f"at the guard that exists now or at a GRD row of {BACKLOG}")
+
+
+def strip_tag(line: str) -> str:
+    """The line without its leading area tag (the base comparison ignores a tag-only change)."""
+    return TAG_RE.sub("- ", line, count=1)
+
+
+def tag_problem(line: str) -> str | None:
+    """Why the area tag of a lessons.md line is missing or wrong, or None."""
+    m = TAG_RE.match(line)
+    if not m:
+        return ("no area tag: start the line with '- [area:<tag>[,<tag>]] ' (tags: " + ", ".join(AREAS) +
+                "; skill/aa-lessons/SKILL.md section 3)")
+    tags = m.group(1).split(",")
+    unknown = [t for t in tags if t not in AREAS]
+    if unknown:
+        return f"unknown area tag(s) {', '.join(unknown)} (tags: {', '.join(AREAS)})"
+    if not 1 <= len(tags) <= 3 or len(set(tags)) != len(tags):
+        return "an entry carries 1 to 3 distinct area tags"
+    return None
 
 
 def lesson_lines(text: str) -> list[tuple[int, str]]:
@@ -235,12 +263,16 @@ def base_text(ref: str, root: Path) -> str:
     return r.stdout
 
 
-def lint(lines: list[tuple[int, str]], relpath: str, root: Path) -> list[Finding]:
+def lint(lines: list[tuple[int, str]], relpath: str, root: Path, tags: bool = False) -> list[Finding]:
     rules = hook_rules(root)
     planned = planned_ids(root)
     out = []
     for n, text in lines:
-        why = check_line(text, root, rules, planned)
+        if tags:
+            why = tag_problem(text)
+            if why:
+                out.append(Finding(relpath, n, "Lesson needs an area tag", why))
+        why = check_line(strip_tag(text), root, rules, planned)
         if why:
             out.append(Finding(relpath, n, "Lesson needs a Guard", why))
     return out
@@ -287,9 +319,9 @@ def main(argv: list[str] | None = None, root: Path = REPO_ROOT) -> int:
             for line in sweep(current, root):
                 print(line)
             return 0
-        old = {t for _, t in lesson_lines(base_text(a.base, root))}
-        new = [(n, t) for n, t in current if t not in old]
-        findings = lint(new, LESSONS.as_posix(), root)
+        old = {strip_tag(t) for _, t in lesson_lines(base_text(a.base, root))}
+        new = [(n, t) for n, t in current if strip_tag(t) not in old]
+        findings = lint(new, LESSONS.as_posix(), root, tags=True)
         print(f"check_lessons: {len(new)} new or changed lesson line(s) since {a.base}, {len(findings)} without a "
               f"valid Guard field")
     for w in REMOTE_WARNINGS:

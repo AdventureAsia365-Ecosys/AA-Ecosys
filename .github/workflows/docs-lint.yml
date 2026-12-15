@@ -66,6 +66,8 @@ on:
       - "tools/sync/**"
       - "tools/workflows/**"
       - "tools/docs/**"
+      # AA-1425: the lessons-by-area tool the lessons lint imports its tag list from
+      - "tools/lessons/**"
       # AA-1132: the sparse cone of the nightly repo facts read (test_repo_facts.py checks it)
       - ".github/workflows/catalogue.yml"
       - "tools/linear/**"
@@ -142,7 +144,10 @@ jobs:
       # Every check below runs even when an earlier one failed, so one run shows all problems.
       - name: Unit tests of the lint tools
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: python -m unittest discover -s tools/docs -p 'test_*.py'
+        # AA-1425: tools/lessons/for_area.py (area tags of the lessons log) beside the lint tools
+        run: |
+          python -m unittest discover -s tools/docs -p 'test_*.py'
+          python -m unittest discover -s tools/lessons -p 'test_*.py'
 
       # S263 (AA-896 plan-sync): the tracker plan.json keeps its file format (indent 1, so plan_sync.py --write does
       # not churn), its due/risks shape, and carries no account ID or ARN (the tracker page can be shared). Offline.
