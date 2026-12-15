@@ -190,6 +190,15 @@ def mask_resource_ids(text: str, aliases: dict[str, str] | None = None) -> str:
     return _OUTSIDE_ADDRESS.sub("{outside-mailbox}", text)
 
 
+# S313 lesson 64 (AA-1425): the owner's Drive folders are shared "anyone with the link"; the export is public.
+# tools/repo/lean_guard.py (drive-link) refuses a new link, so every session's export would go red without this.
+_DRIVE_LINK = re.compile(r"https://(?:drive|docs)\.google\.com/[^\s)\]>\"'<|]+")
+
+
+def mask_drive_links(text: str) -> str:
+    return _DRIVE_LINK.sub("{drive-link}", text)
+
+
 def _clean(text: str) -> str:
     return mask_resource_ids(mask_personal_addresses(neutralise_secret_labels(text)))
 
@@ -229,7 +238,7 @@ def render(issue: dict) -> str:
             who = (c.get("user") or {}).get("name") or "unknown"
             lines += [f"### {c['createdAt'][:16].replace('T', ' ')} — {who}", "", _clean(c["body"]),
                       ""]
-    return "\n".join(lines).rstrip() + "\n"
+    return mask_drive_links("\n".join(lines).rstrip() + "\n")
 
 
 def exported_matches(issue: dict) -> bool:

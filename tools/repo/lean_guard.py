@@ -15,6 +15,10 @@ repo's guard workflow), on the files a change ADDS or CHANGES between a base and
                  .gitleaks.toml included: a tool's default rule file copied into a repo carried sample Google keys in
                  its allow-list, which gitleaks then never reported (S313 lesson 174). Write the pattern form instead
                  (`AIza(?:S)y...`).
+  drive-link     a Google Drive / Docs folder or file link that the base version of the file does not hold: the owner's
+                 folders are shared "anyone with the link" and every repo is public (S302, S313 lesson 64). Write the
+                 folder or file NAME. A rule of .gitleaks.toml would also turn the nightly full-history scan red on
+                 the old links, so it lives here, on the change only.
 
 At push time (without --github) it also refuses while a rebase is in progress: the pushed HEAD is then a half-rewritten
 commit of the branch (S313 lesson 183).
@@ -69,6 +73,8 @@ PROVIDER_KEYS: tuple[tuple[str, re.Pattern[bytes]], ...] = (
     ("Stripe live key", re.compile(rb"(?<![0-9A-Za-z_])[rs]k_live_[0-9A-Za-z]{24,}")),
     ("Anthropic API key", re.compile(rb"(?<![0-9A-Za-z_-])sk-ant-api\d\d-[0-9A-Za-z_-]{80,}")),
 )
+DRIVE_LINK = re.compile(rb"https://(?:drive|docs)\.google\.com/(?:drive/(?:u/\d+/)?folders|file/d|document/d|"
+                        rb"spreadsheets/d|presentation/d)/([A-Za-z0-9_-]{20,})")
 ALLOW_FILE = ".lean-allow"
 CATCH_ALL = frozenset({"*", "**", "**/*", "*/*", "/*", "./*"})
 COMPRESS_HINT = (
@@ -93,6 +99,9 @@ HINTS = {
     "provider-key": (
         "remove the literal (a real key: rotate it now, history keeps it); a sample or a rule writes the pattern "
         "form, for example AIza(?:S)y..., never 39 literal characters"
+    ),
+    "drive-link": (
+        "write the Drive folder or file name instead; the link itself stays in the private memory notes"
     ),
     "file-size": (
         "keep it out of git (S3, Drive or a workflow artifact); if it truly belongs in the repo, add "
@@ -119,6 +128,7 @@ class Change:
     size: int
     header: bytes
     provider_key: str = ""  # "Google API key, line 12": a literal provider key found in the text
+    drive_lines: tuple[int, ...] = ()  # lines with a Drive link the base version does not hold
 
 
 @dataclass
@@ -208,6 +218,9 @@ def evaluate(changes: list[Change], allow: list[AllowEntry]) -> Report:
             rep.findings.append((c.path, "executable", f"{kind} executable or library ({human(c.size)})"))
         if c.provider_key:
             rep.findings.append((c.path, "provider-key", f"literal {c.provider_key}"))
+        if c.drive_lines:
+            where = ", ".join(str(n) for n in c.drive_lines[:5])
+            rep.findings.append((c.path, "drive-link", f"new Google Drive link on line {where}"))
         flagged = any(f[0] == c.path for f in rep.findings)  # one finding per file is enough to refuse it
         if c.size > FILE_MAX_BYTES and not flagged:
             rep.findings.append((c.path, "file-size", f"file is {human(c.size)}, the limit is {human(FILE_MAX_BYTES)}"))
@@ -333,6 +346,21 @@ def find_provider_key(data: bytes) -> str:
     return ""
 
 
+def new_drive_lines(data: bytes, old: bytes) -> tuple[int, ...]:
+    """Lines of `data` with a Drive link whose id is not in `old` (the base version of the file)."""
+    known = {m.group(1) for m in DRIVE_LINK.finditer(old)}
+    return tuple(sorted({data.count(b"\n", 0, m.start()) + 1 for m in DRIVE_LINK.finditer(data)
+                         if m.group(1) not in known}))
+
+
+def base_text(repo: str, base: str, head: str, path: str) -> bytes:
+    """The file at the fork point of the change (empty: a new or renamed file, or an unreadable base)."""
+    mb = subprocess.run(["git", "-C", repo, "merge-base", base, head], capture_output=True, text=True, check=False)
+    rev = mb.stdout.strip() if mb.returncode == 0 else base
+    proc = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{rev}:{path}"], capture_output=True, check=False)
+    return proc.stdout if proc.returncode == 0 else b""
+
+
 def blob_text(repo: str, oid: str, size: int) -> bytes:
     """The whole blob when it is small enough to be checked (file-size refuses a bigger one anyway)."""
     if size > FILE_MAX_BYTES:
@@ -355,9 +383,12 @@ def collect(repo: str, base: str, head: str, do_prefetch: bool = False) -> list[
         prefetch(repo, oids)
     sizes = blob_sizes(repo, oids)
     headers = {oid: blob_header(repo, oid) for oid in oids}
-    keys = {oid: "" if b"\0" in headers[oid] else find_provider_key(blob_text(repo, oid, sizes.get(oid, 0)))
-            for oid in oids}
-    return [Change(path, oid, sizes.get(oid, 0), headers.get(oid, b""), keys.get(oid, "")) for path, oid in pairs]
+    out = []
+    for path, oid in pairs:
+        text = b"" if b"\0" in headers[oid] else blob_text(repo, oid, sizes.get(oid, 0))
+        drive = new_drive_lines(text, base_text(repo, base, head, path)) if DRIVE_LINK.search(text) else ()
+        out.append(Change(path, oid, sizes.get(oid, 0), headers[oid], find_provider_key(text), drive))
+    return out
 
 
 def read_allow(repo: str, head: str) -> list[AllowEntry]:

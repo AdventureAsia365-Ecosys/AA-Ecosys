@@ -113,6 +113,22 @@ class LeanGuardRepoTests(unittest.TestCase):
         self.assertIn("REFUSED  .gitleaks.toml: provider-key: literal Google API key, line 3", out)
         self.assertNotIn(google, out)  # never print the value
 
+    def test_new_drive_link_is_refused_but_an_old_one_and_a_name_pass(self):
+        # S313 lesson 64 (AA-1425); the links are built at run time and invented
+        link = "https://drive.google" + ".com/drive/folders/1" + "Ab3" * 10
+        self.repo.put("docs/old.md", f"Set: {link}\n".encode())
+        self.repo.commit("old link")
+        self.repo.git("branch", "-f", "base")
+        self.repo.put("docs/old.md", f"Set: {link}\nDrive folder 02 Reports (link in private memory).\n".encode())
+        self.repo.commit("edit a page that already has the link")
+        self.assertEqual(self.run_guard()[0], 0)
+        self.repo.put("docs/new.md", f"# New\n\nSee {link}\n".encode())
+        self.repo.commit("a new page with the link")
+        rc, out = self.run_guard()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("REFUSED  docs/new.md: drive-link: new Google Drive link on line 3", out)
+        self.assertNotIn("docs/old.md", out)
+
     def test_pattern_form_short_text_and_allowed_file_pass(self):
         self.repo.put(".gitleaks.toml", b'regexes = ["AIza(?:S)y[0-9A-Za-z_-]{33}", "AIza[0-9A-Za-z_-]{35}"]\n')
         self.repo.put("docs/x.md", b"Keys start with AIzaSy; a GitHub token starts with ghp_ and sk_live_ is Stripe.\n")
