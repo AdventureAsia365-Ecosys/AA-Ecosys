@@ -149,8 +149,15 @@ tiền mỗi wave, ổn định hơn tiết kiệm nhỏ, cap AI Dev/prod, khôn
   cho PR không phụ thuộc nhau (S271: 7 PR W0 tuần tự ước ~4 giờ, xếp song song còn ~1 giờ). Queue có thể đẩy cả nhóm
   trong một push → một Deploy Dev cho cả nhóm, verify live (§3) cho từng PR của nhóm theo `git_sha` cuối. Deploy đỏ →
   tìm PR gây lỗi trong nhóm trước khi xếp tiếp.
-- Chờ CI: `gh pr checks <n> --watch` (CI ~3–5′), kiểm một lần, không poll dồn. Nhiều PR phụ thuộc nhau (migration →
-  copy → code, nhánh xếp chồng) → merge train chạy nền: `references/merge-trains.md`.
+- **Chờ CI / deploy — không ngồi chờ (AA-1420, S313):** chạy `python3 tools/github/ci_watch.py <đích> ...` bằng Bash
+  `run_in_background` rồi **làm việc khác ngay** (issue tiếp theo, review lane, draft Jira); khi tool thoát, thông báo
+  nền mang dòng `GREEN` / `RED` / `WAIT` từng đích + mã thoát (0 xanh, 1 đỏ, 3 còn chờ quá `--max-minutes`, 2 lỗi đọc).
+  Đích: `cis#1234` (mọi check của PR), `run:cis:<id>` (một run, `gh run watch`), `commit:cis:<sha>` (mọi run trên một
+  commit, chờ thêm `--settle` giây cho deploy do `workflow_run` khởi), `main:cis` (commit mới nhất của nhánh mặc định:
+  CI + Deploy Dev sau merge). Nhiều đích một lệnh = theo dõi song song. Tool chỉ đọc (`gh pr view/checks`, `gh run
+  list/view/watch`, `gh api` GET). Chỉ đọc kết quả khi có thông báo; không chồng `sleep; check`. Gom PR nhỏ của một
+  wave vào một lượt merge/deploy ở khoảng nghỉ wave (một `ship_wave.py`), rồi một `ci_watch.py main:<repo>` cho deploy.
+  Nhiều PR phụ thuộc nhau (migration → copy → code, nhánh xếp chồng) → merge train chạy nền: `references/merge-trains.md`.
 
 ### Ngoại lệ: PR release (release-please, AA-891)
 

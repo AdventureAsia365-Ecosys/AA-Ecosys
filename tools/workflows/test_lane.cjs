@@ -10,12 +10,13 @@ const path = require('node:path')
 const SRC = fs.readFileSync(path.join(__dirname, 'lane.js'), 'utf8').replace(/^export const meta/m, 'const meta')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 
-async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result } = {}) {
+async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result, prepResult = null } = {}) {
   const calls = []
   const logs = []
   const agent = async (prompt, opts) => {
     calls.push({ prompt, ...opts })
     if (opts.phase === 'Implement') return implResult
+    if (opts.phase === 'Prep') return prepResult
     if (opts.phase === 'Review') return { verdict: reviewFindings.length ? 'changes' : 'approve', findings: reviewFindings }
     if (opts.phase === 'Re-review') return { verdict: rereviewFindings.length ? 'changes' : 'approve', findings: rereviewFindings }
     if (String(opts.label).startsWith('fix2:')) return fix2Result || { ...implResult, fix_touched: [] }
@@ -30,7 +31,7 @@ async function runLane(args, { implResult, reviewFindings = [], fixResult, rerev
 }
 
 const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026' }
-const PR = { repo: 'AA-Ecosys', worktree: '/w', branch: 'b', pr_title: 't', pr_body: 'Refs AA-900', tests: [], live_steps: [] }
+const PR = { repo: 'AA-Ecosys', worktree: '/w', branch: 'b', pr_title: 'docs: demo slice', pr_body: 'Refs AA-900', tests: [], live_steps: [] }
 const IMPL = { ready: true, prs: [PR], summary: 's', notes_vi: 'n' }
 
 test('a lane without spec keeps its schema, lenses and prompt', async () => {
@@ -283,4 +284,149 @@ test('re-review findings get one more fix pass; a second deletion change is flag
   assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 2, 'no third review round')
   assert.equal(r.out.review_plan.rereview.needs_review, true)
   assert.ok(r.logs.some(l => /review it before merging/.test(l)))
+})
+
+// --- AA-1420 (S313): model per stage; reviews stay on the strongest model -----------------------------------------
+function modelsBlock() {
+  const m = SRC.match(/\/\/ --- models:begin[^\n]*\n([\s\S]*?)\/\/ --- models:end ---/)
+  assert.ok(m, 'lane.js keeps its models block between the models:begin / models:end markers')
+  return new Function(`${m[1]}\nreturn { stageModels, DEFAULT_STAGE_MODELS }`)()
+}
+
+test('stageModels: defaults, overrides of implement / prep / fix, refusals', () => {
+  const { stageModels } = modelsBlock()
+  assert.deepEqual(stageModels(undefined), { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus' })
+  assert.deepEqual(stageModels({ implement: 'sonnet', prep: 'haiku', fix: null }),
+    { implement: 'sonnet', prep: 'haiku', review: 'opus', fix: null, rereview: 'opus' })
+  assert.throws(() => stageModels({ review: 'haiku' }), /reviews always run on the strongest model/)
+  assert.throws(() => stageModels({ rereview: 'sonnet' }), /reviews always run on the strongest model/)
+  assert.throws(() => stageModels({ review: 'opus' }), /refused/, 'even naming opus: the review model is not an argument')
+  assert.throws(() => stageModels({ deploy: 'haiku' }), /not a stage/)
+  assert.throws(() => stageModels({ implement: 'gpt' }), /must be one of haiku, sonnet, opus or null/)
+  assert.throws(() => stageModels('sonnet'), /must be an object/)
+  assert.throws(() => stageModels(['sonnet']), /must be an object/)
+})
+
+test('every review and re-review runs on opus; implement and fix inherit unless args.models says otherwise', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
+  const fixResult = { ...impl, fix_touched: [touched('api/migrations/101_client_close.sql', true)] }
+  let r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
+  const byPhase = ph => r.calls.filter(c => c.phase === ph)
+  assert.ok(byPhase('Review').length >= 1 && byPhase('Review').every(c => c.model === 'opus'))
+  assert.ok(byPhase('Re-review').length === 2 && byPhase('Re-review').every(c => c.model === 'opus'))
+  assert.equal(byPhase('Implement')[0].model, undefined)
+  assert.ok(byPhase('Fix').every(c => c.model === undefined))
+  assert.equal(byPhase('Prep')[0].model, 'sonnet')
+  assert.equal(byPhase('Prep')[0].effort, 'low')
+  assert.deepEqual(r.out.review_plan.models, { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus' })
+  r = await runLane({ ...BASE, models: { implement: 'sonnet', fix: 'sonnet' } },
+    { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
+  assert.equal(byPhase('Implement')[0].model, 'sonnet')
+  assert.ok(byPhase('Fix').length === 2 && byPhase('Fix').every(c => c.model === 'sonnet'))
+  assert.ok(byPhase('Review').every(c => c.model === 'opus'))
+  assert.ok(byPhase('Re-review').every(c => c.model === 'opus'))
+  // the lens set does not change with the models: three lenses for a high-risk lane
+  assert.equal(byPhase('Review').length, 3)
+  await assert.rejects(runLane({ ...BASE, models: { review: 'haiku' } }, { implResult: IMPL }), /strongest model/)
+})
+
+test('the agent types of .claude/agents agree with the lane stage models', () => {
+  const dir = path.join(__dirname, '..', '..', '.claude', 'agents')
+  const model = name => (fs.readFileSync(path.join(dir, `${name}.md`), 'utf8').match(/^model:\s*(\S+)/m) || [])[1]
+  const { DEFAULT_STAGE_MODELS } = modelsBlock()
+  assert.equal(model('aa-reviewer'), DEFAULT_STAGE_MODELS.review)
+  assert.equal(model('aa-review-prep'), DEFAULT_STAGE_MODELS.prep)
+  assert.equal(model('aa-designer'), 'opus')
+})
+
+// --- AA-1420: the Prep stage can only add changed paths ------------------------------------------------------------
+test('prep adds the paths git shows to the review count, never removes one', async () => {
+  const docs = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md'])] }
+  // the lane listed only a docs page; git also shows a workflow: two reviewers, and the log says so
+  let r = await runLane(BASE, { implResult: docs,
+    prepResult: { prs: [{ repo: 'AA-Ecosys', branch: 'b', changed_files: ['docs/a.md', '.github/workflows/x.yml'] }] } })
+  assert.equal(r.out.review_plan.risk, 'high')
+  assert.equal(r.calls.filter(c => c.phase === 'Review').length, 3)
+  assert.deepEqual(r.out.review_plan.prep_missing, ['AA-Ecosys: .github/workflows/x.yml'])
+  assert.ok(r.logs.some(l => /changed_files missed paths/.test(l)))
+  // prep returning fewer paths keeps the lane's own (high risk) list
+  const risky = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md', '.claude/hooks/x.py'])] }
+  r = await runLane(BASE, { implResult: risky, prepResult: { prs: [{ repo: 'AA-Ecosys', branch: 'b', changed_files: ['docs/a.md'] }] } })
+  assert.equal(r.out.review_plan.risk, 'high')
+  // no prep result (agent failed): the lane's lists decide, as before
+  r = await runLane(BASE, { implResult: docs, prepResult: null })
+  assert.equal(r.out.review_plan.risk, 'low')
+  assert.deepEqual(r.out.review_plan.prep_missing, [])
+  const prep = r.calls.find(c => c.phase === 'Prep')
+  assert.match(prep.prompt, /diff --name-only <base>\.\.\.HEAD/)
+  assert.match(prep.prompt, /never edit, stage, commit, stash or push/)
+})
+
+// --- S310 C3 item 1: PR title / body checked like the root pr-title.yml before the lane returns ----------------------
+function prtextBlock() {
+  const m = SRC.match(/\/\/ --- prtext:begin[^\n]*\n(?:\/\/[^\n]*\n)*([\s\S]*?)\/\/ --- prtext:end ---/)
+  assert.ok(m, 'lane.js keeps its prtext block between the prtext:begin / prtext:end markers')
+  return new Function(`${m[1]}\nreturn { prTextProblems }`)()
+}
+const BODIES = [
+  // [body, refused by the body rule of pr-title.yml]
+  ['Refs AA-900\n\nAdds the lantern page.', false],
+  ['Refs AA-900, AA-901 (two slices)\n\nAA-901 adds the other half.', false],
+  ['Refs AA-900\n\nNotes in docs/implementation-notes/AA-777.md and AA-778-l2.md.', false],
+  ['Refs AA-900\n\nFixes AA-900', true],
+  ['Refs AA-900\n\nThis closes: AA-900 at last', true],
+  ['Refs AA-900\n\nresolves https://linear.app/x/issue/AA-900/slug', true],
+  ['Refs AA-900\n\nAlso touches AA-901.', true],
+  ['Refs AA-900 (see AA-902 for the rest)', true],
+  ['Prefix (no Refs line) and nothing else', false],
+]
+
+test('prTextProblems: titles, closing keywords, stray ids, file paths', () => {
+  const { prTextProblems } = prtextBlock()
+  const ok = (title, body) => prTextProblems({ pr_title: title, pr_body: body })
+  assert.deepEqual(ok('feat: lantern page', 'Refs AA-900'), [])
+  assert.deepEqual(ok('fix(api)!: lantern page', 'Refs AA-900'), [])
+  assert.match(ok('Lantern page', 'Refs AA-900').join(), /not "<type>: <description>"/)
+  assert.match(ok('feat: AA-900 lantern', 'Refs AA-900').join(), /carries an issue id/)
+  assert.match(ok('[AA-900] feat: x', 'Refs AA-900').join(), /carries an issue id/)
+  assert.match(ok('feat: x', 'Fixes AA-900').join(), /closing keyword/)
+  assert.match(ok('feat: x', 'Adds the page').join(), /no "Refs AA-<n>/)
+  assert.match(ok('feat: x', 'Refs AA-900\nAlso AA-901 and AA-902').join(), /AA-901, AA-902 in the body but not on its Refs line/)
+  assert.deepEqual(ok('docs: x', 'Refs AA-900\nSee docs/implementation-notes/AA-901.md'), [])
+})
+
+test('prTextProblems agrees with the body step of .github/workflows/pr-title.yml', () => {
+  const { spawnSync } = require('node:child_process')
+  const yml = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'pr-title.yml'), 'utf8')
+  const m = yml.match(/- name: Linear ids only on the Refs line, no closing keywords\n[\s\S]*?\n( +)run: \|\n((?:\1  [^\n]*\n|\s*\n)+)/)
+  assert.ok(m, 'pr-title.yml keeps its body step')
+  const indent = m[1].length + 2
+  const script = m[2].split('\n').map(l => l.slice(indent)).join('\n')
+  const { prTextProblems } = prtextBlock()
+  for (const [body, refused] of BODIES) {
+    const res = spawnSync('python3', ['-c', script], { env: { ...process.env, BODY: body, HEAD_REF: 'chore/demo', AUTHOR: 'aa-agent[bot]' }, encoding: 'utf8' })
+    assert.equal(res.status === 1, refused, `pr-title.yml on ${JSON.stringify(body)}: ${res.stdout}${res.stderr}`)
+    // the lane check refuses at least what CI refuses; beyond it only the missing Refs line (a lane rule)
+    const lane = prTextProblems({ pr_title: 'docs: x', pr_body: body }).filter(p => !/no "Refs AA-<n>/.test(p))
+    assert.equal(lane.length > 0, refused, `lane check on ${JSON.stringify(body)}: ${lane.join('; ')}`)
+  }
+})
+
+test('a refused PR text goes to the fix pass; what is still wrong after it is returned in pr_text', async () => {
+  const bad = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md'], { pr_title: 'Lantern page', pr_body: 'Fixes AA-900' })] }
+  const good = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md'])], fix_touched: [] }
+  let r = await runLane(BASE, { implResult: bad, fixResult: good })
+  const fix = r.calls.filter(c => c.phase === 'Fix')
+  assert.equal(fix.length, 1)
+  assert.match(fix[0].prompt, /pr_text AA-Ecosys b/)
+  assert.match(fix[0].prompt, /closing keyword/)
+  assert.deepEqual(r.out.pr_text, [])
+  r = await runLane(BASE, { implResult: bad, fixResult: { ...bad, fix_touched: [] } })
+  assert.equal(r.out.pr_text.length, 1)
+  assert.ok(r.out.pr_text[0].problems.some(p => /closing keyword/.test(p)))
+  assert.ok(r.logs.some(l => /pr-title\.yml would refuse/.test(l)))
+  // a clean lane with no review finding gets no fix pass
+  r = await runLane(BASE, { implResult: { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md'])] } })
+  assert.equal(r.calls.filter(c => c.phase === 'Fix').length, 0)
+  assert.deepEqual(r.out.pr_text, [])
 })

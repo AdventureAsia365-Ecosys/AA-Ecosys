@@ -14,7 +14,6 @@ Python stdlib only. Every external command goes through a Runner so the tests ca
 from __future__ import annotations
 
 import configparser
-import hashlib
 import json
 import os
 import re
@@ -340,13 +339,18 @@ def removed_files(runner: Runner, repo: str, n: int) -> list[str]:
 # --- AWS session (Identity Center SSO by default, AA-1004 S305) ---------------------------------------------------
 
 # The tech lead works through Identity Center (permission set AA-Admin on acc2) since acc2 joined the company
-# organization: every acc2 tool defaults to the SSO profile, which renews itself from one `aws sso login` (about 8 h)
-# and never prompts for an MFA code. AA_AWS_PROFILE overrides it for every tool at once (for example aa365-admin,
+# organization: every acc2 tool defaults to the SSO profile, which renews itself from one `aws sso login` (12 h since
+# S311) and never prompts for an MFA code. AA_AWS_PROFILE overrides it for every tool at once (for example aa365-admin,
 # the MFA IAM-user profile, kept as the fallback). Tool-specific variables (ECSX_PROFILE, AWS_PROFILE_LINEAR) still win.
+#
+# Session end (AA-1420, S313): only an MFA profile has a session end the CLI can show (the Expiration of its STS
+# credentials). An SSO profile's role credentials last 1 h and the CLI renews them from the sign-in; the CLI's sign-in
+# cache holds only the 1 h access-token end too (it is refreshed from a refresh token), so neither says when the
+# sign-in ends. Reading either as "the session ends in N min" gave a false warning every hour. For an SSO profile the
+# tools only check that the session is live; the tech lead stopped SSO expiry reminders in S313.
 DEFAULT_AWS_PROFILE = "aa365-sso"
 AWS_PROFILE_ENV = "AA_AWS_PROFILE"
 DEFAULT_SSO_SESSION = "aa-mgmt-sso"
-SSO_CACHE_DIR = Path.home() / ".aws" / "sso" / "cache"  # the CLI's Identity Center sign-in cache (tests replace it)
 
 
 def aws_profile(specific_env: str | None = None) -> str:
@@ -412,26 +416,13 @@ def _parse_utc(text: object) -> datetime | None:
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def _sso_login_end(profile: str) -> datetime | None:
-    """End of the Identity Center sign-in behind <profile> (the CLI renews the 1 h role credentials from it until
-    then). Only the expiresAt field of the CLI's sign-in cache file is read; nothing else is kept or printed."""
-    name = sso_session_of(profile)
-    if not name:
-        return None
-    # The CLI names the cache file after the SHA-1 of the sso-session name (a file name, not a security use).
-    path = SSO_CACHE_DIR / (hashlib.sha1(name.encode(), usedforsecurity=False).hexdigest() + ".json")
-    try:
-        return _parse_utc(json.loads(path.read_text(encoding="utf-8")).get("expiresAt"))
-    except (OSError, ValueError, AttributeError):
-        return None
-
-
 def sts_expiry(runner: Runner, profile: str | None = None) -> datetime | None:
-    """When the session of <profile> (default aws_profile()) ends; None when it is over or unreadable.
+    """When the credentials of <profile> (default aws_profile()) end; None when the session is over or unreadable.
 
     `aws configure export-credentials` proves the session is live (it works for SSO and MFA profiles alike) and gives
-    the credentials' Expiration. For an SSO profile those are 1 h credentials the CLI renews from the sign-in, so the
-    later of the sign-in end (when the CLI cache has it) and that Expiration is returned. Only expiry fields are read; nothing else is kept or printed."""
+    the credentials' Expiration. For an MFA profile that is the session end. For an SSO profile it is only the end of
+    the current 1 h role credentials, which the CLI renews from the sign-in: callers use session_end_known() before
+    they count minutes. Only the Expiration field is read; nothing else is kept or printed."""
     profile = profile or aws_profile()
     r = runner.run(["aws", "configure", "export-credentials", "--profile", profile, "--format", "process"],
                    timeout=30)
@@ -441,13 +432,12 @@ def sts_expiry(runner: Runner, profile: str | None = None) -> datetime | None:
         exp = json.loads(r.out).get("Expiration")
     except (json.JSONDecodeError, AttributeError):
         return None
-    creds_end = _parse_utc(exp)
-    if is_sso_profile(profile):
-        login_end = _sso_login_end(profile)
-        if login_end is not None:
-            # The CLI renews the credentials until the sign-in ends; the last ones still run to their own expiry.
-            return max(login_end, creds_end) if creds_end else login_end
-    return creds_end
+    return _parse_utc(exp)
+
+
+def session_end_known(profile: str) -> bool:
+    """True when sts_expiry() of <profile> is the session end (an MFA profile); False for an SSO profile (S313)."""
+    return not is_sso_profile(profile)
 
 
 def _kind(profile: str) -> str:
@@ -455,13 +445,16 @@ def _kind(profile: str) -> str:
 
 
 def warn_mfa(runner: Runner, need_minutes: int = 30) -> None:
-    """as-app.sh reads the App key with the acc2 session: warn before a long run that would outlive it."""
+    """as-app.sh reads the App key with the acc2 session: warn when it is over, and for an MFA profile also when it
+    ends within need_minutes. An SSO profile gets no minutes warning: its sign-in end is not readable (S313)."""
     profile = aws_profile()
     kind = _kind(profile)
     exp = sts_expiry(runner, profile)
     if exp is None:
         log(f"WARN {kind} session {profile}: expired or unreadable (as-app.sh will fail). "
             f"Tech lead: run {renew_hint(profile)}.")
+        return
+    if not session_end_known(profile):
         return
     left = (exp - datetime.fromtimestamp(runner.now(), tz=timezone.utc)).total_seconds() / 60
     if left < need_minutes:
@@ -480,7 +473,9 @@ def die(e: ShipError) -> int:
 
 
 def sts_expiry_line(runner: Runner, profile: str | None = None, remind_before: int = 30) -> tuple[int, str]:
-    """One line for the session start block: expiry, minutes left and when to remind the tech lead.
+    """One line for the session start block. An MFA profile: expiry, minutes left and when to remind the tech lead.
+    An SSO profile: live or not, no expiry and no reminder (S313: the sign-in end is not readable, and the tech lead
+    stopped SSO expiry reminders).
 
     The name says "sts", not "mfa": CodeQL reads a function named like a credential (mfa, otp, password) as a
     secret source, and printing this line is the whole point (AA-1111)."""
@@ -489,6 +484,8 @@ def sts_expiry_line(runner: Runner, profile: str | None = None, remind_before: i
     exp = sts_expiry(runner, profile)
     if exp is None:
         return 1, f"{kind} {profile}: expired or not signed in; tech lead runs: {renew_hint(profile)}"
+    if not session_end_known(profile):
+        return 0, f"{kind} {profile}: signed in (the CLI renews the role credentials from the sign-in; no reminder)"
     left = int((exp - datetime.fromtimestamp(runner.now(), tz=timezone.utc)).total_seconds() // 60)
     local = exp.astimezone()
     remind = datetime.fromtimestamp(exp.timestamp() - remind_before * 60, tz=timezone.utc).astimezone()

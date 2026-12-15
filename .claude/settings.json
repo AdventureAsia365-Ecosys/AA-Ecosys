@@ -29,6 +29,7 @@
       "Bash(curl -s https://booking.lumiguides.it.com/api/healthz)",
       "Bash(curl -s https://portal.lumiguides.it.com/healthz)",
       "Bash(python3 tools/github/guard_runs.py:*)",
+      "Bash(python3 tools/github/ci_watch.py:*)",
       "Bash(python3 tools/github/pin_freshness.py:*)",
       "Bash(python3 tools/github/ci_hygiene.py --json)",
       "Bash(python3 tools/github/gitleaks_resolve.py)",
@@ -129,6 +130,11 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/sync-post-edit.sh",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/post-edit-format.sh",
+            "timeout": 10
           }
         ]
       }

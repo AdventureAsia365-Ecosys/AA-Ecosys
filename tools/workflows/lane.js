@@ -20,15 +20,23 @@
 // A FRESH launch of a lane whose worktree already exists needs "resume": true (AA-1024 G20;
 // .claude/hooks/lane_start_guard.py refuses it otherwise): the agent then reports resumed_state (dirty files, commits
 // ahead, a decision per file) before it changes anything.
+// Model per stage (AA-1420, S313): reviews and re-reviews always run on the strongest model ('opus'), whatever args
+// say; implement and fix inherit the session model unless args.models names another one (for example
+// { "implement": "sonnet" } for a docs-only or mechanical lane); the Prep stage (the real changed-file list before
+// the review count is decided) runs on a lighter model. args.models.review / rereview are refused.
+// PR text (S310 C3 item 1): before the lane returns, each pr_title / pr_body is checked with the rule of the root
+// pr-title.yml (conventional title without an issue id; no closing keyword; every issue id on the Refs line); a
+// problem goes to the fix pass as a major finding, and what is left is returned in pr_text.
 
 export const meta = {
   name: 'aa-lane',
   description: 'AA_Ecosys lane: implement in its own worktree, independent multi-lens review, fix pass',
   phases: [
     { title: 'Implement', detail: 'lane agent builds + tests in a worktree, commits locally' },
-    { title: 'Review', detail: 'independent reviewers by lens' },
+    { title: 'Prep', detail: 'real changed-file list of each branch (lighter model)', model: 'sonnet' },
+    { title: 'Review', detail: 'independent reviewers by lens', model: 'opus' },
     { title: 'Fix', detail: 'apply blocking/major findings' },
-    { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration that deletes or erases' },
+    { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration that deletes or erases', model: 'opus' },
   ],
 }
 
@@ -53,7 +61,38 @@ if (args.spec !== undefined) {
     throw new Error('lane.js: args.spec needs args.tasks, a non-empty list of task ids such as ["T1", "T2"]')
   }
 }
+// --- models:begin (AA-1420; test_lane.cjs evaluates this block on its own) ---
+// Model per stage. null = inherit the session model (the orchestrator runs on the strongest one). Review and
+// re-review are pinned to the strongest model and cannot be overridden: a lighter reviewer would weaken the lenses.
+const MODEL_ALIASES = ['haiku', 'sonnet', 'opus']
+const DEFAULT_STAGE_MODELS = { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus' }
+const OVERRIDABLE_STAGES = ['implement', 'prep', 'fix']
+function stageModels(argModels) {
+  const out = { ...DEFAULT_STAGE_MODELS }
+  if (argModels === undefined) return out
+  if (typeof argModels !== 'object' || argModels === null || Array.isArray(argModels)) {
+    throw new Error('lane.js: args.models must be an object such as {"implement": "sonnet"}')
+  }
+  for (const [stage, model] of Object.entries(argModels)) {
+    if (stage === 'review' || stage === 'rereview') {
+      throw new Error(`lane.js: args.models.${stage} is refused: reviews always run on the strongest model (AA-1420)`)
+    }
+    if (!OVERRIDABLE_STAGES.includes(stage)) {
+      throw new Error(`lane.js: args.models.${stage} is not a stage (use ${OVERRIDABLE_STAGES.join(', ')})`)
+    }
+    if (model !== null && !MODEL_ALIASES.includes(model)) {
+      throw new Error(`lane.js: args.models.${stage} must be one of ${MODEL_ALIASES.join(', ')} or null (got ${JSON.stringify(model)})`)
+    }
+    out[stage] = model
+  }
+  return out
+}
+// agent() options for one stage: the model only when the stage pins one (omitted = inherit).
+const modelOpt = (models, stage) => (models[stage] ? { model: models[stage] } : {})
+// --- models:end ---
+
 const L = args
+const MODELS = stageModels(L.models)
 const SPEC = L.spec ? { dir: L.spec.trim(), tasks: L.tasks.map(t => t.trim()) } : null
 const S = L.session
 const slug = S.toLowerCase()
@@ -369,13 +408,96 @@ function deletionMigrations(fixResult) {
 }
 // --- deletion:end ---
 
+// --- prtext:begin (S310 C3 item 1, AA-1420; test_lane.cjs evaluates this block on its own and compares it with the
+// body step of .github/workflows/pr-title.yml) ---
+// The same rules as the root pr-title.yml (and the PR opener's stray_issue_ids): a conventional title without an issue
+// id; no closing keyword before an issue id; every issue id of the body on the leading list of its "Refs AA-<n>, ..."
+// line (an id inside a file path is ignored). The lane rule adds: the body has a Refs line.
+const PR_TYPES = ['feat', 'fix', 'chore', 'refactor', 'docs', 'ci', 'test', 'perf']
+const TITLE_RE = new RegExp(`^(${PR_TYPES.join('|')})(\\([^)]*\\))?!?: \\S`)
+const ISSUE_RE = /\bAA-\d+\b/g
+const CLOSING_RE = /(?<![0-9A-Za-z])(close[sd]?|closing|fix(e[sd])?|fixing|resolve[sd]?|resolving|complete[sd]?|completing)[\s:*_`[(-]*(?:(?:https?:\/\/)?linear\.app\/\S*?\/issue\/)?AA-\d+/i
+const REFS_LEAD_RE = /^\s*Refs\s+(AA-\d+(?:\s*,\s*AA-\d+)*)\b/
+const PATH_ID_RE = /[\w./-]*\bAA-\d+[\w-]*\.(?:md|py|json|ya?ml|sh|js|mjs|ts|tsx|sql|txt|html|toml)\b/g
+function prTextProblems(pr) {
+  const problems = []
+  const title = String((pr && pr.pr_title) || '')
+  const body = String((pr && pr.pr_body) || '').replace(/\r/g, '')
+  if (!TITLE_RE.test(title)) problems.push(`title "${title.slice(0, 80)}" is not "<type>: <description>" (${PR_TYPES.join('|')})`)
+  if ((title.match(ISSUE_RE) || []).length) problems.push(`title "${title.slice(0, 80)}" carries an issue id: put it on the body's Refs line`)
+  const lines = body.split('\n')
+  const closing = lines.filter(l => CLOSING_RE.test(l))
+  if (closing.length) problems.push(`closing keyword before an issue id (Linear closes it on merge): ${closing[0].trim().slice(0, 120)}`)
+  const refs = new Set()
+  const rest = []
+  let hasRefs = false
+  for (const line of lines) {
+    const m = line.match(REFS_LEAD_RE)
+    if (m) {
+      hasRefs = true
+      for (const id of m[1].match(ISSUE_RE) || []) refs.add(id)
+      rest.push(line.slice(m[0].length))
+    } else {
+      rest.push(line)
+    }
+  }
+  if (!hasRefs) problems.push('the body has no "Refs AA-<n>[, AA-<m>]" line')
+  const stray = rest.filter(l => (l.replace(PATH_ID_RE, ' ').match(ISSUE_RE) || []).some(id => !refs.has(id)))
+  if (stray.length) {
+    const ids = [...new Set(stray.flatMap(l => (l.replace(PATH_ID_RE, ' ').match(ISSUE_RE) || []).filter(id => !refs.has(id))))]
+    problems.push(`issue id(s) ${ids.join(', ')} in the body but not on its Refs line (add to Refs only if this PR does that issue, else describe the work in words): ${stray[0].trim().slice(0, 120)}`)
+  }
+  return problems
+}
+function prTextFindings(prs) {
+  return (prs || []).flatMap(p => prTextProblems(p).map(issue => ({
+    severity: 'major', file: `pr_text ${p.repo} ${p.branch || ''}`.trim(), issue,
+    fix: 'rewrite pr_title / pr_body in the returned prs[] (root .github/workflows/pr-title.yml refuses it otherwise)',
+  })))
+}
+// --- prtext:end ---
+
 phase('Implement')
-const impl = await agent(`${COMMON}\n\nLANE ${L.key}: ${L.goal}${SPEC_BRIEF}`, { label: `impl:${L.key}`, phase: 'Implement', schema: IMPL_RUN })
+const impl = await agent(`${COMMON}\n\nLANE ${L.key}: ${L.goal}${SPEC_BRIEF}`, { label: `impl:${L.key}`, phase: 'Implement', schema: IMPL_RUN, ...modelOpt(MODELS, 'implement') })
 if (!impl || !impl.ready || !impl.prs || impl.prs.length === 0) {
   return { lane: L.key, impl, reviews: [], fix: null }
 }
 
 const prList = impl.prs.map(p => `- ${p.repo} worktree ${p.worktree} branch ${p.branch} (base ${p.base || 'origin/main'})`).join('\n')
+
+// AA-1420: a lighter agent reads the real changed-file list of every branch before the review count is decided. The
+// list used is the UNION of what the lane reported and what git shows, so this stage can only add paths (raise the
+// risk class), never hide one. A failed or empty prep keeps the lane's own lists.
+const PREP = {
+  type: 'object',
+  properties: {
+    prs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { repo: { type: 'string' }, branch: { type: 'string' }, changed_files: { type: 'array', items: { type: 'string' } } },
+        required: ['repo', 'branch', 'changed_files'],
+      },
+    },
+  },
+  required: ['prs'],
+}
+phase('Prep')
+const prep = await agent(`YOUR ONLY JOB is to list the changed files of these local branches for AA_Ecosys session ${S}, lane ${L.key}.
+Read only: never edit, stage, commit, stash or push. For each branch run git -C <worktree> diff --name-only <base>...HEAD (the base
+in brackets; root repo origin/master, others origin/main when none is given) and return every path, relative to the repo root.
+${prList}`, { label: `prep:${L.key}`, phase: 'Prep', schema: PREP, effort: 'low', ...modelOpt(MODELS, 'prep') })
+const prepByBranch = new Map(((prep && prep.prs) || []).map(p => [`${p.repo}|${p.branch}`, p.changed_files || []]))
+const prepMissing = []
+const reviewPrs = impl.prs.map(p => {
+  const seen = prepByBranch.get(`${p.repo}|${p.branch}`)
+  if (!seen || !seen.length) return p
+  const own = Array.isArray(p.changed_files) ? p.changed_files : []
+  const missing = seen.filter(f => !own.includes(f))
+  if (missing.length) prepMissing.push(`${p.repo}: ${missing.slice(0, 12).join(', ')}${missing.length > 12 ? ` (+${missing.length - 12})` : ''}`)
+  return { ...p, changed_files: [...new Set([...own, ...seen])] }
+})
+if (prepMissing.length) log(`lane ${L.key}: changed_files missed paths git shows (used for the review count): ${prepMissing.join('; ')}`)
 const SPEC_LENS = SPEC
   ? `spec (tasks ${SPEC.tasks.join(', ')} of ${SPEC.dir}: every requirement those tasks name has the test or live step its Verify line asks for, in the diff or in live_steps; no behaviour outside the spec; tasks.md ticks match the work; trace_check.py check passes on the spec; the lane trace below is true)`
   : null
@@ -394,13 +516,14 @@ if (SPEC_LENS && !lenses.some(l => /^spec\b/.test(l))) lenses.push(SPEC_LENS)
 const traceNote = SPEC ? `\nLane trace (spec ${SPEC.dir}): ${JSON.stringify(impl.trace || [])}` : ''
 
 // S309 T6: one reviewer holding every lens for a low-risk lane, the full set otherwise; args.reviewers forces it.
-const risk = riskOf(impl.prs)
+const risk = riskOf(reviewPrs)
 const reviewerCount = L.reviewers || (risk.level === 'low' ? 1 : 2)
-const fileList = impl.prs.map(p => `${p.repo}: ${(p.changed_files || []).join(', ')}`).join('\n')
+const fileList = reviewPrs.map(p => `${p.repo}: ${(p.changed_files || []).join(', ')}`).join('\n')
 const reviewLenses = reviewerCount === 1
   ? [`${lenses.join('; AND ')}; AND risk class (this lane was classed ${risk.level} risk and gets one reviewer: confirm the diff changes only these files and none of them touches CI/workflows, secrets, IAM, migrations, auth/permissions, money or data deletion; a file missing from this list or a risky change is a blocking finding "risk class understated: <file>"):\n${fileList}`]
   : lenses
-const reviewPlan = { reviewers: reviewerCount, agents: reviewLenses.length, risk: risk.level, reasons: risk.reasons.slice(0, 12), forced: Boolean(L.reviewers) }
+const reviewPlan = { reviewers: reviewerCount, agents: reviewLenses.length, risk: risk.level, reasons: risk.reasons.slice(0, 12), forced: Boolean(L.reviewers),
+  models: { ...MODELS }, prep_missing: prepMissing }
 
 phase('Review')
 const reviews = (await parallel(reviewLenses.map((lens, i) => () => agent(
@@ -411,16 +534,18 @@ ${prList}
 Context of the lane goal: ${L.goal}${traceNote}
 Do not edit files. Report concrete findings only (file + line + why + fix). Severity blocking = would break prod/dev, leak data, or fail CI;
 major = wrong behaviour or missing required part of the slice; minor = style. Default verdict approve if no blocking/major.`,
-  { label: `review:${L.key}:${i}`, phase: 'Review', schema: REVIEW })))).filter(Boolean)
+  { label: `review:${L.key}:${i}`, phase: 'Review', schema: REVIEW, ...modelOpt(MODELS, 'review') })))).filter(Boolean)
 
-const must = reviews.flatMap(r => r.findings || []).filter(f => f.severity !== 'minor')
+// S310 C3 item 1: a PR title or body the root pr-title.yml would refuse is a major finding for the same fix pass.
+const textFindings = prTextFindings(impl.prs)
+const must = [...reviews.flatMap(r => r.findings || []).filter(f => f.severity !== 'minor'), ...textFindings]
 let fix = null
 if (must.length) {
   phase('Fix')
   fix = await agent(`${COMMON}\n\nLANE ${L.key} FIX PASS. The lane already built these branches:\n${prList}\n
-Independent reviewers raised these blocking/major findings. Verify each against the code; fix the real ones in the same worktrees
+Independent reviewers (and the PR text check, file "pr_text ...") raised these blocking/major findings. Verify each against the code; fix the real ones in the same worktrees
 (new commits, same commit format), re-run the affected tests, and explain any you reject.\n${JSON.stringify(must, null, 1)}\n
-Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN })
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
 }
 
 // GRD-17: a fix pass that touched a migration with DELETE / erase steps is reviewed again by two independent lenses
@@ -446,7 +571,7 @@ said "erased"); the order of the erase steps; the DRY RUN / receipt counts match
 tenant or the subject is touched; the migration class (expand / contract / destructive) is right.
 Do not edit files. Report concrete findings only (file + line + why + fix). Severity blocking = would break prod/dev, leak data, or fail CI;
 major = wrong behaviour or missing required part of the slice; minor = style. Default verdict approve if no blocking/major.`,
-    { label: `rereview:${L.key}:${i}`, phase: 'Re-review', schema: REVIEW })))).filter(Boolean)
+    { label: `rereview:${L.key}:${i}`, phase: 'Re-review', schema: REVIEW, ...modelOpt(MODELS, 'rereview') })))).filter(Boolean)
   const must2 = rereviews.flatMap(r => r.findings || []).filter(f => f.severity !== 'minor')
   reviewPlan.rereview = { reasons: deletionHits, agents: REREVIEW_LENSES.length, findings: must2.length }
   if (must2.length) {
@@ -455,7 +580,7 @@ major = wrong behaviour or missing required part of the slice; minor = style. De
 Two independent re-reviewers raised these blocking/major findings after the first fix pass changed a migration that deletes or erases
 (${deletionHits.join(', ')}). Verify each against the code; fix the real ones in the same worktrees (new commits, same commit format),
 re-run the affected tests, and explain any you reject.\n${JSON.stringify(must2, null, 1)}\n
-Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix2:${L.key}`, phase: 'Fix', schema: FIX_RUN })
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix2:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
     if (deletionMigrations(fix2).length) {
       reviewPlan.rereview.needs_review = true
       log(`lane ${L.key}: the second fix pass changed a deletion migration again; review it before merging`)
@@ -472,4 +597,9 @@ if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
     log(`lane ${L.key}: the fix pass made the diff ${after.level} risk; get a second review before merging`)
   }
 }
-return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix, rereviews, fix2 }
+// S310 C3 item 1: the PR text of the final prs[] is checked again; what is left goes back to the orchestrator, which
+// rewrites it before opening the PR (pr-title.yml would refuse it).
+const finalPrs = [fix2, fix, impl].find(r => r && Array.isArray(r.prs) && r.prs.length).prs
+const prText = finalPrs.map(p => ({ repo: p.repo, branch: p.branch, problems: prTextProblems(p) })).filter(p => p.problems.length)
+if (prText.length) log(`lane ${L.key}: PR text the root pr-title.yml would refuse is still in ${prText.map(p => p.repo).join(', ')}; fix it before opening the PR`)
+return { lane: L.key, impl, review_plan: reviewPlan, reviews, fix, rereviews, fix2, pr_text: prText }

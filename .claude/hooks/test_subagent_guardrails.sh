@@ -1,5 +1,8 @@
 #!/bin/bash
 # Red-team table for subagent-guardrails.sh (S235). Run: bash .claude/hooks/test_subagent_guardrails.sh
+# The table holds git command TEXT only (nothing runs git on it); the repo-local git variables are dropped anyway so the
+# S272 isolation scan (tools/github/test_git_env_isolation.py) treats this file like every git-naming test helper.
+unset $(git rev-parse --local-env-vars)
 H="$(dirname "$0")/subagent-guardrails.sh"; pass=0; fail=0
 t(){ want=$1; shift; got=$(python3 -c 'import json,sys;print(json.dumps({"agent_id":"a1","tool_input":{"command":sys.argv[1]}}))' "$*" | "$H" >/dev/null 2>&1; echo $?); if [ "$got" = "$want" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "MISS want=$want got=$got :: $*"; fi; }
 # must block (2)
@@ -29,6 +32,51 @@ t 0 python3 -m unittest test_ship_copy_apply
 t 0 python3 tools/github/ship_common.py mfa; t 0 bash tools/llm/test_anthropic_key_plug_in.sh
 t 0 git status; t 0 git -C /x log --oneline; t 0 git commit -m msg; t 0 gh pr view 1; t 0 gh api repos/x; t 0 gh pr checks 1
 t 0 aws --profile p ecs describe-services --cluster c; t 0 aws s3 cp a s3://b; t 0 terraform plan; t 0 aws --profile p secretsmanager get-secret-value --secret-id x
+# AA-1420 (S313): the four AA-1209 gaps, for subagents. Gap 1: another version over a vendored kit core copy
+t 2 "git checkout origin/main -- web/app/_kit/core/Badge.tsx"; t 2 "git -C /w/partner checkout 1a2b3c4 web/app/_kit/core"
+t 2 "git checkout HEAD~1 -- frontend/ui/core/x.tsx"; t 2 "git checkout feat/other -- web/app/ui/core/Button.tsx"
+t 2 "git checkout origin/main -- ."; t 2 "git checkout origin/main ."; t 2 "git restore --source=origin/main web/app/_kit/core"
+t 2 "git restore -s 1a2b3c4 --staged ui/core/x.ts"; t 2 "git restore --source origin/main ."
+t 2 "cd web/app/_kit/core && git checkout origin/main -- Badge.tsx"; t 2 "cd /w/web/app/_kit/core; git restore --source=main Badge.tsx"
+t 2 "git -C web/app/_kit/core checkout origin/main -- Badge.tsx"
+t 0 "git checkout HEAD -- frontend/app/_kit/core frontend/kit.lock.json"; t 0 "git checkout @ -- web/app/_kit/core/Badge.tsx"
+t 0 "git checkout -- web/app/_kit/core/Badge.tsx"; t 0 "git restore web/app/_kit/core/Badge.tsx"; t 0 "git restore --source=HEAD ."
+t 0 "git checkout -b feat/x origin/main"; t 0 "git checkout main"; t 0 "git checkout origin/main -- api/app/routes.py"
+t 0 "git diff origin/main -- web/app/_kit/core"; t 0 "git log origin/main -- web/app/_kit/core"; t 0 "git checkout origin/main -- docs/gui/core.md"
+# Gap 2: an in-place writer fed by a listing over a kit core copy, or a find rooted at the whole checkout
+t 2 "find web/app/_kit/core -name '*.tsx' -exec sed -i 's/a/b/' {} +"; t 2 "find web -path '*ui/core*' -execdir perl -pi -e 's/a/b/' {} ;"
+t 2 "git ls-files web/app/_kit/core | xargs sed -i 's/a/b/'"; t 2 "git grep -l Badge | xargs sed -E -i 's/a/b/' -- web/app/_kit/core"
+t 2 "find . -name '*.ts' -exec sed -i 's/a/b/' {} +"; t 2 "find -name '*.py' -exec sed -i.bak 's/a/b/' {} ;"; t 2 "find .. -type f -exec perl -i -pe 's/a/b/' {} +"
+t 2 "fd Badge web/app/_kit/core -x sed -i 's/a/b/'"
+t 0 "find backend -name '*.py' -exec sed -i 's/a/b/' {} +"; t 0 "find web/app/_kit/core -name '*.tsx' -exec sed -n '1p' {} +"
+t 0 "find . -name '*.py' -exec grep -l foo {} +"; t 0 "git grep -l foo -- api | xargs sed -i 's/a/b/'"; t 0 "find docs -exec sed -i 's/a/b/' {} +"
+# Gap 3: a Python program from stdin or -c that writes a kit core path, writes AWS, or pushes / merges as an argv list
+# kit core writes inside a Python program are left to the shell guard KIT-1, which parses the program
+# (test_aa_shell_guard_s311.py): the regex layer cannot tell them from edits of files that import a kit path
+t 0 $'python3 - <<\'EOF\'\nfrom pathlib import Path\nPath("web/app/_kit/core/Badge.tsx").write_text("x")\nEOF'
+t 0 $'python3 <<EOF\nimport shutil\nshutil.copy("/tmp/b.tsx", "web/app/ui/core/b.tsx")\nEOF'
+t 0 $'cat <<\'EOF\' | python3 -\nopen("frontend/ui/core/x.ts", "w").write("y")\nEOF'
+t 0 "python3 -c \"import pathlib; pathlib.Path('web/app/_kit/core/x.ts').write_text('y')\""
+t 2 $'python3 - <<\'EOF\'\nimport subprocess\nsubprocess.run(["git", "-C", "/w", "push", "origin", "b"])\nEOF'
+t 2 $'python3 - <<\'EOF\'\nimport subprocess\nsubprocess.run(["gh", "pr", "merge", "12", "--squash"])\nEOF'
+t 2 $'python3 - <<\'EOF\'\nimport subprocess\nsubprocess.run(["aws", "--profile", "p", "ecs", "update-service", "--cluster", "c"])\nEOF'
+t 0 $'python3 - <<\'EOF\'\nfrom pathlib import Path\nprint(Path("web/app/_kit/core/Badge.tsx").read_text()[:80])\nEOF'
+t 0 $'python3 - <<\'EOF\'\nfrom pathlib import Path\nPath("/tmp/report.txt").write_text("kit ok")\nEOF'
+t 0 $'python3 - <<\'EOF\'\nimport subprocess\nsubprocess.run(["git", "log", "--oneline", "-3"])\nEOF'
+t 0 $'python3 - <<\'EOF\'\nimport boto3\nprint(boto3.client("ecs").describe_services(cluster="c", services=["s"]))\nEOF'
+# the CIS canonical copy (frontend/app/_kit/core of AA-CIS-App) is edited by lanes; the shell guard KIT-1 tells it from
+# the Booking / TripPlanner copies (frontend/ui/core) by the checkout's origin, which a regex cannot read
+t 0 $'python3 - <<\'EOF\'\np=\'frontend/app/_kit/core/KitGallery.tsx\'; s=open(p).read()\nopen(p, \'w\').write(s.replace(\'a\', \'b\'))\nEOF'
+t 0 "git checkout origin/main -- frontend/app/_kit/core/axe-gate.mjs"; t 0 "find frontend/app/_kit/core -name '*.tsx' -exec sed -i 's/a/b/' {} +"
+# boto3 calls inside a heredoc are left to the shell guard ECS-1 and the IAM boundary: lanes edit source files that call
+# them through heredoc string replacements (S281 tenant_erase.py), so the text alone is not a write
+t 0 $'python3 - <<\'EOF\'\np=\'app/lifecycle/erase.py\'; s=open(p).read()\nopen(p, \'w\').write(s.replace(\'x\', \'s3.delete_object(Bucket=b, Key=k)\'))\nEOF'
+t 0 "python3 tools/kit/kit_check.py web/app/_kit/core"; t 0 "python3 -m pytest -q tests/unit/test_write_text.py"
+# Gap 4: allexport plus a sourced file or eval in the same command
+t 2 "set -a; . ./.tmp-session/x.env; set +a; pytest -q"; t 2 "set -a && source .env && set +a"; t 2 "set -ae; source /tmp/x.env"
+t 2 "set -o allexport; . ./x.env"; t 2 "setopt allexport; source x.env"; t 2 "set -a; eval \"\$(cat x.env)\""
+t 0 "set -euo pipefail; source .venv/bin/activate"; t 0 "set +a; source .venv/bin/activate"; t 0 "set -a; FOO=1 pytest -q"
+t 0 "set -A arr one two; print \$arr"; t 0 "source .venv/bin/activate && pytest -q"
 # AA-1103 split: the patterns live in subagent-guardrails.d/; without any pattern file a subagent is refused (fail closed)
 T=$(mktemp -d); cp "$H" "$T/"; H="$T/subagent-guardrails.sh"; t 2 git status; rm -rf "$T"
 echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]

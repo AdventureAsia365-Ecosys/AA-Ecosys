@@ -35,16 +35,16 @@ mỗi phiên.
      cũ (hay gặp sau khi đổi tài khoản claude.ai): báo Nghiệp mở lại phiên, không debug. Không có Notion thì đọc HOT
      block từ log local.
 2. **Kiểm trạng thái thật**, so với memory (lệnh AWS một dòng, `--profile aa365-sso --region us-west-1`):
-   - STS còn hạn: `aws sts get-caller-identity --profile aa365-sso` (Identity Center, AA-1004 S305; hết phiên → Nghiệp
-     chạy `aws sso login --sso-session aa-mgmt-sso --no-browser`), rồi **ghi giờ hết hạn phiên** (~8 h sign-in SSO; CLI tự
-     gia hạn credential 1 h trong khoảng đó): `python3 tools/github/ship_common.py mfa` — in giờ hết hạn, số phút còn lại và giờ nhắc
-     (hết hạn − 30′); chỉ đọc trường hạn, không in key/token. `aa365-admin` (MFA, role `nghiep-admin-12h`) chỉ là dự phòng. Ghi dòng đó vào khối trạng thái đầu phiên và
-     đầu checklist `.tmp-session/S<nnn>-checklist.md`.
-   - **Không nhắc trước khi hết hạn (tech lead S285):** không đặt lời nhắc (CronCreate), không nhắc lại giờ hết hạn
-     trong báo cáo tiến độ — tech lead không nhập được mã mới trước khi phiên cũ hết. Chỉ báo **một lần, khi đã hết
-     hạn thật** (một lệnh AWS / `ecsx` / `as-app.sh` lỗi vì credentials), kèm đúng một lệnh để chạy. Trước một
-     train/merge dài khi còn rất ít phút (`tools/github/ship_*.py` tự cảnh báo < 30′, train < 60′): làm việc ngắn khác
-     trước, chạy train sau khi có phiên mới.
+   - Phiên AWS sống: `aws sts get-caller-identity --profile aa365-sso` (Identity Center, AA-1004 S305; lệnh lỗi vì
+     credentials → Nghiệp chạy `aws sso login --sso-session aa-mgmt-sso --no-browser`). Ghi một dòng "AWS: live" vào khối
+     trạng thái; **không ghi giờ hết hạn, không đặt giờ nhắc** cho phiên SSO (tech lead S313: sign-in SSO 12 h từ S311,
+     CLI tự gia hạn credential 1 h; giờ hết thật không đọc được nên mọi số phút là báo sai). `aa365-admin` (MFA, role
+     `nghiep-admin-12h`) chỉ là dự phòng: khi dùng nó, `python3 tools/github/ship_common.py mfa aa365-admin` in giờ hết
+     hạn và số phút còn lại (chỉ đọc trường hạn, không in key/token).
+   - **Không nhắc trước khi hết hạn (tech lead S285, S313):** không đặt lời nhắc (CronCreate), không nhắc giờ hết hạn
+     trong báo cáo tiến độ. Chỉ báo **một lần, khi đã hết hạn thật** (một lệnh AWS / `ecsx` / `as-app.sh` lỗi vì
+     credentials), kèm đúng một lệnh để chạy. Tool ship chỉ cảnh báo số phút còn lại với profile MFA (`< 30′`, train
+     `< 60′`); với profile SSO chúng chỉ kiểm phiên còn sống (AA-1420).
    - ECS cluster `aa-cis-dev-cluster`, 8 service `aa-cis-dev-api`, `aa-cis-dev-worker`, `aa-cis-dev-admin`,
      `aa-booking-dev-api`, `aa-booking-dev-admin`, `aa-crm-dev-api`, `aa-crm-dev-web` (CRM +
      Content studio), `aa-tripplanner-dev-web` (TripPlanner web, sau CloudFront): running = desired, rollout COMPLETED; api và worker CIS cùng image SHA.
@@ -152,6 +152,8 @@ deployment denied, chi tiêu / cap, lỗi 24 h, route version), lệch nếu có
 - **Checklist sống:** đầu phiên tạo `.tmp-session/S<nnn>-checklist.md` — issue gom theo nhóm, mỗi dòng `[x]` xong /
   `⏳` đang chạy / `⛔` bị chặn + lý do / `[ ]` chưa làm, cộng mục "Ràng buộc" và "Quyết định của Nghiệp". Báo
   Nghiệp mở bằng Markdown Preview (Ctrl+Shift+V). Cập nhật sau mỗi bước xong; lúc chốt phiên nó là nguồn cho log.
+  Hook Stop nhắc một lần mỗi lượt khi lượt đó có làm việc (sửa file, commit, lane, ship / deploy) mà checklist chưa
+  đổi (AA-1420, `.claude/hooks/stop_checklist.py`): đánh dấu xong / thêm dòng chờ rồi kết thúc lượt.
   **Publish checklist thành tab "Phiên" của trang tracker** (S264, `docs/backlog/tracker/README.md` mục Session tab):
   đầu phiên, sau mỗi bước lớn và lúc chốt (`sessions/S<nnn>.md` + `sessions/index.json`, chỉ đi kèm artifact, không commit).
 - **Bài học chờ:** tìm ra nguyên nhân gốc → ghi ngay 1 dòng (mẫu `aa-lessons`) vào `.tmp-session/S<nnn>-lessons-pending.md`.
@@ -171,6 +173,10 @@ deployment denied, chi tiêu / cap, lỗi 24 h, route version), lệch nếu có
   nghiệp → danh sách chờ, vào agenda chủ doanh nghiệp (Kết thúc phiên bước 4a), không hỏi qua Jira.
   Câu hỏi mở không phải lý do dừng: làm theo đề xuất, báo để Nghiệp đảo nếu muốn. Chỉ dừng vì chặn thật.
 - **Dev không chờ:** không treo việc sau "đợi N ngày / cửa sổ đếm"; tự tạo traffic/bằng chứng ngay rồi đóng.
+- **Không ngồi chờ CI / deploy (AA-1420):** sau push / merge chạy `tools/github/ci_watch.py` nền (`aa-ship` mục
+  "Chờ CI / deploy") rồi làm issue khác; đọc kết quả khi có thông báo. Lane chọn model theo việc: tìm kiếm,
+  chạy test, lint, chuẩn bị review → loại agent nhẹ (`.claude/agents/`); thiết kế, review → mạnh nhất
+  (`ai-nghiep` mục "Model theo lane").
 - **Audit/báo cáo/artifact** sinh ra trong phiên → lưu ngay vào `docs/audits/<yyyy-mm-dd>-S<nnn>-<slug>/` (kèm link
   artifact) để vào root PR cuối phiên.
 - Quyết định kiến trúc → đề xuất ADR (`ai-nghiep/references/adr.md`). Issue xong → `aa-ship` (verify live rồi mới Done).

@@ -38,6 +38,10 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    `in-progress`, task có và chưa tick, không lane khác trong phiên giữ task đó (`.tmp-session/spec-claims.json`);
    lane trả thêm `trace[]` và có thêm lens review `spec`. Spec ở repo gốc thì điều phối tick task trong root PR.
 2. **Implement:** agent lane làm trong worktree đường dẫn tuyệt đối của riêng nó, chỉ commit local.
+   **Prep (AA-1420):** một agent nhẹ (sonnet, effort low) đọc `git diff --name-only` thật của mỗi nhánh; danh sách
+   dùng để tính số reviewer là HỢP của danh sách lane báo và danh sách git (chỉ thêm, không bớt), đường dẫn lane bỏ
+   sót vào `review_plan.prep_missing`. Model theo bước: `args.models` đổi được `implement` / `prep` / `fix`; Review và
+   Re-review luôn opus (`args.models.review` bị từ chối); bảng loại agent ở `ai-nghiep` mục "Model theo lane".
 3. **Review theo mức rủi ro (S309, T6):** lane trả `changed_files` cho mỗi PR; `lane.js` (`riskOf`, danh sách mẫu
    đường dẫn rủi ro ở MỘT chỗ, test trong `tools/workflows/test_lane.cjs`) xếp lane:
    - **ít rủi ro** — mọi file là tài liệu (markdown; trong `docs/` chỉ file chữ/dữ liệu/ảnh), test, file chữ hiển thị
@@ -52,7 +56,10 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
      cũ: (a) đúng + khớp spec, (b) bảo mật + an toàn dữ liệu, cộng lens luôn bật (settings, spec).
    `"reviewers": 1 | 2` trong args ép số reviewer. Đổi `lenses` khi lane có rủi ro khác (ví dụ UI kit, hiệu năng).
    Kết quả workflow có `review_plan` (số reviewer, mức rủi ro, lý do).
-4. **Fix:** một lượt sửa cho finding blocking/major; finding bị bác phải có lý do.
+4. **Fix:** một lượt sửa cho finding blocking/major; finding bị bác phải có lý do. Tiêu đề / thân PR mà
+   `pr-title.yml` của repo gốc sẽ từ chối (tiêu đề không `<type>: ...` hoặc có mã issue, từ khoá đóng issue, mã issue
+   không nằm trên dòng `Refs`, thiếu dòng `Refs`) là finding major của cùng lượt sửa (S310 C3 mục 1, AA-1420); còn
+   sót sau lượt sửa → `pr_text` trong kết quả, điều phối sửa trước khi mở PR.
 5. **Kết quả:** `prs[]` theo thứ tự merge, mỗi PR có `live_steps`; `notes_vi` 3–6 dòng cho tech lead.
 6. **Điều phối** mở PR bằng `python3 tools/github/ship_open_prs.py <wf_id>` (đọc `prs[]` của result cuối trong
    journal, kiểm worktree/tiêu đề/`Refs` trước khi push, push không force, in `live_steps`; `--dry-run` để xem trước),

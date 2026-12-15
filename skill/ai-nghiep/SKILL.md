@@ -60,6 +60,23 @@ Trong Claude Code, **phiên điều phối** và **subagent** khác quyền:
 - Subagent: viết code, test, review, chuẩn bị runbook/script. Hook `.claude/hooks/subagent-guardrails.sh` chặn
   push, merge, `gh workflow run`, Terraform apply, ECS exec và lệnh AWS ghi — bước live luôn trả về cho điều phối.
 
+**Model theo lane (AA-1420, S313).** Điều phối chạy model mạnh nhất. Loại agent ở `.claude/agents/` (gọi bằng Agent tool,
+`subagent_type`):
+
+| Loại | Model | Dùng khi | Quyền |
+|---|---|---|---|
+| `aa-search` | haiku | tìm file / chỗ dùng / test của một module | chỉ đọc |
+| `aa-test-runner` | haiku | chạy test / lint / pre-push đã chỉ định, báo kết quả | chỉ đọc + chạy lệnh |
+| `aa-lint` | haiku | format + sửa lint an toàn trên file lane đã đổi | sửa đúng file được nêu, không commit |
+| `aa-review-prep` | sonnet | gom dữ kiện trước review (file đổi thật, Refs, change guard, docs impact) | chỉ đọc |
+| `aa-designer` | opus | thiết kế, plan, nháp ADR trước một lát việc đổi ranh giới / schema / guard | ghi file được giao |
+| `aa-reviewer` | opus | review độc lập theo lens, review PR rủi ro trước merge | chỉ đọc |
+
+`tools/workflows/lane.js` truyền model theo bước: Implement và Fix kế thừa model của phiên (đổi được bằng
+`args.models`, vd. `{"implement": "sonnet"}` cho lane chỉ có docs / việc cơ học); bước Prep (danh sách file đổi thật
+trước khi tính số reviewer) chạy sonnet; **Review và Re-review luôn chạy opus**, `args.models.review` bị từ chối — model
+nhẹ hơn không được làm yếu các lens review. Hook guard áp cho mọi subagent bất kể loại / model.
+
 Khi giao việc cho Claude Code: dùng template ở `references/handoff-prompt.md`.
 
 ## 4. Nguồn sự thật (đọc theo thứ tự)

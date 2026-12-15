@@ -102,6 +102,18 @@ class SyncHooksTest(unittest.TestCase):
                 self.assertIsInstance(h.get("timeout"), int, ev)
                 self.assertLessEqual(h["timeout"], 10, ev)
 
+    def test_format_hook_on_edit_tools_never_blocks(self):
+        # AA-1420: the post-edit formatter runs on the same edit tools, with a timeout, and its wrapper always exits 0
+        entries = [(m, h) for ev, m, h in registered_by_event() if ev == "PostToolUse"
+                   and h.get("command", "").endswith("/post-edit-format.sh")]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(set(entries[0][0].split("|")), {"Edit", "Write", "MultiEdit"})
+        self.assertIsInstance(entries[0][1].get("timeout"), int)
+        self.assertLessEqual(entries[0][1]["timeout"], 10)
+        self.assertTrue((HOOKS / "post-edit-format.sh").read_text(encoding="utf-8").rstrip().endswith("exit 0"))
+        # the Stop checklist reminder lives inside the one dispatcher, not as a second Stop hook
+        self.assertIn("stop_checklist.check(", (HOOKS / "stop_dispatch.py").read_text(encoding="utf-8"))
+
     def test_wrappers_never_fail_closed(self):
         post = (HOOKS / "sync-post-edit.sh").read_text(encoding="utf-8")
         self.assertTrue(post.rstrip().endswith("exit 0"))

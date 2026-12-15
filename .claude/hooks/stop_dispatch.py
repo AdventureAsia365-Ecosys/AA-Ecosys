@@ -10,6 +10,9 @@ Stop checks live in ONE script (S284 hooks advisory, section 7):
      wrote (recorded by sync_post_edit.py in .tmp-session/hookstate/<session>-<agent>.json). An agent that wrote
      nothing is not checked. log (default): one line in the hook log, silent. warn / block: refuse the stop once with
      the reminder (each finding once per session + agent; `stop_hook_active` lets the next stop through).
+  3. Stop only, when AA_SYNC_HOOKS is not off (AA-1420): stop_checklist.check() - the live session checklist was not
+     updated in a turn that did work (edits, commits, lanes, ship or deploy runs). log: one field in the hook log,
+     silent; warn / block: refuse the stop once with the reminder (joined to part 2's text when both speak).
 
 Failure: an error in part 2 is logged and the stop goes through; an error in part 1 is reported on stderr and the
 stop goes through (as stop_open_work.py does on its own). Test: python3 .claude/hooks/test_stop_dispatch.py
@@ -29,6 +32,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "tools" / "sync"))  # the library next to this script, whatever the cwd
 import change_guard  # noqa: E402
 import hookio  # noqa: E402
+import stop_checklist  # noqa: E402
 import stop_open_work  # noqa: E402
 
 
@@ -40,6 +44,17 @@ def open_work_reason(data: dict) -> str | None:
     except Exception as e:  # noqa: BLE001 - same contract as stop_open_work.main(): a hook bug never traps the session
         print(f"stop_open_work: internal error {type(e).__name__}: {e} (stop allowed)", file=sys.stderr)
         return None
+
+
+def checklist_reminder(data: dict, m: str) -> tuple[str, str]:
+    """(what the check found: none | remind | error ..., the text to say or '') for part 3 (AA-1420)."""
+    try:
+        text = stop_checklist.check(data, stop_open_work.newest_checklist(stop_open_work.ROOT))
+    except Exception as e:  # noqa: BLE001 - a hook bug must never trap the session
+        return f"error {type(e).__name__}", ""
+    if not text:
+        return "none", ""
+    return "remind", (text if hookio.speaks(m) else "")
 
 
 def sync_check(data: dict, m: str) -> tuple[dict, str]:
@@ -86,6 +101,10 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001 - a hook bug must never trap the agent
         rec = {"event": str(data.get("hook_event_name") or "Stop"), "hook": "stop_dispatch", "mode": m,
                "agent": hookio.agent_key(data), "error": f"{type(e).__name__}: {e}"[:300]}
+    would, ctext = checklist_reminder(data, m)
+    rec["checklist"] = would
+    if ctext:
+        text = f"{text}\n\n{ctext}" if text else ctext
     rec["latency_ms"] = round((time.perf_counter() - _T0) * 1000, 1)
     rec["wall_ms"] = hookio.wall_ms()
     hookio.log_event(rec)
