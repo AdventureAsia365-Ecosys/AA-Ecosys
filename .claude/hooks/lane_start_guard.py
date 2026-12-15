@@ -57,10 +57,22 @@ For a launch of a lane (a scriptPath whose file name is lane*.js, any folder, su
      relaunching is not counted against itself. `heavy: "no: <reason>"` (a lane that runs no build or test) registers
      without counting, logged with its reason; a bare `heavy: false` carries no reason and counts as heavy (S310
      review). `lane_cap: "skip: <reason>"` passes a full cap, logged.
+  9. (S313, lesson S288) the same session/key is already registered in lanes.json and its workflow run has not ended
+     (gate 8's rule): two copies of one browser lane once ran together on one sign-in and overwrote each other's state.
+     A lane without a worktree (UAT, browser) is seen too, which gate 5 misses. A replay (resumeFromRunId) passes,
+     and so does `resume: true` for a lane that has a worktree (logged): a stopped or crashed run may leave no run
+     file, and that relaunch is its documented recovery (6 past launches). `rerun_gate: "skip: <reason>"` passes this
+     gate only, logged.
+ 10. (S313, GRD-4, lesson S309) another live lane of this session works on the same repo and args have no `not_mine`
+     (a text: what the other lanes hold and this lane must not do; lane.js prints it in the brief). Two lanes once
+     built the same Terraform change on two branches. A lane's repos: `repos` in args (["cis", "infra", ...]), else
+     the repos its goal names; for the other lane its worktrees when it has some. Nothing known: no refusal.
+Every Workflow launch, a lane or not (S313, lesson S280): args given to a scriptPath file that never reads
+`args` is refused unless it is a replay: the script cannot filter by them, so a "rerun of one lane" restarts them all.
 `plan_gate: "skip: <reason>"` in args passes gates 2 and 3 only (a hotfix lane), logged to
-.tmp-session/guard-hits.log; gates 1, 4, 5, 6, 7 and 8 still run (S310 H5: the skip used to pass every gate).
+.tmp-session/guard-hits.log; every other gate still runs (S310 H5: the skip used to pass every gate).
 Every other
-Workflow launch (research, review, audits) is not gated. plan.json is read from the main checkout
+Workflow launch (research, review, audits) has only the args check. plan.json is read from the main checkout
 ($CLAUDE_PROJECT_DIR), where the orchestrator edits it. An unreadable or malformed plan.json refuses a lane launch (the
 gate cannot tell). Fail closed (AA-1209, S310 hook test): hook input that cannot be read, or an error inside a gate,
 refuses a lane launch (exit 2, logged as rule INTERNAL) and lets any other Workflow go on.
@@ -134,6 +146,27 @@ def is_lane(tool_input: dict) -> bool:
 # match took s272-l2-w1-factsheet-cis, of lane l2-w1-factsheet, for a worktree of a new lane l2).
 REPO_SUFFIXES = ("cis", "booking", "partner", "tp", "infra", "root")
 _LANE_REST = re.compile(rf"(?:{'|'.join(REPO_SUFFIXES)})(?:-[a-z0-9]+)*")
+
+
+# Gate 10: how a lane goal names each repo (the keys are the worktree repo names above): the repo's own name, or
+# "<app> repo" / "<app> lane". A bare "CIS" or "CRM" is mostly context and does not count (replay S313).
+REPO_WORDS = {
+    "cis": re.compile(r"\bAA-CIS-App\b|\bCIS (?:repo|lane)\b"),
+    "booking": re.compile(r"\bAA-Booking\b|\bBooking (?:repo|lane)\b"),
+    "partner": re.compile(r"\bAA-Partner\b|\b(?:Partner|CRM) (?:repo|lane)\b"),
+    "tp": re.compile(r"\bAA-TripPlanner-Web\b|\bTripPlanner (?:repo|lane)\b"),
+    "infra": re.compile(r"\bAA-CIS-Infra\b|\bInfra (?:repo|lane)\b"),
+    "root": re.compile(r"\b[Rr]oot repo\b|\bROOT repo\b|\bAA-Ecosys repo\b"),
+}
+
+
+def lane_repos(args: dict) -> list[str]:
+    """The repos a lane works on: args.repos, else the repos its goal names."""
+    given = args.get("repos")
+    if isinstance(given, list) and given:
+        return sorted({str(r).strip().lower() for r in given} & set(REPO_SUFFIXES))
+    goal = str(args.get("goal") or "")
+    return sorted(k for k, pattern in REPO_WORDS.items() if pattern.search(goal))
 
 
 def lane_worktrees(root: Path, session: str, key: str) -> list[str]:
@@ -301,6 +334,14 @@ def _read_kit_lanes(root: Path) -> dict:
         return {}
 
 
+def lane_ended(root: Path, session: str, key: str, started: float) -> bool:
+    """The lane wrote its detail file (lane.js Record stage, its last step) after this start."""
+    try:
+        return (root / ".tmp-session" / session / f"lane-{key}-detail.json").stat().st_mtime >= started
+    except OSError:
+        return False
+
+
 def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[str]:
     """Other kit lanes of this session that still run (see gate 7), as 'lane <key> (<why>)' strings."""
     out: list[str] = []
@@ -312,7 +353,8 @@ def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[st
         seen_dirs.update(wts)
         if wts:
             out.append(f"lane {other} (worktree {Path(wts[0]).name})")
-        elif now - float(rec.get("at") or 0) < KIT_FRESH_HOURS * 3600:
+        elif (now - float(rec.get("at") or 0) < KIT_FRESH_HOURS * 3600
+              and not lane_ended(root, session, other, float(rec.get("at") or 0))):
             out.append(f"lane {other} (started {int((now - float(rec.get('at') or 0)) // 60)} min ago)")
     own = f"{session.lower()}-{key}-"
     try:
@@ -413,8 +455,51 @@ def live_lanes(data: dict, now: float) -> dict:
             and now - float(rec.get("at") or 0) < LANE_TTL_HOURS * 3600 and not _run_ended(rec)}
 
 
-def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | None:
-    """Gate 8: count the live heavy lanes and register this one, under one file lock (two launches at once cannot
+def _rerun_gate(args: dict, live: dict, root: Path, now: float) -> str | None:
+    """Gate 9: a copy of this lane is still running."""
+    me = f"{str(args['session']).strip()}/{str(args['key']).strip()}"
+    if me not in live:
+        return None
+    if args.get("resume") is True and lane_worktrees(root, str(args["session"]).strip(), str(args["key"]).strip()):
+        _log(root, f"lane {me} resumed while its earlier run has no end on record: check that it stopped", "LANE-WARN")
+        return None
+    override = str(args.get("rerun_gate") or "")
+    if SKIP.match(override):
+        _log(root, f"rerun skip {me}: {override}")
+        return None
+    age = int((now - float(live[me].get("at") or 0)) // 60)
+    return (f"lane {me} was started {age} min ago and its workflow run has not ended, so this launch would run a second "
+            f"copy of it (S288: two copies shared one sign-in and overwrote each other). Wait for it, stop it, or "
+            f"continue it with resumeFromRunId. If that run is gone (Claude Code crashed or the launch was refused "
+            f"later), add rerun_gate: \"skip: <reason>\" to args (logged).")
+
+
+def _not_mine_gate(args: dict, live: dict, root: Path) -> str | None:
+    """Gate 10: another live lane of the session works on the same repo, and the brief does not say what it holds."""
+    if str(args.get("not_mine") or "").strip():
+        return None
+    session, key = str(args["session"]).strip(), str(args["key"]).strip()
+    mine = set(lane_repos(args))
+    shared = []
+    for rec in live.values():
+        other = str(rec.get("key") or "")
+        if rec.get("session") != session or not other or other == key:
+            continue
+        prefix = f"{session.lower()}-{other}-"
+        made = {Path(w).name[len(prefix):].split("-")[0] for w in lane_worktrees(root, session, other)}
+        both = mine & (made or set(rec.get("repos") or lane_repos(rec)))
+        if both:
+            shared.append(f"{other} ({', '.join(sorted(both))}: {str(rec.get('goal') or '')[:70]})")
+    if not shared:
+        return None
+    return (f"lane {key} works on the same repo as {len(shared)} running lane(s) of {session}: {'; '.join(shared[:4])}. "
+            f"Read the Done-when of both and add not_mine to args: what the other lanes hold and this lane must not do "
+            f"(\"held by other lanes: l2 = the retention variables; ...\"), so two lanes never build the same change "
+            f"(S309). If the goal names a repo only as context, list the lane's real ones in args.repos.")
+
+
+def _cap_gate(args: dict, root: Path, now: float, hook: dict | None, replay: bool = False) -> str | None:
+    """Gates 9 and 10 (not for a replay), then gate 8: count the live heavy lanes and register this one, under one file lock (two launches at once cannot
     both see one free slot). args.heavy "no: <reason>" (a lane that runs no build or test) is registered but not
     counted, logged with its reason (a bare false has no reason and counts as heavy);
     lane_cap: "skip: <reason>" passes a full cap, logged."""
@@ -427,6 +512,10 @@ def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | No
     with open(lock, "a", encoding="utf-8") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)  # released when the file closes
         live = live_lanes(_read_lanes(root), now)
+        if not replay:
+            refusal = _rerun_gate(args, live, root, now) or _not_mine_gate(args, live, root)
+            if refusal:
+                return refusal
         others = sorted(k for k, rec in live.items() if k != me and rec.get("heavy", True) is not False)
         if heavy and len(others) >= LANE_MAX_HEAVY:
             override = str(args.get("lane_cap") or "")
@@ -442,7 +531,8 @@ def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | No
         if not heavy:
             _log(root, f"light lane {key}, not counted in the cap: {light.strip()}")
         live[me] = {"session": session, "key": key, "at": now, "heavy": heavy,
-                    "goal": str(args.get("goal") or "")[:160], "workflows": _workflows_dir(hook)}
+                    "goal": str(args.get("goal") or "")[:160], "repos": lane_repos(args),
+                    "workflows": _workflows_dir(hook)}
         p = root / LANES
         tmp = p.with_suffix(".json.tmp")
         try:
@@ -453,10 +543,35 @@ def _cap_gate(args: dict, root: Path, now: float, hook: dict | None) -> str | No
     return None
 
 
+_JS_COMMENTS = re.compile(r"/\*.*?\*/|(?m:(?<![:\"'`\w])//[^\n]*$)", re.S)
+
+
+def _args_ignored(tool_input: dict, root: Path, cwd: str) -> str | None:
+    """A fresh launch that passes args to a script which never reads them. An unreadable script passes."""
+    if not tool_input.get("args") or str(tool_input.get("resumeFromRunId") or "").strip():
+        return None
+    path = str(tool_input.get("scriptPath") or "").strip()
+    text = None
+    for base in (cwd, str(root)) if path else ():
+        try:
+            text = Path(os.path.join(base, os.path.expanduser(path))).read_text(encoding="utf-8")
+            break
+        except (OSError, ValueError):
+            continue
+    if text is None or re.search(r"\bargs\b", _JS_COMMENTS.sub(" ", text)):
+        return None
+    return (f"the script {path} never reads `args`, so it ignores them: a rerun restarts every lane in it "
+            f"(S280: a whole wave started again). Write a script for the one lane, make it filter by args, or continue "
+            f"the run with resumeFromRunId.")
+
+
 def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: float | None = None,
           hook: dict | None = None) -> str | None:
     """None when the launch may go ahead, else the refusal message. hook = the whole hook input (its
     transcript_path tells gate 8 where finished workflow runs are written)."""
+    refusal = _args_ignored(tool_input, root, str((hook or {}).get("cwd") or root))
+    if refusal:
+        return refusal
     if not is_lane(tool_input):
         return None
     args = tool_input.get("args")
@@ -481,7 +596,7 @@ def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: 
             return refusal
     refusal = _check_lane(tool_input, root, proc)
     if refusal is None and isinstance(args, dict):
-        refusal = _cap_gate(args, root, now, hook)
+        refusal = _cap_gate(args, root, now, hook, replay)
     if refusal is None and claim is not None:
         _claim(root, args, claim)
     if refusal is None and kit:

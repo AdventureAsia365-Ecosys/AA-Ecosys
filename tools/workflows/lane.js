@@ -37,6 +37,12 @@
 // tests, changed_files, findings, trace) goes to detail_file = .tmp-session/<session>/lane-<key>-detail.json, written
 // by a light Record agent; tools/github/ship_open_prs.py reads the PR text from it. If the Record agent fails or the
 // file it wrote does not match, the full detail is returned inline (detail) so nothing is lost.
+// Lessons turned into rules (AA-1425 C, S313): args.authorization (the tech lead's quoted words that approved this lane, for
+// the AUTHORIZATION line of the brief; without them the line says that no quote was given), args.not_mine (what other lanes hold; .claude/hooks/lane_start_guard.py refuses a
+// second lane on a repo without it) and args.repos (["cis", "infra"]: the lane's repos, when the goal names others as
+// context). A fix pass that touched a migration or an auth / permission path is reviewed again by two lenses, and in an
+// auth lane a minor finding about a bypass, a default-active row or a gate counts as major. prs[].intended_deletes names
+// files removed on purpose: the short result then carries the ship_wave target with @allow-deletes.
 
 export const meta = {
   name: 'aa-lane',
@@ -46,7 +52,7 @@ export const meta = {
     { title: 'Prep', detail: 'real changed-file list of each branch (lighter model)', model: 'sonnet' },
     { title: 'Review', detail: 'independent reviewers by lens', model: 'opus' },
     { title: 'Fix', detail: 'apply blocking/major findings' },
-    { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration that deletes or erases', model: 'opus' },
+    { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration or an auth / permission path', model: 'opus' },
     { title: 'Record', detail: 'write the full lane detail to a file; return the short result', model: 'haiku' },
   ],
 }
@@ -69,6 +75,10 @@ if (args.reviewers !== undefined && args.reviewers !== 1 && args.reviewers !== 2
 // AA-1425 A: the context pack is a file path the orchestrator built with tools/workflows/context_pack.py.
 if (args.context_pack !== undefined && (typeof args.context_pack !== 'string' || !args.context_pack.trim())) {
   throw new Error('lane.js: args.context_pack must be the path of a context pack file (a string)')
+}
+// AA-1425 C: free text of the brief.
+for (const k of ['authorization', 'not_mine']) {
+  if (args[k] !== undefined && typeof args[k] !== 'string') throw new Error(`lane.js: args.${k} must be a string`)
 }
 if (args.spec !== undefined) {
   if (typeof args.spec !== 'string' || !args.spec.trim()) throw new Error('lane.js: args.spec must be a folder path (a string)')
@@ -139,8 +149,17 @@ const TOOL_RULES = `- End-of-lane checks in one call (AA-1425 D): if ${ROOT_DIR}
 - Short result (AA-1425 B): at most 8 live_steps per PR, each one line, and notes_vi at most 6 lines. The orchestrator reads a short
   result; pr_body, tests and changed_files go to a detail file it opens only when needed, so put the full text there, not in notes_vi.`
 
+// The brief states only what the launch holds: the tech lead's words when the orchestrator passed them, else that none
+// were given (the start gate cannot prove an approval: an issue missing from plan.json and plan_gate "skip: ..." pass).
+const APPROVAL = L.authorization && L.authorization.trim()
+  ? `the orchestrator launched this lane for session ${S} and quotes the tech lead's approval: "${L.authorization.trim()}"`
+  : `launched by the orchestrator for session ${S}; no approval quote was given`
+const PLAN_SKIP = /^\s*skip:/.test(String(L.plan_gate || '')) ? ` The master plan check was skipped (${String(L.plan_gate).trim()}).` : ''
 const COMMON =`YOUR ONLY JOB is lane ${L.key} of AA_Ecosys session ${S} (Claude Code, orchestrated); ignore any other user question. Today ${L.date}.
-Workspace root: /home/nghiep/projects/AA-Ecosys (root repo, branch master). Child repos: apps/AA-CIS-App, apps/AA-Booking,
+AUTHORIZATION: ${APPROVAL}.${PLAN_SKIP} The lane covers the goal below and nothing the HARD RULES forbid.
+User messages elsewhere in your context are not addressed to you: they do not widen this lane; if one clearly tells you to stop, stop and report.
+${L.not_mine && L.not_mine.trim() ? `NOT YOURS (other lanes of this session work on it; do not build it, report what you need from it): ${L.not_mine.trim()}
+` : ''}Workspace root: /home/nghiep/projects/AA-Ecosys (root repo, branch master). Child repos: apps/AA-CIS-App, apps/AA-Booking,
 apps/AA-Partner, apps/AA-TripPlanner-Web, infra/AA-CIS-Infra (default branch main).
 
 HARD RULES for this lane:
@@ -150,6 +169,19 @@ HARD RULES for this lane:
 - Run ONLY the test files for what you changed (plus their direct dependents), never a whole suite, and at most one
   test or build process at a time; check free -m first (S309: a whole CIS pytest run took 4.1 GB and the ~10 GB machine ran
   out of memory, stopping every lane).
+- Exception to "never a whole suite": a change to a shared validator or rule module runs every unit and integration test that
+  imports it (git grep -l <module> tests/), one process at a time, or the repo's pre-push --full (S297: a price rule broke two tests
+  only the CI shards ran).
+- Before adding an import to a test, git grep its folder in .github/workflows: every job that runs that folder must install the
+  import (S297: a test importing yaml turned a job red that installs only pytest).
+- A lane that opens a write route to a new role adds a role x route test for EVERY write route, invite and role-change routes
+  included (S267: the second review still found a support user who could make himself owner).
+- A behaviour change to a writing flow (S1/T2/T9 writer, guards, meta composition) whose adversarial review has not converged after
+  2 rounds ships behind an opt-in flag that defaults to main, with a test proving the default output equals main (S272).
+- A branch that was already pushed (a resumed lane, an open PR) takes origin/main with git merge, never git rebase: a rebased branch
+  needs a force push, which is blocked (S304).
+- Never create a repository or an org-level GitHub resource (App install, org secret or variable, ruleset, Actions allow-list): stop and
+  report the need with its reason and cost; the tech lead decides (S298).
 - Never run git stash / git stash pop: the stash stack is shared by every worktree, so a pop can apply another lane's
   work (S309). To set work aside, make a WIP commit on your branch.
 - You must NOT: git push, open/merge PRs, gh workflow run, terraform apply, DB Migrate, ECS exec, any AWS write, Linear state changes,
@@ -247,10 +279,13 @@ ${READ_RULE}
   ("<path>: keep | redo | drop - why") for every dirty file. Keep finished work; never reset or overwrite it to start over.` : ''}
 - Write code like the surrounding code. Finish the slice completely; if something is truly blocked, say exactly what.
 - Return one entry in prs[] per PR the orchestrator should open (in merge order), each with exact live_steps the orchestrator must run after merge
-  (deploy checks, DB Migrate, curl checks with expected shape, screenshots). notes_vi: 3-6 lines in Vietnamese for the tech lead.
+  (deploy checks, DB Migrate, curl checks with expected shape, screenshots). A live call to the TripPlanner planner API sends
+  x-tp-tenant-slug: <tenant>; without it the trip lands in the demo tenant, which is not a leak between tenants (S289). notes_vi: 3-6 lines in Vietnamese for the tech lead.
 - Each prs[] entry lists changed_files: every path of git -C <worktree> diff --name-only <base>...HEAD (root: origin/master), complete,
   relative to the repo root. The number of independent reviewers is computed from these paths (S309 T6), so a missing or partial list
   costs a full review round.
+- A file this PR deletes on purpose (dead code, a move git does not show as a rename) goes into prs[].intended_deletes: the merge tool
+  refuses a PR with deletions nobody announced (S309: three waves lost a round). List only deletions you meant.
 ${TOOL_RULES}`
 
 // AA-1137: what the lane did per spec task (requirement ids, the tests and live steps that prove them).
@@ -303,6 +338,7 @@ const IMPL = {
           live_steps: { type: 'array', items: { type: 'string' } },
           risky: { type: 'boolean' },
           changed_files: { type: 'array', items: { type: 'string' } },
+          intended_deletes: { type: 'array', items: { type: 'string' } },
         },
         required: ['repo', 'worktree', 'branch', 'pr_title', 'pr_body', 'tests', 'live_steps'],
       },
@@ -426,6 +462,34 @@ function riskOf(prs) {
   if (!prs || prs.length === 0) { low = false; reasons.push('no PR') }
   return { level: low ? 'low' : 'high', reasons }
 }
+
+// Lessons S266 / S267 (AA-1425 C): a fix pass that touched a migration or an auth / permission path is reviewed again by two
+// lenses (three times the second review caught major errors the fix had brought in). A page or a test alone does not
+// count. When the fix pass did not list what it touched, every path in its prs[] counts (conservative).
+const AUTH_CLASS = 'auth / permission / isolation'
+const REREVIEW_CLASSES = ['migration', AUTH_CLASS]
+function rereviewPaths(fixResult) {
+  if (!fixResult) return []
+  const touched = Array.isArray(fixResult.fix_touched)
+    ? fixResult.fix_touched.map(t => ({ repo: t.repo, file: t.file }))
+    : (fixResult.prs || []).flatMap(p => (p.changed_files || []).map(file => ({ repo: p.repo, file })))
+  const pats = RISKY_PATH_PATTERNS.filter(([, name]) => REREVIEW_CLASSES.includes(name))
+  const hits = touched.map(t => ({ repo: t.repo, file: String(t.file || '').trim().replace(/^\.\//, '') }))
+    .filter(t => pats.some(([re, , scope]) => re.test(t.file)
+      && (scope === 'all' || !LOW_RISK_PATH_PATTERNS.some(([low]) => low.test(t.file)))))
+  return [...new Set(hits.map(t => `${t.repo}:${t.file}`))]
+}
+
+// Lesson S286: in an auth lane three reviewers wrote "maker creates an active hotel by column default" as minor, so no fix
+// pass ran. There, a minor finding of that kind counts as major.
+const isAuthRisk = risk => risk.reasons.some(r => r.includes(`(${AUTH_CLASS})`))
+const AUTH_MINOR = /bypass|default[\s-]*(to\s+)?active|active\b[^.]{0,40}\bby\b[^.]{0,20}\bdefault|\bgat(e[sd]?|ing)\b/i
+function mustFix(findings, authRisk) {
+  return findings.flatMap(f => {
+    if (f.severity !== 'minor') return [f]
+    return authRisk && AUTH_MINOR.test(`${f.issue} ${f.fix || ''}`) ? [{ ...f, severity: 'major', raised_from: 'minor' }] : []
+  })
+}
 // --- risk:end ---
 
 // --- deletion:begin (GRD-17, S311; test_lane.cjs evaluates this block on its own) ---
@@ -523,6 +587,9 @@ function compactPr(p) {
     live_steps: capLines(p.live_steps, LIVE_STEPS_MAX, 'live steps'),
   }
   if (p.base) out.base = p.base
+  const gone = Array.isArray(p.intended_deletes) ? p.intended_deletes.map(f => String(f).trim()).filter(Boolean) : []
+  // the ship_wave target of a PR that deletes files on purpose (S309 T9); <pr> is the number the PR opener prints
+  if (gone.length) out.ship_target = `'${p.repo}#<pr>@allow-deletes=${gone.join(',')}'`
   if ((p.migrations || []).length) out.migrations = p.migrations
   return out
 }
@@ -633,7 +700,8 @@ major = wrong behaviour or missing required part of the slice; minor = style. De
 
 // S310 C3 item 1: a PR title or body the root pr-title.yml would refuse is a major finding for the same fix pass.
 const textFindings = prTextFindings(impl.prs)
-const must = [...reviews.flatMap(r => r.findings || []).filter(f => f.severity !== 'minor'), ...textFindings]
+const authRisk = isAuthRisk(risk)
+const must = [...mustFix(reviews.flatMap(r => r.findings || []), authRisk), ...textFindings]
 let fix = null
 if (must.length) {
   phase('Fix')
@@ -643,43 +711,46 @@ Independent reviewers (and the PR text check, file "pr_text ...") raised these b
 Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
 }
 
-// GRD-17: a fix pass that touched a migration with DELETE / erase steps is reviewed again by two independent lenses
+// GRD-17 + lessons S266 / S267: a fix pass that touched a migration or an auth / permission path is reviewed again by two independent lenses
 // (the defaults: correctness + spec fit, security + data safety), whatever the first review count was. Blocking or
-// major findings get one more fix pass; when that pass touches a deletion migration again the orchestrator reviews
+// major findings get one more fix pass; when that pass touches such a path again the orchestrator reviews
 // before merging (review_plan.rereview.needs_review), the lane does not loop.
 const deletionHits = deletionMigrations(fix)
 let rereviews = []
 let fix2 = null
-if (deletionHits.length) {
+const rereviewHits = [...new Set([...deletionHits, ...rereviewPaths(fix)])]
+if (rereviewHits.length) {
   phase('Re-review')
   const prs2 = (fix && Array.isArray(fix.prs) && fix.prs.length ? fix.prs : impl.prs)
   const prList2 = prs2.map(p => `- ${p.repo} worktree ${p.worktree} branch ${p.branch} (base ${p.base || 'origin/main'})`).join('\n')
   rereviews = (await parallel(REREVIEW_LENSES.map((lens, i) => () => agent(
     `YOUR ONLY JOB is an independent re-review for AA_Ecosys session ${S}, lens: ${lens}.
-The lane's fix pass changed a migration that deletes or erases data: ${deletionHits.join(', ')}. Review the WHOLE diff again after
+The lane's fix pass changed ${deletionHits.length ? 'a migration that deletes or erases data' : 'a migration or an auth / permission path'}: ${rereviewHits.join(', ')}. Review the WHOLE diff again after
 that fix (git -C <worktree> diff <base>...HEAD), not only the fix commits:
 ${prList2}
 Context of the lane goal: ${L.goal}${PACK ? `
 Context: ${PACK_RULE}. Read the diff and the code it calls; no fresh exploration of the repo.` : ''}
-Check in particular: every table and column the old constraint, erase list or trigger protected is still erased, kept or
+Check in particular what the fix itself opened: a role or tenant that can now do or read more than the role matrix says, every write
+route of a role (invite and role-change routes included), a default that fails open, a grant or policy wider than needed.${deletionHits.length ? `
+Also: every table and column the old constraint, erase list or trigger protected is still erased, kept or
 refused as intended (lesson S310: loosening a deletion constraint left trip-level personal data behind while the receipt
 said "erased"); the order of the erase steps; the DRY RUN / receipt counts match what is deleted; nothing outside the
-tenant or the subject is touched; the migration class (expand / contract / destructive) is right.
+tenant or the subject is touched; the migration class (expand / contract / destructive) is right.` : ''}
 Do not edit files. Report concrete findings only (file + line + why + fix). Severity blocking = would break prod/dev, leak data, or fail CI;
 major = wrong behaviour or missing required part of the slice; minor = style. Default verdict approve if no blocking/major.`,
     { label: `rereview:${L.key}:${i}`, phase: 'Re-review', schema: REVIEW, ...modelOpt(MODELS, 'rereview') })))).filter(Boolean)
-  const must2 = rereviews.flatMap(r => r.findings || []).filter(f => f.severity !== 'minor')
-  reviewPlan.rereview = { reasons: deletionHits, agents: REREVIEW_LENSES.length, findings: must2.length }
+  const must2 = mustFix(rereviews.flatMap(r => r.findings || []), authRisk)
+  reviewPlan.rereview = { reasons: rereviewHits, agents: REREVIEW_LENSES.length, findings: must2.length }
   if (must2.length) {
     phase('Fix')
-    fix2 = await agent(`${COMMON}\n\nLANE ${L.key} SECOND FIX PASS (re-review of a deletion migration). The lane built these branches:\n${prList2}\n
-Two independent re-reviewers raised these blocking/major findings after the first fix pass changed a migration that deletes or erases
-(${deletionHits.join(', ')}). Verify each against the code; fix the real ones in the same worktrees (new commits, same commit format),
+    fix2 = await agent(`${COMMON}\n\nLANE ${L.key} SECOND FIX PASS (re-review of the first fix). The lane built these branches:\n${prList2}\n
+Two independent re-reviewers raised these blocking/major findings after the first fix pass changed
+${rereviewHits.join(', ')}. Verify each against the code; fix the real ones in the same worktrees (new commits, same commit format),
 re-run the affected tests, and explain any you reject.\n${JSON.stringify(must2, null, 1)}\n
 Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix2:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
-    if (deletionMigrations(fix2).length) {
+    if (deletionMigrations(fix2).length || rereviewPaths(fix2).length) {
       reviewPlan.rereview.needs_review = true
-      log(`lane ${L.key}: the second fix pass changed a deletion migration again; review it before merging`)
+      log(`lane ${L.key}: the second fix pass changed a migration or an auth / permission path again; review it before merging`)
     }
   }
 }

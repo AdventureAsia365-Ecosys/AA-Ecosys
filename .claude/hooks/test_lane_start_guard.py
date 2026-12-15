@@ -54,10 +54,10 @@ class LaneStartGuardTest(unittest.TestCase):
     def test_up_to_date_plan_passes(self):
         self.assertIsNone(self.check({"scriptPath": LANE, "args": args()}))
         # A JSON-encoded object is parsed by the harness: it passes like the object.
-        self.assertIsNone(self.check({"scriptPath": LANE, "args": json.dumps(args())}))
-        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(goal="AA-741 part 2")}))
-        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(goal="AA-1099 not in the tracker")}))
-        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(goal="no issue id: docs sweep")}))
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": json.dumps(args(key="l2-a"))}))
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key="l3-a", goal="AA-741 part 2")}))
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key="l4-a", goal="AA-1099 not in the tracker")}))
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key="l5-a", goal="no issue id: docs sweep")}))
 
     def test_plan_still_on_previous_session_is_refused(self):
         self.plan({"session": "S270", "issues": []})
@@ -158,7 +158,8 @@ class LaneStartGuardTest(unittest.TestCase):
         self.assertIsNone(self.check({"scriptPath": LANE, "args": args(spec=sp, tasks=["T1"])}))
         claims = json.loads((self.root / g.CLAIMS).read_text())
         self.assertEqual(claims["spec-AA-900"]["T1"], {"session": "S271", "key": "l1-demo"})
-        # the same lane relaunching (resume) still passes; an absolute spec path works too
+        # the same lane relaunching (resume, its worktree is there) still passes; an absolute spec path works too
+        (self.root / ".tmp-session/wt/s271-l1-demo-root").mkdir(parents=True)
         self.assertIsNone(self.check({"scriptPath": LANE, "args": args(spec=str(self.root / sp), tasks=["T1"],
                                                                           resume=True)}))
 
@@ -249,14 +250,33 @@ class LaneStartGuardTest(unittest.TestCase):
         wt.rmdir()
         self.assertIsNone(self.kit_check(t0 + 5 * 3600, key="l18-money", goal="AA-900: UI kit money display"))
 
+    def test_a_finished_kit_lane_whose_worktree_is_gone_stops_blocking_at_once(self):
+        # S313: a lane whose PR had merged still blocked the next one for the rest of the 2 h window
+        t0 = 1_800_000_000.0
+        self.assertIsNone(self.kit_check(t0, key="l17-tabs", goal=self.KIT))
+        detail = self.root / ".tmp-session/S271/lane-l17-tabs-detail.json"
+        detail.parent.mkdir(parents=True, exist_ok=True)
+        detail.write_text("{}")
+        os.utime(detail, (t0 - 60, t0 - 60))  # of an earlier run of the same key: no proof
+        self.assertIn("l17-tabs", self.kit_check(t0 + 600, key="l18-money", goal=self.KIT) or "")
+        os.utime(detail, (t0 + 300, t0 + 300))
+        wt = self.root / ".tmp-session/wt/s271-l17-tabs-cis"
+        wt.mkdir(parents=True)  # finished, PR not merged yet: the worktree still blocks
+        self.assertIn("worktree", self.kit_check(t0 + 600, key="l18-money", goal=self.KIT) or "")
+        wt.rmdir()
+        self.assertIsNone(self.kit_check(t0 + 600, key="l18-money", goal=self.KIT))
+
     def test_kit_skip_same_key_replay_and_other_session(self):
         t0 = 1_800_000_000.0
         self.assertIsNone(self.kit_check(t0, key="l17-tabs", goal=self.KIT))
+        wt = self.root / ".tmp-session/wt/s271-l17-tabs-cis"
+        wt.mkdir(parents=True)
         self.assertIsNone(self.kit_check(t0 + 60, key="l17-tabs", goal=self.KIT, resume=True))
+        wt.rmdir()
         self.assertIsNone(self.kit_check(t0 + 60, key="l18-money", goal=self.KIT, resumeFromRunId="wf_x"))
-        self.assertIsNone(self.kit_check(t0 + 60, key="l18-money", goal=self.KIT,
+        self.assertIsNone(self.kit_check(t0 + 60, key="l19-money", goal=self.KIT,
                                          kit_parallel="skip: disjoint components, tech lead ok"))
-        self.assertIn("kit skip l18-money", (self.root / g.HITS_LOG).read_text())
+        self.assertIn("kit skip l19-money", (self.root / g.HITS_LOG).read_text())
         self.assertIsNotNone(self.kit_check(t0 + 60, key="l20-fields", goal=self.KIT, kit_parallel="skip:"))
         # another session's kit lane does not count
         self.plan({"session": "S272", "issues": [{"id": "AA-900", "session": "S272"}]})
@@ -341,6 +361,79 @@ class S310LaneGateTest(unittest.TestCase):
     def test_plan_skip_still_passes_a_stale_plan(self):
         (self.root / g.PLAN).write_text(json.dumps({"session": "S270", "issues": []}), encoding="utf-8")
         self.assertIsNone(self.launch(plan_gate="skip: prod hotfix"))
+
+    # --- S313: gates 9 and 10, and the args a script never reads -------------------------------------------------
+    def test_second_copy_of_a_running_lane_is_refused(self):
+        # S288: a browser lane has no worktree, so gate 5 did not see its first copy
+        self.assertIsNone(self.launch(key="l1-uat"))
+        msg = self.launch(self.T0 + 600, key="l1-uat")
+        self.assertIn("lane S271/l1-uat was started 10 min ago and its workflow run has not ended", msg)
+        self.assertIsNotNone(self.launch(self.T0 + 600, key="l1-uat", resume=True))  # no worktree to resume from
+        self.assertIsNotNone(self.launch(self.T0 + 600, key="l1-uat", rerun_gate="skip:"))
+        self.assertIsNone(self.launch(self.T0 + 600, key="l1-uat", rerun_gate="skip: Claude Code crashed"))
+        self.assertIn("rerun skip S271/l1-uat: skip: Claude Code crashed", self.log())
+        # the same key in another session is another lane; a replay continues the run
+        (self.root / g.PLAN).write_text(json.dumps({"session": "S272", "issues": []}), encoding="utf-8")
+        self.assertIsNone(self.launch(self.T0 + 600, key="l1-uat", session="S272"))
+        self.assertIsNone(g.check({"scriptPath": LANE, "args": args(key="l1-uat"), "resumeFromRunId": "wf_x"},
+                                  self.root, self.proc, now=self.T0 + 700))
+
+    def test_a_lane_relaunches_once_its_run_ended_or_expired(self):
+        wf = self.root / "proj" / "sess-1" / "workflows"
+        wf.mkdir(parents=True)
+        hook = {"transcript_path": str(self.root / "proj" / "sess-1.jsonl")}
+        now = time.time()
+        self.assertIsNone(self.launch(now, hook, key="l1-uat"))
+        self.assertIsNotNone(self.launch(now + 5, hook, key="l1-uat"))
+        (wf / "wf_1.json").write_text(json.dumps({"status": "failed", "startTime": int((now + 1) * 1000),
+                                                  "args": {"key": "l1-uat", "session": "S271"}}), encoding="utf-8")
+        self.assertIsNone(self.launch(now + 10, hook, key="l1-uat"))
+        self.assertIsNone(self.launch(now + 10 + g.LANE_TTL_HOURS * 3600, {}, key="l1-uat"))
+
+    def test_resume_of_a_lane_with_a_worktree_passes_and_is_logged(self):
+        self.assertIsNone(self.launch(key="l1-a"))
+        (self.root / ".tmp-session/wt/s271-l1-a-cis").mkdir(parents=True)
+        self.assertIsNone(self.launch(self.T0 + 600, key="l1-a", resume=True))
+        self.assertIn("lane S271/l1-a resumed while its earlier run has no end on record", self.log())
+
+    def test_second_lane_on_a_repo_must_say_what_is_not_its_work(self):
+        infra = "AA-900: AA-CIS-Infra retention variables"
+        self.assertIsNone(self.launch(key="l1-a", goal=infra))
+        msg = self.launch(key="l2-b", goal="AA-900: Infra repo, go-live variables")
+        self.assertIn("lane l2-b works on the same repo as 1 running lane(s) of S271: l1-a (infra: AA-900", msg)
+        self.assertIn("add not_mine to args", msg)
+        self.assertIsNotNone(self.launch(key="l2-b", repos=["Infra"], not_mine="  "))
+        self.assertIsNone(self.launch(key="l2-b", goal="AA-900: Infra repo, go-live variables",
+                                      not_mine="held by other lanes: l1-a = the retention variables"))
+
+    def test_lanes_on_other_repos_need_no_not_mine(self):
+        self.assertIsNone(self.launch(key="l1-a", goal="AA-900: AA-CIS-Infra variables, as CIS reads them"))
+        self.assertIsNone(self.launch(key="l2-b", goal="AA-900: AA-CIS-App setting, see AA-CIS-Infra", repos=["cis"]))
+
+    def test_worktrees_of_a_lane_tell_its_repos(self):
+        # l1 names two repos but its worktree shows it works in Booking only
+        self.assertIsNone(self.launch(key="l1-a", goal="AA-900: AA-Booking route, AA-Partner reads it"))
+        (self.root / ".tmp-session/wt/s271-l1-a-booking-mig").mkdir(parents=True)
+        self.assertEqual(g.LANE_MAX_HEAVY, 2)
+        self.assertIsNone(self.launch(key="l2-b", goal="AA-900: AA-Partner page"))
+        self.assertIn("l1-a (booking:", self.launch(key="l3-c", goal="AA-900: AA-Booking page"))
+
+    def test_args_for_a_script_that_never_reads_them_are_refused(self):
+        wave = self.root / "wave2.js"
+        wave.write_text("// pass args to pick one lane\nexport const meta = { name: 'wave2' }\n"
+                        "await agent('lane l3', { url: 'https://example.test/x' })\n")
+        call = {"scriptPath": str(wave), "args": {"key": "l3"}}
+        msg = g.check(call, self.root, self.proc)
+        self.assertIn("never reads `args`", msg)
+        self.assertIsNotNone(g.check(dict(call, scriptPath="wave2.js"), self.root, self.proc))  # relative to the root
+        for passes in ({"scriptPath": str(wave)}, dict(call, args={}), dict(call, resumeFromRunId="wf_x"),
+                       dict(call, scriptPath=str(self.root / "gone.js"))):
+            self.assertIsNone(g.check(passes, self.root, self.proc), passes)
+        wave.write_text("export const meta = { name: 'wave2' }\nconst only = args.key\n")
+        self.assertIsNone(g.check(call, self.root, self.proc))
+        # the lane template reads args
+        real = HERE.parents[1] / "tools/workflows/lane.js"
+        self.assertIsNone(g._args_ignored({"scriptPath": str(real), "args": args()}, self.root, "/"))
 
     # --- H6 ----------------------------------------------------------------------------------------------------
     def test_third_heavy_lane_is_refused(self):

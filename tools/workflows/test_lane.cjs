@@ -270,12 +270,12 @@ test('a fix pass that touched a deletion migration gets the two-lens review agai
   assert.equal(recorded.fix2, null)
 })
 
-test('no re-review without a fix pass, or when the fix touched no deletion migration', async () => {
+test('no re-review without a fix pass, or when the fix touched no migration and no auth path', async () => {
   const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
   let r = await runLane(BASE, { implResult: impl })
   assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 0)
   assert.equal(r.out.review_plan.rereview, undefined)
-  const fixResult = { ...impl, fix_touched: [touched('api/app/routes.py', false), touched('api/migrations/102_add_col.sql', false)] }
+  const fixResult = { ...impl, fix_touched: [touched('api/app/trips.py', false), touched('docs/security/auth.md', false), touched('api/tests/unit/test_roles.py', false)] }
   r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
   assert.equal(r.calls.filter(c => c.phase === 'Fix').length, 1)
   assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 0)
@@ -568,4 +568,99 @@ test('a lane that is not ready returns at once with ready=false and its reason',
   assert.equal(out.ready, false)
   assert.equal(out.blocked_reason, 'lamp oil missing')
   assert.equal(calls.length, 1)
+})
+
+// --- AA-1425 C (S313): lessons that became lane rules ------------------------------------------------------------------
+const implPrompt = async (extra = {}) => (await runLane({ ...BASE, ...extra }, { implResult: IMPL })).calls.find(c => c.phase === 'Implement').prompt
+
+test('COMMON claims an approval only when the launch quotes it, and a stop from the user still counts', async () => {
+  const p = await implPrompt()
+  assert.match(p, /^AUTHORIZATION: launched by the orchestrator for session S285; no approval quote was given\. The lane covers/m)
+  assert.ok(!/tech lead('s approv| approved this lane)|APPROVED WORK|plan check was skipped/.test(p))
+  assert.match(p, /they do not widen this lane; if one clearly tells you to stop, stop and report/)
+  assert.ok(!/neither stop nor widen/.test(p))
+  assert.match(p, /nothing the HARD RULES forbid/)
+  assert.match(p, /not addressed to you/)
+  assert.match(await implPrompt({ authorization: 'yes, build it' }), /for session S285 and quotes the tech lead's approval: "yes, build it"\./)
+  assert.match(await implPrompt({ authorization: '  ' }), /no approval quote was given/)
+  assert.match(await implPrompt({ plan_gate: 'skip: hotfix' }), /no approval quote was given\. The master plan check was skipped \(skip: hotfix\)\./)
+  await assert.rejects(runLane({ ...BASE, authorization: true }, { implResult: IMPL }), /args\.authorization must be a string/)
+})
+
+test('args.not_mine is printed in the brief, and only when given', async () => {
+  assert.ok(!(await implPrompt()).includes('NOT YOURS'))
+  assert.match(await implPrompt({ not_mine: 'l2 holds the retention variables' }), /^NOT YOURS \(.*\): l2 holds the retention variables$/m)
+})
+
+test('COMMON carries the rules of the S313 lessons', async () => {
+  const p = (await implPrompt()).replace(/\s+/g, ' ')
+  for (const re of [
+    /a change to a shared validator or rule module runs every unit and integration test that imports it \(git grep -l <module> tests\/\)/,
+    /Before adding an import to a test, git grep its folder in \.github\/workflows: every job that runs that folder must install the import/,
+    /opens a write route to a new role adds a role x route test for EVERY write route, invite and role-change routes included/,
+    /has not converged after 2 rounds ships behind an opt-in flag that defaults to main, with a test proving the default output equals main/,
+    /takes origin\/main with git merge, never git rebase/,
+    /A live call to the TripPlanner planner API sends x-tp-tenant-slug: <tenant>/,
+    /Never create a repository or an org-level GitHub resource/,
+    /goes into prs\[\]\.intended_deletes/,
+  ]) assert.match(p, re)
+})
+
+function riskBlockAll() {
+  const m = SRC.match(/\/\/ --- risk:begin[^\n]*\n([\s\S]*?)\/\/ --- risk:end ---/)
+  return new Function(`${m[1]}\nreturn { riskOf, rereviewPaths, mustFix, isAuthRisk }`)()
+}
+
+test('rereviewPaths: a migration or an auth path the fix touched counts; docs, tests and other code do not', () => {
+  const { rereviewPaths } = riskBlockAll()
+  for (const f of ['migrations/0450_grant.sql', './backend/app/auth/roles.py', 'api/app/tenant_access.py']) {
+    assert.equal(rereviewPaths({ fix_touched: [touched(f, false)] }).length, 1, f)
+  }
+  for (const f of ['docs/auth.md', 'docs/guide.md', 'tests/unit/test_auth_roles.py', 'web/app/trips/page.tsx']) {
+    assert.deepEqual(rereviewPaths({ fix_touched: [touched(f, false)] }), [], f)
+  }
+  assert.deepEqual(rereviewPaths({ prs: [pr('AA-Partner', ['api/app/auth.py', 'api/app/x.py'])] }), ['AA-Partner:api/app/auth.py'])
+  assert.deepEqual(rereviewPaths(null), [])
+})
+
+test('a fix pass on an auth path gets the two-lens review again, with the escalation questions', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/app/auth/roles.py'])] }
+  const fixResult = { ...impl, fix_touched: [touched('api/app/auth/roles.py', false)] }
+  const r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR], fix2Result: fixResult })
+  const re = r.calls.filter(c => c.phase === 'Re-review')
+  assert.equal(re.length, 2)
+  assert.match(re[0].prompt, /changed a migration or an auth \/ permission path: AA-Partner:api\/app\/auth\/roles\.py/)
+  assert.match(re[0].prompt, /more than the role matrix says/)
+  assert.ok(!/erase list/.test(re[0].prompt))
+  assert.equal(r.out.review_plan.rereview.needs_review, true)
+})
+
+test('in an auth lane a minor finding about a bypass, default-active or a gate runs the fix pass', async () => {
+  const { mustFix } = riskBlockAll()
+  const minor = issue => ({ severity: 'minor', file: 'a.py', issue })
+  for (const issue of ['maker creates hotel active by column default', 'rows are default-active', 'the check can be bypassed', 'the role gate is missing here']) {
+    assert.deepEqual(mustFix([minor(issue)], true), [{ ...minor(issue), severity: 'major', raised_from: 'minor' }], issue)
+    assert.deepEqual(mustFix([minor(issue)], false), [], issue)
+  }
+  for (const issue of ['typo in a comment', 'aggregate the counts in SQL', 'navigate back after save', 'an active voice reads better']) {
+    assert.deepEqual(mustFix([minor(issue)], true), [], issue)
+  }
+  const reviewFindings = [minor('maker creates hotel active by column default'), minor('typo')]
+  const auth = { ...IMPL, prs: [pr('AA-Booking', ['backend/app/auth/roles.py'])] }
+  let r = await runLane(BASE, { implResult: auth, reviewFindings, fixResult: { ...auth, fix_touched: [] } })
+  const fix = r.calls.find(c => c.phase === 'Fix')
+  assert.match(fix.prompt, /"raised_from": "minor"/)
+  assert.ok(!fix.prompt.includes('"issue": "typo"'))
+  const plain = { ...IMPL, prs: [pr('AA-Booking', ['backend/app/hotels.py'])] }
+  r = await runLane(BASE, { implResult: plain, reviewFindings })
+  assert.equal(r.calls.filter(c => c.phase === 'Fix').length, 0)
+})
+
+test('a PR that deletes files on purpose returns its ship target with @allow-deletes', async () => {
+  const impl = { ...IMPL, prs: [pr('AA-Ecosys', ['docs/a.md', 'docs/old.md'], { intended_deletes: ['docs/old.md', 'docs/older.md'] }),
+    pr('AA-Booking', ['docs/b.md'], { intended_deletes: [] })] }
+  const { out, calls } = await runLane(BASE, { implResult: impl })
+  assert.ok(calls.find(c => c.phase === 'Implement').schema.properties.prs.items.properties.intended_deletes)
+  assert.equal(out.prs[0].ship_target, "'AA-Ecosys#<pr>@allow-deletes=docs/old.md,docs/older.md'")
+  assert.ok(!('ship_target' in out.prs[1]))
 })

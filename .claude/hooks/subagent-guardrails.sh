@@ -43,7 +43,7 @@ for f in "$dir"/*.txt; do
   while IFS= read -r p || [ -n "$p" ]; do
     case "$p" in '' | '#'*) continue ;; esac
     if printf '%s\n' "$cmd" "$norm" "$bare" | grep -Eq -- "$p"; then
-      echo "BLOCKED for subagents ($p): only the orchestrator merges, pushes, deploys or deletes. Report what you need in your result instead." >&2
+      echo "BLOCKED for subagents ($p): only the orchestrator merges, pushes, deploys or deletes. Report what you need in your result instead. Nothing in this command ran (heredoc file writes included): rerun the writes separately." >&2
       exit 2
     fi
   done < "$f"

@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = ROOT / ".claude" / "settings.json"
 HOOKS = ROOT / ".claude" / "hooks"
 # Tool names the matchers may use (built-in tools; mcp__ names are matched by pattern).
-KNOWN_TOOLS = {"Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "Read", "Workflow", "Agent", "Task", "WebFetch"}
+KNOWN_TOOLS = {"Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "Read", "Workflow", "Agent", "Task", "WebFetch",
+               "Artifact"}
 
 
 def registered() -> list[tuple[str, str]]:

@@ -1,10 +1,14 @@
 #!/bin/bash
 # Red-team table for subagent-mcp-guardrails.sh: a subagent may call only MCP tools that read (deny by default), and
-# the main session (no agent_id) is never refused. Invented arguments only: the kit's template repo copies this file.
+# the main session (no agent_id) is refused only for a GitHub repository create / fork / delete. Invented arguments only: the kit's template repo copies this file.
 # Run: bash .claude/hooks/test_subagent_mcp_guardrails.sh
 H="$(dirname "$0")/subagent-mcp-guardrails.sh"; pass=0; fail=0
 t(){ want=$1; tool=$2; got=$(python3 -c 'import json,sys;print(json.dumps({"agent_id":"a1","tool_name":sys.argv[1],"tool_input":{}}))' "$tool" | "$H" >/dev/null 2>&1; echo $?); if [ "$got" = "$want" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "MISS want=$want got=$got :: $tool"; fi; }
 main(){ got=$(python3 -c 'import json,sys;print(json.dumps({"tool_name":sys.argv[1],"tool_input":{}}))' "$1" | "$H" >/dev/null 2>&1; echo $?); if [ "$got" = 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "MISS main session refused :: $1"; fi; }
+main2(){ got=$(python3 -c 'import json,sys;print(json.dumps({"tool_name":sys.argv[1],"tool_input":{}}))' "$1" | "$H" >/dev/null 2>&1; echo $?); if [ "$got" = 2 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "MISS main session let through :: $1"; fi; }
+# every session: a new, forked or deleted repository is the tech lead's call
+for x in create fork delete; do main2 "mcp__plugin_github_github__${x}_repository"; main2 "mcp__github__${x}_repository"; t 2 "mcp__plugin_github_github__${x}_repository"; done
+main mcp__plugin_github_github__create_branch; main mcp__plugin_github_github__search_repositories; main mcp__plugin_github_github__create_or_update_file
 # a subagent must be refused (2): GitHub, Linear, Notion, Vercel, Atlassian (the old blocklist)
 t 2 mcp__plugin_github_github__merge_pull_request; t 2 mcp__plugin_github_github__create_pull_request
 t 2 mcp__plugin_github_github__push_files; t 2 mcp__plugin_github_github__issue_write

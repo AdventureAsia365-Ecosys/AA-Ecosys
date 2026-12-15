@@ -301,5 +301,28 @@ class GitEmptyVarTest(unittest.TestCase):
             self.assertIsNone(rule(cmd), cmd)
 
 
+class ZshWordTest(unittest.TestCase):
+    def test_a_search_result_in_a_bare_variable_is_not_a_file_list(self):
+        for cmd in ("L=$(git grep -l foo); sed -i s/a/b/ $L",
+                    "L=\"$(grep -rl 'foo bar' src | sort -u)\" && sed -i 's/a/b/' ${L}",
+                    "F=$(find . -name '*.md'); perl -pi -e 's/a/b/' $F", "F=$(git -C lib ls-files | grep x); rm $F",
+                    "F=$(git diff --name-only HEAD); git add $F", "F=$(rg -l foo); git -C lib checkout $F"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(rule(cmd), "ZSH-1")
+
+    def test_split_lists_single_results_and_readers_pass(self):
+        for cmd in ("git grep -l -z foo | xargs -0 -r sed -i s/a/b/", "L=$(git grep -l foo); sed -i s/a/b/ ${=L}",
+                    "L=($(git grep -l foo)); sed -i s/a/b/ $L", "F=$(find . -name x.md | head -1); sed -i s/a/b/ $F",
+                    "F=$(git grep -l foo); sed -n 1,5p $F", "L=$(git grep -l foo); sed -i s/a/b/ \"$L\"",
+                    "F=$(mktemp); sed -i s/a/b/ $F", "N=$(git grep -l foo | wc -l); rm $N",
+                    "bash -c 'L=$(git grep -l foo); sed -i s/a/b/ $L'"):
+            with self.subTest(cmd=cmd):
+                self.assertIsNone(rule(cmd))
+
+    def test_every_refusal_ends_with_nothing_ran(self):
+        self.assertTrue(c.check("export $(x)", cwd=PROJECT, proc=NO_PROC).message().endswith(c.NOTHING_RAN))
+        self.assertIn("heredoc", c.NOTHING_RAN)
+
+
 if __name__ == "__main__":
     unittest.main()

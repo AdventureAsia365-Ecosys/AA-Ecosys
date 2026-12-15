@@ -86,6 +86,23 @@ t 2 tools/db/q.sh cis -c "SELECT 1"; t 2 bash tools/db/q.sh aa-crm-dev-api x.sql
 t 2 /home/x/tools/db/q.sh booking -c "SELECT 1"; t 2 bash -c "tools/db/q.sh cis x.sql"; t 2 X=1 q.sh cis x.sql
 t 0 python3 -m unittest discover -s tools/db -p 'test_*.py'; t 0 python3 tools/db/test_q.py; t 0 bash tools/ops/seq.sh
 t 0 python3 tools/github/ship_status.py --section waves,procs; t 0 python3 tools/github/test_ship_status.py
+# AA-1425 C (S313, g1): a clone of a program repo into a checkout or the worktree folder; org-level GitHub resources
+O=https://github.com/AdventureAsia365-Ecosys
+t 2 "git clone $O/AA-Booking.git apps/AA-Booking"; t 2 "git clone -q $O/AA-CIS-Infra infra/AA-CIS-Infra"
+t 2 "git clone --branch fix/x $O/AA-CIS-App.git /w/.tmp-session/wt/fix-x"; t 2 "cd .tmp-session/wt && git clone --branch fix/x $O/AA-CIS-App.git x-fix"
+t 2 "mkdir -p .tmp-session/wt && git -c a.b=c clone $O/AA-Partner.git .tmp-session/wt/p"; t 2 "cd /w/.tmp-session/wt; git clone $O/AA-Partner.git"
+W=/home/nghiep/projects/AA-Ecosys  # subagents use absolute paths, or `cd` to the folder first
+t 2 "git clone $O/AA-Booking.git $W/apps/AA-Booking"; t 2 "git clone -q $O/AA-CIS-Infra.git \"$W/infra/AA-CIS-Infra\""
+t 2 "cd apps && git clone $O/AA-Booking.git"; t 2 "cd $W/apps && git clone $O/AA-Booking.git"; t 2 "cd $W/infra; git clone $O/AA-CIS-Infra.git infra-2"
+t 2 $'cd apps\ngit clone https://github.com/AdventureAsia365-Ecosys/AA-Booking.git'; t 2 "git -C $W/apps clone $O/AA-Booking.git"
+t 2 "git clone $O/AA-Booking.git ../../apps/AA-Booking"; t 2 "git clone $O/AA-Booking.git ~/projects/AA-Ecosys/apps/b"
+t 0 "git clone -q $O/AA-Booking.git /tmp/s/apps/AA-Booking"; t 0 "cd /tmp/s/apps && git clone -q $O/AA-Booking.git"
+t 0 "cd $W/apps && git clone -q $O/AA-Booking.git /tmp/s/b"; t 0 "cd $W/apps/AA-Booking && git fetch -q origin && git log -1"
+t 0 "git -C apps/AA-Booking worktree add /home/nghiep/projects/AA-Ecosys/.tmp-session/wt/s313-l2-booking -b x origin/main"
+t 0 "cd /tmp/s/scratchpad && git clone -q --filter=blob:none $O/AA-Booking.git app"; t 0 "git clone -q /w/apps/AA-Partner /tmp/s/app"
+t 0 "cd /w/.tmp-session/wt && git clone -q $O/project-template s293-h-template"; t 0 "cd /w/.tmp-session/wt/x && git clone -q $O/AA-Booking.git /tmp/s/b"
+t 2 "gh repo create x"; t 2 "gh repo fork x/y"; t 2 "gh variable set A --org demo --body b"; t 2 "gh variable delete A -R x/y"; t 2 "gh variable set -o demo A"
+t 0 "gh repo view x/y"; t 0 "gh variable list --org demo"; t 0 "gh variable set --help"
 # AA-1425 C (S313, 60-aa-s313.txt): git stash, a squash reset to a bare default-branch ref, a live script run with --inject auto
 t 2 git stash; t 2 "git stash -q && pytest -q x; git stash pop -q"; t 2 "git -C /w stash push -m wip"; t 2 "git stash -u"
 t 2 "cd /w && git stash pop"; t 2 "git stash apply stash@{0}"; t 2 "git stash drop"; t 2 "git stash save wip"

@@ -76,9 +76,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    from shell_guard_core import NOTHING_RAN  # noqa: E402
+except Exception:  # a broken core file must not take this guard down with it
+    NOTHING_RAN = "Nothing in this command ran (heredoc file writes included): rerun the writes separately."
+
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 REFERENCE = ROOT / "docs/architecture/db-schema-reference.md"
 INFRA = ROOT / "infra/AA-CIS-Infra"
+FETCH_TIMEOUT_S = 10
 TENANT_SCHEMAS = ("crm", "booking", "tripplanner")
 # AA staff directories: staff identities, not a tenant's or a traveller's data (seeds link created_by through them).
 STAFF_TABLES = frozenset({("booking", "staff_users")})
@@ -636,7 +643,17 @@ def _read_local(path: str, cwd: str) -> str | None:
 
 
 def _read_infra_main(path: str) -> str | None:
-    """The run-script file DB Migrate would run: the Infra repo's origin/main copy, else the checkout's file."""
+    """The run-script file DB Migrate would run: the Infra repo's origin/main copy, else the checkout's file.
+
+    origin/main is fetched first: a script merged since the last fetch was refused as "cannot be read" (S299), and a
+    changed one was checked in its old text while DB Migrate ran the new one. A failed fetch (offline) uses the ref as
+    it is."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    try:
+        subprocess.run(["git", "-C", str(INFRA), "fetch", "--quiet", "origin", "main"], capture_output=True, text=True,
+                       timeout=FETCH_TIMEOUT_S, env=env)
+    except (OSError, subprocess.SubprocessError):
+        pass
     try:
         out = subprocess.run(["git", "-C", str(INFRA), "show", f"origin/main:{path}"], capture_output=True, text=True,
                              timeout=10)
@@ -995,7 +1012,7 @@ def check(data: dict, protected: dict | None = None) -> str | None:
             + ". Count or aggregate instead (count(...), count(DISTINCT ...), count(*) FILTER (WHERE col IS NULL), "
             "GROUP BY a non-personal column). " + PIN_HINT + " Check a script first: python3 "
             ".claude/hooks/pilot_pii_guard.py --check <file>. Rules: .claude/hooks/pilot_pii_guard.py and "
-            "AA-CIS-Infra db/scripts/README.md.")
+            "AA-CIS-Infra db/scripts/README.md.\n" + NOTHING_RAN)
 
 
 PIN_HINT = ("A DRY RUN pin fingerprints ids, not rows: count(*), md5(string_agg(id::text || updated_at::text, ',' "
@@ -1040,7 +1057,8 @@ def main() -> int:
         if not has_trigger(command):
             return 0
         msg = (f"BLOCKED by the pilot PII guard (AA-969, root ADR 0019 d16): the guard failed ({type(e).__name__}) on "
-               f"a command that reaches the database, so it refuses it. Split the command or simplify the script.")
+               f"a command that reaches the database, so it refuses it. Split the command or simplify the script.\n"
+               f"{NOTHING_RAN}")
     if msg:
         print(msg, file=sys.stderr)
         return 2
