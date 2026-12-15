@@ -104,10 +104,16 @@ Thẻ vùng là một hoặc hai thẻ chức năng, cộng một thẻ app khi 
 
 ## 4. Biến bài học thành guard
 
-Bài học kiểm được bằng máy là bài học tốt nhất:
+**Luật của tech lead (S313, 15/12/2026):** bài học nào máy bắt được (rule, CI check, hook, lint, test, tool từ chối)
+thì PHẢI thành guard đó, ở đúng repo xảy ra lỗi (repo gốc hay repo app), ngay trong phiên tìm ra nó. Để nguyên văn xuôi
+thì không ai làm theo mà mỗi lane vẫn tốn token đọc. `lessons.md` chỉ giữ nguyên tắc cần người phán đoán, không máy nào
+kiểm được. Dòng mới vào sổ phải kèm guard đã làm, hoặc `Guard: none: <lý do cụ thể vì sao máy không bắt được>`;
+`Bắt bằng: (đề xuất)` là nợ có hạn (một GRD-n hoặc lát việc của issue đang mở), không phải chỗ đỗ lâu dài.
 
-1. Có thể viết unit test, CI check, lint rule, hook hoặc assert → **làm luôn** trong PR đang sửa lỗi, nếu nằm trong scope.
-2. Ngoài scope → đề xuất issue (hỏi Nghiệp trước khi tạo, theo `aa-linear-issue`).
+1. Có thể viết unit test, CI check, lint rule, hook hoặc assert → **làm luôn** trong PR đang sửa lỗi; ngoài scope của
+   PR đó → làm trong một PR riêng cùng phiên (lane guard của repo đó), không để thành văn xuôi.
+2. Cần thay đổi lớn hơn một phiên (công cụ mới, đổi kiến trúc) → hàng GRD-n trong `docs/backlog/README.md` hoặc lát việc
+   của issue đang mở; issue mới thì hỏi tech lead trước khi tạo (`aa-linear-issue`).
 3. Guard đã merge và chặn được **cả lớp lỗi** (không chỉ đúng một ca) → chuyển dòng sang [`guards.md`](guards.md)
    (cùng mục, kèm đường dẫn guard) trong cùng PR, ghi tên guard trong commit message. Guard chỉ ghim một ca → giữ dòng,
    ghi guard đó ở `Guard:`. `python3 tools/docs/check_lessons.py --sweep` liệt kê các dòng có guard để rà, và các dòng
