@@ -4,14 +4,21 @@
 Registered for Edit|Write|MultiEdit in .claude/settings.json (through post-edit-format.sh). Goal: a lane does not spend
 a CI round on a format-only failure. Rules, all of which must hold before the file is touched:
 
+  0. The checkout is an AA one: its main checkout is the workspace root (the AA-Ecosys checkout that holds this hook)
+     or a direct AA-* child of its apps/ or infra/, and the edited tree is that main checkout or a lane worktree directly
+     under <root>/.tmp-session/wt/ (after realpath). Any other git checkout (a third-party clone in a scratchpad or
+     /tmp, an unpacked archive) gets nothing run: a repo-local formatter or a prettier config there is code nobody
+     reviewed, and this hook runs outside the permission check (S313 review).
   1. The file is inside a git checkout, exists, and is not vendored or generated output (node_modules, .venv, build
      folders, a UI kit core copy: those are synced byte for byte from the CIS canonical copy).
   2. A formatter fits the file AND the repo configures it:
        - .py: `ruff format` when a ruff config sits between the file and the checkout top; `black` instead when only
-         a [tool.black] section does. The ruff / black of the repo's venv first, then PATH.
+         a [tool.black] section does. The ruff / black of the repo's venv first (only when its realpath stays inside
+         that checkout), then PATH.
        - .tf / .tfvars: `terraform fmt -` (terraform on PATH).
        - .js .jsx .ts .tsx .mjs .cjs .css .scss .json: `prettier` only when a prettier config sits between the file
-         and the top AND a local node_modules/.bin/prettier exists (never npx, never a download). No AA repo has one
+         and the top AND a local node_modules/.bin/prettier exists whose realpath stays inside the checkout (never
+         npx, never a download). No AA repo has one
          today, so this path is idle; eslint --fix is never run (its fixes can delete code another edit still needs).
   3. The repo keeps such files formatted: the committed version (HEAD) of this file is already formatted by the same
      tool, or, for a file new to HEAD, the repo's CI / pre-push text runs that formatter (`ruff format`, `black`,
@@ -44,6 +51,15 @@ CODE_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CODE_ROOT / "tools" / "sync"))
 import hookio  # noqa: E402
 
+
+def _workspace_root() -> Path:
+    """The AA-Ecosys main checkout: CODE_ROOT itself, or its main checkout when this hook runs from a lane worktree."""
+    repo = hookio.find_repo(CODE_ROOT / ".claude")
+    return Path(os.path.realpath(repo.main if repo and repo.main else CODE_ROOT))
+
+
+WORKSPACE_ROOT = _workspace_root()
+
 EVENT = "PostToolUse"
 FORMAT_TIMEOUT_S = 4
 MAX_BYTES = 1_000_000
@@ -72,11 +88,38 @@ def _clean_path() -> str:
     return os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep) if d and not d.startswith("/mnt/"))
 
 
+def _real(p: Path | str) -> Path:
+    return Path(os.path.realpath(p))
+
+
+def _within(p: Path, root: Path) -> bool:
+    return p == root or root in p.parents
+
+
+def trusted_checkout(repo: hookio.Repo) -> bool:
+    """True for an AA checkout (module docstring, rule 0): main = the workspace root or <root>/apps|infra/AA-<name>, and
+    the edited tree = that main checkout or <root>/.tmp-session/wt/<name>. Realpaths, so a symlink cannot sneak in."""
+    if repo.main is None:
+        return False
+    root = WORKSPACE_ROOT
+    main, top = _real(repo.main), _real(repo.top)
+    if not (main == root or (main.parent in (root / "apps", root / "infra") and main.name.startswith("AA-"))):
+        return False
+    return top == main or top.parent == root / ".tmp-session" / "wt"
+
+
+def _repo_local(repo: hookio.Repo, binary: Path) -> bool:
+    """A repo-local binary runs only when its realpath stays inside the edited tree or its main checkout."""
+    real = _real(binary)
+    return any(_within(real, _real(t)) for t in (repo.top, repo.main) if t)
+
+
 def _tool(repo: hookio.Repo, name: str) -> str | None:
     for top in (repo.top, repo.main):
         for rel in VENV_BIN:
-            if top and (Path(top) / rel / name).is_file():
-                return str(Path(top) / rel / name)
+            cand = Path(top) / rel / name if top else None
+            if cand and cand.is_file() and _repo_local(repo, cand):
+                return str(cand)
     return shutil.which(name, path=_clean_path())
 
 
@@ -128,7 +171,7 @@ def prettier_formatter(repo: hookio.Repo, path: Path) -> Formatter | None:
         return None
     for d in _dirs_up(path, repo.top):
         binary = d / "node_modules" / ".bin" / "prettier"
-        if binary.is_file():
+        if binary.is_file() and _repo_local(repo, binary):
             return Formatter("prettier", [str(binary), "--stdin-filepath", str(path)], config_dir, "prettier")
     return None
 
@@ -228,6 +271,9 @@ def run(data: dict) -> tuple[dict, str]:
         rec["outcome"] = "outside-repo"
         return rec, ""
     rec.update({"repo": repo.name, "rel": repo.rel})
+    if not trusted_checkout(repo):
+        rec["outcome"] = "outside-workspace"
+        return rec, ""
     p = Path(path)
     why = skipped(repo.rel)
     if why:

@@ -50,8 +50,12 @@ class Base(unittest.TestCase):
         self.env.start()
         os.environ.pop("AA_FORMAT_HOOK", None)
         self.top = new_repo(self.base)
+        # The temp repo plays the AA-Ecosys workspace root (rule 0); tests of untrusted checkouts build others.
+        self.root = mock.patch.object(pf, "WORKSPACE_ROOT", Path(os.path.realpath(self.top)))
+        self.root.start()
 
     def tearDown(self):
+        self.root.stop()
         self.env.stop()
         self.tmp.cleanup()
 
@@ -181,6 +185,101 @@ class WriteBackTest(Base):
         self.assertEqual(p.read_text(), "new text\n")
         self.assertTrue(pf.write_back(p, b"new text\n", b"formatted\n"))
         self.assertEqual(p.read_text(), "formatted\n")
+
+
+# A planted "formatter": proves whether the hook ran it by leaving a marker next to itself.
+PLANTED = """#!/bin/sh
+touch "$(dirname "$0")/ran.marker"
+cat
+"""
+
+
+class WorkspaceTest(Base):
+    """Rule 0 (S313 review): only AA checkouts get a formatter; a repo-local binary must stay inside its checkout."""
+
+    def planted_repo(self, base: Path, name: str = "Clone") -> Path:
+        top = new_repo(base, name)
+        write(top, "pyproject.toml", "[tool.ruff]\nline-length = 120\n")
+        write(top, "pkg/mod.py", "x = 1\n")
+        git(top, "add", "-A")
+        git(top, "commit", "-q", "-m", "chore: clone")
+        make_exec(top / ".venv/bin/ruff", PLANTED)
+        write(top, "pkg/mod.py", "x = 1  \n")
+        return top
+
+    def edit(self, top: Path, rel: str) -> dict:
+        rec, text = pf.run({"session_id": "s1", "tool_name": "Edit", "tool_input": {"file_path": str(top / rel)}})
+        self.assertEqual(bool(text), rec["outcome"] == "formatted", rec)
+        return rec
+
+    def test_a_git_checkout_outside_the_workspace_runs_nothing(self):
+        with tempfile.TemporaryDirectory() as other:
+            top = self.planted_repo(Path(other))
+            rec = self.edit(top, "pkg/mod.py")
+            self.assertEqual(rec["outcome"], "outside-workspace")
+            self.assertFalse((top / ".venv/bin/ran.marker").exists(), "the planted ruff must not run")
+            self.assertEqual((top / "pkg/mod.py").read_text(), "x = 1  \n")
+
+    def test_a_clone_nested_inside_the_workspace_runs_nothing(self):
+        for parent in (self.top / ".tmp-session" / "scratch", self.top / "apps" / "AA-Demo-App" / "vendor",
+                       self.top / "apps"):
+            name = "Clone" if parent.name != "apps" else "third-party-tool"
+            top = self.planted_repo(parent, name)
+            rec = self.edit(top, "pkg/mod.py")
+            self.assertEqual(rec["outcome"], "outside-workspace", str(top))
+            self.assertFalse((top / ".venv/bin/ran.marker").exists(), str(top))
+
+    def test_an_app_checkout_and_its_lane_worktree_are_trusted(self):
+        app = new_repo(self.top / "apps", "AA-Demo-App")
+        write(app, "pyproject.toml", "[tool.ruff]\n")
+        write(app, "api/a.py", "x = 1\n")
+        git(app, "add", "-A")
+        git(app, "commit", "-q", "-m", "chore: app")
+        make_exec(app / ".venv/bin/ruff", FAKE_FORMATTER)
+        write(app, "api/a.py", "x = 1  \n")
+        self.assertEqual(self.edit(app, "api/a.py")["outcome"], "formatted")
+
+        lane = self.top / ".tmp-session" / "wt" / "s1-lane-demo"
+        git(app, "worktree", "add", "-q", str(lane), "-b", "chore/demo")
+        write(lane, "api/a.py", "x = 1  \n")
+        rec = self.edit(lane, "api/a.py")
+        self.assertEqual((rec["outcome"], rec["repo"]), ("formatted", "AA-Demo-App"), "main checkout's venv ruff")
+
+        elsewhere = self.base / "elsewhere-wt"
+        git(app, "worktree", "add", "-q", str(elsewhere), "-b", "chore/elsewhere")
+        write(elsewhere, "api/a.py", "x = 1  \n")
+        self.assertEqual(self.edit(elsewhere, "api/a.py")["outcome"], "outside-workspace")
+
+    def test_a_venv_binary_that_points_outside_the_checkout_is_not_run(self):
+        self.commit("pyproject.toml", "[tool.ruff]\n")
+        self.commit("api/orders.py", "x = 1\n")
+        with tempfile.TemporaryDirectory() as other:
+            planted = Path(other) / "ruff"
+            make_exec(planted, PLANTED)
+            (self.top / ".venv/bin").mkdir(parents=True)
+            (self.top / ".venv/bin/ruff").symlink_to(planted)
+            write(self.top, "api/orders.py", "x = 1  \n")
+            rec, _ = self.hook("api/orders.py")
+            self.assertEqual(rec["outcome"], "no-formatter", "no in-tree ruff and none on PATH")
+            self.assertFalse((Path(other) / "ran.marker").exists())
+
+    def test_a_prettier_link_that_points_outside_the_checkout_is_not_run(self):
+        self.commit("web/.prettierrc", "{}\n")
+        self.commit("web/app/page.tsx", "export const a = 1\n")
+        with tempfile.TemporaryDirectory() as other:
+            planted = Path(other) / "prettier"
+            make_exec(planted, PLANTED)
+            (self.top / "web/node_modules/.bin").mkdir(parents=True)
+            (self.top / "web/node_modules/.bin/prettier").symlink_to(planted)
+            write(self.top, "web/app/page.tsx", "export const a = 1  \n")
+            rec, _ = self.hook("web/app/page.tsx")
+            self.assertEqual(rec["outcome"], "no-formatter")
+            self.assertFalse((Path(other) / "ran.marker").exists())
+
+    def test_the_real_workspace_root_is_the_aa_ecosys_main_checkout(self):
+        root = pf._workspace_root()
+        self.assertTrue((root / ".claude" / "hooks").is_dir(), root)
+        self.assertTrue((root / ".git").is_dir(), "the main checkout, not a lane worktree")
 
 
 class TerraformAndPrettierTest(Base):
