@@ -299,13 +299,11 @@ primary is stale. The schedule below is rendered from the YAML; edit the YAML, t
 
 <!-- rotation-schedule:begin (python3 tools/security/secrets_register.py md --write) -->
 
-Rows by class: scheduled 74, auto 19, on incident 26, identifier 41, retired 56. The table lists every row that is not an identifier or gone, soonest first; a copy row takes the interval and next due date of its primary.
+Rows by class: scheduled 74, auto 20, on incident 26, identifier 41, retired 56. The table lists every row that is not an identifier or gone, soonest first; a copy row takes the interval and next due date of its primary.
 
 | Name | Store | Class | Every | Owner role | Last rotated | Next due | Expires | Also on | Method |
 |---|---|---|---|---|---|---|---|---|---|
 | `GitHub personal access tokens (pqnghiep1354)` | `vendor:github` | scheduled | 90 d | tech-lead | 2026-10-20 | 2027-01-18 | — | — | vendor-console |
-| `api-cis-aa365.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-01-21 | — | aws |
-| `api-cis.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-01-22 | — | aws |
 | `human CLI access key (source of the admin profile)` | `iam:acc2` | scheduled | 90 d | tech-lead | 2026-11-17 | 2027-02-15 | — | staff-change, suspected-leak | manual |
 | `aa-cis/dev/jwt-secret` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-01 | 2027-02-28 | — | key-ceremony, suspected-leak | manual |
 | `GitHub PAT of the MCP plugin` | `local:agent-machine` | scheduled | 90 d | tech-lead | 2026-12-04 | 2027-03-04 | — | suspected-leak | vendor-console |
@@ -328,6 +326,9 @@ Rows by class: scheduled 74, auto 19, on incident 26, identifier 41, retired 56.
 | `*.lumiguides.it.com` | `acm:us-east-1` | auto | — | aws | — | — | 2027-05-12 | — | aws |
 | `*.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-05-23 | — | aws |
 | `aa-cis/dev/db-migrator` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-12-10 | 2027-06-08 | — | key-ceremony | script |
+| `partners.lumiguides.it.com` | `acm:us-east-1` | auto | — | aws | — | — | 2027-06-15 | — | aws |
+| `api-cis-aa365.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-06-23 | — | aws |
+| `api-cis.lumiguides.it.com` | `acm:us-west-1` | auto | — | aws | — | — | 2027-06-24 | — | aws |
 | `server certificate rds-ca-rsa2048-g1` | `rds:aa-cis-dev-db` | auto | — | aws | — | — | 2027-07-07 | — | aws |
 | `tripplanner/dev/api-key` | `secretsmanager:acc2` | scheduled | 365 d | tech-lead | 2026-09-13 | 2027-09-13 | — | key-ceremony | manual |
 | `aa-cis/dev/typesafe` | `secretsmanager:acc2` | scheduled | 365 d | tech-lead | 2026-09-29 | 2027-09-29 | — | — | vendor-console |
@@ -728,6 +729,7 @@ Read by the weekly rotation check (AA-1183 part 2), not by the drift check: Cogn
 | `go-dev.lumiguides.it.com` | `acm:us-east-1` | infra | TripPlanner web (CloudFront). | auto (AWS) | **keep** | TLS certificate, DNS-validated, AWS renews it about 45 days before expiry. TripPlanner web (CloudFront). |
 | `partner-auth.lumiguides.it.com` | `acm:us-east-1` | infra | Partner pool custom domain (CloudFront). | auto (AWS) | **keep** | TLS certificate, DNS-validated, AWS renews it about 45 days before expiry. Partner pool custom domain (CloudFront). |
 | `*.lumiguides.it.com` | `acm:us-east-1` | infra | Wildcard, us-east-1 (CloudFront). | auto (AWS) | **keep** | TLS certificate, DNS-validated, AWS renews it about 45 days before expiry. Wildcard, us-east-1 (CloudFront). |
+| `partners.lumiguides.it.com` | `acm:us-east-1` | website | Commercial site CloudFront distribution (AA-Website). | auto (AWS) | **keep** | TLS certificate, DNS-validated, AWS renews it about 45 days before expiry. Commercial site (AA-CIS-Infra accounts/aa365/website_edge.tf, S298); missing from the register until the S313 certificate read (OC-107). |
 | `server certificate rds-ca-rsa2048-g1` | `rds:aa-cis-dev-db` | infra | clients with sslmode=require | auto (AWS) | **keep** | RDS server CA; the instance certificate expires 2027-07-07. |
 | `human CLI access key (source of the admin profile)` | `iam:acc2` | infra | the tech lead's MFA admin CLI profile | scheduled 90 d | **keep** | Static key of the human CLI user; replaced by Identity Center once acc2 joins the company organization. |
 | `legacy static key (acc1-legacy-default)` | `iam:acc1` | infra | — | retired | **deleted** | Inactive since AA-998 (28/10/2026); deleted in IAM by the tech lead 28/11/2026 (S297). Hand step left: the tech lead removes the local profile entry. |
