@@ -484,12 +484,23 @@ const lateRun = (daysAhead) => Number(daysAhead) < DEFAULTS.lateBelowDays;
 
 /**
  * The per-booking invoice step 9 waits for: the deposit invoice, or for a late run the one full invoice. A late run
- * also refuses a deposit or a balance invoice next to it (the Linear "done when": ONE full invoice). Returns
- * { invoice, problems } (invoice null = not there yet; problems = what is wrong with what is there).
+ * also refuses a deposit or a balance invoice next to it (the Linear "done when": ONE full invoice). A usual run that
+ * finds only a full invoice stops the wait at once (S313: Booking counts a booking as late when its balance invoice
+ * would be issued on the confirmation day, i.e. a departure inside the terms' balance days PLUS their invoice due
+ * days, both settings; a --days-ahead 40 run got a full invoice while the rehearsal waited 300 s for a deposit).
+ * Returns { invoice, problems } (invoice null = not there yet; problems = what is wrong with what is there).
  */
 function pickBookingInvoice(items, ids, { late = false } = {}) {
   const mine = bookingInvoices(items, ids);
-  if (!late) return { invoice: mine.find((i) => i.booking_role === 'deposit') || null, problems: [] };
+  if (!late) {
+    const deposit = mine.find((i) => i.booking_role === 'deposit');
+    if (deposit) return { invoice: deposit, problems: [] };
+    const full = mine.find((i) => i.booking_role === 'full');
+    if (!full) return { invoice: null, problems: [] };
+    return { invoice: full, problems: [`Booking issued one full invoice ${full.number} (a late booking by its terms: `
+      + 'the departure falls inside the balance days plus the invoice due days); run with a larger --days-ahead '
+      + 'for a deposit, or with the late run\'s range for a full invoice'] };
+  }
   const full = mine.filter((i) => i.booking_role === 'full');
   const split = mine.filter((i) => i.booking_role !== 'full').map((i) => `${i.booking_role} ${i.number}`);
   const problems = [];
