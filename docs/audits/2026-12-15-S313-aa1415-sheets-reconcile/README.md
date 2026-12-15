@@ -119,25 +119,65 @@ Ghi chú:
 
 ## 3. Đối chiếu với CIS
 
-### 3.1 Bảng chính (điền sau khi agent điều phối chạy export)
+### 3.1 Bảng chính (export CIS thật, ECS exec cis_app, 15/12/2026 08:24 +07, 991 tour)
 
-Cột phía sheet đã chắc chắn. Cột phía CIS: **(chờ)** tới khi có `.tmp-session/S313/aa1415/cis.json`, rồi chạy lại
-`sheets_reconcile.py` (lệnh ở mục 6) và thay bảng này bằng bảng Markdown script in ra.
+Phía CIS từ `cis_tours_export.py` (COUNT=991); phía sheet như mục 2. Chạy `tools/content/sheets_reconcile.py`.
 
-| Nước | Trong sheet | CIS đang hoạt động | CIS đang phase out | CIS đã retire / inactive | CIS thùng rác | Khớp (đang hoạt động) | Chỉ khớp bản đã retire | Chỉ khớp bản thùng rác | Sheet có, CIS chưa có | CIS có, sheet không có | Khớp nhưng lệch | Tin cậy thấp | Danh sách xoá còn hoạt động | Danh sách xoá đang phase out |
+| Country | In sheets | CIS active | CIS phasing out | CIS retired / inactive | CIS trashed | Matched (active) | Only in CIS retired | Only in CIS trash | Sheet, not in CIS | CIS active, not in sheets | Matched, differing | Low confidence | Removal list, still active | Removal list, phasing out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Bhutan | 33 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| China | 121 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Laos | 61 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Mongolia | 17 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Pakistan | 19 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Philippines | 72 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| South Korea | 30 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Sri Lanka | 222 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Taiwan | 43 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Thailand | 0 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| Vietnam | 0 | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
-| **Tổng** | **618** | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) | (chờ) |
+| Bhutan | 33 | 32 | 0 | 0 | 7 | 32 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| China | 121 | 121 | 0 | 0 | 0 | 121 | 0 | 0 | 0 | 0 | 3 | 0 | 11 | 0 |
+| India | 0 | 199 | 0 | 37 | 4 | 0 | 0 | 0 | 0 | 199 | 0 | 0 | 0 | 0 |
+| Japan | 0 | 79 | 0 | 0 | 25 | 0 | 0 | 0 | 0 | 79 | 0 | 0 | 0 | 0 |
+| Laos | 61 | 45 | 0 | 1 | 5 | 49 | 1 | 5 | 6 | 0 | 14 | 6 | 0 | 0 |
+| Mongolia | 17 | 17 | 0 | 0 | 0 | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0 | 0 |
+| Nepal | 0 | 83 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 83 | 0 | 0 | 0 | 0 |
+| Pakistan | 19 | 18 | 0 | 0 | 0 | 18 | 0 | 0 | 1 | 0 | 3 | 0 | 0 | 0 |
+| Philippines | 72 | 46 | 0 | 0 | 1 | 46 | 0 | 1 | 25 | 0 | 0 | 0 | 0 | 0 |
+| South Korea | 30 | 30 | 0 | 0 | 0 | 30 | 0 | 0 | 0 | 0 | 4 | 1 | 0 | 0 |
+| Sri Lanka | 222 | 126 | 0 | 0 | 0 | 125 | 0 | 0 | 97 | 1 | 41 | 6 | 0 | 0 |
+| Taiwan | 43 | 36 | 0 | 0 | 2 | 35 | 0 | 0 | 8 | 1 | 21 | 0 | 0 | 0 |
+| Thailand | 0 | 38 | 0 | 6 | 2 | 0 | 0 | 0 | 0 | 35 | 0 | 0 | 0 | 0 |
+| Vietnam | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **618** | **871** | **0** | **47** | **47** | **473** | **1** | **7** | **137** | **398** | **103** | **13** | **11** | **0** |
+
+Field differences of matched tours (count of tours):
+
+- China: exclusions (sheet only) 1; highlights (CIS only) 1; inclusions (sheet only) 1; itinerary days (differs) 1
+- Laos: best_time_to_go (sheet only) 1; days (differs) 2; exclusions (sheet only) 1; inclusions (sheet only) 1; itinerary (sheet only) 1; itinerary days (differs) 1; price_text (CIS only) 1; price_text (sheet only) 4; title (differs) 4
+- Mongolia: best_time_to_go (sheet only) 17; highlights (CIS only) 14; itinerary days (differs) 5; price_text (CIS only) 1
+- Pakistan: best_time_to_go (sheet only) 2; exclusions (sheet only) 1; inclusions (sheet only) 1; price_text (sheet only) 1
+- South Korea: best_time_to_go (sheet only) 3; title (differs) 1
+- Sri Lanka: best_time_to_go (CIS only) 1; exclusions (sheet only) 6; inclusions (sheet only) 11; itinerary days (differs) 33; price_text (CIS only) 5; title (differs) 4
+- Taiwan: inclusions (sheet only) 1; itinerary days (differs) 11; price_text (sheet only) 9
+
+Removal-list tours still active in CIS: 11
+- China aa-210 Geat Wall Hiking And Camping (published: yes)
+- China aa-53 Discover China Tour (published: yes)
+- China aa-158 Highlights Of China (published: yes)
+- China aa-208 Gourmet China (published: yes)
+- China aa-209 China Family Adventure (published: yes)
+- China aa-52 Highlights of Tibet Tour (published: yes)
+- China aa-103 Hong Kong To Beijing Bullet Train Journey (published: yes)
+- China aa-105 Exploring Beijing To Hong Kong Route (published: yes)
+- China aa-157 Tibet Encompassed (published: yes)
+- China aa-51 Tibet Adventure Tour (published: yes)
+- China aa-156 Essential China Tour (published: yes)
+
+Removal-list tours already phasing out in CIS: 0
+
+Overlap pairs with both tours live in CIS: 164
+- Bhutan, name_or_text: 17
+- China, content_similarity: 4
+- China, overlap_tab: 14
+- Laos, itinerary_similarity: 2
+- Laos, same_title: 16
+- Mongolia, itinerary_overlap: 10
+- Pakistan, route_overlap: 16
+- Philippines, content_overlap: 10
+- South Korea, route_overlap: 9
+- Sri Lanka, itinerary_overlap: 63
+- Taiwan, similar: 3
 
 ### 3.2 Bảng tạm: cùng script, phía CIS lấy từ lượt đi route admin của S312 (12/12)
 
