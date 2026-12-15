@@ -22,3 +22,8 @@
 # without its `=` in a shell command (`grep -n AA_SKIP_GITLEAKS x` passes).
 (^|[^A-Za-z0-9_])AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)=
 (^|[ ;&|(])(export|declare|typeset|readonly|local)( +-[A-Za-z]+)*( +[A-Za-z_][A-Za-z0-9_]*(=[^ ]*)?)* +["']?AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)([^A-Za-z0-9_]|$)
+# AA-1418 (S313): the session snapshot runs ECS exec (job tables, AI gateway) inside its own subprocesses with --live.
+# A subagent may run the read-only snapshot (no --live); the script itself also refuses --live from a lane worktree or
+# with AA_SUBAGENT set (tools/session/test_snapshot.py), this line refuses the command before it starts.
+(^|[ /"'=(`;&|])snapshot\.py[^;&|]* --live([ ;&|)]|$)
+(^|[ ;&|(])-m +([A-Za-z_][A-Za-z0-9_]*\.)*snapshot[^;&|]* --live([ ;&|)]|$)

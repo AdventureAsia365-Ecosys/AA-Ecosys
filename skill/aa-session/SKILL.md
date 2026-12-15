@@ -34,53 +34,25 @@ mỗi phiên.
    - Connector Notion/Linear/Jira lỗi (404, "not connected") mà `claude mcp list` báo Connected → registry của phiên đã
      cũ (hay gặp sau khi đổi tài khoản claude.ai): báo Nghiệp mở lại phiên, không debug. Không có Notion thì đọc HOT
      block từ log local.
-2. **Kiểm trạng thái thật**, so với memory (lệnh AWS một dòng, `--profile aa365-sso --region us-west-1`):
-   - STS còn hạn: `aws sts get-caller-identity --profile aa365-sso` (Identity Center, AA-1004 S305; hết phiên → Nghiệp
-     chạy `aws sso login --sso-session aa-mgmt-sso --no-browser`), rồi **ghi giờ hết hạn phiên** (~8 h sign-in SSO; CLI tự
-     gia hạn credential 1 h trong khoảng đó): `python3 tools/github/ship_common.py mfa` — in giờ hết hạn, số phút còn lại và giờ nhắc
-     (hết hạn − 30′); chỉ đọc trường hạn, không in key/token. `aa365-admin` (MFA, role `nghiep-admin-12h`) chỉ là dự phòng. Ghi dòng đó vào khối trạng thái đầu phiên và
-     đầu checklist `.tmp-session/S<nnn>-checklist.md`.
-   - **Không nhắc trước khi hết hạn (tech lead S285):** không đặt lời nhắc (CronCreate), không nhắc lại giờ hết hạn
-     trong báo cáo tiến độ — tech lead không nhập được mã mới trước khi phiên cũ hết. Chỉ báo **một lần, khi đã hết
-     hạn thật** (một lệnh AWS / `ecsx` / `as-app.sh` lỗi vì credentials), kèm đúng một lệnh để chạy. Trước một
-     train/merge dài khi còn rất ít phút (`tools/github/ship_*.py` tự cảnh báo < 30′, train < 60′): làm việc ngắn khác
-     trước, chạy train sau khi có phiên mới.
-   - ECS cluster `aa-cis-dev-cluster`, 8 service `aa-cis-dev-api`, `aa-cis-dev-worker`, `aa-cis-dev-admin`,
-     `aa-booking-dev-api`, `aa-booking-dev-admin`, `aa-crm-dev-api`, `aa-crm-dev-web` (CRM +
-     Content studio), `aa-tripplanner-dev-web` (TripPlanner web, sau CloudFront): running = desired, rollout COMPLETED; api và worker CIS cùng image SHA.
-     Service nào đang tắt → **không tự bật**; báo Nghiệp (agent không bao giờ tự bật/tắt hạ tầng).
-   - Bảng job `shared.job`, `booking.job`, `crm.job`: queued/running (query không lọc thời gian). Truy vấn qua ECS exec
-     chỉ phiên điều phối làm được (hook chặn subagent).
-   - **AI gateway (tech lead S269):** `tools/ecs/ecsx.sh tools/llm/gateway_status.py` (chỉ đọc, $0) — mỗi connection
-     enabled / `access_state` / lần probe cuối; deployment ok / denied (tên model bị từ chối); chi tiêu tháng này so với
-     cap; 24 h ok / err; route control version + preset; top lỗi 24 h. Connection bật mà denied, chi tiêu sát cap hay
-     err 24 h tăng → báo ngay trong khối trạng thái.
-   - Jev canary `credit_ok` và số dư DFS, nếu phiên có chạy pipeline.
-   - **Guard chạy theo lịch (AA-1024 G14):** `python3 tools/github/guard_runs.py` (chỉ đọc) — lượt schedule mới nhất của
-     mọi workflow 6 repo (Secret Scan full history, nightly integration CIS, docs-lint sweep, probe/drift Infra), đỏ
-     lên đầu. Có dòng RED → ghi vào khối trạng thái và checklist (một việc phải xử lý trong phiên, không để trôi).
-   - **Dòng RED "đo mà chưa xử lý" (AA-1270, S306):** cùng lệnh `guard_runs.py` in tiếp khối của
-     `tools/github/start_red.py` (chạy riêng được, `--only`): alarm CloudWatch ở ALARM > 24 h, workflow đỏ trên nhánh
-     mặc định > 12 h, cron không bắn (lượt lịch cuối cũ hơn chu kỳ + 24 h, hoặc chưa từng chạy, hoặc GitHub tắt vì không
-     hoạt động), migration đã merge > 12 h mà chưa áp, Terraform main chưa apply / drift tăng, drift schema tăng trong 7
-     ngày, vi phạm RLS chưa allowlist, checkout chính bẩn / lệch nhánh / có commit chưa push, tuổi số liệu Delivery
-     metrics (> 12 h đỏ), và một dòng `[skill]` so bản skill aa-session đã nạp (`~/.claude/skills/synced/*/`, bản mới
-     nhất) với `skill/aa-session/SKILL.md` trên origin/master bằng sha256 (WARN khi lệch: theo bản của repo, upload zip
-     mới; "not found" khi không có bản nạp; GRD-20, S311). Chạy sau `git fetch` của repo gốc (đọc reference trên
-     origin/master). Mỗi dòng RED là một việc
-     trong checklist phiên; dòng `???` = nguồn không đọc được (thường là phiên SSO hết hạn), ghi rõ "chưa kiểm".
-   - **Vệ sinh CI (AA-1024, S273):** `python3 tools/github/ci_hygiene.py` (chỉ đọc), chạy cạnh `guard_runs.py` — cache
-     Actions mỗi repo so với trần 10 GB (top key theo dung lượng, tách main / PR / merge queue), cache của PR không còn
-     mở và của merge queue cũ > 2 h, và quét workflow + composite action tìm bước tải binary từ ngoài không có cache +
-     sha256 pin. Dòng RED (repo > 8 GB hoặc tải ngoài chưa cache) → ghi vào khối trạng thái và checklist. Còn cache cũ →
-     `--clean` (chỉ xoá cache PR không còn mở và queue cũ; cache main không bao giờ bị đụng). Cache CodeQL (default
-     setup) chỉ báo dung lượng, không chỉnh được từ workflow.
-   - **Sentry (tech lead S285):** mọi project (CIS, Booking, Partner/CRM, TripPlanner), môi trường `dev`: issue chưa
-     resolve mới hoặc tăng từ phiên trước, xếp theo số event 24 h. Đọc qua connector claude.ai Sentry; connector bị từ
-     chối → ghi "Sentry: chưa kiểm (cần đăng nhập lại connector)" vào khối trạng thái, không bỏ qua im lặng. Issue có
-     stack trong file `ecsx-*` là lỗi của script tạm của agent, không phải lỗi app (từ S285 `ecsx_runner` tắt Sentry
-     cho script, `ECSX_KEEP_SENTRY=1` mới bật lại): resolve kèm ghi chú. Lỗi app thật → một dòng trong checklist (sửa
-     trong phiên hoặc follow-up có lý do).
+2. **Kiểm trạng thái thật bằng MỘT lệnh (AA-1418)**, so với memory:
+   `python3 tools/session/snapshot.py --live --out .tmp-session/S<nnn>-start-snapshot.md` (điều phối, từ checkout
+   chính; subagent chỉ chạy được bản không `--live`). In 10–15 dòng OK / WARN / DRIFT / UNKNOWN, bằng chứng thô vào
+   file `--out`; một lần gọi thay ~30 lệnh tay. Section (`--section`, mặc định tất cả): `sts` (danh tính acc2 + giờ hết
+   phiên SSO, đọc trường hạn qua `ship_common.py mfa`), `ecs` (8 service: running = desired, rollout COMPLETED,
+   revision chạy = revision mới nhất của family, image tag, CIS api = worker), `health` (5 app, `git_sha` = image tag,
+   `schema_version`), `migrations` (đã áp = file mới nhất trên main mỗi owner), `jobs` + `gateway` (ECS exec, chỉ với
+   `--live`: bảng job queued/running + wave mở; `gateway_status.py`), `repos` (head, PR mở người / bot, CI cuối của 7
+   repo), `guards` (`guard_runs.py` + `start_red.py` + `ci_hygiene.py`), `calendar` (`ops_calendar.py status`), `plan`
+   (dòng WIP của `plan_sync.py --validate`), `lanes` (worktree `.tmp-session/wt/` có commit chưa lên remote nào = DRIFT).
+   - Mỗi dòng DRIFT là một việc trong checklist phiên; UNKNOWN = nguồn không đọc được (thường hết phiên SSO), ghi
+     "chưa kiểm". Service tắt → **không tự bật**, báo Nghiệp.
+   - Hết phiên SSO → báo **một lần, khi đã hết thật** (tech lead S285): đúng một lệnh
+     `aws sso login --sso-session aa-mgmt-sso --no-browser`; không đặt lời nhắc trước. Còn ít phút trước train/merge
+     dài → làm việc ngắn trước.
+   - **Sentry (tech lead S285):** connector claude.ai Sentry, môi trường `dev` mọi project: issue chưa resolve mới hoặc
+     tăng. Connector bị từ chối → "Sentry: chưa kiểm". Stack trong file `ecsx-*` là script tạm của agent: resolve kèm
+     ghi chú. Jev canary / số dư DFS chỉ khi phiên chạy pipeline.
+   - Dòng `[skill]` WARN (bản skill đã nạp lệch repo) → theo bản repo, upload zip mới.
 3. **Đề xuất danh sách issue** theo master plan: trước hết issue có `session` = phiên này, rồi slot kế, rồi theo thứ tự
    milestone; mỗi dòng ghi slot (S-số + milestone); bỏ qua hay kéo lên sớm thì nói vì sao. Slot là **thứ tự, không
    phải cổng**: việc đủ điều kiện kỹ thuật thì kéo lên làm. Chỉ phụ thuộc thật mới chặn (migration phải áp trước, bảng
@@ -144,8 +116,9 @@ mỗi phiên.
    `.tmp-session/S<nnn>-lanes.json` (soạn lúc chốt phiên trước, Kết thúc phiên bước 6) → launch đúng block `args` của
    từng lane đã duyệt, chỉ sửa `date` / `migStart` sau lượt kiểm nhanh.
 
-Đầu ra: một khối ngắn gồm trạng thái (3–5 dòng), khối AI gateway (2–4 dòng từ `gateway_status.py`: connection bật,
-deployment denied, chi tiêu / cap, lỗi 24 h, route version), lệch nếu có, danh sách việc kèm slot.
+Đầu ra: một khối ngắn gồm tóm tắt của `snapshot.py` (dán nguyên, kể cả dòng `gateway`: connection bật, lượt gọi
+24 h theo connection, lỗi, denied, route version), lệch nếu có, danh sách việc kèm slot. Lệnh `/aa-start S<nnn>`
+(`.claude/commands/aa-start.md`) chạy bước 1–4 theo đúng thứ tự; `/aa-end S<nnn>` chạy Kết thúc phiên bước 2–5.
 
 ## Trong phiên
 
@@ -188,46 +161,27 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    chặn. Rồi `python3 tools/linear/done_audit.py --since <giờ bắt đầu phiên, UTC>` (AA-1024 G11, chỉ đọc): issue nào
    sang Done mà thiếu comment bằng chứng (mẫu `aa-ship` mục 4) hoặc thiếu gạch Done-when → mở lại (In Review) hoặc
    thêm comment, không để Done khống (Linear tự chuyển Done khi merge / DB Migrate).
-2. **Kiểm nguồn thật (snapshot), trước khi viết bất cứ log nào.** Mọi con số trong log / memory / tracker lấy từ bước
-   này (revision, SHA, migration hay lệch khi phiên dài):
-   - STS acc2.
-   - ECS: mỗi service trong 8 service ở trên → task definition đang chạy (family:revision), image tag, rollout,
-     running/desired; api và worker CIS cùng SHA. Revision mới nhất của mỗi family phải là revision đang chạy — một
-     Terraform apply chạm ECS để lại revision mẫu mà deploy kế tiếp sẽ chép (xem `aa-lessons`, mục Vận hành).
-   - Endpoint: CIS `/health` + `/health/ready`; Booking `/booking/health` + `/booking/health/ready`; CRM api
-     `/crm/health` + `/crm/health/ready`; CRM web `/healthz` (cả hai trên host `portal.`; `partner-dev.` chỉ còn `/crm*`); git_sha khớp ECS. Staff web: CIS admin
-     `https://aa-cis.lumiguides.it.com`, Booking admin `https://booking.lumiguides.it.com` (image tag khớp commit deploy
-     của `deploy-admin-dev.yml` mỗi repo). TripPlanner: web `https://tripplanner.lumiguides.it.com/api/health` (ECS
-     `aa-tripplanner-dev-web` sau CloudFront, `Deploy Web Dev`; `git_sha` phải khớp image tag của task đang chạy); hai Lambda không có health → gọi một route browse (`/api/browse?resource=countries`) và đọc
-     `CodeSha256` của `aa-tripplanner-dev-browse` / `-assembly`. Host: bảng repo của `docs/ecosystem-architecture.md`.
-   - Migration mới nhất mỗi owner (CIS, `bk-`, `tp-`, `crm-`): `/health/ready` hoặc dòng "Verified" của
-     `docs/architecture/db-schema-reference.md`.
-   - Bảng job `shared.job` / `booking.job` / `crm.job` và wave: còn job / wave mở / cờ nào đang giữ?
-   - Mỗi repo (gốc + 5 con: CIS, Booking, TripPlanner, Partner, Infra): head nhánh mặc định, PR còn mở, CI run cuối;
-     soát commit lạ xoá nhiều file trên main (squash từ base cũ có thể revert âm thầm).
-   - Ghi rõ thứ **cố ý để BẬT** cho phiên sau (cờ/route của wave đang dở).
+2. **Kiểm nguồn thật (snapshot), trước khi viết bất cứ log nào** — một lệnh:
+   `python3 tools/session/snapshot.py --live --out docs/audits/<date>-S<nnn>-<slug>/state-snapshot.md` (bản có số
+   liệu cuối phiên; mọi số trong log / memory / tracker lấy từ file này). Thêm tay những gì tool chưa đọc: hai Lambda
+   TripPlanner (`CodeSha256` của `aa-tripplanner-dev-browse` / `-assembly` + một route browse), image staff web khớp
+   commit deploy-admin, thứ **cố ý để BẬT** cho phiên sau (cờ/route wave), và soát commit lạ xoá nhiều file trên main.
+   Lệch giữa snapshot và điều phiên tưởng → xử lý hoặc ghi rõ là lệch.
    - **Docs (AA-1132):** sau khi `git fetch` 5 repo con, ở worktree root PR cuối phiên chạy
      `python3 tools/docs/gen_sections.py --write --repos-root /home/nghiep/projects/AA-Ecosys --repos-ref origin/main --github`
-     (làm mới phiên bản app, job kind, required checks, số ngày backup trong các khối `gen:`; migration mới nhất đi theo
-     PR bot schema dump) và `python3 tools/docs/docs_freshness.py report --deps-root /home/nghiep/projects/AA-Ecosys
-     --deps-ref origin/main --out docs/audits/<date>-S<nnn>-<slug>/docs-freshness.md` (trang + file agent/`CONTEXT.md`
-     cần đọc lại vì code đổi sau lần sửa cuối). Với mỗi repo có PR merge trong phiên (`D` = thư mục repo, vd.
-     `apps/AA-CIS-App`, `infra/AA-CIS-Infra`; repo gốc dùng `origin/master`):
-     `B=$(git -C /home/nghiep/projects/AA-Ecosys/$D rev-list -1 --before="<giờ bắt đầu phiên, UTC>" origin/main)` rồi
-     `python3 tools/docs/doc_impact.py check --repo <Repo> --repo-dir /home/nghiep/projects/AA-Ecosys/$D --base "$B"
-     --head origin/main` (diff đúng checkout của repo đó, tới main đã fetch, không cần reset checkout). Trang OPEN →
-     một subagent đọc trang so với code vừa merge, sửa trong root PR hoặc ghi lệch vào snapshot. Chỉ cảnh báo, không
-     chặn chốt phiên.
-   - Lệch giữa snapshot và điều phiên tưởng → xử lý hoặc ghi rõ là lệch; không viết log theo điều tưởng.
-   Ghi vào `docs/audits/<date>-S<nnn>-<slug>/state-snapshot.md` (tiếng Việt, chỉ tên/số, không account ID, ARN hay
-   giá trị secret).
+     và `python3 tools/docs/docs_freshness.py report --deps-root /home/nghiep/projects/AA-Ecosys --deps-ref origin/main
+     --out docs/audits/<date>-S<nnn>-<slug>/docs-freshness.md`; mỗi repo có PR merge trong phiên:
+     `python3 tools/docs/doc_impact.py check --repo <Repo> --repo-dir <checkout> --base <main lúc bắt đầu phiên> --head
+     origin/main`. Trang OPEN → một subagent sửa trong root PR hoặc ghi lệch vào snapshot. Chỉ cảnh báo, không chặn.
 3. **Bài học:** chuyển `.tmp-session/S<nnn>-lessons-pending.md` vào `aa-lessons/lessons.md` (đúng mục, tiếng Việt), rà
    cái còn thiếu. Lưu ý kỹ thuật lặp lại ≥ 2 phiên → đưa vào skill phù hợp rồi xoá khỏi memory.
-4. **Jira — nháp → Nghiệp duyệt → đăng, TRƯỚC khi ghi log** (`aa-jira-update`): rà **mọi issue Jira chưa Done**
-   (`project in (PR, KAN, CON) AND statusCategory != Done`), đối chiếu commit/PR của phiên theo chủ đề, đọc comment
-   gần nhất để không lặp. Soạn draft (số liệu từ snapshot; mỗi khẳng định có bằng chứng live + ảnh; chỉ báo việc đã
-   ship). Dán **nguyên văn mọi draft** trong tin nhắn cuối phiên, đưa duyệt **một lần**; **không tự đăng** khi chưa
-   duyệt. Đăng xong ghi link comment (hoặc "chưa đăng: lý do") vào `docs/audits/<date>-S<nnn>-<slug>/jira-drafts.md`.
+4. **Jira — nháp → Nghiệp duyệt → đăng, TRƯỚC khi ghi log** (`aa-jira-update`): nháp sinh từ bản ghi phiên +
+   snapshot: `python3 tools/session/jira_drafts.py .tmp-session/S<nnn>-session.json --snapshot <state-snapshot.md>
+   --out docs/audits/<date>-S<nnn>-<slug>/jira-drafts.md` (AA-1419: một nháp mỗi issue Jira mà kết quả đã ship của
+   phiên gắn vào; kết quả chưa ship hoặc không gắn Jira nằm ở mục "Không lên Jira"; mã nội bộ bị gỡ và đánh dấu soạn
+   lại). Rồi rà **mọi issue Jira chưa Done** (`project in (PR, KAN, CON) AND statusCategory != Done`), đọc comment gần
+   nhất để không lặp, sửa câu cho người đọc nghiệp vụ, thêm ảnh. Dán **nguyên văn mọi draft** trong tin nhắn cuối
+   phiên, đưa duyệt **một lần**; **không tự đăng**. Đăng xong ghi link comment (hoặc "chưa đăng: lý do") vào file đó.
    Ngoại lệ: tách phiên trong **cùng ngày**, hoặc phiên chạy qua nửa đêm sang ngày mới (S249, S252) → draft gom sang
    phiên sau, ghi rõ trong log.
    Nhịp (tech lead S310): comment tính năng **mỗi phiên** như trên (không @mention, không câu hỏi cho chủ doanh nghiệp)
@@ -246,7 +200,13 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    - **Ảnh trong root PR (AA-1161):** tối đa ~5–10 ảnh chính, đã nén (`tools/docs/compress_images.py`, ≤ 500 KiB/ảnh,
      ≤ ~10 MiB cả PR — lean guard chặn ở pre-push + CI); bộ đầy đủ/video lên S3 `audit-assets/<thư mục phiên>/` hoặc Drive,
      link trong `ASSETS.md`. Không commit build artifact hay binary.
-   - **Một bản ghi phiên → 4 đầu ra (AA-1285, AA-1286):** điền `.tmp-session/S<nnn>-session.json` (schema
+   - **Bản ghi phiên ghi DẦN trong phiên (AA-1419):** mỗi issue verify xong / quyết định của Nghiệp / bằng chứng →
+     một lệnh `python3 tools/session/record.py add S<nnn> result|decision|evidence|closed|created ...` (`--issue`,
+     `--pr`, `--evidence`, `--jira <KEY> --jira-text "<câu cho chị Thư>" --shipped`); có giờ, tự ghi vào `results` /
+     `decisions` / `evidence` / `closed` / `created`. Đầu phiên `record.py lessons S<nnn>` (nối file bài học chờ);
+     cuối phiên `record.py metric S<nnn> --tool-calls N --snapshot-tool-calls N --first-pr-minutes N --interventions N`
+     (số đo AA-1418, log in mục "Số đo phiên") và `record.py todo S<nnn>` (trường còn thiếu, bài học cần chuyển).
+   - **Một bản ghi phiên → 4 đầu ra (AA-1285, AA-1286):** điền phần còn lại của `.tmp-session/S<nnn>-session.json` (schema
      `tools/session/session.schema.json`, mẫu từ S310: `tools/session/fixtures/S310-session.json`; mọi số từ snapshot
      bước 2 + kết quả Jira bước 4; `decisions` chỉ lời Nghiệp, `hot` ≤ 5 ý, `next_session` theo thứ tự, mỗi ý có
      `issue` thì issue đó được xếp slot phiên sau; ghi giờ bắt đầu chốt phiên). Sau `plan_sync.py --write --session
@@ -304,9 +264,6 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    → `python3 tools/github/wt_clean.py` (dry run) rồi `--apply` (chỉ xoá cây sạch có PR MERGED). Trước khi dọn worktree:
    `python3 tools/uat/check_takes_uploaded.py .tmp-session/wt/<lane>` phải xanh (take UAT PASS đã đóng gói + `rclone
    check` 0 differences); hook `aa_shell_guard` UAT-1 chặn `git worktree remove` / `rm -r` khi còn take chưa upload.
-   Root PR viết tay cũng qua check `PR title` (AA-1024 G11): title không mã AA-n; body chỉ nêu mã trong dòng
-   `Refs AA-n[, AA-m] <chữ tự do>` (issue đóng / thêm trong backlog → ghi bằng lời, không ghi mã ngoài dòng Refs;
-   mã trong đường dẫn file được bỏ qua) — sai thì merge bị chặn vì root đòi MỌI check xanh.
 9. **KHÔNG dừng môi trường.** Agent không tự `cis-stop`/`cis-start`, scale ECS, stop RDS/NAT — chỉ Nghiệp làm hoặc yêu
    cầu rõ. Tách phiên cùng ngày khi wave đang dở → giữ nguyên cờ/route wave, ghi trong handoff cái gì đang BẬT và wave
    kế tiếp; chỉ trả cờ khi chuỗi wave xong hoặc gặp điều kiện dừng.

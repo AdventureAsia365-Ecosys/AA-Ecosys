@@ -34,7 +34,7 @@ KHÔNG nằm ở đây — đọc nguồn live (mục 4).
 2. **Root cause trước symptom.** Ưu tiên fix tất định (code, check, constraint) hơn chỉnh prompt.
 3. **"Done" = đã verify live** trên domain thật (curl 200 + shape, hoặc screenshot), không phải build pass. Xem `aa-ship`.
 4. **Xoá dữ liệu vĩnh viễn** theo quy trình 5 bước DRY RUN (xem `aa-cis-schema` → `references/destructive-ops.md`).
-5. **AWS CLI một dòng** (multi-line với `\` treo trên WSL2). Không SSH — dùng ECS Exec/SSM. Không hardcode secret.
+5. **AWS CLI một dòng** (multi-line với `\` treo trên WSL2). Không SSH — dùng ECS Exec/SSM.
 6. **Trước khi ghi vào một issue Linear/Jira, `get_issue` xác minh title khớp ngữ cảnh** — không tin số issue nhớ từ đầu phiên.
 7. **Comment Jira và tin nhắn cho người ngoài nhóm kỹ thuật: soạn nháp → Nghiệp duyệt → mới đăng.** Xem `aa-jira-update`.
 8. **Không tự đánh giá đầu ra của chính mình là bằng chứng.** Judge khác vendor writer; check tất định thắng LLM self-score.
@@ -58,7 +58,8 @@ Trong Claude Code, **phiên điều phối** và **subagent** khác quyền:
   Terraform apply, DB Migrate), ECS exec, kiểm live. Giai đoạn dev: tự merge khi CI xanh, kể cả PR hạ tầng/bảo mật;
   PR rủi ro (auth/quyền, migration, CI/workflow/secret, xoá dữ liệu) cho agent review độc lập trước.
 - Subagent: viết code, test, review, chuẩn bị runbook/script. Hook `.claude/hooks/subagent-guardrails.sh` chặn
-  push, merge, `gh workflow run`, Terraform apply, ECS exec và lệnh AWS ghi — bước live luôn trả về cho điều phối.
+  push, merge, `gh workflow run`, Terraform apply, ECS exec (cả `tools/session/snapshot.py --live`) và lệnh AWS ghi —
+  bước live luôn trả về cho điều phối.
 
 Khi giao việc cho Claude Code: dùng template ở `references/handoff-prompt.md`.
 
@@ -78,20 +79,10 @@ Khi giao việc cho Claude Code: dùng template ở `references/handoff-prompt.m
 
 Khi hai nguồn lệch nhau: repo > Notion trang canonical > memory > skill. Báo lệch cho Nghiệp, đừng tự chọn im lặng.
 
-## 5. Hệ sinh thái trong vài dòng
+## 5. Hệ sinh thái
 
-- **AA-CIS-App** — FastAPI api + job worker (`shared.job`) + admin Next.js. Admin tier A0–A4 (ingest → rewrite → QA →
-  Master → atomize/segment/score/route) và Content studio API `/v1/*` cho tenant (T-tier: viết lại theo brand,
-  Slate → Angle → Write → Gate → Publish). Bản `portal/` đông lạnh đã xoá (AA-979 dọn dẹp, S256).
-- **AA-Partner** — CRM cho đại lý đối tác (api chạy cả `crm.job` worker trong process + web, ECS ARM64) và tenant
-  portal / Content studio (nằm trong CRM web `web/app/(studio)`, ECS `aa-crm-dev-web`, host `portal.`; service
-  `aa-crm-dev-portal` đã gỡ ở AA-1036 R3; deploy từ repo này).
-- **AA-Booking (AAA)** — back office đặt tour (api + `booking.job` worker, staff admin trên ECS), nhận catalog từ CIS.
-- **AA-TripPlanner-Web** — B2C map-first planner (Next.js + 2 Lambda), đọc catalog/atom từ CIS.
-- **AA-CIS-Infra** — Terraform acc2 (ECS, RDS, S3, Lambda, API Gateway, Cognito) + workflow DB Migrate / DB Schema Dump.
-- Chỉ CIS ghi nội dung; app khác đọc qua view. Atom, Segment, Score, Route, Hub là platform-wide (một lần cho cả
-  pool Master, scope theo `tour_id`, không per-tenant). Slate/Subject mới là per-tenant.
-- Chi tiết: `aa-ecosys-repos`. DB: `aa-cis-schema`.
+Năm app trên acc2 (CIS, Booking, Partner/CRM, TripPlanner, Website) + Infra; chỉ CIS ghi nội dung, app khác đọc qua
+view. Repo nào sở hữu gì: `aa-ecosys-repos`; DB: `aa-cis-schema`; cả hệ: `docs/ecosystem-architecture.md`.
 
 ## 6. Load skill nào khi nào
 

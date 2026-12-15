@@ -1,0 +1,500 @@
+"""Unit tests for snapshot.py and job_tables.py (AA-1418): every section on scripted command output, the DRIFT cases the
+issue names (an open PR, a lane branch on no remote, a revision drift), and the refusal of the live steps inside a
+subagent.
+
+Run: python3 -m unittest discover -s tools/session -p 'test_*.py'   (stdlib + git, offline: no AWS, no gh, no HTTP)
+Account-like numbers and ARNs are built at run time, never written literally.
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import job_tables  # noqa: E402
+import snapshot as sn  # noqa: E402
+
+# S272: a git hook (pre-push) exports GIT_DIR and friends; the temporary repos of LanesTest would then act on the real
+# repo. Drop git's repo-local variables for this whole test process (`git rev-parse --local-env-vars`;
+# tools/github/test_git_env_isolation.py).
+for _git_var in ("GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+                 "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE",
+                 "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_SHALLOW_FILE",
+                 "GIT_COMMON_DIR"):
+    os.environ.pop(_git_var, None)
+
+NOW = datetime(2026, 12, 15, 1, 0, tzinfo=timezone.utc)
+SHA_A = "a" * 40
+SHA_B = "b" * 40
+ACC = "1234" + "0000" + sn.ACC2_SUFFIX  # an invented 12-digit account ending like acc2
+
+
+class FakeRunner(sn.Runner):
+    """Answers commands from a list of (predicate, Result); records every argv and env."""
+
+    def __init__(self, rules=None):
+        self.rules = list(rules or [])
+        self.calls: list[tuple[list[str], dict | None]] = []
+
+    def add(self, pred, rc=0, out="", err=""):
+        self.rules.append((pred, sn.Result(rc, out, err)))
+        return self
+
+    def run(self, argv, timeout=None, input_text=None, env=None, cwd=None):  # noqa: D401
+        self.calls.append((list(argv), env))
+        for pred, res in self.rules:
+            if pred(argv):
+                return res
+        return sn.Result(1, "", "no rule for " + " ".join(argv[:4]))
+
+    def now(self) -> float:
+        return NOW.timestamp()
+
+    def ran(self, word: str) -> bool:
+        return any(word in " ".join(a) for a, _ in self.calls)
+
+
+def has(*words):
+    return lambda argv: all(w in argv for w in words)
+
+
+def ecs_rules(r: FakeRunner, revs=None, latest=None, images=None, desired=None, rollout="COMPLETED") -> FakeRunner:
+    revs = revs or {}
+    latest = latest or {}
+    images = images or {}
+    desired = desired or {}
+    services = []
+    for name in sn.SERVICES:
+        rev = revs.get(name, 10)
+        services.append({"serviceName": name, "taskDefinition": f"x/{name}:{rev}", "runningCount": desired.get(name, 1),
+                         "desiredCount": desired.get(name, 1),
+                         "deployments": [{"status": "PRIMARY", "rolloutState": rollout}]})
+    r.add(has("describe-services"), out=json.dumps({"services": services}))
+    for name in sn.SERVICES:
+        rev = revs.get(name, 10)
+        r.add(lambda a, n=name: "list-task-definitions" in a and n in a,
+              out=json.dumps({"taskDefinitionArns": [f"x/{name}:{latest.get(name, rev)}"]}))
+        tag = images.get(name, f"dev-{SHA_A}" if name.startswith("aa-cis") else SHA_A)
+        r.add(lambda a, n=name: "describe-task-definition" in a and any(x.startswith(n + ":") for x in a),
+              out=json.dumps({"taskDefinition": {"containerDefinitions": [{"image": f"repo/{name}:{tag}"}]}}))
+    return r
+
+
+def health_fetch(sha=SHA_A, schema=None, down=()):
+    schema = schema or {"cis": "540", "booking": "bk-097", "crm": "crm-106"}
+
+    def fetch(url):
+        for name, u, _svc, owner in sn.HEALTH:
+            if u == url:
+                if name in down:
+                    return 503, "{}"
+                doc = {"status": "ok", "git_sha": sha}
+                if owner:
+                    doc["schema_version"] = schema[owner]
+                return 200, json.dumps(doc)
+        return 404, ""
+    return fetch
+
+
+def ctx_for(runner, fetch=None, live=False, subagent=None, workspace=None) -> sn.Context:
+    return sn.Context(runner=runner, fetch=fetch or health_fetch(), profile="p-test",
+                      workspace=workspace or Path("/nonexistent-ws"), live=live, subagent=subagent, fetch_git=False,
+                      now=NOW)
+
+
+def levels(checks):
+    return [c.level for c in checks]
+
+
+class SubagentGuardTest(unittest.TestCase):
+    """Live steps (ECS exec) are refused inside a subagent: AA-1418 Done-when 'refused (shown by a test)'."""
+
+    def test_reason_from_env_marker(self):
+        self.assertIn("AA_SUBAGENT", sn.subagent_reason({"AA_SUBAGENT": "1"}, here="/w/tools/session", cwd="/w"))
+
+    def test_reason_from_lane_worktree_paths(self):
+        lane = "/ws/.tmp-session/wt/s1-l1-x-root/tools/session"
+        self.assertIn("lane worktree", sn.subagent_reason({}, here=lane, cwd="/ws"))
+        self.assertIn("working directory", sn.subagent_reason({}, here="/ws/tools/session",
+                                                             cwd="/ws/.tmp-session/wt/s1-l1-x-cis"))
+
+    def test_orchestrator_main_checkout_is_not_a_subagent(self):
+        self.assertIsNone(sn.subagent_reason({"AA_SUBAGENT": "0"}, here="/ws/tools/session", cwd="/ws"))
+
+    def test_live_sections_refused_in_subagent_and_no_ecs_exec_runs(self):
+        r = FakeRunner()
+        ctx = ctx_for(r, live=True, subagent="AA_SUBAGENT is set")
+        for name in ("jobs", "gateway"):
+            checks = sn.RUNNERS[name](ctx)
+            self.assertEqual(levels(checks), ["SKIP"])
+            self.assertIn("not run (subagent)", checks[0].text)
+        self.assertFalse(r.ran("ecsx.sh"))
+        with self.assertRaises(RuntimeError):
+            sn.ecsx(ctx, "tools/session/job_tables.py", "aa-cis-dev-api")
+
+    def test_live_sections_need_the_flag(self):
+        r = FakeRunner()
+        checks = sn.sec_jobs(ctx_for(r, live=False))
+        self.assertIn("not run (live step", checks[0].text)
+        self.assertFalse(r.ran("ecsx.sh"))
+
+    def test_cli_live_with_marker_is_refused(self):
+        r = FakeRunner()
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"AA_SUBAGENT": "1"}), contextlib.redirect_stdout(out):
+            code = sn.main(["--section", "jobs,gateway", "--live", "--no-fetch"], runner=r,
+                           workspace=Path("/nonexistent-ws"))
+        self.assertEqual(code, 0)
+        self.assertEqual(out.getvalue().count("not run (subagent)"), 2)
+        self.assertFalse(r.ran("ecsx.sh"))
+
+    def test_abbreviated_live_flag_is_not_accepted(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            sn.main(["--liv"], runner=FakeRunner())
+
+    def test_guardrail_pattern_refuses_live_for_subagents(self):
+        hook = HERE.parents[1] / ".claude" / "hooks" / "subagent-guardrails.sh"
+
+        def verdict(cmd):
+            payload = json.dumps({"agent_id": "a1", "tool_input": {"command": cmd}})
+            return subprocess.run(["bash", str(hook)], input=payload, capture_output=True, text=True).returncode
+        self.assertEqual(verdict("python3 tools/session/snapshot.py --section jobs --live"), 2)
+        self.assertEqual(verdict("python3 tools/session/snapshot.py --out x.md"), 0)
+
+
+class StsEcsHealthTest(unittest.TestCase):
+    def test_sts_acc2_ok_and_other_account_drift(self):
+        r = FakeRunner().add(has("get-caller-identity"), out=json.dumps({"Account": ACC}))
+        r.add(has("export-credentials"), out=json.dumps({"Expiration": "2026-12-15T05:00:00Z"}))
+        checks = sn.sec_sts(ctx_for(r))
+        self.assertEqual(levels(checks), ["OK"])
+        self.assertNotIn(ACC, checks[0].text + " ".join(checks[0].evidence))
+        r2 = FakeRunner().add(has("get-caller-identity"), out=json.dumps({"Account": "999999999999"}))
+        r2.add(has("export-credentials"), out=json.dumps({"Expiration": "2026-12-15T05:00:00Z"}))
+        self.assertEqual(levels(sn.sec_sts(ctx_for(r2))), ["DRIFT"])
+
+    def test_sts_not_signed_in_is_unknown(self):
+        r = FakeRunner().add(has("get-caller-identity"), rc=255, err="Token has expired")
+        self.assertEqual(levels(sn.sec_sts(ctx_for(r))), ["UNKNOWN"])
+
+    def test_ecs_all_ok(self):
+        checks = sn.sec_ecs(ctx_for(ecs_rules(FakeRunner())))
+        self.assertEqual(levels(checks), ["OK"])
+        self.assertEqual(sum(e.startswith("aa-") for e in checks[0].evidence), 8)
+
+    def test_ecs_template_revision_drift(self):
+        r = ecs_rules(FakeRunner(), revs={"aa-booking-dev-api": 12}, latest={"aa-booking-dev-api": 13})
+        checks = sn.sec_ecs(ctx_for(r))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("latest revision 13 is not the running 12", checks[0].text)
+
+    def test_ecs_api_worker_sha_differ(self):
+        r = ecs_rules(FakeRunner(), images={"aa-cis-dev-worker": f"dev-{SHA_B}"})
+        self.assertTrue(any("worker" in c.text and c.level == "DRIFT" for c in sn.sec_ecs(ctx_for(r))))
+
+    def test_ecs_stopped_service_is_drift(self):
+        r = ecs_rules(FakeRunner(), desired={"aa-crm-dev-web": 0})
+        self.assertIn("never start it", sn.sec_ecs(ctx_for(r))[0].text)
+
+    def test_ecs_unreadable(self):
+        self.assertEqual(levels(sn.sec_ecs(ctx_for(FakeRunner()))), ["UNKNOWN"])
+
+    def test_health_ok_and_sha_mismatch(self):
+        self.assertEqual(levels(sn.sec_health(ctx_for(ecs_rules(FakeRunner())))), ["OK"])
+        checks = sn.sec_health(ctx_for(ecs_rules(FakeRunner()), fetch=health_fetch(sha=SHA_B)))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("git_sha", checks[0].text)
+
+    def test_health_down(self):
+        checks = sn.sec_health(ctx_for(ecs_rules(FakeRunner()), fetch=health_fetch(down=("tp-web",))))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("tp-web: HTTP 503", checks[0].text)
+
+    def test_health_without_ecs_is_one_unknown(self):
+        checks = sn.sec_health(ctx_for(FakeRunner()))
+        self.assertEqual([c.level for c in checks if c.text], ["UNKNOWN"])
+
+    def test_same_sha(self):
+        self.assertTrue(sn.same_sha(SHA_A, SHA_A[:7]))
+        self.assertFalse(sn.same_sha(SHA_A, SHA_B))
+        self.assertFalse(sn.same_sha("", ""))
+        self.assertEqual(sn.tag_sha(f"dev-{SHA_A}"), SHA_A)
+
+
+def migration_rules(r: FakeRunner, tops: dict[str, int], tp_applied: int = 37) -> FakeRunner:
+    ref = ("# ref\n**Latest migration per owner:** CIS **540** · TripPlanner **tp-%03d** · Booking **bk-097** · "
+           "CRM **crm-106**\n" % tp_applied)
+    r.add(lambda a: "show" in a and any(x.endswith(sn.REF_PATH) for x in a), out=ref)
+    for owner, (repo, folder, _p) in sn.OWNERS.items():
+        top = tops[owner]
+        files = "\n".join(f"{folder}/{n:03d}_x.sql" for n in (top - 1, top)) + f"\n{folder}/README.md"
+        r.add(lambda a, f=folder, rp=repo: "ls-tree" in a and f"{f}/" in a and a[2].endswith(sn.REPOS[rp] or "ws"),
+              out=files)
+    return r
+
+
+class MigrationsTest(unittest.TestCase):
+    TOPS = {"cis": 540, "tripplanner": 37, "booking": 97, "crm": 106}
+
+    def ctx(self, r):
+        return ctx_for(r, workspace=Path("/ws"))
+
+    def test_applied_equals_main(self):
+        checks = sn.sec_migrations(self.ctx(migration_rules(FakeRunner(), self.TOPS)))
+        self.assertEqual(levels(checks), ["OK"])
+        self.assertIn("bk-097", checks[0].text)
+        self.assertIn("tp-037", checks[0].text)
+
+    def test_main_ahead_is_drift(self):
+        checks = sn.sec_migrations(self.ctx(migration_rules(FakeRunner(), {**self.TOPS, "crm": 107})))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("crm-107", checks[0].text)
+
+
+def job_out(table, q=0, run=0, waves=None):
+    rows = ([{"kind": "k_one", "status": "queued", "n": q}] if q else []) + \
+           ([{"kind": "k_two", "status": "running", "n": run}] if run else [])
+    text = job_tables.jobs_line(table, rows)
+    return text + (f"\nWAVES open={waves}" if waves is not None else "")
+
+
+class LiveSectionsTest(unittest.TestCase):
+    """With the orchestrator (live, no subagent) the sections parse the container scripts' output."""
+
+    def test_jobs_idle_and_busy(self):
+        r = FakeRunner()
+        for table, service in sn.JOB_TABLES:
+            r.add(lambda a, t=table: "ecsx.sh" in a[0] and f"JOB_TABLE={t}" in a,
+                  out=job_out(table, waves=0 if table == "shared.job" else None))
+        checks = sn.sec_jobs(ctx_for(r, live=True))
+        self.assertEqual(levels(checks), ["OK"])
+        envs = [env["ECSX_SERVICE"] for argv, env in r.calls if env]
+        self.assertEqual(sorted(envs), sorted(s for _t, s in sn.JOB_TABLES))
+        r2 = FakeRunner()
+        for table, _s in sn.JOB_TABLES:
+            r2.add(lambda a, t=table: f"JOB_TABLE={t}" in a, out=job_out(table, q=2 if table == "crm.job" else 0))
+        checks = sn.sec_jobs(ctx_for(r2, live=True))
+        self.assertEqual(levels(checks), ["WARN"])
+        self.assertIn("crm.job: queued 2", checks[0].text)
+
+    def test_jobs_unreadable(self):
+        checks = sn.sec_jobs(ctx_for(FakeRunner(), live=True))
+        self.assertEqual(set(levels(checks)), {"UNKNOWN"})
+
+    GATEWAY = "\n".join([
+        "== connections (enabled / access / last probe / cap / MTD spend / 24h calls ok-err-expected-circuit)",
+        "  acc1-bedrock       ON  ok             probe 15/12 00:10Z  cap   100 USD  MTD 1.2000 USD  "
+        "24h 120 ok / 0 err / 0 expected / 0 circuit-open",
+        "  vendor-direct      ON  ok             probe 15/12 00:10Z  cap    50 USD  MTD 0.1000 USD  "
+        "24h 5 ok / 2 err / 0 expected / 0 circuit-open",
+        "  spare-account      off denied         probe -             cap     - USD  MTD 0.0000 USD  "
+        "24h 0 ok / 0 err / 0 expected / 0 circuit-open",
+        "== model deployments by connection (enabled only): ok / denied / other",
+        "  acc1-bedrock       7 ok / 1 denied / 0 other  denied: model-x",
+        "== route control: version 11 (apply, preset p) 14/12 09:00Z",
+    ])
+
+    def test_gateway_summary(self):
+        level, line = sn.gateway_summary(self.GATEWAY)
+        self.assertEqual(level, "WARN")
+        self.assertIn("2 connection(s) ON", line)
+        self.assertIn("acc1-bedrock 120, vendor-direct 5", line)
+        self.assertIn("24h errors 2", line)
+        self.assertIn("version 11", line)
+        self.assertEqual(sn.gateway_summary("nothing")[0], "UNKNOWN")
+        bad = self.GATEWAY.replace("vendor-direct      ON  ok    ", "vendor-direct      ON  denied")
+        self.assertEqual(sn.gateway_summary(bad)[0], "DRIFT")
+
+    def test_gateway_section_runs_the_status_tool(self):
+        r = FakeRunner().add(lambda a: "tools/llm/gateway_status.py" in a, out=self.GATEWAY)
+        checks = sn.sec_gateway(ctx_for(r, live=True))
+        self.assertEqual(levels(checks), ["WARN"])
+
+
+class JobTablesTest(unittest.TestCase):
+    def test_only_job_tables_accepted(self):
+        self.assertEqual(job_tables.table_from_env({"JOB_TABLE": "booking.job"}), "booking.job")
+        for bad in ("", "crm.traveler", "shared.job; drop"):
+            with self.assertRaises(SystemExit):
+                job_tables.table_from_env({"JOB_TABLE": bad})
+
+    def test_line_shape_matches_the_parser(self):
+        line = job_tables.jobs_line("shared.job", [{"kind": "k_a", "status": "queued", "n": 3},
+                                                   {"kind": "k_b", "status": "running", "n": 1}])
+        m = sn.JOBS_LINE.match(line)
+        self.assertEqual((m.group("q"), m.group("r")), ("3", "1"))
+        self.assertEqual(job_tables.jobs_line("crm.job", []), "JOBS crm.job queued=0 running=0")
+
+
+def repo_rules(r: FakeRunner, prs=None, ci="success") -> FakeRunner:
+    prs = prs or {}
+    for repo in sn.REPOS:
+        slug = f"{sn.ORG}/{repo}"
+        r.add(lambda a, s=slug: a[:2] == ["gh", "api"] and any(x.startswith(f"repos/{s}/commits/") for x in a),
+              out=json.dumps({"sha": "abc1234", "date": "2026-12-14T10:00:00Z", "msg": "docs: x"}))
+        r.add(lambda a, s=slug: a[:3] == ["gh", "pr", "list"] and s in a, out=json.dumps(prs.get(repo, [])))
+        r.add(lambda a, s=slug: a[:3] == ["gh", "run", "list"] and s in a,
+              out=json.dumps([{"workflowName": "CI", "status": "completed", "conclusion": ci}]))
+    return r
+
+
+class ReposTest(unittest.TestCase):
+    def test_clean(self):
+        self.assertEqual(levels(sn.sec_repos(ctx_for(repo_rules(FakeRunner())))), ["OK"])
+
+    def test_open_human_pr_is_drift_and_bot_pr_is_not(self):
+        prs = {"AA-Booking": [{"number": 7, "title": "feat: x", "author": {"login": "someone"}}],
+               "AA-Ecosys": [{"number": 9, "title": "docs: dump", "author": {"login": "app/ci-bot", "is_bot": True}}]}
+        checks = sn.sec_repos(ctx_for(repo_rules(FakeRunner(), prs=prs)))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("AA-Booking: open PR #7", checks[0].text)
+        self.assertFalse(any("AA-Ecosys" in c.text for c in checks if c.level == "DRIFT"))
+
+    def test_red_ci_is_drift(self):
+        checks = sn.sec_repos(ctx_for(repo_rules(FakeRunner(), ci="failure")))
+        self.assertEqual(checks[0].level, "DRIFT")
+
+
+class ToolSectionsTest(unittest.TestCase):
+    def test_guards(self):
+        g = {"rows": [{"repo": "AA-Ecosys", "workflow": "Ops calendar", "conclusion": "failure"},
+                      {"repo": "AA-CIS-App", "workflow": "Nightly", "conclusion": "failure", "superseded": True}],
+             "red_lines": [{"check": "dirty", "level": "RED", "text": "x dirty"}], "unreadable": []}
+        h = {"rows": [{"repo": "AA-CIS-App", "red": []}], "org": {"unknown_public": []}}
+        r = FakeRunner().add(lambda a: a[-2].endswith("guard_runs.py"), out=json.dumps(g))
+        r.add(lambda a: a[-2].endswith("ci_hygiene.py"), out=json.dumps(h))
+        checks = sn.sec_guards(ctx_for(r))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("1 red scheduled run(s), 1 RED start line(s)", checks[0].text)
+        g["rows"], g["red_lines"] = [], []
+        r2 = FakeRunner().add(lambda a: a[-2].endswith("guard_runs.py"), out=json.dumps(g))
+        r2.add(lambda a: a[-2].endswith("ci_hygiene.py"), out=json.dumps(h))
+        self.assertEqual(levels(sn.sec_guards(ctx_for(r2))), ["OK"])
+
+    def test_calendar(self):
+        out = ("ops calendar 2026-12-14: 1 overdue, 2 due soon, 0 open, 9 lines\n"
+               "OVERDUE    OC-901  2026-12-11  tech lead      a duty\nDUE_SOON   OC-902  2026-12-15  agent  b\n")
+        r = FakeRunner().add(lambda a: "ops_calendar.py" in a[1], rc=1, out=out)
+        checks = sn.sec_calendar(ctx_for(r))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("OC-901", checks[0].text)
+        r2 = FakeRunner().add(lambda a: "ops_calendar.py" in a[1], out=out.replace("1 overdue", "0 overdue")
+                              .replace("OVERDUE    OC-901  2026-12-11  tech lead      a duty\n", ""))
+        self.assertEqual(levels(sn.sec_calendar(ctx_for(r2))), ["WARN"])
+
+    def test_plan(self):
+        out = ("INFO  waiting\nRED   WIP 9 of cap 8 (4 In Progress, 5 In Review): AA-1, AA-2 — converge first\n"
+               "plan.json: 0 errors, 1 red, 0 warnings\n")
+        r = FakeRunner().add(lambda a: "plan_sync.py" in a[1], out=out)
+        checks = sn.sec_plan(ctx_for(r))
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertTrue(checks[0].text.startswith("WIP 9 of cap 8 (4 In Progress, 5 In Review)"))
+        r2 = FakeRunner().add(lambda a: "plan_sync.py" in a[1], out=out.replace("RED   WIP 9", "INFO  WIP 7")
+                              .replace("1 red", "0 red"))
+        self.assertEqual(levels(sn.sec_plan(ctx_for(r2))), ["OK"])
+        self.assertEqual(levels(sn.sec_plan(ctx_for(FakeRunner()))), ["UNKNOWN"])
+
+
+def git(*args, cwd):
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
+                   env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"})
+
+
+class LanesTest(unittest.TestCase):
+    """A lane worktree whose branch is on no remote shows as DRIFT (S313: four branches of a dead S312 lane)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = Path(self.tmp.name)
+        self.remote = base / "remote.git"
+        self.ws = base / "ws"
+        git("init", "-q", "--bare", str(self.remote), cwd=base)
+        git("init", "-q", "-b", "master", str(self.ws), cwd=base)
+        (self.ws / "a.txt").write_text("a\n")
+        git("add", "a.txt", cwd=self.ws)
+        git("commit", "-q", "-m", "init", cwd=self.ws)
+        git("remote", "add", "origin", str(self.remote), cwd=self.ws)
+        git("push", "-q", "origin", "master", cwd=self.ws)
+        self.wt = self.ws / ".tmp-session" / "wt" / "s1-l1-demo-root"
+        git("worktree", "add", "-q", "-b", "feat/demo", str(self.wt), "origin/master", cwd=self.ws)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def section(self):
+        return sn.sec_lanes(ctx_for(sn.Runner(), workspace=self.ws))
+
+    def test_pushed_lane_ok_then_unpushed_drift(self):
+        self.assertEqual(levels(self.section()), ["OK"])
+        (self.wt / "b.txt").write_text("b\n")
+        git("add", "b.txt", cwd=self.wt)
+        git("commit", "-q", "-m", "wip", cwd=self.wt)
+        checks = self.section()
+        self.assertEqual(checks[0].level, "DRIFT")
+        self.assertIn("s1-l1-demo-root (1,", checks[0].text)
+
+    def test_no_lane(self):
+        git("worktree", "remove", str(self.wt), cwd=self.ws)
+        self.assertEqual(self.section()[0].text, "no lane worktree under .tmp-session/wt/")
+
+
+class DriverTest(unittest.TestCase):
+    def test_scrub(self):
+        arn = "arn" + ":aws:ecs:us-west-1:" + ACC + ":service/x"
+        self.assertNotIn(ACC, sn.scrub(f"id {ACC} and {arn}"))
+        self.assertNotIn("arn" + ":aws", sn.scrub(arn))
+
+    def test_summary_is_short_and_exit_codes(self):
+        r = ecs_rules(FakeRunner(), revs={"aa-cis-dev-admin": 3}, latest={"aa-cis-dev-admin": 4})
+        ctx = ctx_for(r)
+        results = sn.collect(ctx, ("ecs", "health", "jobs"))
+        lines = sn.summary_lines(results, ctx)
+        self.assertLessEqual(len(lines), sn.SUMMARY_MAX_LINES)
+        self.assertIn("DRIFT", lines[1])
+        self.assertEqual(sn.exit_code(results), 1)
+        self.assertEqual(sn.exit_code({"x": [sn.Check("x", "UNKNOWN", "t")]}), 2)
+        self.assertEqual(sn.exit_code({"x": [sn.Check("x", "WARN", "t")], "y": [sn.Check("y", "SKIP", "t")]}), 0)
+
+    def test_many_drifts_fit_the_cap(self):
+        results = {name: [sn.Check(name, "DRIFT", f"{name} {i}") for i in range(4)] for name in sn.SECTIONS}
+        lines = sn.summary_lines(results, ctx_for(FakeRunner()))
+        self.assertEqual(len(lines), sn.SUMMARY_MAX_LINES)
+        self.assertIn("more in the evidence file", lines[-1])
+
+    def test_broken_section_is_unknown_not_a_crash(self):
+        with mock.patch.dict(sn.RUNNERS, {"plan": lambda ctx: 1 / 0}):
+            results = sn.collect(ctx_for(FakeRunner()), ("plan",))
+        self.assertEqual(levels(results["plan"]), ["UNKNOWN"])
+
+    def test_evidence_file(self):
+        r = ecs_rules(FakeRunner())
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "audit" / "state-snapshot.md"
+            with contextlib.redirect_stdout(io.StringIO()) as buf, mock.patch.dict(os.environ, {"AA_SUBAGENT": "1"}):
+                code = sn.main(["--section", "ecs,health,jobs", "--out", str(out), "--no-fetch"], runner=r,
+                               fetch=health_fetch(), workspace=Path("/nonexistent-ws"))
+            text = out.read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("## ecs — OK", text)
+        self.assertIn("## jobs — SKIP", text)
+        self.assertIn("evidence:", buf.getvalue())
+
+    def test_unknown_section(self):
+        with self.assertRaises(SystemExit):
+            sn.parse_sections("ecs,vercel")
+
+
+if __name__ == "__main__":
+    unittest.main()
