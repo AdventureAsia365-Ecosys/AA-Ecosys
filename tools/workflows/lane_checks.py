@@ -172,8 +172,12 @@ def clip(text: str, limit: int = REASON_MAX) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+PREPUSH_SUMMARY = r"^pre-push: |pre-push summary|^All checks passed"
+
+
 def last_line(out: str, pattern: str | None = None) -> str:
-    lines = [ln.strip() for ln in out.splitlines() if ln.strip() and not ln.startswith("# ")]
+    lines = [ln.strip() for ln in ANSI.sub("", out).splitlines() if ln.strip() and not ln.startswith("# ")]
     if pattern:
         hits = [ln for ln in lines if re.search(pattern, ln)]
         if hits:
@@ -243,10 +247,14 @@ def check_prepush(ctx: Ctx, t: Target) -> tuple[str, str]:
         retried = " (run twice: install step)"
     mode = " --integration" if "--integration" in argv else ""
     if rc == 0:
-        return "PASS", f"fast{mode}: {clip(last_line(out), 110)}{retried}"
+        return "PASS", f"fast{mode}: {clip(last_line(out, PREPUSH_SUMMARY), 110)}{retried}"
     if rc == 124:
         return "FAIL", f"timeout after {PREPUSH_TIMEOUT_S} s"
-    return "FAIL", f"exit {rc}{retried}: {clip(last_line(out, r'(?i)fail|error|red'), 120)}"
+    plain = ANSI.sub("", out)
+    summary = last_line(plain, r"(?i)^pre-push:.*(fail|block)")
+    first = next((ln.strip() for ln in plain.splitlines() if re.match(r"\s*(FAIL|FAILED|fail|ERROR)\b", ln)), "")
+    why = "; ".join(dict.fromkeys(x for x in (first, summary if re.search(r"(?i)fail|block", summary) else "") if x))
+    return "FAIL", f"exit {rc}{retried}: {clip(why or last_line(plain), 120)}"
 
 
 _GITLEAKS: dict = {}

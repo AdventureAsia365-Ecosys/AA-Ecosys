@@ -50,6 +50,7 @@ echo "start $(date +%s.%N)" >> "$TIMES"
 sleep 0.3
 echo "end $(date +%s.%N)" >> "$TIMES"
 echo "pre-push: 4 ok, 0 failed"
+printf '\\033[32mINF\\033[0m no leaks found\\n' >&2
 """
 
 PREPUSH_FLAKY_INSTALL = """#!/usr/bin/env bash
@@ -59,8 +60,10 @@ echo "pre-push: all green"
 """
 
 PREPUSH_RED = """#!/usr/bin/env bash
-echo "ok   unit"
+printf '\\033[31mok   unit\\033[0m\\n'
 echo "FAIL ruff check: 2 findings"
+echo "pre-push: 1 check(s) FAILED in 3s (fast mode). Re-run the failing command to see it:"
+echo "  ruff check ."
 exit 1
 """
 
@@ -215,7 +218,7 @@ class FullRunTest(Base):
         by_check = {ln.split()[2]: ln.split()[3] for ln in lines[:-1]}
         self.assertEqual(by_check, {"prepush": "PASS", "gitleaks": "PASS", "change-guard": "PASS",
                                     "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP"})
-        self.assertIn("pre-push: 4 ok, 0 failed", out)
+        self.assertIn("fast: pre-push: 4 ok, 0 failed", out, "the summary line, not the last stderr line")
         self.assertIn("no leak in 1 commit(s) (gitleaks 8.30.1)", out)
         self.assertTrue(lines[-1].startswith("lane_checks: 5 PASS, 0 FAIL, 0 WARN, 1 SKIP"))
         logs = self.base / "out" / wt.name
@@ -267,7 +270,8 @@ class FailureTest(Base):
         self.assertEqual(rc, 1)
         r = res[(wt.name, "prepush")]
         self.assertEqual(r["status"], "FAIL")
-        self.assertIn("FAIL ruff check: 2 findings", r["reason"])
+        self.assertIn("FAIL ruff check: 2 findings; pre-push: 1 check(s) FAILED", r["reason"])
+        self.assertNotIn("\x1b", r["reason"])
 
     def test_an_install_step_failure_is_run_once_more(self):
         wt = self.repo("AA-TripPlanner-Web", files={"scripts/pre-push.sh": PREPUSH_FLAKY_INSTALL})
