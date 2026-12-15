@@ -20,7 +20,7 @@ Tên màn hình và API giữ tiếng Anh.
 - **Mô hình "tour đủ dữ liệu":** 8 nhóm, 46 mục, mỗi mục có nguồn sự thật (bảng.cột), luật có / thiếu / cũ, và ai sửa
   / ai duyệt. 20 mục "bắt buộc" cho ra một **điểm đầy đủ 0–100** (mục 2).
 - **Đo trên Dev:** 2 script chỉ đọc (CIS `cis_app`, Booking `booking`), chỉ ra số đếm theo nước và theo mục, đã chạy
-  thử trên Postgres tạm với dữ liệu bịa và qua hook PII. Agent điều phối chạy và dán số vào mục 3.3. CON-44 đã có số
+  thử trên Postgres tạm với dữ liệu bịa và qua hook PII. Số đo đã có ở mục 3.3 (917 khoá tour, 845 live: 78% chưa có ảnh nào, 0 tour có ảnh bìa đã chọn, 5 tour bán được). CON-44 đã có số
   (mục 3.4): 137 tour trong sheet chưa có trong CIS, 2.710 ảnh chưa nạp, 11 tour trong danh sách xoá vẫn live, "mùa đi"
   mất ở 48 tour đã khớp.
 - **Khuyến nghị thiết kế (phương án B, mục 4):** không làm app mới. Hai "trung tâm" trên các app đang có: **Tour
@@ -159,7 +159,7 @@ trong kết quả đo (mục 3). "B" = thuộc 20 mục bắt buộc của đi�
 synthetic bị loại, tour đủ được 100, tour trống được 5, trip plan mồ côi được đếm). Mỗi script chạy trong một transaction
 read-only, `statement_timeout` 120 s, mỗi truy vấn một savepoint (một truy vấn lỗi không che các truy vấn khác).
 
-### 3.2 Bước cho agent điều phối
+### 3.2 Bước đã chạy (agent điều phối)
 
 1. Chạy `cis_tour_completeness.py` qua runner ECS exec S3 của CIS (service `aa-cis-dev-api`), rồi
    `booking_tour_completeness.py` trên service `aa-booking-dev-api`; mỗi lần một script, sau khi không còn deploy đang
@@ -170,51 +170,134 @@ read-only, `statement_timeout` 120 s, mỗi truy vấn một savepoint (một tr
 4. Cập nhật bảng mẫu của `prototype.html` mục "Tours missing data" bằng số thật nếu muốn bản artifact có số thật
    (không bắt buộc; prototype ghi rõ "sample numbers").
 
-### 3.3 Kết quả (chờ số, agent điều phối dán)
+### 3.3 Kết quả (đo trên Dev ngày 15/12/2026, khoảng 09:11 UTC = 16:11 giờ VN)
 
-**A. CIS, theo nước** (`by_country`; cột = số tour có mục đó)
+Nguồn: `docs/audits/2026-12-15-S313-session/tour-data-completeness/cis-counts.jsonl` (CIS, chạy 09:11 UTC) và
+`booking-counts.jsonl` (Booking, chạy 09:12 UTC); mỗi file một dòng JSON mỗi truy vấn. Giờ lấy từ tên file runner
+(`20261215T091128`, `20261215T091205`), chính các file số đếm không ghi giờ. Mỗi cột "số tour có mục đó" cộng theo nước
+khớp đúng dòng `total` (đã cộng lại bằng script). Số đếm theo **khoá catalogue** (`COALESCE(source_key, source_group_id,
+tour_id)`): 917 khoá = 845 live + 47 có bản master nhưng không live + 25 chưa từng publish. Dev, tour synthetic / e2e đã
+loại.
+
+Hai điểm về chất lượng của chính file số đếm:
+
+- Dòng `by_country` của `booking-counts.jsonl` bị cắt giữa chừng (runner S3 mất byte ở vị trí 3072, file chỉ còn Bhutan,
+  China và nửa Laos). Bảng B dưới đây lấy từ bản đầy đủ của cùng lần chạy trong thư mục scratch của runner
+  (`.tmp-session/ecsx/20261215T091205-…-booking_tour_completeness.out`); dòng `total` và các truy vấn khác trong file
+  trùng bản đầy đủ. Bảng B cộng theo nước khớp `total` ở mọi cột.
+- `key_check` ghi 918 nguồn active, `no_source_key` = 0, `differs` = 0: khoá nhóm trùng `source_key` ở mọi tour, nên các
+  cột Booking / geo đáng tin. 918 nguồn nhưng 917 khoá (và 917 trong `total`): chưa kiểm vì sao lệch 1.
+
+**A. CIS, theo nước** (`by_country`; mỗi cột = số tour có mục đó; "Chưa publish" = chưa từng có bản master)
 
 | Nước | Tour | Live | Chưa publish | Mùa đi | Cỡ nhóm | Không bao gồm | Có ảnh | Đã chọn bìa | Tuyến OK | Atom | SEO còn hạn | Trip plan | Bán được | Giá từ | Đại lý chọn | Điểm trung vị |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BT | … | … | … | … | … | … | … | … | … | … | … | … | … | … | … | … |
-| CN | … | | | | | | | | | | | | | | | |
-| KR | … | | | | | | | | | | | | | | | |
-| LA | … | | | | | | | | | | | | | | | |
-| LK | … | | | | | | | | | | | | | | | |
-| MN | … | | | | | | | | | | | | | | | |
-| PH | … | | | | | | | | | | | | | | | |
-| PK | … | | | | | | | | | | | | | | | |
-| TH | … | | | | | | | | | | | | | | | |
-| TW | … | | | | | | | | | | | | | | | |
-| VN | … | | | | | | | | | | | | | | | |
-| khác / ?? | … | | | | | | | | | | | | | | | |
-| **Tổng** (`total`) | … | | | | | | | | | | | | | | | |
+| BT | 32 | 32 | 0 | 32 | 0 | 20 | 29 | 0 | 32 | 32 | 32 | 32 | 1 | 1 | 2 | 80 |
+| CN | 121 | 121 | 0 | 0 | 0 | 101 | 69 | 0 | 121 | 121 | 121 | 121 | 0 | 0 | 6 | 75 |
+| IN | 236 | 181 | 18 | 21 | 53 | 58 | 0 | 0 | 218 | 181 | 236 | 218 | 0 | 1 | 11 | 70 |
+| JP | 79 | 79 | 0 | 0 | 21 | 12 | 0 | 0 | 79 | 79 | 79 | 79 | 1 | 3 | 6 | 70 |
+| KR | 30 | 30 | 0 | 3 | 19 | 21 | 16 | 0 | 30 | 30 | 30 | 30 | 0 | 0 | 4 | 80 |
+| LA | 46 | 45 | 0 | 0 | 29 | 46 | 28 | 0 | 46 | 45 | 46 | 46 | 1 | 1 | 3 | 80 |
+| LK | 126 | 122 | 4 | 7 | 0 | 17 | 2 | 0 | 122 | 122 | 126 | 122 | 0 | 0 | 12 | 65 |
+| MN | 17 | 17 | 0 | 17 | 0 | 17 | 16 | 0 | 17 | 17 | 17 | 17 | 0 | 0 | 1 | 75 |
+| NP | 86 | 82 | 1 | 22 | 10 | 67 | 0 | 0 | 85 | 82 | 86 | 85 | 0 | 0 | 3 | 70 |
+| PH | 46 | 44 | 2 | 0 | 3 | 24 | 0 | 0 | 44 | 44 | 46 | 44 | 1 | 1 | 4 | 60 |
+| PK | 18 | 18 | 0 | 13 | 15 | 14 | 16 | 0 | 18 | 18 | 18 | 18 | 0 | 0 | 3 | 85 |
+| TH | 43 | 37 | 0 | 0 | 7 | 28 | 0 | 0 | 43 | 37 | 43 | 43 | 1 | 1 | 1 | 70 |
+| TW | 36 | 36 | 0 | 0 | 18 | 14 | 30 | 0 | 36 | 36 | 36 | 36 | 0 | 1 | 0 | 70 |
+| VN | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 1 | 70 |
+| **Tổng** (`total`) | 917 | 845 | 25 | 115 | 176 | 440 | 206 | 0 | 892 | 845 | 917 | 892 | 5 | 9 | 57 | 70 |
 
-("SEO còn hạn" = `seo_context − seo_context_expired`.) Các cột còn lại của `by_country` (link, hoạt động, SKU, thẻ
-mobile, khoá tay, dữ kiện cũ sau publish, ảnh trong bài / có địa điểm / bản quyền, địa điểm chưa nhận ra / chưa có
-thẻ, chờ duyệt, cờ voi, fact draft, giá tham khảo, trang đại lý, luật đại lý) dán ở bảng phụ A2 nếu có giá trị khác 0.
+Không có tour nào thiếu nước (`country_unresolved` = 0 ở mọi nước), nên không có dòng "khác / ??". Cột "Mùa đi",
+"Cỡ nhóm", "Không bao gồm" đếm trên **nguồn** (`raw_tours`, mọi tour, live hay không); "Có ảnh" đếm tour có ít nhất một
+ảnh đã ghép (`shared.v_tour_photos`); "SEO còn hạn" = `seo_context − seo_context_expired`; "Atom" đếm tour có atom (845, bằng số tour live); "Trip plan" và "Bán được" đọc từ Booking. Ví dụ Bhutan 0 ở "Cỡ nhóm" nghĩa là không tour Bhutan nào có cỡ nhóm trong nguồn.
 
-**B. Booking, theo nước** (`by_country`)
+**A2. Các cột còn lại của `by_country`** (chỉ cột có giá trị khác 0; mỗi ô = số tour)
 
-| Nước | Tour live | Trip plan | Bán được | Có DMC | Giá còn hiệu lực | Phiên bản giá hiện hành | Chờ duyệt giá | Thành phần đủ ngày | Có khởi hành | Luật đại lý | Đang dùng trong case |
+| Nước | Link | Hoạt động | SKU | Khoá tay | Dữ kiện cũ sau publish | Ảnh có địa điểm | Ảnh chưa rõ bản quyền | Địa điểm chưa nhận ra | Địa điểm chưa có thẻ | Chờ duyệt | Cờ voi |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| … | … | … | … | … | … | … | … | … | … | … | … |
-| **Tổng** | | | | | | | | | | | |
+| BT | 31 | 4 | 0 | 0 | 32 | 29 | 29 | 16 | 8 | 0 | 0 |
+| CN | 118 | 1 | 0 | 0 | 103 | 66 | 69 | 26 | 55 | 0 | 0 |
+| IN | 235 | 56 | 0 | 0 | 180 | 0 | 0 | 82 | 121 | 54 | 36 |
+| JP | 58 | 20 | 0 | 0 | 51 | 0 | 0 | 34 | 34 | 0 | 0 |
+| KR | 29 | 8 | 0 | 0 | 29 | 16 | 16 | 20 | 21 | 0 | 0 |
+| LA | 0 | 24 | 0 | 0 | 45 | 27 | 28 | 36 | 37 | 1 | 1 |
+| LK | 126 | 6 | 6 | 0 | 122 | 2 | 2 | 52 | 61 | 3 | 0 |
+| MN | 0 | 0 | 0 | 0 | 17 | 16 | 16 | 7 | 6 | 0 | 0 |
+| NP | 86 | 54 | 0 | 1 | 82 | 0 | 0 | 53 | 45 | 4 | 3 |
+| PH | 46 | 2 | 0 | 0 | 44 | 0 | 0 | 15 | 15 | 2 | 0 |
+| PK | 11 | 0 | 0 | 0 | 14 | 16 | 16 | 10 | 12 | 0 | 0 |
+| TH | 36 | 14 | 0 | 0 | 34 | 0 | 0 | 34 | 33 | 5 | 5 |
+| TW | 12 | 2 | 0 | 0 | 30 | 28 | 30 | 18 | 18 | 0 | 0 |
+| VN | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| **Tổng** | 788 | 192 | 6 | 1 | 784 | 200 | 206 | 404 | 467 | 69 | 45 |
+
+Cột bằng 0 ở mọi nước, không in: Thẻ mobile, Ảnh trong bài, Fact draft, Giá tham khảo, Trang đại lý, Luật cho phép, Luật chặn. Ngoài ra `hand_made`, `phasing_out_or_retired`, `country_unresolved`,
+`places_build_not_ok`, `atoms_older_than_publish`, `reference_price_needs_review`, `seo_context_expired`,
+`photo_no_reuse`, `photo_licence_expired` cũng bằng 0. Hai số cần đọc kỹ: "Dữ kiện cũ sau publish" = tour live mà nguồn
+có bản sửa mới hơn lần publish (784 / 845); "Giá tham khảo" của CIS = 0 trong khi Booking đếm 484 tour có giá tham khảo
+(bảng B không in cột này; xem `booking-counts.jsonl`, `reference_price` = 484): hai bên đo hai nguồn khác nhau, chưa đối
+chiếu.
+
+**B. Booking, theo nước** (`by_country`; nước theo tên của CIS; mỗi cột = số tour live có mục đó)
+
+| Nước | Tour live | Trip plan | Bán được | Có DMC | Giá còn hiệu lực | Phiên bản giá hiện hành | Chờ duyệt giá | Thành phần đủ ngày | Có khởi hành | Luật đại lý (cho phép / chặn) | Đang dùng trong case |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bhutan | 32 | 32 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 / 0 | 1 |
+| China | 121 | 121 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| India | 181 | 181 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 / 0 | 0 |
+| Japan | 79 | 79 | 1 | 1 | 3 | 2 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Laos | 45 | 45 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Mongolia | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Nepal | 82 | 82 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Pakistan | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Philippines | 44 | 44 | 1 | 0 | 1 | 1 | 0 | 0 | 1 | 0 / 0 | 0 |
+| South Korea | 30 | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Sri Lanka | 122 | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Taiwan | 36 | 36 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| Thailand | 37 | 37 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 / 0 | 0 |
+| Vietnam | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 | 0 |
+| **Tổng** | 845 | 845 | 5 | 1 | 9 | 4 | 0 | 2 | 1 | 0 / 0 | 1 |
+
+"Có DMC" ở Booking = trip plan nối với nhà cung cấp (`supplier_linked`); khác với "Có DMC" của CIS (`raw_tours.supplier_id`,
+853 tour, không nhất thiết là DMC đang hoạt động). Ô "Giá còn hiệu lực" (`price_rows_current`) đếm tour có ít nhất một dòng giá hiện hành, "Phiên bản giá hiện hành"
+(`price_version_published_current`) đếm tour có phiên bản giá đã publish còn hiệu lực.
 
 **C. Các số khác**
 
 | Truy vấn | Kết quả |
 |---|---|
-| `key_check` (active / không `source_key` / khác khoá nhóm) | … |
-| `score_bands` (số tour theo dải điểm 0, 10, …, 100, mỗi nước) | … |
-| `pipeline_state` (tour chưa live đang kẹt ở đâu) | … |
-| `photo_quartiles` (số ảnh / tour live: p25, p50, p75, max) | … |
-| `duplicate_names` (nhóm trùng tên cùng nước / số tour) | … |
-| `trashed` (tour trong thùng rác theo nước) | … |
-| `photo_status_by_country` (ảnh matched / unmatched / rejected / error, có tour / có địa điểm, theo nhãn nước Drive) | … |
-| `booking_orphan_keys` (CIS) và `plans_not_live` (Booking): trip plan của tour không còn live | … |
-| `suppliers`, `partners`, `assortment_rules` | … |
-| `price_versions_waiting` (số bản giá chờ business owner, cũ nhất bao nhiêu ngày) | … |
+| `key_check` (active / không `source_key` / khác khoá nhóm) | 918 / 0 / 0 |
+| `score_bands` (số tour theo dải điểm, mọi nước) | 20: 3; 30: 12; 40: 28; 50: 75; 60: 193; 70: 411; 80: 189; 90: 6; không tour nào ở dải 0, 10, 100 (tổng 917). 43 tour dưới 50 điểm: India 37 (20: 3, 30: 11, 40: 23), Sri Lanka 4 (40), Philippines 2 (30: 1, 40: 1). Từng nước: BT 60:11 70:1 80:19 90:1; CN 60:7 70:65 80:49; IN 20:3 30:11 40:23 50:41 60:17 70:101 80:40; JP 50:25 60:13 70:38 80:3; KR 70:12 80:17 90:1; LA 60:1 70:21 80:24; LK 40:4 60:77 70:45; MN 70:16 80:1; NP 60:21 70:52 80:13; PH 30:1 40:1 50:6 60:34 70:4; PK 60:1 70:4 80:9 90:4; TH 50:3 60:10 70:27 80:3; TW 60:1 70:24 80:11; VN 70:1 |
+| `pipeline_state` (tour chưa live đang kẹt ở đâu; 72 tour, mọi tour đều `pending_review`) | `published` 45 (IN 36, TH 5, NP 3, LA 1); `ingested` 24 (IN 18, LK 3, PH 2, NP 1); `hitl_rejected` 3 (IN 1, LK 1, TH 1) |
+| `photo_quartiles` (số ảnh / tour live: p25 / p50 / p75 / max) | BT 16/22/27/42; CN 0/6/11/48; IN 0/0/0/0; JP 0/0/0/0; KR 0/5/18/38; LA 0/20/28/109; LK 0/0/0/16; MN 8/12/19/28; NP 0/0/0/0; PH 0/0/0/0; PK 12/14/22/34; TH 0/0/0/0; TW 3/11/20/50; VN 0/0/0/0 |
+| `duplicate_names` (nhóm trùng tên cùng nước / số tour) | 30 nhóm / 66 tour: CN 5/10, IN 11/22, JP 2/4, LA 8/20, NP 3/8, TH 1/2 |
+| `trashed` (tour trong thùng rác theo nước) | 47: JP 25, BT 7, LA 5, IN 4, TH 2, TW 2, NP 1, PH 1 |
+| `photo_status_by_country` (ảnh theo nhãn nước Drive; matched = đã ghép tour hoặc địa điểm) | 5.945 ảnh: matched 3.852, unmatched 2.090, rejected 2, gone 1. Matched / unmatched: Bhutan 695 / 58, China 904 / 252, Laos 914 / 1.156, Mongolia 230 / 0, Pakistan 291 / 37, Philippines 18 / 95 (18 chỉ gắn địa điểm, không gắn tour), South Korea 307 / 53, Sri Lanka 29 / 202, Taiwan 464 / 102, Thailand 0 / 92 (+ 2 rejected, 1 gone), Vietnam 0 / 43. Matched có cả tour và địa điểm / chỉ tour: BT 584 / 111, CN 636 / 268, LA 586 / 328, MN 136 / 94, PK 217 / 74, KR 248 / 59, LK 22 / 7, TW 326 / 138 |
+| `booking_orphan_keys` (CIS) và `plans_not_live` (Booking): trip plan của tour không còn live | CIS: 1 trip plan có khoá không còn tour active (0 bán được). Booking: 48 trip plan của tour không live (`tombstone_paused` 47, `tombstone_retired` 1; 0 bán được) |
+| `suppliers` (Booking, theo nước `country_code` và trạng thái) | 72 nhà cung cấp: active 11, pending 55, inactive 6; chỉ 1 nhà cung cấp (VN, active) được trip plan dùng. Chi tiết theo nước trong `booking-counts.jsonl` |
+| `partners` | 27: active 16 (tier standard); suspended 11 (standard 9, gold 1, silver 1) |
+| `assortment_rules` | 4 luật cấp nước: deny 2 (1 đại lý), inherit 2 (1 đại lý) |
+| `price_versions_waiting` (số bản giá chờ business owner, cũ nhất bao nhiêu ngày) | 0 bản chờ; cũ nhất: không có (`null`) |
+
+**Không đo (S313):** các truy vấn đều có trong file; ô "không đo (S313)" = 0 ô. Hai điều cần biết: (1) dòng
+`by_country` của Booking trong file lưu bị cắt (đã bù bằng bản đầy đủ của cùng lần chạy, xem trên); (2) hai file này chỉ
+chứa số đếm theo nước; số **theo từng tour** đo ngày 16/12, ở mục 3.5.
+
+**Đọc nhanh (số liệu trên, chưa diễn giải thêm)**
+
+- Thiếu nhiều nhất trên 917 tour: **ảnh** (711 tour không có ảnh nào, 78%; **0 tour có ảnh bìa đã chọn**), **mùa đi**
+  (802 tour thiếu, 87%), **cỡ nhóm** (741 thiếu, 81%), **không bao gồm** (477 thiếu, 52%), **overview nguồn** (286
+  thiếu, 31%). Phía thương mại: **5 / 845** tour live bán được, **1** tour nối DMC ở Booking, 9 tour có giá hiện hành, 1 tour
+  có khởi hành sắp tới, 0 tour có luật đại lý theo tour.
+- Chữ sinh ra thì đủ (845 / 845 live có overview, highlight, lịch trình, SEO) nhưng **784 / 845 live** có bản sửa nguồn
+  mới hơn lần publish; địa điểm: 404 tour có địa điểm chưa nhận ra, 467 tour có địa điểm chưa có thẻ.
+- Theo nước, **ảnh bằng 0** ở India, Japan, Nepal, Philippines, Thailand, Vietnam (491 tour) và gần 0 ở Sri Lanka (2 / 126);
+  tốt nhất Bhutan (29 / 32), Taiwan (30 / 36), Mongolia, Pakistan, Korea. **Mùa đi** không có ở China, Japan, Laos,
+  Philippines, Thailand, Taiwan, Vietnam (0); đủ ở Bhutan (32 / 32) và Mongolia (17 / 17). **Cỡ nhóm** bằng 0 ở Bhutan,
+  China, Sri Lanka, Mongolia. **Overview nguồn** bằng 0 ở Mongolia, Philippines, Vietnam và thấp ở India (166 / 236).
+- Điểm trung vị thấp nhất: Philippines 60, Sri Lanka 65; cao nhất Pakistan 85. **India** có 37 trong 43 tour dưới 50
+  điểm, 54 tour chờ duyệt và 36 tour "published" còn kẹt chờ duyệt.
 
 ### 3.4 Kết quả CON-44 (đã có, đo tay ngày 12/12; nguồn `docs/audits/2026-12-12-S312-session/con44/`)
 
@@ -242,6 +325,33 @@ Ba chỗ số CON-44 nói thẳng với thiết kế:
   không phải của chị.
 - "Mùa đi mất" là **lỗi nhập**, không phải nội dung thiếu: sửa bộ map cột (AA-1415) rồi chạy lại đúng 48 tour; trong
   workspace nó hiện "Missing (the sheet has it: lost at import)".
+
+### 3.5 Đo lại theo từng tour, 16/12 (S314, sau khi nạp dữ liệu CON-44)
+
+Đo lúc 23:41 UTC ngày 15/12 (06:41 ngày 16/12 giờ VN), cùng script, thêm truy vấn `per_tour`. Mỗi tour một dòng trong
+[per-tour-completeness-2026-12-16.csv](per-tour-completeness-2026-12-16.csv): khoá catalogue, nước, live, điểm, các mục
+bắt buộc còn thiếu (trong 20 mục của mục 2.3). File không có tên tour. Bảng 3.3 giữ số trước khi nạp để so sánh.
+
+- **1014 tour** (trước khi nạp: 917), **929 live** (trước: 845), 25 chưa publish lần nào.
+- Thiếu nhiều nhất trong 1014 tour: cover 1014, from_price 1005, season 899, group_size 820, photo 806, exclusions 500, price_text 334, overview 287.
+- Điểm trung vị: 70. Tour có ảnh: 208.
+
+| Nước | Tour | Live | Điểm trung vị | Điểm thấp nhất | 5 mục thiếu nhiều nhất (số tour) |
+|---|---|---|---|---|---|
+| BT | 32 | 32 | 80 | 65 | group_size 32, cover 32, from_price 31, price_text 13, inclusions 12 |
+| CN | 121 | 108 | 75 | 60 | group_size 121, season 121, cover 121, from_price 121, photo 52 |
+| IN | 236 | 181 | 70 | 25 | photo 236, cover 236, from_price 235, season 215, group_size 183 |
+| JP | 79 | 79 | 70 | 50 | season 79, photo 79, cover 79, from_price 76, exclusions 67 |
+| KR | 30 | 30 | 80 | 70 | cover 30, from_price 30, season 27, photo 14, group_size 11 |
+| LA | 49 | 48 | 80 | 65 | season 49, cover 49, from_price 48, photo 21, overview 12 |
+| LK | 217 | 213 | 65 | 40 | group_size 217, cover 217, from_price 217, photo 214, season 210 |
+| MN | 17 | 17 | 75 | 70 | overview 17, group_size 17, cover 17, from_price 17, price_text 16 |
+| NP | 86 | 82 | 70 | 60 | photo 86, cover 86, from_price 86, group_size 76, season 64 |
+| PH | 46 | 44 | 60 | 35 | overview 46, season 46, photo 46, cover 46, from_price 45 |
+| PK | 18 | 18 | 85 | 65 | cover 18, from_price 18, price_text 7, season 5, supplier 4 |
+| TH | 43 | 37 | 70 | 50 | season 43, photo 43, cover 43, from_price 42, group_size 35 |
+| TW | 39 | 39 | 75 | 70 | season 39, cover 39, from_price 38, exclusions 23, price_text 23 |
+| VN | 1 | 1 | 70 | 70 | overview 1, season 1, price_text 1, photo 1, cover 1 |
 
 ## 4. Thiết kế chỗ làm việc
 
@@ -425,7 +535,7 @@ CON-44 (AA-1413, AA-1414, AA-1415) chạy song song và làm điểm đầy đ�
 
 ## 7. Giới hạn của nghiên cứu này
 
-- Chưa có số Dev (mục 3.3 chờ agent điều phối chạy script). Số trong `prototype.html` là số mẫu.
+- Số Dev ở mục 3.3 là một lần đo (15/12/2026 khoảng 09:11 UTC), chỉ số đếm theo nước; số theo từng tour ở mục 3.5 (16/12); dòng `by_country` của Booking trong file lưu bị cắt và được bù từ bản đầy đủ của cùng lần chạy. Số trong `prototype.html` vẫn là số mẫu.
 - Kiểm kê đọc code `origin/main` 15/12, không mở từng trang live; số trang tính theo route có trong snapshot catalogue.
 - Không đọc được schema `crm` (không login nào của script có quyền); mục kênh đại lý lấy từ CIS và Booking.
 - Thiết kế không đổi luật duyệt nào; câu hỏi còn mở của charter (wave chạy lại tour mà chị đã sửa nguồn có phải chờ

@@ -5,8 +5,8 @@ Table and column names: docs/architecture/db-schema-reference.md (Verified 2026-
 statement runs in one read-only transaction with a statement timeout; nothing is written.
 
 What it prints: one JSON line per query, {"q": <name>, "rows": [...]}. Rows are counts per country (ISO-2 of the
-source tour) and per completeness item, plus overall totals. No tour name, no free text, no personal data: the
-per-tour view is the product feature (the tour workspace completeness API), not this script.
+source tour) and per completeness item, plus overall totals. No tour name, no free text, no personal data. The query
+"per_tour" (S314) adds one row per catalogue key: country, live, score and the required items that are missing.
 
 Universe: one row per catalogue key (raw_tours.source_key, else COALESCE(source_group_id, tour_id)) = the ACTIVE source
 tour of the AA master tenant (source_status 'active', deleted_at null), synthetic Dev test tours left out (the
@@ -320,6 +320,23 @@ QUERIES = {
          WHERE k.source_system = 'cis'
            AND NOT EXISTS (SELECT 1 FROM silver_aa_internal.raw_tours rt
                             WHERE COALESCE(rt.source_key, {KEY}) = k.source_id AND rt.source_status = 'active' AND rt.deleted_at IS NULL)""",
+    # S314: one row per tour (catalogue key, no name) with its score and the required items that are missing.
+    "per_tour": TOUR_CTE + """
+        SELECT ckey, iso2, live, score, array_to_string(ARRAY_REMOVE(ARRAY[
+                 CASE WHEN NOT f_itinerary THEN 'itinerary' END, CASE WHEN NOT f_overview THEN 'overview' END,
+                 CASE WHEN NOT (f_highlights_src OR g_highlights) THEN 'highlights' END,
+                 CASE WHEN NOT f_inclusions THEN 'inclusions' END, CASE WHEN NOT f_exclusions THEN 'exclusions' END,
+                 CASE WHEN NOT f_duration THEN 'duration' END, CASE WHEN NOT f_group_size THEN 'group_size' END,
+                 CASE WHEN NOT f_best_time THEN 'season' END,
+                 CASE WHEN NOT (f_price_raw OR ref_price) THEN 'price_text' END,
+                 CASE WHEN NOT f_country THEN 'country' END, CASE WHEN NOT f_supplier THEN 'supplier' END,
+                 CASE WHEN NOT live THEN 'published' END, CASE WHEN NOT g_seo_meta THEN 'seo_meta' END,
+                 CASE WHEN NOT (seo_ctx AND NOT seo_ctx_expired) THEN 'seo_context' END,
+                 CASE WHEN photo_n = 0 THEN 'photo' END, CASE WHEN NOT has_cover_kind THEN 'cover' END,
+                 CASE WHEN COALESCE(build_status, '') <> 'ok' THEN 'places' END,
+                 CASE WHEN atom_n = 0 THEN 'atoms' END, CASE WHEN NOT bk_plan THEN 'trip_plan' END,
+                 CASE WHEN NOT bk_from_price THEN 'from_price' END], NULL), ' ') AS missing
+          FROM scored ORDER BY iso2, score, ckey""",
 }
 
 
