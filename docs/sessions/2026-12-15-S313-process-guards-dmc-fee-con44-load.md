@@ -69,7 +69,9 @@ Không wave. Cuối phiên ECS 8/8 COMPLETED, CIS api/worker/admin cùng f20ca3e
 
 ## Jira
 
-Chờ — CON-44 (một trả lời sau khi đổ dữ liệu, kèm file thiếu dữ liệu; nháp chờ tech lead duyệt), PR-41 (nháp chờ tech lead duyệt; thay nháp S312), PR-36 (nháp chờ tech lead duyệt), PR-37 (nháp chờ tech lead duyệt).
+Đã đăng 15/12 ~21:58 sau khi tech lead duyệt ("ok đăng hết 4 comment đi"), qua REST v2 bằng token của anh (không nhãn "Claude with"), dạng wiki:
+- CON-44 comment 10829: một trả lời sau khi đổ dữ liệu, kèm file `CON-44-thieu-du-lieu.xlsx` (35 tour thiếu lịch trình / số ngày, 43 thiếu giá, 46 + 7 SKU chưa khớp). Trước khi đăng, theo câu hỏi của anh: "149 trường" viết lại thành "149 ô của 119 tour" kèm bảng theo trường; dòng 551 / 618 ghi rõ là tính từ phía sheet (hệ thống 1.014 tour, ~460 tour từ file khác).
+- PR-41 comment 10830 (3/4, 6 ảnh, mã nội bộ đã che); PR-36 comment 10831 (1/4, 2 ảnh, thêm cột "Ảnh chưa gán tour" 1.771 theo anh); PR-37 comment 10832 (2/4, 3 ảnh).
 Nháp `.tmp-session/S313/jira/CON-44-draft.md` và `drafts-open-issues.md` (rà 129 issue Jira mở). Nháp PR-41 cũ của S312 KHÔNG đăng (sai từ khi AA không bù phí NCC, AA-1416). Không có báo cáo tuần (thứ Ba).
 
 ## Còn lại
