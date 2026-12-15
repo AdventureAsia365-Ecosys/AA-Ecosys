@@ -107,6 +107,49 @@ class CopyPrTest(unittest.TestCase):
             self.assertEqual(sca.file_class(r, "crm/040_x.sql"), want, text)
 
 
+class SyncRuleTimeoutTest(unittest.TestCase):
+    """GRD-3 (S313 lesson 147): no copy PR because Migration Sync hit the transient ruleset timeout -> re-run once."""
+
+    def runner(self, log_text: str, appears_after_rerun: bool = True) -> FakeRunner:
+        state = {"rerun": False}
+
+        def app(argv):
+            if "rerun" in argv:
+                state["rerun"] = True
+            return Result(0, "")
+
+        def files(argv):
+            return Result(0, "036_w.sql\n038_x.sql\n" if state["rerun"] and appears_after_rerun else "036_w.sql\n")
+
+        r = FakeRunner()
+        r.on(("gh", "pr", "list"), js([]))
+        r.on(("gh", "run", "list", sca.SYNC_WORKFLOW),
+             js([{"databaseId": 55, "status": "completed", "conclusion": "failure"}]))
+        r.on(("gh", "run", "view", "55", "jobs"), js({"jobs": [{"databaseId": 66}]}))
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/actions/jobs/66/logs"), Result(0, log_text))
+        r.on(("gh", "api", f"repos/{sca.INFRA_SLUG}/contents/db/migrations/crm?ref=main"), files)
+        r.on((ship_common.AS_APP,), app)
+        return r
+
+    def test_transient_timeout_is_rerun_once_then_the_copy_is_found(self):
+        r = self.runner("2026-11-16T03:00:00Z ##[error]The rule did not run because of a timeout (HTTP 403)\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = sca.ensure_copy(r, "crm", "038", None, timeout=60, interval=30, gate_timeout=60)
+        self.assertEqual(got, "038_x.sql")
+        self.assertEqual(len([c for c in r.called(ship_common.AS_APP) if "rerun" in c]), 1)
+
+    def test_rerun_happens_once_and_another_failure_is_not_rerun(self):
+        r = self.runner("##[error]The rule did not run because of a timeout\n", appears_after_rerun=False)
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ShipError) as cm:
+            sca.ensure_copy(r, "crm", "038", None, timeout=60, interval=30, gate_timeout=60)
+        self.assertEqual(cm.exception.code, 5)
+        self.assertEqual(len([c for c in r.called(ship_common.AS_APP) if "rerun" in c]), 1)
+        r = self.runner("##[error]App is not configured for this repository\n")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ShipError):
+            sca.ensure_copy(r, "crm", "038", None, timeout=60, interval=30, gate_timeout=60)
+        self.assertFalse(r.called(ship_common.AS_APP))
+
+
 class OwnRunTest(unittest.TestCase):
     def test_takes_the_run_titled_for_this_file_not_the_latest(self):
         # S263: another file's apply was dispatched right after ours; "the latest run" was the other one.
@@ -347,6 +390,23 @@ class MainFlowTest(unittest.TestCase):
         r = self.runner("-- migrate: destructive\nDROP TABLE crm.old;\n")
         self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-038"])), 4)
         self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+
+    def test_expand_after_an_unapplied_lower_file_is_refused_at_once(self):
+        # S313 lesson 292: crm-037 is pending, so Migration Apply never takes the expand crm-038
+        r = self.runner("-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n", copy_state="MERGED")
+        self.assertEqual(sca.main(["crm", "038"], runner=r, fetch=self.ready(["crm-036"])), 4)
+        out = self.out.getvalue()
+        self.assertIn("crm-038 is expand but crm-037 is not applied", out)
+        self.assertIn("--dispatch-expand --allow-out-of-order", out)
+        self.assertEqual(r.slept, 0)
+        self.assertFalse([c for c in r.called(ship_common.AS_APP) if "workflow" in c])
+
+    def test_expand_with_every_lower_file_applied_waits_as_before(self):
+        r = self.runner("-- migrate: expand\nALTER TABLE crm.task ADD COLUMN x int;\n", copy_state="MERGED")
+        code = sca.main(["crm", "038", "--run-timeout", "90"], runner=r, fetch=self.ready(["crm-036", "crm-037"]))
+        self.assertEqual(code, 1)  # never registered within the (short) wait
+        self.assertGreater(r.slept, 0)
+        self.assertIn("key crm-038 registered=no", self.out.getvalue())
 
     def test_red_run_and_unregistered_key_fail(self):
         r = self.runner("CREATE TABLE crm.task (id int);\n", conclusion="failure", job_log=LOCK_LOG)

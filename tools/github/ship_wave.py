@@ -633,6 +633,7 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
     """Read the session, the memory and the checks of every PR the wave gates at once. A held PR ('@after=') is not
     read: its checks run again after its dependency (restack push or re-run of the red ones)."""
     pf = Preflight()
+    heads: dict[str, str] = {}
     h = (host or host_state)(runner)
     if h.minutes_left is None or h.minutes_left <= 0:
         pf.problems.append(f"{h.kind} session {h.profile}: expired or unreadable (as-app.sh needs it for every push "
@@ -665,6 +666,7 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
             pf.problems.append(f"{it.tag}: checks unreadable ({e})")
             continue
         state = str(pr.get("state") or "")
+        heads[it.tag] = str(pr.get("headRefName") or "")
         if state == "MERGED":
             pf.merged_at_start.add(it.tag)
             pf.lines.append(f"{it.tag}: already merged")
@@ -682,7 +684,34 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
             pf.lines.append(f"{it.tag}: no check reported yet (the gate waits for them)")
         else:
             pf.lines.append(f"{it.tag}: all {len(s.green)} checks green")
+    pf.problems.extend(release_please_problems(runner, items, heads, pf.merged_at_start))
     return pf
+
+
+RELEASE_PLEASE_HEAD = "release-please--"
+
+
+def release_please_problems(runner: Runner, items: list[Item], heads: dict[str, str], merged: set[str]) -> list[str]:
+    """S313 lesson 243: a release-please PR enters the merge queue alone. Queued with a PR of the same repo that changes
+    .github/workflows/, the queue's merge group ran the release PR against the changed workflows and both went red
+    (Booking #354 with #358). Only read when the wave holds a release-please PR."""
+    out = []
+    for rp in items:
+        if not heads.get(rp.tag, "").startswith(RELEASE_PLEASE_HEAD) or rp.tag in merged:
+            continue
+        for it in items:
+            if it is rp or it.repo != rp.repo or it.tag in merged:
+                continue
+            try:
+                files = ship_deploy.changed_files(runner, it.repo, it.n)
+            except ShipError as e:
+                out.append(f"{it.tag}: files unreadable ({e}) next to the release-please PR {rp.tag}")
+                continue
+            wf = [f for f in files if f.startswith(".github/workflows/")]
+            if wf:
+                out.append(f"{rp.tag} is a release-please PR and {it.tag} changes {fmt_list(wf, 3)}: ship the "
+                           f"release-please PR alone (its own wave), then the workflow PR")
+    return out
 
 
 def record_override(flag: str, reason: str, what: list[str], now: float) -> None:

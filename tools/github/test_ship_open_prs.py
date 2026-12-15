@@ -264,6 +264,26 @@ class OpenTest(unittest.TestCase):
         self.sb.git(self.sb.wt, "checkout", "-q", "-b", "feat/empty", "origin/main")
         self.assertIn("no commit ahead", " ".join(sop.validate(r, lane_pr(self.sb.wt, branch="feat/empty"))[0]))
 
+    def test_a_root_branch_with_nothing_left_after_master_or_a_conflict_is_refused(self):
+        # S313 lesson 46 (AA-1425): a lane root branch re-adds a retention row another lane already merged
+        r, _ = self.runner()
+        g, wt = self.sb.git, self.sb.wt
+        root = dict(repo="AA-Ecosys", branch="docs/rows", base="main", pr_title="docs: retention row for lanterns")
+        g(wt, "checkout", "-q", "-b", "docs/rows", "origin/main")
+        self.sb.commit(wt, "rows.md", "| lantern_log | 90 days |\n", "docs: retention row")
+        self.assertEqual(sop.validate(r, lane_pr(wt, **root))[0], [])  # real new lines pass
+        # the contract lane's PR already merged the same row on main
+        g(self.sb.other, "pull", "-q", "origin", "main")
+        self.sb.commit(self.sb.other, "rows.md", "| lantern_log | 90 days |\n", "docs: retention rows (L0)")
+        g(self.sb.other, "push", "-q", "origin", "HEAD:main")
+        self.assertIn("adds nothing after origin/main", " ".join(sop.validate(r, lane_pr(wt, **root))[0]))
+        # the same file with another row on main conflicts
+        self.sb.commit(self.sb.other, "rows.md", "| lantern_log | 30 days |\n", "docs: shorter retention")
+        g(self.sb.other, "push", "-q", "origin", "HEAD:main")
+        self.assertIn("conflicts with origin/main", " ".join(sop.validate(r, lane_pr(wt, **root))[0]))
+        # an app PR is not checked this way
+        self.assertNotIn("conflicts", " ".join(sop.validate(r, lane_pr(wt, branch="docs/rows"))[0]))
+
     def test_a_repo_with_a_pre_push_hook_must_have_it_installed(self):
         r, _ = self.runner()
         hooks = os.path.join(self.sb.wt, ".githooks")

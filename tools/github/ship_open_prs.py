@@ -321,6 +321,24 @@ def text_problems(repo: str, title: str, body: str) -> list[str]:
     return problems
 
 
+def root_merge_problems(git, ref: str, br: str) -> list[str]:
+    """S313 lesson 46 (AA-1425): "ahead of origin/master" is not a change. A lane root branch that only re-adds a row
+    another lane already merged (a DM-7.1 retention row, S279) leaves nothing after master, or goes DIRTY on merge.
+    The merge of `ref` and `br` (git merge-tree --write-tree, no working tree touched) must differ from `ref`'s tree
+    and merge cleanly."""
+    mt = git("merge-tree", "--write-tree", "--name-only", ref, br)
+    if mt.rc == 1:
+        files = [x for x in mt.out.splitlines()[1:] if x.strip() and not x.startswith(("Auto-merging", "CONFLICT"))]
+        return [f"{br} conflicts with {ref} ({', '.join(files[:5]) or 'see git merge-tree'}): merge {ref} into it "
+                f"first, or drop the root PR when another lane already shipped the same lines"]
+    if not mt.ok:
+        return [f"cannot merge {br} with {ref} (git merge-tree): {mt.last_line()}"]
+    tree = mt.out.splitlines()[0].strip() if mt.out.strip() else ""
+    if tree and tree == git("rev-parse", f"{ref}^{{tree}}").out.strip():
+        return [f"{br} adds nothing after {ref} (every line is already on it): drop this root PR (--only without it)"]
+    return []
+
+
 def validate(runner: Runner, p: dict, stacked_on: frozenset[str] = frozenset(), refs: list[str] = (),
              extra_refs: list[str] = (), classify_dsn: str = "", infra=None) -> tuple[list[str], list[str]]:
     """Return (problems, warnings) for one prs[] entry. `stacked_on`: branches of earlier PRs in the same list; a PR
@@ -370,6 +388,8 @@ def validate(runner: Runner, p: dict, stacked_on: frozenset[str] = frozenset(), 
         problems.append(f"cannot compare {br} with {ref}: {r.last_line()}")
     elif int(r.out.strip() or "0") < 1:
         problems.append(f"{br} has no commit ahead of {ref}")
+    elif repo == "AA-Ecosys":
+        problems.extend(root_merge_problems(git, ref, br))
     d = git("diff", "--name-only", "--diff-filter=D", f"{ref}...{br}")
     gone = [x for x in d.out.splitlines() if x.strip()]
     if gone:

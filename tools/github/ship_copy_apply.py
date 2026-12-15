@@ -199,10 +199,33 @@ def check_order(runner: Runner, owner: str, num: str, *, fetch=None, applied: bo
                         f"--allow-out-of-order", 4)
 
 
+SYNC_WORKFLOW = "migration-sync.yml"
+SYNC_RULE_TIMEOUT = re.compile(r"rule did not run because of a timeout", re.I)
+
+
+def sync_rule_timeout_run(runner: Runner) -> int | None:
+    """GRD-3 (S313 lesson 147): the latest Migration Sync run, when it failed with GitHub's transient ruleset error
+    "The rule did not run because of a timeout (HTTP 403)" (S282: high load, not a ci-bot set-up problem); else None."""
+    runs = gh_json(runner, ["gh", "run", "list", "-R", INFRA_SLUG, "-w", SYNC_WORKFLOW, "-L", "1",
+                            "--json", "databaseId,status,conclusion"]) or []
+    if not runs or runs[0].get("status") != "completed" or runs[0].get("conclusion") != "failure":
+        return None
+    rid = int(runs[0]["databaseId"])
+    v = gh_json(runner, ["gh", "run", "view", str(rid), "-R", INFRA_SLUG, "--json", "jobs"])
+    for job in (v or {}).get("jobs") or []:
+        r = runner.run(["gh", "api", f"repos/{INFRA_SLUG}/actions/jobs/{job.get('databaseId')}/logs"], timeout=120)
+        if r.ok and SYNC_RULE_TIMEOUT.search(r.out):
+            return rid
+    return None
+
+
 def ensure_copy(runner: Runner, owner: str, num: str, name: str | None, *, timeout: float, interval: float,
                 gate_timeout: float, in_order: bool = True) -> str:
-    """Wait for / merge the copy PR; return the file name on Infra main."""
+    """Wait for / merge the copy PR; return the file name on Infra main. When no copy PR appeared in time because the
+    latest Migration Sync run hit the transient ruleset timeout, its failed jobs are re-run once and the wait starts
+    again (GRD-3)."""
     t0 = runner.now()
+    reran = False
     while True:
         pr = find_copy_pr(runner, owner, num)
         if pr and pr.get("state") == "OPEN":
@@ -216,6 +239,19 @@ def ensure_copy(runner: Runner, owner: str, num: str, name: str | None, *, timeo
         found = file_on_main(runner, owner, num, name)
         if found:
             return found
+        if runner.now() - t0 >= timeout and not pr and not reran:
+            rid = sync_rule_timeout_run(runner)
+            if rid is not None:
+                reran = True
+                res = runner.run([AS_APP, "--repos", INFRA, "--", "gh", "run", "rerun", str(rid), "--failed", "-R",
+                                  INFRA_SLUG], timeout=120)
+                if res.ok:
+                    log(f"copy {owner}-{num}: Migration Sync run {rid} failed with the transient ruleset timeout; "
+                        f"re-running its failed jobs once and waiting again")
+                    t0 = runner.now()
+                    runner.sleep(interval)
+                    continue
+                log(f"WARN copy {owner}-{num}: cannot re-run Migration Sync run {rid}: {res.last_line()}")
         if runner.now() - t0 >= timeout:
             what = f"PR #{pr['number']} merged but" if pr else "no copy PR and"
             raise ShipError(f"copy {owner}-{num}: {what} no file on Infra main after {int(timeout)}s", 5)
@@ -448,6 +484,18 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch=fetc
             raise ShipError(f"{path} is destructive: follow the DRY RUN process, then rerun with "
                             f"--allow-destructive", 4)
         if a.mode == "apply" and kind == "expand" and not (a.dispatch_expand or explicit):
+            if not a.allow_out_of_order and READY_URL.get(owner) and not ready_now(owner, num, fetch):
+                # S313 lesson 292: Migration Apply applies in owner order and stops at a pending (contract) file, so
+                # an expand file numbered after it is never applied on its own; waiting run_timeout only fails late.
+                try:
+                    pending = unapplied_below(runner, owner, num, fetch)
+                except ShipError as e:
+                    log(f"WARN {path}: owner order not checked ({e})")
+                    pending = []
+                if pending:
+                    raise ShipError(f"{ready_key(owner, num)} is expand but {', '.join(pending)} "
+                                    f"{'is' if len(pending) == 1 else 'are'} not applied: Migration Apply will skip "
+                                    f"it; rerun with --dispatch-expand --allow-out-of-order", 4)
             log(f"{path}: expand file, Migration Apply applies it after the copy merge; not dispatching")
             ok = check_ready(runner, owner, num, timeout=a.run_timeout, interval=a.interval, fetch=fetch)
             return 0 if ok in (True, None) else 1
