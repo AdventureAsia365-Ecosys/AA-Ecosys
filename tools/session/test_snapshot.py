@@ -25,6 +25,15 @@ sys.path.insert(0, str(HERE))
 import job_tables  # noqa: E402
 import snapshot as sn  # noqa: E402
 
+# S272: a git hook (pre-push) exports GIT_DIR and friends; the temporary repos of LanesTest would then act on the real
+# repo. Drop git's repo-local variables for this whole test process (`git rev-parse --local-env-vars`;
+# tools/github/test_git_env_isolation.py).
+for _git_var in ("GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+                 "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE",
+                 "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_SHALLOW_FILE",
+                 "GIT_COMMON_DIR"):
+    os.environ.pop(_git_var, None)
+
 NOW = datetime(2026, 12, 15, 1, 0, tzinfo=timezone.utc)
 SHA_A = "a" * 40
 SHA_B = "b" * 40
