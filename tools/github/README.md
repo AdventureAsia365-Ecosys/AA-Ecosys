@@ -32,6 +32,7 @@ tools serve, and when to use each: skill `aa-ship` (§1 "Cách merge", `referenc
 | `ship_deploy.py` | library, read-only: deployed services per repo (deploy workflow push paths + health URL) and the ECS exec guard used by `ship_merge.py` / `ship_wave.py` (below) |
 | `train-lib.sh` | shell functions for a background train; `waitdeploy` waits for a `git_sha` on a health endpoint |
 | `guard_runs.py [--json] [--no-red-lines]` | session start, read-only: the latest scheduled run of every workflow in the 6 repos, red first; a red one that a later green dispatch / push run on the default branch fixed reads "superseded" and is not red; then the `start_red.py` lines |
+| `ship_status.py [--since <iso>] [--logs <files or dir>] [--section ...] [--json]` | AA-1425 G, read-only: one call for the ship state, at most ~40 lines: every wave log (SUMMARY: merged / refused / skipped / held + reason, applies, first-pass rate; a log with no SUMMARY yet: the newest line per PR, RUNNING when a wave process writes it), running wave processes, open PRs per repo (human / bot, CI red / pending / green) and the default-branch CI, the 8 ECS services (rollout, revision, image tag) and the health git_sha per app vs the image (below) |
 | `ci_watch.py <target>... [--max-minutes N] [--settle S]` | AA-1420, read-only: watches CI and deploy runs so the orchestrator can start it with Bash `run_in_background` and work on something else. Targets: `cis#12` (every check of a PR), `run:cis:<id>` (`gh run watch`), `commit:cis:<sha>` (every run on a commit, then a settle wait for runs started by `workflow_run`, such as Deploy Dev), `main:cis` (the newest default-branch commit). Prints one GREEN / RED / WAIT line per target; exit 0 green, 1 red, 3 still pending at the limit, 2 read error |
 | `start_red.py [--json] [--only <checks>]` | session start, read-only (AA-1270): RED lines for measured-but-unhandled signals: CloudWatch alarm in ALARM > 24 h (aws, profile `AA_AWS_PROFILE` / `aa365-sso`), a workflow red on a default branch > 12 h, a cron whose last scheduled run is older than its period + 24 h or that never fired, a migration merged on its owner's main > 12 h ago and not applied, Infra Terraform Drift not empty or growing, schema drift open findings growing over 7 days, RLS catalogue violations, dirty / off-branch / ahead main checkouts, Delivery metrics data age (> 12 h). Each threshold is a flag; an unreadable source prints `???` |
 | `ci_hygiene.py [--json] [--clean]` | session start: Actions cache usage vs the 10 GB cap per repo, stale pull request / merge-queue caches (`--clean` deletes only those), uncached external downloads in workflows (WL5), artifact retention (WL7, warn), public org repositories not in the known list; read-only without `--clean`. `--retention-scan <checkout>` prints WL7 warnings for one checkout (root Workflow Lint) |
@@ -201,6 +202,22 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
 - Exit 0 all merged/applied/deployed, 2 usage or unapplied hold, 3 red check, 4 refused / merge or apply failed /
   skipped, 5 timeout, 7 held only (busy job tables; any real failure 1-5 wins over 7).
 
+## ship_status.py
+
+`python3 tools/github/ship_status.py` (AA-1425 G, code-mode candidate 6 of `docs/audits/2026-12-15-S313-code-mode/`)
+replaces the 10-20 calls the orchestrator made to follow a wave (`tail` of each log, `ps`, `gh pr list` / `gh pr checks`
+per repo, `aws ecs describe-services`, a curl per health endpoint) with one read-only call.
+
+- Logs: `ship-*.log` of the newest `.tmp-session/S<nnn>/` folder, or `--logs <files or folders>`; `--since <iso>` keeps
+  the ones written since then. Clean waves older than the newest three fold into one line; a refused, skipped or held
+  PR, an apply not applied and a usage `ERROR` get their own line with the reason.
+- A log with no SUMMARY is RUNNING when a wave process's stdout is that file (`/proc/<pid>/fd/1`), else `ENDED?`.
+- The PR, ECS and health reads reuse `tools/session/snapshot.py` (`ecs_state`, `health_state`, `gh`, `is_bot`, the
+  service and endpoint lists); account IDs and ARNs are masked. `--section waves,procs,prs,ecs,health` picks a subset
+  (waves + procs read no network), `--json` prints the parsed data.
+- Not a gate: exit 0 whenever it printed. A subagent may run it (nothing in it writes); the wave tool stays
+  orchestrator only.
+
 ## ship_train.py
 
 `python3 tools/github/ship_train.py AA-Partner <worktree> feat/aa-958-migration:175 feat/aa-958-code:176`
@@ -321,4 +338,7 @@ weekly (Monday 04:47 UTC) `pin_freshness.py --json` → `hygiene_issues.py sync 
 ## Tests
 
 `python -m unittest discover -s tools/github -p 'test_*.py'` (offline: scripted `gh`/`aws`, real `git` in temporary
-repositories). CI runs them in the root Docs lint workflow.
+repositories). CI runs them in the root Docs lint workflow. `test_ship_status.py` parses invented wave logs (finished,
+refused, held, running, usage error) and renders the whole table on scripted `ps` / `gh` / `aws` output.
+
+The bounded DB query helper for the orchestrator (`tools/db/q.sh`, AA-1425 G) lives in `tools/db/` (its README).
