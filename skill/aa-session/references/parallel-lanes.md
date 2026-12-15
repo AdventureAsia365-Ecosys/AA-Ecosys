@@ -37,6 +37,12 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    `"tasks": ["T1", "T2"]` (một nhóm task, thường của một repo). `lane_start_guard.py` khi đó kiểm spec `approved` /
    `in-progress`, task có và chưa tick, không lane khác trong phiên giữ task đó (`.tmp-session/spec-claims.json`);
    lane trả thêm `trace[]` và có thêm lens review `spec`. Spec ở repo gốc thì điều phối tick task trong root PR.
+   **Context pack (AA-1425 A):** lưu issue (JSON của Linear `get_issue` + comment, hoặc bản export `.md`) vào
+   `.tmp-session/S<nnn>/`, rồi `python3 tools/workflows/context_pack.py AA-<n> --issue-file <file> --repo <repo>...
+   --paths <glob>... --out .tmp-session/S<nnn>/pack-<lane>.md` (trần 60 kB, `--max-bytes`; phần bị cắt ghi ở mục
+   "Cut for size"); thêm `"context_pack": "<đường dẫn>"` vào `args`. Mọi bước (implement, fix, review, re-review) chỉ
+   đọc pack thay cho issue / CONTEXT.md / lessons; reviewer nhận diff + dữ kiện Prep (file đổi, mức rủi ro) + pack,
+   không tự đi tìm lại. Không có `context_pack` → lane chạy như cũ.
 2. **Implement:** agent lane làm trong worktree đường dẫn tuyệt đối của riêng nó, chỉ commit local.
    **Prep (AA-1420):** một agent nhẹ (sonnet, effort low) đọc `git diff --name-only` thật của mỗi nhánh; danh sách
    dùng để tính số reviewer là HỢP của danh sách lane báo và danh sách git (chỉ thêm, không bớt), đường dẫn lane bỏ
@@ -60,9 +66,14 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    `pr-title.yml` của repo gốc sẽ từ chối (tiêu đề không `<type>: ...` hoặc có mã issue, từ khoá đóng issue, mã issue
    không nằm trên dòng `Refs`, thiếu dòng `Refs`) là finding major của cùng lượt sửa (S310 C3 mục 1, AA-1420); còn
    sót sau lượt sửa → `pr_text` trong kết quả, điều phối sửa trước khi mở PR.
-5. **Kết quả:** `prs[]` theo thứ tự merge, mỗi PR có `live_steps`; `notes_vi` 3–6 dòng cho tech lead.
-6. **Điều phối** mở PR bằng `python3 tools/github/ship_open_prs.py <wf_id>` (đọc `prs[]` của result cuối trong
-   journal, kiểm worktree/tiêu đề/`Refs` trước khi push, push không force, in `live_steps`; `--dry-run` để xem trước),
+5. **Kết quả ngắn (AA-1425 B):** workflow trả JSON gọn: `prs[]` (repo, branch, worktree, title, `changed_files_count`,
+   risk, `live_steps` ≤ 8 dòng), `notes_vi` ≤ 6 dòng, `followups`, số finding, `review_plan`, `pr_text`, và
+   `detail_file` = `.tmp-session/<phiên>/lane-<key>-detail.json` (thân PR, test, `changed_files` đủ, finding, trace;
+   do bước Record — agent nhẹ — ghi rồi kiểm số ký tự). Chỉ mở `detail_file` khi cần. Ghi file hỏng hoặc lệch →
+   `detail_file: null` và toàn bộ chi tiết trả kèm trong `detail`.
+6. **Điều phối** mở PR bằng `python3 tools/github/ship_open_prs.py <wf_id | detail_file>` (đọc `detail_file` mà
+   journal ghi, không có thì `prs[]` đầy đủ cuối cùng của journal — bỏ qua `prs[]` của bước Prep; kiểm
+   worktree/tiêu đề/`Refs` trước khi push, push không force, in `live_steps`; `--dry-run` để xem trước),
    merge bằng `ship_merge.py` / train (`aa-ship`, `references/merge-trains.md`), rồi chạy `live_steps`. PR cố ý xoá
    file (S309, T9): đánh dấu riêng PR đó `'<repo>#<n>@allow-deletes=<đường dẫn>[,<glob>]'` (liệt kê đúng file xoá;
    `**` qua nhiều thư mục) hoặc `'<repo>#<n>@allow-deletes'` (mọi file của PR đó); các PR khác trong đợt vẫn bị chặn
@@ -79,6 +90,11 @@ Khối `COMMON` của `lane.js` là dạng workflow của mẫu brief giao việ
 CI, nhãn model chứa "api" mỗi dòng một nhãn, test integration `cis_app` cấp quyền tạm + đọc theo tên cột, RAM, cấm
 push/merge/ECS exec. Thêm luật mới → sửa `COMMON` trong `lane.js` (một nguồn), không chép vào brief từng lane.
 Khi một dòng `COMMON` đã là guard, dòng bài học tương ứng trong `lessons.md` có thể rút gọn (`aa-lessons` §4).
+Dòng `COMMON` có điều kiện (AA-1425; mỗi dòng chỉ áp dụng khi tool đã có, xem `--help`): kiểm cuối lane một lệnh
+`tools/workflows/lane_checks.py <worktree>...` (thay pre-push, gitleaks, change guard, doc impact, catalogue,
+migration preflight chạy lẻ); migration mới đặt số `NEXT_<owner>` khi có `tools/github/mig_number.py` (điều phối gán
+số lúc ship); `tools/db/q.sh` chỉ điều phối chạy. Điều phối xem trạng thái ship / PR / CI / rollout bằng
+`tools/github/ship_status.py` thay cho nhiều lệnh lẻ. Bảng tool: `tools/workflows/README.md`.
 Docs impact (AA-1132 A6): `COMMON` bắt mỗi lane chạy `tools/docs/doc_impact.py check` trong từng worktree trước khi trả
 kết quả, sửa trang OPEN cùng repo trong cùng PR, đưa trang repo gốc chưa sửa vào `followups` và ghi dòng `Docs-impact:`
 trong `pr_body`; điều phối gom các trang repo gốc đó vào root PR cuối phiên (`SKILL.md`, Kết thúc phiên bước 2).
