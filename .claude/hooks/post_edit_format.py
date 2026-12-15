@@ -29,6 +29,18 @@ path, atomically (temp file + os.replace, mode kept), and only if the file did n
 any other file and never runs a linter's fixes. When it rewrote the file it says so to the agent (re-read before the
 next Edit). It never blocks: the wrapper exits 0 whatever happens. Switch: AA_FORMAT_HOOK=off.
 
+Lint in report mode (AA-1425 slice E). After the format step, the same edited file (same rules 0 and 1) is checked by
+the repo's own linter, only when the repo's CI / pre-push text runs that linter:
+  - .py: `ruff check --no-fix` when CI runs `ruff check` and a ruff config governs the file; else `flake8` when CI runs
+    flake8 (its config: the nearest .flake8 / setup.cfg / tox.ini up to the checkout top). The file text goes in on
+    stdin, so neither tool reads or writes anything but its config (`--no-cache` for ruff).
+  - .js .jsx .ts .tsx .mjs .cjs: `eslint --format json` (never --fix) when CI runs eslint, an eslint config sits
+    between the file and the top AND a local node_modules/.bin/eslint whose realpath stays inside the checkout exists.
+A tool is tried venv first, then PATH; a candidate that cannot start (a venv moved since it was made) is passed over.
+At most LINT_MAX_FINDINGS findings go into the note; a clean file says nothing. The lint record is logged as hook
+`post_edit_lint` with outcome lint-clean / lint-findings / no-linter (or lint-failed, lint-no-time, a skip reason).
+The lint never blocks, never edits, and runs only in the time left of the hook's 10 s budget. Switch: AA_LINT_HOOK=off.
+
 Test: python3 .claude/hooks/test_post_edit_format.py
 """
 
@@ -43,6 +55,7 @@ import re  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
 import sys  # noqa: E402
+import json  # noqa: E402
 import tempfile  # noqa: E402
 from dataclasses import dataclass  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -71,6 +84,16 @@ PRETTIER_CONFIGS = (".prettierrc", ".prettierrc.json", ".prettierrc.yaml", ".pre
                     ".prettierrc.cjs", ".prettierrc.mjs", ".prettierrc.toml", "prettier.config.js",
                     "prettier.config.cjs", "prettier.config.mjs")
 VENV_BIN = (".venv/bin", "api/.venv/bin", "backend/.venv/bin")
+LINT_TIMEOUT_S = 6  # one linter run; eslint on a CIS page takes ~2 s (S313 measure)
+LINT_MAX_FINDINGS = 5
+HOOK_BUDGET_S = 9.0  # .claude/settings.json gives this hook 10 s; the lint uses what the format step left
+LINT_MIN_S = 1.0  # less time than this left: no lint (lint-no-time)
+ESLINT_EXT = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
+ESLINT_CONFIGS = ("eslint.config.js", "eslint.config.mjs", "eslint.config.cjs", "eslint.config.ts", "eslint.config.mts",
+                  "eslint.config.cts", ".eslintrc", ".eslintrc.js", ".eslintrc.cjs", ".eslintrc.json", ".eslintrc.yml",
+                  ".eslintrc.yaml")
+FLAKE8_CONFIGS = ((".flake8", ""), ("setup.cfg", "[flake8]"), ("tox.ini", "[flake8]"))
+FINDING_LINE = re.compile(r"^(?P<file>.+?):(?P<line>\d+):(?P<col>\d+): (?P<msg>.+)$")
 CI_TEXT_GLOBS = (".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/pre-push.sh", ".githooks/*",
                  ".pre-commit-config.yaml")
 
@@ -315,21 +338,217 @@ def run(data: dict) -> tuple[dict, str]:
                  f"checks it). Re-read the file before the next Edit of it.")
 
 
+# --- lint in report mode (AA-1425 slice E) --------------------------------------------------------------------------
+
+
+@dataclass
+class Linter:
+    name: str  # ruff check | flake8 | eslint
+    candidates: list[list[str]]  # argv per binary candidate, tried in order until one starts
+    cwd: Path
+    stdin: bool  # True: the file text goes in on stdin; False: the tool reads the path (eslint, read-only)
+    kind: str  # "lines" (path:line:col: message) or "eslint-json"
+
+
+def _tool_candidates(repo: hookio.Repo, name: str) -> list[str]:
+    """Repo venv binaries (realpath inside the checkout) first, then PATH; duplicates dropped."""
+    out: list[str] = []
+    for top in (repo.top, repo.main):
+        for rel in VENV_BIN:
+            cand = Path(top) / rel / name if top else None
+            if cand and cand.is_file() and _repo_local(repo, cand) and str(cand) not in out:
+                out.append(str(cand))
+    on_path = shutil.which(name, path=_clean_path())
+    if on_path and on_path not in out:
+        out.append(on_path)
+    return out
+
+
+def _ruff_config_dir(repo: hookio.Repo, path: Path) -> Path | None:
+    for d in _dirs_up(path, repo.top):
+        if (d / "ruff.toml").is_file() or (d / ".ruff.toml").is_file() or "[tool.ruff" in _read(d / "pyproject.toml"):
+            return d
+    return None
+
+
+def _flake8_config_dir(repo: hookio.Repo, path: Path) -> Path:
+    for d in _dirs_up(path, repo.top):
+        for name, section in FLAKE8_CONFIGS:
+            if (d / name).is_file() and (not section or section in _read(d / name)):
+                return d
+    return Path(repo.top)
+
+
+def python_linter(repo: hookio.Repo, path: Path) -> Linter | None:
+    """ruff check when CI runs it and a ruff config governs the file; else flake8 when CI runs flake8."""
+    ruff_dir = _ruff_config_dir(repo, path)
+    if ruff_dir is not None and ci_runs(repo, "ruff check"):
+        argv = ["check", "--no-fix", "--no-cache", "--output-format", "concise", "--force-exclude",
+                "--stdin-filename", str(path), "-"]
+        cands = [[b, *argv] for b in _tool_candidates(repo, "ruff")]
+        return Linter("ruff check", cands, ruff_dir, True, "lines") if cands else None
+    if ci_runs(repo, "flake8"):
+        cwd = _flake8_config_dir(repo, path)
+        display = os.path.relpath(path, cwd)
+        cands = [[b, "--stdin-display-name", display, "-"] for b in _tool_candidates(repo, "flake8")]
+        return Linter("flake8", cands, cwd, True, "lines") if cands else None
+    return None
+
+
+def _eslint_major(binary: Path) -> int:
+    """The eslint major version from its package.json (bin -> ../eslint/bin/eslint.js); 0 when unknown."""
+    pkg = _real(binary).parent.parent / "package.json"
+    try:
+        return int(str(json.loads(_read(pkg)).get("version", "0")).split(".")[0])
+    except (ValueError, AttributeError):
+        return 0
+
+
+def eslint_linter(repo: hookio.Repo, path: Path) -> Linter | None:
+    """eslint (report only) with a config AND a local install between the file and the top, when CI runs eslint."""
+    if not ci_runs(repo, "eslint"):
+        return None
+    config_dir = next((d for d in _dirs_up(path, repo.top) if any((d / n).is_file() for n in ESLINT_CONFIGS)), None)
+    if config_dir is None:
+        return None
+    for d in _dirs_up(path, repo.top):
+        binary = d / "node_modules" / ".bin" / "eslint"
+        if binary.is_file() and _repo_local(repo, binary):
+            argv = [str(binary), "--format", "json"]
+            if _eslint_major(binary) >= 9:
+                argv.append("--no-warn-ignored")
+            return Linter("eslint", [[*argv, str(path)]], config_dir, False, "eslint-json")
+    return None
+
+
+def pick_linter(repo: hookio.Repo, path: Path) -> Linter | None:
+    suffix = path.suffix.lower()
+    if suffix == ".py":
+        return python_linter(repo, path)
+    if suffix in ESLINT_EXT:
+        return eslint_linter(repo, path)
+    return None
+
+
+def parse_findings(linter: Linter, out: str, rel: str) -> list[str]:
+    """The findings as `rel:line:col: message` lines (the tool's own path replaced by the repo-relative one)."""
+    found: list[str] = []
+    if linter.kind == "eslint-json":
+        try:
+            results = json.loads(out or "[]")
+        except ValueError:
+            return []
+        for res in results if isinstance(results, list) else []:
+            for m in res.get("messages") or []:
+                level = "error" if m.get("severity") == 2 else "warning"
+                rule = m.get("ruleId") or "parse"
+                msg = " ".join(str(m.get("message") or "").split())
+                found.append(f"{rel}:{m.get('line', 0)}:{m.get('column', 0)}: {rule} ({level}) {msg}")
+        return found
+    for line in out.splitlines():
+        m = FINDING_LINE.match(line.strip())
+        if m:
+            found.append(f"{rel}:{m['line']}:{m['col']}: {m['msg'].strip()}")
+    return found
+
+
+def run_linter(linter: Linter, text: bytes, timeout: float) -> tuple[str, str | None]:
+    """(outcome, stdout): outcome "ran" with the tool's stdout, or "lint-failed" with None (no candidate started,
+    a timeout, or the tool's own error exit: ruff / eslint 2+, flake8 > 1)."""
+    for argv in linter.candidates:
+        try:
+            res = subprocess.run(argv, input=text if linter.stdin else None, capture_output=True, timeout=timeout,
+                                 check=False, cwd=str(linter.cwd),
+                                 stdin=None if linter.stdin else subprocess.DEVNULL)
+        except OSError:
+            continue  # a venv binary whose interpreter moved: try the next candidate
+        except subprocess.TimeoutExpired:
+            return "lint-failed", None
+        if res.returncode not in (0, 1):
+            return "lint-failed", None
+        return "ran", res.stdout.decode("utf-8", errors="replace")
+    return "lint-failed", None
+
+
+def run_lint(data: dict, budget_s: float | None = None) -> tuple[dict, str]:
+    """(log record, text for the agent or ''). Same file rules as `run` (0 and 1); never writes anything."""
+    rec: dict = {"event": EVENT, "hook": "post_edit_lint", "session": hookio.session_key(data),
+                 "agent": hookio.agent_key(data), "tool": str(data.get("tool_name") or "")}
+    path = hookio.edited_path(data)
+    repo = hookio.find_repo(path)
+    if not repo or not repo.rel:
+        rec["outcome"] = "outside-repo"
+        return rec, ""
+    rec.update({"repo": repo.name, "rel": repo.rel})
+    if not trusted_checkout(repo):
+        rec["outcome"] = "outside-workspace"
+        return rec, ""
+    why = skipped(repo.rel)
+    if why:
+        rec["outcome"] = why
+        return rec, ""
+    p = Path(path)
+    try:
+        if not p.is_file() or p.is_symlink() or p.stat().st_size > MAX_BYTES:
+            rec["outcome"] = "not-a-plain-file"
+            return rec, ""
+        text = p.read_bytes()
+    except OSError:
+        rec["outcome"] = "unreadable"
+        return rec, ""
+    linter = pick_linter(repo, p)
+    if linter is None:
+        rec["outcome"] = "no-linter"
+        return rec, ""
+    rec["linter"] = linter.name
+    left = (HOOK_BUDGET_S - (time.perf_counter() - _T0)) if budget_s is None else budget_s
+    if left < LINT_MIN_S:
+        rec["outcome"] = "lint-no-time"
+        return rec, ""
+    status, out = run_linter(linter, text, min(LINT_TIMEOUT_S, left))
+    if out is None:
+        rec["outcome"] = status
+        return rec, ""
+    findings = parse_findings(linter, out, repo.rel)
+    rec["findings"] = len(findings)
+    if not findings:
+        rec["outcome"] = "lint-clean"
+        return rec, ""
+    rec["outcome"] = "lint-findings"
+    rec["codes"] = sorted({f.split(": ", 1)[1].split(" ", 1)[0] for f in findings})[:LINT_MAX_FINDINGS]
+    shown = findings[:LINT_MAX_FINDINGS]
+    more = len(findings) - len(shown)
+    lines = "\n".join(f"  {f}" for f in shown) + (f"\n  ... and {more} more" if more else "")
+    return rec, (f"post-edit lint ({linter.name}, report only; the repo's CI runs it): {len(findings)} finding(s) in "
+                 f"{repo.rel}:\n{lines}")
+
+
+def _off(name: str) -> bool:
+    return (os.environ.get(name) or "").strip().lower() == "off"
+
+
 def main() -> int:
-    if (os.environ.get("AA_FORMAT_HOOK") or "").strip().lower() == "off":
+    do_format, do_lint = not _off("AA_FORMAT_HOOK"), not _off("AA_LINT_HOOK")
+    if not (do_format or do_lint):
         return 0
     data = hookio.read_event()
-    text = ""
-    try:
-        rec, text = run(data)
-    except Exception as e:  # noqa: BLE001 - a hook bug must never trap the agent
-        rec = {"event": EVENT, "hook": "post_edit_format", "agent": hookio.agent_key(data),
-               "error": f"{type(e).__name__}: {e}"[:300]}
-    rec["latency_ms"] = round((time.perf_counter() - _T0) * 1000, 1)
-    rec["wall_ms"] = hookio.wall_ms()
-    hookio.log_event(rec)
-    if text:
-        print(hookio.context_output(EVENT, text))
+    notes: list[str] = []
+    for enabled, hook, step in ((do_format, "post_edit_format", run), (do_lint, "post_edit_lint", run_lint)):
+        if not enabled:
+            continue
+        text = ""
+        try:
+            rec, text = step(data)
+        except Exception as e:  # noqa: BLE001 - a hook bug must never trap the agent
+            rec = {"event": EVENT, "hook": hook, "agent": hookio.agent_key(data),
+                   "error": f"{type(e).__name__}: {e}"[:300]}
+        rec["latency_ms"] = round((time.perf_counter() - _T0) * 1000, 1)
+        rec["wall_ms"] = hookio.wall_ms()
+        hookio.log_event(rec)
+        if text:
+            notes.append(text)
+    if notes:
+        print(hookio.context_output(EVENT, "\n".join(notes)))
     return 0
 
 
