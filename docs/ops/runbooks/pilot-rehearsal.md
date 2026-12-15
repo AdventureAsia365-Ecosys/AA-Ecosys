@@ -416,7 +416,8 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    `--keep-case` (with `--run` only; refused with `--check` or `--cleanup`): the run stops after step 9 (the client
    accepted, the deposit recorded, AA confirmed the hold, Booking issued its per-booking invoice), skips step 10 (no
    supplier booking, bill or payout on the case) and its own cleanup, and hands the confirmed case to a walk that needs
-   one (the AA-1416 agency-cancel walk: dry run, cancel, DMC confirmations, the contract mismatch tile; run fixture
+   one (the AA-1416 agency-cancel walk: dry run, cancel, DMC confirmations, the contract mismatch tile, and since AA-1426 the
+   confirmed DMC fee billed as its own line on the agency's settlement draft, with AA's net on the case; run fixture
    step 5 `--cancel-tiers` first, so the contract DMC's line has a fee tier). It prints and
    writes to `report.json` (`kept_case`) and to `tools/uat/work/b2b-e2e/kept-case.json` (600) the trip case id and
    code, the CRM trip id, the departure, the per-booking invoice and the two DMC lines (each DMC's code and id and its
