@@ -71,8 +71,9 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    `detail_file` = `.tmp-session/<phiên>/lane-<key>-detail.json` (thân PR, test, `changed_files` đủ, finding, trace;
    do bước Record — agent nhẹ — ghi rồi kiểm số ký tự). Chỉ mở `detail_file` khi cần. Ghi file hỏng hoặc lệch →
    `detail_file: null` và toàn bộ chi tiết trả kèm trong `detail`.
-6. **Điều phối** mở PR bằng `python3 tools/github/ship_open_prs.py <wf_id | detail_file>` (đọc `detail_file` mà
-   journal ghi, không có thì `prs[]` đầy đủ cuối cùng của journal — bỏ qua `prs[]` của bước Prep; kiểm
+6. **Điều phối** mở PR bằng `python3 tools/github/ship_open_prs.py <wf_id | detail_file>` (tiêu đề, body, branch,
+   ready lấy từ `prs[]` đầy đủ cuối cùng của journal — bỏ qua `prs[]` của bước Prep; `detail_file` chỉ bổ sung
+   changed_files khi bước Record báo `written: true`, đúng số ký tự và khớp body, nếu không thì bỏ qua kèm cảnh báo; kiểm
    worktree/tiêu đề/`Refs` trước khi push, push không force, in `live_steps`; `--dry-run` để xem trước),
    merge bằng `ship_merge.py` / train (`aa-ship`, `references/merge-trains.md`), rồi chạy `live_steps`. PR cố ý xoá
    file (S309, T9): đánh dấu riêng PR đó `'<repo>#<n>@allow-deletes=<đường dẫn>[,<glob>]'` (liệt kê đúng file xoá;

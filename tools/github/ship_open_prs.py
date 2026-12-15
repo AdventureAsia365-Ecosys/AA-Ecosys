@@ -10,8 +10,11 @@ The journal of a tools/workflows/lane.js run holds one {"type": "result", "resul
 are the prs[] of the LAST result whose prs[] has full PR entries (repo, branch, worktree, pr_title: the fix pass
 replaces the implement pass; the Prep stage's prs[] of changed files is skipped, the S313 bug), in merge order, with
 the lane's title and body as given. Since AA-1425 B a lane writes its full detail to
-.tmp-session/<session>/lane-<key>-detail.json and its Record result names that file (detail_file): the PRs, bodies and
-changed files then come from that file; the argument may also be the detail file itself. Old journals work as before.
+.tmp-session/<session>/lane-<key>-detail.json and its Record result names that file (detail_file). The journal's last
+full prs[] stays the source of every PR field (title, body, branch, ready); the detail file only adds changed files,
+and only when its Record result says written=true, its character count matches and its PRs carry the journal's titles
+and bodies (a file left from an earlier run of the lane key, or an LLM copy that differs, is ignored with a warning).
+The argument may also be the detail file itself (the orchestrator's choice). Old journals work as before.
 A final result with ready=false is refused unless --allow-not-ready.
 
 Every PR is checked before anything is pushed (all or nothing): the worktree exists, the branch exists locally and is
@@ -114,27 +117,64 @@ def full_prs(prs: object) -> bool:
             and all(isinstance(p, dict) and all(p.get(k) for k in FULL_PR_KEYS) for p in prs))
 
 
-def read_detail(ref: str) -> dict | None:
+def read_detail(ref: str, chars: object = None) -> tuple[dict | None, str]:
     """A lane detail file (AA-1425 B: .tmp-session/<session>/lane-<key>-detail.json, relative paths from the workspace
-    root) with a full prs[], or None."""
+    root) with a full prs[], or (None, why not). With chars (the Record result's count), the file must have exactly
+    that many characters: lane.js counts the text it asked for the same way."""
     p = Path(ref).expanduser()
     if not p.is_absolute():
         p = ROOT / p
     try:
-        obj = json.loads(p.read_text(encoding="utf-8"))
+        text = p.read_text(encoding="utf-8")
+        obj = json.loads(text)
     except (OSError, ValueError):
-        return None
-    return obj if isinstance(obj, dict) and full_prs(obj.get("prs")) else None
+        return None, "missing or not JSON"
+    if chars is not None and len(text) != chars:
+        return None, f"{len(text)} characters, the Record result says {chars}"
+    if not (isinstance(obj, dict) and full_prs(obj.get("prs"))):
+        return None, "no full prs[]"
+    return obj, ""
+
+
+def detail_changed_files(rec: dict, prs: list[dict]) -> dict[tuple[str, str], list[str]]:
+    """changed_files of each PR (repo, branch) from the detail file a Record result names, when that file can be
+    trusted: the Record result says written=true, the file has the character count it reported, and every PR it lists
+    with the journal's repo and branch has the journal's pr_title and pr_body. Anything else is ignored with a warning
+    (lane.js itself returns the detail inline then; a file left from an earlier run of the same lane key, or a copy the
+    Record agent changed, must never become the PR text)."""
+    ref = rec["detail_file"].strip()
+    chars = rec.get("chars")
+    if rec.get("written") is not True or not isinstance(chars, (int, float)) or isinstance(chars, bool):
+        log(f"WARN the lane detail file {ref} was not written as given (written={rec.get('written')!r}); ignored")
+        return {}
+    detail, why = read_detail(ref, chars)
+    if detail is None:
+        log(f"WARN the lane detail file {ref} is ignored: {why}")
+        return {}
+    own = {(str(p.get("repo")), str(p.get("branch"))): p for p in prs}
+    out: dict[tuple[str, str], list[str]] = {}
+    for d in detail["prs"]:
+        key = (str(d.get("repo")), str(d.get("branch")))
+        p = own.get(key)
+        if p is None or d.get("pr_title") != p.get("pr_title") or d.get("pr_body") != p.get("pr_body"):
+            log(f"WARN the lane detail file {ref} does not match the journal's PRs ({key[0]} {key[1]}); ignored")
+            return {}
+        files = d.get("changed_files")
+        if isinstance(files, list):
+            out[key] = [str(f) for f in files]
+    log(f"lane detail file {ref} (changed files only)")
+    return out
 
 
 def load_prs(path: Path) -> tuple[list[dict], dict]:
     """prs[] to open, plus the result that holds them (for ready / blocked_reason).
 
-    - a lane detail file given directly (a .json object with prs[]): its prs[];
-    - a journal whose lane wrote a detail file (a result with detail_file, the Record stage of lane.js since AA-1425 B):
-      that file's prs[] (it is written after the fix pass, with pr_body and the full changed_files);
-    - otherwise (old journals, or a detail file that is gone): the LAST result whose prs[] has full PR entries (repo,
-      branch, worktree, pr_title); the fix pass replaces the implement pass, Prep and review results are skipped."""
+    - a lane detail file given directly (a .json object with prs[]): its prs[] (the orchestrator chose that file);
+    - a journal: the LAST result whose prs[] has full PR entries (repo, branch, worktree, pr_title); the fix pass
+      replaces the implement pass, Prep and review results are skipped. That result is the source of every PR field,
+      ready and blocked_reason. When the lane's Record stage (lane.js since AA-1425 B) names a detail file it wrote
+      as given, only the changed_files of that file join each PR's list: the file is an LLM copy of the same prs[], so
+      it never decides the title, body, branch or ready flag that is pushed."""
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
         try:
@@ -146,7 +186,7 @@ def load_prs(path: Path) -> tuple[list[dict], dict]:
                 return obj["prs"], obj
             raise ShipError(f"{path}: no prs[] with {', '.join(FULL_PR_KEYS)} in this detail file", 2)
     last: dict | None = None
-    detail_ref = ""
+    record: dict | None = None  # the last Record result after the last full prs[]
     for line in text.splitlines():
         line = line.strip()
         if not line:
@@ -158,20 +198,22 @@ def load_prs(path: Path) -> tuple[list[dict], dict]:
         res = rec.get("result") if isinstance(rec, dict) and rec.get("type") == "result" else None
         if not isinstance(res, dict):
             continue
-        if isinstance(res.get("detail_file"), str) and res["detail_file"].strip():
-            detail_ref = res["detail_file"].strip()
         if full_prs(res.get("prs")):
-            last = res
-    if detail_ref:
-        detail = read_detail(detail_ref)
-        if detail is not None:
-            log(f"lane detail file {detail_ref}")
-            return detail["prs"], detail
-        log(f"WARN the journal names the lane detail file {detail_ref}, which is missing or has no full prs[]; "
-            f"using the last full prs[] of the journal")
+            last, record = res, None
+        if isinstance(res.get("detail_file"), str) and res["detail_file"].strip():
+            record = res
     if last is None:
-        raise ShipError(f"{path}: no result with prs[] that has {', '.join(FULL_PR_KEYS)}", 2)
-    return last["prs"], last
+        raise ShipError(f"{path}: no result with prs[] that has {', '.join(FULL_PR_KEYS)} (a lane detail file can be "
+                        f"given as the argument instead)", 2)
+    prs = last["prs"]
+    if record is not None:
+        seen = detail_changed_files(record, prs)
+        if seen:
+            def union(p: dict) -> list[str]:
+                extra = seen.get((str(p.get("repo")), str(p.get("branch"))), [])
+                return list(dict.fromkeys([*(p.get("changed_files") or []), *extra]))
+            prs = [{**p, "changed_files": union(p)} for p in prs]
+    return prs, last
 
 
 def add_refs(body: str, extra: list[str]) -> str:

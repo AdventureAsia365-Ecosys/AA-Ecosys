@@ -6,6 +6,7 @@ Run: python3 -m unittest discover -s tools/workflows -p 'test_*.py'
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import context_pack as cp  # noqa: E402
+
+# S272: drop git's repo-local variables before any git call in a temporary repo (tools/github/test_git_env_isolation.py):
+# a test run from a git hook inherits GIT_DIR and friends and would write to the real clone.
+for _git_var in ("GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+                 "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE",
+                 "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_SHALLOW_FILE",
+                 "GIT_COMMON_DIR"):
+    os.environ.pop(_git_var, None)
 
 CONTEXT = """# Lantern-App — Repo Context
 

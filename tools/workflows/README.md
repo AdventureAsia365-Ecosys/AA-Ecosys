@@ -24,4 +24,5 @@ exists".
    --out .tmp-session/S<nnn>/pack-<lane>.md`. The paths are the ones the lane will touch, relative to each repo.
 3. Launch `lane.js` with `"context_pack": "<that file>"` in `args`.
 4. Read the short result. Open `detail_file` only for a PR body, the tests run, a review finding or the trace.
-5. Open the PRs: `ship_open_prs.py <wf_id>` (it reads `detail_file` from the journal) or `ship_open_prs.py <detail_file>`.
+5. Open the PRs: `ship_open_prs.py <wf_id>` (PR text from the journal's last full prs[]; a `detail_file` written as
+   given only adds changed files) or `ship_open_prs.py <detail_file>`.
