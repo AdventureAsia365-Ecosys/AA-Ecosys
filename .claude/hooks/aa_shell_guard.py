@@ -2028,12 +2028,13 @@ def _node_scripts_run(t: Text, cwd: Path) -> list[Path]:
 # break (S283).
 _SCRATCH_DIR = re.compile(r"^/tmp/claude-[^/]+/(?:[^/]+/)*scratchpad/([^/]+)")
 PG_PROGRAMS = frozenset({"pg_ctl", "initdb", "postgres", "pg_ctlcluster"})
+PG_CLEANUP = frozenset({"stop", "status"})  # ending a finished lane's leftover cluster frees its memory
 
 
 def _rule_pg_lane_dir(t: Text) -> str | None:
     for words in simple_commands(t.skeleton):
         prog, args = program(words)
-        if prog not in PG_PROGRAMS:
+        if prog not in PG_PROGRAMS or (prog in ("pg_ctl", "pg_ctlcluster") and PG_CLEANUP & set(args)):
             continue
         dirs = [w.split("=", 1)[1] for w in words if w.startswith("PGDATA=")]
         for i, a in enumerate(args):

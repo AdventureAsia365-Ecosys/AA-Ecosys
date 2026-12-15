@@ -77,7 +77,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shell_guard_core import NOTHING_RAN  # noqa: E402
+try:
+    from shell_guard_core import NOTHING_RAN  # noqa: E402
+except Exception:  # a broken core file must not take this guard down with it
+    NOTHING_RAN = "Nothing in this command ran (heredoc file writes included): rerun the writes separately."
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 REFERENCE = ROOT / "docs/architecture/db-schema-reference.md"

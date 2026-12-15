@@ -412,7 +412,8 @@ def _listing_vars(text: str) -> set[str]:
     out = set()
     for m in _LIST_ASSIGN.finditer(text):
         stages = m.group(2).split("|")
-        if _LISTERS.match(stages[0]) and all(_LIST_FILTERS.match(x) for x in stages[1:]):
+        one = re.search(r"\s-quit\b", stages[0])  # find ... -quit: at most one path
+        if not one and _LISTERS.match(stages[0]) and all(_LIST_FILTERS.match(x) for x in stages[1:]):
             out.add(m.group(1))
     return out
 

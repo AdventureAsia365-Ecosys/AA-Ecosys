@@ -261,11 +261,17 @@ class ScratchPostgresTest(RuleCase):
         self.refused("PG-1", f"pg_ctl -D {SCRATCH}/a-1158p2-pg start",
                      f"/usr/lib/postgresql/16/bin/pg_ctl -D {SCRATCH}/l3-crm/pg -o '-p 5544' start",
                      f"initdb -U postgres {SCRATCH}/l3-pg", f"PGDATA={SCRATCH}/l3-pg pg_ctl start",
-                     f"postgres -D {SCRATCH}/l3-pg -p 5544")
+                     f"postgres -D {SCRATCH}/l3-pg -p 5544", f"pg_ctl -D {SCRATCH}/l3-pg restart")
+
+    def test_a_search_that_stops_at_the_first_match_is_one_path(self):
+        self.assertIsNone(self.rule("f=$(find . -name x -print -quit); rm -f $f"))
+        self.assertEqual(self.rule("f=$(find . -name '*.x'); rm -f $f"), "ZSH-1")
 
     def test_its_own_cluster_and_a_lane_pass(self):
         self.passes(f"pg_ctl -D {SCRATCH}/orch-pg -o '-p 55433' start", f"initdb -D {SCRATCH}/orch-pg-2/data",
-                    "pg_ctl -D /var/lib/postgresql/16/main status", f"ls {SCRATCH}/l3-pg")
+                    "pg_ctl -D /var/lib/postgresql/16/main status", f"ls {SCRATCH}/l3-pg",
+                    f"/usr/lib/postgresql/16/bin/pg_ctl -D {SCRATCH}/g3-cis-pg/data stop -m fast",
+                    f"pg_ctl -D {SCRATCH}/l3-pg status")
         self.assertIsNone(self.rule(f"pg_ctl -D {SCRATCH}/l3-pg start", subagent=True))
 
 

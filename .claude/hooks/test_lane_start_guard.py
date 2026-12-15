@@ -250,6 +250,22 @@ class LaneStartGuardTest(unittest.TestCase):
         wt.rmdir()
         self.assertIsNone(self.kit_check(t0 + 5 * 3600, key="l18-money", goal="AA-900: UI kit money display"))
 
+    def test_a_finished_kit_lane_whose_worktree_is_gone_stops_blocking_at_once(self):
+        # S313: a lane whose PR had merged still blocked the next one for the rest of the 2 h window
+        t0 = 1_800_000_000.0
+        self.assertIsNone(self.kit_check(t0, key="l17-tabs", goal=self.KIT))
+        detail = self.root / ".tmp-session/S271/lane-l17-tabs-detail.json"
+        detail.parent.mkdir(parents=True, exist_ok=True)
+        detail.write_text("{}")
+        os.utime(detail, (t0 - 60, t0 - 60))  # of an earlier run of the same key: no proof
+        self.assertIn("l17-tabs", self.kit_check(t0 + 600, key="l18-money", goal=self.KIT) or "")
+        os.utime(detail, (t0 + 300, t0 + 300))
+        wt = self.root / ".tmp-session/wt/s271-l17-tabs-cis"
+        wt.mkdir(parents=True)  # finished, PR not merged yet: the worktree still blocks
+        self.assertIn("worktree", self.kit_check(t0 + 600, key="l18-money", goal=self.KIT) or "")
+        wt.rmdir()
+        self.assertIsNone(self.kit_check(t0 + 600, key="l18-money", goal=self.KIT))
+
     def test_kit_skip_same_key_replay_and_other_session(self):
         t0 = 1_800_000_000.0
         self.assertIsNone(self.kit_check(t0, key="l17-tabs", goal=self.KIT))

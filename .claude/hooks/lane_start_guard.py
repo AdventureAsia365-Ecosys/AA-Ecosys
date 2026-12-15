@@ -334,6 +334,14 @@ def _read_kit_lanes(root: Path) -> dict:
         return {}
 
 
+def lane_ended(root: Path, session: str, key: str, started: float) -> bool:
+    """The lane wrote its detail file (lane.js Record stage, its last step) after this start."""
+    try:
+        return (root / ".tmp-session" / session / f"lane-{key}-detail.json").stat().st_mtime >= started
+    except OSError:
+        return False
+
+
 def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[str]:
     """Other kit lanes of this session that still run (see gate 7), as 'lane <key> (<why>)' strings."""
     out: list[str] = []
@@ -345,7 +353,8 @@ def running_kit_lanes(root: Path, session: str, key: str, now: float) -> list[st
         seen_dirs.update(wts)
         if wts:
             out.append(f"lane {other} (worktree {Path(wts[0]).name})")
-        elif now - float(rec.get("at") or 0) < KIT_FRESH_HOURS * 3600:
+        elif (now - float(rec.get("at") or 0) < KIT_FRESH_HOURS * 3600
+              and not lane_ended(root, session, other, float(rec.get("at") or 0))):
             out.append(f"lane {other} (started {int((now - float(rec.get('at') or 0)) // 60)} min ago)")
     own = f"{session.lower()}-{key}-"
     try:
