@@ -74,7 +74,10 @@ mỗi phiên.
      kèm lý do, hoặc làm xong, tới khi ≤ 8, rồi mới chuyển issue mới sang In Progress. Đây là trần do tech lead đặt,
      không phải trần agent tự đặt; trần theo lane / theo cỡ (≤ 3 mỗi lane, ≤ 2 L/XL) chưa duyệt, không áp.
      Số WIP trong khối trạng thái lấy từ dòng `--validate`, không đếm tay (S310: đếm tay báo 13/8, thật là 20/8).
-   - Mỗi issue `get_issue` để chắc title đúng.
+   - Chắc title và Done-when của mỗi issue bằng **một** lệnh gọn `python3 tools/linear/issue_brief.py AA-n AA-m …`
+     (S314), không gọi `get_issue` / `list_comments` từng issue (5–30 nghìn ký tự mỗi lần, nằm lại trong ngữ cảnh mọi
+     lượt sau); `--save .tmp-session/S<nnn>` ghi luôn file cho `context_pack.py`. Quét Jira: `view: compact`, chỉ các
+     field cần; chỉ mở comment của issue có người khác cập nhật.
    - **Việc cần quyết (S310):** lựa chọn Dev đảo lại được → làm theo đề xuất (T3), ghi "Đã làm theo đề xuất", không hỏi;
      chỉ loại cần người (chi tiền mới, prod, pháp lý, dữ liệu / tiền thật, không đảo lại được, đổi hàng rào của agent)
      lên trang quyết định tuần (`ai-nghiep/references/asks-and-hand-steps.md`); việc gấp mới mở trang riêng.
