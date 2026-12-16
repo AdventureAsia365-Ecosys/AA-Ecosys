@@ -769,7 +769,8 @@ JOB_TABLES = {"AA-CIS-App": ("shared.job", "aa-cis-dev-api"), "AA-Booking": ("bo
               "AA-Partner": ("crm.job", "aa-crm-dev-api")}
 JOB_SCRIPT = Path(__file__).resolve().parent.parent / "session" / "job_tables.py"
 JOB_PROBE_DIR = ROOT / ".tmp-session" / "ship-wave-jobs"  # the probe's own ECS exec output (not a session run)
-JOB_PROBE_TIMEOUT = 900
+JOB_PROBE_TIMEOUT = 180  # a read takes about 30 s; a lost SSM session never answers (S313, S314: 900 s, then refused)
+TIMED_OUT = 124  # Runner.run's exit code of a timeout
 JOB_READ_TTL = 90.0  # a read this young is reused by another PR of the same repo (parallel queue workers)
 JOB_WAIT = 3  # --job-wait default: re-reads of a busy table before the PR is held (CLI flag, orchestrator tooling)
 JOB_INTERVAL = 300.0
@@ -815,9 +816,12 @@ def read_job_table(runner: Runner, repo: str) -> JobState:
     and status counts only, no payload) through tools/ecs/ecsx.sh, as the session snapshot reads it."""
     table, service = JOB_TABLES[repo]
     # AA-1425: a read of a few seconds is safe while an earlier deploy of the wave rolls out or another reader runs
-    r = runner.run(["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", "ECSX_ALLOW_ROLLOUT=1",
-                    "ECSX_ALLOW_RERUN=1", str(ship_deploy.ECSX_SH), str(JOB_SCRIPT), f"JOB_TABLE={table}"],
-                   timeout=JOB_PROBE_TIMEOUT)
+    argv = ["env", f"ECSX_SERVICE={service}", f"ECSX_OUT_DIR={JOB_PROBE_DIR}", "ECSX_ALLOW_ROLLOUT=1",
+            "ECSX_ALLOW_RERUN=1", str(ship_deploy.ECSX_SH), str(JOB_SCRIPT), f"JOB_TABLE={table}"]
+    r = runner.run(argv, timeout=JOB_PROBE_TIMEOUT)
+    if r.rc == TIMED_OUT:  # read once more (read-only); a second timeout is unreadable and refuses the merge, as before
+        log(f"{repo}: no answer from {table} in {JOB_PROBE_TIMEOUT}s, reading it once more")
+        r = runner.run(argv, timeout=JOB_PROBE_TIMEOUT)
     return parse_job_state(table, r)
 
 

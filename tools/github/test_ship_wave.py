@@ -1130,6 +1130,23 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("ECSX_ALLOW_ROLLOUT=1", r.calls[0])
         self.assertIn("ECSX_ALLOW_RERUN=1", r.calls[0])
 
+    def test_a_timed_out_job_table_read_is_repeated_once(self):
+        # S314: one lost SSM session held a green PR for 900 s and then refused it
+        class Flaky(FakeRunner):
+            answers: list = []
+
+            def run(self, argv, **kw):
+                self.calls.append(list(argv))
+                return self.answers.pop(0)
+        lost, good = Result(124, "", "timed out after 180s"), Result(0, "JOBS shared.job queued=0 running=0\n")
+        for answers, error, reads in (([lost, good], "", 2), ([lost, lost], "timed out after 180s", 2), ([good], "", 1),
+                                      ([Result(1, "", "AccessDenied")], "AccessDenied", 1)):
+            r = Flaky()
+            r.answers = list(answers)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(ship_wave.read_job_table(r, "AA-CIS-App").error, error)
+            self.assertEqual(len(r.calls), reads)
+
     def test_a_release_please_pr_with_a_workflow_pr_of_the_same_repo_is_refused(self):
         # S313 lesson 243: a release PR plus a PR of the same repo that changes .github/workflows/ (#354 with #358)
         items = ship_wave.parse_items(["booking#354", "booking#358", "cis#1350"])

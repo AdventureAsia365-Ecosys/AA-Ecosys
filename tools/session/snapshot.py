@@ -479,14 +479,16 @@ def live_refusal(ctx: Context, section: str) -> list[Check] | None:
     return None
 
 
-def ecsx(ctx: Context, script: str, service: str, *pairs: str, timeout: float = 900) -> Result:
-    """Run one container script through tools/ecs/ecsx.sh (orchestrator only: live_refusal() first)."""
+def ecsx(ctx: Context, script: str, service: str, *pairs: str, timeout: float = 180) -> Result:
+    """Run one read-only container script through tools/ecs/ecsx.sh (orchestrator only: live_refusal() first). A read
+    takes about 30 s; a lost SSM session never answers (S313: 900 s, then UNKNOWN), so a timeout is read once more."""
     if ctx.subagent or not ctx.live:  # defence in depth: never reached from a subagent
         raise RuntimeError("live step refused")
     # AA-1425: the snapshot's reads take seconds; a rollout or another reader of the same script never blocks them
     env = {"ECSX_SERVICE": service, "ECSX_PROFILE": ctx.profile, "ECSX_ALLOW_ROLLOUT": "1", "ECSX_ALLOW_RERUN": "1"}
-    return ctx.runner.run([str(ctx.tools_root / "tools" / "ecs" / "ecsx.sh"), script, *pairs], timeout=timeout,
-                          env=env, cwd=str(ctx.tools_root))
+    argv = [str(ctx.tools_root / "tools" / "ecs" / "ecsx.sh"), script, *pairs]
+    r = ctx.runner.run(argv, timeout=timeout, env=env, cwd=str(ctx.tools_root))
+    return r if r.rc != 124 else ctx.runner.run(argv, timeout=timeout, env=env, cwd=str(ctx.tools_root))
 
 
 JOBS_LINE = re.compile(r"^JOBS (?P<table>\S+) queued=(?P<q>\d+) running=(?P<r>\d+)(?: kinds=(?P<kinds>.*))?$")
