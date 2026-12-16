@@ -173,7 +173,8 @@ items:
     kind: gate
     title: "Booking per-partner restore drill passed (one partner's rows restored into a throwaway schema, counts compared)"
     source: "S282 audit R09; Booking is the one app without a per-tenant drill"
-    proof: []
+    proof:
+      - docs/audits/2026-12-16-S314-booking-partner-drill/restore-drill.json
     refs:
       - docs/ops/runbooks/tenant-restore-drill.md#booking
       - docs/audits/2026-11-13-S279-cis-restore-drill/restore-drill.json
@@ -181,7 +182,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the prod build
-    note: "S309: the drill is built (AA-Booking partner_restore_drill: one partner's footprint exported as JSONL with a manifest and digests, restored into temporary copies of the live tables, counts and digests compared, rolled back); the run on a synthetic partner on Dev is the orchestrator's step, and its JSON is the proof."
+    note: "S309: the drill is built (AA-Booking partner_restore_drill: one partner's footprint exported as JSONL with a manifest and digests, restored into temporary copies of the live tables, counts and digests compared, rolled back); run on Dev on 2026-12-16 (S314) with the synthetic rehearsal agency: passed, 1,726 of 1,726 rows in 48 tables."
 
   - id: GL-12
     kind: gate

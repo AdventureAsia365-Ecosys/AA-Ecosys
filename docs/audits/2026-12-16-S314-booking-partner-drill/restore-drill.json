@@ -1,0 +1,355 @@
+{
+ "tenant_id": "41ea21ee-77ee-5474-bd6d-aa738d2da990",
+ "format": "booking-partner-backup/1",
+ "partner_id": "b47e17be-6e4a-4258-99f8-456f9ece7428",
+ "passed": true,
+ "manifest_rows": 1726,
+ "restored_rows": 1726,
+ "mismatched_tables": [],
+ "unlisted_tables": [],
+ "empty_footprint": false,
+ "tables": [
+  {
+   "table": "booking.agency_invoice",
+   "manifest_rows": 26,
+   "restored_rows": 26,
+   "digest_ok": true,
+   "sha256": "56eba8823439bebf5950b38bee7a194d8cdcf041343169351537fec7ef8456d6"
+  },
+  {
+   "table": "booking.agency_invoice_line",
+   "manifest_rows": 45,
+   "restored_rows": 45,
+   "digest_ok": true,
+   "sha256": "f331f76ef41804fba153ba92a06babdf5a0429bafbe49f21d9adef4418d9c3e7"
+  },
+  {
+   "table": "booking.agency_invoice_reminder",
+   "manifest_rows": 1,
+   "restored_rows": 1,
+   "digest_ok": true,
+   "sha256": "d1f15b13e1e5526d87d84379ed4a32360e802c1d730828d6dda64fe2627748a0"
+  },
+  {
+   "table": "booking.agency_payment",
+   "manifest_rows": 1,
+   "restored_rows": 1,
+   "digest_ok": true,
+   "sha256": "b5794d5fa6c9561e16bf2a680053bab3c4484ba31e6f58091af6a30d1cdbcf96"
+  },
+  {
+   "table": "booking.audit_logs",
+   "manifest_rows": 302,
+   "restored_rows": 302,
+   "digest_ok": true,
+   "sha256": "0026d9dcd98a28416f5b0e07fe343b35866a92f14ea2009a0893755a2f55f005"
+  },
+  {
+   "table": "booking.b2b_amendments",
+   "manifest_rows": 1,
+   "restored_rows": 1,
+   "digest_ok": true,
+   "sha256": "04f8844586b67374011e25db99703cf0e515c4170da0ac8efd6b7c678610edab"
+  },
+  {
+   "table": "booking.b2b_cancel_adjustments",
+   "manifest_rows": 1,
+   "restored_rows": 1,
+   "digest_ok": true,
+   "sha256": "a3ac503d764b9ad0f9e3a777c65293a9bd8b5d3d4fe936de01c0c6c34e5b0740"
+  },
+  {
+   "table": "booking.b2b_cancellations",
+   "manifest_rows": 25,
+   "restored_rows": 25,
+   "digest_ok": true,
+   "sha256": "f7ba3d935a86469392aa7257bfce408acdbc482f2ee2172682350aee64b6e1a4"
+  },
+  {
+   "table": "booking.b2b_desk_bookings",
+   "manifest_rows": 11,
+   "restored_rows": 11,
+   "digest_ok": true,
+   "sha256": "c9231da10ad924d417700019219868f089d74d40b782cd9c74a1da8bfec13ffa"
+  },
+  {
+   "table": "booking.b2b_final_quotes",
+   "manifest_rows": 18,
+   "restored_rows": 18,
+   "digest_ok": true,
+   "sha256": "2502764f649be1486ab3b09668172eb11c381e9bf261fce706a8ecb887551d53"
+  },
+  {
+   "table": "booking.b2b_hold_lines",
+   "manifest_rows": 53,
+   "restored_rows": 53,
+   "digest_ok": true,
+   "sha256": "13d9ac9d3e51f147ad42487538b4686878894a0bc9f1db3d3c8a4968fdf96000"
+  },
+  {
+   "table": "booking.b2b_holds",
+   "manifest_rows": 33,
+   "restored_rows": 33,
+   "digest_ok": true,
+   "sha256": "902bc9105652fe7c04badc766ae14b44bd8bb248c7f28ab4baafbf1975728cb4"
+  },
+  {
+   "table": "booking.b2b_line_reductions",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.b2b_partners",
+   "manifest_rows": 1,
+   "restored_rows": 1,
+   "digest_ok": true,
+   "sha256": "e70c5adad5cf06c103a83f1efeecdbb3d3f3e6ea0188b055b30c9ad2121062e5"
+  },
+  {
+   "table": "booking.b2b_quote_line_parts",
+   "manifest_rows": 188,
+   "restored_rows": 188,
+   "digest_ok": true,
+   "sha256": "449412071e56fc5c7a96dd98312d9128927e9aeb3f0ac78e87469b794e34d972"
+  },
+  {
+   "table": "booking.b2b_quote_lines",
+   "manifest_rows": 153,
+   "restored_rows": 153,
+   "digest_ok": true,
+   "sha256": "3b265b4a37828defa57f32149c38693146c1129247320d8a855394e3f2c07dc7"
+  },
+  {
+   "table": "booking.b2b_quotes",
+   "manifest_rows": 116,
+   "restored_rows": 116,
+   "digest_ok": true,
+   "sha256": "261fb54062f9067970f5f0785c13d0be05d749b5bfa2a18ce5776852ee73a902"
+  },
+  {
+   "table": "booking.billing_terms",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.cancellation_policies",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.departure_allotments",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.departure_costs",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.departure_fees",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.notification_reads",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.notifications",
+   "manifest_rows": 32,
+   "restored_rows": 32,
+   "digest_ok": true,
+   "sha256": "5ede25e8bdd6a6a98e3e78508632d09d38346d0531432b3af466d6062d18c2bc"
+  },
+  {
+   "table": "booking.ops_files",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.outbox",
+   "manifest_rows": 195,
+   "restored_rows": 195,
+   "digest_ok": true,
+   "sha256": "b805088ffa94ad8309224a50fee3ec906f0c2c3aac75bce5a56579451525c7c1"
+  },
+  {
+   "table": "booking.partner_assortment_rules",
+   "manifest_rows": 4,
+   "restored_rows": 4,
+   "digest_ok": true,
+   "sha256": "b3617e42d22ea3c7d0a2eff0d7a932f0d4481ab3d72d2f4d5029cde65cd25d7d"
+  },
+  {
+   "table": "booking.partner_price_approvals",
+   "manifest_rows": 4,
+   "restored_rows": 4,
+   "digest_ok": true,
+   "sha256": "83e7c3a940372c3a66604ada62e150c3171566375db9c215bcc75f9f323ac266"
+  },
+  {
+   "table": "booking.partner_rate_cards",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.staff_assignments",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.supplier_bill_items",
+   "manifest_rows": 5,
+   "restored_rows": 5,
+   "digest_ok": true,
+   "sha256": "b2085160ba636c044e11c95edaac336a20f609f070093c215bfd2c17582bb0fe"
+  },
+  {
+   "table": "booking.supplier_bills",
+   "manifest_rows": 5,
+   "restored_rows": 5,
+   "digest_ok": true,
+   "sha256": "63ffa0ee601af6ec870a90aa36870fc363d9afe5ffb2df814b24271e365f2692"
+  },
+  {
+   "table": "booking.supplier_bookings",
+   "manifest_rows": 22,
+   "restored_rows": 22,
+   "digest_ok": true,
+   "sha256": "bbac123778ee2166debdc529e06aad5dc34e0b345f4b7dc33ddeb236e42f272d"
+  },
+  {
+   "table": "booking.supplier_cancel_requests",
+   "manifest_rows": 8,
+   "restored_rows": 8,
+   "digest_ok": true,
+   "sha256": "355218fc135b0861f65c41ac068eb5a056200fea809012aeea222542d243f8ae"
+  },
+  {
+   "table": "booking.supplier_payouts",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.supplier_request_items",
+   "manifest_rows": 103,
+   "restored_rows": 103,
+   "digest_ok": true,
+   "sha256": "bd618d58a03e06703d53b9c721cb3d57da3b8eb12bc1c40099d6cfa6178ccf5c"
+  },
+  {
+   "table": "booking.supplier_request_links",
+   "manifest_rows": 20,
+   "restored_rows": 20,
+   "digest_ok": true,
+   "sha256": "ccf95b51eb015b25f7c9b03a69c66aa05823487bad5a97339f14dab9f4804121"
+  },
+  {
+   "table": "booking.supplier_requests",
+   "manifest_rows": 51,
+   "restored_rows": 51,
+   "digest_ok": true,
+   "sha256": "abf518871258902444419223830f40652d071125b94fcee36b70b916497a40b3"
+  },
+  {
+   "table": "booking.trip_case_checks",
+   "manifest_rows": 88,
+   "restored_rows": 88,
+   "digest_ok": true,
+   "sha256": "b2e523afe4ea45e51ed278efe268ced66596831b50aec6b8d512eaed81d908c7"
+  },
+  {
+   "table": "booking.trip_case_countries",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.trip_case_legs",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.trip_case_part_waivers",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.trip_case_status_history",
+   "manifest_rows": 64,
+   "restored_rows": 64,
+   "digest_ok": true,
+   "sha256": "b24f9244109a6ec7e94a67cda1bbe2b6bd877c36cd9346203877126a93c20b4c"
+  },
+  {
+   "table": "booking.trip_case_version_itinerary",
+   "manifest_rows": 46,
+   "restored_rows": 46,
+   "digest_ok": true,
+   "sha256": "d062354d83b18842fa9bb6291006f1185ce1f875c8c137394ed1c0c5ab5d85b3"
+  },
+  {
+   "table": "booking.trip_case_versions",
+   "manifest_rows": 29,
+   "restored_rows": 29,
+   "digest_ok": true,
+   "sha256": "1c04ed0350adc0b19ba001332d269e407661fe6ba60cb6918015777cd89f3af2"
+  },
+  {
+   "table": "booking.trip_cases",
+   "manifest_rows": 29,
+   "restored_rows": 29,
+   "digest_ok": true,
+   "sha256": "1de47096166c7696b0c6bd1512e8a25a232e974e4bd7588eefac501de6967dcb"
+  },
+  {
+   "table": "booking.trip_plan_billing_terms",
+   "manifest_rows": 0,
+   "restored_rows": 0,
+   "digest_ok": true,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "table": "booking.version_item_costs",
+   "manifest_rows": 46,
+   "restored_rows": 46,
+   "digest_ok": true,
+   "sha256": "9a29b2014db09111c027244debcfe38ad06af87bbb97a37bb9220e0f67c3240c"
+  }
+ ],
+ "excluded": [
+  {
+   "table": "booking.tenant_erasure_log",
+   "reason": "the erasure's own reports about a request: evidence of the process, kept by the erasure and never restored as the agency's business data"
+  }
+ ]
+}
