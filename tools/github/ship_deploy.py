@@ -43,7 +43,7 @@ class Service:
     repo: str
     name: str  # short label: api, web, admin
     label: str  # what deploys (ECS services)
-    url: str  # health endpoint that reports the running commit
+    url: str  # health endpoint that reports the running commit; "" = none (Lambdas): only the deploy run is watched
     workflow: str  # the deploy workflow whose push paths `paths` mirrors
     paths: tuple[str, ...]  # on.push.paths of that workflow, in order
 
@@ -77,6 +77,10 @@ SERVICES: tuple[Service, ...] = (
     Service("AA-TripPlanner-Web", "web", "aa-tripplanner-dev-web",
             "https://tripplanner.lumiguides.it.com/api/health", ".github/workflows/deploy-web-dev.yml",
             ("frontend/**", "!frontend/lib/*.test.ts", ".github/workflows/deploy-web-dev.yml")),
+    # No public health names the Lambda code's commit; the workflow verifies each function's CodeSha256 itself (S314:
+    # #374 was reported "no deploy expected" while this deploy had just started).
+    Service("AA-TripPlanner-Web", "lambdas", "aa-tripplanner-dev browse, assembly and jobs Lambdas",
+            "", ".github/workflows/deploy-lambdas.yml", ("backend/**", ".github/workflows/deploy-lambdas.yml")),
 )
 DEPLOYED_REPOS = frozenset(s.repo for s in SERVICES)
 # The CIS service whose deploy replaces the containers ecsx runs in (S3 mode: api and worker).

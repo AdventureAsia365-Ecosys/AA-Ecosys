@@ -64,7 +64,8 @@ class PathsTest(unittest.TestCase):
         self.assertEqual(names("AA-CIS-App", ["requirements.txt"]), ["api"])
         self.assertEqual(names("AA-CIS-App", ["frontend/app/page.tsx"]), ["admin"])
         self.assertEqual(names("AA-Booking", ["backend/app/x.py", "frontend/e2e/smoke.spec.ts"]), ["api"])
-        self.assertEqual(names("AA-TripPlanner-Web", ["backend/x.py"]), [])
+        # S314 tp#374: "no deploy expected" while Deploy Lambdas had just started.
+        self.assertEqual(names("AA-TripPlanner-Web", ["backend/x.py"]), ["lambdas"])
         # S314 tp#370: the web deploy was red and rolled back while the wave said ok, because nothing watched it.
         self.assertEqual(names("AA-TripPlanner-Web", ["frontend/components/site/TourBody.tsx"]), ["web"])
         self.assertEqual(names("AA-TripPlanner-Web", ["frontend/lib/tourPreview.test.ts"]), [])
