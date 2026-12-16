@@ -58,6 +58,7 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
@@ -139,6 +140,10 @@ def is_workflow_file(path: str) -> bool:
                 or re.fullmatch(r"\.github/actions/[^/]+/action\.ya?ml", path))
 
 
+REPO_WORKERS = 4  # repositories read side by side
+READ_WORKERS = 8  # parallel file reads of one repository (GitHub allows 100 concurrent requests)
+
+
 def tree_paths(repo: str, run=subprocess.run) -> list[str]:
     """Every file path of the default branch."""
     out = cc.gh(["api", f"repos/{ORG}/{repo}/git/trees/HEAD?recursive=1", "--jq",
@@ -152,8 +157,12 @@ def read_remote(repo: str, path: str, run=subprocess.run) -> str:
 
 
 def remote_files(repo: str, run=subprocess.run, want=is_workflow_file) -> list[tuple[str, str]]:
-    """(path, text) of the default branch's files that `want` accepts (workflow and composite action files)."""
-    return [(path, read_remote(repo, path, run)) for path in tree_paths(repo, run) if want(path)]
+    """(path, text) of the default branch's files that `want` accepts (workflow and composite action files), in tree
+    order. One API call per file, READ_WORKERS at a time: read one by one they were most of the six minutes of the
+    session snapshot (S314). The first failed read is raised, as before."""
+    paths = [path for path in tree_paths(repo, run) if want(path)]
+    with ThreadPoolExecutor(max_workers=READ_WORKERS) as pool:
+        return list(zip(paths, pool.map(lambda path: read_remote(repo, path, run), paths)))
 
 
 def local_files(root: Path) -> list[tuple[str, str]]:
@@ -595,12 +604,20 @@ def main(argv: list[str] | None = None, run=subprocess.run, now=None) -> int:
         return 0
     rows, unreadable = [], []
     quiet = (lambda m: None) if a.json else print
-    for repo in a.repos:
+
+    def one(repo: str) -> dict | None:
         try:
-            rows.append(collect(repo, warn_gb=a.warn_gb, clean=a.clean, local_root=a.local_root, run=run, now=now,
-                                log=quiet))
+            return collect(repo, warn_gb=a.warn_gb, clean=a.clean, local_root=a.local_root, run=run, now=now, log=quiet)
         except (cc.GhError, json.JSONDecodeError, ValueError, OSError, subprocess.TimeoutExpired):
-            unreadable.append(repo)
+            return None
+
+    # S314: repositories are read side by side; --clean deletes and logs, so it stays one repository after the other.
+    with ThreadPoolExecutor(max_workers=1 if a.clean else REPO_WORKERS) as pool:
+        for repo, row in zip(a.repos, pool.map(one, a.repos)):
+            if row is None:
+                unreadable.append(repo)
+            else:
+                rows.append(row)
     org = None if a.no_org else org_check(run)
     org_red = bool(org and org["unknown_public"])
     if a.json:

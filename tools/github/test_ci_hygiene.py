@@ -492,6 +492,27 @@ class OrgAndPermissions(unittest.TestCase):
             self.assertEqual(h.main(["--repos", "AA-Booking", "AA-Partner"], run=FakeGh(), now=NOW), 2)
 
 
+
+class RemoteFilesParallelTest(unittest.TestCase):
+    """S314: workflow files are read in parallel; the order and the failure behaviour stay those of the old loop."""
+
+    def test_order_and_content(self):
+        paths = [f".github/workflows/w{i:02d}.yml" for i in range(20)] + ["README.md"]
+        with mock.patch.object(h, "tree_paths", return_value=paths), \
+                mock.patch.object(h, "read_remote", side_effect=lambda repo, path, run: f"text of {path}"):
+            got = h.remote_files("AA-Booking")
+        self.assertEqual(got, [(p, f"text of {p}") for p in paths[:-1]])
+
+    def test_a_failed_read_is_raised(self):
+        def read(repo, path, run):
+            if path.endswith("w3.yml"):
+                raise h.cc.GhError("HTTP 502")
+            return "ok"
+        with mock.patch.object(h, "tree_paths", return_value=[f".github/workflows/w{i}.yml" for i in range(6)]), \
+                mock.patch.object(h, "read_remote", side_effect=read), self.assertRaises(h.cc.GhError):
+            h.remote_files("AA-Booking")
+
+
 if __name__ == "__main__":
     unittest.main()
 
