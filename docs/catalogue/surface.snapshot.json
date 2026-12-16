@@ -1664,6 +1664,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.photos.match_code_name_min": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.photos.match_margin_min": {
    "app": "cis",
    "area": "content"

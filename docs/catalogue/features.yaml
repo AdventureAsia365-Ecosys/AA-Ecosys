@@ -202,8 +202,8 @@ features:
       secrets: [aa-cis/dev/gdrive-photo-reader]
       settings: [cis.photos.sync_max_parallel_sources, cis.photos.sync_max_new_per_run, cis.photos.sync_walk_max_depth,
                  cis.photos.sync_max_file_mb, cis.photos.sync_decode_budget_mb, cis.photos.match_auto_min,
-                 cis.photos.match_review_min, cis.photos.match_margin_min, cis.photos.match_weights,
-                 cis.photos.match_places_full_share]
+                 cis.photos.match_review_min, cis.photos.match_margin_min, cis.photos.match_code_name_min,
+                 cis.photos.match_weights, cis.photos.match_places_full_share]
     owner: content_lead
   - id: CIS-F010
     app: cis
