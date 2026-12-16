@@ -4,9 +4,11 @@ Shared by the hook (.claude/hooks/tour_change_guard.py, stop_dispatch.py) and by
 the MAIN checkout, also when the session or the tool runs in a worktree: <main>/.tmp-session/tour-sync/
 
   pending.json     the changes, written by the hook after a command that changed tour data
-                   {"version": 1, "changes": [{"id", "changed_at", "kind", "command", "count", "issues", "waiting"?}]}
+                   {"version": 1, "changes": [{"id", "changed_at", "kind", "command", "count", "issues", "waiting"?,
+                   "removed"?}]}
                    "count" = runs of that command merged into the entry; "command" is a short label built from names
-                   only (never the raw command: no tour id, no secret)
+                   only (never the raw command: no tour id, no secret); "removed" = {issue: {"at", "why"}}, issues the
+                   agent took off with `check.py issue AA-<n> --remove`, which a repeat of the command does not add again
   plan.json        when check.py printed the commands (an output older than this is refused)
   last-check.json  the result, written only by `check.py record`
   waiver.json      made by the tech lead in their own terminal, only read here:
@@ -29,10 +31,8 @@ from pathlib import Path
 
 CHECKOUT = Path(__file__).resolve().parents[2]
 UTC = timezone.utc
-# Limits of this developer tool (not product thresholds): how long a wait may be, how many entries are kept.
+# A limit of this developer tool (not a product threshold): how long a wait may be.
 MAX_WAIT = timedelta(days=7)
-MAX_CHANGES = 20
-MAX_ISSUES = 5
 
 
 def main_checkout(root: Path) -> Path:
@@ -144,9 +144,10 @@ def waiting(change: dict) -> bool:
 
 
 def add_change(folder: Path, kind: str, command: str, issues: list[str]) -> dict:
-    """Record a change; a repeat of the same command updates its entry (newest time, count + 1, wait dropped)."""
+    """Record a change; a repeat of the same command updates its entry (newest time, count + 1, wait dropped). An owed
+    change and its issues are never dropped, however many there are; only those a check has passed leave the file."""
     with locked(folder):
-        rows = changes(folder)
+        rows = owed(folder)
         cid = hashlib.sha256(f"{kind}|{command}".encode()).hexdigest()[:8]
         entry = next((r for r in rows if r.get("id") == cid), None)
         if entry is None:
@@ -154,8 +155,9 @@ def add_change(folder: Path, kind: str, command: str, issues: list[str]) -> dict
             rows.append(entry)
         entry["changed_at"] = iso(now())
         entry["count"] = int(entry.get("count") or 0) + 1
-        entry["issues"] = sorted({*entry["issues"], *issues})[:MAX_ISSUES]
+        new = [i for i in issues if i not in (entry.get("removed") or {})]
+        entry["issues"] = list(dict.fromkeys([*(entry.get("issues") or []), *new]))
         entry.pop("waiting", None)
         rows.sort(key=lambda r: r["changed_at"])
-        write(folder / "pending.json", {"version": 1, "changes": rows[-MAX_CHANGES:]})
+        write(folder / "pending.json", {"version": 1, "changes": rows})
     return entry

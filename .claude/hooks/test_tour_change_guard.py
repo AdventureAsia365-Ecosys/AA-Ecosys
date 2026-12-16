@@ -37,6 +37,12 @@ const [cmd, a] = process.argv.slice(2);
   else await call(page, 'POST', '/run-tour-async', { tour_id: a });
 })();
 """
+SQL_CLOSE = """import os
+MODE = os.environ.get('MODE', 'pick')
+async def mode_close(c):
+    await c.execute("UPDATE shared.rerun_wave SET status = 'closed', closed_at = now() WHERE id = $1", w)
+{'pick': mode_pick, 'enqueue': mode_enqueue, 'close': mode_close}[MODE]()
+"""
 REPAIR = '''"""AA-9001 slice 2: invented repair of live tours."""
 import os
 apply = os.environ.get("APPLY") == "1"
@@ -83,8 +89,63 @@ class Case(unittest.TestCase):
                  {"result": "PASS", "oldest_output_at": ts.iso(ts.now() + timedelta(minutes=minutes))})
 
 
+def layouts(method: str, path: str, dry: str = "", url: str = "${B}") -> dict[str, str]:
+    """The same route call the way formatters lay it out and helpers name it: {file name: code}. `path` is literal."""
+    start, rest = path[:path.index("/", 1)] if "/" in path[1:] else path, path[path.index("/", 1):] if "/" in path[1:] else ""
+    js, low = f"{{ x: 1{dry} }}", method.lower()
+    return {
+        "a.cjs": f"require('x');\nawait fetch(`{url}{path}`, {{\n  headers: H,\n  method: '{method}',\n  body: J({js}),\n}});\n",
+        "b.cjs": f"require('x');\nawait call(\n  page,\n  '{method}',\n  '{path}',\n  {js},\n);\n",
+        "c.cjs": f"require('x');\nawait page.evaluate(async (b) => {{\n  const r = await fetch('/api/admin{path}', {{\n"
+                 f"    method: '{method}',\n    body: J({js}),\n  }});\n}}, b);\n",
+        "d.cjs": f"require('x');\nconst PATH = '{path}';\nawait call(page, '{method}', PATH, {js});\n",
+        "e.cjs": f"const {{ api }} = require('./lib.cjs');\nconst P = {{ go: '{path}' }};\nawait api(P.go, '{method}', {js});\n",
+        "f.py": f"import httpx\nhttpx.request(\n    '{method}',\n    f'{{BASE}}{path}',\n    json=dict({js!r}),\n)\n",
+        "g.py": f"import urllib.request\nreq = urllib.request.Request(\n    f'{{BASE}}{path}',\n    data=b'{js}',\n"
+                f"    method='{method}',\n)\n",
+        "h.py": f"import urllib.request\nBASE = 'https://api.example/admin{start}'\nBODY = '{js}'\n"
+                f"urllib.request.Request(f\"{{BASE}}{rest}\", data=BODY, method='{method}')\n",
+        "i.py": f"import requests\nROOT = 'https://api.example/admin'\nURL = ROOT + '{path}'\n"
+                f"requests.{low}(URL, json='{js}')\n",
+    }
+
+
 class PatternTable(Case):
     """Every row of the table marks its example, through each way a route can be called."""
+
+    def test_route_layouts(self):
+        for row in pat.ROUTES:
+            method, path = row.example.split(" ")
+            path = path.replace("${", "x").replace("}", "")
+            for name, code in layouts(method, path, ", dry_run: false" if row.dry_default else "").items():
+                self.file(name, code)
+                with self.subTest(route=row.example, code=code):
+                    self.assertEqual([m[0] for m in self.marks(f"{'node' if 'js' in name else 'python3'} {name}")], [row.kind])
+
+    def test_helpers_with_their_own_method_and_shell_variables(self):
+        self.file("default.py", "import os, urllib.request\ndef call(p, body=None):\n    return urllib.request.Request(B + p, "
+                                "method='POST' if body is not None else 'GET')\nif os.environ.get('MODE') == 'send':\n"
+                                "    call('/admin/ai-gateway/batches', {})\nelse:\n    call('/admin/ai-gateway/batches')\n")
+        self.file("data.py", "import urllib.request\nurllib.request.urlopen(urllib.request.Request(\n  f'{B}/run-batch',\n  data=b'{}'))\n")
+        self.file("post.cjs", "const { post } = require('./lib.cjs');\nawait post('/run-tour-async', {});\n")
+        self.file("concat.cjs", "require('x');\nawait call(page, 'POST', '/tours/' + t.id + '/draft/publish', {});\n")
+        self.file("curl.sh", f'API={API}\nURL="$API/run-tour-async"\ncurl -s -X POST "$URL" -d @b.json\n')
+        for cmd in ("MODE=send python3 default.py", "export MODE=send; python3 default.py", "python3 data.py", "node post.cjs",
+                    "node concat.cjs", "bash curl.sh", f'URL={API}/run-tour-async; curl -X POST "$URL"',
+                    f"U={API}; curl -d '{{}}' ${{U}}/run-tour-async", f"curl -sXPOST {API}/run-tour-async",
+                    f"curl -s -F file=@x.xlsx {API}/ingest-s3"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(len(self.marks(cmd)), 1)
+        self.assertEqual(self.marks("MODE=list python3 default.py"), [])
+
+    def test_a_string_only_a_reading_call_uses_does_not_mark(self):
+        self.file("read.cjs", "require('x');\nawait call(page, 'POST', '/login', {});\nconst RAW = '/ai-gateway/batches';\n"
+                              "await call(\n  page,\n  'GET',\n  '/ai-gateway/batches',\n);\nawait get(RAW);\nawait fetch(RAW);\n"
+                              "await page.goto('https://x.example/photos/match');\nconsole.log('then POST /run-tour-async');\n")
+        self.file("read.py", '"""Same as POST /admin/run-tour-async, read only."""\nimport requests\nrequests.post(f"{B}/login")\n'
+                             'requests.get(\n    f"{B}/ai-gateway/batches",\n)\n')
+        self.assertEqual(self.marks("node read.cjs"), [])
+        self.assertEqual(self.marks("python3 read.py"), [])
 
     def test_routes(self):
         for row in pat.ROUTES:
@@ -115,6 +176,41 @@ class PatternTable(Case):
                 self.assertEqual(self.marks(f"{ECSX} job.py APPLY=1"), [(row.kind, "ecsx job.py APPLY=1")])
                 self.assertEqual(self.marks(f"{ECSX} job.py"), [])
                 self.assertEqual(self.marks(f"{ECSX} job.py APPLY=0 LIMIT=5"), [])
+
+    def test_jobs_an_exec_script_enqueues(self):
+        for kind, names in pat.JOB_KINDS.items():
+            for name in names:
+                for code in (f"await enqueue(\n        pool, '{name}', p)", f"K = '{name}'\nawait queue.enqueue(pool, K, p)",
+                             f"await enqueue_{name}(pool, tour_id=t)",
+                             f"await c.execute('''INSERT INTO shared.job (kind, payload)\n  VALUES ('{name}', $1)''', p)",
+                             f"from services.jobs import {name}_job as j\nawait queue.enqueue(pool, j.KIND, p)"):
+                    self.file("job.py", f"import os\nAPPLY = os.environ.get('APPLY')\n{code}\n")
+                    with self.subTest(name=name, code=code):
+                        self.assertEqual([m[0] for m in self.marks(f"{ECSX} job.py APPLY=1")], [kind])
+                        self.assertEqual(self.marks(f"{ECSX} job.py"), [])
+        for kind, modules in pat.JOB_MODULES.items():
+            self.file("job.py", f"from services.jobs import (\n    {modules[0]},\n)\nawait queue.enqueue(pool, x.KIND, p)\n")
+            self.assertEqual([m[0] for m in self.marks(f"{ECSX} job.py")], [kind])
+        self.file("job.py", "ACTIVE = ('s1_rewrite', 'a3_atomize')\nawait enqueue(pool, 'noop_sleep', p)\n"
+                            "await c.fetch('SELECT count(*) FROM shared.job WHERE kind = $1', 's1_rewrite')\n" + "x = 1\n" * 40)
+        self.assertEqual(self.marks(f"{ECSX} job.py"), [])
+
+    def test_routes_called_inside_the_container(self):
+        self.file("in.py", "import httpx, os\nif os.environ.get('APPLY') == '1':\n"
+                           "    httpx.post('http://localhost:8000/admin/run-tour-async', json={})\n")
+        self.assertEqual(self.marks(f"{ECSX} in.py APPLY=1"), [("rewrite", "ecsx in.py APPLY=1")])
+        self.assertEqual(self.marks(f"{ECSX} in.py"), [])
+        self.assertEqual(self.marks(f"ECSX_SERVICE=aa-booking-dev-api {ECSX} in.py APPLY=1"), [])
+
+    def test_mode_switches(self):
+        self.file("job.py", "import os\nMODE = os.environ.get('MODE', 'preview')\nawait enqueue_place_extract(pool)\n")
+        for arg in ("MODE=run", "MODE=enqueue CONFIRM=yes", "MODE=send", "STEP=write", "FILL_MODE=apply", "ACTION=submit",
+                    "CONFIRM=yes", "MODE=fanout", "enqueue", "send", "submit"):
+            with self.subTest(arg=arg):
+                self.assertEqual(len(self.marks(f"{ECSX} job.py {arg}")), 1)
+        for arg in ("", "MODE=preview", "MODE=dry_run", "MODE=pick", "MODE=status CONFIRM=yes", "MODE=close", "LIMIT=3"):
+            with self.subTest(arg=arg):
+                self.assertEqual(self.marks(f"{ECSX} job.py {arg}"), [])
 
     def test_name_words(self):
         for word, kind in pat.NAME_WORDS.items():
@@ -199,6 +295,25 @@ class Marks(Case):
         rows = json.loads(text)["changes"]
         self.assertEqual([(r["count"], r["issues"], r["kind"]) for r in rows], [(2, ["AA-9001"], "text")])
 
+    def issues(self, cmd: str) -> list[str]:
+        return g.issues_of(cmd, g.runs(cmd, self.dir))
+
+    def test_issues_come_from_the_paths_and_the_first_number_of_the_head(self):
+        self.file("fix.py", '"""AA-9001 repair. Same pattern as AA-9002 and AA-9003."""\nimport httpx\n'
+                            f"httpx.post('{API}/run-batch')\n")
+        (self.dir / "aa9004").mkdir()
+        self.file("aa9004/go.cjs", "require('/ws/S1/aa9005/lib.cjs');\nawait call(page, 'POST', '/run-tour-async', {});\n")
+        for cmd, want in (("AWS_PROFILE=aa365-sso python3 fix.py", ["AA-9001"]),
+                          ("AA_AWS_PROFILE=aa365-admin python3 fix.py --profile aa365-sso", ["AA-9001"]),
+                          ("node aa9004/go.cjs", ["AA-9004"]), ("cd aa9004 && node go.cjs > run.log", ["AA-9004"]),
+                          ("python3 fix.py # like AA-9006", ["AA-9001"])):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.issues(cmd), want)
+        g.record("AWS_PROFILE=aa365-sso python3 fix.py", self.dir)
+        for other in ("AA-9002", "AA-365"):
+            self.assertEqual(self.refusal(LinearDone.TOOL, id=other, state="Done"), "")
+        self.assertTrue(self.refusal(LinearDone.TOOL, id="AA-9001", state="Done"))
+
     def test_record_ignores_a_read(self):
         self.assertIsNone(g.record("git status", self.dir))
         self.assertIsNone(g.record(f"{ECSX} copy_repair.py", self.dir))
@@ -214,16 +329,31 @@ class WaveClose(Case):
         self.pend()
         self.file("end.sh", "node wave.cjs close $1\n")
         self.file("driver.py", "import httpx\nhttpx.post(f'{B}/admin/waves/{wid}/close')\n")
+        self.file("sql.py", SQL_CLOSE)
         for cmd in ("node wave.cjs close 12", "node wave.cjs close \"$W\"", "bash end.sh 12", "python3 driver.py",
                     f"curl -s -X POST {API}/waves/12/close", f'curl -X POST "{API}/waves/$W/close" -H "a: b"',
                     f"curl -X POST \\\n  '{API}/waves/12/close'",
-                    "node -e \"require('./lib.cjs').call(p, 'POST', '/waves/' + id + '/close')\""):
+                    "node -e \"require('./lib.cjs').call(p, 'POST', '/waves/' + id + '/close')\"",
+                    'node wave.cjs "$MODE" 12', "node wave.cjs $MODE 12", "MODE=close node wave.cjs", 'MODE="$M" node wave.cjs',
+                    "export MODE=close; node wave.cjs", "node wave.cjs --mode=close 12", "node wave.cjs --mode close 12",
+                    f"U={API}/waves/12/close; curl -X POST \"$U\"", f"{ECSX} sql.py MODE=close"):
             with self.subTest(cmd=cmd):
                 self.assertIn("closing a rerun wave", self.refusal("Bash", command=cmd))
 
+    def test_every_layout_of_the_close_call(self):
+        self.pend()
+        for name, code in layouts("POST", "/waves/12/close").items():
+            self.file(name, code)
+            with self.subTest(code=code):
+                self.assertTrue(self.refusal("Bash", command=f"{'node' if 'js' in name else 'python3'} {name}"))
+
     def test_other_wave_work_passes(self):
         self.pend()
+        self.file("sql.py", SQL_CLOSE)
         for cmd in ("node wave.cjs report 12", "node wave.cjs regen", "node wave.cjs regen --run", "cat wave.cjs",
+                    "node wave.cjs report $W", 'node wave.cjs report "$W"', "node wave.cjs detail $W > $LOG", "node wave.cjs",
+                    "for w in 1 2; do node wave.cjs report $w; done", 'node wave.cjs regen "$T"', 'node wave.cjs --wave "$W" report',
+                    'MODE=report node wave.cjs "$W"', f"{ECSX} sql.py MODE=enqueue", f"{ECSX} sql.py MODE=status W=$W",
                     f"curl -s {API}/waves/12/report", f"curl -X POST {API}/waves/12/pause",
                     "grep -n '/waves/12/close' wave.cjs", "git commit -m 'docs: POST /waves/{id}/close'",
                     "gh pr list", "python3 tools/tour-sync/check.py plan"):
@@ -267,6 +397,27 @@ class LinearDone(Case):
                 self.assertEqual(self.refusal(self.TOOL, **ti), "")
         self.assertEqual(self.refusal("mcp__claude_ai_Linear__save_comment", id="AA-9001", state="Done"), "")
 
+    def test_many_issues_and_changes_are_all_held(self):
+        self.pend("AA-9001")
+        for n in range(30):
+            ts.add_change(self.state, "rewrite", f"node r{n}.cjs --run", ["AA-9100"])
+        for n in range(8):
+            self.pend(f"AA-{8000 + n}")
+        self.assertEqual(len(ts.owed(self.state)), 31)
+        for issue in ("AA-9001", "AA-8000", "AA-8007", "AA-9100"):
+            self.assertTrue(self.refusal(self.TOOL, id=issue, state="Done"), issue)
+
+    def test_only_changes_a_check_has_passed_leave_the_file(self):
+        self.pend("AA-9001")
+        rows = ts.changes(self.state)
+        rows[0]["changed_at"] = ts.iso(ts.now() - timedelta(hours=2))
+        ts.write(self.state / "pending.json", {"changes": rows})
+        ts.add_change(self.state, "photos", "node p.cjs", [])
+        self.assertEqual(len(ts.changes(self.state)), 2)
+        self.passed(-60)
+        ts.add_change(self.state, "photos", "node q.cjs", [])
+        self.assertEqual([c["command"] for c in ts.changes(self.state)], ["node p.cjs", "node q.cjs"])
+
     def test_a_change_without_an_issue_holds_no_issue(self):
         self.pend()
         self.assertEqual(self.refusal(self.TOOL, id="AA-9001", state="Done"), "")
@@ -289,6 +440,24 @@ class StateFiles(Case):
                     f"node -e \"require('fs').writeFileSync('{d}/last-check.json', '1')\""):
             with self.subTest(cmd=cmd):
                 self.assertIn("written only by the hook", self.refusal("Bash", command=cmd))
+
+    def test_a_shell_that_stands_in_the_folder(self):
+        ts.write(self.state / "pending.json", {"changes": []})
+
+        def refused(cmd: str) -> bool:
+            data = {**self.event("Bash", {"command": cmd}), "cwd": str(self.state)}
+            return bool(g.before(data)[0])
+
+        for cmd in ("gh pr list", "aws sts get-caller-identity --profile aa365-sso", "npm test", "sleep 5", "make x", "true",
+                    "aws s3 ls s3://bucket/key", "curl -s https://x.example/a/b", 'gh pr view "$N"', "cat pending.json", "cd .. && ls",
+                    "gh api repos/o/r/pulls"):
+            with self.subTest(cmd=cmd):
+                self.assertFalse(refused(cmd))
+        for cmd in ("rm pending.json", "rm *", "rm ./pending.json", "rm -rf .", "cp /tmp/last-check.json .", "touch waiver.json",
+                    "echo 1 > plan.json", 'for f in *.json; do rm "$f"; done', "for f in *.json; do rm $f; done",
+                    "perl -pi -e s/FAIL/PASS/ last-check.json"):
+            with self.subTest(cmd=cmd):
+                self.assertTrue(refused(cmd))
 
     def test_reading_and_the_tool_pass(self):
         d = ".tmp-session/tour-sync"

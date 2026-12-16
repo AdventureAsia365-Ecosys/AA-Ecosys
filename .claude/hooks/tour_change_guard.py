@@ -17,9 +17,12 @@ Stop   stop_dispatch.py calls stop_text(): one reminder per change and session; 
 A waiver the tech lead made in their own terminal (waiver.json) lets a step through and its reason is printed.
 
 How it reads a command: the shell lexer of shell_guard_core.py; a script is read from disk (a file this same command
-writes is read from the command), through shell wrappers and scripts that start other scripts, 3 levels deep.
-Static reading, so a heuristic. Not seen: a click in a browser, a route that only an imported module names, a command
-built at run time. It is for the agent that forgets; a gate in the CIS wave close route would be the exact one.
+writes is read from the command), through shell wrappers and scripts that start other scripts, 3 levels deep. A script
+calls a route when it holds the route in a string and the method anywhere, so the layout of the call, a path held in a
+constant and a helper with its own default method do not matter; a string that only a GET call uses does not count.
+Static reading, so a heuristic. Not seen: a click in a browser, a route or a job kind that only an imported module
+names, a path put together from pieces in a function or a list, a command built at run time. It is for the agent that
+forgets; a gate in the CIS wave close route would be the exact one.
 
 Failure: any error lets the call through with a line on stderr. Test: python3 .claude/hooks/test_tour_change_guard.py
 """
@@ -31,6 +34,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +60,7 @@ PY_NETWORK = re.compile(r"\b(?:import|from)\s+(?:requests|httpx|urllib|http\.cli
 JS_NETWORK = re.compile(r"\b(?:fetch|axios|require|import)\b")
 LOCAL_HOST = re.compile(r"\b(?:localhost|127\.0\.0\.1)\b")
 DEV_HOST = re.compile(r"lumiguides|/api/admin")
+ASSIGN = re.compile(r"[A-Za-z_]\w*=\S*")
 
 
 @dataclass
@@ -68,14 +73,41 @@ class Run:
     args: list[str] = field(default_factory=list)
     code: str = ""
     service: str = ""
+    path: str = ""  # the script's path in this workspace
+
+    def mode_arg(self) -> str:
+        """The value of `MODE=x` / `--mode=x` / `--mode x`, or ''."""
+        for i, a in enumerate(self.args):
+            if m := pat.MODE_ARG.fullmatch(a):
+                return m.group(1)
+            if a.lower() in ("--mode", "--action", "--step"):
+                return "".join(self.args[i + 1:i + 2])
+        return ""
+
+    def mode(self) -> str:
+        """The word that says what a script with several modes does: its mode argument, else its first argument that is
+        no option, no option's value and no NAME=value."""
+        if self.mode_arg():
+            return self.mode_arg()
+        for before, a in zip(["", *self.args], self.args):
+            if re.match(r"(?:\d|&)?[<>]", a):
+                break
+            if not a.startswith("-") and not ASSIGN.fullmatch(a) and not (before.startswith("-") and "=" not in before):
+                return a
+        return ""
 
     def flag(self) -> str:
-        return next((a for a in self.args if pat.WRITE_ARG.fullmatch(a)), "")
+        only_looks = pat.READ_ARG.fullmatch(self.mode_arg())
+        return next((a for a in self.args if pat.WRITE_ARG.fullmatch(a)
+                     and not (only_looks and a.upper().startswith("CONFIRM="))), "")
 
     def live(self) -> bool:
-        """The run writes: it has a write switch, or its script knows no such switch and is not asked only to look."""
+        """The run writes: it has a write switch or a mode that is not known to only look, or its script knows no such
+        switch and is not asked only to look."""
         if self.via in ("curl", "inline") or self.flag():
             return True
+        if self.mode_arg():
+            return bool(self.code) and not pat.READ_ARG.fullmatch(self.mode_arg())
         own_switch = pat.READS_INPUT.search(self.code) and pat.HAS_SWITCH.search(self.code)
         return bool(self.code) and not own_switch and not any(pat.READ_ARG.fullmatch(a) for a in self.args)
 
@@ -144,18 +176,22 @@ def runs(cmd: str, cwd: Path, params: list[str] | None = None, depth: int = 0) -
 
     core, out = guard.core, []
     for t in guard.texts_of(cmd):
-        here, env = cwd, {}
+        here, env, exported = cwd, {}, []
         for words in core.simple_commands(t.skeleton):
             words = [x for w in words for x in _expand(w, env, params or [])]
             lead = []
             for w in words:
-                if not re.fullmatch(r"[A-Za-z_]\w*=\S*", w):
+                if not ASSIGN.fullmatch(w):
                     break
                 lead.append(w)
             env.update(w.split("=", 1) for w in lead)
             if len(lead) == len(words):
                 continue
             prog, args = core.program(words)
+            if prog == "export":
+                exported = [a for a in args if ASSIGN.fullmatch(a)] + exported
+                env.update(a.split("=", 1) for a in args if ASSIGN.fullmatch(a))
+                continue
             if prog in core.DIR_CHANGERS:
                 moved = core._move(here, prog, args)
                 # unknown (`cd "$X"`), or a relative `cd` the shell has already done when PostToolUse runs
@@ -163,7 +199,7 @@ def runs(cmd: str, cwd: Path, params: list[str] | None = None, depth: int = 0) -
                 continue
             if params and '""' in args:  # "$@" in a wrapper script: the lexer blanks quoted text
                 args = args + params
-            found = _run_of(prog, args, lead, t.raw, here, words, guard)
+            found = _run_of(prog, args, lead + exported, t.raw, here, words, guard)
             if isinstance(found, Path):
                 if depth < MAX_DEPTH:
                     out += runs(_read(found), here, args, depth + 1)
@@ -183,7 +219,9 @@ def _run_of(prog: str, args: list[str], lead: list[str], raw: str, here: Path, w
         return _file_run("ecsx", "ecsx", args[0], args[1:], raw, here, service)
     if prog == "gh" and args[:2] == ["workflow", "run"] and "db-migrate" in raw and "run-script" in raw:
         m = re.search(r"script=['\"]?([\w./-]+\.py)", raw)
-        flags = [x for x in re.split(r"[\s'\"=]+", raw) if x.startswith("--")] + re.findall(r"\b\w+=\w+", raw)
+        script_args = re.sub(r"\bmode=['\"]?run-script", "", raw)  # the workflow's own mode, not the script's
+        flags = [x for x in re.split(r"[\s'\"=]+", script_args) if x.startswith("--")]
+        flags += re.findall(r"\b\w+=\w+", script_args)
         infra = _main_root() / "infra" / "AA-CIS-Infra"
         return _file_run("db-migrate", "db-migrate run-script", m.group(1), flags, raw, infra) if m else None
     if prog in ("curl", "wget"):
@@ -209,7 +247,14 @@ def _file_run(via: str, prog: str, script: str, args: list[str], raw: str, here:
     if not SCRIPT_PATH.fullmatch(script):
         script = next((p for p in SCRIPT_PATH.findall(raw) if not p.endswith("ecsx.sh")), "")
     path = _find(script, here) if script else None
-    return Run(via, prog, os.path.basename(script), args, _read(path) if path else raw, service)
+    return Run(via, prog, os.path.basename(script), args, _read(path) if path else raw, service, _in_workspace(path))
+
+
+def _in_workspace(path: Path | None) -> str:
+    """`path` from the workspace root down (a folder name such as aa1428/ names the issue), or ''."""
+    root = str(_main_root()) + os.sep
+    full = os.path.normpath(path) if path else ""
+    return full[len(root):] if full.startswith(root) else ""
 
 
 def _started(parent: Run, here: Path, depth: int) -> list[Run]:
@@ -223,76 +268,181 @@ def _started(parent: Run, here: Path, depth: int) -> list[Run]:
         if path.suffix in (".sh", ".bash"):
             out += runs(_read(path), here, flags, depth)
         else:
-            out.append(Run("script", "node" if "js" in path.suffix else "python", path.name, flags, _read(path)))
+            out.append(Run("script", "node" if "js" in path.suffix else "python", path.name, flags, _read(path),
+                           path=_in_workspace(path)))
     return out
 
 
 # --- what a run does ----------------------------------------------------------------------------------------------
 
 
+# A constant: NAME = '/x' (python, js) or NAME=/x (shell).
+CONSTANT = re.compile(r"(?<![\w.$-])([A-Za-z_]\w*)\s*=\s*[rfb]?(?:'([^'\n]{1,300})'|\"([^\"\n]{1,300})\"|"
+                      r"`([^`\n]{1,300})`|((?:https?:/|[/$])[^\s;'\"`&|)]{1,300}))")
+ALL_KINDS = frozenset(k for kinds in pat.JOB_KINDS.values() for k in kinds)
+
+
+def _with_constants(code: str) -> str:
+    """`code` with each constant that holds the start of a tour route, or a job kind, moved to where it is used (its
+    own line then says nothing: a path that only a GET uses is no call)."""
+    used: set[str] = set()
+    for _ in range(3):  # a constant made from a constant
+        held: dict[str, list[tuple[int, str]]] = {}
+        for m in CONSTANT.finditer(code):
+            value = next(v for v in m.groups()[1:] if v)
+            if value in ALL_KINDS or pat.ROUTE_START.search(value):
+                held.setdefault(m.group(1), []).append((m.end(), value))
+        if not held:
+            break
+        names = "|".join(sorted(held, key=len, reverse=True))
+
+        def put(m: re.Match) -> str:
+            inside = m.group(1) or m.group(2)  # `${NAME}`, `{NAME}`, `$NAME`: in a string or a shell word
+            rows = held[inside or m.group(3)]
+            used.add(inside or m.group(3))
+            value = next((v for at, v in reversed(rows) if at <= m.start()), rows[0][1])
+            return value if inside else f'"{value}"'
+
+        new = re.sub(rf"\$?\{{({names})\}}|\$({names})\b|(?<![\w.$'\"`/-])({names})\b(?!\s*[=:(.]|['\"`])", put, code)
+        if new == code:
+            break
+        code = new
+    return CONSTANT.sub(lambda m: f"{m.group(1)} = ''" if m.group(1) in used else m.group(0), code) if used else code
+
+
+@lru_cache(maxsize=64)
+def _plain(code: str) -> str:
+    """The code without comment lines, its constants put in and 'a' + id + 'b' written as 'a{x}b'."""
+    code = _with_constants(_strip_comments(code))
+    code = re.sub(r"['\"`]\s*\+\s*[rfb]?['\"`]", "", code)
+    return re.sub(r"['\"`]\s*\+\s*[\w.$\[\]()]{1,60}\s*\+\s*[rfb]?['\"`]", "{x}", code)
+
+
 def _called(code: str, methods: str, path: str) -> bool:
-    """`code` calls the route `path` with one of `methods` (it does not only name it): 'POST', '/x' | .post(url/x) |
-    fetch('/x', {method: 'POST'}) | curl -X POST .../x | curl -d ... /x."""
-    if not re.search(path, code):  # most texts name no tour route: stop before the slower search
-        return False
-    option = rf"(?:-X|--request)[\s=]*['\"]?(?:{methods})\b"
+    """One line calls the route `path` with one of `methods`: 'POST', '/x' | .post(url/x) | fetch('/x', {method:
+    'POST'}) | curl -X POST .../x | curl -d ... /x."""
+    option = rf"(?:(?<!\S)-[A-Za-z]*X|--request)[\s=]*['\"]?(?:{methods})\b"
     if "POST" in methods:
-        option += r"|(?<!\S)(?:-d|--data[\w-]*|--json)\b"
+        option += r"|(?<!\S)(?:-d|-F|--data[\w-]*|--json|--form)\b"
     verb = rf"(?:['\"`](?:{methods})['\"`]|\.(?:{methods.lower()})\s*\(|{option})"
     after = rf"(?:method['\"]?\s*[:=]\s*['\"](?:{methods})|{option})"
     near = r"(?:[^\n;]|\\\n){0,240}?"
     return bool(re.search(verb + near + path, code) or re.search(path + near + after, code))
 
 
+# A string that only a reading call uses: .get('/x'), call(page, 'GET', '/x'), fetch('/x'), goto('/x').
+_STRING = r"[rfb]?(['\"`])[^\n]*?"
+READ_CALL = re.compile(rf"(?:\b\w{{0,20}}[gG]et\w{{0,20}}\s*\(|['\"`](?:GET|HEAD)['\"`]\s*,)\s*{_STRING}\1|"
+                       rf"\b(?:fetch|goto|urlopen)\s*\(\s*{_STRING}\2\s*\)")
+
+
+@lru_cache(maxsize=64)
+def _without_reads(code: str) -> str:
+    return READ_CALL.sub(" ", code)
+
+
+def _holds_call(code: str, methods: str, path: str) -> bool:
+    """A script that holds the route in a string and one of `methods` anywhere: 'POST', post(...), apiPost(...), or a
+    urllib Request with data."""
+    code = _without_reads(code)
+    if not re.search(rf"['\"`][^'\"`\s]*{path}", code):
+        return False
+    names = methods.split("|")
+    token = rf"['\"`](?:{methods})['\"`]"
+    for m in names:
+        if m == "DELETE":  # a JS Set has a delete() too
+            token += r"|\b(?:requests|httpx|client|session|axios|api)\.delete\s*\("
+        else:
+            token += rf"|\b\w{{0,20}}(?i:{m})\w{{0,20}}\s*\("
+    if "POST" in names:
+        token += r"|\bRequest\s*\([^;]{0,240}?\bdata\s*="
+    return bool(re.search(token, code))
+
+
 def _request_code(run: Run) -> str:
     """The text in which a run may call a Dev staff route; "" for one that only reaches this machine or is a test."""
-    code = _strip_comments(run.code)
-    if run.via == "curl":
-        code = "\n".join(re.findall(r"\b(?:curl|wget)\b(?:[^\n|\\]|\\\n|\\.)*", code))
     if run.name.startswith("test_") or ".test." in run.name or ".spec." in run.name:
         return ""
-    if run.via == "inline" and not (JS_NETWORK if run.prog in NODE else PY_NETWORK).search(code):
+    if run.via in ("ecsx", "db-migrate"):  # localhost in a CIS container is the Dev API
+        return "" if _other_app(run) else _plain(run.code)
+    return _local_code(run.code, "curl" if run.via == "curl" else run.via == "inline" and run.prog)
+
+
+@lru_cache(maxsize=64)
+def _local_code(code: str, typed: str | bool) -> str:
+    """The same for a program on this machine; `typed` = curl, or the interpreter of code typed in the command."""
+    code = _plain(code)
+    if typed == "curl":
+        code = "\n".join(re.findall(r"\b(?:curl|wget)\b(?:[^\n|\\]|\\\n|\\.)*", code))
+    elif typed and not (JS_NETWORK if typed in NODE else PY_NETWORK).search(code):
         return ""
     return "" if LOCAL_HOST.search(code) and not DEV_HOST.search(code) else code
+
+
+def _other_app(run: Run) -> bool:
+    return run.service.startswith(("aa-booking", "aa-crm"))
+
+
+def _calls(run: Run, methods: str, path: str) -> bool:
+    """The run calls the route `path` with one of `methods` (it does not only name it)."""
+    return _code_calls(_request_code(run), methods, path, run.via != "curl")
+
+
+@lru_cache(maxsize=1024)  # one long command can hold the same text for many programs
+def _code_calls(code: str, methods: str, path: str, is_script: bool) -> bool:
+    if not re.search(path, code):  # most texts name no tour route: stop before the slower searches
+        return False
+    return _called(code, methods, path) or (is_script and _holds_call(code, methods, path))
 
 
 def change_of(run: Run) -> tuple[str, tuple[str, ...], str] | None:
     """(kind, data to check, label) when the run changes tour data."""
     if not run.live():
         return None
-    if run.via in ("ecsx", "db-migrate"):
-        code = _strip_comments(run.code)
+    in_container = run.via in ("ecsx", "db-migrate")
+    if in_container:
+        code = _plain(run.code)
         row = next((r for r in pat.CODE if re.search(r.pattern, code)), None)
         if row:
             return row.kind, row.datasets, run.label()
-        words = re.split(r"[^a-z]+", run.name.lower())
-        kind = next((pat.NAME_WORDS[w] for w in words if w in pat.NAME_WORDS), None)
-        if kind and run.flag() and not run.service.startswith(("aa-booking", "aa-crm")):
-            return kind, pat.KIND_DATASETS[kind], run.label()
-        return None
-    code = _request_code(run)
     for r in pat.ROUTES:
-        if code and _called(code, r.methods, r.path):
-            if r.dry_default and not run.flag() and not re.search(r"dry_?run['\"]?\s*[:=]\s*[Ff]alse", code):
+        if _calls(run, r.methods, r.path):
+            if r.dry_default and not run.flag() and not re.search(r"dry_?run['\"]?\s*[:=]\s*[Ff]alse", _plain(run.code)):
                 continue
             return r.kind, r.datasets, run.label() if run.name else f"{run.prog} {r.example.replace('$', '')}"
+    if in_container and run.flag() and not _other_app(run):
+        words = re.split(r"[^a-z]+", run.name.lower())
+        kind = next((pat.NAME_WORDS[w] for w in words if w in pat.NAME_WORDS), None)
+        if kind:
+            return kind, pat.KIND_DATASETS[kind], run.label()
     return None
 
 
 def closes_wave(run: Run) -> bool:
-    code = _request_code(run)
-    if not _called(code, "POST", pat.WAVE_CLOSE):
+    """The run closes a rerun wave. For a helper with a close mode the mode word decides: `close`, or a variable this
+    hook cannot read; an unreadable wave or tour id says nothing."""
+    by_sql = run.via in ("ecsx", "db-migrate") and pat.WAVE_CLOSE_SQL.search(_plain(run.code))
+    if not by_sql and not _calls(run, "POST", pat.WAVE_CLOSE):
         return False
-    if run.via == "script" and re.search(r"['\"]close['\"]", code):  # a helper with a close mode: only that mode closes
-        return "close" in run.args or any("$" in a or a == '""' for a in run.args)
+    if run.via in ("curl", "inline") or any(re.fullmatch(r"(?:\w+=|--(?:\w+=)?)?close", a) for a in run.args):
+        return True
+    if re.search(r"['\"`]close['\"`]", run.code):
+        return "$" in run.mode() or run.mode() == '""'
     return run.live()
 
 
+ISSUE = re.compile(r"(?i)(?<![a-z0-9])aa(-?)(\d{3,4})(?!\d)")
+
+
 def issues_of(cmd: str, found: list[Run]) -> list[str]:
-    """Issue numbers of a change: the command's own paths (`aa1428/`), then the head of each script (`AA-1428`)."""
-    nums = re.findall(r"(?i)(?<![a-z0-9])aa-?(\d{3,4})(?!\d)", cmd)
-    for r in found:
-        nums += re.findall(r"\bAA-(\d{3,4})\b", r.code[:1500])
+    """Issue numbers of a change: the paths in the command and of each script (`aa1428/`), then the first number in the
+    head of each script (its own; the next ones are cited). `aa365` is an AWS profile, not an issue."""
+    import aa_shell_guard as guard
+
+    paths = [w for t in guard.texts_of(cmd) for w in re.findall(r"[\w.~/-]+", t.skeleton)
+             if "/" in w or SCRIPT_PATH.fullmatch(w)]
+    nums = [n for p in [*paths, *(r.path for r in found)] for dash, n in ISSUE.findall(p) if dash or n != "365"]
+    nums += [m.group(1) for r in found if (m := re.search(r"\bAA-(\d{3,4})\b", r.code[:1500]))]
     return [f"AA-{n}" for n in dict.fromkeys(nums)]
 
 
@@ -307,8 +457,10 @@ CODE_WRITES = re.compile(r"open\([^)\n]*['\"][wax]\+?b?['\"]|\.write_(?:text|byt
                          r"os\.(?:remove|replace|rename)|\bshutil\.|writeFile|appendFile|rmSync|renameSync|copyFile")
 STATE_REFUSED = (f"BLOCKED by tour_change_guard: the files of .tmp-session/tour-sync/ are written only by the hook and "
                  f"by `{CHECK}` (plan, record, wait, issue). Run the check instead of editing its result; reading with "
-                 "cat or jq is fine. A waiver is the tech lead's, made in their own terminal. Nothing in this call "
-                 "ran.")
+                 "cat or jq is fine. A command that has nothing to do with them: run it from another folder. A waiver "
+                 "is the tech lead's, made in their own terminal. Nothing in this call ran.")
+STATE_NAMES = frozenset({"pending.json", "last-check.json", "plan.json", "waiver.json"})
+FILE_CHANGERS = frozenset({"rm", "mv", "cp", "tee", "touch", "truncate", "ln", "dd", "shred", "unlink"})
 
 
 def _is_state(word: str, here: Path) -> bool:
@@ -317,6 +469,18 @@ def _is_state(word: str, here: Path) -> bool:
     folder = str(tour_state.state_dir())
     path = os.path.normpath(os.path.join(here, os.path.expanduser(word)))
     return path == folder or path.startswith(folder + os.sep)
+
+
+def _arg_is_state(prog: str, word: str, here: Path) -> bool:
+    """Like _is_state, for an argument: a word is a file of the folder the shell stands in only when it can be one (the
+    folder itself, a state file, a pattern, a file that exists), not a subcommand, an option's value or a URL."""
+    if STATE_FILE.search(word):
+        return True
+    if "$" in word or word == '""':  # unreadable: only a program that changes files may mean a state file
+        return prog in FILE_CHANGERS and _is_state(".", here)
+    path = os.path.normpath(os.path.join(here, os.path.expanduser(word)))
+    name = os.path.basename(path)
+    return _is_state(word, here) and (name in STATE_NAMES or bool(re.search(r"[*?\[]", name)) or os.path.exists(path))
 
 
 def _redirect_target(words: list[str], i: int) -> str | None:
@@ -345,7 +509,8 @@ def writes_state(cmd: str, cwd: Path, depth: int = 0) -> bool:
             if prog in NODE or re.fullmatch(r"python[\d.]*", prog):
                 if _script_arg(args)[0] == "-" and STATE_FILE.search(t.raw) and CODE_WRITES.search(t.raw):
                     return True
-            elif not guard._script_words(words) and any(_is_state(a, here) for a in args if not a.startswith("-")):
+            elif not guard._script_words(words) and any(_arg_is_state(prog, a, here) for a in args
+                                                          if not a.startswith("-")):
                 if prog not in READERS or any(IN_PLACE.fullmatch(a) for a in args):
                     return True
         if depth >= MAX_DEPTH:
@@ -385,7 +550,8 @@ def record(cmd: str, cwd: Path) -> str | None:
         held.update(tour_state.add_change(tour_state.state_dir(), kind, label, issues)["issues"])
         kinds += [kind] if kind not in kinds else []
         data += [d for d in datasets if d not in data]
-    names = ", ".join(sorted(held)) or f"none named (add yours: {CHECK} issue AA-<n>)"
+    names = (", ".join(sorted(held)) + f" (a wrong one: {CHECK} issue AA-<n> --remove --why \"<reason>\")" if held
+             else f"none named (add yours: {CHECK} issue AA-<n>)")
     return (f"Tour data changed ({', '.join(kinds)}). Still to check once its jobs have ended: {', '.join(data)}. "
             f"Run `{CHECK} plan`. Held from Done until it passes: {names}.")
 

@@ -62,8 +62,13 @@ ROUTES = (
           rf"folders/{ID}/decision|sku-backfill|review/places/decision)(?![/\w-])", PHOTOS, "POST /photos/match"),
 )
 
-# The close of a rerun wave: not a change, the step that the hook holds while a check is owed.
-WAVE_CLOSE = rf"/waves/(?:{ID}|['\"`]\s*\+[^\n]{{0,60}}?['\"`])/close\b"
+# The close of a rerun wave: not a change, the step that the hook holds while a check is owed. The SQL form is what an
+# exec script with MODE=close runs.
+WAVE_CLOSE = rf"/waves/{ID}/close\b"
+WAVE_CLOSE_SQL = re.compile(r"(?i)\bupdate\s+shared\.rerun_wave\b[^;]{0,200}?'closed'")
+# How a route of this file starts (`/tours`, `/waves`): a constant that holds one is read where it is used.
+ROUTE_START = re.compile("(?:" + "|".join(sorted({re.match(r"/[\w-]+", r.path).group(0) for r in ROUTES} | {"/waves"}))
+                         + ")")
 
 
 class Code(NamedTuple):
@@ -73,6 +78,31 @@ class Code(NamedTuple):
     pattern: str
     datasets: tuple[str, ...]
     example: str
+
+
+# The background jobs that change tours or rebuild what is derived from them, by kind: the list of
+# tools/tour-sync/queue.sql (test_check.py keeps the two equal).
+JOB_KINDS = {
+    "text": ("s1_rewrite", "s1_batch_ingest", "s1_seo_prefetch", "llm_batch", "revalidate", "source_fanout"),
+    "atoms": ("a3_atomize", "recompute", "segment_research"),
+    "places": ("place_extract", "place_geocode", "place_relocate", "place_dedupe", "place_shape", "place_embed_fill",
+               "place_cards_build", "tour_graph_build"),
+    "photos": ("photo_sync", "photo_match", "photo_destination_match"),
+    "live or retired": ("tour_retirement_fanout",),
+}
+# Job modules whose name is not `<kind>_job`.
+JOB_MODULES = {"places": ("place_cards_job", "tour_graph_job"), "live or retired": ("tour_retirement_jobs",)}
+KIND_DATASETS = {"text": TEXT, "atoms": TEXT, "places": PLACES, "photos": PHOTOS, "live or retired": LIVE}
+
+
+def _enqueues(kind: str) -> str:
+    """A script puts such a job in the queue: enqueue(pool, '<kind>', ...), enqueue_<kind>(...), an INSERT into the job
+    table, or any enqueue call in a script that imports the job's module (`place_cards_job.KIND`)."""
+    names = "|".join(JOB_KINDS[kind])
+    modules = "|".join((*JOB_KINDS[kind], *(f"{k}_job" for k in JOB_KINDS[kind]), *JOB_MODULES.get(kind, ())))
+    return (rf"\benqueue\w*\s*\((?:(?!\)\s*\n)[^;]){{0,160}}?['\"](?:{names})['\"]|\benqueue_(?:{names})\s*\(|"
+            rf"(?i:\binsert\s+into\s+shared\.job\b)[^;]{{0,400}}?['\"](?:{names})['\"]|"
+            rf"(?s:\A(?=.*?\b(?:from|import)\b(?:[^\n(]*\([^)]*?|[^\n]*?)\b(?:{modules})\b).*?\benqueue\w*\s*\()")
 
 
 _SQL = r"(?i)\b(?:insert\s+into|update|delete\s+from|merge\s+into|truncate(?:\s+table)?)\s+(?:only\s+)?"
@@ -87,6 +117,8 @@ CODE = (
          "UPDATE shared.place_photo SET tour_id = $1"),
     Code("text", r"\bprocess_export\s*\(|\bimport\s+copy_repair_store\b|\bcopy_repair_store\.\w+\s*\(", TEXT,
          "await process_export(conn, version_id)"),
+    *(Code(kind, _enqueues(kind), KIND_DATASETS[kind], f'await enqueue(pool, "{names[0]}", payload)')
+      for kind, names in JOB_KINDS.items()),
 )
 
 # A script is about tours when a word of its file name is one of these (copy_repair_masters.py, photo_match.py) and it
@@ -99,18 +131,21 @@ NAME_WORDS = {
     "atom": "atoms", "atoms": "atoms", "atomize": "atoms", "reatomize": "atoms",
     "segment": "atoms", "segments": "atoms",
 }
-KIND_DATASETS = {"text": TEXT, "atoms": TEXT, "places": PLACES, "photos": PHOTOS}
 
-# A write switch: `APPLY=1` (also CREDIT_APPLY=1, PLACE_FIX_APPLY=1), `DRY_RUN=0`, `--apply`, `--run`, the bare word.
+# A write switch: `APPLY=1` (also CREDIT_APPLY=1, PLACE_FIX_APPLY=1), `DRY_RUN=0`, `MODE=run`, `--apply`, the bare word.
 WRITE_ARG = re.compile(r"(?:\w*_)?(?:APPLY|EXECUTE|COMMIT|WRITE)=(?:1|true|yes)|(?:\w*_)?DRY_?RUN=(?:0|false|no)|RUN=1|"
                        r"--(?:apply|run|execute|commit|write|live|go|no-dry-run)(?:=(?:1|true|yes))?|"
-                       r"apply|run|commit|execute|write", re.I)
+                       r"(?:\w*_)?(?:MODE|ACTION|STEP)=(?:run|apply|enqueue|send|submit|write|commit|execute|publish|"
+                       r"repair|restore)|CONFIRM=yes|apply|run|commit|execute|write|enqueue|send|submit", re.I)
+# The argument that names what a script with several modes does: `MODE=close`, `--mode=close`.
+MODE_ARG = re.compile(r"(?:--)?(?:\w*_)?(?:MODE|ACTION|STEP)=(.*)", re.I | re.S)
 # A script that reads its arguments or environment and knows such a switch does nothing without it. (One that reads
 # neither only hands the switch to a script it starts.)
 READS_INPUT = re.compile(r"\bargv\b|\bargparse\b|\benviron\b|\bgetenv\b|\bprocess\.env\b|\benv\.get\b")
 HAS_SWITCH = re.compile(r"['\"`]--(?:apply|run|execute|commit|write|live|go|dry-run|no-dry-run)\b|['\"`](?:apply|run|"
-                        r"commit|execute)['\"`]|['\"`](?:\w*_)?(?:APPLY|EXECUTE|COMMIT|WRITE|DRY_?RUN)['\"`]|"
-                        r"\benv\.(?:\w*_)?(?:APPLY|DRY_?RUN)\b")
-# Words that ask a script without a switch only to look.
-READ_ARG = re.compile(r"(?:--)?(?:dry|dry-?run|plan|list|status|read|show|report|peek|check|preview|poll|jobs|help|"
-                      r"detail|close)", re.I)
+                        r"commit|execute|enqueue|send|submit)['\"`]|"
+                        r"['\"`](?:\w*_)?(?:APPLY|EXECUTE|COMMIT|WRITE|DRY_?RUN|MODE|ACTION|STEP)['\"`]|"
+                        r"\benv\.(?:\w*_)?(?:APPLY|DRY_?RUN|MODE|ACTION|STEP)\b")
+# Words that ask a script only to look: an argument of one without a switch, or the value of MODE=.
+READ_ARG = re.compile(r"(?:--)?(?:dry|dry[-_]?run|plan|list|status|read|show|report|peek|check|preview|poll|jobs|help|"
+                      r"detail|close|pick|before|after|count|verify|preflight|probe)", re.I)

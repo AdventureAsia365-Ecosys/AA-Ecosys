@@ -24,6 +24,10 @@ clears it (AA-1428). Orchestrator only: the queries run in the app containers.
 While jobs run for hours, `check.py wait --until 2026-12-20T08:00 --why "s1_rewrite of 24 tours"` holds the Stop reminder
 (7 days at most). It does not open the wave close or the Done.
 
+The hook takes the issues of a change from the paths of the command and its scripts (`aa1428/`) and from the first
+`AA-<n>` in the head of each script. Missing: `check.py issue AA-1428`. Wrong: `check.py issue AA-1275 --remove --why
+"only cited"`; the reason stays in `status` and goes into `last-check.json`.
+
 ## A check file
 
 ```sql

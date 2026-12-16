@@ -220,7 +220,30 @@ class SmallModes(Case):
         self.assertEqual(self.main("issue", "AA-9002"), check.OK)
         self.assertEqual(ts.changes(self.state)[0]["issues"], ["AA-9001", "AA-9002"])
         self.assertEqual(self.main("issue", "9002"), check.REFUSED)
+        for _ in range(8):  # an added issue stays when the command runs again and names others
+            ts.add_change(self.state, "text", "ecsx repair.py APPLY=1", [f"AA-{8000 + n}" for n in range(8)])
+        self.assertIn("AA-9002", ts.changes(self.state)[0]["issues"])
         self.assertEqual(self.main("status"), check.FAILED)
+
+
+    def test_a_wrong_issue_is_removed_with_a_reason_and_stays_in_the_record(self):
+        self.change()
+        self.assertEqual(self.main("issue", "AA-9001", "--remove"), check.REFUSED)  # no reason
+        self.assertEqual(self.main("issue", "AA-9002", "--remove", "--why", "only cited"), check.REFUSED)  # not named
+        self.assertEqual(self.main("issue", "AA-9001", "--remove", "--why", "only cited"), check.OK)
+        self.assertEqual(ts.changes(self.state)[0]["issues"], [])
+        self.change()  # the command runs again and names it again
+        self.assertEqual(ts.changes(self.state)[0]["issues"], [])
+        self.planned()
+        self.outputs()
+        self.assertEqual(self.record()[0], check.OK)
+        self.assertEqual([(r["issue"], r["why"]) for r in self.last()["issues_removed"]], [("AA-9001", "only cited")])
+
+    def test_adding_an_issue_again_undoes_its_removal(self):
+        self.change()
+        self.main("issue", "AA-9001", "--remove", "--why", "only cited")
+        self.assertEqual(self.main("issue", "AA-9001"), check.OK)
+        self.assertEqual((ts.changes(self.state)[0]["issues"], ts.changes(self.state)[0]["removed"]), (["AA-9001"], {}))
 
 
 class ShippedChecks(unittest.TestCase):
@@ -245,6 +268,12 @@ class ShippedChecks(unittest.TestCase):
         listed = re.search(r"kind IN \((.*)\)", (HERE / "queue.sql").read_text(encoding="utf-8"), re.S).group(1)
         for kind in re.findall(r"'(\w+)'", listed):
             self.assertIn(f"`{kind}`", kinds)
+
+    def test_the_hook_knows_the_job_kinds_of_the_queue_probe(self):
+        import tour_change_patterns as pat
+
+        listed = re.search(r"kind IN \((.*)\)", (HERE / "queue.sql").read_text(encoding="utf-8"), re.S).group(1)
+        self.assertEqual(sorted(re.findall(r"'(\w+)'", listed)), sorted(k for names in pat.JOB_KINDS.values() for k in names))
 
     def test_datasets_use_the_names_of_the_hook(self):
         import tour_change_patterns as pat

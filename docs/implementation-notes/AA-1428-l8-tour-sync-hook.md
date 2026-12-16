@@ -20,11 +20,21 @@ from the tours. The CIS side (check API, wave close gate, nightly job, Today row
   edited or different query cannot be taken by mistake.
 - **Queue probe for all services in one query** on `shared.job`: the chain starts in CIS. Booking and CRM follow with their
   own delay, so their checks carry a grace period in the SQL.
-- **Held from Done: only issues the change names** (the paths in the command, the head of the script, `check.py issue`). A
-  change that names none holds no issue; the mark line says so. An unrelated Done always passes.
+- **Held from Done: only issues the change names** (the paths of the command and its scripts, the first number in the head
+  of a script, `check.py issue`). The next numbers in a head are cited work and `aa365` is an AWS profile, so neither
+  counts. A change that names none holds no issue; the mark line says so. A wrong match: `check.py issue AA-<n> --remove
+  --why`, kept in the record; a repeat of the command does not add it again.
+- **A script calls a route when it holds the route in a string and the method anywhere** (review round 1). The first version
+  wanted both on one line, so the layout of prettier or ruff, a path in a constant and a helper with its own default method
+  were missed. Constants are put in where they are used first; a string that only a GET call uses does not count.
+- **Only the mode word says that a helper closes a wave**: `close`, or a variable the hook cannot read. An unreadable wave or
+  tour id passes, so a wave can be watched in a loop. A close by SQL in an exec script (`MODE=close`) counts too.
+- **An exec script that enqueues a tour job is a change**, by the job kinds of `queue.sql` (a test keeps the two lists equal),
+  and so is a staff route called on localhost inside a CIS container.
+- **Nothing owed is ever dropped.** No cap on changes or issues; an entry leaves the file only when a check passed after it.
 - **Stop reminder inside `stop_dispatch.py`** (one Stop hook per event, tested), in every `AA_SYNC_HOOKS` mode.
 - **The state stores names only** (program, script file, switch): no raw command, tour id or key.
-- **Limits are constants of a developer tool** (wait 7 days, 20 entries, 1 hour in the Booking check), not product
+- **Limits are constants of a developer tool** (wait 7 days, 1 hour in the Booking check), not product
   settings: no app settings table governs a root tool. Same precedent as `tools/db` and the memory floors of the shell guard.
 
 ## Changed
@@ -36,15 +46,18 @@ from the tours. The CIS side (check API, wave close gate, nightly job, Today row
 
 ## Tradeoffs
 
-- Replayed over 29,661 past Bash commands (33 transcripts): 70 marks from 23 commands. 22 are real writes of tours, places
-  or photos (some on one test tour or on three synthetic photos). One is not: a live proof that updates a version inside a
+- Replayed over 29,689 past Bash commands (33 transcripts): 71 marks from 24 commands. 23 are real writes of
+  tours, places or photos (some on one test tour or on three synthetic photos). One is not: a live proof that updates a version inside a
   transaction it rolls back; such a script costs one sync check. A first run also marked an inline Python program that
   only wrote a helper file: fixed, with a test. No past command wrote a state file or closed a wave, so those two rules
   are proven by tests only. Scripts deleted since then could not be read, so the replay shows few false marks, not how
   many changes it would have missed.
-- Cost: about 50 ms per Bash call, up to 0.4 s for a call that names very large scripts.
+- Cost: about 50 ms per Bash call, up to 0.6 s for a call that holds or names very large scripts.
+- A script that holds a tour route and a POST to something else in one file, with no switch and no reading word, is marked
+  although it may only read: one sync check too many. The replay found no such case.
 - Static reading. Not seen: a click in a browser, a route that only an imported module names, a command built at run time,
-  an exec run that goes on in the container after this side gave up. An agent that fakes an output file can pass: the hook
+  `eval`, `npx` and other launchers the shell lexer does not know, an exec run that goes on in the container after this
+  side gave up. An agent that fakes an output file, or removes a right issue with an invented reason, can pass: the hook
   helps an agent that forgets, it does not stop one that cheats. The CIS wave close gate is the exact one.
 - A driver script that rewrites and closes in one run is only stopped when a change was already owed at its start. The wave
   skill now keeps the close out of the driver.

@@ -6,6 +6,7 @@
     python3 tools/tour-sync/check.py status                    what is still owed
     python3 tools/tour-sync/check.py wait --until D --why W    jobs still run: no Stop reminder before D (max 7 days)
     python3 tools/tour-sync/check.py issue AA-1234             the owed changes belong to this issue too
+    python3 tools/tour-sync/check.py issue AA-1234 --remove --why W    the hook named an issue they do not belong to
 
 The checks are tools/tour-sync/checks/*.sql: one SELECT each, with a header (README.md). `plan` does not run them: the
 pilot PII hook reads a script only in its own Bash call. For every check it prints the call that builds the script
@@ -228,9 +229,10 @@ def record(folder: Path, dirs: list[Path], here: Path = HERE) -> int:
     oldest = min(at for _, _, at, _ in results.values())
     gaps = not_covered(folder, steps)
     with tour_state.locked(folder):
+        removed = [{"issue": i, **r} for c in tour_state.owed(folder) for i, r in (c.get("removed") or {}).items()]
         tour_state.write(folder / "last-check.json", {
             "version": 1, "result": "FAIL" if failed else "PASS", "oldest_output_at": tour_state.iso(oldest),
-            "recorded_at": tour_state.iso(tour_state.now()), "not_covered": gaps,
+            "recorded_at": tour_state.iso(tour_state.now()), "not_covered": gaps, "issues_removed": removed,
             "checks": [{"id": c.id, "service": c.service, "count": n, "result": "FAIL" if n else "PASS",
                         "output_at": tour_state.iso(at), "output": name} for c, n, at, name in results.values()]})
         if not failed:
@@ -254,7 +256,8 @@ def status(folder: Path) -> int:
         wait = c.get("waiting") or {}
         print(f"owed: {c['kind']}: {c.get('command') or '?'} x{c.get('count', 1)} at {c['changed_at']} "
               f"[{', '.join(c.get('issues') or []) or 'no issue'}]"
-              + (f" waits until {wait.get('until')}: {wait.get('why')}" if wait else ""))
+              + (f" waits until {wait.get('until')}: {wait.get('why')}" if wait else "")
+              + "".join(f" removed {i} ({r['why']})" for i, r in (c.get("removed") or {}).items()))
     reason = tour_state.waiver(folder, rows)
     print(f"waived by the tech lead: {reason}" if reason else f"{len(rows)} change(s) owed")
     return FAILED if rows and not reason else OK
@@ -287,7 +290,27 @@ def wait_until(folder: Path, until: str, why: str) -> int:
 def add_issue(folder: Path, issue: str) -> int:
     if not re.fullmatch(r"AA-\d+", issue):
         raise Refused("the issue is AA-<number>")
-    return amend(folder, lambda c: c.update(issues=sorted({*c.get("issues", []), issue})))
+
+    def add(c: dict) -> None:
+        c["issues"] = list(dict.fromkeys([*(c.get("issues") or []), issue]))
+        (c.get("removed") or {}).pop(issue, None)
+
+    return amend(folder, add)
+
+
+def remove_issue(folder: Path, issue: str, why: str) -> int:
+    """Take a wrong issue off the owed changes; who reads the record sees it, with the reason."""
+    if len(why.strip()) < 5:
+        raise Refused("--why must say why the changes do not belong to this issue")
+    if not any(issue in (c.get("issues") or []) for c in tour_state.owed(folder)):
+        raise Refused(f"no owed change names {issue}")
+
+    def remove(c: dict) -> None:
+        if issue in (c.get("issues") or []):
+            c["issues"].remove(issue)
+            c.setdefault("removed", {})[issue] = {"at": tour_state.iso(tour_state.now()), "why": why.strip()[:120]}
+
+    return amend(folder, remove)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -300,7 +323,10 @@ def main(argv: list[str] | None = None) -> int:
     wait = sub.add_parser("wait", help="jobs still run: hold the Stop reminder")
     wait.add_argument("--until", required=True)
     wait.add_argument("--why", required=True)
-    sub.add_parser("issue", help="add an issue to the owed changes").add_argument("issue")
+    issue = sub.add_parser("issue", help="add an issue to the owed changes, or remove a wrong one")
+    issue.add_argument("issue")
+    issue.add_argument("--remove", action="store_true")
+    issue.add_argument("--why", default="")
     a = ap.parse_args(argv)
     folder = tour_state.state_dir()
     try:
@@ -310,7 +336,9 @@ def main(argv: list[str] | None = None) -> int:
             return record(folder, [tour_state.main_checkout(CHECKOUT) / ".tmp-session" / "ecsx", *a.dir])
         if a.mode == "wait":
             return wait_until(folder, a.until, a.why)
-        return add_issue(folder, a.issue) if a.mode == "issue" else status(folder)
+        if a.mode == "issue":
+            return remove_issue(folder, a.issue, a.why) if a.remove else add_issue(folder, a.issue)
+        return status(folder)
     except (Refused, q_build.Refused, OSError) as e:
         print(f"tour-sync: REFUSED: {e}", file=sys.stderr)
         return REFUSED
