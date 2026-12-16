@@ -49,7 +49,8 @@ class Service:
 
 
 # Hosts: docs/ecosystem-architecture.md (CIS api-cis., CIS admin aa-cis., Booking api-booking., Booking admin
-# booking., CRM API on partner-dev. /crm, CRM web on the agency host portal.). Paths: each workflow's on.push.paths.
+# booking., CRM API on partner-dev. /crm, CRM web on the agency host portal., TripPlanner web on tripplanner.). Paths:
+# each workflow's on.push.paths.
 SERVICES: tuple[Service, ...] = (
     Service("AA-CIS-App", "api", "aa-cis-dev-api + aa-cis-dev-worker",
             "https://api-cis.lumiguides.it.com/health/ready", ".github/workflows/deploy-dev.yml",
@@ -73,6 +74,9 @@ SERVICES: tuple[Service, ...] = (
     Service("AA-Partner", "web", "aa-crm-dev-web",
             "https://portal.lumiguides.it.com/healthz", ".github/workflows/deploy-web-dev.yml",
             ("web/**", "!web/tests/**", ".github/workflows/deploy-web-dev.yml")),
+    Service("AA-TripPlanner-Web", "web", "aa-tripplanner-dev-web",
+            "https://tripplanner.lumiguides.it.com/api/health", ".github/workflows/deploy-web-dev.yml",
+            ("frontend/**", "!frontend/lib/*.test.ts", ".github/workflows/deploy-web-dev.yml")),
 )
 DEPLOYED_REPOS = frozenset(s.repo for s in SERVICES)
 # The CIS service whose deploy replaces the containers ecsx runs in (S3 mode: api and worker).
