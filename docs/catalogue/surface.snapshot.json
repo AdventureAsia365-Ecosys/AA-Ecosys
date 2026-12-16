@@ -2204,6 +2204,14 @@
    "app": "cis",
    "area": "quality_detectors"
   },
+  "cis.quality_modes.a1_meal_promise": {
+   "app": "cis",
+   "area": "quality_modes"
+  },
+  "cis.quality_modes.a1_source_wording": {
+   "app": "cis",
+   "area": "quality_modes"
+  },
   "cis.quality_modes.t10_adjudicate": {
    "app": "cis",
    "area": "quality_modes"
