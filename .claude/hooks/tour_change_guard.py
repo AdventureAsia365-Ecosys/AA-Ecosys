@@ -33,13 +33,14 @@ import json
 import os
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "tools" / "tour-sync"))
+import tour_change_code as calls  # noqa: E402
 import tour_change_patterns as pat  # noqa: E402
 import tour_state  # noqa: E402
 
@@ -74,6 +75,7 @@ class Run:
     code: str = ""
     service: str = ""
     path: str = ""  # the script's path in this workspace
+    body: str = ""  # curl: the text of the files its body comes from (-d @file)
 
     def mode_arg(self) -> str:
         """The value of `MODE=x` / `--mode=x` / `--mode x`, or ''."""
@@ -111,9 +113,19 @@ class Run:
         own_switch = pat.READS_INPUT.search(self.code) and pat.HAS_SWITCH.search(self.code)
         return bool(self.code) and not own_switch and not any(pat.READ_ARG.fullmatch(a) for a in self.args)
 
+    def branch(self) -> str:
+        """For a script that knows a write switch the command does not carry: the text of the mode the command names,
+        when that mode writes without the switch (`load.cjs decide <id>` next to `load.cjs fill --run`), else ''."""
+        word = self.mode()
+        if self.live() or not self.code or not re.fullmatch(r"[\w-]+", word):
+            return ""
+        if any(pat.READ_ARG.fullmatch(a) for a in self.args):
+            return ""
+        return calls.branch_of(_plain(self.code), word, not re.search(r"js$|^node$", self.name or self.prog))
+
     def label(self) -> str:
         """Names only: never a tour id, a URL or a value from the command."""
-        return " ".join(x for x in (self.prog, self.name, self.flag()) if x)
+        return " ".join(x for x in (self.prog, self.name, self.flag() or (self.branch() and self.mode())) if x)
 
 
 # --- reading a command --------------------------------------------------------------------------------------------
@@ -205,8 +217,9 @@ def runs(cmd: str, cwd: Path, params: list[str] | None = None, depth: int = 0) -
                     out += runs(_read(found), here, args, depth + 1)
             elif found:
                 out.append(found)
-                if depth < MAX_DEPTH and found.via == "script" and found.live() and SPAWNS.search(found.code):
-                    out += _started(found, here, depth + 1)
+                acts = found.code if found.live() else found.branch()
+                if depth < MAX_DEPTH and found.via == "script" and SPAWNS.search(acts):
+                    out += _started(replace(found, code=acts), here, depth + 1)
     return out
 
 
@@ -225,7 +238,8 @@ def _run_of(prog: str, args: list[str], lead: list[str], raw: str, here: Path, w
         infra = _main_root() / "infra" / "AA-CIS-Infra"
         return _file_run("db-migrate", "db-migrate run-script", m.group(1), flags, raw, infra) if m else None
     if prog in ("curl", "wget"):
-        return Run("curl", "curl", code=raw)
+        files = [_find(p, here) for p in calls.CURL_FILE.findall(raw)]
+        return Run("curl", "curl", code=raw, body="\n".join(_read(p) for p in files if p))
     if prog in NODE or re.fullmatch(r"python[\d.]*", prog):
         script, rest = _script_arg(args)
         if script == "-":
@@ -323,7 +337,7 @@ def _called(code: str, methods: str, path: str) -> bool:
     'POST'}) | curl -X POST .../x | curl -d ... /x."""
     option = rf"(?:(?<!\S)-[A-Za-z]*X|--request)[\s=]*['\"]?(?:{methods})\b"
     if "POST" in methods:
-        option += r"|(?<!\S)(?:-d|-F|--data[\w-]*|--json|--form)\b"
+        option += r"|(?<!\S)(?:-d|-F|--data[\w-]*|--json|--form|--post-data|--post-file)\b"
     verb = rf"(?:['\"`](?:{methods})['\"`]|\.(?:{methods.lower()})\s*\(|{option})"
     after = rf"(?:method['\"]?\s*[:=]\s*['\"](?:{methods})|{option})"
     near = r"(?:[^\n;]|\\\n){0,240}?"
@@ -373,7 +387,7 @@ def _local_code(code: str, typed: str | bool) -> str:
     """The same for a program on this machine; `typed` = curl, or the interpreter of code typed in the command."""
     code = _plain(code)
     if typed == "curl":
-        code = "\n".join(re.findall(r"\b(?:curl|wget)\b(?:[^\n|\\]|\\\n|\\.)*", code))
+        code = "\n".join(m.group() for m in calls.CURL.finditer(code))
     elif typed and not (JS_NETWORK if typed in NODE else PY_NETWORK).search(code):
         return ""
     return "" if LOCAL_HOST.search(code) and not DEV_HOST.search(code) else code
@@ -383,9 +397,20 @@ def _other_app(run: Run) -> bool:
     return run.service.startswith(("aa-booking", "aa-crm"))
 
 
-def _calls(run: Run, methods: str, path: str) -> bool:
-    """The run calls the route `path` with one of `methods` (it does not only name it)."""
-    return _code_calls(_request_code(run), methods, path, run.via != "curl")
+def _calls(run: Run, methods: str, path: str, branch: str = "") -> bool:
+    """The run calls the route `path` with one of `methods` (it does not only name it). `branch`: only there."""
+    code = _request_code(run)
+    return _code_calls(branch if code and branch else code, methods, path, run.via != "curl")
+
+
+def _writes(run: Run, r: pat.Route, branch: str) -> bool:
+    """A call of a route with a dry run writes, by the switch of its own body."""
+    if not r.switch:
+        return True
+    code, whole = _request_code(run), _plain(run.code)
+    if run.via == "curl":
+        return calls.curl_writes(code, r.path, r.switch, whole, run.body)
+    return calls.writes(_without_reads(branch or code), r.path, r.switch, whole, bool(run.flag()))
 
 
 @lru_cache(maxsize=1024)  # one long command can hold the same text for many programs
@@ -397,18 +422,17 @@ def _code_calls(code: str, methods: str, path: str, is_script: bool) -> bool:
 
 def change_of(run: Run) -> tuple[str, tuple[str, ...], str] | None:
     """(kind, data to check, label) when the run changes tour data."""
-    if not run.live():
+    branch = run.branch()
+    if not run.live() and not branch:
         return None
     in_container = run.via in ("ecsx", "db-migrate")
     if in_container:
-        code = _plain(run.code)
+        code = branch or _plain(run.code)
         row = next((r for r in pat.CODE if re.search(r.pattern, code)), None)
         if row:
             return row.kind, row.datasets, run.label()
     for r in pat.ROUTES:
-        if _calls(run, r.methods, r.path):
-            if r.dry_default and not run.flag() and not re.search(r"dry_?run['\"]?\s*[:=]\s*[Ff]alse", _plain(run.code)):
-                continue
+        if _calls(run, r.methods, r.path, branch) and _writes(run, r, branch):
             return r.kind, r.datasets, run.label() if run.name else f"{run.prog} {r.example.replace('$', '')}"
     if in_container and run.flag() and not _other_app(run):
         words = re.split(r"[^a-z]+", run.name.lower())
@@ -421,6 +445,9 @@ def change_of(run: Run) -> tuple[str, tuple[str, ...], str] | None:
 def closes_wave(run: Run) -> bool:
     """The run closes a rerun wave. For a helper with a close mode the mode word decides: `close`, or a variable this
     hook cannot read; an unreadable wave or tour id says nothing."""
+    branch = run.branch()
+    if branch and (_calls(run, "POST", pat.WAVE_CLOSE, branch) or pat.WAVE_CLOSE_SQL.search(branch)):
+        return True
     by_sql = run.via in ("ecsx", "db-migrate") and pat.WAVE_CLOSE_SQL.search(_plain(run.code))
     if not by_sql and not _calls(run, "POST", pat.WAVE_CLOSE):
         return False

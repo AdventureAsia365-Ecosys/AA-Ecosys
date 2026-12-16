@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -89,10 +90,21 @@ class Case(unittest.TestCase):
                  {"result": "PASS", "oldest_output_at": ts.iso(ts.now() + timedelta(minutes=minutes))})
 
 
-def layouts(method: str, path: str, dry: str = "", url: str = "${B}") -> dict[str, str]:
-    """The same route call the way formatters lay it out and helpers name it: {file name: code}. `path` is literal."""
+def js_of(body: str) -> str:
+    """A JSON body the way JS code writes it: { mode: 'apply' }."""
+    return re.sub(r'"(\w+)":', r"\1:", body).replace('"', "'")
+
+
+def example(row) -> tuple[str, str]:
+    method, path = row.example.split(" ")
+    return method, path.replace("${", "x").replace("}", "")
+
+
+def layouts(method: str, path: str, body: str = '{"x": 1}', url: str = "${B}") -> dict[str, str]:
+    """The same route call the way formatters lay it out and helpers name it: {file name: code}. `path` is literal,
+    `body` is JSON."""
     start, rest = path[:path.index("/", 1)] if "/" in path[1:] else path, path[path.index("/", 1):] if "/" in path[1:] else ""
-    js, low = f"{{ x: 1{dry} }}", method.lower()
+    js, low, py = js_of(body), method.lower(), body.replace("true", "True").replace("false", "False")
     return {
         "a.cjs": f"require('x');\nawait fetch(`{url}{path}`, {{\n  headers: H,\n  method: '{method}',\n  body: J({js}),\n}});\n",
         "b.cjs": f"require('x');\nawait call(\n  page,\n  '{method}',\n  '{path}',\n  {js},\n);\n",
@@ -100,13 +112,15 @@ def layouts(method: str, path: str, dry: str = "", url: str = "${B}") -> dict[st
                  f"    method: '{method}',\n    body: J({js}),\n  }});\n}}, b);\n",
         "d.cjs": f"require('x');\nconst PATH = '{path}';\nawait call(page, '{method}', PATH, {js});\n",
         "e.cjs": f"const {{ api }} = require('./lib.cjs');\nconst P = {{ go: '{path}' }};\nawait api(P.go, '{method}', {js});\n",
-        "f.py": f"import httpx\nhttpx.request(\n    '{method}',\n    f'{{BASE}}{path}',\n    json=dict({js!r}),\n)\n",
-        "g.py": f"import urllib.request\nreq = urllib.request.Request(\n    f'{{BASE}}{path}',\n    data=b'{js}',\n"
+        "f.py": f"import httpx\nhttpx.request(\n    '{method}',\n    f'{{BASE}}{path}',\n    json={py},\n)\n",
+        "g.py": f"import urllib.request\nreq = urllib.request.Request(\n    f'{{BASE}}{path}',\n    data=b'{body}',\n"
                 f"    method='{method}',\n)\n",
-        "h.py": f"import urllib.request\nBASE = 'https://api.example/admin{start}'\nBODY = '{js}'\n"
+        "h.py": f"import urllib.request\nBASE = 'https://api.example/admin{start}'\nBODY = '{body}'\n"
                 f"urllib.request.Request(f\"{{BASE}}{rest}\", data=BODY, method='{method}')\n",
         "i.py": f"import requests\nROOT = 'https://api.example/admin'\nURL = ROOT + '{path}'\n"
-                f"requests.{low}(URL, json='{js}')\n",
+                f"requests.{low}(URL, json={py})\n",
+        "j.cjs": f"require('x');\nconst body = {js};\nawait call(page, '{method}', '{path}', body);\n",
+        "k.cjs": f"require('x');\nawait page.request.{low}(api('{path}'), {{\n  data: {{ ...base, ...{js} }},\n}});\n",
     }
 
 
@@ -115,9 +129,8 @@ class PatternTable(Case):
 
     def test_route_layouts(self):
         for row in pat.ROUTES:
-            method, path = row.example.split(" ")
-            path = path.replace("${", "x").replace("}", "")
-            for name, code in layouts(method, path, ", dry_run: false" if row.dry_default else "").items():
+            method, path = example(row)
+            for name, code in layouts(method, path, *(row.switch.examples[:1] if row.switch else ())).items():
                 self.file(name, code)
                 with self.subTest(route=row.example, code=code):
                     self.assertEqual([m[0] for m in self.marks(f"{'node' if 'js' in name else 'python3'} {name}")], [row.kind])
@@ -149,25 +162,214 @@ class PatternTable(Case):
 
     def test_routes(self):
         for row in pat.ROUTES:
-            method, path = row.example.split(" ")
-            path = path.replace("${", "x").replace("}", "")
-            dry = ", dry_run: false" if row.dry_default else ""
-            py_dry = "json={'dry_run': False}" if row.dry_default else "json={}"
-            self.file("h.cjs", f"const c = require('./lib.cjs');\nawait c.call(page, '{method}', `{path}`, {{ x: 1{dry} }});\n")
-            self.file("h.py", f"import httpx\nhttpx.{method.lower()}(f'{{B}}{path}', {py_dry})\n")
-            self.file("f.mjs", f"await fetch(`{API}{path}`, {{ method: '{method}', body: '{{x{dry}}}' }});\n")
-            body = """-d '{"dry_run": false}'""" if row.dry_default else ""
-            for cmd in ("node h.cjs", "python3 h.py", "node f.mjs", f"curl -s -X {method} '{API}{path}' {body}"):
+            method, path = example(row)
+            body = row.switch.examples[0] if row.switch else "{}"
+            py = body.replace("true", "True").replace("false", "False")
+            self.file("h.cjs", f"const c = require('./lib.cjs');\nawait c.call(page, '{method}', `{path}`, {js_of(body)});\n")
+            self.file("h.py", f"import httpx\nhttpx.{method.lower()}(f'{{B}}{path}', json={py})\n")
+            self.file("f.mjs", f"await fetch(`{API}{path}`, {{ method: '{method}', body: '{body}' }});\n")
+            for cmd in ("node h.cjs", "python3 h.py", "node f.mjs", f"curl -s -X {method} '{API}{path}' -d '{body}'"):
                 with self.subTest(route=row.example, cmd=cmd):
                     self.assertEqual([m[0] for m in self.marks(cmd)], [row.kind])
             with self.subTest(route=row.example, read=True):
                 self.assertEqual(self.marks(f"curl -s {API}{path}"), [])
 
-    def test_a_route_that_is_dry_by_default_needs_dry_run_false(self):
-        for row in (r for r in pat.ROUTES if r.dry_default):
-            url = f"{API}{row.example.split(' ')[1]}"
-            self.assertEqual(self.marks(f"curl -X POST {url} -d '{{}}'"), [])
-            self.assertEqual(self.marks(f"""curl -X POST {url} -d '{{"dry_run": true}}'"""), [])
+
+# The request fields of AA-CIS-App api/routers on 16/12/2026: what each route does with a body that has no switch.
+DRY_WITHOUT_A_SWITCH = ("/photos/match", "/photos/destination-match", "/photos/import", "/photos/sku-backfill",
+                        "/places/backfill", "/places/shapes/backfill", "/places/validity/fix", "/places/merges/x1/undo",
+                        "/places/relocate", "/places/dedupe/run", "/raw-tours/sheet-backfill", "/reference-prices/parse",
+                        "/reference-prices/import", "/content-workspace/supplier-links/apply-suggestions",
+                        "/quality/lineage/fanout/x1/recheck")
+WRITES_WITHOUT_A_SWITCH = ("/ingest-s3", "/photos/sync", "/photos/sources/x1/sync", "/ai-gateway/batches")
+
+
+class DryRuns(Case):
+    """A route with a dry run marks by the switch its own request has, in the words of the API."""
+
+    def bodies(self, path: str, body: str) -> dict[str, str]:
+        """{command: what it is} of the same request by curl, node and python, in every layout."""
+        out = {f"curl -s -X POST {API}{path} -d '{body}'": "curl", f"curl -d '{body}' {API}{path}": "curl, body first",
+               f'curl -X POST "{API}{path}" -d "{body.replace(chr(34), chr(92) + chr(34))}"': "curl, escaped",
+               f"curl -X POST {API}{path} \\\n  -H 'a: b; c' \\\n  --data-raw '{body.replace(', ', chr(44) + chr(10))}'": "curl, lines",
+               f"B='{body}'; curl -X POST {API}{path} -d \"$B\"": "curl, variable",
+               f"curl -X POST {API}{path} -d @- <<'E'\n{body}\nE": "curl, heredoc"}
+        self.file("body.json", body)
+        out[f"curl -X POST {API}{path} -d @body.json"] = "curl, file"
+        for name, code in layouts("POST", path, body).items():
+            self.file(f"{path.replace('/', '_')}{name}", code)
+            out[f"{'node' if 'js' in name else 'python3'} {path.replace('/', '_')}{name}"] = code
+        return out
+
+    def check(self, path: str, body: str, marked: bool) -> None:
+        for cmd, what in self.bodies(path, body).items():
+            with self.subTest(cmd=cmd, what=what):
+                self.assertEqual(len(self.marks(cmd)), int(marked))
+
+    def switch(self, path: str):
+        return next(r.switch for r in pat.ROUTES if "POST" in r.methods and re.search(r.path, path))
+
+    def test_the_table_knows_every_route_with_a_dry_run(self):
+        for paths, default in ((DRY_WITHOUT_A_SWITCH, True), (WRITES_WITHOUT_A_SWITCH, False)):
+            for path in paths:
+                self.assertIs(self.switch(path).dry_default, default, path)
+
+    def test_the_body_decides(self):
+        for path in (*DRY_WITHOUT_A_SWITCH, *WRITES_WITHOUT_A_SWITCH):
+            write, dry = self.switch(path).examples
+            self.check(path, write.replace("{", '{"country": "Utopia", '), True)
+            self.check(path, dry.replace("{", '{"country": "Utopia", '), False)
+
+    def test_a_body_without_the_switch(self):
+        for path in DRY_WITHOUT_A_SWITCH:
+            self.check(path, '{"country": "Utopia"}', False)
+        for path in WRITES_WITHOUT_A_SWITCH:
+            self.check(path, '{"country": "Utopia"}', True)
+
+    def test_relocate_modes(self):
+        for body, marked in (('{"mode": "unhide"}', True), ('{"mode": "hide", "confirm": true}', True),
+                             ('{"mode": "hide_flagged", "confirm": true}', True), ('{"mode": "hide"}', False),
+                             ('{"mode": "hide_flagged", "confirm": false}', False)):
+            self.check("/places/relocate", body, marked)
+
+    def test_a_value_that_cannot_be_read_marks(self):
+        call = "await call(page, 'POST', '/photos/match', {});\n"
+        for n, (head, body, marked) in enumerate((
+                ("const mode = process.argv[2];", "{ dry_run: mode !== 'go-on' }", True),
+                ("const dry_run = !process.argv.includes('--really');", "{ dry_run }", True),
+                ("const DRY = false;", "{ dry_run: DRY }", True), ("const DRY = true;", "{ dry_run: DRY }", False),
+                ("const body = JSON.parse(fs.readFileSync('b.json'));", "body", True),
+                ("const body = JSON.parse(fs.readFileSync('b.json')); body.dry_run = true;", "body", False),
+                ("const body = { country: 'Utopia' };", "body", False))):
+            self.file(f"v{n}.cjs", f"const {{ call }} = require('./lib.cjs');\n{head}\n{call.format(body)}")
+            with self.subTest(head=head, body=body):
+                self.assertEqual(len(self.marks(f"node v{n}.cjs")), int(marked))
+        self.file("m.py", "import sys, httpx\nhttpx.post(f'{B}/places/relocate', json={'mode': sys.argv[1]})\n")
+        self.assertEqual(len(self.marks("python3 m.py hide")), 1)
+        self.assertEqual(self.marks("python3 m.py dry_run"), [])
+        self.assertEqual(len(self.marks(f"curl -X POST {API}/photos/match -d \"{{\\\"dry_run\\\": $D}}\"")), 1)
+        self.assertEqual(len(self.marks(f"curl -X POST {API}/photos/match -d @gone.json")), 1)
+
+    def test_one_call_never_speaks_for_another(self):
+        self.file("two.cjs", "require('x');\nawait call(page, 'POST', '/photos/match', { dry_run: true });\n"
+                             "await call(page, 'POST', '/ingest-s3', { s3_key: k });\n")
+        self.file("job.cjs", "require('x');\nawait call(page, 'POST', '/photos/match', { dry_run: true });\n"
+                             "await call(page, 'POST', '/run-tour-async', { tour_id: t });\n")
+        self.file("other.cjs", "require('x');\nawait call(page, 'POST', '/retention/run', { dry_run: false });\n"
+                               "await call(page, 'POST', '/photos/match', { dry_run: true });\n"
+                               "await fetch(u, { mode: 'cors' });\nawait call(page, 'POST', '/places/dedupe/run', {});\n")
+        self.file("both.cjs", "require('x');\nfor (const d of [1]) {\n  await call(page, 'POST', '/photos/match', { dry_run: true });\n"
+                              "  await call(page, 'POST', '/photos/match', { dry_run: false });\n}\n")
+        for name, marked in (("two", 1), ("job", 1), ("other", 0), ("both", 1)):
+            with self.subTest(name=name):
+                self.assertEqual(len(self.marks(f"node {name}.cjs")), marked)
+        a, b = (f"curl -X POST {API}/photos/match -d '{{\"dry_run\": {v}}}'" for v in ("true", "false"))
+        self.assertEqual(self.marks(f"{a}; {a}"), [])
+        self.assertTrue(self.marks(f"{a}; {b}"))
+
+
+LOADER = """'use strict';
+// S999 AA-9001: invented loader, one mode with a switch and modes without
+const { open, call } = require('./lib.cjs');
+(async () => {
+  const [cmd, a, b] = process.argv.slice(2);
+  if (cmd === 'fill') {
+    const r = await call(page, 'POST', '/raw-tours/sheet-backfill', { items, apply: b === 'apply' });
+  } else if (cmd === 'ingest') {
+    const r = await call(page, 'POST', '/ingest-s3', { s3_key: a, dry_run: b !== 'apply' });
+  } else if (cmd === 'decide') {
+    // the row a person chose
+    const r = await call(page, 'POST', `/upload-staging/${a}/decide`, { decision: b, reason: process.argv[5] });
+    console.log('DECIDE', b, r.status);
+  } else if (cmd === 'preview') {
+    await call(page, 'POST', '/ingest-s3', { s3_key: a, dry_run: true });
+  } else if (cmd === 'staging') {
+    await call(page, 'GET', `/upload-staging/${a}`);
+  } else if (cmd === 'finish') {
+    await call(page, 'POST', `/waves/${a}/close`, {});
+  }
+})();
+"""
+
+
+class Modes(Case):
+    """A script with several modes, where only some need the write switch."""
+
+    def check(self, name: str, cases: dict[str, int], prog: str = "node") -> None:
+        for args, n in cases.items():
+            with self.subTest(name=name, args=args):
+                self.assertEqual(len(self.marks(f"{prog} {name} {args}")), n)
+
+    def test_a_mode_that_writes_without_the_switch(self):
+        self.file("load.cjs", LOADER)
+        self.check("load.cjs", {"decide abc approve": 1, "fill utopia dry": 0, "fill utopia": 0, "fill utopia apply": 1,
+                                "ingest x.xlsx": 0, "ingest x.xlsx apply": 1, "preview x": 0, "staging abc": 0, "": 0,
+                                "nothing": 0, "decide abc --dry-run": 0})
+        self.assertEqual(self.marks("node load.cjs decide abc approve"), [("import", "node load.cjs decide")])
+        self.pend()
+        self.assertTrue(self.refusal("Bash", command="node load.cjs finish 12"))
+        self.assertEqual(self.refusal("Bash", command="node load.cjs staging 12"), "")
+
+    def test_ways_to_write_modes(self):
+        trash = "await call(page, 'PATCH', `/tours/${id}/trash`, {});"
+        regen = "await call(page, 'POST', '/run-tour-async', {});"
+        head = "const { call } = require('./lib.cjs');\nconst [cmd, id] = process.argv.slice(2);\nconst RUN = process.argv.includes('--run');\n"
+        for n, code in enumerate((
+                f"if (cmd === 'regen' && RUN) {regen}\nif (cmd === 'trash') {trash}\n",
+                f"if (cmd === 'regen') {{\n  if (!RUN) return;\n  {regen}\n}} else if (cmd === 'trash') {{\n  {trash}\n}}\n",
+                f"switch (cmd) {{\n  case 'regen':\n    if (!RUN) break;\n    {regen}\n    break;\n  case 'bin':\n  case 'trash': {{\n    {trash}\n    break;\n  }}\n}}\n",
+                f"async function regen() {{\n  if (!RUN) return;\n  {regen}\n}}\nasync function trash() {{\n  {trash}\n}}\n"
+                "if (cmd === 'regen') await regen();\nelse if (cmd === 'trash') await trash();\n",
+                f"const MODES = {{\n  regen: async () => {{\n    if (RUN) {regen}\n  }},\n  trash: async () => {{\n    {trash}\n  }},\n}};\nawait MODES[cmd]();\n",
+                f"if (['trash', 'bin'].includes(cmd)) {{\n  {trash}\n}}\nif (cmd === 'regen' && RUN) {regen}\n")):
+            self.file(f"m{n}.cjs", head + code)
+            with self.subTest(code=code):
+                self.check(f"m{n}.cjs", {"trash 123": 1, "regen": 0, "regen --run": 1, "list": 0})
+
+    def test_a_switch_that_guards_every_mode(self):
+        trash = "await call(page, 'PATCH', `/tours/${id}/trash`, {});"
+        for n, code in enumerate((
+                f"if (!RUN) {{\n  console.log('dry', cmd);\n  return;\n}}\nif (cmd === 'trash') {trash}\n",
+                f"async function send(p) {{\n  if (!RUN) return console.log(p);\n  {trash}\n}}\nif (cmd === 'trash') await send(id);\n",
+                f"if (cmd === 'trash') {{\n  console.log(id);\n  if (RUN) {trash}\n}}\n")):
+            self.file(f"g{n}.cjs", "const { call } = require('./lib.cjs');\nconst [cmd, id] = process.argv.slice(2);\n"
+                                   f"const RUN = process.argv.includes('--run');\n{code}")
+            self.check(f"g{n}.cjs", {"trash 123": 0, "trash 123 --run": 1})
+
+    def test_python_modes(self):
+        self.file("p.py", "import argparse, httpx\nap = argparse.ArgumentParser()\nap.add_argument('cmd')\n"
+                          "ap.add_argument('--apply', action='store_true')\nargs = ap.parse_args()\n\n\n"
+                          "def fill():\n    if not args.apply:\n        return\n    httpx.post(f'{B}/run-batch', json={})\n\n\n"
+                          "if args.cmd == 'fill':\n    fill()\nelif args.cmd == 'trash':\n    for t in ids:\n\n"
+                          "        httpx.patch(f'{B}/tours/{t}/trash')\nelif args.cmd in ('look', 'see'):\n    httpx.get(f'{B}/tours')\n")
+        self.check("p.py", {"trash 1": 1, "fill": 0, "fill --apply": 1, "look": 0, "see": 0}, "python3")
+        self.file("e.py", "import os, sys\nAPPLY = os.environ.get('APPLY') == '1'\n\n\nasync def do_fill(c):\n    if APPLY:\n"
+                          "        await c.execute('UPDATE geo.tour_place SET x = 1')\n\n\nasync def do_drop(c):\n"
+                          "    await c.execute('DELETE FROM geo.tour_place WHERE id = 1')\n\n\n"
+                          "{'fill': do_fill, 'drop': do_drop}[sys.argv[1]](c)\n")
+        self.check("e.py", {"drop": 1, "fill": 0, "fill APPLY=1": 1}, ECSX)
+
+    def test_a_script_that_writes_unless_told_not_to(self):
+        self.file("d.cjs", "const { call } = require('./lib.cjs');\nif (process.argv.includes('--dry-run')) return;\n"
+                           "await call(page, 'POST', '/run-tour-async', {});\n")
+        self.check("d.cjs", {"": 1, "--dry-run": 0})
+        sql = "q('UPDATE geo.tour_place SET x = 1')\n"
+        self.file("on.py", f"import os\nif os.environ.get('DRY_RUN', '1') != '1':\n    {sql}")
+        self.file("off.py", f"import os\nif os.environ.get('DRY_RUN') != '1':\n    {sql}")
+        self.check("on.py", {"": 0, "DRY_RUN=1": 0, "DRY_RUN=0": 1}, ECSX)
+        self.check("off.py", {"DRY_RUN=1": 0, "DRY_RUN=0": 1}, ECSX)
+
+    def test_a_mode_that_starts_another_script(self):
+        self.file("load.cjs", LOADER)
+        self.file("drive.cjs", "const { execFileSync } = require('child_process');\nconst [cmd] = process.argv.slice(2);\n"
+                               "if (cmd === 'all' && process.argv.includes('--run')) go();\n"
+                               "if (cmd === 'one') execFileSync('node', ['post.cjs']);\n")
+        self.file("post.cjs", "const { post } = require('./lib.cjs');\nawait post('/run-tour-async', {});\n")
+        self.check("drive.cjs", {"one": 1, "all": 0})
+
+
+class CodeRows(Case):
+    """Writes in exec scripts that use no staff route."""
 
     def test_code_rows_in_an_exec_script(self):
         for row in pat.CODE:

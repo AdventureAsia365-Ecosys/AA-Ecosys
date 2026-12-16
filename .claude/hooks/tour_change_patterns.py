@@ -1,7 +1,8 @@
 """What counts as a change of tour data, as data (AA-1428). Read by tour_change_guard.py; add a row here, not code.
 
 Every row carries an example that must mark a change; test_tour_change_guard.py runs each one, and its dry or read-only
-twin where the row has one. Route names: AA-CIS-App api/routers; tables: docs/architecture/db-schema-reference.md.
+twin where the row has one. Route names and request fields: AA-CIS-App api/routers (a route has the switch and the
+default its request model has there); tables: docs/architecture/db-schema-reference.md.
 """
 
 from __future__ import annotations
@@ -17,49 +18,98 @@ PLACES = ("routes", "places", "geocode", "tour graph", "photos", "catalogue", "T
 PHOTOS = ("photos", "places", "catalogue", "TripPlanner pages and saved trips", "CRM tour references")
 LIVE = ("atoms", "places", "tour graph", "catalogue", "TripPlanner pages and saved trips",
         "Booking trip plans and prices", "CRM tour references", "agencies' rewritten copies")
+SALES = ("catalogue", "Booking trip plans and prices")
 
 ID = r"[^\s/]+"  # one path part: an id, `${id}`, `{tour_id}`
 
 
+class Switch(NamedTuple):
+    """The body field that makes a route write or only look. `key`, `write` and `dry` are regular expressions over the
+    request as typed (JSON, JS, python); a value that cannot be read counts as a write."""
+
+    key: str
+    write: str
+    dry: str
+    dry_default: bool  # what the route does when the body has no such field
+    examples: tuple[str, str]  # JSON bodies: one that writes, one that only looks
+    confirmed: str = ""  # values that only report until the body also says confirm: true
+    named_values: bool = False  # the values are words: another word belongs to another option (`mode: 'cors'`)
+
+
+_TRUE, _FALSE = r"\\?['\"]?(?:[Tt]rue|!0|1)", r"\\?['\"]?(?:[Ff]alse|!1|0)"
+CONFIRM = Switch("confirm", _TRUE, _FALSE, True, ('{"confirm": true}', '{"confirm": false}'))
+_DRY_RUN = ('{"dry_run": false}', '{"dry_run": true}')
+DRY_FIRST = Switch("dry_run", _FALSE, _TRUE, True, _DRY_RUN)  # dry_run: bool = True
+DRY_ASKED = Switch("dry_run", _FALSE, _TRUE, False, _DRY_RUN)  # dry_run: bool = False
+APPLY = Switch("apply", _TRUE, _FALSE, True, ('{"apply": true}', '{"apply": false}'))
+_Q = r"\\?['\"`]"
+MODE = Switch("mode", rf"{_Q}apply{_Q}", rf"{_Q}(?:dry_run|off){_Q}", True,
+              ('{"mode": "apply"}', '{"mode": "dry_run"}'), named_values=True)
+RELOCATE = Switch("mode", rf"{_Q}(?:apply|hide|unhide|hide_flagged){_Q}", rf"{_Q}dry_run{_Q}", True, MODE.examples,
+                  confirmed=rf"{_Q}hide(?:_flagged)?{_Q}", named_values=True)
+
+
 class Route(NamedTuple):
-    """A staff route that changes tours. `dry_default`: the route only writes when the body says dry_run = false."""
+    """A staff route that changes tours."""
 
     kind: str
     methods: str
     path: str
     datasets: tuple[str, ...]
     example: str  # method and path
-    dry_default: bool = False
+    switch: Switch | None = None  # None: every call writes
 
 
 ROUTES = (
     Route("rewrite", "POST", r"/run-(?:tour(?:-async)?|batch)\b", TEXT, "POST /run-tour-async"),
     Route("rewrite", "POST", r"/s1-batch/submit\b", TEXT, "POST /s1-batch/submit"),
-    Route("rewrite", "POST", r"/ai-gateway/batches(?![/\w-])", TEXT, "POST /ai-gateway/batches"),
+    Route("rewrite", "POST", r"/s1/seo-prefetch\b", TEXT, "POST /s1/seo-prefetch"),
+    Route("rewrite", "POST", r"/ai-gateway/batches(?![/\w-])", TEXT, "POST /ai-gateway/batches", DRY_ASKED),
     Route("edit", "POST", rf"/tour-versions/{ID}/sentences/apply\b", TEXT, "POST /tour-versions/${id}/sentences/apply"),
     Route("edit", "POST", rf"/tours/{ID}/(?:draft|fact-draft)/publish\b", TEXT, "POST /tours/${id}/draft/publish"),
     Route("edit", "POST", rf"/tours/{ID}/versions/{ID}/promote\b", TEXT, "POST /tours/${id}/versions/${n}/promote"),
+    Route("edit", "POST", rf"/tours/{ID}/generated/{ID}/revalidate\b", TEXT,
+          "POST /tours/${id}/generated/${n}/revalidate"),
     Route("edit", "PATCH", rf"/tours/{ID}/(?:raw|country|generated/{ID})(?![/\w-])", TEXT, "PATCH /tours/${id}/raw"),
+    Route("edit", "PUT", rf"/tours/{ID}/facts\b", TEXT, "PUT /content-workspace/tours/${id}/facts"),
     Route("publish", "POST", rf"/review-queue/(?:approve-batch|{ID}/(?:approve|publish|supersede))\b", TEXT,
           "POST /review-queue/${id}/approve"),
-    Route("import", "POST", r"/ingest(?:-s3|/commit)\b", TEXT, "POST /ingest-s3"),
+    Route("import", "POST", r"/ingest-s3\b", TEXT, "POST /ingest-s3", DRY_ASKED),
+    Route("import", "POST", r"/ingest/commit\b", TEXT, "POST /ingest/commit"),
+    Route("import", "POST", r"/content-workspace/tours(?![/\w-])", TEXT, "POST /content-workspace/tours"),
     Route("import", "POST", rf"/upload-staging/{ID}/decide\b", TEXT, "POST /upload-staging/${id}/decide"),
-    Route("import", "POST", r"/raw-tours/sheet-backfill\b", TEXT, "POST /raw-tours/sheet-backfill"),
+    Route("import", "POST", r"/raw-tours/sheet-backfill\b", TEXT, "POST /raw-tours/sheet-backfill", APPLY),
     Route("live or retired", "PATCH", rf"/master/{ID}/(?:activate|deactivate|restore|status|trash)\b", LIVE,
           "PATCH /master/${id}/deactivate"),
     Route("live or retired", "PATCH|POST", rf"/tours/{ID}/(?:restore|trash|retire|go-live)\b", LIVE,
           "PATCH /tours/${id}/trash"),
     Route("live or retired", "POST", rf"/raw-tours/{ID}/set-active\b", LIVE, "POST /raw-tours/${id}/set-active"),
     Route("live or retired", "DELETE", rf"/raw-tours/{ID}", LIVE, "DELETE /raw-tours/${id}"),
+    Route("supplier or price", "POST", r"/content-workspace/supplier-links(?![/\w-])", SALES,
+          "POST /content-workspace/supplier-links"),
+    Route("supplier or price", "POST", r"/supplier-links/apply-suggestions\b", SALES,
+          "POST /supplier-links/apply-suggestions", DRY_FIRST),
+    Route("supplier or price", "POST", r"/reference-prices/(?:import|parse)\b", SALES, "POST /reference-prices/import",
+          DRY_FIRST),
+    Route("supplier or price", "POST", r"/reference-prices/accept\b", SALES, "POST /reference-prices/accept"),
+    Route("supplier or price", "PATCH|DELETE", rf"/reference-prices/{ID}", SALES, "PATCH /reference-prices/${key}"),
     Route("atoms", "POST", r"/atoms/atomize\b", TEXT, "POST /atoms/atomize"),
     Route("atoms", "PATCH", rf"/atoms/{ID}", TEXT, "PATCH /atoms/${id}"),
-    Route("places", "POST", r"/places/(?:relocate|dedupe/run|shapes/backfill)\b", PLACES,
-          "POST /places/relocate", True),
-    Route("places", "POST", r"/places/backfill\b", PLACES, "POST /places/backfill"),
+    Route("atoms", "POST", r"/segment-research/run\b", TEXT, "POST /segment-research/run"),
+    Route("atoms", "POST", rf"/lineage/fanout/{ID}/recheck\b", TEXT, "POST /quality/lineage/fanout/${id}/recheck",
+          DRY_FIRST),
+    Route("places", "POST", rf"/places/(?:backfill|shapes/backfill|validity/fix|merges/{ID}/undo)\b", PLACES,
+          "POST /places/validity/fix", DRY_FIRST),
+    Route("places", "POST", r"/places/relocate\b", PLACES, "POST /places/relocate", RELOCATE),
+    Route("places", "POST", r"/places/dedupe/(?:run|countries)\b", PLACES, "POST /places/dedupe/run", MODE),
+    Route("places", "PUT|DELETE", rf"/places/{ID}/shape\b", PLACES, "PUT /places/${id}/shape"),
     Route("places", "POST", rf"/place-cards/(?:build|rebuild|{ID}/merge)\b", PLACES, "POST /place-cards/rebuild"),
     Route("places", "PATCH", rf"/place-cards/{ID}", PLACES, "PATCH /place-cards/${id}/facts"),
-    Route("photos", "POST", rf"/photos/(?:match|sync|destination-match|sources/{ID}/sync|{ID}/assign|"
-          rf"folders/{ID}/decision|sku-backfill|review/places/decision)(?![/\w-])", PHOTOS, "POST /photos/match"),
+    Route("photos", "POST", r"/photos/(?:match|destination-match|import|sku-backfill)(?![/\w-])", PHOTOS,
+          "POST /photos/match", DRY_FIRST),
+    Route("photos", "POST", rf"/photos/(?:sync|sources/{ID}/sync)(?![/\w-])", PHOTOS, "POST /photos/sync", DRY_ASKED),
+    Route("photos", "POST", rf"/photos/(?:sync/schedule|{ID}/assign|folders/{ID}/decision|review/places/decision)\b",
+          PHOTOS, "POST /photos/${id}/assign"),
 )
 
 # The close of a rerun wave: not a change, the step that the hook holds while a check is owed. The SQL form is what an
@@ -136,16 +186,20 @@ NAME_WORDS = {
 WRITE_ARG = re.compile(r"(?:\w*_)?(?:APPLY|EXECUTE|COMMIT|WRITE)=(?:1|true|yes)|(?:\w*_)?DRY_?RUN=(?:0|false|no)|RUN=1|"
                        r"--(?:apply|run|execute|commit|write|live|go|no-dry-run)(?:=(?:1|true|yes))?|"
                        r"(?:\w*_)?(?:MODE|ACTION|STEP)=(?:run|apply|enqueue|send|submit|write|commit|execute|publish|"
-                       r"repair|restore)|CONFIRM=yes|apply|run|commit|execute|write|enqueue|send|submit", re.I)
+                       r"repair|restore)|CONFIRM=yes|apply|run|commit|execute|write|enqueue|send|submit|"
+                       r"hide|unhide|hide_flagged", re.I)
 # The argument that names what a script with several modes does: `MODE=close`, `--mode=close`.
 MODE_ARG = re.compile(r"(?:--)?(?:\w*_)?(?:MODE|ACTION|STEP)=(.*)", re.I | re.S)
 # A script that reads its arguments or environment and knows such a switch does nothing without it. (One that reads
-# neither only hands the switch to a script it starts.)
+# neither only hands the switch to a script it starts.) `--dry-run` is no such switch: a script that knows only that one
+# writes without it. DRY_RUN counts when it is on by default.
 READS_INPUT = re.compile(r"\bargv\b|\bargparse\b|\benviron\b|\bgetenv\b|\bprocess\.env\b|\benv\.get\b")
-HAS_SWITCH = re.compile(r"['\"`]--(?:apply|run|execute|commit|write|live|go|dry-run|no-dry-run)\b|['\"`](?:apply|run|"
+HAS_SWITCH = re.compile(r"['\"`]--(?:apply|run|execute|commit|write|live|go|no-dry-run)\b|['\"`](?:apply|run|"
                         r"commit|execute|enqueue|send|submit)['\"`]|"
-                        r"['\"`](?:\w*_)?(?:APPLY|EXECUTE|COMMIT|WRITE|DRY_?RUN|MODE|ACTION|STEP)['\"`]|"
-                        r"\benv\.(?:\w*_)?(?:APPLY|DRY_?RUN|MODE|ACTION|STEP)\b")
+                        r"['\"`](?:\w*_)?(?:APPLY|EXECUTE|COMMIT|WRITE|MODE|ACTION|STEP)['\"`]|"
+                        r"\benv\.(?:\w*_)?(?:APPLY|MODE|ACTION|STEP)\b|"
+                        r"\bDRY_?RUN(?:['\"]\s*,\s*['\"](?:1|true|yes)\b|['\"]?[)\]]?\s*(?:!==?|\?\?|\|\||not\s+in\b))")
 # Words that ask a script only to look: an argument of one without a switch, or the value of MODE=.
 READ_ARG = re.compile(r"(?:--)?(?:dry|dry[-_]?run|plan|list|status|read|show|report|peek|check|preview|poll|jobs|help|"
-                      r"detail|close|pick|before|after|count|verify|preflight|probe)", re.I)
+                      r"detail|close|pick|before|after|count|verify|preflight|probe)|"
+                      r"(?:\w*_)?DRY_?RUN=(?:1|true|yes)", re.I)
