@@ -57,6 +57,9 @@ guard rồi xoá dòng.
   **verify endpoint live** (curl 200 + shape). Commit/PR dùng `Refs AA-xxx` (KHÔNG `[AA-xxx]`/`Fixes`/`Closes`).
 - Không merge/deploy backend khi bảng job của app (`shared.job`, `booking.job`, `crm.job`) còn job hoặc đang có wave
   (CI tự chặn; override chỉ Nghiệp, ghi lý do).
+- **Đổi dữ liệu tour (AA-1428):** mọi lần viết lại, sửa hàng loạt, nhập, live / gỡ tour chỉ xong khi kiểm đồng bộ qua
+  (`python3 tools/tour-sync/check.py plan` → chạy từng lệnh → `record`). Hook `tour-change-guard.sh` tự ghi nợ và chặn đóng
+  wave, chặn Done của issue liên quan cho tới khi qua.
 - **Ai merge** (S241 D-13; DM-11.5 v1.1, Nghiệp duyệt S243 N-1):
   - **Giai đoạn dev (bây giờ):** agent điều phối tự code → push → merge khi CI xanh → deploy → verify → báo cáo, kể cả
     PR bảo mật/hạ tầng. Subagent không merge (hook chặn). PR rủi ro (auth/quyền, migration/schema, CI/workflow/secret,

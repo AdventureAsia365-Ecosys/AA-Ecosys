@@ -97,11 +97,18 @@ chỉ bắt đầu khi lần báo cáo cuối exit 0, hoặc có câu duyệt b�
 `POST /admin/waves` KHÔNG tự chặn (S272: tính lại cờ trong request mất 16–75 s, quá 29 s của API Gateway; bản chặn 409
 đã gỡ, việc tiếp theo ghi ở `docs/implementation-notes/AA-1024-guards-rest.md`): exit code của `wave_report.py` là cổng.
 
+**Kiểm đồng bộ trước khi đóng (AA-1428):** wave đổi tour thì atom, địa điểm, ảnh, catalogue, TripPlanner, Booking, CRM và
+bản viết lại của đại lý phải theo kịp. Khi hàng đợi đã hết: `python3 tools/tour-sync/check.py plan`, chạy từng lệnh nó in
+ra (mỗi lệnh một lần gọi Bash), rồi `check.py record`; check nào FAIL thì sửa theo dòng `repair` và chạy lại. Job còn chạy:
+`check.py wait --until <giờ> --why "<job nào>"`. Hook `tour-change-guard.sh` từ chối lệnh đóng wave khi chưa có lần kiểm qua
+mới hơn lần đổi tour cuối. Driver nhiều wave: để bước đóng là lệnh riêng sau lần kiểm, không đóng trong cùng script.
+
 **Đóng:** không có điều kiện dừng → `POST /admin/waves/{id}/close`. Có → để wave mở, dừng driver, báo Nghiệp.
 `POST /admin/waves/check` (ops probe gọi hằng ngày) bật chuông khi wave thiếu tour ở trạng thái cuối.
 
 **Driver nhiều wave:** một script chạy các wave nối tiếp: mỗi wave = kiểm dữ liệu trước → RDS snapshot → enqueue (thử
-lại khi `shared.job` bận) → kiểm 10 phút một lần tới khi complete → báo cáo → đóng nếu không dừng. Driver bỏ qua wave đã
+lại khi `shared.job` bận) → kiểm 10 phút một lần tới khi complete → báo cáo → tạm dừng chờ kiểm đồng bộ; phiên điều phối
+kiểm rồi đóng nếu không dừng. Driver bỏ qua wave đã
 đóng, resume wave đang mở, **tạm dừng khi có file cờ GAP** (khoảng nghỉ deploy/DB Migrate), **dừng trước wave kế khi có
 file cờ STOP**, dừng khi wave thoát lỗi hoặc STS hết hạn; mỗi bước ghi một dòng log. Driver và log nằm trong
 `.tmp-session/` (không vào git) — bản phiên cũ có thể đã bị dọn, viết lại theo khung này.
