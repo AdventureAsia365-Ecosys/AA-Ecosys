@@ -190,9 +190,9 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `t8_angles` | LLM + Jev (tenant) |
 | `t9_write` | LLM (tenant) |
 | `photo_sync` | Google Drive API (free quota); also matches places and flags other countries once the setting `cis.photos.place_match_on_sync` is on (off by default, AA-1414) |
-| `photo_match` | - (database only; DRY RUN by default; parts `folders`, `places`, `flags`, `recheck`; refuses while a `photo_sync` runs, AA-1414. The part `recheck` is also queued by the system after `tour_graph_build` and after a `photo_sync`: that run waits for the sync instead, AA-1428) |
+| `photo_match` | - (database only; DRY RUN by default; parts `folders`, `places`, `flags`, `recheck`; refuses while a `photo_sync` runs, AA-1414. The part `recheck` is also queued by the system after `tour_graph_build` and after a `photo_sync`: that run waits for the sync instead and searches the whole country for a place only while `cis.photos.place_match_on_sync` is on, AA-1428) |
 | `place_cards_build` | - |
-| `tour_sync_check` | - (read-only checks that everything made from the live tours is in step; nightly, after the pipeline went quiet, on demand; a rerun wave closes only after it passed, AA-1428) |
+| `tour_sync_check` | - (read-only checks that everything made from the live tours is in step; nightly, after the pipeline went quiet, on demand, and at least once a day while jobs work; a rerun wave closes only after it passed, AA-1428) |
 | `place_extract` | LLM + geocoder |
 | `place_geocode` | geocoder (cost guard `geocoder`), LLM |
 | `place_shape` | geocoder (Geoapify details) + Overpass |

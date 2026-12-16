@@ -1661,7 +1661,15 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.ops.tour_sync_close_reason_min_chars": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.tour_sync_keep_days": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_max_gap_hours": {
    "app": "cis",
    "area": "ops"
   },
@@ -1670,6 +1678,10 @@
    "area": "ops"
   },
   "cis.ops.tour_sync_quiet_minutes": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_unproven_alert_hours": {
    "app": "cis",
    "area": "ops"
   },

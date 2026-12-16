@@ -475,7 +475,7 @@ features:
     status: live
     surface: ["page:/admin/data-coverage", "route:admin_data_coverage", "route:admin_tour_sync"]
     conditions:
-      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days]
+      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days, cis.ops.tour_sync_max_gap_hours, cis.ops.tour_sync_unproven_alert_hours, cis.ops.tour_sync_close_reason_min_chars]
     owner: tech_lead
   - id: CIS-F031
     app: cis
