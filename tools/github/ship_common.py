@@ -342,6 +342,21 @@ def classify_runs(runs: list[dict]) -> CheckSummary:
     return s
 
 
+def stuck_checks(pending: list[str], runs: list[dict]) -> dict[str, int]:
+    """{pending check label: run id} for each check whose workflow has finished every run on the commit. GitHub can keep
+    showing such a check as pending for good (S314, CIS #1911: the job ended, the check stayed pending 40 minutes);
+    only a rerun clears it. A check without a workflow (a status context) is never called stuck."""
+    by_wf: dict[str, list[dict]] = {}
+    for r in runs or []:
+        by_wf.setdefault(r.get("workflowName") or r.get("name") or "", []).append(r)
+    out: dict[str, int] = {}
+    for label in pending:
+        own = next((rs for wf, rs in by_wf.items() if wf and label.startswith(f"{wf} / ")), [])
+        if own and all((r.get("status") or "").lower() == "completed" for r in own):
+            out[label] = max(int(r.get("databaseId") or 0) for r in own)
+    return out
+
+
 def _parse_paged_arrays(text: str) -> list:
     out: list = []
     for line in text.splitlines():

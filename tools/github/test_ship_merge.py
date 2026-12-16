@@ -179,6 +179,24 @@ class GateAndMergeTest(unittest.TestCase):
         self.assertEqual(cm.exception.code, 3)
         self.assertIn("no check", str(cm.exception))
 
+    def test_check_stuck_after_its_workflow_finished_is_named_with_the_rerun(self):
+        # S314 CIS #1911: the job had ended, GitHub kept its check pending 40 minutes, the tool waited for all of it.
+        stuck = pr(checks=[check("Unit tests"), check("lean repo guard", None, wf="Lean guard", status="IN_PROGRESS")])
+        r = (FakeRunner().on(("gh", "pr", "view"), js(stuck))
+             .on(("gh", "run", "list", "--commit"), js([{**run_row("Lean guard"), "databaseId": 4971}, run_row("CI")])))
+        with self.assertRaises(ShipError) as cm:
+            ship_merge.merge_one(r, "AA-CIS-App", 1911, timeout=2400, interval=60)
+        self.assertEqual(cm.exception.code, 5)
+        self.assertIn("Lean guard / lean repo guard", str(cm.exception))
+        self.assertIn("gh run rerun 4971", str(cm.exception))
+        self.assertLess(r.slept, 600)
+
+    def test_running_workflow_or_status_context_is_not_stuck(self):
+        runs = [run_row("CI", status="in_progress", conclusion=None), run_row("CI", event="push"), run_row("Lean guard")]
+        self.assertEqual(ship_common.stuck_checks(["CI / Unit tests", "Vercel"], runs), {})
+        self.assertEqual(list(ship_common.stuck_checks(["Lean guard / lean repo guard"], runs)),
+                         ["Lean guard / lean repo guard"])
+
     def test_queue_says_not_merged_but_github_already_merged(self):
         # Lesson S255: mergeq.sh can report "not merged" while the queue has just merged the PR.
         r = (FakeRunner()
