@@ -5,6 +5,11 @@ archive and auto-archive waits at least a month, so closed issues are exported h
 the API (S245, 20/10/2026). Never delete issues to free space: deleted issues and their evidence comments
 are gone after 30 days.
 
+**Read an issue in a few lines (S314):** `python3 tools/linear/issue_brief.py AA-1158 AA-1189` prints state, the
+Done-when lines and the newest comment (`--comments N`, `--chars N`); `--save <dir>` also writes the whole issue as
+`<dir>/AA-n.json` for `tools/workflows/context_pack.py`. Read-only. Use it instead of the connector's `get_issue` /
+`list_comments`, whose answers are 5 to 30 thousand characters and stay in the session's context.
+
 | Step | Command (from the AA-Ecosys root, acc2 session live: `aa365-sso` by default, `AA_AWS_PROFILE` or `AWS_PROFILE_LINEAR` override it) |
 |---|---|
 | Export every Done / Canceled issue with comments to `docs/linear-export/` | `python3 tools/linear/linear_export.py` |
