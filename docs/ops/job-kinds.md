@@ -83,7 +83,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 
 <!-- gen:job-kinds-cis -->
 
-79 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+80 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
@@ -107,8 +107,9 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `ops_external_check` | `services/jobs/ops_external_check_job.py` | 1 | 1 | 60 | **yes** | no | **yes** |
 | `ops_status_sample` | `services/jobs/ops_status_sample_job.py` | 1 | 1 | 60 | **yes** | no | **yes** |
 | `photo_destination_match` | `services/jobs/photo_destination_match_job.py` | 1 | 2 | 300 | **yes** | no | no |
+| `photo_match` | `services/jobs/photo_match_job.py` | 1 | 2 | 300 | **yes** | no | no |
 | `photo_medium_backfill` | `services/jobs/photo_medium_backfill_job.py` | 1 | 2 | 1800 | **yes** | no | no |
-| `photo_sync` | `services/jobs/photo_sync_job.py` | 1 | 2 | 1800 | no | no | no |
+| `photo_sync` | `services/jobs/photo_sync_job.py` | ? | 2 | 1800 | no | **yes** | no |
 | `place_cards_build` | `services/jobs/place_cards_job.py` | 1 | 2 | 600 | no | no | no |
 | `place_dedupe` | `services/jobs/place_dedupe_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `place_embed_fill` | `services/jobs/place_embed_fill_job.py` | 1 | 3 | 900 | **yes** | no | no |
@@ -167,7 +168,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `650f8eaf` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `4dbfdc81` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -188,7 +189,8 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `t7_slate` | LLM (tenant) |
 | `t8_angles` | LLM + Jev (tenant) |
 | `t9_write` | LLM (tenant) |
-| `photo_sync` | Google Drive API (free quota) |
+| `photo_sync` | Google Drive API (free quota); also matches places and flags other countries once the setting `cis.photos.place_match_on_sync` is on (off by default, AA-1414) |
+| `photo_match` | - (database only; DRY RUN by default; parts `folders`, `places`, `flags`; refuses while a `photo_sync` runs, AA-1414) |
 | `place_cards_build` | - |
 | `place_extract` | LLM + geocoder |
 | `place_geocode` | geocoder (cost guard `geocoder`), LLM |
@@ -221,7 +223,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-22 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+23 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -234,6 +236,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_departure_cost_recompute` | 300 | no | no | no |
 | `bk_departure_watch` | 300 | no | no | no |
 | `bk_noop_sleep` | 3660 | no | **yes** | **yes** |
+| `bk_open_lines_alert` | 120 | no | no | no |
 | `bk_ops_reminders` | 120 | no | no | no |
 | `bk_price_recompute` | 600 | no | no | no |
 | `bk_retention_inbox_redact` | 900 | **yes** | no | no |
@@ -248,7 +251,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `846886de` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `7f4d9aea` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -315,7 +318,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `396f39df` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `42e55784` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -348,7 +351,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `177486f5` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `7cf13ac5` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

@@ -428,7 +428,7 @@ read a read model):
 | Part | Owner | Notes |
 |---|---|---|
 | Originals | Content team | PHOTOS folder on Jira CON (Google Drive, public link) |
-| Sync + match | CIS — job `photo_sync`, page Admin › Photos | Drive → S3 (WebP 1600/600) → `shared.place_photo` |
+| Sync + match | CIS — jobs `photo_sync` and `photo_match`, page Admin › Photos | Drive → S3 (WebP 1600/600) → `shared.place_photo`; folders to tours (`shared.photo_folder_link`), photos to places of the whole country, photos of another country hidden until a person answers (`shared.photo_place_review`, Photos › Review) |
 | Reading photos | Every app | **Views only.** Other apps read `catalog.v_tour_photo` (per tour) and `catalog.v_destination_photo` (per place); CIS reads its `shared` photo views. Never the tables |
 | Photo URL | CIS public API | `{CIS_API_BASE}{path}?size=large\|small` (302 → S3; later CloudFront, same path) |
 | TripPlanner destination cover | CIS writes `shared.destinations.cover_image_url` | Only empty cells, or cells this job set earlier |
