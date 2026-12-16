@@ -48,7 +48,7 @@
  ],
  "ecs": {
   "cluster": "aa-cis-dev-cluster",
-  "infra_commit": "0a50d75c",
+  "infra_commit": "70e9244c",
   "services": [
    {
     "address": "module.environment.aws_ecs_service.staff_web[\"booking\"]",
@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-16",
   "owners": [
    {
-    "latest": "534",
+    "latest": "549",
     "owner": "CIS"
    },
    {
@@ -141,11 +141,11 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-093",
+    "latest": "bk-099",
     "owner": "Booking"
    },
    {
-    "latest": "crm-098",
+    "latest": "crm-106",
     "owner": "CRM"
    }
   ]
@@ -158,11 +158,11 @@
    "rds_pitr_source": "modules/rds/main.tf"
   },
   "collected_from": {
-   "AA-Booking": "846886de",
-   "AA-CIS-App": "650f8eaf",
+   "AA-Booking": "7f4d9aea",
+   "AA-CIS-App": "4dbfdc81",
    "AA-CIS-Infra": "9e7f9ee8",
-   "AA-Partner": "396f39df",
-   "AA-TripPlanner-Web": "177486f5"
+   "AA-Partner": "42e55784",
+   "AA-TripPlanner-Web": "7cf13ac5"
   },
   "job_kinds": {
    "AA-Booking": [
@@ -237,6 +237,14 @@
      "expected_seconds": 3660,
      "kind": "bk_noop_sleep",
      "test_only": true
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 120,
+     "kind": "bk_open_lines_alert",
+     "test_only": false
     },
     {
      "code": "backend/app/jobs/kinds.py",
@@ -546,6 +554,16 @@
     },
     {
      "background": true,
+     "code": "services/jobs/photo_match_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 300,
+     "kind": "photo_match",
+     "max_attempts": 2
+    },
+    {
+     "background": true,
      "code": "services/jobs/photo_medium_backfill_job.py",
      "concurrency": 1,
      "deploy_blocking": false,
@@ -557,8 +575,8 @@
     {
      "background": false,
      "code": "services/jobs/photo_sync_job.py",
-     "concurrency": 1,
-     "deploy_blocking": false,
+     "concurrency": null,
+     "deploy_blocking": true,
      "deploy_gate_exempt": false,
      "expected_seconds": 1800,
      "kind": "photo_sync",
@@ -1466,10 +1484,10 @@
   },
   "unresolved": [],
   "versions": {
-   "AA-Booking": "0.23.0",
-   "AA-CIS-App": "0.27.0",
-   "AA-Partner": "0.20.0",
-   "AA-TripPlanner-Web": "0.23.0"
+   "AA-Booking": "0.25.0",
+   "AA-CIS-App": "0.29.0",
+   "AA-Partner": "0.22.0",
+   "AA-TripPlanner-Web": "0.24.0"
   },
   "workflows": {
    "AA-Booking": [
@@ -1518,6 +1536,7 @@
     "spec-trace.yml",
     "test-durations.yml",
     "ui-smoke.yml",
+    "ux-measure.yml",
     "visual.yml",
     "workflow-lint.yml"
    ],
@@ -1580,6 +1599,7 @@
     "secret-scan.yml",
     "spec-trace.yml",
     "ui-smoke-portal.yml",
+    "visual-report.yml",
     "visual.yml",
     "workflow-lint.yml"
    ],
@@ -1591,6 +1611,7 @@
     "deploy-web-dev.yml",
     "docs-impact.yml",
     "docs-lint.yml",
+    "mapbox-token-probe.yml",
     "migration-sync-wake.yml",
     "post-deploy-verify.yml",
     "pr-title.yml",
@@ -1684,6 +1705,6 @@
  "schema": "aa1132-facts/2",
  "sources": {
   "docs/catalogue/platform.yaml": "cc3984246d09d5ff340749a0abadff5864864a785fe20fcd1b67c649cdb155bc",
-  "docs/generated/inventory.md": "498bc7498fe0456a938cdd7d86dec5d5c489a78221ba7d9dc8748ced4f43c0ea"
+  "docs/generated/inventory.md": "810615655131d8bf9175f217419019c4472e3dc3aee42dd459baf472d073bf60"
  }
 }

@@ -1672,6 +1672,18 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.photos.match_place_auto_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.photos.match_place_min_chars": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.photos.match_place_review_min": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.photos.match_places_full_share": {
    "app": "cis",
    "area": "content"
@@ -1681,6 +1693,10 @@
    "area": "content"
   },
   "cis.photos.match_weights": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.photos.place_match_on_sync": {
    "app": "cis",
    "area": "content"
   },
