@@ -9,9 +9,9 @@ audience: [engineer, devops, agent]
 applies_to: [aa-cis-api, aa-cis-worker, aa-cis-dev-db, tripplanner-lambda]
 last_reviewed: 2026-11-13
 review_every_days: 90
-last_tested: 2026-11-15
+last_tested: 2026-12-16
 tested_where: drill
-tested_evidence: docs/audits/2026-11-15-S281-session/verify/aa1093/tp-restore-drill/restore-drill.json
+tested_evidence: docs/audits/2026-12-16-S314-booking-partner-drill/restore-drill.json
 related: [OPS-03-pilot-tenant, OPS-03-pitr, OPS-03-schema, OPS-05-ecs-exec, SEC-04-dsar, AA-1093]
 ---
 
@@ -165,7 +165,8 @@ above passed on 2026-11-13.
 
 Booking has no per-tenant backup job: a partner agency's rows are recovered from the shared database (PITR) or, for
 one agency, with the drill below, which proves that the agency's rows can be taken out and put back (go-live gate
-GL-11). **Not yet run on Dev** (built in S309, AA-1117).
+GL-11). Run on Dev on 2026-12-16 with the synthetic rehearsal agency: passed, 1,726 of 1,726 rows in 48 tables, every
+digest equal ([restore-drill.json](../../audits/2026-12-16-S314-booking-partner-drill/restore-drill.json)).
 
 ### What is in place
 
@@ -185,8 +186,11 @@ GL-11). **Not yet run on Dev** (built in S309, AA-1117).
    ```python
    import os, sys
    from app.b2b.partner_restore_drill import main
-   sys.exit(main(["--tenant", os.environ["TENANT"], "--out", "/tmp/partner-drill"]))
+   sys.exit(main(["--tenant", os.environ["TENANT"]]))
    ```
+
+   Add `"--out", "/tmp/partner-drill"` only to copy the files out of the container (a real recovery); without it nothing
+   stays there.
 
    and run it in the Booking api container through the ECS exec wrapper ([Query the database through ECS
    exec](ecs-exec-s3-mediated.md); local output mode is the default for Booking):
