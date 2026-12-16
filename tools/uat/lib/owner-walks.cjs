@@ -8,6 +8,11 @@ const MARK = E2E.SYNTHETIC_SUPPLY_MARK;
 const UUID_SRC = E2E.UUID.source.slice(1, -1);
 const SETTING = 'cis.content.publish_two_person';
 const SETTING_PATH = `settings/registry/${SETTING}/proposals`;
+// How a walk knows its own records again without the state file: the bill number (never that of tools/uat/b2b-e2e.cjs)
+// and the supplier name, each with the identity that made it.
+const WALK_RUN = 'WALK-'; // E2E.billBody puts it after `SYNTHETIC-E2E-`
+const WALK_BILL = `${MARK}-E2E-${WALK_RUN}`;
+const PENDING_NAME = `${MARK} AA-1158 pending check`;
 
 const DEFAULTS = Object.freeze({
   // The SYNTHETIC hotel DMC of S290. Not SUP-000019 (the ground DMC AA-1158 names): the E2E owner changed its contact
@@ -39,6 +44,7 @@ const STEPS = Object.freeze({
   'bank-lock': { issue: 'AA-1158', needs: [] },
   'bank-cleanup': { issue: 'AA-1158', needs: [] },
   'supplier-pending': { issue: 'AA-1158', needs: [] },
+  'supplier-cleanup': { issue: 'AA-1158', needs: [] },
   'price-self': { issue: 'AA-1189', needs: ['tour'] },
   'price-verify': { issue: 'AA-1189', needs: ['version'], readOnly: true },
   'publish-on': { issue: 'AA-1148', needs: [] },
@@ -59,7 +65,8 @@ const USAGE = [
   '  --tour <id>              price-self: a tour not for sale; publish steps: the SYNTHETIC hand-made tour',
   '  --version <id>           price-verify: the version the business owner approved herself',
   '  --ack-person-turns-off   publish-on --run: an agent cannot turn the switch off again (a second administrator must)',
-  '  --paid                   publish-checks --run: the checks call a paid model (validate + judge, one tour)',
+  '  --paid                   publish-checks --run: the checks call a paid model (validate + judge, one tour);',
+  '                           publish-second --run: the publish queues a paid atomize job',
   '  --keep-tour              publish-cleanup: leave the synthetic tour as it is',
   '  --out <file>             the evidence JSON (default tools/uat/work/owner-walks/<time>-<step>.json)',
 ].join('\n');
@@ -100,6 +107,8 @@ function parseArgs(argv) {
 const only = (b, keys) => !!b && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).every((k) => keys.includes(k));
 const marked = (v) => typeof v === 'string' && v.startsWith(MARK);
 const noBody = (b) => b === undefined || b === null;
+const isWalkNumber = (v) => typeof v === 'string' && v.startsWith(WALK_BILL);
+const isPendingName = (v) => typeof v === 'string' && v.startsWith(PENDING_NAME);
 
 /** A payout attempt that can never be recorded: Booking refuses a paid-on day more than a day ahead. */
 function farPayout(b, today) {
@@ -113,16 +122,17 @@ const w = (step, who, method, path, extra = {}) => ({ step, who, method, re: new
 const WRITES = Object.freeze([
   w('bank-bill', 'owner', 'POST', `supplier-bookings/${REF}/request`, { pin: 'booking', body: noBody }),
   w('bank-bill', 'owner', 'POST', `supplier-bookings/${REF}/confirm`, { pin: 'booking', body: (b) => only(b, ['confirmation_ref']) && marked(b.confirmation_ref) }),
-  w('bank-bill', 'money', 'POST', 'supplier-bills', { body: (b) => !!b && marked(b.bill_number) && b.trip_case === DEFAULTS.tripCase }),
+  w('bank-bill', 'money', 'POST', 'supplier-bills', { body: (b) => !!b && isWalkNumber(b.bill_number) && b.trip_case === DEFAULTS.tripCase }),
   w('bank-bill', 'checker', 'POST', `supplier-bills/${REF}/approve`, { pin: 'bill', body: noBody }),
   w('bank-cleanup', 'owner', 'POST', `supplier-bills/${REF}/cancel`, { pin: 'bill', body: (b) => only(b, ['reason']) }),
   w('bank-enter', 'owner', 'POST', `suppliers/${REF}/bank-accounts`, { pin: 'supplier', body: (b) => !!b && marked(b.account_holder) && marked(b.bank_name) && marked(b.reason) }),
   w('bank-enter', 'owner', 'POST', `supplier-bank-accounts/${REF}/decision`, { pin: 'refusedApprove', body: (b) => only(b, ['action', 'note']) && b.action === 'approve' }),
   ...['bank-enter', 'bank-lock'].map((s) => w(s, 'owner', 'POST', `supplier-bills/${REF}/payouts`, { pin: 'bill', body: farPayout })),
   w('bank-cleanup', 'owner', 'POST', `supplier-bank-accounts/${REF}/decision`, { pin: 'account', body: (b) => only(b, ['action', 'note']) && b.action === 'withdraw' }),
-  w('supplier-pending', 'custom', 'POST', 'suppliers', { body: (b) => only(b, ['company_name', 'categories']) && marked(b.company_name) }),
+  w('supplier-pending', 'custom', 'POST', 'suppliers', { body: (b) => only(b, ['company_name', 'categories']) && isPendingName(b.company_name) }),
   w('supplier-pending', 'custom', 'POST', `suppliers/${REF}/(?:activate|deactivate)`, { pin: 'supplier', body: noBody }),
   w('supplier-pending', 'owner', 'POST', `suppliers/${REF}/activate`, { pin: 'supplier', body: noBody }),
+  w('supplier-cleanup', 'custom', 'POST', `suppliers/${REF}/deactivate`, { pin: 'supplier', body: noBody }),
   w('price-self', 'owner', 'POST', `catalog/trip-plans/${REF}/price-versions`, { pin: 'tour', body: (b) => !!b && marked(b.label) }),
   w('price-self', 'owner', 'PUT', `catalog/price-versions/${REF}`, { pin: 'version', body: (b) => !!b && marked(b.label) }),
   w('price-self', 'owner', 'POST', `catalog/price-versions/${REF}/(?:submit|approve|withdraw)`, { pin: 'version' }),
@@ -179,6 +189,23 @@ function pickBill(items, me, code = null) {
   const bill = rows.find((b) => !why(b)) || null;
   return { bill, why: rows.length ? rows.slice(0, 5).map((b) => `${b.code}: ${why(b) || 'usable'}`).join('; ') : 'no such bill' };
 }
+
+/** The open bills bank-bill itself entered: this supplier, the walk's bill number, its own maker identity. */
+function walkBills(items, { supplierId, maker }) {
+  return (items || []).filter((b) => !!maker && isWalkNumber(b.bill_number) && personId(b.created_by) === maker
+    && (b.supplier || {}).id === supplierId && ['received', 'approved'].includes(b.status));
+}
+
+/** The trip case must be the synthetic rehearsal agency's (the pin of tools/uat/b2b-e2e.cjs: the tenant id). */
+function caseProblems(tc) {
+  const out = [];
+  if (!tc || tc.channel !== 'b2b') out.push('the trip case is not a B2B case');
+  if (!tc || tc.party_tenant_id !== E2E.AGENCY.id) out.push(`the trip case is not of the synthetic rehearsal agency ${E2E.AGENCY.slug}`);
+  return out;
+}
+
+/** A supplier supplier-pending left behind: its name, its maker, not switched off yet. */
+const isPendingLeftover = (s, maker) => !!s && !!maker && isPendingName(s.company_name) && personId(s.created_by) === maker && s.status !== 'inactive';
 
 const CONTACT_FIELDS = ['contact_name', 'contact_email', 'contact_phone', 'role_contacts'];
 
@@ -239,9 +266,10 @@ const MISSING_BUSINESS_OWNER = [
 /** May this session approve its own price version now (GET /booking/staff/me/self-approval)? */
 const maySelfApprove = (s) => !!s && s.is_business_owner === true && s.approve === true;
 
-/** A tour whose published test price reaches nobody: not for sale, nothing in force, nothing waiting. */
+/** A SYNTHETIC tour whose published test price reaches nobody: not for sale, nothing in force, nothing waiting. */
 function priceTourProblems(plan, versions) {
   const out = [];
+  if (!plan || !marked(plan.title)) out.push('the tour title does not start with SYNTHETIC');
   if (!plan || plan.sellable !== false) out.push('the tour is for sale (or unknown): pick one that is not');
   const open = ((versions && versions.items) || []).filter((v) => ['draft', 'pending', 'published'].includes(v.status));
   if (open.length) out.push(`the tour has ${open.length} open or published price version(s)`);
@@ -306,6 +334,9 @@ function switchOnProblems(s) {
   return out;
 }
 
+/** Did this walk turn the switch on, and is that value still the one in force? `saved` = the state file's publish part. */
+const switchIsOurs = (saved, s) => s.inForce && !!saved && !!saved.on_at && Number.isInteger(saved.version) && saved.version === s.version;
+
 /** The maker's publish is sent only when the server itself says it would be refused: else it could go live. */
 function refusedPublishProblems(draft) {
   const out = [];
@@ -316,9 +347,9 @@ function refusedPublishProblems(draft) {
 }
 
 module.exports = {
-  MARK, SETTING, SETTING_PATH, DEFAULTS, WHO, BASE, STEPS, EXIT, USAGE, parseArgs, WRITES, newPins, assertWrite, farPayout,
-  bankBody, leaks, personId, pickBill, contactsChangedBy, maskProblems, payoutProblems, lockProblems,
+  MARK, WALK_RUN, WALK_BILL, PENDING_NAME, SETTING, SETTING_PATH, DEFAULTS, WHO, BASE, STEPS, EXIT, USAGE, parseArgs, WRITES, newPins, assertWrite, farPayout,
+  bankBody, leaks, personId, pickBill, walkBills, caseProblems, isPendingLeftover, contactsChangedBy, maskProblems, payoutProblems, lockProblems,
   MISSING_BUSINESS_OWNER, maySelfApprove, priceTourProblems, priceBodies, selfApprovalProblems,
-  MISSING_SECOND_PUBLISHER, contentTourProblems, switchState, switchOnProblems, refusedPublishProblems,
+  MISSING_SECOND_PUBLISHER, contentTourProblems, switchState, switchOnProblems, switchIsOurs, refusedPublishProblems,
   codeOf: F.codeOf, marked,
 };

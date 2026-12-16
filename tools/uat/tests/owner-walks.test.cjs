@@ -11,6 +11,7 @@ const path = require('path');
 const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-walks-test-'));
 const STATE = path.join(SCRATCH, 'state.json');
 process.env.UAT_OWNER_WALKS_STATE = STATE;
+const E2E = require('../lib/b2b-e2e.cjs');
 const W = require('../lib/owner-walks.cjs');
 const signin = require('../lib/signin.cjs');
 const { Walk } = require('../owner-walks.cjs');
@@ -151,27 +152,77 @@ test('bank-lock: the refusal inside the lock; refused while nobody approved', as
   assert.deepEqual(W.payoutProblems({ status: 422, code: 'invalid_paid_on' }, 'bank_payout_locked').length, 1);
 });
 
-test('bank-bill then bank-cleanup: confirm, enter and approve by three identities; the bill is cancelled, the account withdrawn', async () => {
-  fs.rmSync(STATE, { force: true });
-  const made = await walk(['bank-bill', '--run'], bankRoutes({
-    'owner GET supplier-bills': { items: [] },
+const MAKER = 'cog:maker';
+const AGENCY_CASE = { channel: 'b2b', party_tenant_id: E2E.AGENCY.id };
+const walkBill = (over = {}) => bill({ code: 'BIL-000903', bill_number: `${W.WALK_BILL}20261216030000`, status: 'received', supplier: { id: SUP },
+  created_by: { id: MAKER }, facts_edited_by: { id: MAKER }, approved_by: null, ...over });
+
+/** A Booking that remembers the bill; `bills` is what it holds before the step. */
+function billRoutes(bills, over = {}) {
+  return bankRoutes({
+    'owner GET trip-cases/TC-000040': AGENCY_CASE,
+    'money GET staff/me': { cis_user_id: MAKER },
+    'checker GET staff/me': { cis_user_id: 'cog:checker' },
+    'owner GET supplier-bills': (_, p) => ({ items: p.includes('status=open') ? bills.filter((b) => ['received', 'approved'].includes(b.status)) : bills }),
     'owner GET trip-cases/TC-000040/supplier-bookings': { trip_case: { channel: 'b2b' }, items: [{ id: SB, code: 'SB-000018', status: 'pending', supplier: { id: SUP } }] },
-    [`owner POST supplier-bookings/${SB}/request`]: { id: SB, code: 'SB-000018', status: 'requested' },
-    [`owner POST supplier-bookings/${SB}/confirm`]: { id: SB, code: 'SB-000018', status: 'confirmed' },
+    [`owner POST supplier-bookings/${SB}/request`]: { status: 200, data: { id: SB, code: 'SB-000018', status: 'requested' } },
+    [`owner POST supplier-bookings/${SB}/confirm`]: { status: 200, data: { id: SB, code: 'SB-000018', status: 'confirmed' } },
     'money GET supplier-bills/billable': { items: [{ id: SB, net_amount: '80.00', net_currency: 'USD' }] },
-    'money POST supplier-bills': { status: 201, data: { code: 'BIL-000903', status: 'received' } },
-    'checker POST supplier-bills/BIL-000903/approve': { status: 'approved', data: null, code: 'BIL-000903' },
-  }));
+    'money POST supplier-bills': (b) => { bills.push(walkBill({ bill_number: b.bill_number })); return { status: 201, data: bills.at(-1) }; },
+    'checker POST supplier-bills/BIL-000903/approve': () => { bills[0].status = 'approved'; return { status: 200, data: bills[0] }; },
+    'owner POST supplier-bills/BIL-000903/cancel': () => { bills[0].status = 'cancelled'; return { status: 200, data: bills[0] }; },
+    ...over,
+  });
+}
+
+test('bank-bill then bank-cleanup: confirm, enter and approve by three identities; the bill is cancelled, the account withdrawn', async () => {
+  const bills = [];
+  const made = await walk(['bank-bill', '--run'], billRoutes(bills));
   assert.equal(made.code, W.EXIT.PASS, made.lines.join('\n'));
   assert.deepEqual(made.writes.map((c) => c.who), ['owner', 'owner', 'money', 'checker']);
-  const clean = await walk(['bank-cleanup', '--run'], bankRoutes({
+  const firstWrite = made.calls.findIndex((c) => c.method !== 'GET');
+  for (const who of ['money', 'checker']) assert.ok(made.calls.findIndex((c) => c.who === who) < firstWrite, `${who} signs in before the first write`);
+  const clean = await walk(['bank-cleanup', '--run'], billRoutes(bills, {
     [`owner GET suppliers/${CODE}/bank-accounts`]: { items: [pendingRow()], payout_lock: { state: 'pending' } },
-    'owner GET supplier-bills/BIL-000903': bill({ code: 'BIL-000903' }),
-    'owner POST supplier-bills/BIL-000903/cancel': { code: 'BIL-000903', status: 'cancelled' },
     [`owner POST supplier-bank-accounts/${ACC}/decision`]: (b) => ({ status: 200, data: { status: b.action === 'withdraw' ? 'withdrawn' : 'wrong' } }),
   }));
   assert.equal(clean.code, W.EXIT.PASS, clean.lines.join('\n'));
   assert.equal(clean.writes.length, 2);
+  assert.equal(bills[0].status, 'cancelled');
+});
+
+test('bank-bill that died before the approval: a rerun approves that same bill, and cleanup finds it without the state file', async () => {
+  const bills = [];
+  const died = await walk(['bank-bill', '--run'], billRoutes(bills, { 'checker POST supplier-bills/BIL-000903/approve': () => { throw new Error('browser closed'); } }));
+  assert.equal(died.code, W.EXIT.ERROR);
+  assert.equal(bills[0].status, 'received');
+  const copy = [{ ...bills[0] }];
+  const again = await walk(['bank-bill', '--run'], billRoutes(bills));
+  assert.equal(again.code, W.EXIT.PASS, again.lines.join('\n'));
+  assert.deepEqual(again.writes.map((c) => c.path), ['supplier-bills/BIL-000903/approve']);
+  assert.equal(bills.length, 1);
+  fs.rmSync(STATE, { force: true });
+  const clean = await walk(['bank-cleanup', '--run'], billRoutes(copy));
+  assert.equal(clean.code, W.EXIT.PASS, clean.lines.join('\n'));
+  assert.deepEqual([clean.writes.length, copy[0].status], [1, 'cancelled']);
+});
+
+test('bank-cleanup leaves the bills of another run, maker or supplier alone', async () => {
+  const others = [walkBill({ bill_number: 'SYNTHETIC-E2E-b2b20261206-5' }), walkBill({ created_by: { id: OTHER } }), walkBill({ supplier: { id: ACC } })];
+  const r = await walk(['bank-cleanup', '--run'], billRoutes(others));
+  assert.deepEqual([r.code, r.writes.length], [W.EXIT.PASS, 0], r.lines.join('\n'));
+  assert.deepEqual(W.walkBills([walkBill({ created_by: null })], { supplierId: SUP, maker: null }), []);
+});
+
+test('bank-bill writes nothing when an identity cannot sign in or the case is not the rehearsal agency\'s', async () => {
+  for (const who of ['money', 'checker']) {
+    const r = await walk(['bank-bill', '--run'], billRoutes([], { [`${who} GET staff/me`]: { status: 401, data: {} } }));
+    assert.deepEqual([r.code, r.writes.length], [W.EXIT.ERROR, 0]);
+  }
+  for (const tc of [{ ...AGENCY_CASE, party_tenant_id: ACC }, { channel: 'b2b' }, { ...AGENCY_CASE, channel: 'b2c' }]) {
+    const r = await walk(['bank-bill', '--run'], billRoutes([walkBill()], { 'owner GET trip-cases/TC-000040': tc }));
+    assert.deepEqual([r.code, r.writes.length], [W.EXIT.REFUSED, 0]);
+  }
 });
 
 test('supplier-pending: the maker is refused, a second person activates, and it is switched off even after a failure', async () => {
@@ -192,14 +243,48 @@ test('supplier-pending: the maker is refused, a second person activates, and it 
   assert.match(bad.writes.at(-1).path, /deactivate/);
 });
 
+test('supplier-pending saves the code at once; supplier-cleanup switches the leftover off, and only its own', async () => {
+  fs.rmSync(STATE, { force: true });
+  const died = await walk(['supplier-pending', '--run'], {
+    'custom GET staff/me': { role: 'custom_product_ops_accounting' },
+    'custom POST suppliers': { status: 201, data: { code: 'SUP-000951', status: 'pending' } },
+    'custom POST suppliers/SUP-000951/activate': () => { throw new Error('browser closed'); },
+    'custom POST suppliers/SUP-000951/deactivate': () => { throw new Error('browser closed'); },
+  });
+  assert.equal(died.code, W.EXIT.ERROR);
+  assert.equal(JSON.parse(fs.readFileSync(STATE, 'utf8')).pendingSupplier, 'SUP-000951');
+  const own = (code, over = {}) => ({ code, company_name: `${W.PENDING_NAME} 1`, created_by: ME, status: 'pending', ...over });
+  const routes = (listed) => ({
+    'custom GET staff/me': { cis_user_id: ME },
+    'owner GET suppliers/SUP-000951': { status: 200, data: own('SUP-000951') },
+    'owner GET suppliers': (_, p) => ({ items: listed.filter((s) => p.includes(`status=${s.status}`)) }),
+    'custom POST suppliers/SUP-000951/deactivate': { status: 200, data: { status: 'inactive' } },
+    'custom POST suppliers/SUP-000952/deactivate': { status: 200, data: { status: 'inactive' } },
+  });
+  const dry = await walk(['supplier-cleanup'], routes([]));
+  assert.deepEqual([dry.code, dry.writes.length], [W.EXIT.PASS, 0]);
+  const listed = [own('SUP-000952', { status: 'active' }), own('SUP-000953', { created_by: OTHER }), own('SUP-000954', { company_name: 'SYNTHETIC hotel DMC' })];
+  const r = await walk(['supplier-cleanup', '--run'], routes(listed));
+  assert.equal(r.code, W.EXIT.PASS, r.lines.join('\n'));
+  assert.deepEqual(r.writes.map((c) => c.path), ['suppliers/SUP-000951/deactivate', 'suppliers/SUP-000952/deactivate']);
+  assert.equal(JSON.parse(fs.readFileSync(STATE, 'utf8')).pendingSupplier, null);
+});
+
 test('price-self: refused before any write for every session that is not the business owner; flagged for her', async () => {
   const no = await walk(['price-self', '--tour', PLAN, '--run'], { 'owner GET staff/me/self-approval': { is_business_owner: false, approve: false } });
   assert.deepEqual([no.code, no.writes.length], [W.EXIT.REFUSED, 0]);
   assert.match(no.lines.join('\n'), /self_approval\.py/);
   const version = { id: VER, label: 'SYNTHETIC x', status: 'published', owner_self_approved: true, created_by: { id: ME }, approved_by: { id: ME }, diff_sha256: 'ab'.repeat(32) };
+  const real = await walk(['price-self', '--tour', PLAN, '--run'], {
+    'owner GET staff/me/self-approval': { is_business_owner: true, approve: true },
+    [`owner GET catalog/trip-plans/${PLAN}`]: { title: 'Hill tour', sellable: false },
+    [`owner GET catalog/trip-plans/${PLAN}/price-versions`]: { items: [] },
+  });
+  assert.deepEqual([real.code, real.writes.length], [W.EXIT.REFUSED, 0]);
+  assert.match(real.report.error, /SYNTHETIC/);
   const yes = await walk(['price-self', '--tour', PLAN, '--run'], {
     'owner GET staff/me/self-approval': { is_business_owner: true, approve: true },
-    [`owner GET catalog/trip-plans/${PLAN}`]: { sellable: false },
+    [`owner GET catalog/trip-plans/${PLAN}`]: { title: 'SYNTHETIC hill tour', sellable: false },
     [`owner GET catalog/trip-plans/${PLAN}/price-versions`]: { items: [{ status: 'withdrawn' }] },
     [`owner POST catalog/trip-plans/${PLAN}/price-versions`]: { status: 201, data: { id: VER } },
     [`owner PUT catalog/price-versions/${VER}`]: {},
@@ -209,7 +294,7 @@ test('price-self: refused before any write for every session that is not the bus
     'owner GET audit-logs': { items: [{ entity_id: VER, action: 'price_version.approved', after: { owner_self_approved: true } }] },
   });
   assert.equal(yes.code, W.EXIT.WAITING, yes.lines.join('\n')); // a second person withdraws it
-  assert.deepEqual(W.priceTourProblems({ sellable: true }, { items: [{ status: 'published' }] }).length, 2);
+  assert.deepEqual(W.priceTourProblems({ title: 'SYNTHETIC x', sellable: true }, { items: [{ status: 'published' }] }).length, 2);
   assert.match(W.selfApprovalProblems({ ...version, owner_self_approved: false }, { items: [] }).join(), /not set.*does not list/);
 });
 
@@ -221,13 +306,14 @@ const SETTINGS = 'cis GET settings/registry';
 test('publish-on: needs the acknowledgement, a synthetic draft and one-person settings', async () => {
   const routes = (o = {}) => {
     let on = false;
-    return { [WS]: workspace(), [SETTINGS]: () => registry({ value: on }), [`cis POST ${W.SETTING_PATH}`]: () => { on = true; return { status: 200, data: {} }; }, ...o };
+    return { [WS]: workspace(), [SETTINGS]: () => registry({ value: on }), [`cis POST ${W.SETTING_PATH}`]: () => { on = true; return { status: 200, data: { status: 'approved', version: 4 } }; }, ...o };
   };
   const noAck = await walk(['publish-on', '--run'], routes());
   assert.deepEqual([noAck.code, noAck.writes.length], [W.EXIT.REFUSED, 0]);
   const ok = await walk(['publish-on', '--run', '--ack-person-turns-off'], routes());
   assert.equal(ok.code, W.EXIT.PASS, ok.lines.join('\n'));
   assert.equal(ok.writes[0].body.base_version, 3);
+  assert.deepEqual(JSON.parse(fs.readFileSync(STATE, 'utf8')).publish, { tour: TOUR, previous: false, on_at: NOW.toISOString(), version: 4 });
   for (const o of [{ [WS]: workspace({ facts: { name: 'Hill tour' } }) }, { [WS]: workspace({ entry_origin: 'sheet' }) }, { [SETTINGS]: registry({}, true) }]) {
     const r = await walk(['publish-on', '--run', '--ack-person-turns-off'], routes(o));
     assert.deepEqual([r.code, r.writes.length], [W.EXIT.REFUSED, 0]);
@@ -255,8 +341,19 @@ test('publish-checks needs --paid; publish-second stops on a read-only identity 
   assert.match(ro.lines.join('\n'), /E2E_CIS_CONTENT_LEAD_TEST_STAFF_EMAIL/);
 });
 
+test('publish-second --run needs --paid: the publish queues a paid atomize job', async () => {
+  const routes = { [WS]: workspace(), 'second GET session': { role: 'content_lead', read_only: false },
+    [`second GET tours/${TOUR}/draft`]: { draft: { id: DRAFT, checks_passed: true }, two_person_publish: true, publish_refusal: null },
+    [`second POST tours/${TOUR}/draft/publish`]: { published: true } };
+  const free = await walk(['publish-second', '--run'], routes);
+  assert.deepEqual([free.code, free.writes.length], [W.EXIT.REFUSED, 0]);
+  assert.match(free.report.error, /--paid/);
+  const paid = await walk(['publish-second', '--run', '--paid'], routes);
+  assert.deepEqual([paid.code, paid.writes.length], [W.EXIT.PASS, 1], paid.lines.join('\n'));
+});
+
 test('publish-verify and publish-cleanup: dated against the switch; retired, proposed off, then a person approves', async () => {
-  fs.writeFileSync(STATE, JSON.stringify({ publish: { on_at: '2026-12-16T02:00:00Z' } }));
+  fs.writeFileSync(STATE, JSON.stringify({ publish: { on_at: '2026-12-16T02:00:00Z', version: 3 } }));
   const live = (at) => ({ [WS]: workspace({ state: 'live', published_at: at }), [SETTINGS]: registry({ value: true }) });
   assert.equal((await walk(['publish-verify'], live('2026-12-16T02:30:00Z'))).code, W.EXIT.PASS);
   assert.equal((await walk(['publish-verify'], live('2026-12-16T01:30:00Z'))).code, W.EXIT.FAIL);
@@ -267,4 +364,33 @@ test('publish-verify and publish-cleanup: dated against the switch; retired, pro
   assert.deepEqual([r.writes[1].body.value, r.writes[1].body.apply], [false, undefined]);
   const done = await walk(['publish-cleanup'], { [WS]: workspace({ state: 'retired' }), [SETTINGS]: registry() });
   assert.equal(done.code, W.EXIT.PASS);
+});
+
+test('publish-cleanup waits while the switch is in force, and proposes Off only for the version this walk approved', async () => {
+  const routes = (over) => ({ [WS]: workspace({ state: 'retired' }), [SETTINGS]: registry({ value: true, ...over }), [`cis POST ${W.SETTING_PATH}`]: { status: 200, data: {} } });
+  const save = (publish) => fs.writeFileSync(STATE, JSON.stringify({ publish }));
+  const mine = { on_at: '2026-12-16T02:00:00Z', version: 3 };
+  save(mine);
+  const dry = await walk(['publish-cleanup'], routes());
+  assert.deepEqual([dry.code, dry.writes.length], [W.EXIT.WAITING, 0]);
+  const open = await walk(['publish-cleanup', '--run'], routes({ proposals: [{ status: 'proposed' }] }));
+  assert.deepEqual([open.code, open.writes.length], [W.EXIT.WAITING, 0]);
+  for (const other of [undefined, { on_at: mine.on_at }, { ...mine, version: 2 }]) { // no walk, an old state file, a later change by someone
+    save(other);
+    const r = await walk(['publish-cleanup', '--run'], routes());
+    assert.deepEqual([r.code, r.writes.length], [W.EXIT.WAITING, 0]);
+    assert.match(r.report.person[0], /not by this walk/);
+  }
+});
+
+test('cisRoleAlive: the session must hold the role and be of the identity\'s own address', async () => {
+  const jwt = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
+  const page = (role, token) => ({ goto: async () => {}, url: () => `${signin.CIS}/admin/today`, context: () => ({
+    request: { get: async () => ({ status: () => 200, json: async () => ({ role }) }) },
+    cookies: async () => (token ? [{ name: 'cis_admin_token', value: token }] : []) }) });
+  const { email } = signin.STAFF['cis-owner'];
+  const alive = (role, token) => signin.cisRoleAlive(page(role, token), 'admin', email);
+  assert.equal(await alive('admin', jwt({ email: email.toUpperCase() })), true);
+  assert.equal(await alive('content_lead', jwt({ email })), false);
+  for (const token of [jwt({ email: 'someone.else@example.invalid' }), jwt({}), 'not-a-token', null]) assert.equal(await alive('admin', token), false);
 });

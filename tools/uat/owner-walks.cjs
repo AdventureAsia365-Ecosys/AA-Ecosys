@@ -5,15 +5,17 @@
 //
 // AA-1158 (Booking), the E2E owner (root ADR 0006a A10h) as the maker and payer:
 //   bank-bill         only when bank-enter finds no bill to try: confirms one supplier booking of the SYNTHETIC case, the
-//                     E2E pricing maker enters its bill, the E2E pricing checker approves it
+//                     E2E pricing maker enters its bill, the E2E pricing checker approves it. A rerun goes on with the bill
+//                     an earlier run left unapproved
 //   bank-enter        enters an invented bank account for the SYNTHETIC supplier: pending, masked for a role without
 //                     supplier_bank.read; its own approval and a payout are refused. Then A PERSON (the business owner,
 //                     or the tech lead as the fallback) approves it after the call-back note
 //   bank-lock         within 24 h of that approval: a payout is refused 409 bank_payout_locked until the hour shown
-//   bank-cleanup      cancels bank-bill's bill and withdraws the account while it is pending (an approved one stays on
-//                     file: Booking has no removal)
+//   bank-cleanup      withdraws the account while it is pending (an approved one stays on file: Booking has no removal)
+//                     and cancels every open bill bank-bill entered for the supplier
 //   supplier-pending  the content + operations role makes a supplier: pending, its own activation refused, a second
 //                     person activates it; switched off at the end
+//   supplier-cleanup  switches off a supplier an interrupted supplier-pending left
 // AA-1189 (Booking pricing):
 //   price-self        the signed-in owner makes, submits and approves her own SYNTHETIC price version. REFUSED before any
 //                     write while the session is not the business owner: no E2E identity is (the output names the files)
@@ -23,9 +25,11 @@
 //                     administrator (409 second_person_required), so --run needs --ack-person-turns-off
 //   publish-refused   the maker's publish is refused 403 same_person (sent only when the server says it would be)
 //   publish-checks    the draft's checks (a paid model call, --paid), needed before anyone can publish it
-//   publish-second    the second E2E identity publishes. REFUSED before the write while that identity is read-only
+//   publish-second    the second E2E identity publishes (queues a paid atomize job, --paid). REFUSED before the write while
+//                     that identity is read-only
 //   publish-verify    read only: the tour is live and was published after the switch went on
-//   publish-cleanup   retires the synthetic tour and proposes the switch's old value; a second administrator approves it
+//   publish-cleanup   retires the synthetic tour and, when publish-on turned the switch on, proposes Off; a second
+//                     administrator approves it. Exit 6 until the switch is off
 //
 // Every write goes through one allow-list (lib/owner-walks.cjs WRITES: step, identity, path, body, and the id of a record
 // the step read and found SYNTHETIC), checked by the script and again in the browser. The payout attempts name a day
@@ -137,6 +141,15 @@ class Walk {
     const have = W.pickBill(rows.items, me).bill;
     if (have) { this.note('bill', true, `${have.code} is already usable`); return; }
     const ref = W.DEFAULTS.tripCase;
+    this.must('case-synthetic', W.caseProblems(await this.read('owner', `trip-cases/${ref}`)));
+    // Both other identities sign in before the first write: a failed sign-in half way would leave an unapproved bill.
+    const maker = (await this.read('money', 'staff/me')).cis_user_id;
+    await this.read('checker', 'staff/me');
+    const left = (await this.walkBills(sup, maker)).find((b) => b.status === 'received' && W.personId(b.facts_edited_by) === maker);
+    if (left) {
+      if (this.go(`approve ${left.code}, which an earlier bank-bill left unapproved, as the pricing checker`)) await this.approveBill(left.code);
+      return;
+    }
     const read = await this.read('owner', `trip-cases/${ref}/supplier-bookings`);
     const pick = E2E.pickBillable(read.items, [sup.id]);
     this.must('booking', [(read.trip_case || {}).channel !== 'b2b' && `${ref} is not a B2B case`, !pick && `${ref} has no live supplier booking of ${this.opts.supplier}`]);
@@ -153,13 +166,22 @@ class Walk {
     this.note('booking-confirmed', sb.status === 'confirmed', `${sb.code} ${sb.status}`);
     const free = await this.read('money', `supplier-bills/billable?supplier_id=${enc(sup.id)}&case=${ref}`);
     const line = (free.items || []).find((x) => x.id === sb.id) || { id: sb.id };
-    const bill = await this.call('money', 'POST', 'supplier-bills', E2E.billBody({ run: this.stamp, supplierId: sup.id, caseRef: ref, line, today: this.today }),
+    const bill = await this.call('money', 'POST', 'supplier-bills', E2E.billBody({ run: `${W.WALK_RUN}${this.stamp}`, supplierId: sup.id, caseRef: ref, line, today: this.today }),
       { 'Idempotency-Key': `owner-walk-${this.stamp}-bill` });
     if (bill.status !== 201) throw new Error(`the bill answered ${bill.status} ${bill.code}`);
-    saveState({ bill: { code: bill.data.code, supplier: this.opts.supplier } });
-    this.pins.bill.add(bill.data.code);
-    const ok = await this.call('checker', 'POST', `supplier-bills/${bill.data.code}/approve`);
-    this.note('bill-approved', ok.status === 200 && ok.data.status === 'approved', `${bill.data.code} ${ok.code || ok.data.status}`);
+    await this.approveBill(bill.data.code);
+  }
+
+  async approveBill(code) {
+    this.pins.bill.add(code);
+    const r = await this.call('checker', 'POST', `supplier-bills/${code}/approve`);
+    this.note('bill-approved', r.status === 200 && r.data.status === 'approved', `${code} ${r.code || (r.data && r.data.status)}`);
+  }
+
+  /** The open bills bank-bill entered for this supplier, read from Booking: a run that died has no state to go by. */
+  async walkBills(sup, maker) {
+    const rows = await this.read('owner', `supplier-bills?supplier_id=${enc(sup.id)}&status=open&q=${enc(W.WALK_BILL)}&limit=100`);
+    return W.walkBills(rows.items, { supplierId: sup.id, maker });
   }
 
   async payoutRefused(id, bill, want) {
@@ -226,8 +248,12 @@ class Walk {
   }
 
   async bankCleanup() {
-    const { me, list } = await this.bankStart();
-    await this.cancelBill();
+    const { me, sup, list } = await this.bankStart();
+    await this.withdrawAccount(me, list);
+    await this.cancelBills(sup);
+  }
+
+  async withdrawAccount(me, list) {
     const mine = (list.items || []).find((a) => a.status === 'pending' && W.personId(a.entered_by) === me && W.marked(a.bank_name));
     if (!mine) {
       const kept = (list.items || []).some((a) => a.status === 'approved');
@@ -240,15 +266,17 @@ class Walk {
     this.note('account-withdrawn', r.status === 200 && r.data.status === 'withdrawn', `${r.status} ${r.code || (r.data && r.data.status)}`);
   }
 
-  /** The bill bank-bill made (the state file names it), while it is still open. Its supplier booking stays confirmed. */
-  async cancelBill() {
-    const made = readState().bill;
-    if (!made || made.supplier !== this.opts.supplier) return;
-    const bill = await this.read('owner', `supplier-bills/${made.code}`);
-    if (!W.marked(bill.bill_number) || !['received', 'approved'].includes(bill.status) || !this.go(`cancel ${made.code}`)) return;
-    this.pins.bill.add(made.code);
-    const r = await this.call('owner', 'POST', `supplier-bills/${made.code}/cancel`, { reason: `${W.MARK} AA-1158 walk clean-up` });
-    this.note('bill-cancelled', r.status === 200 && r.data.status === 'cancelled', `${made.code} ${r.code || r.data.status}`);
+  /** Every open bill bank-bill made for this supplier, unapproved ones included. Their supplier booking stays confirmed. */
+  async cancelBills(sup) {
+    const maker = (await this.read('money', 'staff/me')).cis_user_id;
+    const left = await this.walkBills(sup, maker);
+    if (!left.length) this.note('no-walk-bill', true, 'no open bill of bank-bill');
+    for (const { code } of left) {
+      if (!this.go(`cancel ${code}`)) continue;
+      this.pins.bill.add(code);
+      const r = await this.call('owner', 'POST', `supplier-bills/${code}/cancel`, { reason: `${W.MARK} AA-1158 walk clean-up` });
+      this.note('bill-cancelled', r.status === 200 && r.data.status === 'cancelled', `${code} ${r.code || (r.data && r.data.status)}`);
+    }
   }
 
   // ── AA-1158: a supplier made by the content + operations role ──
@@ -257,9 +285,10 @@ class Walk {
     const me = await this.read('custom', 'staff/me');
     this.must('custom-role', String(me.role || '').startsWith('custom_') ? [] : 'the maker does not hold a custom role');
     if (!this.go('make a SYNTHETIC supplier as the content + operations role', 'try its own activation (refused)', 'activate it as a second person (the E2E owner)', 'switch it off')) return;
-    const made = await this.call('custom', 'POST', 'suppliers', { company_name: `${W.MARK} AA-1158 pending check ${this.stamp}`, categories: ['dmc'] });
+    const made = await this.call('custom', 'POST', 'suppliers', { company_name: `${W.PENDING_NAME} ${this.stamp}`, categories: ['dmc'] });
     if (made.status !== 201) throw new Error(`making the supplier answered ${made.status} ${made.code}`);
     const code = made.data.code;
+    saveState({ pendingSupplier: code });
     this.pins.supplier.add(code);
     try {
       this.note('supplier-pending', made.data.status === 'pending', `${code} ${made.data.status}`);
@@ -271,8 +300,32 @@ class Walk {
       this.note('second-person-activates', second.status === 200 && now.status === 'active' && now.owner_self_approved === false,
         `${second.status} ${second.code || now.status}, owner_self_approved ${now.owner_self_approved} (an administrator, not the business owner)`);
     } finally {
-      const off = await this.call('custom', 'POST', `suppliers/${code}/deactivate`);
-      this.note('cleanup-supplier-off', off.status === 200, `${code} ${off.status} ${off.code || (off.data && off.data.status)}`);
+      await this.supplierOff(code);
+    }
+  }
+
+  async supplierOff(code) {
+    const off = await this.call('custom', 'POST', `suppliers/${code}/deactivate`);
+    if (this.note('cleanup-supplier-off', off.status === 200, `${code} ${off.status} ${off.code || (off.data && off.data.status)}`)
+      && readState().pendingSupplier === code) saveState({ pendingSupplier: null });
+  }
+
+  /** What an interrupted supplier-pending left: the code of the state file, and Booking's own list by name and maker. */
+  async supplierCleanup() {
+    const maker = (await this.read('custom', 'staff/me')).cis_user_id;
+    const found = new Map();
+    const saved = readState().pendingSupplier;
+    if (saved) found.set(saved, await this.read('owner', `suppliers/${saved}`));
+    for (const status of ['pending', 'active']) {
+      const rows = await this.read('owner', `suppliers?q=${enc(W.PENDING_NAME)}&status=${status}&limit=100`);
+      for (const s of rows.items || []) found.set(s.code, s);
+    }
+    const left = [...found].filter(([, s]) => W.isPendingLeftover(s, maker)).map(([code]) => code);
+    if (!left.length) this.note('no-leftover', true, 'no supplier of supplier-pending is still on');
+    for (const code of left) {
+      if (!this.go(`switch ${code} off`)) continue;
+      this.pins.supplier.add(code);
+      await this.supplierOff(code);
     }
   }
 
@@ -290,7 +343,7 @@ class Walk {
     if (!W.maySelfApprove(self)) for (const l of W.MISSING_BUSINESS_OWNER) this.log(`  ${l}`);
     this.must('may-self-approve', W.maySelfApprove(self) ? [] : `is_business_owner ${self.is_business_owner}, approve ${self.approve}: only the business owner's own session can prove this`);
     const plan = await this.read('owner', `catalog/trip-plans/${tour}`);
-    this.must('tour-reaches-nobody', W.priceTourProblems(plan, await this.read('owner', `catalog/trip-plans/${tour}/price-versions`)));
+    this.must('tour-synthetic-reaches-nobody', W.priceTourProblems(plan, await this.read('owner', `catalog/trip-plans/${tour}/price-versions`)));
     if (!this.go('draft, save and submit a SYNTHETIC price version', 'approve it as its own maker')) return;
     this.pins.tour.add(tour);
     const b = W.priceBodies(this.today);
@@ -344,9 +397,12 @@ class Walk {
     if (!this.go(`turn ${W.SETTING} on (approved by its proposer, recorded as a self-approval; an alert e-mail goes out)`)) return;
     this.must('person-turns-it-off', this.opts.ack ? [] : 'pass --ack-person-turns-off: a second administrator must approve turning it off');
     const r = await this.call('cis', 'POST', W.SETTING_PATH, { value: true, apply: true, base_version: s.version, reason: `${W.MARK} AA-1148 two-person publish walk; turned off again after it` });
+    // At once, with the version this walk approved: publish-cleanup proposes Off only for that version.
+    if (r.status < 300 && r.data.status === 'approved') {
+      saveState({ publish: { tour: this.opts.tour, previous: s.inForce, on_at: this.now().toISOString(), version: r.data.version } });
+    }
     const after = await this.switchNow();
     this.note('switch-on', r.status < 300 && after.inForce, `${r.status} ${r.code || `version ${after.version}`}`);
-    if (after.inForce) saveState({ publish: { tour: this.opts.tour, previous: s.inForce, on_at: this.now().toISOString() } });
   }
 
   async publishRefused() {
@@ -391,6 +447,7 @@ class Walk {
     this.must('second-not-refused', [!draft.two_person_publish && 'two-person publishing is off', draft.publish_refusal && `the server would answer ${draft.publish_refusal}`,
       !(draft.draft && draft.draft.checks_passed) && 'the checks have not passed (publish-checks)']);
     if (!this.go('publish the SYNTHETIC tour as the second person (it is live until publish-cleanup; the publish queues a paid atomize job)')) return;
+    this.must('paid', this.opts.paid ? [] : 'pass --paid: the publish queues a paid atomize job');
     this.pins.tour.add(this.opts.tour);
     const r = await this.call('second', 'POST', `tours/${this.opts.tour}/draft/publish`);
     this.note('second-publishes', r.status === 200 && r.data.published === true, `${r.status} ${r.code || 'published'}`);
@@ -410,20 +467,29 @@ class Walk {
     const view = await this.contentTour();
     const s = await this.switchNow();
     const retire = !this.opts.keepTour && view.state !== 'retired';
-    const propose = s.inForce && !s.open.length;
+    const ours = W.switchIsOurs(readState().publish, s);
+    const propose = ours && !s.open.length;
     if (!retire && !s.inForce) { this.note('restored', true, `tour ${view.state}, ${W.SETTING} off`); return; }
-    if (!this.go(...[retire && `retire the SYNTHETIC tour (${view.state} now; leaves the catalogue, can be restored)`, propose && `propose ${W.SETTING} off`].filter(Boolean))) return;
-    if (retire) {
+    const todo = [retire && `retire the SYNTHETIC tour (${view.state} now; leaves the catalogue, can be restored)`, propose && `propose ${W.SETTING} off`].filter(Boolean);
+    const run = todo.length > 0 && this.go(...todo);
+    if (run && retire) {
       this.pins.tour.add(this.opts.tour);
       const r = await this.call('cis', 'PATCH', `tours/${this.opts.tour}/trash`);
       const after = await this.read('cis', `content-workspace/tours/${this.opts.tour}`);
       this.note('tour-retired', r.status === 200 && after.state === 'retired', `${r.status} ${r.code || after.state}`);
     }
-    if (propose) {
+    if (run && propose) {
       const r = await this.call('cis', 'POST', W.SETTING_PATH, { value: false, base_version: s.version, reason: `${W.MARK} AA-1148 walk done: back to the value before it` });
       this.note('off-proposed', r.status < 300, `${r.status} ${r.code || 'waits for a second administrator'}`);
     }
-    if (s.inForce) {
+    if (!s.inForce) return;
+    // Still in force: never a PASS, on a dry run either.
+    if (!ours) {
+      this.person(`${W.SETTING} is on (version ${s.version}), but not by this walk's publish-on (state file): nothing is proposed`,
+        'an administrator decides on /admin/platform/settings whether it goes off');
+    } else if (propose && !run) {
+      this.person('the switch is still on: run publish-cleanup --run, then a second administrator approves Off');
+    } else {
       this.person('the tech lead opens /admin/platform/settings on the CIS admin, "Two-person publishing of tour content"', 'check: the open proposal says Off, made by the E2E owner; click Approve',
         'then: node tools/uat/owner-walks.cjs publish-cleanup   (dry run: must say restored)');
     }

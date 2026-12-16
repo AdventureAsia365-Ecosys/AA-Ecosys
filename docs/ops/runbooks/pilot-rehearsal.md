@@ -463,7 +463,7 @@ records only. A step is a dry run unless `--run` is given, prints PASS or FAIL p
 | Walk | Steps in order | The person's part |
 |---|---|---|
 | Bank account (AA-1158) | `bank-bill` (only when no approved synthetic bill exists), `bank-enter`, then `bank-lock` within 24 h, `bank-cleanup` | The business owner, or the tech lead as the fallback, approves the account between `bank-enter` and `bank-lock`. Booking refuses every E2E approver (bk-071) |
-| Pending supplier (AA-1158) | `supplier-pending` | None |
+| Pending supplier (AA-1158) | `supplier-pending`; `supplier-cleanup` only when that run was interrupted | None |
 | Own price version (AA-1189) | `price-self` is refused for every E2E identity; `price-verify --version <id>` after the business owner approved her own synthetic version | The business owner approves it herself; a second person withdraws it |
 | Two-person publishing (AA-1148) | `publish-on --ack-person-turns-off`, `publish-refused`, `publish-checks --paid`, `publish-verify`, `publish-cleanup` | A second administrator publishes the synthetic tour (`publish-second` is refused while the E2E content lead is read-only in CIS) and approves turning the switch off again |
 
@@ -471,6 +471,14 @@ The default supplier is `SUP-000018`, not `SUP-000019`. The E2E owner changed th
 15/12/2026, so Booking refuses the approval of an account that identity enters for 30 days. An account of `SUP-000019`
 that is pending or locked would also fail step 10 of X5, because the bank lock is checked before the agency payment.
 While two-person publishing is on, it applies to every tour and supply text on Dev, not only to the synthetic tour.
+
+- **Paid job on publish.** Publishing the synthetic tour queues a paid atomize job. `publish-second --run` therefore needs
+  `--paid`. A person who publishes the tour in this walk queues the same paid job, so count it before asking them.
+- **After an interrupted run.** Run `bank-bill` again: it approves the bill the first run left. Or run `bank-cleanup`: it
+  finds every open bill of the walk in Booking by supplier, bill number (`SYNTHETIC-E2E-WALK-…`) and maker.
+  `supplier-cleanup` finds a leftover supplier the same way. Neither depends on the state file.
+- **Turning the switch off.** `publish-cleanup` proposes Off only when the state file shows that `publish-on` approved the
+  version now in force. It exits 6 until the switch is off, on a dry run too.
 
 ## LLM spend cap
 

@@ -119,7 +119,8 @@ const STAFF = {
 // administrator).
 const BOOKING_WRITERS = ['booking-staff', 'booking-maker', 'booking-checker', 'booking-pricing-maker', 'booking-pricing-checker',
   'booking-owner', 'booking-custom-maker'];
-// The CIS staff sessions of the owner walks: the role GET /admin/session must answer for each.
+// The CIS staff sessions of the owner walks: the role GET /admin/session must answer for each (their address is checked
+// too, cisRoleAlive).
 const CIS_ROLES = { 'cis-owner': 'admin', 'cis-content-lead': 'content_lead' };
 // The CRM identities of the pilot rehearsal: lib/crm-signin.cjs identity per harness identity.
 const CRM_REHEARSAL = { 'crm-rehearsal': 'RO', 'crm-rehearsal-agent': 'RA' };
@@ -242,14 +243,30 @@ async function cisAlive(page) {
   return page.getByRole('button', { name: 'Account menu' }).isVisible({ timeout: 15_000 }).catch(() => false);
 }
 
-/** Is the CIS session alive with `role`? Today opens for every staff role; /api/admin/session names the role. */
-async function cisRoleAlive(page, role) {
+/** The `email` claim of a staff access token (the WORKFORCE trigger adds it, CIS binds the staff row by it), or null. */
+function tokenEmail(token) {
+  try {
+    const { email } = JSON.parse(Buffer.from(String(token).split('.')[1], 'base64url').toString('utf8'));
+    return typeof email === 'string' ? email.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Is the CIS session alive with `role` and of `email`? Today opens for every staff role; /api/admin/session names the
+ * role but no address, so the address is read from the access token that answer was given for: an administrator's own
+ * saved session has the same role and must not pass as the E2E owner. The token is never printed.
+ */
+async function cisRoleAlive(page, role, email) {
   await page.goto(`${CIS}/admin/today`, { waitUntil: 'domcontentloaded' });
   if (new URL(page.url()).pathname.startsWith('/login')) return false;
   const res = await page.context().request.get(`${CIS}/api/admin/session`, { timeout: 20_000 });
   if (res.status() !== 200) return false;
   const hint = await res.json().catch(() => null);
-  return !!hint && hint.role === role;
+  if (!hint || hint.role !== role) return false;
+  const cookie = (await page.context().cookies(CIS)).find((c) => c.name === 'cis_admin_token');
+  return !!email && !!cookie && tokenEmail(cookie.value) === email;
 }
 
 /**
@@ -442,11 +459,11 @@ async function signInOnce(who, chromium, file, saved, studioCreds) {
           if (!(await cisAlive(page))) throw new Error('signed in, but /admin/overview did not open (is the user still cis-admin?)');
         }
       } else if (CIS_ROLES[who]) {
-        reused = await cisRoleAlive(page, CIS_ROLES[who]);
+        reused = await cisRoleAlive(page, CIS_ROLES[who], STAFF[who].email);
         if (!reused) {
           await context.clearCookies();
           await staffLogin(page, STAFF[who]);
-          if (!(await cisRoleAlive(page, CIS_ROLES[who]))) throw new Error(`signed in, but the CIS session is not ${CIS_ROLES[who]}`);
+          if (!(await cisRoleAlive(page, CIS_ROLES[who], STAFF[who].email))) throw new Error(`signed in, but the CIS session is not ${CIS_ROLES[who]} with this identity's address`);
         }
       } else if (who === 'crm-staff') {
         reused = await crmStaffAlive(page);
@@ -498,7 +515,7 @@ async function signInOnce(who, chromium, file, saved, studioCreds) {
   }
 }
 
-module.exports = { ensureState, statePath, partnerLogin, toStaffAuth, withFreshRetry, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, STAFF, BOOKING_WRITERS, CIS_ROLES };
+module.exports = { ensureState, statePath, partnerLogin, toStaffAuth, withFreshRetry, cisRoleAlive, CIS, BOOKING, PARTNER, STAFF_AUTH_HOST, STUDIO_SECRETS, STUDIO_ROLES, STAFF, BOOKING_WRITERS, CIS_ROLES };
 
 if (require.main === module) {
   (async () => {
