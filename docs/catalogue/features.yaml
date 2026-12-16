@@ -469,11 +469,13 @@ features:
     module: platform-ops
     name: Data coverage
     name_vi: Độ phủ dữ liệu
-    summary_vi: "Số lượng ở mọi bước, từ tệp tải lên tới CRM, cho toàn hệ thống."
-    summary: Counts at every stage from the raw upload to the CRM, for the whole system.
+    summary_vi: "Số lượng ở mọi bước, từ tệp tải lên tới CRM, và phép kiểm mọi thứ tạo ra từ tour đang bán có khớp không."
+    summary: Counts at every stage from the raw upload to the CRM, and the check that everything made from the live tours is in step.
     roles: [admin]
     status: live
-    surface: ["page:/admin/data-coverage", "route:admin_data_coverage"]
+    surface: ["page:/admin/data-coverage", "route:admin_data_coverage", "route:admin_tour_sync"]
+    conditions:
+      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days]
     owner: tech_lead
   - id: CIS-F031
     app: cis

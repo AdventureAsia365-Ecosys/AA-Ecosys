@@ -245,6 +245,7 @@
    "route:admin_tenant_erasure",
    "route:admin_tenant_provision",
    "route:admin_tenant_subscription",
+   "route:admin_tour_sync",
    "route:admin_usage_explorer",
    "route:admin_view_as",
    "route:admin_waves",
@@ -1653,6 +1654,22 @@
    "area": "ops"
   },
   "cis.ops.status_xid_age_crit": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_check_timeout_s": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_keep_days": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_nightly_hour_utc": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_quiet_minutes": {
    "app": "cis",
    "area": "ops"
   },
