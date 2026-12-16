@@ -6,6 +6,8 @@ Stop checks live in ONE script (S284 hooks advisory, section 7):
 
   1. Stop only: stop_open_work.check() (AA-1024 G19), exactly as before and in every AA_SYNC_HOOKS mode, off included.
      When it blocks, its text goes to stderr with exit 2 and nothing else runs.
+     Then, also in every mode, tour_change_guard.stop_text() (AA-1428): tour data changed and the sync check is owed.
+     It refuses the stop once per change and session; its text comes first, before the parts below.
   2. Stop and SubagentStop, when AA_SYNC_HOOKS is not off: tools/sync/change_guard.py on every checkout this agent
      wrote (recorded by sync_post_edit.py in .tmp-session/hookstate/<session>-<agent>.json). An agent that wrote
      nothing is not checked. log (default): one line in the hook log, silent. warn / block: refuse the stop once with
@@ -20,6 +22,7 @@ stop goes through (as stop_open_work.py does on its own). Test: python3 .claude/
 
 from __future__ import annotations
 
+import json
 import time
 
 _T0 = time.perf_counter()
@@ -44,6 +47,20 @@ def open_work_reason(data: dict) -> str | None:
     except Exception as e:  # noqa: BLE001 - same contract as stop_open_work.main(): a hook bug never traps the session
         print(f"stop_open_work: internal error {type(e).__name__}: {e} (stop allowed)", file=sys.stderr)
         return None
+
+
+def tour_sync_text(data: dict) -> str:
+    """The reminder of an owed tour sync check, or ''. A waiver is only announced (stdout, the stop goes on)."""
+    try:
+        import tour_change_guard
+
+        text, note = tour_change_guard.stop_text(data)
+    except Exception as e:  # noqa: BLE001 - a hook bug must never trap the session
+        print(f"tour_change_guard: internal error {type(e).__name__}: {e} (stop allowed)", file=sys.stderr)
+        return ""
+    if note:
+        print(json.dumps({"systemMessage": note}))
+    return text or ""
 
 
 def checklist_reminder(data: dict, m: str) -> tuple[str, str]:
@@ -92,9 +109,12 @@ def main() -> int:
     if reason:
         print(reason, file=sys.stderr)
         return 2
+    tour_text = tour_sync_text(data)
     m = hookio.mode(event=str(data.get("hook_event_name") or "Stop"))
     if m == "off":
-        return 0
+        if tour_text:
+            print(tour_text, file=sys.stderr)
+        return 2 if tour_text else 0
     text = ""
     try:
         rec, text = sync_check(data, m)
@@ -105,6 +125,9 @@ def main() -> int:
     rec["checklist"] = would
     if ctext:
         text = f"{text}\n\n{ctext}" if text else ctext
+    if tour_text:
+        rec["tour_sync"] = "remind"
+        text = f"{tour_text}\n\n{text}" if text else tour_text
     rec["latency_ms"] = round((time.perf_counter() - _T0) * 1000, 1)
     rec["wall_ms"] = hookio.wall_ms()
     hookio.log_event(rec)

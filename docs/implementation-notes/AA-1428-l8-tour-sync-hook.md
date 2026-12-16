@@ -1,0 +1,55 @@
+# AA-1428 — tour sync hook (lane l8, root repo)
+
+Session S314 (16/12/2026), orchestrated Claude Code. The tech lead asked for a rule an agent cannot forget: a change of
+tour data spreads to every app and agency, and each time the agent reported "published" without checking what is derived
+from the tours. The CIS side (check API, wave close gate, nightly job, Today row) is another lane.
+
+## Decisions
+
+- **The hook marks, a separate tool clears.** `tour_change_guard.py` writes `pending.json`; only `check.py record` writes
+  `last-check.json`. A change is owed while no PASS is newer than it. The time of a PASS is the oldest output behind it.
+- **What counts as a change is a table** (`tour_change_patterns.py`): staff routes with their method, SQL writes and service
+  calls in exec scripts, words in script names, write switches. Each row carries an example that a test runs, marked and
+  dry. `GENERATE=1` of the copy repair is not a change: it writes proposals, no tour.
+- **Scripts are read, not guessed from their name.** `node wave.cjs regen --run` says nothing by itself, so the hook reads
+  the file, through `bash x.sh`, variables, `"$@"` and scripts that start scripts (3 levels). Lexer: `shell_guard_core.py`.
+- **A failed command marks too** (`PostToolUseFailure`): a repair that stops at tour 30 of 40 changed 30 tours.
+- **`plan.json` binds the outputs to one plan.** A repair can run in the background, so its mark is older than its last
+  write. `plan` refuses while such a process lives on this machine, and `record` refuses outputs older than the plan.
+- **An output is found by the hash in its file name** (`tools/db` names the script by a hash of the SQL), so a result of an
+  edited or different query cannot be taken by mistake.
+- **Queue probe for all services in one query** on `shared.job`: the chain starts in CIS. Booking and CRM follow with their
+  own delay, so their checks carry a grace period in the SQL.
+- **Held from Done: only issues the change names** (the paths in the command, the head of the script, `check.py issue`). A
+  change that names none holds no issue; the mark line says so. An unrelated Done always passes.
+- **Stop reminder inside `stop_dispatch.py`** (one Stop hook per event, tested), in every `AA_SYNC_HOOKS` mode.
+- **The state stores names only** (program, script file, switch): no raw command, tour id or key.
+- **Limits are constants of a developer tool** (wait 7 days, 20 entries, 1 hour in the Booking check), not product
+  settings: no app settings table governs a root tool. Same precedent as `tools/db` and the memory floors of the shell guard.
+
+## Changed
+
+- New `.claude/hooks/tour_change_guard.py`, `tour_change_patterns.py`, `tour-change-guard.sh`, `test_tour_change_guard.py`;
+  new `tools/tour-sync/` (`check.py`, `tour_state.py`, `queue.sql`, three checks, tests, README).
+- `.claude/settings.json`: PreToolUse on Bash, the edit tools and `save_issue`; PostToolUse and PostToolUseFailure on Bash.
+- `stop_dispatch.py`; Docs lint path and step; steering, skills `aa-wave-rerun` and `aa-ship`, `docs/agents.md`.
+
+## Tradeoffs
+
+- Replayed over 29,655 past Bash commands (45 transcripts): 23 kinds of hits, all real tour or photo writes but one, an
+  inline Python program that wrote a helper file; fixed with a test. No past command wrote a state file. No past command
+  closed a wave in these transcripts, so the close rule is proven by tests only.
+- Cost: about 50 ms per Bash call, up to 0.4 s for a call that names very large scripts.
+- Static reading. Not seen: a click in a browser, a route that only an imported module names, a command built at run time,
+  an exec run that goes on in the container after this side gave up. An agent that fakes an output file can pass: the hook
+  helps an agent that forgets, it does not stop one that cheats. The CIS wave close gate is the exact one.
+- A driver script that rewrites and closes in one run is only stopped when a change was already owed at its start. The wave
+  skill now keeps the close out of the driver.
+
+## Should know
+
+- A PASS is only as good as `checks/`. Three checks ship here; `plan` and `record` list the data no check names yet.
+- Changes made before this hook is live are not recorded: run `plan` and `record` once for the S314 repair and rewrites.
+- A check that fails for an old reason keeps the change owed until the data are repaired or the tech lead waives it.
+- Hooks load from the main checkout: pull it after the merge and start a new session (or reopen `/hooks`).
+- The three queries were run on a throwaway local Postgres with one good and one bad row each (count 1 each).

@@ -36,6 +36,7 @@ name: Docs lint
 #     section that changed turns the check red until the module owner re-pins), tiers and the allowlist
 #   - the ECS exec wrapper tools/ecs (AA-1024 G3) and the GIT_DIR isolation of the pre-push hook (S272)
 #   - the bounded DB query helper tools/db (AA-1425 G: read-only parser check, subagent refusal, PII-checked script)
+#   - the tour sync check tools/tour-sync (AA-1428: the recorder on good, failed, cut and old outputs, the check files)
 #   - the generated docs blocks match the facts snapshot, and the docs <-> code map is valid (AA-1132)
 #   - the spec tools (AA-1137): tools/spec/trace_check.py tests, the lane workflow tests (tools/workflows), the
 #     Spec trace workflow's own guard, and every file under .kiro/specs checked for literal resource IDs as an error
@@ -88,6 +89,7 @@ on:
       - "scripts/pre-push.sh"
       - "tools/ecs/**"
       - "tools/db/**"
+      - "tools/tour-sync/**"
       # AA-1299: the UX measurement report (tools/ux/ux_report.py) and its baseline
       - "tools/ux/**"
       - "tools/kit/**"
@@ -278,6 +280,12 @@ jobs:
       - name: DB query helper tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tools/db -p 'test_*.py'
+
+      # AA-1428: tools/tour-sync/check.py, the check that tour_change_guard.py keeps owed after tour data changed: which
+      # outputs it accepts, and every shipped check file (header, read-only, PII guard, tables in the schema reference).
+      - name: Tour sync check tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tools/tour-sync -p 'test_*.py'
 
       # AA-1299: the UX measurement release table (tools/ux/ux_report.py) on invented result files: the ux-measure.v1
       # shape check, medians and stability, the hand count / target / previous release comparison, the page's release

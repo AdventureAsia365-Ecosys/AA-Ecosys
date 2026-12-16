@@ -247,7 +247,9 @@ tiền mỗi wave, ổn định hơn tiết kiệm nhỏ, cap AI Dev/prod, khôn
 
 ## 4. Đánh Done
 
-Chỉ khi mục 3 pass và từng gạch "Done when" của issue có bằng chứng. Comment vào issue theo mẫu:
+Chỉ khi mục 3 pass và từng gạch "Done when" của issue có bằng chứng. Issue đã đổi dữ liệu tour (viết lại, sửa hàng loạt,
+nhập, live / gỡ): thêm một lần kiểm đồng bộ qua, `python3 tools/tour-sync/check.py plan` rồi `record` (AA-1428; hook
+`tour-change-guard.sh` chặn Done khi còn nợ), và chép dòng kết quả vào comment. Comment vào issue theo mẫu:
 
 ```text
 Verified live <dd/mm>:
