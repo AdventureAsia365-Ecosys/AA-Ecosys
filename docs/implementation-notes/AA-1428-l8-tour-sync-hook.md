@@ -36,9 +36,12 @@ from the tours. The CIS side (check API, wave close gate, nightly job, Today row
 
 ## Tradeoffs
 
-- Replayed over 29,655 past Bash commands (45 transcripts): 23 kinds of hits, all real tour or photo writes but one, an
-  inline Python program that wrote a helper file; fixed with a test. No past command wrote a state file. No past command
-  closed a wave in these transcripts, so the close rule is proven by tests only.
+- Replayed over 29,661 past Bash commands (33 transcripts): 70 marks from 23 commands. 22 are real writes of tours, places
+  or photos (some on one test tour or on three synthetic photos). One is not: a live proof that updates a version inside a
+  transaction it rolls back; such a script costs one sync check. A first run also marked an inline Python program that
+  only wrote a helper file: fixed, with a test. No past command wrote a state file or closed a wave, so those two rules
+  are proven by tests only. Scripts deleted since then could not be read, so the replay shows few false marks, not how
+  many changes it would have missed.
 - Cost: about 50 ms per Bash call, up to 0.4 s for a call that names very large scripts.
 - Static reading. Not seen: a click in a browser, a route that only an imported module names, a command built at run time,
   an exec run that goes on in the container after this side gave up. An agent that fakes an output file can pass: the hook
