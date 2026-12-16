@@ -327,6 +327,11 @@ class LiveSectionsTest(unittest.TestCase):
         env = r.calls[-1][1]
         self.assertEqual((env["ECSX_ALLOW_ROLLOUT"], env["ECSX_ALLOW_RERUN"]), ("1", "1"))
 
+    def test_a_timed_out_read_is_repeated_once(self):
+        r = FakeRunner().add(lambda a: True, rc=124, err="timed out after 180s")
+        res = sn.ecsx(ctx_for(r, live=True), "x.py", "aa-cis-dev-api")
+        self.assertEqual((res.rc, len(r.calls)), (124, 2))
+
 
 class JobTablesTest(unittest.TestCase):
     def test_only_job_tables_accepted(self):
