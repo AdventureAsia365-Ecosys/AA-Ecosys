@@ -16,7 +16,8 @@ Gate (every target): wait for the PR's checks, then merge only when EVERY check 
 SKIPPED), required or not — S263 #1225 merged through the queue with a red non-required "Migration preflight". A
 green read is not final: a job with `needs:` gets its check only when it is queued and a workflow_run workflow starts
 later, so the gate reads again after SETTLE_SECONDS, requires the same set of checks still green, and requires every
-workflow run on the head commit (`gh run list --commit`) to be finished and green. It also
+workflow run on the head commit (`gh run list --commit`) to be finished and green. A check still pending
+STUCK_SECONDS after its workflow finished is stuck at GitHub: exit 5 with the rerun command, not the full wait. It also
 refuses a draft PR, a PR that does not target the default branch (a stacked PR still based on its parent), a DIRTY PR,
 and a PR that deletes files unless that PR allows it ('@allow-deletes[=<list>]') or --allow-deletes is given (a
 squash from a stale base shows up as deletions, lessons S250/S253). The gate does not see job tables or waves: aa-ship §2 still applies before backend merges.
@@ -74,6 +75,7 @@ from ship_common import (
     removed_files,
     runs_on_commit,
     slug,
+    stuck_checks,
     warn_mfa,
 )
 
@@ -81,6 +83,7 @@ NO_CHECKS_GRACE = 180  # seconds to wait for a first check to register on a fres
 # A green read is confirmed by a second one this much later: checks of `needs:` jobs and workflow_run workflows are
 # created late (the failure mode of S263 #1225: a red non-required check after the merge).
 SETTLE_SECONDS = 25
+STUCK_SECONDS = 300  # a check still pending this long after its workflow finished is stuck at GitHub (S314)
 
 
 # S309 T9: deletions allowed per PR. True = any deletion of that PR; a tuple = only the files its entries match;
@@ -131,12 +134,21 @@ def combine_allow(global_flag: bool, per_pr: bool | tuple[str, ...]) -> bool | t
     return True if global_flag else per_pr
 
 
+def _stuck_now(runner: Runner, repo: str, pr: dict, pending: list[str]) -> dict[str, int]:
+    """stuck_checks on the PR's head; nothing when the runs cannot be read (the wait then goes on as before)."""
+    try:
+        return stuck_checks(pending, runs_on_commit(runner, repo, str(pr.get("headRefOid") or "")))
+    except ShipError:
+        return {}
+
+
 def gate(runner: Runner, repo: str, n: int, *, timeout: float = 2400, interval: float = 60,
          allow_deletes: bool | tuple[str, ...] = False, expect_head: str | None = None) -> dict:
     """Wait for the PR's checks; return the PR (state MERGED is returned as is) or raise ShipError."""
     t0 = runner.now()
     tag = f"{repo}#{n}"
     seen_green: frozenset | None = None  # the green set of the previous read, confirmed by the next one
+    stuck_since: dict[str, float] = {}  # pending check whose workflow has finished -> when that was first seen
     while True:
         pr = pr_view(runner, repo, n)
         elapsed = runner.now() - t0
@@ -161,6 +173,15 @@ def gate(runner: Runner, repo: str, n: int, *, timeout: float = 2400, interval: 
         if s.pending:
             if elapsed >= timeout:
                 raise ShipError(f"{tag} checks still pending after {int(timeout)}s: {fmt_list(s.pending)}", 5)
+            stuck = _stuck_now(runner, repo, pr, s.pending)
+            stuck_since = {k: stuck_since.get(k, elapsed) for k in stuck}
+            old = [k for k, since in stuck_since.items() if elapsed - since >= STUCK_SECONDS]
+            if old:
+                ids = sorted({stuck[k] for k in old})
+                raise ShipError(f"{tag} STUCK at GitHub: {fmt_list(old)} still pending {STUCK_SECONDS}s after the "
+                                f"workflow finished; rerun it, then ship again: "
+                                + "; ".join(f"tools/github/as-app.sh --repos {repo} -- gh run rerun {i} -R {slug(repo)}"
+                                            for i in ids), 5)
             seen_green = None
             runner.sleep(interval)
             continue
