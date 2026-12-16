@@ -8,6 +8,8 @@ const MARK = E2E.SYNTHETIC_SUPPLY_MARK;
 const UUID_SRC = E2E.UUID.source.slice(1, -1);
 const SETTING = 'cis.content.publish_two_person';
 const SETTING_PATH = `settings/registry/${SETTING}/proposals`;
+// The same path as regular expression source (every special character escaped, backslash included).
+const SETTING_PATH_SRC = SETTING_PATH.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 // How a walk knows its own records again without the state file: the bill number (never that of tools/uat/b2b-e2e.cjs)
 // and the supplier name, each with the identity that made it.
 const WALK_RUN = 'WALK-'; // E2E.billBody puts it after `SYNTHETIC-E2E-`
@@ -136,12 +138,12 @@ const WRITES = Object.freeze([
   w('price-self', 'owner', 'POST', `catalog/trip-plans/${REF}/price-versions`, { pin: 'tour', body: (b) => !!b && marked(b.label) }),
   w('price-self', 'owner', 'PUT', `catalog/price-versions/${REF}`, { pin: 'version', body: (b) => !!b && marked(b.label) }),
   w('price-self', 'owner', 'POST', `catalog/price-versions/${REF}/(?:submit|approve|withdraw)`, { pin: 'version' }),
-  w('publish-on', 'cis', 'POST', SETTING_PATH.replace(/\./g, '\\.'), { body: (b) => !!b && b.value === true && b.apply === true }),
+  w('publish-on', 'cis', 'POST', SETTING_PATH_SRC, { body: (b) => !!b && b.value === true && b.apply === true }),
   w('publish-refused', 'cis', 'POST', `tours/${REF}/draft/publish`, { pin: 'refusedPublish', body: noBody }),
   w('publish-checks', 'cis', 'POST', `tours/${REF}/generated/${UUID_SRC}/revalidate`, { pin: 'tour', body: noBody }),
   w('publish-second', 'second', 'POST', `tours/${REF}/draft/publish`, { pin: 'tour', body: noBody }),
   w('publish-cleanup', 'cis', 'PATCH', `tours/${REF}/trash`, { pin: 'tour', body: noBody }),
-  w('publish-cleanup', 'cis', 'POST', SETTING_PATH.replace(/\./g, '\\.'), { body: (b) => !!b && b.value === false && !b.apply }),
+  w('publish-cleanup', 'cis', 'POST', SETTING_PATH_SRC, { body: (b) => !!b && b.value === false && !b.apply }),
 ]);
 
 const PINS = ['supplier', 'booking', 'bill', 'account', 'refusedApprove', 'tour', 'version', 'refusedPublish'];
