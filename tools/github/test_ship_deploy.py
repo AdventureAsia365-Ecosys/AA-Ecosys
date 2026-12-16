@@ -65,6 +65,9 @@ class PathsTest(unittest.TestCase):
         self.assertEqual(names("AA-CIS-App", ["frontend/app/page.tsx"]), ["admin"])
         self.assertEqual(names("AA-Booking", ["backend/app/x.py", "frontend/e2e/smoke.spec.ts"]), ["api"])
         self.assertEqual(names("AA-TripPlanner-Web", ["backend/x.py"]), [])
+        # S314 tp#370: the web deploy was red and rolled back while the wave said ok, because nothing watched it.
+        self.assertEqual(names("AA-TripPlanner-Web", ["frontend/components/site/TourBody.tsx"]), ["web"])
+        self.assertEqual(names("AA-TripPlanner-Web", ["frontend/lib/tourPreview.test.ts"]), [])
 
     def test_running_sha_reads_both_shapes(self):
         self.assertEqual(ship_deploy.running_sha({"git_sha": "abc"}), "abc")
