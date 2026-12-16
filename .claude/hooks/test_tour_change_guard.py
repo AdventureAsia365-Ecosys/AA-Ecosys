@@ -153,7 +153,7 @@ class PatternTable(Case):
 
     def test_a_string_only_a_reading_call_uses_does_not_mark(self):
         self.file("read.cjs", "require('x');\nawait call(page, 'POST', '/login', {});\nconst RAW = '/ai-gateway/batches';\n"
-                              "await call(\n  page,\n  'GET',\n  '/ai-gateway/batches',\n);\nawait get(RAW);\nawait fetch(RAW);\n"
+                              "await call(\n  page,\n  'GET',\n  '/ai-gateway/batches',\n);\nawait get(RAW);\nawait get(page, '/content-workspace/tours?limit=9');\nawait fetch(RAW);\n"
                               "await page.goto('https://x.example/photos/match');\nconsole.log('then POST /run-tour-async');\n")
         self.file("read.py", '"""Same as POST /admin/run-tour-async, read only."""\nimport requests\nrequests.post(f"{B}/login")\n'
                              'requests.get(\n    f"{B}/ai-gateway/batches",\n)\n')

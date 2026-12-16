@@ -20,9 +20,11 @@ How it reads a command: the shell lexer of shell_guard_core.py; a script is read
 writes is read from the command), through shell wrappers and scripts that start other scripts, 3 levels deep. A script
 calls a route when it holds the route in a string and the method anywhere, so the layout of the call, a path held in a
 constant and a helper with its own default method do not matter; a string that only a GET call uses does not count.
-Static reading, so a heuristic. Not seen: a click in a browser, a route or a job kind that only an imported module
-names, a path put together from pieces in a function or a list, a command built at run time. It is for the agent that
-forgets; a gate in the CIS wave close route would be the exact one.
+A route that has a dry run counts by the switch in the body of its own call, and a script with several modes by the
+branch of the mode word the command names (tour_change_code.py); a switch that cannot be read counts as a write.
+Static reading, so a heuristic. Not seen: a click in a browser, a job retried by its id, a route or a job kind that
+only an imported module names, a path put together from pieces in a function or a list, a command built at run time. It
+is for the agent that forgets; a gate in the CIS wave close route would be the exact one.
 
 Failure: any error lets the call through with a line on stderr. Test: python3 .claude/hooks/test_tour_change_guard.py
 """
@@ -344,9 +346,10 @@ def _called(code: str, methods: str, path: str) -> bool:
     return bool(re.search(verb + near + path, code) or re.search(path + near + after, code))
 
 
-# A string that only a reading call uses: .get('/x'), call(page, 'GET', '/x'), fetch('/x'), goto('/x').
+# A string that only a reading call uses: .get('/x'), get(page, '/x'), call(page, 'GET', '/x'), fetch('/x'), goto('/x').
 _STRING = r"[rfb]?(['\"`])[^\n]*?"
-READ_CALL = re.compile(rf"(?:\b\w{{0,20}}[gG]et\w{{0,20}}\s*\(|['\"`](?:GET|HEAD)['\"`]\s*,)\s*{_STRING}\1|"
+READ_CALL = re.compile(rf"(?:\b\w{{0,20}}[gG]et\w{{0,20}}\s*\(\s*(?:\w+\s*,)?|['\"`](?:GET|HEAD)['\"`]\s*,)"
+                       rf"\s*{_STRING}\1|"
                        rf"\b(?:fetch|goto|urlopen)\s*\(\s*{_STRING}\2\s*\)")
 
 
