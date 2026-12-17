@@ -498,6 +498,22 @@ class HostTest(unittest.TestCase):
         self.assertIn("60 GB free", checks[0].text)
         self.assertEqual(levels(sn.sec_host(self.ctx(0, missing=True))), ["WARN"])
 
+    def test_memory_index_over_the_cap_is_drift(self):
+        # AA-1425 slice I: tools/docs/check_memory_cap.py on an invented index (the real one is never read here)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "MEMORY.md"
+            path.write_text("".join(f"- [Invented {i}](n{i}.md) — x\n" for i in range(61)), encoding="utf-8")
+            ctx = self.ctx(60)
+            ctx.memory_index = path
+            checks = sn.sec_host(ctx)
+            self.assertEqual(levels(checks), ["DRIFT", "OK"])
+            self.assertIn("memory index:", checks[0].text)
+            self.assertIn("61 entries, cap 60", checks[0].text)
+            path.write_text("- [Invented](n.md) — x\n", encoding="utf-8")
+            checks = sn.sec_host(ctx)
+            self.assertEqual(levels(checks), ["OK"])
+            self.assertTrue(any("1 of 60 entries" in e for e in checks[0].evidence))
+
     def test_old_gh_is_drift(self):
         checks = sn.sec_host(self.ctx(60, gh="gh version 2.45.0 (2024-03-04)\n"))
         self.assertEqual(checks[0].level, "DRIFT")

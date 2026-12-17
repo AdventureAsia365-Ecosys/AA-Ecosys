@@ -35,8 +35,9 @@ mỗi phiên.
      cũ (hay gặp sau khi đổi tài khoản claude.ai): báo Nghiệp mở lại phiên, không debug. Không có Notion thì đọc HOT
      block từ log local.
 2. **Kiểm trạng thái thật bằng MỘT lệnh (AA-1418)**, so với memory:
-   `python3 tools/session/snapshot.py --live --out .tmp-session/S<nnn>-start-snapshot.md` (điều phối, từ checkout
-   chính; subagent chỉ chạy được bản không `--live`). In 10–15 dòng OK / WARN / DRIFT / UNKNOWN, bằng chứng thô vào
+   `python3 tools/session/snapshot.py --live --measure S<nnn-1> --out .tmp-session/S<nnn>-start-snapshot.md` (điều
+   phối, từ checkout chính; subagent chỉ chạy được bản không `--live`; `--measure` thêm dòng `process`: W, lane, PR
+   đầu của phiên trước, đo đủ cả phần chốt phiên, AA-1425 I). In 10–15 dòng OK / WARN / DRIFT / UNKNOWN, bằng chứng thô vào
    file `--out`; một lần gọi thay ~30 lệnh tay. Section (`--section`, mặc định tất cả): `sts` (danh tính acc2 + phiên
    còn sống qua `ship_common.py mfa`; SSO chỉ "signed in", không giờ hết hạn, AA-1420), `ecs` (8 service: running = desired, rollout COMPLETED,
    revision chạy = revision mới nhất của family, image tag, CIS api = worker), `health` (5 app, `git_sha` = image tag,
@@ -223,8 +224,9 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      một lệnh `python3 tools/session/record.py add S<nnn> result|decision|evidence|closed|created ...` (`--issue`,
      `--pr`, `--evidence`, `--jira <KEY> --jira-text "<câu cho chị Thư>" --shipped`); có giờ, tự ghi vào `results` /
      `decisions` / `evidence` / `closed` / `created`. Đầu phiên `record.py lessons S<nnn>` (nối file bài học chờ);
-     cuối phiên `record.py metric S<nnn> --tool-calls N --snapshot-tool-calls N --first-pr-minutes N --interventions N`
-     (số đo AA-1418, log in mục "Số đo phiên") và `record.py todo S<nnn>` (trường còn thiếu, bài học cần chuyển).
+     cuối phiên `record.py measure S<nnn>` (AA-1425 I: W, W/PR, lượt tool, phút tới PR đầu, lane trung vị, tin nhắn
+     Nghiệp, đọc từ transcript; chạy sau khi có `pr_counts.merged` hoặc thêm `--prs N`) rồi `record.py metric S<nnn>
+     --interventions N` (đếm tay; log in mục "Số đo phiên") và `record.py todo S<nnn>` (trường còn thiếu, bài học cần chuyển).
    - **Một bản ghi phiên → 4 đầu ra (AA-1285, AA-1286):** điền phần còn lại của `.tmp-session/S<nnn>-session.json` (schema
      `tools/session/session.schema.json`, mẫu từ S310: `tools/session/fixtures/S310-session.json`; mọi số từ snapshot
      bước 2 + kết quả Jira bước 4; `decisions` chỉ lời Nghiệp, `hot` ≤ 5 ý, `next_session` theo thứ tự, mỗi ý có

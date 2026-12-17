@@ -119,13 +119,24 @@
   "close_minutes": {"type": "integer", "minimum": 1, "description": "Optional: minutes from the close start to the last output (AA-1286 measurement)."},
   "metrics": {
    "type": "object", "additionalProperties": false,
-   "description": "Optional (AA-1418 scope 7): session metrics to compare process changes across sessions; set with tools/session/record.py metric.",
+   "description": "Optional (AA-1418 scope 7, AA-1425 slice I): session metrics to compare process changes across sessions; record.py measure reads them from the transcripts, record.py metric sets one by hand.",
    "properties": {
     "started_at": {"$ref": "#/$defs/stamp"},
     "tool_calls": {"type": "integer", "minimum": 0, "description": "Tool calls of the orchestrator over the whole session."},
     "snapshot_tool_calls": {"type": "integer", "minimum": 0, "description": "Tool calls of the start-of-session state check (tools/session/snapshot.py: 1)."},
     "first_pr_minutes": {"type": "integer", "minimum": 0, "description": "Minutes from the session start to the first PR opened."},
-    "interventions": {"type": "integer", "minimum": 0, "description": "Times the tech lead had to step in (a correction, a missed rule, an unblock), not approvals asked for by design."}
+    "interventions": {"type": "integer", "minimum": 0, "description": "Times the tech lead had to step in (a correction, a missed rule, an unblock), not approvals asked for by design."},
+    "measured_at": {"$ref": "#/$defs/stamp", "description": "When record.py measure read the transcripts (AA-1425 slice I); the fields below come from tools/session/measure.py."},
+    "w_total": {"type": "integer", "minimum": 0, "description": "W = input + 2 x cache write + 0.1 x cache read + 5 x output tokens, orchestrator plus every subagent."},
+    "w_orchestrator": {"type": "integer", "minimum": 0},
+    "w_subagents": {"type": "integer", "minimum": 0},
+    "w_per_pr": {"type": "integer", "minimum": 0, "description": "w_total / PRs merged (pr_counts.merged or record.py measure --prs)."},
+    "tech_lead_messages": {"type": "integer", "minimum": 0, "description": "Messages the tech lead typed (counted, not judged; interventions is the judged subset)."},
+    "lanes": {"type": "integer", "minimum": 0, "description": "aa-lane workflow runs (tools/workflows/lane.js)."},
+    "lane_median_minutes": {"type": "integer", "minimum": 0},
+    "lane_median_w": {"type": "integer", "minimum": 0},
+    "lanes_budgeted": {"type": "integer", "minimum": 0, "description": "Lanes launched with args.budget (lane.js tiers, AA-1425 slice I)."},
+    "lanes_over_budget": {"type": "integer", "minimum": 0, "description": "Budgeted lanes whose agents used more W than the budget."}
    }
   },
   "lessons_pending": {"type": "string", "pattern": "^\\.tmp-session/S[0-9]{3,4}-lessons-pending\\.md$", "description": "Optional (AA-1419): the pending lessons file of the session; record.py todo lists its lines to move into skill/aa-lessons."},
