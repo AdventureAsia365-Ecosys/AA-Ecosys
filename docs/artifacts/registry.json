@@ -147,6 +147,13 @@
    "title": "Quyết định tuần 11/12/2026 (S311)",
    "purpose": "Trang quyết định tuần đầu tiên (thứ Sáu): D1–D10 + agenda chủ doanh nghiệp, tech lead duyệt 11/12 (S311); db `decisions`",
    "source": "docs/audits/2026-12-11-S311-session/decision-page/"
+  },
+  {
+   "id": "4NnZ68uSbYM5AsvDCcPtub",
+   "url": "https://claude.ai/artifact/4NnZ68uSbYM5AsvDCcPtub",
+   "title": "Quyết định tuần 18/12/2026 (S314)",
+   "purpose": "Trang quyết định tuần: D1–D5 + bước tay + agenda chủ doanh nghiệp; db `decisions`; account info@ (created 17/12)",
+   "source": "docs/audits/2026-12-17-S314-session/decision-page/"
   }
  ],
  "superseded": [

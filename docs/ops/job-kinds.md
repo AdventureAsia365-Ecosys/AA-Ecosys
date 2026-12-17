@@ -118,7 +118,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `place_relocate` | `services/jobs/place_relocate_job.py` | 1 | 3 | 1800 | **yes** | no | no |
 | `place_shape` | `services/jobs/place_shape_job.py` | 1 | 3 | 1800 | **yes** | no | no |
 | `quality_funnel_watch` | `services/jobs/quality_funnel_watch_job.py` | 1 | 3 | 60 | **yes** | no | **yes** |
-| `recompute` | `services/jobs/recompute_job.py` | 1 | 2 | 1800 | no | no | no |
+| `recompute` | `services/jobs/recompute_job.py` | 1 | 2 | 3600 | no | no | no |
 | `report_email` | `services/jobs/report_ops_jobs.py` | 1 | 5 | 60 | **yes** | no | no |
 | `report_generate` | `services/jobs/report_jobs.py` | 2 | 2 | 120 | **yes** | no | no |
 | `retention_cost_explorer_snapshot` | `services/jobs/retention_job.py` | 1 | 2 | 1800 | **yes** | no | no |
@@ -168,7 +168,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `4dbfdc81` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `6ec375af` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
