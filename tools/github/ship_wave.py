@@ -1474,6 +1474,33 @@ def confirm_deploy_run(runner: Runner, svc: ship_deploy.Service, shas: list[str]
     return 0
 
 
+def wait_deploy_run_only(runner: Runner, svc: ship_deploy.Service, shas: list[str], deploy_run, *, timeout: float,
+                         interval: float) -> int:
+    """A service without a health endpoint that names its commit (the TripPlanner Lambdas): wait until the deploy run
+    of the wave's last merge exists and concluded success. No run by the timeout is exit 5, not a warning: nothing else
+    would show that the merge is not live."""
+    what, wf, t0 = f"{svc.repo} {svc.name}", svc.workflow.rsplit("/", 1)[-1], runner.now()
+    while True:
+        try:
+            run = deploy_run(runner, svc, [shas[-1]])
+        except ShipError as e:
+            run = None
+            log(f"WARN deploy {what}: {e}; reading again")
+        status = str((run or {}).get("status") or "").lower()
+        if status == "completed":
+            break
+        if runner.now() - t0 >= timeout:
+            log(f"ERROR deploy {what}: the {wf} run of {shas[-1][:8]} is {status or 'not found'} after {int(timeout)}s")
+            return 5
+        runner.sleep(interval)
+    url, conclusion = str(run.get("url") or ""), str(run.get("conclusion") or "").lower()
+    if conclusion != "success":
+        log(f"ERROR deploy {what}: {wf} run {url} concluded {conclusion or 'unknown'} for {shas[-1][:8]}")
+        return EXIT_DEPLOY_FAILED
+    log(f"deploy {what}: {wf} run {url} deployed {shas[-1][:8]}, {len(shas)} merge(s) of the wave")
+    return 0
+
+
 def wait_deploys(runner: Runner, wave: Wave, fetch, *, timeout: float, interval: float = 30, files_of=None,
                  deploy_run=None) -> int:
     """Once per deployed service the wave touched: wait until its running commit contains every merge of the wave
@@ -1484,6 +1511,9 @@ def wait_deploys(runner: Runner, wave: Wave, fetch, *, timeout: float, interval:
     plan = deploy_plan(runner, wave, files_of)
     for svc, shas in sorted(plan.items(), key=lambda kv: (kv[0].repo, kv[0].name)):
         repo, url, what = svc.repo, svc.url, f"{svc.repo} {svc.name}"
+        if not url:
+            worst = max(worst, wait_deploy_run_only(runner, svc, shas, deploy_run, timeout=timeout, interval=interval))
+            continue
         t0 = runner.now()
         while True:
             running = _read_running(svc, fetch, what)

@@ -180,6 +180,8 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   | AA-Booking | admin | `deploy-admin-dev.yml` | `https://booking.lumiguides.it.com/api/healthz` `sha` |
   | AA-Partner | api | `deploy-dev.yml` | `https://partner-dev.lumiguides.it.com/crm/health` `git_sha` |
   | AA-Partner | web | `deploy-web-dev.yml` | `https://portal.lumiguides.it.com/healthz` `git_sha` |
+  | AA-TripPlanner-Web | web | `deploy-web-dev.yml` | `https://tripplanner.lumiguides.it.com/api/health` |
+  | AA-TripPlanner-Web | lambdas | `deploy-lambdas.yml` | none: the deploy run of the merge must conclude success |
 
   A PR that touches no deploy path (docs, tests, a migration file alone) prints "no deploy expected"; an unreadable
   file list waits on every service of its repo. `test_ship_deploy.py` compares the paths with `origin/main` of the

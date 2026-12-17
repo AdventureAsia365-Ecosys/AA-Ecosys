@@ -554,6 +554,38 @@ class WaveTest(unittest.TestCase):
         self.assertEqual(code, 6, self.out.getvalue())
         self.assertEqual(seen, [("AA-Partner", "web", ["a" * 40])])
 
+    def _lambda_deploy(self, answers: list) -> tuple[int, list, str]:
+        """A backend-only TripPlanner PR: no health names the Lambda code, so only the deploy run is watched."""
+        seen, left = [], list(answers)
+
+        def deploy_run(runner, svc, candidates):
+            seen.append((svc.name, list(candidates)))
+            return left.pop(0) if len(left) > 1 else left[0]
+
+        r = scripted([323], Recorder(), files={323: ["backend/browse/stops.py"]})
+        fetched = []
+        code = ship_wave.main(["tp#323", "--wait-deploy", "--deploy-timeout", "300"], runner=r, apply_fn=lambda o, n: 0,
+                              fetch=lambda url: fetched.append(url) or {}, deploy_run=deploy_run)
+        self.assertEqual(fetched, [])
+        return code, seen, self.out.getvalue()
+
+    def test_lambda_deploy_waits_for_the_run_of_the_merge(self):
+        code, seen, out = self._lambda_deploy([None, {"status": "in_progress"},
+                                               {"status": "completed", "conclusion": "success", "url": "u://run"}])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(seen, [("lambdas", ["a" * 40])] * 3)
+        self.assertIn("deploy AA-TripPlanner-Web lambdas: deploy-lambdas.yml run u://run deployed aaaaaaaa", out)
+        self.assertNotIn("no deploy expected", out)
+
+    def test_lambda_deploy_red_or_missing_is_an_error(self):
+        code, _, out = self._lambda_deploy([{"status": "completed", "conclusion": "failure", "url": "u://run"}])
+        self.assertEqual(code, ship_wave.EXIT_DEPLOY_FAILED, out)
+        self.out.truncate(0)
+        self.out.seek(0)
+        code, _, out = self._lambda_deploy([None])
+        self.assertEqual(code, 5, out)
+        self.assertIn("is not found after 300s", out)
+
     def test_unreadable_file_list_waits_on_every_service_of_the_repo(self):
         r = scripted([323], Recorder())
         r.rules.insert(0, (("--paginate", "repos/AdventureAsia365-Ecosys/AA-Partner/pulls/323/files?per_page=100",
