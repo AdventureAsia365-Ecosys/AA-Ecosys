@@ -14,7 +14,10 @@ Each one loaded raw output into the model's context; this tool reads them and pr
 Sections (--section, comma-separated; default all):
   waves   every ship wave log (`ship-*.log` of the newest .tmp-session/S<nnn>/, or --logs): its SUMMARY (merged /
           refused / skipped / held + reason, migration applies, first-pass rate, exit), or, for a log with no SUMMARY
-          yet, the newest line of each PR it ships (RUNNING when a wave process writes that log, else ENDED?)
+          yet, the newest line of each PR it ships (RUNNING when a wave process writes that log, else ENDED?).
+          AA-1425 slice I (S314): a PR counts as merged only in a log that ends with the wave's {"exit": N} line, and a
+          wave is clean only with {"exit": 0}; a MERGED line in a log without it (still running, killed, or a
+          background command whose exit code was another command's) is shown as "merged?" (unconfirmed).
   procs   running ship wave processes (ps): pid, age, targets, the log their stdout goes to
   prs     open PRs per repo, human vs bot, CI state of each (red / pending / green from the PR's check rollup), and
           the last completed CI run on the default branch
@@ -58,6 +61,7 @@ SUMMARY_TARGET = re.compile(r"^\s{2}(?P<target>[A-Za-z][\w-]*#\d+): (?:ok - (?P<
 SUMMARY_APPLY = re.compile(r"^\s{2}apply (?P<mig>[a-z]+/\d+): (?P<text>.*)$")
 FIRST_PASS = re.compile(r"^\s{2}first-pass ship rate: (?P<rate>\S+)")
 EXIT_LINE = re.compile(r'^\{"exit": (?P<rc>\d+)\}\s*$')
+UNCONFIRMED = "merged?"
 RED_CONCLUSIONS = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 
 
@@ -72,7 +76,7 @@ def clip(text: str, width: int = LINE_WIDTH) -> str:
 @dataclass
 class Entry:
     target: str
-    state: str          # merged | refused | skipped | held | applied | not-applied | waiting
+    state: str          # merged | merged? (no exit line yet) | refused | skipped | held | applied | not-applied | waiting
     text: str = ""
 
 
@@ -113,7 +117,8 @@ def parse_log(name: str, text: str, mtime: float = 0.0) -> Wave:
         for ln in lines[start + 1:]:
             if (m := SUMMARY_TARGET.match(ln)):
                 if m.group("ok") is not None:
-                    wave.entries.append(Entry(m.group("target"), "merged", m.group("ok")))
+                    state = "merged" if wave.exit is not None else UNCONFIRMED
+                    wave.entries.append(Entry(m.group("target"), state, m.group("ok")))
                 else:
                     why = m.group("why")
                     wave.entries.append(Entry(m.group("target"), entry_state(int(m.group("exit")), why), why))
@@ -131,7 +136,9 @@ def parse_log(name: str, text: str, mtime: float = 0.0) -> Wave:
         elif (m := APPLY_LINE.match(ln)):
             last[f"apply {m.group('mig')}"] = m.group("text")
     for target, t in last.items():
-        state = "merged" if re.match(r"(?:already )?MERGED\b|.*\bMERGED [0-9a-f]{7}", t) else "waiting"
+        # no SUMMARY: a MERGED line is not the wave's verdict (AA-1425 I: only the exit line is)
+        merged = re.match(r"(?:already )?MERGED\b|.*\bMERGED [0-9a-f]{7}", t)
+        state = ("merged" if wave.exit is not None else UNCONFIRMED) if merged else "waiting"
         wave.entries.append(Entry(target, state, t))
     return wave
 
@@ -164,8 +171,9 @@ def entry_text(e: Entry) -> str:
 
 
 def is_clean(w: Wave) -> bool:
-    """Finished, no error, exit 0 (or no exit line) and every entry merged or applied."""
-    return (w.finished and not w.error and w.exit in (None, 0) and bool(w.entries)
+    """Finished with the exit line {"exit": 0}, no error, and every entry merged or applied (AA-1425 I: a log
+    without the exit line is never clean)."""
+    return (w.finished and not w.error and w.exit == 0 and bool(w.entries)
             and all(e.state in ("merged", "applied") for e in w.entries))
 
 

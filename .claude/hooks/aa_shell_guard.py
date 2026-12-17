@@ -91,6 +91,13 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            PR merged). Pipefail counts when set earlier in the same shell text (`set -o pipefail`, `set -euo
            pipefail`, zsh `setopt pipefail`) or on the `bash -o pipefail -c` that runs it. Better: one ship_wave.py
            call with a chain (`'cis#N>apply:cis/NNN'`), which stops at the first red step itself.
+  PIPE-2   (AA-1425 slice I, S314) A command sent with the Bash tool's run_in_background whose exit code is not the
+           ship step's: `<ship step> > log 2>&1; tail log`, `<ship step> | tail -40` (no pipefail), `<ship step> ||
+           echo ...`. The background task then "completed" with the last command's code (0) while the wave failed,
+           and the orchestrator read MERGED from the log. The ship step must decide the exit: run it alone with its
+           output in a log, read the log in a separate call (tools/github/ship_status.py: MERGED only from the
+           {"exit": N} line), or keep its status (`rc=$?; tail log; exit $rc`, or pipefail). Foreground commands
+           show the tool's output and its exit line, so they are left to PIPE-1.
   GITVAR-1 (core) `git rebase` / `git reset` with an argument that is only an unquoted variable: an empty value
            vanishes and git runs on its default target (S310 root #1232/#1233: `git rebase --onto origin/master $P1`
            with P1 empty dropped the branch's commits). `${P1:?}` or a quoted "$P1" passes; subshells and `{ }`
@@ -1371,6 +1378,57 @@ def _rule_pipe_exit(t: Text) -> str | None:
     return None
 
 
+# PIPE-2: `rc=$?` right after the step, and `exit $rc` later, keep the step's status.
+_STATUS_KEPT = re.compile(r"(?:^|[\s;&|(])([A-Za-z_]\w*)=\$\?(?=[\s;&|)]|$)")
+
+
+def _rule_background_exit(t: Text) -> str | None:
+    """PIPE-2: in a background command, the ship step is not what decides the command's exit code."""
+    sk = _REDIRECT_OPS.sub(" ", t.skeleton)
+    sk = re.sub(r"\$\(|[(){}`]", " ", sk)
+    parts = _CHAIN_OPS.split(sk)
+    pipelines: list[tuple[list[list[str]], str, int]] = []  # (stages, operator after it, offset where it began)
+    stages: list[list[str]] = []
+    pos = begin = 0
+    for i in range(0, len(parts), 2):
+        words = parts[i].split()
+        while words and words[0] in KEYWORDS:
+            words = words[1:]
+        stages.append(words)
+        op = parts[i + 1] if i + 1 < len(parts) else ""
+        pos += len(parts[i]) + len(op)
+        if op in ("|", "|&"):
+            continue
+        pipelines.append(([w for w in stages if w], op.strip() or op, begin))
+        stages, begin = [], pos
+    last = None
+    for idx, (st, _op, start) in enumerate(pipelines):
+        for j, w in enumerate(st):
+            step = _ship_step(w)
+            if step:
+                last = (idx, j, step, start)
+    if last is None:
+        return None
+    idx, j, step, start = last
+    st, op, _ = pipelines[idx]
+    after = [p for p in pipelines[idx + 1:] if p[0]]
+    if j < len(st) - 1 and not t.pipefail and not _PIPEFAIL_ON.search(sk[:start]):
+        sink = program(st[-1])[0] or st[-1][0]
+        return (f"run in the background, `{step} ... | {sink}` exits with {sink}'s code, not {step}'s (no pipefail): "
+                f"the task reads as done while the ship step failed")
+    if not after:
+        return None
+    ops = [op] + [p[1] for p in pipelines[idx + 1:-1]]
+    if all(o == "&&" for o in ops if o):
+        return None  # a failed step ends the command with its own code
+    kept = _STATUS_KEPT.search(" ".join(" ".join(w) for w in after[0][0]))
+    if kept and re.search(rf"\bexit\s+\$\{{?{kept.group(1)}\b", t.raw):
+        return None
+    nxt = program(after[0][0][0])[0] or after[0][0][0][0]
+    return (f"run in the background, `{step} ...` is followed by `{op or ';'} {nxt} ...`, so the command exits with "
+            f"the last command's code, not {step}'s: the task reads as done while the ship step failed")
+
+
 _SCRIPT_PATH = re.compile(
     r"(?<![\w.-])((?:/[^\s'\"<>|;&()]*)?\.tmp-session/[^\s'\"<>|;&()]+\.(?:sh|bash|py)"
     r"|/tmp/claude-[^\s'\"<>|;&()]+\.(?:sh|bash|py))")
@@ -2230,6 +2288,10 @@ FIX = {
     "PIPE-1": "Set pipefail first (`set -o pipefail; <step> 2>&1 | tail -20 && <next>`, or `bash -o pipefail -c "
               "'...'`), drop the `| tail`, or better ship the chain as ONE ship_wave.py call "
               "(`'cis#N>apply:cis/NNN'`), which stops at the first red step itself.",
+    "PIPE-2": "Make the ship step the whole background command and keep its output: `python3 tools/github/"
+              "ship_wave.py <targets> > .tmp-session/S<nnn>/ship-<name>.log 2>&1` (run_in_background), then read it "
+              "in a separate call with python3 tools/github/ship_status.py (MERGED only from the {\"exit\": N} "
+              "line). If it must be one command, keep the status: `<step> > log 2>&1; rc=$?; tail -20 log; exit $rc`.",
     "TF-1": "Apply from the main checkout on main (git switch main && git pull), after the PR merged; Infra applies "
             "normally run in CI (terraform-apply.yml).",
     "GITVAR-1": "Make an empty value stop the command: `git rebase --onto origin/master ${P1:?}` / `git reset --soft "
@@ -2388,10 +2450,18 @@ def _script_checks(path: Path, code: str, cmd: str) -> Refusal | None:
     return None
 
 
-def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagent: bool = False) -> Refusal | None:
-    """The first refusal, or an `ask` Refusal when only the tech lead's ECS-1 bypass let the command through."""
+def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagent: bool = False,
+          background: bool = False) -> Refusal | None:
+    """The first refusal, or an `ask` Refusal when only the tech lead's ECS-1 bypass let the command through.
+    `background`: the Bash tool's run_in_background (PIPE-2 applies only then)."""
     cwd = cwd or ROOT
     texts = texts_of(cmd)
+    if background:
+        for t in texts:
+            hit = _rule_background_exit(t)
+            if hit:
+                where = "" if t.origin == "command" else f" (in {Path(t.origin).name})"
+                return Refusal("PIPE-2", hit + where, FIX["PIPE-2"])
     override = _override(cmd, "AA_RAM_OVERRIDE", subagent)
     ecs_bypass = _override(cmd, "AA_ECSX_BYPASS", subagent)
     ask: list[str] = []  # ECS-1 hits the bypass let through: a human confirms them
@@ -2478,7 +2548,7 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc"), subagen
     return None
 
 
-RULE_IDS = RULE_IDS + ("KIT-1",)  # checked with the path walk in check(), next to WT-1
+RULE_IDS = RULE_IDS + ("KIT-1", "PIPE-2")  # KIT-1: the path walk in check(); PIPE-2: background commands only
 
 
 def main() -> int:
@@ -2496,7 +2566,8 @@ def main() -> int:
     IDENTITY["agent_id"] = str(data.get("agent_id")) if subagent else ""
     IDENTITY["session_id"] = str(data.get("session_id") or "")
     try:
-        refusal = check(cmd, Path(str(data.get("cwd") or ROOT)), subagent=subagent)
+        background = (data.get("tool_input") or {}).get("run_in_background") is True
+        refusal = check(cmd, Path(str(data.get("cwd") or ROOT)), subagent=subagent, background=background)
     except Exception as e:  # noqa: BLE001 - a hook bug: the orchestrator's command goes on, a subagent's does not
         if subagent:
             print(f"aa_shell_guard: internal error {type(e).__name__}: {e} (refused: a subagent command is not let "
