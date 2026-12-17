@@ -149,6 +149,11 @@ t 0 $'cat <<\'EOF\' | sort -u > .tmp-session/n.md\ngit push is the orchestrator 
 # unparseable input is matched whole, as before (fail closed)
 t 2 "grep \"ship_wave.py x"; t 2 "cat 'tools/github/as-app.sh"; t 2 $'case x in a) grep ship_wave.py f;; esac'
 t 2 $'cat <<EOF > f\naws ecs execute-command'
+# shell arithmetic is not a heredoc: `(( cat <<2 ))` and `$[1<<2]` shift, so the next lines run (re-review S314)
+t 2 $'(( cat <<2 ))\ngit push origin HEAD\n2'; t 2 $'((cat<<2))\ngit push origin HEAD\n2'
+t 2 $'(( grep <<X ))\ntools/github/ship_wave.py cis#1\nX'; t 2 $'grep $[1<<2] /dev/null\ngit push origin HEAD\n2]'
+# a long pipeline is matched whole (bounded hook time), and the command after it still counts
+t 2 "$(printf 'cat|%.0s' $(seq 600))cat; git push origin HEAD"
 # AA-1103 split: the patterns live in subagent-guardrails.d/; without any pattern file a subagent is refused (fail closed)
 T=$(mktemp -d); cp "$H" "$T/"; H="$T/subagent-guardrails.sh"; t 2 git status; rm -rf "$T"
 echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]

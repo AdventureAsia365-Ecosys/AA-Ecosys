@@ -1145,6 +1145,10 @@ class Group:
 _REDIR_OP = re.compile(r"&>>|&>|\d*(?:>>|>\||>&|>|<<<|<<-|<<|<>|<&|<)")
 _WORD_END = " \t\n;&|()<>"
 _MAX_DEPTH = 30
+# Bounds of the split: a longer command, or one with more simple commands, is matched whole (fail closed), so the
+# hook's time stays bounded whatever the input. Hook constants, like _MAX_DEPTH: the hooks have no settings store.
+_MAX_SPLIT_CHARS = 32 * 1024
+_MAX_SPLIT_COMMANDS = 500
 
 
 class _Splitter:
@@ -1235,6 +1239,10 @@ class _Splitter:
             if need_stage is False and cur:
                 self.fail("two commands without an operator")
             start = self.i
+            if s.startswith("((", self.i):
+                # `(( a << b ))` is an arithmetic command, not two subshells: `<<` there is a shift, and the lines
+                # after it run as commands instead of a heredoc body (`( (` with a space is a real nested subshell)
+                self.fail("arithmetic command")
             if c == "(":
                 self.i += 1
                 inner = self.seq(")", depth + 1)
@@ -1420,6 +1428,8 @@ class _Splitter:
             w.dynamic = True
             self.i = j
             return text
+        if s.startswith("$[", i):
+            self.fail("legacy arithmetic $[...]")  # `$[1<<2]` shifts: no heredoc may be read inside it
         if s.startswith("$(", i):
             self.i = i + 2
             w.nested.append(self.seq(")", depth + 1))
@@ -1711,8 +1721,12 @@ def _simples(tree: list):
 
 def _relieved(tree: list, to_runner: bool, found: dict) -> None:
     for pipeline in tree:
+        # reads_after[idx]: every stage after idx only reads; one walk from the right keeps this linear
+        reads_after = [True] * len(pipeline)
+        for idx in range(len(pipeline) - 2, -1, -1):
+            reads_after[idx] = reads_after[idx + 1] and _stage_reads(pipeline[idx + 1])
         for idx, stage in enumerate(pipeline):
-            runner = to_runner or not all(_stage_reads(x) for x in pipeline[idx + 1:])
+            runner = to_runner or not reads_after[idx]
             words = stage.words if isinstance(stage, Simple) else []
             for w in words + [r.target for r in stage.redirs if r.target]:
                 for sub in w.nested:
@@ -1800,13 +1814,17 @@ def pattern_texts(cmd: str) -> tuple[list[str], bool]:
     PROBE_PROGRAMS for each command whose program word is built at run time. The flag is False when the command could
     not be split: the only text is then the whole command (fail closed)."""
     flat = cmd.replace("\r", " ")
+    if len(flat) > _MAX_SPLIT_CHARS:
+        return [flat.replace("\n", " ")], False
     try:
         tree = split_commands(flat)
     except ShellParseError:
         return [flat.replace("\n", " ")], False
+    simples = list(_simples(tree))
+    if len(simples) > _MAX_SPLIT_COMMANDS:
+        return [flat.replace("\n", " ")], False
     found: dict = {}
     _relieved(tree, False, found)
-    simples = list(_simples(tree))
     kept = [st for st in simples if id(st) not in found]
     runner_kept = not all(_cannot_run_files(st) for st in kept)
     if runner_kept and _writes_a_file(tree):

@@ -439,10 +439,37 @@ class PatternTextsTest(unittest.TestCase):
     def test_unreadable_command_is_matched_whole(self):
         for cmd in ("grep \"release x", "cat 'release", "case x in a) grep release f;; esac", "f() { release; }",
                     "cat <<EOF > f\nrelease", "grep release x )", "grep x | ", "ls *(.)", "grep x `echo \\`a\\``",
-                    "echo $(( $(release) ))", "echo ${x:-$(release)}"):
+                    "echo $(( $(release) ))", "echo ${x:-$(release)}", "((cat<<2))\nrelease\n2",
+                    "(( cat <<2 ))\nrelease\n2", "{ (( grep <<X )); }\nrelease\nX", "grep $[1<<2] /dev/null\nrelease\n2]",
+                    "cat \"$[1<<2]\" f"):
             texts, ok = c.pattern_texts(cmd)
             self.assertFalse(ok, cmd)
             self.assertEqual(texts, [cmd.replace("\n", " ")], cmd)
+
+    def test_nested_subshells_with_a_space_still_split(self):
+        self.assertEqual(c.pattern_texts("( (cat <<X\nrelease\nX\n) )"), (["( (cat    ) )"], True))
+
+    def test_split_is_bounded(self):
+        # a long or wide command is matched whole: the hook's time stays bounded (fail closed)
+        for cmd in ("cat|" * 600 + "cat; release", "grep x f; " * 4000 + "release"):
+            self.assertEqual(c.pattern_texts(cmd), ([cmd], False))
+        self.assertTrue(c.pattern_texts("cat|" * 400 + "cat")[1])
+
+    def test_pipeline_check_is_linear(self):
+        # counts calls, not wall clock (S306): each stage is asked once per enclosing level, not once per stage before it
+        calls = []
+        real = c._stage_reads
+
+        def counting(stage):
+            calls.append(1)
+            return real(stage)
+
+        with unittest.mock.patch.object(c, "_stage_reads", counting):
+            self.assertTrue(c.pattern_texts("cat|" * 400 + "cat")[1])
+            self.assertLessEqual(len(calls), 2 * 401)
+            calls.clear()
+            self.assertTrue(c.pattern_texts("{ cat; }|" * 200 + "{ cat; }")[1])
+            self.assertLessEqual(len(calls), 3 * 2 * 201)
 
     def test_reader_words(self):
         self.assertEqual(c.reader_words(["grep", "x"]), 1)
