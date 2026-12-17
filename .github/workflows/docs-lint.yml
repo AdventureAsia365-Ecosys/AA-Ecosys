@@ -160,11 +160,24 @@ jobs:
           python -m unittest discover -s tools/linear -p 'test_*.py'
           python tools/linear/plan_sync.py --validate
 
-      # AA-1032: ship_merge / ship_train / ship_copy_apply / ship_open_prs. Offline: gh and aws are scripted, git runs in
-      # temporary repositories; nothing reaches GitHub or AWS.
+      # AA-1032: ship_merge / ship_train / ship_copy_apply / ship_open_prs. Offline apart from the clones below: gh and
+      # aws are scripted, git runs in temporary repositories; nothing reaches the GitHub API or AWS.
+      # AA-1425 slice I: tools/github/test_ship_deploy.py checks that every deploy workflow (deploy*.yml on a push to
+      # main) of the shipped app repos is a ship_deploy.SERVICES entry; it reads them from shallow sparse clones of each
+      # repo's main holding only .github/workflows (public, no credentials, ~10 s). A failed clone fails the step: the
+      # check must not skip in CI.
       - name: Ship tools tests
         if: ${{ !cancelled() }}
-        run: python -m unittest discover -s tools/github -p 'test_*.py'
+        run: |
+          mkdir -p "$RUNNER_TEMP/deploy-workflows"
+          for repo in AA-CIS-App AA-Booking AA-Partner AA-TripPlanner-Web AA-Website; do
+            d="$RUNNER_TEMP/deploy-workflows/${repo}"
+            git clone --depth 1 --filter=blob:none --no-checkout --branch main --quiet \
+              "https://github.com/AdventureAsia365-Ecosys/${repo}.git" "$d"
+            git -C "$d" sparse-checkout set --no-cone /.github/workflows/
+            git -C "$d" checkout --quiet main
+          done
+          AA_DEPLOY_WORKFLOWS_CLONES="$RUNNER_TEMP/deploy-workflows" python -m unittest discover -s tools/github -p 'test_*.py'
 
       # AA-1024 G5: a broken hook regex fails open or blocks every call without anyone noticing. Offline: the hooks
       # read only the command text, temporary files and a fake /proc. Also checks that every hook command in
