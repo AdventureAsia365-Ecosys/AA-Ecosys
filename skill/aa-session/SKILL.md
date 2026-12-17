@@ -267,7 +267,8 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      `{"session": "S<nnn+1>", "prepared_in": "S<nnn>", "lanes": [{"issue": "AA-n", "ready": "<đủ Ready / thiếu gì>",
      "depends": ["<migration hoặc PR phải merge trước>"], "heavy": true|false, "args": {...}}]}`, theo thứ tự chạy.
      `args` là block dán thẳng vào Workflow `tools/workflows/lane.js`: `key`, `goal` (mã issue đầu tiên + lát việc +
-     đường dẫn plan/spec), `session: "S<nnn+1>"`, `date` (ngày dự kiến), `migStart` cho MỌI owner lane có thể chạm
+     đường dẫn plan/spec), `session: "S<nnn+1>"`, `date` (ngày dự kiến), `tier` (XS/S/M/L) + `budget` (triệu W;
+     bắt buộc, AA-1425 I), `migStart` cho MỌI owner lane có thể chạm
      (dải không chồng nhau giữa các lane), và `lenses` / `spec` + `tasks` / `reviewers` khi cần; lane làm thêm issue
      thứ hai → `issues: ["AA-m"]`; lane `heavy: false` → `"heavy": "no: <lý do>"` trong `args`. Mọi việc UI kit core
      của đợt gom vào MỘT lane (`references/parallel-lanes.md`); lane `heavy` xếp theo RAM (tối đa 2 lane nặng).

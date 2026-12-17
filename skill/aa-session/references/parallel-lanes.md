@@ -32,7 +32,12 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
 
 1. **Gọi Workflow** với script `tools/workflows/lane.js`, `args` là JSON viết inline (không chuỗi giữ chỗ):
    `{"key": "<lane>", "goal": "AA-xxx: <lát việc + đường dẫn plan>", "session": "S<nnn>", "date": "<dd/mm/yyyy>",
-   "migStart": {"cis": <N>}, "lenses": [...]}`. `migStart` (gợi ý số migration theo owner) và `lenses` không bắt buộc.
+   "tier": "S", "budget": 4, "migStart": {"cis": <N>}, "lenses": [...]}`. `migStart` (gợi ý số migration theo owner)
+   và `lenses` không bắt buộc. **Tier + budget bắt buộc (AA-1425 I, S314):** `tier` ∈ XS / S / M / L (XS ≤ 2 file, ít
+   rủi ro, thường điều phối tự làm; S một agent; M / L lane đầy đủ), `budget` = triệu W (đơn vị
+   `tools/session/measure.py`, W = input + 2×cache write + 0,1×cache read + 5×output), số > 0 và ≤ 200;
+   `lane_start_guard.py` (gate 11) từ chối lane thiếu một trong hai. Brief in "TIER …, BUDGET about …M W";
+   `review_plan` trả lại tier + budget để cuối phiên so với W đo được.
    Issue có spec (AA-1137): thêm `"spec": ".kiro/specs/AA-<n>-<slug>"` (đường dẫn từ gốc workspace) và
    `"tasks": ["T1", "T2"]` (một nhóm task, thường của một repo). `lane_start_guard.py` khi đó kiểm spec `approved` /
    `in-progress`, task có và chưa tick, không lane khác trong phiên giữ task đó (`.tmp-session/spec-claims.json`);
@@ -46,8 +51,11 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
 2. **Implement:** agent lane làm trong worktree đường dẫn tuyệt đối của riêng nó, chỉ commit local.
    **Prep (AA-1420):** một agent nhẹ (sonnet, effort low) đọc `git diff --name-only` thật của mỗi nhánh; danh sách
    dùng để tính số reviewer là HỢP của danh sách lane báo và danh sách git (chỉ thêm, không bớt), đường dẫn lane bỏ
-   sót vào `review_plan.prep_missing`. Model theo bước: `args.models` đổi được `implement` / `prep` / `fix`; Review và
-   Re-review luôn opus (`args.models.review` bị từ chối); bảng loại agent ở `ai-nghiep` mục "Model theo lane".
+   sót vào `review_plan.prep_missing`. Model theo bước: `args.models` đổi được `implement` / `prep` / `review` /
+   `fix`; **model review theo tier (AA-1425 I):** sonnet cho XS, S và M ít rủi ro (`riskOf` = low), opus cho diff chạm
+   mẫu đường dẫn rủi ro và cho L; `args.models.review` chỉ được mạnh hơn luật đó (yếu hơn thì lane nâng lên và ghi
+   log; haiku, hoặc sonnet cho L, bị từ chối ngay lúc gọi). Re-review luôn opus (`args.models.rereview` bị từ chối);
+   bảng loại agent ở `ai-nghiep` mục "Model theo lane".
 3. **Review theo mức rủi ro (S309, T6):** lane trả `changed_files` cho mỗi PR; `lane.js` (`riskOf`, danh sách mẫu
    đường dẫn rủi ro ở MỘT chỗ, test trong `tools/workflows/test_lane.cjs`) xếp lane:
    - **ít rủi ro** — mọi file là tài liệu (markdown; trong `docs/` chỉ file chữ/dữ liệu/ảnh), test, file chữ hiển thị

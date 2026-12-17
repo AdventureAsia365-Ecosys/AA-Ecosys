@@ -75,8 +75,10 @@ Trong Claude Code, **phiên điều phối** và **subagent** khác quyền:
 
 `tools/workflows/lane.js` truyền model theo bước: Implement và Fix kế thừa model của phiên (đổi được bằng
 `args.models`, vd. `{"implement": "sonnet"}` cho lane chỉ có docs / việc cơ học); bước Prep (danh sách file đổi thật
-trước khi tính số reviewer) chạy sonnet; **Review và Re-review luôn chạy opus**, `args.models.review` bị từ chối — model
-nhẹ hơn không được làm yếu các lens review. Hook guard áp cho mọi subagent bất kể loại / model.
+trước khi tính số reviewer) chạy sonnet; **Review theo tier của lane (AA-1425 I, S314):** sonnet cho XS, S và M ít rủi
+ro, opus cho diff chạm mẫu đường dẫn rủi ro (migration, auth, tiền, xoá dữ liệu, hook, CI, ship tool…) và cho L;
+`args.models.review` chỉ được chọn mạnh hơn luật đó; **Re-review luôn opus**. Mọi lane phải có `tier` (XS/S/M/L) và
+`budget` (triệu W), hook `lane_start_guard.py` từ chối lane thiếu. Hook guard áp cho mọi subagent bất kể loại / model.
 
 Khi giao việc cho Claude Code: dùng template ở `references/handoff-prompt.md`.
 
