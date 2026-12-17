@@ -1,6 +1,6 @@
 # S314 — 16/12/2026: họp chị Thư 17/12 → 12 việc tới 31/12; luật duyệt mới lên Dev; đồng bộ tour toàn hệ thống; rà Linear + master plan; quy trình tự đo, lane theo hạng, ship chắc hơn
 
-Tác nhân: **Claude Code** (VSCode/WSL, Ultracode, 16/12 ~06:30 → 17/12 ~21:00 +07 (hai ngày, họp chị Thư 17/12 giữa phiên); máy sập 2 lần (OOM/GPU) 16–17/12, lane l13 chết khi khởi động lại; họp chủ doanh nghiệp 17/12 chiều đổi thứ tự việc). Số liệu cuối phiên: `docs/audits/2026-12-17-S314-session/state-snapshot.md` (chụp 17/12 19:31 +07 (12:31 UTC)). **53 PR merge** trên 6 repo (gốc 21, CIS 17, Booking 3, Partner 3, TripPlanner 3, Infra 6). **7 issue Done**, 18 issue mới (AA-1428, AA-1429, AA-1430, AA-1431, AA-1432, AA-1433, AA-1434, AA-1435, AA-1436, AA-1437, AA-1438, AA-1439, AA-1440, AA-1441, AA-1442, AA-1443, AA-1444, AA-1445).
+Tác nhân: **Claude Code** (VSCode/WSL, Ultracode, 16/12 ~06:30 → 17/12 ~21:00 +07 (hai ngày, họp chị Thư 17/12 giữa phiên); máy sập 2 lần (OOM/GPU) 16–17/12, lane l13 chết khi khởi động lại; họp chủ doanh nghiệp 17/12 chiều đổi thứ tự việc). Số liệu cuối phiên: `docs/audits/2026-12-17-S314-session/state-snapshot.md` (chụp 17/12 19:31 +07 (12:31 UTC)). **53 PR merge** trên 6 repo (gốc 21, CIS 17, Booking 3, Partner 3, TripPlanner 3, Infra 6). **7 issue Done**, 19 issue mới (AA-1428, AA-1429, AA-1430, AA-1431, AA-1432, AA-1433, AA-1434, AA-1435, AA-1436, AA-1437, AA-1438, AA-1439, AA-1440, AA-1441, AA-1442, AA-1443, AA-1444, AA-1445, AA-1425).
 
 ## Trạng thái kiểm cuối phiên
 
@@ -69,7 +69,7 @@ Không wave. Cuối phiên ECS 8/8 COMPLETED, CIS api = worker dev-6ec375af. sha
 ## Còn lại
 
 - **AA-1429** (In Progress): thử trọn vòng: một tài khoản thử vai Content Team chuẩn gửi tour giả đi duyệt, e2e-owner đăng (chưa có tài khoản thử mang vai chuẩn).
-- **AA-1425** (In Progress): slice J (thu hẹp guard subagent, D1) l16 đang chạy lúc chốt; guard còn chờ: lane chạy đủ unit suite khi đổi cổng quyền, lane guard đọc worktree/PR, Stop hook so checklist với bản ghi.
+- **AA-1425** (In Progress): slice J root #1336 (thu hẹp guard subagent, D1 a) shipping lúc chốt, live check từ subagent sau merge; guard còn chờ: lane chạy đủ unit suite khi đổi cổng quyền, lane guard đọc worktree/PR, Stop hook so checklist với bản ghi.
 - **AA-1428**: l11 PR2 'Bỏ câu'; chuỗi l9 (mig 553, PR3, PR4, catalogue gốc); tour-sync PASS rồi Done.
 - **AA-1414**: số ảnh theo nước rồi Done.
 - **AA-1301**: một lượt E2E đăng nhập deep link rồi Done.

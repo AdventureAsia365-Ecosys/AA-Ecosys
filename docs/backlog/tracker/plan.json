@@ -822,7 +822,8 @@
     "AA-1442",
     "AA-1443",
     "AA-1444",
-    "AA-1445"
+    "AA-1445",
+    "AA-1425"
    ],
    "reopened": [],
    "notes": "S314: trang họp + demo cho chị Thư 17/12 → 12 việc tới 31/12 (vai chuẩn theo app, ô SKU, DMC thật, mỗi vai chỉ thấy mục của mình); việc 1 luật duyệt mới lên Dev (CIS #1922, còn thử trọn vòng bằng tài khoản thử); kiểm đồng bộ tour toàn hệ thống + hook chặn khi dữ liệu tour đổi (AA-1428); ảnh tour khớp SKU, trang duyệt ảnh + độ phủ theo nước, ẩn 276 ảnh stock; Review Queue hiện đoạn gốc nhà cung cấp; Booking giá chờ duyệt trên trang Hôm nay; rà 96 issue Linear + master plan (17 issue mới, ~45 đóng/gộp/sửa); Jira dọn PR (14 mở); quy trình: tự đo mỗi phiên, lane theo hạng + ngân sách, ship chắc hơn (root #1333–#1335); 53 PR merge (6 là PR bot copy migration ở Infra), 7 issue Done"
