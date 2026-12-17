@@ -134,7 +134,9 @@
     "tech_lead_messages": {"type": "integer", "minimum": 0, "description": "Messages the tech lead typed (counted, not judged; interventions is the judged subset)."},
     "lanes": {"type": "integer", "minimum": 0, "description": "aa-lane workflow runs (tools/workflows/lane.js)."},
     "lane_median_minutes": {"type": "integer", "minimum": 0},
-    "lane_median_w": {"type": "integer", "minimum": 0}
+    "lane_median_w": {"type": "integer", "minimum": 0},
+    "lanes_budgeted": {"type": "integer", "minimum": 0, "description": "Lanes launched with args.budget (lane.js tiers, AA-1425 slice I)."},
+    "lanes_over_budget": {"type": "integer", "minimum": 0, "description": "Budgeted lanes whose agents used more W than the budget."}
    }
   },
   "lessons_pending": {"type": "string", "pattern": "^\\.tmp-session/S[0-9]{3,4}-lessons-pending\\.md$", "description": "Optional (AA-1419): the pending lessons file of the session; record.py todo lists its lines to move into skill/aa-lessons."},

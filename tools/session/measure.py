@@ -26,6 +26,7 @@ What is counted:
   tech_lead_messages    messages the tech lead typed (no hook, task notification, command or system text)
   lanes, lane_median_minutes, lane_median_w   the aa-lane workflow runs (tools/workflows/lane.js): count, median
                         duration and median W of their agents
+  lanes_budgeted, lanes_over_budget   lanes launched with args.budget (millions of W) and how many used more
 Usage of one API message appears on several transcript lines: it is counted once per message id.
 Stdlib only, read only, no network.
 """
@@ -149,9 +150,14 @@ def lane_runs(folder: Path) -> list[dict]:
         if meta.get("workflowName") not in LANE_WORKFLOWS and not script.endswith("/lane.js"):
             continue
         agents = (folder / "subagents" / "workflows" / str(meta.get("runId") or run.stem)).glob("*.jsonl")
-        out.append({"key": str((meta.get("args") or {}).get("key") or run.stem),
+        args = meta.get("args") if isinstance(meta.get("args"), dict) else {}
+        budget = args.get("budget")
+        out.append({"key": str(args.get("key") or run.stem),
                     "minutes": (meta.get("durationMs") or 0) / 60000,
-                    "w": sum(parse(p)["w"] for p in agents)})
+                    "w": sum(parse(p)["w"] for p in agents),
+                    # lane.js args.budget (AA-1425 slice I): millions of W; lanes launched before it have none
+                    "budget_w": budget * 1e6 if isinstance(budget, (int, float)) and not isinstance(budget, bool)
+                    and budget > 0 else None})
     return out
 
 
@@ -184,6 +190,10 @@ def measure(root: Path, ids: list[str]) -> dict:
     if lanes:
         m["lane_median_minutes"] = round(statistics.median(x["minutes"] for x in lanes))
         m["lane_median_w"] = round(statistics.median(x["w"] for x in lanes))
+        budgeted = [x for x in lanes if x["budget_w"]]
+        if budgeted:
+            m["lanes_budgeted"] = len(budgeted)
+            m["lanes_over_budget"] = sum(1 for x in budgeted if x["w"] > x["budget_w"])
     return m
 
 
@@ -205,7 +215,8 @@ def summary(session: str, m: dict) -> list[str]:
                  f"{m.get('first_pr_minutes', 'none')} min, {m['tech_lead_messages']} tech lead messages")
     if m["lanes"]:
         lines.append(f"{session}: {m['lanes']} lanes, median {m['lane_median_minutes']} min and "
-                     f"{mega(m['lane_median_w'])} W")
+                     f"{mega(m['lane_median_w'])} W" + (f", {m['lanes_over_budget']} of {m['lanes_budgeted']} with a "
+                                                        f"budget over it" if "lanes_budgeted" in m else ""))
     else:
         lines.append(f"{session}: no aa-lane workflow run")
     return lines

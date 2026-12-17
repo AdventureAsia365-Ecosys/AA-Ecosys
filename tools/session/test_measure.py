@@ -77,7 +77,10 @@ def build(root: Path, sid: str = "sess-a", title: str = "2026-12-15-S901-invente
     (root / sid / "custom-title.json").write_text(json.dumps({"customTitle": title}), encoding="utf-8")
     write(root / sid / "subagents" / "agent-1.jsonl", [assistant(2, "s1", U1)])
     for run, minutes, w_rows in (("wf_1", 30, [U1]), ("wf_2", 50, [U1, U2]), ("wf_3", 70, [U2])):
-        meta = {"runId": run, "workflowName": "aa-lane", "args": {"key": f"l-{run}"}, "durationMs": minutes * 60000,
+        largs = {"key": f"l-{run}"}
+        if run != "wf_3":
+            largs["budget"] = 0.004 if run == "wf_2" else 0.001  # millions of W: wf_2 (4350) over, wf_1 (3350) over
+        meta = {"runId": run, "workflowName": "aa-lane", "args": largs, "durationMs": minutes * 60000,
                 "scriptPath": "/x/tools/workflows/lane.js"}
         (root / sid / "workflows").mkdir(parents=True, exist_ok=True)
         (root / sid / "workflows" / f"{run}.json").write_text(json.dumps(meta), encoding="utf-8")
@@ -115,6 +118,8 @@ class MeasureTest(unittest.TestCase):
         self.assertEqual(m["lanes"], 3)
         self.assertEqual(m["lane_median_minutes"], 50)
         self.assertEqual(m["lane_median_w"], 3350)
+        self.assertEqual(m["lanes_budgeted"], 2)  # wf_3 was launched without a budget
+        self.assertEqual(m["lanes_over_budget"], 2)
 
     def test_per_pr_and_summary(self):
         m = ms.with_per_pr(ms.measure(self.root, ["sess-a"]), 4)
@@ -200,6 +205,7 @@ class RenderTest(unittest.TestCase):
         self.assertIn("- W cả phiên: 270,9M (điều phối 67,6M, subagent 203,3M); W mỗi PR: 5,4M", text)
         self.assertIn("- Lane: 12, trung vị 50 phút và 8,6M W", text)
         self.assertIn("- Tin nhắn Nghiệp gõ: 34", text)
+        self.assertIn("; vượt budget 1/4", "\n".join(co.metrics_lines({**m, "lanes_budgeted": 4, "lanes_over_budget": 1})))
         self.assertIn("W mỗi PR: chưa đo", "\n".join(co.metrics_lines(m)))
         self.assertNotIn("W cả phiên", "\n".join(co.metrics_lines({"tool_calls": 3})))
 

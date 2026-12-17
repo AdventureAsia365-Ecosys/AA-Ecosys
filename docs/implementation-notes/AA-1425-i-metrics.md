@@ -26,7 +26,7 @@ Lane l15-process-slice-i-root, PR 1 of 3 (metrics; then lane tiers; then ship + 
 - `tools/session/measure.py` (new) + `tools/session/test_measure.py` (synthetic transcript tree: dedupe per message
   id, tool calls, snapshot step, first PR without `--help`, typed messages, lane median, CLI).
 - `tools/session/record.py`: `measure` subcommand, `todo` names an unmeasured session.
-- `tools/session/session.schema.json`: `metrics` gains `measured_at`, `w_total`, `w_orchestrator`, `w_subagents`,
+- `tools/session/session.schema.json`: `metrics` gains `measured_at`, `w_total`, `w_orchestrator`, `w_subagents`, `lanes_budgeted`, `lanes_over_budget`,
   `w_per_pr`, `tech_lead_messages`, `lanes`, `lane_median_minutes`, `lane_median_w`.
 - `tools/session/close_outputs.py`: the "Số đo phiên" block renders the measured lines (W in M with a decimal comma).
 - `tools/session/snapshot.py`: section `process`, flag `--measure`.
@@ -45,3 +45,5 @@ Lane l15-process-slice-i-root, PR 1 of 3 (metrics; then lane tiers; then ship + 
 - Checked on the real transcripts (counts only): S313 reads W 325.6M (orchestrator 76.1M, subagents 249.4M) and lane
   median 6.5M W, the same as the hand-made S313 review.
 - No threshold was added (the tool reports numbers, it does not gate).
+- Lanes launched with `args.budget` (PR 2, millions of W) are compared with their measured W: `lanes_budgeted` and
+  `lanes_over_budget`. Lanes launched before PR 2 carry no budget and are left out of that count.

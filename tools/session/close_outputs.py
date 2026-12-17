@@ -246,7 +246,8 @@ def measured_lines(m: dict, merged: int | None = None) -> list[str]:
                      f"{mega(m.get('w_subagents', 0))}); W mỗi PR: {mega(per_pr) if per_pr is not None else 'chưa đo'}")
     if m.get("lanes"):
         lines.append(f"- Lane: {m['lanes']}, trung vị {m.get('lane_median_minutes', '?')} phút và "
-                     f"{mega(m.get('lane_median_w', 0))} W")
+                     f"{mega(m.get('lane_median_w', 0))} W"
+                     + (f"; vượt budget {m['lanes_over_budget']}/{m['lanes_budgeted']}" if "lanes_budgeted" in m else ""))
     elif "lanes" in m:
         lines.append("- Lane: 0")
     if "tech_lead_messages" in m:

@@ -50,7 +50,8 @@ MIRROR_LIST = {"closed": "closed", "created": "created"}
 METRICS = ("tool_calls", "snapshot_tool_calls", "first_pr_minutes", "interventions")
 # Written by `record.py measure` from the transcripts (measure.py, AA-1425 slice I); the four above can still be set by hand.
 MEASURED = ("w_total", "w_orchestrator", "w_subagents", "w_per_pr", "tool_calls", "snapshot_tool_calls",
-            "first_pr_minutes", "tech_lead_messages", "lanes", "lane_median_minutes", "lane_median_w")
+            "first_pr_minutes", "tech_lead_messages", "lanes", "lane_median_minutes", "lane_median_w",
+            "lanes_budgeted", "lanes_over_budget")
 
 
 def record_path(session: str, override: str | None = None) -> Path:
