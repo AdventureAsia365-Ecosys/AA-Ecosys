@@ -47,3 +47,8 @@ Lane l15-process-slice-i-root, PR 1 of 3 (metrics; then lane tiers; then ship + 
 - No threshold was added (the tool reports numbers, it does not gate).
 - Lanes launched with `args.budget` (PR 2, millions of W) are compared with their measured W: `lanes_budgeted` and
   `lanes_over_budget`. Lanes launched before PR 2 carry no budget and are left out of that count.
+- Memory cap (moved here from the ship PR, it is session hygiene): `tools/docs/check_memory_cap.py` counts the
+  top-level entries of the agent memory index and fails over 60 (`--max`, a lint argument: the root tools have no
+  admin settings store). `snapshot.py` section `host` runs it: DRIFT over the cap (the summary line names how many to
+  merge), evidence only within it. It never edits the memory files. On 17/12 the index has 70 entries, so the next
+  snapshot shows DRIFT until the orchestrator merges 10.

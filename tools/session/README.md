@@ -17,6 +17,10 @@ Schema of the record: `session.schema.json` (the close fields, plus the optional
 
 ## Session metrics (AA-1418, AA-1425 slice I)
 
+The `host` section of `snapshot.py` also counts the agent memory index (`tools/docs/check_memory_cap.py`, at most 60
+entries): over the cap it is a DRIFT line naming how many to merge; the orchestrator merges them, no tool edits the
+memory files.
+
 `/aa-end` step 5 runs `record.py measure S<nnn>` once `pr_counts.merged` is in the record (else `--prs N`): it finds
 every transcript whose host title names the session (`~/.claude/projects/<workspace>/<id>/custom-title.json`, or
 `--session-id`), and the log gets the block "Số đo phiên". `interventions` stays a judged count set by hand

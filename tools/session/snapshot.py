@@ -17,7 +17,8 @@ into the model's context; this tool runs them and keeps the raw output in a file
 
 Sections (--section, comma-separated; default all): sts, ecs, health, migrations, jobs, gateway, repos (with the main
 checkout's .claude settings and hooks against origin/master), guards, calendar, plan, lanes, host (free space of the
-Windows drive that holds the WSL disk, package caches, the gh version), process (with --measure S<nnn>: W, W per
+Windows drive that holds the WSL disk, package caches, the gh version, the agent memory index MEMORY.md at most 60
+entries: tools/docs/check_memory_cap.py), process (with --measure S<nnn>: W, W per
 PR, tool calls, lanes and first PR of that session from its transcripts, tools/session/measure.py; /aa-start passes the
 previous session, /aa-end the current one). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
 UNKNOWN (a source could not be read: never a silent pass) or SKIP (not run).
@@ -202,7 +203,7 @@ class Context:
                  workspace: Path | None = None, tools_root: Path = CHECKOUT, live: bool = False,
                  subagent: str | None = None, fetch_git: bool = True, now: datetime | None = None,
                  statvfs: Callable[[str], os.statvfs_result] = os.statvfs, measure_session: str | None = None,
-                 transcripts: Path | None = None):
+                 transcripts: Path | None = None, memory_index: Path | None = None):
         self.runner = runner or Runner()
         self.fetch = fetch
         self.profile = profile or ship_common.aws_profile()
@@ -214,6 +215,7 @@ class Context:
         self.statvfs = statvfs
         self.measure_session = measure_session
         self.transcripts = transcripts
+        self.memory_index = memory_index
         self.now = now or datetime.now(timezone.utc)
         self._ecs: dict | None = None
         self._health: dict | None = None
@@ -775,6 +777,17 @@ def sec_lanes(ctx: Context) -> list[Check]:
     return [Check("lanes", "OK", f"{len(rows)} lane worktree(s), every commit pushed", ev)]
 
 
+def memory_check(ctx: Context) -> Check:
+    """tools/docs/check_memory_cap.py on this workspace's MEMORY.md: OK, or DRIFT naming how many to merge."""
+    sys.path.insert(0, str(ctx.tools_root / "tools" / "docs"))
+    import check_memory_cap  # local: stdlib only, read only
+
+    path = ctx.memory_index or check_memory_cap.default_path(str(ctx.workspace))
+    code, line = check_memory_cap.check(Path(path), check_memory_cap.DEFAULT_MAX)
+    return Check("host", "DRIFT" if code else "OK", ("memory index: " + line.split(" ", 1)[1]) if code else
+                 line.split(" ", 1)[1], [line])
+
+
 def sec_host(ctx: Context) -> list[Check]:
     out = []
     # --- disk: the vhdx only grows, so a full host drive stops every lane
@@ -797,6 +810,12 @@ def sec_host(ctx: Context) -> list[Check]:
             out.append(Check("host", "OK", text, ev))
     except OSError as e:
         out.append(Check("host", "WARN", f"{HOST_DRIVE} not read ({e.strerror or e}): free host space unknown", ev))
+    # --- the agent memory index (AA-1425 slice I): at most check_memory_cap.DEFAULT_MAX entries
+    mem = memory_check(ctx)
+    if mem.level == "OK":
+        out[0].evidence += mem.evidence  # within the cap: evidence only, the summary line stays the disk line
+    else:
+        out.append(mem)
     # --- gh: the first one on PATH
     r = ctx.runner.run(["gh", "--version"], timeout=20)
     m = GH_VERSION.search(r.out)
