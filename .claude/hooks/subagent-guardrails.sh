@@ -8,7 +8,7 @@
 # made python fail and the hook pass); when python cannot read it and the input names an agent_id, the command is
 # refused. /usr/bin/python3 first (the PATH python3 may be a shim or missing); HOOK_PYTHON overrides it for tests.
 #
-# What the patterns see (AA-1425 J): shell_guard_core.pattern_texts() splits the command into simple commands and
+# What the patterns see: shell_guard_core.pattern_texts() splits the command into simple commands and
 # leaves out the arguments and heredoc bodies of read-only readers (grep, cat, sed without -i, git log/diff/show/grep,
 # ...), so `sed -n 1,40p <a tool's path>` or a heredoc written to a notes file is not refused for the text it reads or
 # writes. Every other command is matched as written, quotes included; a reader whose output can run (piped into a
