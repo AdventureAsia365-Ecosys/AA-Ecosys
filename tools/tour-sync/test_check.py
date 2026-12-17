@@ -87,7 +87,7 @@ class Record(Case):
         # the time of the result is the oldest output, not the time of the recording
         self.assertAlmostEqual((ts.now() - ts.parse_time(last["oldest_output_at"])).total_seconds(), 600, delta=30)
         self.assertNotIn("atoms", last["not_covered"])
-        self.assertIn("TripPlanner pages and saved trips", last["not_covered"])
+        self.assertIn("routes", last["not_covered"])
 
     def test_a_count_above_zero_fails_and_names_the_repair(self):
         self.change()
@@ -182,7 +182,7 @@ class Plan(Case):
     def test_prints_the_queue_first_and_the_names_tools_db_gives(self):
         rc, text = self.run_plan()
         self.assertEqual(rc, check.OK)
-        self.assertLess(text.index("queue.sql"), text.index("checks/"))
+        self.assertLess(text.index("queue.sql"), text.index("tour-sync/checks/"))
         self.assertTrue(ts.read(self.state / "plan.json")["issued_at"])
         for c in self.steps:
             with mock.patch.dict(os.environ, {"CLAUDE_PROJECT_DIR": str(ROOT)}):  # the real PII guard accepts it too
@@ -263,7 +263,7 @@ class ShippedChecks(unittest.TestCase):
         reference = (ROOT / "docs/architecture/db-schema-reference.md").read_text(encoding="utf-8")
         kinds = (ROOT / "docs/ops/job-kinds.md").read_text(encoding="utf-8")
         for p in (HERE / "queue.sql", *(HERE / "checks").glob("*.sql")):
-            for table in re.findall(r"\b(?:FROM|JOIN)\s+(\w+\.\w+)", p.read_text(encoding="utf-8")):
+            for table in re.findall(r"(?<!DISTINCT)\s(?:FROM|JOIN)\s+(\w+\.\w+)", p.read_text(encoding="utf-8")):
                 self.assertIn(f"### `{table}`", reference, p.name)
         listed = re.search(r"kind IN \((.*)\)", (HERE / "queue.sql").read_text(encoding="utf-8"), re.S).group(1)
         for kind in re.findall(r"'(\w+)'", listed):
