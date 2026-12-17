@@ -112,6 +112,48 @@ t 0 'git reset --soft $(git merge-base HEAD origin/main)'; t 0 "git reset --soft
 t 2 "node ../../.tmp-session/S313/aa1411/dmc_link_test.cjs --run --inject auto"; t 2 "cd tools/uat && timeout 300 node /x/check.cjs --inject=auto"
 t 2 "python3 /tmp/s/scratchpad/live.py --run --inject auto 2>&1 | tail -5"
 t 0 "node ../../.tmp-session/S313/aa1411/dmc_link_test.cjs --run --inject wait"; t 0 "grep -n -- '--inject auto' x.cjs"
+# AA-1425 J (S314, tech lead D1 = a): the patterns see the real command words. A read-only reader's arguments and a
+# heredoc written to a file are text, so these false blocks of S313 now pass
+t 0 "sed -n 1,40p tools/github/as-app.sh"; t 0 "grep -n ship_wave.py tools/workflows/lane.js"; t 0 "grep -rn 'git push' docs | head -5"
+t 0 "cat docs/notes-on-git-push.md"; t 0 "cat tools/github/ship_merge.py | wc -l"; t 0 "git grep -n as-app.sh -- tools"
+t 0 "git -C /w diff origin/master -- tools/github/ship_wave.py"; t 0 "git log --oneline -3 -- tools/ops/ecs_rollback.sh"
+t 0 "head -20 tools/db/q.sh; tail -5 tools/ecs/ecsx.sh"; t 0 "rg -n 'aws ecs execute-command' docs"; t 0 "wc -l tools/github/train-lib.sh"
+t 0 $'cat > .tmp-session/notes.md <<\'EOF\'\nThe orchestrator runs aws ecs execute-command and git push.\nEOF'
+t 0 $'cat <<\'EOF\' > docs/x.md\nrun tools/github/ship_wave.py cis#1 after the merge\nEOF\ngit add docs/x.md'
+t 0 "sed -n '/ship_merge/,/^}/p' tools/github/as-app.sh"; t 0 "awk '/q.sh/ {print \$1}' tools/db/README.md"; t 0 "jq -r .x tools/github/ship_wave.json"
+t 0 "grep -c AA_SKIP_GITLEAKS= x"; t 0 "ls tools/github/ship_wave.py && stat tools/ops/ecs_rollback.sh"
+# every write or release form still blocks, the bypasses included
+t 2 'bash -c "git push"'; t 2 "eval git push"; t 2 "echo git push | sh"; t 2 '$(echo git) push'; t 2 '`echo git` push'
+t 2 "echo x | xargs git push"; t 2 "find . -exec git push +"; t 2 "sed -i 's/a/b/' .claude/hooks/subagent-guardrails.sh tools/github/as-app.sh"
+t 2 "sed -n '1e git push' x"; t 2 "sed 's/a/b/w tools/github/ship_wave.py' x"; t 2 "awk '{system(\"git push\")}' f"
+t 2 "awk '{print | \"sh\"}' tools/github/ship_merge.py"; t 2 "grep x f; git push"; t 2 "grep x f && gh pr merge 1"
+t 2 $'cat <<EOF | bash\ngit push origin main\nEOF'; t 2 $'cat <<\'EOF\' | grep . | sh\ngit push\nEOF'
+t 2 $'(cat <<\'EOF\'; true) | bash\ngit push\nEOF'; t 2 $'cat > x.sh <<\'EOF\'\ngit push\nEOF\nbash x.sh'
+t 2 $'cat > x.sh <<\'EOF\'\ngit push\nEOF\nchmod +x x.sh && ./x.sh'; t 2 'grep "$(git push)" f'; t 2 'cat <(git push)'
+t 2 $'cat > f <<EOF\n$(git push)\nEOF'; t 2 'G=git; $G push'; t 2 "\$'\\x67it' push"; t 2 'X=$(cat tools/github/ship_wave.py)'
+t 2 "GIT_EXTERNAL_DIFF=x git diff tools/github/ship_wave.py"; t 2 "git -c core.pager=x log tools/github/ship_wave.py"
+t 2 "git diff --ext-diff tools/github/as-app.sh"; t 2 "rg --pre ./x.sh -n x tools/github/ship_wave.py"; t 2 "./grep ship_wave.py x"
+t 2 "/tmp/x/cat tools/github/as-app.sh"; t 2 "sudo cat tools/github/as-app.sh"; t 2 "grep x f > ~/.zshrc"
+t 2 "cat tools/github/ship_wave.py | python3 -"; t 2 "grep -l x . | xargs sed -i s/a/b/ -- web/app/_kit/core"
+# fix pass (S314 review): a write through a group, a later stage, exec or an fd; clustered and abbreviated options
+t 2 $'{ cat <<\'EOF\'\ngit push\nEOF\n} > x.sh; bash x.sh'; t 2 $'(cat <<\'EOF\'\ngit push\nEOF\n) > x.sh; bash x.sh'
+t 2 $'(grep -h . <<\'EOF\'\ngit push\nEOF\n) >x.sh && sh x.sh'; t 2 $'exec > x.sh; cat <<\'EOF\'\ngit push\nEOF\nbash x.sh'
+t 2 $'cat <<\'EOF\' | cat > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'; t 2 $'cat <<\'EOF\' | tr -d Q > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'
+t 2 $'cat <<\'EOF\' | sort > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'; t 2 $'(cat <<\'EOF\') > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'
+t 2 $'{ cat <<\'EOF\'; } > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'; t 2 $'exec 3>x.sh; cat <<\'EOF\' >&3\ngit push origin HEAD\nEOF\nbash x.sh'
+t 2 $'sort -uo x.sh <<\'EOF\'\ngit push\nEOF\nbash x.sh'; t 2 $'sort --out=x.sh <<\'EOF\'\ngit push\nEOF\nbash x.sh'
+t 2 $'sort --compress-prog=sh -S 64k <<\'EOF\'\ngit push\nEOF'; t 2 $'cat > f <<\'EOF\'\ngit push\nEOF\nsort -S 1k --compress-program=sh f'
+t 2 "git grep -nO'git push origin HEAD;' foo"; t 2 "git grep --open='git push origin HEAD;' foo"
+t 2 "git grep --open-files='git push origin HEAD;' foo"; t 2 "git grep --op='git push origin HEAD;' foo"
+t 0 $'cat <<\'EOF\' | sort -u > .tmp-session/n.md\ngit push is the orchestrator step\nEOF\nwc -l .tmp-session/n.md'
+# unparseable input is matched whole, as before (fail closed)
+t 2 "grep \"ship_wave.py x"; t 2 "cat 'tools/github/as-app.sh"; t 2 $'case x in a) grep ship_wave.py f;; esac'
+t 2 $'cat <<EOF > f\naws ecs execute-command'
+# shell arithmetic is not a heredoc: `(( cat <<2 ))` and `$[1<<2]` shift, so the next lines run (re-review S314)
+t 2 $'(( cat <<2 ))\ngit push origin HEAD\n2'; t 2 $'((cat<<2))\ngit push origin HEAD\n2'
+t 2 $'(( grep <<X ))\ntools/github/ship_wave.py cis#1\nX'; t 2 $'grep $[1<<2] /dev/null\ngit push origin HEAD\n2]'
+# a long pipeline is matched whole (bounded hook time), and the command after it still counts
+t 2 "$(printf 'cat|%.0s' $(seq 600))cat; git push origin HEAD"
 # AA-1103 split: the patterns live in subagent-guardrails.d/; without any pattern file a subagent is refused (fail closed)
 T=$(mktemp -d); cp "$H" "$T/"; H="$T/subagent-guardrails.sh"; t 2 git status; rm -rf "$T"
 echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]

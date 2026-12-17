@@ -3,8 +3,10 @@
 # AA-1026: scripts whose AWS / admin-API writes the command line does not show
 (^|[ /])anthropic_key_plug_in\.sh
 # AA-1032: the orchestrator ship tools push, merge and dispatch DB Migrate inside their own subprocesses (through
-# as-app.sh), where this hook never sees the command. Any mention is refused, so `cat`/`git add` of these files is
-# too: subagents editing them use the Read/Edit tools and `git add <dir>`. Their tests (test_ship_*.py) stay open.
+# as-app.sh), where this hook never sees the command. Any mention is refused, so `git add` of these files is too
+# (subagents editing them use the Read/Edit tools and `git add <dir>`); since AA-1425 J (S314) the arguments of a
+# read-only reader (`cat`, `sed -n`, `grep`, `git diff`; shell_guard_core.pattern_texts) are not matched, so reads pass.
+# Their tests (test_ship_*.py) stay open.
 # AA-1024: ship_wave.py merges and applies migrations the same way.
 (^|[ /"'=(`;&|])(ship_(merge|train|copy_apply|open_prs|wave)\.py|mergeq\.sh|dbmig\.sh|train-lib\.sh|as-app\.sh)
 (^|[ ;&|(])-m +([A-Za-z_][A-Za-z0-9_]*\.)*ship_(merge|train|copy_apply|open_prs|wave)( |$|[;&|)])
@@ -17,9 +19,9 @@
 # (`AA_RAM_OVERRIDE=1 pytest`), `X=1 true; ...`, `export`, `env`, `declare -x`, or text written into a start-up file.
 # These switches belong to the orchestrator (AA_ECSX_BYPASS to the tech lead); a subagent reports the need instead.
 # Accepted false positive (S310 review A3): the first pattern below matches the TEXT `AA_<switch>=` anywhere in a subagent
-# command, quoted prose included, so `git commit -m "docs: AA_RAM_OVERRIDE=1 is the orchestrator's"` or `grep -n
-# 'AA_SKIP_GITLEAKS=' x` is refused too. A subagent writes such text with the Edit/Write tools and names the switch
-# without its `=` in a shell command (`grep -n AA_SKIP_GITLEAKS x` passes).
+# command, quoted prose included, so `git commit -m "docs: AA_RAM_OVERRIDE=1 is the orchestrator's"` is refused too
+# (`grep -n 'AA_SKIP_GITLEAKS=' x` passes since AA-1425 J: a read-only reader's arguments are not matched).
+# A subagent writes such text with the Edit/Write tools and names the switch without its `=` in a shell command.
 (^|[^A-Za-z0-9_])AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)=
 (^|[ ;&|(])(export|declare|typeset|readonly|local)( +-[A-Za-z]+)*( +[A-Za-z_][A-Za-z0-9_]*(=[^ ]*)?)* +["']?AA_(ECSX_BYPASS|RAM_OVERRIDE|UAT_DISCARD_TAKES|SKIP_GITLEAKS)([^A-Za-z0-9_]|$)
 #

@@ -324,5 +324,170 @@ class ZshWordTest(unittest.TestCase):
         self.assertIn("heredoc", c.NOTHING_RAN)
 
 
+def _text(cmd: str) -> str:
+    texts, ok = c.pattern_texts(cmd)
+    assert ok, cmd
+    return texts[0]
+
+
+class PatternTextsTest(unittest.TestCase):
+    """pattern_texts(): the text a pattern guard matches, minus what read-only readers only read (invented names)."""
+
+    def test_reader_arguments_left_out(self):
+        for cmd in ("sed -n 1,40p tools/release.sh", "grep -n 'deploy now' notes.md", "rg -n release.sh docs",
+                    "cat tools/release.sh", "head -5 a b", "tail -n 3 x", "wc -l tools/release.sh", "ls tools/",
+                    "stat x", "file x", "jq -r .name x.json", "awk '/release/ {print $1}' x", "file -bL x",
+                    "egrep x y", "fgrep x y", "sort -u -k2,2n -t, x", "sort --key 2 --unique x"):
+            self.assertNotIn("x", _text(cmd).split()[1:] or [], cmd)
+            self.assertNotIn("release", _text(cmd), cmd)
+        self.assertEqual(_text("grep -n release x | head -3").split(), ["grep", "|", "head"])
+
+    def test_git_readers_keep_only_their_program_words(self):
+        self.assertEqual(_text("git -C /w log --oneline -- release.sh").split(), ["git", "-C", "/w", "log"])
+        self.assertEqual(_text("git --no-pager diff main -- release.sh").split(), ["git", "--no-pager", "diff"])
+        for cmd in ("git grep -n release", "git show HEAD:release.sh"):
+            self.assertNotIn("release", _text(cmd), cmd)
+        for cmd in ("git diff --ext-diff release.sh", "git grep -Ovim release", "git log --output=o release.sh",
+                    "git -c a.b=c log release.sh", "git status release.sh", "git add release.sh",
+                    # clustered short options and abbreviated long options name the same pager / output
+                    "git grep -nO'release;' x", "git grep -iOrelease x", "git grep --open='release;' x",
+                    "git grep --open-files='release;' x", "git grep --op=release x", "git diff --ext release.sh",
+                    "git log --out=o release.sh", "git show --textc release.sh"):
+            self.assertEqual(_text(cmd), cmd, cmd)
+        for cmd in ("git grep --or -e release x", "git diff --text release.sh", "git log --no-textconv release.sh"):
+            self.assertNotIn("release", _text(cmd), cmd)
+
+    def test_heredoc_to_a_file_left_out_redirect_kept(self):
+        self.assertEqual(_text("cat > notes.md <<'EOF'\nrun the release\nEOF").split(), ["cat", ">", "notes.md"])
+        self.assertEqual(_text("cat <<EOF >> ~/.shellrc\nx\nEOF").split(), ["cat", ">>", "~/.shellrc"])
+        self.assertIn("release", _text("cat > notes.md <<EOF\n$(release)\nEOF"))  # an unquoted body runs $(...)
+
+    def test_sed_and_awk_that_run_or_write_are_matched_as_written(self):
+        for cmd in ("sed -i 's/a/b/' release.sh", "sed -ni 1p release.sh", "sed --in-place 1p release.sh",
+                    "sed -n '1e release' x", "sed 's/a/b/e' release.sh", "sed 's/a/b/w release.sh' x",
+                    "sed -f prog.sed release.sh", "sed -n 'w release.sh' x", "sed '1r release.sh' x",
+                    "awk '{system(\"release\")}' x", "awk '{print > \"release\"}' x", "awk '{print | \"sh\"}' x",
+                    "awk -f prog.awk release.sh", "awk '\"release\" | getline' x", "gawk '@load \"x\"' release.sh"):
+            self.assertEqual(_text(cmd), cmd, cmd)
+        for cmd in ("sed -n '/a/,/b/p' release.sh", "sed -E 's#a|b#c#g' release.sh", "sed -n -e 1p -e '$p' release.sh",
+                    "sed '/x/{p;d}' release.sh", "sed -n '10,+3p;20q' release.sh", "sed 'y/ab/cd/' release.sh"):
+            self.assertNotIn("release", _text(cmd), cmd)
+
+    def test_reader_whose_output_runs_is_matched_as_written(self):
+        for cmd in ("cat <<'EOF' | bash\nrelease\nEOF", "cat x | sh", "grep -l x . | xargs release",
+                    "cat <<'EOF' | grep . | sh\nrelease\nEOF", "(cat <<'EOF'; true) | bash\nrelease\nEOF",
+                    "{ cat <<'EOF'\nrelease\nEOF\n} | bash"):
+            self.assertIn("release" if "release" in cmd else "x", _text(cmd), cmd)
+        self.assertIn("release", _text("echo $(cat release.sh)"))  # a substitution's output is words of a command
+        self.assertIn("release", _text("bash <(cat release.sh)"))
+        self.assertIn("release", _text("cat > r.sh <<'EOF'\nrelease\nEOF\nbash r.sh"))
+        self.assertIn("release", _text("cat > r.sh <<'EOF'\nrelease\nEOF\nchmod +x r.sh; ./r.sh"))
+        self.assertIn("release", _text("cat > r.py <<'EOF'\nrelease\nEOF\npython3 r.py"))
+        self.assertIn("release", _text("cat > Makefile <<'EOF'\nall:\n\trelease\nEOF\nmake"))
+        self.assertIn("release", _text("cat > p.json <<'EOF'\nrelease\nEOF\nnpm run build"))
+        self.assertIn("release", _text("cat > r.sh <<'EOF'\nrelease\nEOF\nsh < r.sh"))
+        self.assertNotIn("release", _text("cat > r.md <<'EOF'\nrelease\nEOF\ngit add r.md && git commit -m x"))
+        self.assertNotIn("release", _text("mkdir -p d && cat > d/r.md <<'EOF'\nrelease\nEOF\nls d"))
+        self.assertNotIn("release", _text("grep -n release x 2>/dev/null; python3 check.py"))  # writes no file
+        self.assertNotIn("release", _text("grep -n release x 2>&1 | head; python3 check.py"))  # an fd 0-2 is no file
+
+    def test_a_file_written_anywhere_with_a_runner_relieves_nothing(self):
+        # the write sits on a group, a later stage, an exec, or an fd opened elsewhere: the heredoc may still run
+        for cmd in ("{ cat <<'EOF'\nrelease\nEOF\n} > r.sh; bash r.sh", "(cat <<'EOF'\nrelease\nEOF\n) > r.sh; bash r.sh",
+                    "(grep -h . <<'EOF'\nrelease\nEOF\n) >r.sh && sh r.sh",
+                    "exec > r.sh; cat <<'EOF'\nrelease\nEOF\nbash r.sh",
+                    "cat <<'EOF' | cat > r.sh\nrelease\nEOF\nbash r.sh",
+                    "cat <<'EOF' | tr -d Q > r.sh\nrelease\nEOF\nbash r.sh",
+                    "cat <<'EOF' | sort > r.sh\nrelease\nEOF\nbash r.sh", "(cat <<'EOF') > r.sh\nrelease\nEOF\nbash r.sh",
+                    "{ cat <<'EOF'; } > r.sh\nrelease\nEOF\nbash r.sh",
+                    "exec 3>r.sh; cat <<'EOF' >&3\nrelease\nEOF\nbash r.sh",
+                    "{ sed 's/^/release /' x; } > r.sh; bash r.sh",
+                    "cat > f <<'EOF'\nrelease\nEOF\nsort -S 1k --compress-program=sh f"):
+            self.assertIn("release", _text(cmd), cmd)
+        # no runner in the line: the write keeps its relief
+        self.assertNotIn("release", _text("{ cat <<'EOF'\nrelease\nEOF\n} > r.md; git add r.md"))
+        self.assertNotIn("release", _text("cat <<'EOF' | sort -u > r.md\nrelease\nEOF\nwc -l r.md"))
+
+    def test_prefixed_or_path_or_expanding_readers_are_matched_as_written(self):
+        for cmd in ("X=1 grep release x", "sudo cat release.sh", "./grep release x", "/tmp/b/cat release.sh",
+                    "grep release \"$F\"", "grep \"$(release)\" x", "cat <(release)", "rg --pre ./p release x",
+                    "less +!release x", "less release.sh", "xargs grep release", "time grep release x"):
+            self.assertEqual(_text(cmd), cmd, cmd)
+
+    def test_other_commands_unchanged(self):
+        for cmd in ("bash -c 'grep release x'", "eval grep release x", "echo release | sh", "find . -exec release +",
+                    "python3 - <<'EOF'\nrelease()\nEOF", "make release", "git commit -m 'release notes'"):
+            self.assertEqual(_text(cmd), cmd.replace("\n", " "), cmd)
+        self.assertEqual(_text("grep x f; release now").split(), ["grep", ";", "release", "now"])
+        self.assertEqual(_text("while grep -q x f; do release; done").split(),
+                         ["while", "grep", ";", "do", "release;", "done"])
+
+    def test_dynamic_program_word_is_probed(self):
+        for cmd in ("$(echo git) push", "`echo git` push", "G=git; $G push", "\"$G\" push", "$'\\x67it' push",
+                    "env $G push", "xargs $G push"):
+            texts, ok = c.pattern_texts(cmd)
+            self.assertTrue(ok, cmd)
+            self.assertIn("git push", [t.strip() for t in texts[1:]], cmd)
+        self.assertEqual(len(c.pattern_texts("git status")[0]), 1)
+        # a variable set to a literal in the same command is read as that literal, not probed
+        self.assertEqual(c.pattern_texts("PY=/v/bin/python; $PY apply.py")[0][1:], ["/v/bin/python apply.py"])
+        self.assertEqual(c.pattern_texts("G=/usr/bin/git; \"$G\" push")[0][1:], ["/usr/bin/git push"])
+        self.assertIn("git push", c.pattern_texts("G=python; G=git; $G push")[0])  # set twice: unknown, probed
+        self.assertIn("git push", c.pattern_texts("G=$(pick); $G push")[0])
+        self.assertIn("git -c Q", c.pattern_texts("$P -c 'import x'")[0])  # a quoted text with spaces is one word
+
+    def test_unreadable_command_is_matched_whole(self):
+        for cmd in ("grep \"release x", "cat 'release", "case x in a) grep release f;; esac", "f() { release; }",
+                    "cat <<EOF > f\nrelease", "grep release x )", "grep x | ", "ls *(.)", "grep x `echo \\`a\\``",
+                    "echo $(( $(release) ))", "echo ${x:-$(release)}", "((cat<<2))\nrelease\n2",
+                    "(( cat <<2 ))\nrelease\n2", "{ (( grep <<X )); }\nrelease\nX", "grep $[1<<2] /dev/null\nrelease\n2]",
+                    "cat \"$[1<<2]\" f"):
+            texts, ok = c.pattern_texts(cmd)
+            self.assertFalse(ok, cmd)
+            self.assertEqual(texts, [cmd.replace("\n", " ")], cmd)
+
+    def test_nested_subshells_with_a_space_still_split(self):
+        self.assertEqual(c.pattern_texts("( (cat <<X\nrelease\nX\n) )"), (["( (cat    ) )"], True))
+
+    def test_split_is_bounded(self):
+        # a long or wide command is matched whole: the hook's time stays bounded (fail closed)
+        for cmd in ("cat|" * 600 + "cat; release", "grep x f; " * 4000 + "release"):
+            self.assertEqual(c.pattern_texts(cmd), ([cmd], False))
+        self.assertTrue(c.pattern_texts("cat|" * 400 + "cat")[1])
+
+    def test_pipeline_check_is_linear(self):
+        # counts calls, not wall clock (S306): each stage is asked once per enclosing level, not once per stage before it
+        calls = []
+        real = c._stage_reads
+
+        def counting(stage):
+            calls.append(1)
+            return real(stage)
+
+        with unittest.mock.patch.object(c, "_stage_reads", counting):
+            self.assertTrue(c.pattern_texts("cat|" * 400 + "cat")[1])
+            self.assertLessEqual(len(calls), 2 * 401)
+            calls.clear()
+            self.assertTrue(c.pattern_texts("{ cat; }|" * 200 + "{ cat; }")[1])
+            self.assertLessEqual(len(calls), 3 * 2 * 201)
+
+    def test_reader_words(self):
+        self.assertEqual(c.reader_words(["grep", "x"]), 1)
+        self.assertEqual(c.reader_words(["git", "-C", "/w", "show", "x"]), 4)
+        for words in (["sed", "-i", "s/a/b/", "f"], ["sed"], ["awk"], ["git", "push"], ["grep/x"], ["rm", "x"],
+                      ["rg", "--pre=x", "y"], ["file", "-C"], ["less", "-o", "log", "x"], ["tee", "x"],
+                      ["sort", "-o", "out", "x"], ["sort", "--compress-program=x"], ["uniq", "in", "out"],
+                      ["sort", "-uo", "out", "x"], ["sort", "--out=o", "x"], ["sort", "--outp=o", "x"],
+                      ["sort", "--compress-prog=sh", "x"], ["sort", "--compress=sh", "x"], ["sort", "-S", "1k", "-o", "y"],
+                      ["file", "-zC", "x"], ["file", "--comp", "x"], ["file", "--compile"], ["less", "x"]):
+            self.assertIsNone(c.reader_words(words), words)
+        self.assertEqual(_text("git grep -n release | cut -c1-80 | sort -u | uniq -c | tr a b").split(),
+                         ["git", "grep", "|", "cut", "|", "sort", "|", "uniq", "|", "tr"])
+
+    def test_pattern_forms_match_the_shell_forms(self):
+        self.assertEqual(c.pattern_forms("  git\t\"pu\"'sh'  a\\ b  "),
+                         ["git\t\"pu\"'sh'  a\\ b", "git \"pu\"'sh' a b", "git push a b"])
+
+
 if __name__ == "__main__":
     unittest.main()
