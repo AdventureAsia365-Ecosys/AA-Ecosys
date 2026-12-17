@@ -21,7 +21,8 @@ LANE = "/home/someone/projects/AA-Ecosys/tools/workflows/lane.js"
 
 
 def args(**kw) -> dict:
-    base = {"key": "l1-demo", "goal": "AA-900: build the demo slice", "session": "S271", "date": "07/11/2026"}
+    base = {"key": "l1-demo", "goal": "AA-900: build the demo slice", "session": "S271", "date": "07/11/2026",
+            "tier": "M", "budget": 8}
     base.update(kw)
     return base
 
@@ -75,6 +76,38 @@ class LaneStartGuardTest(unittest.TestCase):
         self.assertIn("got missing", self.check({"scriptPath": LANE}))
         self.assertIn("got list", self.check({"scriptPath": LANE, "args": [1]}))
         self.assertIn("lack session", self.check({"scriptPath": LANE, "args": args(session="")}))
+
+    def test_lane_without_tier_or_budget_is_refused(self):
+        # AA-1425 slice I, gate 11
+        no_tier = {k: v for k, v in args().items() if k != "tier"}
+        self.assertIn("lack a tier", self.check({"scriptPath": LANE, "args": no_tier}))
+        self.assertIn("lack a tier", self.check({"scriptPath": LANE, "args": args(tier="XL")}))
+        self.assertIn("lack a tier", self.check({"scriptPath": LANE, "args": args(tier="m")}))
+        no_budget = {k: v for k, v in args().items() if k != "budget"}
+        self.assertIn("lack a budget", self.check({"scriptPath": LANE, "args": no_budget}))
+        for budget in (0, -2, "8", "8M", 8_000_000, True):
+            with self.subTest(budget=budget):
+                self.assertIn("lack a budget", self.check({"scriptPath": LANE, "args": args(budget=budget)}))
+        for key, tier in (("l2-xs", "XS"), ("l3-s", "S"), ("l4-l", "L")):
+            self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key=key, tier=tier, budget=2.5)}))
+        # a JSON-encoded args object is checked the same way
+        self.assertIn("lack a tier", self.check({"scriptPath": LANE, "args": json.dumps(no_tier)}))
+
+    def test_review_model_weaker_than_the_tier_is_refused(self):
+        msg = self.check({"scriptPath": LANE, "args": args(models={"review": "haiku"})})
+        self.assertIn("weaker than tier M", msg)
+        msg = self.check({"scriptPath": LANE, "args": args(tier="L", models={"review": "sonnet"})})
+        self.assertIn("weaker than tier L", msg)
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key="l2", models={"review": "sonnet"})}))
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key="l3", tier="L", models={"review": "opus"})}))
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": args(key="l4", tier="S", models={"review": "opus"})}))
+
+    def test_replay_of_a_lane_without_tier_passes(self):
+        no_tier = {k: v for k, v in args().items() if k not in ("tier", "budget")}
+        self.assertIsNone(self.check({"scriptPath": LANE, "args": no_tier, "resumeFromRunId": "wf_old"}))
+
+    def test_other_workflows_need_no_tier(self):
+        self.assertIsNone(self.check({"scriptPath": "/ws/tools/workflows/research.js", "args": {"topic": "x"}}))
 
     def test_skip_with_reason_passes_and_is_logged(self):
         self.plan({"session": "S270", "issues": []})

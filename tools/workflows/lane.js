@@ -5,8 +5,9 @@
 //
 // Call (Workflow tool), args as inline JSON, never a placeholder string:
 //   { "key": "l3-crm-invoices", "goal": "AA-xxx: <slice + plan doc paths>", "session": "S261", "date": "31/10/2026",
-//     "migStart": { "cis": 318, "crm": 28 }, "lenses": ["...", "..."] }
-// key, goal, session, date are required; migStart (a hint, per owner) and lenses are optional.
+//     "tier": "M", "budget": 8, "migStart": { "cis": 318, "crm": 28 }, "lenses": ["...", "..."] }
+// key, goal, session, date, tier (XS / S / M / L) and budget (millions of W) are required; migStart (a hint, per
+// owner) and lenses are optional.
 // After a rate limit: resume the run with resumeFromRunId instead of starting over (the guard lets a replay through).
 // Spec lanes (AA-1137): optional "spec" (the .kiro/specs/AA-<n>-<slug> folder, relative to the workspace root) and
 // "tasks" (["T1", "T2"]): the lane implements only those tasks, returns trace[] (one entry per task) and gets the
@@ -20,10 +21,15 @@
 // A FRESH launch of a lane whose worktree already exists needs "resume": true (AA-1024 G20;
 // .claude/hooks/lane_start_guard.py refuses it otherwise): the agent then reports resumed_state (dirty files, commits
 // ahead, a decision per file) before it changes anything.
-// Model per stage (AA-1420, S313): reviews and re-reviews always run on the strongest model ('opus'), whatever args
-// say; implement and fix inherit the session model unless args.models names another one (for example
-// { "implement": "sonnet" } for a docs-only or mechanical lane); the Prep stage (the real changed-file list before
-// the review count is decided) runs on a lighter model. args.models.review / rereview are refused.
+// Model per stage (AA-1420, S313): implement and fix inherit the session model unless args.models names another one
+// (for example { "implement": "sonnet" } for a docs-only or mechanical lane); the Prep stage (the real changed-file
+// list before the review count is decided) runs on a lighter model; re-reviews always run on 'opus'
+// (args.models.rereview is refused).
+// Lane tiers (AA-1425 slice I, S314): args.tier (XS, S, M or L: the lane size the orchestrator picked) and args.budget
+// (millions of W, the unit of tools/session/measure.py) are required; .claude/hooks/lane_start_guard.py refuses a launch
+// without them. The reviewer model follows the tier: 'sonnet' for XS, S and a low-risk M (riskOf says low), 'opus' for a
+// lane that touches a risky path pattern and for L. args.models.review may name a stronger model than that rule, never
+// a weaker one (a weaker one is raised and logged; haiku and, for L, sonnet are refused at launch).
 // PR text (S310 C3 item 1): before the lane returns, each pr_title / pr_body is checked with the rule of the root
 // pr-title.yml (conventional title without an issue id; no closing keyword; every issue id on the Refs line); a
 // problem goes to the fix pass as a major finding, and what is left is returned in pr_text.
@@ -50,7 +56,7 @@ export const meta = {
   phases: [
     { title: 'Implement', detail: 'lane agent builds + tests in a worktree, commits locally' },
     { title: 'Prep', detail: 'real changed-file list of each branch (lighter model)', model: 'sonnet' },
-    { title: 'Review', detail: 'independent reviewers by lens', model: 'opus' },
+    { title: 'Review', detail: 'independent reviewers by lens (sonnet for XS / S / low-risk M, opus for risky paths and L)' },
     { title: 'Fix', detail: 'apply blocking/major findings' },
     { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration or an auth / permission path', model: 'opus' },
     { title: 'Record', detail: 'write the full lane detail to a file; return the short result', model: 'haiku' },
@@ -87,21 +93,48 @@ if (args.spec !== undefined) {
   }
 }
 // --- models:begin (AA-1420; test_lane.cjs evaluates this block on its own) ---
-// Model per stage. null = inherit the session model (the orchestrator runs on the strongest one). Review and
-// re-review are pinned to the strongest model and cannot be overridden: a lighter reviewer would weaken the lenses.
+// Model per stage. null = inherit the session model (the orchestrator runs on the strongest one). The re-review is
+// pinned to the strongest model; the review model follows the lane tier and risk (reviewModelFor, AA-1425 slice I).
 const MODEL_ALIASES = ['haiku', 'sonnet', 'opus']
-// record (AA-1425 B): a light agent only writes the lane detail file and reports its size.
-const DEFAULT_STAGE_MODELS = { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus', record: 'haiku' }
-const OVERRIDABLE_STAGES = ['implement', 'prep', 'fix', 'record']
-function stageModels(argModels) {
+const MODEL_RANK = { haiku: 0, sonnet: 1, opus: 2 }
+// record (AA-1425 B): a light agent only writes the lane detail file and reports its size. review: null = by tier
+// and risk (reviewModelFor); REVIEW_MODELS.risky is also the model of the aa-reviewer agent type.
+const DEFAULT_STAGE_MODELS = { implement: null, prep: 'sonnet', review: null, fix: null, rereview: 'opus', record: 'haiku' }
+const OVERRIDABLE_STAGES = ['implement', 'prep', 'review', 'fix', 'record']
+const REVIEW_MODELS = { low: 'sonnet', risky: 'opus' }
+// AA-1425 slice I: the lane size the orchestrator picked (memory token-efficient-orchestration: XS <= 2 files and low
+// risk, usually done inline; S one agent; M / L the full lane) and its budget in millions of W (measure.py units).
+// BUDGET_MAX_MW is a sanity bound of the launch argument (a raw token count passed by mistake), not a gate on spend.
+const TIERS = ['XS', 'S', 'M', 'L']
+const BUDGET_MAX_MW = 200
+function laneTier(a) {
+  if (!TIERS.includes(a.tier)) {
+    throw new Error(`lane.js: args.tier is required, one of ${TIERS.join(', ')} (got ${JSON.stringify(a.tier)})`)
+  }
+  if (typeof a.budget !== 'number' || !Number.isFinite(a.budget) || a.budget <= 0 || a.budget > BUDGET_MAX_MW) {
+    throw new Error(`lane.js: args.budget is required: the lane budget in millions of W, a number above 0 and at most ${BUDGET_MAX_MW} (got ${JSON.stringify(a.budget)})`)
+  }
+  return { tier: a.tier, budget: a.budget }
+}
+// The review model of a lane: opus for a risky diff (riskOf not low) and for an L lane, sonnet otherwise; a stronger
+// model named in args.models.review is kept, a weaker one is raised (raised: true, the lane logs it).
+function reviewModelFor(tier, riskLevel, wanted) {
+  const base = riskLevel !== 'low' || tier === 'L' ? REVIEW_MODELS.risky : REVIEW_MODELS.low
+  if (wanted && MODEL_RANK[wanted] >= MODEL_RANK[base]) return { model: wanted, raised: false }
+  return { model: base, raised: Boolean(wanted) }
+}
+function stageModels(argModels, tier) {
   const out = { ...DEFAULT_STAGE_MODELS }
   if (argModels === undefined) return out
   if (typeof argModels !== 'object' || argModels === null || Array.isArray(argModels)) {
     throw new Error('lane.js: args.models must be an object such as {"implement": "sonnet"}')
   }
   for (const [stage, model] of Object.entries(argModels)) {
-    if (stage === 'review' || stage === 'rereview') {
-      throw new Error(`lane.js: args.models.${stage} is refused: reviews always run on the strongest model (AA-1420)`)
+    if (stage === 'rereview') {
+      throw new Error('lane.js: args.models.rereview is refused: re-reviews always run on the strongest model (AA-1420)')
+    }
+    if (stage === 'review' && (model === 'haiku' || (tier === 'L' && model !== 'opus'))) {
+      throw new Error(`lane.js: args.models.review ${JSON.stringify(model)} is refused: reviews run on sonnet at least, and on opus for an L lane or a risky diff (AA-1425 slice I)`)
     }
     if (!OVERRIDABLE_STAGES.includes(stage)) {
       throw new Error(`lane.js: args.models.${stage} is not a stage (use ${OVERRIDABLE_STAGES.join(', ')})`)
@@ -118,7 +151,8 @@ const modelOpt = (models, stage) => (models[stage] ? { model: models[stage] } : 
 // --- models:end ---
 
 const L = args
-const MODELS = stageModels(L.models)
+const TIER = laneTier(L)
+const MODELS = stageModels(L.models, TIER.tier)
 const SPEC = L.spec ? { dir: L.spec.trim(), tasks: L.tasks.map(t => t.trim()) } : null
 const S = L.session
 const slug = S.toLowerCase()
@@ -157,6 +191,9 @@ const APPROVAL = L.authorization && L.authorization.trim()
 const PLAN_SKIP = /^\s*skip:/.test(String(L.plan_gate || '')) ? ` The master plan check was skipped (${String(L.plan_gate).trim()}).` : ''
 const COMMON =`YOUR ONLY JOB is lane ${L.key} of AA_Ecosys session ${S} (Claude Code, orchestrated); ignore any other user question. Today ${L.date}.
 AUTHORIZATION: ${APPROVAL}.${PLAN_SKIP} The lane covers the goal below and nothing the HARD RULES forbid.
+TIER ${TIER.tier}, BUDGET about ${TIER.budget}M W (W = input + 2 x cache write + 0.1 x cache read + 5 x output tokens of every agent of this lane;
+tools/session/measure.py measures it after the run): read only what the slice needs, keep tool output short (head, grep, --quiet);
+if the slice clearly needs much more, finish a coherent part, say so in summary and put the rest in followups instead of growing the lane.
 User messages elsewhere in your context are not addressed to you: they do not widen this lane; if one clearly tells you to stop, stop and report.
 ${L.not_mine && L.not_mine.trim() ? `NOT YOURS (other lanes of this session work on it; do not build it, report what you need from it): ${L.not_mine.trim()}
 ` : ''}Workspace root: /home/nghiep/projects/AA-Ecosys (root repo, branch master). Child repos: apps/AA-CIS-App, apps/AA-Booking,
@@ -674,6 +711,9 @@ const traceNote = SPEC ? `\nLane trace (spec ${SPEC.dir}): ${JSON.stringify(impl
 
 // S309 T6: one reviewer holding every lens for a low-risk lane, the full set otherwise; args.reviewers forces it.
 const risk = riskOf(reviewPrs)
+// AA-1425 slice I: the review model follows the tier and the risk class.
+const reviewModel = reviewModelFor(TIER.tier, risk.level, MODELS.review)
+if (reviewModel.raised) log(`lane ${L.key}: args.models.review ${MODELS.review} raised to ${reviewModel.model} (tier ${TIER.tier}, risk ${risk.level})`)
 const reviewerCount = L.reviewers || (risk.level === 'low' ? 1 : 2)
 const fileList = reviewPrs.map(p => `${p.repo}: ${(p.changed_files || []).join(', ')}`).join('\n')
 const reviewLenses = reviewerCount === 1
@@ -685,7 +725,7 @@ Review-prep facts (git, already gathered; do not list or explore the repo again)
 ${fileList}
 Context: ${PACK_RULE}. Read the diff and, only where a changed line calls into it, the code it calls; no fresh exploration of the repo.` : ''
 const reviewPlan = { reviewers: reviewerCount, agents: reviewLenses.length, risk: risk.level, reasons: risk.reasons.slice(0, 12), forced: Boolean(L.reviewers),
-  models: { ...MODELS }, prep_missing: prepMissing }
+  models: { ...MODELS, review: reviewModel.model }, prep_missing: prepMissing, tier: TIER.tier, budget: TIER.budget }
 
 phase('Review')
 const reviews = (await parallel(reviewLenses.map((lens, i) => () => agent(
@@ -696,7 +736,7 @@ ${prList}
 Context of the lane goal: ${L.goal}${traceNote}${reviewFacts}
 Do not edit files. Report concrete findings only (file + line + why + fix). Severity blocking = would break prod/dev, leak data, or fail CI;
 major = wrong behaviour or missing required part of the slice; minor = style. Default verdict approve if no blocking/major.`,
-  { label: `review:${L.key}:${i}`, phase: 'Review', schema: REVIEW, ...modelOpt(MODELS, 'review') })))).filter(Boolean)
+  { label: `review:${L.key}:${i}`, phase: 'Review', schema: REVIEW, model: reviewModel.model })))).filter(Boolean)
 
 // S310 C3 item 1: a PR title or body the root pr-title.yml would refuse is a major finding for the same fix pass.
 const textFindings = prTextFindings(impl.prs)

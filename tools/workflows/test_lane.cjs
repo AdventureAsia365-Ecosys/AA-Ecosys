@@ -44,7 +44,7 @@ async function runLane(args, { implResult, reviewFindings = [], fixResult, rerev
   return { out, calls, logs, recorded }
 }
 
-const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026' }
+const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026', tier: 'M', budget: 8 }
 const PR = { repo: 'AA-Ecosys', worktree: '/w', branch: 'b', pr_title: 'docs: demo slice', pr_body: 'Refs AA-900', tests: [], live_steps: [] }
 const IMPL = { ready: true, prs: [PR], summary: 's', notes_vi: 'n' }
 
@@ -300,33 +300,94 @@ test('re-review findings get one more fix pass; a second deletion change is flag
   assert.ok(r.logs.some(l => /review it before merging/.test(l)))
 })
 
-// --- AA-1420 (S313): model per stage; reviews stay on the strongest model -----------------------------------------
+// --- AA-1420 (S313) / AA-1425 slice I (S314): model per stage; the review model follows the tier ----------------
 function modelsBlock() {
   const m = SRC.match(/\/\/ --- models:begin[^\n]*\n([\s\S]*?)\/\/ --- models:end ---/)
   assert.ok(m, 'lane.js keeps its models block between the models:begin / models:end markers')
-  return new Function(`${m[1]}\nreturn { stageModels, DEFAULT_STAGE_MODELS }`)()
+  return new Function(`${m[1]}\nreturn { stageModels, DEFAULT_STAGE_MODELS, REVIEW_MODELS, laneTier, reviewModelFor }`)()
 }
 
-test('stageModels: defaults, overrides of implement / prep / fix, refusals', () => {
+test('stageModels: defaults, overrides of implement / prep / review / fix, refusals', () => {
   const { stageModels } = modelsBlock()
-  assert.deepEqual(stageModels(undefined), { implement: null, prep: 'sonnet', review: 'opus', fix: null, rereview: 'opus', record: 'haiku' })
-  assert.deepEqual(stageModels({ implement: 'sonnet', prep: 'haiku', fix: null, record: 'sonnet' }),
-    { implement: 'sonnet', prep: 'haiku', review: 'opus', fix: null, rereview: 'opus', record: 'sonnet' })
-  assert.throws(() => stageModels({ review: 'haiku' }), /reviews always run on the strongest model/)
-  assert.throws(() => stageModels({ rereview: 'sonnet' }), /reviews always run on the strongest model/)
-  assert.throws(() => stageModels({ review: 'opus' }), /refused/, 'even naming opus: the review model is not an argument')
-  assert.throws(() => stageModels({ deploy: 'haiku' }), /not a stage/)
-  assert.throws(() => stageModels({ implement: 'gpt' }), /must be one of haiku, sonnet, opus or null/)
-  assert.throws(() => stageModels('sonnet'), /must be an object/)
-  assert.throws(() => stageModels(['sonnet']), /must be an object/)
+  assert.deepEqual(stageModels(undefined, 'M'), { implement: null, prep: 'sonnet', review: null, fix: null, rereview: 'opus', record: 'haiku' })
+  assert.deepEqual(stageModels({ implement: 'sonnet', prep: 'haiku', fix: null, record: 'sonnet' }, 'M'),
+    { implement: 'sonnet', prep: 'haiku', review: null, fix: null, rereview: 'opus', record: 'sonnet' })
+  assert.equal(stageModels({ review: 'opus' }, 'S').review, 'opus')
+  assert.equal(stageModels({ review: 'sonnet' }, 'M').review, 'sonnet')
+  assert.equal(stageModels({ review: 'opus' }, 'L').review, 'opus')
+  assert.throws(() => stageModels({ review: 'haiku' }, 'S'), /sonnet at least/)
+  assert.throws(() => stageModels({ review: 'sonnet' }, 'L'), /opus for an L lane/)
+  assert.throws(() => stageModels({ rereview: 'opus' }, 'M'), /re-reviews always run on the strongest model/)
+  assert.throws(() => stageModels({ deploy: 'haiku' }, 'M'), /not a stage/)
+  assert.throws(() => stageModels({ implement: 'gpt' }, 'M'), /must be one of haiku, sonnet, opus or null/)
+  assert.throws(() => stageModels('sonnet', 'M'), /must be an object/)
+  assert.throws(() => stageModels(['sonnet'], 'M'), /must be an object/)
 })
 
-test('every review and re-review runs on opus; implement and fix inherit unless args.models says otherwise', async () => {
+test('laneTier: tier XS / S / M / L and a budget in millions of W are required', () => {
+  const { laneTier } = modelsBlock()
+  for (const tier of ['XS', 'S', 'M', 'L']) assert.deepEqual(laneTier({ tier, budget: 4 }), { tier, budget: 4 })
+  assert.deepEqual(laneTier({ tier: 'S', budget: 2.5 }), { tier: 'S', budget: 2.5 })
+  assert.throws(() => laneTier({ budget: 4 }), /args\.tier is required/)
+  assert.throws(() => laneTier({ tier: 'm', budget: 4 }), /args\.tier is required/)
+  assert.throws(() => laneTier({ tier: 'XL', budget: 4 }), /args\.tier is required/)
+  assert.throws(() => laneTier({ tier: 'M' }), /args\.budget is required/)
+  for (const budget of [0, -1, '8', '8M', 8000000, NaN, Infinity]) {
+    assert.throws(() => laneTier({ tier: 'M', budget }), /args\.budget is required/, String(budget))
+  }
+})
+
+test('a lane without tier or budget is refused before any agent runs', async () => {
+  const { tier, ...noTier } = BASE
+  const { budget, ...noBudget } = BASE
+  assert.equal(tier, 'M')
+  assert.equal(budget, 8)
+  await assert.rejects(runLane(noTier, { implResult: IMPL }), /args\.tier is required/)
+  await assert.rejects(runLane(noBudget, { implResult: IMPL }), /args\.budget is required/)
+})
+
+test('reviewModelFor: sonnet for XS, S and a low-risk M; opus for a risky diff and for L; a stronger wish is kept', () => {
+  const { reviewModelFor, REVIEW_MODELS } = modelsBlock()
+  assert.deepEqual(REVIEW_MODELS, { low: 'sonnet', risky: 'opus' })
+  for (const tier of ['XS', 'S', 'M']) {
+    assert.deepEqual(reviewModelFor(tier, 'low'), { model: 'sonnet', raised: false })
+    assert.deepEqual(reviewModelFor(tier, 'high'), { model: 'opus', raised: false })
+  }
+  assert.deepEqual(reviewModelFor('L', 'low'), { model: 'opus', raised: false })
+  assert.deepEqual(reviewModelFor('S', 'low', 'opus'), { model: 'opus', raised: false })
+  assert.deepEqual(reviewModelFor('M', 'high', 'sonnet'), { model: 'opus', raised: true })
+})
+
+const lowImpl = { ...IMPL, prs: [{ ...PR, changed_files: ['docs/a.md'] }] }
+test('a low-risk M lane is reviewed on sonnet; the same diff in an L lane on opus', async () => {
+  let r = await runLane(BASE, { implResult: lowImpl })
+  const reviews = () => r.calls.filter(c => c.phase === 'Review')
+  assert.equal(reviews().length, 1)
+  assert.ok(reviews().every(c => c.model === 'sonnet'))
+  assert.equal(r.out.review_plan.models.review, 'sonnet')
+  assert.equal(r.out.review_plan.tier, 'M')
+  assert.equal(r.out.review_plan.budget, 8)
+  r = await runLane({ ...BASE, tier: 'L', budget: 20 }, { implResult: lowImpl })
+  assert.ok(reviews().every(c => c.model === 'opus'))
+  r = await runLane({ ...BASE, tier: 'S', budget: 3, models: { review: 'opus' } }, { implResult: lowImpl })
+  assert.ok(reviews().every(c => c.model === 'opus'))
+  r = await runLane({ ...BASE, tier: 'XS', budget: 1 }, { implResult: lowImpl })
+  assert.ok(reviews().every(c => c.model === 'sonnet'))
+})
+
+test('the brief states the tier and the budget', async () => {
+  const { calls } = await runLane({ ...BASE, tier: 'S', budget: 3 }, { implResult: lowImpl })
+  assert.match(calls.find(c => c.phase === 'Implement').prompt, /TIER S, BUDGET about 3M W/)
+})
+
+test('a risky diff is reviewed on opus whatever the tier; re-reviews stay on opus; implement and fix inherit', async () => {
   const impl = { ...IMPL, prs: [pr('AA-Partner', ['api/migrations/101_client_close.sql'])] }
   const fixResult = { ...impl, fix_touched: [touched('api/migrations/101_client_close.sql', true)] }
-  let r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
+  let r = await runLane({ ...BASE, tier: 'S', budget: 3, models: { review: 'sonnet' } },
+    { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
   const byPhase = ph => r.calls.filter(c => c.phase === ph)
   assert.ok(byPhase('Review').length >= 1 && byPhase('Review').every(c => c.model === 'opus'))
+  assert.ok(r.logs.some(l => /args\.models\.review sonnet raised to opus/.test(l)))
   assert.ok(byPhase('Re-review').length === 2 && byPhase('Re-review').every(c => c.model === 'opus'))
   assert.equal(byPhase('Implement')[0].model, undefined)
   assert.ok(byPhase('Fix').every(c => c.model === undefined))
@@ -343,14 +404,14 @@ test('every review and re-review runs on opus; implement and fix inherit unless 
   assert.ok(byPhase('Re-review').every(c => c.model === 'opus'))
   // the lens set does not change with the models: three lenses for a high-risk lane
   assert.equal(byPhase('Review').length, 3)
-  await assert.rejects(runLane({ ...BASE, models: { review: 'haiku' } }, { implResult: IMPL }), /strongest model/)
+  await assert.rejects(runLane({ ...BASE, models: { review: 'haiku' } }, { implResult: IMPL }), /sonnet at least/)
 })
 
 test('the agent types of .claude/agents agree with the lane stage models', () => {
   const dir = path.join(__dirname, '..', '..', '.claude', 'agents')
   const model = name => (fs.readFileSync(path.join(dir, `${name}.md`), 'utf8').match(/^model:\s*(\S+)/m) || [])[1]
-  const { DEFAULT_STAGE_MODELS } = modelsBlock()
-  assert.equal(model('aa-reviewer'), DEFAULT_STAGE_MODELS.review)
+  const { DEFAULT_STAGE_MODELS, REVIEW_MODELS } = modelsBlock()
+  assert.equal(model('aa-reviewer'), REVIEW_MODELS.risky)
   assert.equal(model('aa-review-prep'), DEFAULT_STAGE_MODELS.prep)
   assert.equal(model('aa-designer'), 'opus')
 })
