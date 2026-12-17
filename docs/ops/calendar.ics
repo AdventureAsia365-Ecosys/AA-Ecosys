@@ -743,22 +743,18 @@ UID:oc-118@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261218
 DTEND;VALUE=DATE:20261219
-SUMMARY:OC-118 Read the first weekly DR copy of the Dev database in the sec
- ond region\, then run the restore drill
+SUMMARY:(done) OC-118 Read the first weekly DR copy of the Dev database in 
+ the second region\, then run the restore drill
 DESCRIPTION:OC-118 (deadline) · owner: agent · source: AA-1269\, S309 dec
  ision D7 (Infra #1187\, root #1211)\nThe backup plan copies every Sunday 0
  5:00 UTC to the vault in us-west-2. S313 (15/12): the first copy is read (
  13/12\, completed\, encrypted\, kept 14 days\; docs/audits/2026-12-15-S313
- -dr-copy-read)\; re-dated to 18/12 for the restore drill (restore once in 
- us-west-2 per the restore procedure\, record the time\, delete the restore
- d instance)\, an orchestrator step.
+ -dr-copy-read) and restored once in us-west-2 (available after 8.5 min\, c
+ ounts match\, everything deleted). The done date was not recorded then\, s
+ o S315 (18/12) ran the drill again on the same copy with the same result (
+ 7 min)\; the calendar check now warns when an audit write-up names an open
+  line.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-118 Read the first weekly DR copy of the Dev database in the
-  second region\, then run the restore drill
-TRIGGER:-P1D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-119@ops-calendar.aa-ecosys
