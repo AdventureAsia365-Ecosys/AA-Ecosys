@@ -226,12 +226,40 @@ METRIC_LABELS = (("tool_calls", "Tổng lượt gọi tool của điều phối"
                  ("interventions", "Số lần Nghiệp phải can thiệp"))
 
 
-def metrics_lines(m: dict) -> list[str]:
+# AA-1425 slice I: read from the transcripts by record.py measure (tools/session/measure.py); shown only once measured.
+W_NOTE = "W = input + 2×cache write + 0,1×cache read + 5×output"
+
+
+def mega(n: int | float) -> str:
+    return f"{n / 1e6:.1f}M".replace(".", ",")
+
+
+def measured_lines(m: dict, merged: int | None = None) -> list[str]:
+    if "measured_at" not in m:
+        return []
+    per_pr = m.get("w_per_pr")
+    if per_pr is None and merged:
+        per_pr = round(m["w_total"] / merged) if "w_total" in m else None
+    lines = [f"- Đo từ transcript lúc {m['measured_at']} ({W_NOTE})"]
+    if "w_total" in m:
+        lines.append(f"- W cả phiên: {mega(m['w_total'])} (điều phối {mega(m.get('w_orchestrator', 0))}, subagent "
+                     f"{mega(m.get('w_subagents', 0))}); W mỗi PR: {mega(per_pr) if per_pr is not None else 'chưa đo'}")
+    if m.get("lanes"):
+        lines.append(f"- Lane: {m['lanes']}, trung vị {m.get('lane_median_minutes', '?')} phút và "
+                     f"{mega(m.get('lane_median_w', 0))} W")
+    elif "lanes" in m:
+        lines.append("- Lane: 0")
+    if "tech_lead_messages" in m:
+        lines.append(f"- Tin nhắn Nghiệp gõ: {m['tech_lead_messages']}")
+    return lines
+
+
+def metrics_lines(m: dict, merged: int | None = None) -> list[str]:
     """The session metrics block (AA-1418 scope 7); a metric not measured says so, never a guessed number."""
     lines = [f"- {label}: {m[key]}" if key in m else f"- {label}: chưa đo" for key, label in METRIC_LABELS]
     if m.get("started_at"):
         lines.insert(0, f"- Bắt đầu phiên: {m['started_at']}")
-    return lines
+    return lines + measured_lines(m, merged)
 
 
 def render_log(rec: dict) -> str:
@@ -312,7 +340,8 @@ def render_log(rec: dict) -> str:
     if rec.get("close_minutes"):
         out += [f"Chốt phiên: {rec['close_minutes']} phút (từ bản ghi phiên tới đầu ra cuối cùng).", ""]
     if rec.get("metrics"):
-        out += ["## Số đo phiên (AA-1418)", ""] + metrics_lines(rec["metrics"]) + [""]
+        merged = (rec.get("pr_counts") or {}).get("merged")
+        out += ["## Số đo phiên (AA-1418)", ""] + metrics_lines(rec["metrics"], merged) + [""]
     out.append(MARKER.format(session=s))
     return "\n".join(out) + "\n"
 

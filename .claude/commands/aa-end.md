@@ -20,8 +20,9 @@ Vietnamese.
    Read the latest comments of each Jira issue, reword for the business reader, add screenshots, then paste every draft
    verbatim to the tech lead in one message and wait for "đăng". Never post without it. On Friday add the weekly
    package (skill `aa-session` end step 4a).
-5. **Metrics:** `python3 tools/session/record.py metric <session> --tool-calls N --snapshot-tool-calls N
-   --first-pr-minutes N --interventions N`, then fill the rest of the record (`record.py todo <session>` until only
+5. **Metrics:** `python3 tools/session/record.py measure <session>` (W, W per PR, tool calls, snapshot step, first PR,
+   lanes, tech lead messages from the transcripts; run it after `pr_counts.merged` is filled, or pass `--prs N`), then
+   `python3 tools/session/record.py metric <session> --interventions N` (judged by hand), then fill the rest of the record (`record.py todo <session>` until only
    the Jira result is left).
 6. **Generate:** `python3 tools/linear/plan_sync.py --write --session <session> --log-draft`, then in the root PR
    worktree `python3 tools/session/close_outputs.py --check .tmp-session/<session>-session.json`, `--print`,

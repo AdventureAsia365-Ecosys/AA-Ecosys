@@ -7,9 +7,9 @@ Start AA_Ecosys session $ARGUMENTS. Follow skill `aa-session` ("Bắt đầu phi
 calls so every session starts the same way. Talk to the tech lead in Vietnamese.
 
 1. **State in one call** (orchestrator, main checkout, never from a lane worktree):
-   `python3 tools/session/snapshot.py --live --out .tmp-session/$ARGUMENTS-start-snapshot.md`
-   Keep its 10-15 summary lines for the status block; open the evidence file only for a DRIFT or UNKNOWN line.
-   Count the tool calls of this step for the session metrics (target: 1).
+   `python3 tools/session/snapshot.py --live --measure <previous session> --out .tmp-session/$ARGUMENTS-start-snapshot.md`
+   Keep its 10-15 summary lines for the status block (the `process` line: the previous session's W, lanes, first PR);
+   open the evidence file only for a DRIFT or UNKNOWN line. The close measures this step's tool calls (target: 1).
 2. **Start the session record:** `python3 tools/session/record.py lessons $ARGUMENTS`, then
    `python3 tools/session/record.py add $ARGUMENTS note --text "session start"` (sets `metrics.started_at`).
 3. **Recorded state, short:** the two newest session blocks of Notion `memory.md` HOT plus the section
