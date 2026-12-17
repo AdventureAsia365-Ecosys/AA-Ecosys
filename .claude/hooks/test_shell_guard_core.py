@@ -336,8 +336,8 @@ class PatternTextsTest(unittest.TestCase):
     def test_reader_arguments_left_out(self):
         for cmd in ("sed -n 1,40p tools/release.sh", "grep -n 'deploy now' notes.md", "rg -n release.sh docs",
                     "cat tools/release.sh", "head -5 a b", "tail -n 3 x", "wc -l tools/release.sh", "ls tools/",
-                    "stat x", "file x", "jq -r .name x.json", "awk '/release/ {print $1}' x", "less x",
-                    "egrep x y", "fgrep x y"):
+                    "stat x", "file x", "jq -r .name x.json", "awk '/release/ {print $1}' x", "file -bL x",
+                    "egrep x y", "fgrep x y", "sort -u -k2,2n -t, x", "sort --key 2 --unique x"):
             self.assertNotIn("x", _text(cmd).split()[1:] or [], cmd)
             self.assertNotIn("release", _text(cmd), cmd)
         self.assertEqual(_text("grep -n release x | head -3").split(), ["grep", "|", "head"])
@@ -348,8 +348,14 @@ class PatternTextsTest(unittest.TestCase):
         for cmd in ("git grep -n release", "git show HEAD:release.sh"):
             self.assertNotIn("release", _text(cmd), cmd)
         for cmd in ("git diff --ext-diff release.sh", "git grep -Ovim release", "git log --output=o release.sh",
-                    "git -c a.b=c log release.sh", "git status release.sh", "git add release.sh"):
+                    "git -c a.b=c log release.sh", "git status release.sh", "git add release.sh",
+                    # clustered short options and abbreviated long options name the same pager / output
+                    "git grep -nO'release;' x", "git grep -iOrelease x", "git grep --open='release;' x",
+                    "git grep --open-files='release;' x", "git grep --op=release x", "git diff --ext release.sh",
+                    "git log --out=o release.sh", "git show --textc release.sh"):
             self.assertEqual(_text(cmd), cmd, cmd)
+        for cmd in ("git grep --or -e release x", "git diff --text release.sh", "git log --no-textconv release.sh"):
+            self.assertNotIn("release", _text(cmd), cmd)
 
     def test_heredoc_to_a_file_left_out_redirect_kept(self):
         self.assertEqual(_text("cat > notes.md <<'EOF'\nrun the release\nEOF").split(), ["cat", ">", "notes.md"])
@@ -383,11 +389,29 @@ class PatternTextsTest(unittest.TestCase):
         self.assertNotIn("release", _text("cat > r.md <<'EOF'\nrelease\nEOF\ngit add r.md && git commit -m x"))
         self.assertNotIn("release", _text("mkdir -p d && cat > d/r.md <<'EOF'\nrelease\nEOF\nls d"))
         self.assertNotIn("release", _text("grep -n release x 2>/dev/null; python3 check.py"))  # writes no file
+        self.assertNotIn("release", _text("grep -n release x 2>&1 | head; python3 check.py"))  # an fd 0-2 is no file
+
+    def test_a_file_written_anywhere_with_a_runner_relieves_nothing(self):
+        # the write sits on a group, a later stage, an exec, or an fd opened elsewhere: the heredoc may still run
+        for cmd in ("{ cat <<'EOF'\nrelease\nEOF\n} > r.sh; bash r.sh", "(cat <<'EOF'\nrelease\nEOF\n) > r.sh; bash r.sh",
+                    "(grep -h . <<'EOF'\nrelease\nEOF\n) >r.sh && sh r.sh",
+                    "exec > r.sh; cat <<'EOF'\nrelease\nEOF\nbash r.sh",
+                    "cat <<'EOF' | cat > r.sh\nrelease\nEOF\nbash r.sh",
+                    "cat <<'EOF' | tr -d Q > r.sh\nrelease\nEOF\nbash r.sh",
+                    "cat <<'EOF' | sort > r.sh\nrelease\nEOF\nbash r.sh", "(cat <<'EOF') > r.sh\nrelease\nEOF\nbash r.sh",
+                    "{ cat <<'EOF'; } > r.sh\nrelease\nEOF\nbash r.sh",
+                    "exec 3>r.sh; cat <<'EOF' >&3\nrelease\nEOF\nbash r.sh",
+                    "{ sed 's/^/release /' x; } > r.sh; bash r.sh",
+                    "cat > f <<'EOF'\nrelease\nEOF\nsort -S 1k --compress-program=sh f"):
+            self.assertIn("release", _text(cmd), cmd)
+        # no runner in the line: the write keeps its relief
+        self.assertNotIn("release", _text("{ cat <<'EOF'\nrelease\nEOF\n} > r.md; git add r.md"))
+        self.assertNotIn("release", _text("cat <<'EOF' | sort -u > r.md\nrelease\nEOF\nwc -l r.md"))
 
     def test_prefixed_or_path_or_expanding_readers_are_matched_as_written(self):
         for cmd in ("X=1 grep release x", "sudo cat release.sh", "./grep release x", "/tmp/b/cat release.sh",
                     "grep release \"$F\"", "grep \"$(release)\" x", "cat <(release)", "rg --pre ./p release x",
-                    "less +!release x", "xargs grep release", "time grep release x"):
+                    "less +!release x", "less release.sh", "xargs grep release", "time grep release x"):
             self.assertEqual(_text(cmd), cmd, cmd)
 
     def test_other_commands_unchanged(self):
@@ -425,7 +449,10 @@ class PatternTextsTest(unittest.TestCase):
         self.assertEqual(c.reader_words(["git", "-C", "/w", "show", "x"]), 4)
         for words in (["sed", "-i", "s/a/b/", "f"], ["sed"], ["awk"], ["git", "push"], ["grep/x"], ["rm", "x"],
                       ["rg", "--pre=x", "y"], ["file", "-C"], ["less", "-o", "log", "x"], ["tee", "x"],
-                      ["sort", "-o", "out", "x"], ["sort", "--compress-program=x"], ["uniq", "in", "out"]):
+                      ["sort", "-o", "out", "x"], ["sort", "--compress-program=x"], ["uniq", "in", "out"],
+                      ["sort", "-uo", "out", "x"], ["sort", "--out=o", "x"], ["sort", "--outp=o", "x"],
+                      ["sort", "--compress-prog=sh", "x"], ["sort", "--compress=sh", "x"], ["sort", "-S", "1k", "-o", "y"],
+                      ["file", "-zC", "x"], ["file", "--comp", "x"], ["file", "--compile"], ["less", "x"]):
             self.assertIsNone(c.reader_words(words), words)
         self.assertEqual(_text("git grep -n release | cut -c1-80 | sort -u | uniq -c | tr a b").split(),
                          ["git", "grep", "|", "cut", "|", "sort", "|", "uniq", "|", "tr"])

@@ -1088,8 +1088,9 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refu
 # pattern sees the same text as before, quotes included. A reader is NOT relieved when its output can run: a later
 # stage of its pipeline is not itself a reader (`cat <<EOF | bash`, `grep x | xargs ...`), it sits inside a command
 # or process substitution (`$(cat x)`, `<(cat x)`), it holds a substitution or a $-expansion, it has a prefix
-# (`VAR=1 grep`, `sudo grep`, `./grep`), or it writes a file while another command of the line could run it (`cat >
-# x.sh <<EOF ...; bash x.sh`; only git add/commit, mkdir, ls, echo and the like may follow). Anything the splitter
+# (`VAR=1 grep`, `sudo grep`, `./grep`), or the line writes a file anywhere while another command of the line could
+# run it (`cat > x.sh <<EOF ...; bash x.sh`, `{ cat <<EOF; } > x.sh; bash x.sh`; only git add/commit, mkdir, ls, echo
+# and the like may follow): then nothing in the line is relieved. Anything the splitter
 # cannot read (unbalanced quotes or parentheses, `case`, a function definition, extended globs, an unterminated
 # heredoc) raises ShellParseError and the guard matches the whole text.
 
@@ -1476,19 +1477,39 @@ def split_commands(cmd: str) -> list:
     return tree
 
 
-READERS = frozenset({"grep", "egrep", "fgrep", "rg", "cat", "head", "tail", "less", "wc", "sed", "awk", "gawk", "ls",
+READERS = frozenset({"grep", "egrep", "fgrep", "rg", "cat", "head", "tail", "wc", "sed", "awk", "gawk", "ls",
                      "stat", "file", "jq",
                      # stdin-to-stdout filters that end a reader's pipeline (`git grep x | cut -c1-80 | sort -u`)
                      "cut", "tr", "nl", "tac", "column", "sort", "uniq"})
 GIT_READERS = frozenset({"grep", "diff", "log", "show"})
-# options that make a reader run a program or write a file: such a call is checked as written
+# options that make a reader run a program or write a file: such a call is checked as written (rg takes no
+# abbreviated long options; less is not a reader at all: too many ways to run a command or write a log)
 _READER_RISKY = {
     "rg": ("--pre",),  # --pre <command> runs a preprocessor on every file
-    "less": ("-o", "-O", "--log-file", "--LOG-FILE", "-k", "--lesskey", "+"),  # log files, lesskey, +<command>
-    "file": ("-C", "--compile"),  # writes a compiled magic file
-    "sort": ("-o", "--output", "--compress-program"),  # writes a file / runs a compressor
-    "git": ("-O", "--open-files-in-pager", "--ext-diff", "--output", "--textconv"),
 }
+# GNU getopt readers take clustered short options (`-uo f`) and any unique prefix of a long option (`--out=f`), so a
+# deny list misses forms; these readers are relieved only when every option is on an allow list, spelled in full:
+# (short flags, short options taking a value, long flags, long options taking a value)
+_READER_ALLOWED = {
+    # sort: -o/--output writes a file, --compress-program runs a program; neither is listed
+    "sort": ("bcCdfghiMmnRrsuVz", "ktST",
+             {"ignore-leading-blanks", "check", "dictionary-order", "ignore-case", "general-numeric-sort",
+              "human-numeric-sort", "ignore-nonprinting", "month-sort", "merge", "numeric-sort", "random-sort",
+              "reverse", "stable", "unique", "version-sort", "zero-terminated", "debug", "help", "version"},
+             {"key", "field-separator", "buffer-size", "temporary-directory", "random-source", "files0-from",
+              "parallel", "batch-size", "sort"}),
+    # file: -C/--compile writes a compiled magic file; not listed
+    "file": ("bcdhiklLnNprsvzZ0", "eFfmP",
+             {"brief", "checking-printout", "debug", "extension", "mime", "mime-type", "mime-encoding", "keep-going",
+              "list", "dereference", "no-dereference", "no-buffer", "no-pad", "print0", "preserve-date", "raw",
+              "special-files", "uncompress", "uncompress-noreport", "apple", "help", "version"},
+             {"separator", "exclude", "exclude-quiet", "files-from", "magic-file", "parameter"}),
+}
+# git: a pager command (-O<cmd>, --open-files-in-pager), an external diff or textconv driver, an output file. git takes
+# clustered short options (`-nO<cmd>`) and unique prefixes of long ones (`--open=<cmd>`): any short cluster holding O
+# and any long option that is a prefix of one of these (or extends one) is checked as written
+_GIT_RISKY_LONG = ("open-files-in-pager", "ext-diff", "output", "textconv")
+_GIT_EXACT_SAFE = frozenset({"text"})  # an exact long option wins over an abbreviation
 _SED_ADDR = r"(?:\d+(?:~\d+)?|\$|/(?:[^/\\\n]|\\.)*/[IM]*)"
 _SED_S = r"s(?P<d>[/|#,:@%])(?:(?!(?P=d))[^\\\n]|\\.)*(?P=d)(?:(?!(?P=d))[^\\\n]|\\.)*(?P=d)[gpiImM0-9]*"
 _SED_Y = r"y(?P<e>[/|#,:@%])(?:(?!(?P=e))[^\\\n]|\\.)*(?P=e)(?:(?!(?P=e))[^\\\n]|\\.)*(?P=e)"
@@ -1565,6 +1586,41 @@ def _awk_reads(args: list[str]) -> bool:
     return k < len(args) and not _AWK_RISKY.search(args[k])
 
 
+def _options_allowed(args: list[str], allowed: tuple) -> bool:
+    """Every option in args is on the allow list (short, short with value, long, long with value), spelled in full."""
+    short, short_val, long_, long_val = allowed
+    k = 0
+    while k < len(args):
+        a = args[k]
+        if a == "--":
+            return True
+        if a.startswith("--"):
+            name, eq, _ = a[2:].partition("=")
+            if name in long_val and not eq:
+                k += 1  # the value is the next word
+            elif name not in long_ and name not in long_val:
+                return False
+        elif a.startswith("-") and a != "-":
+            for j in range(1, len(a)):
+                if a[j] in short_val:
+                    if j + 1 == len(a):
+                        k += 1  # the value is the next word
+                    break
+                if a[j] not in short:
+                    return False
+        k += 1
+    return True
+
+
+def _git_option_risky(a: str) -> bool:
+    if a.startswith("--"):
+        name = a[2:].split("=", 1)[0]
+        if not name or name in _GIT_EXACT_SAFE:
+            return False
+        return any(r.startswith(name) or name.startswith(r) for r in _GIT_RISKY_LONG)
+    return re.match(r"-[^-]*O", a) is not None
+
+
 def reader_words(values: list[str]) -> int | None:
     """When a simple command (its word values, keywords already skipped) only reads, the number of leading words that
     name the program (`grep` 1, `git -C x log` 4); None when it may run or write something."""
@@ -1584,7 +1640,7 @@ def reader_words(values: list[str]) -> int | None:
                 break
         if k >= len(values) or values[k] not in GIT_READERS:
             return None
-        if any(a.startswith(_READER_RISKY["git"]) for a in values[k + 1:]):
+        if any(_git_option_risky(a) for a in values[k + 1:]):
             return None
         return k + 1
     if prog not in READERS:
@@ -1592,6 +1648,8 @@ def reader_words(values: list[str]) -> int | None:
     args = values[1:]
     risky = _READER_RISKY.get(prog)
     if risky and any(a.startswith(risky) for a in args):
+        return None
+    if prog in _READER_ALLOWED and not _options_allowed(args, _READER_ALLOWED[prog]):
         return None
     if prog == "sed" and not _sed_reads(args):
         return None
@@ -1686,13 +1744,16 @@ def _program_index(words: list) -> int:
     return k
 
 
-# Commands that cannot run a file another command of the same line wrote. A reader that writes a file keeps its
-# relief only when every other command of the line is one of these (or a relieved reader): `cat > x.sh <<EOF ... EOF;
-# bash x.sh`, `make` after a Makefile, `npm run` after a package.json, pytest after a conftest.py all run the body.
+# Commands that cannot run a file another command of the same line wrote. When the line writes a file anywhere (an
+# output redirection on any command or group, `exec > f`, `>&3`), readers keep their relief only when every command
+# of the line that is not relieved is one of these: `cat > x.sh <<EOF ... EOF; bash x.sh`, `{ cat <<EOF; } > x.sh;
+# bash x.sh`, `cat <<EOF | sort > x.sh; bash x.sh`, `make` after a Makefile, pytest after a conftest.py all run the
+# body. A reader among them (ls, wc, cat, head, tail, grep, sort) counts only with reader options
+# (`sort --compress-program=sh f` runs sh).
 _SAFE_FOLLOWERS = frozenset({"echo", "printf", "mkdir", "cd", "pwd", "true", "false", ":", "test", "[", "touch", "ls",
                              "wc", "cat", "head", "tail", "grep", "diff", "sort"})
 _SAFE_GIT_FOLLOWERS = frozenset({"add", "status", "diff", "log", "show", "rev-parse", "ls-files", "commit"})
-_NOT_A_FILE = re.compile(r"/dev/(?:null|stdout|stderr)|\d+|-")
+_NOT_A_FILE = re.compile(r"/dev/(?:null|stdout|stderr)|[012]|-")  # `>&3` writes to whatever fd 3 holds: a file
 
 
 def _cannot_run_files(st: Simple) -> bool:
@@ -1703,13 +1764,31 @@ def _cannot_run_files(st: Simple) -> bool:
     if any(w.dynamic for w in st.words[k:]):
         return False
     if values[0] in _SAFE_FOLLOWERS:
-        return True
+        return values[0] not in READERS or reader_words(values) is not None
     if values[0] != "git":
         return False
     j = 1
     while j < len(values) and values[j] in ("-C", "--no-pager", "-P"):
         j += 2 if values[j] == "-C" else 1
     return j < len(values) and values[j] in _SAFE_GIT_FOLLOWERS
+
+
+def _writes_a_file(tree: list) -> bool:
+    """Any output redirection of the line (on a simple command or a group, inside substitutions too) to a file."""
+    def node_writes(redirs: list) -> bool:
+        return any(">" in r.op and r.target and not _NOT_A_FILE.fullmatch(r.target.value) for r in redirs)
+
+    for pipeline in tree:
+        for stage in pipeline:
+            if node_writes(stage.redirs):
+                return True
+            words = stage.words if isinstance(stage, Simple) else []
+            for w in words + [r.target for r in stage.redirs if r.target]:
+                if any(_writes_a_file(sub) for sub in w.nested):
+                    return True
+            if isinstance(stage, Group) and _writes_a_file(stage.seq):
+                return True
+    return False
 
 
 PROBE_PROGRAMS = ("git", "gh", "aws", "terraform", "tofu", "vercel", "curl", "npm", "make")
@@ -1730,10 +1809,11 @@ def pattern_texts(cmd: str) -> tuple[list[str], bool]:
     simples = list(_simples(tree))
     kept = [st for st in simples if id(st) not in found]
     runner_kept = not all(_cannot_run_files(st) for st in kept)
-    for key, (st, _cut) in list(found.items()):
-        writes = [r for r in st.redirs if ">" in r.op and r.target and not _NOT_A_FILE.fullmatch(r.target.value)]
-        if writes and runner_kept:
-            del found[key]  # `cat > x.sh <<EOF ... EOF; bash x.sh`: the body may run
+    if runner_kept and _writes_a_file(tree):
+        # a file written anywhere in the line may hold what a reader read or a heredoc said, and a later command may
+        # run it (`cat > x.sh <<EOF ... EOF; bash x.sh`, `{ cat <<EOF; } > x.sh; ...`, `exec > x.sh; cat <<EOF ...`):
+        # nothing is relieved
+        found.clear()
     spans: list[tuple[int, int]] = []
     for st, cut in found.values():
         spans.extend((w.start, w.end) for w in st.words[cut:])

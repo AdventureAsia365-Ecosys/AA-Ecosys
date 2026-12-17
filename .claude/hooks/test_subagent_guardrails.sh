@@ -135,6 +135,17 @@ t 2 "GIT_EXTERNAL_DIFF=x git diff tools/github/ship_wave.py"; t 2 "git -c core.p
 t 2 "git diff --ext-diff tools/github/as-app.sh"; t 2 "rg --pre ./x.sh -n x tools/github/ship_wave.py"; t 2 "./grep ship_wave.py x"
 t 2 "/tmp/x/cat tools/github/as-app.sh"; t 2 "sudo cat tools/github/as-app.sh"; t 2 "grep x f > ~/.zshrc"
 t 2 "cat tools/github/ship_wave.py | python3 -"; t 2 "grep -l x . | xargs sed -i s/a/b/ -- web/app/_kit/core"
+# fix pass (S314 review): a write through a group, a later stage, exec or an fd; clustered and abbreviated options
+t 2 $'{ cat <<\'EOF\'\ngit push\nEOF\n} > x.sh; bash x.sh'; t 2 $'(cat <<\'EOF\'\ngit push\nEOF\n) > x.sh; bash x.sh'
+t 2 $'(grep -h . <<\'EOF\'\ngit push\nEOF\n) >x.sh && sh x.sh'; t 2 $'exec > x.sh; cat <<\'EOF\'\ngit push\nEOF\nbash x.sh'
+t 2 $'cat <<\'EOF\' | cat > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'; t 2 $'cat <<\'EOF\' | tr -d Q > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'
+t 2 $'cat <<\'EOF\' | sort > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'; t 2 $'(cat <<\'EOF\') > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'
+t 2 $'{ cat <<\'EOF\'; } > x.sh\ngit push origin HEAD\nEOF\nbash x.sh'; t 2 $'exec 3>x.sh; cat <<\'EOF\' >&3\ngit push origin HEAD\nEOF\nbash x.sh'
+t 2 $'sort -uo x.sh <<\'EOF\'\ngit push\nEOF\nbash x.sh'; t 2 $'sort --out=x.sh <<\'EOF\'\ngit push\nEOF\nbash x.sh'
+t 2 $'sort --compress-prog=sh -S 64k <<\'EOF\'\ngit push\nEOF'; t 2 $'cat > f <<\'EOF\'\ngit push\nEOF\nsort -S 1k --compress-program=sh f'
+t 2 "git grep -nO'git push origin HEAD;' foo"; t 2 "git grep --open='git push origin HEAD;' foo"
+t 2 "git grep --open-files='git push origin HEAD;' foo"; t 2 "git grep --op='git push origin HEAD;' foo"
+t 0 $'cat <<\'EOF\' | sort -u > .tmp-session/n.md\ngit push is the orchestrator step\nEOF\nwc -l .tmp-session/n.md'
 # unparseable input is matched whole, as before (fail closed)
 t 2 "grep \"ship_wave.py x"; t 2 "cat 'tools/github/as-app.sh"; t 2 $'case x in a) grep ship_wave.py f;; esac'
 t 2 $'cat <<EOF > f\naws ecs execute-command'
