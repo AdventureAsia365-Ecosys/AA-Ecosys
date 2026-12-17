@@ -48,6 +48,11 @@ that the default branch already has, it merges origin/<default> into the branch 
 worktree of that branch or a temporary worktree under .tmp-session/wt/, runs `scripts/pre-push.sh --integration` when
 the repo has that mode (the stamp key changes with the diff), pushes through as-app.sh with the repo's pre-push hook,
 and gates the new head. A merge conflict stops that PR (never resolved automatically). AA-1084.
+Restack (AA-1425 slice I, S314): when the held PR's branch is stacked on a PR of the same repo that it waits for
+('>apply:' PR or '@after=<Repo>#<pr>') and GitHub squash-merged that PR as S, a plain merge of origin/<default> replays
+S's change against the branch's own copy of it and conflicts wherever a later commit touched the same lines. The tool
+then merges S^, then S with `-s ours` (the change is already in the branch: the dependency's last head is an ancestor of
+the branch), then origin/<default>, and pushes the result as above. A '@after=' PR of the same repo gets this step too.
 
 Why (lessons S257, S271): a hand-written script that waits for one PR (and its deploy) before it queues the next ran a
 7-PR wave in ~4 h instead of ~1 h. Here every PR that does not wait for a migration is gated and merged at the same
@@ -101,6 +106,12 @@ ECS exec run this session started after the wave began (.tmp-session/ecsx/<run i
 time) is a WARN before each backend merge and in the SUMMARY; the preflight warns about runs started in the last hour.
 Rule (skill aa-ship): no long job (photo sync, Sync now, a backfill) on an app while that app ships.
 
+AWS credentials (AA-1425 slice I, S314): a PR or an apply that fails because the AWS credentials failed (the acc2
+sign-in ended, as-app.sh could not read the App key: ship_common.credential_failure) no longer ends the wave. The tool
+prints a WAIT line with the tech lead's renew command, checks the CLI credentials every --cred-wait-interval seconds
+for up to --cred-wait minutes (default 30; 0 = fail at once), and retries that PR or apply once when they work again.
+One waiter at a time; the SUMMARY lists every credential wait.
+
 Exit: 0 all merged (and applied / deployed) | 2 usage, or a hold on a migration nothing in the wave applies and Dev
 has not registered | 3 a red check | 4 refused (preflight and migration numbers included), merge failed, apply failed,
 or skipped because a dependency failed |
@@ -128,6 +139,7 @@ import gitleaks_resolve
 import lane_worktrees
 import mig_number
 import ship_copy_apply
+import ship_common
 import ship_deploy
 import ship_merge
 from ship_common import (
@@ -148,6 +160,7 @@ from ship_common import (
     aws_profile,
     classify_checks,
     fmt_list,
+    credential_failure,
     is_sso_profile,
     renew_hint,
     slug,
@@ -316,6 +329,11 @@ def plan_lines(items: list[Item]) -> list[str]:
     return lines
 
 
+# AA-1425 slice I: the bounded wait for the AWS credentials after a credential failure (CLI flags --cred-wait and
+# --cred-wait-interval; the root ship tools have no admin settings, like --wait-idle and --job-wait).
+CRED_WAIT_MINUTES = 30
+CRED_POLL_INTERVAL = 60.0
+
 # --- AA-1084: a held code PR stacked on its migration branch ---------------------------------------------------------
 
 # A migration file of an app repo: CIS / Partner api/migrations/NNN_x.sql, Booking / TripPlanner migrations/NNN_x.sql
@@ -399,11 +417,58 @@ def stamp_integration(runner: Runner, tag: str, wt: str) -> None:
     log(f"{tag}: integration: {r.last_line() or 'passed'}")
 
 
-def update_stacked_branch(runner: Runner, repo: str, n: int) -> str | None:
+def squashed_parents(runner: Runner, co, repo: str, head: str, stacked_on) -> list[tuple[int, str]]:
+    """AA-1425 slice I: the PRs of `stacked_on` (same repo) this head is stacked on and that GitHub squash-merged:
+    (pr, squash commit), oldest squash first. Stacked = the dependency's own last head is an ancestor of this head (so
+    the branch holds every change the squash commit holds); a squash commit the head already contains is left out."""
+    out = []
+    for m in stacked_on:
+        try:
+            dep = pr_view(runner, repo, m)
+        except ShipError as e:
+            log(f"WARN {repo}#{m}: not read for the restack ({e}): plain merge of the default branch")
+            continue
+        sq = str((dep.get("mergeCommit") or {}).get("oid") or "")
+        dep_head = str(dep.get("headRefOid") or "")
+        if dep.get("state") != "MERGED" or not sq or not dep_head:
+            continue
+        if not _git(runner, co, "merge-base", "--is-ancestor", dep_head, head).ok:
+            log(f"  {repo}#{m}: its head {dep_head[:8]} is not in this branch: not a restack base")
+            continue
+        if _git(runner, co, "merge-base", "--is-ancestor", sq, head).ok:
+            continue
+        if not _git(runner, co, "cat-file", "-e", f"{sq}^{{commit}}").ok:
+            log(f"WARN {repo}#{m}: squash commit {sq[:8]} not in the local clone: plain merge of the default branch")
+            continue
+        out.append((m, sq))
+    # oldest squash first: a squash that is an ancestor of another goes before it
+    return sorted(out, key=lambda x: sum(1 for _m, y in out if y != x[1]
+                                         and _git(runner, co, "merge-base", "--is-ancestor", y, x[1]).ok))
+
+
+def restack_steps(base_ref: str, squashed: list[tuple[int, str]]) -> list[tuple[str, list[str]]]:
+    """The merges of a restack, in order: for each squashed PR S, `merge S^` (the default branch up to just before
+    S), then `merge -s ours S` (S's change is already in the branch under its own commits: record the squash commit as
+    merged without touching the tree); last `merge origin/<default>` (what came after). A plain merge of the default
+    branch would replay S's change against the branch's copy of it and conflict wherever a later commit touched
+    the same lines (S314)."""
+    steps = []
+    for m, sq in squashed:
+        steps.append((f"merge {sq[:8]}^ (default branch before #{m})", ["merge", "--no-edit", "-m",
+                                                                       f"Merge {sq[:8]}^ (before #{m})", f"{sq}^"]))
+        steps.append((f"merge -s ours {sq[:8]} (#{m} squash, already in the branch)",
+                      ["merge", "--no-edit", "-s", "ours", "-m", f"Merge {sq[:8]} (#{m} squash) with -s ours", sq]))
+    steps.append((f"merge {base_ref}", ["merge", "--no-edit", "-m", f"Merge {base_ref}", base_ref]))
+    return steps
+
+
+def update_stacked_branch(runner: Runner, repo: str, n: int, stacked_on=(), stack_only: bool = False) -> str | None:
     """Before gating a held code PR: when its head still carries a migration file the default branch already has, or
     when it is behind origin/<default> (built before the migration merged), merge origin/<default> into the branch
-    (no force) and push it. Return the pushed head, or None when nothing
-    changed. A conflict, a failed integration run or a refused push raises ShipError (exit 4)."""
+    (no force) and push it. When the branch is stacked on a PR of `stacked_on` that GitHub squash-merged, the merge
+    is a restack (restack_steps: merge S^, merge -s ours S, merge origin/<default>); with `stack_only` (a PR held
+    only by '@after=' PRs, no migration) nothing but a restack is done. Return the pushed head, or None
+    when nothing changed. A conflict, a failed integration run or a refused push raises ShipError (exit 4)."""
     tag = f"{repo}#{n}"
     pr = pr_view(runner, repo, n)
     if pr.get("state") != "OPEN":
@@ -421,7 +486,14 @@ def update_stacked_branch(runner: Runner, repo: str, n: int) -> str | None:
         log(f"WARN {tag}: git fetch failed ({f.last_line()}): stacked-branch check skipped")
         return None
     carried = carried_migrations(runner, co, base_ref, head)
-    if carried:
+    squashed = squashed_parents(runner, co, repo, head, stacked_on) if stacked_on else []
+    if squashed:
+        log(f"{tag}: head {head[:8]} is stacked on {', '.join(f'#{m} (squashed as {sq[:8]})' for m, sq in squashed)}:"
+            f" restacking onto {base_ref} (merge S^, merge -s ours S, merge {base_ref}), no force")
+    elif stack_only:
+        log(f"{tag}: not stacked on a squash-merged PR of {', '.join(f'#{m}' for m in stacked_on)}: gating as is")
+        return None
+    elif carried:
         log(f"{tag}: head {head[:8]} still carries {', '.join(carried)}, already on {base} (branch stacked on the "
             f"migration branch): merging {base_ref} into {br}, no force")
     elif _git(runner, co, "merge-base", "--is-ancestor", base_ref, head).ok:
@@ -447,14 +519,20 @@ def update_stacked_branch(runner: Runner, repo: str, n: int) -> str | None:
     # (a failure after the merge: left in place for the tech lead to fix and push) or "done" (pushed).
     outcome = "undo"
     try:
-        m = _git(runner, wt, "merge", "--no-edit", "-m", f"Merge {base_ref} into {br}", base_ref, timeout=300)
-        if not m.ok:
-            u = _git(runner, wt, "diff", "--name-only", "--diff-filter=U")
-            files = ", ".join(x.strip() for x in u.out.splitlines() if x.strip())
-            _git(runner, wt, "merge", "--abort")
-            raise ShipError(f"{tag}: merging {base_ref} into {br} conflicts{' in ' + files if files else ''} "
-                            f"({m.last_line()}): not resolved automatically; resolve it in a worktree of {br} "
-                            f"(git merge {base_ref}), push, then ship it again", 4)
+        steps = (restack_steps(base_ref, squashed) if squashed
+                 else [(f"merge {base_ref}", ["merge", "--no-edit", "-m", f"Merge {base_ref} into {br}", base_ref])])
+        for what, args in steps:
+            m = _git(runner, wt, *args, timeout=300)
+            if not m.ok:
+                u = _git(runner, wt, "diff", "--name-only", "--diff-filter=U")
+                files = ", ".join(x.strip() for x in u.out.splitlines() if x.strip())
+                _git(runner, wt, "merge", "--abort")
+                step = f" (restack step: {what})" if squashed else ""
+                raise ShipError(f"{tag}: merging {base_ref} into {br} conflicts{' in ' + files if files else ''}"
+                                f"{step} ({m.last_line()}): not resolved automatically; resolve it in a worktree of "
+                                f"{br} (git merge {base_ref}), push, then ship it again", 4)
+            if squashed:
+                log(f"{tag}: restack: {what}")
         still = [x for x in carried if not _git(runner, wt, "diff", "--quiet", base_ref, "HEAD", "--", x).ok]
         if still:
             raise ShipError(f"{tag}: after the merge {', '.join(still)} still differs from {base}: the code PR changes "
@@ -1078,8 +1156,13 @@ class Wave:
     def __init__(self, runner: Runner, items: list[Item], *, merge_kw: dict, apply_fn, fetch, check_only: bool,
                  restack=update_stacked_branch, wait_idle: int = 0, idle_interval: float = IDLE_INTERVAL,
                  rerun=rerun_failed_checks, job_probe=None, job_wait: int = JOB_WAIT,
-                 job_interval: float = JOB_INTERVAL, job_override: str = "", files_of=None, exec_dir: Path | None = None):
+                 job_interval: float = JOB_INTERVAL, job_override: str = "", files_of=None, exec_dir: Path | None = None,
+                 cred_wait: float = CRED_WAIT_MINUTES * 60, cred_interval: float = CRED_POLL_INTERVAL):
         self.runner = runner
+        # AA-1425 slice I: after an AWS credential failure, wait (bounded) for the CLI credentials and retry once
+        self.cred_wait = max(0.0, cred_wait)
+        self.cred_interval = cred_interval
+        self.cred_retries: list[str] = []
         self.rerun = rerun
         # AA-1425 F: the job table re-read right before a backend merge (None: off, e.g. --check-only)
         self.job_probe = job_probe
@@ -1115,6 +1198,22 @@ class Wave:
     def _set(self, tag: str, code: int, msg: str) -> None:
         with self.lock:
             self.results[tag] = (code, msg)
+
+    def cred_retry(self, what: str, text: str) -> bool:
+        """An AWS credential failure (credential_failure) with waiting on: wait for the credentials, True = retry once."""
+        if self.cred_wait <= 0 or not credential_failure(text):
+            return False
+        ok = ship_common.wait_for_credentials(self.runner, what, self.cred_wait, self.cred_interval)
+        with self.lock:
+            self.cred_retries.append(f"{what}: {'retried' if ok else 'credentials did not come back'}")
+        return ok
+
+    def stack_deps(self, it: Item) -> list[int]:
+        """PRs of the same repo this held PR waits for (its '@after=' PRs and the PRs that apply the migrations it
+        waits for): the candidates its branch may be stacked on (AA-1425 slice I restack)."""
+        by_key = {k: other.n for other in self.items if other.repo == it.repo for k in other.applies}
+        deps = [d[1] for d in it.after_prs if d[0] == it.repo] + [by_key[k] for k in it.after if k in by_key]
+        return sorted(set(deps))
 
     # -- AA-1425 F: job tables and ECS exec runs right before a backend merge ------------------------------------
 
@@ -1190,71 +1289,13 @@ class Wave:
 
     def merge(self, it: Item) -> None:
         try:
-            if it.held and not self.check_only:  # --check-only gates a held PR at once (nothing gets applied)
-                for k in it.after:
-                    self.applied[k].wait()
-                for d in it.after_prs:
-                    ev = self.merge_done.get(pr_tag(d))
-                    if ev is not None:  # not in the wave: check_pr_holds found it merged
-                        ev.wait()
-                unmerged = [pr_tag(d) for d in it.after_prs
-                            if pr_tag(d) in self.merge_done and not self.merged_sha.get(pr_tag(d))]
-                if unmerged:
-                    if all(self.results.get(t, (4, ""))[0] == EXIT_HELD for t in unmerged):
-                        # the PR it waits for is itself held by busy job tables: resumable, not failed
-                        self._set(it.tag, EXIT_HELD, f"held: {', '.join(unmerged)} held, not merged yet")
-                    else:
-                        self._set(it.tag, 4, f"skipped: {', '.join(unmerged)} not merged")
-                    return
-                if it.after_prs:
-                    log(f"{it.tag}: {', '.join(pr_tag(d) for d in it.after_prs)} merged")
-                bad = [(o, n) for o, n in it.after if not self.apply_ok.get((o, n))]
-                if bad:
-                    names = ", ".join(f"{o}/{n}" for o, n in bad)
-                    if all(k in self.held for k in bad):
-                        # S281: held, not failed: re-run the same wave once the job tables are idle
-                        self._set(it.tag, EXIT_HELD, f"held: migration(s) {names} not applied yet "
-                                                     f"({self.held[bad[0]]})")
-                    else:
-                        self._set(it.tag, 4, f"skipped: migration(s) {names} not applied")
-                    return
-                if it.after:
-                    log(f"{it.tag}: migrations {', '.join(f'{o}/{n}' for o, n in it.after)} applied, checking the "
-                        f"branch")
-            expect = None
-            if it.after and not self.check_only and self.restack:
-                # AA-1084: a branch stacked on the migration branch gets origin/<default> merged in (and pushed)
-                # before the gate; one at a time per repo (shared clone, and the CIS pre-push is heavy).
-                with self.restack_locks[it.repo]:
-                    expect = self.restack(self.runner, it.repo, it.n)
-                if expect:
-                    with self.lock:
-                        self.second_pass[it.tag] = "merge of main pushed before its gate"
-            if it.after_prs and not self.check_only and not expect and self.rerun:
-                # S282: its checks ran before the PR it waits for merged (Vendored CIS copies read the old root
-                # master): re-run the red ones once; a pushed restack head runs every check anew instead.
-                if self.rerun(self.runner, it.repo, it.n):
-                    with self.lock:
-                        self.second_pass[it.tag] = "red checks re-run before its gate"
-            kw = dict(self.merge_kw, expect_head=expect) if expect else dict(self.merge_kw)
-            if it.allow_deletes is not False:  # S309 T9: this PR's own allowance; the run-wide flag still wins
-                kw["allow_deletes"] = ship_merge.combine_allow(bool(self.merge_kw.get("allow_deletes") is True),
-                                                               it.allow_deletes)
-            if self.job_probe and not self.check_only and self.backend(it):
-                # AA-1425 F (S313): the job table is read after the checks are green, right before the merge
-                done = self.gate_then_recheck(it, kw)
-                if done:
-                    self.merged_sha[it.tag] = done
-                    self._set(it.tag, 0, f"MERGED {done[:8]}")
-                    return
-            lock = self.repo_locks.get(it.repo)
-            if lock:
-                with lock:
-                    sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=self.check_only, **kw)
-            else:
-                sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=self.check_only, **kw)
-            self.merged_sha[it.tag] = sha
-            self._set(it.tag, 0, f"MERGED {sha[:8]}" if sha else "green (not merged)")
+            try:
+                self._merge_once(it)
+            except ShipError as e:
+                if not self.cred_retry(it.tag, str(e)):
+                    raise
+                log(f"{it.tag}: retrying after the credential failure ({str(e)[:120]})")
+                self._merge_once(it)
         except ShipError as e:
             log(f"ERROR {e}")
             self._set(it.tag, e.code, str(e))
@@ -1264,12 +1305,91 @@ class Wave:
         finally:
             self.merge_done[it.tag].set()
 
+    def _merge_once(self, it: Item) -> None:
+        """One attempt: wait for what the item is held on, restack, gate, merge. Raises ShipError on a failure."""
+        if it.held and not self.check_only:  # --check-only gates a held PR at once (nothing gets applied)
+            for k in it.after:
+                self.applied[k].wait()
+            for d in it.after_prs:
+                ev = self.merge_done.get(pr_tag(d))
+                if ev is not None:  # not in the wave: check_pr_holds found it merged
+                    ev.wait()
+            unmerged = [pr_tag(d) for d in it.after_prs
+                        if pr_tag(d) in self.merge_done and not self.merged_sha.get(pr_tag(d))]
+            if unmerged:
+                if all(self.results.get(t, (4, ""))[0] == EXIT_HELD for t in unmerged):
+                    # the PR it waits for is itself held by busy job tables: resumable, not failed
+                    self._set(it.tag, EXIT_HELD, f"held: {', '.join(unmerged)} held, not merged yet")
+                else:
+                    self._set(it.tag, 4, f"skipped: {', '.join(unmerged)} not merged")
+                return
+            if it.after_prs:
+                log(f"{it.tag}: {', '.join(pr_tag(d) for d in it.after_prs)} merged")
+            bad = [(o, n) for o, n in it.after if not self.apply_ok.get((o, n))]
+            if bad:
+                names = ", ".join(f"{o}/{n}" for o, n in bad)
+                if all(k in self.held for k in bad):
+                    # S281: held, not failed: re-run the same wave once the job tables are idle
+                    self._set(it.tag, EXIT_HELD, f"held: migration(s) {names} not applied yet "
+                                                 f"({self.held[bad[0]]})")
+                else:
+                    self._set(it.tag, 4, f"skipped: migration(s) {names} not applied")
+                return
+            if it.after:
+                log(f"{it.tag}: migrations {', '.join(f'{o}/{n}' for o, n in it.after)} applied, checking the "
+                    f"branch")
+        expect = None
+        stack = self.stack_deps(it)
+        if (it.after or stack) and not self.check_only and self.restack:
+            # AA-1084: a branch stacked on the migration branch gets origin/<default> merged in (and pushed)
+            # before the gate; one at a time per repo (shared clone, and the CIS pre-push is heavy). AA-1425 I:
+            # stacked on a PR of the same repo that squash-merged: restack (merge S^, -s ours S, main).
+            with self.restack_locks[it.repo]:
+                expect = (self.restack(self.runner, it.repo, it.n, stacked_on=stack, stack_only=not it.after)
+                          if stack else self.restack(self.runner, it.repo, it.n))
+            if expect:
+                with self.lock:
+                    self.second_pass[it.tag] = "merge of main pushed before its gate"
+        if it.after_prs and not self.check_only and not expect and self.rerun:
+            # S282: its checks ran before the PR it waits for merged (Vendored CIS copies read the old root
+            # master): re-run the red ones once; a pushed restack head runs every check anew instead.
+            if self.rerun(self.runner, it.repo, it.n):
+                with self.lock:
+                    self.second_pass[it.tag] = "red checks re-run before its gate"
+        kw = dict(self.merge_kw, expect_head=expect) if expect else dict(self.merge_kw)
+        if it.allow_deletes is not False:  # S309 T9: this PR's own allowance; the run-wide flag still wins
+            kw["allow_deletes"] = ship_merge.combine_allow(bool(self.merge_kw.get("allow_deletes") is True),
+                                                           it.allow_deletes)
+        if self.job_probe and not self.check_only and self.backend(it):
+            # AA-1425 F (S313): the job table is read after the checks are green, right before the merge
+            done = self.gate_then_recheck(it, kw)
+            if done:
+                self.merged_sha[it.tag] = done
+                self._set(it.tag, 0, f"MERGED {done[:8]}")
+                return
+        lock = self.repo_locks.get(it.repo)
+        if lock:
+            with lock:
+                sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=self.check_only, **kw)
+        else:
+            sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=self.check_only, **kw)
+        self.merged_sha[it.tag] = sha
+        self._set(it.tag, 0, f"MERGED {sha[:8]}" if sha else "green (not merged)")
+
     def _apply(self, owner: str, nnn: str) -> tuple[int, str]:
-        """apply_fn returns an exit code, or (exit code, what held it) for an apply held by busy job tables."""
+        """apply_fn returns an exit code, or (exit code, what held it) for an apply held by busy job tables, or
+        (exit code, what held it, the error text). AA-1425 I: a failure whose error text is an AWS credential failure
+        waits for the credentials and runs the apply once more (it is idempotent: a registered key is not dispatched)."""
+        rc, detail, err = self._apply_raw(owner, nnn)
+        if rc not in (0, EXIT_HELD) and self.cred_retry(f"apply {owner}/{nnn}", err):
+            rc, detail, _err = self._apply_raw(owner, nnn)
+        return rc, detail
+
+    def _apply_raw(self, owner: str, nnn: str) -> tuple[int, str, str]:
         res = self.apply_fn(owner, nnn)
         if isinstance(res, tuple):
-            return int(res[0]), str(res[1] or "")
-        return int(res), ""
+            return int(res[0]), str(res[1] or ""), str(res[2] or "") if len(res) > 2 else ""
+        return int(res), "", ""
 
     def apply_owner(self, owner: str, keys: list[tuple[str, Item]]) -> None:
         """Apply one owner's migrations in number order; a failure fails every higher one (owner order). An apply held
@@ -1581,6 +1701,11 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
                     help=f"a backend PR whose job table is busy right before its merge: re-read up to N times, "
                          f"5 min apart, then hold it (exit 7; default {JOB_WAIT})")
     ap.add_argument("--job-wait-interval", type=float, default=JOB_INTERVAL, help=argparse.SUPPRESS)
+    ap.add_argument("--cred-wait", type=float, default=CRED_WAIT_MINUTES, metavar="MIN",
+                    help=f"after an AWS credential failure (sign-in over, as-app.sh cannot read the App key), wait up "
+                         f"to MIN minutes for the CLI credentials to work again, then retry that PR or apply once "
+                         f"(default {CRED_WAIT_MINUTES}; 0: fail at once as before)")
+    ap.add_argument("--cred-wait-interval", type=float, default=CRED_POLL_INTERVAL, help=argparse.SUPPRESS)
     ap.add_argument(JOBS_OVERRIDE_FLAG, dest="override_jobs", default="", metavar="REASON",
                     help="merge backend PRs although their job table is busy or unreadable (the tech lead's call, "
                          "logged)")
@@ -1593,6 +1718,9 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, apply_fn=N
         return 2
     if a.wait_idle < 0:
         print("ERROR --wait-idle must be 0 or more", file=sys.stderr)
+        return 2
+    if a.cred_wait < 0:
+        print("ERROR --cred-wait must be 0 or more", file=sys.stderr)
         return 2
     if OVERRIDE_FLAG in (argv if argv is not None else sys.argv[1:]) and not a.override_preflight.strip():
         print(f"ERROR {OVERRIDE_FLAG} needs a reason", file=sys.stderr)
@@ -1663,13 +1791,14 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
         def apply_fn(owner: str, nnn: str) -> tuple[int, str]:
             report: dict = {}
             rc = ship_copy_apply.main([owner, nnn], runner=runner, fetch=fetch, report=report)
-            return rc, str(report.get("held") or "")
+            return rc, str(report.get("held") or ""), str(report.get("error") or "")
     wave = Wave(runner, items, apply_fn=apply_fn, fetch=fetch, check_only=a.check_only, restack=restack,
                 merge_kw={"timeout": a.timeout, "interval": max(30.0, a.interval), "allow_deletes": a.allow_deletes,
                           "queue_timeout": a.queue_timeout, "allow_running_exec": a.allow_running_exec},
                 wait_idle=a.wait_idle, idle_interval=a.wait_idle_interval, rerun=rerun,
                 job_probe=None if a.check_only else job_probe, job_wait=a.job_wait,
-                job_interval=a.job_wait_interval, job_override=a.override_jobs.strip())
+                job_interval=a.job_wait_interval, job_override=a.override_jobs.strip(),
+                cred_wait=a.cred_wait * 60, cred_interval=a.cred_wait_interval)
     wave.second_pass.update(renumbered or {})
     wave.run()
     codes: list[int] = []
@@ -1687,6 +1816,8 @@ def _run(a, runner: Runner, items: list[Item], apply_fn, fetch, restack, rerun, 
         code, msg = wave.results.get(it.tag, (4, "not run"))
         log(f"  {it.tag}: {'ok' if code == 0 else 'held' if code == EXIT_HELD else f'exit {code}'} - {msg}")
         codes.append(code)
+    for line in wave.cred_retries:
+        log(f"  credential wait: {line}")
     for k in sorted(wave.apply_ok):
         if any(k in it.applies for it in items):
             state = "applied" if wave.apply_ok[k] else f"HELD ({wave.held[k]})" if k in wave.held else "NOT applied"

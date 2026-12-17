@@ -502,6 +502,44 @@ def warn_mfa(runner: Runner, need_minutes: int = 30) -> None:
             f"renew ({renew_hint(profile)}) before the run needs as-app.sh again.")
 
 
+# AA-1425 slice I (S314): an AWS credential failure in the middle of a wave (the acc2 sign-in ended, the 1 h role
+# credentials could not be renewed, as-app.sh could not read the App key) used to end the wave with exit 4 although
+# nothing was wrong with the PRs. The texts the AWS CLI and as-app.sh print for it:
+CREDENTIAL_ERROR = re.compile(
+    r"Token has expired|refresh failed|SSO session associated with this profile has expired|"
+    r"Error when retrieving token from sso|Error loading SSO Token|ExpiredToken|security token included in the request "
+    r"is expired|Unable to locate credentials|as-app: cannot read .* \(session over\?", re.IGNORECASE)
+_CRED_LOCK = threading.Lock()
+
+
+def credential_failure(text: str) -> bool:
+    """Does this error text say the AWS credentials failed (not the PR, the check or the run)?"""
+    return bool(CREDENTIAL_ERROR.search(text or ""))
+
+
+def wait_for_credentials(runner: Runner, what: str, max_wait: float, interval: float = 60.0,
+                         profile: str | None = None) -> bool:
+    """Wait (bounded) until the CLI credentials of <profile> work again (sts_expiry reads them); True once they do.
+    One waiter at a time: a worker that comes second finds them live at once, or waits its own bounded turn."""
+    profile = profile or aws_profile()
+    with _CRED_LOCK:
+        if sts_expiry(runner, profile) is not None:
+            log(f"{what}: AWS credentials of {profile} work (again): retrying once")
+            return True
+        log(f"WAIT {what}: the AWS credentials of {profile} failed; waiting up to {int(max_wait // 60)} min for them "
+            f"to work again, then retrying once. Tech lead: run {renew_hint(profile)}")
+        waited = 0.0
+        while waited < max_wait:
+            step = min(interval, max_wait - waited)
+            runner.sleep(step)
+            waited += step
+            if sts_expiry(runner, profile) is not None:
+                log(f"{what}: AWS credentials of {profile} work again after {int(waited // 60)} min: retrying once")
+                return True
+        log(f"ERROR {what}: the AWS credentials of {profile} still fail after {int(max_wait // 60)} min: giving up")
+        return False
+
+
 def fmt_list(items: list[str], limit: int = 12) -> str:
     more = f" (+{len(items) - limit} more)" if len(items) > limit else ""
     return "; ".join(items[:limit]) + more
