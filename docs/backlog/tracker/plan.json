@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-15",
- "synced_at": "2026-12-15T14:15Z",
- "session": "S313",
- "next_session": "S314",
- "source": "Linear (01/12/2026, plan_sync S300) + .tmp-session/S300 (checklist sống, tracker/linear-plan*.json, linear-created.json) + docs/backlog/README.md",
+ "updated": "2026-12-17",
+ "synced_at": "2026-12-17T13:05Z",
+ "session": "S314",
+ "next_session": "S315",
+ "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
   "core": "CIS Core",
@@ -56,7 +56,7 @@
    "id": "M1b",
    "name": "Cổng AI + FinOps (giữ)",
    "window": "S265–S266 cho lát gateway; kiểm theo ngày ≥10/11 và ≥01/12",
-   "status": "active",
+   "status": "done",
    "criteria": [
     {
      "text": "AA-1027: E4 + E5 live (tp-024 áp + verify)",
@@ -79,12 +79,12 @@
      "done": true
     },
     {
-     "text": "AA-1026 D6: báo cáo đối soát hoá đơn tháng 11 (≤5 %) trong docs/audits, phiên đầu tiên ≥01/12 — còn: phiên đầu ≥01/12 cùng AA-1004 (số tháng 11 cuối từ bảng kê reseller) — S300: OC-030 Bedrock khớp ≤1 % (root #1095); Anthropic/OpenAI chưa đối chiếu (thiếu khoá admin, AA-1279); số tháng 11 acc2 cuối từ hoá đơn reseller (OC-100, AA-1277)",
-     "done": false
+     "text": "AA-1026 D6: báo cáo đối soát hoá đơn tháng 11 (≤5 %) trong docs/audits, phiên đầu tiên ≥01/12 — còn: phiên đầu ≥01/12 cùng AA-1004 (số tháng 11 cuối từ bảng kê reseller) — S300: OC-030 Bedrock khớp ≤1 % (root #1095); Anthropic/OpenAI chưa đối chiếu (thiếu khoá admin, AA-1279); số tháng 11 acc2 cuối từ hoá đơn reseller (OC-100, AA-1277) — S314: done-with-scope (tech lead S307 chốt số 269,88 USD; Bedrock ≤1 %; Anthropic/OpenAI không đối chiếu do không cấp admin key AA-1279)",
+     "done": true
     },
     {
-     "text": "AA-998: Cost Explorer acc1 tháng 11 = 0 USD, đọc ở phiên đầu tiên ≥01/12 — còn: phiên đầu ≥01/12 cùng AA-1004 (số tháng 11 cuối từ bảng kê reseller)",
-     "done": false
+     "text": "AA-998: acc1 chỉ cảnh báo, không trần cứng (câu '= 0 USD' lỗi thời từ S278 khi acc1 phục vụ Bedrock lại; tháng 11 acc1 0,34 USD) — S314 tick",
+     "done": true
     }
    ],
    "risks": [
@@ -326,20 +326,20 @@
   },
   {
    "id": "M-R7",
-   "name": "R7 UX TripPlanner",
-   "window": "S277–S280",
+   "name": "TripPlanner cho đại lý (thay R7 UX cũ)",
+   "window": "01/2027",
    "status": "later",
    "criteria": [
     {
-     "text": "§8.4 mục 1–7 live trên tenant demo: thẻ ảnh chỉ từ CIS, ~25 lớp icon, sắp xếp bằng bàn phím/chạm có undo, chọn ngày + số khách, thời gian di chuyển có cảnh báo nhịp, link chia sẻ + PDF theo brand tenant + .ics, split view chọn hai chiều",
+     "text": "Trang chia sẻ có bản đồ, tên chuyến, ảnh xem trước, nút liên hệ đại lý (AA-1347, AA-1343)",
      "done": false
     },
     {
-     "text": "Visual test trên next start trong CI thay preview Vercel",
+     "text": "Công tắc chat theo từng đại lý (AA-1444)",
      "done": false
     },
     {
-     "text": "tp_plan_chat không làm (chuyển sang R8)",
+     "text": "Trung tâm pháp lý khi có pháp nhân (AA-1346, Low)",
      "done": false
     }
    ]
@@ -383,7 +383,7 @@
   {
    "id": "M5",
    "name": "Prod (aa-prod) + go-real",
-   "window": "P0 song song S266–S270; acc2 vào org 01/12 (S300); P2–P6 từ ngày go-live (b18), trong cửa sổ pilot 8 tuần",
+   "window": "P0 song song; P2–P6 theo trigger GL-18 (ngày go-live) hoặc muộn nhất tuần 3 pilot; mọi việc 'trước dữ liệu thật' (trigger GL-19) gom ở đây",
    "status": "active",
    "criteria": [
     {
@@ -403,8 +403,8 @@
      "done": false
     },
     {
-     "text": "AA-873: mục phát hiện cho prod xong (GuardDuty + Backup đã 'có' S295 sec-Q3/Q4, bật ngày pilot có dữ liệu thật); đọc chi phí tháng đầu sau khi bật",
-     "done": false
+     "text": "AA-873: mục phát hiện cho prod xong (GuardDuty + Backup đã 'có' S295 sec-Q3/Q4, bật ngày pilot có dữ liệu thật); đọc chi phí tháng đầu sau khi bật — S314: phần Dev xong (GuardDuty 3,72 USD/7 ngày), Vault Lock → AA-1182",
+     "done": true
     },
     {
      "text": "AA-980: prod từ chối tenant tổng hợp; pentest trước go-live",
@@ -413,6 +413,10 @@
     {
      "text": "AA-911: CIS admin + Booking admin chạy trên ECS (Dev trước, d23); gỡ cầu nối CIS → Booking (POST /auth/booking-token 404, 0 dòng bridge-era trong booking.staff_users); ngoại lệ E2E A10 gỡ lúc go-live theo AA-1054",
      "done": true
+    },
+    {
+     "text": "Trước dữ liệu thật (GL-19): key ceremony + hạn mức vendor + Vault Lock (AA-1182), chủ DN ký ISMS + chấp nhận R01 (AA-1166), tắt E2E + rào is_pilot (AA-1054), script xoá dữ liệu khách (AA-1443), đóng đường lệnh vào CRM (AA-1440), PII scrub cho nội dung đại lý (AA-1352)",
+     "done": false
     }
    ],
    "risks": [
@@ -441,7 +445,7 @@
   {
    "id": "CRM-after-R3",
    "name": "CRM add-on mở lại sau R3",
-   "window": "sau R3; slot sau S280 (≥60 % năng lực giữ cho content)",
+   "window": "01/2027 (sau 12 việc; màn lớn chờ phạm vi dữ liệu Quick với GAPV)",
    "status": "later",
    "criteria": [
     {
@@ -505,7 +509,7 @@
   {
    "id": "M-ROLES",
    "name": "Lean roles + My work",
-   "status": "now",
+   "status": "done",
    "window": "S286–S296 (AA-1155/1157/1158 đóng bằng bước tay S296)",
    "criteria": [
     {
@@ -521,8 +525,8 @@
      "done": true
     },
     {
-     "text": "Luật duyệt cho đội 3 người (AA-1158): owner tự duyệt có cờ, payer ≠ người duyệt (business owner ghi chi trả, có cờ), hồ sơ NCC + tài khoản ngân hàng mã hoá KMS, khoá chi trả 24 giờ",
-     "done": false
+     "text": "Luật duyệt cho đội 3 người (AA-1158): owner tự duyệt có cờ, payer ≠ người duyệt (business owner ghi chi trả, có cờ), hồ sơ NCC + tài khoản ngân hàng mã hoá KMS, khoá chi trả 24 giờ — S314: code live S288–S290; bước còn lại (chủ DN tự duyệt 1 lần) chuyển sang M-PILOT; vai tuỳ chỉnh gộp bị bỏ theo họp 17/12 (AA-1431/1432/1433)",
+     "done": true
     },
     {
      "text": "My work hai nửa nối nhau (Q8 = a): trang CIS /admin/my-work (AA-1156) + dải My work trên dashboard Booking (AA-1159), không view chéo app",
@@ -533,7 +537,7 @@
   {
    "id": "M-SUP",
    "name": "Nguồn cung AA + công cụ content (quyết định S285)",
-   "status": "now",
+   "status": "done",
    "window": "S285–S299 (AA-1148 đóng S296; follow-up AA-1181 S299)",
    "criteria": [
     {
@@ -545,8 +549,8 @@
      "done": true
     },
     {
-     "text": "CIS: sửa tour có phiên bản, khoá, cổng duyệt; bộ công cụ content tạo tour tay (AA-1146, AA-1148)",
-     "done": false
+     "text": "CIS: sửa tour có phiên bản, khoá, cổng duyệt; bộ công cụ content tạo tour tay (AA-1146, AA-1148) — S314: AA-1148 Done (S290 live); luật duyệt mọi vai → AA-1429 (M-PILOT); bản đại lý theo kịp tour gốc → AA-1442",
+     "done": true
     },
     {
      "text": "PR-29 hoạt động tuỳ chọn + PR-30 khách sạn qua DMC (AA-1151, AA-1152, AA-1153)",
@@ -556,11 +560,101 @@
   },
   {
    "id": "M-PILOT",
-   "name": "Mở khoá pilot: khoá, danh tính, liên tục, pháp lý (S295)",
+   "name": "Pilot-ready trên Dev 31/12: 12 việc sau họp 17/12",
    "status": "now",
-   "window": "S296–S298 (28/11 → ~05/12); key ceremony + GuardDuty/Backup + tắt E2E vào ngày pilot có dữ liệu thật; S301–S302: epic AA-1203 sửa UI trước demo đại lý",
+   "window": "17/12 → 31/12/2026 (tech lead 17/12: giữ đủ 12 việc trước 31/12); phần cần dữ liệu thật chuyển M5 (trigger GL-19)",
    "baseline": "2026-12-05",
    "criteria": [
+    {
+     "text": "Việc 1: ai không có content.publish luôn gửi duyệt + trần AI/ngày, kể cả vai có sẵn (AA-1429)",
+     "done": false
+    },
+    {
+     "text": "Việc 2: ô SKU trong trang sửa tour, báo trùng, ghép lại ảnh khi lưu; danh sách thiếu SKU (AA-1427)",
+     "done": false
+    },
+    {
+     "text": "Việc 3: danh sách DMC thật: trường mới, màn nhập có chạy đếm, DMC cũ ẩn không xoá (AA-1430)",
+     "done": false
+    },
+    {
+     "text": "Việc 4–5: vai chuẩn, mỗi vai chỉ thấy tab của mình, admin chỉnh được; đăng nhập riêng từng app (AA-1431 CIS, AA-1432 Booking, AA-1433 CRM)",
+     "done": false
+    },
+    {
+     "text": "Việc 6: trang Hôm nay theo vai; chủ DN chỉ thấy quyết định và tiền (AA-1434; Booking #491 đã có giá chờ duyệt)",
+     "done": false
+    },
+    {
+     "text": "Việc 7: Review Queue ba tab, nút Mở, dòng 'đang cập nhật TP/Booking/đại lý', Bỏ câu (AA-1302)",
+     "done": false
+    },
+    {
+     "text": "Việc 8: nút đặt ảnh bìa có hoàn tác (AA-1435); 276 ảnh stock đã ẩn 17/12",
+     "done": false
+    },
+    {
+     "text": "Việc 9: một trang mỗi tour, lát 1 (AA-1436)",
+     "done": false
+    },
+    {
+     "text": "Việc 10: trang chuyến CRM 5 tab (AA-1329 + AA-1332) và CRM + studio một tên một menu (AA-1437)",
+     "done": false
+    },
+    {
+     "text": "Việc 11: Booking lấy DMC từng tour từ CIS, 1/845 → gần 845 (AA-1438)",
+     "done": false
+    },
+    {
+     "text": "Việc 12: TripPlanner đúng số ngày + CTA 'gửi cho đại lý của bạn' (AA-1439)",
+     "done": false
+    },
+    {
+     "text": "Đuôi S314: l11 Bỏ câu, Partner #567 + GL-12, chuỗi tour-sync CIS (mig 553, trang + dòng Hôm nay), AA-1428 đóng sau tour-sync PASS, AA-1414 số liệu từng nước",
+     "done": false
+    },
+    {
+     "text": "Chủ DN tự duyệt 1 lần (TK ••••9792 + 1 bản giá, cần TOTP GL-25) rồi thử khoá chi trả 24 giờ (AA-1158, AA-1189)",
+     "done": false
+    },
+    {
+     "text": "Chị Thư là người dự phòng phạm vi hẹp: thư báo động, thêm/khoá tài khoản, rà quyền quý (AA-1110)",
+     "done": false
+    },
+    {
+     "text": "Hộp thư của thành viên đại lý đã bị xoá ngừng gửi (AA-1441)",
+     "done": false
+    }
+   ],
+   "risks": [
+    {
+     "text": "Key LLM vendor không xoay theo lịch (N1): lộ key thì chỉ hạn mức phía vendor giới hạn thiệt hại",
+     "owner_role": "tech lead",
+     "trigger": "vendor chưa có hạn mức cứng lúc key ceremony"
+    },
+    {
+     "text": "CRM AI của tenant pilot vẫn đi qua acc1 (sec-Q7 bác Nova acc2): dữ liệu agency đi qua tài khoản chưa chuyển về công ty",
+     "owner_role": "tech lead",
+     "trigger": "có dữ liệu pilot thật trước khi acc1 có thẻ / MST / MFA công ty → ghi R-06 vào ISMS"
+    },
+    {
+     "text": "Không có duyệt bắt buộc phía GitHub (sec-Q6 bác): chỉ cổng ship phía client (công cụ tools/github + hook)",
+     "owner_role": "tech lead",
+     "trigger": "một PR auth / IAM / migration merge mà không có review độc lập"
+    },
+    {
+     "text": "Không có monitor uptime bên ngoài (sec-Q17 bác): sự cố cả tài khoản / region có thể không báo",
+     "owner_role": "engineer on duty",
+     "trigger": "drill AA-1110 cho thấy alarm không tới"
+    },
+    {
+     "text": "Go-live gate đỏ hằng tuần từ 15/12 nếu GL-09/11/12/15 chưa đóng hoặc dời",
+     "owner_role": "tech lead",
+     "trigger": "15/12"
+    }
+   ],
+   "forecast": "2026-12-31",
+   "superseded_criteria_S314": [
     {
      "text": "Master RDS xoay bằng tay 27/11 (N2): RDS + secret + bản GitHub, 3 app /health/ready 200",
      "done": true
@@ -601,35 +695,7 @@
      "text": "UI trust fixes trước buổi demo đại lý đầu tiên: 13 issue của epic AA-1203 Done, verify live (S301–S302)",
      "done": true
     }
-   ],
-   "risks": [
-    {
-     "text": "Key LLM vendor không xoay theo lịch (N1): lộ key thì chỉ hạn mức phía vendor giới hạn thiệt hại",
-     "owner_role": "tech lead",
-     "trigger": "vendor chưa có hạn mức cứng lúc key ceremony"
-    },
-    {
-     "text": "CRM AI của tenant pilot vẫn đi qua acc1 (sec-Q7 bác Nova acc2): dữ liệu agency đi qua tài khoản chưa chuyển về công ty",
-     "owner_role": "tech lead",
-     "trigger": "có dữ liệu pilot thật trước khi acc1 có thẻ / MST / MFA công ty → ghi R-06 vào ISMS"
-    },
-    {
-     "text": "Không có duyệt bắt buộc phía GitHub (sec-Q6 bác): chỉ cổng ship phía client (công cụ tools/github + hook)",
-     "owner_role": "tech lead",
-     "trigger": "một PR auth / IAM / migration merge mà không có review độc lập"
-    },
-    {
-     "text": "Không có monitor uptime bên ngoài (sec-Q17 bác): sự cố cả tài khoản / region có thể không báo",
-     "owner_role": "engineer on duty",
-     "trigger": "drill AA-1110 cho thấy alarm không tới"
-    },
-    {
-     "text": "Go-live gate đỏ hằng tuần từ 15/12 nếu GL-09/11/12/15 chưa đóng hoặc dời",
-     "owner_role": "tech lead",
-     "trigger": "15/12"
-    }
-   ],
-   "forecast": "2026-12-31"
+   ]
   },
   {
    "id": "M-PRICE",
@@ -662,7 +728,7 @@
      "done": true
     },
     {
-     "text": "Price setup assistant trần 10 USD/tháng (AA-704; ai-A1); Ask AA phase 2 chỉ khi đủ ngưỡng ai-A3",
+     "text": "Price setup assistant trần 10 USD/tháng (AA-704; ai-A1); Ask AA phase 2 chỉ khi đủ ngưỡng ai-A3 — S314 D3: tạm dừng chờ GAPV/Quick",
      "done": false
     }
    ],
@@ -677,28 +743,18 @@
  ],
  "checks": [
   {
-   "due": "14/12",
-   "issue": "AA-1004",
-   "text": "S309 OC-028: đọc LastEvaluatedDate của 2 anomaly monitor custom ở tài khoản management; vẫn trống → tạo lại monitor nonprod hoặc chuyển monitor AWS-managed"
-  },
-  {
-   "due": "16/12",
-   "issue": "AA-873",
-   "text": "S309 OC-119: GuardDuty bật 09/12 → đọc usage + dòng Cost Explorer tuần đầu, giữ hay tắt cùng tech lead"
-  },
-  {
    "due": "29/12",
    "issue": "AA-1186",
    "text": "S309 OC-120: job giữ cassette chat TripPlanner 30 ngày chạy lượt xoá đầu → đọc dòng job + số xoá, đóng AA-1186 (G5)"
   },
   {
-   "due": "15/12",
+   "due": "31/12",
    "issue": "AA-1117",
-   "text": "S295: GL-09/11/12/15 đóng hoặc dời ngày trước 15/12 (thứ Ba), không thì go-live gate hằng tuần đỏ"
+   "text": "OC-011: các dòng GL hạn 31/12 (GL-09, 12, 14, 15, 22, 28 phần Dev) có proof hoặc dời theo trigger GL-19; GL-12 chạy sau Partner #567"
   },
   {
    "due": "tuần 3 của pilot",
-   "issue": "AA-1004",
+   "issue": "AA-1117",
    "text": "Chốt S265 (q-pilot): pilot Dev bắt đầu mà chưa có ngày go-live → bắt đầu P2 (dựng aa-prod) muộn nhất tuần 3 của pilot; pilot trên Dev tối đa 8 tuần (d16)"
   }
  ],
@@ -721,25 +777,56 @@
   {
    "who": "Tech lead",
    "issue": "AA-1189",
-   "text": "Mở 26/11 (G4: AA-1110, AA-1166, AA-1148, AA-1158, AA-1189). Tech lead chọn tuần cho buổi ~90′ với chủ doanh nghiệp (người giữ khoá thứ hai + tabletop, ký ISMS, người thứ hai publish, duyệt TK ngân hàng, tự duyệt 1 bản giá); trong lúc chờ: trên Dev tài khoản E2E đóng vai chủ DN (S309 T8), hai công tắc two-person tắt, mặc định tạm giữ tới lượt rà trước prod (OC-103, GL-23)"
+   "text": "Mở 17/12 (thay G4 cũ; S311 mục 5 bỏ buổi chủ DN). Chủ DN tự duyệt 1 lần trên tài khoản của chị (TK ••••9792 + 1 bản giá trên trang Hôm nay), cần TOTP; trong lúc chờ: E2E chứng minh luồng, công tắc tự duyệt giữ nguyên"
   },
   {
    "who": "Business owner",
    "issue": "",
-   "text": "Mở 04/12. Agenda chủ doanh nghiệp hằng tuần: các mục buổi họp 04/12 hoãn (D1–D3, D5, D11, D14, D18, D20, D21), thông tin DMC cho NCC tour cũ (D17); thu hẹp chia sẻ anyone-with-link của thư mục nghiên cứu trên Drive (S302, chưa kiểm lại); trong lúc chờ: hệ thống dùng mặc định đề xuất"
-  },
-  {
-   "who": "Content staff",
-   "issue": "AA-1427",
-   "text": "Mở 08/12 (CON-42; từ 15/12 thuộc AA-1427). Đổi tên thư mục ảnh theo cột 'Folder name with SKU' của sheet SKU; trong lúc chờ: 162 tour đã có SKU (S313 nạp từ sheet), ảnh khớp theo SKU ở tour đã có SKU, bộ ghép nhận SKU ở đầu hoặc cuối tên thư mục"
+   "text": "Mở 17/12 (làm lại sau họp 17/12). Agenda chủ DN: kiểm bảng DMC điền sẵn (KAN-98, sau khi agent điền), tự duyệt 1 lần (AA-1158/1189), Quick: dữ liệu nào cho GAPV; trong lúc chờ: hệ thống dùng mặc định đề xuất"
   },
   {
    "who": "Tech lead",
    "issue": "AA-948",
-   "text": "Mở 03/11. Sau R7: chấp nhận một engine TripPlanner dùng chung + đồng ý chi phí Mapbox; giới hạn token Mapbox pk. theo host partner (S309 D8); trong lúc chờ: fork bản đồ builder tạm dừng"
+   "text": "Mở 03/11. Code đã gộp sau cờ; còn tạo token Mapbox pk. (gói miễn phí, giới hạn theo host) rồi bật cờ: làm nốt hay đóng → trang quyết định 18/12"
   }
  ],
  "log": [
+  {
+   "session": "S314",
+   "date": "16/12/2026",
+   "closed": [
+    "AA-1417",
+    "AA-1415",
+    "AA-873",
+    "AA-1211",
+    "AA-1148",
+    "AA-1004",
+    "AA-1355"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1428",
+    "AA-1429",
+    "AA-1430",
+    "AA-1431",
+    "AA-1432",
+    "AA-1433",
+    "AA-1434",
+    "AA-1435",
+    "AA-1436",
+    "AA-1437",
+    "AA-1438",
+    "AA-1439",
+    "AA-1440",
+    "AA-1441",
+    "AA-1442",
+    "AA-1443",
+    "AA-1444",
+    "AA-1445"
+   ],
+   "reopened": [],
+   "notes": "S314: trang họp + demo cho chị Thư 17/12 → 12 việc tới 31/12 (vai chuẩn theo app, ô SKU, DMC thật, mỗi vai chỉ thấy mục của mình); việc 1 luật duyệt mới lên Dev (CIS #1922, còn thử trọn vòng bằng tài khoản thử); kiểm đồng bộ tour toàn hệ thống + hook chặn khi dữ liệu tour đổi (AA-1428); ảnh tour khớp SKU, trang duyệt ảnh + độ phủ theo nước, ẩn 276 ảnh stock; Review Queue hiện đoạn gốc nhà cung cấp; Booking giá chờ duyệt trên trang Hôm nay; rà 96 issue Linear + master plan (17 issue mới, ~45 đóng/gộp/sửa); Jira dọn PR (14 mở); quy trình: tự đo mỗi phiên, lane theo hạng + ngân sách, ship chắc hơn (root #1333–#1335); 53 PR merge (6 là PR bot copy migration ở Infra), 7 issue Done"
+  },
   {
    "session": "S313",
    "date": "15/12/2026",
@@ -2730,25 +2817,13 @@
    "id": "AA-1182",
    "title": "[Security] Lock Terraform state, move the RDS master password to RDS-managed rotation, and run the pre-pilot key ceremony",
    "status": "Todo",
-   "priority": "Urgent",
+   "priority": "High",
    "project": "data",
-   "milestone": "M-PILOT",
-   "session": "12/2026",
+   "milestone": "M5",
+   "session": "parked",
    "size": "M",
    "next": "Pilot · S297: RDS tự quản mật khẩu master 180 ngày live, runbook key ceremony (root #1060); còn: hạn mức chi phía vendor LLM (console) + ngày ceremony trước dữ liệu pilot thật · xếp at go-live: hạn mức vendor + key ceremony trước dữ liệu pilot thật",
    "needs": "Tech lead: MFA cho apply + xoay; ngày ceremony = trước dữ liệu pilot thật (sec-Q1)"
-  },
-  {
-   "id": "AA-1148",
-   "title": "[CIS] Content workspace: create and edit tours by hand, tied to an AA supplier, with preview and change review",
-   "status": "Todo",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-SUP",
-   "session": "S314",
-   "size": "L",
-   "next": "S314 (S313 reorder #22): Turn on cis.content.publish_two_person on Dev. A second E2E identity publishes a SYNTHETIC hand-made tour (T8), then Done; this closes M-SUP. The real second pe",
-   "needs": "Buổi ~30 phút với chị Thư (TOTP, tự duyệt giá, người duyệt thứ hai); anh báo tuần hợp, tới đó mới nhắc"
   },
   {
    "id": "AA-1166",
@@ -2756,11 +2831,11 @@
    "status": "Todo",
    "priority": "High",
    "project": "data",
-   "milestone": "M-PILOT",
-   "session": "12/2026",
+   "milestone": "M5",
+   "session": "parked",
    "size": "M",
    "next": "Pilot · S296: chỗ ghi phê duyệt ISMS + gửi gói cho chủ DN ký (kèm chấp nhận rủi ro 8 tuần, sec-Q18; R-06 acc1 vì sec-Q7 bác), danh sách câu hỏi luật sư một lần (sec-Q15), dòng A9 key ceremony vào ISMS-09; tech lead tải AWS Artifact · xếp at go-live: chủ DN ký ISMS + chấp nhận rủi ro trước dữ liệu pilot thật",
-   "needs": "Chủ DN: ký ISMS + rủi ro pilot, quyết thời điểm luật sư (sec-Q1: chưa nhận tiền / dữ liệu thật trước luật sư)"
+   "needs": "Chủ DN: ký gói chính sách (gửi để ký, không họp)"
   },
   {
    "id": "AA-1158",
@@ -2768,19 +2843,19 @@
    "status": "In Review",
    "priority": "Medium",
    "project": "tpbk",
-   "milestone": "M-ROLES",
+   "milestone": "M-PILOT",
    "session": "S314",
    "size": "L",
-   "next": "S314 (S313 reorder #20): The 'parked' wait is stale: S311 cancelled the owner session, and T8 lets the E2E owner prove the flow. The E2E owner approves the SUP-000019 bank detail, a pay",
-   "needs": "Buổi ~30 phút với chị Thư (TOTP, tự duyệt giá, người duyệt thứ hai); anh báo tuần hợp, tới đó mới nhắc"
+   "next": "Code live S288–S290; còn 1 dòng owner_self_approved (0 dòng lúc 17/12 17:45)",
+   "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); tech lead: duyệt TK thử ••••9792 SUP-000018"
   },
   {
    "id": "AA-1173",
    "title": "[Security] Compliance readiness phase 2–3: immutable evidence, read-only collectors (GitHub, AWS, DB), exceptions and monthly review",
    "status": "Todo",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "data",
-   "milestone": "M-PILOT",
+   "milestone": "M5",
    "session": "S315",
    "size": "L",
    "next": "S315 (S313 reorder #30): The tech lead creates the read-only aa-compliance-reader GitHub App (15 min) and writes the November posture review. Bundle both into a 30-min weekly manual-ste",
@@ -2795,21 +2870,8 @@
    "milestone": "M-PILOT",
    "session": "12/2026",
    "size": "M",
-   "next": "Pilot · S297: gói liên tục đã merge (drill runbook, tabletop, checklist người giữ khoá 2, kênh Slack tắt); còn: buổi tabletop ~1 giờ với chủ DN + drill do người chạy · xếp at go-live: tabletop ~1 giờ với chủ DN + drill trước dữ liệu pilot thật",
-   "needs": "Chủ DN: có mặt ~1 giờ cho tabletop + đăng ký topic"
-  },
-  {
-   "id": "AA-1004",
-   "title": "[Infra] Implement the lean AWS model: company organization, Identity Center, nonprod/ai accounts in the org, prod at go-live, Bedrock path",
-   "status": "In Progress",
-   "priority": "High",
-   "project": "data",
-   "milestone": "M5",
-   "session": "S313",
-   "size": "L",
-   "next": "S313 (S313 reorder #9): Its last item, the re-check of 2 anomaly monitors due 14/12 (OC-028), is overdue. Read LastEvaluatedDate (10 min), close as Done with the remaining scope moved:",
-   "needs": "",
-   "due": "2026-12-02"
+   "next": "Phạm vi hẹp e2=A: thư báo động, thêm/khoá TK, rà quyền quý; R01 = rủi ro chấp nhận (AA-1166)",
+   "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
    "id": "AA-1117",
@@ -2822,18 +2884,6 @@
    "size": "L",
    "next": "S314 (S313 reorder #25): Run the rows that need no date on Dev now: GL-11 Booking restore drill, GL-12 load test, upload the GL-06 PDF. Re-date GL-02: it needs the prod account (15/01),",
    "needs": "Chủ DN: ngày go-live"
-  },
-  {
-   "id": "AA-873",
-   "title": "[Security] Account detection baseline: GuardDuty, Access Analyzer, S3 BPA, CloudTrail",
-   "status": "Todo",
-   "priority": "High",
-   "project": "data",
-   "milestone": "M-PILOT",
-   "session": "S314",
-   "size": "M",
-   "next": "S314 (S313 reorder #23): GuardDuty has been on since 09/12 (Infra #1186). Read the 7-day cost on or after 16/12 and close the Dev part. Backup Vault Lock waits for the pilot data day.",
-   "needs": "Trigger: ngày dữ liệu pilot thật (đã có 'có' của tech lead S295)"
   },
   {
    "id": "AA-1186",
@@ -2858,7 +2908,7 @@
    "session": "parked",
    "size": "M",
    "next": "CRM · S298: bật crm_web_mapbox_enabled + apply khi có token pk. giới hạn host partner; kiểm live bản đồ builder → Done",
-   "needs": "Tech lead: tạo token Mapbox pk. (bước trong Partner docs/implementation-notes/AA-948.md)"
+   "needs": "Tech lead: giải thích trước (D5 18/12), đưa lại tuần sau"
   },
   {
    "id": "AA-1054",
@@ -2866,8 +2916,8 @@
    "status": "Todo",
    "priority": "High",
    "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "12/2026",
+   "milestone": "M5",
+   "session": "parked",
    "size": "M",
    "next": "Pilot · S297: rào pilot (CIS 495–496) + script tắt 12 danh tính E2E sẵn, công tắc tắt; còn: bật vào ngày pilot (chủ DN)",
    "needs": "Trigger: ngày pilot (chủ DN)"
@@ -2876,7 +2926,7 @@
    "id": "AA-790",
    "title": "[T10 gates] New tenant-voice rubric gate + post-repair integrity check (orphans, split paragraphs, grammar)",
    "status": "Backlog",
-   "priority": "High",
+   "priority": "Low",
    "project": "core",
    "milestone": "M2a",
    "session": "01/2027",
@@ -2888,7 +2938,7 @@
    "id": "AA-920",
    "title": "[Writing memory] Inject approved rules into the four writers with a post-activation check",
    "status": "Backlog",
-   "priority": "High",
+   "priority": "Low",
    "project": "core",
    "milestone": "M2a",
    "session": "01/2027",
@@ -2899,26 +2949,26 @@
   {
    "id": "AA-1189",
    "title": "[Pricing] Per-agency commercial control — AA prices in the Content plan, assortment, hand price versions as agency price, owner self-approval",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "High",
    "project": "tpbk",
-   "milestone": "M-PRICE",
+   "milestone": "M-PILOT",
    "session": "S314",
    "size": "L",
-   "next": "S314 (S313 reorder #21): Proof 2 (the owner self-approves a price version), done with the E2E owner + TOTP under T8. Redo it on prod as a go-live gate row. Half a session.",
-   "needs": "Buổi ~30 phút với chị Thư (TOTP, tự duyệt giá, người duyệt thứ hai); anh báo tuần hợp, tới đó mới nhắc"
+   "next": "Giữ Todo có chủ ý (E2E bị từ chối tự duyệt)",
+   "needs": "Chủ DN: tự duyệt 1 bản giá trên trang Hôm nay (Booking #491), cần TOTP"
   },
   {
    "id": "AA-704",
    "title": "[ASSISTANT] In-app AI assistant for admin + tenant — answers questions about the system and the user's own data",
-   "status": "Todo",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "core",
-   "milestone": "M-PRICE",
-   "session": "01/2027",
+   "milestone": "parked",
+   "session": "parked",
    "size": "L",
-   "next": "S310: D9 design the agency Q&A assistant v1 (read-only tools, per-agency data, own cap ~10 USD/month); design note before code",
-   "needs": "Tech lead: hiểu + quyết ai-A2 (gói nào được Ask AA)"
+   "next": "Tạm dừng theo D3 = a",
+   "needs": "Chờ GAPV trả lời bằng văn bản về Quick (D3 18/12)"
   },
   {
    "id": "AA-921",
@@ -2983,11 +3033,11 @@
   {
    "id": "AA-1202",
    "title": "[Epic] UI kit patterns, app shell and power features",
-   "status": "Todo",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "12/2026",
+   "session": "01/2027",
    "size": "",
    "next": "UI kit · epic audit S300 (nhãn s300-audit): UI kit patterns, app shell and power features",
    "needs": ""
@@ -3059,21 +3109,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "01/2027",
    "size": "",
    "next": "Security · epic audit S300 (nhãn s300-audit): Security and identity before pilot data",
-   "needs": ""
-  },
-  {
-   "id": "AA-1211",
-   "title": "[Epic] AWS organization, data perimeter and FinOps",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "data",
-   "milestone": "M1b",
-   "session": "S307",
-   "size": "",
-   "next": "FinOps · epic audit S300 (nhãn s300-audit): AWS organization, data perimeter and FinOps",
    "needs": ""
   },
   {
@@ -3083,7 +3121,7 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S313",
+   "session": "01/2027",
    "size": "",
    "next": "S313 (S313 reorder #10): Keep as the process epic. Re-parent AA-1418/1419/1420 here so its Done-when (close <=30 min, <=6 waiting items) is measured by the AA-1418 metrics. Close it whe",
    "needs": ""
@@ -3107,7 +3145,7 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "12/2026",
+   "session": "01/2027",
    "size": "",
    "next": "UI kit · Next (audit S300, epic AA-1202)",
    "needs": ""
@@ -3119,7 +3157,7 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S310",
+   "session": "01/2027",
    "size": "",
    "next": "UI kit · Next (audit S300, epic AA-1202)",
    "needs": ""
@@ -3152,7 +3190,7 @@
    "id": "AA-1253",
    "title": "[CIS] Publish kit documentation pages with generated usage",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "portal",
    "milestone": "later",
    "session": "01/2027",
@@ -3173,22 +3211,10 @@
    "needs": ""
   },
   {
-   "id": "AA-1257",
-   "title": "[Booking] Add an owner-friendly layout to the price setup workbook export",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "parked",
-   "size": "",
-   "next": "Pricing · Next (audit S300, epic AA-1205)",
-   "needs": ""
-  },
-  {
    "id": "AA-1289",
    "title": "[Booking] Codemod Booking text sizes to the Tailwind tokens",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "tpbk",
    "milestone": "later",
    "session": "01/2027",
@@ -3245,18 +3271,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1296",
-   "title": "[UI kit + Partner] Remember each person's landing area and navigation",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "portal",
-   "milestone": "later",
-   "session": "parked",
-   "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
-   "needs": ""
-  },
-  {
    "id": "AA-1297",
    "title": "[UI kit] Build one app shell for every app",
    "status": "Backlog",
@@ -3299,19 +3313,19 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "12/2026",
+   "session": "01/2027",
    "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
+   "next": "Đóng sau 1 lần đăng nhập E2E qua link sâu (nửa đầu đã kiểm live 17/12: 307 → /login?next=...)",
    "needs": ""
   },
   {
    "id": "AA-1302",
-   "title": "[CIS] Build a review inbox with a kit ReviewPanel on the Review Queue (1/3)",
-   "status": "Backlog",
-   "priority": "Medium",
+   "title": "[CIS] Review Queue in three tabs (needs a fix, ready to approve, held by policy) with one Open button and a \"updating TripPlanner / Booking / agencies\" line",
+   "status": "Todo",
+   "priority": "High",
    "project": "portal",
-   "milestone": "later",
-   "session": "parked",
+   "milestone": "M-PILOT",
+   "session": "S315",
    "size": "",
    "next": "CIS · Later (audit S300, epic AA-1204)",
    "needs": ""
@@ -3383,7 +3397,7 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S312",
+   "session": "01/2027",
    "size": "",
    "next": "CIS · Later (audit S300, epic AA-1204)",
    "needs": ""
@@ -3454,7 +3468,7 @@
    "status": "Backlog",
    "priority": "Medium",
    "project": "tpbk",
-   "milestone": "M-PRICE",
+   "milestone": "later",
    "session": "01/2027",
    "size": "",
    "next": "Pricing · Later (audit S300, epic AA-1205)",
@@ -3464,9 +3478,9 @@
    "id": "AA-1320",
    "title": "[Booking] Rebuild pricing policy as a settings page with typed editors",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "tpbk",
-   "milestone": "M-PRICE",
+   "milestone": "later",
    "session": "01/2027",
    "size": "",
    "next": "Pricing · Later (audit S300, epic AA-1205)",
@@ -3478,7 +3492,7 @@
    "status": "Backlog",
    "priority": "Medium",
    "project": "tpbk",
-   "milestone": "M-PRICE",
+   "milestone": "later",
    "session": "01/2027",
    "size": "",
    "next": "Pricing · Later (audit S300, epic AA-1205)",
@@ -3486,12 +3500,12 @@
   },
   {
    "id": "AA-1329",
-   "title": "[CRM] Give the trip page a header, stage stepper and one primary action (1/2)",
-   "status": "Backlog",
-   "priority": "Medium",
+   "title": "[CRM] Trip page in five tabs (Overview, Quote, Bookings, Money, Travellers & documents) with a stage header and one primary action",
+   "status": "Todo",
+   "priority": "High",
    "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "01/2027",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
    "size": "",
    "next": "CRM · Later (audit S300, epic AA-1206)",
    "needs": ""
@@ -3500,9 +3514,9 @@
    "id": "AA-1331",
    "title": "[CRM] Make the pipeline board work without a mouse",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "crm",
-   "milestone": "CRM-after-R3",
+   "milestone": "later",
    "session": "parked",
    "size": "",
    "next": "CRM · Later (audit S300, epic AA-1206)",
@@ -3512,9 +3526,9 @@
    "id": "AA-1332",
    "title": "[CRM] Use TourPicker in the proposal builder and show agency net before Add AA item",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "High",
    "project": "crm",
-   "milestone": "CRM-after-R3",
+   "milestone": "M-PILOT",
    "session": "12/2026",
    "size": "",
    "next": "CRM · Later (audit S300, epic AA-1206)",
@@ -3548,10 +3562,10 @@
    "id": "AA-1335",
    "title": "[CRM] Move settings to a two-pane layout and split Money settings",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "S307",
+   "milestone": "later",
+   "session": "01/2027",
    "size": "",
    "next": "CRM · Later (audit S300, epic AA-1206)",
    "needs": ""
@@ -3593,24 +3607,12 @@
    "needs": ""
   },
   {
-   "id": "AA-1339",
-   "title": "[Partner] Show one Plan and billing page and one AA price source",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "01/2027",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
-   "needs": ""
-  },
-  {
    "id": "AA-1340",
    "title": "[CRM] Give the staff console a Today page, named ops queue and local times",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "crm",
-   "milestone": "CRM-after-R3",
+   "milestone": "later",
    "session": "01/2027",
    "size": "",
    "next": "CRM · Later (audit S300, epic AA-1206)",
@@ -3632,7 +3634,7 @@
    "id": "AA-1346",
    "title": "[TripPlanner + Partner] Build a legal centre layout with a generated AI section",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "tpbk",
    "milestone": "M-R7",
    "session": "12/2026",
@@ -3656,7 +3658,7 @@
    "id": "AA-1348",
    "title": "[Website] Add a pricing configurator and carry the estimate into the demo e-mail",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "Low",
    "project": "tpbk",
    "milestone": "M-R7",
    "session": "01/2027",
@@ -3682,7 +3684,7 @@
    "status": "Backlog",
    "priority": "Low",
    "project": "data",
-   "milestone": "M-PILOT",
+   "milestone": "M5",
    "session": "01/2027",
    "size": "",
    "next": "Security · Later (audit S300, epic AA-1210)",
@@ -3694,7 +3696,7 @@
    "status": "Backlog",
    "priority": "Low",
    "project": "data",
-   "milestone": "M1b",
+   "milestone": "M5",
    "session": "01/2027",
    "size": "",
    "next": "S309 decision D10: fold the NAT replacement into the prod network build; Dev unchanged",
@@ -3706,46 +3708,22 @@
    "status": "Backlog",
    "priority": "Low",
    "project": "core",
-   "milestone": "M1b",
-   "session": "12/2026",
+   "milestone": "M5",
+   "session": "parked",
    "size": "",
    "next": "Gateway · Later (audit S300, epic AA-1212)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1354",
-   "title": "[Academy] Write the operations module for the second key holder",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "core",
-   "milestone": "later",
-   "session": "12/2026",
-   "size": "",
-   "next": "Process · Later (audit S300, epic AA-1213)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1355",
-   "title": "[Epic] B2B booking pipeline: supplier confirms first, FIT only, final price from the supplier (PR-33)",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "S315 (S313 reorder #15): Every PR-33 slice (1356-1363, 1365, 1369, 1383) is Done; the open money work is AA-1416. Move AA-1364 to AA-1205, then close the epic once AA-1416 is Done.",
    "needs": ""
   },
   {
    "id": "AA-1364",
    "title": "[Booking] Case close and settlement (step 10)",
    "status": "Backlog",
-   "priority": "Medium",
+   "priority": "High",
    "project": "tpbk",
    "milestone": "M-PRICE",
    "session": "01/2027",
    "size": "M",
-   "next": "Pricing · S305: đóng hồ sơ — khớp bill NCC, thu đủ, chốt lãi",
+   "next": "Sau 12 việc: đóng hồ sơ khi thu đủ trả đủ, tính lời từng chuyến (Jira PR-41)",
    "needs": ""
   },
   {
@@ -3755,7 +3733,7 @@
    "priority": "Low",
    "project": "crm",
    "milestone": "later",
-   "session": "12/2026",
+   "session": "01/2027",
    "size": "M",
    "next": "CRM · S313: giá theo người dùng cho phép 1–2 ghế (bỏ tối thiểu 3 ghế), site + định nghĩa người dùng tính tiền + ADR 0019 note",
    "needs": ""
@@ -3763,7 +3741,7 @@
   {
    "id": "AA-1386",
    "title": "[CRM mobile] Phase 0: measure the phone flows and spike sign-in in the installed iOS web app",
-   "status": "Todo",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "crm",
    "milestone": "later",
@@ -3791,58 +3769,22 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "M-PILOT",
-   "session": "S315",
+   "session": "01/2027",
    "size": "",
-   "next": "S313: mẫu kiểm tuần thay ô 4.858 thẻ",
-   "needs": "cần xếp slot"
+   "next": "S314 dự phòng: mẫu kiểm tuần thay ô 4.858 thẻ",
+   "needs": ""
   },
   {
    "id": "AA-1414",
    "title": "[CIS Photos] Scored folder-to-tour matching, country-wide place matching, wrong-country flags and a review queue",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "core",
-   "milestone": "later",
-   "session": "S314",
-   "size": "",
-   "next": "S313 sau AA-1413: ghép theo điểm + hàng chờ",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1415",
-   "title": "[CIS Content] Read every tab of the content team's tour sheets and reconcile tours and their content with CIS",
    "status": "In Review",
    "priority": "High",
    "project": "core",
-   "milestone": "later",
+   "milestone": "M-PILOT",
    "session": "S314",
    "size": "",
-   "next": "S314: đối chiếu sheet ↔ CIS thành trang admin + ảnh Upload preview (preview tách cảnh báo missing_fields khỏi lý do bỏ dòng; đối chiếu khớp theo country hoặc countries cho 8 tour Maldives), rồi Done",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1417",
-   "title": "[CIS + Booking] Research and design one tour workspace: one screen and one form to see and fix everything about a tour, plus a data-completeness audit of CIS and Booking",
-   "status": "In Progress",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S313",
-   "size": "",
-   "next": "S313: nghiên cứu một workspace cho nhân viên 3 việc + audit độ đầy đủ dữ liệu tour",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1418",
-   "title": "[Process] Research code mode and optimise the daily Claude Code session workflow — session snapshot script first",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "S313",
-   "size": "",
-   "next": "S313 lane quy trình 1: snapshot.py + guard live trong subagent + /aa-start /aa-end + context diet + metrics",
-   "needs": "cần xếp slot"
+   "next": "Đăng số liệu live trước/sau theo từng nước rồi đóng",
+   "needs": ""
   },
   {
    "id": "AA-1419",
@@ -3851,22 +3793,10 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S313",
+   "session": "S314",
    "size": "",
-   "next": "S313 lane quy trình 2: record.py add trong phiên + sinh nháp Jira từ record + snapshot",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1420",
-   "title": "[Process] Claude Code setup for speed — model per lane, format/lint hooks, background CI watch, fixed approval windows",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "S313",
-   "size": "",
-   "next": "S313 lane quy trình 3: agent type theo model, hook format/lint, theo dõi CI nền, cửa sổ duyệt",
-   "needs": "cần xếp slot"
+   "next": "S314: bản ghi phiên ghi dần + nháp Jira sinh từ bản ghi, rồi đóng",
+   "needs": ""
   },
   {
    "id": "AA-1422",
@@ -3896,24 +3826,240 @@
    "id": "AA-1425",
    "title": "[Process] Cut repeated reads and tool calls: lane context pack, short lane results, lessons as guards, one-call checks, migration numbers at ship, bounded DB queries",
    "status": "In Review",
-   "priority": "Urgent",
-   "project": "data",
-   "milestone": "later",
-   "session": "S313",
-   "size": "",
-   "next": "S313: 5 lane song song A+B / C / D+E / F / G (tech lead: làm ngay)",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1427",
-   "title": "[CIS Photos] Tour SKUs from the content sheets and the CON-44 SKU sheet; photo folders match a SKU at the start or end of the name",
-   "status": "In Progress",
    "priority": "High",
-   "project": "core",
+   "project": "data",
    "milestone": "later",
    "session": "S314",
    "size": "",
-   "next": "S314: sau khi nhân viên nội dung đổi tên thư mục theo cột SKU: quét lại nguồn ảnh, đếm thư mục gắn tour theo SKU, báo trên CON-44; 7 SKU khớp nhiều tour đi cùng danh sách trùng CON-43",
+   "next": "S314: ghi token mỗi lane có context pack so với S313, rồi đóng",
+   "needs": ""
+  },
+  {
+   "id": "AA-1427",
+   "title": "[CIS] SKU field in the tour editor: duplicate check, reason on change, photos re-matched on save; missing-SKU list for the first fill",
+   "status": "Todo",
+   "priority": "High",
+   "project": "core",
+   "milestone": "M-PILOT",
+   "session": "S315",
+   "size": "",
+   "next": "12 việc theo .tmp-session/S315-lanes.json (tier + budget sẵn)",
+   "needs": ""
+  },
+  {
+   "id": "AA-1428",
+   "title": "[CIS S1] Writer v2 keeps every block of a repeated day heading, and validate refuses pipeline wording and excluded meals",
+   "status": "In Review",
+   "priority": "High",
+   "project": "core",
+   "milestone": "M-PILOT",
+   "session": "S315",
+   "size": "S",
+   "next": "l11 PR2 'Bỏ câu', chuỗi l9 (mig 553, PR3, PR4, catalogue gốc)",
+   "needs": ""
+  },
+  {
+   "id": "AA-1429",
+   "title": "[CIS] Anyone without content.publish always sends for approval and has the daily AI cap",
+   "status": "In Progress",
+   "priority": "Urgent",
+   "project": "core",
+   "milestone": "M-PILOT",
+   "session": "S315",
+   "size": "",
+   "next": "cho một tài khoản thử Dev vai Content Team chuẩn, thêm bước owner-walks (gửi duyệt → e2e-owner đăng), rồi Done",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1430",
+   "title": "[Booking] Real DMC list: supplier fields, list import with a count-only run, old DMCs hidden",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PILOT",
+   "session": "S315",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1431",
+   "title": "[CIS] Standard roles only, each role sees only its tabs, admins see all and set the tab list",
+   "status": "Todo",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "M-PILOT",
+   "session": "S315",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1432",
+   "title": "[Booking] Standard roles only, each role sees only its tabs, admins see all and set the tab list",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1433",
+   "title": "[CRM] Each agency role sees only its tabs; the agency admin sees all and sets the tab list",
+   "status": "Todo",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1434",
+   "title": "[CIS + Booking] Today pages per role: own work first; the business owner sees only decisions and money",
+   "status": "Todo",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1435",
+   "title": "[CIS Photos] \"Set as cover photo\" button with undo, in the tour editor and the photo review",
+   "status": "Todo",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1436",
+   "title": "[CIS] One page per tour (slice 1): read-only tour workspace with data gaps, prices and photos",
+   "status": "Todo",
+   "priority": "High",
+   "project": "portal",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1437",
+   "title": "[Partner] CRM and Content studio: one name, one header, one menu, one plan page and one AA price source",
+   "status": "Todo",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1438",
+   "title": "[Booking] Read the CIS tour–supplier link to suggest each tour's DMC and prefill price files",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1439",
+   "title": "[TripPlanner] Show the tour's real day count everywhere and \"send to your agency\" as the call to action",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "M-PILOT",
+   "session": "12/2026",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1440",
+   "title": "[CRM + Infra] Close the ECS command path into the CRM services before the first real agency",
+   "status": "Todo",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "M5",
+   "session": "parked",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1441",
+   "title": "[CRM] A removed agency member's mailbox stops sending and is disconnected",
+   "status": "Todo",
+   "priority": "Urgent",
+   "project": "crm",
+   "milestone": "M-PILOT",
+   "session": "S315",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1442",
+   "title": "[CIS] Agency copies of a tour follow the published version when its facts change",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1443",
+   "title": "[Booking + TripPlanner] Customer data erase scripts (GL-28)",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "data",
+   "milestone": "M5",
+   "session": "parked",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1444",
+   "title": "[TripPlanner] Per-agency switch for the planning chat",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "tpbk",
+   "milestone": "M-R7",
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1445",
+   "title": "[Website] Contact address sales@ for agencies; security contact admin@",
+   "status": "Backlog",
+   "priority": "Low",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
    "needs": "cần xếp slot"
   }
  ]
