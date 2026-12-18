@@ -1359,13 +1359,13 @@ features:
     module: team
     name: Team, roles, plan and agency settings
     name_vi: Nhóm, vai trò, gói và cấu hình đại lý
-    summary_vi: "Thành viên và vai trò, gói và số chỗ, khôi phục chủ sở hữu, cùng trang cài đặt của đại lý: kết nối, giá và quy tắc huỷ."
-    summary: Members and their roles, the plan and seats, owner recovery and the agency's settings home, connections, pricing and cancellation rules.
+    summary_vi: "Thành viên và vai trò, các tab mỗi vai trò thấy, gói và số chỗ, khôi phục chủ sở hữu, cùng trang cài đặt của đại lý: kết nối, giá và quy tắc huỷ."
+    summary: Members and their roles, the tabs each role sees, the plan and seats, owner recovery and the agency's settings home, connections, pricing and cancellation rules.
     roles: [owner]
     status: live
     surface: ["page:/settings", "page:/settings/team", "page:/settings/connections", "page:/settings/pricing", "page:/settings/cancellation", "page:/plan-ended", "route:team"]
     conditions:
-      settings: [crm.limits.price_rules_max]
+      settings: [crm.limits.price_rules_max, crm.role_tabs.standard]
       entitlements: [crm.seats]
     owner: customer_success
   - id: CRM-F024
