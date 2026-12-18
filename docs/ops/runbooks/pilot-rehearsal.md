@@ -452,11 +452,12 @@ owed in `state.json` (`unclean`, with what is left), the next `--run` first retr
 and `--cleanup` retries every owed run (its leftovers fail). A `--keep-case` run is the exception: it ends with its
 case kept and owed, and `--cleanup` cleans it after the walk.
 
-### X6: owner approval and two-person walks (AA-1158, AA-1189, AA-1148)
+### X6: owner approval and two-person walks (AA-1158, AA-1189, AA-1148, AA-1429)
 
 `node tools/uat/owner-walks.cjs <step>` (rules in `tools/uat/lib/owner-walks.cjs`, unit tests
 `tools/uat/tests/owner-walks.test.cjs`) proves the supplier bank account approval and its payout lock, the content and
-operations role's pending supplier, the business owner's own price version and two-person content publishing. Synthetic
+operations role's pending supplier, the business owner's own price version, two-person content publishing and the
+Content Team's send for approval. Synthetic
 records only. A step is a dry run unless `--run` is given, prints PASS or FAIL per check and writes a JSON file under
 `tools/uat/work/owner-walks/`. Exit 0 PASS, 2 FAIL, 5 refused before any write, 6 a person does the next step (printed).
 
@@ -465,6 +466,7 @@ records only. A step is a dry run unless `--run` is given, prints PASS or FAIL p
 | Bank account (AA-1158) | `bank-bill` (only when no approved synthetic bill exists), `bank-enter`, then `bank-lock` within 24 h, `bank-cleanup` | The business owner, or the tech lead as the fallback, approves the account between `bank-enter` and `bank-lock`. Booking refuses every E2E approver (bk-071) |
 | Pending supplier (AA-1158) | `supplier-pending`; `supplier-cleanup` only when that run was interrupted | None |
 | Own price version (AA-1189) | `price-self` is refused for every E2E identity; `price-verify --version <id>` after the business owner approved her own synthetic version | The business owner approves it herself; a second person withdraws it |
+| Content Team sends, owner publishes (AA-1429) | `content-save`, `publish-checks --paid`, `content-submit`, `content-publish-refused`, `owner-publish --paid` | None. The Content Team identity (root ADR 0006a A10i, built-in `content` role) saves and sends the synthetic tour's draft; its own publish is refused 403 (on Dev by the E2E read-only cap; the approval rule shows as the draft's `publish_refusal = approval_required`); the E2E owner publishes |
 | Two-person publishing (AA-1148) | `publish-on --ack-person-turns-off`, `publish-refused`, `publish-checks --paid`, `publish-verify`, `publish-cleanup` | A second administrator publishes the synthetic tour (`publish-second` is refused while the E2E content lead is read-only in CIS) and approves turning the switch off again |
 
 The default supplier is `SUP-000018`, not `SUP-000019`. The E2E owner changed the contact e-mail of `SUP-000019` on
@@ -474,6 +476,7 @@ While two-person publishing is on, it applies to every tour and supply text on D
 
 - **Paid job on publish.** Publishing the synthetic tour queues a paid atomize job. `publish-second --run` therefore needs
   `--paid`. A person who publishes the tour in this walk queues the same paid job, so count it before asking them.
+  `owner-publish --run` (AA-1429) needs `--paid` for the same reason.
 - **After an interrupted run.** Run `bank-bill` again: it approves the bill the first run left. Or run `bank-cleanup`: it
   finds every open bill of the walk in Booking by supplier, bill number (`SYNTHETIC-E2E-WALK-…`) and maker.
   `supplier-cleanup` finds a leftover supplier the same way. Neither depends on the state file.

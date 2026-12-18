@@ -37,7 +37,8 @@
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
   from (amends decision 3 and A1); A10f and A10g (same day) add two Dev-only E2E addresses for it (a CIS
-  `content_lead` and the custom-role maker).
+  `content_lead` and the custom-role maker). A10i (18/12/2026, S315) adds a Dev-only Content Team address (built-in
+  `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof).
 - **Implements:** ADR 0006 Phase 1 for CIS. Booking (Phase 2) was unchanged and still pending on 18/10/2026.
 - **Update 2026-10-28:** Booking Phase 2 has shipped in part: Booking verifies WORKFORCE tokens of the
   `booking-staff` and `breakglass` clients and takes roles from the `booking-*` groups; the CIS bridge stays until
@@ -1242,6 +1243,41 @@ mailbox or Google account". That is too strong.
   call, refuses while the row is still active and prints that the Cognito user was not touched. With the A10 family
   (AA-1054): trigger entry, recipient, tool command, run-script, the CIS / Booking / CRM constants, guards and MFA
   exemptions, the spec, the row (DRY RUN) and the Cognito user, a CIS migration restoring the 462 CHECK.
+
+#### A10i. Dev-only Content Team E2E address: sends a synthetic tour for approval, never publishes (18/12/2026, S315, AA-1429)
+
+- **Decision (tech lead, S315 list item AA-1429: "a Dev E2E account with the built-in Content Team role, owner-walks
+  step, then Done"):** a new Dev-only address `e2e-cis-content@e2e-mail.lumiguides.it.com` with the built-in CIS role
+  `content` ("Content Team": `review.act`, no `content.publish`), exactly `cis-content`, no Booking or CRM group. Since
+  AA-1429 anyone without `content.publish` sends a tour for approval; the live proof needs a real session of that role
+  that sends a synthetic tour and an administrator (A10h) who publishes it.
+- **Why a new address, not a switched one.** A10 (`e2e@`, already `content`) is the CI Cognito sign-in account: not Dev
+  only, a full session in every environment, its codes in `inbound/`, which the CI mailbox role reads, so writes on it
+  would belong to anyone who can run that workflow. A10f holds `content_lead`, which publishes, and is the AA-1148
+  second publisher. A10g proves the custom preset; switching it would lose that proof.
+- **Groups (trigger):** one more entry of `workforce.E2E_DEV_ONLY_TEST_STAFF` behind `E2E_DEV_ONLY_STAFF_ENABLED` (dev
+  only), one exact set, no extra set; any other set denies the token. It shares `cis-content` with A10 on purpose: the
+  trigger and CIS key on the address. Codes in `inbound-admin/` (rule `e2e-cognito-admin`, MFA admin only), never a
+  recipient of `e2e-cognito`.
+- **Directory (a CIS migration of AA-1429):** `admin_users_email_chk` allows the address as `content`, no custom role,
+  never an owner or the business owner, no password. The row is added by the E2E owner on Platform › Staff (the
+  directory creates the Cognito user with AdminCreateUser, no password); no seed, no run-script.
+- **Scope, enforced in CIS (`api/core/e2e_staff.py`):** read-only like A10d (`e2e_read_only`, 403
+  `e2e_not_allowed_here` wherever `ENVIRONMENT` is not exactly `dev`) with its own two-route write allow-list,
+  `E2E_CONTENT_TEAM_WRITES`: save a tour's wording draft (`PUT /admin/tours/{tour_id}/draft`) and send it for approval
+  (`POST /admin/tours/{tour_id}/draft/send`). The flag that opens it (`e2e_content_team_writes`) needs the directory row
+  and the token both to name the address, with role `content` and no custom role. Both routes refuse it (403
+  `e2e_read_only`, before any write) unless the tour is synthetic: a hand-made tour (`raw_tours.entry_origin = 'manual'`)
+  whose stored name starts with `SYNTHETIC`. Publish, discard, withdraw, the checks (a paid model call) and S1 runs stay
+  refused by the cap, so its publish attempt never reaches the publish gate; the approval rule shows in the server's
+  answer to that session (`publish_refusal = approval_required`). No A10b exception applies to it.
+- **Walk:** `tools/uat/owner-walks.cjs` `content-save` → `publish-checks --paid` (the E2E owner) → `content-submit` →
+  `content-publish-refused` → `owner-publish --paid` (the E2E owner), every write on the walk's allow-list and pinned to
+  the synthetic tour it read. With `cis.content.publish_two_person` on, `owner-publish` works only when the E2E owner
+  never edited the draft or its facts (else the server answers `same_person` and the step stops before the write, exit
+  5): run it with the switch off, or publish as an administrator who never edited the draft.
+- **Removal:** with the A10 family (trigger entry, recipient, CHECK branch by a new migration, CIS constants and
+  guards, the directory row and the Cognito user).
 
 ### A11. Preview staff sign-in on one fixed host, capped at viewer (22/10/2026, S247; AA-911 D-1, AA-816 P6a)
 

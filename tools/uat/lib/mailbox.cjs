@@ -210,7 +210,8 @@ const ACCEPTED = {
       'harbour-lights-owner', 'harbour-lights-assistant', 'lt-agent', 'pilot-rehearsal-01-owner',
       'pilot-rehearsal-01-agent'].map((u) => `e2e-test-crm-${u}`)],
   'inbound-admin/': ['e2e-cis-admin', 'e2e-crm-staff', 'e2e-cis-cs', 'e2e-booking-staff', 'e2e-booking-maker',
-    'e2e-booking-checker', 'e2e-booking-pricing-checker', 'e2e-cis-content-lead', 'e2e-custom-maker', 'e2e-owner'],
+    'e2e-booking-checker', 'e2e-booking-pricing-checker', 'e2e-cis-content-lead', 'e2e-custom-maker', 'e2e-owner',
+    'e2e-cis-content'], // AA-1429 A10i: the Content Team (Infra e2e_mail_content_team_recipient)
 };
 
 /** Throws at once for an address (or an address / prefix pair) no mail can arrive for. */

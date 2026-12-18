@@ -1,4 +1,4 @@
-// Pure parts of the owner approval walks (tools/uat/owner-walks.cjs; AA-1158, AA-1189, AA-1148): the steps, the
+// Pure parts of the owner approval walks (tools/uat/owner-walks.cjs; AA-1158, AA-1189, AA-1148, AA-1429): the steps, the
 // arguments, the write allow-list, the synthetic guards and the verdicts. No browser, no network, no file.
 'use strict';
 const E2E = require('./b2b-e2e.cjs');
@@ -37,6 +37,7 @@ const WHO = Object.freeze({
   custom: { identity: 'booking-custom-maker', app: 'booking' }, // A10g: the content + operations custom role
   cis: { identity: 'cis-owner', app: 'cis' }, // A10h on the CIS admin: the maker
   second: { identity: 'cis-content-lead', app: 'cis' }, // A10f: the second person of content publishing
+  content: { identity: 'cis-content', app: 'cis' }, // A10i: the built-in Content Team role (no content.publish)
 });
 const BASE = Object.freeze({ booking: '/api/booking/', cis: '/api/admin/' });
 
@@ -55,7 +56,15 @@ const STEPS = Object.freeze({
   'publish-second': { issue: 'AA-1148', needs: [] },
   'publish-verify': { issue: 'AA-1148', needs: [], readOnly: true },
   'publish-cleanup': { issue: 'AA-1148', needs: [] },
+  // AA-1429: the Content Team sends for approval, the E2E owner publishes (publish-checks runs the checks between)
+  'content-save': { issue: 'AA-1429', needs: [] },
+  'content-submit': { issue: 'AA-1429', needs: [] },
+  'content-publish-refused': { issue: 'AA-1429', needs: [] },
+  'owner-publish': { issue: 'AA-1429', needs: [] },
 });
+// The draft field content-save writes again, unchanged: the save itself is the proof (an audit row by the Content Team
+// identity); a new text could fail the checks that a send needs.
+const CONTENT_FIELD = 'aa_summary';
 
 const EXIT = Object.freeze({ PASS: 0, ERROR: 1, FAIL: 2, REFUSED: 5, WAITING: 6 });
 
@@ -70,6 +79,7 @@ const USAGE = [
   '  --paid                   publish-checks --run: the checks call a paid model (validate + judge, one tour);',
   '                           publish-second --run: the publish queues a paid atomize job',
   '  --keep-tour              publish-cleanup: leave the synthetic tour as it is',
+  '  (AA-1429: content-save, publish-checks --paid, content-submit, content-publish-refused, owner-publish --paid)',
   '  --out <file>             the evidence JSON (default tools/uat/work/owner-walks/<time>-<step>.json)',
 ].join('\n');
 
@@ -100,7 +110,7 @@ function parseArgs(argv) {
   for (const k of ['tour', 'version']) if (o[k] && !E2E.UUID.test(o[k])) throw new Error(`--${k} is a UUID`);
   for (const k of STEPS[step].needs) if (!o[k]) throw new Error(`${step} needs --${k} <id>`);
   if (o.run && STEPS[step].readOnly) throw new Error(`${step} only reads: run it without --run`);
-  if (!o.tour && step.startsWith('publish-')) o.tour = DEFAULTS.contentTour;
+  if (!o.tour && (step.startsWith('publish-') || step.startsWith('content-') || step === 'owner-publish')) o.tour = DEFAULTS.contentTour;
   return o;
 }
 
@@ -115,6 +125,12 @@ const isPendingName = (v) => typeof v === 'string' && v.startsWith(PENDING_NAME)
 /** A payout attempt that can never be recorded: Booking refuses a paid-on day more than a day ahead. */
 function farPayout(b, today) {
   return only(b, ['amount', 'method', 'paid_on']) && /^\d{4}-\d{2}-\d{2}$/.test(b.paid_on || '') && b.paid_on > E2E.addDays(today, 2);
+}
+
+/** AA-1429: the one save content-save sends: the one field, a string, the walk's reason. */
+function contentSaveBody(b) {
+  return only(b, ['fields', 'reason']) && only(b.fields, [CONTENT_FIELD]) && typeof b.fields[CONTENT_FIELD] === 'string'
+    && marked(b.reason);
 }
 
 // Every write of the walks: the step, who sends it, the path below the app's BFF and, for a record, the pin its captured
@@ -144,6 +160,10 @@ const WRITES = Object.freeze([
   w('publish-second', 'second', 'POST', `tours/${REF}/draft/publish`, { pin: 'tour', body: noBody }),
   w('publish-cleanup', 'cis', 'PATCH', `tours/${REF}/trash`, { pin: 'tour', body: noBody }),
   w('publish-cleanup', 'cis', 'POST', SETTING_PATH_SRC, { body: (b) => !!b && b.value === false && !b.apply }),
+  w('content-save', 'content', 'PUT', `tours/${REF}/draft`, { pin: 'tour', body: contentSaveBody }),
+  w('content-submit', 'content', 'POST', `tours/${REF}/draft/send`, { pin: 'tour', body: noBody }),
+  w('content-publish-refused', 'content', 'POST', `tours/${REF}/draft/publish`, { pin: 'refusedPublish', body: noBody }),
+  w('owner-publish', 'cis', 'POST', `tours/${REF}/draft/publish`, { pin: 'tour', body: noBody }),
 ]);
 
 const PINS = ['supplier', 'booking', 'bill', 'account', 'refusedApprove', 'tour', 'version', 'refusedPublish'];
@@ -348,10 +368,70 @@ function refusedPublishProblems(draft) {
   return out;
 }
 
+// ── CIS: the Content Team sends for approval (AA-1429) ──────────────────────────────────────────────────────────────
+
+/** GET /admin/session of the Content Team identity: the built-in content role, routed to approval. */
+function contentSessionProblems(s) {
+  const out = [];
+  if (!s || s.role !== 'content') out.push(`the session is ${s ? s.role : 'unknown'}, not the built-in content role`);
+  if (!s || s.content_publish !== 'approval_required') out.push(`content_publish is ${s ? s.content_publish : '-'}, not approval_required`);
+  return out;
+}
+
+/** The open draft content-save may write: one exists, its field is text, and it differs from the live version (or none). */
+function contentDraftProblems(d) {
+  const out = [];
+  const draft = d && d.draft;
+  if (!draft) out.push('the tour has no open draft: the E2E owner opens one on the content workspace first');
+  else if (typeof (draft.fields || {})[CONTENT_FIELD] !== 'string') out.push(`the draft has no ${CONTENT_FIELD} text`);
+  if (draft && d.live && !(d.diff || []).length) out.push('the draft equals the live version: a send would answer no_changes');
+  return out;
+}
+
+/** The save content-save sends: the draft's own text again, with the walk's reason. */
+function contentSaveOf(d, stamp) {
+  return { fields: { [CONTENT_FIELD]: d.draft.fields[CONTENT_FIELD] }, reason: `${MARK} AA-1429 Content Team walk ${stamp}: saved unchanged` };
+}
+
+/** content-submit: the checks passed on the saved text and it is not sent yet. */
+function submitProblems(d) {
+  const draft = d && d.draft;
+  if (!draft) return ['the tour has no open draft'];
+  const out = [];
+  if (draft.checks_passed !== true) out.push('the checks have not passed on the saved text: run publish-checks --run --paid');
+  return out;
+}
+
+/** The refusal content-publish-refused expects: 403, from the read-only cap or the approval rule; nothing published. */
+const CONTENT_PUBLISH_REFUSALS = ['e2e_read_only', 'approval_required'];
+function contentRefusalProblems(probe) {
+  if (probe.status === 403 && CONTENT_PUBLISH_REFUSALS.includes(probe.code)) return [];
+  if (probe.status >= 200 && probe.status < 300) return ['the Content Team identity PUBLISHED the tour'];
+  return [`answered ${probe.status} ${probe.code || '-'}, expected 403 ${CONTENT_PUBLISH_REFUSALS.join(' or ')}`];
+}
+
+/** owner-publish: the draft waits for approval (sent by content-submit, not saved since) and the owner may publish it. */
+function ownerPublishProblems(d, saved) {
+  const draft = d && d.draft;
+  if (!draft) return ['the tour has no open draft'];
+  const sent = draft.sent_for_approval;
+  const out = [];
+  if (!sent || sent.current !== true) out.push('the draft is not waiting for approval (content-submit first; a save since takes the send back)');
+  else if (!saved || !saved.sent_at || sent.at !== saved.sent_at) out.push('the send is not the one content-submit recorded (state file)');
+  if (draft.checks_passed !== true) out.push('the checks have not passed');
+  if (d.publish_refusal === 'same_person') {
+    out.push('the server would refuse the owner: same_person (cis.content.publish_two_person is on and the E2E owner edited '
+      + 'this draft or its facts; publish with the switch off, or as an administrator who never edited it)');
+  } else if (d.publish_refusal) out.push(`the server would refuse the owner: ${d.publish_refusal}`);
+  return out;
+}
+
 module.exports = {
   MARK, WALK_RUN, WALK_BILL, PENDING_NAME, SETTING, SETTING_PATH, DEFAULTS, WHO, BASE, STEPS, EXIT, USAGE, parseArgs, WRITES, newPins, assertWrite, farPayout,
   bankBody, leaks, personId, pickBill, walkBills, caseProblems, isPendingLeftover, contactsChangedBy, maskProblems, payoutProblems, lockProblems,
   MISSING_BUSINESS_OWNER, maySelfApprove, priceTourProblems, priceBodies, selfApprovalProblems,
   MISSING_SECOND_PUBLISHER, contentTourProblems, switchState, switchOnProblems, switchIsOurs, refusedPublishProblems,
+  CONTENT_FIELD, contentSaveBody, contentSessionProblems, contentDraftProblems, contentSaveOf, submitProblems, CONTENT_PUBLISH_REFUSALS,
+  contentRefusalProblems, ownerPublishProblems,
   codeOf: F.codeOf, marked,
 };

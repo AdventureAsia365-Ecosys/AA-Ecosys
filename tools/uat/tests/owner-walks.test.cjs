@@ -383,6 +383,116 @@ test('publish-cleanup waits while the switch is in force, and proposes Off only 
   }
 });
 
+// ── AA-1429: the Content Team sends for approval, the E2E owner publishes ──
+
+const CWS = `content GET content-workspace/tours/${TOUR}`;
+const CD = `content GET tours/${TOUR}/draft`;
+const TEAM_SESSION = { 'content GET session': { role: 'content', read_only: true, reason: 'e2e', content_publish: 'approval_required' } };
+const openDraft = (over = {}, top = {}) => ({ draft: { id: DRAFT, checks_passed: null, sent_for_approval: null, fields: { aa_summary: 'An invented summary.' }, ...over },
+  live: null, diff: [], publish_refusal: 'approval_required', two_person_publish: false, ...top });
+
+test('content-save: the Content Team saves the draft text unchanged; refused before any write off its scope', async () => {
+  const routes = (o = {}) => ({ ...TEAM_SESSION, [CWS]: workspace(), [CD]: openDraft(), [`content PUT tours/${TOUR}/draft`]: (b) => ({ status: 200, data: { saved: b } }), ...o });
+  const dry = await walk(['content-save'], routes());
+  assert.deepEqual([dry.code, dry.writes.length], [W.EXIT.PASS, 0]);
+  const ok = await walk(['content-save', '--run'], routes());
+  assert.equal(ok.code, W.EXIT.PASS, ok.lines.join('\n'));
+  assert.deepEqual(ok.writes[0].body.fields, { aa_summary: 'An invented summary.' });
+  assert.match(ok.writes[0].body.reason, /^SYNTHETIC AA-1429/);
+  assert.equal(JSON.parse(fs.readFileSync(STATE, 'utf8')).content.saved_at, NOW.toISOString());
+  for (const o of [
+    { 'content GET session': { role: 'content_lead', content_publish: 'publishes' } },        // not the Content Team role
+    { 'content GET session': { role: 'content', content_publish: null } },                     // not routed to approval
+    { [CWS]: workspace({ facts: { name: 'Hill tour' } }) },                                     // not synthetic
+    { [CWS]: workspace({ entry_origin: 'sheet' }) },
+    { [CWS]: workspace({ state: 'retired' }) },
+    { [CD]: { draft: null, live: null, diff: [] } },                                            // no open draft
+    { [CD]: openDraft({}, { live: { id: 'x' }, diff: [] }) },                                   // equals the live version
+  ]) {
+    const r = await walk(['content-save', '--run'], routes(o));
+    assert.deepEqual([r.code, r.writes.length], [W.EXIT.REFUSED, 0], JSON.stringify(o));
+  }
+});
+
+test('content-submit: only after the checks passed; records the send', async () => {
+  const P = `content POST tours/${TOUR}/draft/send`;
+  const notYet = await walk(['content-submit', '--run'], { ...TEAM_SESSION, [CWS]: workspace(), [CD]: openDraft() });
+  assert.deepEqual([notYet.code, notYet.writes.length], [W.EXIT.REFUSED, 0]);
+  assert.match(notYet.lines.join('\n'), /publish-checks --run --paid/);
+  let sent = false;
+  const r = await walk(['content-submit', '--run'], { ...TEAM_SESSION, [CWS]: workspace(),
+    [CD]: () => openDraft({ checks_passed: true, sent_for_approval: sent ? { by: 'admin:x', at: '2026-12-16T03:00:01Z', current: true } : null }),
+    [P]: () => { sent = true; return { status: 200, data: { already_sent: false } }; } });
+  assert.equal(r.code, W.EXIT.PASS, r.lines.join('\n'));
+  assert.equal(JSON.parse(fs.readFileSync(STATE, 'utf8')).content.sent_at, '2026-12-16T03:00:01Z');
+  const lost = await walk(['content-submit', '--run'], { ...TEAM_SESSION, [CWS]: workspace(), [CD]: openDraft({ checks_passed: true }), [P]: { status: 409, data: { detail: { code: 'checks_not_passed' } } } });
+  assert.equal(lost.code, W.EXIT.FAIL);
+});
+
+test('content-publish-refused: the server says approval_required and the publish is refused 403; a publish fails loudly', async () => {
+  const P = `content POST tours/${TOUR}/draft/publish`;
+  for (const code of ['e2e_read_only', 'approval_required']) {
+    const r = await walk(['content-publish-refused', '--run'], { ...TEAM_SESSION, [CWS]: workspace(), [CD]: openDraft(), [P]: { status: 403, data: { detail: code } } });
+    assert.equal(r.code, W.EXIT.PASS, r.lines.join('\n'));
+  }
+  let live = false;
+  const bad = await walk(['content-publish-refused', '--run'], { ...TEAM_SESSION, [CWS]: () => workspace(live ? { state: 'live', published_at: NOW.toISOString() } : {}), [CD]: openDraft(),
+    [P]: () => { live = true; return { status: 200, data: { published: true } }; } });
+  assert.equal(bad.code, W.EXIT.FAIL);
+  assert.ok(bad.lines.some((l) => /FAIL content-team-publish-refused .*PUBLISHED/.test(l)));
+  const other = await walk(['content-publish-refused', '--run'], { ...TEAM_SESSION, [CWS]: workspace(), [CD]: openDraft({}, { publish_refusal: null }), [P]: { status: 403, data: { detail: 'e2e_read_only' } } });
+  assert.deepEqual([other.code, other.writes.length], [W.EXIT.REFUSED, 0]);   // the server would let it publish: never sent
+});
+
+test('owner-publish: only the send content-submit recorded, checks passed, --paid; then live', async () => {
+  const D = `cis GET tours/${TOUR}/draft`;
+  const P = `cis POST tours/${TOUR}/draft/publish`;
+  const at = '2026-12-16T03:00:01Z';
+  fs.writeFileSync(STATE, JSON.stringify({ content: { tour: TOUR, sent_at: at } }));
+  const waiting = openDraft({ checks_passed: true, sent_for_approval: { by: 'admin:x', at, current: true } }, { publish_refusal: null });
+  let live = false;
+  const routes = (o = {}) => ({ [WS]: () => workspace(live ? { state: 'live' } : {}), [D]: waiting, [P]: () => { live = true; return { published: true }; }, ...o });
+  const free = await walk(['owner-publish', '--run'], routes());
+  assert.deepEqual([free.code, free.writes.length], [W.EXIT.REFUSED, 0]);
+  const paid = await walk(['owner-publish', '--run', '--paid'], routes());
+  assert.equal(paid.code, W.EXIT.PASS, paid.lines.join('\n'));
+  for (const d of [
+    openDraft({ checks_passed: true, sent_for_approval: { at, current: false } }, { publish_refusal: null }),   // saved since the send
+    openDraft({ checks_passed: true, sent_for_approval: { at: '2026-12-16T01:00:00Z', current: true } }, { publish_refusal: null }),   // another send
+    openDraft({ checks_passed: null, sent_for_approval: { at, current: true } }, { publish_refusal: null }),
+    openDraft({ checks_passed: true, sent_for_approval: { at, current: true } }, { publish_refusal: 'same_person' }),
+  ]) {
+    live = false;
+    const r = await walk(['owner-publish', '--run', '--paid'], routes({ [D]: d }));
+    assert.deepEqual([r.code, r.writes.length], [W.EXIT.REFUSED, 0], JSON.stringify(d));
+  }
+  // The two-person switch on and the owner an editor: the reason names the switch, not only the code.
+  const same = W.ownerPublishProblems(openDraft({ checks_passed: true, sent_for_approval: { at, current: true } }, { publish_refusal: 'same_person' }), { sent_at: at });
+  assert.match(same.join(), /same_person \(cis\.content\.publish_two_person is on/);
+});
+
+test('the AA-1429 writes: the Content Team saves and sends only, the owner publishes; never the reverse', () => {
+  const pins = W.newPins();
+  pins.tour.add(TOUR);
+  pins.refusedPublish.add(TOUR);
+  const base = { run: true, pins, today: '2026-12-16' };
+  const save = { ...base, step: 'content-save', who: 'content', method: 'PUT', path: `tours/${TOUR}/draft`, body: { fields: { aa_summary: 'x' }, reason: 'SYNTHETIC r' } };
+  assert.notEqual(W.assertWrite(save), 'read');
+  for (const bad of [{ body: { fields: { aa_name: 'x' }, reason: 'SYNTHETIC r' } }, { body: { fields: { aa_summary: 'x' }, reason: 'r' } },
+    { body: { fields: { aa_summary: 'x' }, reason: 'SYNTHETIC r', expected: {} } }, { who: 'cis' }, { path: `tours/${DRAFT}/draft` }, { run: false }]) {
+    assert.throws(() => W.assertWrite({ ...save, ...bad }), /refused/, JSON.stringify(bad));
+  }
+  const send = { ...base, step: 'content-submit', who: 'content', method: 'POST', path: `tours/${TOUR}/draft/send` };
+  assert.notEqual(W.assertWrite(send), 'read');
+  assert.throws(() => W.assertWrite({ ...send, path: `tours/${TOUR}/draft/publish` }), /refused/);
+  assert.notEqual(W.assertWrite({ ...base, step: 'content-publish-refused', who: 'content', method: 'POST', path: `tours/${TOUR}/draft/publish` }), 'read');
+  assert.notEqual(W.assertWrite({ ...base, step: 'owner-publish', who: 'cis', method: 'POST', path: `tours/${TOUR}/draft/publish` }), 'read');
+  assert.throws(() => W.assertWrite({ ...base, step: 'owner-publish', who: 'content', method: 'POST', path: `tours/${TOUR}/draft/publish` }), /refused/);
+  assert.throws(() => W.assertWrite({ ...base, step: 'content-submit', who: 'cis', method: 'POST', path: `tours/${TOUR}/draft/send` }), /refused/);
+  assert.equal(signin.CIS_ROLES['cis-content'], 'content');
+  assert.equal(signin.STAFF['cis-content'].prefix, 'inbound-admin/');
+});
+
 test('cisRoleAlive: the session must hold the role and be of the identity\'s own address', async () => {
   const jwt = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
   const page = (role, token) => ({ goto: async () => {}, url: () => `${signin.CIS}/admin/today`, context: () => ({
