@@ -3348,6 +3348,10 @@
    "app": "crm",
    "area": "retention"
   },
+  "crm.role_tabs.standard": {
+   "app": "crm",
+   "area": "team"
+  },
   "crm.search.enabled": {
    "app": "crm",
    "area": "search"
