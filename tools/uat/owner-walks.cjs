@@ -35,8 +35,10 @@
 //   content-save             the Content Team saves the open draft (its own text again: the save is the proof); the
 //                            checks are reset, so next: publish-checks --run --paid (the E2E owner runs them)
 //   content-submit           the Content Team sends the draft for approval (needs the checks passed)
-//   content-publish-refused  the server answers approval_required for that session, and its publish is refused 403
-//                            (the read-only cap or the approval rule); the tour stays as it was
+//   content-publish-refused  the server answers approval_required for that session, and its publish is refused 403;
+//                            the tour stays as it was. On Dev the 403 comes from the E2E read-only cap (e2e_read_only),
+//                            which runs before the approval rule: the live sign of the rule is the publish_refusal
+//                            answer, and CIS CI tests cover the rule itself. Do not read the 403 as proof of the rule.
 //   owner-publish            the E2E owner publishes the draft the Content Team sent (queues a paid atomize job, --paid)
 //
 // Every write goes through one allow-list (lib/owner-walks.cjs WRITES: step, identity, path, body, and the id of a record
