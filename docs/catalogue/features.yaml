@@ -148,7 +148,7 @@ features:
     summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:admin_pipeline/review_sentences", "route:v1_pipeline"]
     conditions:
       settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.policy_reword_hint, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
     owner: content_lead
@@ -469,11 +469,13 @@ features:
     module: platform-ops
     name: Data coverage
     name_vi: Độ phủ dữ liệu
-    summary_vi: "Số lượng ở mọi bước, từ tệp tải lên tới CRM, cho toàn hệ thống."
-    summary: Counts at every stage from the raw upload to the CRM, for the whole system.
+    summary_vi: "Số lượng ở mọi bước, từ tệp tải lên tới CRM, và phép kiểm mọi thứ tạo ra từ tour đang bán có khớp không."
+    summary: Counts at every stage from the raw upload to the CRM, and the check that everything made from the live tours is in step.
     roles: [admin]
     status: live
-    surface: ["page:/admin/data-coverage", "route:admin_data_coverage"]
+    surface: ["page:/admin/data-coverage", "route:admin_data_coverage", "route:admin_tour_sync"]
+    conditions:
+      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days, cis.ops.tour_sync_max_gap_hours, cis.ops.tour_sync_unproven_alert_hours, cis.ops.tour_sync_close_reason_min_chars]
     owner: tech_lead
   - id: CIS-F031
     app: cis

@@ -74,7 +74,7 @@ free slots, and at most `cis.ops.jobs_background_max_running` of them (default 1
 
 Monitoring lane (AA-1178): the background kinds registered with `monitor=True` (`ops_status_sample`, `llm_route_watch`,
 `quality_funnel_watch`, `compliance_db_checks`, `llm_model_lifecycle_sync`, `ai_usage_rollup`, `llm_connection_probe`,
-`ops_external_check`, S293) run in slots of their own on top of the worker's main slots, at most
+`ops_external_check`, S293; `tour_sync_check`, S314) run in slots of their own on top of the worker's main slots, at most
 `cis.ops.jobs_monitor_max_running` (default 2) at once per worker. They never wait behind a long background job and never take a slot a wave could use. Both caps are on
 Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kind's `lane` (`main`, `background`,
 `monitor`). The table below marks the monitoring kinds as background.
@@ -190,15 +190,16 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `t8_angles` | LLM + Jev (tenant) |
 | `t9_write` | LLM (tenant) |
 | `photo_sync` | Google Drive API (free quota); also matches places and flags other countries once the setting `cis.photos.place_match_on_sync` is on (off by default, AA-1414) |
-| `photo_match` | - (database only; DRY RUN by default; parts `folders`, `places`, `flags`; refuses while a `photo_sync` runs, AA-1414) |
+| `photo_match` | - (database only; DRY RUN by default; parts `folders`, `places`, `flags`, `recheck`; refuses while a `photo_sync` runs, AA-1414. The part `recheck` is also queued by the system after `tour_graph_build` and after a `photo_sync`: that run waits for the sync instead and searches the whole country for a place only while `cis.photos.place_match_on_sync` is on, AA-1428) |
 | `place_cards_build` | - |
+| `tour_sync_check` | - (read-only checks that everything made from the live tours is in step; nightly, after the pipeline went quiet, on demand, and at least once a day while jobs work; a rerun wave closes only after it passed, AA-1428) |
 | `place_extract` | LLM + geocoder |
 | `place_geocode` | geocoder (cost guard `geocoder`), LLM |
 | `place_shape` | geocoder (Geoapify details) + Overpass |
 | `place_dedupe` | - |
 | `place_relocate` | geocoder (budgeted); DRY RUN by default (AA-997) |
 | `tour_graph_build` | geocoder (lookups) |
-| `tripplanner_purge` | - (calls the TripPlanner cache revalidate URL, AA-987) |
+| `tripplanner_purge` | - (calls the TripPlanner cache revalidate URL, AA-987; AA-1428: one shared job for every change of the catalogue, payload `catalog_text`) |
 | `supply_content_draft` | LLM (at most 20 drafts a day; cost guard `job:supply_content_draft`; kill switch `SUPPLY_CONTENT_LLM`) |
 | `supply_media_purge` | - (S3 + CDN invalidation) |
 | `writing_signal_backfill`, `writing_signal_fact_filter` | - |

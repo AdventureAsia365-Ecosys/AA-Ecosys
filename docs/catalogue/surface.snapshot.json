@@ -212,6 +212,7 @@
    "route:admin_pipeline/review_assign",
    "route:admin_pipeline/review_batch",
    "route:admin_pipeline/review_days",
+   "route:admin_pipeline/review_sentences",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/sheet_backfill",
    "route:admin_pipeline/tour_detail",
@@ -246,6 +247,7 @@
    "route:admin_tenant_erasure",
    "route:admin_tenant_provision",
    "route:admin_tenant_subscription",
+   "route:admin_tour_sync",
    "route:admin_usage_explorer",
    "route:admin_view_as",
    "route:admin_waves",
@@ -1654,6 +1656,34 @@
    "area": "ops"
   },
   "cis.ops.status_xid_age_crit": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_check_timeout_s": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_close_reason_min_chars": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_keep_days": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_max_gap_hours": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_nightly_hour_utc": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_quiet_minutes": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.tour_sync_unproven_alert_hours": {
    "app": "cis",
    "area": "ops"
   },
