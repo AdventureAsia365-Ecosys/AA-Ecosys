@@ -101,7 +101,9 @@ push/merge/ECS exec. Thêm luật mới → sửa `COMMON` trong `lane.js` (mộ
 Khi một dòng `COMMON` đã là guard, dòng bài học tương ứng trong `lessons.md` có thể rút gọn (`aa-lessons` §4).
 Dòng `COMMON` có điều kiện (AA-1425; mỗi dòng chỉ áp dụng khi tool đã có, xem `--help`): kiểm cuối lane một lệnh
 `tools/workflows/lane_checks.py <worktree>...` (thay pre-push, gitleaks, change guard, doc impact, catalogue,
-migration preflight chạy lẻ); migration mới đặt số `NEXT_<owner>` khi có `tools/github/mig_number.py` (điều phối gán
+migration preflight chạy lẻ; thêm `ci-parity`: các suite CI mà pre-push nhanh bỏ sót, theo
+`tools/workflows/lane_parity.json`, chỉ chạy khi diff chạm đầu vào của chúng; lane CIS sửa router truyền `--integration`
+để chạy các file integration nêu route đó); migration mới đặt số `NEXT_<owner>` khi có `tools/github/mig_number.py` (điều phối gán
 số lúc ship); `tools/db/q.sh` chỉ điều phối chạy. Điều phối xem trạng thái ship / PR / CI / rollout bằng
 `tools/github/ship_status.py` thay cho nhiều lệnh lẻ. Bảng tool: `tools/workflows/README.md`.
 Docs impact (AA-1132 A6): `COMMON` bắt mỗi lane chạy `tools/docs/doc_impact.py check` trong từng worktree trước khi trả
