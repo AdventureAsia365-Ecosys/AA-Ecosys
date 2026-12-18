@@ -1,4 +1,4 @@
-// The owner approval walks on Dev, with SYNTHETIC records only and $0 unless --paid (AA-1158, AA-1189, AA-1148; root
+// The owner approval walks on Dev, with SYNTHETIC records only and $0 unless --paid (AA-1158, AA-1189, AA-1148, AA-1429; root
 // docs/ops/runbooks/pilot-rehearsal.md X6). One step per command, a dry run unless --run:
 //
 //   node tools/uat/owner-walks.cjs <step> [--run] [options]     (options: lib/owner-walks.cjs USAGE)
@@ -30,6 +30,14 @@
 //   publish-verify    read only: the tour is live and was published after the switch went on
 //   publish-cleanup   retires the synthetic tour and, when publish-on turned the switch on, proposes Off; a second
 //                     administrator approves it. Exit 6 until the switch is off
+// AA-1429 (CIS), the Content Team (root ADR 0006a A10i, the built-in content role) sends the same SYNTHETIC tour for
+// approval and the E2E owner publishes it, whatever cis.content.publish_two_person says:
+//   content-save             the Content Team saves the open draft (its own text again: the save is the proof); the
+//                            checks are reset, so next: publish-checks --run --paid (the E2E owner runs them)
+//   content-submit           the Content Team sends the draft for approval (needs the checks passed)
+//   content-publish-refused  the server answers approval_required for that session, and its publish is refused 403
+//                            (the read-only cap or the approval rule); the tour stays as it was
+//   owner-publish            the E2E owner publishes the draft the Content Team sent (queues a paid atomize job, --paid)
 //
 // Every write goes through one allow-list (lib/owner-walks.cjs WRITES: step, identity, path, body, and the id of a record
 // the step read and found SYNTHETIC), checked by the script and again in the browser. The payout attempts name a day
@@ -493,6 +501,67 @@ class Walk {
       this.person('the tech lead opens /admin/platform/settings on the CIS admin, "Two-person publishing of tour content"', 'check: the open proposal says Off, made by the E2E owner; click Approve',
         'then: node tools/uat/owner-walks.cjs publish-cleanup   (dry run: must say restored)');
     }
+  }
+
+  // ── AA-1429: the Content Team sends for approval, the E2E owner publishes ──
+
+  async contentStart() {
+    this.must('content-team-session', W.contentSessionProblems(await this.read('content', 'session')));
+    const view = await this.read('content', `content-workspace/tours/${this.opts.tour}`);
+    this.must('tour-synthetic', W.contentTourProblems(view));
+    this.must('tour-not-retired', [view.state === 'retired' && 'the tour is retired: an administrator restores it first']);
+    return { view, draft: await this.read('content', `tours/${this.opts.tour}/draft`) };
+  }
+
+  async contentSave() {
+    const { draft } = await this.contentStart();
+    this.must('open-draft', W.contentDraftProblems(draft));
+    if (!this.go(`save the draft's ${W.CONTENT_FIELD} unchanged as the Content Team (resets the checks)`)) return;
+    this.pins.tour.add(this.opts.tour);
+    const r = await this.call('content', 'PUT', `tours/${this.opts.tour}/draft`, W.contentSaveOf(draft, this.stamp));
+    this.note('content-team-saves', r.status === 200, `${r.status} ${r.code || 'saved'}`);
+    if (r.status === 200) saveState({ content: { tour: this.opts.tour, saved_at: this.now().toISOString() } });
+    this.log('  next: node tools/uat/owner-walks.cjs publish-checks --run --paid   (the E2E owner runs the checks)');
+  }
+
+  async contentSubmit() {
+    const { draft } = await this.contentStart();
+    this.must('checks-passed', W.submitProblems(draft));
+    if (!this.go('send the draft for approval as the Content Team')) return;
+    this.pins.tour.add(this.opts.tour);
+    const r = await this.call('content', 'POST', `tours/${this.opts.tour}/draft/send`);
+    const after = (await this.read('content', `tours/${this.opts.tour}/draft`)).draft;
+    const sent = after && after.sent_for_approval;
+    const ok = r.status === 200 && !!sent && sent.current === true;
+    this.note('content-team-sends', ok, `${r.status} ${r.code || (r.data && r.data.already_sent ? 'already sent' : 'sent')}`);
+    if (ok) saveState({ content: { ...(readState().content || {}), tour: this.opts.tour, sent_at: sent.at } });
+  }
+
+  async contentPublishRefused() {
+    const { view, draft } = await this.contentStart();
+    // Sent only when the server itself says it would refuse this person (else the publish could go live).
+    this.must('server-says-approval-required', draft.publish_refusal === 'approval_required' ? []
+      : `the server would answer ${draft.publish_refusal || 'no refusal'} to the Content Team, not approval_required`);
+    if (!this.go('try to publish as the Content Team (refused)')) return;
+    this.pins.refusedPublish.add(this.opts.tour);
+    const r = await this.call('content', 'POST', `tours/${this.opts.tour}/draft/publish`);
+    const problems = W.contentRefusalProblems(r);
+    this.note('content-team-publish-refused', !problems.length, problems.join('; ') || `${r.status} ${r.code}`);
+    const after = await this.read('content', `content-workspace/tours/${this.opts.tour}`);
+    this.note('tour-unchanged', after.state === view.state && after.published_at === view.published_at, `${view.state} -> ${after.state}`);
+  }
+
+  async ownerPublish() {
+    await this.contentTour();
+    const draft = await this.read('cis', `tours/${this.opts.tour}/draft`);
+    this.must('waits-for-approval', W.ownerPublishProblems(draft, readState().content));
+    if (!this.go('publish the SYNTHETIC tour as the E2E owner (live until publish-cleanup; queues a paid atomize job)')) return;
+    this.must('paid', this.opts.paid ? [] : 'pass --paid: the publish queues a paid atomize job');
+    this.pins.tour.add(this.opts.tour);
+    const r = await this.call('cis', 'POST', `tours/${this.opts.tour}/draft/publish`);
+    this.note('owner-publishes', r.status === 200 && r.data.published === true, `${r.status} ${r.code || 'published'}`);
+    const view = await this.read('cis', `content-workspace/tours/${this.opts.tour}`);
+    this.note('live', ['live', 'live_changes'].includes(view.state), view.state);
   }
 
   async runStep() {
