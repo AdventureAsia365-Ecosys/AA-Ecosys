@@ -1011,11 +1011,11 @@ features:
     module: admin
     name: Staff, audit log and reference data
     name_vi: Nhân viên, nhật ký kiểm toán và dữ liệu tham chiếu
-    summary_vi: "Hồ sơ và vai trò nhân viên Booking, vai trò riêng do chủ sở hữu tạo từ một vai trò có sẵn, chế độ chủ sở hữu xem như một vai trò thấp hơn (chỉ đọc, có thời hạn, ghi nhật ký), nhật ký quản trị và dữ liệu tham chiếu (cài đặt, quốc gia)."
-    summary: Booking staff profiles and roles, the custom roles an owner clones from a built-in role, the owner's read-only, time-boxed and audited "view as a lower role", the admin audit log and the reference rows (settings, countries).
+    summary_vi: "Hồ sơ và vai trò chuẩn của nhân viên Booking (Admin, Bàn B2B, Sản phẩm & điều hành), tab mỗi vai trò được thấy do quản trị viên đặt, vai trò riêng cũ chỉ còn để lưu trữ, chế độ chủ sở hữu xem như một vai trò thấp hơn (chỉ đọc, có thời hạn, ghi nhật ký), nhật ký quản trị và dữ liệu tham chiếu (cài đặt, quốc gia)."
+    summary: Booking staff profiles and their standard role (Admin, B2B desk, Product & operations), the tabs each role sees as an administrator sets them, the older custom roles kept only to archive, the owner's read-only, time-boxed and audited "view as a lower role", the admin audit log and the reference rows (settings, countries).
     roles: [booking-admin]
     status: live
-    surface: ["page:/staff/**", "page:/roles", "page:/audit-log", "route:staff", "route:staff_roles", "route:reference", "route:staff_view_as"]
+    surface: ["page:/staff/**", "page:/roles", "page:/audit-log", "route:staff", "route:staff_roles", "route:role_tabs", "route:reference", "route:staff_view_as"]
     owner: tech_lead
   - id: BK-F019
     app: booking
