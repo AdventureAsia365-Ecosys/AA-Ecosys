@@ -148,7 +148,7 @@ features:
     summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:admin_pipeline/review_sentences", "route:v1_pipeline"]
     conditions:
       settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.policy_reword_hint, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
     owner: content_lead
@@ -793,7 +793,7 @@ features:
     summary: Content staff create and edit tours by hand, tied to an AA supplier from Booking, and publish them through the same review gate as sheet tours (two-person rule when on); the Supplier links page links older tours to a supplier.
     roles: [admin, content_lead, content]
     status: live
-    surface: ["page:/admin/content-workspace", "page:/admin/content-workspace/[tourId]", "page:/admin/content-workspace/new", "page:/admin/content-workspace/supplier-links", "route:admin_content_workspace", "route:content_tour_preview"]
+    surface: ["page:/admin/content-workspace", "page:/admin/content-workspace/[tourId]", "page:/admin/content-workspace/new", "page:/admin/content-workspace/skus", "page:/admin/content-workspace/supplier-links", "route:admin_content_workspace", "route:content_tour_preview"]
     conditions:
       settings: [cis.content.manual_tour.max_days, cis.content.manual_tour.min_inclusions, cis.content.manual_tour.min_exclusions, cis.content.manual_tour.quick_inclusions, cis.content.manual_tour.quick_exclusions, cis.content.manual_tour.tour_types, cis.content.publish_two_person, cis.content.supplier_link.bulk_max]
     depends_on: [BK-F009]
