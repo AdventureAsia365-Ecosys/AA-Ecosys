@@ -75,6 +75,7 @@
    "route:pricing",
    "route:reference",
    "route:retention",
+   "route:role_tabs",
    "route:staff",
    "route:staff_roles",
    "route:staff_view_as",
