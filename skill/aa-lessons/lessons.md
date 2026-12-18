@@ -63,7 +63,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 
 ## Verify và "Done"
 
-- [area:process] **Trước khi đánh Done, đọc Done-when của chính issue (get_issue) và đối từng dòng với bằng chứng; live_steps của lane chỉ phủ PR, không phủ issue** — S315 AA-1430 bị đánh Done theo live_steps trong khi Done-when còn đếm thử + Jira KAN-98 + nhập mẫu live; trả lại sau 1 phút (S315, AA-1430). Bắt bằng: `tools/linear/done_audit.py` (đối từng dòng Done-when với comment "Done-evidence:") chạy ở bước đóng phiên — nhưng chỉ sau khi đã đánh Done, nên vẫn là việc phán đoán trước khi đánh.
+- [area:process] **Trước khi đánh Done, đọc Done-when của chính issue (get_issue) và đối từng dòng với bằng chứng; live_steps của lane chỉ phủ PR, không phủ issue** — S315 AA-1430 bị đánh Done theo live_steps trong khi Done-when còn đếm thử + Jira KAN-98 + nhập mẫu live; trả lại sau 1 phút (S315, AA-1430). Bắt bằng: `tools/linear/done_audit.py` (đối từng dòng Done-when với comment "Done-evidence:") chạy ở bước đóng phiên — nhưng chỉ sau khi đã đánh Done, nên vẫn là việc phán đoán trước khi đánh. Guard: tool tools/linear/done_audit.py
 - [area:uat,process] **Kiểm live chỉ đọc không chứng minh được luồng ghi khi Dev không có dữ liệu chờ: lane UI giao kèm script live tạo dữ liệu tổng hợp bằng phiên E2E ghi được (T8)** — S313 AA-1406: Dev có 0 bản nháp đã gửi nên View-as không thấy luồng duyệt. Guard: none: judgement which live proof a lane brief carries is a planning call.
 - [area:test] **Không viết dòng kết quả vào biên bản trước khi đọc output thật của lệnh** — README AA-1181 ghi "DRY RUN lần hai = 0" trong cùng một lệnh chạy nền bị timeout; lần chạy đó chưa hề diễn ra (S300, AA-1181). Bắt bằng: đối chiếu `.tmp-session/ecsx/*.out` theo giờ trước khi ghi số. Guard: none: judgement thứ tự ghi biên bản là thói quen, không có máy chặn được
 > Bài học của mục này đã thành guard (máy chặn) nằm ở [`guards.md`](guards.md#verify-và-done) (S271 AA-1024, S313 AA-1425).
@@ -222,7 +222,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:jobs] **Nhịp "còn sống" không chạy chung luồng với việc nó canh; worker không tự thu hồi job đang chạy của chính nó** — S314 AA-1428 l12. Guard: test apps/AA-CIS-App/tests/integration/test_aa1428_worker_lease.py.
 - [area:jobs] **Giới hạn chờ khoá lấy từ thời gian chạy đo được, không chép số "expected" cũ** — S314: đặt 30′ trong khi chạy thật 48–65′. Guard: test apps/AA-CIS-App/tests/unit/jobs/test_aa1056_recompute_lock_and_sweep.py.
 
-- [area:test] **Test không đọc đồng hồ ở mức module (`NOW = datetime.now()` lúc import) rồi so với ngày của DB** — CI chạy qua 00:00 UTC thì đỏ (S315 CIS #1923: test_aa1173 `2026-12-18 != 2026-12-17`, test_aa1410 ledger theo ngày; 13 file CIS cùng mẫu). Bắt bằng: guard lint CIS (việc XS, chưa làm) — có guard thì xoá dòng.
+- [area:test] **Test không đọc đồng hồ ở mức module (`NOW = datetime.now()` lúc import) rồi so với ngày của DB** — CI chạy qua 00:00 UTC thì đỏ (S315 CIS #1923: test_aa1173 `2026-12-18 != 2026-12-17`, test_aa1410 ledger theo ngày; 13 file CIS cùng mẫu). Bắt bằng: guard lint CIS (việc XS, chưa làm) — có guard thì xoá dòng. Guard: pending GRD-23
 
 ## Dữ liệu
 
@@ -271,7 +271,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 
 > Bài học của mục này đã thành guard (máy chặn) nằm ở [`guards.md`](guards.md#frontend) (S271 AA-1024, S313 AA-1425).
 
-- [area:frontend,ci] **Đọc log visual/E2E đỏ: lấy khối lỗi của chính test đang đỏ, không lấy dòng khớp đầu tiên** — S315 Booking #496: dòng "page scrolls sideways 2400" thuộc trang selftest cố ý đỏ; lỗi thật của trang roles là thiếu fixture mock cho endpoint mới (S315, AA-1432). Bắt bằng: phần fixture đã có guard (`lane_checks` ci-parity, root #1358); cách đọc log là phán đoán.
+- [area:frontend,ci] **Đọc log visual/E2E đỏ: lấy khối lỗi của chính test đang đỏ, không lấy dòng khớp đầu tiên** — S315 Booking #496: dòng "page scrolls sideways 2400" thuộc trang selftest cố ý đỏ; lỗi thật của trang roles là thiếu fixture mock cho endpoint mới (S315, AA-1432). Bắt bằng: phần fixture đã có guard (`lane_checks` ci-parity, root #1358); cách đọc log là phán đoán. Guard: none: judgement reading a CI log (the fixture part is guarded by root #1358)
 - [area:frontend] **Kịch bản UAT không chọn phần tử đầu danh sách khi fixture cũ có thể giữ chỗ; đọc mã trạng thái thay vì body sau khi trang điều hướng** — REH-08a chọn ngày đã kín, rồi body 201 rỗng (S280, AA-1086). Bắt bằng: chọn theo điều kiện (đủ chỗ), ghi danh sách vào meta; assert status code. Guard: none: judgement scenario authoring review.
 - [area:frontend] API trả field dạng danh sách mà UI coi là số và render thẳng `{x}` thì im lặng khi mảng rỗng, sập cả tab khi có phần tử object đầu tiên — triệu chứng: Places → Merges trắng trang từ lượt dedupe 27/10 02:34 (China có conflict đầu tiên) → nguyên nhân: router chép nguyên kết quả job (list) sang response, kiểu UI ghi `number` (S252, AA-847, CIS #1058). Bắt bằng: router trả view có kiểu rõ (count + detail có cap) kèm unit test; UI không render giá trị thô từ API, dùng helper đếm. Guard: pending GRD-18.
 - [area:frontend] **Route BFF chỉ để hiển thị trạng thái phải luôn trả 200 kèm `kind`, không trả 4xx "bình thường"** — trang gọi `/bff/me` Guard: pending GRD-22.
