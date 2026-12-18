@@ -405,6 +405,12 @@ Also return fix_touched: one entry {repo, file, deletes} per file THIS pass's ow
 <the branch head before this pass>..HEAD; an empty list when the pass changed nothing). deletes=true for a migration (.sql) whose
 content after the change holds DELETE, TRUNCATE, DROP, an erase / purge / anonymise step, or a constraint or trigger that guards a
 deletion (GRD-17: a fix that touches such a migration is reviewed again by two independent lenses).`
+// S315 (AA-1425): the end-of-lane checks ran only after Implement, so a fix pass that grew a file past the code-health
+// baseline (AA-1427 lane l1: 6 problems) reached the push red. Every fix pass runs them again after its last commit.
+const FIX_CHECKS_BRIEF = `
+After your last commit, run the end-of-lane checks again on every worktree of this lane (lane_checks.py as in the tool rules, or
+the repo pre-push when the tool is missing): this pass's commits can break code health, lint or a snapshot the review never read.
+A FAIL is yours to fix before you return; put the summary lines of that run in tests.`
 const IMPL_RUN = withTrace(L.resume ? { ...IMPL, required: [...IMPL.required, 'resumed_state'] } : IMPL)
 // GRD-17 (S311): the fix pass says which files its own commits changed, and which of them are migrations that delete
 // or erase, so a fix that reshapes a deletion step gets the two-lens review again (S310 AA-1398: the second
@@ -748,7 +754,7 @@ if (must.length) {
   fix = await agent(`${COMMON}\n\nLANE ${L.key} FIX PASS. The lane already built these branches:\n${prList}\n
 Independent reviewers (and the PR text check, file "pr_text ...") raised these blocking/major findings. Verify each against the code; fix the real ones in the same worktrees
 (new commits, same commit format), re-run the affected tests, and explain any you reject.\n${JSON.stringify(must, null, 1)}\n
-Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${FIX_CHECKS_BRIEF}${SPEC_BRIEF}`, { label: `fix:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
 }
 
 // GRD-17 + lessons S266 / S267: a fix pass that touched a migration or an auth / permission path is reviewed again by two independent lenses
@@ -787,7 +793,7 @@ major = wrong behaviour or missing required part of the slice; minor = style. De
 Two independent re-reviewers raised these blocking/major findings after the first fix pass changed
 ${rereviewHits.join(', ')}. Verify each against the code; fix the real ones in the same worktrees (new commits, same commit format),
 re-run the affected tests, and explain any you reject.\n${JSON.stringify(must2, null, 1)}\n
-Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${SPEC_BRIEF}`, { label: `fix2:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${FIX_CHECKS_BRIEF}${SPEC_BRIEF}`, { label: `fix2:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
     if (deletionMigrations(fix2).length || rereviewPaths(fix2).length) {
       reviewPlan.rereview.needs_review = true
       log(`lane ${L.key}: the second fix pass changed a migration or an auth / permission path again; review it before merging`)
