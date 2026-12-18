@@ -39,6 +39,11 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               (a symlink) and, for the other apps, what the tool reads of their origin/main (git archive; a main
               checkout's working tree is often behind). A stale snapshot = FAIL (the scheduled Catalogue run goes red,
               S291).
+  ci-parity   the CI suites the fast pre-push misses (lane_parity.py + lane_parity.json, S315 lessons): for AA-CIS-App
+              every `node --test` line of its workflows and the unit tests that read frontend/ when frontend/ changed,
+              and the integration files naming a route of a changed router file (run on a throwaway Postgres with
+              --integration, else WARN); for AA-Booking the repo-wide scanner tests when backend/ changed and a
+              layout-mock fixture for each new page GET path. HEAVY like prepush. SKIP when the diff touches none.
   migration-preflight  .github/scripts/migration_preflight.py with --infra-tools (the workspace's AA-CIS-Infra
               checkout), only when the branch changes the migrations folder or the readiness file named in the repo's
               ci.yml migration-preflight job; SKIP otherwise.
@@ -68,10 +73,13 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lane_parity  # noqa: E402
+
 CODE_ROOT = Path(__file__).resolve().parents[2]
 
-CHECKS = ("prepush", "gitleaks", "change-guard", "doc-impact", "catalogue", "migration-preflight")
-HEAVY = {"prepush"}
+CHECKS = ("prepush", "ci-parity", "gitleaks", "change-guard", "doc-impact", "catalogue", "migration-preflight")
+HEAVY = {"prepush", "ci-parity"}
 ROOT_REPO = "AA-Ecosys"
 DEFAULT_BRANCH = {ROOT_REPO: "master"}  # every other repo: main
 KNOWN_REPOS = (ROOT_REPO, "AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-CIS-Infra", "AA-Website")
@@ -564,7 +572,12 @@ def check_migration_preflight(ctx: Ctx, t: Target) -> tuple[str, str]:
     return "FAIL", f"exit {rc} ({clip(files, 50)}){note}: {clip(last_line(out, r'(?i)error|fail|refus'), 90)}"
 
 
-RUNNERS = {"prepush": check_prepush, "gitleaks": check_gitleaks, "change-guard": check_change_guard,
+def check_ci_parity(ctx: Ctx, t: Target) -> tuple[str, str]:
+    return lane_parity.run(t.path, t.repo, t.base, child_env(), ctx.integration, log_file(ctx, t, "ci-parity"))
+
+
+RUNNERS = {"prepush": check_prepush, "ci-parity": check_ci_parity, "gitleaks": check_gitleaks,
+           "change-guard": check_change_guard,
            "doc-impact": check_doc_impact, "catalogue": check_catalogue,
            "migration-preflight": check_migration_preflight}
 
@@ -632,7 +645,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("worktrees", nargs="+", type=Path)
     ap.add_argument("--json", action="store_true", help="print the results as one JSON object")
-    ap.add_argument("--integration", action="store_true", help="AA-CIS-App: pre-push.sh --integration (the stamp)")
+    ap.add_argument("--integration", action="store_true",
+                    help="AA-CIS-App: pre-push --integration (the stamp); ci-parity runs route integration tests")
     ap.add_argument("--only", default="", help=f"comma list of checks to run (default all: {','.join(CHECKS)})")
     ap.add_argument("--skip", default="", help="comma list of checks to leave out")
     ap.add_argument("--out-dir", type=Path, default=None,

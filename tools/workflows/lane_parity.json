@@ -1,0 +1,89 @@
+{
+  "_doc": [
+    "The CI suites a lane's own tests and the repo's fast pre-push miss (lane_checks.py check `ci-parity`, AA-1425; S315 lessons).",
+    "One entry per repo; each suite runs only when the lane's diff touches its inputs (`when_changed` path prefixes, or",
+    "`route_files` for route-integration). Kinds: node-workflow-tests (every `node --test` line of the named workflows,",
+    "read at run time), pytest-files (test files under `glob` whose text matches `match`, plus `always`; with `narrow`, only",
+    "those naming a changed file or a folder above one), route-integration",
+    "(integration test files naming a route of a changed router file; run on a throwaway Postgres with --integration),",
+    "layout-fixtures (a GET path a page adds must have an answer in the layout-mock fixtures file).",
+    "Paths are relative to the worktree; `cwd` is where the suite's command runs. Test: tools/workflows/test_lane_checks.py"
+  ],
+  "repos": {
+    "AA-CIS-App": {
+      "python": [".venv/bin/python"],
+      "env_from_prepush": "UNIT_ENV",
+      "suites": [
+        {
+          "id": "node-tests",
+          "kind": "node-workflow-tests",
+          "lesson": "S315 #1925 / #1936: factDraftErrors, visualPages (G16) and the router samples ran only in CI",
+          "when_changed": ["frontend/"],
+          "workflows": [".github/workflows/ci.yml", ".github/workflows/admin-routes.yml"],
+          "default_cwd": "frontend",
+          "needs": "frontend/node_modules"
+        },
+        {
+          "id": "frontend-readers",
+          "kind": "pytest-files",
+          "lesson": "S315 #1925: test_aa994 reads frontend files; a frontend lane did not run it",
+          "when_changed": ["frontend/"],
+          "cwd": ".",
+          "glob": "tests/unit/test_*.py",
+          "match": "frontend/",
+          "narrow": "frontend/[^\\s\"'`)*?\\[{,]*"
+        },
+        {
+          "id": "route-integration",
+          "kind": "route-integration",
+          "lesson": "S315 l3: a field added to /admin/session broke test_aa1157 (an integration file the diff did not touch)",
+          "route_files": "^api/routers/.+\\.py$",
+          "cwd": ".",
+          "glob": "tests/integration/test_*.py",
+          "min_segments": 2,
+          "max_files": 12,
+          "postgres": {
+            "user": "cistest",
+            "database": "cis_integration_test",
+            "setup_sql": [
+              "CREATE USER cistest WITH PASSWORD 'cistest' SUPERUSER",
+              "CREATE DATABASE cis_integration_test OWNER cistest",
+              "CREATE ROLE app_user LOGIN PASSWORD 'appuser123'"
+            ],
+            "port_env": "CIS_TEST_DB_PORT",
+            "env": {
+              "CIS_TEST_DB_HOST": "127.0.0.1",
+              "CIS_TEST_DB_PORT": "{port}",
+              "DATABASE_URL": "postgresql://{user}:{user}@127.0.0.1:{port}/{database}",
+              "REDIS_URL": "redis://localhost:6379"
+            }
+          }
+        }
+      ]
+    },
+    "AA-Booking": {
+      "python": ["backend/.venv/bin/python"],
+      "env": {"ENVIRONMENT": "test"},
+      "suites": [
+        {
+          "id": "repo-wide-scanners",
+          "kind": "pytest-files",
+          "lesson": "S315 #493: test_no_issue_ids scans all of backend/app; the pre-push picks tests by changed basename. The scanners also read frontend/ (gateway bypass, deploy smoke), migrations/ and .github/workflows",
+          "when_changed": ["backend/", "frontend/", "migrations/", ".github/"],
+          "cwd": "backend",
+          "glob": "tests/unit/test_*.py",
+          "match": "\\.rglob\\(|os\\.walk\\(|ls-files",
+          "always": ["tests/unit/test_no_issue_ids.py"]
+        },
+        {
+          "id": "layout-fixtures",
+          "kind": "layout-fixtures",
+          "lesson": "S315 #496: GET role-tabs had no layout-mock fixture; the merge-group Visual job failed",
+          "when_changed": ["frontend/"],
+          "fixtures": "frontend/e2e/layout/fixtures.ts",
+          "call": "\\bbkGet\\s*(?:<[^()]*?>)?\\s*\\(\\s*[\"'`]([^\"'`]+)[\"'`]"
+        }
+      ]
+    }
+  }
+}
