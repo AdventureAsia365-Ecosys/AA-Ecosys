@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-18",
- "synced_at": "2026-12-17T23:27Z",
+ "synced_at": "2026-12-18T13:29Z",
  "session": "S315",
  "next_session": "S316",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
@@ -567,19 +567,19 @@
    "criteria": [
     {
      "text": "Việc 1: ai không có content.publish luôn gửi duyệt + trần AI/ngày, kể cả vai có sẵn (AA-1429)",
-     "done": false
+     "done": true
     },
     {
      "text": "Việc 2: ô SKU trong trang sửa tour, báo trùng, ghép lại ảnh khi lưu; danh sách thiếu SKU (AA-1427)",
-     "done": false
+     "done": true
     },
     {
      "text": "Việc 3: danh sách DMC thật: trường mới, màn nhập có chạy đếm, DMC cũ ẩn không xoá (AA-1430)",
-     "done": false
+     "done": true
     },
     {
      "text": "Việc 4–5: vai chuẩn, mỗi vai chỉ thấy tab của mình, admin chỉnh được; đăng nhập riêng từng app (AA-1431 CIS, AA-1432 Booking, AA-1433 CRM)",
-     "done": false
+     "done": true
     },
     {
      "text": "Việc 6: trang Hôm nay theo vai; chủ DN chỉ thấy quyết định và tiền (AA-1434; Booking #491 đã có giá chờ duyệt)",
@@ -587,11 +587,11 @@
     },
     {
      "text": "Việc 7: Review Queue ba tab, nút Mở, dòng 'đang cập nhật TP/Booking/đại lý', Bỏ câu (AA-1302)",
-     "done": false
+     "done": true
     },
     {
-     "text": "Việc 8: nút đặt ảnh bìa có hoàn tác (AA-1435); 276 ảnh stock đã ẩn 17/12",
-     "done": false
+     "text": "Việc 8: nút đặt ảnh bìa có hoàn tác (AA-1435); 276 ảnh stock đã ẩn 17/12 — S315: ảnh bìa tour xong; ảnh bìa địa điểm tách sang AA-1452",
+     "done": true
     },
     {
      "text": "Việc 9: một trang mỗi tour, lát 1 (AA-1436)",
@@ -607,7 +607,7 @@
     },
     {
      "text": "Việc 12: TripPlanner đúng số ngày + CTA 'gửi cho đại lý của bạn' (AA-1439)",
-     "done": false
+     "done": true
     },
     {
      "text": "Đuôi S314: l11 Bỏ câu, Partner #567 + GL-12, chuỗi tour-sync CIS (mig 553, trang + dòng Hôm nay), AA-1428 đóng sau tour-sync PASS, AA-1414 số liệu từng nước",
@@ -791,6 +791,36 @@
   }
  ],
  "log": [
+  {
+   "session": "S315",
+   "date": "18/12/2026",
+   "closed": [
+    "AA-1430",
+    "AA-1437",
+    "AA-1439",
+    "AA-1427",
+    "AA-1429",
+    "AA-1302",
+    "AA-1433",
+    "AA-1431",
+    "AA-1432",
+    "AA-1435"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1446",
+    "AA-1447",
+    "AA-1448",
+    "AA-1449",
+    "AA-1450",
+    "AA-1451",
+    "AA-1452"
+   ],
+   "reopened": [],
+   "notes": [
+    "S315: 13 việc Done có bằng chứng live (AA-1427, 1429, 1430, 1431, 1432, 1433, 1435, 1437, 1439, 1302 + ngoại lệ Image Scan busybox tới 15/01 và quét lại); sửa kiểm tour-sync routes 57 s → 0,7 s (CIS #1935) để dòng đồng bộ Review Queue về PASS; guard lane_checks ci-parity (root #1358) từ 6 bài học; AA-1446 bảng giá tối đa 2 năm đang ship; issue mới AA-1450/1451/1452; anh chốt: dữ liệu hệ thống là giả lập (chị Thư tự nhập DMC), tự duyệt E2E trên Dev, chỉ Admin duyệt Booking"
+   ]
+  },
   {
    "session": "S314",
    "date": "16/12/2026",
@@ -3334,18 +3364,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1302",
-   "title": "[CIS] Review Queue in three tabs (needs a fix, ready to approve, held by policy) with one Open button and a \"updating TripPlanner / Booking / agencies\" line",
-   "status": "Todo",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
    "id": "AA-1303",
    "title": "[CIS] Move Compliance and Supply copy review onto the ReviewPanel (2/3)",
    "status": "Backlog",
@@ -3850,104 +3868,20 @@
    "needs": ""
   },
   {
-   "id": "AA-1427",
-   "title": "[CIS] SKU field in the tour editor: duplicate check, reason on change, photos re-matched on save; missing-SKU list for the first fill",
-   "status": "Todo",
-   "priority": "High",
-   "project": "core",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "12 việc theo .tmp-session/S315-lanes.json (tier + budget sẵn)",
-   "needs": ""
-  },
-  {
    "id": "AA-1428",
    "title": "[CIS S1] Writer v2 keeps every block of a repeated day heading, and validate refuses pipeline wording and excluded meals",
    "status": "In Review",
    "priority": "High",
    "project": "core",
    "milestone": "M-PILOT",
-   "session": "S315",
+   "session": "S316",
    "size": "S",
-   "next": "l11 PR2 'Bỏ câu', chuỗi l9 (mig 553, PR3, PR4, catalogue gốc)",
+   "next": "trang Tour sync của S314 (Data coverage + dòng Today, 2 commit giao diện ở worktree s314-l9-tour-sync-cis-cis-page) chưa lên main: đưa lên nhánh mới từ main, PR, ship, kiểm live",
    "needs": ""
-  },
-  {
-   "id": "AA-1429",
-   "title": "[CIS] Anyone without content.publish always sends for approval and has the daily AI cap",
-   "status": "In Progress",
-   "priority": "Urgent",
-   "project": "core",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "cho một tài khoản thử Dev vai Content Team chuẩn, thêm bước owner-walks (gửi duyệt → e2e-owner đăng), rồi Done",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1430",
-   "title": "[Booking] Real DMC list: supplier fields, list import with a count-only run, old DMCs hidden",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1431",
-   "title": "[CIS] Standard roles only, each role sees only its tabs, admins see all and set the tab list",
-   "status": "Todo",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1432",
-   "title": "[Booking] Standard roles only, each role sees only its tabs, admins see all and set the tab list",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1433",
-   "title": "[CRM] Each agency role sees only its tabs; the agency admin sees all and sets the tab list",
-   "status": "Todo",
-   "priority": "High",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "12/2026",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
   },
   {
    "id": "AA-1434",
    "title": "[CIS + Booking] Today pages per role: own work first; the business owner sees only decisions and money",
-   "status": "Todo",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1435",
-   "title": "[CIS Photos] \"Set as cover photo\" button with undo, in the tour editor and the photo review",
    "status": "Todo",
    "priority": "High",
    "project": "portal",
@@ -3970,18 +3904,6 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1437",
-   "title": "[Partner] CRM and Content studio: one name, one header, one menu, one plan page and one AA price source",
-   "status": "Todo",
-   "priority": "High",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1438",
    "title": "[Booking] Read the CIS tour–supplier link to suggest each tour's DMC and prefill price files",
    "status": "Todo",
@@ -3989,18 +3911,6 @@
    "project": "tpbk",
    "milestone": "M-PILOT",
    "session": "12/2026",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1439",
-   "title": "[TripPlanner] Show the tour's real day count everywhere and \"send to your agency\" as the call to action",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -4020,7 +3930,7 @@
   {
    "id": "AA-1441",
    "title": "[CRM] A removed agency member's mailbox stops sending and is disconnected",
-   "status": "Todo",
+   "status": "In Progress",
    "priority": "Urgent",
    "project": "crm",
    "milestone": "M-PILOT",
@@ -4071,6 +3981,90 @@
    "status": "Backlog",
    "priority": "Low",
    "project": "tpbk",
+   "milestone": "later",
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1446",
+   "title": "[Booking] Tour price versions up to two years with repeating seasons, and reminders before a version expires",
+   "status": "In Review",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S316",
+   "size": "",
+   "next": "mở rào E2E cho tạo nháp + lặp năm sau trên tour SYNTHETIC, kiểm live rồi Done",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1447",
+   "title": "[Booking] Several DMCs per tour: AA chooses which DMC price agencies see, one or all, per agency",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S316",
+   "size": "",
+   "next": "nhiều DMC mỗi tour, AA chọn hiện 1/tất cả theo đại lý",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1448",
+   "title": "[Booking] Hotels like DMCs: several hotel sources per tour, and AA can assign independent hotels that fit the tour",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S316",
+   "size": "",
+   "next": "khách sạn nhiều nguồn + khách sạn độc lập AA gán (sau AA-1447)",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1449",
+   "title": "[Guards] No hard-coded policy values anywhere: inline literals, frontend, migration CHECKs and issue Done-when",
+   "status": "Todo",
+   "priority": "High",
+   "project": "data",
+   "milestone": "later",
+   "session": "S316",
+   "size": "",
+   "next": "guard không code cứng (gồm lint đồng hồ mức module của test CIS, pre-push chạy test node/registry của CI)",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1450",
+   "title": "[Partner] CRM and Content studio: one header and one menu for an agency (AA-1437 part 2)",
+   "status": "Todo",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "later",
+   "session": "S316",
+   "size": "",
+   "next": "header + menu chung CRM/studio",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1451",
+   "title": "[Booking] Only Admin approves: Product & operations keeps entry, its 10 approve capabilities move to Admin",
+   "status": "Todo",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S316",
+   "size": "",
+   "next": "Booking chỉ Admin duyệt (10 quyền), sửa ~61 test + quyền người duyệt E2E",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1452",
+   "title": "[CIS Photos] Staff choose a place's cover photo, and the automatic refill keeps the choice",
+   "status": "Todo",
+   "priority": "Medium",
+   "project": "portal",
    "milestone": "later",
    "session": "unscheduled",
    "size": "",

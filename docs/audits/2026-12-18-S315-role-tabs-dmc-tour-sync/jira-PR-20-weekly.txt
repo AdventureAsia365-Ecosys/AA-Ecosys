@@ -1,0 +1,37 @@
+@thule Báo cáo nền tảng kỳ 10 (14–18/12/2026). Mọi phần dưới đây đã chạy thử trên Dev với dữ liệu thử; dữ liệu đang có trên hệ thống chưa phải dữ liệu thật.
+
+*Nội dung (CIS)*
+* *Review Queue chia 3 tab:* Cần sửa, Sẵn sàng duyệt, Giữ theo chính sách. Mỗi dòng có một nút Mở; tour bị giữ ghi rõ lý do bằng chữ (ví dụ chính sách cưỡi voi). Chạy tốt trên máy tính và điện thoại.
+* *Mã SKU ngay trong trang sửa tour:* nhập trùng mã của tour khác thì bị chặn và báo tên tour đang giữ mã; mỗi lần đổi đều có ghi lại; lưu xong hệ thống tự ghép lại ảnh theo mã mới. Có danh sách các tour dùng chung một mã để xử lý dần.
+* *Chọn ảnh bìa cho tour:* nút "Đặt làm ảnh bìa" trên từng ảnh, có Hoàn tác; lựa chọn của người dùng được giữ khi hệ thống tự cập nhật ảnh.
+* *Nhân viên nội dung chỉ gửi duyệt:* tài khoản nhóm nội dung soạn và gửi tour để duyệt, không tự đăng được; người duyệt đăng sau khi xem.
+* *Viết lại tour:* đọc đủ mọi đoạn khi một ngày bị lặp tiêu đề trong file nguồn; ảnh theo thư mục không còn gắn nhầm vào tour trùng tên nhưng khác số ngày.
+* *Đồng bộ sau mỗi thay đổi tour:* mỗi lần sửa, đăng hay gỡ tour, hệ thống tự kiểm tra TripPlanner, Booking và trang của đại lý có cùng nội dung mới.
+
+*Booking*
+* *Nhập danh sách DMC:* hồ sơ nhà cung cấp có thêm nước phục vụ, nguồn, giai đoạn liên hệ, chuyên môn, kênh liên hệ thứ hai, link tài liệu. Màn hình "Import DMC list": tải mẫu, bấm Đếm để xem trước (chưa lưu gì), xác nhận từng thay đổi rồi mới áp dụng, hoàn tác được cả lần nhập. DMC cũ chỉ bị ẩn, không bao giờ bị xoá. Sẵn sàng để chị nhập danh sách thật.
+* *Đại lý huỷ:* mọi dịch vụ của DMC trong hồ sơ cùng huỷ, phí huỷ của DMC chuyển cho đại lý; nếu DMC xác nhận phí cao hơn phần đã thu, phần chênh tự vào bản quyết toán của đại lý.
+* *DMC trả lời yêu cầu:* hệ thống tự gửi link trả lời cho DMC qua e-mail, link hết hạn sau khi dùng.
+* *Trang Hôm nay của chị:* liệt kê các bản giá tour đang chờ chị duyệt; ngày áp dụng giá luôn nằm trong khoảng ngày đi của bản giá.
+
+*TripPlanner*
+* Số ngày của tour luôn đúng số ngày đã công bố ở mọi chỗ (thẻ tour, khung chuyến đi, trang chia sẻ).
+* Nút kêu gọi đổi thành "Gửi cho đại lý của bạn"; trên trang của đại lý ghi tên đại lý.
+
+*CRM và Content studio cho đại lý*
+* Một tên sản phẩm, một trang "Gói và thanh toán", và cùng một con số giá AA ở cả CRM lẫn studio.
+
+*Phân quyền theo vai trò*
+* Ở cả CIS, Booking và CRM, mỗi vai trò chỉ thấy đúng các tab của mình; admin thấy tất cả và chỉnh được danh sách tab của từng vai. Không còn tài khoản người thật nào giữ vai tuỳ chỉnh gộp.
+* Trong Booking, chỉ Admin duyệt giá, nhà cung cấp, hợp đồng và bill; vai Product & operations chỉ nhập (đang làm).
+
+*An toàn*
+* Diễn tập khôi phục dữ liệu của một đại lý trong Booking đạt (đại lý thử).
+* Bản quét bảo mật container hằng đêm: 3 cảnh báo của một thư viện hệ thống đang chờ nhà cung cấp ra bản vá; đã ghi ngoại lệ có hạn tới 15/01/2027 và sẽ cập nhật ngay khi có bản vá.
+
+*Tiếp theo*
+* Bản giá tour hiệu lực tối đa 2 năm, lặp theo tháng hoặc mùa, nhắc trước khi bản giá hết hạn; các mốc thời gian chị chỉnh được trong trang Cài đặt.
+* Một tour có nhiều DMC, AA chọn đại lý thấy một hay tất cả giá; khách sạn độc lập AA tự gán cho tour.
+* Một header và một menu chung cho CRM và Content studio.
+
+Nghiệp

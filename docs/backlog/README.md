@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S314, 16/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~06:30 → 17/12 ~21:00 +07 (hai ngày, họp chị Thư 17/12 giữa phiên)). **Closed in S314:** 7 issues (AA-1417, AA-1415, AA-873, AA-1211, AA-1148, AA-1004, AA-1355); created: AA-1428, AA-1429, AA-1430, AA-1431, AA-1432, AA-1433, AA-1434, AA-1435, AA-1436, AA-1437, AA-1438, AA-1439, AA-1440, AA-1441, AA-1442, AA-1443, AA-1444, AA-1445, AA-1425. The waiting list (§2) and guards to build (§5) are current. S315 lanes: `.tmp-session/S315-lanes.json`. Session log: [2026-12-16-S314-owner-meeting-12-steps-tour-sync-process.md](../sessions/2026-12-16-S314-owner-meeting-12-steps-tour-sync-process.md)._
+_Last updated: S315, 18/12/2026 (Claude Code, VSCode/WSL, Ultracode (Claude Code khởi động lại 1 lần giữa phiên, đổi tài khoản Claude 1 lần); 18/12 ~06:00 → ~20:45 +07). **Closed in S315:** 10 issues (AA-1430, AA-1437, AA-1439, AA-1427, AA-1429, AA-1302, AA-1433, AA-1431, AA-1432, AA-1435); created: AA-1446, AA-1447, AA-1448, AA-1449, AA-1450, AA-1451, AA-1452. S316 lanes: `.tmp-session/S316-lanes.json`. Session log: [2026-12-18-S315-role-tabs-dmc-tour-sync.md](../sessions/2026-12-18-S315-role-tabs-dmc-tour-sync.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -93,7 +93,6 @@ Only issues open in Linear at the last plan sync; a closed issue's row leaves at
 | AA-704 | [ASSISTANT] In-app AI assistant for admin + tenant — answers questions about… | parked | parked | pause | Backlog |
 | AA-1173 | [Security] Compliance readiness phase 2–3: immutable evidence, read-only collectors, exceptions and monthly review | later | S290 shipped (root #982, Infra #1002 Object Lock bucket, CIS #1665 479 + #1667; tamper attempts AccessDenied live); left: exception maker-checker with a second real person, first monthly review, read-only GitHub App, first Prowler weekly run (Thursday 26/11) | new S287 | In Review (S290) |
 | AA-1158 | [Booking + Infra] Approval rules for a three-person team, business-owner self-approval, supplier profile and bank-detail controls | M-ROLES | S288 part 1, S289 part 2, S290 live items (every agent probe PASS incl. payout 409 while pending and ciphertext at rest, Infra #1001) | new S285 | In Review (S290: the business owner approves the SUP-000019 bank account → 24 h payout lock check; owner self-approval flag) |
-| AA-1427 | [CIS Photos] Tour SKUs from the content sheets and the CON-44 SKU sheet; folders match a SKU at the start or end of the name | later | S314 (S313: CIS #1901, SKUs 6 → 132 → 162 tours; left: re-sync after the content staff renames the folders, §2; 46 SKU rows with no tour, 7 matching several same-name tours go with the CON-43 duplicates list) | new S313 | In Progress |
 | AA-1110 | [Ops] Continuity pack: second key-holder, runbook-only drill, security tabletop, second alert channel | later | ≥01/12 (Done-when kept, A8 = no) | new S282 | In Review |
 
 ## 3a. Platform roadmap keys (PLAT-01)
