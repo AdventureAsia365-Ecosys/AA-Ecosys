@@ -83,7 +83,7 @@ CADENCES = ("weekly", "monthly", "quarterly", "yearly")
 TITLE_MAX = 100
 TOP_KEYS = {"version", "updated", "items"}
 ITEM_KEYS = {"id", "kind", "title", "owner", "source", "cadence", "anchor", "evidence", "date", "window_from", "done",
-             "trigger", "trigger_date", "within_days", "warn_days", "dates_from", "reminder", "note"}
+             "trigger", "trigger_date", "within_days", "warn_days", "dates_from", "reminder", "note", "evidence_seen"}
 # Public repo (and the CIS tab shows titles and notes): no issue id in what people read, no identifiers anywhere.
 ISSUE_ID = re.compile(r"\bAA-[0-9]+\b")
 FORBIDDEN = (
@@ -316,7 +316,8 @@ def _validate_kind(where: str, kind: str, item: dict, root: Path) -> list[str]:
         elif ev.startswith("check:") and not CHECK_REF.match(ev):
             errors.append(f"{where}: evidence check id must look like check:monthly_review_recent")
     elif kind == "deadline":
-        errors += _only(where, item, {"date", "window_from", "done", "evidence", "warn_days", "dates_from"}, kind)
+        errors += _only(where, item, {"date", "window_from", "done", "evidence", "warn_days", "dates_from", "evidence_seen"},
+                        kind)
         src = item.get("dates_from")
         if src is not None:
             if src not in DATES_FROM:
@@ -338,7 +339,7 @@ def _validate_kind(where: str, kind: str, item: dict, root: Path) -> list[str]:
             elif not (root / ev).exists():
                 errors.append(f"{where}: evidence {ev}: dead path")
     elif kind == "trigger":
-        errors += _only(where, item, {"trigger", "trigger_date", "within_days", "done", "warn_days"}, kind)
+        errors += _only(where, item, {"trigger", "trigger_date", "within_days", "done", "warn_days", "evidence_seen"}, kind)
         if not (isinstance(item.get("trigger"), str) and item["trigger"].strip()):
             errors.append(f"{where}: a trigger line needs the trigger event in words")
         if item.get("within_days") is None:
@@ -351,6 +352,16 @@ def _validate_kind(where: str, kind: str, item: dict, root: Path) -> list[str]:
         ev = item.get("evidence")
         if ev is not None and not (isinstance(ev, str) and CHECK_REF.match(ev)):
             errors.append(f"{where}: an automated line's evidence is a check:<id> (or none)")
+    seen = item.get("evidence_seen")
+    if seen is not None:
+        if not isinstance(seen, list) or not all(isinstance(x, str) and x.strip() for x in seen):
+            errors.append(f"{where}: evidence_seen is a list of repo-relative paths")
+        else:
+            for x in seen:
+                if x.startswith("/") or ".." in Path(x).parts:
+                    errors.append(f"{where}: evidence_seen {x}: must be repo-relative")
+                elif not (root / x).exists():
+                    errors.append(f"{where}: evidence_seen {x}: dead path")
     if needs_warn and item.get("warn_days") is None:
         errors.append(f"{where}: warn_days is required on a line that can be overdue (no default in code)")
     return errors
@@ -439,6 +450,55 @@ def evaluate_line(item: dict, today: date, root: Path = REPO_ROOT) -> Line:
 
 def evaluate(doc: dict, today: date, root: Path = REPO_ROOT) -> list[Line]:
     return [evaluate_line(it, today, root) for it in doc.get("items", []) if isinstance(it, dict)]
+
+
+AUDITS = "docs/audits"
+
+
+def unrecorded_evidence(doc: dict, root: Path = REPO_ROOT) -> list[tuple[str, str]]:
+    """Open deadline and trigger lines that an audit file already names (S315 lesson: a drill done and written up in
+    docs/audits was not recorded on its calendar line, so the line stayed due and the drill ran twice).
+
+    Only a write-up of that one task counts: a file outside the session folders (`*-session/`: snapshots, drafts) that
+    names exactly one calendar id (a wide audit lists many and is skipped), dated (by a date in its path) on or after the line's window_from. Returns
+    (line id, audit path) pairs, the first file per line, skipping the line's own evidence and the files its
+    `evidence_seen` lists (a file that names the line but does not close it, for example a first half). The fix is to
+    record `done` (and `evidence`) on the line, or to list the file in `evidence_seen`."""
+    open_items = {}
+    for item in doc.get("items") or []:
+        if item.get("kind") not in ("deadline", "trigger") or item.get("dates_from") or _date(item.get("done")):
+            continue
+        skip = set(item.get("evidence_seen") or [])
+        if isinstance(item.get("evidence"), str):
+            skip.add(item["evidence"])
+        open_items[item["id"]] = (skip, _date(item.get("window_from")))
+    if not open_items:
+        return []
+    pattern = re.compile(r"(?<![0-9A-Za-z-])(OC-[0-9]{3})(?![0-9])")
+    found: dict[str, str] = {}
+    base = root / AUDITS
+    if not base.is_dir():
+        return []
+    for path in sorted(base.rglob("*.md")):
+        rel = path.relative_to(root).as_posix()
+        if any(part.endswith("-session") for part in Path(rel).parts):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        ids = set(pattern.findall(text))
+        if len(ids) != 1:
+            continue
+        oc_id = ids.pop()
+        if oc_id not in open_items or oc_id in found:
+            continue
+        skip, window = open_items[oc_id]
+        m = PATH_DATE.search(rel)
+        if rel in skip or (window and m and _date(m.group(1)) and _date(m.group(1)) < window):
+            continue
+        found[oc_id] = rel
+    return sorted(found.items())
 
 
 def counts(lines: list[Line]) -> dict:
@@ -699,6 +759,10 @@ def cmd_check(args: argparse.Namespace) -> int:
               + (f" [{ln.extra}]" if ln.extra else ""))
     for ln in soon:
         print(f"::warning title=Ops calendar::{ln.id} due {ln.due} (owner: {ln.owner}): {ln.title}")
+    unrecorded = unrecorded_evidence(doc, root) if lines else []
+    for oc_id, rel in unrecorded:
+        print(f"::warning title=Ops calendar::{oc_id} is open but {rel} names it: record done and evidence on the "
+              f"line, or list the file in evidence_seen")
     for e in errors:
         print(f"::error title=Ops calendar::{e}")
     failed = bool(errors) or (bool(overdue) and not args.warn_overdue)
@@ -735,6 +799,9 @@ def cmd_status(args: argparse.Namespace) -> int:
     c = counts(lines)
     print(f"ops calendar {today.isoformat()}: {c['overdue']} overdue, {c['due_soon']} due soon, {c['open']} open, "
           f"{len(lines)} lines")
+    for oc_id, rel in unrecorded_evidence(doc, root):
+        print(f"{'UNRECORDED':<10} {oc_id}  open, but {rel} names it: record done + evidence, or list it in "
+              f"evidence_seen")
     for ln in shown:
         print(f"{ln.state.upper():<10} {ln.id}  {str(ln.due or ''):<10}  {ln.owner:<14} {ln.title}"
               + (f"  [{ln.extra}]" if ln.extra else ""))

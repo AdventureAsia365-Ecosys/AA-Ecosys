@@ -199,6 +199,41 @@ class StateTest(unittest.TestCase):
         self.assertEqual(oc.next_slot(date(2026, 1, 31), "monthly", date(2026, 3, 1)), date(2026, 3, 31))
 
 
+class UnrecordedEvidenceTest(unittest.TestCase):
+    """S315: a drill written up in docs/audits but not recorded on its calendar line ran a second time."""
+
+    def _write(self, root, rel, text):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+
+    def test_a_write_up_of_one_open_line_is_reported_until_the_line_is_done(self):
+        with _Repo() as root:
+            self._write(root, "docs/audits/2026-12-15-S900-widget-drill/README.md", "# Widget drill (OC-101)\n")
+            self.assertEqual(oc.unrecorded_evidence(_doc(_deadline()), root),
+                             [("OC-101", "docs/audits/2026-12-15-S900-widget-drill/README.md")])
+            done = _deadline(done="2026-12-15", evidence="docs/audits/2026-12-15-S900-widget-drill/README.md")
+            self.assertEqual(oc.unrecorded_evidence(_doc(done), root), [])
+            seen = _deadline(evidence_seen=["docs/audits/2026-12-15-S900-widget-drill/README.md"])
+            self.assertEqual(oc.validate(_doc(seen), root), [])
+            self.assertEqual(oc.unrecorded_evidence(_doc(seen), root), [])
+
+    def test_snapshots_wide_audits_and_older_files_are_not_write_ups(self):
+        with _Repo() as root:
+            self._write(root, "docs/audits/2026-12-15-S900-session/state-snapshot.md", "OC-101 still open\n")
+            self._write(root, "docs/audits/2026-12-15-S900-audit/README.md", "OC-101 and OC-102 open\n")
+            self._write(root, "docs/audits/2026-12-01-S899-widget-plan/README.md", "plan for OC-101\n")
+            self.assertEqual(oc.unrecorded_evidence(_doc(_deadline(window_from="2026-12-10")), root), [])
+
+    def test_a_dead_evidence_seen_path_is_an_error(self):
+        with _Repo() as root:
+            errors = oc.validate(_doc(_deadline(evidence_seen=["docs/audits/missing.md"])), root)
+        self.assertTrue(any("evidence_seen" in e and "dead path" in e for e in errors), errors)
+
+    def test_the_committed_calendar_has_no_unrecorded_write_up(self):
+        doc = oc.load(REAL_ROOT)
+        self.assertEqual(oc.unrecorded_evidence(doc, REAL_ROOT), [])
+
+
 class EvidenceDetailTest(unittest.TestCase):
     def test_a_deliberately_past_due_line_turns_the_check_red_and_removing_it_turns_it_green(self):
         with _Repo() as root:

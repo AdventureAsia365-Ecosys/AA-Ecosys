@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-17",
- "synced_at": "2026-12-17T13:05Z",
- "session": "S314",
- "next_session": "S315",
+ "updated": "2026-12-18",
+ "synced_at": "2026-12-17T23:27Z",
+ "session": "S315",
+ "next_session": "S316",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -2845,7 +2845,7 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S314",
+   "session": "S315",
    "size": "L",
    "next": "Code live S288–S290; còn 1 dòng owner_self_approved (0 dòng lúc 17/12 17:45)",
    "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); tech lead: duyệt TK thử ••••9792 SUP-000018"
@@ -2881,7 +2881,7 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S314",
+   "session": "S315",
    "size": "L",
    "next": "S314 (S313 reorder #25): Run the rows that need no date on Dev now: GL-11 Booking restore drill, GL-12 load test, upload the GL-06 PDF. Re-date GL-02: it needs the prod account (15/01),",
    "needs": "Chủ DN: ngày go-live"
@@ -3782,7 +3782,7 @@
    "priority": "High",
    "project": "core",
    "milestone": "M-PILOT",
-   "session": "S314",
+   "session": "S315",
    "size": "",
    "next": "Đăng số liệu live trước/sau theo từng nước rồi đóng",
    "needs": ""
@@ -3830,7 +3830,7 @@
    "priority": "High",
    "project": "data",
    "milestone": "later",
-   "session": "S314",
+   "session": "S315",
    "size": "",
    "next": "S314: ghi token mỗi lane có context pack so với S313, rồi đóng",
    "needs": ""
@@ -3902,7 +3902,7 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -3926,7 +3926,7 @@
    "priority": "High",
    "project": "portal",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -3938,7 +3938,7 @@
    "priority": "High",
    "project": "portal",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -3962,7 +3962,7 @@
    "priority": "High",
    "project": "crm",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -3986,7 +3986,7 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
