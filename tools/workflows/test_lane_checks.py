@@ -240,11 +240,11 @@ class FullRunTest(Base):
         lines = out.strip().splitlines()
         self.assertEqual(len(lines), len(lc.CHECKS) + 1, out)
         by_check = {ln.split()[2]: ln.split()[3] for ln in lines[:-1]}
-        self.assertEqual(by_check, {"prepush": "PASS", "gitleaks": "PASS", "change-guard": "PASS",
+        self.assertEqual(by_check, {"prepush": "PASS", "ci-parity": "SKIP", "gitleaks": "PASS", "change-guard": "PASS",
                                     "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP"})
         self.assertIn("fast: pre-push: 4 ok, 0 failed", out, "the summary line, not the last stderr line")
         self.assertIn("no leak in 1 commit(s) (gitleaks 8.30.1)", out)
-        self.assertTrue(lines[-1].startswith("lane_checks: 5 PASS, 0 FAIL, 0 WARN, 1 SKIP"))
+        self.assertTrue(lines[-1].startswith("lane_checks: 5 PASS, 0 FAIL, 0 WARN, 2 SKIP"))
         logs = self.base / "out" / wt.name
         for check in ("prepush", "gitleaks", "change-guard", "doc-impact", "catalogue"):
             self.assertTrue((logs / f"{check}.log").is_file(), check)
@@ -461,6 +461,264 @@ class HeavyTest(Base):
         self.assertEqual(rc, 0)
         self.assertIn("args: --integration", (self.base / "out" / cis.name / "prepush.log").read_text())
         self.assertIn("args: \n", (self.base / "out" / web.name / "prepush.log").read_text())
+
+
+# --- ci-parity (lane_parity.py, S315 lessons) ---------------------------------------------------------------------
+
+FAKE_NODE = """#!/bin/sh
+echo "node $* @ $(pwd)" >> "$PARITY_LOG"
+case "$*" in *red*) echo "not ok 1 - red demo"; exit 1 ;; esac
+echo "ok 1"
+"""
+
+FAKE_PY = """#!/usr/bin/env python3
+import json, os, sys
+keys = ("ENVIRONMENT", "DEMO_FLAG", "DATABASE_URL", "DEMO_DB_PORT", "PYTHONDONTWRITEBYTECODE")
+with open(os.environ["PARITY_LOG"], "a") as fh:
+    fh.write("py " + json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(),
+                                 "env": {k: os.environ.get(k) for k in keys}}) + "\\n")
+sys.exit(1 if any("red" in a for a in sys.argv) else 0)
+"""
+
+PARITY_WORKFLOW = """jobs:
+  frontend-lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Kit lint rules
+        run: node --test --no-warnings lib/alpha.test.mjs
+      # node --test lib/commented.test.mjs is a comment, never run
+      - name: Two lines
+        working-directory: .
+        run: |
+          node tools/self-check.mjs
+          node --test lib/beta.test.mjs lib/gamma.test.mjs
+  frontend-build:
+    steps:
+      - name: Same command again (CI runs it in two jobs)
+        run: node --test --no-warnings lib/alpha.test.mjs
+"""
+
+PARITY_CONFIG = {
+    "repos": {
+        "AA-CIS-App": {
+            "python": ["venv/bin/python"],
+            "env_from_prepush": "UNIT_ENV",
+            "suites": [
+                {"id": "node-tests", "kind": "node-workflow-tests", "when_changed": ["web/"],
+                 "workflows": [".github/workflows/ci.yml"], "default_cwd": "web"},
+                {"id": "frontend-readers", "kind": "pytest-files", "when_changed": ["web/"], "cwd": ".",
+                 "glob": "tests/unit/test_*.py", "match": "web/"},
+                {"id": "route-integration", "kind": "route-integration", "route_files": "^api/routers/.+\\.py$",
+                 "cwd": ".", "glob": "tests/integration/test_*.py", "min_segments": 2, "max_files": 1,
+                 "postgres": {"user": "demo", "database": "demo_db", "port_env": "DEMO_DB_PORT",
+                              "env": {"DATABASE_URL": "postgresql://{user}@127.0.0.1:{port}/{database}"}}},
+            ],
+        },
+        "AA-Booking": {
+            "python": ["backend/venv/bin/python"],
+            "env": {"ENVIRONMENT": "test"},
+            "suites": [
+                {"id": "repo-wide-scanners", "kind": "pytest-files", "when_changed": ["backend/"], "cwd": "backend",
+                 "glob": "tests/unit/test_*.py", "match": "\\.rglob\\(", "always": ["tests/unit/test_named.py"]},
+                {"id": "layout-fixtures", "kind": "layout-fixtures", "when_changed": ["frontend/"],
+                 "fixtures": "frontend/e2e/layout/fixtures.ts",
+                 "call": "\\bbkGet\\s*(?:<[^()]*?>)?\\s*\\(\\s*[\"'`]([^\"'`]+)[\"'`]"},
+            ],
+        },
+    }
+}
+
+CIS_PREPUSH = """#!/usr/bin/env bash
+UNIT_ENV=(ENVIRONMENT=test
+  DEMO_FLAG=on)
+echo "pre-push: ok"
+"""
+
+ROUTER = """from fastapi import APIRouter
+router = APIRouter(prefix="/admin/widgets",
+                   tags=["demo"])
+other = APIRouter()
+
+@router.get("", response_model=dict)
+async def list_widgets(): ...
+
+@router.put("/{widget_id}/colour")
+async def paint(widget_id: str): ...
+
+@other.get("/health")
+async def health(): ...
+"""
+
+
+class ParityTest(Base):
+    def setUp(self):
+        super().setUp()
+        cfg = self.base / "lane_parity.json"
+        cfg.write_text(json.dumps(PARITY_CONFIG), encoding="utf-8")
+        self.cfg_patch = mock.patch.object(lc.lane_parity, "CONFIG", cfg)
+        self.cfg_patch.start()
+        write(self.base / "bin", "node", FAKE_NODE, exe=True)
+        self.plog = self.base / "parity.log"
+        os.environ.pop("VIRTUAL_ENV", None)
+        os.environ.pop("DEMO_DB_PORT", None)
+        os.environ.update({"PARITY_LOG": str(self.plog), "PATH": f"{self.base / 'bin'}:{os.environ['PATH']}"})
+
+    def tearDown(self):
+        self.cfg_patch.stop()
+        super().tearDown()
+
+    def calls(self, kind: str) -> list:
+        lines = self.plog.read_text().splitlines() if self.plog.exists() else []
+        return [ln[len(kind) + 1:] if kind == "node" else json.loads(ln[3:]) for ln in lines
+                if ln.startswith(kind + " ")]
+
+    def cis(self, extra: dict | None = None) -> Path:
+        files = {".github/workflows/ci.yml": PARITY_WORKFLOW, "scripts/pre-push.sh": CIS_PREPUSH,
+                 "tests/unit/test_reads_web.py": "SRC = 'web/app/page.tsx'\n",
+                 "tests/unit/test_other.py": "X = 1\n", "api/routers/widgets.py": ROUTER,
+                 "tests/integration/test_widgets_pg.py": "URL = '/admin/widgets'\n",
+                 "tests/integration/test_widgets_colour_pg.py": "URL = '/admin/widgets/w1/colour'\n",
+                 "tests/integration/test_health_pg.py": "URL = '/health' + '/admin/widgetsX'\n", **(extra or {})}
+        wt = self.repo("AA-CIS-App", files=files)
+        write(wt, "venv/bin/python", FAKE_PY, exe=True)  # untracked: not part of the diff
+        return wt
+
+    def parity(self, wt: Path, *args: str) -> dict:
+        rc, res = self.run_json(str(wt), "--only", "ci-parity", *args)
+        return {"rc": rc, **res[(wt.name, "ci-parity")]}
+
+    def test_node_commands_follow_the_workflow_working_directory_and_skip_duplicates(self):
+        wt = self.cis()
+        cmds = lc.lane_parity.node_commands(wt, PARITY_CONFIG["repos"]["AA-CIS-App"]["suites"][0])
+        self.assertEqual(cmds, [("web", "node --test --no-warnings lib/alpha.test.mjs"),
+                                (".", "node --test lib/beta.test.mjs lib/gamma.test.mjs")])
+
+    def test_a_frontend_change_runs_the_ci_node_tests_and_the_unit_tests_that_read_frontend(self):
+        wt = self.cis()
+        self.commit(wt, "web/app/page.tsx", "export default 1;\n")
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (0, "PASS"), r)
+        self.assertIn("node-tests PASS (2 command(s))", r["reason"])
+        self.assertIn("frontend-readers PASS (1 file(s))", r["reason"])
+        self.assertNotIn("route-integration", r["reason"], "no router changed: the suite stays silent")
+        node = self.calls("node")
+        self.assertEqual(len(node), 2)
+        self.assertTrue(node[0].endswith(f"@ {wt / 'web'}"), node)
+        py = self.calls("py")[0]
+        self.assertIn("tests/unit/test_reads_web.py", py["argv"])
+        self.assertNotIn("tests/unit/test_other.py", py["argv"])
+        self.assertEqual((py["env"]["ENVIRONMENT"], py["env"]["DEMO_FLAG"]), ("test", "on"),
+                         "the unit env is read from the pre-push UNIT_ENV array")
+
+    def test_a_red_node_test_fails_and_names_the_file(self):
+        wt = self.cis({".github/workflows/ci.yml": PARITY_WORKFLOW.replace("gamma", "red")})
+        self.commit(wt, "web/lib/x.ts", "export const x = 1;\n")
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (1, "FAIL"), r)
+        self.assertIn("1/2 command(s) red: lib/beta.test.mjs lib/red.test.mjs", r["reason"])
+        self.assertIn("not ok 1 - red demo", Path(r["log"]).read_text())
+
+    def test_a_backend_only_change_skips_the_frontend_suites(self):
+        wt = self.cis()
+        self.commit(wt, "api/core/thing.py", "X = 2\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "SKIP", r)
+        self.assertFalse(self.plog.exists())
+
+    def test_narrow_picks_tests_naming_a_changed_file_or_a_folder_above_it(self):
+        covers = lc.lane_parity.covers
+        self.assertTrue(covers(["web/"], ["web/app/a.tsx"]))
+        self.assertTrue(covers(["web/."], ["web/app/a.tsx"]))
+        self.assertTrue(covers(["web/lib", "web/lib/other.ts"], ["web/lib/x.ts"]))
+        self.assertTrue(covers(["web/lib/x.ts"], ["web/lib/x.ts"]))
+        self.assertFalse(covers(["web/lib/rbac.ts", "web/libs"], ["web/lib/x.ts"]))
+        wt = self.cis({"tests/unit/test_reads_other.py": "SRC = 'web/lib/rbac.ts'\n"})
+        self.commit(wt, "web/app/page.tsx", "export default 2;\n")
+        cfg = json.loads(lc.lane_parity.CONFIG.read_text())
+        cfg["repos"]["AA-CIS-App"]["suites"][1]["narrow"] = "web/[^\\s\"'`)*?\\[{,]*"
+        lc.lane_parity.CONFIG.write_text(json.dumps(cfg))
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", r)
+        argv = self.calls("py")[0]["argv"]
+        self.assertIn("tests/unit/test_reads_web.py", argv)
+        self.assertNotIn("tests/unit/test_reads_other.py", argv, "names only a file the diff did not change")
+
+    def test_routes_of_joins_the_prefix_and_cuts_path_parameters(self):
+        self.assertEqual(lc.lane_parity.routes_of(ROUTER, 2), {"/admin/widgets"})
+        self.assertEqual(lc.lane_parity.routes_of(ROUTER, 1), {"/admin/widgets", "/health"})
+
+    def test_a_changed_router_finds_integration_files_naming_its_routes(self):
+        wt = self.cis()
+        self.commit(wt, "api/routers/widgets.py", ROUTER + "\nEXTRA = 1\n")
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (0, "WARN"), r)
+        self.assertIn("2 file(s) name /admin/widgets: re-run with --integration", r["reason"])
+        log = Path(r["log"]).read_text()
+        self.assertIn("test_widgets_colour_pg.py", log)
+        self.assertNotIn("test_health_pg.py", log.split("# integration files naming one:")[1].splitlines()[0],
+                         "'/admin/widgetsX' is another route; '/health' has one segment")
+
+    def test_integration_runs_on_the_configured_port_and_respects_the_cap(self):
+        wt = self.cis()
+        self.commit(wt, "api/routers/widgets.py", ROUTER + "\nEXTRA = 1\n")
+        os.environ["DEMO_DB_PORT"] = "6543"
+        r = self.parity(wt, "--integration")
+        self.assertEqual(r["status"], "WARN", r)
+        self.assertIn("1 more over the cap of 1 not run", r["reason"])
+        py = self.calls("py")[-1]
+        self.assertEqual(py["env"]["DATABASE_URL"], "postgresql://demo@127.0.0.1:6543/demo_db")
+        self.assertEqual(len([a for a in py["argv"] if a.startswith("tests/integration/")]), 1)
+        os.environ["DEMO_DB_PORT"] = "5432"
+        r = self.parity(wt, "--integration")
+        self.assertEqual(r["status"], "FAIL")
+        self.assertIn("DEMO_DB_PORT=5432", r["reason"])
+
+    def booking(self) -> Path:
+        files = {"backend/tests/unit/test_scan.py": "import pathlib\nFILES = pathlib.Path('app').rglob('*.py')\n",
+                 "backend/tests/unit/test_named.py": "X = 1\n", "backend/tests/unit/test_plain.py": "Y = 1\n",
+                 "frontend/e2e/layout/fixtures.ts": 'if (p === "trip-cases") return ok(CASES);\n'}
+        wt = self.repo("AA-Booking", files=files)
+        write(wt, "backend/venv/bin/python", FAKE_PY, exe=True)
+        return wt
+
+    def test_booking_backend_change_always_runs_the_repo_wide_scanners(self):
+        wt = self.booking()
+        self.commit(wt, "backend/app/policy.py", "QUESTION = 'demo'\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", r)
+        py = self.calls("py")[0]
+        self.assertEqual(sorted(py["argv"][-2:]), ["tests/unit/test_named.py", "tests/unit/test_scan.py"])
+        self.assertEqual(py["cwd"], str(wt / "backend"))
+        self.assertEqual(py["env"]["ENVIRONMENT"], "test")
+
+    def test_a_new_page_get_path_needs_a_layout_mock_answer(self):
+        wt = self.booking()
+        self.commit(wt, "frontend/lib/api/tabs.ts",
+                    'export const a = () => bkGet<Tabs>("role-tabs");\n'
+                    "export const b = (id: string) => bkGet<Case>(`trip-cases/${id}`);\n")
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (1, "FAIL"), r)
+        self.assertIn("for: role-tabs", r["reason"])
+        self.assertNotIn("trip-cases", r["reason"].split("for:")[1])
+        self.commit(wt, "frontend/e2e/layout/fixtures.ts",
+                    'if (p === "trip-cases") return ok(CASES);\nif (p === "role-tabs") return ok(TABS);\n')
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", r)
+        self.assertIn("2 new GET path(s) answered", r["reason"])
+
+    def test_a_repo_without_suites_skips_and_the_committed_config_is_valid(self):
+        wt = self.repo("AA-Website")
+        self.commit(wt, "site/index.html", "<p>demo</p>\n")
+        self.assertEqual(self.parity(wt)["status"], "SKIP")
+        real = lc.lane_parity.load_config(HERE / "lane_parity.json")
+        self.assertTrue(set(real["repos"]) <= set(lc.KNOWN_REPOS))
+        bad = self.base / "bad.json"
+        bad.write_text(json.dumps({"repos": {"AA-Booking": {"suites": [{"id": "x", "kind": "nope"}]}}}))
+        with self.assertRaisesRegex(ValueError, "unknown kind 'nope'"):
+            lc.lane_parity.load_config(bad)
 
 
 if __name__ == "__main__":
