@@ -233,3 +233,91 @@ reason = "api/app/messaging/signature.py: HMAC-SHA1 is the signature the messagi
 way_out = "Move to the provider's stronger signature if it offers one."
 approved_by = "tech lead"
 approved_on = 2026-11-25
+
+[[exception]]
+repo = "AA-CIS-App"
+id = "CVE-2026-38753"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-cis-dev-admin (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-CIS-App"
+id = "CVE-2026-38754"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-cis-dev-admin (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-Booking"
+id = "CVE-2026-38753"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-booking-dev-admin (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-Booking"
+id = "CVE-2026-38754"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-booking-dev-admin (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-Partner"
+id = "CVE-2026-38753"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-crm-dev-web (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-Partner"
+id = "CVE-2026-38754"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-crm-dev-web (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-TripPlanner-Web"
+id = "CVE-2026-38753"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-tripplanner-dev-web (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-TripPlanner-Web"
+id = "CVE-2026-38754"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-tripplanner-dev-web (Node web image on Alpine 3.24, linux/arm64): busybox, busybox-binsh and ssl_client 1.37.0-r32. The fixed builds (r33 for CVE-2026-38754, r34 for CVE-2026-38753) are published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026), so a rebuild cannot pick the fix. Dev only, no real users; the Next.js server does not call busybox or ssl_client while it serves requests."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
