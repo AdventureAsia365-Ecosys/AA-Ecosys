@@ -213,6 +213,7 @@
    "route:admin_pipeline/review_batch",
    "route:admin_pipeline/review_days",
    "route:admin_pipeline/review_sentences",
+   "route:admin_pipeline/review_sync",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/sheet_backfill",
    "route:admin_pipeline/tour_detail",
