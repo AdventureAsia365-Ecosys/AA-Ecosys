@@ -1,0 +1,25 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "ProductPage",
+  "expect": "valid",
+  "why": "1.23 (AA-1446): a tour whose last AA price ended stays listed with its tp: component, waiting for new prices",
+  "payload": {
+    "items": [
+      {
+        "tour": {"source_system": "cis", "source_id": "5a000000-0000-4000-8000-000000001446"},
+        "trip_plan_id": "8e000000-0000-4000-8000-000000001446",
+        "sellable": true,
+        "has_fixed_departures": false,
+        "components": [
+          {"component_id": "tp:8e000000-0000-4000-8000-000000001446", "kind": "trip_plan", "day_no": null, "destination_id": null}
+        ],
+        "updated_at": "2027-04-01T00:00:00Z",
+        "withdrawn": false,
+        "withdrawn_reason": null,
+        "age_bands": {"child_age_max": 11, "infant_age_max": 1},
+        "awaiting_prices": true
+      }
+    ],
+    "next_cursor": null
+  }
+}
