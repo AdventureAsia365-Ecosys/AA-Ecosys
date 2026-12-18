@@ -407,7 +407,7 @@ def render_notion(rec: dict) -> str:
 def plan_entry(rec: dict) -> dict:
     return {"session": rec["session"], "date": vi_date(rec["date"]), "closed": list(rec["closed"]),
             "canceled": list(rec.get("canceled") or []), "created": list(rec["created"]),
-            "reopened": list(rec.get("reopened") or []), "notes": rec["summary"]}
+            "reopened": list(rec.get("reopened") or []), "notes": [rec["summary"]] if rec.get("summary") else []}
 
 
 # ---------------------------------------------------------------------------------------------------- file updates

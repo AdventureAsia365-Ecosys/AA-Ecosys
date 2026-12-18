@@ -63,6 +63,19 @@ class NormalizeTest(unittest.TestCase):
         self.assertEqual(ps.normalize(node("AA-1", project=None))["project"], "other")
 
 
+class LogShapeTest(unittest.TestCase):
+    """S315: a log entry whose notes was a string broke the whole tracker page (e.notes.map is not a function)."""
+
+    def test_a_log_field_that_is_not_a_list_is_an_error(self):
+        plan = make_plan([])
+        plan["log"] = [{"session": "S299", "date": "01/01/2026", "closed": [], "canceled": [], "created": [],
+                        "reopened": [], "notes": "one line"}]
+        errors, _ = ps.validate(plan)
+        self.assertTrue(any("'notes' must be a list" in e for e in errors), errors)
+        plan["log"][0]["notes"] = ["one line"]
+        self.assertEqual(ps.validate(plan)[0], [])
+
+
 class MergeTest(unittest.TestCase):
     def test_linear_fields_overwrite_hand_fields_stay(self):
         plan = make_plan([plan_issue("AA-10", status="Todo", priority="Low", next="L2 · keep me", needs="ask")])
@@ -170,7 +183,7 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(plan["session"], "S299")  # the input is not changed
         again, _ = ps.close_session(out, "S300", dict(entry, notes="second run"))
         self.assertEqual([x["session"] for x in again["log"]], ["S300", "S299"])
-        self.assertEqual(again["log"][0]["notes"], "second run")
+        self.assertEqual(again["log"][0]["notes"], ["second run"])
         self.assertEqual(list(again), list(plan))  # keys keep the file order
         with self.assertRaises(ValueError):
             ps.close_session(plan, "next", entry)
