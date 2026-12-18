@@ -321,3 +321,47 @@ reason = "aa-tripplanner-dev-web (Node web image on Alpine 3.24, linux/arm64): b
 way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r34 or later (the nightly scan then shows the fix), and remove this row and its .trivyignore entry; or move the image off Alpine."
 approved_by = "tech lead"
 approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-CIS-App"
+id = "CVE-2026-124747"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-cis-dev-admin (Node web image on Alpine 3.24, linux/arm64): busybox 1.37.0-r32, heap buffer overflow in wget FTP resume. The fixed build r35 is published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026). Dev only, no real users; nothing in the image runs wget or an FTP fetch. Same cause and window as CVE-2026-38753/38754."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r35 or later, and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-Booking"
+id = "CVE-2026-124747"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-booking-dev-admin (Node web image on Alpine 3.24, linux/arm64): busybox 1.37.0-r32, heap buffer overflow in wget FTP resume. The fixed build r35 is published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026). Dev only, no real users; nothing in the image runs wget or an FTP fetch. Same cause and window as CVE-2026-38753/38754."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r35 or later, and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-Partner"
+id = "CVE-2026-124747"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-crm-dev-web (Node web image on Alpine 3.24, linux/arm64): busybox 1.37.0-r32, heap buffer overflow in wget FTP resume. The fixed build r35 is published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026). Dev only, no real users; nothing in the image runs wget or an FTP fetch. Same cause and window as CVE-2026-38753/38754."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r35 or later, and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
+
+[[exception]]
+repo = "AA-TripPlanner-Web"
+id = "CVE-2026-124747"
+source = "trivy"
+package = "busybox"
+expires = 2027-01-15
+reason = "aa-tripplanner-dev-web (Node web image on Alpine 3.24, linux/arm64): busybox 1.37.0-r32, heap buffer overflow in wget FTP resume. The fixed build r35 is published for x86_64 only; the aarch64 index still ships r32 (checked 18/12/2026). Dev only, no real users; nothing in the image runs wget or an FTP fetch. Same cause and window as CVE-2026-38753/38754."
+way_out = "Rebuild the image once Alpine v3.24 aarch64 publishes busybox 1.37.0-r35 or later, and remove this row and its .trivyignore entry; or move the image off Alpine."
+approved_by = "tech lead"
+approved_on = 2026-12-18
