@@ -19,7 +19,7 @@ becomes a guard in the same session.
     runs). If `frontend/node_modules` is missing the suite FAILs and says to run `npm ci`, because CI runs these tests.
   - `pytest-files` (CIS `frontend-readers`, Booking `repo-wide-scanners`): test files under a glob whose text matches
     a regex, plus a fixed `always` list. On CIS, `narrow` keeps only the tests that name a changed file or a folder
-    above one. Booking uses a marker regex (`.rglob(`, `os.walk(`, `ls-files`) plus `test_no_issue_ids.py`. The CIS
+    above one. Booking uses a marker regex (`.rglob(`, `os.walk(`, `ls-files`) plus `test_no_issue_ids.py`, and runs when `backend/`, `frontend/`, `migrations/` or `.github/` changes, because the scanners read all four trees (`test_gateway_bypass.py` and `test_admin_deploy_smoke.py` walk `frontend/`; a review found the first `backend/`-only scope missed a frontend-only lane). The CIS
     unit environment comes from the pre-push's `UNIT_ENV` array, read at run time. Booking uses `ENVIRONMENT=test`, as
     its pre-push does.
   - `route-integration` (CIS, a file under `api/routers/` changed): every route of the changed router files

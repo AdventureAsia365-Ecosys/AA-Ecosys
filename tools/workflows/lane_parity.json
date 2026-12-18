@@ -68,8 +68,8 @@
         {
           "id": "repo-wide-scanners",
           "kind": "pytest-files",
-          "lesson": "S315 #493: test_no_issue_ids scans all of backend/app; the pre-push picks tests by changed basename",
-          "when_changed": ["backend/"],
+          "lesson": "S315 #493: test_no_issue_ids scans all of backend/app; the pre-push picks tests by changed basename. The scanners also read frontend/ (gateway bypass, deploy smoke), migrations/ and .github/workflows",
+          "when_changed": ["backend/", "frontend/", "migrations/", ".github/"],
           "cwd": "backend",
           "glob": "tests/unit/test_*.py",
           "match": "\\.rglob\\(|os\\.walk\\(|ls-files",

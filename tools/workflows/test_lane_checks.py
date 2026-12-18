@@ -521,7 +521,8 @@ PARITY_CONFIG = {
             "python": ["backend/venv/bin/python"],
             "env": {"ENVIRONMENT": "test"},
             "suites": [
-                {"id": "repo-wide-scanners", "kind": "pytest-files", "when_changed": ["backend/"], "cwd": "backend",
+                {"id": "repo-wide-scanners", "kind": "pytest-files",
+                 "when_changed": ["backend/", "frontend/", "migrations/", ".github/"], "cwd": "backend",
                  "glob": "tests/unit/test_*.py", "match": "\\.rglob\\(", "always": ["tests/unit/test_named.py"]},
                 {"id": "layout-fixtures", "kind": "layout-fixtures", "when_changed": ["frontend/"],
                  "fixtures": "frontend/e2e/layout/fixtures.ts",
@@ -693,6 +694,19 @@ class ParityTest(Base):
         self.assertEqual(sorted(py["argv"][-2:]), ["tests/unit/test_named.py", "tests/unit/test_scan.py"])
         self.assertEqual(py["cwd"], str(wt / "backend"))
         self.assertEqual(py["env"]["ENVIRONMENT"], "test")
+
+    def test_a_frontend_only_booking_change_still_runs_the_scanners_that_read_frontend(self):
+        wt = self.booking()
+        self.commit(wt, "frontend/app/demo/page.tsx", "export default function Page() { return null; }\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", r)
+        self.assertEqual(sorted(self.calls("py")[0]["argv"][-2:]), ["tests/unit/test_named.py", "tests/unit/test_scan.py"])
+
+    def test_the_committed_booking_scanner_scope_covers_every_tree_the_scanners_read(self):
+        real = lc.lane_parity.load_config(HERE / "lane_parity.json")
+        suite = next(s for s in real["repos"]["AA-Booking"]["suites"] if s["id"] == "repo-wide-scanners")
+        for tree in ("backend/", "frontend/", "migrations/", ".github/"):
+            self.assertIn(tree, suite["when_changed"])
 
     def test_a_new_page_get_path_needs_a_layout_mock_answer(self):
         wt = self.booking()
