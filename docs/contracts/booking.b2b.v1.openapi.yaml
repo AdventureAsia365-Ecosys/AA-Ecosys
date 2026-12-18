@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.22"
+  version: "1.23"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -251,10 +251,18 @@ info:
     (waiting_for: cancelled, payment, suppliers, date) and from which day the date allows it (from_date); format=html
     answers the same sentence. 503 unavailable when the policy value has no approved version. No current consumer
     reads this route (the CRM prints its own voucher of an AA line); a 1.7 reader of supplier must stop reading it.
+    Minor 1.23 (AA-1446, additive; the business owner's pricing request of 18/12/2026; served once the AA-1446
+    Booking code ships): Product.awaiting_prices (default false). True on a sellable product AA prices from its own
+    price versions (component tp:) whose last published price has ended while no later version prices it yet: the
+    tour stays in GET /products (its tp: component kept) and the agency shows it as waiting for new prices instead of
+    losing it; POST /quotes still answers 409 price_not_published for its dates until AA approves the next version;
+    a quote already made keeps its price until its own valid_until. updated_at moves to the day after the last price
+    ended, so a delta sync sees the change with no other row changing. A code only, never wording: the CRM shows its
+    own text. A 1.22 reader that ignores the field keeps working.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
-  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369, AA-1359, AA-1355]
+  x-aa-issues: [AA-928, AA-952, AA-972, AA-973, AA-974, AA-975, AA-986, AA-1030, AA-1037, AA-1073, AA-1075, AA-1091, AA-1153, AA-1152, AA-1188, AA-1189, AA-1357, AA-1358, AA-1369, AA-1359, AA-1355, AA-1446]
 servers:
   - url: /booking/b2b/v1
 security:
@@ -1212,6 +1220,14 @@ components:
           description: >-
             1.7 (AA-1075). Which travellers AA prices as children and infants on this tour; null on a withdrawn row.
             Split the party into pax.adult / child / infant with it before POST /quotes.
+        awaiting_prices:
+          type: boolean
+          default: false
+          description: >-
+            1.23 (AA-1446). The tour's last published AA price has ended and no later price version prices it yet: show
+            it as waiting for new prices (not gone). POST /quotes answers 409 price_not_published for its dates until AA
+            approves the next version; a quote already made keeps its price until its valid_until. False on a withdrawn
+            row.
     AgeBands:
       type: object
       additionalProperties: false
