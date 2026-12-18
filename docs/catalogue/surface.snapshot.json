@@ -115,6 +115,7 @@
    "page:/admin/lab/eval-runs",
    "page:/admin/lab/writing-memory",
    "page:/admin/master-content",
+   "page:/admin/not-allowed",
    "page:/admin/notifications",
    "page:/admin/overview",
    "page:/admin/photos",
@@ -233,6 +234,7 @@
    "route:admin_quality_thresholds",
    "route:admin_reference_prices",
    "route:admin_reports",
+   "route:admin_role_tabs",
    "route:admin_search",
    "route:admin_segment_research",
    "route:admin_seo",
@@ -1761,6 +1763,10 @@
    "area": "platform"
   },
   "cis.platform.pilot_e2e_fence": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.role_tabs": {
    "app": "cis",
    "area": "platform"
   },

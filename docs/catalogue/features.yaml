@@ -505,13 +505,13 @@ features:
     module: people-access
     name: Staff directory and roles
     name_vi: Danh bạ nhân viên và vai trò
-    summary_vi: "Mọi tài khoản nhân viên và vai trò; quản trị viên mời, đổi vai trò, khoá, đăng xuất và đồng bộ với đăng nhập công ty; chủ sở hữu tạo vai trò riêng từ một vai trò có sẵn, giữ các mẫu vai trò cho người mới và xem trang quản trị dưới một vai trò thấp hơn (chỉ đọc, có thời hạn, có lý do, được ghi nhật ký)."
-    summary: Every staff account with its roles; admins invite, change roles, disable, sign out and sync with the company sign-in; owners clone a built-in role into a custom role, keep the people-role presets and view the admin as a lower role (read only, time-boxed, with a reason, logged).
+    summary_vi: "Mọi tài khoản nhân viên và vai trò chuẩn; quản trị viên mời, đổi vai trò, khoá, đăng xuất và đồng bộ với đăng nhập công ty, và đặt mỗi vai trò thấy những tab nào (tab khác bị ẩn, đường dẫn tới nó hiện trang không được phép); vai trò riêng cũ chỉ còn để lưu trữ; chủ sở hữu giữ các mẫu vai trò cho người mới và xem trang quản trị dưới một vai trò thấp hơn (chỉ đọc, có thời hạn, có lý do, được ghi nhật ký)."
+    summary: Every staff account with its standard role; admins invite, change roles, disable, sign out and sync with the company sign-in, and set which tabs each role sees (other tabs are hidden and a link to one shows a not-allowed page); older custom roles are only kept to be archived; owners keep the people-role presets and view the admin as a lower role (read only, time-boxed, with a reason, logged).
     roles: [admin]
     status: live
-    surface: ["page:/admin/platform/staff/**", "page:/admin/platform/roles", "route:admin_platform", "route:admin_platform_roles", "route:admin_view_as"]
+    surface: ["page:/admin/platform/staff/**", "page:/admin/platform/roles", "page:/admin/not-allowed", "route:admin_platform", "route:admin_platform_roles", "route:admin_role_tabs", "route:admin_view_as"]
     conditions:
-      settings: [cis.platform.pilot_e2e_fence]
+      settings: [cis.platform.pilot_e2e_fence, cis.platform.role_tabs]
     depends_on: [INF-F001]
     owner: tech_lead
   - id: CIS-F034
