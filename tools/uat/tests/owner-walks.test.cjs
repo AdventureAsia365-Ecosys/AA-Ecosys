@@ -466,6 +466,9 @@ test('owner-publish: only the send content-submit recorded, checks passed, --pai
     const r = await walk(['owner-publish', '--run', '--paid'], routes({ [D]: d }));
     assert.deepEqual([r.code, r.writes.length], [W.EXIT.REFUSED, 0], JSON.stringify(d));
   }
+  // The two-person switch on and the owner an editor: the reason names the switch, not only the code.
+  const same = W.ownerPublishProblems(openDraft({ checks_passed: true, sent_for_approval: { at, current: true } }, { publish_refusal: 'same_person' }), { sent_at: at });
+  assert.match(same.join(), /same_person \(cis\.content\.publish_two_person is on/);
 });
 
 test('the AA-1429 writes: the Content Team saves and sends only, the owner publishes; never the reverse', () => {

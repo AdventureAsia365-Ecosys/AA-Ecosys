@@ -1273,7 +1273,9 @@ mailbox or Google account". That is too strong.
   answer to that session (`publish_refusal = approval_required`). No A10b exception applies to it.
 - **Walk:** `tools/uat/owner-walks.cjs` `content-save` → `publish-checks --paid` (the E2E owner) → `content-submit` →
   `content-publish-refused` → `owner-publish --paid` (the E2E owner), every write on the walk's allow-list and pinned to
-  the synthetic tour it read.
+  the synthetic tour it read. With `cis.content.publish_two_person` on, `owner-publish` works only when the E2E owner
+  never edited the draft or its facts (else the server answers `same_person` and the step stops before the write, exit
+  5): run it with the switch off, or publish as an administrator who never edited the draft.
 - **Removal:** with the A10 family (trigger entry, recipient, CHECK branch by a new migration, CIS constants and
   guards, the directory row and the Cognito user).
 

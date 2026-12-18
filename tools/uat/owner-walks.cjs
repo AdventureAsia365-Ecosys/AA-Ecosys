@@ -31,7 +31,8 @@
 //   publish-cleanup   retires the synthetic tour and, when publish-on turned the switch on, proposes Off; a second
 //                     administrator approves it. Exit 6 until the switch is off
 // AA-1429 (CIS), the Content Team (root ADR 0006a A10i, the built-in content role) sends the same SYNTHETIC tour for
-// approval and the E2E owner publishes it, whatever cis.content.publish_two_person says:
+// approval and the E2E owner publishes it. With cis.content.publish_two_person on, the owner may publish only when the
+// owner never edited the draft or its facts (else the server answers same_person and owner-publish stops, exit 5):
 //   content-save             the Content Team saves the open draft (its own text again: the save is the proof); the
 //                            checks are reset, so next: publish-checks --run --paid (the E2E owner runs them)
 //   content-submit           the Content Team sends the draft for approval (needs the checks passed)
@@ -39,7 +40,8 @@
 //                            the tour stays as it was. On Dev the 403 comes from the E2E read-only cap (e2e_read_only),
 //                            which runs before the approval rule: the live sign of the rule is the publish_refusal
 //                            answer, and CIS CI tests cover the rule itself. Do not read the 403 as proof of the rule.
-//   owner-publish            the E2E owner publishes the draft the Content Team sent (queues a paid atomize job, --paid)
+//   owner-publish            the E2E owner publishes the draft the Content Team sent (queues a paid atomize job, --paid);
+//                            refused before the write while the server would refuse the owner (same_person: see above)
 //
 // Every write goes through one allow-list (lib/owner-walks.cjs WRITES: step, identity, path, body, and the id of a record
 // the step read and found SYNTHETIC), checked by the script and again in the browser. The payout attempts name a day

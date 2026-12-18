@@ -419,7 +419,10 @@ function ownerPublishProblems(d, saved) {
   if (!sent || sent.current !== true) out.push('the draft is not waiting for approval (content-submit first; a save since takes the send back)');
   else if (!saved || !saved.sent_at || sent.at !== saved.sent_at) out.push('the send is not the one content-submit recorded (state file)');
   if (draft.checks_passed !== true) out.push('the checks have not passed');
-  if (d.publish_refusal) out.push(`the server would refuse the owner: ${d.publish_refusal}`);
+  if (d.publish_refusal === 'same_person') {
+    out.push('the server would refuse the owner: same_person (cis.content.publish_two_person is on and the E2E owner edited '
+      + 'this draft or its facts; publish with the switch off, or as an administrator who never edited it)');
+  } else if (d.publish_refusal) out.push(`the server would refuse the owner: ${d.publish_refusal}`);
   return out;
 }
 
