@@ -8,7 +8,11 @@ live: §3. Công cụ và mã thoát: `tools/github/README.md` (AA-1032).
 ## Dựng train
 
 - **Cả wave = MỘT lệnh `tools/github/ship_wave.py`** (AA-1024) chạy bằng Bash `run_in_background`, output
-  `> .tmp-session/S<nnn>/<tên>-wave.txt 2>&1`: PR độc lập song song, chuỗi khai báo bằng `'<Repo>#<n>>apply:<owner>/<NNN>'`
+  `> .tmp-session/S<nnn>/ship-<tên>.log 2>&1` và KHÔNG gì sau nó (PIPE-2, AA-1425 I: `| tail`, `; tail`, `|| ...` làm mã
+  thoát của task thành của lệnh khác → hook từ chối); đọc log bằng `tools/github/ship_status.py` (MERGED chỉ khi log có
+  dòng `{"exit": N}`). Mất phiên AWS giữa wave → tool in `WAIT`, chờ tối đa `--cred-wait` phút (mặc định 30) rồi thử lại
+  PR/apply đó một lần. Nhánh xếp chồng trên PR cùng repo đã squash → tool tự restack (merge S^, `-s ours` S, main).
+  Wave: PR độc lập song song, chuỗi khai báo bằng `'<Repo>#<n>>apply:<owner>/<NNN>'`
   (PR chỉ migration) và `'<Repo>#<n>@after=<owner>/<NNN>'` (PR code chờ migration), `--wait-deploy` chờ deploy một lần
   mỗi service mà diff của PR đụng tới (AA-1048: CIS api+worker / admin, Booking api / admin, CRM api / web theo `paths`
   của workflow deploy, `tools/github/ship_deploy.py`; PR chỉ docs/test → "no deploy expected"). PR CIS đụng api/worker

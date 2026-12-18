@@ -67,6 +67,11 @@ For a launch of a lane (a scriptPath whose file name is lane*.js, any folder, su
      (a text: what the other lanes hold and this lane must not do; lane.js prints it in the brief). Two lanes once
      built the same Terraform change on two branches. A lane's repos: `repos` in args (["cis", "infra", ...]), else
      the repos its goal names; for the other lane its worktrees when it has some. Nothing known: no refusal.
+ 11. (AA-1425 slice I, S314) a fresh lane launch without `tier` (XS, S, M or L: the lane size the orchestrator picked)
+     or `budget` (the lane budget in millions of W, the unit of tools/session/measure.py: a number above 0 and at most
+     BUDGET_MAX_MW), or with `models.review` weaker than the tier allows (haiku for any lane, sonnet for an L lane;
+     lane.js raises a weak choice for a risky diff at review time). The tier decides the reviewer model in lane.js. A
+     replay (resumeFromRunId) passes: it runs with the args of a launch that may predate this gate.
 Every Workflow launch, a lane or not (S313, lesson S280): args given to a scriptPath file that never reads
 `args` is refused unless it is a replay: the script cannot filter by them, so a "rerun of one lane" restarts them all.
 `plan_gate: "skip: <reason>"` in args passes gates 2 and 3 only (a hotfix lane), logged to
@@ -115,6 +120,10 @@ _KIT_FROZEN = re.compile(r"[ \t]+(?:(?:is|stays|remains)[ \t]+)?frozen(?![-\w])"
 _KIT_WORD = re.compile(r"(^|-)kit(-|$)")
 SPEC_STATUSES = ("approved", "in-progress")
 REQUIRED = ("key", "goal", "session", "date")
+# Gate 11 (AA-1425 slice I): the lane tiers of lane.js (laneTier); the budget bound only catches a raw token count
+# passed by mistake (hook constant, same value as lane.js BUDGET_MAX_MW).
+TIERS = ("XS", "S", "M", "L")
+BUDGET_MAX_MW = 200
 LANE_MEM_FLOOR_MIB = 4096
 # Gate 8 (tech lead decision 10/12/2026, S310 hook test H6): at most this many heavy lanes run at once, machine wide.
 # Hook constants: the root repo has no admin settings for agent hooks (as KIT_FRESH_HOURS).
@@ -222,6 +231,25 @@ def _plan_gates(args: dict, session: str, root: Path) -> str | None:
         # an issue the goal only cites for context: warn, never refuse (S310 review)
         _log(root, f"lane {args.get('key')}: goal cites {issue_id} (slot {slot!r}, not {session}) as context, "
                    f"not checked; list it in args.issues if the lane works on it", "LANE-WARN")
+    return None
+
+
+def _tier_gate(args: dict) -> str | None:
+    """Gate 11: tier and budget are given; models.review is not weaker than the tier allows."""
+    tier = args.get("tier")
+    if tier not in TIERS:
+        return (f"lane.js args lack a tier (got {tier!r}): add tier: one of {', '.join(TIERS)} (XS <= 2 files and low "
+                f"risk, usually done inline; S one agent; M / L the full lane) and budget: millions of W "
+                f"(AA-1425 slice I).")
+    budget = args.get("budget")
+    if isinstance(budget, bool) or not isinstance(budget, (int, float)) or not 0 < budget <= BUDGET_MAX_MW:
+        return (f"lane.js args lack a budget (got {budget!r}): add budget: the lane budget in millions of W "
+                f"(tools/session/measure.py units), a number above 0 and at most {BUDGET_MAX_MW} (AA-1425 slice I).")
+    models = args.get("models")
+    review = models.get("review") if isinstance(models, dict) else None
+    if review == "haiku" or (tier == "L" and review not in (None, "opus")):
+        return (f"lane.js args.models.review {review!r} is weaker than tier {tier} allows: reviews run on sonnet at "
+                f"least and on opus for an L lane or a risky diff; drop models.review or name a stronger model.")
     return None
 
 
@@ -605,7 +633,7 @@ def check(tool_input: dict, root: Path = ROOT, proc: Path = Path("/proc"), now: 
 
 
 def _check_lane(tool_input: dict, root: Path, proc: Path) -> str | None:
-    """Gates 1 to 5 (the args, the plan, the worktrees, the RAM)."""
+    """Gates 1 to 5 and 11 (the args, the tier, the plan, the worktrees, the RAM)."""
     args = tool_input.get("args")
     if isinstance(args, str):
         # The harness parses a JSON-encoded object (replay S271: 191 lane launches passed args that way and ran); a
@@ -631,6 +659,9 @@ def _check_lane(tool_input: dict, root: Path, proc: Path) -> str | None:
         # handover moved plan.json to the next session and gate 2 refused the replay of an open lane); RAM still counts
         _log(root, f"replay {args.get('key')}: {tool_input.get('resumeFromRunId')}")
     else:
+        refusal = _tier_gate(args)
+        if refusal:
+            return refusal
         gate = str(args.get("plan_gate") or "")
         if SKIP.match(gate):
             # S310 H5: the skip passes the plan slot gates (2, 3) only; the worktree, RAM and lane cap gates still run

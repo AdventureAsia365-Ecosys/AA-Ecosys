@@ -178,12 +178,13 @@ class HookIoTest(unittest.TestCase):
 
     def test_subagent_switch_text_is_an_accepted_false_positive(self):
         """S310 review A3 (documented in 50-aa.txt): any subagent command holding `AA_<switch>=` text is refused,
-        prose included; the name without `=` passes."""
+        prose included; the name without `=` passes. Since AA-1425 J the arguments of a read-only reader are not
+        matched, so a grep for the text passes; a reader prefixed with the switch is still refused."""
         for cmd in ('git commit -m "docs: AA_RAM_OVERRIDE=1 belongs to the orchestrator"',
-                    "grep -n 'AA_SKIP_GITLEAKS=' scripts/pre-push.sh"):
+                    "AA_SKIP_GITLEAKS=1 grep -n x scripts/pre-push.sh"):
             self.assertEqual(self.run_hook("subagent-guardrails.sh", payload(cmd, agent="a1")).returncode, 2, cmd)
-        self.assertEqual(self.run_hook("subagent-guardrails.sh",
-                                       payload("grep -n AA_SKIP_GITLEAKS scripts/pre-push.sh", agent="a1")).returncode, 0)
+        for cmd in ("grep -n AA_SKIP_GITLEAKS scripts/pre-push.sh", "grep -n 'AA_SKIP_GITLEAKS=' scripts/pre-push.sh"):
+            self.assertEqual(self.run_hook("subagent-guardrails.sh", payload(cmd, agent="a1")).returncode, 0, cmd)
         text = (HERE / "subagent-guardrails.d" / "50-aa.txt").read_text(encoding="utf-8")
         self.assertIn("Accepted false positive", text)
 

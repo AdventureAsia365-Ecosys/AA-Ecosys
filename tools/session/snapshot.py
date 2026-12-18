@@ -13,10 +13,14 @@ into the model's context; this tool runs them and keeps the raw output in a file
     python3 tools/session/snapshot.py --section ecs,health,migrations   # a subset
     python3 tools/session/snapshot.py --live --out <path>               # + job tables and AI gateway (orchestrator)
     python3 tools/session/snapshot.py --json
+    python3 tools/session/snapshot.py --measure S313                    # + the process numbers of a session
 
 Sections (--section, comma-separated; default all): sts, ecs, health, migrations, jobs, gateway, repos (with the main
 checkout's .claude settings and hooks against origin/master), guards, calendar, plan, lanes, host (free space of the
-Windows drive that holds the WSL disk, package caches, the gh version). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
+Windows drive that holds the WSL disk, package caches, the gh version, the agent memory index MEMORY.md at most 60
+entries: tools/docs/check_memory_cap.py), process (with --measure S<nnn>: W, W per
+PR, tool calls, lanes and first PR of that session from its transcripts, tools/session/measure.py; /aa-start passes the
+previous session, /aa-end the current one). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
 UNKNOWN (a source could not be read: never a silent pass) or SKIP (not run).
 
 Live steps. `jobs` and `gateway` run scripts inside the app containers through tools/ecs/ecsx.sh (ECS exec). They run
@@ -71,7 +75,7 @@ SERVICES = ("aa-cis-dev-api", "aa-cis-dev-worker", "aa-cis-dev-admin", "aa-booki
 # acc2 ends in these digits (a suffix, not an account ID: the full number never goes into the public repo).
 ACC2_SUFFIX = "5195"
 SECTIONS = ("sts", "ecs", "health", "migrations", "jobs", "gateway", "repos", "guards", "calendar", "plan", "lanes",
-            "host")
+            "host", "process")
 LIVE_SECTIONS = frozenset({"jobs", "gateway"})
 # The repos of the session-end check: the root repo and the six app / infra repos (local dir under the workspace).
 REPOS = {"AA-Ecosys": "", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
@@ -198,7 +202,8 @@ class Context:
     def __init__(self, runner: Runner | None = None, fetch: Fetch = http_get, profile: str | None = None,
                  workspace: Path | None = None, tools_root: Path = CHECKOUT, live: bool = False,
                  subagent: str | None = None, fetch_git: bool = True, now: datetime | None = None,
-                 statvfs: Callable[[str], os.statvfs_result] = os.statvfs):
+                 statvfs: Callable[[str], os.statvfs_result] = os.statvfs, measure_session: str | None = None,
+                 transcripts: Path | None = None, memory_index: Path | None = None):
         self.runner = runner or Runner()
         self.fetch = fetch
         self.profile = profile or ship_common.aws_profile()
@@ -208,6 +213,9 @@ class Context:
         self.subagent = subagent
         self.fetch_git = fetch_git
         self.statvfs = statvfs
+        self.measure_session = measure_session
+        self.transcripts = transcripts
+        self.memory_index = memory_index
         self.now = now or datetime.now(timezone.utc)
         self._ecs: dict | None = None
         self._health: dict | None = None
@@ -769,6 +777,17 @@ def sec_lanes(ctx: Context) -> list[Check]:
     return [Check("lanes", "OK", f"{len(rows)} lane worktree(s), every commit pushed", ev)]
 
 
+def memory_check(ctx: Context) -> Check:
+    """tools/docs/check_memory_cap.py on this workspace's MEMORY.md: OK, or DRIFT naming how many to merge."""
+    sys.path.insert(0, str(ctx.tools_root / "tools" / "docs"))
+    import check_memory_cap  # local: stdlib only, read only
+
+    path = ctx.memory_index or check_memory_cap.default_path(str(ctx.workspace))
+    code, line = check_memory_cap.check(Path(path), check_memory_cap.DEFAULT_MAX)
+    return Check("host", "DRIFT" if code else "OK", ("memory index: " + line.split(" ", 1)[1]) if code else
+                 line.split(" ", 1)[1], [line])
+
+
 def sec_host(ctx: Context) -> list[Check]:
     out = []
     # --- disk: the vhdx only grows, so a full host drive stops every lane
@@ -791,6 +810,12 @@ def sec_host(ctx: Context) -> list[Check]:
             out.append(Check("host", "OK", text, ev))
     except OSError as e:
         out.append(Check("host", "WARN", f"{HOST_DRIVE} not read ({e.strerror or e}): free host space unknown", ev))
+    # --- the agent memory index (AA-1425 slice I): at most check_memory_cap.DEFAULT_MAX entries
+    mem = memory_check(ctx)
+    if mem.level == "OK":
+        out[0].evidence += mem.evidence  # within the cap: evidence only, the summary line stays the disk line
+    else:
+        out.append(mem)
     # --- gh: the first one on PATH
     r = ctx.runner.run(["gh", "--version"], timeout=20)
     m = GH_VERSION.search(r.out)
@@ -806,10 +831,24 @@ def sec_host(ctx: Context) -> list[Check]:
     return sorted(out, key=lambda c: LEVELS.index(c.level))
 
 
+def sec_process(ctx: Context) -> list[Check]:
+    """AA-1425 slice I: the session's own numbers (W, lanes, first PR), read from the transcripts; info, never DRIFT."""
+    if not ctx.measure_session:
+        return [Check("process", "SKIP", "not run (pass --measure S<nnn>)")]
+    import measure  # local: stdlib only, next to this file
+    root = ctx.transcripts or measure.default_dir(str(ctx.workspace))
+    try:
+        m = measure.measure(root, measure.find_sessions(root, ctx.measure_session))
+    except ValueError as exc:
+        return [Check("process", "WARN", f"{ctx.measure_session} not measured: {exc}")]
+    lines = measure.summary(ctx.measure_session, m)
+    return [Check("process", "OK", lines[0] + "; " + lines[-1].split(": ", 1)[1], lines)]
+
+
 RUNNERS: dict[str, Callable[[Context], list[Check]]] = {
     "sts": sec_sts, "ecs": sec_ecs, "health": sec_health, "migrations": sec_migrations, "jobs": sec_jobs,
     "gateway": sec_gateway, "repos": sec_repos, "guards": sec_guards, "calendar": sec_calendar, "plan": sec_plan,
-    "lanes": sec_lanes, "host": sec_host,
+    "lanes": sec_lanes, "host": sec_host, "process": sec_process,
 }
 
 
@@ -894,10 +933,13 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch: Fet
                                                         "(orchestrator only; refused inside a subagent)")
     ap.add_argument("--no-fetch", action="store_true", help="do not git fetch the workspace checkouts first")
     ap.add_argument("--json", action="store_true", help="print the checks as JSON instead of the summary")
+    ap.add_argument("--measure", metavar="S<nnn>", help="section process: measure this session from its transcripts")
     a = ap.parse_args(argv)
+    if a.measure and not re.match(r"^S[0-9]{3,4}$", a.measure):
+        ap.error(f"--measure takes a session like S314, got {a.measure!r}")
     sections = parse_sections(a.section)
     ctx = Context(runner=runner, fetch=fetch, workspace=workspace, live=a.live, subagent=subagent_reason(),
-                  fetch_git=not a.no_fetch)
+                  fetch_git=not a.no_fetch, measure_session=a.measure)
     results = collect(ctx, sections)
     summary = summary_lines(results, ctx)
     if a.out:

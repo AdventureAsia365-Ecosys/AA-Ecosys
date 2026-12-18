@@ -629,9 +629,11 @@ items:
     source: "AA-1269, S309 decision D7 (Infra #1187, root #1211)"
     window_from: 2026-12-13
     date: 2026-12-18
+    done: 2026-12-15
+    evidence: docs/audits/2026-12-15-S313-dr-copy-restore-drill/README.md
     warn_days: 1
     reminder: session
-    note: "The backup plan copies every Sunday 05:00 UTC to the vault in us-west-2. S313 (15/12): the first copy is read (13/12, completed, encrypted, kept 14 days; docs/audits/2026-12-15-S313-dr-copy-read); re-dated to 18/12 for the restore drill (restore once in us-west-2 per the restore procedure, record the time, delete the restored instance), an orchestrator step."
+    note: "The backup plan copies every Sunday 05:00 UTC to the vault in us-west-2. S313 (15/12): the first copy is read (13/12, completed, encrypted, kept 14 days; docs/audits/2026-12-15-S313-dr-copy-read) and restored once in us-west-2 (available after 8.5 min, counts match, everything deleted). The done date was not recorded then, so S315 (18/12) ran the drill again on the same copy with the same result (7 min); the calendar check now warns when an audit write-up names an open line."
 
   - id: OC-119
     kind: deadline

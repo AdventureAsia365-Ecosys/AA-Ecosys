@@ -7,7 +7,7 @@ tests" step).
 
 | Tool | Issue | What it does |
 |---|---|---|
-| `lane.js` | AA-1137, AA-1420, AA-1425 | The Workflow script of one lane: Implement, Prep (real changed files), Review (one or two reviewers by risk), Fix, Re-review of a deletion migration, Record. With `args.context_pack` every stage reads only that pack. Returns a short result; the full detail goes to `.tmp-session/<session>/lane-<key>-detail.json` (`detail_file`). Header comment lists every argument. |
+| `lane.js` | AA-1137, AA-1420, AA-1425 | The Workflow script of one lane: Implement, Prep (real changed files), Review (one or two reviewers by risk; the reviewer model by `tier`: sonnet for XS / S / low-risk M, opus for risky paths and L), Fix, Re-review of a deletion migration, Record. With `args.context_pack` every stage reads only that pack. Returns a short result; the full detail goes to `.tmp-session/<session>/lane-<key>-detail.json` (`detail_file`). Header comment lists every argument. |
 | `context_pack.py` | AA-1425 | One markdown file per lane: the issue with its Done-when first, the touched files, the lessons of the touched areas (`tools/lessons/for_area.py` when it exists, else a keyword grep of `skill/aa-lessons/lessons.md`) and the matching sections of each repo's CONTEXT.md and `docs/context/*.md`. Size cap 60 kB (`--max-bytes`); what is cut is named at the end. `--help` for the arguments. |
 
 Related tools of the same issue live elsewhere: `tools/github/ship_open_prs.py` opens the lane's PRs from its journal
@@ -22,7 +22,9 @@ exists".
    `docs/linear-export/<project>/AA-<n>.md`, under `.tmp-session/S<nnn>/`.
 2. `python3 tools/workflows/context_pack.py AA-<n> --issue-file <file> --repo <repo or worktree>... --paths <glob>...
    --out .tmp-session/S<nnn>/pack-<lane>.md`. The paths are the ones the lane will touch, relative to each repo.
-3. Launch `lane.js` with `"context_pack": "<that file>"` in `args`.
+3. Launch `lane.js` with `"context_pack": "<that file>"`, `"tier"` (XS, S, M or L) and `"budget"` (millions of W,
+   the unit of `tools/session/measure.py`) in `args`; `.claude/hooks/lane_start_guard.py` refuses a lane without the
+   tier or the budget (AA-1425 slice I).
 4. Read the short result. Open `detail_file` only for a PR body, the tests run, a review finding or the trace.
 5. Open the PRs: `ship_open_prs.py <wf_id>` (PR text from the journal's last full prs[]; a `detail_file` written as
    given only adds changed files) or `ship_open_prs.py <detail_file>`.

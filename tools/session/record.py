@@ -11,6 +11,7 @@ fields that need the final snapshot (status, snapshot, left, next_session, notes
     python3 tools/session/record.py add S313 decision --text "Nghiệp: process optimisation goes first"
     python3 tools/session/record.py add S313 closed --issue AA-1418 --text "Done: verify live in the log"
     python3 tools/session/record.py metric S313 --tool-calls 412 --first-pr-minutes 55 --interventions 2
+    python3 tools/session/record.py measure S314                # transcript metrics (measure.py): W, lanes, first PR
     python3 tools/session/record.py lessons S313                # link .tmp-session/S313-lessons-pending.md
     python3 tools/session/record.py todo S313                   # what the close still has to fill, pending lessons
 
@@ -38,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import close_outputs  # noqa: E402
+import measure  # noqa: E402
 
 WORKSPACE = Path(os.environ.get("AA_ECOSYS_ROOT", "/home/nghiep/projects/AA-Ecosys"))
 SESSION_RE = re.compile(r"^S[0-9]{3,4}$")
@@ -46,6 +48,10 @@ JIRA_RE = re.compile(r"^[A-Z][A-Z0-9]+-[0-9]+$")
 KINDS = ("result", "decision", "evidence", "closed", "created", "lesson", "note")
 MIRROR_LIST = {"closed": "closed", "created": "created"}
 METRICS = ("tool_calls", "snapshot_tool_calls", "first_pr_minutes", "interventions")
+# Written by `record.py measure` from the transcripts (measure.py, AA-1425 slice I); the four above can still be set by hand.
+MEASURED = ("w_total", "w_orchestrator", "w_subagents", "w_per_pr", "tool_calls", "snapshot_tool_calls",
+            "first_pr_minutes", "tech_lead_messages", "lanes", "lane_median_minutes", "lane_median_w",
+            "lanes_budgeted", "lanes_over_budget")
 
 
 def record_path(session: str, override: str | None = None) -> Path:
@@ -148,6 +154,16 @@ def set_metrics(rec: dict, values: dict) -> dict:
     return m
 
 
+def apply_measure(rec: dict, measured: dict, t: dt.datetime) -> dict:
+    """Write the transcript metrics (measure.py) into the record; interventions stay the tech lead count by hand.
+
+    W per PR uses pr_counts.merged when the record has it (the close fills it), else the --prs count."""
+    m = rec.setdefault("metrics", {})
+    m.update({k: v for k, v in measured.items() if k in MEASURED})
+    m["measured_at"] = stamp(t)
+    return m
+
+
 def pending_lessons(rec: dict, workspace: Path) -> list[str]:
     rel = rec.get("lessons_pending")
     if not rel:
@@ -170,6 +186,8 @@ def todo(rec: dict, workspace: Path) -> list[str]:
         out.append("lessons: no pending file linked (record.py lessons S<nnn>)")
     m = rec.get("metrics") or {}
     out += [f"metric not set: {k}" for k in METRICS if k not in m]
+    if "measured_at" not in m:
+        out.append("metrics not measured from the transcripts (record.py measure S<nnn>)")
     unshipped = [e for e in rec.get("journal", []) if e["kind"] == "result" and e.get("jira") and not e.get("shipped")]
     out += [f"result with Jira {', '.join(e['jira'])} not marked shipped: {e['text'][:80]}" for e in unshipped]
     return out
@@ -192,11 +210,16 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
     a_met.add_argument("session")
     for key in METRICS:
         a_met.add_argument("--" + key.replace("_", "-"), type=int)
+    a_mea = sub.add_parser("measure", help="session metrics from the Claude Code transcripts (measure.py)")
+    a_mea.add_argument("session")
+    a_mea.add_argument("--dir", help="transcript folder (default AA_TRANSCRIPTS_DIR or ~/.claude/projects/<workspace>)")
+    a_mea.add_argument("--session-id", action="append", default=[], help="orchestrator transcript id (repeatable)")
+    a_mea.add_argument("--prs", type=int, help="PRs merged (default pr_counts.merged of the record)")
     a_les = sub.add_parser("lessons", help="link .tmp-session/S<nnn>-lessons-pending.md")
     a_les.add_argument("session")
     a_todo = sub.add_parser("todo", help="what the close still has to fill")
     a_todo.add_argument("session")
-    for p in (a_add, a_met, a_les, a_todo):
+    for p in (a_add, a_met, a_mea, a_les, a_todo):
         p.add_argument("--record", help="record file (default <workspace>/.tmp-session/S<nnn>-session.json)")
     a = ap.parse_args(argv)
     if not SESSION_RE.match(a.session):
@@ -213,6 +236,15 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
             m = set_metrics(rec, {k: getattr(a, k) for k in METRICS})
             save(path, rec)
             print(f"{path}: metrics {json.dumps(m, ensure_ascii=False)}")
+        elif a.cmd == "measure":
+            root = Path(a.dir) if a.dir else measure.default_dir(str(WORKSPACE))
+            measured = measure.measure(root, a.session_id or measure.find_sessions(root, a.session))
+            merged = a.prs if a.prs is not None else (rec.get("pr_counts") or {}).get("merged")
+            m = apply_measure(rec, measure.with_per_pr(measured, merged), t)
+            save(path, rec)
+            for ln in measure.summary(a.session, m):
+                print(ln)
+            print(f"{path}: metrics measured at {m['measured_at']}")
         elif a.cmd == "lessons":
             rec["lessons_pending"] = f".tmp-session/{a.session}-lessons-pending.md"
             save(path, rec)

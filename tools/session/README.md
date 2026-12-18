@@ -7,12 +7,25 @@ Stdlib only; tests: `python3 -m unittest discover -s tools/session -p 'test_*.py
 |---|---|---|
 | `snapshot.py` | AA-1418 | Every start / end state check in one call: STS + session expiry, 8 ECS services (revision, image, rollout), 5 app health endpoints (git_sha vs image, schema_version), latest migration per owner, job tables and AI gateway (`--live`, ECS exec, orchestrator only), head / PRs / CI of 7 repos, guard runs + start RED lines + CI hygiene, ops calendar, plan WIP, lane worktrees with commits on no remote. Prints 10-15 OK / WARN / DRIFT / UNKNOWN lines; `--out` writes the raw evidence (state-snapshot.md); `--section` picks a subset. Exit 1 on DRIFT, 2 on UNKNOWN only. |
 | `job_tables.py` | AA-1418 | Runs inside an app container (through `snapshot.py --live`): queued / running counts by kind of one job table, open rerun waves. |
-| `record.py` | AA-1419 | Appends to `.tmp-session/S<nnn>-session.json` as work happens (`add` result / decision / evidence / closed / created / lesson / note, with a timestamp), sets the session `metric`s, links the pending `lessons` file, and lists what the close still has to fill (`todo`). |
+| `record.py` | AA-1419 | Appends to `.tmp-session/S<nnn>-session.json` as work happens (`add` result / decision / evidence / closed / created / lesson / note, with a timestamp), sets the session `metric`s (`measure` reads them from the transcripts, `metric` sets one by hand), links the pending `lessons` file, and lists what the close still has to fill (`todo`). |
+| `measure.py` | AA-1425 I | The session's process numbers from its Claude Code transcripts (counts only, never text): W = input + 2×cache write + 0.1×cache read + 5×output for the orchestrator and every subagent, W per PR, orchestrator tool calls, the snapshot step, minutes to the first PR, tech lead messages, aa-lane runs (count, median minutes and W). `record.py measure` writes them into the record; `snapshot.py --measure S<nnn>` prints them as the `process` section. |
 | `jira_drafts.py` | AA-1419 | Jira drafts from the record and the snapshot: one per Jira key a shipped result names, Vietnamese, no internal ids, evidence table; a file for the tech lead to approve, never posted. |
 | `close_outputs.py` | AA-1285, AA-1286 | Renders the session log (with the metrics block), index row, backlog line, plan.json entry and the Notion HOT block from the record. |
 
 Schema of the record: `session.schema.json` (the close fields, plus the optional `journal`, `metrics` and
 `lessons_pending` written during the session).
+
+## Session metrics (AA-1418, AA-1425 slice I)
+
+The `host` section of `snapshot.py` also counts the agent memory index (`tools/docs/check_memory_cap.py`, at most 60
+entries): over the cap it is a DRIFT line naming how many to merge; the orchestrator merges them, no tool edits the
+memory files.
+
+`/aa-end` step 5 runs `record.py measure S<nnn>` once `pr_counts.merged` is in the record (else `--prs N`): it finds
+every transcript whose host title names the session (`~/.claude/projects/<workspace>/<id>/custom-title.json`, or
+`--session-id`), and the log gets the block "Số đo phiên". `interventions` stays a judged count set by hand
+(`record.py metric --interventions N`); `tech_lead_messages` is the raw count next to it. `/aa-start` runs the
+snapshot with `--measure S<previous>`, so the status block shows the last session's full numbers, its close included.
 
 ## Live steps and subagents
 

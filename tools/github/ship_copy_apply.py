@@ -665,6 +665,8 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch=fetc
         return 0 if ok in (True, None) else 1
     except ShipError as e:
         log(f"ERROR {e}")
+        if report is not None:
+            report["error"] = str(e)  # AA-1425 I: the wave tells a credential failure from a failed apply
         return e.code
 
 

@@ -43,7 +43,7 @@ class Service:
     repo: str
     name: str  # short label: api, web, admin
     label: str  # what deploys (ECS services)
-    url: str  # health endpoint that reports the running commit
+    url: str  # health endpoint that reports the running commit; "" = none (Lambdas): only the deploy run is watched
     workflow: str  # the deploy workflow whose push paths `paths` mirrors
     paths: tuple[str, ...]  # on.push.paths of that workflow, in order
 
@@ -77,7 +77,66 @@ SERVICES: tuple[Service, ...] = (
     Service("AA-TripPlanner-Web", "web", "aa-tripplanner-dev-web",
             "https://tripplanner.lumiguides.it.com/api/health", ".github/workflows/deploy-web-dev.yml",
             ("frontend/**", "!frontend/lib/*.test.ts", ".github/workflows/deploy-web-dev.yml")),
+    # No public health names the Lambda code's commit; the workflow verifies each function's CodeSha256 itself (S314:
+    # #374 was reported "no deploy expected" while this deploy had just started).
+    Service("AA-TripPlanner-Web", "lambdas", "aa-tripplanner-dev browse, assembly and jobs Lambdas",
+            "", ".github/workflows/deploy-lambdas.yml", ("backend/**", ".github/workflows/deploy-lambdas.yml")),
+    # AA-1425 slice I (S314): the commercial site deploys on every push to main (no paths filter: "**"); it has no
+    # commit endpoint, so the wave watches its deploy run (S3 sync, invalidation, live header checks).
+    Service("AA-Website", "site", "the commercial site (S3 + CloudFront)", "", ".github/workflows/deploy.yml",
+            ("**",)),
 )
+# AA-1425 slice I: every deploy workflow (a file named deploy*.yml / deploy*.yaml run on a push to main) of these repos
+# is a SERVICES entry, or listed in NOT_SHIPPED with the reason the wave does not wait for it. A deploy workflow the
+# wave does not know about is a merge reported live too early (S314: #374 "no deploy expected" while the Lambda deploy
+# had just started). tools/github/test_ship_deploy.py checks it on each repo's main (CI clones the repos).
+DEPLOY_REPOS = ("AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web", "AA-Website")
+NOT_SHIPPED: dict[tuple[str, str], str] = {}
+_DEPLOY_FILE = re.compile(r"(^|/)deploy[^/]*\.ya?ml$")
+
+
+def is_deploy_file(path: str) -> bool:
+    return bool(_DEPLOY_FILE.search(path))
+
+
+def push_trigger(text: str) -> tuple[bool, list[str]]:
+    """(runs on a push to main, its on.push.paths) of a workflow file, read the way the app workflows are written:
+    `on:` with a `push:` key (branches absent, or naming main), or `on: push` / `on: [push, ...]`. Paths [] = any."""
+    lines = text.splitlines()
+    inline = next((ln for ln in lines if re.match(r"^on:\s*\S", ln)), None)
+    if inline is not None:
+        return bool(re.search(r"\bpush\b", inline)), []
+    try:
+        start = next(i for i, ln in enumerate(lines) if re.match(r"^on:\s*(#.*)?$", ln))
+    except StopIteration:
+        return False, []
+    block = []
+    for ln in lines[start + 1:]:
+        if ln.strip() and not ln.startswith((" ", "\t")) and not ln.lstrip().startswith("#"):
+            break
+        block.append(ln)
+    push_at = next((i for i, ln in enumerate(block) if re.match(r"^\s{2}push:\s*(#.*)?$", ln)), None)
+    if push_at is None:
+        return False, []
+    branches: list[str] = []
+    paths: list[str] = []
+    key = None
+    for ln in block[push_at + 1:]:
+        if ln.strip() and re.match(r"^\s{0,2}\S", ln) and not ln.lstrip().startswith("#"):
+            break  # the next trigger
+        m = re.match(r"^\s{4}(branches|paths|paths-ignore|tags|branches-ignore):\s*(.*)$", ln)
+        if m:
+            key = m.group(1)
+            rest = m.group(2).split("#")[0].strip()
+            if rest.startswith("["):
+                items = [x.strip().strip("'\"") for x in rest.strip("[]").split(",") if x.strip()]
+                (branches if key == "branches" else paths if key == "paths" else []).extend(items)
+            continue
+        s = ln.strip()
+        if s.startswith("- ") and key in ("branches", "paths"):
+            (branches if key == "branches" else paths).append(s[2:].split(" #")[0].strip().strip("'\""))
+    on_main = not branches or any(b in ("main", "master", "**", "*") for b in branches)
+    return on_main, paths
 DEPLOYED_REPOS = frozenset(s.repo for s in SERVICES)
 # The CIS service whose deploy replaces the containers ecsx runs in (S3 mode: api and worker).
 EXEC_SERVICE = next(s for s in SERVICES if s.repo == "AA-CIS-App" and s.name == "api")

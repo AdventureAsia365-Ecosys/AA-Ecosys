@@ -64,7 +64,8 @@ class PathsTest(unittest.TestCase):
         self.assertEqual(names("AA-CIS-App", ["requirements.txt"]), ["api"])
         self.assertEqual(names("AA-CIS-App", ["frontend/app/page.tsx"]), ["admin"])
         self.assertEqual(names("AA-Booking", ["backend/app/x.py", "frontend/e2e/smoke.spec.ts"]), ["api"])
-        self.assertEqual(names("AA-TripPlanner-Web", ["backend/x.py"]), [])
+        # S314 tp#374: "no deploy expected" while Deploy Lambdas had just started.
+        self.assertEqual(names("AA-TripPlanner-Web", ["backend/x.py"]), ["lambdas"])
         # S314 tp#370: the web deploy was red and rolled back while the wave said ok, because nothing watched it.
         self.assertEqual(names("AA-TripPlanner-Web", ["frontend/components/site/TourBody.tsx"]), ["web"])
         self.assertEqual(names("AA-TripPlanner-Web", ["frontend/lib/tourPreview.test.ts"]), [])
@@ -108,6 +109,41 @@ def _workflow_push_paths(text: str) -> list[str]:
     return out
 
 
+def _workflow_source():
+    """A reader {workflow path: text} of one repo's .github/workflows on main: from the bare clones under
+    AA_DEPLOY_WORKFLOWS_CLONES (CI: <dir>/<Repo>, branch main), else from the local app clones (origin/main). None when
+    neither is there (a workstation without app clones)."""
+    base = os.environ.get("AA_DEPLOY_WORKFLOWS_CLONES", "").strip()
+    if base:
+        def at(repo: str) -> tuple[str, str]:
+            return str(Path(base) / repo), "main"
+    else:
+        if not all((ship_common.local_checkout(r) / ".git").exists() for r in ship_deploy.DEPLOY_REPOS):
+            return None
+
+        def at(repo: str) -> tuple[str, str]:
+            return str(ship_common.local_checkout(repo)), "origin/main"
+
+    def read(repo: str) -> dict[str, str] | None:
+        where, ref = at(repo)
+        ls = subprocess.run(["git", "-C", where, "ls-tree", "--name-only", f"{ref}:.github/workflows"],
+                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if ls.returncode != 0:
+            return None
+        out = {}
+        for name in ls.stdout.split():
+            if not name.endswith((".yml", ".yaml")):
+                continue
+            path = f".github/workflows/{name}"
+            show = subprocess.run(["git", "-C", where, "show", f"{ref}:{path}"], capture_output=True, text=True,
+                                  stdin=subprocess.DEVNULL)
+            if show.returncode == 0:
+                out[path] = show.stdout
+        return out
+
+    return read
+
+
 class WorkflowDriftTest(unittest.TestCase):
     """SERVICES mirrors each deploy workflow's push paths: compare with origin/main of the local app clones."""
 
@@ -121,11 +157,63 @@ class WorkflowDriftTest(unittest.TestCase):
                                text=True, stdin=subprocess.DEVNULL)
             if p.returncode != 0:
                 continue
-            self.assertEqual(tuple(_workflow_push_paths(p.stdout)), s.paths,
+            self.assertEqual(tuple(_workflow_push_paths(p.stdout)) or ("**",), s.paths,
                              f"{s.repo} {s.workflow}: on.push.paths changed; update ship_deploy.SERVICES")
             checked += 1
         if not checked:
             self.skipTest("no local app clone (CI): drift check runs on the orchestrator workstation")
+
+    def test_every_deploy_workflow_is_a_service(self):
+        """AA-1425 slice I: a deploy workflow on a push to main in a repo the wave ships is in SERVICES (or NOT_SHIPPED
+        with its reason), and every SERVICES workflow still exists. Runs in CI on clones of each repo's main."""
+        src = _workflow_source()
+        if src is None:
+            self.skipTest("no clone of the app repos (set AA_DEPLOY_WORKFLOWS_CLONES, as CI does)")
+        known = {(s.repo, s.workflow) for s in ship_deploy.SERVICES} | set(ship_deploy.NOT_SHIPPED)
+        missing, gone = [], []
+        for repo in ship_deploy.DEPLOY_REPOS:
+            files = src(repo)
+            self.assertIsNotNone(files, f"{repo}: not readable from the clones (CI must clone every DEPLOY_REPOS repo)")
+            for path, text in files.items():
+                on_push, _paths = ship_deploy.push_trigger(text)
+                if ship_deploy.is_deploy_file(path) and on_push and (repo, path) not in known:
+                    missing.append(f"{repo} {path}")
+            gone += [f"{s.repo} {s.workflow}" for s in ship_deploy.SERVICES if s.repo == repo and s.workflow not in files]
+        self.assertEqual(missing, [], "deploy workflow(s) the wave does not wait for: add a Service to "
+                                      "ship_deploy.SERVICES (or a NOT_SHIPPED reason)")
+        self.assertEqual(gone, [], "SERVICES names a deploy workflow that is no longer in the repo")
+
+    def test_service_paths_match_their_workflows_from_the_clones(self):
+        src = _workflow_source()
+        if src is None:
+            self.skipTest("no clone of the app repos (set AA_DEPLOY_WORKFLOWS_CLONES, as CI does)")
+        for s in ship_deploy.SERVICES:
+            text = (src(s.repo) or {}).get(s.workflow)
+            if text is None:
+                continue  # reported by the test above
+            on_push, paths = ship_deploy.push_trigger(text)
+            self.assertTrue(on_push, f"{s.repo} {s.workflow} no longer runs on a push to main")
+            self.assertEqual(tuple(paths) or ("**",), s.paths, f"{s.repo} {s.workflow}: update ship_deploy.SERVICES")
+
+    def test_coverage_check_catches_an_unknown_deploy_workflow(self):
+        # the check itself, on invented workflow files: a new deploy workflow in a shipped repo is reported
+        on_push = "name: Deploy x\non:\n  push:\n    branches: [main]\n    paths:\n      - 'svc/**'\n  workflow_dispatch:\n"
+        manual = "name: Deploy y\non:\n  workflow_dispatch:\n"
+        other_branch = "on:\n  push:\n    branches:\n      - release\n"
+        self.assertEqual(ship_deploy.push_trigger(on_push), (True, ["svc/**"]))
+        self.assertEqual(ship_deploy.push_trigger(manual), (False, []))
+        self.assertEqual(ship_deploy.push_trigger(other_branch)[0], False)
+        self.assertEqual(ship_deploy.push_trigger("on: [push, pull_request]\n"), (True, []))
+        self.assertEqual(ship_deploy.push_trigger("on:\n  push:\n  workflow_dispatch:\n"), (True, []))
+        self.assertTrue(ship_deploy.is_deploy_file(".github/workflows/deploy-queue-dev.yml"))
+        self.assertFalse(ship_deploy.is_deploy_file(".github/workflows/ci.yml"))
+        known = {(s.repo, s.workflow) for s in ship_deploy.SERVICES}
+        self.assertNotIn(("AA-Partner", ".github/workflows/deploy-queue-dev.yml"), known)
+
+    def test_website_deploys_on_every_path(self):
+        svc = ship_deploy.touched_services("AA-Website", ["site/index.html"])
+        self.assertEqual([s.name for s in svc], ["site"])
+        self.assertEqual(svc[0].url, "")
 
     def test_parser_reads_a_paths_block(self):
         text = ("on:\n  push:\n    branches: [main]\n    paths:\n      - \"web/**\"\n      # note\n"

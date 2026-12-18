@@ -123,7 +123,7 @@ Calendar version 1, updated 2026-12-15: **87 lines** (16 recurring, 52 deadline,
 | OC-115 | deadline | Tenant API usage retention: the live run is expected to be held (rows over the safety floor) | due 2026-12-31 | tech lead | — | session | — |
 | OC-116 | deadline | First live retention of the LLM call log and the decision log: approve a DRY RUN first | from 2027-03-01, due 2027-03-16 | tech lead | — | session | — |
 | OC-117 | deadline | Apply the ElastiCache service update elasticache-dec-patch-update-202612 to the CIS Dev cache | from 2026-12-07, due 2027-01-03 | tech lead | — | session | 2026-12-07 |
-| OC-118 | deadline | Read the first weekly DR copy of the Dev database in the second region, then run the restore drill | from 2026-12-13, due 2026-12-18 | agent | — | session | — |
+| OC-118 | deadline | Read the first weekly DR copy of the Dev database in the second region, then run the restore drill | from 2026-12-13, due 2026-12-18 | agent | `docs/audits/2026-12-15-S313-dr-copy-restore-drill/README.md` | session | 2026-12-15 |
 | OC-119 | deadline | Read the GuardDuty usage and cost of the first week on the Dev account | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
 | OC-120 | deadline | Check the TripPlanner chat cassette retention job ran and close the chat record issue | from 2026-12-29, due 2026-12-29 | agent | — | session | — |
 | OC-121 | deadline | Read the first-week cost of AI gateway tracing on Dev and propose the prod setting | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |

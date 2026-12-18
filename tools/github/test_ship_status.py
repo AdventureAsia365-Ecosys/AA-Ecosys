@@ -82,7 +82,18 @@ class ParseLogTest(unittest.TestCase):
         by = {e.target: e for e in w.entries}
         self.assertEqual(by["AA-CIS-App#910"].state, "waiting")
         self.assertIn("position 1", by["AA-CIS-App#910"].text)
-        self.assertEqual(by["AA-Partner#91"].state, "merged")
+        self.assertEqual(by["AA-Partner#91"].state, "merged?")  # no exit line yet: not confirmed (AA-1425 I)
+
+    def test_merged_only_from_the_exit_line(self):
+        # AA-1425 slice I: a SUMMARY without the final {"exit": N} line (killed, or read through a pipe) confirms nothing
+        no_exit = CLEAN.replace('{"exit": 0}\n', "")
+        w = ss.parse_log("ship-k.log", no_exit)
+        self.assertEqual([e.state for e in w.entries], ["merged?"])
+        self.assertFalse(ss.is_clean(w))
+        self.assertIn("AA-Ecosys#50 merged?:", "\n".join(ss.wave_lines([w], budget=10)))
+        self.assertFalse(ss.is_clean(ss.parse_log("ship-k.log", CLEAN.replace('{"exit": 0}', '{"exit": 4}'))))
+        self.assertEqual(ss.parse_log("ship-k.log", CLEAN.replace('{"exit": 0}', '{"exit": 4}')).entries[0].state,
+                         "merged")
 
     def test_usage_error_and_clean(self):
         self.assertEqual(ss.parse_log("ship-x.log", USAGE).error.split(":")[0], "cannot read target 'root#'")

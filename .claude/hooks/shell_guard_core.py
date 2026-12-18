@@ -1077,6 +1077,811 @@ def check(cmd: str, cwd: Path | None = None, proc: Path = Path("/proc")) -> Refu
     return None
 
 
+# --- word splitter for a pattern guard: the arguments of a read-only reader are text, not commands --------------
+#
+# A pattern guard (one regex per blocked command, matched against the whole command text) also refuses a command that
+# only READS a text naming a blocked tool: `sed -n 1,40p tools/deploy.sh`, `grep -n "git push" notes.md`, a heredoc
+# written to a file. pattern_texts() gives such a guard the text to match instead: the command as written, minus the
+# arguments and heredoc bodies of read-only readers (READERS below, each with the options that would make it run or
+# write something refused), plus "probe" lines for a command whose program word is only known at run time
+# (`$(echo git) push` is also matched as `git push`, `gh push`, ...). Everything else stays as written, so every
+# pattern sees the same text as before, quotes included. A reader is NOT relieved when its output can run: a later
+# stage of its pipeline is not itself a reader (`cat <<EOF | bash`, `grep x | xargs ...`), it sits inside a command
+# or process substitution (`$(cat x)`, `<(cat x)`), it holds a substitution or a $-expansion, it has a prefix
+# (`VAR=1 grep`, `sudo grep`, `./grep`), or the line writes a file anywhere while another command of the line could
+# run it (`cat > x.sh <<EOF ...; bash x.sh`, `{ cat <<EOF; } > x.sh; bash x.sh`; only git add/commit, mkdir, ls, echo
+# and the like may follow): then nothing in the line is relieved. Anything the splitter
+# cannot read (unbalanced quotes or parentheses, `case`, a function definition, extended globs, an unterminated
+# heredoc) raises ShellParseError and the guard matches the whole text.
+
+
+class ShellParseError(ValueError):
+    """The splitter cannot read the command; the caller falls back to the whole text (fail closed)."""
+
+
+@dataclass
+class Word:
+    value: str  # quotes and backslashes removed; $-expansions kept as written
+    start: int
+    end: int
+    dynamic: bool = False  # holds a $-expansion or a substitution: the value is only known at run time
+    subst: bool = False  # holds a command or process substitution (runs a command)
+    nested: list = field(default_factory=list)  # the parsed substitutions (each a list of pipelines)
+
+
+@dataclass
+class Heredoc:
+    quoted: bool  # <<'EOF': the body is literal text
+    start: int  # the body, through the delimiter line
+    end: int
+    body: str
+
+
+@dataclass
+class Redir:
+    op: str
+    start: int
+    end: int
+    target: Word | None
+    heredoc: Heredoc | None = None
+
+
+@dataclass
+class Simple:
+    words: list
+    redirs: list
+    start: int
+    end: int
+
+
+@dataclass
+class Group:
+    seq: list  # list of pipelines; a pipeline is a list of stages (Simple or Group)
+    start: int
+    end: int
+    redirs: list
+
+
+_REDIR_OP = re.compile(r"&>>|&>|\d*(?:>>|>\||>&|>|<<<|<<-|<<|<>|<&|<)")
+_WORD_END = " \t\n;&|()<>"
+_MAX_DEPTH = 30
+# Bounds of the split: a longer command, or one with more simple commands, is matched whole (fail closed), so the
+# hook's time stays bounded whatever the input. Hook constants, like _MAX_DEPTH: the hooks have no settings store.
+_MAX_SPLIT_CHARS = 32 * 1024
+_MAX_SPLIT_COMMANDS = 500
+
+
+class _Splitter:
+    def __init__(self, s: str):
+        self.s, self.i, self.n = s, 0, len(s)
+        self.pending: list[tuple[Redir, str, bool]] = []  # heredocs waiting for their body: (redir, delim, strip)
+
+    def fail(self, why: str):
+        raise ShellParseError(f"{why} at {self.i}")
+
+    def blank(self) -> None:
+        s = self.s
+        while self.i < self.n:
+            c = s[self.i]
+            if c in " \t":
+                self.i += 1
+            elif c == "\\" and s.startswith("\\\n", self.i):
+                self.i += 2
+            elif c == "#":
+                j = s.find("\n", self.i)
+                self.i = self.n if j < 0 or j > self.n else j
+            else:
+                return
+
+    def newline(self) -> None:
+        self.i += 1
+        for redir, delim, strip in self.pending:
+            start = self.i
+            while True:
+                if self.i >= self.n:
+                    self.fail("unterminated heredoc")
+                j = self.s.find("\n", self.i, self.n)
+                line = self.s[self.i:self.n if j < 0 else j]
+                self.i = self.n if j < 0 else j + 1
+                if (line.lstrip("\t") if strip else line) == delim:
+                    break
+            redir.heredoc = Heredoc(redir.heredoc.quoted, start, self.i, self.s[start:self.i])
+        self.pending = []
+
+    def seq(self, close: str | None, depth: int) -> list:
+        if depth > _MAX_DEPTH:
+            self.fail("too deep")
+        s = self.s
+        pipelines: list = []
+        cur: list = []
+        need_stage = False  # after `|`: a stage must follow
+        while True:
+            self.blank()
+            if self.i >= self.n:
+                if close or need_stage:
+                    self.fail("unclosed")
+                break
+            c = s[self.i]
+            if close == ")" and c == ")":
+                if need_stage:
+                    self.fail("pipe into nothing")
+                self.i += 1
+                break
+            if close == "}" and not cur and c == "}" and (self.i + 1 >= self.n or s[self.i + 1] in " \t\n;&|)"):
+                if need_stage:
+                    self.fail("pipe into nothing")
+                self.i += 1
+                break
+            if c == "\n":
+                if need_stage:  # `a |<newline> b` continues the pipeline
+                    self.newline()
+                    continue
+                self.newline()
+                if cur:
+                    pipelines.append(cur)
+                cur = []
+                continue
+            if c in ";&|":
+                op = next(o for o in ("||", "&&", ";;", "|&", "|", ";", "&") if s.startswith(o, self.i))
+                if op == ";;":
+                    self.fail("case clause")
+                if not cur or need_stage:
+                    self.fail("operator without a command")
+                self.i += len(op)
+                if op in ("|", "|&"):
+                    need_stage = True
+                    continue
+                pipelines.append(cur)
+                cur = []
+                continue
+            if c == ")":
+                self.fail("unexpected )")
+            if need_stage is False and cur:
+                self.fail("two commands without an operator")
+            start = self.i
+            if s.startswith("((", self.i):
+                # `(( a << b ))` is an arithmetic command, not two subshells: `<<` there is a shift, and the lines
+                # after it run as commands instead of a heredoc body (`( (` with a space is a real nested subshell)
+                self.fail("arithmetic command")
+            if c == "(":
+                self.i += 1
+                inner = self.seq(")", depth + 1)
+                cur.append(Group(inner, start, self.i, self.group_redirs(depth)))
+            elif c == "{" and self.i + 1 < self.n and s[self.i + 1] in " \t\n":
+                self.i += 1
+                inner = self.seq("}", depth + 1)
+                cur.append(Group(inner, start, self.i, self.group_redirs(depth)))
+            else:
+                cur.append(self.simple(depth))
+            need_stage = False
+        if cur:
+            pipelines.append(cur)
+        return pipelines
+
+    def group_redirs(self, depth: int) -> list:
+        redirs = []
+        while True:
+            self.blank()
+            m = _REDIR_OP.match(self.s, self.i) if self.i < self.n else None
+            if not m or self.s.startswith(("<(", ">("), self.i):
+                return redirs
+            redirs.append(self.redir(m, depth))
+
+    def redir(self, m, depth: int) -> Redir:
+        start = self.i
+        op = m.group(0)
+        self.i = m.end()
+        self.blank()
+        if self.i >= self.n or self.s[self.i] in _WORD_END:
+            self.fail("redirection without a target")
+        target = self.word(depth)
+        r = Redir(op, start, self.i, target)
+        if op.endswith(("<<", "<<-")):
+            raw = self.s[target.start:target.end]
+            if target.dynamic and not any(q in raw for q in "'\"\\"):
+                self.fail("heredoc delimiter with an expansion")
+            r.heredoc = Heredoc(any(q in raw for q in "'\"\\"), -1, -1, "")
+            self.pending.append((r, target.value, op.endswith("-")))
+        return r
+
+    def simple(self, depth: int) -> Simple:
+        s = self.s
+        words: list = []
+        redirs: list = []
+        start = self.i
+        while True:
+            self.blank()
+            if self.i >= self.n:
+                break
+            c = s[self.i]
+            if c in "\n;|)" or (c == "&" and not s.startswith("&>", self.i)):
+                break
+            if c == "(":
+                self.fail("( inside a command")  # f() {...}, zsh glob qualifiers, extended globs
+            m = _REDIR_OP.match(s, self.i)
+            if m and not s.startswith(("<(", ">("), self.i):
+                redirs.append(self.redir(m, depth))
+                continue
+            words.append(self.word(depth))
+        if not words and not redirs:
+            self.fail("empty command")
+        end = max([w.end for w in words] + [r.end for r in redirs])
+        return Simple(words, redirs, start, end)
+
+    def word(self, depth: int) -> Word:
+        s = self.s
+        w = Word("", self.i, self.i)
+        out: list[str] = []
+        while self.i < self.n:
+            c = s[self.i]
+            if c in "<>" and s.startswith(("<(", ">("), self.i):
+                self.i += 2
+                w.nested.append(self.seq(")", depth + 1))
+                w.dynamic = w.subst = True
+                out.append("<(...)")
+                continue
+            if c in _WORD_END:
+                if c == "(":
+                    self.fail("( inside a word")
+                break
+            if c == "\\":
+                if s.startswith("\\\n", self.i):
+                    self.i += 2
+                    continue
+                out.append(s[self.i + 1:self.i + 2])
+                self.i += 2
+                continue
+            if c == "'":
+                j = s.find("'", self.i + 1, self.n)
+                if j < 0:
+                    self.fail("unclosed '")
+                self.quoted_text(s[self.i + 1:j])
+                out.append(s[self.i + 1:j])
+                self.i = j + 1
+                continue
+            if c == "$" and s.startswith("$'", self.i):
+                j = self.i + 2
+                while j < self.n and s[j] != "'":
+                    j += 2 if s[j] == "\\" else 1
+                if j >= self.n:
+                    self.fail("unclosed $'")
+                self.quoted_text(s[self.i + 2:j])
+                if "\\" in s[self.i + 2:j]:
+                    w.dynamic = True  # $'\x67it': the value is only known once the escapes are read
+                out.append(s[self.i + 2:j])
+                self.i = j + 1
+                continue
+            if c == '"':
+                self.i += 1
+                while True:
+                    if self.i >= self.n:
+                        self.fail('unclosed "')
+                    d = s[self.i]
+                    if d == '"':
+                        self.i += 1
+                        break
+                    if d == "\\":
+                        nxt = s[self.i + 1:self.i + 2]
+                        out.append(nxt if nxt in '$`"\\\n' else "\\" + nxt)  # other escapes stay as written
+                        self.i += 2
+                    elif d == "$":
+                        out.append(self.dollar(w, depth))
+                    elif d == "`":
+                        out.append(self.backtick(w, depth))
+                    else:
+                        if d == "\n" and self.pending:
+                            self.fail("quoted newline while a heredoc waits")
+                        out.append(d)
+                        self.i += 1
+                continue
+            if c == "$":
+                out.append(self.dollar(w, depth))
+                continue
+            if c == "`":
+                out.append(self.backtick(w, depth))
+                continue
+            out.append(c)
+            self.i += 1
+        if self.i == w.start:
+            self.fail("empty word")
+        w.value, w.end = "".join(out), self.i
+        return w
+
+    def quoted_text(self, text: str) -> None:
+        if "\n" in text and self.pending:
+            self.fail("quoted newline while a heredoc waits")
+
+    def _matching(self, opener: str, closer: str, start: int) -> int:
+        """Index just past the closer that balances the opener at `start` (quotes skipped)."""
+        s, depth, j = self.s, 0, start
+        while j < self.n:
+            ch = s[j]
+            if ch == "\\":
+                j += 2
+                continue
+            if ch in "'\"":
+                k = s.find(ch, j + 1, self.n)
+                if k < 0:
+                    self.fail("unclosed quote")
+                j = k + 1
+                continue
+            if s.startswith(opener, j):
+                depth += 1
+                j += len(opener)
+                continue
+            if s.startswith(closer, j):
+                depth -= 1
+                j += len(closer)
+                if depth == 0:
+                    return j
+                continue
+            j += 1
+        self.fail(f"unclosed {opener}")
+
+    def dollar(self, w: Word, depth: int) -> str:
+        s, i = self.s, self.i
+        if s.startswith("$((", i):
+            j = self._matching("(", ")", i + 1)
+            text = s[i:j]
+            if "$(" in text[3:] or "`" in text:
+                self.fail("substitution inside arithmetic")
+            w.dynamic = True
+            self.i = j
+            return text
+        if s.startswith("$[", i):
+            self.fail("legacy arithmetic $[...]")  # `$[1<<2]` shifts: no heredoc may be read inside it
+        if s.startswith("$(", i):
+            self.i = i + 2
+            w.nested.append(self.seq(")", depth + 1))
+            w.dynamic = w.subst = True
+            return s[i:self.i]
+        if s.startswith("${", i):
+            j = self._matching("{", "}", i + 1)
+            text = s[i:j]
+            if "$(" in text or "`" in text or "<(" in text or ">(" in text:
+                self.fail("substitution inside ${...}")
+            w.dynamic = True
+            self.i = j
+            return text
+        m = re.compile(r"\$(?:[A-Za-z_]\w*|[0-9@*#?$!-])").match(s, i)
+        if m:
+            w.dynamic = True
+            self.i = m.end()
+            return m.group(0)
+        self.i = i + 1
+        return "$"
+
+    def backtick(self, w: Word, depth: int) -> str:
+        s, i = self.s, self.i
+        j = i + 1
+        while j < self.n and s[j] != "`":
+            if s[j] == "\\":
+                if s.startswith("\\`", j):
+                    self.fail("nested backticks")
+                j += 1
+            j += 1
+        if j >= self.n:
+            self.fail("unclosed `")
+        saved_n = self.n
+        self.n, self.i = j, i + 1
+        try:
+            w.nested.append(self.seq(None, depth + 1))
+            if self.pending:
+                self.fail("heredoc inside backticks")
+        finally:
+            self.n = saved_n
+        self.i = j + 1
+        w.dynamic = w.subst = True
+        return s[i:j + 1]
+
+
+def split_commands(cmd: str) -> list:
+    """Parse a command into pipelines of stages (Simple or Group). Raises ShellParseError when it cannot."""
+    sp = _Splitter(cmd)
+    try:
+        tree = sp.seq(None, 0)
+    except RecursionError as e:
+        raise ShellParseError("too deep") from e
+    if sp.pending:
+        raise ShellParseError("unterminated heredoc")
+    return tree
+
+
+READERS = frozenset({"grep", "egrep", "fgrep", "rg", "cat", "head", "tail", "wc", "sed", "awk", "gawk", "ls",
+                     "stat", "file", "jq",
+                     # stdin-to-stdout filters that end a reader's pipeline (`git grep x | cut -c1-80 | sort -u`)
+                     "cut", "tr", "nl", "tac", "column", "sort", "uniq"})
+GIT_READERS = frozenset({"grep", "diff", "log", "show"})
+# options that make a reader run a program or write a file: such a call is checked as written (rg takes no
+# abbreviated long options; less is not a reader at all: too many ways to run a command or write a log)
+_READER_RISKY = {
+    "rg": ("--pre",),  # --pre <command> runs a preprocessor on every file
+}
+# GNU getopt readers take clustered short options (`-uo f`) and any unique prefix of a long option (`--out=f`), so a
+# deny list misses forms; these readers are relieved only when every option is on an allow list, spelled in full:
+# (short flags, short options taking a value, long flags, long options taking a value)
+_READER_ALLOWED = {
+    # sort: -o/--output writes a file, --compress-program runs a program; neither is listed
+    "sort": ("bcCdfghiMmnRrsuVz", "ktST",
+             {"ignore-leading-blanks", "check", "dictionary-order", "ignore-case", "general-numeric-sort",
+              "human-numeric-sort", "ignore-nonprinting", "month-sort", "merge", "numeric-sort", "random-sort",
+              "reverse", "stable", "unique", "version-sort", "zero-terminated", "debug", "help", "version"},
+             {"key", "field-separator", "buffer-size", "temporary-directory", "random-source", "files0-from",
+              "parallel", "batch-size", "sort"}),
+    # file: -C/--compile writes a compiled magic file; not listed
+    "file": ("bcdhiklLnNprsvzZ0", "eFfmP",
+             {"brief", "checking-printout", "debug", "extension", "mime", "mime-type", "mime-encoding", "keep-going",
+              "list", "dereference", "no-dereference", "no-buffer", "no-pad", "print0", "preserve-date", "raw",
+              "special-files", "uncompress", "uncompress-noreport", "apple", "help", "version"},
+             {"separator", "exclude", "exclude-quiet", "files-from", "magic-file", "parameter"}),
+}
+# git: a pager command (-O<cmd>, --open-files-in-pager), an external diff or textconv driver, an output file. git takes
+# clustered short options (`-nO<cmd>`) and unique prefixes of long ones (`--open=<cmd>`): any short cluster holding O
+# and any long option that is a prefix of one of these (or extends one) is checked as written
+_GIT_RISKY_LONG = ("open-files-in-pager", "ext-diff", "output", "textconv")
+_GIT_EXACT_SAFE = frozenset({"text"})  # an exact long option wins over an abbreviation
+_SED_ADDR = r"(?:\d+(?:~\d+)?|\$|/(?:[^/\\\n]|\\.)*/[IM]*)"
+_SED_S = r"s(?P<d>[/|#,:@%])(?:(?!(?P=d))[^\\\n]|\\.)*(?P=d)(?:(?!(?P=d))[^\\\n]|\\.)*(?P=d)[gpiImM0-9]*"
+_SED_Y = r"y(?P<e>[/|#,:@%])(?:(?!(?P=e))[^\\\n]|\\.)*(?P=e)(?:(?!(?P=e))[^\\\n]|\\.)*(?P=e)"
+# one sed command with no way to run or write anything: print, delete, quit, hold space moves, s///
+# (no e or w flag), y///, a group; a, i, c, r, w, e, b, t and labels are left out (checked as written)
+_SED_ONE = re.compile(rf"\s*(?:{_SED_ADDR}(?:\s*,\s*(?:{_SED_ADDR}|[+~]\d+))?)?\s*!?\s*"
+                      rf"(?:[qQ]\d*|[pdlnNPDgGhHxz=]|{_SED_S}|{_SED_Y}|\{{)?\s*")
+_SED_FLAGS = re.compile(r"-[nErsuz]+|--(?:quiet|silent|regexp-extended|separate|unbuffered|null-data|posix|debug)")
+_AWK_RISKY = re.compile(r"system|[|>@]|getline")
+
+
+def _sed_script_safe(script: str) -> bool:
+    pos, n = 0, len(script)
+    while pos < n:
+        m = _SED_ONE.match(script, pos)
+        end = m.end()
+        if end >= n:
+            return True
+        if script[end] in ";\n}":
+            pos = end + 1
+        elif m.group(0).rstrip().endswith("{") and end > pos:
+            pos = end
+        else:
+            return False
+    return True
+
+
+def _sed_reads(args: list[str]) -> bool:
+    scripts, positional, k = [], [], 0
+    while k < len(args):
+        a = args[k]
+        if a == "--":
+            positional.extend(args[k + 1:])
+            break
+        if a in ("-e", "--expression"):
+            if k + 1 >= len(args):
+                return False
+            scripts.append(args[k + 1])
+            k += 2
+            continue
+        if a.startswith("--expression="):
+            scripts.append(a.split("=", 1)[1])
+        elif a.startswith("-e") and len(a) > 2:
+            scripts.append(a[2:])
+        elif a.startswith("-") and a != "-":
+            if not _SED_FLAGS.fullmatch(a):
+                return False  # -i / --in-place, -f, -l, an unknown option: checked as written
+        else:
+            positional.append(a)
+        k += 1
+    if not scripts:
+        if not positional:
+            return False
+        scripts = positional[:1]
+    return all(_sed_script_safe(x) for x in scripts)
+
+
+def _awk_reads(args: list[str]) -> bool:
+    k = 0
+    while k < len(args):
+        a = args[k]
+        if a == "--":
+            k += 1
+            break
+        if a in ("-F", "-v"):
+            k += 2
+            continue
+        if a.startswith(("-F", "-v")):
+            k += 1
+            continue
+        if a.startswith("-") and a != "-":
+            return False  # -f progfile, -e/--source, -i/-l (gawk extensions): checked as written
+        break
+    return k < len(args) and not _AWK_RISKY.search(args[k])
+
+
+def _options_allowed(args: list[str], allowed: tuple) -> bool:
+    """Every option in args is on the allow list (short, short with value, long, long with value), spelled in full."""
+    short, short_val, long_, long_val = allowed
+    k = 0
+    while k < len(args):
+        a = args[k]
+        if a == "--":
+            return True
+        if a.startswith("--"):
+            name, eq, _ = a[2:].partition("=")
+            if name in long_val and not eq:
+                k += 1  # the value is the next word
+            elif name not in long_ and name not in long_val:
+                return False
+        elif a.startswith("-") and a != "-":
+            for j in range(1, len(a)):
+                if a[j] in short_val:
+                    if j + 1 == len(a):
+                        k += 1  # the value is the next word
+                    break
+                if a[j] not in short:
+                    return False
+        k += 1
+    return True
+
+
+def _git_option_risky(a: str) -> bool:
+    if a.startswith("--"):
+        name = a[2:].split("=", 1)[0]
+        if not name or name in _GIT_EXACT_SAFE:
+            return False
+        return any(r.startswith(name) or name.startswith(r) for r in _GIT_RISKY_LONG)
+    return re.match(r"-[^-]*O", a) is not None
+
+
+def reader_words(values: list[str]) -> int | None:
+    """When a simple command (its word values, keywords already skipped) only reads, the number of leading words that
+    name the program (`grep` 1, `git -C x log` 4); None when it may run or write something."""
+    if not values or "/" in values[0]:
+        return None  # `./grep`, `/tmp/x/cat`: a path may be any program
+    prog = values[0]
+    if prog == "git":
+        k = 1
+        while k < len(values):
+            if values[k] in ("--no-pager", "-P"):
+                k += 1
+            elif values[k] == "-C" and k + 1 < len(values):
+                k += 2
+            elif values[k].startswith("-C") and len(values[k]) > 2:
+                k += 1
+            else:
+                break
+        if k >= len(values) or values[k] not in GIT_READERS:
+            return None
+        if any(_git_option_risky(a) for a in values[k + 1:]):
+            return None
+        return k + 1
+    if prog not in READERS:
+        return None
+    args = values[1:]
+    risky = _READER_RISKY.get(prog)
+    if risky and any(a.startswith(risky) for a in args):
+        return None
+    if prog in _READER_ALLOWED and not _options_allowed(args, _READER_ALLOWED[prog]):
+        return None
+    if prog == "sed" and not _sed_reads(args):
+        return None
+    if prog in ("awk", "gawk") and not _awk_reads(args):
+        return None
+    if prog == "uniq" and len([a for a in args if not a.startswith("-") or a == "-"]) > 1:
+        return None  # `uniq in out` writes out
+    return 1
+
+
+_ASSIGN = re.compile(r"[A-Za-z_]\w*\+?=")
+
+
+def _skip_keywords(words: list) -> int:
+    k = 0
+    while k < len(words) and words[k].value in KEYWORDS and not words[k].dynamic:
+        k += 1
+    return k
+
+
+def _reader_cut(st: Simple) -> int | None:
+    """The index of the first word a pattern guard may skip, when this simple command only reads; else None."""
+    ws = st.words
+    if any(w.dynamic for w in ws) or any(r.target and r.target.dynamic for r in st.redirs):
+        return None
+    for r in st.redirs:
+        h = r.heredoc
+        if h and not h.quoted and ("$(" in h.body or "`" in h.body or "${" in h.body):
+            return None
+    k = _skip_keywords(ws)
+    if k >= len(ws) or _ASSIGN.match(ws[k].value):
+        return None
+    n = reader_words([w.value for w in ws[k:]])
+    return None if n is None else k + n
+
+
+def _stage_reads(stage) -> bool:
+    if isinstance(stage, Simple):
+        return _reader_cut(stage) is not None
+    return all(_stage_reads(x) for p in stage.seq for x in p) and not any(
+        r.target and r.target.subst for r in stage.redirs)
+
+
+def _simples(tree: list):
+    for pipeline in tree:
+        for stage in pipeline:
+            if isinstance(stage, Simple):
+                yield stage
+                for w in stage.words + [r.target for r in stage.redirs if r.target]:
+                    for sub in w.nested:
+                        yield from _simples(sub)
+            else:
+                yield from _simples(stage.seq)
+                for r in stage.redirs:
+                    if r.target:
+                        for sub in r.target.nested:
+                            yield from _simples(sub)
+
+
+def _relieved(tree: list, to_runner: bool, found: dict) -> None:
+    for pipeline in tree:
+        # reads_after[idx]: every stage after idx only reads; one walk from the right keeps this linear
+        reads_after = [True] * len(pipeline)
+        for idx in range(len(pipeline) - 2, -1, -1):
+            reads_after[idx] = reads_after[idx + 1] and _stage_reads(pipeline[idx + 1])
+        for idx, stage in enumerate(pipeline):
+            runner = to_runner or not reads_after[idx]
+            words = stage.words if isinstance(stage, Simple) else []
+            for w in words + [r.target for r in stage.redirs if r.target]:
+                for sub in w.nested:
+                    _relieved(sub, True, found)  # a substitution's output becomes words of a command
+            if isinstance(stage, Group):
+                _relieved(stage.seq, runner, found)
+            elif not runner:
+                cut = _reader_cut(stage)
+                if cut is not None:
+                    found[id(stage)] = (stage, cut)
+
+
+def _program_index(words: list) -> int:
+    """The index of the program word, past keywords, assignments, wrappers and their options."""
+    k = _skip_keywords(words)
+    while k < len(words):
+        v = words[k].value
+        if words[k].dynamic:
+            return k
+        if _ASSIGN.match(v):
+            k += 1
+        elif v in WRAPPERS or v in ("xargs", "timeout"):
+            k += 1
+            while k < len(words) and (words[k].value.startswith("-")
+                                      or (v == "timeout" and re.fullmatch(r"\d+[smhd]?", words[k].value))):
+                k += 1
+        else:
+            return k
+    return k
+
+
+# Commands that cannot run a file another command of the same line wrote. When the line writes a file anywhere (an
+# output redirection on any command or group, `exec > f`, `>&3`), readers keep their relief only when every command
+# of the line that is not relieved is one of these: `cat > x.sh <<EOF ... EOF; bash x.sh`, `{ cat <<EOF; } > x.sh;
+# bash x.sh`, `cat <<EOF | sort > x.sh; bash x.sh`, `make` after a Makefile, pytest after a conftest.py all run the
+# body. A reader among them (ls, wc, cat, head, tail, grep, sort) counts only with reader options
+# (`sort --compress-program=sh f` runs sh).
+_SAFE_FOLLOWERS = frozenset({"echo", "printf", "mkdir", "cd", "pwd", "true", "false", ":", "test", "[", "touch", "ls",
+                             "wc", "cat", "head", "tail", "grep", "diff", "sort"})
+_SAFE_GIT_FOLLOWERS = frozenset({"add", "status", "diff", "log", "show", "rev-parse", "ls-files", "commit"})
+_NOT_A_FILE = re.compile(r"/dev/(?:null|stdout|stderr)|[012]|-")  # `>&3` writes to whatever fd 3 holds: a file
+
+
+def _cannot_run_files(st: Simple) -> bool:
+    k = _skip_keywords(st.words)
+    values = [w.value for w in st.words[k:]]
+    if not values:
+        return True  # a bare redirection (`> f`)
+    if any(w.dynamic for w in st.words[k:]):
+        return False
+    if values[0] in _SAFE_FOLLOWERS:
+        return values[0] not in READERS or reader_words(values) is not None
+    if values[0] != "git":
+        return False
+    j = 1
+    while j < len(values) and values[j] in ("-C", "--no-pager", "-P"):
+        j += 2 if values[j] == "-C" else 1
+    return j < len(values) and values[j] in _SAFE_GIT_FOLLOWERS
+
+
+def _writes_a_file(tree: list) -> bool:
+    """Any output redirection of the line (on a simple command or a group, inside substitutions too) to a file."""
+    def node_writes(redirs: list) -> bool:
+        return any(">" in r.op and r.target and not _NOT_A_FILE.fullmatch(r.target.value) for r in redirs)
+
+    for pipeline in tree:
+        for stage in pipeline:
+            if node_writes(stage.redirs):
+                return True
+            words = stage.words if isinstance(stage, Simple) else []
+            for w in words + [r.target for r in stage.redirs if r.target]:
+                if any(_writes_a_file(sub) for sub in w.nested):
+                    return True
+            if isinstance(stage, Group) and _writes_a_file(stage.seq):
+                return True
+    return False
+
+
+PROBE_PROGRAMS = ("git", "gh", "aws", "terraform", "tofu", "vercel", "curl", "npm", "make")
+
+
+def pattern_texts(cmd: str) -> tuple[list[str], bool]:
+    """The texts a pattern guard matches for a command, each on one line (newlines read as spaces, as the guard did
+    before): the command minus the arguments and heredoc bodies of read-only readers, then one probe line per
+    PROBE_PROGRAMS for each command whose program word is built at run time. The flag is False when the command could
+    not be split: the only text is then the whole command (fail closed)."""
+    flat = cmd.replace("\r", " ")
+    if len(flat) > _MAX_SPLIT_CHARS:
+        return [flat.replace("\n", " ")], False
+    try:
+        tree = split_commands(flat)
+    except ShellParseError:
+        return [flat.replace("\n", " ")], False
+    simples = list(_simples(tree))
+    if len(simples) > _MAX_SPLIT_COMMANDS:
+        return [flat.replace("\n", " ")], False
+    found: dict = {}
+    _relieved(tree, False, found)
+    kept = [st for st in simples if id(st) not in found]
+    runner_kept = not all(_cannot_run_files(st) for st in kept)
+    if runner_kept and _writes_a_file(tree):
+        # a file written anywhere in the line may hold what a reader read or a heredoc said, and a later command may
+        # run it (`cat > x.sh <<EOF ... EOF; bash x.sh`, `{ cat <<EOF; } > x.sh; ...`, `exec > x.sh; cat <<EOF ...`):
+        # nothing is relieved
+        found.clear()
+    spans: list[tuple[int, int]] = []
+    for st, cut in found.values():
+        spans.extend((w.start, w.end) for w in st.words[cut:])
+        for r in st.redirs:
+            if ">" not in r.op:  # input: <, <<<, <<, <&; output redirections stay (a write to a start-up file)
+                spans.append((r.start, r.end))
+            if r.heredoc and r.heredoc.start >= 0:
+                spans.append((r.heredoc.start, r.heredoc.end))
+    out, pos = [], 0
+    for a, b in sorted(spans):
+        if a >= pos:
+            out.append(flat[pos:a])
+            out.append(" ")
+        pos = max(pos, b)
+    out.append(flat[pos:])
+    texts = ["".join(out)]
+    # literal values of the variables the command sets (`PY=/x/bin/python; $PY t.py` runs python, not a probe program);
+    # a variable set twice to different values, or to a value built at run time, stays unknown
+    known: dict[str, str | None] = {}
+    for st in simples:
+        declares = st.words and st.words[0].value in ("export", "local", "declare", "typeset")
+        words = st.words[1:] if declares else st.words
+        if words and all(_ASSIGN.match(w.value) for w in words):
+            for w in words:
+                name, val = w.value.split("=", 1)
+                name = name.rstrip("+")
+                lit = None if w.dynamic or w.value[len(name)] == "+" else val
+                known[name] = lit if known.get(name, lit) == lit else None
+    for st in simples:
+        k = _program_index(st.words)
+        if k < len(st.words) and st.words[k].dynamic:
+            var = re.fullmatch(r"\$\{?([A-Za-z_]\w*)\}?", st.words[k].value)
+            names = [known[var.group(1)]] if var and known.get(var.group(1)) else list(PROBE_PROGRAMS)
+            # the words after it as written, but a quoted text with spaces reads as one placeholder word: `$PY -c
+            # "import x"` is not `terraform -c import`
+            parts = [(w.start, "Q" if re.search(r"\s", w.value) else flat[w.start:w.end]) for w in st.words[k + 1:]]
+            parts += [(r.start, flat[r.start:r.end]) for r in st.redirs]
+            rest = "".join(" " + t for _, t in sorted(parts))
+            texts.extend(p + rest for p in names)
+    return [t.replace("\n", " ") for t in texts], True
+
+
+def pattern_forms(text: str) -> list[str]:
+    """The three forms a pattern guard matches: as written; whitespace folded (tabs, `\\ `, runs of spaces); and that
+    form without quotes and backslashes (git "push", git pu''sh). Each stripped of outer whitespace."""
+    norm = re.sub(r" +", " ", re.sub(r"\\ ", " ", text.translate(str.maketrans("\t\v\f", "   "))))
+    bare = re.sub(r" +", " ", re.sub(r"[\"'\\]", "", norm))
+    return [f.strip(" \t\n") for f in (text, norm, bare)]
+
+
 def run_hook(checker, log=None) -> int:
     """Read the PreToolUse JSON on stdin and run `checker(cmd, cwd)`; exit code 2 refuses."""
     raw = sys.stdin.read()

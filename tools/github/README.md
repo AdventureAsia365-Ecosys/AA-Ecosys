@@ -148,6 +148,19 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   push waits the repo's `PUSH_CEILING`); the new head is gated. A conflict, a migration still differing from main, a failed
   integration run or a refused push stops that PR (exit 4) and keeps the merge for a hand fix. `--check-only` never
   touches a branch.
+- Restack (AA-1425 slice I, S314): a held PR whose branch is stacked on a PR of the same repo it waits for (a
+  `>apply:` PR or `@after=<Repo>#<pr>`) that GitHub squash-merged as S gets `git merge S^`, `git merge -s ours S`, then
+  `git merge origin/<default>` instead of the plain merge (which replays S's change against the branch's own copy and
+  conflicts where a later commit touched the same lines). Only when S's last head is in the branch (else `-s ours`
+  would drop S's later commits: the plain merge runs and a conflict stops the PR). A PR held only by `@after=` PRs of
+  the same repo that is not stacked on a squashed one is gated as is.
+- AWS credentials (AA-1425 slice I): a PR or apply that failed because the AWS credentials failed
+  (`ship_common.credential_failure`: the acc2 sign-in ended, `as-app.sh` could not read the App key) prints a `WAIT`
+  line with the tech lead's renew command, checks the CLI credentials every minute for up to `--cred-wait` minutes
+  (default 30; 0 = fail at once) and retries that PR or apply once when they work again. The SUMMARY lists each wait.
+- Background runs (PIPE-2, `.claude/hooks/aa_shell_guard.py`): run the wave as the whole background command with its
+  output in `.tmp-session/S<nnn>/ship-<name>.log`; a `| tail`, `; tail` or `|| ...` after it makes the task's exit
+  code another command's and is refused. Read the log with `ship_status.py`.
 - `@after=<Repo>#<pr>[,...]` (S282: Partner #325 / root #832) holds a PR until that PR has merged, for an app PR whose
   "Vendored CIS copies" check reads root master: `ship_wave.py root#832 'crm#325@after=root#832'`. Once the root PR
   merged, the latest red run per workflow on the app PR head is re-run once (`gh run rerun <id> --failed` through
@@ -180,10 +193,15 @@ the independent agent review of a risky PR is recorded on the PR itself. Trigger
   | AA-Booking | admin | `deploy-admin-dev.yml` | `https://booking.lumiguides.it.com/api/healthz` `sha` |
   | AA-Partner | api | `deploy-dev.yml` | `https://partner-dev.lumiguides.it.com/crm/health` `git_sha` |
   | AA-Partner | web | `deploy-web-dev.yml` | `https://portal.lumiguides.it.com/healthz` `git_sha` |
+  | AA-TripPlanner-Web | web | `deploy-web-dev.yml` | `https://tripplanner.lumiguides.it.com/api/health` |
+  | AA-TripPlanner-Web | lambdas | `deploy-lambdas.yml` | none: the deploy run of the merge must conclude success |
+  | AA-Website | site | `deploy.yml` (every push, no paths filter) | none: the deploy run of the merge must conclude success |
 
   A PR that touches no deploy path (docs, tests, a migration file alone) prints "no deploy expected"; an unreadable
   file list waits on every service of its repo. `test_ship_deploy.py` compares the paths with `origin/main` of the
-  local app clones, so a changed workflow filter turns that test red. A timeout names the service, its URL and its
+  local app clones, so a changed workflow filter turns that test red; in CI (AA-1425 slice I) it reads shallow sparse
+  clones of each repo's main and also fails when a deploy workflow (`deploy*.yml` on a push to main) of
+  `ship_deploy.DEPLOY_REPOS` is not a `SERVICES` entry (or a `NOT_SHIPPED` reason). A timeout names the service, its URL and its
   workflow. A new health commit is not yet a good deploy (S300: Partner `deploy-web-dev.yml` put the merge on ECS,
   then its Studio UI smoke failed and the run rolled the web back after the wave had printed "live"): once the health
   serves the merges, the tool waits (same `--deploy-timeout`) for that workflow's run on the default branch for the
@@ -213,6 +231,9 @@ per repo, `aws ecs describe-services`, a curl per health endpoint) with one read
   the ones written since then. Clean waves older than the newest three fold into one line; a refused, skipped or held
   PR, an apply not applied and a usage `ERROR` get their own line with the reason.
 - A log with no SUMMARY is RUNNING when a wave process's stdout is that file (`/proc/<pid>/fd/1`), else `ENDED?`.
+- MERGED only from the exit line (AA-1425 slice I): a PR counts as merged only in a log that ends with the wave's
+  `{"exit": N}` line, and a wave is clean only with `{"exit": 0}`; a MERGED line in a log without it (still running,
+  killed, or read from a background command whose exit code was another command's) shows as `merged?`.
 - The PR, ECS and health reads reuse `tools/session/snapshot.py` (`ecs_state`, `health_state`, `gh`, `is_bot`, the
   service and endpoint lists); account IDs and ARNs are masked. `--section waves,procs,prs,ecs,health` picks a subset
   (waves + procs read no network), `--json` prints the parsed data.

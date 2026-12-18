@@ -182,7 +182,7 @@ class WaveTest(unittest.TestCase):
 
         seen = []
 
-        def restack(runner, repo, n):
+        def restack(runner, repo, n, **kw):
             rec.add(f"restack {n}")
             seen.append((repo, n))
             return "a" * 40  # the head the scripted PR view shows
@@ -202,7 +202,7 @@ class WaveTest(unittest.TestCase):
         rec = Recorder()
         r = scripted([1349, 1350, 1351], rec)
 
-        def restack(runner, repo, n):
+        def restack(runner, repo, n, **kw):
             raise ShipError(f"{repo}#{n}: merging origin/main into feat/x conflicts in api/x.py", 4)
 
         code = ship_wave.main(["cis#1349>apply:cis/383", "cis#1351@after=cis/383", "cis#1350"], runner=r,
@@ -218,7 +218,7 @@ class WaveTest(unittest.TestCase):
         called = []
         code = ship_wave.main(["cis#1349>apply:cis/383", "cis#1351@after=cis/383", "--check-only"], runner=r,
                               apply_fn=lambda o, n: 0, fetch=lambda url: {},
-                              restack=lambda runner, repo, n: called.append(n))
+                              restack=lambda runner, repo, n, **kw: called.append(n))
         self.assertEqual(code, 0, self.out.getvalue())
         self.assertEqual(called, [])
 
@@ -553,6 +553,38 @@ class WaveTest(unittest.TestCase):
                               fetch=lambda url: {"git_sha": "a" * 40}, deploy_run=deploy_run)
         self.assertEqual(code, 6, self.out.getvalue())
         self.assertEqual(seen, [("AA-Partner", "web", ["a" * 40])])
+
+    def _lambda_deploy(self, answers: list) -> tuple[int, list, str]:
+        """A backend-only TripPlanner PR: no health names the Lambda code, so only the deploy run is watched."""
+        seen, left = [], list(answers)
+
+        def deploy_run(runner, svc, candidates):
+            seen.append((svc.name, list(candidates)))
+            return left.pop(0) if len(left) > 1 else left[0]
+
+        r = scripted([323], Recorder(), files={323: ["backend/browse/stops.py"]})
+        fetched = []
+        code = ship_wave.main(["tp#323", "--wait-deploy", "--deploy-timeout", "300"], runner=r, apply_fn=lambda o, n: 0,
+                              fetch=lambda url: fetched.append(url) or {}, deploy_run=deploy_run)
+        self.assertEqual(fetched, [])
+        return code, seen, self.out.getvalue()
+
+    def test_lambda_deploy_waits_for_the_run_of_the_merge(self):
+        code, seen, out = self._lambda_deploy([None, {"status": "in_progress"},
+                                               {"status": "completed", "conclusion": "success", "url": "u://run"}])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(seen, [("lambdas", ["a" * 40])] * 3)
+        self.assertIn("deploy AA-TripPlanner-Web lambdas: deploy-lambdas.yml run u://run deployed aaaaaaaa", out)
+        self.assertNotIn("no deploy expected", out)
+
+    def test_lambda_deploy_red_or_missing_is_an_error(self):
+        code, _, out = self._lambda_deploy([{"status": "completed", "conclusion": "failure", "url": "u://run"}])
+        self.assertEqual(code, ship_wave.EXIT_DEPLOY_FAILED, out)
+        self.out.truncate(0)
+        self.out.seek(0)
+        code, _, out = self._lambda_deploy([None])
+        self.assertEqual(code, 5, out)
+        self.assertIn("is not found after 300s", out)
 
     def test_unreadable_file_list_waits_on_every_service_of_the_repo(self):
         r = scripted([323], Recorder())
@@ -1003,6 +1035,98 @@ class StackedBranchTest(unittest.TestCase):
         self.assertIsNone(ship_wave.update_stacked_branch(r, "AA-CIS-App", 7))
         self.assertEqual([c for c in r.calls if c[0] == "git"], [])
 
+    # -- AA-1425 slice I: restack on a squash-merged PR -------------------------------------------------------------
+
+    def squash_stack(self, *, late_dep_commit: bool = False) -> tuple[str, str, str]:
+        """PR #5 (feat/s) changes line b of api/rules.txt; the code PR #7 (feat/code) is stacked on it. GitHub squashes
+        #5 into main, then a later main commit changes the same line again. Return (code head, #5 head, squash)."""
+        o = self.s.other
+        self.git(o, "checkout", "-q", "main")
+        self.s.commit(o, "api/rules.txt", "a\nb\nc\n", "chore: rules")
+        self.git(o, "push", "-q", "origin", "main")
+        self.git(o, "checkout", "-q", "-b", "feat/s")
+        dep_head = self.s.commit(o, "api/rules.txt", "a\nB\nc\n", "feat: rule b")
+        self.git(o, "checkout", "-q", "-b", "feat/code")
+        head = self.s.commit(o, "api/widget.py", "WIDGET = 1\n", "feat: widget reader")
+        if late_dep_commit:  # #5 got one more commit after #7 branched from it
+            self.git(o, "checkout", "-q", "feat/s")
+            dep_head = self.s.commit(o, "api/other.txt", "late\n", "fix: review note")
+        self.git(o, "push", "-q", "origin", "feat/s", "feat/code")
+        self.git(o, "checkout", "-q", "main")
+        squash = self.s.commit(o, "api/rules.txt", "a\nB\nc\n", "feat: rule b (#5)")
+        if late_dep_commit:
+            squash = self.s.commit(o, "api/other.txt", "late\n", "feat: rule b (#5)")
+        self.s.commit(o, "api/rules.txt", "a\nB2\nc\n", "feat: rule b again (#6)")
+        self.git(o, "push", "-q", "origin", "main")
+        return head, dep_head, squash
+
+    def stack_runner(self, head: str, dep_head: str, squash: str) -> HybridRunner:
+        r = self.runner(head)
+        r.rules.insert(0, (("gh", "pr", "view", "5"),
+                           [Result(0, json.dumps(pr(5, state="MERGED", head=dep_head, merge_oid=squash,
+                                                    branch="feat/s")))]))
+        return r
+
+    def test_plain_merge_of_main_conflicts_on_a_squashed_parent(self):
+        # why the restack exists: without it the same branch stops on a conflict
+        head, _dep, _sq = self.squash_stack()
+        with self.assertRaises(ShipError) as cm:
+            ship_wave.update_stacked_branch(self.runner(head), "AA-CIS-App", 7)
+        self.assertIn("conflicts in api/rules.txt", str(cm.exception))
+
+    def test_restack_on_a_squashed_parent_merges_cleanly_and_pushes_without_force(self):
+        head, dep_head, squash = self.squash_stack()
+        new = ship_wave.update_stacked_branch(self.stack_runner(head, dep_head, squash), "AA-CIS-App", 7,
+                                              stacked_on=[5])
+        self.assertEqual(new, self.remote("feat/code"))
+        self.git(self.s.wt, "merge-base", "--is-ancestor", head, new)        # a fast-forward of the old head
+        self.git(self.s.wt, "merge-base", "--is-ancestor", "origin/main", new)  # main is in it
+        self.assertEqual(self.git(self.s.wt, "show", f"{new}:api/rules.txt"), "a\nB2\nc")  # main's later change kept
+        diff = self.git(self.s.wt, "diff", "--name-only", f"origin/main...{new}").split()
+        self.assertEqual(diff, ["api/widget.py"])  # the PR diff is its own change only
+        self.assertNotIn("--force", " ".join(self.pushes[0]))
+        log = self.out.getvalue()
+        self.assertIn(f"stacked on #5 (squashed as {squash[:8]})", log)
+        self.assertIn(f"restack: merge -s ours {squash[:8]}", log)
+        self.assertEqual(self.tmp_worktrees(), [])
+
+    def test_no_restack_when_the_parent_got_commits_the_branch_lacks(self):
+        # -s ours would drop #5's late commit: fall back to the plain merge (which stops on the conflict)
+        head, dep_head, squash = self.squash_stack(late_dep_commit=True)
+        with self.assertRaises(ShipError) as cm:
+            ship_wave.update_stacked_branch(self.stack_runner(head, dep_head, squash), "AA-CIS-App", 7,
+                                            stacked_on=[5])
+        self.assertIn("conflicts", str(cm.exception))
+        self.assertIn("not a restack base", self.out.getvalue())
+        self.assertEqual(self.pushes, [])
+
+    def test_stack_only_without_a_squashed_parent_gates_as_is(self):
+        o = self.s.other
+        self.git(o, "checkout", "-q", "-b", "feat/code", "origin/main")
+        head = self.s.commit(o, "api/widget.py", "WIDGET = 1\n", "feat: widget reader")
+        self.git(o, "push", "-q", "origin", "feat/code")
+        self.git(o, "checkout", "-q", "main")
+        self.s.commit(o, "docs/other.md", "unrelated\n", "docs: unrelated")
+        self.git(o, "push", "-q", "origin", "main")
+        r = self.runner(head)
+        r.rules.insert(0, (("gh", "pr", "view", "5"), [Result(0, json.dumps(pr(5, state="OPEN")))]))
+        self.assertIsNone(ship_wave.update_stacked_branch(r, "AA-CIS-App", 7, stacked_on=[5], stack_only=True))
+        self.assertEqual(self.pushes, [])
+        self.assertIn("not stacked on a squash-merged PR of #5: gating as is", self.out.getvalue())
+
+    def test_restack_steps_order(self):
+        steps = ship_wave.restack_steps("origin/main", [(5, "f" * 40)])
+        self.assertEqual([s[1][-1] for s in steps], ["f" * 40 + "^", "f" * 40, "origin/main"])
+        self.assertIn("-s", steps[1][1])
+        self.assertEqual(steps[1][1][steps[1][1].index("-s") + 1], "ours")
+
+    def test_stack_deps_are_same_repo_prs_the_item_waits_for(self):
+        items = ship_wave.parse_items(["cis#5>apply:cis/383", "cis#6", "root#9",
+                                       "cis#7@after=cis/383,cis#6,root#9"])
+        fake = mock.Mock(items=items)
+        self.assertEqual(ship_wave.Wave.stack_deps(fake, items[3]), [5, 6])
+        self.assertEqual(ship_wave.Wave.stack_deps(fake, items[1]), [])
+
 
 class PreflightTest(unittest.TestCase):
     """AA-1287: the wave preflight (session, memory, red checks), its override and the first-pass ship rate."""
@@ -1089,7 +1213,7 @@ class PreflightTest(unittest.TestCase):
             pr(1351, state="MERGED", merge_oid="d" * 40) if state["merged"] else
             pr(1351, checks=[check("Lint", "FAILURE")]) if not state.get("restacked") else pr(1351))]))
 
-        def restack(runner, repo, n):
+        def restack(runner, repo, n, **kw):
             state["restacked"] = True
             return None
 
@@ -1179,7 +1303,7 @@ class PreflightTest(unittest.TestCase):
         # 1349 was merged by an earlier run of the same wave (a resumed wave): not counted
         r.rules.insert(0, (("gh", "pr", "view", "1349"), [js(pr(1349, state="MERGED", merge_oid="e" * 40))]))
         code, _rec, out = self.wave(["cis#1349>apply:cis/383", "cis#1351@after=cis/383", "cis#1350", "cis#601"],
-                                    host=self.host(), runner=r, rec=rec, restack=lambda runner, repo, n: "a" * 40)
+                                    host=self.host(), runner=r, rec=rec, restack=lambda runner, repo, n, **kw: "a" * 40)
         self.assertEqual(code, 4, out)  # 601 is DIRTY
         summary = out[out.index("SUMMARY"):]
         self.assertIn("preflight: passed", summary)
@@ -1499,6 +1623,100 @@ class JobRecheckTest(unittest.TestCase):
         self.assertTrue(st.busy)
         st = ship_wave.parse_job_state("shared.job", Result(2, "", "ecsx: no running task"))
         self.assertTrue(st.error)
+
+
+class CredentialWaitTest(unittest.TestCase):
+    """AA-1425 slice I: an AWS credential failure waits (bounded) for the CLI credentials and retries once."""
+
+    LIVE = Result(0, json.dumps({"Version": 1, "Expiration": "2026-10-26T09:00:00Z"}))
+    DEAD = Result(255, "", "Error when retrieving token from sso: Token has expired and refresh failed")
+    AS_APP_FAIL = "as-app: cannot read some/key with profile p (session over? run: aws sso login --sso-session s)"
+
+    def setUp(self):
+        self.out = io.StringIO()
+        self._redirect = contextlib.redirect_stdout(self.out)
+        self._redirect.__enter__()
+
+    def tearDown(self):
+        self._redirect.__exit__(None, None, None)
+
+    def runner(self, *creds: Result) -> FakeRunner:
+        return FakeRunner().on(("aws", "configure", "export-credentials"), *creds)
+
+    def wave(self, r, targets, **kw):
+        return ship_wave.Wave(r, ship_wave.parse_items(targets), merge_kw={}, fetch=None, check_only=False,
+                              restack=None, rerun=None, **kw)
+
+    def test_credential_failure_texts(self):
+        for text in (self.DEAD.err, self.AS_APP_FAIL, "An error occurred (ExpiredTokenException) when calling",
+                     "Unable to locate credentials. You can configure credentials by running",
+                     "The SSO session associated with this profile has expired or is otherwise invalid"):
+            self.assertTrue(ship_common.credential_failure(text), text)
+        for text in ("AA-CIS-App#7 REFUSED: red checks: CI / Unit (failure)", "merge conflict", "", "exit 4"):
+            self.assertFalse(ship_common.credential_failure(text), text)
+
+    def test_wait_returns_once_the_credentials_work_and_is_bounded(self):
+        r = self.runner(self.DEAD, self.DEAD, self.LIVE)
+        self.assertTrue(ship_common.wait_for_credentials(r, "x#1", max_wait=600, interval=60, profile="p"))
+        self.assertEqual(r.slept, 120)
+        self.assertIn("WAIT x#1: the AWS credentials of p failed", self.out.getvalue())
+        self.assertIn("work again after 2 min", self.out.getvalue())
+        r = self.runner(self.DEAD)
+        self.assertFalse(ship_common.wait_for_credentials(r, "x#1", max_wait=300, interval=60, profile="p"))
+        self.assertEqual(r.slept, 300)
+        self.assertIn("still fail after 5 min", self.out.getvalue())
+
+    def test_a_merge_that_failed_on_credentials_is_retried_once(self):
+        r = self.runner(self.DEAD, self.LIVE)
+        w = self.wave(r, ["root#5"], apply_fn=None, cred_wait=600, cred_interval=60)
+        with mock.patch.object(ship_merge, "merge_one",
+                               side_effect=[ShipError(self.AS_APP_FAIL, 4), "c" * 40]) as m:
+            w.merge(w.items[0])
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual(w.results["AA-Ecosys#5"], (0, "MERGED cccccccc"))
+        self.assertEqual(w.cred_retries, ["AA-Ecosys#5: retried"])
+        self.assertEqual(r.slept, 60)
+
+    def test_other_failures_and_cred_wait_zero_are_not_retried(self):
+        r = self.runner(self.LIVE)
+        w = self.wave(r, ["root#5"], apply_fn=None, cred_wait=600)
+        with mock.patch.object(ship_merge, "merge_one", side_effect=[ShipError("red checks: CI (failure)", 3)]) as m:
+            w.merge(w.items[0])
+        self.assertEqual(m.call_count, 1)
+        self.assertEqual(w.results["AA-Ecosys#5"][0], 3)
+        w = self.wave(r, ["root#6"], apply_fn=None, cred_wait=0)
+        with mock.patch.object(ship_merge, "merge_one", side_effect=[ShipError(self.AS_APP_FAIL, 4)]) as m:
+            w.merge(w.items[0])
+        self.assertEqual(m.call_count, 1)
+        self.assertEqual(w.results["AA-Ecosys#6"][0], 4)
+        self.assertEqual(r.called("export-credentials"), [])
+
+    def test_credentials_that_never_come_back_keep_the_failure(self):
+        r = self.runner(self.DEAD)
+        w = self.wave(r, ["root#5"], apply_fn=None, cred_wait=120, cred_interval=60)
+        with mock.patch.object(ship_merge, "merge_one", side_effect=[ShipError(self.AS_APP_FAIL, 4)]) as m:
+            w.merge(w.items[0])
+        self.assertEqual(m.call_count, 1)
+        self.assertEqual(w.results["AA-Ecosys#5"][0], 4)
+        self.assertEqual(w.cred_retries, ["AA-Ecosys#5: credentials did not come back"])
+
+    def test_an_apply_that_failed_on_credentials_is_run_again(self):
+        r = self.runner(self.LIVE)
+        calls = []
+
+        def apply_fn(owner, nnn):
+            calls.append((owner, nnn))
+            return (4, "", "ERROR " + self.DEAD.err) if len(calls) == 1 else 0
+
+        w = self.wave(r, ["cis#5>apply:cis/383"], apply_fn=apply_fn, cred_wait=600)
+        self.assertEqual(w._apply("cis", "383"), (0, ""))
+        self.assertEqual(len(calls), 2)
+        # a plain apply failure is not run again
+        calls.clear()
+        w2 = self.wave(r, ["cis#5>apply:cis/383"], apply_fn=lambda o, n: (calls.append(1), (1, "", "run failed"))[1],
+                       cred_wait=600)
+        self.assertEqual(w2._apply("cis", "383"), (1, ""))
+        self.assertEqual(len(calls), 1)
 
 
 if __name__ == "__main__":
