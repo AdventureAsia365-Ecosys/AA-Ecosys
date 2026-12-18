@@ -353,10 +353,10 @@ details.sdetail summary { cursor: pointer; font-weight: 600; color: var(--muted)
     $("waiting").innerHTML = data.waiting.map(function (w) { return '<div><span class="when">' + esc(w.who) + "</span><span>" + esc(w.text) + (w.issue ? " · " + link(w.issue) : "") + "</span></div>" }).join("");
 
     $("log").innerHTML = data.log.map(function (e) {
-      function tags(arr, cls, label) { return arr.length ? arr.map(function (t) { return '<span class="tag ' + cls + '" title="' + label + '">' + esc(t) + "</span>" }).join("") : "" }
+      function tags(arr, cls, label) { arr = [].concat(arr || []); return arr.length ? arr.map(function (t) { return '<span class="tag ' + cls + '" title="' + label + '">' + esc(t) + "</span>" }).join("") : "" }
       return '<div class="entry"><div><h3 class="mono">' + esc(e.session) + '</h3><span class="muted mono" style="font-size:12.5px">' + esc(e.date) + "</span></div><div>" +
         '<div class="tags">' + tags(e.closed, "c", "Done") + tags(e.canceled, "x", "Canceled") + tags(e.reopened, "r", "Mở lại") + tags(e.created, "n", "Mới") + "</div>" +
-        "<ul>" + e.notes.map(function (n) { return "<li>" + esc(n) + "</li>" }).join("") + "</ul></div></div>";
+        "<ul>" + [].concat(e.notes || []).map(function (n) { return "<li>" + esc(n) + "</li>" }).join("") + "</ul></div></div>";
     }).join("") + '<div class="muted" style="font-size:13px">Chú thích: <span class="tag c">Done</span> <span class="tag x">Canceled</span> <span class="tag r">Mở lại</span> <span class="tag n">Mới</span></div>';
 
     $("src").textContent = "Nguồn: " + data.source;

@@ -95,6 +95,14 @@ test('the fix pass of a spec lane also returns trace', async () => {
   assert.ok(!fix.schema.required.includes('resumed_state'))
 })
 
+test('every fix pass runs the end-of-lane checks again after its last commit (S315)', async () => {
+  const finding = { severity: 'major', file: 'x', issue: 'y' }
+  const { calls } = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [finding] })
+  const fixes = calls.filter(c => c.phase === 'Fix')
+  assert.ok(fixes.length >= 1)
+  for (const f of fixes) assert.match(f.prompt, /run the end-of-lane checks again on every worktree/)
+})
+
 test('bad spec args are refused before any agent runs', async () => {
   await assert.rejects(runLane({ ...BASE, tasks: ['T1'] }, { implResult: IMPL }), /tasks needs args\.spec/)
   await assert.rejects(runLane({ ...BASE, spec: 's' }, { implResult: IMPL }), /non-empty list of task ids/)

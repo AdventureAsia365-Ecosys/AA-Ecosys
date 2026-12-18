@@ -246,6 +246,9 @@ def close_session(plan: dict, session: str, entry: dict, next_items: list[dict] 
     out["session"] = session
     out["next_session"] = nxt
     row = {k: copy.deepcopy(session if k == "session" else entry[k]) for k in LOG_KEYS if k == "session" or k in entry}
+    for k in LOG_KEYS[2:]:  # S315: the page maps each of these lists; a lone string becomes a one-item list
+        if isinstance(row.get(k), str):
+            row[k] = [row[k]] if row[k] else []
     log = list(out.get("log") or [])
     if log and isinstance(log[0], dict) and log[0].get("session") == session:
         log[0] = row
@@ -286,6 +289,11 @@ def validate(plan: dict, ses_order: list[str] | None = None, ms_order: list[str]
     for key in ("updated", "session", "next_session", "projects", "milestones", "checks", "waiting", "log", "issues"):
         if key not in plan:
             errors.append(f"missing top-level key {key!r}")
+    # S315: the tracker page maps each log list (notes as a string broke the whole page, S313-S315).
+    for n, entry in enumerate(plan.get("log", [])):
+        for k in LOG_KEYS[2:]:
+            if k in entry and not isinstance(entry[k], list):
+                errors.append(f"log[{n}] {entry.get('session', '?')}: {k!r} must be a list, not {type(entry[k]).__name__}")
     seen = set()
     for i in plan.get("issues", []):
         ident = i.get("id", "?")

@@ -826,7 +826,9 @@
     "AA-1425"
    ],
    "reopened": [],
-   "notes": "S314: trang họp + demo cho chị Thư 17/12 → 12 việc tới 31/12 (vai chuẩn theo app, ô SKU, DMC thật, mỗi vai chỉ thấy mục của mình); việc 1 luật duyệt mới lên Dev (CIS #1922, còn thử trọn vòng bằng tài khoản thử); kiểm đồng bộ tour toàn hệ thống + hook chặn khi dữ liệu tour đổi (AA-1428); ảnh tour khớp SKU, trang duyệt ảnh + độ phủ theo nước, ẩn 276 ảnh stock; Review Queue hiện đoạn gốc nhà cung cấp; Booking giá chờ duyệt trên trang Hôm nay; rà 96 issue Linear + master plan (17 issue mới, ~45 đóng/gộp/sửa); Jira dọn PR (14 mở); quy trình: tự đo mỗi phiên, lane theo hạng + ngân sách, ship chắc hơn (root #1333–#1335); 53 PR merge (6 là PR bot copy migration ở Infra), 7 issue Done"
+   "notes": [
+    "S314: trang họp + demo cho chị Thư 17/12 → 12 việc tới 31/12 (vai chuẩn theo app, ô SKU, DMC thật, mỗi vai chỉ thấy mục của mình); việc 1 luật duyệt mới lên Dev (CIS #1922, còn thử trọn vòng bằng tài khoản thử); kiểm đồng bộ tour toàn hệ thống + hook chặn khi dữ liệu tour đổi (AA-1428); ảnh tour khớp SKU, trang duyệt ảnh + độ phủ theo nước, ẩn 276 ảnh stock; Review Queue hiện đoạn gốc nhà cung cấp; Booking giá chờ duyệt trên trang Hôm nay; rà 96 issue Linear + master plan (17 issue mới, ~45 đóng/gộp/sửa); Jira dọn PR (14 mở); quy trình: tự đo mỗi phiên, lane theo hạng + ngân sách, ship chắc hơn (root #1333–#1335); 53 PR merge (6 là PR bot copy migration ở Infra), 7 issue Done"
+   ]
   },
   {
    "session": "S313",
@@ -854,7 +856,9 @@
     "AA-1427"
    ],
    "reopened": [],
-   "notes": "S313: quy trình một lệnh (snapshot.py, record.py, /aa-start /aa-end), sổ bài học 656 → 186 dòng (bài học bắt được bằng máy thành guard ở 6 repo); Booking huỷ của đại lý huỷ mọi dòng DMC, phí DMC chuyển cho đại lý + thu bù phần vượt (AA net 0); CIS nguồn ảnh Drive dán link (12 nguồn, 5.942 ảnh), gửi duyệt + Today live; CON-44 đổ toàn bộ dữ liệu có sẵn: 119 tour / 149 trường bù, 97 tour mới viết + xuất bản ($5,45), SKU 6 → 162, đối chiếu khớp 473 → 551 / 618; CRM web 1024 MiB; drill restore DR đạt; 76 PR, 11 issue Done"
+   "notes": [
+    "S313: quy trình một lệnh (snapshot.py, record.py, /aa-start /aa-end), sổ bài học 656 → 186 dòng (bài học bắt được bằng máy thành guard ở 6 repo); Booking huỷ của đại lý huỷ mọi dòng DMC, phí DMC chuyển cho đại lý + thu bù phần vượt (AA net 0); CIS nguồn ảnh Drive dán link (12 nguồn, 5.942 ảnh), gửi duyệt + Today live; CON-44 đổ toàn bộ dữ liệu có sẵn: 119 tour / 149 trường bù, 97 tour mới viết + xuất bản ($5,45), SKU 6 → 162, đối chiếu khớp 473 → 551 / 618; CRM web 1024 MiB; drill restore DR đạt; 76 PR, 11 issue Done"
+   ]
   },
   {
    "session": "S312",
@@ -877,7 +881,9 @@
     "AA-1415"
    ],
    "reopened": [],
-   "notes": "S312: hội tụ WIP (10 issue Done kèm kiểm live), CIS hiển thị ai duyệt thay nút bị từ chối + Send for approval + Today, trần chi AI cho S1 vai tuỳ chỉnh, Booking duyệt gộp phiên bản giá, CRM trang Quên mật khẩu + mật khẩu đầu tiên, thẻ Delivery tỷ lệ đỏ không do code, DSAR drill DRY RUN (GL-20 met), kiểm kê đầy đủ CON-44 (5.942 ảnh, 27 sheet, 618 tour) → AA-1413/1414/1415"
+   "notes": [
+    "S312: hội tụ WIP (10 issue Done kèm kiểm live), CIS hiển thị ai duyệt thay nút bị từ chối + Send for approval + Today, trần chi AI cho S1 vai tuỳ chỉnh, Booking duyệt gộp phiên bản giá, CRM trang Quên mật khẩu + mật khẩu đầu tiên, thẻ Delivery tỷ lệ đỏ không do code, DSAR drill DRY RUN (GL-20 met), kiểm kê đầy đủ CON-44 (5.942 ảnh, 27 sheet, 618 tour) → AA-1413/1414/1415"
+   ]
   },
   {
    "session": "S310",
@@ -906,7 +912,9 @@
     "AA-1399"
    ],
    "reopened": [],
-   "notes": "S310: đánh giá cách làm việc (12 đề xuất, B1 token chỉ đọc + tách AWS config, trần 2 lane nặng, trang quyết định thứ Sáu); kiểm thử hook 817 ca + 2 đợt sửa (6 PR gốc, review độc lập); 5/7 drill runbook lõi đạt (4 runbook active); CRM thùng rác 30 ngày + lượt xoá thật đầu tiên (dry run Off) + AA-1398 chứng từ kế toán (crm-100..103); AA-1399 đăng xuất mọi nơi (Infra trigger + crm-102); Booking một kiểu duyệt giá + cổng trước chuyến đi (bk-094); lịch CRM; 60 PR, 16 issue Done"
+   "notes": [
+    "S310: đánh giá cách làm việc (12 đề xuất, B1 token chỉ đọc + tách AWS config, trần 2 lane nặng, trang quyết định thứ Sáu); kiểm thử hook 817 ca + 2 đợt sửa (6 PR gốc, review độc lập); 5/7 drill runbook lõi đạt (4 runbook active); CRM thùng rác 30 ngày + lượt xoá thật đầu tiên (dry run Off) + AA-1398 chứng từ kế toán (crm-100..103); AA-1399 đăng xuất mọi nơi (Infra trigger + crm-102); Booking một kiểu duyệt giá + cổng trước chuyến đi (bk-094); lịch CRM; 60 PR, 16 issue Done"
+   ]
   },
   {
    "session": "S309",
@@ -938,7 +946,9 @@
    "canceled": [],
    "created": [],
    "reopened": [],
-   "notes": "S309: trang quyết định 25 lựa chọn D/G/T; runbook + UAT Today; đợt UI kit (CIS xong, Booking/Partner sang S310); cổng go-live trên Dev; GuardDuty bật + chép DB sang us-west-2 hằng tuần; pilot tracing AI (CIS 535, tắt); gỡ kiro-cli + gọt context; Jira phương án A (PR-36…44); OOM 16:40 → tối đa 2 lane nặng; 66 PR, 22 issue Done; AA-1182/1186/1054/855/1110/1166 trả về theo quyết định"
+   "notes": [
+    "S309: trang quyết định 25 lựa chọn D/G/T; runbook + UAT Today; đợt UI kit (CIS xong, Booking/Partner sang S310); cổng go-live trên Dev; GuardDuty bật + chép DB sang us-west-2 hằng tuần; pilot tracing AI (CIS 535, tắt); gỡ kiro-cli + gọt context; Jira phương án A (PR-36…44); OOM 16:40 → tối đa 2 lane nặng; 66 PR, 22 issue Done; AA-1182/1186/1054/855/1110/1166 trả về theo quyết định"
+   ]
   },
   {
    "session": "S308",
@@ -968,7 +978,9 @@
    "reopened": [
     "AA-1392"
    ],
-   "notes": "S308: giao diện theo vai trò (ADR 0025 Today inbox; CIS Today + Booking Today chủ DN live), vai Content + B2B desk (CIS 532 + bk-092, 4 vòng review bảo mật), hộp thư theo vai trò, B2B báo giá 1 khách + diễn tập 20 ngày 35/35, container chỉ đọc 8/9 workload, đếm chéo Phase A, Review Queue người duyệt + hạn; 84+ PR"
+   "notes": [
+    "S308: giao diện theo vai trò (ADR 0025 Today inbox; CIS Today + Booking Today chủ DN live), vai Content + B2B desk (CIS 532 + bk-092, 4 vòng review bảo mật), hộp thư theo vai trò, B2B báo giá 1 khách + diễn tập 20 ngày 35/35, container chỉ đọc 8/9 workload, đếm chéo Phase A, Review Queue người duyệt + hạn; 84+ PR"
+   ]
   },
   {
    "session": "S304",
@@ -997,7 +1009,9 @@
     "AA-1385"
    ],
    "reopened": [],
-   "notes": "S306: chuyến B2B diễn tập chạy trọn vòng (29/31), eval golden tuần live, A/B blog no-go, RCP danh tính org, dòng đỏ đầu phiên; 15 issue Done"
+   "notes": [
+    "S306: chuyến B2B diễn tập chạy trọn vòng (29/31), eval golden tuần live, A/B blog no-go, RCP danh tính org, dòng đỏ đầu phiên; 15 issue Done"
+   ]
   },
   {
    "session": "S303",
