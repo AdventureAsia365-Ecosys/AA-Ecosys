@@ -9,14 +9,17 @@ audience: [engineer, devops, agent]
 applies_to: [aa-cis-api, tripplanner-lambda, tripplanner-frontend, aa-cis-dev-db]
 last_reviewed: 2026-12-09
 review_every_days: 90
-last_tested: untested
+last_tested: 2026-12-19
+tested_where: dev-acc2
+tested_evidence: docs/audits/2026-12-19-S316-loadtest-cis-tp/k6-summary.json (S316, GL-12)
 related: [OPS-08, ARCH-08-scaling, PROD-01-go-live-gate, AA-1117]
 ---
 
 # Run the bounded load test of CIS and TripPlanner
 
-> [!WARNING]
-> UNTESTED - do not follow in an incident without checking each step.
+> [!NOTE]
+> Tested on Dev on 2026-12-19 (S316): precheck, run and SLO read end to end; summary in
+> `docs/audits/2026-12-19-S316-loadtest-cis-tp/k6-summary.json`. Check each step again before a prod run.
 
 Go-live gate line GL-12 asks for a bounded load test of CIS and TripPlanner with no model call, its results and the
 read of the objectives recorded. The CRM has its own test (AA-Partner `loadtest/`, run in S269); this one copies its
