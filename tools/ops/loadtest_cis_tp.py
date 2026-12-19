@@ -37,7 +37,9 @@ Guards, before the start and every ``--guard-every`` seconds (any failure stops 
 exit 3): the credentials are the Dev account (``--expect-account``); the CIS ``/health/ready`` and the planner web's
 ``/api/health`` answer 200; ``shared.job``, ``booking.job`` and ``crm.job`` idle by their newest ``ops_metrics_sampled``
 lines (at most 11 minutes old; a missing or unreadable line fails closed; the CIS due/running and starved conditions
-are momentary and stop the run only on two lines in a row, as in the CRM runner); no CIS / Booking / CRM / TripPlanner
+are momentary and stop the run only on two lines in a row, as in the CRM runner; a due row or starved kind counts only
+once it waited past ``--due-grace-seconds``, default 120, and the sampler's own kind ``ops_status_sample`` never
+counts: the scheduler's recurring rows are due 0 s on every line); no CIS / Booking / CRM / TripPlanner
 alarm in ALARM; the tokens valid for the run + 2 minutes; a wall clock of the duration + 2 minutes; ``--extra-guard``.
 
 Exit codes: 0 every threshold (objective) held; 4 k6 finished but a threshold failed; 3 aborted by a guard; 2 refused
@@ -85,6 +87,10 @@ EXCHANGE_SLACK_S = 60
 SAMPLE_MAX_AGE_S = 11 * 60
 BOOKING_MAX_DUE_AGE_S = 120
 MAX_LAG_S = 900
+# A due CIS row younger than this is the scheduler's own recurring tick (claimed within seconds), not a busy queue.
+DUE_GRACE_S = 120
+MAX_DUE_GRACE_S = 300  # one sampler interval: a longer grace would hide a real backlog between two lines
+SAMPLER_KIND = "ops_status_sample"  # the sampler's own next run is always queued when it writes its line
 REGION = "us-west-1"
 LOG_GROUPS = {"cis": "/ecs/aa-cis-dev", "booking": "/ecs/aa-booking-dev", "crm": "/ecs/aa-crm-dev"}
 ALARM_PREFIXES = ("aa-cis-dev-", "aa-booking-dev-", "aa-crm-dev-", "aa-tripplanner-dev-")
@@ -281,20 +287,55 @@ def _checks_raised(value: Any) -> bool:
     return any(name.startswith(GUARD_CHECK_PREFIXES) for name in raised_checks(value))
 
 
-def cis_transient(fields: dict[str, Any]) -> dict[str, str]:
-    """The momentary CIS conditions (the scheduler's 15-minute fast kinds): a due or running row, a starved kind."""
+def _age_s(entry: Any) -> float:
+    if not isinstance(entry, dict):
+        return float("inf")  # unreadable = starved (fail closed)
+    return _num(entry, "age_s")
+
+
+def starved_kinds(value: Any, grace_s: float) -> list[str]:
+    """The CIS kinds starved longer than the grace. ``starved`` is ``{kind: {reason, ready, age_s}}``; the sampler's
+    own kind never counts, an entry without a readable ``age_s`` does, and an unreadable non-empty value fails closed."""
+    if not value:
+        return []
+    if not isinstance(value, dict):
+        return ["(unreadable)"]
+    return sorted(str(k) for k, v in value.items() if k != SAMPLER_KIND and _age_s(v) > grace_s)
+
+
+def due_age_s(fields: dict[str, Any]) -> float:
+    """How long the oldest due CIS row has waited: the oldest per-kind ``age_s`` without the sampler's own kind when
+    ``starved`` is readable, else ``oldest_queued_age_seconds``."""
+    starved = fields.get("starved")
+    if isinstance(starved, dict):
+        ages = [_age_s(v) for k, v in starved.items() if k != SAMPLER_KIND]
+        return max(ages, default=0.0)
+    return _num(fields, "oldest_queued_age_seconds")
+
+
+def cis_transient(fields: dict[str, Any], grace_s: float = DUE_GRACE_S) -> dict[str, str]:
+    """The momentary CIS conditions (the scheduler's 15-minute fast kinds): a running row, a due row that waited past
+    the grace, a kind starved past the grace. A row that became due seconds ago is the scheduler's tick, not load."""
     out = {}
-    if _num(fields, "queued_due") > 0 or _num(fields, "running") > 0:
-        out["busy"] = f"shared.job not idle (queued_due={fields.get('queued_due')}, running={fields.get('running')})"
-    if fields.get("starved"):
-        out["starved"] = "CIS job lag: starved kinds"
+    if _num(fields, "running") > 0 or (_num(fields, "queued_due") > 0 and due_age_s(fields) > grace_s):
+        out["busy"] = (f"shared.job not idle (queued_due={fields.get('queued_due')}, running={fields.get('running')},"
+                       f" grace {grace_s:g} s)")
+    kinds = starved_kinds(fields.get("starved"), grace_s)
+    if kinds:
+        out["starved"] = f"CIS job lag: starved kinds past {grace_s:g} s ({', '.join(kinds)})"
     return out
 
 
 Sample = Optional[tuple[dict[str, Any], int]]
 
 
-def judge_cis(sample: Sample, now_ms: int, previous: Sample = None) -> list[str]:
+def check_due_grace(grace_s: float) -> list[str]:
+    if not 0 <= grace_s <= MAX_DUE_GRACE_S:
+        return [f"--due-grace-seconds must be between 0 and {MAX_DUE_GRACE_S}"]
+    return []
+
+
+def judge_cis(sample: Sample, now_ms: int, previous: Sample = None, grace_s: float = DUE_GRACE_S) -> list[str]:
     if sample is None:
         return ["shared.job: no CIS sampler line in the last 11 minutes (fail closed)"]
     fields, ts = sample
@@ -308,8 +349,8 @@ def judge_cis(sample: Sample, now_ms: int, previous: Sample = None) -> list[str]
     if missing:
         out.append(f"shared.job: the CIS sampler line lacks {', '.join(missing)} (fail closed)")
         return out
-    before = cis_transient(previous[0]) if previous is not None else None
-    for key, why in cis_transient(fields).items():
+    before = cis_transient(previous[0], grace_s) if previous is not None else None
+    for key, why in cis_transient(fields, grace_s).items():
         if before is None:
             out.append(why)
         elif key in before:
@@ -485,6 +526,10 @@ def extra_guard(command: str) -> list[str]:
 # ── the guard pass, the precheck and the run ──────────────────────────────────────────────────────────────────────
 
 
+def _grace(args: argparse.Namespace) -> float:
+    return float(getattr(args, "due_grace_seconds", DUE_GRACE_S))
+
+
 def guard_pass(args: argparse.Namespace, run: Runner, now: Optional[float] = None,
                opener: Callable[..., Any] = urllib.request.urlopen) -> Report:
     report = Report()
@@ -496,7 +541,7 @@ def guard_pass(args: argparse.Namespace, run: Runner, now: Optional[float] = Non
         cis = recent_samples(run, LOG_GROUPS["cis"], now_ms, 2)
         newest = cis[0] if cis else None
         previous = cis[1] if len(cis) > 1 else None
-        report.failures += judge_cis(newest, now_ms, previous)
+        report.failures += judge_cis(newest, now_ms, previous, _grace(args))
         booking = recent_samples(run, LOG_GROUPS["booking"], now_ms, 1)
         report.failures += judge_booking(booking[0] if booking else None, now_ms)
         crm = recent_samples(run, LOG_GROUPS["crm"], now_ms, 1)
@@ -517,7 +562,8 @@ def precheck(args: argparse.Namespace, run: Runner, now: Optional[float] = None,
     report = Report()
     now = time.time() if now is None else now
     for why in (check_limits(Limits(args.duration_min, args.cis_rps, args.tp_rps))
-                + check_origins(args.cis_origin, args.tp_origin) + check_countries(args.tp_country)):
+                + check_origins(args.cis_origin, args.tp_origin) + check_countries(args.tp_country)
+                + check_due_grace(_grace(args))):
         report.fail(why)
     if not os.path.isfile(K6_SCRIPT):
         report.fail("the k6 script is missing")
@@ -642,6 +688,9 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     p.add_argument("--tp-p95-ms", type=int, default=800, help="data standards C1.3 (TripPlanner browse reads)")
     p.add_argument("--max-error-rate", type=float, default=0.01)
     p.add_argument("--guard-every", type=float, default=30.0)
+    p.add_argument("--due-grace-seconds", type=float, default=DUE_GRACE_S,
+                   help=f"a due CIS row or starved kind counts as busy only after waiting this long (0..{MAX_DUE_GRACE_S};"
+                        f" the scheduler's own recurring rows are due 0 s; {SAMPLER_KIND} never counts)")
     p.add_argument("--alarm-prefix", action="append", default=[])
     p.add_argument("--extra-guard", default="")
     p.add_argument("--k6", default="k6")

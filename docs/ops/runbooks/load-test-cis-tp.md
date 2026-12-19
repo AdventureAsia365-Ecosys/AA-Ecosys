@@ -42,7 +42,8 @@ method. Only the orchestrating agent or the tech lead runs it, never CI, never a
   concurrency 15, pool size 1): the C2.2 connection budget holds whatever the test does.
 - **Hard stops,** before the start and every 30 s: the account is Dev; CIS `/health/ready` and the planner web
   `/api/health` answer 200; `shared.job`, `booking.job` and `crm.job` idle by their newest sampler lines (a missing or
-  stale line stops the run; the CIS due/running and starved conditions need two lines in a row, as in the CRM test);
+  stale line stops the run; the CIS due/running and starved conditions need two lines in a row, as in the CRM test,
+  and a due row or starved kind counts only once it waited past `--due-grace-seconds`, see "Before the run");
   no CIS, Booking, CRM or TripPlanner alarm in ALARM; an error rate above 1 % on either side (k6 `abortOnFail`); the
   Content studio session valid for the run + 2 minutes; a wall clock of the duration + 2 minutes.
 
@@ -76,6 +77,14 @@ So the runner does the exchange itself:
    tenants. Take the E2E tenant's id (an invented name, never the pilot agency).
 5. Two or three country names from `https://tripplanner.<zone>/api/browse?resource=countries`.
 6. k6 v0.57 or newer on the PATH (or `--k6 <path>`), and an AWS session of the Dev account (`aa365-sso`).
+7. What "idle" means for CIS. The CIS sampler line always shows a few due rows: the scheduler's recurring kinds and the
+   sampler's own next run (`ops_status_sample`) become due on every tick, so a quiet Dev reads `queued_due` 1 to 4,
+   `running` 0, `oldest_queued_age_seconds` 0 and those kinds under `starved` with `age_s` 0. The runner therefore
+   counts a due row as busy only when it has waited longer than `--due-grace-seconds` (default 120, at most 300: one
+   sampler interval), ignores a starved kind whose `age_s` is below the grace, and never counts `ops_status_sample`.
+   A running row is always busy; a missing, stale or unreadable line (or a `starved` entry without a readable `age_s`)
+   still refuses. Leave the grace at its default; a refusal that names a kind past the grace is a real backlog: wait for
+   it or find why it is stuck, do not raise the grace to get past it.
 
 ## Run
 
