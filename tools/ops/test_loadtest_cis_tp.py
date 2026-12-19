@@ -260,6 +260,31 @@ class DueGrace(unittest.TestCase):
             line = _sample(_cis_line(NOW_MS - 60_000, queued_due=1, starved=value))
             self.assertTrue(any("starved" in f for f in lt.judge_cis(line, NOW_MS, line)), value)
 
+    def test_held_due_rows_refuse(self) -> None:
+        held = _sample(_cis_line(NOW_MS - 60_000, queued_due=40, oldest_queued_age_seconds=0.0, starved={},
+                                 held_kinds=["a_held_kind"]))
+        joined = " | ".join(lt.judge_cis(held, NOW_MS, held))
+        self.assertIn("shared.job not idle", joined)
+        self.assertIn("held=a_held_kind", joined)
+        self.assertIn("on two sampler lines in a row", joined)
+
+    def test_due_rows_outside_the_starved_map_refuse(self) -> None:
+        hidden = _sample(_cis_line(NOW_MS - 60_000, queued_due=40, oldest_queued_age_seconds=0.0,
+                                   starved=_starved("ops_status_sample")))
+        self.assertEqual(lt.unexplained_due(hidden[0], lt.DUE_GRACE_S), 39)
+        self.assertTrue(any("not idle" in f for f in lt.judge_cis(hidden, NOW_MS, hidden)))
+
+    def test_live_lines_explain_every_due_row(self) -> None:
+        for line in (LIVE_0722, LIVE_0727, LIVE_0732):
+            self.assertEqual(lt.unexplained_due(_sample(line)[0], lt.DUE_GRACE_S), 0)
+
+    def test_unreadable_held_kinds_or_ready_fail_closed(self) -> None:
+        odd = _sample(_cis_line(NOW_MS - 60_000, queued_due=0, held_kinds="a_held_kind"))
+        self.assertTrue(any("held=(unreadable)" in f for f in lt.judge_cis(odd, NOW_MS, odd)))
+        no_ready = _sample(_cis_line(NOW_MS - 60_000, queued_due=1,
+                                     starved={"llm_route_watch": {"reason": "claimable", "age_s": 0}}))
+        self.assertTrue(any("not idle" in f for f in lt.judge_cis(no_ready, NOW_MS, no_ready)))
+
     def test_grace_option_bounds(self) -> None:
         self.assertEqual(lt.check_due_grace(lt.DUE_GRACE_S), [])
         self.assertEqual(lt.check_due_grace(0), [])

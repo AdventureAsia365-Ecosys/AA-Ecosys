@@ -39,7 +39,8 @@ exit 3): the credentials are the Dev account (``--expect-account``); the CIS ``/
 lines (at most 11 minutes old; a missing or unreadable line fails closed; the CIS due/running and starved conditions
 are momentary and stop the run only on two lines in a row, as in the CRM runner; a due row or starved kind counts only
 once it waited past ``--due-grace-seconds``, default 120, and the sampler's own kind ``ops_status_sample`` never
-counts: the scheduler's recurring rows are due 0 s on every line); no CIS / Booking / CRM / TripPlanner
+counts: the scheduler's recurring rows are due 0 s on every line; a due row the ``starved`` map does not explain as
+such a fresh tick, held kinds included, is busy); no CIS / Booking / CRM / TripPlanner
 alarm in ALARM; the tokens valid for the run + 2 minutes; a wall clock of the duration + 2 minutes; ``--extra-guard``.
 
 Exit codes: 0 every threshold (objective) held; 4 k6 finished but a threshold failed; 3 aborted by a guard; 2 refused
@@ -303,23 +304,47 @@ def starved_kinds(value: Any, grace_s: float) -> list[str]:
     return sorted(str(k) for k, v in value.items() if k != SAMPLER_KIND and _age_s(v) > grace_s)
 
 
-def due_age_s(fields: dict[str, Any]) -> float:
-    """How long the oldest due CIS row has waited: the oldest per-kind ``age_s`` without the sampler's own kind when
-    ``starved`` is readable, else ``oldest_queued_age_seconds``."""
+def _ready(entry: Any) -> float:
+    if not isinstance(entry, dict):
+        return 0.0  # unreadable = explains nothing (fail closed)
+    n = _num(entry, "ready")
+    return n if n != float("inf") and n > 0 else 0.0
+
+
+def unexplained_due(fields: dict[str, Any], grace_s: float) -> float:
+    """The CIS due rows that are not a fresh scheduler tick. With a readable ``starved`` map: ``queued_due`` minus the
+    ``ready`` rows of the sampler's own kind and of kinds due no longer than the grace. Rows the sampler leaves out of
+    ``starved`` (kinds held by the capacity backpressure or the bulk pause, kinds whose workers are full) are never
+    explained, so they count. Without the map: every due row counts once ``oldest_queued_age_seconds`` passes the grace."""
+    due = _num(fields, "queued_due")
+    if due <= 0:
+        return 0.0
     starved = fields.get("starved")
-    if isinstance(starved, dict):
-        ages = [_age_s(v) for k, v in starved.items() if k != SAMPLER_KIND]
-        return max(ages, default=0.0)
-    return _num(fields, "oldest_queued_age_seconds")
+    if not isinstance(starved, dict):
+        return due if _num(fields, "oldest_queued_age_seconds") > grace_s else 0.0
+    explained = sum(_ready(v) for k, v in starved.items() if k == SAMPLER_KIND or _age_s(v) <= grace_s)
+    return max(due - explained, 0.0)
+
+
+def held_kinds(value: Any) -> list[str]:
+    """The CIS kinds with due rows the capacity backpressure holds (``held_kinds``): a hold that lifts mid-run starts
+    the backlog under load, so any held kind is busy; an unreadable non-empty value fails closed."""
+    if not value:
+        return []
+    if not isinstance(value, (list, tuple)):
+        return ["(unreadable)"]
+    return sorted(str(k) for k in value)
 
 
 def cis_transient(fields: dict[str, Any], grace_s: float = DUE_GRACE_S) -> dict[str, str]:
-    """The momentary CIS conditions (the scheduler's 15-minute fast kinds): a running row, a due row that waited past
-    the grace, a kind starved past the grace. A row that became due seconds ago is the scheduler's tick, not load."""
+    """The momentary CIS conditions (the scheduler's 15-minute fast kinds): a running row, a due row that is not a
+    fresh tick (see ``unexplained_due``), a held kind, a kind starved past the grace. A row that became due seconds ago
+    is the scheduler's tick, not load."""
     out = {}
-    if _num(fields, "running") > 0 or (_num(fields, "queued_due") > 0 and due_age_s(fields) > grace_s):
+    held = held_kinds(fields.get("held_kinds"))
+    if _num(fields, "running") > 0 or unexplained_due(fields, grace_s) > 0 or held:
         out["busy"] = (f"shared.job not idle (queued_due={fields.get('queued_due')}, running={fields.get('running')},"
-                       f" grace {grace_s:g} s)")
+                       f" held={','.join(held) or 'none'}, grace {grace_s:g} s)")
     kinds = starved_kinds(fields.get("starved"), grace_s)
     if kinds:
         out["starved"] = f"CIS job lag: starved kinds past {grace_s:g} s ({', '.join(kinds)})"

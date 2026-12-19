@@ -82,6 +82,8 @@ So the runner does the exchange itself:
    `running` 0, `oldest_queued_age_seconds` 0 and those kinds under `starved` with `age_s` 0. The runner therefore
    counts a due row as busy only when it has waited longer than `--due-grace-seconds` (default 120, at most 300: one
    sampler interval), ignores a starved kind whose `age_s` is below the grace, and never counts `ops_status_sample`.
+   It counts rows, not only ages: every due row that the `starved` map does not show as such a fresh tick is busy, so
+   rows of a kind the capacity backpressure or the bulk pause holds (`held_kinds` on the line) always refuse.
    A running row is always busy; a missing, stale or unreadable line (or a `starved` entry without a readable `age_s`)
    still refuses. Leave the grace at its default; a refusal that names a kind past the grace is a real backlog: wait for
    it or find why it is stuck, do not raise the grace to get past it.
