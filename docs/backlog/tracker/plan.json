@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-18",
- "synced_at": "2026-12-18T13:29Z",
- "session": "S315",
- "next_session": "S316",
+ "updated": "2026-12-19",
+ "synced_at": "2026-12-19T12:29Z",
+ "session": "S316",
+ "next_session": "S317",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -610,8 +610,8 @@
      "done": true
     },
     {
-     "text": "Đuôi S314: l11 Bỏ câu, Partner #567 + GL-12, chuỗi tour-sync CIS (mig 553, trang + dòng Hôm nay), AA-1428 đóng sau tour-sync PASS, AA-1414 số liệu từng nước",
-     "done": false
+     "text": "Đuôi S314: l11 Bỏ câu, Partner #567 + GL-12, chuỗi tour-sync CIS (mig 553, trang + dòng Hôm nay), AA-1428 đóng sau tour-sync PASS, AA-1414 số liệu từng nước — xong S316 (GL-12 đạt 19/12).",
+     "done": true
     },
     {
      "text": "Chủ DN tự duyệt 1 lần (TK ••••9792 + 1 bản giá, cần TOTP GL-25) rồi thử khoá chi trả 24 giờ (AA-1158, AA-1189)",
@@ -623,7 +623,7 @@
     },
     {
      "text": "Hộp thư của thành viên đại lý đã bị xoá ngừng gửi (AA-1441)",
-     "done": false
+     "done": true
     }
    ],
    "risks": [
@@ -749,13 +749,13 @@
   },
   {
    "due": "31/12",
-   "issue": "AA-1117",
-   "text": "OC-011: các dòng GL hạn 31/12 (GL-09, 12, 14, 15, 22, 28 phần Dev) có proof hoặc dời theo trigger GL-19; GL-12 chạy sau Partner #567"
+   "issue": "",
+   "text": "OC-011: các dòng GL hạn 31/12 (GL-09, 12, 14, 15, 22, 28 phần Dev) có proof hoặc dời theo trigger GL-19; GL-12 chạy sau Partner #567 (theo dõi ở checklist go-live + ops calendar; GL-12 đạt 19/12)."
   },
   {
    "due": "tuần 3 của pilot",
-   "issue": "AA-1117",
-   "text": "Chốt S265 (q-pilot): pilot Dev bắt đầu mà chưa có ngày go-live → bắt đầu P2 (dựng aa-prod) muộn nhất tuần 3 của pilot; pilot trên Dev tối đa 8 tuần (d16)"
+   "issue": "",
+   "text": "Chốt S265 (q-pilot): pilot Dev bắt đầu mà chưa có ngày go-live → bắt đầu P2 (dựng aa-prod) muộn nhất tuần 3 của pilot; pilot trên Dev tối đa 8 tuần (d16) (theo dõi ở checklist go-live + ops calendar; GL-12 đạt 19/12)."
   }
  ],
  "waiting": [
@@ -791,6 +791,30 @@
   }
  ],
  "log": [
+  {
+   "session": "S316",
+   "date": "19/12/2026",
+   "closed": [
+    "AA-1441",
+    "AA-1428",
+    "AA-1446",
+    "AA-1414",
+    "AA-1450",
+    "AA-1117",
+    "AA-1451",
+    "AA-1447",
+    "AA-1453",
+    "AA-1448"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1453"
+   ],
+   "reopened": [],
+   "notes": [
+    "S316: 10 issue Done (AA-1441, 1428, 1446, 1414 scope, 1450, 1117 scope, 1451, 1447, 1453, 1448), 22 PR merge (gốc 7, CIS 3, Booking 7, Partner 5); Docs sync master xanh lại (guard SHA); migration bk-103 + bk-104 áp lên Dev; GL-12 load test đạt (CIS p95 400 ms, TP 487 ms, 0 % lỗi); 5 comment Jira đã đăng."
+   ]
+  },
   {
    "session": "S315",
    "date": "18/12/2026",
@@ -2889,9 +2913,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S315",
+   "session": "S317",
    "size": "L",
-   "next": "Code live S288–S290; còn 1 dòng owner_self_approved (0 dòng lúc 17/12 17:45)",
+   "next": "2 bước người thật (anh + chị Thư) khi có dịp",
    "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); tech lead: duyệt TK thử ••••9792 SUP-000018"
   },
   {
@@ -2917,18 +2941,6 @@
    "size": "M",
    "next": "Phạm vi hẹp e2=A: thư báo động, thêm/khoá TK, rà quyền quý; R01 = rủi ro chấp nhận (AA-1166)",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
-  },
-  {
-   "id": "AA-1117",
-   "title": "[Go-live] One dated go-live gate: checklist with CI guard and the proofs it needs (price coverage, Booking restore drill, load test, edge rate limits)",
-   "status": "In Review",
-   "priority": "High",
-   "project": "data",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "L",
-   "next": "S314 (S313 reorder #25): Run the rows that need no date on Dev now: GL-11 Booking restore drill, GL-12 load test, upload the GL-06 PDF. Re-date GL-02: it needs the prod account (15/01),",
-   "needs": "Chủ DN: ngày go-live"
   },
   {
    "id": "AA-1186",
@@ -3808,27 +3820,15 @@
    "needs": ""
   },
   {
-   "id": "AA-1414",
-   "title": "[CIS Photos] Scored folder-to-tour matching, country-wide place matching, wrong-country flags and a review queue",
-   "status": "In Review",
-   "priority": "High",
-   "project": "core",
-   "milestone": "M-PILOT",
-   "session": "S315",
-   "size": "",
-   "next": "Đăng số liệu live trước/sau theo từng nước rồi đóng",
-   "needs": ""
-  },
-  {
    "id": "AA-1419",
    "title": "[Process] Write the session record as work happens and generate Jira drafts from it — end of session in one step",
    "status": "In Progress",
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S314",
+   "session": "S317",
    "size": "",
-   "next": "S314: bản ghi phiên ghi dần + nháp Jira sinh từ bản ghi, rồi đóng",
+   "next": "jira_drafts.py map Linear project/app → epic Jira (PR-22 CIS, PR-25 Booking, PR-26 CRM, PR-27 Nền tảng) để nháp không gắn nhầm; rồi đóng",
    "needs": ""
   },
   {
@@ -3862,21 +3862,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "later",
-   "session": "S315",
-   "size": "",
-   "next": "S314: ghi token mỗi lane có context pack so với S313, rồi đóng",
-   "needs": ""
-  },
-  {
-   "id": "AA-1428",
-   "title": "[CIS S1] Writer v2 keeps every block of a repeated day heading, and validate refuses pipeline wording and excluded meals",
-   "status": "In Review",
-   "priority": "High",
-   "project": "core",
-   "milestone": "M-PILOT",
    "session": "S316",
-   "size": "S",
-   "next": "trang Tour sync của S314 (Data coverage + dòng Today, 2 commit giao diện ở worktree s314-l9-tour-sync-cis-cis-page) chưa lên main: đưa lên nhánh mới từ main, PR, ship, kiểm live",
+   "size": "",
+   "next": "đo token mỗi lane S316 so với S313, đóng lúc chốt phiên",
    "needs": ""
   },
   {
@@ -3910,9 +3898,9 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S317",
    "size": "",
-   "next": "",
+   "next": "Booking đọc liên kết tour–NCC của CIS để gợi ý DMC và điền sẵn file giá (nối tiếp AA-1447)",
    "needs": "cần xếp slot"
   },
   {
@@ -3923,18 +3911,6 @@
    "project": "crm",
    "milestone": "M5",
    "session": "parked",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1441",
-   "title": "[CRM] A removed agency member's mailbox stops sending and is disconnected",
-   "status": "In Progress",
-   "priority": "Urgent",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S315",
    "size": "",
    "next": "",
    "needs": "cần xếp slot"
@@ -3988,75 +3964,15 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1446",
-   "title": "[Booking] Tour price versions up to two years with repeating seasons, and reminders before a version expires",
-   "status": "In Review",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S316",
-   "size": "",
-   "next": "mở rào E2E cho tạo nháp + lặp năm sau trên tour SYNTHETIC, kiểm live rồi Done",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1447",
-   "title": "[Booking] Several DMCs per tour: AA chooses which DMC price agencies see, one or all, per agency",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S316",
-   "size": "",
-   "next": "nhiều DMC mỗi tour, AA chọn hiện 1/tất cả theo đại lý",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1448",
-   "title": "[Booking] Hotels like DMCs: several hotel sources per tour, and AA can assign independent hotels that fit the tour",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S316",
-   "size": "",
-   "next": "khách sạn nhiều nguồn + khách sạn độc lập AA gán (sau AA-1447)",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1449",
    "title": "[Guards] No hard-coded policy values anywhere: inline literals, frontend, migration CHECKs and issue Done-when",
-   "status": "Todo",
+   "status": "In Progress",
    "priority": "High",
    "project": "data",
    "milestone": "later",
-   "session": "S316",
+   "session": "S317",
    "size": "",
-   "next": "guard không code cứng (gồm lint đồng hồ mức module của test CIS, pre-push chạy test node/registry của CI)",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1450",
-   "title": "[Partner] CRM and Content studio: one header and one menu for an agency (AA-1437 part 2)",
-   "status": "Todo",
-   "priority": "High",
-   "project": "crm",
-   "milestone": "later",
-   "session": "S316",
-   "size": "",
-   "next": "header + menu chung CRM/studio",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1451",
-   "title": "[Booking] Only Admin approves: Product & operations keeps entry, its 10 approve capabilities move to Admin",
-   "status": "Todo",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S316",
-   "size": "",
-   "next": "Booking chỉ Admin duyệt (10 quyền), sửa ~61 test + quyền người duyệt E2E",
+   "next": "lane guard: GRD-24 (lane_checks sau lượt sửa cuối + full integration khi đổi quyền) + GRD-25 (ship tự merge base khi phụ thuộc merge sau CI; drill_table trong pre-push gốc) + phần b–d",
    "needs": "cần xếp slot"
   },
   {

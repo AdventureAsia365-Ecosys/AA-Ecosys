@@ -78,9 +78,11 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1375](cis-core-pipeline-llm-platform/AA-1375.md) | [CIS] Review Queue: per-day findings on the current text, with exact spans, no AI call | Done | 2026-12-05 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1377](cis-core-pipeline-llm-platform/AA-1377.md) | [CIS] Review Queue: one "Publish to Master" for a human-edited tour, structural checks only, no AI re-validation | Done | 2026-12-05 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1413](cis-core-pipeline-llm-platform/AA-1413.md) | [CIS Photos] Drive source registry and full-tree photo walk: add any country by pasting a link, no hard-coded folders | Done | 2026-12-15 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1414](cis-core-pipeline-llm-platform/AA-1414.md) | [CIS Photos] Scored folder-to-tour matching, country-wide place matching, wrong-country flags and a review queue | Done | 2026-12-19 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1415](cis-core-pipeline-llm-platform/AA-1415.md) | [CIS Content] Read every tab of the content team's tour sheets and reconcile tours and their content with CIS | Done | 2026-12-16 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1421](cis-core-pipeline-llm-platform/AA-1421.md) | [Research] Rust for AA — full rewrite vs targeted Rust, conversion tools, and an ADR | Canceled | 2026-12-14 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1427](cis-core-pipeline-llm-platform/AA-1427.md) | [CIS] SKU field in the tour editor: duplicate check, reason on change, photos re-matched on save; missing-SKU list for the first fill | Done | 2026-12-18 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1428](cis-core-pipeline-llm-platform/AA-1428.md) | [CIS S1] Writer v2 keeps every block of a repeated day heading, and validate refuses pipeline wording and excluded meals | Done | 2026-12-19 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1429](cis-core-pipeline-llm-platform/AA-1429.md) | [CIS] Anyone without content.publish always sends for approval and has the daily AI cap | Done | 2026-12-18 | CIS Core — Pipeline, LLM & Platform |
 | [AA-594](cis-core-pipeline-llm-platform/AA-594.md) | [EPIC] CIS Data Reset & Pipeline Rerun — giữ raw_tours, reset dẫn xuất, chạy lại S1/atom/social, verify UI | Done | 2026-10-12 | CIS Core — Pipeline, LLM & Platform |
 | [AA-628](cis-core-pipeline-llm-platform/AA-628.md) | [Future] Engagement feedback loop for T-series (rebuild on content_piece/publish_log) | Canceled | 2026-11-03 | CIS Core — Pipeline, LLM & Platform |
@@ -334,6 +336,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1109](data-platform-schema-ops-scale/AA-1109.md) | [Audit] Whole-ecosystem deep audit: state of every area, gaps and a ranked plan (report as an artifact) | Done | 2026-11-16 | Data Platform — Schema, Ops & Scale |
 | [AA-1111](data-platform-schema-ops-scale/AA-1111.md) | [Security] Pre-pilot identity hardening: workforce admin MFA, access review, account guards, ZAP baseline | Done | 2026-12-04 | Data Platform — Schema, Ops & Scale |
 | [AA-1112](data-platform-schema-ops-scale/AA-1112.md) | [Data] Retention go-live and tenant-isolation debt: approve proposed DM-7.1 rows, first live runs, RLS allowlist cleanup | Done | 2026-11-18 | Data Platform — Schema, Ops & Scale |
+| [AA-1117](data-platform-schema-ops-scale/AA-1117.md) | [Go-live] One dated go-live gate: checklist with CI guard and the proofs it needs (price coverage, Booking restore drill, load test, edge rate limits) | Done | 2026-12-19 | Data Platform — Schema, Ops & Scale |
 | [AA-1118](data-platform-schema-ops-scale/AA-1118.md) | [Docs] Bring runbooks, architecture pages and the feature catalogue back to reality, with drift lints | Done | 2026-11-24 | Data Platform — Schema, Ops & Scale |
 | [AA-1124](data-platform-schema-ops-scale/AA-1124.md) | [Docs audit] Every docs page checked against what runs live — read-only report with proposals | Done | 2026-11-17 | Data Platform — Schema, Ops & Scale |
 | [AA-1125](data-platform-schema-ops-scale/AA-1125.md) | [DevOps] Platform › Delivery: Merge queue tab and Git map tab (GitLens-style activity, churn, ownership) | Done | 2026-11-18 | Data Platform — Schema, Ops & Scale |
@@ -819,6 +822,9 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1399](partner-crm-aa-partner/AA-1399.md) | [Partner] An authenticator reset really signs the member out everywhere; forgot-password confirm audited; a support path for removed members | Done | 2026-12-11 | Partner CRM — AA-Partner |
 | [AA-1433](partner-crm-aa-partner/AA-1433.md) | [CRM] Each agency role sees only its tabs; the agency admin sees all and sets the tab list | Done | 2026-12-18 | Partner CRM — AA-Partner |
 | [AA-1437](partner-crm-aa-partner/AA-1437.md) | [Partner] CRM and Content studio: one name, one header, one menu, one plan page and one AA price source | Done | 2026-12-18 | Partner CRM — AA-Partner |
+| [AA-1441](partner-crm-aa-partner/AA-1441.md) | [CRM] A removed agency member's mailbox stops sending and is disconnected | Done | 2026-12-19 | Partner CRM — AA-Partner |
+| [AA-1450](partner-crm-aa-partner/AA-1450.md) | [Partner] CRM and Content studio: one header and one menu for an agency (AA-1437 part 2) | Done | 2026-12-19 | Partner CRM — AA-Partner |
+| [AA-1453](partner-crm-aa-partner/AA-1453.md) | [Partner] After a CRM-first sign-in the Content studio session is missing: Today says "Content studio · did not answer" | Done | 2026-12-19 | Partner CRM — AA-Partner |
 | [AA-928](partner-crm-aa-partner/AA-928.md) | [CRM W0] CRM-01a ADRs + contracts + spec errata | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-929](partner-crm-aa-partner/AA-929.md) | [CRM W0] CRM-01b Data-standards bump | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-930](partner-crm-aa-partner/AA-930.md) | [CRM W0] CRM-02 Readiness checks (read-only) | Done | 2026-10-22 | Partner CRM — AA-Partner |
@@ -955,6 +961,10 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1430](tripplanner-aa-booking/AA-1430.md) | [Booking] Real DMC list: supplier fields, list import with a count-only run, old DMCs hidden | Done | 2026-12-18 | TripPlanner & AA-Booking |
 | [AA-1432](tripplanner-aa-booking/AA-1432.md) | [Booking] Standard roles only, each role sees only its tabs, admins see all and set the tab list | Done | 2026-12-18 | TripPlanner & AA-Booking |
 | [AA-1439](tripplanner-aa-booking/AA-1439.md) | [TripPlanner] Show the tour's real day count everywhere and "send to your agency" as the call to action | Done | 2026-12-18 | TripPlanner & AA-Booking |
+| [AA-1446](tripplanner-aa-booking/AA-1446.md) | [Booking] Tour price versions up to two years with repeating seasons, and reminders before a version expires | Done | 2026-12-19 | TripPlanner & AA-Booking |
+| [AA-1447](tripplanner-aa-booking/AA-1447.md) | [Booking] Several DMCs per tour: AA chooses which DMC price agencies see, one or all, per agency | Done | 2026-12-19 | TripPlanner & AA-Booking |
+| [AA-1448](tripplanner-aa-booking/AA-1448.md) | [Booking] Hotels like DMCs: several hotel sources per tour, and AA can assign independent hotels that fit the tour | Done | 2026-12-19 | TripPlanner & AA-Booking |
+| [AA-1451](tripplanner-aa-booking/AA-1451.md) | [Booking] Only Admin approves: Product & operations keeps entry, its 10 approve capabilities move to Admin | Done | 2026-12-19 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |
