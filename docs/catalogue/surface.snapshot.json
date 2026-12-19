@@ -89,6 +89,7 @@
    "route:suppliers",
    "route:supply",
    "route:supply_model",
+   "route:tour_hotels",
    "route:trip_cases",
    "route:trip_checks",
    "route:workqueue",

@@ -891,7 +891,7 @@ features:
     summary: The price tier each partner agency buys at and the contract rate cards behind the published tariff.
     roles: [booking-admin, finance]
     status: live
-    surface: ["page:/pricing/agency-tiers/**", "route:agency_pricing"]
+    surface: ["page:/pricing/agency-tiers/**", "route:agency_pricing", "route:tour_hotels"]
     conditions:
       settings: [booking.policy.tariff_year_start, booking.policy.tariff_next_publish_by]
     owner: finance
