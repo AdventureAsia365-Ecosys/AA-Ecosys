@@ -197,6 +197,101 @@ class PureChecks(unittest.TestCase):
                          ["CloudWatch alarm in ALARM: aa-tripplanner-dev-errors"])
 
 
+def _starved(*kinds: str, age_s: int = 0) -> dict[str, Any]:
+    return {k: {"reason": "claimable", "ready": 1, "age_s": age_s} for k in kinds}
+
+
+# The shape of three live Dev sampler lines five minutes apart (19/12 07:22 / 07:27 / 07:32Z, GL-12): the scheduler's
+# recurring kinds and the sampler's own next run are due 0 s ago on every line, nothing runs, nothing waits.
+LIVE_0722 = _cis_line(NOW_MS - 660_000, queued_due=1, oldest_queued_age_seconds=0.0,
+                      starved=_starved("ops_status_sample"))
+LIVE_0727 = _cis_line(NOW_MS - 360_000, queued_due=1, oldest_queued_age_seconds=0.0,
+                      starved=_starved("ops_status_sample"))
+LIVE_0732 = _cis_line(NOW_MS - 60_000, queued_due=4, oldest_queued_age_seconds=0.0,
+                      starved=_starved("ops_status_sample", "ai_usage_rollup", "llm_route_watch",
+                                       "ops_external_check"))
+
+
+def _sample(line: dict[str, Any]) -> tuple[dict[str, Any], int]:
+    return json.loads(line["message"]), line["timestamp"]
+
+
+class DueGrace(unittest.TestCase):
+    def test_live_lines_with_fresh_due_rows_pass(self) -> None:
+        self.assertEqual(lt.judge_cis(_sample(LIVE_0727), NOW_MS, _sample(LIVE_0722)), [])
+        self.assertEqual(lt.judge_cis(_sample(LIVE_0732), NOW_MS, _sample(LIVE_0727)), [])
+        self.assertEqual(lt.cis_transient(_sample(LIVE_0732)[0], 0), {}, "a row due 0 s ago never counts")
+
+    def test_a_real_starved_kind_refuses(self) -> None:
+        stuck = _sample(_cis_line(NOW_MS - 60_000, queued_due=3, oldest_queued_age_seconds=900.0,
+                                  starved=_starved("ai_usage_rollup", age_s=900)))
+        before = _sample(_cis_line(NOW_MS - 360_000, queued_due=3, oldest_queued_age_seconds=600.0,
+                                   starved=_starved("ai_usage_rollup", age_s=600)))
+        joined = " | ".join(lt.judge_cis(stuck, NOW_MS, before))
+        self.assertIn("starved kinds past 120 s (ai_usage_rollup) on two sampler lines in a row", joined)
+        self.assertIn("shared.job not idle", joined)
+        self.assertIn("oldest queued job >= 900 s", joined)
+
+    def test_starved_past_the_grace_needs_two_lines(self) -> None:
+        late = _sample(_cis_line(NOW_MS - 60_000, queued_due=1, oldest_queued_age_seconds=300.0,
+                                 starved=_starved("llm_route_watch", age_s=300)))
+        self.assertEqual(lt.judge_cis(late, NOW_MS, _sample(LIVE_0727)), [], "one line is momentary")
+        self.assertTrue(any("starved" in f for f in lt.judge_cis(late, NOW_MS, late)))
+        self.assertTrue(lt.judge_cis(late, NOW_MS, None), "no previous line: fail closed")
+
+    def test_the_sampler_kind_never_blocks(self) -> None:
+        own = _sample(_cis_line(NOW_MS - 60_000, queued_due=1, oldest_queued_age_seconds=600.0,
+                                starved=_starved("ops_status_sample", age_s=600)))
+        self.assertEqual(lt.judge_cis(own, NOW_MS, own), [])
+
+    def test_running_rows_stay_busy(self) -> None:
+        running = _sample(_cis_line(NOW_MS - 60_000, running=1))
+        self.assertTrue(any("not idle" in f for f in lt.judge_cis(running, NOW_MS, running)))
+
+    def test_without_a_starved_map_the_oldest_age_decides(self) -> None:
+        waiting = _sample(_cis_line(NOW_MS - 60_000, queued_due=2, oldest_queued_age_seconds=200.0))
+        fresh = _sample(_cis_line(NOW_MS - 60_000, queued_due=2, oldest_queued_age_seconds=5.0))
+        self.assertTrue(lt.judge_cis(waiting, NOW_MS, waiting))
+        self.assertEqual(lt.judge_cis(fresh, NOW_MS, fresh), [])
+
+    def test_unreadable_starved_fails_closed(self) -> None:
+        for value in (["ai_usage_rollup"], "ai_usage_rollup", {"ai_usage_rollup": {"reason": "claimable"}},
+                      {"ai_usage_rollup": {"age_s": "soon"}}, {"ai_usage_rollup": 5}):
+            line = _sample(_cis_line(NOW_MS - 60_000, queued_due=1, starved=value))
+            self.assertTrue(any("starved" in f for f in lt.judge_cis(line, NOW_MS, line)), value)
+
+    def test_held_due_rows_refuse(self) -> None:
+        held = _sample(_cis_line(NOW_MS - 60_000, queued_due=40, oldest_queued_age_seconds=0.0, starved={},
+                                 held_kinds=["a_held_kind"]))
+        joined = " | ".join(lt.judge_cis(held, NOW_MS, held))
+        self.assertIn("shared.job not idle", joined)
+        self.assertIn("held=a_held_kind", joined)
+        self.assertIn("on two sampler lines in a row", joined)
+
+    def test_due_rows_outside_the_starved_map_refuse(self) -> None:
+        hidden = _sample(_cis_line(NOW_MS - 60_000, queued_due=40, oldest_queued_age_seconds=0.0,
+                                   starved=_starved("ops_status_sample")))
+        self.assertEqual(lt.unexplained_due(hidden[0], lt.DUE_GRACE_S), 39)
+        self.assertTrue(any("not idle" in f for f in lt.judge_cis(hidden, NOW_MS, hidden)))
+
+    def test_live_lines_explain_every_due_row(self) -> None:
+        for line in (LIVE_0722, LIVE_0727, LIVE_0732):
+            self.assertEqual(lt.unexplained_due(_sample(line)[0], lt.DUE_GRACE_S), 0)
+
+    def test_unreadable_held_kinds_or_ready_fail_closed(self) -> None:
+        odd = _sample(_cis_line(NOW_MS - 60_000, queued_due=0, held_kinds="a_held_kind"))
+        self.assertTrue(any("held=(unreadable)" in f for f in lt.judge_cis(odd, NOW_MS, odd)))
+        no_ready = _sample(_cis_line(NOW_MS - 60_000, queued_due=1,
+                                     starved={"llm_route_watch": {"reason": "claimable", "age_s": 0}}))
+        self.assertTrue(any("not idle" in f for f in lt.judge_cis(no_ready, NOW_MS, no_ready)))
+
+    def test_grace_option_bounds(self) -> None:
+        self.assertEqual(lt.check_due_grace(lt.DUE_GRACE_S), [])
+        self.assertEqual(lt.check_due_grace(0), [])
+        self.assertTrue(lt.check_due_grace(-1))
+        self.assertTrue(lt.check_due_grace(lt.MAX_DUE_GRACE_S + 1))
+
+
 class Precheck(Base):
     def test_all_green(self) -> None:
         opener = _opener()
@@ -208,6 +303,25 @@ class Precheck(Base):
         req = opener.sent[0]  # type: ignore[attr-defined]
         self.assertEqual(req.get_method(), "GET", "the precheck reads memberships, it opens no session")
         self.assertEqual(req.get_header("Authorization"), f"Bearer {self.token.read_text()}")
+
+    def test_live_dev_lines_pass_the_precheck(self) -> None:
+        logs = dict(IDLE)
+        logs["/ecs/aa-cis-dev"] = [LIVE_0722, LIVE_0727, LIVE_0732]
+        report = lt.precheck(self.args(), FakeAws(logs=logs), NOW, _opener())
+        self.assertTrue(report.ok, report.failures)
+
+    def test_a_long_starved_kind_refuses_the_precheck(self) -> None:
+        stuck = [_cis_line(NOW_MS - 60_000 - i * 300_000, queued_due=1, oldest_queued_age_seconds=900.0 - i * 300,
+                           starved=_starved("ops_external_check", age_s=900 - i * 300)) for i in range(2)]
+        logs = dict(IDLE)
+        logs["/ecs/aa-cis-dev"] = stuck
+        report = lt.precheck(self.args(), FakeAws(logs=logs), NOW, _opener())
+        self.assertFalse(report.ok)
+        self.assertTrue(any("ops_external_check" in f for f in report.failures), report.failures)
+
+    def test_a_grace_out_of_bounds_refuses(self) -> None:
+        report = lt.precheck(self.args("--due-grace-seconds", "301"), FakeAws(), NOW, _opener())
+        self.assertIn("--due-grace-seconds must be between 0 and 300", report.failures)
 
     def test_wrong_account_and_bad_limits_refuse_before_any_guard_read(self) -> None:
         aws = FakeAws(account="999999999999")
