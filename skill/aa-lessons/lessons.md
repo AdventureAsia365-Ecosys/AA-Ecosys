@@ -53,6 +53,9 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:process,docs] **Bản ghi phiên và checklist là một sổ: ghi `record.py add` ngay sau mỗi bước của checklist** — S314: S314-session.json dừng ở 16/12 17:14 trong khi checklist chạy tiếp, phải bù tay lúc chốt. Guard: pending AA-1425.
 - [area:docs,process] **Comment Jira chỉ đăng qua `tools/jira/post_comment.py` (REST, token tech lead), không qua connector Atlassian** — S314 17/12 đăng 9 comment (PR-32/34/35/39/40/43/44/23/26) qua connector, trái luật S297 (connector gắn nhãn "Claude with …"); cùng tối đăng lại qua REST và xoá 9 bản cũ. Guard: tool .claude/settings.json (deny addOrEditJiraIssueComment + createJiraIssue của connector).
 - [area:process] **Lane start guard phải coi lane là đã kết thúc khi worktree đã xoá hoặc PR đã merge, không chỉ theo bản ghi workflow** — S314 17/12: máy khởi động lại làm workflow l13 chết, guard vẫn đếm nó đang chạy và chặn l15 (phải `lane_cap: skip`). Guard: pending AA-1425.
+- [area:process] **Lane phải chạy lại kiểm tra trên HEAD sau commit sửa cuối, và lane đổi quyền/vai trò phải chạy ĐỦ integration suite** — S316 l6 AA-1414: lane_checks PASS nhưng push bị flake8 E501 ở commit lượt sửa; l3 AA-1451: CI Integration đỏ 10 test không thuộc file lane đụng. Guard: pending GRD-24
+- [area:ship] **PR phụ thuộc một merge xảy ra SAU lượt CI cuối của nó (migration MIG-4, PR schema-reference bot) phải merge base mới rồi mới ship; chạy lại run cũ không đủ** — S316 Booking #504 (thiếu file bk-103) và root #1368 (CI chạy trước #1369) đỏ. Guard: pending GRD-25
+- [area:ops,docs] **Đổi front matter runbook (last_tested) làm bảng drill trong docs/ops/README.md cũ — chạy `drill_table.py render --write` cùng PR** — S316 root #1364 đỏ Docs lint + Ops drill table sau push. Guard: pending GRD-25
 
 ## Thái độ làm việc (Nghiệp chốt S228 — áp dụng cho mọi agent)
 
@@ -97,6 +100,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ship,docs] **Sửa code một dòng ở TripPlanner / Partner vẫn cần `docs/implementation-notes/<ISSUE>.md` trong cùng PR** — S314 tp#370, partner#563: Change guard notes-present đỏ ở CI. Guard: ci apps/AA-Partner/.github/workflows/change-guard.yml.
 - [area:test,cis-api] **Lane đổi một cổng quyền phải chạy TOÀN bộ unit suite như CI, không chỉ test "liên quan"** — S314 CIS #1922 (AA-1429): lane chạy 744 test liên quan, CI đỏ 18 test ở 3 shard vì test dùng `MagicMock()` làm request thành vai lạ, bị luật mới từ chối. Guard: pending AA-1425.
 - [area:tripplanner,frontend] **Giá trị điền sẵn của form phải qua được chính bộ kiểm của API** — S314 Booking: dòng giá mới 1/1–31/12 nằm ngoài đợt giá hết 31/10, tech lead gặp lỗi lúc demo với chủ doanh nghiệp. Guard: test apps/AA-Booking/frontend/ui/booking/tripPlans.test.mjs.
+- [area:process] **Đóng Done chỉ sau khi đối chiếu TỪNG gạch Done-when với bằng chứng, không đóng ngay sau một lượt kiểm live đạt** — S316 đóng AA-1450 sau kiểm UI, bỏ sót gạch E2E + baseline (E2E Dev c218eed6 đang đỏ), mở lại sau 1 phút. Guard: tool tools/linear/done_audit.py
 
 ## Vận hành
 
@@ -222,7 +226,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:jobs] **Nhịp "còn sống" không chạy chung luồng với việc nó canh; worker không tự thu hồi job đang chạy của chính nó** — S314 AA-1428 l12. Guard: test apps/AA-CIS-App/tests/integration/test_aa1428_worker_lease.py.
 - [area:jobs] **Giới hạn chờ khoá lấy từ thời gian chạy đo được, không chép số "expected" cũ** — S314: đặt 30′ trong khi chạy thật 48–65′. Guard: test apps/AA-CIS-App/tests/unit/jobs/test_aa1056_recompute_lock_and_sweep.py.
 
-- [area:test] **Test không đọc đồng hồ ở mức module (`NOW = datetime.now()` lúc import) rồi so với ngày của DB** — CI chạy qua 00:00 UTC thì đỏ (S315 CIS #1923: test_aa1173 `2026-12-18 != 2026-12-17`, test_aa1410 ledger theo ngày; 13 file CIS cùng mẫu). Bắt bằng: guard lint CIS (việc XS, chưa làm) — có guard thì xoá dòng. Guard: pending GRD-23
+- [area:test] **Test không đọc đồng hồ ở mức module (`NOW = datetime.now()` lúc import) rồi so với ngày của DB** — CI chạy qua 00:00 UTC thì đỏ (S315 CIS #1923: test_aa1173 `2026-12-18 != 2026-12-17`, test_aa1410 ledger theo ngày; 13 file CIS cùng mẫu). Bắt bằng: guard lint CIS (việc XS, chưa làm) — có guard thì xoá dòng. Guard: test apps/AA-CIS-App/tests/unit/test_aa1449_module_clock_lint.py
 
 ## Dữ liệu
 

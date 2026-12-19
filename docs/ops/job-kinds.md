@@ -83,7 +83,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 
 <!-- gen:job-kinds-cis -->
 
-80 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+81 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
@@ -157,6 +157,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `tour_notice_email` | `services/jobs/tour_retirement_jobs.py` | 1 | 4 | 120 | no | no | no |
 | `tour_paa_backfill` | `services/jobs/tour_paa_job.py` | 1 | 2 | 1800 | no | no | no |
 | `tour_retirement_fanout` | `services/jobs/tour_retirement_jobs.py` | 2 | 5 | 120 | no | no | no |
+| `tour_sync_check` | `services/jobs/tour_sync_check_job.py` | 1 | 2 | 600 | **yes** | no | **yes** |
 | `tripplanner_custom_domain` | `services/jobs/tripplanner_custom_domain_job.py` | 1 | 3 | 120 | **yes** | no | no |
 | `tripplanner_purge` | `services/jobs/tripplanner_purge_job.py` | 1 | 4 | 60 | no | no | no |
 | `writing_memory_kpi_weekly` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
@@ -168,7 +169,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `6ec375af` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `500cb032` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -224,7 +225,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-23 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+24 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -240,6 +241,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_open_lines_alert` | 120 | no | no | no |
 | `bk_ops_reminders` | 120 | no | no | no |
 | `bk_price_recompute` | 600 | no | no | no |
+| `bk_price_version_expiry_watch` | 120 | no | no | no |
 | `bk_retention_inbox_redact` | 900 | **yes** | no | no |
 | `bk_retention_job` | 900 | **yes** | no | no |
 | `bk_saas_invoice_draft` | 300 | no | no | no |
@@ -252,7 +254,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `7f4d9aea` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `1907546a` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
