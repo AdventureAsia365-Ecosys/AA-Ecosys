@@ -188,7 +188,8 @@ items:
     kind: gate
     title: "Bounded load test of CIS and TripPlanner with no LLM call, results and SLO read recorded"
     source: "S282 audit R09; the CRM load test of S269 is the method"
-    proof: []
+    proof:
+      - docs/audits/2026-12-19-S316-loadtest-cis-tp/k6-summary.json
     refs:
       - docs/audits/2026-11-04-S268-crm-security-review/README.md#5-slos-and-load-test-the-other-half-of-crm-37a
       - docs/audits/2026-11-05-S269-aa969-loadtest/k6-summary.json
@@ -197,7 +198,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the prod build
-    note: "S309: the guarded runner and k6 script are built (CIS Content studio reads and the TripPlanner browse reads, no model call, at most 3 and 9 requests a second from one address because of the edge rate rules); the runner opens the CIS Content studio session itself (15-minute tenant JWT) for the E2E Content studio user (AA-Partner get_token.py --identity studio); the run on Dev is the orchestrator's step, and its summary is the proof."
+    note: "S309: the guarded runner and k6 script are built (CIS Content studio reads and the TripPlanner browse reads, no model call, at most 3 and 9 requests a second from one address because of the edge rate rules); the runner opens the CIS Content studio session itself (15-minute tenant JWT) for the E2E Content studio user (AA-Partner get_token.py --identity studio); the run on Dev is the orchestrator's step, and its summary is the proof. S316 (19/12/2026): run on Dev with no model call, 3,841 requests, at most 15 virtual users: CIS p95 400 ms and TripPlanner p95 487 ms (objective p95 < 800 ms), CIS and TripPlanner errors 0 %; the precheck was fixed first (root #1363: a row that has just become due is not busy)."
 
   - id: GL-13
     kind: gate
