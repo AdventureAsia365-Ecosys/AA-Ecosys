@@ -193,6 +193,14 @@ class BuildTest(BundleCase):
                                               {"lang": "vi", "key": "learn-media/F1/01-reading.vi.vtt"}]})
         self.assertFalse((self.out / "learn-media").exists(), "the bundle never uploads a video")
 
+    def test_commit_sha_with_a_12_digit_run_builds(self):
+        # AA-1449 (S316): this master SHA holds a run of 12 digits; the account-ID guard read it as an ID.
+        sha = "5d36d1dd7742f030045440708e345f864e28d6f7"
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = blb.build(self.out, self.root, [self.ext], sha=sha, ref="master")
+        self.assertEqual(m["source"]["sha"], sha)
+        self.assertIn(sha, (self.out / "manifest.json").read_text(encoding="utf-8"))
+
     def test_course_error_fails_and_writes_nothing(self):
         (self.mod / "lessons/01-reading.md").write_text("# Another title\n", encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(blb.BuildError):
