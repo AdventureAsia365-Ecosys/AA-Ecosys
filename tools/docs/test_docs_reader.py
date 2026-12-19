@@ -198,6 +198,21 @@ class Redaction(TreeCase):
         self.assertIn("0901234567", text)
         self.assertIn("1234567890123", text, "13 digits is not an account ID")
 
+    def test_digit_run_inside_a_commit_sha_is_kept(self):
+        # AA-1449 (S316): this master SHA holds a run of 12 digits and turned Docs sync red.
+        sha = "5d36d1dd7742f030045440708e345f864e28d6f7"
+        self.assertEqual(b.redact(f"source {sha}\n"), (f"source {sha}\n", 0))
+        self.assertEqual(b.guard_hits(f'{{"sha": "{sha}"}}'), [])
+        self.assertEqual(b.guard_hits(sha.upper()), [], "an upper-case digest is a digest too")
+
+    def test_account_id_next_to_hex_letters_is_still_redacted(self):
+        for text in (f"acc{FAKE_ACCOUNT}", f"{FAKE_ACCOUNT}abc", f"deadbeef{FAKE_ACCOUNT}cafe",
+                     f"{FAKE_ACCOUNT} 5d36d1dd7742f030045440708e345f864e28d6f7"):
+            redacted, n = b.redact(text)
+            self.assertEqual(n, 1, text)
+            self.assertIn("[redacted-account-id]", redacted)
+            self.assertIn("[redacted-account-id]", b.guard_hits(text), text)
+
     def test_guard_stops_the_build(self):
         original = b.REDACTIONS
         try:

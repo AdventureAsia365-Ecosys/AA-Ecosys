@@ -19,7 +19,8 @@ Publication rule (v1; docs/README.md "Docs reader" and docs/engineering-handbook
      one of the generated infrastructure maps (ARCH-02 network, ARCH-03 inventory, ARCH-04 IAM roles) is "owner": the API lists and serves it only to a staff member with the owner flag (shared.admin_users.is_owner)
      on a verified Cognito session. Every other page is "staff" (every admin). The front-matter `audience` is a
      navigation filter only, never an access control (frontmatter.schema.json).
-  6. Every published body is redacted: 12-digit account IDs (standalone or inside a bucket name or ARN), VPC
+  6. Every published body is redacted: 12-digit account IDs (standalone or inside a bucket name or ARN; never a
+     run inside a commit SHA or other hex digest of 32+ characters, AA-1449), VPC
      resource IDs, Cognito user-pool IDs, API Gateway host IDs and AWS access key IDs are replaced by a
      [redacted-...] marker. After redaction the output is scanned again with the same patterns plus the
      resource-ids lint patterns (check_docs_text.py); any hit fails the build, so nothing is uploaded.
@@ -126,6 +127,7 @@ import json
 import posixpath
 import re
 import shutil
+import string
 import subprocess
 import sys
 import tempfile
@@ -218,6 +220,51 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 EXTERNAL = re.compile(r"^(?://|[a-z][a-z0-9+.-]*:)", re.I)
 
+
+class _AccountIdPattern:
+    """A run of exactly 12 digits, also inside a bucket name (aa-cis-bronze-<account>) or an ARN, except a run that
+    sits inside a hex digest (AA-1449, S316).
+
+    A commit SHA such as the one Docs sync writes into the learn manifest can hold 12 digits in a row; the old
+    `(?<!\\d)\\d{12}(?!\\d)` read them as an account ID and turned master red. A run is a digest only when the whole
+    hex token around it is at least DIGEST_MIN_LEN characters and holds a hex letter: an account ID glued to a few
+    letters ("acc" + 12 digits) is still caught. Duck-typed like re.Pattern for search() and subn(), the two calls
+    redact() and guard_hits() make.
+    """
+
+    DIGITS = re.compile(r"(?<!\d)\d{12}(?!\d)")
+    # technical-constant: MD5 (32), SHA-1 (40) and SHA-256 (64) hex digests are all at least this long.
+    DIGEST_MIN_LEN = 32
+    pattern = DIGITS.pattern
+
+    def _in_digest(self, text: str, m: re.Match[str]) -> bool:
+        start, end = m.start(), m.end()
+        while start > 0 and text[start - 1] in string.hexdigits:
+            start -= 1
+        while end < len(text) and text[end] in string.hexdigits:
+            end += 1
+        token = text[start:end]
+        return len(token) >= self.DIGEST_MIN_LEN and not token.isdigit()
+
+    def finditer(self, text: str):
+        return (m for m in self.DIGITS.finditer(text) if not self._in_digest(text, m))
+
+    def search(self, text: str) -> re.Match[str] | None:
+        return next(self.finditer(text), None)
+
+    def subn(self, repl: str, text: str) -> tuple[str, int]:
+        parts, last, count = [], 0, 0
+        for m in self.finditer(text):
+            parts.append(text[last:m.start()])
+            parts.append(repl)
+            last = m.end()
+            count += 1
+        parts.append(text[last:])
+        return "".join(parts), count
+
+
+ACCOUNT_ID = _AccountIdPattern()
+
 # Rule 6: (marker, pattern). Order matters: the ARN / bucket forms are covered by the account pattern, which runs
 # last so the other patterns still see the full text.
 REDACTIONS: list[tuple[str, re.Pattern[str]]] = [
@@ -226,8 +273,8 @@ REDACTIONS: list[tuple[str, re.Pattern[str]]] = [
      re.compile(r"(?<![\w-])(?:sg|subnet|vpc|vpce|rtb|igw|nat|eni|acl|eipalloc|tgw)-[0-9a-f]{8}(?:[0-9a-f]{9})?(?![\w-])")),
     ("[redacted-user-pool-id]", re.compile(r"(?<![\w-])[a-z]{2}-[a-z]+-\d_[A-Za-z0-9]{9}(?![\w-])")),
     ("[redacted-apigw-id]", re.compile(r"(?<![\w-])[a-z0-9]{10}(?=\.execute-api\.)")),
-    # Any run of exactly 12 digits, also inside a bucket name (aa-cis-bronze-<account>) or an ARN.
-    ("[redacted-account-id]", re.compile(r"(?<!\d)\d{12}(?!\d)")),
+    # Any run of exactly 12 digits, also inside a bucket name or an ARN; never one inside a commit SHA.
+    ("[redacted-account-id]", ACCOUNT_ID),  # type: ignore[list-item]
 ]
 # The post-redaction guard: every redaction pattern plus the docs lint patterns.
 GUARD_PATTERNS: list[tuple[str, re.Pattern[str]]] = [(m, p) for m, p in REDACTIONS] + list(RESOURCE_PATTERNS)

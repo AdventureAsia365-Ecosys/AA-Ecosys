@@ -8,7 +8,8 @@
 #     docs impact of the change (warn only, AA-1132 A6), the required doc pages of a route-control change, the retired
 #     phrases of the docs pages and the repos named in docs/llms.txt (AA-1282), the spec tools tests and the resource-ID check of
 #     .kiro/specs as an error (AA-1137), weekday names next to dates on the added lines (AA-1425),
-#     markdownlint-cli2 0.23.2, lychee offline links;
+#     markdownlint-cli2 0.23.2, lychee offline links; the lessons log Guard field (tools/docs/check_lessons.py --base,
+#     AA-1449) when skill/aa-lessons/lessons.md changes (local runs only: --ci leaves it to its own docs-lint step);
 #   - .github/workflows/contracts.yml : contract/ADR unit tests, check_contracts.py, check_adr_numbers.py;
 #   - .github/workflows/lean-guard.yml : AA-1161 tools/repo/lean_guard.py on the pushed commits (always, local runs;
 #     refuses an image > 500 KiB, > 10 MiB of images, dist/*.zip, executables, files > 5 MiB not in .lean-allow, a literal
@@ -96,9 +97,9 @@ is_contracts_path() {
 # plan_checks <fast|full> <ci 0|1>: reads changed paths (one per line) on stdin, prints the check ids in run order.
 # CI runs every step of a workflow once its path filter matches, so a selected workflow runs all its checks here too.
 plan_checks() {
-  local mode="$1" ci="$2" f docs=0 contracts=0 md=0 lean=0 baseline=0
+  local mode="$1" ci="$2" f docs=0 contracts=0 md=0 lean=0 baseline=0 lessons=0
   if [ "$mode" = full ]; then
-    docs=1; contracts=1; md=1; lean=1; baseline=1
+    docs=1; contracts=1; md=1; lean=1; baseline=1; lessons=1
   else
     while IFS= read -r f; do
       [ -n "$f" ] || continue
@@ -106,6 +107,7 @@ plan_checks() {
       if is_contracts_path "$f"; then contracts=1; fi
       if is_lean_path "$f"; then lean=1; baseline=1; fi
       if [ "$f" = .gitleaksignore ]; then baseline=1; fi
+      if [ "$f" = skill/aa-lessons/lessons.md ]; then lessons=1; fi
       case "$f" in docs/*.md|.markdownlint-cli2.jsonc|.github/workflows/docs-lint.yml) md=1 ;; esac
     done
   fi
@@ -123,7 +125,11 @@ plan_checks() {
   fi
   if [ "$lean" = 1 ]; then echo lean-unit; fi
   if [ "$baseline" = 1 ]; then echo baseline-guard; fi
-  if [ "$ci" != 1 ]; then echo lean-guard; echo gitleaks; fi
+  if [ "$ci" != 1 ]; then
+    # AA-1449: CI runs check_lessons in its own docs-lint step (Lessons log), so only a local push adds it here
+    if [ "$lessons" = 1 ]; then echo lessons; fi
+    echo lean-guard; echo gitleaks
+  fi
 }
 
 # markdownlint targets in fast mode: changed docs/**/*.md that still exist (the config's ignores still apply);
@@ -353,6 +359,12 @@ run_planned() {
         run_check "$id" "docs-lint.yml: Markdown style" bin:npx npx --yes "markdownlint-cli2@$MDL_VERSION" "${targets[@]}" ;;
       lychee)
         run_check "$id" "docs-lint.yml: Internal links (offline)" bin:lychee lychee --config tools/docs/lychee.toml --exclude-path docs/linear-export 'docs/**/*.md' ;;
+      lessons)
+        # AA-1449 (S316): a lesson line without a valid Guard field turned the root CI red after the push; same
+        # command as docs-lint.yml "Lessons log (Guard field)", against the push base instead of FETCH_HEAD.
+        if git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then
+          run_check "$id" "docs-lint.yml: Lessons log (Guard field)" - "$PY" tools/docs/check_lessons.py --base "$BASE"
+        else echo "skip lessons: base $BASE not found"; SKIPPED+=("$id"); fi ;;
       lean-unit) run_check "$id" "lean-guard.yml: Unit tests of the guard" - "$PY" -B -m unittest discover -s tools/repo -p 'test_*.py' ;;
       baseline-guard)
         # S290: a pinned .gitleaksignore fingerprint is never dropped (old commits stay on refs/pull/*/head).
@@ -428,7 +440,10 @@ self_test() {
   expect "lean guard tool: its unit tests" fast 0 "lean-unit baseline-guard lean-guard gitleaks" tools/repo/lean_guard.py
   expect "lean guard workflow"            fast 0 "lean-unit baseline-guard lean-guard gitleaks" .github/workflows/lean-guard.yml
   expect "gitleaks baseline: its guard"   fast 0 "baseline-guard lean-guard gitleaks" .gitleaksignore
-  expect "full ignores the diff"          full 0 "$ALL lean-guard gitleaks" README.md
+  expect "lessons log: its Guard lint"    fast 0 "$DOCS lychee lessons lean-guard gitleaks" skill/aa-lessons/lessons.md
+  expect "other lessons file: no lint"    fast 0 "$DOCS lychee lean-guard gitleaks" skill/aa-lessons/SKILL.md
+  expect "ci: lessons left to docs-lint"  fast 1 "$DOCS lychee" skill/aa-lessons/lessons.md
+  expect "full ignores the diff"          full 0 "$ALL lessons lean-guard gitleaks" README.md
   expect "ci: all checks, no lean-guard gitleaks"    full 1 "$ALL" ""
   # markdownlint target selection
   got=$(printf '%s\n' docs/README.md skill/x.md docs/no-such-file.md | md_targets | tr '\n' ' ')
