@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: booking.b2b.v1 (AA-Booking → AA-Partner CRM, B2B products, quotes, holds, bookings, events)
-  version: "1.23"
+  version: "1.24"
   description: >-
     The AA inventory API of the partner CRM spec (§9), owned by AA-Booking (root ADR 0005, 0005a) and called by the
     AA-Partner CRM API server to server (root ADR 0010). Auth: an M2M access token of the aa-m2m pool (root ADR 0006b
@@ -259,6 +259,16 @@ info:
     a quote already made keeps its price until its own valid_until. updated_at moves to the day after the last price
     ended, so a delta sync sees the change with no other row changing. A code only, never wording: the CRM shows its
     own text. A 1.22 reader that ignores the field keeps working.
+    Minor 1.24 (AA-1447, additive; the business owner's pricing request of 18/12/2026; served once the AA-1447
+    Booking code ships): one tour can be run by several DMCs, and AA chooses per tour and per agency whether the agency
+    sees one DMC's price (the default) or all of them. Product.price_options (null = no such choice on this tour): only
+    the prices this agency is offered, each an opaque price_option_ref (never the DMC's identity: the field policy
+    below is unchanged) and default (the option a quote line without price_option_ref is priced by).
+    QuoteLineRequest.price_option_ref (optional): one of the product's refs; any other value, including an option AA
+    does not offer this agency, is 422 invalid. QuoteLine.price_option_ref: the option the line was priced by.
+    TariffItem.price_option_ref: one row set per option (rrp_per_person only on the default option's rows; the CSV
+    adds the column price_option_ref at the end). A change of AA's choice moves no Product.updated_at: resync products
+    in full to see it. A 1.23 reader that ignores the fields keeps working and is priced by the default option.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
   x-aa-consumers: [AA-Partner]
@@ -1228,6 +1238,28 @@ components:
             it as waiting for new prices (not gone). POST /quotes answers 409 price_not_published for its dates until AA
             approves the next version; a quote already made keeps its price until its valid_until. False on a withdrawn
             row.
+        price_options:
+          type: [array, "null"]
+          maxItems: 50
+          items: {$ref: "#/components/schemas/PriceOption"}
+          description: >-
+            1.24 (AA-1447). The prices this agency is offered for the tour when several DMCs run it (the default
+            first); null when the tour has no such choice. An empty list = AA offers this agency no price for the tour
+            right now (a quote of it is 422 invalid). Absent = a 1.23 Booking.
+    PriceOption:
+      type: object
+      additionalProperties: false
+      required: [price_option_ref, default]
+      description: >-
+        1.24 (AA-1447). One price of a tour offered to the calling agency (one per DMC AA offers it; the DMC is never
+        named). The same AA margin rules and the agency's own discount apply to every option.
+      properties:
+        price_option_ref:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Opaque and stable per tour; send it on a quote line.
+        default: {type: boolean, description: The option a quote line without price_option_ref is priced by.}
     AgeBands:
       type: object
       additionalProperties: false
@@ -1279,6 +1311,14 @@ components:
           description: >-
             1.10 (AA-1153): one age per child (pax.child items) on the service date; a hotel prices a child the rooms
             asked do not hold by its age band.
+        price_option_ref:
+          type: [string, "null"]
+          minLength: 1
+          maxLength: 64
+          description: >-
+            1.24 (AA-1447): on a tp: line, one of the product's price_options (the price the agency picked); absent =
+            the default option. A value that is not one of this agency's options for the tour, or on a line without
+            such a choice, is 422 invalid.
     QuoteRequest:
       type: object
       additionalProperties: false
@@ -1431,6 +1471,10 @@ components:
           description: >-
             1.16 (AA-1369). What AA flags on the line without changing its price (not covered by price_hash). Absent
             = none.
+        price_option_ref:
+          type: [string, "null"]
+          maxLength: 64
+          description: 1.24 (AA-1447). The price option this tp line was priced by; null on a line without a choice.
     Quote:
       type: object
       additionalProperties: false
@@ -2395,6 +2439,12 @@ components:
           description: >-
             1.16 (AA-1369). What the tour's price includes (hotel nights per board, meal services, the CIS lines).
             Absent or null = not known (a 1.15 Booking).
+        price_option_ref:
+          type: [string, "null"]
+          maxLength: 64
+          description: >-
+            1.24 (AA-1447). The price option of a tour several DMCs run (one row set per option this agency is
+            offered); null otherwise. rrp_per_person is null on the rows of an option that is not the tour's default.
     AgencyInvoiceSummary:
       type: object
       additionalProperties: false
