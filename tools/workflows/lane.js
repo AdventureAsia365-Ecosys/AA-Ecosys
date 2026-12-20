@@ -49,6 +49,10 @@
 // context). A fix pass that touched a migration or an auth / permission path is reviewed again by two lenses, and in an
 // auth lane a minor finding about a bypass, a default-active row or a gate counts as major. prs[].intended_deletes names
 // files removed on purpose: the short result then carries the ship_wave target with @allow-deletes.
+// Recheck (GRD-24, S316 l6 AA-1414): the fix pass ran lane_checks itself and said PASS, yet the push was refused by flake8
+// E501 in a line of the fix commit. After the last fix pass the workflow itself runs `lane_checks.py --only prepush` on
+// the HEAD of every worktree (a light agent that only runs the command and reports each line with the HEAD sha); a FAIL
+// gets one more fix pass with those lines, then one more recheck; still red = ready false with the lines.
 
 export const meta = {
   name: 'aa-lane',
@@ -59,6 +63,7 @@ export const meta = {
     { title: 'Review', detail: 'independent reviewers by lens (sonnet for XS / S / low-risk M, opus for risky paths and L)' },
     { title: 'Fix', detail: 'apply blocking/major findings' },
     { title: 'Re-review', detail: 'two lenses again when the fix pass touched a migration or an auth / permission path', model: 'opus' },
+    { title: 'Recheck', detail: 'lane_checks prepush on the HEAD of every worktree after the last fix commit (GRD-24)', model: 'sonnet' },
     { title: 'Record', detail: 'write the full lane detail to a file; return the short result', model: 'haiku' },
   ],
 }
@@ -179,6 +184,9 @@ const TOOL_RULES = `- End-of-lane checks in one call (AA-1425 D): if ${ROOT_DIR}
 - Migration numbers at ship (AA-1425 F): if tools/github/mig_number.py exists on the root origin/master, write a NEW migration with
   the NEXT_<owner> placeholder number its --help describes (the orchestrator numbers it at ship) and list it in migrations[]; without the
   tool take the next free number as above.
+- A lane that changes an auth package (backend/app/auth/, api/app/auth/) or a role / capability / permission file runs lane_checks with
+  --integration: its ci-parity check then runs the repo's FULL integration suite and is a FAIL without the flag (GRD-24, S316: CI went
+  red on 10 integration tests the lane never touched).
 - DB reads through tools/db/q.sh (ECS exec, AA-1425 G) are orchestrator-only: a lane never runs it; name the query you need in live_steps.
 - Short result (AA-1425 B): at most 8 live_steps per PR, each one line, and notes_vi at most 6 lines. The orchestrator reads a short
   result; pr_body, tests and changed_files go to a detail file it opens only when needed, so put the full text there, not in notes_vi.`
@@ -655,6 +663,51 @@ function compactResult({ lane, final, reviewPlan, reviews, rereviews, prText, de
 }
 // --- compact:end ---
 
+// --- recheck:begin (GRD-24, S316; test_lane.cjs evaluates this block on its own) ---
+const RECHECK = {
+  type: 'object',
+  properties: {
+    results: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { worktree: { type: 'string' }, head: { type: 'string' }, status: { type: 'string' }, reason: { type: 'string' } },
+        required: ['worktree', 'head', 'status'],
+      },
+    },
+  },
+  required: ['results'],
+}
+const recheckWorktrees = prs => [...new Set((prs || []).map(p => String(p.worktree || '').trim()).filter(Boolean))]
+function recheckPrompt(session, key, prs, root) {
+  const wts = recheckWorktrees(prs)
+  const cis = (prs || []).some(p => /AA-CIS-App/i.test(String(p.repo || '')))
+  return `YOUR ONLY JOB is to run the pre-push check once on the HEAD of each worktree of AA_Ecosys session ${session}, lane ${key}.
+Do not edit, stage, commit, stash or push anything, and do not try to fix what fails.
+1. For each worktree print its HEAD: git -C <worktree> rev-parse HEAD
+2. Run ONE command: python3 ${root}/tools/workflows/lane_checks.py ${wts.join(' ')} --only prepush${cis ? ' --integration' : ''} --json
+3. Return results[]: one entry per worktree {worktree, head (step 1), status (PASS / FAIL / SKIP of its prepush line), reason}.
+A worktree the command did not report is status "MISSING".
+Worktrees:
+${wts.map(w => `- ${w}`).join('\n')}`
+}
+// ok: every worktree has a PASS / SKIP line; failed: the FAIL lines (one string each); missing: no line or no answer.
+function recheckVerdict(prs, rec) {
+  const want = recheckWorktrees(prs)
+  const got = new Map(((rec && Array.isArray(rec.results)) ? rec.results : []).map(r => [String(r.worktree || '').trim(), r]))
+  const failed = []
+  const missing = []
+  for (const w of want) {
+    const r = got.get(w)
+    const status = String((r && r.status) || '').toUpperCase()
+    if (status === 'PASS' || status === 'SKIP') continue
+    if (status === 'FAIL') failed.push(`${w} @ ${String(r.head || '?').slice(0, 8)}: ${String(r.reason || 'prepush FAIL')}`)
+    else missing.push(w)
+  }
+  return { ok: failed.length === 0 && missing.length === 0, failed, missing }
+}
+// --- recheck:end ---
+
 phase('Implement')
 const impl = await agent(`${COMMON}\n\nLANE ${L.key}: ${L.goal}${SPEC_BRIEF}`, { label: `impl:${L.key}`, phase: 'Implement', schema: IMPL_RUN, ...modelOpt(MODELS, 'implement') })
 if (!impl || !impl.ready || !impl.prs || impl.prs.length === 0) {
@@ -800,6 +853,37 @@ Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace
     }
   }
 }
+// GRD-24 (S316 l6): after the last fix pass the workflow runs the pre-push on HEAD itself; a fix pass's own "PASS" is not
+// trusted. A FAIL gets one more fix pass with the failing lines and one more recheck; still red = ready false.
+let fix3 = null
+if (fix || fix2) {
+  const lastRun = [fix2, fix].find(r => r && Array.isArray(r.prs) && r.prs.length)
+  const lastPrs = lastRun ? lastRun.prs : impl.prs
+  const recheckRun = async (prs, n) => {
+    phase('Recheck')
+    const rec = await agent(recheckPrompt(S, L.key, prs, ROOT_DIR),
+      { label: `recheck${n > 1 ? n : ''}:${L.key}`, phase: 'Recheck', schema: RECHECK, effort: 'low', ...modelOpt(MODELS, 'prep') })
+    return recheckVerdict(prs, rec)
+  }
+  let v = await recheckRun(lastPrs, 1)
+  reviewPlan.recheck = { ok: v.ok, failed: v.failed, missing: v.missing }
+  if (v.failed.length) {
+    log(`lane ${L.key}: pre-push red on HEAD after the fix pass: ${v.failed.join('; ')}`)
+    phase('Fix')
+    const prList3 = lastPrs.map(p => `- ${p.repo} worktree ${p.worktree} branch ${p.branch} (base ${p.base || 'origin/main'})`).join('\n')
+    fix3 = await agent(`${COMMON}\n\nLANE ${L.key} PRE-PUSH FIX PASS. The lane built these branches:\n${prList3}\n
+The workflow ran lane_checks.py --only prepush on the HEAD of each worktree after the last fix pass and it FAILED (GRD-24):
+${v.failed.map(f => `- ${f}`).join('\n')}
+Open the raw log lane_checks names, fix the cause in the same worktrees (new commits, same commit format), and re-run the pre-push.
+Return the full updated prs[] (same schema)${SPEC ? ' and the full updated trace[]' : ''} with ready=true unless something is truly blocked.${FIX_TOUCHED_BRIEF}${FIX_CHECKS_BRIEF}${SPEC_BRIEF}`,
+      { label: `fix3:${L.key}`, phase: 'Fix', schema: FIX_RUN, ...modelOpt(MODELS, 'fix') })
+    const prs3 = (fix3 && Array.isArray(fix3.prs) && fix3.prs.length) ? fix3.prs : lastPrs
+    v = await recheckRun(prs3, 2)
+    reviewPlan.recheck = { ok: v.ok, failed: v.failed, missing: v.missing, fixed: true }
+    if (v.failed.length) log(`lane ${L.key}: pre-push still red on HEAD after the pre-push fix pass: ${v.failed.join('; ')}`)
+  }
+  if (v.missing.length) log(`lane ${L.key}: no pre-push result on HEAD for ${v.missing.join(', ')}; run lane_checks --only prepush before the push`)
+}
 // The fix pass can touch new files: classify again, and flag a one-reviewer lane whose fixed diff is high risk so the
 // orchestrator gets a second review before merging (S309 review of T6).
 if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
@@ -812,7 +896,7 @@ if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
 }
 // S310 C3 item 1: the PR text of the final prs[] is checked again; what is left goes back to the orchestrator, which
 // rewrites it before opening the PR (pr-title.yml would refuse it).
-const finalRun = [fix2, fix, impl].find(r => r && Array.isArray(r.prs) && r.prs.length)
+const finalRun = [fix3, fix2, fix, impl].find(r => r && Array.isArray(r.prs) && r.prs.length)
 const finalPrs = finalRun.prs
 const prText = finalPrs.map(p => ({ repo: p.repo, branch: p.branch, problems: prTextProblems(p) })).filter(p => p.problems.length)
 if (prText.length) log(`lane ${L.key}: PR text the root pr-title.yml would refuse is still in ${prText.map(p => p.repo).join(', ')}; fix it before opening the PR`)
@@ -825,6 +909,11 @@ const unionFiles = p => {
   return [...new Set([...own, ...seen])]
 }
 const final = { ...finalRun, prs: finalPrs.map(p => ({ ...p, changed_files: unionFiles(p) })) }
+if (reviewPlan.recheck && reviewPlan.recheck.failed.length) {
+  // GRD-24: the orchestrator's push would be refused by the same hook; say so instead of returning ready
+  final.ready = false
+  final.blocked_reason = `pre-push red on HEAD after the fix passes: ${reviewPlan.recheck.failed.join('; ')}`
+}
 const findingsOf = rs => (rs || []).map(r => ({ verdict: r.verdict, findings: r.findings || [] }))
 const detail = {
   lane: L.key, session: S, ready: final.ready !== false, blocked_reason: final.blocked_reason || null,
@@ -833,6 +922,7 @@ const detail = {
   review_plan: reviewPlan, reviews: findingsOf(reviews), rereviews: findingsOf(rereviews),
   fix: fix ? { summary: fix.summary, fix_touched: fix.fix_touched || [] } : null,
   fix2: fix2 ? { summary: fix2.summary, fix_touched: fix2.fix_touched || [] } : null,
+  fix3: fix3 ? { summary: fix3.summary, fix_touched: fix3.fix_touched || [] } : null,
   impl_summary: impl.summary, pr_text: prText,
 }
 const detailFile = detailPath(S, L.key)
