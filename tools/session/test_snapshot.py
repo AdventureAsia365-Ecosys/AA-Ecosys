@@ -1,4 +1,4 @@
-"""Unit tests for snapshot.py and job_tables.py (AA-1418): every section on scripted command output, the DRIFT cases the
+"""Unit tests for snapshot.py, job_tables.py (AA-1418) and alert_jobs.py (AA-1454): every section on scripted command output, the DRIFT cases the
 issue names (an open PR, a lane branch on no remote, a revision drift), and the refusal of the live steps inside a
 subagent.
 
@@ -522,11 +522,225 @@ class HostTest(unittest.TestCase):
         self.assertIn("UNKNOWN", levels(sn.sec_host(self.ctx(60, gh=""))))
 
 
+ALERTS = json.loads((HERE / "fixtures" / "alerts.json").read_text(encoding="utf-8"))
+import alert_jobs  # noqa: E402
+
+
+def alert_rules(r: FakeRunner, cw="quiet", gd="quiet", eb="quiet", mail="quiet", budgets="quiet") -> FakeRunner:
+    """Answers every AWS read of the alerts section from tools/session/fixtures/alerts.json (one case per source)."""
+    c = ALERTS["cloudwatch"][cw]
+    r.add(has("describe-alarms"), out=json.dumps(c["describe-alarms"]))
+    r.add(has("describe-alarm-history"), out=json.dumps(c["describe-alarm-history"]))
+    g = ALERTS["guardduty"]
+    r.add(has("list-detectors"), out=json.dumps(g["list-detectors"]))
+    r.add(has("list-findings"), out=json.dumps(g[gd]["list-findings"]))
+    if "get-findings" in g[gd]:
+        r.add(has("get-findings"), out=json.dumps(g[gd]["get-findings"]))
+    e = ALERTS["eventbridge"]
+    for prefix, doc in e["list-rules"].items():
+        r.add(lambda a, p=prefix: "list-rules" in a and p in a, out=json.dumps(doc))
+    r.add(has("get-metric-data"), out=json.dumps(e[eb]["get-metric-data"]))
+    r.add(lambda a: "tools/session/alert_jobs.py" in a, out=ALERTS["alert-mail"][mail] + "\n")
+    r.add(has("get-caller-identity"), out=json.dumps({"Account": ACC}))
+    r.add(has("describe-budgets"), out=json.dumps(ALERTS["budgets"][budgets]["describe-budgets"]))
+    return r
+
+
+def alerts_ws(d: str, close: str = "2026-12-14 12:20") -> Path:
+    """A workspace whose previous session (S316) closed with an evidence file at `close` UTC; S317 is still open."""
+    ws = Path(d)
+    (ws / ".tmp-session").mkdir()
+    snap = ws / "docs" / "audits" / "2026-12-14-S316-demo" / "state-snapshot.md"
+    snap.parent.mkdir(parents=True)
+    snap.write_text(f"# State snapshot — 14/12/2026 19:20 (giờ máy), {close} UTC\n", encoding="utf-8")
+    (ws / ".tmp-session" / "S316-session.json").write_text(json.dumps({
+        "session": "S316", "snapshot": {"path": "docs/audits/2026-12-14-S316-demo/state-snapshot.md"},
+        "journal": [{"at": "2026-12-14T19:28+0700", "kind": "note", "text": "closed"}]}), encoding="utf-8")
+    (ws / ".tmp-session" / "S317-session.json").write_text(json.dumps({
+        "session": "S317", "journal": [{"at": "2026-12-15T07:00+0700", "kind": "note", "text": "open"}]}),
+        encoding="utf-8")
+    return ws
+
+
+def by_source(checks):
+    return {c.text.split(":", 1)[0]: c for c in checks}
+
+
+class AlertsTest(unittest.TestCase):
+    """AA-1454: one line per alert source; each seeded fixture turns its own line WARN / RED."""
+
+    def run_alerts(self, live=False, **cases):
+        with tempfile.TemporaryDirectory() as d:
+            r = alert_rules(FakeRunner(), **cases)
+            ctx = ctx_for(r, live=live, workspace=alerts_ws(d))
+            checks = sn.run_section(ctx, "alerts")
+        return by_source(checks), r, checks
+
+    def test_quiet_sources_are_one_ok_line_each(self):
+        src, _r, checks = self.run_alerts(live=True)
+        self.assertEqual(list(src), [name for name, _fn in sn.ALERT_SOURCES])
+        self.assertEqual(levels(checks), ["OK"] * 5)
+        self.assertIn("window: 2026-12-14T12:20:00Z (S316 close)", checks[0].evidence[0])
+        self.assertIn("since 14/12 12:20Z", src["cloudwatch"].text)
+
+    def test_cloudwatch_seeded(self):
+        self.assertEqual(self.run_alerts(cw="warn")[0]["cloudwatch"].level, "WARN")
+        src, _r, _c = self.run_alerts(cw="red")
+        self.assertEqual(src["cloudwatch"].level, "RED")
+        self.assertIn("demo-db-free-storage-low", src["cloudwatch"].text)
+
+    def test_cloudwatch_history_window_is_the_previous_close(self):
+        _src, r, _c = self.run_alerts()
+        argv = next(a for a, _ in r.calls if "describe-alarm-history" in a)
+        self.assertEqual(argv[argv.index("--start-date") + 1], "2026-12-14T12:20:00Z")
+
+    def test_guardduty_seeded(self):
+        self.assertEqual(self.run_alerts(gd="warn")[0]["guardduty"].level, "WARN")
+        src, r, _c = self.run_alerts(gd="red")
+        self.assertEqual(src["guardduty"].level, "RED")
+        self.assertIn("1 High/Critical", src["guardduty"].text)
+        argv = next(a for a, _ in r.calls if "list-findings" in a)
+        crit = json.loads(argv[argv.index("--finding-criteria") + 1])["Criterion"]
+        self.assertEqual(crit["service.archived"], {"Eq": ["false"]})
+        self.assertEqual(crit["updatedAt"]["GreaterThanOrEqual"],
+                         int(datetime(2026, 12, 14, 12, 20, tzinfo=timezone.utc).timestamp() * 1000))
+
+    def test_eventbridge_seeded(self):
+        src, _r, _c = self.run_alerts(eb="warn")
+        self.assertEqual(src["eventbridge"].level, "WARN")
+        self.assertIn("(routine only): aa-sec-demo-sso-admin-signin-demo-admin x3", src["eventbridge"].text)
+        self.assertEqual(self.run_alerts(eb="red_identity")[0]["eventbridge"].level, "RED")
+        src, r, _c = self.run_alerts(eb="red")
+        self.assertEqual(src["eventbridge"].level, "RED")
+        self.assertIn("aa-sec-demo-root-activity x1, aa-sec-demo-sso", src["eventbridge"].text)
+        argv = next(a for a, _ in r.calls if "get-metric-data" in a)
+        q = json.loads(argv[argv.index("--metric-data-queries") + 1])
+        self.assertEqual({x["MetricStat"]["Metric"]["MetricName"] for x in q}, {"MatchedEvents"})
+        self.assertEqual(len(q), 4)
+
+    def test_alert_mail_seeded_and_live_only(self):
+        src, r, _c = self.run_alerts(live=False, mail="red")
+        self.assertEqual(src["alert-mail"].level, "SKIP")
+        self.assertFalse(r.ran("alert_jobs.py"))
+        self.assertEqual(self.run_alerts(live=True, mail="test_only")[0]["alert-mail"].level, "OK")
+        self.assertEqual(self.run_alerts(live=True, mail="warn")[0]["alert-mail"].level, "WARN")
+        src, r, _c = self.run_alerts(live=True, mail="red")
+        self.assertEqual(src["alert-mail"].level, "RED")
+        argv, env = next((a, e) for a, e in r.calls if "tools/session/alert_jobs.py" in a)
+        self.assertIn("ALERTS_SINCE=2026-12-14T12:20:00Z", argv)
+        self.assertEqual(env["ECSX_SERVICE"], "aa-cis-dev-api")
+
+    def test_alert_mail_refused_in_subagent(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = alert_rules(FakeRunner(), mail="red")
+            checks = sn.sec_alerts(ctx_for(r, live=True, subagent="AA_SUBAGENT is set", workspace=alerts_ws(d)))
+        self.assertEqual(by_source(checks)["alert-mail"].level, "SKIP")
+        self.assertFalse(r.ran("ecsx.sh"))
+
+    def test_budgets_seeded_and_no_account_in_output(self):
+        self.assertEqual(self.run_alerts(budgets="warn")[0]["budgets"].level, "WARN")
+        src, _r, checks = self.run_alerts(budgets="red")
+        self.assertEqual(src["budgets"].level, "RED")
+        self.assertIn("demo-app-monthly 41/40", src["budgets"].text)
+        blob = json.dumps([sn.asdict(c) for c in checks])
+        self.assertNotIn(ACC, blob)
+
+    def test_unread_source_is_unknown_and_others_still_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = FakeRunner().add(has("list-detectors"), rc=255, err="ExpiredToken")
+            checks = sn.sec_alerts(ctx_for(alert_rules(r), workspace=alerts_ws(d)))
+        src = by_source(checks)
+        self.assertEqual(src["guardduty"].level, "UNKNOWN")
+        self.assertEqual(src["cloudwatch"].level, "OK")
+
+    def test_summary_prints_one_line_per_source_and_red_exits_1(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = alert_rules(FakeRunner(), cw="red", budgets="warn")
+            ctx = ctx_for(r, live=True, workspace=alerts_ws(d))
+            results = sn.collect(ctx, ("alerts",))
+        lines = sn.summary_lines(results, ctx)
+        self.assertEqual(len(lines), 1 + 5)
+        self.assertTrue(lines[1].startswith("RED     alerts     cloudwatch:"))
+        self.assertTrue(lines[5].startswith("WARN    alerts     budgets:"))
+        self.assertIn("1 RED", lines[0])
+        self.assertEqual(sn.exit_code(results), 1)
+
+
+class AlertsWindowTest(unittest.TestCase):
+    def ctx(self, ws, since=None):
+        return sn.Context(runner=FakeRunner(), profile="p-test", workspace=ws, fetch_git=False, now=NOW,
+                          alerts_since=since)
+
+    def test_previous_close_from_the_newest_closed_record(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws = alerts_ws(d)
+            self.assertEqual(sn.alerts_window(self.ctx(ws)),
+                             (datetime(2026, 12, 14, 12, 20, tzinfo=timezone.utc), "S316 close"))
+            # the close evidence file is gone: the record's latest stamp
+            (ws / "docs" / "audits" / "2026-12-14-S316-demo" / "state-snapshot.md").unlink()
+            self.assertEqual(sn.alerts_window(self.ctx(ws))[0], datetime(2026, 12, 14, 12, 28, tzinfo=timezone.utc))
+
+    def test_fallbacks_last_snapshot_then_one_day(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws = alerts_ws(d)
+            (ws / ".tmp-session" / "S316-session.json").unlink()
+            t, label = sn.alerts_window(self.ctx(ws))
+            self.assertEqual(t, datetime(2026, 12, 14, 12, 20, tzinfo=timezone.utc))
+            self.assertIn("last close snapshot 2026-12-14-S316-demo", label)
+        with tempfile.TemporaryDirectory() as d:
+            t, label = sn.alerts_window(self.ctx(Path(d)))
+            self.assertEqual(NOW.timestamp() - t.timestamp(), sn.FALLBACK_LOOKBACK_H * 3600)
+            self.assertIn("no session close found", label)
+
+    def test_explicit_since(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws = alerts_ws(d)
+            self.assertEqual(sn.alerts_window(self.ctx(ws, "2h"))[0], datetime(2026, 12, 14, 23, 0, tzinfo=timezone.utc))
+            self.assertEqual(sn.alerts_window(self.ctx(ws, "1d"))[0], datetime(2026, 12, 14, 1, 0, tzinfo=timezone.utc))
+            self.assertEqual(sn.alerts_window(self.ctx(ws, "S316"))[1], "S316 close")
+            self.assertEqual(sn.alerts_window(self.ctx(ws, "2026-12-14T08:00+0700"))[0],
+                             datetime(2026, 12, 14, 1, 0, tzinfo=timezone.utc))
+            with self.assertRaises(ValueError):
+                sn.alerts_window(self.ctx(ws, "S317"))  # still open: no close
+            self.assertEqual(levels(sn.sec_alerts(self.ctx(ws, "S999"))), ["UNKNOWN"])
+
+    def test_cli_refuses_a_bad_since(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            sn.main(["--section", "alerts", "--alerts-since", "yesterday"], runner=FakeRunner())
+
+
+class AlertJobsTest(unittest.TestCase):
+    def test_since_from_env(self):
+        self.assertEqual(alert_jobs.since_from_env({"ALERTS_SINCE": "2026-12-14T12:20:00Z"}),
+                         datetime(2026, 12, 14, 12, 20, tzinfo=timezone.utc))
+        with self.assertRaises(SystemExit):
+            alert_jobs.since_from_env({"ALERTS_SINCE": "1; DROP"})
+
+    def test_line_shape_matches_the_parser(self):
+        since = datetime(2026, 12, 14, 12, 20, tzinfo=timezone.utc)
+        rows = [{"template": "spend_budget", "status": "failed", "n": 1},
+                {"template": "Odd Name!", "status": "succeeded", "n": 2}, {"template": None, "status": "queued", "n": 1}]
+        line = alert_jobs.alert_jobs_line(since, rows)
+        self.assertEqual(line, "ALERTJOBS since=2026-12-14T12:20:00Z total=4 failed=1 "
+                               "templates=[spend_budget:failed=1, other:succeeded=2, other:queued=1]")
+        level, text = sn.alert_jobs_summary(line)
+        self.assertEqual(level, "RED")
+        self.assertIn("other x3", text)
+        self.assertEqual(sn.alert_jobs_summary(alert_jobs.alert_jobs_line(since, []))[0], "OK")
+        self.assertIsNone(sn.alert_jobs_summary("Traceback (most recent call last):"))
+
+    def test_sql_reads_no_recipient(self):
+        self.assertNotIn("requested_by", alert_jobs.COUNT_SQL)
+        self.assertIn("payload->>'template'", alert_jobs.COUNT_SQL)
+        self.assertIn("$1", alert_jobs.COUNT_SQL)
+
+
 class DriverTest(unittest.TestCase):
     def test_scrub(self):
         arn = "arn" + ":aws:ecs:us-west-1:" + ACC + ":service/x"
         self.assertNotIn(ACC, sn.scrub(f"id {ACC} and {arn}"))
         self.assertNotIn("arn" + ":aws", sn.scrub(arn))
+        self.assertEqual(sn.scrub("mail " + "ops" + "@" + "example.org" + " sent"), "mail <email> sent")
 
     def test_summary_is_short_and_exit_codes(self):
         r = ecs_rules(FakeRunner(), revs={"aa-cis-dev-admin": 3}, latest={"aa-cis-dev-admin": 4})
