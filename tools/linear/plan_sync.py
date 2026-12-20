@@ -30,6 +30,10 @@ are all done but whose status is not done, an open issue in issues[] slotted to 
 deterministic enough to fail: a criterion can wait on a date) for an open criterion that names only issues missing
 from issues[] (closed at the last sync) and no newer than the newest issue the plan knows.
 
+Settings check (AA-1449, tech lead S279; part of --validate, warnings only): an open milestone criterion or an issue's
+next-steps line that names a number with a unit (days, months, years, hours, %, USD, VND, ...; the rule of
+tools/linear/issue_brief.py) and not the word "setting" warns, so the number becomes a setting before a lane codes it.
+
 Flow rules (AA-1283, S306; also part of --validate, printed as RED / WARN / INFO lines that never fail the Docs lint;
 --fail-on-red makes a RED line exit 1):
 - WIP cap (tech lead TL-3, 8): counts In Progress AND In Review. An issue whose session is a dated trigger (">=dd/mm",
@@ -57,6 +61,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from issue_brief import unsettled_numbers  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "docs" / "backlog" / "tracker" / "plan.json"
@@ -330,8 +337,23 @@ def validate(plan: dict, ses_order: list[str] | None = None, ms_order: list[str]
     drift_errors, drift_warnings = milestone_drift(plan)
     errors += drift_errors
     warnings += drift_warnings
+    warnings += settings_warnings(plan)
     errors += [f"public safety: {p}" for p in safety_problems(dumps(plan))]
     return errors, warnings
+
+
+def settings_warnings(plan: dict) -> list[str]:
+    """AA-1449: open criteria and issue next-steps lines that name a number with a unit and not the word "setting"."""
+    out = []
+    for m in plan.get("milestones", []):
+        for c in m.get("criteria", []):
+            if not c.get("done"):
+                out += [f"{m.get('id', '?')}: criterion names a number with a unit and no 'setting': {ln}"
+                        for ln in unsettled_numbers(str(c.get("text") or ""))]
+    for i in plan.get("issues", []):
+        out += [f"{i.get('id', '?')}: next names a number with a unit and no 'setting': {ln}"
+                for ln in unsettled_numbers(str(i.get("next") or ""))]
+    return out
 
 
 def milestone_drift(plan: dict) -> tuple[list[str], list[str]]:

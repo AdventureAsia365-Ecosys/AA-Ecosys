@@ -229,6 +229,19 @@ class GuardTest(unittest.TestCase):
             self.assertIn(part, joined)
         self.assertTrue(any("Sx" in w for w in warnings) and any("Mx" in w for w in warnings))
 
+    def test_validate_warns_on_a_number_with_a_unit_and_no_setting(self):
+        # AA-1449: open criteria and next lines that name a number with a unit and not the word "setting" warn.
+        plan = make_plan([plan_issue("AA-10", next="L1 · keep the widget 30 days"),
+                          plan_issue("AA-11", next="L1 · keep the widget for the setting cis.zz.keep_days (30 days)")])
+        plan["milestones"][0]["criteria"] += [{"text": "cap 10 USD/tháng", "done": False},
+                                              {"text": "done 7 days ago", "done": True}]
+        errors, warnings = ps.validate(plan, ["S300"], ["M1"])
+        self.assertEqual(errors, [])
+        self.assertEqual([w for w in warnings if "no 'setting'" in w], [
+            "M1: criterion names a number with a unit and no 'setting': cap 10 USD/tháng",
+            "AA-10: next names a number with a unit and no 'setting': L1 · keep the widget 30 days",
+        ])
+
     def test_milestone_drift_errors(self):
         # AA-1118: done with an open criterion; all criteria done but not done; done with an open issue slotted.
         plan = make_plan([plan_issue("AA-20", milestone="M3")])

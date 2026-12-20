@@ -37,7 +37,9 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    rủi ro, thường điều phối tự làm; S một agent; M / L lane đầy đủ), `budget` = triệu W (đơn vị
    `tools/session/measure.py`, W = input + 2×cache write + 0,1×cache read + 5×output), số > 0 và ≤ 200;
    `lane_start_guard.py` (gate 11) từ chối lane thiếu một trong hai. Brief in "TIER …, BUDGET about …M W";
-   `review_plan` trả lại tier + budget để cuối phiên so với W đo được.
+   `review_plan` trả lại tier + budget để cuối phiên so với W đo được. **`settings` bắt buộc (AA-1449, S317):** một
+   dòng nói con số nào của lát việc là setting (`"hold window = cis.ops.hold_days (mới)"`, hoặc `"none: <lý do>"`);
+   lane.js từ chối lane thiếu nó và in thành dòng `SETTINGS` của brief (luật tech lead S279: ngưỡng là setting).
    Issue có spec (AA-1137): thêm `"spec": ".kiro/specs/AA-<n>-<slug>"` (đường dẫn từ gốc workspace) và
    `"tasks": ["T1", "T2"]` (một nhóm task, thường của một repo). `lane_start_guard.py` khi đó kiểm spec `approved` /
    `in-progress`, task có và chưa tick, không lane khác trong phiên giữ task đó (`.tmp-session/spec-claims.json`);

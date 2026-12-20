@@ -11,6 +11,12 @@ comments cut to a length. The whole issue goes to a file when a lane needs it.
     python3 tools/linear/issue_brief.py AA-1428 --save .tmp-session/S314  # also <dir>/AA-1428.json for context_pack.py
 
 The key comes from linear_api.py (Secrets Manager, in memory only). Exit 1 when an issue does not exist.
+
+Settings check (AA-1449, tech lead S279: every threshold, limit, window or retention value is an admin-editable setting):
+a Done-when or Scope line that names a number with a unit (days, weeks, months, years, hours, minutes, %, USD, VND, and
+the Vietnamese ngày / tuần / tháng / năm / giờ / phút) and not the word "setting" is printed as a WARN line under the
+brief, so the number is made a setting (or the line says why not) before a lane codes it. plan_sync.py --validate
+applies the same check to the plan's open criteria and next-steps lines. A warning, never an exit code.
 """
 from __future__ import annotations
 
@@ -28,6 +34,10 @@ QUERY = """query($id: String!) { issue(id: $id) { identifier title description u
 ISSUE_ID = re.compile(r"^AA-\d+$")
 LINK_TAG = re.compile(r"<issue\b[^>]*\blabel=\"(AA-\d+)\"[^>]*/?>(?:</issue>)?")
 MD_LINK = re.compile(r"\[(AA-\d+)\]\(<?https?://linear\.app/[^)]*\)")
+UNIT_NUMBER = re.compile(
+    r"(?<![\w./:-])\d+(?:[.,]\d+)?\s?(?:%|(?:days?|weeks?|months?|years?|hours?|h|minutes?|min|usd|vnd|ngày|tuần|tháng"
+    r"|năm|giờ|phút)(?!\w)(?!\s?\d))|(?<!\w)(?:usd|vnd|\$)\s?\d", re.I)  # "tháng 12 năm 2026" is a date
+SETTING_WORD = re.compile(r"\bsettings?\b", re.I)
 
 
 def plain(text: str) -> str:
@@ -49,6 +59,20 @@ def section(description: str, heading: str = "done when") -> str:
     return "\n".join(out)
 
 
+def unsettled_numbers(text: str) -> list[str]:
+    """The lines of text that name a number with a unit and not the word "setting" (AA-1449)."""
+    return [ln.strip() for ln in plain(text).splitlines() if UNIT_NUMBER.search(ln) and not SETTING_WORD.search(ln)]
+
+
+def settings_warnings(description: str) -> list[str]:
+    """WARN lines for the Done-when and Scope sections of an issue description."""
+    out = []
+    for heading in ("done when", "scope"):
+        out += [f"WARN {heading}: a number with a unit and no 'setting': {ln}"
+                for ln in unsettled_numbers(section(description, heading))]
+    return out
+
+
 def cut(text: str, limit: int) -> str:
     text = text.strip()
     return text if len(text) <= limit else f"{text[:limit].rstrip()} … [{len(text) - limit} more characters]"
@@ -65,6 +89,7 @@ def brief(issue: dict, comments: int = 1, chars: int = 600) -> str:
              "  Done when:"]
     done = section(issue.get("description") or "")
     lines += [f"    {x}" for x in done.splitlines()] or ["    (no Done-when section)"]
+    lines += [f"  {w}" for w in settings_warnings(issue.get("description") or "")]
     for c in nodes[:comments]:
         who = (c.get("user") or {}).get("name") or "integration"
         lines.append(f"  Comment {c['createdAt'][:10]} ({who}), {len(nodes)} in all:")
