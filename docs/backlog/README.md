@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S316, 19/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:50 → ~19:45 +07 (thứ Bảy)). **Closed in S316:** 10 issues (AA-1441, AA-1428, AA-1446, AA-1414, AA-1450, AA-1117, AA-1451, AA-1447, AA-1453, AA-1448); created: AA-1453. S317 lanes: `.tmp-session/S317-lanes.json`. Session log: [2026-12-19-S316-converge-multi-dmc-hotels-gl12.md](../sessions/2026-12-19-S316-converge-multi-dmc-hotels-gl12.md)._
+_Last updated: S317, 20/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:54 → ~21:00 +07 (Chủ nhật)). **Closed in S317:** 3 issues (AA-1449, AA-1438, AA-1434); created: AA-1454, AA-1455, AA-1456, AA-1457, AA-1458, AA-1459, AA-1460, AA-1461. S318 lanes: `.tmp-session/S318-lanes.json`. Session log: [2026-12-20-S317-alerts-dmc-suggest-today-roles.md](../sessions/2026-12-20-S317-alerts-dmc-suggest-today-roles.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
