@@ -5,8 +5,14 @@
         --snapshot docs/audits/2026-12-15-S313-<slug>/state-snapshot.md \\
         --out docs/audits/2026-12-15-S313-<slug>/jira-drafts.md
 
-One draft per Jira key that a shipped result of the session names (record.py add <S> result --jira <KEY> --shipped),
-following skill aa-jira-update:
+One draft per Jira issue that the shipped results of the session touch, following skill aa-jira-update:
+  * each result is mapped to the Jira epic of its app (S317): the app comes from the result's Linear project
+    (record.py add --project) and, when the project does not say (none, or "TripPlanner & AA-Booking"), from the repos
+    of its PRs; then CIS -> PR-22, TripPlanner -> PR-24, Booking -> PR-25, CRM -> PR-26, Platform -> PR-27;
+  * --jira on the result stays an explicit override for a feature story or a topic issue (PR-34, CON-44 for CIS
+    photos by SKU); --jira naming the epic (or topic) of ANOTHER app is the S316 mistake: warned, and the result goes
+    to its own app's epic (only a result whose app is a weak Platform guess, root/Infra PRs and no project, keeps it);
+  * a result is for Jira when it is shipped and carries --jira or --jira-text; other results go to "Không lên Jira";
   * Vietnamese, opens "Dạ chị,", one bullet per shipped result (its `jira_text`, written for the business reader);
   * only shipped work: a result without --shipped is listed under "Không lên Jira" with the reason, never drafted;
   * no internal ids: a Linear id (AA-n) left in a line is removed and the line is flagged for rewording;
@@ -59,26 +65,125 @@ def snapshot_facts(text: str | None) -> tuple[str | None, list[str]]:
     return (m.group("local") if m else None), rows
 
 
-def group(rec: dict) -> tuple[dict[str, list[dict]], list[tuple[dict, str]]]:
-    """({jira key: shipped result entries}, [(entry, why it is not drafted)])."""
+# Jira epic of each app (skill aa-jira-update "Cấu trúc Jira"; PR-23 Portal tenant moved into the CRM web, AA-1036).
+APP_EPIC = {"CIS": "PR-22", "TripPlanner": "PR-24", "Booking": "PR-25", "CRM": "PR-26", "Platform": "PR-27"}
+EPIC_APP = {v: k for k, v in APP_EPIC.items()}
+# Topic issues outside the app epics that one app's results may use through --jira (the record says so).
+TOPIC_APP = {"CON-44": "CIS"}  # CIS tour photos by SKU
+# Linear project (exact name, docs/linear-export) -> app; None = the project spans two apps, the PR repos decide.
+PROJECT_APP = {
+    "CIS Core — Pipeline, LLM & Platform": "CIS",
+    "CIS Portal — Admin & Tenant UI": "CIS",
+    "Data Platform — Schema, Ops & Scale": "Platform",
+    "Partner CRM — AA-Partner": "CRM",
+    "TripPlanner & AA-Booking": None,
+}
+# PR repo as record.py add --pr writes it (short alias or GitHub repo name), lower case -> app.
+REPO_APP = {
+    "cis": "CIS", "aa-cis-app": "CIS",
+    "tp": "TripPlanner", "tripplanner": "TripPlanner", "aa-tripplanner-web": "TripPlanner",
+    "booking": "Booking", "aa-booking": "Booking",
+    "partner": "CRM", "crm": "CRM", "aa-partner": "CRM",
+    "root": "Platform", "aa-ecosys": "Platform", "infra": "Platform", "aa-cis-infra": "Platform",
+    "website": "Platform", "aa-website": "Platform",
+}
+
+
+def project_app(name: str | None) -> tuple[str | None, bool]:
+    """(app, whether the project decides it) for a Linear project name; unknown names fall back to keywords."""
+    if not name:
+        return None, False
+    name = name.strip()
+    if name in PROJECT_APP:
+        app = PROJECT_APP[name]
+        return app, app is not None
+    low = name.lower()
+    for words, app in ((("tripplanner", "booking"), None), (("cis",), "CIS"), (("crm",), "CRM"), (("partner",), "CRM"),
+                       (("tripplanner",), "TripPlanner"), (("booking",), "Booking"), (("platform",), "Platform"),
+                       (("process",), "Platform")):
+        if all(w in low for w in words):  # first match wins: "CIS Core — … & Platform" is CIS
+            return app, app is not None
+    return None, False
+
+
+def repo_apps(prs: list[str]) -> list[str]:
+    """Distinct apps of the PR repos, in PR order ("cis#12", "AA-Partner#569"); unknown repos are ignored."""
+    out: list[str] = []
+    for pr in prs:
+        app = REPO_APP.get(pr.split("#", 1)[0].strip().lower())
+        if app and app not in out:
+            out.append(app)
+    return out
+
+
+def result_app(e: dict) -> tuple[str | None, str, bool]:
+    """(app, how it was found, strong) for one result entry; strong = a Linear project or an app repo said so.
+
+    The Platform repos (root, Infra, Website) often carry tooling for one app, so a Platform-only answer is weak."""
+    app, decided = project_app(e.get("project"))
+    if decided:
+        return app, f"project {e['project']}", True
+    apps = repo_apps(e.get("prs") or [])
+    product = [a for a in apps if a != "Platform"]
+    if all(w in (e.get("project") or "").lower() for w in ("tripplanner", "booking")):
+        product = [a for a in product if a in ("TripPlanner", "Booking")] or product
+    if len(product) == 1:
+        return product[0], "PR " + ", ".join(e.get("prs") or []), True
+    if len(product) > 1:
+        return None, "PR của nhiều app (" + ", ".join(product) + ")", False
+    if apps:
+        return "Platform", "PR " + ", ".join(e.get("prs") or []), False
+    return None, "không có project Linear lẫn PR", False
+
+
+def resolve(e: dict) -> tuple[list[str], list[str]]:
+    """(Jira keys the result is drafted under, warnings) for one shipped Jira result."""
+    app, how, strong = result_app(e)
+    named = list(e.get("jira") or [])
+    warnings: list[str] = []
+    keys: list[str] = []
+    for key in named:
+        owner = EPIC_APP.get(key) or TOPIC_APP.get(key)
+        if owner is None or app is None or owner == app:
+            keys.append(key)  # a feature story, or the right app's epic / topic: the explicit override stands
+        elif strong:
+            warnings.append(f"{key} là epic/chủ đề của {owner}, nhưng việc thuộc {app} ({how}) → gắn {APP_EPIC[app]}")
+        else:
+            keys.append(key)
+            warnings.append(f"{key} ({owner}) giữ theo --jira; app chỉ đoán là {app} ({how})")
+    if not keys:
+        if app is None:
+            warnings.append(f"không xác định được app ({how}): thêm record.py --project hoặc --jira")
+        else:
+            keys.append(APP_EPIC[app])
+    return list(dict.fromkeys(keys)), warnings
+
+
+def group(rec: dict) -> tuple[dict[str, list[dict]], list[tuple[dict, str]], list[tuple[dict, str]]]:
+    """({jira key: shipped result entries}, [(entry, why it is not drafted)], [(entry, epic warning)])."""
     drafts: dict[str, list[dict]] = {}
     skipped: list[tuple[dict, str]] = []
+    warned: list[tuple[dict, str]] = []
     for e in rec.get("journal", []):
         if e.get("kind") != "result":
             continue
-        if not e.get("jira"):
+        if not (e.get("jira") or e.get("jira_text")):
             skipped.append((e, "không gắn issue Jira (việc kỹ thuật / nội bộ)"))
         elif not e.get("shipped"):
             skipped.append((e, "chưa ship / chưa verify live"))
         else:
-            for key in e["jira"]:
+            keys, warnings = resolve(e)
+            warned += [(e, w) for w in warnings]
+            if not keys:
+                skipped.append((e, "chưa rõ epic app (xem cảnh báo epic)"))
+            for key in keys:
                 drafts.setdefault(key, []).append(e)
-    return drafts, skipped
+    return drafts, skipped, warned
 
 
 def render(rec: dict, snapshot_text: str | None = None) -> str:
     taken, drift = snapshot_facts(snapshot_text)
-    drafts, skipped = group(rec)
+    drafts, skipped, warned = group(rec)
     s = rec["session"]
     out = [f"# Nháp Jira {s} ({close_outputs.vi_date(rec['date'])}) — CHƯA ĐĂNG, chờ Nghiệp duyệt", "",
            "Sinh bởi `tools/session/jira_drafts.py` từ bản ghi phiên (`.tmp-session/" + s + "-session.json`) "
@@ -88,6 +193,9 @@ def render(rec: dict, snapshot_text: str | None = None) -> str:
     out.append(f"Số liệu lấy từ snapshot lúc {taken}." if taken else "Chưa có snapshot: lấy số trước khi duyệt.")
     if drift:
         out += ["", "**Snapshot có dòng lệch — kiểm trước khi đăng:**", ""] + [f"- {x}" for x in drift]
+    if warned:
+        out += ["", "**Cảnh báo epic — kiểm trước khi đăng** (mỗi kết quả gắn epic của app nó, AA-1419):", ""]
+        out += [f"- {strip_ids(e['text'])[0][:80]}: {w}" for e, w in warned]
     out.append("")
     if not drafts:
         out += ["Không có việc đã ship gắn issue Jira trong phiên này: không có nháp.", ""]
@@ -139,11 +247,13 @@ def main(argv: list[str] | None = None) -> int:
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(text, encoding="utf-8")
-        drafts, skipped = group(rec)
+        drafts, skipped, warned = group(rec)
         print(f"wrote {a.out}: {len(drafts)} draft(s) ({', '.join(sorted(drafts)) or 'none'}), "
-              f"{len(skipped)} result(s) not for Jira")
+              f"{len(skipped)} result(s) not for Jira, {len(warned)} epic warning(s)")
     else:
         print(text, end="")
+    for e, w in group(rec)[2]:
+        print(f"WARN epic: {strip_ids(e['text'])[0][:60]}: {w}", file=sys.stderr)
     return 0
 
 

@@ -205,5 +205,100 @@ class JiraDraftsTest(unittest.TestCase):
             self.assertIn("2 draft(s) (PR-941, PR-942)", buf.getvalue())
 
 
+
+def s316_shaped_record() -> dict:
+    """Journal results in the shape of the S316 record (prs as "AA-Partner#569", --jira as typed then), invented text.
+
+    S316 attached Tour sync (CIS) to PR-24 and two CRM shell results to PR-27; the epic map must correct both."""
+    rec = rc.skeleton("S916", T0)
+    rows = [  # (minutes, issue, prs, jira, project, shipped)
+        (10, "AA-9101", ["AA-Partner#901"], ["PR-26"], None, True),
+        (20, "AA-9102", ["AA-Ecosys#902"], [], None, False),
+        (30, "AA-9103", ["AA-CIS-App#903"], ["PR-24"], None, True),  # tour sync typed as TripPlanner
+        (40, "AA-9104", ["AA-Booking#904"], ["PR-25"], None, True),
+        (50, "AA-9105", ["AA-CIS-App#905"], ["CON-44"], None, True),  # photos by SKU: the record says so
+        (60, "AA-9106", ["AA-Partner#906"], ["PR-27"], None, True),  # CRM shell typed as Platform
+        (70, "AA-9107", ["AA-Ecosys#907"], ["PR-27"], None, True),  # load test gate: Platform
+    ]
+    for minutes, issue, prs, jira, project, shipped in rows:
+        rc.add(rec, "result", f"Invented result {issue} live", at(minutes), issues=[issue], prs=prs, jira=jira,
+               jira_text=f"Tính năng mẫu {minutes} đã chạy trên Dev" if shipped else None, shipped=shipped,
+               project=project)
+    return rec
+
+
+class EpicMapTest(unittest.TestCase):
+    def test_s316_shape_goes_to_app_epics(self):
+        drafts, skipped, warned = jd.group(s316_shaped_record())
+        issues = {k: [e["issues"][0] for e in v] for k, v in drafts.items()}
+        self.assertEqual(issues, {"PR-26": ["AA-9101", "AA-9106"], "PR-22": ["AA-9103"], "PR-25": ["AA-9104"],
+                                  "CON-44": ["AA-9105"], "PR-27": ["AA-9107"]})
+        self.assertEqual([e["issues"][0] for e, _ in skipped], ["AA-9102"])
+        self.assertEqual(len(warned), 2)
+        self.assertIn("PR-24 là epic/chủ đề của TripPlanner, nhưng việc thuộc CIS", warned[0][1])
+        self.assertIn("→ gắn PR-22", warned[0][1])
+        self.assertIn("PR-27 là epic/chủ đề của Platform, nhưng việc thuộc CRM", warned[1][1])
+        text = jd.render(s316_shaped_record())
+        self.assertIn("**Cảnh báo epic — kiểm trước khi đăng**", text)
+        self.assertNotIn("PR-24", text.split("**Cảnh báo epic")[1].split("\n\n", 2)[2])  # no PR-24 draft
+
+    def resolve(self, **e):
+        return jd.resolve({"kind": "result", "text": "x y z", "shipped": True, **e})
+
+    def test_project_decides_before_repos(self):
+        self.assertEqual(self.resolve(project="Partner CRM — AA-Partner", prs=["root#1"], jira_text="câu mẫu"),
+                         (["PR-26"], []))
+        self.assertEqual(self.resolve(project="Data Platform — Schema, Ops & Scale", prs=["cis#2"]), (["PR-27"], []))
+        self.assertEqual(self.resolve(project="CIS Portal — Admin & Tenant UI"), (["PR-22"], []))
+        # the shared TripPlanner + Booking project: the repos pick one of the two
+        self.assertEqual(self.resolve(project="TripPlanner & AA-Booking", prs=["tp#3"]), (["PR-24"], []))
+        self.assertEqual(self.resolve(project="TripPlanner & AA-Booking", prs=["root#4", "booking#5"]), (["PR-25"], []))
+
+    def test_override_and_warnings(self):
+        self.assertEqual(self.resolve(prs=["booking#1"], jira=["PR-941"]), (["PR-941"], []))  # feature story
+        keys, warns = self.resolve(prs=["booking#1"], jira=["CON-44"])  # a CIS topic named by a Booking result
+        self.assertEqual(keys, ["PR-25"])
+        self.assertIn("CON-44 là epic/chủ đề của CIS", warns[0])
+        keys, warns = self.resolve(prs=["root#1"], jira=["PR-26"])  # weak Platform guess: the override stands
+        self.assertEqual(keys, ["PR-26"])
+        self.assertIn("giữ theo --jira", warns[0])
+        self.assertEqual(self.resolve(jira=["PR-24"]), (["PR-24"], []))  # nothing contradicts the key
+
+    def test_unresolved_is_not_drafted(self):
+        keys, warns = self.resolve(jira_text="câu mẫu")
+        self.assertEqual(keys, [])
+        self.assertIn("không xác định được app", warns[0])
+        keys, warns = self.resolve(prs=["cis#1", "AA-Partner#2"], jira_text="câu mẫu")
+        self.assertEqual(keys, [])
+        self.assertIn("nhiều app (CIS, CRM)", warns[0])
+        rec = rc.skeleton("S917", T0)
+        rc.add(rec, "result", "Unplaced result", at(5), issues=["AA-9120"], jira_text="Câu mẫu cho người đọc",
+               shipped=True)
+        drafts, skipped, warned = jd.group(rec)
+        self.assertEqual(drafts, {})
+        self.assertEqual(skipped[0][1], "chưa rõ epic app (xem cảnh báo epic)")
+        self.assertEqual(len(warned), 1)
+
+    def test_project_keywords(self):
+        self.assertEqual(jd.project_app("Some CIS project"), ("CIS", True))
+        self.assertEqual(jd.project_app("Process"), ("Platform", True))
+        self.assertEqual(jd.project_app("Unknown"), (None, False))
+        self.assertEqual(jd.project_app(None), (None, False))
+
+    def test_record_cli_project(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "S918-session.json"
+            argv = ["add", "S918", "result", "--issue", "AA-9130", "--pr", "cis#1", "--project",
+                    "CIS Core — Pipeline, LLM & Platform", "--jira-text", "Câu mẫu", "--shipped", "--text", "Done here"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(rc.main([*argv, "--record", str(path)], now=at(1)), 0)
+            entry = json.loads(path.read_text(encoding="utf-8"))["journal"][0]
+            self.assertEqual(entry["project"], "CIS Core — Pipeline, LLM & Platform")
+            self.assertEqual(jd.resolve(entry), (["PR-22"], []))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = rc.main(["add", "S918", "decision", "--text", "x y z", "--project", "Process", "--record",
+                                str(path)], now=at(2))
+            self.assertEqual(code, 1)
+
 if __name__ == "__main__":
     unittest.main()

@@ -152,6 +152,7 @@
      "jira": {"type": "array", "items": {"$ref": "#/$defs/jira_key"}},
      "jira_text": {"type": "string", "minLength": 3, "maxLength": 600, "description": "Vietnamese line for the Jira draft, written for the business reader (no internal ids)."},
      "shipped": {"type": "boolean", "description": "result only: verified live (aa-ship). Only shipped results reach a Jira draft."},
+     "project": {"type": "string", "minLength": 3, "maxLength": 120, "description": "result only: Linear project of the issue; jira_drafts.py maps it to the app's Jira epic (else the PR repos decide)."},
      "text": {"type": "string", "minLength": 3, "maxLength": 1500}
     }
    }}

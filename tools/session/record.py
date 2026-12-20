@@ -7,7 +7,8 @@ the session's recall. This tool appends to it while the session runs, with a tim
 fields that need the final snapshot (status, snapshot, left, next_session, notes, jira result).
 
     python3 tools/session/record.py add S313 result --issue AA-1418 --pr root#1280 --evidence "snapshot.py 1 call, 3 sections match" \\
-        --jira PR-27 --jira-text "Kiểm trạng thái đầu phiên tự động" --shipped --text "Snapshot tool live on Dev"
+        --project "Data Platform — Schema, Ops & Scale" --jira-text "Kiểm trạng thái đầu phiên tự động" --shipped \\
+        --text "Snapshot tool live on Dev"
     python3 tools/session/record.py add S313 decision --text "Nghiệp: process optimisation goes first"
     python3 tools/session/record.py add S313 closed --issue AA-1418 --text "Done: verify live in the log"
     python3 tools/session/record.py metric S313 --tool-calls 412 --first-pr-minutes 55 --interventions 2
@@ -19,7 +20,8 @@ Every `add` writes a `journal` entry and mirrors it where close_outputs reads it
   result   -> results[] (issues, text, prs, evidence)       decision -> decisions[] (time HH:MM, text)
   evidence -> evidence[]                                     closed / created -> closed[] / created[] (issue ids)
   lesson / note -> journal only (lessons live in the pending file until the close moves them to skill/aa-lessons)
-A result with --jira and --shipped is what tools/session/jira_drafts.py turns into a Jira draft.
+A shipped result with --jira-text (or --jira) is what tools/session/jira_drafts.py turns into a Jira draft, under the
+epic of its app (from --project, else the --pr repos); --jira overrides with a feature story or topic issue.
 
 The record file is gitignored scratch (`.tmp-session/`, workspace root from AA_ECOSYS_ROOT, default the main
 checkout); `--record PATH` names another file (tests). Writes are atomic (temp file + rename). Stdlib only, no network.
@@ -103,7 +105,7 @@ def entry_errors(entry: dict) -> list[str]:
 
 def add(rec: dict, kind: str, text: str, t: dt.datetime, issues: list[str] = (), prs: list[str] = (),
         evidence: list[str] = (), jira: list[str] = (), jira_text: str | None = None,
-        shipped: bool = False) -> dict:
+        shipped: bool = False, project: str | None = None) -> dict:
     """Append one journal entry and mirror it into the field close_outputs reads. Returns the entry."""
     if kind not in KINDS:
         raise ValueError(f"kind must be one of {', '.join(KINDS)}")
@@ -112,8 +114,8 @@ def add(rec: dict, kind: str, text: str, t: dt.datetime, issues: list[str] = (),
         raise ValueError(f"not an issue / Jira key: {', '.join(bad)}")
     if kind in ("result", "closed", "created") and not issues:
         raise ValueError(f"{kind} needs --issue")
-    if (jira or jira_text or shipped) and kind != "result":
-        raise ValueError("--jira / --jira-text / --shipped belong to a result")
+    if (jira or jira_text or shipped or project) and kind != "result":
+        raise ValueError("--jira / --jira-text / --shipped / --project belong to a result")
     entry: dict = {"at": stamp(t), "kind": kind, "text": text.strip()}
     for key, value in (("issues", list(issues)), ("prs", list(prs)), ("evidence", list(evidence)),
                        ("jira", list(jira))):
@@ -121,6 +123,8 @@ def add(rec: dict, kind: str, text: str, t: dt.datetime, issues: list[str] = (),
             entry[key] = value
     if jira_text:
         entry["jira_text"] = jira_text.strip()
+    if project and project.strip():
+        entry["project"] = project.strip()
     if shipped:
         entry["shipped"] = True
     errs = entry_errors(entry)
@@ -203,7 +207,11 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
     a_add.add_argument("--issue", action="append", default=[])
     a_add.add_argument("--pr", action="append", default=[], help="repo#n, e.g. root#1280, cis#1700")
     a_add.add_argument("--evidence", action="append", default=[])
-    a_add.add_argument("--jira", action="append", default=[], help="Jira key the result touches (PR-24)")
+    a_add.add_argument("--jira", action="append", default=[],
+                       help="override: the Jira story / topic the result touches (PR-34, CON-44); without it the draft "
+                            "goes to the epic of the result's app (jira_drafts.py)")
+    a_add.add_argument("--project", help="Linear project of the issue (\"Partner CRM — AA-Partner\"): picks the app "
+                                         "epic; default: the repos of --pr")
     a_add.add_argument("--jira-text", help="Vietnamese line for the Jira draft (business reader, no internal ids)")
     a_add.add_argument("--shipped", action="store_true", help="the result is verified live (aa-ship)")
     a_met = sub.add_parser("metric", help="set session metrics (AA-1418)")
@@ -229,7 +237,7 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
     try:
         rec = load(path, a.session, t)
         if a.cmd == "add":
-            e = add(rec, a.kind, a.text, t, a.issue, a.pr, a.evidence, a.jira, a.jira_text, a.shipped)
+            e = add(rec, a.kind, a.text, t, a.issue, a.pr, a.evidence, a.jira, a.jira_text, a.shipped, a.project)
             save(path, rec)
             print(f"{path}: {e['kind']} at {e['at']} ({len(rec['journal'])} journal entries)")
         elif a.cmd == "metric":
