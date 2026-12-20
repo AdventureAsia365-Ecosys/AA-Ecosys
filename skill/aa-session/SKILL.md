@@ -198,8 +198,11 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
 4. **Jira — nháp → Nghiệp duyệt → đăng, TRƯỚC khi ghi log** (`aa-jira-update`): nháp sinh từ bản ghi phiên +
    snapshot: `python3 tools/session/jira_drafts.py .tmp-session/S<nnn>-session.json --snapshot <state-snapshot.md>
    --out docs/audits/<date>-S<nnn>-<slug>/jira-drafts.md` (AA-1419: một nháp mỗi issue Jira mà kết quả đã ship của
-   phiên gắn vào; kết quả chưa ship hoặc không gắn Jira nằm ở mục "Không lên Jira"; mã nội bộ bị gỡ và đánh dấu soạn
-   lại). Rồi rà **mọi issue Jira chưa Done** (`project in (PR, KAN, CON) AND statusCategory != Done`), đọc comment gần
+   phiên gắn vào; mỗi kết quả tự gắn epic của app nó (project Linear, không có thì repo của PR: CIS PR-22, TripPlanner
+   PR-24, Booking PR-25, CRM PR-26, Platform PR-27), `--jira` chỉ để chỉ story tính năng / chủ đề (CON-44 ảnh theo SKU
+   của CIS), `--jira` trỏ epic app khác → mục "Cảnh báo epic" và tự gắn lại; project chung "TripPlanner & AA-Booking"
+   mà PR không thuộc TripPlanner/Booking → cảnh báo, không soạn, trừ khi `--jira PR-24`/`PR-25`; kết quả chưa ship hoặc không gắn Jira nằm
+   ở mục "Không lên Jira"; mã nội bộ bị gỡ và đánh dấu soạn lại). Rồi rà **mọi issue Jira chưa Done** (`project in (PR, KAN, CON) AND statusCategory != Done`), đọc comment gần
    nhất để không lặp, sửa câu cho người đọc nghiệp vụ, thêm ảnh. Dán **nguyên văn mọi draft** trong tin nhắn cuối
    phiên, đưa duyệt **một lần**; **không tự đăng**. Đăng xong ghi link comment (hoặc "chưa đăng: lý do") vào file đó.
    Ngoại lệ: tách phiên trong **cùng ngày**, hoặc phiên chạy qua nửa đêm sang ngày mới (S249, S252) → draft gom sang
@@ -222,7 +225,8 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
      link trong `ASSETS.md`. Không commit build artifact hay binary.
    - **Bản ghi phiên ghi DẦN trong phiên (AA-1419):** mỗi issue verify xong / quyết định của Nghiệp / bằng chứng →
      một lệnh `python3 tools/session/record.py add S<nnn> result|decision|evidence|closed|created ...` (`--issue`,
-     `--pr`, `--evidence`, `--jira <KEY> --jira-text "<câu cho chị Thư>" --shipped`); có giờ, tự ghi vào `results` /
+     `--pr`, `--evidence`, `--project "<project Linear>" --jira-text "<câu cho chị Thư>" --shipped`, thêm `--jira <story>`
+     khi có story tính năng); có giờ, tự ghi vào `results` /
      `decisions` / `evidence` / `closed` / `created`. Đầu phiên `record.py lessons S<nnn>` (nối file bài học chờ);
      cuối phiên `record.py measure S<nnn>` (AA-1425 I: W, W/PR, lượt tool, phút tới PR đầu, lane trung vị, tin nhắn
      Nghiệp, đọc từ transcript; chạy sau khi có `pr_counts.merged` hoặc thêm `--prs N`) rồi `record.py metric S<nnn>
