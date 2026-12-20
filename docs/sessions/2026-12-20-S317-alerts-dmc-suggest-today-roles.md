@@ -1,6 +1,6 @@
-# S317 — 20/12/2026: đọc + xử lý cảnh báo hệ thống từ nguồn, guard không code cứng xong, Booking gợi ý DMC (1 → 784 tour), Hôm nay theo vai, bảng địa điểm TripPlanner, 4 sửa DB W52, trang tour
+# S317 — 20/12/2026: đọc + xử lý cảnh báo hệ thống từ nguồn, Booking gợi ý DMC (1 → 784 tour), Hôm nay theo vai, trang tour, bảng địa điểm TripPlanner, 4 sửa DB W52, guard không code cứng xong
 
-Tác nhân: **Claude Code** (VSCode/WSL, Ultracode, 20/12 ~11:54 → ~21:00 +07 (Chủ nhật)). Số liệu cuối phiên: `docs/audits/2026-12-20-S317-session/state-snapshot.md` (chụp 20/12 20:27 +07 (13:27 UTC)). **35 PR merge** trên 6 repo (gốc 11, CIS 12, Booking 5, Partner 4, TripPlanner 2, Infra 1). **3 issue Done**, 8 issue mới (AA-1454, AA-1455, AA-1456, AA-1457, AA-1458, AA-1459, AA-1460, AA-1461).
+Tác nhân: **Claude Code** (VSCode/WSL, Ultracode, 20/12 ~11:54 → ~21:00 +07 (Chủ nhật)). Số liệu cuối phiên: `docs/audits/2026-12-20-S317-session/state-snapshot.md` (chụp 20/12 20:27 +07 (13:27 UTC)). **35 PR merge** trên 6 repo (gốc 11, CIS 12, Booking 5, Partner 4, TripPlanner 2, Infra 1). **5 issue Done**, 8 issue mới (AA-1454, AA-1455, AA-1456, AA-1457, AA-1458, AA-1459, AA-1460, AA-1461).
 
 ## Trạng thái kiểm cuối phiên
 
@@ -58,27 +58,24 @@ Không wave. Cuối phiên ECS 8/8 COMPLETED (CIS api = worker dev-97141d77, adm
 
 ## Jira
 
-Đã đăng — PR-24 #10886, PR-25 #10887, PR-27 #10888; chờ — PR-22 (approved; posted after the tour workspace Visual rerun (adds the tour page line if green)).
-Nháp tự sinh (AA-1419) gắn đúng 4 epic theo app, không cảnh báo epic; anh duyệt nguyên văn cả 4. PR-22 đăng sau khi kiểm giao diện trang tour xong (thêm dòng trang tour nếu xanh).
+Đã đăng — PR-22 #10889, PR-24 #10886, PR-25 #10887, PR-27 #10888.
+Nháp tự sinh (AA-1419) gắn đúng 4 epic theo app, không cảnh báo epic; anh duyệt nguyên văn cả 4; PR-22 thêm dòng trang tour sau khi kiểm giao diện xanh.
 
 ## Còn lại
 
 - **AA-1454** (In Review): snapshot alerts + log sự kiện bảo mật đã live, kiểm hằng giờ 3 lần; đóng đầu S318 khi dòng alerts hiện ở đầu phiên.
 - **AA-1460** (In Review): 4 sửa DB live (CRM reports, job list, status page, breaker NOWAIT); đóng khi W53 (27/12) đo dưới ngưỡng.
 - **AA-1461** (In Review): bảng địa điểm live (13.206 dòng / 923 tour), tour-sync PASS; còn đo < 50 ms ở W53 + 1 lần rewrite tour SYNTHETIC thấy job refresh.
-- **AA-1436** (In Progress): trang tour live (CIS #1948, #1950, #1951); chờ kiểm giao diện chạy lại sau #1951 rồi đóng.
-- **AA-1419** (In Progress): nháp Jira S317 tự gắn đúng 4 epic; đóng khi anh duyệt nháp với ít sửa.
 - **AA-1425** (In Review): số đo S317: 12 lane, trung vị 29 phút / 6,0M W, W cả phiên 99,4M, W/PR ~2,8M.
 - **AA-1158** (In Review): 2 bước người thật (anh duyệt TK thử; chị Thư kích hoạt NCC thử) — nay thêm: 55 NCC pending chờ kích hoạt để tour bán được.
 
 ## Việc cần làm đầu phiên sau (S318)
 
 1. **AA-1454:** đầu phiên: dòng alerts hiện + ghi xử lý từng cảnh báo → đóng.
-2. **AA-1436:** nếu kiểm giao diện sau #1951 xanh thì đóng; nếu không, sửa tiếp.
-3. **AA-1455:** màn hình Booking cho DMC/khách sạn theo tour (dùng API gợi ý AA-1438).
-4. **AA-1456:** CRM hiện phương án giá Booking cho đại lý.
-5. guard từ bài học S317: lane_checks chạy code_health + unittest catalogue + integration của module test đã sửa; preflight ship không chặn PR MIG-4 trước bước merge base; lint test chống bom hẹn giờ.
-6. **AA-1457:** đưa rào E2E ghi DMC/khách sạn trên tour SYNTHETIC lên trang quyết định tuần (thứ Sáu 25/12).
+2. **AA-1455:** màn hình Booking cho DMC/khách sạn theo tour (dùng API gợi ý AA-1438).
+3. **AA-1456:** CRM hiện phương án giá Booking cho đại lý.
+4. guard từ bài học S317: lane_checks chạy code_health + unittest catalogue + integration của module test đã sửa; preflight ship không chặn PR MIG-4 trước bước merge base; lint test chống bom hẹn giờ.
+5. **AA-1457:** đưa rào E2E ghi DMC/khách sạn trên tour SYNTHETIC lên trang quyết định tuần (thứ Sáu 25/12).
 
 ## Lưu ý kỹ thuật cho phiên sau
 

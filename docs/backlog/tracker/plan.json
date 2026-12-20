@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-20",
- "synced_at": "2026-12-20T13:34Z",
+ "synced_at": "2026-12-20T13:39Z",
  "session": "S317",
  "next_session": "S318",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
@@ -797,7 +797,9 @@
    "closed": [
     "AA-1449",
     "AA-1438",
-    "AA-1434"
+    "AA-1434",
+    "AA-1436",
+    "AA-1419"
    ],
    "canceled": [],
    "created": [
@@ -812,7 +814,7 @@
    ],
    "reopened": [],
    "notes": [
-    "S317: 4 issue Done (AA-1449, AA-1438, AA-1434 scope, AA-1436 xem dòng left), 35 PR merge (gốc 11, CIS 12, Booking 5, Partner 4, TripPlanner 2, Infra 1) + 3 PR bot schema; migration CIS 557/558 + bk-105 áp lên Dev; AA-1454 đọc cảnh báo từ nguồn (snapshot mục alerts + log sự kiện bảo mật), Sentry crm_unavailable sửa; rà DB W52 → AA-1460 (4 sửa live) + AA-1461 (bảng địa điểm live); 8 issue mới (AA-1454…1461)."
+    "S317: 5 issue Done (AA-1449, AA-1438, AA-1434 scope, AA-1436, AA-1419), 35 PR merge (gốc 11, CIS 12, Booking 5, Partner 4, TripPlanner 2, Infra 1) + 3 PR bot schema; migration CIS 557/558 + bk-105 áp lên Dev; AA-1454 đọc cảnh báo từ nguồn (snapshot mục alerts + log sự kiện bảo mật), Sentry crm_unavailable sửa; rà DB W52 → AA-1460 (4 sửa live) + AA-1461 (bảng địa điểm live); 8 issue mới (AA-1454…1461); 4 comment Jira đã đăng."
    ]
   },
   {
@@ -3844,18 +3846,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1419",
-   "title": "[Process] Write the session record as work happens and generate Jira drafts from it — end of session in one step",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "S317",
-   "size": "",
-   "next": "Nháp Jira S317 tự gắn đúng 4 epic, anh duyệt không sửa → đóng lúc chốt",
-   "needs": ""
-  },
-  {
    "id": "AA-1422",
    "title": "[CIS] Status page reads the latest sample per subject from the index instead of sorting the whole history window",
    "status": "Backlog",
@@ -3890,18 +3880,6 @@
    "size": "",
    "next": "Đóng lúc chốt với số đo S317",
    "needs": ""
-  },
-  {
-   "id": "AA-1436",
-   "title": "[CIS] One page per tour (slice 1): read-only tour workspace with data gaps, prices and photos",
-   "status": "In Progress",
-   "priority": "High",
-   "project": "portal",
-   "milestone": "M-PILOT",
-   "session": "S318",
-   "size": "",
-   "next": "nếu kiểm giao diện sau #1951 xanh thì đóng; nếu không, sửa tiếp",
-   "needs": "cần xếp slot"
   },
   {
    "id": "AA-1440",

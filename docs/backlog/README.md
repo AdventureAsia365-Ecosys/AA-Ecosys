@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S317, 20/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:54 → ~21:00 +07 (Chủ nhật)). **Closed in S317:** 3 issues (AA-1449, AA-1438, AA-1434); created: AA-1454, AA-1455, AA-1456, AA-1457, AA-1458, AA-1459, AA-1460, AA-1461. S318 lanes: `.tmp-session/S318-lanes.json`. Session log: [2026-12-20-S317-alerts-dmc-suggest-today-roles.md](../sessions/2026-12-20-S317-alerts-dmc-suggest-today-roles.md)._
+_Last updated: S317, 20/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:54 → ~21:00 +07 (Chủ nhật)). **Closed in S317:** 5 issues (AA-1449, AA-1438, AA-1434, AA-1436, AA-1419); created: AA-1454, AA-1455, AA-1456, AA-1457, AA-1458, AA-1459, AA-1460, AA-1461. S318 lanes: `.tmp-session/S318-lanes.json`. Session log: [2026-12-20-S317-alerts-dmc-suggest-today-roles.md](../sessions/2026-12-20-S317-alerts-dmc-suggest-today-roles.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
