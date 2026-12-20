@@ -157,11 +157,11 @@ features:
     module: catalogue-pipeline
     name: Master content
     name_vi: Nội dung chuẩn (Master)
-    summary_vi: "Các tour catalogue đã xuất bản, kèm mọi phiên bản, nguồn, ngữ cảnh SEO, bản xuất và công cụ sửa quốc gia; bản nháp lời văn và bản nháp dữ kiện từ lần nhập lại Excel, được xuất bản qua cổng kiểm tra."
-    summary: The published catalogue tours with every version, the source, the SEO context, exports and the country fix; a person's draft of a tour's wording and the facts draft of an Excel re-import, both published through the check gate.
+    summary_vi: "Các tour catalogue đã xuất bản, kèm mọi phiên bản, nguồn, ngữ cảnh SEO, bản xuất và công cụ sửa quốc gia; bản nháp lời văn và bản nháp dữ kiện từ lần nhập lại Excel, được xuất bản qua cổng kiểm tra; mỗi tour có một trang chỉ đọc gom mọi thứ cùng dữ liệu còn thiếu."
+    summary: The published catalogue tours with every version, the source, the SEO context, exports and the country fix; a person's draft of a tour's wording and the facts draft of an Excel re-import, both published through the check gate; one read-only page per tour gathers it all with the tour's missing data.
     roles: [admin, content, content_lead, tenant_qa, ai_ops, viewer]
     status: live
-    surface: ["page:/admin/master-content", "route:admin_pipeline/tours", "route:admin_pipeline/tour_detail", "route:admin_pipeline/versions", "route:admin_pipeline/drafts", "route:admin_pipeline/fact_drafts"]
+    surface: ["page:/admin/master-content", "route:admin_pipeline/tours", "route:admin_pipeline/tour_detail", "route:admin_pipeline/versions", "route:admin_pipeline/drafts", "route:admin_pipeline/fact_drafts", "page:/admin/tours/[key]", "route:admin_tour_workspace"]
     owner: content_lead
   - id: CIS-F007
     app: cis
