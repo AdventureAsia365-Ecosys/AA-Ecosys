@@ -1,0 +1,23 @@
+{
+  "contract": "catalog.tour_supplier.v1",
+  "expect": "valid",
+  "why": "One live tour linked to an AA supplier, one not linked yet (supplier_id null)",
+  "payload": {
+    "contract": "catalog.tour_supplier",
+    "version": 1,
+    "tours": [
+      {
+        "source_system": "cis",
+        "source_id": "5f1e0c2a-7d3b-4c9e-8a61-2b4d6f8e0a13",
+        "supplier_id": "5b1f0c3e-0000-4000-8000-00000000a001",
+        "updated_at": "2026-12-01T08:30:00Z"
+      },
+      {
+        "source_system": "cis",
+        "source_id": "9a2c4e6f-1b3d-4f5a-8c7e-0d2f4a6c8e10",
+        "supplier_id": null,
+        "updated_at": "2026-11-20T02:00:00Z"
+      }
+    ]
+  }
+}

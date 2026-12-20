@@ -262,6 +262,16 @@ POLICY: dict[str, Policy] = {
         why="an agency's own tour text and AA's facts of the live tour only; no price, no gate output, no personal "
             "data",
     ),
+    # AA-1438 (CIS catalog.v_tour_supplier_v1): the AA supplier id CIS links to each live tour, for Booking's operating-DMC suggestion.
+    # Identity only: the supplier's name, contact, rates, net prices and margins stay in Booking; no personal data.
+    "catalog.tour_supplier.v1": Policy(
+        forbidden_keys=frozenset({"supplier_name", "company_name", "contact", "net_amount", "price", "margin",
+                                  "internal_notes"}),
+        forbidden_patterns=(r"(^|_)names?$", r"(^|_)net(_|$)", r"(^|_)(price|cost|rate|commission)s?(_|$)",
+                            r"(^|_)margins?(_|$)", r"(^|_)notes?$", r"(^|_)contacts?(_|$)"),
+        why="the catalog key, the linked AA supplier id and its change time only; no supplier name, contact, rate, "
+            "net price or margin, no personal data",
+    ),
     # ADR 0004a decision 3 (AA-835): supply facts only. Supplier identity, contracts, rates, margins and internal
     # notes never reach CIS; photos travel as entity_media ids, never a free URL (SSRF, unlicensed images).
     "supply.hotel.v1": _SUPPLY_POLICY,
@@ -338,6 +348,8 @@ REQUIRED_NEGATIVES: dict[str, tuple[str, ...]] = {
     "inquiry.submitted.v1.4": ("access_token",),
     # AA-1094: a tenant tour row never carries a price or a T2 score.
     "catalog.tenant_tour.v1": ("price", "quality_score"),
+    # AA-1438: a tour-supplier row never carries the supplier's name or a net amount.
+    "catalog.tour_supplier.v1": ("company_name", "net_amount"),
     # AA-1038: a lead never carries the guest session, an AA B2B price or a token.
     "lead.submitted.v1": ("session_id", "b2b_price", "access_token"),
     # AA-1389: counts never carry money, a name, a link, the oldest item's time or a record / agency id.

@@ -1,0 +1,67 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://adventure.asia/contracts/catalog.tour_supplier.v1.json",
+ "title": "catalog.tour_supplier v1 (CIS → AA-Booking)",
+ "description": "The AA supplier CIS links to each live tour, as the CIS view catalog.v_tour_supplier_v1 exposes it (AA-1438, CIS migration api/migrations/<n>_aa1438_catalog_tour_supplier_view.sql). `tours` = rows of the view: one row per LIVE AA tour (catalog._live_tour, the rule of catalog.v_tour: AA master, Master Content active, source active, not deleted, not a synthetic test tour), linked or not. supplier_id is raw_tours.supplier_id of the live tour's own source row: the id of an AA supplier in booking.v_supply_suppliers (contract supply.supplier.v1) that content staff link in the CIS content workspace; null = not linked yet. updated_at = when that value was last set (the latest staff revision of the row that touched supplier_id, else the row's ingest time). AA-Booking reads it to SUGGEST each tour's operating DMC: Booking maps the id to its own supplier list, never suggests a hidden (old) DMC, and staff confirm; the view never writes anything in Booking. Commercial data: SELECT to `booking` only (contracts rule 5), never TripPlanner, the tenant pool, the CIS runtime or the partner CRM; agencies never see a DMC. Read on demand (about a thousand rows); a consumer re-reads a key when updated_at moves. Identity only: no supplier name, contact, rate, net price or margin (Booking owns those). Columns may be appended (minor); removing or renaming one needs a v2 view (contracts README rule 2).",
+ "type": "object",
+ "required": [
+  "contract",
+  "version"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "contract": {
+   "const": "catalog.tour_supplier"
+  },
+  "version": {
+   "enum": [
+    1
+   ],
+   "description": "Contract version."
+  },
+  "tours": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/tour_supplier"
+   }
+  }
+ },
+ "$defs": {
+  "tour_supplier": {
+   "type": "object",
+   "description": "One catalog.v_tour_supplier_v1 row.",
+   "required": [
+    "source_system",
+    "source_id",
+    "supplier_id",
+    "updated_at"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "source_system": {
+     "const": "cis",
+     "description": "The catalogue key's system."
+    },
+    "source_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "The AA catalogue key (catalog.v_tour source_id); stable across AA source re-uploads."
+    },
+    "supplier_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "format": "uuid",
+     "description": "The AA supplier of the live tour (booking.v_supply_suppliers.id, a soft key: no foreign key across owners); null = not linked yet."
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "description": "When the supplier_id the row shows was last set: the latest CIS staff revision that touched it, else the source row's ingest time."
+    }
+   }
+  }
+ }
+}
