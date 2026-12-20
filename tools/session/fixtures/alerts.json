@@ -1,5 +1,5 @@
 {
- "_about": "AA-1454: AWS CLI / container outputs for the alerts section of snapshot.py, one quiet and one or more seeded cases per source (tools/session/test_snapshot.py AlertsTest). Invented names only: no account ID, ARN or e-mail address (public repo).",
+ "_about": "AA-1454: AWS CLI / container outputs for the alerts section of snapshot.py, one quiet and one or more seeded cases per source (tools/session/test_snapshot.py AlertsTest). Invented names only: no account ID, ARN or e-mail address (public repo). The secevents events carry {acc}, {arn} and {mail} tokens that the test replaces with invented values at run time, so the masking is tested without a real-looking value in this file.",
  "cloudwatch": {
   "quiet": {
    "describe-alarms": {
@@ -379,6 +379,232 @@
      }
     ]
    }
+  }
+ },
+ "secevents": {
+  "absent": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-other"
+     }
+    ]
+   }
+  },
+  "present": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-security-events"
+     }
+    ]
+   },
+   "events": [
+    {
+     "timestamp": 1797292800000,
+     "doc": {
+      "version": "0",
+      "id": "demo-1",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.sts",
+      "account": "{acc}",
+      "time": "2026-12-15T00:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "sts.amazonaws.com",
+       "eventName": "AssumeRoleWithSAML",
+       "eventTime": "2026-12-15T00:00:00Z",
+       "sourceIPAddress": "203.0.113.7",
+       "userIdentity": {
+        "type": "SAMLUser",
+        "principalId": "demo:{mail}",
+        "userName": "{mail}",
+        "identityProvider": "DemoIdp"
+       },
+       "requestParameters": {
+        "roleArn": "{arn}:iam::{acc}:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_DemoAdmin_0a1b2c3d",
+        "principalArn": "{arn}:iam::{acc}:saml-provider/DemoIdp",
+        "roleSessionName": "{mail}"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797289200000,
+     "doc": {
+      "version": "0",
+      "id": "demo-2",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.iam",
+      "account": "{acc}",
+      "time": "2026-12-14T23:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "iam.amazonaws.com",
+       "eventName": "PutRolePolicy",
+       "sourceIPAddress": "203.0.113.8",
+       "errorCode": "AccessDenied",
+       "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "{arn}:sts::{acc}:assumed-role/demo-operator/{mail}",
+        "accountId": "{acc}",
+        "sessionContext": {
+         "sessionIssuer": {
+          "type": "Role",
+          "userName": "demo-operator",
+          "arn": "{arn}:iam::{acc}:role/demo-operator",
+          "accountId": "{acc}"
+         }
+        }
+       },
+       "requestParameters": {
+        "roleName": "demo-app-task",
+        "policyName": "demo-inline",
+        "policyDocument": "{\"Statement\":[]}"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797285600000,
+     "doc": {
+      "version": "0",
+      "id": "demo-3",
+      "detail-type": "AWS Health Event",
+      "source": "aws.health",
+      "account": "{acc}",
+      "time": "2026-12-14T22:00:00Z",
+      "region": "us-west-1",
+      "resources": [
+       "{arn}:ec2:us-west-1:{acc}:instance/i-0demo0001"
+      ],
+      "detail": {
+       "service": "EC2",
+       "eventTypeCode": "AWS_EC2_DEMO_SCHEDULED_CHANGE",
+       "eventTypeCategory": "scheduledChange",
+       "affectedEntities": [
+        {
+         "entityValue": "i-0demo0001"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "timestamp": 1797282000000,
+     "message": "not an event"
+    }
+   ]
+  },
+  "capped": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-security-events"
+     }
+    ]
+   },
+   "events": [
+    {
+     "timestamp": 1797292800000,
+     "doc": {
+      "version": "0",
+      "id": "demo-1",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.sts",
+      "account": "{acc}",
+      "time": "2026-12-15T00:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "sts.amazonaws.com",
+       "eventName": "AssumeRoleWithSAML",
+       "eventTime": "2026-12-15T00:00:00Z",
+       "sourceIPAddress": "203.0.113.7",
+       "userIdentity": {
+        "type": "SAMLUser",
+        "principalId": "demo:{mail}",
+        "userName": "{mail}",
+        "identityProvider": "DemoIdp"
+       },
+       "requestParameters": {
+        "roleArn": "{arn}:iam::{acc}:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_DemoAdmin_0a1b2c3d",
+        "principalArn": "{arn}:iam::{acc}:saml-provider/DemoIdp",
+        "roleSessionName": "{mail}"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797289200000,
+     "doc": {
+      "version": "0",
+      "id": "demo-2",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.iam",
+      "account": "{acc}",
+      "time": "2026-12-14T23:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "iam.amazonaws.com",
+       "eventName": "PutRolePolicy",
+       "sourceIPAddress": "203.0.113.8",
+       "errorCode": "AccessDenied",
+       "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "{arn}:sts::{acc}:assumed-role/demo-operator/{mail}",
+        "accountId": "{acc}",
+        "sessionContext": {
+         "sessionIssuer": {
+          "type": "Role",
+          "userName": "demo-operator",
+          "arn": "{arn}:iam::{acc}:role/demo-operator",
+          "accountId": "{acc}"
+         }
+        }
+       },
+       "requestParameters": {
+        "roleName": "demo-app-task",
+        "policyName": "demo-inline",
+        "policyDocument": "{\"Statement\":[]}"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797285600000,
+     "doc": {
+      "version": "0",
+      "id": "demo-3",
+      "detail-type": "AWS Health Event",
+      "source": "aws.health",
+      "account": "{acc}",
+      "time": "2026-12-14T22:00:00Z",
+      "region": "us-west-1",
+      "resources": [
+       "{arn}:ec2:us-west-1:{acc}:instance/i-0demo0001"
+      ],
+      "detail": {
+       "service": "EC2",
+       "eventTypeCode": "AWS_EC2_DEMO_SCHEDULED_CHANGE",
+       "eventTypeCategory": "scheduledChange",
+       "affectedEntities": [
+        {
+         "entityValue": "i-0demo0001"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "timestamp": 1797282000000,
+     "message": "not an event"
+    }
+   ],
+   "NextToken": "demo-token"
   }
  }
 }

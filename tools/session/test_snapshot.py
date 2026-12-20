@@ -526,7 +526,26 @@ ALERTS = json.loads((HERE / "fixtures" / "alerts.json").read_text(encoding="utf-
 import alert_jobs  # noqa: E402
 
 
-def alert_rules(r: FakeRunner, cw="quiet", gd="quiet", eb="quiet", mail="quiet", budgets="quiet") -> FakeRunner:
+# Invented values for the {acc} / {arn} / {mail} tokens of the secevents fixture (no real-looking value in the file).
+SEC_MAIL = "demo.person" + "@" + "example.test"
+
+
+def sec_events_out(case: str) -> str:
+    """The filter-log-events output of one secevents fixture case, tokens replaced."""
+    c = ALERTS["secevents"][case]
+    events = []
+    for e in c["events"]:
+        msg = json.dumps(e["doc"]) if "doc" in e else e["message"]
+        msg = msg.replace("{acc}", ACC).replace("{arn}", "arn" + ":aws").replace("{mail}", SEC_MAIL)
+        events.append({"logStreamName": "demo-stream", "timestamp": e["timestamp"], "message": msg})
+    out = {"events": events}
+    if c.get("NextToken"):
+        out["NextToken"] = c["NextToken"]
+    return json.dumps(out)
+
+
+def alert_rules(r: FakeRunner, cw="quiet", gd="quiet", eb="quiet", mail="quiet", budgets="quiet",
+                sec="present") -> FakeRunner:
     """Answers every AWS read of the alerts section from tools/session/fixtures/alerts.json (one case per source)."""
     c = ALERTS["cloudwatch"][cw]
     r.add(has("describe-alarms"), out=json.dumps(c["describe-alarms"]))
@@ -540,6 +559,10 @@ def alert_rules(r: FakeRunner, cw="quiet", gd="quiet", eb="quiet", mail="quiet",
     for prefix, doc in e["list-rules"].items():
         r.add(lambda a, p=prefix: "list-rules" in a and p in a, out=json.dumps(doc))
     r.add(has("get-metric-data"), out=json.dumps(e[eb]["get-metric-data"]))
+    if sec:
+        r.add(has("describe-log-groups"), out=json.dumps(ALERTS["secevents"][sec]["describe-log-groups"]))
+        if "events" in ALERTS["secevents"][sec]:
+            r.add(has("filter-log-events"), out=sec_events_out(sec))
     r.add(lambda a: "tools/session/alert_jobs.py" in a, out=ALERTS["alert-mail"][mail] + "\n")
     r.add(has("get-caller-identity"), out=json.dumps({"Account": ACC}))
     r.add(has("describe-budgets"), out=json.dumps(ALERTS["budgets"][budgets]["describe-budgets"]))
@@ -617,6 +640,59 @@ class AlertsTest(unittest.TestCase):
         q = json.loads(argv[argv.index("--metric-data-queries") + 1])
         self.assertEqual({x["MetricStat"]["Metric"]["MetricName"] for x in q}, {"MatchedEvents"})
         self.assertEqual(len(q), 4)
+
+    def test_eventbridge_match_names_the_event_types_from_the_log(self):
+        # AA-1454 slice 2: a matched rule reads the security events log group; the line names the event types and the
+        # evidence has one masked line per event, newest first.
+        src, r, checks = self.run_alerts(eb="red")
+        line = src["eventbridge"]
+        self.assertEqual(line.level, "RED")
+        self.assertIn("events: AWS_EC2_DEMO_SCHEDULED_CHANGE x1, AssumeRoleWithSAML x1, PutRolePolicy x1", line.text)
+        sec = [x for x in line.evidence if x.startswith("secevent ")]
+        self.assertEqual(len(sec), 3)
+        self.assertEqual(sec[0], "secevent 2026-12-15T00:00:00Z AWS API Call via CloudTrail | sts AssumeRoleWithSAML"
+                                 " | resource AWSReservedSSO_DemoAdmin_0a1b2c3d | by SAMLUser")
+        self.assertEqual(sec[1], "secevent 2026-12-14T23:00:00Z AWS API Call via CloudTrail | iam PutRolePolicy"
+                                 " | resource demo-app-task | by demo-operator | error AccessDenied")
+        self.assertEqual(sec[2], "secevent 2026-12-14T22:00:00Z AWS Health Event | EC2 AWS_EC2_DEMO_SCHEDULED_CHANGE"
+                                 " | resource i-0demo0001")
+        self.assertTrue(any("3 event(s) read from /aws/events/aa-sec-dev-security-events" in x for x in line.evidence))
+        blob = json.dumps([sn.asdict(c) for c in checks])
+        for secret in (ACC, SEC_MAIL, "203.0.113", "arn" + ":aws", "policyDocument", "Statement"):
+            self.assertNotIn(secret, blob)
+        argv = next(a for a, _ in r.calls if "filter-log-events" in a)
+        self.assertEqual(argv[argv.index("--log-group-name") + 1], sn.SEC_EVENTS_LOG_GROUP)
+        self.assertEqual(argv[argv.index("--start-time") + 1],
+                         str(int(datetime(2026, 12, 14, 12, 20, tzinfo=timezone.utc).timestamp() * 1000)))
+        self.assertEqual(argv[argv.index("--end-time") + 1], str(int(NOW.timestamp() * 1000)))
+        self.assertEqual(argv[argv.index("--max-items") + 1], str(sn.SEC_EVENTS_READ_MAX))
+
+    def test_eventbridge_routine_match_lists_events_too(self):
+        src, _r, _c = self.run_alerts(eb="warn")
+        self.assertEqual(src["eventbridge"].level, "WARN")
+        self.assertIn("; events: ", src["eventbridge"].text)
+
+    def test_eventbridge_no_match_reads_no_log(self):
+        _src, r, _c = self.run_alerts()
+        self.assertFalse(r.ran("describe-log-groups"))
+        self.assertFalse(r.ran("filter-log-events"))
+
+    def test_missing_log_group_is_a_note_not_unknown(self):
+        src, r, _c = self.run_alerts(eb="red", sec="absent")
+        line = src["eventbridge"]
+        self.assertEqual(line.level, "RED")
+        self.assertIn("event content not read (no security events log group)", line.text)
+        self.assertTrue(any(x.startswith("secevents: note: log group") for x in line.evidence))
+        self.assertFalse(r.ran("filter-log-events"))
+
+    def test_unreadable_log_keeps_the_match_level(self):
+        src, _r, _c = self.run_alerts(eb="warn", sec=None)
+        self.assertEqual(src["eventbridge"].level, "WARN")
+        self.assertIn("event content not read (", src["eventbridge"].text)
+
+    def test_read_cap_is_named(self):
+        src, _r, _c = self.run_alerts(eb="red", sec="capped")
+        self.assertIn("(read cap reached: narrow with --alerts-since)", src["eventbridge"].text)
 
     def test_alert_mail_seeded_and_live_only(self):
         src, r, _c = self.run_alerts(live=False, mail="red")
