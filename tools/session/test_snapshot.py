@@ -51,10 +51,17 @@ class FakeRunner(sn.Runner):
         self.rules.append((pred, sn.Result(rc, out, err)))
         return self
 
+    def add_seq(self, pred, outs):
+        """Answers successive matching calls with successive outputs; the last one repeats."""
+        self.rules.append((pred, [sn.Result(0, o, "") for o in outs]))
+        return self
+
     def run(self, argv, timeout=None, input_text=None, env=None, cwd=None):  # noqa: D401
         self.calls.append((list(argv), env))
         for pred, res in self.rules:
             if pred(argv):
+                if isinstance(res, list):
+                    return res.pop(0) if len(res) > 1 else res[0]
                 return res
         return sn.Result(1, "", "no rule for " + " ".join(argv[:4]))
 
@@ -530,9 +537,8 @@ import alert_jobs  # noqa: E402
 SEC_MAIL = "demo.person" + "@" + "example.test"
 
 
-def sec_events_out(case: str) -> str:
-    """The filter-log-events output of one secevents fixture case, tokens replaced."""
-    c = ALERTS["secevents"][case]
+def sec_events_out(c: dict) -> str:
+    """The filter-log-events output of one read of a secevents fixture case, tokens replaced."""
     events = []
     for e in c["events"]:
         msg = json.dumps(e["doc"]) if "doc" in e else e["message"]
@@ -561,8 +567,9 @@ def alert_rules(r: FakeRunner, cw="quiet", gd="quiet", eb="quiet", mail="quiet",
     r.add(has("get-metric-data"), out=json.dumps(e[eb]["get-metric-data"]))
     if sec:
         r.add(has("describe-log-groups"), out=json.dumps(ALERTS["secevents"][sec]["describe-log-groups"]))
-        if "events" in ALERTS["secevents"][sec]:
-            r.add(has("filter-log-events"), out=sec_events_out(sec))
+        case = ALERTS["secevents"][sec]
+        if "events" in case:
+            r.add_seq(has("filter-log-events"), [sec_events_out(x) for x in [case, *case.get("tail", [])]])
     r.add(lambda a: "tools/session/alert_jobs.py" in a, out=ALERTS["alert-mail"][mail] + "\n")
     r.add(has("get-caller-identity"), out=json.dumps({"Account": ACC}))
     r.add(has("describe-budgets"), out=json.dumps(ALERTS["budgets"][budgets]["describe-budgets"]))
@@ -690,9 +697,66 @@ class AlertsTest(unittest.TestCase):
         self.assertEqual(src["eventbridge"].level, "WARN")
         self.assertIn("event content not read (", src["eventbridge"].text)
 
-    def test_read_cap_is_named(self):
-        src, _r, _c = self.run_alerts(eb="red", sec="capped")
-        self.assertIn("(read cap reached: narrow with --alerts-since)", src["eventbridge"].text)
+    def test_read_cap_reads_the_end_of_the_window(self):
+        # filter-log-events gives the oldest events first: a capped read is followed by reads of the end of the window
+        # (the rest of it, then its last half, ...) until one is not capped; the newest events lead the evidence and
+        # the note names the part of the window not read.
+        src, r, _c = self.run_alerts(eb="red", sec="capped")
+        line = src["eventbridge"]
+        self.assertIn("(read cap reached: events from 14/12 14:00Z to 14/12 19:30Z not read; narrow with "
+                      "--alerts-since)", line.text)
+        sec = [x for x in line.evidence if x.startswith("secevent ")]
+        self.assertEqual(len(sec), 4)
+        self.assertTrue(sec[0].startswith("secevent 2026-12-15T00:30:00Z AWS API Call via CloudTrail | ec2 "
+                                          "RevokeSecurityGroupIngress | resource sg-0demo0002"))
+        self.assertTrue(sec[1].startswith("secevent 2026-12-15T00:00:00Z"))
+        self.assertTrue(sec[-1].startswith("secevent 2026-12-14T13:00:00Z"))
+        self.assertTrue(any("newest 4 of those read below" in x for x in line.evidence))
+        reads = [a for a, _ in r.calls if "filter-log-events" in a]
+        self.assertEqual(len(reads), 3)
+        starts = [int(a[a.index("--start-time") + 1]) for a in reads]
+        last = int(datetime(2026, 12, 14, 14, 0, tzinfo=timezone.utc).timestamp() * 1000)
+        end = int(NOW.timestamp() * 1000)
+        self.assertEqual(starts[1], last + 1)
+        self.assertEqual(starts[2], end - (end - last - 1) // 2)
+        self.assertTrue(all(a[a.index("--end-time") + 1] == str(end) for a in reads))
+        self.assertTrue(all(a[a.index("--max-items") + 1] == str(sn.SEC_EVENTS_READ_MAX) for a in reads))
+
+    def test_read_cap_still_reached_says_the_newest_may_be_missing(self):
+        src, r, _c = self.run_alerts(eb="red", sec="capped_always")
+        self.assertIn("the newest may be missing; narrow with --alerts-since)", src["eventbridge"].text)
+        self.assertEqual(sum("filter-log-events" in a for a, _ in r.calls), 1 + sn.SEC_EVENTS_TAIL_TRIES + 1)
+        sec = [x for x in src["eventbridge"].evidence if x.startswith("secevent ")]
+        self.assertTrue(sec[0].startswith("secevent 2026-12-15T00:59:00Z"))
+
+    def test_read_cap_tail_read_fails_names_the_cut_end(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = FakeRunner()
+            case = ALERTS["secevents"]["capped_always"]
+            r.add_seq(has("filter-log-events"), [sec_events_out(case), "not json"])
+            alert_rules(r, eb="red", sec=None)
+            r.add(has("describe-log-groups"), out=json.dumps(case["describe-log-groups"]))
+            src = by_source(sn.run_section(ctx_for(r, workspace=alerts_ws(d)), "alerts"))
+        self.assertIn("(read cap reached: oldest 1 read, events after 14/12 13:00Z not read; narrow with "
+                      "--alerts-since)", src["eventbridge"].text)
+
+    def test_security_event_kinds_name_service_type_and_resource_only(self):
+        # GuardDuty's detail.service is a dict (with the remote IP): the line takes the source instead; RDS, ACM and
+        # Access Analyzer events print their event id or type and a resource name, never a dict, an IP or an ARN.
+        src, _r, checks = self.run_alerts(eb="red", sec="kinds")
+        sec = [x for x in src["eventbridge"].evidence if x.startswith("secevent ")]
+        self.assertEqual(sec, [
+            "secevent 2026-12-15T00:00:00Z GuardDuty Finding | guardduty Recon:EC2/PortProbeUnprotectedPort"
+            " | resource Instance",
+            "secevent 2026-12-14T23:00:00Z RDS DB Instance Event | rds RDS-EVENT-0006 | resource demo-db",
+            "secevent 2026-12-14T22:00:00Z ACM Certificate Approaching Expiration | acm ACM Certificate Approaching"
+            " Expiration | resource demo-cert-0001",
+            "secevent 2026-12-14T21:00:00Z Access Analyzer Finding | access-analyzer Access Analyzer Finding"
+            " | resource demo-bucket",
+        ])
+        blob = json.dumps([sn.asdict(c) for c in checks])
+        for secret in (ACC, "198.51.100", "{'", "serviceName", "arn" + ":aws", "demo.example.test"):
+            self.assertNotIn(secret, blob)
 
     def test_alert_mail_seeded_and_live_only(self):
         src, r, _c = self.run_alerts(live=False, mail="red")

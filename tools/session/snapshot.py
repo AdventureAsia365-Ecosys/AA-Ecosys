@@ -874,6 +874,10 @@ GUARDDUTY_HIGH = 7.0
 SEC_EVENTS_LOG_GROUP = "/aws/events/aa-sec-dev-security-events"
 SEC_EVENTS_READ_MAX = 200
 SEC_EVENTS_SHOWN = 20
+# filter-log-events returns the OLDEST events of a window first: when one read hits SEC_EVENTS_READ_MAX, up to this
+# many more bounded reads look at the end of the window (the rest of it, then its last half, quarter, ...) so the
+# newest events are read too. A display bound of a root CLI, not an app setting.
+SEC_EVENTS_TAIL_TRIES = 6
 # Request parameters that name the resource a CloudTrail event acted on (names only: never a value, a policy or a
 # password field), in the order tried.
 SEC_EVENT_RESOURCE_KEYS = ("roleArn", "roleName", "secretId", "userPoolId", "groupName", "groupId", "policyArn",
@@ -1106,6 +1110,12 @@ def _clip(value: object, limit: int = 60) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def _str_field(doc: dict, *keys: str) -> str:
+    """The first of `keys` whose value in `doc` is a non-empty string, else ''. A dict or list value (a GuardDuty
+    detail.service, an Access Analyzer principal) is never printed."""
+    return next((v for k in keys if isinstance(v := doc.get(k), str) and v.strip()), "")
+
+
 def sec_event_summary(message: str) -> tuple[str, str] | None:
     """(event type, one evidence line) of one raw EventBridge event from the security events log, or None when the
     message is not an event. Prints detail-type, service, eventName / eventTypeCode, the resource name, the caller's
@@ -1119,18 +1129,20 @@ def sec_event_summary(message: str) -> tuple[str, str] | None:
         return None
     detail = doc.get("detail") if isinstance(doc.get("detail"), dict) else {}
     source = str(doc.get("source") or "")
-    service = str(detail.get("eventSource") or detail.get("service") or source).replace(".amazonaws.com", "")
+    # Only string fields name the service or the event: a GuardDuty finding's detail.service is a dict (with the remote
+    # IP), so it falls back to the source ('guardduty').
+    service = (_str_field(detail, "eventSource", "service") or source).replace(".amazonaws.com", "")
     service = service[4:] if service.startswith("aws.") else service
-    code = (detail.get("eventName") or detail.get("eventTypeCode") or detail.get("type") or detail.get("EventID")
-            or doc.get("detail-type"))
+    code = _str_field(detail, "eventName", "eventTypeCode", "type", "EventID") or _str_field(doc, "detail-type")
     params = detail.get("requestParameters") if isinstance(detail.get("requestParameters"), dict) else {}
     resource: object = next((params[k] for k in SEC_EVENT_RESOURCE_KEYS if params.get(k)), None)
     if resource is None:
         entities = detail.get("affectedEntities") if isinstance(detail.get("affectedEntities"), list) else []
         gd = detail.get("resource") if isinstance(detail.get("resource"), dict) else {}
         resource = ((entities[0] or {}).get("entityValue") if entities and isinstance(entities[0], dict) else None) \
-            or detail.get("SourceIdentifier") or gd.get("resourceType") or detail.get("resource") \
-            or next(iter(doc.get("resources") or []), None)
+            or _str_field(detail, "SourceIdentifier") or _str_field(gd, "resourceType") \
+            or _str_field(detail, "resource") or next(iter(doc.get("resources") or []), None)
+    resource = resource if isinstance(resource, (str, int)) else None
     who = ""
     identity = detail.get("userIdentity") if isinstance(detail.get("userIdentity"), dict) else {}
     if identity:
@@ -1145,10 +1157,53 @@ def sec_event_summary(message: str) -> tuple[str, str] | None:
     return _clip(code), line
 
 
+def _sec_log_read(ctx: Context, start_ms: int, end_ms: int) -> tuple[object, str]:
+    """One bounded filter-log-events read of the security events log over [start_ms, end_ms]."""
+    return ctx.aws_json("logs", "filter-log-events", "--log-group-name", SEC_EVENTS_LOG_GROUP,
+                        "--start-time", str(start_ms), "--end-time", str(end_ms),
+                        "--max-items", str(SEC_EVENTS_READ_MAX))
+
+
+def _ms_short(ms: int) -> str:
+    return short(datetime.fromtimestamp(ms / 1000, tz=timezone.utc))
+
+
+def _sec_log_tail(ctx: Context, events: list[dict], end_ms: int) -> tuple[list[dict], str]:
+    """(events of the tail read, cap note) after a read that hit SEC_EVENTS_READ_MAX. filter-log-events gives the
+    oldest events first, so the newest of the window were not read: read the rest of the window, then its last half,
+    quarter, ... (at most SEC_EVENTS_TAIL_TRIES more reads) until one read is not capped. The note says truthfully
+    which part of the window was not read."""
+    last = max(int(e.get("timestamp") or 0) for e in events)
+    lo = last + 1
+    tail: tuple[int, dict] | None = None
+    for i in range(SEC_EVENTS_TAIL_TRIES + 1):
+        t_start = end_ms - max(1, (end_ms - lo) >> i)
+        got, _why = _sec_log_read(ctx, t_start, end_ms)
+        if not isinstance(got, dict):
+            break
+        tail = (t_start, got)
+        if not got.get("NextToken"):
+            break
+    if tail is None:
+        return [], (f" (read cap reached: oldest {len(events)} read, events after {_ms_short(last)} not read; "
+                    "narrow with --alerts-since)")
+    t_start, got = tail
+    rows = [e for e in got.get("events") or [] if isinstance(e, dict)]
+    if got.get("NextToken"):
+        return rows, (f" (read cap reached: oldest {len(events)} and part of the window from {_ms_short(t_start)} read,"
+                      " the newest may be missing; narrow with --alerts-since)")
+    if t_start <= lo:
+        return rows, ""
+    return rows, (f" (read cap reached: events from {_ms_short(last)} to {_ms_short(t_start)} not read; "
+                  "narrow with --alerts-since)")
+
+
 def sec_events(ctx: Context, since: datetime) -> tuple[str, list[str]]:
     """(text, evidence) of the raw events in the security events log group over the window: the event types with their
-    counts for the summary line, the newest SEC_EVENTS_SHOWN events one line each for the evidence. A missing log group
-    (Infra not applied) or a failed read is a note, never UNKNOWN: the match counts above were read."""
+    counts for the summary line, the newest SEC_EVENTS_SHOWN events read one line each for the evidence. A read that
+    hits the cap is followed by bounded reads of the end of the window (_sec_log_tail), so the newest events are read.
+    A missing log group (Infra not applied) or a failed read is a note, never UNKNOWN: the match counts above were
+    read."""
     doc, why = ctx.aws_json("logs", "describe-log-groups", "--log-group-name-prefix", SEC_EVENTS_LOG_GROUP)
     if not isinstance(doc, dict):
         return (f"event content not read ({why or 'no output'})",
@@ -1157,17 +1212,19 @@ def sec_events(ctx: Context, since: datetime) -> tuple[str, list[str]]:
         return ("event content not read (no security events log group)",
                 [f"secevents: note: log group {SEC_EVENTS_LOG_GROUP} not found (AA-CIS-Infra security_events_log.tf "
                  "not applied in this account): only match counts"])
-    got, why = ctx.aws_json("logs", "filter-log-events", "--log-group-name", SEC_EVENTS_LOG_GROUP,
-                            "--start-time", str(int(since.timestamp() * 1000)),
-                            "--end-time", str(int(ctx.now.timestamp() * 1000)),
-                            "--max-items", str(SEC_EVENTS_READ_MAX))
+    end_ms = int(ctx.now.timestamp() * 1000)
+    got, why = _sec_log_read(ctx, int(since.timestamp() * 1000), end_ms)
     if not isinstance(got, dict):
         return (f"event content not read ({why or 'no output'})",
                 [f"secevents: {SEC_EVENTS_LOG_GROUP} not read ({why or 'no output'})"])
-    raw = sorted((e for e in got.get("events") or [] if isinstance(e, dict)),
-                 key=lambda e: int(e.get("timestamp") or 0), reverse=True)
+    events = [e for e in got.get("events") or [] if isinstance(e, dict)]
+    more = ""
+    if got.get("NextToken") and events:
+        tail, more = _sec_log_tail(ctx, events, end_ms)
+        seen = {(e.get("eventId"), e.get("timestamp"), e.get("message")) for e in events}
+        events += [e for e in tail if (e.get("eventId"), e.get("timestamp"), e.get("message")) not in seen]
+    raw = sorted(events, key=lambda e: int(e.get("timestamp") or 0), reverse=True)
     parsed = [x for x in (sec_event_summary(str(e.get("message") or "")) for e in raw) if x]
-    more = " (read cap reached: narrow with --alerts-since)" if got.get("NextToken") else ""
     if not parsed:
         return (f"no event in the security events log since {short(since)}{more}",
                 [f"secevents: {len(raw)} log event(s) read from {SEC_EVENTS_LOG_GROUP}, none an EventBridge event"])
@@ -1176,7 +1233,8 @@ def sec_events(ctx: Context, since: datetime) -> tuple[str, list[str]]:
         counts[kind] = counts.get(kind, 0) + 1
     kinds = ", ".join(f"{k} x{n}" for k, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:4])
     ev = [f"secevents: {len(parsed)} event(s) read from {SEC_EVENTS_LOG_GROUP}{more}; newest "
-          f"{min(len(parsed), SEC_EVENTS_SHOWN)} below"] + [line for _kind, line in parsed[:SEC_EVENTS_SHOWN]]
+          f"{min(len(parsed), SEC_EVENTS_SHOWN)} of those read below"]
+    ev += [line for _kind, line in parsed[:SEC_EVENTS_SHOWN]]
     return f"events: {kinds}{more}", ev
 
 
