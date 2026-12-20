@@ -137,6 +137,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Bài thử E2E mời thành viên cần đại lý thử còn ghế** (S311) → `apps/AA-Partner/e2e/tests/invite.spec.ts` + `apps/AA-Partner/e2e/helpers/team.ts` + `apps/AA-Partner/e2e/unit/team-seats.spec.ts` (đã có, kiểm S313, AA-1425)
 - **Log CI của shard unit CIS bị cắt (dừng ở 0%) thì đọc báo cáo junit trong artifact, đừng kết luận "runner chết" rồi chạy lại** (S311) → `apps/AA-CIS-App/.github/scripts/ci_shards.py` + `apps/AA-CIS-App/.github/workflows/ci.yml` + `apps/AA-CIS-App/tests/unit/test_aa1032_ci_shards.py` (guard mới S313, AA-1425)
 - **Không tìm chuỗi con trong `repr()` của object có id ngẫu nhiên** (S277) → `apps/AA-Partner/api/tests/unit/test_s313_digit_substring_lint.py` (guard mới S313, AA-1425)
+- **Mọi PR đổi code ở repo app, kể cả sửa tay một dòng của điều phối, kèm `docs/implementation-notes/<ISSUE>.md` trong cùng PR** (S314 tp#370, partner#563; S317 CIS #1950) → ci change guard notes-present (`tools/sync/change_guard.py`, `.github/workflows/change-guard.yml` của bốn repo app, chặn từ S302) (đã có, kiểm S317)
 
 ## Vận hành
 
@@ -446,6 +447,10 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Ổ đĩa ảo của WSL (ext4.vhdx) nằm trên D:\WpSystem và chỉ phình, không tự co** (S308, S309) → `tools/session/snapshot.py` + `tools/session/test_snapshot.py` (guard mới S313, AA-1425)
 - **Grant Cloud Control cho role apply phải gồm `cloudformation:DescribeType` trên ARN của type** (S311) → `infra/AA-CIS-Infra/tools/terraform/tests/test_aa1399_partner_sso_sessions.py` (đã có, kiểm S313, AA-1425)
 - **Playwright Chromium trong WSL phải chạy với `--disable-gpu` khi máy có việc GPU khác (dựng video)** (S311) → `tools/uat/lib/launch.cjs` + `tools/uat/tests/launch-args.test.cjs` (guard mới S313, AA-1425)
+- **Project chung hai app (TripPlanner & AA-Booking) không bao giờ rơi về epic Jira của app thứ ba: báo cáo phải có repo app hoặc key** (S317 l2) → test tools/session/test_record.py::EpicMapTest::test_shared_project_needs_an_app_repo_or_key (guard mới S317)
+- **`start_red.py` tính lượt xanh của cùng workflow trên đầu nhánh mặc định ở mọi event (cả `workflow_dispatch`), không thì báo DRIFT giả** (S317 l1) → test tools/github/test_start_red.py::MainRedTest::test_green_dispatch_run_on_the_current_head_clears_the_red_line (guard mới S317)
+- **`filter-log-events` trả sự kiện cũ nhất trước: đọc có trần phải lấy phần cuối cửa sổ hoặc nói rõ đầu nào bị cắt** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_read_cap_reads_the_end_of_the_window (guard mới S317)
+- **Trường `detail` của sự kiện AWS đổi kiểu giữa các dịch vụ (GuardDuty `detail.service` là dict có IP): chỉ in trường chuỗi** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_security_event_kinds_name_service_type_and_resource_only (guard mới S317)
 
 ## Pipeline và chất lượng
 
@@ -507,6 +512,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Job chạy song song bên trong (asyncio.gather / Semaphore) không được dùng chung MỘT connection** (S219) → `apps/AA-CIS-App/services/export/single_conn.py` + `apps/AA-CIS-App/tests/unit/test_aa526_a3_atomize_trigger.py` (guard mới S313, AA-1425)
 - **Job `succeeded` chưa phải việc đã xong — driver/probe đọc bộ đếm trong `result`, không chỉ status** (S252) → `apps/AA-CIS-App/services/jobs/place_geocode_job.py` + `apps/AA-CIS-App/tests/integration/test_aa990_geocode_reset_sql.py` + `apps/AA-CIS-App/tests/unit/test_aa712_geoapify.py` (đã có, kiểm S313, AA-1425)
 - **Trash một tour tay CHƯA từng xuất bản không được kích hoạt recompute phạm vi platform** (S290) → `apps/AA-CIS-App/services/tour_lifecycle/service.py` + `apps/AA-CIS-App/tests/integration/test_aa1148_s291_upload_list_and_trash.py` (guard mới S313, AA-1425)
+- **Loại job mới mà kiểm tour-sync phải chờ vào queue probe và `JOB_KINDS` của hook trong cùng đợt** (S317 AA-1461 l9; lane không được sửa hook nên điều phối áp patch) → test tools/tour-sync/test_check.py::ShippedChecks::test_the_hook_knows_the_job_kinds_of_the_queue_probe (đã có, kiểm S317)
 
 ## Dữ liệu
 
@@ -604,3 +610,4 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Codemod token CSS chạm `app/global-error.tsx` làm hỏng trang lỗi** (S302) → `apps/AA-CIS-App/frontend/scripts/kit-scale-codemod.mjs` (đã có, kiểm S313, AA-1425)
 - **Kit core có file `.d.mts` → eslint của app tiêu thụ (TripPlanner) không parse được** (S304) → `apps/AA-TripPlanner-Web/frontend/eslint.config.mjs` + `apps/AA-CIS-App/.github/workflows/kit-consumers.yml` (đã có, kiểm S313, AA-1425)
 - **Test `noIssueIds` của Booking bắt mã AA-n trong chuỗi UI của kit** (S304) → `apps/AA-Booking/frontend/ui/booking/noIssueIds.test.mjs` (đã có, kiểm S313, AA-1425)
+- **Đường loại trừ kit trong lint của một repo lấy từ `dest` trong `kit.lock.json` của chính repo đó, không theo layout repo khác** (S317 AA-1449 l3: kit Booking ở `frontend/ui/core`) → test apps/AA-Booking/backend/tests/unit/test_aa1449_frontend_constants_lint.py::test_the_vendored_kit_is_skipped (guard mới S317)
