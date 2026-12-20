@@ -43,7 +43,10 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               every `node --test` line of its workflows and the unit tests that read frontend/ when frontend/ changed,
               and the integration files naming a route of a changed router file (run on a throwaway Postgres with
               --integration, else WARN); for AA-Booking the repo-wide scanner tests when backend/ changed and a
-              layout-mock fixture for each new page GET path. HEAVY like prepush. SKIP when the diff touches none.
+              layout-mock fixture for each new page GET path; for AA-Booking and AA-Partner the WHOLE integration
+              suite when the diff touches the auth package or a role / capability file (GRD-24, S316 l3: CI went red
+              on 10 integration tests the lane never touched): without --integration that suite is a FAIL naming the
+              flag. HEAVY like prepush. SKIP when the diff touches none.
   migration-preflight  .github/scripts/migration_preflight.py with --infra-tools (the workspace's AA-CIS-Infra
               checkout), only when the branch changes the migrations folder or the readiness file named in the repo's
               ci.yml migration-preflight job; SKIP otherwise.
@@ -646,7 +649,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("worktrees", nargs="+", type=Path)
     ap.add_argument("--json", action="store_true", help="print the results as one JSON object")
     ap.add_argument("--integration", action="store_true",
-                    help="AA-CIS-App: pre-push --integration (the stamp); ci-parity runs route integration tests")
+                    help="AA-CIS-App: pre-push --integration (the stamp); ci-parity runs route integration tests "
+                         "and, after an auth / role change, the full integration suite (Booking, Partner)")
     ap.add_argument("--only", default="", help=f"comma list of checks to run (default all: {','.join(CHECKS)})")
     ap.add_argument("--skip", default="", help="comma list of checks to leave out")
     ap.add_argument("--out-dir", type=Path, default=None,
