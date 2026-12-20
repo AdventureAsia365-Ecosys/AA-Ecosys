@@ -86,9 +86,9 @@ def wf(wid, name, path, state="active", created="2026-01-01T00:00:00Z"):
             "html_url": f"https://github.com/x/{wid}"}
 
 
-def wrun(event, created, conclusion, status="completed", branch="main"):
+def wrun(event, created, conclusion, status="completed", branch="main", sha="0" * 40):
     return {"event": event, "created_at": created, "conclusion": conclusion, "status": status,
-            "head_branch": branch, "html_url": f"https://github.com/x/run-{created}"}
+            "head_branch": branch, "head_sha": sha, "html_url": f"https://github.com/x/run-{created}"}
 
 
 PUSH_WF = "on:\n  push:\n    branches: [main]\n  pull_request:\n"
@@ -123,6 +123,36 @@ class MainRedTest(unittest.TestCase):
         self.assertIn("red for 16 h", out[0]["text"])
         self.assertFalse(any("/4/runs" in " ".join(c) for c in fake.calls))
         self.assertFalse(any("/5/runs" in " ".join(c) for c in fake.calls))
+
+    def test_green_dispatch_run_on_the_current_head_clears_the_red_line(self):
+        # S317 false DRIFT: a red push run on an older commit, then a green workflow_dispatch run on the new head
+        old_sha, head = "4" * 40, "d" * 40
+        branch_path = f"repos/{ORG}/AA-Booking/branches/main"
+        runs = [wrun("workflow_dispatch", "2026-12-06T10:00:00Z", "success", sha=head),
+                wrun("push", "2026-12-05T20:00:00Z", "failure", sha=old_sha)]
+        fake = Fake(gh={self.runs_path(1): runs, branch_path: json.dumps(head)})
+        self.assertEqual(s.check_main_red("AA-Booking", [wf(1, "E2E Dev", "e2e.yml")], {"e2e.yml": PUSH_WF}, fake,
+                                          NOW, 12), [])
+
+    def test_green_run_on_another_commit_or_before_the_red_does_not_clear(self):
+        head = "d" * 40
+        branch_path = f"repos/{ORG}/AA-Booking/branches/main"
+        for runs in ([wrun("workflow_dispatch", "2026-12-06T10:00:00Z", "success", sha="e" * 40),  # not the head
+                      wrun("push", "2026-12-05T20:00:00Z", "failure", sha=head)],
+                     [wrun("push", "2026-12-06T10:00:00Z", "failure", sha=head),  # green before the red
+                      wrun("workflow_dispatch", "2026-12-06T09:00:00Z", "success", sha=head)],
+                     [wrun("workflow_dispatch", "2026-12-06T10:00:00Z", "success", sha=head, branch="feat/x"),
+                      wrun("push", "2026-12-05T20:00:00Z", "failure", sha=head)]):  # not the default branch
+            fake = Fake(gh={self.runs_path(1): runs, branch_path: json.dumps(head)})
+            out = s.check_main_red("AA-Booking", [wf(1, "E2E Dev", "e2e.yml")], {"e2e.yml": PUSH_WF}, fake, NOW, 12)
+            self.assertEqual(len(out), 1, runs)
+
+    def test_unreadable_head_clears_nothing(self):
+        runs = [wrun("workflow_dispatch", "2026-12-06T10:00:00Z", "success", sha="d" * 40),
+                wrun("push", "2026-12-05T20:00:00Z", "failure", sha="4" * 40)]
+        fake = Fake(gh={self.runs_path(1): runs})
+        out = s.check_main_red("AA-Booking", [wf(1, "E2E Dev", "e2e.yml")], {"e2e.yml": PUSH_WF}, fake, NOW, 12)
+        self.assertEqual(out[0]["level"], "RED")
 
     def test_unreadable_runs_are_unknown(self):
         out = s.check_main_red("AA-Booking", [wf(1, "CI", "ci.yml")], {"ci.yml": PUSH_WF}, Fake(), NOW, 12)
