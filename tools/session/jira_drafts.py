@@ -116,6 +116,15 @@ def repo_apps(prs: list[str]) -> list[str]:
     return out
 
 
+SHARED_APPS = ("TripPlanner", "Booking")  # the two apps of the shared Linear project "TripPlanner & AA-Booking"
+
+
+def shared_project(e: dict) -> bool:
+    """Whether the result's Linear project is the shared TripPlanner + Booking one (exact name or both keywords)."""
+    low = (e.get("project") or "").lower()
+    return all(w in low for w in ("tripplanner", "booking"))
+
+
 def result_app(e: dict) -> tuple[str | None, str, bool]:
     """(app, how it was found, strong) for one result entry; strong = a Linear project or an app repo said so.
 
@@ -125,8 +134,10 @@ def result_app(e: dict) -> tuple[str | None, str, bool]:
         return app, f"project {e['project']}", True
     apps = repo_apps(e.get("prs") or [])
     product = [a for a in apps if a != "Platform"]
-    if all(w in (e.get("project") or "").lower() for w in ("tripplanner", "booking")):
-        product = [a for a in product if a in ("TripPlanner", "Booking")] or product
+    if shared_project(e):
+        product = [a for a in product if a in SHARED_APPS]
+        if not product:  # the project says TripPlanner or Booking; root/Infra/Website (or other app) PRs cannot pick
+            return None, "project chung TripPlanner & AA-Booking, PR không chỉ ra app", False
     if len(product) == 1:
         return product[0], "PR " + ", ".join(e.get("prs") or []), True
     if len(product) > 1:
@@ -144,7 +155,9 @@ def resolve(e: dict) -> tuple[list[str], list[str]]:
     keys: list[str] = []
     for key in named:
         owner = EPIC_APP.get(key) or TOPIC_APP.get(key)
-        if owner is None or app is None or owner == app:
+        if app is None and owner is not None and owner not in SHARED_APPS and shared_project(e):
+            warnings.append(f"{key} là epic/chủ đề của {owner}, nhưng project là TripPlanner & AA-Booking → bỏ qua")
+        elif owner is None or app is None or owner == app:
             keys.append(key)  # a feature story, or the right app's epic / topic: the explicit override stands
         elif strong:
             warnings.append(f"{key} là epic/chủ đề của {owner}, nhưng việc thuộc {app} ({how}) → gắn {APP_EPIC[app]}")

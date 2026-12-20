@@ -200,7 +200,8 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    --out docs/audits/<date>-S<nnn>-<slug>/jira-drafts.md` (AA-1419: một nháp mỗi issue Jira mà kết quả đã ship của
    phiên gắn vào; mỗi kết quả tự gắn epic của app nó (project Linear, không có thì repo của PR: CIS PR-22, TripPlanner
    PR-24, Booking PR-25, CRM PR-26, Platform PR-27), `--jira` chỉ để chỉ story tính năng / chủ đề (CON-44 ảnh theo SKU
-   của CIS), `--jira` trỏ epic app khác → mục "Cảnh báo epic" và tự gắn lại; kết quả chưa ship hoặc không gắn Jira nằm
+   của CIS), `--jira` trỏ epic app khác → mục "Cảnh báo epic" và tự gắn lại; project chung "TripPlanner & AA-Booking"
+   mà PR không thuộc TripPlanner/Booking → cảnh báo, không soạn, trừ khi `--jira PR-24`/`PR-25`; kết quả chưa ship hoặc không gắn Jira nằm
    ở mục "Không lên Jira"; mã nội bộ bị gỡ và đánh dấu soạn lại). Rồi rà **mọi issue Jira chưa Done** (`project in (PR, KAN, CON) AND statusCategory != Done`), đọc comment gần
    nhất để không lặp, sửa câu cho người đọc nghiệp vụ, thêm ảnh. Dán **nguyên văn mọi draft** trong tin nhắn cuối
    phiên, đưa duyệt **một lần**; **không tự đăng**. Đăng xong ghi link comment (hoặc "chưa đăng: lý do") vào file đó.

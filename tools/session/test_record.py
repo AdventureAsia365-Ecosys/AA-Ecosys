@@ -254,6 +254,28 @@ class EpicMapTest(unittest.TestCase):
         self.assertEqual(self.resolve(project="TripPlanner & AA-Booking", prs=["tp#3"]), (["PR-24"], []))
         self.assertEqual(self.resolve(project="TripPlanner & AA-Booking", prs=["root#4", "booking#5"]), (["PR-25"], []))
 
+    def test_shared_project_needs_an_app_repo_or_key(self):
+        # the shared project with only Platform (or other app) PRs cannot pick TripPlanner or Booking: warned, skipped
+        for prs in (["root#1"], ["root#1", "infra#2"], ["cis#3"], []):
+            keys, warns = self.resolve(project="TripPlanner & AA-Booking", prs=prs, jira_text="câu mẫu")
+            self.assertEqual(keys, [], prs)
+            self.assertIn("project chung TripPlanner & AA-Booking", warns[0])
+        # --jira naming one of the two epics decides
+        self.assertEqual(self.resolve(project="TripPlanner & AA-Booking", prs=["root#1"], jira=["PR-25"]),
+                         (["PR-25"], []))
+        self.assertEqual(self.resolve(project="TripPlanner & AA-Booking", prs=["root#1"], jira=["PR-941"]),
+                         (["PR-941"], []))  # a feature story stands
+        keys, warns = self.resolve(project="TripPlanner & AA-Booking", prs=["root#1"], jira=["PR-27"])
+        self.assertEqual(keys, [])
+        self.assertIn("PR-27 là epic/chủ đề của Platform, nhưng project là TripPlanner & AA-Booking", warns[0])
+        rec = rc.skeleton("S919", T0)
+        rc.add(rec, "result", "Shared project docs", at(5), issues=["AA-9140"], prs=["root#1"],
+               project="TripPlanner & AA-Booking", jira_text="Câu mẫu cho người đọc", shipped=True)
+        drafts, skipped, warned = jd.group(rec)
+        self.assertEqual(drafts, {})
+        self.assertEqual(skipped[0][1], "chưa rõ epic app (xem cảnh báo epic)")
+        self.assertEqual(len(warned), 1)
+
     def test_override_and_warnings(self):
         self.assertEqual(self.resolve(prs=["booking#1"], jira=["PR-941"]), (["PR-941"], []))  # feature story
         keys, warns = self.resolve(prs=["booking#1"], jira=["CON-44"])  # a CIS topic named by a Booking result
