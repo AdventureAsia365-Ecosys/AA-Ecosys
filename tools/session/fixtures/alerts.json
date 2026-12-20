@@ -1,5 +1,5 @@
 {
- "_about": "AA-1454: AWS CLI / container outputs for the alerts section of snapshot.py, one quiet and one or more seeded cases per source (tools/session/test_snapshot.py AlertsTest). Invented names only: no account ID, ARN or e-mail address (public repo).",
+ "_about": "AA-1454: AWS CLI / container outputs for the alerts section of snapshot.py, one quiet and one or more seeded cases per source (tools/session/test_snapshot.py AlertsTest). Invented names only: no account ID, ARN or e-mail address (public repo). The secevents events carry {acc}, {arn} and {mail} tokens that the test replaces with invented values at run time, so the masking is tested without a real-looking value in this file.",
  "cloudwatch": {
   "quiet": {
    "describe-alarms": {
@@ -379,6 +379,513 @@
      }
     ]
    }
+  }
+ },
+ "secevents": {
+  "absent": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-other"
+     }
+    ]
+   }
+  },
+  "present": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-security-events"
+     }
+    ]
+   },
+   "events": [
+    {
+     "timestamp": 1797292800000,
+     "doc": {
+      "version": "0",
+      "id": "demo-1",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.sts",
+      "account": "{acc}",
+      "time": "2026-12-15T00:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "sts.amazonaws.com",
+       "eventName": "AssumeRoleWithSAML",
+       "eventTime": "2026-12-15T00:00:00Z",
+       "sourceIPAddress": "203.0.113.7",
+       "userIdentity": {
+        "type": "SAMLUser",
+        "principalId": "demo:{mail}",
+        "userName": "{mail}",
+        "identityProvider": "DemoIdp"
+       },
+       "requestParameters": {
+        "roleArn": "{arn}:iam::{acc}:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_DemoAdmin_0a1b2c3d",
+        "principalArn": "{arn}:iam::{acc}:saml-provider/DemoIdp",
+        "roleSessionName": "{mail}"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797289200000,
+     "doc": {
+      "version": "0",
+      "id": "demo-2",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.iam",
+      "account": "{acc}",
+      "time": "2026-12-14T23:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "iam.amazonaws.com",
+       "eventName": "PutRolePolicy",
+       "sourceIPAddress": "203.0.113.8",
+       "errorCode": "AccessDenied",
+       "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "{arn}:sts::{acc}:assumed-role/demo-operator/{mail}",
+        "accountId": "{acc}",
+        "sessionContext": {
+         "sessionIssuer": {
+          "type": "Role",
+          "userName": "demo-operator",
+          "arn": "{arn}:iam::{acc}:role/demo-operator",
+          "accountId": "{acc}"
+         }
+        }
+       },
+       "requestParameters": {
+        "roleName": "demo-app-task",
+        "policyName": "demo-inline",
+        "policyDocument": "{\"Statement\":[]}"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797285600000,
+     "doc": {
+      "version": "0",
+      "id": "demo-3",
+      "detail-type": "AWS Health Event",
+      "source": "aws.health",
+      "account": "{acc}",
+      "time": "2026-12-14T22:00:00Z",
+      "region": "us-west-1",
+      "resources": [
+       "{arn}:ec2:us-west-1:{acc}:instance/i-0demo0001"
+      ],
+      "detail": {
+       "service": "EC2",
+       "eventTypeCode": "AWS_EC2_DEMO_SCHEDULED_CHANGE",
+       "eventTypeCategory": "scheduledChange",
+       "affectedEntities": [
+        {
+         "entityValue": "i-0demo0001"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "timestamp": 1797282000000,
+     "message": "not an event"
+    }
+   ]
+  },
+  "capped": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-security-events"
+     }
+    ]
+   },
+   "events": [
+    {
+     "timestamp": 1797253200000,
+     "doc": {
+      "version": "0",
+      "id": "demo-c1",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.iam",
+      "account": "{acc}",
+      "time": "2026-12-14T13:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "iam.amazonaws.com",
+       "eventName": "AttachRolePolicy",
+       "sourceIPAddress": "203.0.113.9",
+       "userIdentity": {
+        "type": "AssumedRole",
+        "sessionContext": {
+         "sessionIssuer": {
+          "type": "Role",
+          "userName": "demo-deployer",
+          "arn": "{arn}:iam::{acc}:role/demo-deployer"
+         }
+        }
+       },
+       "requestParameters": {
+        "roleName": "demo-role-a"
+       }
+      }
+     }
+    },
+    {
+     "timestamp": 1797256800000,
+     "doc": {
+      "version": "0",
+      "id": "demo-c2",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.ec2",
+      "account": "{acc}",
+      "time": "2026-12-14T14:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "ec2.amazonaws.com",
+       "eventName": "AuthorizeSecurityGroupIngress",
+       "sourceIPAddress": "203.0.113.9",
+       "userIdentity": {
+        "type": "AssumedRole",
+        "sessionContext": {
+         "sessionIssuer": {
+          "type": "Role",
+          "userName": "demo-deployer",
+          "arn": "{arn}:iam::{acc}:role/demo-deployer"
+         }
+        }
+       },
+       "requestParameters": {
+        "groupId": "sg-0demo0001"
+       }
+      }
+     }
+    }
+   ],
+   "NextToken": "demo-token",
+   "tail": [
+    {
+     "events": [
+      {
+       "timestamp": 1797258600000,
+       "doc": {
+        "version": "0",
+        "id": "demo-c3",
+        "detail-type": "AWS API Call via CloudTrail",
+        "source": "aws.iam",
+        "account": "{acc}",
+        "time": "2026-12-14T14:30:00Z",
+        "region": "us-west-1",
+        "resources": [],
+        "detail": {
+         "eventSource": "iam.amazonaws.com",
+         "eventName": "AttachRolePolicy",
+         "sourceIPAddress": "203.0.113.9",
+         "userIdentity": {
+          "type": "AssumedRole",
+          "sessionContext": {
+           "sessionIssuer": {
+            "type": "Role",
+            "userName": "demo-deployer",
+            "arn": "{arn}:iam::{acc}:role/demo-deployer"
+           }
+          }
+         },
+         "requestParameters": {
+          "roleName": "demo-role-b"
+         }
+        }
+       }
+      }
+     ],
+     "NextToken": "demo-token"
+    },
+    {
+     "events": [
+      {
+       "timestamp": 1797292800000,
+       "doc": {
+        "version": "0",
+        "id": "demo-c4",
+        "detail-type": "AWS API Call via CloudTrail",
+        "source": "aws.iam",
+        "account": "{acc}",
+        "time": "2026-12-15T00:00:00Z",
+        "region": "us-west-1",
+        "resources": [],
+        "detail": {
+         "eventSource": "iam.amazonaws.com",
+         "eventName": "DeleteRolePolicy",
+         "sourceIPAddress": "203.0.113.9",
+         "userIdentity": {
+          "type": "AssumedRole",
+          "sessionContext": {
+           "sessionIssuer": {
+            "type": "Role",
+            "userName": "demo-deployer",
+            "arn": "{arn}:iam::{acc}:role/demo-deployer"
+           }
+          }
+         },
+         "requestParameters": {
+          "roleName": "demo-role-c"
+         }
+        }
+       }
+      },
+      {
+       "timestamp": 1797294600000,
+       "doc": {
+        "version": "0",
+        "id": "demo-c5",
+        "detail-type": "AWS API Call via CloudTrail",
+        "source": "aws.ec2",
+        "account": "{acc}",
+        "time": "2026-12-15T00:30:00Z",
+        "region": "us-west-1",
+        "resources": [],
+        "detail": {
+         "eventSource": "ec2.amazonaws.com",
+         "eventName": "RevokeSecurityGroupIngress",
+         "sourceIPAddress": "203.0.113.9",
+         "userIdentity": {
+          "type": "AssumedRole",
+          "sessionContext": {
+           "sessionIssuer": {
+            "type": "Role",
+            "userName": "demo-deployer",
+            "arn": "{arn}:iam::{acc}:role/demo-deployer"
+           }
+          }
+         },
+         "requestParameters": {
+          "groupId": "sg-0demo0002"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "capped_always": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-security-events"
+     }
+    ]
+   },
+   "events": [
+    {
+     "timestamp": 1797253200000,
+     "doc": {
+      "version": "0",
+      "id": "demo-a1",
+      "detail-type": "AWS API Call via CloudTrail",
+      "source": "aws.iam",
+      "account": "{acc}",
+      "time": "2026-12-14T13:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "eventSource": "iam.amazonaws.com",
+       "eventName": "AttachRolePolicy",
+       "sourceIPAddress": "203.0.113.9",
+       "userIdentity": {
+        "type": "AssumedRole",
+        "sessionContext": {
+         "sessionIssuer": {
+          "type": "Role",
+          "userName": "demo-deployer",
+          "arn": "{arn}:iam::{acc}:role/demo-deployer"
+         }
+        }
+       },
+       "requestParameters": {
+        "roleName": "demo-role-a"
+       }
+      }
+     }
+    }
+   ],
+   "NextToken": "demo-token",
+   "tail": [
+    {
+     "events": [
+      {
+       "timestamp": 1797296340000,
+       "doc": {
+        "version": "0",
+        "id": "demo-a2",
+        "detail-type": "AWS API Call via CloudTrail",
+        "source": "aws.iam",
+        "account": "{acc}",
+        "time": "2026-12-15T00:59:00Z",
+        "region": "us-west-1",
+        "resources": [],
+        "detail": {
+         "eventSource": "iam.amazonaws.com",
+         "eventName": "AttachRolePolicy",
+         "sourceIPAddress": "203.0.113.9",
+         "userIdentity": {
+          "type": "AssumedRole",
+          "sessionContext": {
+           "sessionIssuer": {
+            "type": "Role",
+            "userName": "demo-deployer",
+            "arn": "{arn}:iam::{acc}:role/demo-deployer"
+           }
+          }
+         },
+         "requestParameters": {
+          "roleName": "demo-role-z"
+         }
+        }
+       }
+      }
+     ],
+     "NextToken": "demo-token"
+    }
+   ]
+  },
+  "kinds": {
+   "describe-log-groups": {
+    "logGroups": [
+     {
+      "logGroupName": "/aws/events/aa-sec-dev-security-events"
+     }
+    ]
+   },
+   "events": [
+    {
+     "timestamp": 1797292800000,
+     "doc": {
+      "version": "0",
+      "id": "demo-gd",
+      "detail-type": "GuardDuty Finding",
+      "source": "aws.guardduty",
+      "account": "{acc}",
+      "time": "2026-12-15T00:00:00Z",
+      "region": "us-west-1",
+      "resources": [],
+      "detail": {
+       "schemaVersion": "2.0",
+       "accountId": "{acc}",
+       "id": "demo-finding",
+       "arn": "{arn}:guardduty:us-west-1:{acc}:detector/demo/finding/demo-finding",
+       "type": "Recon:EC2/PortProbeUnprotectedPort",
+       "severity": 2,
+       "resource": {
+        "resourceType": "Instance",
+        "instanceDetails": {
+         "instanceId": "i-0demo0002"
+        }
+       },
+       "service": {
+        "serviceName": "guardduty",
+        "detectorId": "demo-detector",
+        "action": {
+         "actionType": "PORT_PROBE",
+         "portProbeAction": {
+          "portProbeDetails": [
+           {
+            "remoteIpDetails": {
+             "ipAddressV4": "198.51.100.23"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "title": "Demo port probe"
+      }
+     }
+    },
+    {
+     "timestamp": 1797289200000,
+     "doc": {
+      "version": "0",
+      "id": "demo-rds",
+      "detail-type": "RDS DB Instance Event",
+      "source": "aws.rds",
+      "account": "{acc}",
+      "time": "2026-12-14T23:00:00Z",
+      "region": "us-west-1",
+      "resources": [
+       "{arn}:rds:us-west-1:{acc}:db:demo-db"
+      ],
+      "detail": {
+       "EventCategories": [
+        "notification"
+       ],
+       "SourceType": "DB_INSTANCE",
+       "SourceArn": "{arn}:rds:us-west-1:{acc}:db:demo-db",
+       "Date": "2026-12-14T23:00:00Z",
+       "Message": "DB instance restarted",
+       "SourceIdentifier": "demo-db",
+       "EventID": "RDS-EVENT-0006"
+      }
+     }
+    },
+    {
+     "timestamp": 1797285600000,
+     "doc": {
+      "version": "0",
+      "id": "demo-acm",
+      "detail-type": "ACM Certificate Approaching Expiration",
+      "source": "aws.acm",
+      "account": "{acc}",
+      "time": "2026-12-14T22:00:00Z",
+      "region": "us-west-1",
+      "resources": [
+       "{arn}:acm:us-west-1:{acc}:certificate/demo-cert-0001"
+      ],
+      "detail": {
+       "DaysToExpiry": 30,
+       "CommonName": "demo.example.test"
+      }
+     }
+    },
+    {
+     "timestamp": 1797282000000,
+     "doc": {
+      "version": "0",
+      "id": "demo-aa",
+      "detail-type": "Access Analyzer Finding",
+      "source": "aws.access-analyzer",
+      "account": "{acc}",
+      "time": "2026-12-14T21:00:00Z",
+      "region": "us-west-1",
+      "resources": [
+       "{arn}:access-analyzer:us-west-1:{acc}:analyzer/demo-analyzer"
+      ],
+      "detail": {
+       "version": "1.0",
+       "id": "demo-aa-finding",
+       "status": "ACTIVE",
+       "resourceType": "AWS::S3::Bucket",
+       "resource": "{arn}:s3:::demo-bucket",
+       "accountId": "{acc}",
+       "principal": {
+        "AWS": "{acc}"
+       },
+       "action": [
+        "s3:GetObject"
+       ],
+       "isPublic": true
+      }
+     }
+    }
+   ]
   }
  }
 }
