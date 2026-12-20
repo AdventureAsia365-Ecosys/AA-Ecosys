@@ -803,3 +803,20 @@ integrations:
     features: [CIS-F058, TP-F008]
     owner: tech_lead
     status: beta
+  - id: INT-092
+    name: AA supplier of each live tour (read view for Booking)
+    producer: cis
+    consumers: [booking]
+    kind: db_view
+    contracts:
+      - {file: catalog.tour_supplier.v1.json, version: "1"}
+    auth: SELECT on catalog.v_tour_supplier_v1 granted to the Booking database role only, by the CIS migration (TripPlanner and the tenant pool cannot read it)
+    conditions:
+      note: Only live tours; supplier_id is NULL when CIS has not linked a supplier. The view carries the supplier id only (no supplier name, net price or margin), and agencies never see a DMC.
+    cadence: Booking reads it when it suggests each tour's operating DMC
+    failure: Booking suggests nothing for a tour it cannot read and keeps the DMC staff set
+    kill_switch: Revoke the grant in a CIS migration
+    personal_data: false
+    features: [CIS-F053, BK-F005, BK-F009]
+    owner: tech_lead
+    status: planned
