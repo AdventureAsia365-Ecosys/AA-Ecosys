@@ -136,12 +136,13 @@ JOB_KINDS = {
     "text": ("s1_rewrite", "s1_batch_ingest", "s1_seo_prefetch", "llm_batch", "revalidate", "source_fanout"),
     "atoms": ("a3_atomize", "recompute", "segment_research"),
     "places": ("place_extract", "place_geocode", "place_relocate", "place_dedupe", "place_shape", "place_embed_fill",
-               "place_cards_build", "tour_graph_build"),
+               "place_cards_build", "tour_graph_build", "tour_place_read_refresh"),
     "photos": ("photo_sync", "photo_match", "photo_destination_match"),
     "live or retired": ("tour_retirement_fanout",),
 }
 # Job modules whose name is not `<kind>_job`.
-JOB_MODULES = {"places": ("place_cards_job", "tour_graph_job"), "live or retired": ("tour_retirement_jobs",)}
+JOB_MODULES = {"places": ("place_cards_job", "tour_graph_job", "tour_place_read_job"),
+               "live or retired": ("tour_retirement_jobs",)}
 KIND_DATASETS = {"text": TEXT, "atoms": TEXT, "places": PLACES, "photos": PHOTOS, "live or retired": LIVE}
 
 
