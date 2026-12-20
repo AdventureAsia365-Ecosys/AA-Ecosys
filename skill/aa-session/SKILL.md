@@ -37,14 +37,17 @@ mỗi phiên.
 2. **Kiểm trạng thái thật bằng MỘT lệnh (AA-1418)**, so với memory:
    `python3 tools/session/snapshot.py --live --measure S<nnn-1> --out .tmp-session/S<nnn>-start-snapshot.md` (điều
    phối, từ checkout chính; subagent chỉ chạy được bản không `--live`; `--measure` thêm dòng `process`: W, lane, PR
-   đầu của phiên trước, đo đủ cả phần chốt phiên, AA-1425 I). In 10–15 dòng OK / WARN / DRIFT / UNKNOWN, bằng chứng thô vào
+   đầu của phiên trước, đo đủ cả phần chốt phiên, AA-1425 I). In 10–20 dòng OK / WARN / DRIFT / RED / UNKNOWN, bằng chứng thô vào
    file `--out`; một lần gọi thay ~30 lệnh tay. Section (`--section`, mặc định tất cả): `sts` (danh tính acc2 + phiên
    còn sống qua `ship_common.py mfa`; SSO chỉ "signed in", không giờ hết hạn, AA-1420), `ecs` (8 service: running = desired, rollout COMPLETED,
    revision chạy = revision mới nhất của family, image tag, CIS api = worker), `health` (5 app, `git_sha` = image tag,
    `schema_version`), `migrations` (đã áp = file mới nhất trên main mỗi owner), `jobs` + `gateway` (ECS exec, chỉ với
    `--live`: bảng job queued/running + wave mở; `gateway_status.py`), `repos` (head, PR mở người / bot, CI cuối của 7
    repo), `guards` (`guard_runs.py` + `start_red.py` + `ci_hygiene.py`), `calendar` (`ops_calendar.py status`), `plan`
-   (dòng WIP của `plan_sync.py --validate`), `lanes` (worktree `.tmp-session/wt/` có commit chưa lên remote nào = DRIFT).
+   (dòng WIP của `plan_sync.py --validate`), `lanes` (worktree `.tmp-session/wt/` có commit chưa lên remote nào = DRIFT),
+   `alerts` (AA-1454: mỗi nguồn cảnh báo một dòng OK / WARN / RED / UNKNOWN, cửa sổ từ lúc chốt phiên trước — alarm
+   CloudWatch đang ALARM / đã kêu, finding GuardDuty chưa archive, rule EventBridge `aa-sec-*` / `aa-identity-*` có
+   match, job `ops_alert_email` của `shared.job` (chỉ với `--live`), AWS Budgets thực / dự báo so với limit).
    - Mỗi dòng DRIFT là một việc trong checklist phiên; UNKNOWN = nguồn không đọc được (thường hết phiên SSO), ghi
      "chưa kiểm". Service tắt → **không tự bật**, báo Nghiệp.
    - Phiên AWS: ghi một dòng "AWS: live" vào khối trạng thái; **không ghi giờ hết hạn, không đặt giờ nhắc** cho phiên
@@ -54,8 +57,13 @@ mỗi phiên.
      nhắc giờ hết hạn trong báo cáo tiến độ. `aa365-admin` (MFA, role `nghiep-admin-12h`) chỉ là dự phòng: khi dùng nó,
      `python3 tools/github/ship_common.py mfa aa365-admin` in giờ hết hạn và số phút còn lại; tool ship chỉ cảnh báo số
      phút với profile MFA (`< 30′`, train `< 60′`), với SSO chỉ kiểm phiên còn sống (AA-1420).
+   - **Cảnh báo (AA-1454, tech lead S317):** đọc các dòng `alerts`; mỗi dòng RED / WARN là cảnh báo thật → hoặc sửa
+     (việc trong checklist), hoặc giải thích bằng chữ (vì sao vô hại / ai gây ra), ghi
+     `python3 tools/session/record.py add S<nnn> evidence --evidence "<nguồn>: <cảnh báo> -> <sửa | giải thích>"`.
+     Finding GuardDuty đã xác nhận vô hại → archive kèm lý do (bước của điều phối, ghi lý do vào record). Chi tiết
+     từng dòng trong file `--out`. Cửa sổ khác: `--alerts-since 2h | 1d | <ISO> | S<nnn>`.
    - **Sentry (tech lead S285):** connector claude.ai Sentry, môi trường `dev` mọi project: issue chưa resolve mới hoặc
-     tăng. Connector bị từ chối → "Sentry: chưa kiểm". Stack trong file `ecsx-*` là script tạm của agent: resolve kèm
+     tăng (nguồn cảnh báo thứ sáu, không nằm trong `snapshot.py`). Connector bị từ chối → "Sentry: chưa kiểm". Stack trong file `ecsx-*` là script tạm của agent: resolve kèm
      ghi chú. Jev canary / số dư DFS chỉ khi phiên chạy pipeline.
    - Dòng `[skill]` WARN (bản skill đã nạp lệch repo) → theo bản repo, upload zip mới.
 3. **Đề xuất danh sách issue** theo master plan: trước hết issue có `session` = phiên này, rồi slot kế, rồi theo thứ tự
@@ -152,6 +160,10 @@ mỗi phiên.
   dòng, `detail_file`); chỉ mở `detail_file` khi cần (thân PR, test, finding). Kiểm cuối lane: `lane_checks.py`; số
   migration gán lúc ship: `mig_number.py`; trạng thái ship / PR / CI / rollout: `ship_status.py`; đọc DB:
   `tools/db/q.sh` (chỉ điều phối). Tool nào có thì dùng, xem `--help`; chi tiết ở `references/parallel-lanes.md`.
+- **Theo dõi cảnh báo mỗi giờ (AA-1454):** trong phiên, khoảng mỗi giờ (giữa hai việc, không ngắt lane) chạy
+  `python3 tools/session/snapshot.py --section alerts` (điều phối thêm `--live` để có dòng job `ops_alert_email`) và
+  đọc Sentry `dev` qua connector. Cảnh báo mới → sửa hoặc giải thích bằng chữ, `record.py add ... evidence` như đầu
+  phiên; cảnh báo đã xử lý ở lần trước thì không ghi lại.
 - **Push / PR / merge** chỉ điều phối, qua `tools/github/as-app.sh` (GitHub App `aa-agent`), theo `aa-ship`.
 - **Bước auto mode chặn** (đổi quyền IAM/Cognito, ghi secret…) → gom vào một cửa sổ, báo trước bước nào cần, xong thì
   báo ngay "bật lại auto mode được rồi".
@@ -186,7 +198,8 @@ Log ghi sau cùng nên có cả kết quả Jira và số liệu đã kiểm, kh
    liệu cuối phiên; mọi số trong log / memory / tracker lấy từ file này). Thêm tay những gì tool chưa đọc: hai Lambda
    TripPlanner (`CodeSha256` của `aa-tripplanner-dev-browse` / `-assembly` + một route browse), image staff web khớp
    commit deploy-admin, thứ **cố ý để BẬT** cho phiên sau (cờ/route wave), và soát commit lạ xoá nhiều file trên main.
-   Lệch giữa snapshot và điều phiên tưởng → xử lý hoặc ghi rõ là lệch.
+   Lệch giữa snapshot và điều phiên tưởng → xử lý hoặc ghi rõ là lệch. Dòng `alerts` (AA-1454): mọi RED / WARN chưa
+   có bằng chứng xử lý trong record → sửa hoặc giải thích (`record.py add ... evidence`) trước khi ghi log.
    - **Docs (AA-1132):** sau khi `git fetch` 5 repo con, ở worktree root PR cuối phiên chạy
      `python3 tools/docs/gen_sections.py --write --repos-root /home/nghiep/projects/AA-Ecosys --repos-ref origin/main --github`
      và `python3 tools/docs/docs_freshness.py report --deps-root /home/nghiep/projects/AA-Ecosys --deps-ref origin/main
