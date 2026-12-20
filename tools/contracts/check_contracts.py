@@ -272,6 +272,14 @@ POLICY: dict[str, Policy] = {
         why="the catalog key, the linked AA supplier id and its change time only; no supplier name, contact, rate, "
             "net price or margin, no personal data",
     ),
+    # AA-1461 (CIS catalog.v_tour_place_browse_v1): the resolved places of each live tour for TripPlanner country browse.
+    # Place facts only: no price, no text of the tour, no personal data.
+    "catalog.tour_place_browse.v1": Policy(
+        forbidden_keys=frozenset({"price", "from_price", "b2b_price", "day_text", "itinerary_text", "body", "email"}),
+        forbidden_patterns=(r"(^|_)prices?(_|$)", r"(^|_)text$", r"(^|_)body$", r"(^|_)emails?(_|$)"),
+        why="the tour key, the day and the resolved destination with its coordinates only; no price, no tour text, no "
+            "personal data",
+    ),
     # ADR 0004a decision 3 (AA-835): supply facts only. Supplier identity, contracts, rates, margins and internal
     # notes never reach CIS; photos travel as entity_media ids, never a free URL (SSRF, unlicensed images).
     "supply.hotel.v1": _SUPPLY_POLICY,
@@ -350,6 +358,8 @@ REQUIRED_NEGATIVES: dict[str, tuple[str, ...]] = {
     "catalog.tenant_tour.v1": ("price", "quality_score"),
     # AA-1438: a tour-supplier row never carries the supplier's name or a net amount.
     "catalog.tour_supplier.v1": ("company_name", "net_amount"),
+    # AA-1461: a browse place row never carries a price or the tour's day text.
+    "catalog.tour_place_browse.v1": ("price", "day_text"),
     # AA-1038: a lead never carries the guest session, an AA B2B price or a token.
     "lead.submitted.v1": ("session_id", "b2b_price", "access_token"),
     # AA-1389: counts never carry money, a name, a link, the oldest item's time or a record / agency id.
