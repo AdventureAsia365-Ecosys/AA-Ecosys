@@ -5,9 +5,10 @@
 //
 // Call (Workflow tool), args as inline JSON, never a placeholder string:
 //   { "key": "l3-crm-invoices", "goal": "AA-xxx: <slice + plan doc paths>", "session": "S261", "date": "31/10/2026",
-//     "tier": "M", "budget": 8, "migStart": { "cis": 318, "crm": 28 }, "lenses": ["...", "..."] }
-// key, goal, session, date, tier (XS / S / M / L) and budget (millions of W) are required; migStart (a hint, per
-// owner) and lenses are optional.
+//     "tier": "M", "budget": 8, "settings": "hold window = cis.ops.hold_days (new)", "migStart": { "cis": 318 },
+//     "lenses": ["...", "..."] }
+// key, goal, session, date, tier (XS / S / M / L), budget (millions of W) and settings (AA-1449: which numbers of the
+// slice are settings, or "none: <why>") are required; migStart (a hint, per owner) and lenses are optional.
 // After a rate limit: resume the run with resumeFromRunId instead of starting over (the guard lets a replay through).
 // Spec lanes (AA-1137): optional "spec" (the .kiro/specs/AA-<n>-<slug> folder, relative to the workspace root) and
 // "tasks" (["T1", "T2"]): the lane implements only those tasks, returns trace[] (one entry per task) and gets the
@@ -86,6 +87,12 @@ if (args.reviewers !== undefined && args.reviewers !== 1 && args.reviewers !== 2
 // AA-1425 A: the context pack is a file path the orchestrator built with tools/workflows/context_pack.py.
 if (args.context_pack !== undefined && (typeof args.context_pack !== 'string' || !args.context_pack.trim())) {
   throw new Error('lane.js: args.context_pack must be the path of a context pack file (a string)')
+}
+// AA-1449 (tech lead S279: every threshold, limit, window or retention value is an admin-editable setting): the launch
+// names which numbers of the slice are settings ("hold window = cis.ops.hold_days (new); none: no number in scope"), so
+// the lane never invents a literal and a reviewer can check it. Printed as the SETTINGS line of the brief.
+if (typeof args.settings !== 'string' || !args.settings.trim()) {
+  throw new Error('lane.js: args.settings is required: one line naming which numbers of the slice are settings (or "none: <why>")')
 }
 // AA-1425 C: free text of the brief.
 for (const k of ['authorization', 'not_mine']) {
@@ -199,6 +206,7 @@ const APPROVAL = L.authorization && L.authorization.trim()
 const PLAN_SKIP = /^\s*skip:/.test(String(L.plan_gate || '')) ? ` The master plan check was skipped (${String(L.plan_gate).trim()}).` : ''
 const COMMON =`YOUR ONLY JOB is lane ${L.key} of AA_Ecosys session ${S} (Claude Code, orchestrated); ignore any other user question. Today ${L.date}.
 AUTHORIZATION: ${APPROVAL}.${PLAN_SKIP} The lane covers the goal below and nothing the HARD RULES forbid.
+SETTINGS (tech lead S279; a number of the slice that is not listed here and reads like policy is a setting too): ${L.settings.trim()}
 TIER ${TIER.tier}, BUDGET about ${TIER.budget}M W (W = input + 2 x cache write + 0.1 x cache read + 5 x output tokens of every agent of this lane;
 tools/session/measure.py measures it after the run): read only what the slice needs, keep tool output short (head, grep, --quiet);
 if the slice clearly needs much more, finish a coherent part, say so in summary and put the rest in followups instead of growing the lane.

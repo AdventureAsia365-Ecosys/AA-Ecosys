@@ -47,6 +47,22 @@ class BriefTest(unittest.TestCase):
         self.assertNotIn("old", out)
         self.assertNotIn("hidden detail", out)
 
+    def test_a_number_with_a_unit_and_no_setting_warns(self):
+        # AA-1449: a Done-when or Scope line naming a number with a unit and no "setting" is printed as a WARN line.
+        desc = ("## Scope\n- Keep a held quote 30 days.\n- Cap at 5 USD per run (setting cis.zz.cap_usd).\n"
+                "## Done when\n- Retry 3 times within 24h.\n- 90% of rows match, see S279 and 20/12/2026.\n"
+                "- Giữ 14 ngày, tháng 12 năm 2026 thì xong.\n- Ship 2 PRs.\n")
+        warns = b.settings_warnings(desc)
+        self.assertEqual(warns, [
+            "WARN done when: a number with a unit and no 'setting': - Retry 3 times within 24h.",
+            "WARN done when: a number with a unit and no 'setting': - 90% of rows match, see S279 and 20/12/2026.",
+            "WARN done when: a number with a unit and no 'setting': - Giữ 14 ngày, tháng 12 năm 2026 thì xong.",
+            "WARN scope: a number with a unit and no 'setting': - Keep a held quote 30 days.",
+        ])
+        self.assertIn("  WARN done when", b.brief(issue(description=desc)))
+        self.assertEqual(b.unsettled_numbers("S279, AA-1449, 20/12/2026, tháng 12 năm 2026, 3 lanes"), [])
+        self.assertNotIn("WARN", b.brief(issue()))
+
     def test_missing_parts_are_named(self):
         out = b.brief(issue(description=None, comments={"nodes": []}))
         self.assertIn("(no Done-when section)", out)

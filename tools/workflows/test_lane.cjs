@@ -51,7 +51,8 @@ async function runLane(args, { implResult, reviewFindings = [], fixResult, rerev
   return { out, calls, logs, recorded }
 }
 
-const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026', tier: 'M', budget: 8 }
+const BASE = { key: 'l1-demo', goal: 'AA-900: demo slice', session: 'S285', date: '19/11/2026', tier: 'M', budget: 8,
+  settings: 'none: a demo slice with no number' }
 const PR = { repo: 'AA-Ecosys', worktree: '/w', branch: 'b', pr_title: 'docs: demo slice', pr_body: 'Refs AA-900', tests: [], live_steps: [] }
 const IMPL = { ready: true, prs: [PR], summary: 's', notes_vi: 'n' }
 
@@ -661,6 +662,13 @@ test('COMMON claims an approval only when the launch quotes it, and a stop from 
   assert.match(await implPrompt({ authorization: '  ' }), /no approval quote was given/)
   assert.match(await implPrompt({ plan_gate: 'skip: hotfix' }), /no approval quote was given\. The master plan check was skipped \(skip: hotfix\)\./)
   await assert.rejects(runLane({ ...BASE, authorization: true }, { implResult: IMPL }), /args\.authorization must be a string/)
+})
+
+test('args.settings is required and printed as the SETTINGS line of the brief (AA-1449)', async () => {
+  assert.match(await implPrompt({ settings: 'hold window = cis.ops.hold_days (new)' }), /^SETTINGS \(tech lead S279;.*\): hold window = cis\.ops\.hold_days \(new\)$/m)
+  for (const settings of [undefined, '  ', 7]) {
+    await assert.rejects(runLane({ ...BASE, settings }, { implResult: IMPL }), /args\.settings is required/)
+  }
 })
 
 test('args.not_mine is printed in the brief, and only when given', async () => {
