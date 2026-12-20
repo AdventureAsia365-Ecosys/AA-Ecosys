@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import os
 import stat
 import subprocess
@@ -473,10 +474,13 @@ echo "ok 1"
 
 FAKE_PY = """#!/usr/bin/env python3
 import json, os, sys
-keys = ("ENVIRONMENT", "DEMO_FLAG", "DATABASE_URL", "DEMO_DB_PORT", "PYTHONDONTWRITEBYTECODE")
+keys = ("ENVIRONMENT", "DEMO_FLAG", "DATABASE_URL", "DEMO_DB_PORT", "PYTHONDONTWRITEBYTECODE", "DEMO_ADMIN_DSN",
+        "AA_ECOSYS_ROOT")
 with open(os.environ["PARITY_LOG"], "a") as fh:
     fh.write("py " + json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(),
                                  "env": {k: os.environ.get(k) for k in keys}}) + "\\n")
+if os.environ.get("PARITY_PRINT") and "pytest" in sys.argv:
+    print(os.environ["PARITY_PRINT"])
 sys.exit(1 if any("red" in a for a in sys.argv) else 0)
 """
 
@@ -527,6 +531,14 @@ PARITY_CONFIG = {
                 {"id": "layout-fixtures", "kind": "layout-fixtures", "when_changed": ["frontend/"],
                  "fixtures": "frontend/e2e/layout/fixtures.ts",
                  "call": "\\bbkGet\\s*(?:<[^()]*?>)?\\s*\\(\\s*[\"'`]([^\"'`]+)[\"'`]"},
+                {"id": "auth-full-integration", "kind": "full-integration",
+                 "when_changed_re": ["^backend/app/auth/", "^backend/app/(.+/)?[^/]*(role|capabilit)[^/]*\\.py$"],
+                 "cwd": "backend", "paths": ["tests/integration"], "no_skips": True,
+                 "setup": [["{python}", "-m", "tests.integration.bootstrap_roles",
+                            "postgresql://postgres@127.0.0.1:{port}/{database}"]],
+                 "postgres": {"user": "postgres", "database": "demo_ci", "port_env": "DEMO_DB_PORT",
+                              "env": {"DEMO_ADMIN_DSN": "postgresql://demo_admin@127.0.0.1:{port}/{database}",
+                                      "AA_ECOSYS_ROOT": "{aa_root}"}}},
             ],
         },
     }
@@ -701,6 +713,64 @@ class ParityTest(Base):
         r = self.parity(wt)
         self.assertEqual(r["status"], "PASS", r)
         self.assertEqual(sorted(self.calls("py")[0]["argv"][-2:]), ["tests/unit/test_named.py", "tests/unit/test_scan.py"])
+
+    def test_an_auth_change_without_integration_fails_and_names_the_flag(self):
+        # GRD-24 (S316 l3, AA-1451): integration tests the lane did not touch went red in CI
+        wt = self.booking()
+        self.commit(wt, "backend/app/auth/staff.py", "APPROVER_ROLES = ('admin',)\n")
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (1, "FAIL"), r)
+        self.assertIn("backend/app/auth/staff.py changed: re-run lane_checks with --integration", r["reason"])
+        self.assertIn("repo-wide-scanners PASS", r["reason"])
+
+    def test_a_role_file_with_integration_runs_the_bootstrap_then_the_whole_suite(self):
+        wt = self.booking()
+        write(wt, "backend/tests/integration/test_demo_pg.py", "X = 1\n")
+        self.commit(wt, "backend/app/role_tabs.py", "TABS = {'admin': ['all']}\n")
+        os.environ["DEMO_DB_PORT"] = "6544"
+        r = self.parity(wt, "--integration")
+        self.assertEqual(r["status"], "PASS", r)
+        self.assertIn("auth-full-integration PASS", r["reason"])
+        setup, suite = [c for c in self.calls("py") if c["cwd"] == str(wt / "backend")][-2:]
+        self.assertEqual(setup["argv"], ["-m", "tests.integration.bootstrap_roles",
+                                         "postgresql://postgres@127.0.0.1:6544/demo_ci"])
+        self.assertEqual(suite["argv"][-2:], ["-rs", "tests/integration"])
+        self.assertEqual(suite["env"]["DEMO_ADMIN_DSN"], "postgresql://demo_admin@127.0.0.1:6544/demo_ci")
+        self.assertEqual(suite["env"]["AA_ECOSYS_ROOT"], str(lc.lane_parity.AA_ROOT))
+
+    def test_a_skipped_integration_test_fails_the_full_suite(self):
+        wt = self.booking()
+        write(wt, "backend/tests/integration/test_demo_pg.py", "X = 1\n")
+        self.commit(wt, "backend/app/auth/staff.py", "APPROVER_ROLES = ('admin',)\n")
+        os.environ.update({"DEMO_DB_PORT": "6544", "PARITY_PRINT": "40 passed, 2 skipped in 3.1s"})
+        try:
+            r = self.parity(wt, "--integration")
+        finally:
+            os.environ.pop("PARITY_PRINT", None)
+        self.assertEqual(r["status"], "FAIL", r)
+        self.assertIn("2 integration test(s) skipped", r["reason"])
+
+    def test_a_plain_backend_change_does_not_run_the_full_suite(self):
+        wt = self.booking()
+        self.commit(wt, "backend/app/policy.py", "QUESTION = 'demo'\n")
+        r = self.parity(wt)
+        self.assertNotIn("auth-full-integration", r["reason"])
+
+    def test_the_committed_full_suites_cover_the_auth_and_role_files(self):
+        real = lc.lane_parity.load_config(HERE / "lane_parity.json")
+        cases = {"AA-Booking": (["backend/app/auth/staff.py", "backend/app/role_tabs.py", "backend/app/routers/staff_roles.py",
+                                 "backend/app/auth/custom_roles.py"], ["backend/app/policy.py", "frontend/lib/rbac.ts"]),
+                 "AA-Partner": (["api/app/auth/route_guard.py", "api/app/permissions.py", "api/app/mail_roles.py"],
+                                ["api/app/main.py", "web/lib/roles.ts"])}
+        for repo, (hit, miss) in cases.items():
+            suite = next(x for x in real["repos"][repo]["suites"] if x["kind"] == "full-integration")
+            pats = [re.compile(p) for p in suite["when_changed_re"]]
+            for f in hit:
+                self.assertTrue(any(p.search(f) for p in pats), f)
+            for f in miss:
+                self.assertFalse(any(p.search(f) for p in pats), f)
+            self.assertTrue(suite["no_skips"])
+            self.assertEqual(suite["paths"], ["tests/integration"])
 
     def test_the_committed_booking_scanner_scope_covers_every_tree_the_scanners_read(self):
         real = lc.lane_parity.load_config(HERE / "lane_parity.json")

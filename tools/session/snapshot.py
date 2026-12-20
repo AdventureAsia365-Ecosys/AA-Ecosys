@@ -14,19 +14,23 @@ into the model's context; this tool runs them and keeps the raw output in a file
     python3 tools/session/snapshot.py --live --out <path>               # + job tables and AI gateway (orchestrator)
     python3 tools/session/snapshot.py --json
     python3 tools/session/snapshot.py --measure S313                    # + the process numbers of a session
+    python3 tools/session/snapshot.py --section alerts                  # every alert source (hourly in a session)
+    python3 tools/session/snapshot.py --section alerts --alerts-since 2h   # another window: ISO time, Nh, Nd, S<nnn>
 
 Sections (--section, comma-separated; default all): sts, ecs, health, migrations, jobs, gateway, repos (with the main
 checkout's .claude settings and hooks against origin/master), guards, calendar, plan, lanes, host (free space of the
 Windows drive that holds the WSL disk, package caches, the gh version, the agent memory index MEMORY.md at most 60
 entries: tools/docs/check_memory_cap.py), process (with --measure S<nnn>: W, W per
 PR, tool calls, lanes and first PR of that session from its transcripts, tools/session/measure.py; /aa-start passes the
-previous session, /aa-end the current one). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
-UNKNOWN (a source could not be read: never a silent pass) or SKIP (not run).
+previous session, /aa-end the current one), alerts (AA-1454: one line per alert source since the previous session close:
+CloudWatch alarms, GuardDuty findings, the aa-sec-* / aa-identity-* EventBridge rules, ops_alert_email jobs with
+--live, AWS Budgets). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
+RED (alerts: an alert to fix or explain), UNKNOWN (a source could not be read: never a silent pass) or SKIP (not run).
 
-Live steps. `jobs` and `gateway` run scripts inside the app containers through tools/ecs/ecsx.sh (ECS exec). They run
+Live steps. `jobs`, `gateway` and the alert-mail line of `alerts` run scripts inside the app containers through tools/ecs/ecsx.sh (ECS exec). They run
 only with --live and never inside a subagent: the subagent guardrail hook reads only the command line, so a script
 that runs ECS exec internally would let a subagent past it (AA-1418 problem 4). Three layers:
-  1. without --live the two sections print "not run (live step: orchestrator, --live)";
+  1. without --live they print "not run (live step: orchestrator, --live)";
   2. with --live the script refuses (section "not run (subagent)") when AA_SUBAGENT is set or when this file or the
      working directory is inside a lane worktree (.tmp-session/wt/), where every subagent of a workflow works;
   3. .claude/hooks/subagent-guardrails.d/50-aa.txt refuses a subagent command naming this script with --live.
@@ -38,7 +42,7 @@ tools/github/ship_common.py (session expiry), guard_runs.py (with start_red.py),
 tools/ops/ops_calendar.py status, tools/linear/plan_sync.py --validate, tools/llm/gateway_status.py.
 
 The evidence file holds names and numbers only: 12-digit numbers and ARNs are masked before anything is written or
-printed. Exit: 0 no DRIFT | 1 a DRIFT | 2 no DRIFT but an UNKNOWN.
+printed, and e-mail addresses too. Exit: 0 no DRIFT / RED | 1 a DRIFT or RED | 2 neither but an UNKNOWN.
 """
 from __future__ import annotations
 
@@ -75,7 +79,7 @@ SERVICES = ("aa-cis-dev-api", "aa-cis-dev-worker", "aa-cis-dev-admin", "aa-booki
 # acc2 ends in these digits (a suffix, not an account ID: the full number never goes into the public repo).
 ACC2_SUFFIX = "5195"
 SECTIONS = ("sts", "ecs", "health", "migrations", "jobs", "gateway", "repos", "guards", "calendar", "plan", "lanes",
-            "host", "process")
+            "host", "process", "alerts")
 LIVE_SECTIONS = frozenset({"jobs", "gateway"})
 # The repos of the session-end check: the root repo and the six app / infra repos (local dir under the workspace).
 REPOS = {"AA-Ecosys": "", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
@@ -100,8 +104,12 @@ HOST_MIN_FREE_GB = 20.0
 CACHE_DIRS = ("~/.cache/uv", "~/.npm")
 GH_MIN = (2, 72)  # older gh (Ubuntu's 2.45) fails `gh pr edit` on the retired project API
 GH_VERSION = re.compile(r"gh version (\d+)\.(\d+)(?:\.(\d+))?")
-LEVELS = ("DRIFT", "UNKNOWN", "WARN", "OK", "SKIP")
-SUMMARY_MAX_LINES = 15
+LEVELS = ("RED", "DRIFT", "UNKNOWN", "WARN", "OK", "SKIP")
+# A header, one line per section, the alerts section one line per source (AA-1454), then further DRIFT / UNKNOWN lines.
+SUMMARY_MAX_LINES = 20
+# Sections whose every check is a summary line (one per source), in their own order.
+EVERY_LINE_SECTIONS = frozenset({"alerts"})
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
 # ------------------------------------------------------------------------------------------------- plumbing
@@ -156,8 +164,8 @@ class Check:
 
 
 def scrub(text: str) -> str:
-    """No account ID, no ARN in anything printed or written (public repo, plan_sync's own patterns)."""
-    return ARN.sub("<arn>", ACCOUNT_ID.sub("<account>", text))
+    """No account ID, ARN or e-mail address in anything printed or written (public repo; plan_sync's patterns)."""
+    return EMAIL.sub("<email>", ARN.sub("<arn>", ACCOUNT_ID.sub("<account>", text)))
 
 
 def worst(checks: list[Check]) -> str:
@@ -203,7 +211,8 @@ class Context:
                  workspace: Path | None = None, tools_root: Path = CHECKOUT, live: bool = False,
                  subagent: str | None = None, fetch_git: bool = True, now: datetime | None = None,
                  statvfs: Callable[[str], os.statvfs_result] = os.statvfs, measure_session: str | None = None,
-                 transcripts: Path | None = None, memory_index: Path | None = None):
+                 transcripts: Path | None = None, memory_index: Path | None = None,
+                 alerts_since: str | None = None):
         self.runner = runner or Runner()
         self.fetch = fetch
         self.profile = profile or ship_common.aws_profile()
@@ -216,6 +225,7 @@ class Context:
         self.measure_session = measure_session
         self.transcripts = transcripts
         self.memory_index = memory_index
+        self.alerts_since = alerts_since
         self.now = now or datetime.now(timezone.utc)
         self._ecs: dict | None = None
         self._health: dict | None = None
@@ -845,10 +855,333 @@ def sec_process(ctx: Context) -> list[Check]:
     return [Check("process", "OK", lines[0] + "; " + lines[-1].split(": ", 1)[1], lines)]
 
 
+# ------------------------------------------------------------------------------------------------- alerts (AA-1454)
+# Every existing alert source, read from the source in one call, one line each, over one window: since the previous
+# session close. RED = an alert to fix or to explain in writing (skill aa-session), WARN = it fired and is back, or
+# lower severity, OK = nothing fired, UNKNOWN = the source was not read. Raw detail goes to the evidence only.
+
+ALERT_RULE_PREFIXES = ("aa-sec-", "aa-identity-")
+# Rules whose matches are routine (each session's own Identity Center admin sign-in, AWS Health notices, RDS maintenance
+# events): WARN, still listed and explained once. A match on any other aa-sec / aa-identity rule is RED. A list of
+# rule kinds (name parts), not a threshold.
+ROUTINE_RULE_PARTS = ("-sso-admin-signin-", "-aws-health", "-rds-instance-event")
+# AWS's own GuardDuty severity bands (Low 1-3.9, Medium 4-6.9, High 7-8.9, Critical 9+): a definition, not a threshold.
+GUARDDUTY_HIGH = 7.0
+# No close found anywhere (fresh workspace): look back one day. A display window of a root CLI, not an app setting.
+FALLBACK_LOOKBACK_H = 24
+ALERTS_SINCE_SPEC = re.compile(r"^(?:(?P<n>\d{1,3})(?P<unit>[hd])|(?P<session>S\d{3,4}))$")
+SNAP_UTC = re.compile(r"^# State snapshot — .*, (?P<utc>\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC")
+RECORD_NAME = re.compile(r"^S(?P<n>\d{3,4})-session\.json$")
+ALERTJOBS_LINE = re.compile(r"^ALERTJOBS since=(?P<since>\S+) total=(?P<total>\d+) failed=(?P<failed>\d+)"
+                            r"(?: templates=\[(?P<templates>.*)\])?$")
+TEMPLATE_PART = re.compile(r"^(?P<template>[^:]+):(?P<status>[a-z_]+)=(?P<n>\d+)$")
+
+
+def parse_stamp(text: object) -> datetime | None:
+    """An ISO time ('2026-12-19T19:28+0700', '...Z', '2026-12-19T12:20:00+00:00'); naive = UTC; None if not one."""
+    t = str(text or "").strip()
+    if not t or not t[:1].isdigit():
+        return None
+    t = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", t.replace("Z", "+00:00"))
+    try:
+        d = datetime.fromisoformat(t)
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def utc(d: datetime) -> str:
+    return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def short(d: datetime) -> str:
+    return d.astimezone(timezone.utc).strftime("%d/%m %H:%MZ")
+
+
+def evidence_time(path: Path) -> datetime | None:
+    """The UTC time in the header of a state-snapshot.md written by this tool."""
+    try:
+        with path.open(encoding="utf-8") as f:
+            m = SNAP_UTC.match(f.readline())
+    except OSError:
+        return None
+    return datetime.strptime(m.group("utc"), "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc) if m else None
+
+
+def record_close(workspace: Path, path: Path) -> datetime | None:
+    """The close time of a session record, or None when that session has not closed (no `snapshot` yet): the time of
+    its close snapshot (the evidence file it names), else its latest journal / metrics stamp."""
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    snap = rec.get("snapshot") if isinstance(rec, dict) else None
+    if not snap:
+        return None
+    rel = snap.get("path") if isinstance(snap, dict) else None
+    t = evidence_time(workspace / rel) if isinstance(rel, str) and rel else None
+    if t:
+        return t
+    stamps = [parse_stamp(e.get("at")) for e in rec.get("journal") or [] if isinstance(e, dict)]
+    stamps.append(parse_stamp((rec.get("metrics") or {}).get("measured_at") if isinstance(rec.get("metrics"), dict)
+                              else None))
+    stamps = [s for s in stamps if s]
+    return max(stamps) if stamps else None
+
+
+def previous_close(workspace: Path, now: datetime) -> tuple[datetime | None, str]:
+    """(time, where it came from) of the last session close before `now`: the newest closed session record
+    (.tmp-session/S<nnn>-session.json), else the newest docs/audits/*/state-snapshot.md."""
+    tmp = workspace / ".tmp-session"
+    records = sorted(((int(m.group("n")), p) for p in (tmp.glob("S*-session.json") if tmp.is_dir() else [])
+                      if (m := RECORD_NAME.match(p.name))), reverse=True)
+    for n, p in records:
+        t = record_close(workspace, p)
+        if t and t < now:
+            return t, f"S{n:03d} close"
+    snaps = [(t, p.parent.name) for p in (workspace / "docs" / "audits").glob("*/state-snapshot.md")
+             if (t := evidence_time(p)) and t < now]
+    if snaps:
+        t, where = max(snaps)
+        return t, f"last close snapshot {where}"
+    return None, "no session close found"
+
+
+def alerts_window(ctx: Context) -> tuple[datetime, str]:
+    """(start, label) of the alerts window: --alerts-since, else the previous session close, else one day back."""
+    spec = (ctx.alerts_since or "").strip()
+    if spec:
+        m = ALERTS_SINCE_SPEC.match(spec)
+        if m and m.group("session"):
+            t = record_close(ctx.workspace, ctx.workspace / ".tmp-session" / f"{m.group('session')}-session.json")
+            if t is None:
+                raise ValueError(f"{m.group('session')} has no closed session record")
+            return t, f"{m.group('session')} close"
+        if m:
+            hours = int(m.group("n")) * (24 if m.group("unit") == "d" else 1)
+            return datetime.fromtimestamp(ctx.now.timestamp() - hours * 3600, timezone.utc), f"last {spec}"
+        t = parse_stamp(spec)
+        if t is None:
+            raise ValueError(f"--alerts-since {spec!r} is not an ISO time, Nh, Nd or S<nnn>")
+        return t, "--alerts-since"
+    t, where = previous_close(ctx.workspace, ctx.now)
+    if t is None:
+        return (datetime.fromtimestamp(ctx.now.timestamp() - FALLBACK_LOOKBACK_H * 3600, timezone.utc),
+                f"{where}: last {FALLBACK_LOOKBACK_H} h")
+    return t, where
+
+
+def alert_cloudwatch(ctx: Context, since: datetime) -> Check:
+    """Alarms in ALARM now (RED) and alarms that went to ALARM in the window and are back (WARN)."""
+    now_doc, why = ctx.aws_json("cloudwatch", "describe-alarms", "--state-value", "ALARM")
+    if not isinstance(now_doc, dict):
+        return Check("alerts", "UNKNOWN", f"cloudwatch: alarms not read ({why or 'no output'})")
+    hist, why = ctx.aws_json("cloudwatch", "describe-alarm-history", "--history-item-type", "StateUpdate",
+                             "--start-date", utc(since), "--end-date", utc(ctx.now), "--max-items", "500")
+    if not isinstance(hist, dict):
+        return Check("alerts", "UNKNOWN", f"cloudwatch: alarm history not read ({why or 'no output'})")
+    firing = [a for key in ("MetricAlarms", "CompositeAlarms") for a in now_doc.get(key) or []]
+    fired: dict[str, int] = {}
+    ev = [f"cloudwatch in ALARM now: {a.get('AlarmName')} since {a.get('StateUpdatedTimestamp')}: "
+          f"{str(a.get('StateReason') or '')[:160]}" for a in firing]
+    for item in hist.get("AlarmHistoryItems") or []:
+        summary = str(item.get("HistorySummary") or "")
+        ev.append(f"cloudwatch {item.get('Timestamp')} {item.get('AlarmName')}: {summary[:120]}")
+        if summary.rstrip().endswith("to ALARM"):
+            fired[str(item.get("AlarmName"))] = fired.get(str(item.get("AlarmName")), 0) + 1
+    names = ", ".join(str(a.get("AlarmName")) for a in firing[:4])
+    back = sorted(set(fired) - {str(a.get("AlarmName")) for a in firing})
+    back_text = ", ".join(f"{n} x{fired[n]}" for n in back[:4])
+    if firing:
+        return Check("alerts", "RED", f"cloudwatch: {len(firing)} alarm(s) in ALARM now: {names}"
+                     + (f"; {len(back)} more fired since {short(since)} and are back: {back_text}" if back else ""), ev)
+    if back:
+        return Check("alerts", "WARN", f"cloudwatch: {len(back)} alarm(s) fired since {short(since)} and are back "
+                                       f"in OK: {back_text}", ev)
+    return Check("alerts", "OK", f"cloudwatch: no alarm in ALARM, none fired since {short(since)}", ev)
+
+
+def alert_guardduty(ctx: Context, since: datetime) -> Check:
+    """GuardDuty findings not archived and updated in the window: High / Critical RED, the rest WARN."""
+    det, why = ctx.aws_json("guardduty", "list-detectors")
+    if not isinstance(det, dict):
+        return Check("alerts", "UNKNOWN", f"guardduty: detectors not read ({why or 'no output'})")
+    ids = det.get("DetectorIds") or []
+    if not ids:
+        return Check("alerts", "WARN", f"guardduty: no detector in {REGION} (GuardDuty off: no findings to read)")
+    criteria = json.dumps({"Criterion": {"service.archived": {"Eq": ["false"]},
+                                         "updatedAt": {"GreaterThanOrEqual": int(since.timestamp() * 1000)}}},
+                          separators=(",", ":"))
+    findings: list[dict] = []
+    for detector in ids:
+        listed, why = ctx.aws_json("guardduty", "list-findings", "--detector-id", detector,
+                                   "--finding-criteria", criteria)
+        if not isinstance(listed, dict):
+            return Check("alerts", "UNKNOWN", f"guardduty: findings not listed ({why or 'no output'})")
+        fids = [str(x) for x in listed.get("FindingIds") or []]
+        for i in range(0, len(fids), 50):  # get-findings takes at most 50 ids
+            got, why = ctx.aws_json("guardduty", "get-findings", "--detector-id", detector, "--finding-ids",
+                                    *fids[i:i + 50])
+            if not isinstance(got, dict):
+                return Check("alerts", "UNKNOWN", f"guardduty: findings not read ({why or 'no output'})")
+            findings += [f for f in got.get("Findings") or [] if isinstance(f, dict)]
+    findings.sort(key=lambda f: -float(f.get("Severity") or 0))
+    ev = [f"guardduty {f.get('UpdatedAt')} severity {f.get('Severity')} {f.get('Type')} "
+          f"x{(f.get('Service') or {}).get('Count', 1)} id {f.get('Id')}: {str(f.get('Title') or '')[:140]}"
+          for f in findings]
+    if not findings:
+        return Check("alerts", "OK", f"guardduty: no finding updated since {short(since)} that is not archived", ev)
+    high = [f for f in findings if float(f.get("Severity") or 0) >= GUARDDUTY_HIGH]
+    types = ", ".join(sorted({str(f.get("Type")) for f in (high or findings)})[:3])
+    text = (f"guardduty: {len(findings)} finding(s) not archived updated since {short(since)}"
+            + (f", {len(high)} High/Critical" if high else ", none High") + f": {types}")
+    return Check("alerts", "RED" if high else "WARN", text, ev)
+
+
+def alert_rules(ctx: Context, since: datetime) -> Check:
+    """Matches of the aa-sec-* and aa-identity-* EventBridge rules in the window (AWS/Events MatchedEvents, summed): a
+    routine rule (ROUTINE_RULE_PARTS) WARN, any other RED."""
+    rules: list[str] = []
+    for prefix in ALERT_RULE_PREFIXES:
+        doc, why = ctx.aws_json("events", "list-rules", "--name-prefix", prefix)
+        if not isinstance(doc, dict):
+            return Check("alerts", "UNKNOWN", f"eventbridge: rules not listed ({why or 'no output'})")
+        rules += [str(r.get("Name")) for r in doc.get("Rules") or [] if r.get("Name")]
+    if not rules:
+        return Check("alerts", "WARN", f"eventbridge: no {'* / '.join(ALERT_RULE_PREFIXES)}* rule in {REGION} "
+                                       "(the security rules are expected there)")
+    seconds = max(int(ctx.now.timestamp() - since.timestamp()), 60)
+    period = 300 if seconds <= 2 * 86400 else 3600  # resolution only: 5-minute points, hourly over long windows
+    queries = [{"Id": f"m{i}", "Label": name, "ReturnData": True,
+                "MetricStat": {"Metric": {"Namespace": "AWS/Events", "MetricName": "MatchedEvents",
+                                          "Dimensions": [{"Name": "RuleName", "Value": name}]},
+                               "Period": period, "Stat": "Sum"}} for i, name in enumerate(rules)]
+    doc, why = ctx.aws_json("cloudwatch", "get-metric-data", "--metric-data-queries",
+                            json.dumps(queries, separators=(",", ":")), "--start-time", utc(since),
+                            "--end-time", utc(ctx.now))
+    if not isinstance(doc, dict):
+        return Check("alerts", "UNKNOWN", f"eventbridge: MatchedEvents not read ({why or 'no output'})")
+    by_id = {q["Id"]: q["Label"] for q in queries}
+    matched: dict[str, int] = {}
+    for res in doc.get("MetricDataResults") or []:
+        n = int(sum(float(v) for v in res.get("Values") or []))
+        if n:
+            name = by_id.get(str(res.get("Id")), str(res.get("Label")))
+            matched[name] = matched.get(name, 0) + n
+    ev = [f"eventbridge rules read: {len(rules)} ({', '.join(rules)})"] + \
+        [f"eventbridge {name}: {n} match(es) since {utc(since)}" for name, n in sorted(matched.items())]
+    if not matched:
+        return Check("alerts", "OK", f"eventbridge: {len(rules)} aa-sec / aa-identity rule(s), no match since "
+                                     f"{short(since)}", ev)
+    serious = sorted(n for n in matched if not any(part in n for part in ROUTINE_RULE_PARTS))
+    listing = ", ".join(f"{n} x{matched[n]}" for n in sorted(matched, key=lambda x: (x not in serious, x))[:4])
+    return Check("alerts", "RED" if serious else "WARN", f"eventbridge: {len(matched)} rule(s) matched since "
+                 f"{short(since)}" + ("" if serious else " (routine only)") + f": {listing}", ev)
+
+
+def alert_jobs_summary(out: str) -> tuple[str, str] | None:
+    """(level, text) from the ALERTJOBS line of tools/session/alert_jobs.py, None when the line is missing: a failed
+    alert mail RED (an alert nobody got), any other alert mail WARN (an alert fired), only test mails OK."""
+    m = next((ALERTJOBS_LINE.match(x.strip()) for x in out.splitlines() if ALERTJOBS_LINE.match(x.strip())), None)
+    if m is None:
+        return None
+    parts = [p for x in (m.group("templates") or "").split(",") if (p := TEMPLATE_PART.match(x.strip()))]
+    failed = int(m.group("failed"))
+    real = {}
+    for p in parts:
+        if p.group("template") != "test" and p.group("status") != "cancelled":
+            real[p.group("template")] = real.get(p.group("template"), 0) + int(p.group("n"))
+    listing = ", ".join(f"{t} x{n}" for t, n in sorted(real.items(), key=lambda kv: -kv[1])[:4])
+    if failed:
+        return "RED", f"alert-mail: {failed} ops_alert_email job(s) failed (alert not delivered); sent: {listing}"
+    if real:
+        return "WARN", f"alert-mail: {sum(real.values())} ops alert e-mail(s): {listing}"
+    return "OK", f"alert-mail: no ops alert e-mail (total {m.group('total')}, test mails only)" \
+        if int(m.group("total")) else "alert-mail: no ops alert e-mail"
+
+
+def alert_mail(ctx: Context, since: datetime) -> Check:
+    """ops_alert_email jobs of shared.job in the window, through ECS exec (orchestrator only, --live)."""
+    refused = live_refusal(ctx, "alerts")
+    if refused:
+        return Check("alerts", "SKIP", f"alert-mail: {refused[0].text}")
+    r = ecsx(ctx, "tools/session/alert_jobs.py", "aa-cis-dev-api", f"ALERTS_SINCE={utc(since)}")
+    got = alert_jobs_summary(r.out) if r.ok else None
+    if got is None:
+        return Check("alerts", "UNKNOWN", f"alert-mail: shared.job not read ({first_line(r)})", [r.out[-1000:]])
+    level, text = got
+    return Check("alerts", level, f"{text} since {short(since)}",
+                 [x.strip() for x in r.out.splitlines() if x.startswith("ALERTJOBS")])
+
+
+def _amount(node: object) -> float | None:
+    try:
+        return float((node or {}).get("Amount")) if isinstance(node, dict) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def alert_budgets(ctx: Context, since: datetime) -> Check:
+    """AWS Budgets of the account: actual over its limit RED, forecast over its limit WARN (the budget's own limit)."""
+    ident, why = ctx.aws_json("sts", "get-caller-identity")
+    account = str((ident or {}).get("Account", "")) if isinstance(ident, dict) else ""
+    if not account:
+        return Check("alerts", "UNKNOWN", f"budgets: account not read ({why or 'no output'})")
+    doc, why = ctx.aws_json("budgets", "describe-budgets", "--account-id", account)
+    if not isinstance(doc, dict):
+        return Check("alerts", "UNKNOWN", f"budgets: not read ({why or 'no output'})")
+    rows = []
+    for b in doc.get("Budgets") or []:
+        limit = _amount(b.get("BudgetLimit"))
+        spend = b.get("CalculatedSpend") or {}
+        actual, forecast = _amount(spend.get("ActualSpend")), _amount(spend.get("ForecastedSpend"))
+        if limit:
+            rows.append((str(b.get("BudgetName")), limit, actual or 0.0, forecast, str(b.get("TimeUnit") or "")))
+    if not rows:
+        return Check("alerts", "WARN", "budgets: no budget with a limit in the account")
+    rows.sort(key=lambda r: -(max(r[2], r[3] or 0) / r[1]))
+    ev = [f"budget {n} ({unit}): actual {a:.2f} / limit {lim:.2f}"
+          + (f", forecast {f:.2f}" if f is not None else ", no forecast") for n, lim, a, f, unit in rows]
+    over = [r for r in rows if r[2] >= r[1]]
+    fore = [r for r in rows if r[3] is not None and r[3] >= r[1] and r not in over]
+    fmt = lambda r: f"{r[0]} {r[2]:.0f}/{r[1]:.0f}" + (f" (forecast {r[3]:.0f})" if r[3] is not None else "")  # noqa: E731
+    if over:
+        return Check("alerts", "RED", f"budgets: {len(over)} over the limit: " + ", ".join(map(fmt, over[:3])), ev)
+    if fore:
+        return Check("alerts", "WARN", f"budgets: {len(fore)} forecast over the limit: "
+                     + ", ".join(map(fmt, fore[:3])), ev)
+    return Check("alerts", "OK", f"budgets: {len(rows)} under the limit, forecast too; highest {fmt(rows[0])}", ev)
+
+
+ALERT_SOURCES: tuple[tuple[str, Callable[[Context, datetime], Check]], ...] = (
+    ("cloudwatch", alert_cloudwatch), ("guardduty", alert_guardduty), ("eventbridge", alert_rules),
+    ("alert-mail", alert_mail), ("budgets", alert_budgets))
+
+
+def sec_alerts(ctx: Context) -> list[Check]:
+    """AA-1454: one line per alert source over one window (the previous session close until now). Sentry stays the
+    orchestrator's connector step (skill aa-session); every RED / WARN line is a fix or a written explanation."""
+    try:
+        since, label = alerts_window(ctx)
+    except ValueError as exc:
+        return [Check("alerts", "UNKNOWN", f"alerts window not read: {exc}")]
+
+    def one(item: tuple[str, Callable[[Context, datetime], Check]]) -> Check:
+        name, fn = item
+        try:
+            return fn(ctx, since)
+        except Exception as exc:  # noqa: BLE001 - one broken source never hides the others
+            return Check("alerts", "UNKNOWN", f"{name}: failed: {type(exc).__name__}: {str(exc)[:120]}")
+
+    checks = pmap(one, list(ALERT_SOURCES), workers=len(ALERT_SOURCES))
+    checks[0].evidence.insert(0, f"window: {utc(since)} ({label}) until {utc(ctx.now)}")
+    return checks
+
+
 RUNNERS: dict[str, Callable[[Context], list[Check]]] = {
     "sts": sec_sts, "ecs": sec_ecs, "health": sec_health, "migrations": sec_migrations, "jobs": sec_jobs,
     "gateway": sec_gateway, "repos": sec_repos, "guards": sec_guards, "calendar": sec_calendar, "plan": sec_plan,
-    "lanes": sec_lanes, "host": sec_host, "process": sec_process,
+    "lanes": sec_lanes, "host": sec_host, "process": sec_process, "alerts": sec_alerts,
 }
 
 
@@ -879,6 +1212,9 @@ def summary_lines(results: dict[str, list[Check]], ctx: Context) -> list[str]:
              + ", ".join(f"{counts[lv]} {lv}" for lv in LEVELS if counts[lv])]
     extra: list[str] = []
     for name, checks in results.items():
+        if name in EVERY_LINE_SECTIONS:
+            lines += [f"{c.level:<7} {name:<10} {c.text}"[:220] for c in checks if c.text]
+            continue
         shown = sorted((c for c in checks if c.text), key=lambda c: LEVELS.index(c.level))
         lines.append(f"{worst(checks):<7} {name:<10} {shown[0].text if shown else ''}"[:220])
         extra += [f"{c.level:<7} {name:<10} {c.text}"[:220] for c in shown[1:] if c.level in ("DRIFT", "UNKNOWN")]
@@ -907,7 +1243,7 @@ def render_evidence(results: dict[str, list[Check]], ctx: Context, summary: list
 
 def exit_code(results: dict[str, list[Check]]) -> int:
     levels = {worst(cs) for cs in results.values()}
-    if "DRIFT" in levels:
+    if levels & {"DRIFT", "RED"}:
         return 1
     return 2 if "UNKNOWN" in levels else 0
 
@@ -934,12 +1270,17 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch: Fet
     ap.add_argument("--no-fetch", action="store_true", help="do not git fetch the workspace checkouts first")
     ap.add_argument("--json", action="store_true", help="print the checks as JSON instead of the summary")
     ap.add_argument("--measure", metavar="S<nnn>", help="section process: measure this session from its transcripts")
+    ap.add_argument("--alerts-since", metavar="WHEN",
+                    help="section alerts: window start, an ISO time, Nh, Nd or S<nnn> (that session's close); default "
+                         "the previous session close")
     a = ap.parse_args(argv)
     if a.measure and not re.match(r"^S[0-9]{3,4}$", a.measure):
         ap.error(f"--measure takes a session like S314, got {a.measure!r}")
+    if a.alerts_since and not ALERTS_SINCE_SPEC.match(a.alerts_since.strip()) and not parse_stamp(a.alerts_since):
+        ap.error(f"--alerts-since takes an ISO time, Nh, Nd or S<nnn>, got {a.alerts_since!r}")
     sections = parse_sections(a.section)
     ctx = Context(runner=runner, fetch=fetch, workspace=workspace, live=a.live, subagent=subagent_reason(),
-                  fetch_git=not a.no_fetch, measure_session=a.measure)
+                  fetch_git=not a.no_fetch, measure_session=a.measure, alerts_since=a.alerts_since)
     results = collect(ctx, sections)
     summary = summary_lines(results, ctx)
     if a.out:

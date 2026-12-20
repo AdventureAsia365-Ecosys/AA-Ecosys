@@ -90,6 +90,9 @@ class FakeRunner(Runner):
             if all(t in argv for t in tokens):
                 resp = responses.pop(0) if len(responses) > 1 else responses[0]
                 return resp(argv) if callable(resp) else resp
+        if any(str(a).startswith("repos/") and "/compare/" in str(a) for a in argv) and "--jq" in argv:
+            # GRD-25 (ship_fresh.refresh_stale): no rule answers this compare read: nothing merged since the last CI
+            return Result(0, json.dumps({"commits": [], "files": []}))
         raise AssertionError(f"unexpected command: {argv}")
 
     def run(self, argv, timeout=None, input_text=None) -> Result:

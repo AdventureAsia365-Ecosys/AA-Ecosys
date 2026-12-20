@@ -22,6 +22,12 @@ refuses a draft PR, a PR that does not target the default branch (a stacked PR s
 and a PR that deletes files unless that PR allows it ('@allow-deletes[=<list>]') or --allow-deletes is given (a
 squash from a stale base shows up as deletions, lessons S250/S253). The gate does not see job tables or waves: aa-ship §2 still applies before backend merges.
 
+Stale dependency (GRD-25, S316 Booking #504, root #1368): on its first read of the PR, before it refuses a red check, the
+gate asks ship_fresh.refresh_stale whether a dependency (a migration file, the schema reference, the ERD pages) merged
+on the default branch after the PR's last CI. When one did, the default branch is merged into the branch (no rebase,
+no force, pre-push hook; ship_wave.update_stacked_branch) and the gate waits for the checks of the new head; a re-run
+of the old run would reuse the old merge. --check-only only prints a WARN line.
+
 ECS exec guard (AA-1048): an AA-CIS-App PR that touches the api/worker deploy paths is not merged while a
 tools/ecs/ecsx.sh script runs in aa-cis-dev-api / -worker (a fresh heartbeat scripts/out/<run id>.txt.running on the
 scripts bucket; read-only `aws s3api list-objects-v2`): the deploy would kill it. The refusal names the run id
@@ -56,6 +62,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import change_control
 import ship_deploy
+import ship_fresh
 from ship_common import (
     AS_APP,
     GATE_ENV,
@@ -143,8 +150,10 @@ def _stuck_now(runner: Runner, repo: str, pr: dict, pending: list[str]) -> dict[
 
 
 def gate(runner: Runner, repo: str, n: int, *, timeout: float = 2400, interval: float = 60,
-         allow_deletes: bool | tuple[str, ...] = False, expect_head: str | None = None) -> dict:
-    """Wait for the PR's checks; return the PR (state MERGED is returned as is) or raise ShipError."""
+         allow_deletes: bool | tuple[str, ...] = False, expect_head: str | None = None, refresh=None,
+         check_only: bool = False) -> dict:
+    """Wait for the PR's checks; return the PR (state MERGED is returned as is) or raise ShipError. `refresh`
+    (ship_fresh.refresh_stale) runs once, on the first read of an open PR: a head it pushes is the one gated."""
     t0 = runner.now()
     tag = f"{repo}#{n}"
     seen_green: frozenset | None = None  # the green set of the previous read, confirmed by the next one
@@ -156,6 +165,15 @@ def gate(runner: Runner, repo: str, n: int, *, timeout: float = 2400, interval: 
             return pr
         if pr.get("state") == "CLOSED":
             raise ShipError(f"{tag} REFUSED: the PR is closed", 4)
+        if refresh is not None and not expect_head:
+            # GRD-25: a dependency merged after the PR's last CI: merge the base in before reading its checks
+            fresh = refresh(runner, repo, n, pr=pr, check_only=check_only)
+            refresh = None
+            if fresh:
+                expect_head = fresh
+                runner.sleep(min(interval, 30))
+                continue
+        refresh = None
         if expect_head and pr.get("headRefOid") != expect_head:
             if elapsed >= timeout:
                 raise ShipError(f"{tag} GitHub still shows head {str(pr.get('headRefOid'))[:8]}, "
@@ -296,11 +314,15 @@ def _wait_out_queue(runner: Runner, repo: str, n: int, *, timeout: float, interv
 def merge_one(runner: Runner, repo: str, n: int, *, check_only: bool = False, timeout: float = 2400,
               interval: float = 60, allow_deletes: bool | tuple[str, ...] = False, expect_head: str | None = None,
               queue_timeout: float = 5400, allow_running_exec: bool = False,
-              change_control_cfg: dict | None = None) -> str:
-    """Gate and merge one PR. Return the merge SHA ('' with --check-only); raise ShipError on refusal/failure."""
+              change_control_cfg: dict | None = None, refresh=ship_fresh.refresh_stale,
+              push_refresh: bool | None = None) -> str:
+    """Gate and merge one PR. Return the merge SHA ('' with --check-only); raise ShipError on refusal/failure.
+    `refresh` (GRD-25) merges the base into a PR whose dependency merged after its last CI; it pushes unless
+    check_only, or when `push_refresh` is True (ship_wave gates a backend PR with check_only, then merges it)."""
     tag = f"{repo}#{n}"
+    push = (not check_only) if push_refresh is None else push_refresh
     pr = gate(runner, repo, n, timeout=timeout, interval=interval, allow_deletes=allow_deletes,
-              expect_head=expect_head)
+              expect_head=expect_head, refresh=refresh, check_only=not push)
     if pr.get("state") == "MERGED":
         sha = ((pr.get("mergeCommit") or {}).get("oid")) or ""
         log(f"{tag}: already merged {sha[:8]}")

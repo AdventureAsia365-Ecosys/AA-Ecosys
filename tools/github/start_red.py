@@ -11,7 +11,9 @@ Checks (threshold defaults in THRESHOLDS, each a CLI flag):
 
   alarm        CloudWatch alarm (acc2, us-west-1) in ALARM longer than 24 h                       aws, read-only
   main-red     a workflow whose latest finished push / workflow_run on the default branch is red,
-               red for longer than 12 h (the start of the red streak counts)                      gh
+               red for longer than 12 h (the start of the red streak counts); a later green run of
+               the same workflow (any event, workflow_dispatch included) on the default branch's
+               current head clears it (S317)                                                       gh
   schedule     a workflow with a cron whose last scheduled run is older than its cron period + 24 h,
                a cron that never fired, or a workflow GitHub disabled for inactivity               gh + local git
   migration    an owner's migration file on its main, numbered above the latest applied version of
@@ -193,10 +195,31 @@ def red_streak(runs: list[dict]) -> dict | None:
     return {"latest": conclusive[0], "start": start}
 
 
+def cleared_on_head(runs: list[dict], streak: dict, branch: str, head_sha: str | None) -> dict | None:
+    """S317 (false DRIFT: AA-Partner E2E Dev red push run on 04590b98, then a green workflow_dispatch run on the new
+    head d4609369): the green run of the same workflow, of any event (workflow_dispatch, schedule, push...), on the
+    default branch AND on its current head, created after the streak's latest red run; None when there is none."""
+    if not head_sha:
+        return None
+    after = str(streak["latest"].get("created_at") or "")
+    for r in runs:
+        if (r.get("head_branch") == branch and r.get("head_sha") == head_sha and r.get("status") == "completed"
+                and r.get("conclusion") == "success" and str(r.get("created_at") or "") > after):
+            return r
+    return None
+
+
 def check_main_red(repo: str, wfs: list[dict], texts: dict, run: Run, now: datetime, hours: float) -> list[dict]:
     """Workflows that still run on the default branch (a push or workflow_run trigger in today's file) whose latest
-    finished run there is red; a red streak older than `hours` is RED, a younger one WARN."""
+    finished run there is red; a red streak older than `hours` is RED, a younger one WARN. A later green run of the same
+    workflow, of any event, on the default branch's current head clears the line (cleared_on_head)."""
     branch = default_branch(repo)
+    head: dict[str, str | None] = {}
+
+    def head_sha() -> str | None:
+        if "sha" not in head:  # read once per repo, only when a workflow is red (unreadable: nothing is cleared)
+            head["sha"] = gh_json(f"repos/{ORG}/{repo}/branches/{branch}", ".commit.sha", run)
+        return head["sha"]
 
     def one(wf: dict) -> dict | None:
         runs = gh_json(f"repos/{ORG}/{repo}/actions/workflows/{wf['id']}/runs?branch={branch}&per_page=20"
@@ -204,7 +227,7 @@ def check_main_red(repo: str, wfs: list[dict], texts: dict, run: Run, now: datet
         if runs is None:
             return line("main-red", "UNKNOWN", f"{repo} {wf.get('name')}: runs on {branch} not read")
         streak = red_streak([r for r in runs if r.get("event") in MAIN_EVENTS and r.get("head_branch") == branch])
-        if not streak:
+        if not streak or cleared_on_head(runs, streak, branch, head_sha()):
             return None
         age = hours_since(streak["start"].get("created_at"), now) or 0.0
         level = "RED" if age > hours else "WARN"

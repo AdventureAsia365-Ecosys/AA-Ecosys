@@ -11,6 +11,9 @@
 #     markdownlint-cli2 0.23.2, lychee offline links; the lessons log Guard field (tools/docs/check_lessons.py --base,
 #     AA-1449) when skill/aa-lessons/lessons.md changes (local runs only: --ci leaves it to its own docs-lint step);
 #   - .github/workflows/contracts.yml : contract/ADR unit tests, check_contracts.py, check_adr_numbers.py;
+#   - .github/workflows/ops-drills.yml : GRD-25 (S316 root #1364: a runbook's last_tested changed and the generated
+#     drill table of docs/ops/README.md went stale) the drill table unit tests and tools/ops/drill_table.py check, when
+#     a runbook page, the drill registry or the tool changes (`render --write` fixes a stale table);
 #   - .github/workflows/lean-guard.yml : AA-1161 tools/repo/lean_guard.py on the pushed commits (always, local runs;
 #     refuses an image > 500 KiB, > 10 MiB of images, dist/*.zip, executables, files > 5 MiB not in .lean-allow, a literal
 #     provider key and, locally, a push while a rebase is in progress), and
@@ -87,6 +90,12 @@ is_lean_path() {
   esac
   return 1
 }
+is_ops_drills_path() {
+  case "$1" in
+    docs/ops/runbooks/*|docs/ops/drills/*|docs/ops/README.md|docs/ops/incident-response.md|docs/ops/calendar.yaml|tools/ops/drill_table.py|tools/ops/test_drill_table.py|tools/ops/golive_gate.py|.github/workflows/ops-drills.yml) return 0 ;;
+  esac
+  return 1
+}
 is_contracts_path() {
   case "$1" in
     docs/contracts/*|docs/adr/*|tools/contracts/*|tools/adr/*|.github/workflows/contracts.yml) return 0 ;;
@@ -97,14 +106,15 @@ is_contracts_path() {
 # plan_checks <fast|full> <ci 0|1>: reads changed paths (one per line) on stdin, prints the check ids in run order.
 # CI runs every step of a workflow once its path filter matches, so a selected workflow runs all its checks here too.
 plan_checks() {
-  local mode="$1" ci="$2" f docs=0 contracts=0 md=0 lean=0 baseline=0 lessons=0
+  local mode="$1" ci="$2" f docs=0 contracts=0 md=0 lean=0 baseline=0 lessons=0 ops=0
   if [ "$mode" = full ]; then
-    docs=1; contracts=1; md=1; lean=1; baseline=1; lessons=1
+    docs=1; contracts=1; md=1; lean=1; baseline=1; lessons=1; ops=1
   else
     while IFS= read -r f; do
       [ -n "$f" ] || continue
       if is_docs_lint_path "$f"; then docs=1; fi
       if is_contracts_path "$f"; then contracts=1; fi
+      if is_ops_drills_path "$f"; then ops=1; fi
       if is_lean_path "$f"; then lean=1; baseline=1; fi
       if [ "$f" = .gitleaksignore ]; then baseline=1; fi
       if [ "$f" = skill/aa-lessons/lessons.md ]; then lessons=1; fi
@@ -123,6 +133,7 @@ plan_checks() {
   if [ "$contracts" = 1 ]; then
     echo contracts-unit; echo adr-unit; echo contracts; echo adr-numbers
   fi
+  if [ "$ops" = 1 ]; then echo ops-unit; echo ops-drills; fi
   if [ "$lean" = 1 ]; then echo lean-unit; fi
   if [ "$baseline" = 1 ]; then echo baseline-guard; fi
   if [ "$ci" != 1 ]; then
@@ -376,6 +387,9 @@ run_planned() {
       lean-guard)
         # AA-1161: what the push adds (base...HEAD); a missing base skips here with a note (CI checks every PR).
         run_check "$id" "lean-guard.yml: Lean repo guard" - "$PY" -B tools/repo/lean_guard.py --base "$BASE" --allow-missing-base ;;
+      ops-unit) run_check "$id" "ops-drills.yml: Unit tests" - "$PY" -m unittest discover -s tools/ops -p 'test_drill_table.py' ;;
+      ops-drills)
+        run_check "$id" "ops-drills.yml: Drill tables and registry (fix a stale table: $PY tools/ops/drill_table.py render --write)" - "$PY" tools/ops/drill_table.py check ;;
       contracts-unit) run_check "$id" "contracts.yml: Unit tests of the checks" py-deps "$PY" -m unittest discover -s tools/contracts -p 'test_*.py' ;;
       adr-unit) run_check "$id" "contracts.yml: Unit tests of the checks" - "$PY" -m unittest discover -s tools/adr -p 'test_*.py' ;;
       contracts) run_check "$id" "contracts.yml: Contracts, samples and field policy" py-deps "$PY" tools/contracts/check_contracts.py ;;
@@ -412,7 +426,8 @@ self_test() {
   }
   local DOCS="docs-unit frontmatter prd-refs adr-index aws-multiline alarm-runbooks resource-ids gen-sections doc-map doc-owners required-docs code-refs audit-images docs-impact retired-phrases llms-repos weekdays spec-unit lane-unit spec-ids"
   local CONTRACTS="contracts-unit adr-unit contracts adr-numbers"
-  local ALL="$DOCS markdownlint lychee $CONTRACTS lean-unit baseline-guard"
+  local OPS="ops-unit ops-drills"
+  local ALL="$DOCS markdownlint lychee $CONTRACTS $OPS lean-unit baseline-guard"
   # check selection
   expect "empty diff"                     fast 0 "lean-guard gitleaks" ""
   expect "README only"                    fast 0 "lean-guard gitleaks" README.md
@@ -437,6 +452,10 @@ self_test() {
   expect "docs-lint workflow"             fast 0 "$DOCS markdownlint lychee lean-guard gitleaks" .github/workflows/docs-lint.yml
   expect "markdownlint config"            fast 0 "$DOCS markdownlint lychee lean-guard gitleaks" .markdownlint-cli2.jsonc
   expect "untracked-by-CI tools"          fast 0 "lean-guard gitleaks" tools/finops/monthly_cost_report.py scripts/pre-push.sh
+  expect "runbook page: docs + ops drills" fast 0 "$DOCS markdownlint lychee $OPS lean-guard gitleaks" docs/ops/runbooks/rds-restore.md
+  expect "drill registry: docs + ops drills" fast 0 "$DOCS lychee $OPS lean-guard gitleaks" docs/ops/drills/drills.yaml
+  expect "drill tool: ops drills only"    fast 0 "$OPS lean-guard gitleaks" tools/ops/drill_table.py
+  expect "other ops tool: no ops drills"  fast 0 "lean-guard gitleaks" tools/ops/other_tool.py
   expect "lean guard tool: its unit tests" fast 0 "lean-unit baseline-guard lean-guard gitleaks" tools/repo/lean_guard.py
   expect "lean guard workflow"            fast 0 "lean-unit baseline-guard lean-guard gitleaks" .github/workflows/lean-guard.yml
   expect "gitleaks baseline: its guard"   fast 0 "baseline-guard lean-guard gitleaks" .gitleaksignore

@@ -4,6 +4,9 @@ The repo's fast pre-push picks tests by the changed files' names, so four kinds 
 a frontend change that a `node --test` line of the CI workflow catches, a unit test that reads frontend files, a
 repo-wide scanner test (Booking `test_no_issue_ids`), an integration test that names a changed route without importing
 the changed file (CIS `/admin/session`), and a new page API path without a layout-mock fixture (Booking Visual job).
+S316 l3 (AA-1451, GRD-24): a lane that moved approval capabilities between roles ran its own tests green, and CI
+Integration went red on 10 tests in files it did not touch; a change to the auth package or a role / capability file now
+runs the repo's FULL integration suite (kind full-integration), and without --integration that is a FAIL, not a WARN.
 
 What runs per repo is data, in lane_parity.json next to this file (see its `_doc`); a suite runs only when the diff
 touches its inputs. `run()` returns one (status, reason) for the check line and writes every command's output to the
@@ -25,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CONFIG = Path(__file__).resolve().with_name("lane_parity.json")
+AA_ROOT = Path(__file__).resolve().parents[2]  # the root checkout this tool runs from ({aa_root} in the config)
 SUITE_TIMEOUT_S = 1200
 REASON_MAX = 70
 
@@ -256,8 +260,9 @@ def find_initdb() -> str:
     return found[-1] if found else (shutil.which("initdb") or "")
 
 
-def run_on_postgres(run: Run, suite: dict, cwd: Path, files: list[str]) -> tuple[int, str]:
-    """pytest on `files` against the port in the suite's `port_env` (never 5432) or a throwaway UTC cluster."""
+def run_on_postgres(run: Run, suite: dict, cwd: Path, files: list[str], extra: list[str] | None = None) -> tuple[int, str]:
+    """pytest on `files` against the port in the suite's `port_env` (never 5432) or a throwaway UTC cluster. The
+    suite's `setup` commands (argv lists; {python}, {port}, {user}, {database}, {aa_root} filled in) run first."""
     pg = suite["postgres"]
     port = os.environ.get(pg.get("port_env", ""), "")
     if port == "5432":
@@ -268,10 +273,15 @@ def run_on_postgres(run: Run, suite: dict, cwd: Path, files: list[str]) -> tuple
             tmp, port, why = start_postgres(run, pg)
             if why:
                 return 1, why
-        fill = {"port": port, "user": pg["user"], "database": pg["database"]}
+        fill = {"port": port, "user": pg["user"], "database": pg["database"], "python": run.python(),
+                "aa_root": str(AA_ROOT)}
         env = {"PYTHONDONTWRITEBYTECODE": "1", **run.test_env(),
                **{k: v.format(**fill) for k, v in pg.get("env", {}).items()}}
-        rc = run.sh([run.python(), "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *files], cwd, env)
+        for argv in suite.get("setup", []):
+            if run.sh([a.format(**fill) for a in argv], cwd, env, timeout=300) != 0:
+                return 1, f"setup failed: {' '.join(argv[:3])}"
+        rc = run.sh([run.python(), "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *(extra or []), *files],
+                    cwd, env, timeout=float(suite.get("timeout_s", SUITE_TIMEOUT_S)))
         return rc, ""
     finally:
         if tmp:
@@ -305,6 +315,36 @@ def start_postgres(run: Run, pg: dict) -> tuple[str | None, str, str]:
     return tmp, port, ""
 
 
+SKIPPED = re.compile(r"\b(\d+) skipped\b")
+
+
+def suite_full(run: Run, suite: dict) -> Sub:
+    """GRD-24 (S316 l3, AA-1451): the repo's whole integration suite, as its CI job runs it, when the diff touches a
+    `when_changed_re` path (the auth package, a role / capability file). Without --integration: FAIL (the lane must
+    run it). With `no_skips`, a skipped test fails the suite (the CI job refuses skips)."""
+    sid = suite["id"]
+    pats = [re.compile(p) for p in suite["when_changed_re"]]
+    hits = [f for f in run.changed if any(p.search(f) for p in pats)]
+    if not hits:
+        return Sub(sid, "SKIP", "")
+    shown = ", ".join(hits[:2]) + (f" (+{len(hits) - 2})" if len(hits) > 2 else "")
+    run.note(f"# auth / role files changed: {' '.join(hits)}")
+    if not run.integration:
+        return Sub(sid, "FAIL", f"{shown} changed: re-run lane_checks with --integration (full integration suite, GRD-24)")
+    cwd = run.top / suite.get("cwd", ".")
+    paths = [p for p in suite["paths"] if (cwd / p).exists()]
+    if not paths:
+        return Sub(sid, "FAIL", f"no {', '.join(suite['paths'])} under {suite.get('cwd', '.')}")
+    rc, why = run_on_postgres(run, suite, cwd, paths, ["-rs"] if suite.get("no_skips") else None)
+    if rc != 0:
+        return Sub(sid, "FAIL", why or f"pytest exit {rc} on the full integration suite ({shown} changed)")
+    tail = run.chunks[-1] if run.chunks else ""
+    m = SKIPPED.search(tail)
+    if suite.get("no_skips") and m:
+        return Sub(sid, "FAIL", f"{m.group(1)} integration test(s) skipped (the CI job refuses skips)")
+    return Sub(sid, "PASS", f"full integration suite ({shown} changed)")
+
+
 GET_PATH_STRIP = re.compile(r"[?#].*$")
 
 
@@ -335,7 +375,7 @@ def suite_fixtures(run: Run, suite: dict) -> Sub:
 
 
 KINDS = {"node-workflow-tests": suite_node, "pytest-files": suite_pytest, "route-integration": suite_routes,
-         "layout-fixtures": suite_fixtures}
+         "layout-fixtures": suite_fixtures, "full-integration": suite_full}
 
 
 def load_config(path: Path | None = None) -> dict:

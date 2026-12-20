@@ -60,6 +60,10 @@ agenda chủ doanh nghiệp tech lead mang vào buổi gặp tuần (`ai-nghiep/
 - **Tiến độ luôn đăng lên epic PR đúng app, không lên KAN/CON** (S275), kể cả khi ticket KAN/CON là nơi chủ đề được nêu
   đầu tiên (vd. KAN-90 DataForSEO là chỗ sai): KAN/CON là bảng nội dung + marketing của nhóm AA. Không epic PR nào khớp →
   hỏi Nghiệp trước khi dùng KAN/CON.
+- **Nháp tự sinh gắn epic theo app** (`tools/session/jira_drafts.py`, AA-1419 S317): app lấy từ project Linear của kết
+  quả (`record.py add --project`), không có thì từ repo của PR; `--jira` chỉ ghi đè bằng story tính năng hoặc chủ đề
+  (CON-44 ảnh theo SKU của CIS). `--jira` trỏ epic app khác → mục "Cảnh báo epic" trong nháp, kết quả về epic app của
+  nó; đọc mục đó trước khi đưa duyệt.
 - **Báo cáo nền tảng hằng tuần** (từ S245): mỗi **tuần lịch** một story dưới epic PR-20 (không phải mỗi phiên; S253
   Nghiệp từ chối bản kỳ 3 soạn sau kỳ 2 một ngày: "1 tuần mới báo cáo kỳ"), soạn **thứ Sáu** (S310; không có phiên thứ
   Sáu thì phiên cuối tuần), chia mục theo app, link tới các story tính năng vừa cập nhật; lúc báo cáo cập nhật luôn đoạn

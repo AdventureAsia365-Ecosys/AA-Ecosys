@@ -6,7 +6,10 @@
     "read at run time), pytest-files (test files under `glob` whose text matches `match`, plus `always`; with `narrow`, only",
     "those naming a changed file or a folder above one), route-integration",
     "(integration test files naming a route of a changed router file; run on a throwaway Postgres with --integration),",
-    "layout-fixtures (a GET path a page adds must have an answer in the layout-mock fixtures file).",
+    "layout-fixtures (a GET path a page adds must have an answer in the layout-mock fixtures file),",
+    "full-integration (GRD-24: the repo's whole integration suite on a throwaway Postgres when a `when_changed_re` path",
+    "changes; its `setup` commands run first with {python} {port} {user} {database} {aa_root} filled in; FAIL without",
+    "--integration).",
     "Paths are relative to the worktree; `cwd` is where the suite's command runs. Test: tools/workflows/test_lane_checks.py"
   ],
   "repos": {
@@ -82,6 +85,48 @@
           "when_changed": ["frontend/"],
           "fixtures": "frontend/e2e/layout/fixtures.ts",
           "call": "\\bbkGet\\s*(?:<[^()]*?>)?\\s*\\(\\s*[\"'`]([^\"'`]+)[\"'`]"
+        },
+        {
+          "id": "auth-full-integration",
+          "kind": "full-integration",
+          "lesson": "S316 l3 AA-1451: approval capabilities moved between roles; CI Integration went red on 10 tests in files the lane did not touch",
+          "when_changed_re": ["^backend/app/auth/", "^backend/app/(.+/)?[^/]*(role|capabilit|permission|rbac)[^/]*\\.py$"],
+          "cwd": "backend",
+          "paths": ["tests/integration"],
+          "no_skips": true,
+          "timeout_s": 2400,
+          "setup": [["{python}", "-m", "tests.integration.bootstrap_roles", "postgresql://postgres@127.0.0.1:{port}/{database}"]],
+          "postgres": {
+            "user": "postgres",
+            "database": "booking_ci",
+            "setup_sql": ["CREATE DATABASE booking_ci"],
+            "port_env": "BOOKING_PARITY_DB_PORT",
+            "env": {"BOOKING_TEST_ADMIN_DSN": "postgresql://aa_cis_admin@127.0.0.1:{port}/{database}", "AA_ECOSYS_ROOT": "{aa_root}"}
+          }
+        }
+      ]
+    },
+    "AA-Partner": {
+      "python": ["api/.venv/bin/python"],
+      "env": {"ENVIRONMENT": "test"},
+      "suites": [
+        {
+          "id": "auth-full-integration",
+          "kind": "full-integration",
+          "lesson": "S316 l3 AA-1451: approval capabilities moved between roles; CI Integration went red on 10 tests in files the lane did not touch",
+          "when_changed_re": ["^api/app/auth/", "^api/app/(.+/)?[^/]*(role|capabilit|permission|rbac)[^/]*\\.py$"],
+          "cwd": "api",
+          "paths": ["tests/integration"],
+          "no_skips": true,
+          "timeout_s": 2400,
+          "setup": [["{python}", "-m", "tests.integration.bootstrap_roles", "postgresql://postgres@127.0.0.1:{port}/{database}"]],
+          "postgres": {
+            "user": "postgres",
+            "database": "crm_ci",
+            "setup_sql": ["CREATE DATABASE crm_ci"],
+            "port_env": "CRM_PARITY_DB_PORT",
+            "env": {"CRM_TEST_ADMIN_DSN": "postgresql://aa_cis_admin@127.0.0.1:{port}/{database}"}
+          }
         }
       ]
     }
