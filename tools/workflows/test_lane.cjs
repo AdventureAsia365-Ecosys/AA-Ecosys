@@ -16,7 +16,9 @@ const recordedOf = prompt => {
   const m = String(prompt).match(/\n<<<JSON\n([\s\S]*)\nJSON>>>$/)
   return m ? m[1] : null
 }
-async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result, prepResult = null, recordResult } = {}) {
+// GRD-24: the Recheck stage answers PASS for every worktree unless recheckResults (one answer per recheck, in order) says otherwise.
+const recheckPass = prompt => ({ results: [...String(prompt).matchAll(/^- (\S+)$/gm)].map(m => ({ worktree: m[1], head: 'f'.repeat(40), status: 'PASS' })) })
+async function runLane(args, { implResult, reviewFindings = [], fixResult, rereviewFindings = [], fix2Result, fix3Result, recheckResults = [], prepResult = null, recordResult } = {}) {
   const calls = []
   const logs = []
   let recorded = null
@@ -33,6 +35,11 @@ async function runLane(args, { implResult, reviewFindings = [], fixResult, rerev
     }
     if (opts.phase === 'Review') return { verdict: reviewFindings.length ? 'changes' : 'approve', findings: reviewFindings }
     if (opts.phase === 'Re-review') return { verdict: rereviewFindings.length ? 'changes' : 'approve', findings: rereviewFindings }
+    if (opts.phase === 'Recheck') {
+      const next = recheckResults.length ? recheckResults.shift() : null
+      return next ? (typeof next === 'function' ? next(prompt) : next) : recheckPass(prompt)
+    }
+    if (String(opts.label).startsWith('fix3:')) return fix3Result || { ...implResult, fix_touched: [] }
     if (String(opts.label).startsWith('fix2:')) return fix2Result || { ...implResult, fix_touched: [] }
     return fixResult || { ...implResult }
   }
@@ -732,4 +739,73 @@ test('a PR that deletes files on purpose returns its ship target with @allow-del
   assert.ok(calls.find(c => c.phase === 'Implement').schema.properties.prs.items.properties.intended_deletes)
   assert.equal(out.prs[0].ship_target, "'AA-Ecosys#<pr>@allow-deletes=docs/old.md,docs/older.md'")
   assert.ok(!('ship_target' in out.prs[1]))
+})
+
+// --- GRD-24 (S316 l6): the workflow re-runs the pre-push on HEAD after the last fix commit -----------------------------
+function recheckBlock() {
+  const m = SRC.match(/\/\/ --- recheck:begin[^\n]*\n([\s\S]*?)\/\/ --- recheck:end ---/)
+  assert.ok(m, 'lane.js keeps its recheck block between the recheck:begin / recheck:end markers')
+  return new Function(`${m[1]}\nreturn { recheckPrompt, recheckVerdict, RECHECK }`)()
+}
+const RFINDING = { severity: 'major', file: 'x', issue: 'y' }
+const failOn = (wt, reason = 'flake8 E501 api/x.py:12') => ({ results: [{ worktree: wt, head: 'c'.repeat(40), status: 'FAIL', reason }] })
+
+test('recheckPrompt / recheckVerdict: one prepush command over every worktree; FAIL and missing lines are kept apart', () => {
+  const { recheckPrompt, recheckVerdict, RECHECK } = recheckBlock()
+  const prs = [{ repo: 'AA-Booking', worktree: '/w/b' }, { repo: 'AA-CIS-App', worktree: '/w/c' }, { repo: 'AA-CIS-App', worktree: '/w/c' }]
+  const p = recheckPrompt('S317', 'l1', prs, '/root')
+  assert.match(p, /python3 \/root\/tools\/workflows\/lane_checks\.py \/w\/b \/w\/c --only prepush --integration --json/)
+  assert.match(p, /do not try to fix/)
+  assert.doesNotMatch(recheckPrompt('S317', 'l1', [prs[0]], '/root'), /--integration/)
+  assert.deepEqual(RECHECK.required, ['results'])
+  const pass = { results: [{ worktree: '/w/b', head: 'a', status: 'PASS' }, { worktree: '/w/c', head: 'b', status: 'skip' }] }
+  assert.deepEqual(recheckVerdict(prs, pass), { ok: true, failed: [], missing: [] })
+  const v = recheckVerdict(prs, { results: [{ worktree: '/w/b', head: 'abcdef1234', status: 'FAIL', reason: 'flake8 E501' }] })
+  assert.deepEqual(v, { ok: false, failed: ['/w/b @ abcdef12: flake8 E501'], missing: ['/w/c'] })
+  assert.deepEqual(recheckVerdict(prs, null).missing, ['/w/b', '/w/c'])
+})
+
+test('no fix pass, no recheck; after a fix pass the Recheck stage runs the prepush on HEAD', async () => {
+  const quiet = await runLane({ ...BASE }, { implResult: IMPL })
+  assert.equal(quiet.calls.filter(c => c.phase === 'Recheck').length, 0)
+  const { calls, out } = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [RFINDING] })
+  const rc = calls.filter(c => c.phase === 'Recheck')
+  assert.equal(rc.length, 1)
+  assert.match(rc[0].prompt, /lane_checks\.py \/w --only prepush --json/)
+  assert.equal(rc[0].effort, 'low')
+  assert.equal(calls.filter(c => String(c.label).startsWith('fix3:')).length, 0)
+  assert.equal(out.ready, true)
+  assert.deepEqual(out.review_plan.recheck, { ok: true, failed: [], missing: [] })
+})
+
+test('a red prepush on HEAD gets one pre-push fix pass and a second recheck; its prs[] are returned', async () => {
+  const fixed = { ...IMPL, summary: 'fixed E501', prs: [{ ...PR, pr_title: 'docs: demo slice, wrapped' }], fix_touched: [] }
+  const { calls, out } = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [RFINDING], recheckResults: [failOn('/w')], fix3Result: fixed })
+  const fix3 = calls.find(c => String(c.label).startsWith('fix3:'))
+  assert.ok(fix3, 'the pre-push fix pass ran')
+  assert.match(fix3.prompt, /\/w @ cccccccc: flake8 E501 api\/x\.py:12/)
+  assert.match(fix3.prompt, /run the end-of-lane checks again on every worktree/)
+  assert.equal(calls.filter(c => c.phase === 'Recheck').length, 2)
+  assert.equal(out.ready, true)
+  assert.equal(out.prs[0].title, 'docs: demo slice, wrapped')
+  assert.equal(out.review_plan.recheck.fixed, true)
+})
+
+test('a prepush still red after the pre-push fix pass returns ready false with the failing lines', async () => {
+  const { out, logs } = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [RFINDING], recheckResults: [failOn('/w'), failOn('/w', 'ruff format')] })
+  assert.equal(out.ready, false)
+  assert.match(out.blocked_reason, /pre-push red on HEAD after the fix passes: \/w @ cccccccc: ruff format/)
+  assert.ok(logs.some(l => /still red/.test(l)))
+})
+
+test('an unanswered recheck is logged, never a silent pass, and does not block', async () => {
+  const { out, logs } = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [RFINDING], recheckResults: [{ results: [] }] })
+  assert.equal(out.ready, true)
+  assert.deepEqual(out.review_plan.recheck.missing, ['/w'])
+  assert.ok(logs.some(l => /no pre-push result on HEAD for \/w/.test(l)))
+})
+
+test('the brief tells an auth / role lane to run lane_checks with --integration (GRD-24)', async () => {
+  const { calls } = await runLane({ ...BASE }, { implResult: IMPL })
+  assert.match(calls.find(c => c.phase === 'Implement').prompt, /role \/ capability \/ permission file runs lane_checks with\n  --integration/)
 })
