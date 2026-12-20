@@ -12,6 +12,7 @@ import json
 import threading
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 import ship_common
 import ship_fresh
@@ -113,6 +114,16 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(res, NEW)
         self.assertEqual(self.merged, [("AA-Booking", 504, True)])
         self.assertIn("55555555 migrations/103_x.sql", out)
+
+    def test_default_merge_calls_the_real_update_stacked_branch_signature(self):
+        # Review S317: the default merge passed a keyword update_stacked_branch does not take (TypeError, not a
+        # ShipError, so ship_merge / ship_wave crashed on the first stale dependency). autospec keeps the real signature.
+        with mock.patch.object(ship_wave, "update_stacked_branch", autospec=True, return_value=NEW) as usb:
+            r = fresh_runner(stale=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                res = ship_fresh.refresh_stale(r, "AA-Booking", 504, pr=pr(504))
+        self.assertEqual(res, NEW)
+        usb.assert_called_once_with(r, "AA-Booking", 504)
 
     def test_fresh_pr_is_left_alone(self):
         self.assertEqual(self.call(fresh_runner(stale=False))[0], None)

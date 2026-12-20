@@ -93,7 +93,8 @@ def stale_dependencies(runner: Runner, repo: str, head: str, since: float) -> li
 def _merge_base_in(runner: Runner, repo: str, n: int) -> str | None:
     import ship_wave  # lazy: ship_wave imports ship_merge, which imports this module
 
-    return ship_wave.update_stacked_branch(runner, repo, n, why="a dependency merged after its last CI")
+    # refresh_stale already logged why (the late dependency commits); update_stacked_branch takes no reason of its own
+    return ship_wave.update_stacked_branch(runner, repo, n)
 
 
 def refresh_stale(runner: Runner, repo: str, n: int, *, pr: dict | None = None, check_only: bool = False,
