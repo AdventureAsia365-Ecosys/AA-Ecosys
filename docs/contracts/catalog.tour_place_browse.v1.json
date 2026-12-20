@@ -1,0 +1,114 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://adventure.asia/contracts/catalog.tour_place_browse.v1.json",
+ "title": "catalog.tour_place_browse v1 (CIS → TripPlanner)",
+ "description": "The places of each live AA tour that resolved to a destination, as the CIS view catalog.v_tour_place_browse_v1 exposes them (AA-1461, CIS migration api/migrations/<n>_aa1461_tour_place_read_model.sql). `places` = rows of the view: row for row the catalog.v_tour_place rows (contract catalog.tour.v1.1) whose destination_id is not null, with exactly the columns the TripPlanner country page reads (tour_id, day_number, destination_id, destination_name, lat, lng, activity_types, located_by, precision), only for tours live now (catalog._live_tour). CIS stores them per tour (gold_aa_internal.tour_place_read) instead of resolving each place on every read, and keeps them in step: one CIS job rewrites the tours whose rows differ from catalog.v_tour_place after each Master publish and each new tour graph (minutes), and the CIS tour sync check counts any tour left different. A consumer reads it keyed by tour_id (tour_id = ANY of the tours it lists). Coordinates carry the attribution duty of the other place views (Geoapify, OpenStreetMap contributors); a `line` or `area` precision is drawn as such, not as a pin. SELECT to `tripplanner` only (contracts rule 5). No price, no text of the tour, no personal data. Columns may be appended (minor); removing or renaming one needs a v2 view (contracts README rule 2).",
+ "type": "object",
+ "required": [
+  "contract",
+  "version"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "contract": {
+   "const": "catalog.tour_place_browse"
+  },
+  "version": {
+   "enum": [
+    1
+   ],
+   "description": "Contract version."
+  },
+  "places": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/tour_place"
+   }
+  }
+ },
+ "$defs": {
+  "tour_place": {
+   "type": "object",
+   "description": "One catalog.v_tour_place_browse_v1 row.",
+   "required": [
+    "tour_id",
+    "day_number",
+    "destination_id",
+    "destination_name",
+    "lat",
+    "lng",
+    "activity_types",
+    "located_by",
+    "precision"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "tour_id": {
+     "type": "string",
+     "format": "uuid",
+     "description": "The live tour (catalog.v_tour tour_id)."
+    },
+    "day_number": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 32767,
+     "description": "The itinerary day of the place (catalog.v_tour_place day_number); null when the fact names no day."
+    },
+    "destination_id": {
+     "type": "string",
+     "format": "uuid",
+     "description": "The destination the place resolved to (catalog.v_destination destination_id); never null in this view."
+    },
+    "destination_name": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The destination's name."
+    },
+    "lat": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": -90,
+     "maximum": 90,
+     "description": "Latitude of the destination; null while it has no coordinates."
+    },
+    "lng": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": -180,
+     "maximum": 180,
+     "description": "Longitude of the destination; null while it has no coordinates."
+    },
+    "activity_types": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The distinct activity types of the tour's facts at this place that day (empty when none)."
+    },
+    "located_by": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "Who placed the coordinates (catalog.v_tour_place located_by)."
+    },
+    "precision": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "point, area or line (catalog.v_tour_place precision): how the place is drawn."
+    }
+   }
+  }
+ }
+}
