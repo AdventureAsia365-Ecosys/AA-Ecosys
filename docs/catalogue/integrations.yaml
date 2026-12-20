@@ -820,3 +820,20 @@ integrations:
     features: [CIS-F053, BK-F005, BK-F009]
     owner: tech_lead
     status: planned
+  - id: INT-093
+    name: Stored places of each live tour (read view for TripPlanner country pages)
+    producer: cis
+    consumers: [tripplanner]
+    kind: db_view
+    contracts:
+      - {file: catalog.tour_place_browse.v1.json, version: "1"}
+    auth: SELECT on catalog.v_tour_place_browse_v1 granted to the TripPlanner database role only, by the CIS migration
+    conditions:
+      note: Only live tours and only places that resolved to a destination; the rows are those of the catalog place view, stored by CIS per tour and rewritten when they differ (after each publish and each new tour graph). Coordinates keep the map attribution duty of the other place views.
+    cadence: TripPlanner reads it on each country page that its own per-country place cache does not answer
+    failure: Until the view is readable TripPlanner reads the catalog place view as before; a tour CIS has not refreshed yet shows its previous places for minutes, and the CIS tour sync check names it
+    kill_switch: Revoke the grant in a CIS migration (TripPlanner falls back to the catalog place view by itself)
+    personal_data: false
+    features: [CIS-F008, TP-F001]
+    owner: tech_lead
+    status: planned

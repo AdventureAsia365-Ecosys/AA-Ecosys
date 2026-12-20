@@ -1,0 +1,27 @@
+{
+  "contract": "catalog.tour_place_browse.v1",
+  "expect": "invalid",
+  "why": "No price on a place row: prices are Booking's (contract price.from.v1)",
+  "rule": "price",
+  "payload": {
+    "contract": "catalog.tour_place_browse",
+    "version": 1,
+    "places": [
+      {
+        "tour_id": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "day_number": 1,
+        "destination_id": "4a3b2c1d-6e5f-4b7a-9c8d-1e0f2a3b4c5d",
+        "destination_name": "Velmora",
+        "lat": 20.11,
+        "lng": 100.12,
+        "activity_types": [
+          "sightseeing",
+          "food"
+        ],
+        "located_by": "geoapify",
+        "precision": "point",
+        "price": 120
+      }
+    ]
+  }
+}

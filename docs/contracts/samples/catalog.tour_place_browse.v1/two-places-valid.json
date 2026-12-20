@@ -1,0 +1,36 @@
+{
+  "contract": "catalog.tour_place_browse.v1",
+  "expect": "valid",
+  "why": "Two places of one live tour: a point with coordinates, and a line place still without coordinates and without a day",
+  "payload": {
+    "contract": "catalog.tour_place_browse",
+    "version": 1,
+    "places": [
+      {
+        "tour_id": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "day_number": 1,
+        "destination_id": "4a3b2c1d-6e5f-4b7a-9c8d-1e0f2a3b4c5d",
+        "destination_name": "Velmora",
+        "lat": 20.11,
+        "lng": 100.12,
+        "activity_types": [
+          "sightseeing",
+          "food"
+        ],
+        "located_by": "geoapify",
+        "precision": "point"
+      },
+      {
+        "tour_id": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "day_number": null,
+        "destination_id": "7c6b5a4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d",
+        "destination_name": "Lake Merrowin",
+        "lat": null,
+        "lng": null,
+        "activity_types": [],
+        "located_by": null,
+        "precision": "line"
+      }
+    ]
+  }
+}
