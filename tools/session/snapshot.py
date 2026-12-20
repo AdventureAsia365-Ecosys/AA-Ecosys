@@ -861,6 +861,10 @@ def sec_process(ctx: Context) -> list[Check]:
 # lower severity, OK = nothing fired, UNKNOWN = the source was not read. Raw detail goes to the evidence only.
 
 ALERT_RULE_PREFIXES = ("aa-sec-", "aa-identity-")
+# Rules whose matches are routine (each session's own Identity Center admin sign-in, AWS Health notices, RDS maintenance
+# events): WARN, still listed and explained once. A match on any other aa-sec / aa-identity rule is RED. A list of
+# rule kinds (name parts), not a threshold.
+ROUTINE_RULE_PARTS = ("-sso-admin-signin-", "-aws-health", "-rds-instance-event")
 # AWS's own GuardDuty severity bands (Low 1-3.9, Medium 4-6.9, High 7-8.9, Critical 9+): a definition, not a threshold.
 GUARDDUTY_HIGH = 7.0
 # No close found anywhere (fresh workspace): look back one day. A display window of a root CLI, not an app setting.
@@ -1035,8 +1039,8 @@ def alert_guardduty(ctx: Context, since: datetime) -> Check:
 
 
 def alert_rules(ctx: Context, since: datetime) -> Check:
-    """Matches of the aa-sec-* (RED) and aa-identity-* (WARN) EventBridge rules in the window (AWS/Events
-    MatchedEvents, summed)."""
+    """Matches of the aa-sec-* and aa-identity-* EventBridge rules in the window (AWS/Events MatchedEvents, summed): a
+    routine rule (ROUTINE_RULE_PARTS) WARN, any other RED."""
     rules: list[str] = []
     for prefix in ALERT_RULE_PREFIXES:
         doc, why = ctx.aws_json("events", "list-rules", "--name-prefix", prefix)
@@ -1069,10 +1073,10 @@ def alert_rules(ctx: Context, since: datetime) -> Check:
     if not matched:
         return Check("alerts", "OK", f"eventbridge: {len(rules)} aa-sec / aa-identity rule(s), no match since "
                                      f"{short(since)}", ev)
-    sec = sorted(n for n in matched if n.startswith(ALERT_RULE_PREFIXES[0]))
-    listing = ", ".join(f"{n} x{matched[n]}" for n in sorted(matched, key=lambda x: (x not in sec, x))[:4])
-    return Check("alerts", "RED" if sec else "WARN", f"eventbridge: {len(matched)} rule(s) matched since "
-                                                     f"{short(since)}: {listing}", ev)
+    serious = sorted(n for n in matched if not any(part in n for part in ROUTINE_RULE_PARTS))
+    listing = ", ".join(f"{n} x{matched[n]}" for n in sorted(matched, key=lambda x: (x not in serious, x))[:4])
+    return Check("alerts", "RED" if serious else "WARN", f"eventbridge: {len(matched)} rule(s) matched since "
+                 f"{short(since)}" + ("" if serious else " (routine only)") + f": {listing}", ev)
 
 
 def alert_jobs_summary(out: str) -> tuple[str, str] | None:

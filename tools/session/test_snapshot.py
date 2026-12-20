@@ -608,13 +608,15 @@ class AlertsTest(unittest.TestCase):
     def test_eventbridge_seeded(self):
         src, _r, _c = self.run_alerts(eb="warn")
         self.assertEqual(src["eventbridge"].level, "WARN")
-        self.assertIn("aa-identity-demo-signup x3", src["eventbridge"].text)
+        self.assertIn("(routine only): aa-sec-demo-sso-admin-signin-demo-admin x3", src["eventbridge"].text)
+        self.assertEqual(self.run_alerts(eb="red_identity")[0]["eventbridge"].level, "RED")
         src, r, _c = self.run_alerts(eb="red")
         self.assertEqual(src["eventbridge"].level, "RED")
+        self.assertIn("aa-sec-demo-root-activity x1, aa-sec-demo-sso", src["eventbridge"].text)
         argv = next(a for a, _ in r.calls if "get-metric-data" in a)
         q = json.loads(argv[argv.index("--metric-data-queries") + 1])
         self.assertEqual({x["MetricStat"]["Metric"]["MetricName"] for x in q}, {"MatchedEvents"})
-        self.assertEqual(len(q), 3)
+        self.assertEqual(len(q), 4)
 
     def test_alert_mail_seeded_and_live_only(self):
         src, r, _c = self.run_alerts(live=False, mail="red")

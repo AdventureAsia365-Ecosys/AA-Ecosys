@@ -1,53 +1,287 @@
 {
  "_about": "AA-1454: AWS CLI / container outputs for the alerts section of snapshot.py, one quiet and one or more seeded cases per source (tools/session/test_snapshot.py AlertsTest). Invented names only: no account ID, ARN or e-mail address (public repo).",
  "cloudwatch": {
-  "quiet": {"describe-alarms": {"MetricAlarms": [], "CompositeAlarms": []},
-            "describe-alarm-history": {"AlarmHistoryItems": []}},
-  "warn": {"describe-alarms": {"MetricAlarms": [], "CompositeAlarms": []},
-           "describe-alarm-history": {"AlarmHistoryItems": [
-            {"AlarmName": "demo-api-no-healthy-task", "Timestamp": "2026-12-14T20:00:00Z", "HistoryItemType": "StateUpdate",
-             "HistorySummary": "Alarm updated from OK to ALARM"},
-            {"AlarmName": "demo-api-no-healthy-task", "Timestamp": "2026-12-14T20:05:00Z", "HistoryItemType": "StateUpdate",
-             "HistorySummary": "Alarm updated from ALARM to OK"}]}},
-  "red": {"describe-alarms": {"MetricAlarms": [
-           {"AlarmName": "demo-db-free-storage-low", "StateValue": "ALARM", "StateUpdatedTimestamp": "2026-12-14T23:00:00Z",
-            "StateReason": "Threshold Crossed: 1 datapoint [1.5] was less than the threshold (2.0)."}],
-           "CompositeAlarms": []},
-          "describe-alarm-history": {"AlarmHistoryItems": [
-           {"AlarmName": "demo-db-free-storage-low", "Timestamp": "2026-12-14T23:00:00Z", "HistoryItemType": "StateUpdate",
-            "HistorySummary": "Alarm updated from OK to ALARM"}]}}
+  "quiet": {
+   "describe-alarms": {
+    "MetricAlarms": [],
+    "CompositeAlarms": []
+   },
+   "describe-alarm-history": {
+    "AlarmHistoryItems": []
+   }
+  },
+  "warn": {
+   "describe-alarms": {
+    "MetricAlarms": [],
+    "CompositeAlarms": []
+   },
+   "describe-alarm-history": {
+    "AlarmHistoryItems": [
+     {
+      "AlarmName": "demo-api-no-healthy-task",
+      "Timestamp": "2026-12-14T20:00:00Z",
+      "HistoryItemType": "StateUpdate",
+      "HistorySummary": "Alarm updated from OK to ALARM"
+     },
+     {
+      "AlarmName": "demo-api-no-healthy-task",
+      "Timestamp": "2026-12-14T20:05:00Z",
+      "HistoryItemType": "StateUpdate",
+      "HistorySummary": "Alarm updated from ALARM to OK"
+     }
+    ]
+   }
+  },
+  "red": {
+   "describe-alarms": {
+    "MetricAlarms": [
+     {
+      "AlarmName": "demo-db-free-storage-low",
+      "StateValue": "ALARM",
+      "StateUpdatedTimestamp": "2026-12-14T23:00:00Z",
+      "StateReason": "Threshold Crossed: 1 datapoint [1.5] was less than the threshold (2.0)."
+     }
+    ],
+    "CompositeAlarms": []
+   },
+   "describe-alarm-history": {
+    "AlarmHistoryItems": [
+     {
+      "AlarmName": "demo-db-free-storage-low",
+      "Timestamp": "2026-12-14T23:00:00Z",
+      "HistoryItemType": "StateUpdate",
+      "HistorySummary": "Alarm updated from OK to ALARM"
+     }
+    ]
+   }
+  }
  },
  "guardduty": {
-  "list-detectors": {"DetectorIds": ["d0demo0detector"]},
-  "quiet": {"list-findings": {"FindingIds": []}},
-  "warn": {"list-findings": {"FindingIds": ["f1demo"]},
-           "get-findings": {"Findings": [
-            {"Id": "f1demo", "Type": "Recon:EC2/PortProbeUnprotectedPort", "Severity": 2.0, "Title": "Unprotected port on a demo instance is being probed.",
-             "UpdatedAt": "2026-12-14T21:00:00.000Z", "Service": {"Count": 4, "Archived": false}}]}},
-  "red": {"list-findings": {"FindingIds": ["f1demo", "f2demo"]},
-          "get-findings": {"Findings": [
-           {"Id": "f1demo", "Type": "Recon:EC2/PortProbeUnprotectedPort", "Severity": 2.0, "Title": "Unprotected port on a demo instance is being probed.",
-            "UpdatedAt": "2026-12-14T21:00:00.000Z", "Service": {"Count": 4, "Archived": false}},
-           {"Id": "f2demo", "Type": "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS", "Severity": 8.0,
-            "Title": "Credentials of a demo role were used from an outside host.", "UpdatedAt": "2026-12-14T22:00:00.000Z",
-            "Service": {"Count": 1, "Archived": false}}]}}
+  "list-detectors": {
+   "DetectorIds": [
+    "d0demo0detector"
+   ]
+  },
+  "quiet": {
+   "list-findings": {
+    "FindingIds": []
+   }
+  },
+  "warn": {
+   "list-findings": {
+    "FindingIds": [
+     "f1demo"
+    ]
+   },
+   "get-findings": {
+    "Findings": [
+     {
+      "Id": "f1demo",
+      "Type": "Recon:EC2/PortProbeUnprotectedPort",
+      "Severity": 2.0,
+      "Title": "Unprotected port on a demo instance is being probed.",
+      "UpdatedAt": "2026-12-14T21:00:00.000Z",
+      "Service": {
+       "Count": 4,
+       "Archived": false
+      }
+     }
+    ]
+   }
+  },
+  "red": {
+   "list-findings": {
+    "FindingIds": [
+     "f1demo",
+     "f2demo"
+    ]
+   },
+   "get-findings": {
+    "Findings": [
+     {
+      "Id": "f1demo",
+      "Type": "Recon:EC2/PortProbeUnprotectedPort",
+      "Severity": 2.0,
+      "Title": "Unprotected port on a demo instance is being probed.",
+      "UpdatedAt": "2026-12-14T21:00:00.000Z",
+      "Service": {
+       "Count": 4,
+       "Archived": false
+      }
+     },
+     {
+      "Id": "f2demo",
+      "Type": "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS",
+      "Severity": 8.0,
+      "Title": "Credentials of a demo role were used from an outside host.",
+      "UpdatedAt": "2026-12-14T22:00:00.000Z",
+      "Service": {
+       "Count": 1,
+       "Archived": false
+      }
+     }
+    ]
+   }
+  }
  },
  "eventbridge": {
-  "list-rules": {"aa-sec-": {"Rules": [{"Name": "aa-sec-demo-root-activity", "State": "ENABLED"},
-                                       {"Name": "aa-sec-demo-iam-change", "State": "ENABLED"}]},
-                 "aa-identity-": {"Rules": [{"Name": "aa-identity-demo-signup", "State": "ENABLED"}]}},
-  "quiet": {"get-metric-data": {"MetricDataResults": [
-            {"Id": "m0", "Label": "aa-sec-demo-root-activity", "Values": [], "StatusCode": "Complete"},
-            {"Id": "m1", "Label": "aa-sec-demo-iam-change", "Values": [0.0], "StatusCode": "Complete"},
-            {"Id": "m2", "Label": "aa-identity-demo-signup", "Values": [], "StatusCode": "Complete"}]}},
-  "warn": {"get-metric-data": {"MetricDataResults": [
-           {"Id": "m0", "Label": "aa-sec-demo-root-activity", "Values": [], "StatusCode": "Complete"},
-           {"Id": "m1", "Label": "aa-sec-demo-iam-change", "Values": [], "StatusCode": "Complete"},
-           {"Id": "m2", "Label": "aa-identity-demo-signup", "Values": [2.0, 1.0], "StatusCode": "Complete"}]}},
-  "red": {"get-metric-data": {"MetricDataResults": [
-          {"Id": "m0", "Label": "aa-sec-demo-root-activity", "Values": [1.0], "StatusCode": "Complete"},
-          {"Id": "m1", "Label": "aa-sec-demo-iam-change", "Values": [], "StatusCode": "Complete"},
-          {"Id": "m2", "Label": "aa-identity-demo-signup", "Values": [], "StatusCode": "Complete"}]}}
+  "list-rules": {
+   "aa-sec-": {
+    "Rules": [
+     {
+      "Name": "aa-sec-demo-root-activity",
+      "State": "ENABLED"
+     },
+     {
+      "Name": "aa-sec-demo-iam-change",
+      "State": "ENABLED"
+     },
+     {
+      "Name": "aa-sec-demo-sso-admin-signin-demo-admin",
+      "State": "ENABLED"
+     }
+    ]
+   },
+   "aa-identity-": {
+    "Rules": [
+     {
+      "Name": "aa-identity-demo-signup",
+      "State": "ENABLED"
+     }
+    ]
+   }
+  },
+  "quiet": {
+   "get-metric-data": {
+    "MetricDataResults": [
+     {
+      "Id": "m0",
+      "Label": "aa-sec-demo-root-activity",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m1",
+      "Label": "aa-sec-demo-iam-change",
+      "Values": [
+       0.0
+      ],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m2",
+      "Label": "aa-sec-demo-sso-admin-signin-demo-admin",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m3",
+      "Label": "aa-identity-demo-signup",
+      "Values": [],
+      "StatusCode": "Complete"
+     }
+    ]
+   }
+  },
+  "warn": {
+   "get-metric-data": {
+    "MetricDataResults": [
+     {
+      "Id": "m0",
+      "Label": "aa-sec-demo-root-activity",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m1",
+      "Label": "aa-sec-demo-iam-change",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m2",
+      "Label": "aa-sec-demo-sso-admin-signin-demo-admin",
+      "Values": [
+       2.0,
+       1.0
+      ],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m3",
+      "Label": "aa-identity-demo-signup",
+      "Values": [],
+      "StatusCode": "Complete"
+     }
+    ]
+   }
+  },
+  "red": {
+   "get-metric-data": {
+    "MetricDataResults": [
+     {
+      "Id": "m0",
+      "Label": "aa-sec-demo-root-activity",
+      "Values": [
+       1.0
+      ],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m1",
+      "Label": "aa-sec-demo-iam-change",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m2",
+      "Label": "aa-sec-demo-sso-admin-signin-demo-admin",
+      "Values": [
+       1.0
+      ],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m3",
+      "Label": "aa-identity-demo-signup",
+      "Values": [],
+      "StatusCode": "Complete"
+     }
+    ]
+   }
+  },
+  "red_identity": {
+   "get-metric-data": {
+    "MetricDataResults": [
+     {
+      "Id": "m0",
+      "Label": "aa-sec-demo-root-activity",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m1",
+      "Label": "aa-sec-demo-iam-change",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m2",
+      "Label": "aa-sec-demo-sso-admin-signin-demo-admin",
+      "Values": [],
+      "StatusCode": "Complete"
+     },
+     {
+      "Id": "m3",
+      "Label": "aa-identity-demo-signup",
+      "Values": [
+       1.0
+      ],
+      "StatusCode": "Complete"
+     }
+    ]
+   }
+  }
  },
  "alert-mail": {
   "quiet": "ALERTJOBS since=2026-12-14T00:00:00Z total=0 failed=0",
@@ -56,20 +290,95 @@
   "red": "ALERTJOBS since=2026-12-14T00:00:00Z total=2 failed=1 templates=[llm_circuit_open:failed=1, spend_budget:succeeded=1]"
  },
  "budgets": {
-  "quiet": {"describe-budgets": {"Budgets": [
-            {"BudgetName": "demo-total-monthly", "BudgetType": "COST", "TimeUnit": "MONTHLY",
-             "BudgetLimit": {"Amount": "100.0", "Unit": "USD"},
-             "CalculatedSpend": {"ActualSpend": {"Amount": "20.5", "Unit": "USD"}, "ForecastedSpend": {"Amount": "60.0", "Unit": "USD"}}}]}},
-  "warn": {"describe-budgets": {"Budgets": [
-           {"BudgetName": "demo-total-monthly", "BudgetType": "COST", "TimeUnit": "MONTHLY",
-            "BudgetLimit": {"Amount": "100.0", "Unit": "USD"},
-            "CalculatedSpend": {"ActualSpend": {"Amount": "70.0", "Unit": "USD"}, "ForecastedSpend": {"Amount": "125.0", "Unit": "USD"}}}]}},
-  "red": {"describe-budgets": {"Budgets": [
-          {"BudgetName": "demo-app-monthly", "BudgetType": "COST", "TimeUnit": "MONTHLY",
-           "BudgetLimit": {"Amount": "40.0", "Unit": "USD"},
-           "CalculatedSpend": {"ActualSpend": {"Amount": "41.0", "Unit": "USD"}}},
-          {"BudgetName": "demo-total-monthly", "BudgetType": "COST", "TimeUnit": "MONTHLY",
-           "BudgetLimit": {"Amount": "100.0", "Unit": "USD"},
-           "CalculatedSpend": {"ActualSpend": {"Amount": "60.0", "Unit": "USD"}, "ForecastedSpend": {"Amount": "90.0", "Unit": "USD"}}}]}}
+  "quiet": {
+   "describe-budgets": {
+    "Budgets": [
+     {
+      "BudgetName": "demo-total-monthly",
+      "BudgetType": "COST",
+      "TimeUnit": "MONTHLY",
+      "BudgetLimit": {
+       "Amount": "100.0",
+       "Unit": "USD"
+      },
+      "CalculatedSpend": {
+       "ActualSpend": {
+        "Amount": "20.5",
+        "Unit": "USD"
+       },
+       "ForecastedSpend": {
+        "Amount": "60.0",
+        "Unit": "USD"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "warn": {
+   "describe-budgets": {
+    "Budgets": [
+     {
+      "BudgetName": "demo-total-monthly",
+      "BudgetType": "COST",
+      "TimeUnit": "MONTHLY",
+      "BudgetLimit": {
+       "Amount": "100.0",
+       "Unit": "USD"
+      },
+      "CalculatedSpend": {
+       "ActualSpend": {
+        "Amount": "70.0",
+        "Unit": "USD"
+       },
+       "ForecastedSpend": {
+        "Amount": "125.0",
+        "Unit": "USD"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "red": {
+   "describe-budgets": {
+    "Budgets": [
+     {
+      "BudgetName": "demo-app-monthly",
+      "BudgetType": "COST",
+      "TimeUnit": "MONTHLY",
+      "BudgetLimit": {
+       "Amount": "40.0",
+       "Unit": "USD"
+      },
+      "CalculatedSpend": {
+       "ActualSpend": {
+        "Amount": "41.0",
+        "Unit": "USD"
+       }
+      }
+     },
+     {
+      "BudgetName": "demo-total-monthly",
+      "BudgetType": "COST",
+      "TimeUnit": "MONTHLY",
+      "BudgetLimit": {
+       "Amount": "100.0",
+       "Unit": "USD"
+      },
+      "CalculatedSpend": {
+       "ActualSpend": {
+        "Amount": "60.0",
+        "Unit": "USD"
+       },
+       "ForecastedSpend": {
+        "Amount": "90.0",
+        "Unit": "USD"
+       }
+      }
+     }
+    ]
+   }
+  }
  }
 }
