@@ -106,6 +106,12 @@ ECS exec run this session started after the wave began (.tmp-session/ecsx/<run i
 time) is a WARN before each backend merge and in the SUMMARY; the preflight warns about runs started in the last hour.
 Rule (skill aa-ship): no long job (photo sync, Sync now, a backfill) on an app while that app ships.
 
+Stale dependency (GRD-25, S316 Booking #504 and root #1368): every PR of the wave, held or not, goes through
+ship_merge's gate, which first asks ship_fresh.refresh_stale whether a migration file, the schema reference or the ERD
+pages merged on the default branch after the PR's last CI. When one did, the default branch is merged into the branch
+(update_stacked_branch, same lock per repo as the restack) and the new head is gated; the SUMMARY counts that PR as a
+second pass ("merge of main pushed before its gate").
+
 AWS credentials (AA-1425 slice I, S314): a PR or an apply that fails because the AWS credentials failed (the acc2
 sign-in ended, as-app.sh could not read the App key: ship_common.credential_failure) no longer ends the wave. The tool
 prints a WAIT line with the tech lead's renew command, checks the CLI credentials every --cred-wait-interval seconds
@@ -141,6 +147,7 @@ import mig_number
 import ship_copy_apply
 import ship_common
 import ship_deploy
+import ship_fresh
 import ship_merge
 from ship_common import (
     AS_APP,
@@ -1184,7 +1191,8 @@ class Wave:
         self.fetch = fetch
         self.check_only = check_only
         self.restack = restack
-        self.restack_locks = {r: threading.Lock() for r in {it.repo for it in items}}
+        # GRD-25: the same lock as ship_fresh.refresh_stale (in merge_one), so two merges never share a clone at once
+        self.restack_locks = {r: ship_fresh.repo_lock(r) for r in {it.repo for it in items}}
         self.results: dict[str, tuple[int, str]] = {}
         self.merged_sha: dict[str, str] = {}
         self.second_pass: dict[str, str] = {}  # AA-1287: PRs that needed a merge-main push or a check re-run, and why
@@ -1277,10 +1285,24 @@ class Wave:
                 f"the app ships)")
         return new
 
+    def counted_refresh(self, it: Item, refresh):
+        """GRD-25: ship_fresh.refresh_stale for merge_one, counting a pushed merge of main as a second pass."""
+        if refresh is None:
+            return None
+
+        def run(runner: Runner, repo: str, n: int, **kw) -> str | None:
+            new = refresh(runner, repo, n, **kw)
+            if new:
+                with self.lock:
+                    self.second_pass[it.tag] = "merge of main pushed before its gate (stale dependency)"
+            return new
+        return run
+
     def gate_then_recheck(self, it: Item, kw: dict) -> str | None:
         """A backend PR: gate it (wait for every check), re-read the job table, then the caller merges (merge_one
         gates again in seconds: the checks are green). Return the merge SHA when the PR is already merged."""
-        sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=True, **kw)
+        # GRD-25: a stale dependency is merged in (and pushed) here too: the real merge follows this gate
+        sha = ship_merge.merge_one(self.runner, it.repo, it.n, check_only=True, push_refresh=not self.check_only, **kw)
         if sha:
             return sha
         self.job_recheck(it)
@@ -1357,6 +1379,7 @@ class Wave:
                 with self.lock:
                     self.second_pass[it.tag] = "red checks re-run before its gate"
         kw = dict(self.merge_kw, expect_head=expect) if expect else dict(self.merge_kw)
+        kw["refresh"] = self.counted_refresh(it, kw.get("refresh", ship_fresh.refresh_stale))
         if it.allow_deletes is not False:  # S309 T9: this PR's own allowance; the run-wide flag still wins
             kw["allow_deletes"] = ship_merge.combine_allow(bool(self.merge_kw.get("allow_deletes") is True),
                                                            it.allow_deletes)

@@ -424,7 +424,8 @@ class SettleTest(unittest.TestCase):
              .on(("gh", "api"), NO_DELETES).on((ship_common.AS_APP,), Result(0, "")))
         self.assertEqual(ship_merge.merge_one(r, "AA-CIS-Infra", 22), "9" * 40)
         self.assertEqual(len(r.called("gh", "pr", "view")), 4)
-        self.assertEqual(len(r.called("--commit")), 1)
+        # one settle read of the gate + the GRD-25 freshness read (ship_fresh: the PR's last CI)
+        self.assertEqual(len(r.called("--commit")), 2)
 
     def test_pending_or_red_workflow_run_on_the_head_blocks(self):
         # A workflow_run workflow has no check on the PR yet, but its run on the head commit is queued, then red.
