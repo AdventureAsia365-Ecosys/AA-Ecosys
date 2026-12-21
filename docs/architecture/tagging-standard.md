@@ -203,7 +203,7 @@ writes (App `cis`, Component `api`, `ManagedBy = manual` because a person's clic
 secrets of the CRM identity tool (App `crm`, Component `auth`). Older resources outside Terraform get their missing
 keys from the one-off backfill `infra/AA-CIS-Infra/tools/finops/tag_backfill.py` (dry run by default, `--apply` to
 tag; it adds tags only and never reads a secret value). December 2026: 34 of 56 secrets and the one manual snapshot
-missed a key before the backfill.
+missed a key before the backfill (read-only count, 21/12); the after count comes from the `--apply` run.
 
 ## Prod
 
