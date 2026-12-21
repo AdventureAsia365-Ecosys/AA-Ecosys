@@ -1312,9 +1312,16 @@ def alert_budgets(ctx: Context, since: datetime) -> Check:
     return Check("alerts", "OK", f"budgets: {len(rows)} under the limit, forecast too; highest {fmt(rows[0])}", ev)
 
 
+def alert_sentry(ctx: Context, since: datetime) -> Check:
+    """S318 (AA-1454): Sentry has no read token here; the orchestrator reads it through the Sentry connector. This
+    line keeps that step in the printed summary, so a session start cannot skip it (S318 missed retention_held)."""
+    return Check("alerts", "SKIP", f"sentry: read by the orchestrator now: Sentry connector, query 'is:unresolved "
+                 f"environment:dev', issues seen since {short(since)}; fix or explain each, record.py evidence")
+
+
 ALERT_SOURCES: tuple[tuple[str, Callable[[Context, datetime], Check]], ...] = (
     ("cloudwatch", alert_cloudwatch), ("guardduty", alert_guardduty), ("eventbridge", alert_rules),
-    ("alert-mail", alert_mail), ("budgets", alert_budgets))
+    ("alert-mail", alert_mail), ("budgets", alert_budgets), ("sentry", alert_sentry))
 
 
 def sec_alerts(ctx: Context) -> list[Check]:
