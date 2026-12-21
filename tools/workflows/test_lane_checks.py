@@ -242,10 +242,11 @@ class FullRunTest(Base):
         self.assertEqual(len(lines), len(lc.CHECKS) + 1, out)
         by_check = {ln.split()[2]: ln.split()[3] for ln in lines[:-1]}
         self.assertEqual(by_check, {"prepush": "PASS", "ci-parity": "SKIP", "gitleaks": "PASS", "change-guard": "PASS",
-                                    "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP"})
+                                    "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP",
+                                    "base": "PASS"})
         self.assertIn("fast: pre-push: 4 ok, 0 failed", out, "the summary line, not the last stderr line")
         self.assertIn("no leak in 1 commit(s) (gitleaks 8.30.1)", out)
-        self.assertTrue(lines[-1].startswith("lane_checks: 5 PASS, 0 FAIL, 0 WARN, 2 SKIP"))
+        self.assertTrue(lines[-1].startswith("lane_checks: 6 PASS, 0 FAIL, 0 WARN, 2 SKIP"))
         logs = self.base / "out" / wt.name
         for check in ("prepush", "gitleaks", "change-guard", "doc-impact", "catalogue"):
             self.assertTrue((logs / f"{check}.log").is_file(), check)
@@ -383,6 +384,143 @@ class CatalogueTest(Base):
         self.assertEqual(rc, 1)
         self.assertIn("surface drift", res[(lane.name, "catalogue")]["reason"])
         self.assertIn("origin/main not readable", res[(lane.name, "catalogue")]["reason"], "Partner / TP absent")
+
+
+CATALOGUE_TEST_STUB = """import os, unittest
+class T(unittest.TestCase):
+    def test_committed_catalogue_passes(self):
+        self.assertFalse(os.path.exists("docs/contracts/orphan.md"), "contract without an integration entry")
+"""
+
+
+class CatalogueRootTest(Base):
+    """GRD-27 (S317 root #1375): on the root worktree the catalogue check also runs the tools/catalogue unittests and
+    catalogue.py check, as the Catalogue workflow does on a root PR."""
+
+    def root(self) -> Path:
+        return self.repo("AA-Ecosys", default="master", files={
+            "tools/catalogue/test_catalogue.py": CATALOGUE_TEST_STUB, "tools/catalogue/surface.py": SURFACE_STUB,
+            "tools/catalogue/catalogue.py": "import sys\nprint('catalogue ok')\n"})
+
+    def test_root_unittests_run_and_a_red_one_fails_the_check(self):
+        root = self.root()
+        rc, res = self.run_json(str(root), "--only", "catalogue")
+        self.assertEqual(rc, 0, res)
+        self.assertIn("tools/catalogue unittests + catalogue.py check PASS", res[(root.name, "catalogue")]["reason"])
+        log = (self.base / "out" / root.name / "catalogue.log").read_text()
+        self.assertIn("# --- tools/catalogue unittests (GRD-27) ---", log)
+        self.commit(root, "docs/contracts/orphan.md", "# orphan\n")
+        rc, res = self.run_json(str(root), "--only", "catalogue")
+        self.assertEqual(rc, 1)
+        self.assertEqual(res[(root.name, "catalogue")]["status"], "FAIL")
+        self.assertIn("tools/catalogue unittests red", res[(root.name, "catalogue")]["reason"])
+
+    def test_an_app_worktree_does_not_run_the_root_unittests(self):
+        app = self.repo("AA-Booking", files={"tools/catalogue/test_catalogue.py": "raise SystemExit(1)\n"})
+        rc, res = self.run_json(str(app), "--only", "catalogue")
+        self.assertEqual(rc, 0, res)
+        self.assertNotIn("unittests", res[(app.name, "catalogue")]["reason"])
+
+
+CODE_HEALTH_STUB = """import os, shutil, sys
+print("argv", " ".join(sys.argv[1:]))
+print("ruff", shutil.which("ruff") or "missing")
+if "--allow-missing-tools" in sys.argv:
+    sys.exit(0)
+if not shutil.which("ruff"):
+    print("ruff is not installed"); sys.exit(2)
+if os.path.exists("COMPLEX"):
+    print("[python] NEW api/x.py::handler complexity 13 > 10"); sys.exit(1)
+print("python: 1 measured, limit 10, 0 over the limit (baseline 0)")
+"""
+
+
+class CodeHealthTest(Base):
+    """GRD-29 (S317 l11 / l12): the CIS prepush line also runs code_health with every kind and the venv on PATH."""
+
+    def cis(self, venv: bool = True) -> Path:
+        wt = self.repo("AA-CIS-App", files={"scripts/pre-push.sh": PREPUSH_OK,
+                                            ".github/scripts/code_health.py": CODE_HEALTH_STUB})
+        if venv:
+            write(wt, ".venv/bin/python", f"#!/bin/sh\nexec {sys.executable} \"$@\"\n", exe=True)
+            write(wt, ".venv/bin/ruff", "#!/bin/sh\necho ruff 0.16.9\n", exe=True)
+        self.commit(wt, "api/x.py", "X = 1\n")
+        return wt
+
+    def test_code_health_runs_with_the_venv_and_every_kind(self):
+        wt = self.cis()
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 0, res)
+        self.assertIn("code_health PASS", res[(wt.name, "prepush")]["reason"])
+        log = (self.base / "out" / wt.name / "code-health.log").read_text()
+        self.assertIn("check --kind python,files,typescript --base origin/main", log)
+        self.assertIn(f"ruff {wt}/.venv/bin/ruff", log)
+
+    def test_a_new_complex_function_fails_the_prepush_line(self):
+        wt = self.cis()
+        write(wt, "COMPLEX", "1\n")
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        reason = res[(wt.name, "prepush")]["reason"]
+        self.assertIn("fast passed but code_health exit 1", reason)
+        self.assertIn("[python] NEW api/x.py::handler", reason)
+
+    def test_a_missing_ruff_fails_instead_of_passing(self):
+        wt = self.cis(venv=False)
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1, res)
+        self.assertIn("no .venv/ venv found", res[(wt.name, "prepush")]["reason"])
+
+    def test_other_repos_run_no_code_health(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK,
+                                            ".github/scripts/code_health.py": "raise SystemExit(1)\n"})
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 0, res)
+        self.assertFalse((self.base / "out" / wt.name / "code-health.log").exists())
+
+
+class BaseCheckTest(Base):
+    """GRD-32 (S317 l8 / l12): WARN when origin/<default> is behind the remote or the branch is behind it."""
+
+    def test_current_base_passes(self):
+        wt = self.repo("AA-Booking")
+        self.commit(wt, "a.py", "A = 1\n")
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual((rc, res[(wt.name, "base")]["status"]), (0, "PASS"), res)
+
+    def advance_origin(self, name: str, wt: Path) -> None:
+        other = self.base / "other" / name
+        sh(self.base, "git", "clone", "-q", str(self.base / "origins" / f"{name}.git"), str(other))
+        self.commit(other, "b.py", "B = 1\n", "feat: merged elsewhere")
+        sh(other, "git", "push", "-q", "origin", "HEAD:main")
+
+    def test_a_stale_local_base_and_a_branch_behind_warn_but_do_not_fail(self):
+        wt = self.repo("AA-Booking")
+        self.commit(wt, "a.py", "A = 1\n")
+        self.advance_origin("AA-Booking", wt)
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual(rc, 0, "warn only")
+        r = res[(wt.name, "base")]
+        self.assertEqual(r["status"], "WARN")
+        self.assertIn("origin/main is ? commit(s) behind the remote: git fetch origin", r["reason"])
+        sh(wt, "git", "fetch", "-q", "origin")
+        rc, res = self.run_json(str(wt), "--only", "base")
+        r = res[(wt.name, "base")]
+        self.assertEqual(r["status"], "WARN")
+        self.assertNotIn("behind the remote", r["reason"])
+        self.assertIn("the branch is 1 commit(s) behind origin/main: git merge origin/main", r["reason"])
+        sh(wt, "git", "merge", "-q", "--no-edit", "origin/main")
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual(res[(wt.name, "base")]["status"], "PASS")
+
+    def test_an_unreadable_remote_skips(self):
+        wt = self.repo("AA-Booking")
+        sh(wt, "git", "remote", "set-url", "origin", str(self.base / "gone" / "AA-Booking.git"))
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual(res[(wt.name, "base")]["status"], "SKIP", res)
 
 
 class HeavyTest(Base):
