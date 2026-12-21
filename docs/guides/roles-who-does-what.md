@@ -199,7 +199,7 @@ Approve button; CIS Tenants, AI & spend and most of Platform.
 | Daily | CIS **Content workspace**: build or fix a tour, open the TripPlanner preview, then send it to the business owner for approval. |
 | Daily | CIS **Photos**: pick a cover photo for tours without one. |
 | Weekly | Supply copy for Booking hotels and services. AA content: prep packs and message templates for the CRM. |
-| Weekly | CIS **Place cards**: mark auto-checked place cards verified or rejected. |
+| Weekly | CIS **Place cards**: mark place cards verified or rejected (the status only). The cards to check now come as a small weekly sample; until the Place cards page shows that sample, the tech lead labels the sampled cards (a reject says whether the place itself or a fact is wrong). No rebuild: a group with too many wrong cards goes to the tech lead as one exception. |
 | Weekly | Run a rewrite of tours by country when the tech lead asks for one. |
 
 ### Which app for each job

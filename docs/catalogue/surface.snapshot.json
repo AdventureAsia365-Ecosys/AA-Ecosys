@@ -1006,6 +1006,34 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.place_card_sample.enabled": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.place_card_sample.min_n": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.place_card_sample.new_card_days": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.place_card_sample.rebuild_error_pct": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.place_card_sample.size_per_week": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.place_card_sample.thin_max_facts": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.place_card_sample.window_days": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.publish_two_person": {
    "app": "cis",
    "area": "content"

@@ -186,7 +186,7 @@ features:
     surface: ["page:/admin/places/**", "route:admin_places"]
     conditions:
       connections: [geoapify]
-      settings: [cis.spend.place_backfill_max_tours]
+      settings: [cis.spend.place_backfill_max_tours, cis.content.place_card_sample.enabled, cis.content.place_card_sample.size_per_week, cis.content.place_card_sample.rebuild_error_pct, cis.content.place_card_sample.min_n, cis.content.place_card_sample.window_days, cis.content.place_card_sample.new_card_days, cis.content.place_card_sample.thin_max_facts]
     owner: content_lead
   - id: CIS-F009
     app: cis
