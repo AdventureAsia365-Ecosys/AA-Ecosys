@@ -56,26 +56,26 @@ Mọi repo về main; 8 service ECS đúng bản mới nhất (CIS api = worker 
 - AA-1456 live: health/ready crm-109; look-up 1 option default, no DMC leak; default line sends no ref (201); unknown ref 422; non-default pick not runnable (no 2-option SYNTHETIC tour) -> S319 with AA-1471; cleanup released lines + trashed trip.
 - AA-1455 part B live: Booking #519 dc18073c; maker PUT->DELETE synthetic hotel/dmc overrides 200/200 (was 403); unknown id 403 e2e_synthetic_only; tour back to start state.
 - AA-1329 live (Partner #593 33b7fd77, E2E Dev 50786854558 green): 5 tabs, 1 primary, ?tab= kept on reload, More (Mark as lost, Delete trip) closes on Escape, axe 0 and no overflow on all 5 tabs at 1440 and 390; Overview 1989 px at 1440 (> 2 screens) -> XS layout lane l13.
-- AA-1402B live: CIS #1957 51d1f4a3 + root #1391; schema 559, 7 settings; baseline job succeeded drew 187 across 8 strata; sample GET 200 / bad id 422; sampled verdict + revert = 2 audit rows (source weekly_sample); In Review until the Monday 22/12 03:00 UTC weekly tick.
+- AA-1402B live: CIS #1957 51d1f4a3 + root #1391; schema 559, 7 settings; baseline job succeeded drew 187 across 8 strata; sample GET 200 / bad id 422; sampled verdict + revert = 2 audit rows (source weekly_sample); In Review (weekly tick seen 21/12 12:16 UTC; kill switch and threshold still to see).
 - tour-sync check PASS 16/16 at 2026-12-21T12:25Z (after the AA-1402 live check's card status flip+revert).
 - close snapshot: sts/ecs/health/migrations(559,tp-037,bk-105,crm-109)/jobs/repos OK; Sentry dev 0 unresolved 24h; EventBridge matches = own SSO sessions x19, AA-1463 IAM policy apply x1, content-lead enable x1; memory index merged to 60.
 
 ## Jira
 
 Đã đăng — PR-22 #10892, PR-25 #10893, PR-26 #10894.
-Tech lead approved the three drafts verbatim ('Đăng', 21/12 ~20:05); posted with tools/jira/post_comment.py, no tag.
+Tech lead approved the three drafts verbatim ('Đăng', 21/12 ~20:05); posted with tools/jira/post_comment.py, no tag. PR-22 #10892 named the wrong day (22/12, with a wrong weekday) for the first weekly run; the weekly run had already happened on 21/12: correction (repost + delete) proposed to the tech lead.
 
 ## Còn lại
 
 - **AA-1455** (In Progress): Screens live; maker removals live (Booking #519). Default DMC / hide / hotel-pick need a SYNTHETIC tour with 2 DMCs and one not package-priced (AA-1471).
 - **AA-1456** (In Progress): Agency look-up, default line, 422 live; non-default pick needs a 2-option SYNTHETIC tour (AA-1471). 17:00 price-option rule goes to AA-1466.
-- **AA-1402** (In Review): Baseline sample live (187 cards); first weekly tick Monday 22/12 03:00 UTC, kill switch and threshold exception to see live.
+- **AA-1402** (In Review): Weekly tick seen live (21/12 12:16 UTC: mode=weekly, trigger=schedule, 20 cards) and baseline sample (187 cards); kill switch skip, threshold exception and content-staff 403 still to see live.
 - **AA-1470** (In Progress): Part 1 live; needs 5 scheduled Partner E2E runs green; add a combined CRM + studio check for the two /home chips (AA-1459).
 - Root ADR 0006a A10e-12 wording for the three E2E DELETE removals; CIS .claude/CLAUDE.md needs the settings-seed exception to 'never mix a migration with code'; Booking e2e_staff.py at the 800-line limit (split before the next A10e entry).
 
 ## Việc cần làm đầu phiên sau (S319)
 
-1. **AA-1402:** Read the first weekly place_card_sample run (Monday 03:00 UTC): mode=weekly succeeded, drew size_per_week; try the kill switch.
+1. **AA-1402:** Try the kill switch (one skipped run), force a stratum over its threshold on Dev (one digest exception, no rebuild job), and check content-staff 403 on merge/build/facts; the weekly tick itself already ran 21/12.
 2. **AA-1471:** Synthetic pilot set: a second synthetic DMC with prices on a SYNTHETIC tour and one tour not package-priced; then finish AA-1455 (default/hide/hotel) and AA-1456 item 3.
 3. **AA-1452:** CON-44: load SKUs from the staff sheet, normalise malformed SKUs by rule (no staff message), photo re-sync, tour-sync check.
 4. **AA-1464:** Check 0 new spend_budget_alert for acc2-usw2 since CIS #1954.

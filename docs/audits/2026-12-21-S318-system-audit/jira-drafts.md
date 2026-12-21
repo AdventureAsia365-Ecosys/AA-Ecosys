@@ -19,13 +19,13 @@ Số liệu lấy từ snapshot lúc 21/12/2026 19:40.
 
 Dạ chị, cập nhật CIS 21/12 (bản Dev):
 
-* Ô 'thẻ địa điểm cần duyệt' (4.858 thẻ, đã bỏ hôm 20/12) được thay bằng một mẫu nhỏ mỗi tuần, chọn theo nhóm có rủi ro cao (tên chung chung, sai nước, ít thông tin...). Lượt mẫu đầu đã chạy (187 thẻ). Lượt hằng tuần đầu tiên chạy sáng thứ Hai 22/12.
+* Ô 'thẻ địa điểm cần duyệt' (4.858 thẻ, đã bỏ hôm 20/12) được thay bằng một mẫu nhỏ mỗi tuần, chọn theo nhóm có rủi ro cao (tên chung chung, sai nước, ít thông tin...). Lượt hằng tuần đầu tiên đã chạy ngày 21/12 (20 thẻ), kèm một lượt mẫu gốc 187 thẻ để làm mốc so sánh.
 
 **Câu → bằng chứng** (nội bộ, không đăng):
 
 | Câu | Bằng chứng | Ghi lúc |
 |---|---|---|
-| Ô 'thẻ địa điểm cần duyệt' (4.858 thẻ, đã bỏ hôm 20/12) được thay bằng một mẫu nhỏ mỗi tuần, chọn theo nhóm có rủi ro cao (tên chung chung, sai nước, ít thông tin...). Lượt mẫu đầu đã chạy (187 thẻ). Lượt hằng tuần đầu tiên chạy sáng thứ Hai 22/12. | ⚠ thiếu bằng chứng | 19:45 |
+| Ô 'thẻ địa điểm cần duyệt' (4.858 thẻ, đã bỏ hôm 20/12) được thay bằng một mẫu nhỏ mỗi tuần, chọn theo nhóm có rủi ro cao (tên chung chung, sai nước, ít thông tin...). Lượt hằng tuần đầu tiên đã chạy ngày 21/12 (20 thẻ), kèm một lượt mẫu gốc 187 thẻ để làm mốc so sánh. | ⚠ thiếu bằng chứng | 19:45 |
 
 ---
 
@@ -68,3 +68,8 @@ Dạ chị, cập nhật CRM 21/12 (bản Dev):
 | Trang chuyến đi trong CRM đại lý gọn lại thành 5 tab (Tổng quan, Báo giá, Đặt dịch vụ, Tiền, Khách và giấy tờ). Đầu trang có thanh giai đoạn và chỉ một nút chính cho bước tiếp theo; các thao tác lùi giai đoạn, huỷ, xoá chuyển vào nút Thêm. Mỗi tab dài tối đa 2 màn hình máy tính, xem tốt trên điện thoại. | ⚠ thiếu bằng chứng | 19:45 |
 | Khi đại lý thêm tour của AA vào chuyến, hệ thống hiện các phương án giá AA đang chào (không hiện tên nhà cung cấp). Mặc định là giá AA chọn; đại lý chọn phương án khác thì dòng giữ đúng lựa chọn đó. Phần kiểm với tour có 2 phương án giá làm tiếp ở phiên sau khi có dữ liệu thử. | ⚠ thiếu bằng chứng | 19:45 |
 | Trang chủ CRM: giờ cập nhật dữ liệu hiện đúng giờ địa phương của đại lý (trước đây lệch 7 tiếng). | ⚠ thiếu bằng chứng | 19:45 |
+
+
+---
+
+**Sửa sau khi đăng (21/12):** bản PR-22 #10892 ghi sai ngày của lượt hằng tuần đầu tiên (ghi ngày 22/12 kèm thứ sai): lượt hằng tuần đã chạy ngày 21/12 lúc 12:16 UTC. Câu ở trên là bản đã sửa; đăng lại + xoá #10892 chờ tech lead đồng ý.

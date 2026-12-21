@@ -3856,7 +3856,7 @@
    "milestone": "M-PILOT",
    "session": "S319",
    "size": "",
-   "next": "Read the first weekly place_card_sample run (Monday 03:00 UTC): mode=weekly succeeded, drew size_per_week; try the kill switch.",
+   "next": "Try the kill switch (one skipped run), force a stratum over its threshold on Dev (one digest exception, no rebuild job), and check content-staff 403 on merge/build/facts; the weekly tick itself already ran 21/12.",
    "needs": ""
   },
   {
