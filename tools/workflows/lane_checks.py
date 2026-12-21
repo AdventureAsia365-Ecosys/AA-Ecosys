@@ -52,7 +52,11 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               layout-mock fixture for each new page GET path; for AA-Booking and AA-Partner the WHOLE integration
               suite when the diff touches the auth package or a role / capability file (GRD-24, S316 l3: CI went red
               on 10 integration tests the lane never touched): without --integration that suite is a FAIL naming the
-              flag. HEAVY like prepush. SKIP when the diff touches none.
+              flag. GRD-30 (S317 l11, S229): every unit / integration test file importing a changed test module or
+              helper, or an app module whose diff changes a `def` line (and naming that function), for AA-CIS-App,
+              AA-Booking and AA-Partner; integration files FAIL without --integration. GRD-31: a changed frontend test
+              (all four app repos) with fixed-date fixtures that reads the real clock without pinning it FAILs.
+              HEAVY like prepush. SKIP when the diff touches none.
   base        warn only (GRD-32, S317 l8 / l12): WARN when origin/<default> is behind the remote (git ls-remote
               origin) or the branch's merge-base is behind origin/<default> (a review on an old base lists other PRs'
               files as changes; a branch cut from an old main looks like it deletes them). Remote unreadable = SKIP.

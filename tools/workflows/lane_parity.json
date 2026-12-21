@@ -9,7 +9,10 @@
     "layout-fixtures (a GET path a page adds must have an answer in the layout-mock fixtures file),",
     "full-integration (GRD-24: the repo's whole integration suite on a throwaway Postgres when a `when_changed_re` path",
     "changes; its `setup` commands run first with {python} {port} {user} {database} {aa_root} filled in; FAIL without",
-    "--integration).",
+    "--integration), importers (GRD-30: every unit / integration test file under `unit_glob` / `integration_glob` importing a",
+    "changed module under `test_roots`, or an app module whose diff changes a `def` line and that names the function;",
+    "integration files need --integration, `max_files` per kind), clock-lint (GRD-31: a changed test file matching",
+    "`test_re` with fixed-date fixtures must not read the real clock unless it pins it).",
     "Paths are relative to the worktree; `cwd` is where the suite's command runs. Test: tools/workflows/test_lane_checks.py"
   ],
   "repos": {
@@ -61,6 +64,39 @@
               "REDIS_URL": "redis://localhost:6379"
             }
           }
+        },
+        {
+          "id": "importers",
+          "kind": "importers",
+          "lesson": "S317 l11 AA-1434: a removed helper of test_aa1156 was still used by test_aa1254 (CI integration shard red); S229: a signature change hidden by a mock",
+          "cwd": ".",
+          "test_roots": ["tests/"],
+          "unit_glob": "tests/unit/**/test_*.py",
+          "integration_glob": "tests/integration/**/test_*.py",
+          "max_files": 40,
+          "postgres": {
+            "user": "cistest",
+            "database": "cis_integration_test",
+            "setup_sql": [
+              "CREATE USER cistest WITH PASSWORD 'cistest' SUPERUSER",
+              "CREATE DATABASE cis_integration_test OWNER cistest",
+              "CREATE ROLE app_user LOGIN PASSWORD 'appuser123'"
+            ],
+            "port_env": "CIS_TEST_DB_PORT",
+            "env": {
+              "CIS_TEST_DB_HOST": "127.0.0.1",
+              "CIS_TEST_DB_PORT": "{port}",
+              "DATABASE_URL": "postgresql://{user}:{user}@127.0.0.1:{port}/{database}",
+              "REDIS_URL": "redis://localhost:6379"
+            }
+          }
+        },
+        {
+          "id": "clock-lint",
+          "kind": "clock-lint",
+          "lesson": "S288 JWT NOW, S317 Partner offlinePwa card E: fixed dates next to the real clock go red on main later",
+          "when_changed": ["frontend/", "tests/e2e/"],
+          "test_re": "\\.(test|spec)\\.[cm]?[jt]sx?$"
         }
       ]
     },
@@ -103,6 +139,31 @@
             "port_env": "BOOKING_PARITY_DB_PORT",
             "env": {"BOOKING_TEST_ADMIN_DSN": "postgresql://aa_cis_admin@127.0.0.1:{port}/{database}", "AA_ECOSYS_ROOT": "{aa_root}"}
           }
+        },
+        {
+          "id": "importers",
+          "kind": "importers",
+          "lesson": "S317 l11 AA-1434: a removed test helper still used by another integration file; S229: a signature change hidden by a mock",
+          "cwd": "backend",
+          "test_roots": ["tests/"],
+          "unit_glob": "tests/unit/**/test_*.py",
+          "integration_glob": "tests/integration/**/test_*.py",
+          "max_files": 40,
+          "setup": [["{python}", "-m", "tests.integration.bootstrap_roles", "postgresql://postgres@127.0.0.1:{port}/{database}"]],
+          "postgres": {
+            "user": "postgres",
+            "database": "booking_ci",
+            "setup_sql": ["CREATE DATABASE booking_ci"],
+            "port_env": "BOOKING_PARITY_DB_PORT",
+            "env": {"BOOKING_TEST_ADMIN_DSN": "postgresql://aa_cis_admin@127.0.0.1:{port}/{database}", "AA_ECOSYS_ROOT": "{aa_root}"}
+          }
+        },
+        {
+          "id": "clock-lint",
+          "kind": "clock-lint",
+          "lesson": "S288 JWT NOW, S317 Partner offlinePwa card E: fixed dates next to the real clock go red on main later",
+          "when_changed": ["frontend/"],
+          "test_re": "\\.(test|spec)\\.[cm]?[jt]sx?$"
         }
       ]
     },
@@ -127,6 +188,42 @@
             "port_env": "CRM_PARITY_DB_PORT",
             "env": {"CRM_TEST_ADMIN_DSN": "postgresql://aa_cis_admin@127.0.0.1:{port}/{database}"}
           }
+        },
+        {
+          "id": "importers",
+          "kind": "importers",
+          "lesson": "S317 l11 AA-1434: a removed test helper still used by another integration file; S229: a signature change hidden by a mock",
+          "cwd": "api",
+          "test_roots": ["tests/"],
+          "unit_glob": "tests/unit/**/test_*.py",
+          "integration_glob": "tests/integration/**/test_*.py",
+          "max_files": 40,
+          "setup": [["{python}", "-m", "tests.integration.bootstrap_roles", "postgresql://postgres@127.0.0.1:{port}/{database}"]],
+          "postgres": {
+            "user": "postgres",
+            "database": "crm_ci",
+            "setup_sql": ["CREATE DATABASE crm_ci"],
+            "port_env": "CRM_PARITY_DB_PORT",
+            "env": {"CRM_TEST_ADMIN_DSN": "postgresql://aa_cis_admin@127.0.0.1:{port}/{database}"}
+          }
+        },
+        {
+          "id": "clock-lint",
+          "kind": "clock-lint",
+          "lesson": "S288 JWT NOW, S317 Partner offlinePwa card E: fixed dates next to the real clock go red on main later",
+          "when_changed": ["web/", "e2e/"],
+          "test_re": "\\.(test|spec)\\.[cm]?[jt]sx?$"
+        }
+      ]
+    },
+    "AA-TripPlanner-Web": {
+      "suites": [
+        {
+          "id": "clock-lint",
+          "kind": "clock-lint",
+          "lesson": "S288 JWT NOW, S317 Partner offlinePwa card E: fixed dates next to the real clock go red on main later",
+          "when_changed": ["frontend/", "e2e/"],
+          "test_re": "\\.(test|spec)\\.[cm]?[jt]sx?$"
         }
       ]
     }
