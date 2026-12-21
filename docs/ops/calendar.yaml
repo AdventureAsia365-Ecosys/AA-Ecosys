@@ -489,7 +489,9 @@ items:
     date: 2026-12-31
     warn_days: 10
     reminder: session
-    note: "Tags through Terraform where the resource is managed; record the untagged share before and after."
+    done: 2026-12-21
+    evidence: docs/architecture/tagging-standard.md
+    note: "Before (21/12): 34 of 56 secrets and the one manual snapshot missed a mandatory tag. Terraform-managed secrets already had all eight; the rest were tagged by the backfill tool, and new channel and CRM test secrets get the tags when created. After: none missing (recount 21/12)."
 
   - id: OC-114
     kind: deadline

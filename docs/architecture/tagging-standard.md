@@ -198,6 +198,13 @@ when they are created (`ManagedBy = manual`, or `ci` from a workflow, as DB Migr
 them into Terraform. Old ECS task-definition revisions and SSM session records carry no cost; the report ignores
 session records.
 
+Secrets that code creates at run time pass the eight keys on create: the tenant channel credentials the CIS API
+writes (App `cis`, Component `api`, `ManagedBy = manual` because a person's click creates them) and the E2E user
+secrets of the CRM identity tool (App `crm`, Component `auth`). Older resources outside Terraform get their missing
+keys from the one-off backfill `infra/AA-CIS-Infra/tools/finops/tag_backfill.py` (dry run by default, `--apply` to
+tag; it adds tags only and never reads a secret value). December 2026: 34 of 56 secrets and the one manual snapshot
+missed a key before the backfill.
+
 ## Prod
 
 Prod lives in its own account, `aa-prod` (ADR 0018 decision 3), built from the same environment module, so it

@@ -110,7 +110,7 @@ Calendar version 1, updated 2026-12-15: **87 lines** (16 recurring, 52 deadline,
 | OC-033 | deadline | Before the organization move is accepted: final bill refresh of the infrastructure account | due 2026-12-02 | agent | — | session | 2026-12-01 |
 | OC-111 | deadline | Cost review: write the no-sponsorship scenario (AI and AWS costs once the credits end) | due 2026-12-31 | agent | — | session | — |
 | OC-112 | deadline | Cost review: showback of the shared costs to each app | due 2026-12-31 | agent | — | session | — |
-| OC-113 | deadline | Cost review: tag the remaining untagged resources and secrets | due 2026-12-31 | agent | — | session | — |
+| OC-113 | deadline | Cost review: tag the remaining untagged resources and secrets | due 2026-12-31 | agent | `docs/architecture/tagging-standard.md` | session | 2026-12-21 |
 | OC-114 | deadline | Tighten the Dev mail domain's DMARC policy from none to quarantine | from 2026-12-18 | tech lead | — | session | — |
 | OC-040 | deadline | AWS Lift credits of the LLM serving organization expire (they never cover Claude on Bedrock) | due 2026-12-31 | tech lead | — | session | — |
 | OC-041 | deadline | Kiro for Startups credit expires | due 2026-12-31 | tech lead | — | session | — |
