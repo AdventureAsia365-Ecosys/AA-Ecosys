@@ -29,7 +29,9 @@ and no UAT take waits for its upload (rules: lane_worktrees.py); every removal o
 Preflight (AA-1287, S310 first-pass ship 4/9): before anything is gated, the wave is refused (exit 4, nothing merged)
 when the acc2 session ends within --min-session-minutes (default 60; the session end is read as ship_common.sts_expiry
 reads it, no key printed), when MemAvailable is under --min-mem-gib (default 4), or when a PR the wave gates at once
-already has a red check (a held '@after=' PR is read at its own gate). --override-preflight REASON starts it anyway:
+already has a red check (a held '@after=' PR is read at its own gate; GRD-28, S317 Booking #510: a PR whose only red
+checks are migration preflight / integration ones, with a dependency merged after its last CI, is let through, as its
+gate merges the base in and re-runs CI, GRD-25). --override-preflight REASON starts it anyway:
 each problem and the reason are printed in the wave report and appended to .tmp-session/ship-overrides.jsonl. The
 SUMMARY ends with the first-pass ship rate: PRs merged by this run on their first queue attempt (no merge-main push,
 no re-run of red checks) over the PRs it had to ship (PRs merged before the run are not counted). --check-only and
@@ -767,7 +769,13 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
             pf.problems.append(f"{it.tag}: the PR is {state.lower() or 'unreadable'}")
             continue
         s = classify_checks(pr.get("statusCheckRollup"))
-        if s.red:
+        stale = _mig4_stale(runner, it, pr, s.red)
+        if stale:
+            # GRD-28 (S317 Booking #510): red only because a migration merged after its CI; the gate merges the base
+            # in and re-runs CI (GRD-25, ship_fresh.refresh_stale), so the preflight does not refuse the wave
+            pf.lines.append(f"{it.tag}: red {fmt_list(s.red, 4)} from {len(stale)} dependency change(s) merged after "
+                            f"its last CI ({fmt_list(stale, 3)}): the gate merges the base in and re-runs CI (GRD-28)")
+        elif s.red:
             pf.problems.append(f"{it.tag}: red checks before queueing: {fmt_list(s.red, 6)} (fix and push, or leave "
                                f"it out of this wave)")
         elif s.pending:
@@ -778,6 +786,18 @@ def preflight(runner: Runner, items: list[Item], *, min_session: int, min_mem: f
             pf.lines.append(f"{it.tag}: all {len(s.green)} checks green")
     pf.problems.extend(release_please_problems(runner, items, heads, pf.merged_at_start))
     return pf
+
+
+def _mig4_stale(runner: Runner, it: Item, pr: dict, red: list[str]) -> list[str]:
+    """GRD-28: the late dependency changes behind a PR whose only red checks are MIG-4 ones (migration preflight,
+    integration); [] otherwise or when the freshness cannot be read (the red checks then refuse as before)."""
+    if not ship_fresh.mig4_red_only(red):
+        return []
+    try:
+        return ship_fresh.stale_since_ci(runner, it.repo, pr)
+    except ShipError as e:
+        log(f"WARN {it.tag}: dependency freshness not read ({e}): its red checks refuse the wave")
+        return []
 
 
 RELEASE_PLEASE_HEAD = "release-please--"

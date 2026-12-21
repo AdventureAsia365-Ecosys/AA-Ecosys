@@ -242,10 +242,11 @@ class FullRunTest(Base):
         self.assertEqual(len(lines), len(lc.CHECKS) + 1, out)
         by_check = {ln.split()[2]: ln.split()[3] for ln in lines[:-1]}
         self.assertEqual(by_check, {"prepush": "PASS", "ci-parity": "SKIP", "gitleaks": "PASS", "change-guard": "PASS",
-                                    "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP"})
+                                    "doc-impact": "PASS", "catalogue": "PASS", "migration-preflight": "SKIP",
+                                    "base": "PASS"})
         self.assertIn("fast: pre-push: 4 ok, 0 failed", out, "the summary line, not the last stderr line")
         self.assertIn("no leak in 1 commit(s) (gitleaks 8.30.1)", out)
-        self.assertTrue(lines[-1].startswith("lane_checks: 5 PASS, 0 FAIL, 0 WARN, 2 SKIP"))
+        self.assertTrue(lines[-1].startswith("lane_checks: 6 PASS, 0 FAIL, 0 WARN, 2 SKIP"))
         logs = self.base / "out" / wt.name
         for check in ("prepush", "gitleaks", "change-guard", "doc-impact", "catalogue"):
             self.assertTrue((logs / f"{check}.log").is_file(), check)
@@ -383,6 +384,176 @@ class CatalogueTest(Base):
         self.assertEqual(rc, 1)
         self.assertIn("surface drift", res[(lane.name, "catalogue")]["reason"])
         self.assertIn("origin/main not readable", res[(lane.name, "catalogue")]["reason"], "Partner / TP absent")
+
+
+CATALOGUE_TEST_STUB = """import os, unittest
+class T(unittest.TestCase):
+    def test_committed_catalogue_passes(self):
+        self.assertFalse(os.path.exists("docs/contracts/orphan.md"), "contract without an integration entry")
+"""
+
+
+class CatalogueRootTest(Base):
+    """GRD-27 (S317 root #1375): on the root worktree the catalogue check also runs the tools/catalogue unittests and
+    catalogue.py check, as the Catalogue workflow does on a root PR."""
+
+    def root(self) -> Path:
+        return self.repo("AA-Ecosys", default="master", files={
+            "tools/catalogue/test_catalogue.py": CATALOGUE_TEST_STUB, "tools/catalogue/surface.py": SURFACE_STUB,
+            "tools/catalogue/catalogue.py": "import sys\nprint('catalogue ok')\n"})
+
+    def test_root_unittests_run_and_a_red_one_fails_the_check(self):
+        root = self.root()
+        rc, res = self.run_json(str(root), "--only", "catalogue")
+        self.assertEqual(rc, 0, res)
+        self.assertIn("tools/catalogue unittests + catalogue.py check PASS", res[(root.name, "catalogue")]["reason"])
+        log = (self.base / "out" / root.name / "catalogue.log").read_text()
+        self.assertIn("# --- tools/catalogue unittests (GRD-27) ---", log)
+        self.commit(root, "docs/contracts/orphan.md", "# orphan\n")
+        rc, res = self.run_json(str(root), "--only", "catalogue")
+        self.assertEqual(rc, 1)
+        self.assertEqual(res[(root.name, "catalogue")]["status"], "FAIL")
+        self.assertIn("tools/catalogue unittests red", res[(root.name, "catalogue")]["reason"])
+
+    def test_an_app_worktree_does_not_run_the_root_unittests(self):
+        app = self.repo("AA-Booking", files={"tools/catalogue/test_catalogue.py": "raise SystemExit(1)\n"})
+        rc, res = self.run_json(str(app), "--only", "catalogue")
+        self.assertEqual(rc, 0, res)
+        self.assertNotIn("unittests", res[(app.name, "catalogue")]["reason"])
+
+
+CODE_HEALTH_STUB = """import os, shutil, sys
+print("argv", " ".join(sys.argv[1:]))
+print("ruff", shutil.which("ruff") or "missing")
+if "--allow-missing-tools" in sys.argv:
+    sys.exit(0)
+if not shutil.which("ruff"):
+    print("ruff is not installed"); sys.exit(2)
+kinds = sys.argv[sys.argv.index("--kind") + 1]
+if "typescript" in kinds and not os.path.exists("frontend/node_modules/eslint"):
+    print("[typescript] frontend/node_modules is missing"); sys.exit(2)
+if os.path.exists("COMPLEX"):
+    print("[python] NEW api/x.py::handler complexity 13 > 10"); sys.exit(1)
+print("python: 1 measured, limit 10, 0 over the limit (baseline 0)")
+"""
+
+
+class CodeHealthTest(Base):
+    """GRD-29 (S317 l11 / l12): the CIS prepush line also runs code_health with the venv on PATH; typescript only when
+    the diff touches frontend/ or the code-health files (S318 review: a backend lane has no frontend/node_modules)."""
+
+    def cis(self, venv: bool = True) -> Path:
+        wt = self.repo("AA-CIS-App", files={"scripts/pre-push.sh": PREPUSH_OK,
+                                            ".github/scripts/code_health.py": CODE_HEALTH_STUB})
+        if venv:
+            write(wt, ".venv/bin/python", f"#!/bin/sh\nexec {sys.executable} \"$@\"\n", exe=True)
+            write(wt, ".venv/bin/ruff", "#!/bin/sh\necho ruff 0.16.9\n", exe=True)
+        self.commit(wt, "api/x.py", "X = 1\n")
+        return wt
+
+    def prepush(self, wt: Path) -> tuple[int, dict, str]:
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        return rc, res, (self.base / "out" / wt.name / "code-health.log").read_text()
+
+    def test_a_backend_diff_without_node_modules_runs_python_and_files_only(self):
+        wt = self.cis()
+        self.assertFalse((wt / "frontend" / "node_modules").exists())
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 0, res)
+        self.assertIn("code_health PASS", res[(wt.name, "prepush")]["reason"])
+        self.assertIn("check --kind python,files --base origin/main", log)
+        self.assertIn(f"ruff {wt}/.venv/bin/ruff", log)
+
+    def test_a_frontend_diff_adds_typescript(self):
+        wt = self.cis()
+        write(wt, "frontend/node_modules/eslint/package.json", "{}\n")
+        self.commit(wt, "frontend/app/page.tsx", "export const X = 1;\n")
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 0, res)
+        self.assertIn("check --kind python,files,typescript --base origin/main", log)
+
+    def test_a_code_health_baseline_change_adds_typescript(self):
+        wt = self.cis()
+        write(wt, "frontend/node_modules/eslint/package.json", "{}\n")
+        self.commit(wt, ".github/code-health-baseline.json", "{}\n")
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 0, res)
+        self.assertIn("--kind python,files,typescript", log)
+
+    def test_a_frontend_diff_without_node_modules_fails_with_the_install_hint(self):
+        wt = self.cis()
+        self.commit(wt, "frontend/app/page.tsx", "export const X = 1;\n")
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 1, res)
+        reason = res[(wt.name, "prepush")]["reason"]
+        self.assertIn("code_health typescript needs frontend/node_modules", reason)
+        self.assertIn("npm ci", log)
+
+    def test_a_new_complex_function_fails_the_prepush_line(self):
+        wt = self.cis()
+        write(wt, "COMPLEX", "1\n")
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1)
+        reason = res[(wt.name, "prepush")]["reason"]
+        self.assertIn("fast passed but code_health exit 1", reason)
+        self.assertIn("[python] NEW api/x.py::handler", reason)
+
+    def test_a_missing_ruff_fails_instead_of_passing(self):
+        wt = self.cis(venv=False)
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
+            rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 1, res)
+        self.assertIn("no .venv/ venv found", res[(wt.name, "prepush")]["reason"])
+
+    def test_other_repos_run_no_code_health(self):
+        wt = self.repo("AA-Booking", files={"scripts/pre-push.sh": PREPUSH_OK,
+                                            ".github/scripts/code_health.py": "raise SystemExit(1)\n"})
+        rc, res = self.run_json(str(wt), "--only", "prepush")
+        self.assertEqual(rc, 0, res)
+        self.assertFalse((self.base / "out" / wt.name / "code-health.log").exists())
+
+
+class BaseCheckTest(Base):
+    """GRD-32 (S317 l8 / l12): WARN when origin/<default> is behind the remote or the branch is behind it."""
+
+    def test_current_base_passes(self):
+        wt = self.repo("AA-Booking")
+        self.commit(wt, "a.py", "A = 1\n")
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual((rc, res[(wt.name, "base")]["status"]), (0, "PASS"), res)
+
+    def advance_origin(self, name: str, wt: Path) -> None:
+        other = self.base / "other" / name
+        sh(self.base, "git", "clone", "-q", str(self.base / "origins" / f"{name}.git"), str(other))
+        self.commit(other, "b.py", "B = 1\n", "feat: merged elsewhere")
+        sh(other, "git", "push", "-q", "origin", "HEAD:main")
+
+    def test_a_stale_local_base_and_a_branch_behind_warn_but_do_not_fail(self):
+        wt = self.repo("AA-Booking")
+        self.commit(wt, "a.py", "A = 1\n")
+        self.advance_origin("AA-Booking", wt)
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual(rc, 0, "warn only")
+        r = res[(wt.name, "base")]
+        self.assertEqual(r["status"], "WARN")
+        self.assertIn("origin/main is ? commit(s) behind the remote: git fetch origin", r["reason"])
+        sh(wt, "git", "fetch", "-q", "origin")
+        rc, res = self.run_json(str(wt), "--only", "base")
+        r = res[(wt.name, "base")]
+        self.assertEqual(r["status"], "WARN")
+        self.assertNotIn("behind the remote", r["reason"])
+        self.assertIn("the branch is 1 commit(s) behind origin/main: git merge origin/main", r["reason"])
+        sh(wt, "git", "merge", "-q", "--no-edit", "origin/main")
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual(res[(wt.name, "base")]["status"], "PASS")
+
+    def test_an_unreadable_remote_skips(self):
+        wt = self.repo("AA-Booking")
+        sh(wt, "git", "remote", "set-url", "origin", str(self.base / "gone" / "AA-Booking.git"))
+        rc, res = self.run_json(str(wt), "--only", "base")
+        self.assertEqual(res[(wt.name, "base")]["status"], "SKIP", res)
 
 
 class HeavyTest(Base):
@@ -804,6 +975,146 @@ class ParityTest(Base):
         with self.assertRaisesRegex(ValueError, "unknown kind 'nope'"):
             lc.lane_parity.load_config(bad)
 
+
+
+IMPORTERS_CONFIG = {"repos": {"AA-CIS-App": {"python": ["venv/bin/python"], "suites": [
+    {"id": "importers", "kind": "importers", "cwd": ".", "test_roots": ["tests/"],
+     "unit_glob": "tests/unit/**/test_*.py", "integration_glob": "tests/integration/**/test_*.py", "max_files": 2,
+     "postgres": {"user": "demo", "database": "demo_db", "port_env": "DEMO_DB_PORT",
+                  "env": {"DATABASE_URL": "postgresql://{user}@127.0.0.1:{port}/{database}"}}},
+    {"id": "clock-lint", "kind": "clock-lint", "when_changed": ["web/"], "test_re": "\\.(test|spec)\\.[cm]?[jt]sx?$"}]}}}
+
+PINNED_TEST = """import { vi } from "vitest";
+vi.setSystemTime(new Date("2026-12-01T10:00:00Z"));
+const due = "2026-12-20T10:00:00Z";
+const now = Date.now();
+"""
+BOMB_TEST = """const due = "2026-12-20T10:00:00Z";
+test("card E is still open", () => {
+  expect(new Date(due).getTime() > Date.now()).toBe(true);
+});
+"""
+
+
+class ImportersClockTest(Base):
+    """GRD-30 (S317 l11, S229) and GRD-31 (S317 offlinePwa card E, S288) ci-parity suites."""
+
+    def setUp(self):
+        super().setUp()
+        cfg = self.base / "lane_parity.json"
+        cfg.write_text(json.dumps(IMPORTERS_CONFIG), encoding="utf-8")
+        self.cfg_patch = mock.patch.object(lc.lane_parity, "CONFIG", cfg)
+        self.cfg_patch.start()
+        self.plog = self.base / "parity.log"
+        os.environ.pop("VIRTUAL_ENV", None)
+        os.environ.update({"PARITY_LOG": str(self.plog), "DEMO_DB_PORT": "6544"})
+
+    def tearDown(self):
+        self.cfg_patch.stop()
+        super().tearDown()
+
+    def cis(self) -> Path:
+        wt = self.repo("AA-CIS-App", files={
+            "tests/integration/test_counts_pg.py": "def _card(x):\n    return x\n\ndef test_counts():\n    pass\n",
+            "tests/integration/test_today_pg.py": "import test_counts_pg as t1\n\ndef test_today():\n    t1._card(1)\n",
+            "tests/unit/helpers.py": "def make():\n    return 1\n",
+            "tests/unit/test_a.py": "from tests.unit.helpers import make\n",
+            "tests/unit/test_b.py": "from tests.unit import (\n    other,\n    helpers,\n)\n",
+            "tests/unit/test_c.py": "import tests.unit.helpers_more\n",
+            "api/scoring.py": "def judge(units, sources):\n    return 1\n\ndef keep():\n    return 2\n",
+            "tests/unit/test_judge.py": "from api.scoring import judge\n",
+            "tests/unit/test_keep.py": "from api.scoring import keep\n"})
+        write(wt, "venv/bin/python", FAKE_PY, exe=True)
+        return wt
+
+    def pytest_calls(self) -> list[list[str]]:
+        lines = self.plog.read_text().splitlines() if self.plog.exists() else []
+        return [json.loads(ln[3:])["argv"] for ln in lines if ln.startswith("py ")]
+
+    def parity(self, wt: Path, *args: str) -> dict:
+        rc, res = self.run_json(str(wt), "--only", "ci-parity", *args)
+        return {"rc": rc, **res[(wt.name, "ci-parity")]}
+
+    def test_a_removed_test_helper_runs_the_integration_file_still_using_it(self):
+        wt = self.cis()
+        self.commit(wt, "tests/integration/test_counts_pg.py", "def test_counts():\n    pass\n")
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (1, "FAIL"), r)
+        self.assertIn("1 integration file(s) import tests/integration/test_counts_pg.py", r["reason"])
+        self.assertIn("--integration (GRD-30)", r["reason"])
+        r = self.parity(wt, "--integration")
+        self.assertEqual(r["status"], "PASS", r)
+        self.assertEqual(self.pytest_calls()[-1][-1], "tests/integration/test_today_pg.py")
+
+    def test_a_changed_helper_runs_every_importer_form_and_the_cap_warns(self):
+        wt = self.cis()
+        self.commit(wt, "tests/unit/helpers.py", "def make():\n    return 2\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", r)
+        self.assertEqual(self.pytest_calls()[-1][-2:], ["tests/unit/test_a.py", "tests/unit/test_b.py"])
+        self.assertNotIn("tests/unit/test_c.py", self.pytest_calls()[-1], "helpers_more is another module")
+        write(wt, "tests/unit/test_d.py", "from tests.unit.helpers import make\n")
+        sh(wt, "git", "add", "-A")
+        sh(wt, "git", "commit", "-q", "-m", "test: one more importer")
+        self.commit(wt, "tests/unit/helpers.py", "def make():\n    return 3\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", "test_d.py is a changed file of the lane: its pre-push runs it")
+
+    def test_an_app_signature_change_runs_the_tests_naming_the_function(self):
+        wt = self.cis()
+        self.commit(wt, "api/scoring.py", "def judge(units, sources: dict):\n    return 1\n\ndef keep():\n    return 2\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "PASS", r)
+        self.assertEqual(self.pytest_calls()[-1][-1], "tests/unit/test_judge.py")
+        self.assertNotIn("tests/unit/test_keep.py", self.pytest_calls()[-1])
+
+    def test_an_app_change_without_a_def_change_skips(self):
+        wt = self.cis()
+        self.commit(wt, "api/scoring.py", "def judge(units, sources):\n    return 5\n\ndef keep():\n    return 2\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "SKIP", r)
+        self.assertEqual(self.pytest_calls(), [])
+
+    def test_a_red_importer_fails(self):
+        wt = self.cis()
+        write(wt, "tests/unit/test_0red.py", "from tests.unit.helpers import make\n")
+        sh(wt, "git", "add", "-A")
+        sh(wt, "git", "commit", "-q", "-m", "test: seed")
+        sh(wt, "git", "update-ref", "refs/remotes/origin/main", "HEAD")
+        self.commit(wt, "tests/unit/helpers.py", "def make():\n    return 9\n")
+        r = self.parity(wt)
+        self.assertEqual(r["status"], "FAIL", r)
+        self.assertIn("unit file(s) importing tests/unit/helpers.py", r["reason"])
+
+    def test_clock_lint_fails_a_time_bomb_and_passes_a_pinned_clock(self):
+        wt = self.cis()
+        self.commit(wt, "web/tests/cards.test.ts", BOMB_TEST)
+        r = self.parity(wt)
+        self.assertEqual((r["rc"], r["status"]), (1, "FAIL"), r)
+        self.assertIn("web/tests/cards.test.ts:3", r["reason"])
+        self.commit(wt, "web/tests/cards.test.ts", PINNED_TEST)
+        self.assertEqual(self.parity(wt)["status"], "PASS")
+        self.commit(wt, "web/tests/cards.test.ts", "// real-clock-ok: measures a duration\n" + BOMB_TEST)
+        self.assertEqual(self.parity(wt)["status"], "PASS")
+
+    def test_clock_findings_rules(self):
+        f = lc.lane_parity.clock_findings
+        self.assertEqual(f("const t = Date.now();\n"), 0, "no fixed date: nothing to drift from")
+        self.assertEqual(f("const d = new Date('2026-01-02');\nconst n = new Date();\n"), 2)
+        self.assertEqual(f("const d = Date.UTC(2026, 0, 2);\nconst n = Date.now();\n"), 2)
+        self.assertEqual(f("const d = '2026-01-02';\nconst n = new Date(d);\n"), 0, "new Date(x) is no clock read")
+        self.assertEqual(f("vi.useFakeTimers();\nconst d = '2026-01-02';\nDate.now();\n"), 0)
+
+    def test_the_committed_config_has_both_suites_for_every_app(self):
+        cfg = lc.lane_parity.load_config(Path(lc.__file__).with_name("lane_parity.json"))  # CONFIG is patched here
+        kinds = {repo: {s["kind"] for s in e["suites"]} for repo, e in cfg["repos"].items()}
+        for repo in ("AA-CIS-App", "AA-Booking", "AA-Partner"):
+            self.assertIn("importers", kinds[repo], repo)
+        for repo in ("AA-CIS-App", "AA-Booking", "AA-Partner", "AA-TripPlanner-Web"):
+            self.assertIn("clock-lint", kinds[repo], repo)
+        partner = next(s for s in cfg["repos"]["AA-Partner"]["suites"] if s["kind"] == "clock-lint")
+        self.assertIn("web/", partner["when_changed"])
+        self.assertTrue(re.search(partner["test_re"], "web/tests/offlinePwa.test.ts"))
 
 if __name__ == "__main__":
     unittest.main()

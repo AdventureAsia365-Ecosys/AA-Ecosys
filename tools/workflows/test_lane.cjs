@@ -452,6 +452,14 @@ test('prep adds the paths git shows to the review count, never removes one', asy
   assert.deepEqual(r.out.review_plan.prep_missing, [])
   const prep = r.calls.find(c => c.phase === 'Prep')
   assert.match(prep.prompt, /diff --name-only <base>\.\.\.HEAD/)
+  // GRD-32 (S317 l8): the prep fetches before its diff and reports a branch behind its base
+  assert.match(prep.prompt, /first run git -C <worktree> fetch -q origin \(GRD-32/)
+  assert.ok(prep.prompt.indexOf('fetch -q origin') < prep.prompt.indexOf('diff --name-only'))
+  assert.deepEqual(r.out.review_plan.prep_stale, [])
+  r = await runLane(BASE, { implResult: docs,
+    prepResult: { prs: [{ repo: 'AA-Ecosys', branch: 'b', changed_files: ['docs/a.md'] }], stale: ['AA-Ecosys: branch 3 commit(s) behind origin/master'] } })
+  assert.deepEqual(r.out.review_plan.prep_stale, ['AA-Ecosys: branch 3 commit(s) behind origin/master'])
+  assert.ok(r.logs.some(l => /stale base after fetch: AA-Ecosys: branch 3/.test(l)))
   assert.match(prep.prompt, /never edit, stage, commit, stash or push/)
 })
 

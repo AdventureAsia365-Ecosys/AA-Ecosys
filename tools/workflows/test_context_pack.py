@@ -5,6 +5,8 @@ Run: python3 -m unittest discover -s tools/workflows -p 'test_*.py'
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -12,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import context_pack as cp  # noqa: E402
@@ -212,6 +215,125 @@ class PackTest(unittest.TestCase):
         self.assertIn("## Related", rest)
         self.assertEqual(cp.split_done_when("no section")[0], "")
 
+
+
+SCHEMA_REF = """# Database schema reference
+
+## Schemas
+
+| schema | owner | objects | size | grants (USAGE / CREATE) |
+|---|---|---|---|---|
+| `lantern` | lt_owner | 2 | 1 MB | lantern_app: USAGE; teahouse: USAGE |
+| `teahouse` | th_owner | 1 | 1 MB | teahouse: USAGE |
+| `wick` | lt_owner | 1 | 1 MB | lantern_app: USAGE |
+
+## `lantern` (2 objects)
+
+### `lantern.paper_shades` (table, ~10 rows, 8 kB)
+```
+shade_id uuid NN
+colour text
+maker_id uuid
+```
+- owner `lt_owner`
+- grant `lantern_app`: DELETE, INSERT, SELECT, UPDATE
+- column grant `teahouse`: SELECT (colour, shade_id)
+
+### `lantern.v_shade_prices` (VIEW)
+```
+shade_id uuid
+price numeric
+```
+- owner `lt_owner`
+- grant `teahouse`: SELECT
+
+## `teahouse` (1 objects)
+
+### `teahouse.kettle_orders` (table, ~3 rows, 8 kB)
+```
+order_id uuid NN
+```
+- owner `th_owner`
+
+## `wick` (1 objects)
+
+### `wick.wick_sizes` (table, ~3 rows, 8 kB)
+```
+size_id uuid NN
+```
+- owner `lt_owner`
+- grant `lantern_app`: SELECT
+"""
+
+
+class GrantsTest(unittest.TestCase):
+    """GRD-26 (S317 l4): the pack lists the lane role's grants on other owners' objects the goal names."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = Path(self.tmp.name)
+        self.root = base / "ws"
+        (self.root / "docs" / "architecture").mkdir(parents=True)
+        (self.root / "docs" / "architecture" / "db-schema-reference.md").write_text(SCHEMA_REF, encoding="utf-8")
+        self.repo = base / "s9-l1-x-teahouse"  # a worktree folder: the repo name comes from its origin URL
+        self.repo.mkdir()
+        git(self.repo, "init", "-q")
+        git(self.repo, "remote", "add", "origin", "https://example.invalid/org/Teahouse-App.git")
+        self.roles = mock.patch.dict(cp.REPO_ROLES, {"Teahouse-App": ("th_owner", "teahouse")})
+        self.roles.start()
+
+    def tearDown(self):
+        self.roles.stop()
+        self.tmp.cleanup()
+
+    def grants(self, text: str) -> tuple[str, list[str]]:
+        return cp.cross_owner_grants(text, [self.repo], self.root)
+
+    def test_granted_missing_and_own_objects(self):
+        md, warns = self.grants("Read paper_shades.colour, paper_shades.maker_id, lantern.v_shade_prices, "
+                                "wick.wick_sizes and our teahouse.kettle_orders.")
+        self.assertIn("`lantern.paper_shades.colour` (table, owner lt_owner): `teahouse` has none; column colour: "
+                      "SELECT\n", md)
+        self.assertIn("`lantern.paper_shades.maker_id` (table, owner lt_owner): `teahouse` has none. **MISSING: "
+                      "SELECT on column maker_id**", md)
+        self.assertIn("`lantern.v_shade_prices` (view, owner lt_owner): `teahouse` has SELECT\n", md)
+        self.assertIn("**MISSING: USAGE on schema wick; SELECT**", md)
+        self.assertNotIn("kettle_orders", md, "the lane repo's own schema is not listed")
+        self.assertEqual(warns, ["GRD-26: Teahouse-App role teahouse lacks SELECT on column maker_id on "
+                                 "lantern.paper_shades.maker_id",
+                                 "GRD-26: Teahouse-App role teahouse lacks USAGE on schema wick, SELECT on "
+                                 "wick.wick_sizes"])
+
+    def test_nothing_named_or_no_role_gives_no_section(self):
+        self.assertEqual(self.grants("Round the prices half up."), ("", []))
+        other = Path(self.tmp.name) / "Lantern-Tools"
+        other.mkdir()
+        self.assertEqual(cp.cross_owner_grants("lantern.v_shade_prices", [other], self.root), ("", []))
+
+    def test_the_pack_holds_the_section_and_main_warns(self):
+        issue = Path(self.tmp.name) / "issue.md"
+        issue.write_text("# AA-9002 — Shade colours on kettle orders\n\n## Done when\n\n- [ ] Show "
+                         "paper_shades.maker_id on each order.\n", encoding="utf-8")
+        goal = Path(self.tmp.name) / "goal.txt"
+        goal.write_text("Also read wick.wick_sizes.\n", encoding="utf-8")
+        out = Path(self.tmp.name) / "pack.md"
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = cp.main(["AA-9002", "--issue-file", str(issue), "--repo", str(self.repo), "--root", str(self.root),
+                          "--out", str(out), "--goal-file", str(goal)])
+        self.assertEqual(rc, 0)
+        text = out.read_text(encoding="utf-8")
+        self.assertLess(text.index("## Cross-owner grants"), text.index("## Files"))
+        self.assertIn("wick.wick_sizes", text)
+        self.assertIn("WARN GRD-26: Teahouse-App role teahouse lacks SELECT on column maker_id", err.getvalue())
+
+    def test_the_committed_reference_parses(self):
+        schemas, objects = cp.parse_schema_reference((cp.ROOT / cp.SCHEMA_REF_REL).read_text(encoding="utf-8"))
+        owners = {o for o, _ in schemas.values()}
+        for repo in ("AA-CIS-App", "AA-Booking", "AA-TripPlanner-Web", "AA-Partner"):
+            self.assertIn(cp.REPO_ROLES[repo][0], owners, repo)
+        self.assertTrue(any(o.kind == "view" for o in objects.values()))
+        self.assertTrue(any(o.grants for o in objects.values()))
 
 if __name__ == "__main__":
     unittest.main()

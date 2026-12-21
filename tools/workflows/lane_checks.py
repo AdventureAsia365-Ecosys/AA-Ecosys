@@ -13,7 +13,7 @@ names it on a FAIL / WARN). Exit 1 when any check FAILs, else 0. --json prints t
 
 Repo detection: the worktree's origin URL (…/<Repo>.git), else the name of its main checkout. Known repos: AA-Ecosys
 (root, base origin/master), AA-CIS-App, AA-Booking, AA-Partner, AA-TripPlanner-Web, AA-CIS-Infra, AA-Website (base
-origin/main). The script never fetches: run `git fetch` first when the base may be stale.
+origin/main). The script never fetches: run `git fetch` first when the base may be stale (the `base` check WARNs).
 
 Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something, never a failure):
 
@@ -26,6 +26,13 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               MAX_HEAVY_PROCS heavy processes running) and FAILs with the heavy pids instead of starting when memory
               is short (GUARD_RAM_OVERRIDE=1 overrides, logged like the hook).
               A FAIL whose log ends in an install step (pip / npm / pip-audit) is run once more (lesson S296).
+              AA-CIS-App also runs `.github/scripts/code_health.py check --kind <kinds> --base origin/main` with the
+              CIS venv's bin first on PATH and no --allow-missing-tools (GRD-29, S317 l11 / l12: the fast pre-push
+              skips a missing ruff, so lane_checks passed and the push hook blocked); its output goes to
+              code-health.log. The kinds follow the CIS pre-push (do_code_health): python,files always, typescript
+              only when the diff touches frontend/ or the code-health files (.github/code-health*,
+              .github/scripts/code_health*). Then a missing frontend/node_modules FAILs with the install hint (CI
+              lints it); a backend-only lane needs no node_modules.
   gitleaks    gitleaks git --log-opts=origin/<default>..HEAD [--config .gitleaks.toml] --redact, the binary picked by
               tools/github/gitleaks_resolve.py (the CI pin 8.30.1 first). No working binary = FAIL (CI runs it).
   change-guard  tools/sync/change_guard.py check --json. Findings FAIL in AA-CIS-App, AA-Booking, AA-Partner and
@@ -38,7 +45,9 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               Runs once per call over an apps root (under the log folder) holding each app worktree of this call
               (a symlink) and, for the other apps, what the tool reads of their origin/main (git archive; a main
               checkout's working tree is often behind). A stale snapshot = FAIL (the scheduled Catalogue run goes red,
-              S291).
+              S291). On the root worktree it also runs what the Catalogue workflow runs on a root PR: the tools/catalogue
+              unittests (test_committed_catalogue_passes included) and `catalogue.py check` (GRD-27, S317 root #1375: a
+              new docs/contracts/ page without its integrations.yaml entry passed the surface check).
   ci-parity   the CI suites the fast pre-push misses (lane_parity.py + lane_parity.json, S315 lessons): for AA-CIS-App
               every `node --test` line of its workflows and the unit tests that read frontend/ when frontend/ changed,
               and the integration files naming a route of a changed router file (run on a throwaway Postgres with
@@ -46,7 +55,14 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               layout-mock fixture for each new page GET path; for AA-Booking and AA-Partner the WHOLE integration
               suite when the diff touches the auth package or a role / capability file (GRD-24, S316 l3: CI went red
               on 10 integration tests the lane never touched): without --integration that suite is a FAIL naming the
-              flag. HEAVY like prepush. SKIP when the diff touches none.
+              flag. GRD-30 (S317 l11, S229): every unit / integration test file importing a changed test module or
+              helper, or an app module whose diff changes a `def` line (and naming that function), for AA-CIS-App,
+              AA-Booking and AA-Partner; integration files FAIL without --integration. GRD-31: a changed frontend test
+              (all four app repos) with fixed-date fixtures that reads the real clock without pinning it FAILs.
+              HEAVY like prepush. SKIP when the diff touches none.
+  base        warn only (GRD-32, S317 l8 / l12): WARN when origin/<default> is behind the remote (git ls-remote
+              origin) or the branch's merge-base is behind origin/<default> (a review on an old base lists other PRs'
+              files as changes; a branch cut from an old main looks like it deletes them). Remote unreadable = SKIP.
   migration-preflight  .github/scripts/migration_preflight.py with --infra-tools (the workspace's AA-CIS-Infra
               checkout), only when the branch changes the migrations folder or the readiness file named in the repo's
               ci.yml migration-preflight job; SKIP otherwise.
@@ -81,7 +97,8 @@ import lane_parity  # noqa: E402
 
 CODE_ROOT = Path(__file__).resolve().parents[2]
 
-CHECKS = ("prepush", "ci-parity", "gitleaks", "change-guard", "doc-impact", "catalogue", "migration-preflight")
+CHECKS = ("prepush", "ci-parity", "gitleaks", "change-guard", "doc-impact", "catalogue", "migration-preflight",
+          "base")
 HEAVY = {"prepush", "ci-parity"}
 ROOT_REPO = "AA-Ecosys"
 DEFAULT_BRANCH = {ROOT_REPO: "master"}  # every other repo: main
@@ -114,6 +131,10 @@ HEAVY_LOCK_POLL_S = 5.0
 GUARD_CORE = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "shell_guard_core.py"
 PROC = Path("/proc")
 LIGHT_TIMEOUT_S = 300
+CODE_HEALTH_REPOS = {"AA-CIS-App": ".venv"}  # repo -> its venv folder (worktree first, then the main checkout)
+CODE_HEALTH_KINDS = "python,files"  # always; typescript joins when the diff touches CODE_HEALTH_TS_PATHS
+CODE_HEALTH_TS_PATHS = ("frontend/", ".github/code-health", ".github/scripts/code_health")  # = CIS pre-push
+LS_REMOTE_TIMEOUT_S = 30
 REASON_MAX = 160
 
 
@@ -342,15 +363,64 @@ def check_prepush(ctx: Ctx, t: Target) -> tuple[str, str]:
                        f"{log.read_text(encoding='utf-8')}", encoding="utf-8")
         retried = " (run twice: install step)"
     mode = " --integration" if "--integration" in argv else ""
+    health = code_health(ctx, t)
     if rc == 0:
-        return "PASS", f"fast{mode}: {clip(last_line(out, PREPUSH_SUMMARY), 110)}{retried}"
+        if health:
+            return "FAIL", f"fast{mode} passed but {health}"
+        return "PASS", f"fast{mode}: {clip(last_line(out, PREPUSH_SUMMARY), 90)}{retried}" + (
+            "; code_health PASS" if t.repo in CODE_HEALTH_REPOS else "")
     if rc == 124:
-        return "FAIL", f"timeout after {PREPUSH_TIMEOUT_S} s"
+        return "FAIL", f"timeout after {PREPUSH_TIMEOUT_S} s" + (f"; {health}" if health else "")
     plain = ANSI.sub("", out)
     summary = last_line(plain, r"(?i)^pre-push:.*(fail|block)")
     first = next((ln.strip() for ln in plain.splitlines() if re.match(r"\s*(FAIL|FAILED|fail|ERROR)\b", ln)), "")
     why = "; ".join(dict.fromkeys(x for x in (first, summary if re.search(r"(?i)fail|block", summary) else "") if x))
-    return "FAIL", f"exit {rc}{retried}: {clip(why or last_line(plain), 120)}"
+    return "FAIL", f"exit {rc}{retried}: {clip(why or last_line(plain), 120)}" + (f"; {health}" if health else "")
+
+
+def repo_venv_bin(t: Target, folder: str) -> Path | None:
+    """The bin folder of the repo's venv: in the worktree, else in its main checkout (worktrees rarely hold one)."""
+    roots = [t.path]
+    rc, common = git(t.path, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if rc == 0 and common:
+        roots.append(Path(common).resolve().parent)
+    for root in roots:
+        b = root / folder / "bin"
+        if (b / "python").exists():
+            return b
+    return None
+
+
+def code_health(ctx: Ctx, t: Target) -> str:
+    """GRD-29: '' when the repo has no code-health ratchet here or it passes, else why it fails. Runs as the CIS push
+    hook would with the venv active (ruff from the venv) and a missing tool fails (CI has it). TypeScript is measured
+    only when the diff touches frontend/ or the code-health files, as the CIS pre-push decides (a fresh worktree for a
+    backend change has no frontend/node_modules, and code_health.py exits 2 without it)."""
+    folder = CODE_HEALTH_REPOS.get(t.repo)
+    script = t.path / ".github" / "scripts" / "code_health.py"
+    if folder is None or not script.is_file():
+        return ""
+    vbin = repo_venv_bin(t, folder)
+    py = str(vbin / "python") if vbin else sys.executable
+    extra = {"PATH": f"{vbin}{os.pathsep}{os.environ.get('PATH', '')}", "VIRTUAL_ENV": str(vbin.parent)} if vbin else {}
+    log = log_file(ctx, t, "code-health")
+    ts = any(f.startswith(CODE_HEALTH_TS_PATHS) for f in changed(t))
+    kinds = f"{CODE_HEALTH_KINDS},typescript" if ts else CODE_HEALTH_KINDS
+    if ts and not (t.path / "frontend" / "node_modules").is_dir():
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text(f"# not run: the diff touches frontend/ or the code-health files, so --kind {kinds} needs\n"
+                       f"# frontend/node_modules (CI installs it); run `npm ci` in {t.path / 'frontend'}\n",
+                       encoding="utf-8")
+        return ("code_health typescript needs frontend/node_modules (the diff touches frontend/ or the code-health "
+                f"files): npm ci in frontend/ -> {log}")
+    rc, out = run_cmd([py, "-B", str(script), "check", "--kind", kinds, "--base", t.base], t.path, log,
+                      LIGHT_TIMEOUT_S, extra)
+    if rc == 0:
+        return ""
+    plain = ANSI.sub("", out)
+    first = next((ln.strip() for ln in plain.splitlines() if re.match(r"\s*\[(python|files|typescript)\]", ln)), "")
+    venv = "" if vbin else f" (no {folder}/ venv found: ran with {Path(sys.executable).name})"
+    return f"code_health exit {rc}{venv}: {clip(first or last_line(plain), 90)} -> {log}"
 
 
 _GITLEAKS: dict = {}
@@ -520,8 +590,38 @@ def check_catalogue(ctx: Ctx, t: Target) -> tuple[str, str]:
     status, reason, log = _catalogue_run(ctx)
     target_log = log_file(ctx, t, "catalogue")
     target_log.parent.mkdir(parents=True, exist_ok=True)
-    target_log.write_text(Path(log).read_text(encoding="utf-8") if Path(log).is_file() else "", encoding="utf-8")
+    text = Path(log).read_text(encoding="utf-8") if Path(log).is_file() else ""
+    if t.repo == ROOT_REPO:
+        why, more = catalogue_root_tests(ctx, t)
+        text += more
+        if why:
+            status, reason = "FAIL", (f"{why}; {reason}" if status == "FAIL" else why)
+        elif more and status != "FAIL":
+            reason += "; tools/catalogue unittests + catalogue.py check PASS"
+    target_log.write_text(text, encoding="utf-8")
     return status, reason
+
+
+def catalogue_root_tests(ctx: Ctx, t: Target) -> tuple[str, str]:
+    """GRD-27: the steps of the Catalogue workflow a root PR runs besides the surface check, on the root worktree.
+    Returns (why they fail or '', their output for the target's catalogue log)."""
+    if not any((t.path / "tools" / "catalogue").glob("test_*.py")):
+        return "", ""
+    steps = [("tools/catalogue unittests", [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools/catalogue",
+                                            "-p", "test_*.py"])]
+    if (t.path / "tools" / "catalogue" / "catalogue.py").is_file():
+        steps.append(("catalogue.py check", [sys.executable, "-B", "tools/catalogue/catalogue.py", "check"]))
+    text, failed = "", []
+    for i, (name, argv) in enumerate(steps):
+        log = log_file(ctx, t, f"catalogue-step{i}")
+        rc, out = run_cmd(argv, t.path, log, LIGHT_TIMEOUT_S)
+        text += f"\n# --- {name} (GRD-27) ---\n{log.read_text(encoding='utf-8')}"
+        log.unlink(missing_ok=True)
+        if rc != 0:
+            failed.append(f"{name} red: {clip(last_line(out, r'FAILED|Error|error|missing'), 60)}")
+    if failed:
+        return "; ".join(failed) + " (the Catalogue workflow runs them on a root PR)", text
+    return "", text
 
 
 def preflight_env(t: Target) -> tuple[str, str, str] | None:
@@ -575,6 +675,42 @@ def check_migration_preflight(ctx: Ctx, t: Target) -> tuple[str, str]:
     return "FAIL", f"exit {rc} ({clip(files, 50)}){note}: {clip(last_line(out, r'(?i)error|fail|refus'), 90)}"
 
 
+def remote_head(t: Target, branch: str) -> tuple[str | None, str]:
+    """(sha of origin's <branch> by git ls-remote, '') or (None, why it could not be read). Never prompts."""
+    try:
+        res = subprocess.run(["git", "-C", str(t.path), "ls-remote", "origin", f"refs/heads/{branch}"],
+                             capture_output=True, text=True, timeout=LS_REMOTE_TIMEOUT_S, check=False,
+                             env=child_env({"GIT_TERMINAL_PROMPT": "0"}), stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return None, clip(str(e), 60)
+    if res.returncode != 0:
+        return None, clip(last_line(res.stderr) or f"exit {res.returncode}", 60)
+    first = (res.stdout.split() or [""])[0]
+    return (first, "") if re.fullmatch(r"[0-9a-f]{40,64}", first) else (None, "no such branch on origin")
+
+
+def check_base(ctx: Ctx, t: Target) -> tuple[str, str]:
+    """GRD-32 (warn only): the local base is the remote's, and the branch contains it."""
+    branch = t.base.split("/", 1)[1]
+    _, local = git(t.path, "rev-parse", t.base)
+    notes = []
+    remote, why = remote_head(t, branch)
+    if remote and remote != local:
+        known = git(t.path, "cat-file", "-e", f"{remote}^{{commit}}")[0] == 0
+        n = git(t.path, "rev-list", "--count", f"{local}..{remote}")[1] if known else "?"
+        notes.append(f"{t.base} is {n} commit(s) behind the remote: git fetch origin, then merge it in")
+    rc, mb = git(t.path, "merge-base", "HEAD", t.base)
+    if rc == 0 and mb != local:
+        n = git(t.path, "rev-list", "--count", f"HEAD..{t.base}")[1]
+        notes.append(f"the branch is {n} commit(s) behind {t.base}: git merge {t.base} (never rebase a pushed "
+                     f"branch), re-run the pre-push, then diff {t.base}...HEAD")
+    if notes:
+        return "WARN", "; ".join(notes)
+    if remote is None:
+        return "SKIP", f"origin not readable ({why}); the branch contains the local {t.base}"
+    return "PASS", f"{t.base} = remote {local[:8]}; the branch contains it"
+
+
 def check_ci_parity(ctx: Ctx, t: Target) -> tuple[str, str]:
     return lane_parity.run(t.path, t.repo, t.base, child_env(), ctx.integration, log_file(ctx, t, "ci-parity"))
 
@@ -582,7 +718,7 @@ def check_ci_parity(ctx: Ctx, t: Target) -> tuple[str, str]:
 RUNNERS = {"prepush": check_prepush, "ci-parity": check_ci_parity, "gitleaks": check_gitleaks,
            "change-guard": check_change_guard,
            "doc-impact": check_doc_impact, "catalogue": check_catalogue,
-           "migration-preflight": check_migration_preflight}
+           "migration-preflight": check_migration_preflight, "base": check_base}
 
 
 # --- orchestration --------------------------------------------------------------------------------------------------

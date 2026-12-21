@@ -33,6 +33,9 @@ from ship_common import Runner, ShipError, default_branch, gh_json, log, pr_view
 DEPENDENCY_RE = re.compile(r"(^|/)migrations/[^/]+\.sql$|^docs/architecture/db-schema-reference\.md$"
                            r"|^docs/architecture/erd/")
 PR_EVENTS = ("pull_request", "pull_request_target")
+# The checks a MIG-4 code PR fails while its migration is not on the base its CI merged with (GRD-28): the app's
+# Migration preflight job and its integration jobs (shards included). Matched on the rollup's "<workflow> / <job>" name.
+MIG4_RED_RE = re.compile(r"(?i)migration|integration")
 # Commits read one by one for their files; a longer list of candidates falls back to the compare's whole file list.
 MAX_COMMIT_READS = 30
 
@@ -97,20 +100,32 @@ def _merge_base_in(runner: Runner, repo: str, n: int) -> str | None:
     return ship_wave.update_stacked_branch(runner, repo, n)
 
 
+def stale_since_ci(runner: Runner, repo: str, pr: dict) -> list[str]:
+    """The dependency changes (stale_dependencies) an OPEN PR's last CI did not see; [] when it saw them all or has
+    no CI yet. Raises ShipError when the compare cannot be read."""
+    if pr.get("state") != "OPEN":
+        return []
+    head = str(pr.get("headRefOid") or "")
+    since = last_ci_epoch(runs_on_commit(runner, repo, head)) if head else None
+    if since is None:
+        return []
+    return stale_dependencies(runner, repo, head, since)
+
+
+def mig4_red_only(red: list[str]) -> bool:
+    """True when every red check is one a MIG-4 code PR turns red while its migration is not on its CI base yet
+    (migration preflight, integration tests): GRD-28, S317 Booking #510."""
+    return bool(red) and all(MIG4_RED_RE.search(str(name)) for name in red)
+
+
 def refresh_stale(runner: Runner, repo: str, n: int, *, pr: dict | None = None, check_only: bool = False,
                   merge=None) -> str | None:
     """Merge origin/<default> into the PR's branch when a dependency merged after its last CI. Return the pushed head
     (the caller gates it), or None when the CI already saw every dependency (or with check_only)."""
     tag = f"{repo}#{n}"
     pr = pr if pr is not None else pr_view(runner, repo, n)
-    if pr.get("state") != "OPEN":
-        return None
-    head = str(pr.get("headRefOid") or "")
-    since = last_ci_epoch(runs_on_commit(runner, repo, head)) if head else None
-    if since is None:
-        return None
     try:
-        stale = stale_dependencies(runner, repo, head, since)
+        stale = stale_since_ci(runner, repo, pr)
     except ShipError as e:
         log(f"WARN {tag}: dependency freshness not read ({e}): gating as is")
         return None

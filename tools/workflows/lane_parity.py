@@ -7,6 +7,9 @@ the changed file (CIS `/admin/session`), and a new page API path without a layou
 S316 l3 (AA-1451, GRD-24): a lane that moved approval capabilities between roles ran its own tests green, and CI
 Integration went red on 10 tests in files it did not touch; a change to the auth package or a role / capability file now
 runs the repo's FULL integration suite (kind full-integration), and without --integration that is a FAIL, not a WARN.
+S317 (GRD-30): a lane removed a test helper another integration file still used, and a signature change hid behind a
+mock (S229); kind importers runs every test file importing a changed module. GRD-31: kind clock-lint fails a changed
+frontend test that reads the real clock next to fixed-date fixtures (a time bomb on main).
 
 What runs per repo is data, in lane_parity.json next to this file (see its `_doc`); a suite runs only when the diff
 touches its inputs. `run()` returns one (status, reason) for the check line and writes every command's output to the
@@ -374,8 +377,143 @@ def suite_fixtures(run: Run, suite: dict) -> Sub:
     return Sub(sid, "PASS", f"{len(paths)} new GET path(s) answered")
 
 
+# --- GRD-30: test files importing a changed module -----------------------------------------------------------------
+
+REMOVED_DEF = re.compile(r"^-\s*(?:async\s+)?def\s+(\w+)\s*\(", re.M)
+
+
+def module_of(rel: str) -> str:
+    """'tests/unit/helpers.py' -> 'tests.unit.helpers'; a package's __init__.py is the package."""
+    mod = rel[:-3].replace("/", ".")
+    return mod[: -len(".__init__")] if mod.endswith(".__init__") else mod
+
+
+def import_patterns(mod: str, bare: bool) -> list[re.Pattern]:
+    """Import statements of `mod`: `import mod`, `from mod import`, `from parent import (..., leaf, ...)` and, for a
+    test module imported through sys.path (`bare`), `import leaf` / `from leaf import`."""
+    parent, _, leaf = mod.rpartition(".")
+    pats = [rf"^\s*import\s+{re.escape(mod)}\b", rf"^\s*from\s+{re.escape(mod)}\s+import\b"]
+    if parent:
+        pats.append(rf"^\s*from\s+{re.escape(parent)}\s+import\s+(?:\([^)]*|[^\n]*)\b{re.escape(leaf)}\b")
+        if bare:
+            pats += [rf"^\s*import\s+{re.escape(leaf)}\b", rf"^\s*from\s+{re.escape(leaf)}\s+import\b"]
+    return [re.compile(p, re.M) for p in pats]
+
+
+def suite_importers(run: Run, suite: dict) -> Sub:
+    """GRD-30 (S229 #655, S317 l11 AA-1434): a changed or removed test module / helper, or an app module whose diff
+    removes or changes a `def` line, runs every unit and integration test file that imports it (for an app module:
+    that also names the changed function), so a caller left behind fails in the lane, not in a CI shard. Integration
+    files run on a throwaway Postgres with --integration; without it they FAIL naming the flag."""
+    sid = suite["id"]
+    rel_cwd = suite.get("cwd", ".").strip("/")
+    prefix = "" if rel_cwd in ("", ".") else rel_cwd + "/"
+    cwd = run.top / (rel_cwd or ".")
+    roots = tuple(suite["test_roots"])
+    targets: dict[str, tuple[list[re.Pattern], list[str] | None]] = {}
+    for f in run.changed:
+        if not f.startswith(prefix) or not f.endswith(".py"):
+            continue
+        rel = f[len(prefix):]
+        mod = module_of(rel)
+        is_test = rel.startswith(roots)
+        names = None
+        if not is_test and (cwd / rel).is_file():
+            diff = run._git("diff", "-U0", "--no-renames", f"{run.base}...HEAD", "--", f)
+            names = sorted(set(REMOVED_DEF.findall(diff)))
+            if not names:
+                continue
+        targets[rel] = (import_patterns(mod, bare=is_test), names)
+    if not targets:
+        return Sub(sid, "SKIP", "")
+    changed_rel = {f[len(prefix):] for f in run.changed if f.startswith(prefix)}
+    picked: dict[str, list[str]] = {"unit": [], "integration": []}
+    why: dict[str, set[str]] = {}
+    for kind in ("unit", "integration"):
+        for path in sorted(cwd.glob(suite[f"{kind}_glob"])):
+            rel = path.relative_to(cwd).as_posix()
+            if rel in changed_rel:
+                continue  # the lane's own test files: its pre-push runs them
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for target, (pats, names) in targets.items():
+                if any(p.search(text) for p in pats) and (
+                        names is None or any(re.search(rf"\b{re.escape(n)}\b", text) for n in names)):
+                    picked[kind].append(rel)
+                    why.setdefault(rel, set()).add(target)
+                    break
+    shown = ", ".join(sorted(targets)[:2]) + (f" (+{len(targets) - 2})" if len(targets) > 2 else "")
+    if not picked["unit"] and not picked["integration"]:
+        return Sub(sid, "SKIP", f"no other test file imports {shown}")
+    cap = int(suite.get("max_files", 40))
+    over = {k: max(0, len(v) - cap) for k, v in picked.items()}
+    run.note("# GRD-30 importers of " + " ".join(sorted(targets)) + "\n" +
+             "".join(f"# {k}: {' '.join(v)}\n" for k, v in picked.items() if v))
+    done = []
+    unit = picked["unit"][:cap]
+    if unit:
+        rc = run.sh([run.python(), "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *unit], cwd,
+                    {"PYTHONDONTWRITEBYTECODE": "1", **run.test_env()})
+        if rc not in (0, 5):
+            return Sub(sid, "FAIL", f"pytest exit {rc} on {len(unit)} unit file(s) importing {shown}")
+        done.append(f"{len(unit)} unit")
+    integ = picked["integration"][:cap]
+    if integ:
+        if not run.integration:
+            return Sub(sid, "FAIL", f"re-run lane_checks with --integration (GRD-30): {len(integ)} integration "
+                                    f"file(s) import {shown}, e.g. {integ[0]}")
+        if "postgres" not in suite:
+            return Sub(sid, "WARN", f"{len(integ)} integration file(s) import {shown}: no Postgres config to run them")
+        rc, err = run_on_postgres(run, suite, cwd, integ)
+        if rc not in (0, 5):
+            return Sub(sid, "FAIL", err or f"pytest exit {rc} on {len(integ)} integration file(s) importing {shown}")
+        done.append(f"{len(integ)} integration")
+    more = sum(over.values())
+    tail = f"; {more} more over the cap of {cap} not run" if more else ""
+    return Sub(sid, "WARN" if more else "PASS", f"{' + '.join(done)} file(s) importing {shown}{tail}")
+
+
+# --- GRD-31: frontend tests that read the real clock next to fixed dates --------------------------------------------
+
+FIXED_DATE = re.compile(r"[\"'`]\d{4}-\d{2}-\d{2}(?:[T ][\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?[\"'`]|\bDate\.UTC\(|"
+                        r"\bnew Date\(\s*\d{4}\s*,")
+CLOCK_READ = re.compile(r"\bnew Date\(\s*\)|\bDate\.now\(\s*\)")
+CLOCK_PIN = re.compile(r"\b(?:vi|jest)\.(?:setSystemTime|useFakeTimers)\b|\bmockdate\b|spyOn\(\s*Date\b")
+CLOCK_OK = "real-clock-ok"  # a comment with this marker and a reason opts one file out
+
+
+def clock_findings(text: str) -> int:
+    """The 1-based line of the first real clock read in a test text with fixed-date fixtures and no pinned clock;
+    0 when the text is fine."""
+    if CLOCK_OK in text or CLOCK_PIN.search(text) or not FIXED_DATE.search(text):
+        return 0
+    m = CLOCK_READ.search(text)
+    return text.count("\n", 0, m.start()) + 1 if m else 0
+
+
+def suite_clock(run: Run, suite: dict) -> Sub:
+    """GRD-31 (S288 JWT NOW, S317 Partner offlinePwa card E): a changed frontend test file with absolute-date fixtures
+    that reads the real clock (`new Date()`, `Date.now()`) without pinning it (`vi.setSystemTime`, fake timers) is a
+    time bomb: it goes red on main the day its dates pass. FAIL naming the file and line."""
+    sid = suite["id"]
+    rx = re.compile(suite["test_re"])
+    files = [f for f in run.touched(suite["when_changed"]) if rx.search(f) and (run.top / f).is_file()]
+    if not files:
+        return Sub(sid, "SKIP", "")
+    bad = []
+    for f in files:
+        line = clock_findings((run.top / f).read_text(encoding="utf-8", errors="replace"))
+        if line:
+            bad.append(f"{f}:{line}")
+    run.note(f"# GRD-31 clock lint on {' '.join(files)}\n# reads the real clock next to fixed dates: {' '.join(bad)}")
+    if bad:
+        return Sub(sid, "FAIL", f"real clock next to fixed dates, pin it (vi.setSystemTime) or derive the dates from "
+                                f"now: {', '.join(bad[:3])}")
+    return Sub(sid, "PASS", f"{len(files)} test file(s)")
+
+
 KINDS = {"node-workflow-tests": suite_node, "pytest-files": suite_pytest, "route-integration": suite_routes,
-         "layout-fixtures": suite_fixtures, "full-integration": suite_full}
+         "layout-fixtures": suite_fixtures, "full-integration": suite_full, "importers": suite_importers,
+         "clock-lint": suite_clock}
 
 
 def load_config(path: Path | None = None) -> dict:
