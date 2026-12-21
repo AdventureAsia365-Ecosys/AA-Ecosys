@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-20",
- "synced_at": "2026-12-20T13:39Z",
- "session": "S317",
- "next_session": "S318",
+ "updated": "2026-12-21",
+ "synced_at": "2026-12-21T14:09Z",
+ "session": "S318",
+ "next_session": "S319",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -602,8 +602,8 @@
      "done": false
     },
     {
-     "text": "Việc 11: Booking lấy DMC từng tour từ CIS, 1/845 → gần 845 (AA-1438)",
-     "done": false
+     "text": "Việc 11: Booking lấy DMC từng tour từ CIS, 1/845 → gần 845 (AA-1438) — S318: 784 plan CIS có DMC vận hành, cả 784 active; rào SYNTHETIC sạch (AA-1469: trỏ lại 4 plan SYNTHETIC về SUP-000076, 0 plan SYNTHETIC còn DMC thật, 4 dòng audit)",
+     "done": true
     },
     {
      "text": "Việc 12: TripPlanner đúng số ngày + CTA 'gửi cho đại lý của bạn' (AA-1439)",
@@ -791,6 +791,44 @@
   }
  ],
  "log": [
+  {
+   "session": "S318",
+   "date": "21/12/2026",
+   "closed": [
+    "AA-1454",
+    "AA-1425",
+    "AA-1301",
+    "AA-1462",
+    "AA-1457",
+    "AA-1463",
+    "AA-1464",
+    "AA-1469",
+    "AA-1459",
+    "AA-1329"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1462",
+    "AA-1463",
+    "AA-1464",
+    "AA-1465",
+    "AA-1466",
+    "AA-1467",
+    "AA-1468",
+    "AA-1469",
+    "AA-1470",
+    "AA-1471",
+    "AA-1472",
+    "AA-1473",
+    "AA-1474",
+    "AA-1475",
+    "AA-1476"
+   ],
+   "reopened": [],
+   "notes": [
+    "S318: audit tổng thể hệ thống (artifact) và so sánh đối thủ; master plan S319–S326 sắp lại theo audit (92% slot nặng cho đường bán); 12 issue mới (AA-1465…1476). Đóng 10 issue: AA-1454, 1425, 1301, 1457, 1462, 1463, 1464, 1469, 1459, 1329. Live nhưng chờ dữ liệu thử 2 DMC (AA-1471): AA-1455, AA-1456; AA-1402 In Review chờ lượt tuần 22/12. 20 PR merge, 13 lane."
+   ]
+  },
   {
    "session": "S317",
    "date": "20/12/2026",
@@ -2939,9 +2977,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S317",
+   "session": "owner",
    "size": "L",
-   "next": "2 bước người thật (anh + chị Thư) khi có dịp",
+   "next": "Phiếu chủ DN mục 3 (tự duyệt lần đầu)",
    "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); tech lead: duyệt TK thử ••••9792 SUP-000018"
   },
   {
@@ -2963,9 +3001,9 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "owner",
    "size": "M",
-   "next": "Phạm vi hẹp e2=A: thư báo động, thêm/khoá TK, rà quyền quý; R01 = rủi ro chấp nhận (AA-1166)",
+   "next": "Phiếu chủ DN mục 4 (người dự phòng)",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -2975,9 +3013,9 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "≥29/12",
+   "session": "S319",
    "size": "M",
-   "next": "AI · S298: scrub PII chat TripPlanner (TP #310), kind giữ cassette 30 ngày (CIS 500), ca red-team tiếng Việt (Partner #416), runner root #1073, sửa judge (TP #311, Partner #417); red-team TripPlanner 13/1 (lượt fail = judge báo nhầm) + CRM 12/12, tổng 0,0573/1 USD; retention DRY RUN 0 dòng; còn: dòng Compliance retention_live_enabled xanh khi cassette đủ 30 ngày · ≥29/12: dòng retention_live_enabled xanh khi cassette đủ 30 ngày (kind từ S298)",
+   "next": "S319: đọc lượt lịch 21/12 21:00Z; PASS thì đóng + OC-120, không thì S325",
    "needs": "Trigger: dòng cassette đủ 30 ngày (trần red-team 1 USD đã duyệt S298)",
    "due": "2026-12-29"
   },
@@ -3024,9 +3062,9 @@
    "priority": "Low",
    "project": "core",
    "milestone": "M2a",
-   "session": "01/2027",
+   "session": "parked",
    "size": "M",
-   "next": "M2a · S299: release 1 sau khi TL-11 gỡ; rule quản lý theo stage ở Writing Lab › Releases · xếp TL-11 lift: chờ tech lead xác nhận gỡ TL-11 (AA-1169 Done S301), sau AA-790",
+   "next": "Đóng băng theo audit S318 (writing memory), giữ test",
    "needs": ""
   },
   {
@@ -3036,9 +3074,9 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S314",
+   "session": "S320",
    "size": "L",
-   "next": "Giữ Todo có chủ ý (E2E bị từ chối tự duyệt)",
+   "next": "S320–S323 lane nhẹ: dựng bản giá mô phỏng cho tập pilot qua AA-1471; ≥10 tour bán được trước S322",
    "needs": "Chủ DN: tự duyệt 1 bản giá trên trang Hôm nay (Booking #491), cần TOTP"
   },
   {
@@ -3254,7 +3292,7 @@
    "milestone": "later",
    "session": "01/2027",
    "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1202)",
+   "next": "Tháng 1 #3: RecordLayout trong kit gốc CIS + kit-sync, rồi chuyển trang trip CRM sang",
    "needs": ""
   },
   {
@@ -3387,18 +3425,6 @@
    "session": "parked",
    "size": "",
    "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1301",
-   "title": "[CIS] Keep the requested page through sign-in",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "Đóng sau 1 lần đăng nhập E2E qua link sâu (nửa đầu đã kiểm live 17/12: 307 → /login?next=...)",
    "needs": ""
   },
   {
@@ -3540,9 +3566,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "parked",
    "size": "",
-   "next": "Pricing · Later (audit S300, epic AA-1205)",
+   "next": "Sau cửa sổ cứng hoá Booking (audit S318)",
    "needs": ""
   },
   {
@@ -3552,9 +3578,9 @@
    "priority": "Low",
    "project": "tpbk",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "parked",
    "size": "",
-   "next": "Pricing · Later (audit S300, epic AA-1205)",
+   "next": "Sau cửa sổ cứng hoá Booking (audit S318)",
    "needs": ""
   },
   {
@@ -3564,21 +3590,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "parked",
    "size": "",
-   "next": "Pricing · Later (audit S300, epic AA-1205)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1329",
-   "title": "[CRM] Trip page in five tabs (Overview, Quote, Bookings, Money, Travellers & documents) with a stage header and one primary action",
-   "status": "Todo",
-   "priority": "High",
-   "project": "crm",
-   "milestone": "M-PILOT",
-   "session": "S317",
-   "size": "",
-   "next": "S317: trang trip CRM 5 tab",
+   "next": "Sau cửa sổ cứng hoá Booking (audit S318)",
    "needs": ""
   },
   {
@@ -3600,9 +3614,9 @@
    "priority": "High",
    "project": "crm",
    "milestone": "M-PILOT",
-   "session": "12/2026",
+   "session": "S322",
    "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
+   "next": "S322 lane nặng: TourPicker + net trước khi thêm dòng AA",
    "needs": ""
   },
   {
@@ -3612,9 +3626,9 @@
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "01/2027",
+   "session": "parked",
    "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
+   "next": "Đóng băng tới khi có đại lý thật (audit S318: không thêm module CRM)",
    "needs": ""
   },
   {
@@ -3648,9 +3662,9 @@
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "01/2027",
+   "session": "parked",
    "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
+   "next": "Đóng băng tới khi có đại lý thật (audit S318)",
    "needs": ""
   },
   {
@@ -3684,9 +3698,9 @@
    "priority": "Low",
    "project": "crm",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "parked",
    "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
+   "next": "Đóng băng tới khi có đại lý thật (audit S318)",
    "needs": ""
   },
   {
@@ -3794,7 +3808,7 @@
    "milestone": "M-PRICE",
    "session": "01/2027",
    "size": "M",
-   "next": "Sau 12 việc: đóng hồ sơ khi thu đủ trả đủ, tính lời từng chuyến (Jira PR-41)",
+   "next": "Tháng 1 #1: đóng case + quyết toán",
    "needs": ""
   },
   {
@@ -3836,13 +3850,13 @@
   {
    "id": "AA-1402",
    "title": "[CIS Place cards] Replace the 4,858-card review tile with a weekly stratified sample",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "M-PILOT",
-   "session": "01/2027",
+   "session": "S319",
    "size": "",
-   "next": "S314 dự phòng: mẫu kiểm tuần thay ô 4.858 thẻ",
+   "next": "Read the first weekly place_card_sample run (Monday 03:00 UTC): mode=weekly succeeded, drew size_per_week; try the kill switch.",
    "needs": ""
   },
   {
@@ -3870,27 +3884,15 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1425",
-   "title": "[Process] Cut repeated reads and tool calls: lane context pack, short lane results, lessons as guards, one-call checks, migration numbers at ship, bounded DB queries",
-   "status": "In Review",
-   "priority": "High",
-   "project": "data",
-   "milestone": "later",
-   "session": "S317",
-   "size": "",
-   "next": "Đóng lúc chốt với số đo S317",
-   "needs": ""
-  },
-  {
    "id": "AA-1440",
    "title": "[CRM + Infra] Close the ECS command path into the CRM services before the first real agency",
    "status": "Todo",
    "priority": "High",
    "project": "crm",
    "milestone": "M5",
-   "session": "parked",
+   "session": "S323",
    "size": "",
-   "next": "",
+   "next": "S323–S324 lane nặng: bước 1 = check tour-sync CRM không cần ECS exec, rồi đóng đường lệnh",
    "needs": "cần xếp slot"
   },
   {
@@ -3900,9 +3902,9 @@
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "01/2027",
    "size": "",
-   "next": "",
+   "next": "Tháng 1 #5",
    "needs": "cần xếp slot"
   },
   {
@@ -3912,9 +3914,9 @@
    "priority": "Medium",
    "project": "data",
    "milestone": "M5",
-   "session": "parked",
+   "session": "S323",
    "size": "",
-   "next": "",
+   "next": "S323 lane nặng: script xoá dữ liệu khách (GL-28), review độc lập + DRY RUN",
    "needs": "cần xếp slot"
   },
   {
@@ -3936,9 +3938,9 @@
    "priority": "Low",
    "project": "tpbk",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "01/2027",
    "size": "",
-   "next": "",
+   "next": "Tháng 1 #13",
    "needs": "cần xếp slot"
   },
   {
@@ -3948,57 +3950,33 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "S319",
    "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1454",
-   "title": "[Ops] Read, watch and handle every system alert from its source — one alerts check at session start, close and hourly",
-   "status": "In Review",
-   "priority": "High",
-   "project": "data",
-   "milestone": "later",
-   "session": "S318",
-   "size": "",
-   "next": "đầu phiên: dòng alerts hiện + ghi xử lý từng cảnh báo → đóng",
+   "next": "CON-44: load SKUs from the staff sheet, normalise malformed SKUs by rule (no staff message), photo re-sync, tour-sync check.",
    "needs": "cần xếp slot"
   },
   {
    "id": "AA-1455",
    "title": "[Booking] Staff screens for a tour's DMCs and hotels per night, with the agency override",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "High",
    "project": "tpbk",
    "milestone": "later",
    "session": "S318",
    "size": "",
-   "next": "màn hình Booking cho DMC/khách sạn theo tour (dùng API gợi ý AA-1438)",
+   "next": "S318: màn DMC/KS live (panel lưu + đọc lại, axe 0); lane nhẹ l12 thêm 3 route DELETE vào rào E2E; S319: tour giả lập 2 DMC + tour không giá gói (AA-1471) để kiểm mặc định/ẩn/chọn KS",
    "needs": "cần xếp slot"
   },
   {
    "id": "AA-1456",
    "title": "[CRM] Show the Booking price options of a tour and let the agency pick one",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "crm",
    "milestone": "later",
    "session": "S318",
    "size": "",
-   "next": "CRM hiện phương án giá Booking cho đại lý",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1457",
-   "title": "[Identity] Let the E2E staff identity write tour DMCs and hotels on SYNTHETIC plans only",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "S318",
-   "size": "",
-   "next": "đưa rào E2E ghi DMC/khách sạn trên tour SYNTHETIC lên trang quyết định tuần (thứ Sáu 25/12)",
+   "next": "S318–S319: lane l3; verify live trên 0323168d với DMC SYNTHETIC thứ hai, 2 phương án, 0 tên DMC",
    "needs": "cần xếp slot"
   },
   {
@@ -4014,27 +3992,15 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1459",
-   "title": "[CRM] The two source chips on /home show times 7 hours apart (UTC against local time)",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "crm",
-   "milestone": "later",
-   "session": "S318",
-   "size": "",
-   "next": "Giờ 2 chip /home CRM lệch 7 h (XS)",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1460",
    "title": "[Ops] W52 DB review fixes — CRM reports, CIS job list cost, status page latest read, LLM breaker lock wait",
    "status": "In Review",
    "priority": "High",
    "project": "data",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "S319",
    "size": "",
-   "next": "",
+   "next": "S319: probe live, ngưỡng ≤ 50% thời gian W52 mỗi truy vấn đã sửa → Done",
    "needs": "cần xếp slot"
   },
   {
@@ -4044,9 +4010,141 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "later",
-   "session": "unscheduled",
+   "session": "S319",
    "size": "",
-   "next": "",
+   "next": "S319: probe browse theo Done-when → Done",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1465",
+   "title": "[Booking + Ops] Sellable-today count per country, one live-tour definition, and the pilot-set readiness list",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S319",
+   "size": "",
+   "next": "sellable_today KPI lane (S319 heavy slot per master plan).",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1466",
+   "title": "[Booking] A sale cannot change under a hold: the chosen option's operating DMC is fixed on the quote line, N1-N3 re-checked at hold and confirm (BK-06)",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S320",
+   "size": "",
+   "next": "S320 lane nặng: BK-06, DMC của phương án lưu trên dòng báo giá, 409 khi đổi DMC lúc có hold; migration → review độc lập",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1467",
+   "title": "[Booking + CRM] Full-chain rehearsal: b2b-e2e steps 11-14, rehearsal mail only to SYNTHETIC suppliers, agency onboarding runbook on a synthetic agency",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S321",
+   "size": "",
+   "next": "S321 --check bước 11–14; S322 chạy 14/14 trên tập diễn tập; S324 runbook onboarding; S325 tổng duyệt; S326 ngày diễn tập 31/12",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1468",
+   "title": "[CIS Quality] Cheap publish gate: sample each auto-published wave and every pilot tour into Review Queue, hold a repeated meal promise, enforce day-oracle codes by human-read precision",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S321",
+   "size": "",
+   "next": "S321 lane nặng: cổng chất lượng rẻ; PR tự thân 0 USD; wave mẫu live 3 tour SYNTHETIC trần 1 USD (anh duyệt 21/12)",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1470",
+   "title": "[Partner E2E] Stabilise the Partner E2E suite: dated quarantine and pinned clock now, one identity per spec next",
+   "status": "In Progress",
+   "priority": "High",
+   "project": "crm",
+   "milestone": "later",
+   "session": "S319",
+   "size": "",
+   "next": "Count green scheduled Partner E2E runs (target 5) and add the CRM + studio chip check.",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1471",
+   "title": "[Identity] E2E pricing maker may set simulated prices on the owner-chosen pilot rehearsal tour set, removed before GL-19",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S319",
+   "size": "",
+   "next": "Synthetic pilot set: a second synthetic DMC with prices on a SYNTHETIC tour and one tour not package-priced; then finish AA-1455 (default/hide/hotel) and AA-1456 item 3.",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1472",
+   "title": "[Ops] Pilot service model and cash-flow pages: 24/7 escalation chain, complaints, post-trip feedback, DMC score, cash flow and break-even",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "data",
+   "milestone": "later",
+   "session": "01/2027",
+   "size": "",
+   "next": "Tháng 1 #12: trang mô hình dịch vụ + dòng tiền",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1473",
+   "title": "[Tour-sync + Contracts] One check register: scheduled Booking tour-sync, orphan plans, contract minor lag",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "data",
+   "milestone": "later",
+   "session": "01/2027",
+   "size": "",
+   "next": "Tháng 1 #6: một sổ check",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1474",
+   "title": "[CIS Waves] Waves within a DB-time budget: parallel A3 atomize (2-4 with a per-tour lock) and a cap for AI waves",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "core",
+   "milestone": "later",
+   "session": "01/2027",
+   "size": "",
+   "next": "Tháng 1 #9: wave trong ngân sách DB",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1475",
+   "title": "[Data retention] One retention decision for Booking and TripPlanner L3 data, and their TTL job kinds",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "data",
+   "milestone": "later",
+   "session": "01/2027",
+   "size": "",
+   "next": "Tháng 1 #8: cửa sổ lưu L3 + job TTL",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1476",
+   "title": "[Booking Security] Per-agency data isolation review in Booking before real agency data (DATA-05)",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "M5",
+   "size": "",
+   "next": "Trước prod: rà cô lập dữ liệu đại lý (DATA-05) khi GL-19 có ngày",
    "needs": "cần xếp slot"
   }
  ]

@@ -451,6 +451,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **`start_red.py` tính lượt xanh của cùng workflow trên đầu nhánh mặc định ở mọi event (cả `workflow_dispatch`), không thì báo DRIFT giả** (S317 l1) → test tools/github/test_start_red.py::MainRedTest::test_green_dispatch_run_on_the_current_head_clears_the_red_line (guard mới S317)
 - **`filter-log-events` trả sự kiện cũ nhất trước: đọc có trần phải lấy phần cuối cửa sổ hoặc nói rõ đầu nào bị cắt** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_read_cap_reads_the_end_of_the_window (guard mới S317)
 - **Trường `detail` của sự kiện AWS đổi kiểu giữa các dịch vụ (GuardDuty `detail.service` là dict có IP): chỉ in trường chuỗi** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_security_event_kinds_name_service_type_and_resource_only (guard mới S317)
+- **Đầu phiên đọc Sentry, không chỉ năm dòng cảnh báo AWS/CIS của snapshot** (S318: retention_held Sentry AA-CIS-API-22 tới tech lead qua mail trước khi agent thấy) → `tools/session/snapshot.py` dòng `sentry` + `/aa-start` bước 4 (root #1386, AA-1454)
 
 ## Pipeline và chất lượng
 

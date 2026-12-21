@@ -489,7 +489,9 @@ items:
     date: 2026-12-31
     warn_days: 10
     reminder: session
-    note: "Tags through Terraform where the resource is managed; record the untagged share before and after. Before (21/12, read-only count): 34 of 56 secrets and the one manual snapshot missed a mandatory tag. New channel and CRM test secrets get the tags when created; the backfill tool (infra tools/finops/tag_backfill.py --apply) tags the rest. Close this line only with the after line of that run, naming each secret it skipped and why."
+    done: 2026-12-21
+    evidence: docs/audits/2026-12-21-S318-system-audit/state-snapshot.md
+    note: "Tags through Terraform where the resource is managed; record the untagged share before and after. Before (21/12, read-only count): 34 of 56 secrets and the one manual snapshot missed a mandatory tag. New channel and CRM test secrets get the tags when created; the backfill tool (infra tools/finops/tag_backfill.py --apply) tags the rest. Close this line only with the after line of that run, naming each secret it skipped and why. After (21/12, S318): 0 of 56 secrets and 0 of 2 snapshots miss a mandatory tag; the backfill skipped none (a first recount read 1 of 56 from list lag, a fresh run read 0)."
 
   - id: OC-114
     kind: deadline
