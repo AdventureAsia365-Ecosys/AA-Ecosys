@@ -34,7 +34,9 @@
   package price live check; A10e-10 (12/12/2026, S312) lets the pricing pair use the price-version review sheet (the
   checker's batch approve, the maker's submit of one import file) on the maker's versions of synthetic plans;
   A10e-11 (19/12/2026, S316) lets the pricing maker make a draft price version of a synthetic plan and repeat its own
-  version of one for next year, for the two-year price version live check. A11 and A12 (22/10/2026,
+  version of one for next year, for the two-year price version live check; A10e-12 (21/12/2026, S318) lets the
+  pricing maker set a SYNTHETIC tour's DMC and hotel choices and a synthetic agency's overrides for one, for the
+  several-DMCs and hotels-like-DMCs live checks. A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
@@ -736,7 +738,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-11) (AA-1054).
+  and A10e (with A10e-1 to A10e-12) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1186,6 +1188,42 @@ mailbox or Google account". That is too strong.
 - **When it is removed.** At go-live with the A10 family (AA-1054): drop the two writes from the allow-list, the body
   check and `tests/unit/test_aa1446_e2e_price_draft_repeat.py`, deploy.
 
+##### A10e-12. Amendment: the pricing maker sets tour DMC and hotel choices on SYNTHETIC tours (21/12/2026, S318)
+
+- **Status:** Accepted (tech lead, S317 after the session close: "approved now, no decision page, build it in S318";
+  the AA-1457 live check); built under the dev-phase merge rule. It widens an agent fence, so an independent review
+  runs before merge.
+- **Why.** The S316 live checks of several DMCs per tour and of hotels like DMCs ran as the administrator-level E2E
+  owner (A10h), because no fenced E2E identity held their writes. An unfenced administrator is wider than needed.
+- **Scope, enforced by AA-Booking** (Dev only, exact groups, all before the staff row sync or the route; allow-list in
+  `backend/app/auth/e2e_staff.py`, body checks in `e2e_staff_bodies.py`, record checks in `e2e_staff_tours.py`), for
+  the A10e-2 maker only (every other E2E identity: 403 `e2e_read_only`):
+  - PUT `/booking/pricing/tour-dmcs/{source_id}`: the path's tour is SYNTHETIC; a `supplier_id` is the maker's
+    synthetic DMC.
+  - PUT `/booking/pricing/tour-hotels/{source_id}`: the path's tour is SYNTHETIC.
+  - PUT `/booking/pricing/tour-hotels/{source_id}/nights/{night_no}`: the path's tour is SYNTHETIC; the hotel is the
+    maker's synthetic hotel, every DMC linked to it synthetic, and the room type is that hotel's.
+  - PUT `/booking/pricing/partner-dmc-display` and PUT `/booking/pricing/partner-hotel-display`: the agency is
+    synthetic in CIS, the override names one tour (never every tour) and that tour is SYNTHETIC; a DMC override's
+    `supplier_id` is the maker's synthetic DMC.
+  A **SYNTHETIC tour**: its key is a UUID in canonical form (the routes match it exactly); the A10e-2 plan rule holds
+  (no real agency on it); it is priced, and only by the maker's marked synthetic supply (at least one component or
+  DMC package; every component a room type of a synthetic hotel all of whose DMCs are synthetic, or a synthetic
+  supplier's service; every DMC package of the tour a synthetic supplier's); its chosen DMC is none or synthetic. No
+  note on any body (403 `e2e_read_only`). A real tour, agency, DMC or hotel, an unknown record or a database error is
+  403 `e2e_synthetic_only`. The DELETE routes stay refused. No route-scoped grant (`contracting` holds
+  `pricing.write`).
+- **Exposure added.** On Dev, whoever reads the code can change which DMC and which hotel source agencies see for a
+  tour that only the maker's synthetic supply prices, and the overrides of synthetic agencies. Not reachable: a tour a
+  real supplier prices or a real agency used, a tour nothing prices yet, a real agency, a real DMC or hotel.
+- **Audit and detection:** the routes are unchanged (`trip_plan.dmc_display_set`, `trip_plan.hotel_display_set`,
+  `trip_plan.hotel_assigned`, `partner_dmc_display.set`, `partner_hotel_display.set` audit rows name the maker);
+  `booking_e2e_write_allowed identity=pricing_maker route=…`, refusals `booking_e2e_writer_refused … reason=body |
+  not_synthetic | not_allowlisted`.
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the five writes from the allow-list, the body
+  checks, `e2e_staff_tours.py` with its dispatch and `tests/unit/test_aa1457_e2e_tour_choices.py` /
+  `tests/integration/test_aa1457_e2e_tour_choices.py`, deploy.
+
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
 - **Decision (tech lead, S285: D11 of the R3 permissions advisory and the AA-1155 scope "add the A10f E2E content_lead
@@ -1532,3 +1570,5 @@ all off at once).
   `docs/implementation-notes/AA-1400.md`.
 - A10e-11 (S316): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`,
   `docs/implementation-notes/AA-1446.md`.
+- A10e-12 (S318): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_tours.py`,
+  `e2e_staff_supply.py`, `docs/implementation-notes/AA-1457.md`.
