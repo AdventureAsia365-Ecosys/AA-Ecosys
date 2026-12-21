@@ -577,8 +577,8 @@ UID:oc-113@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-113 Cost review: tag the remaining untagged resources and secret
- s
+SUMMARY:(done) OC-113 Cost review: tag the remaining untagged resources and
+  secrets
 DESCRIPTION:OC-113 (deadline) · owner: agent · source: S300 ecosystem aud
  it R33 (18 of 56 secrets and 3 old snapshots untagged)\, December C8 (AA-1
  184 scope)\nTags through Terraform where the resource is managed\; record 
@@ -587,14 +587,10 @@ DESCRIPTION:OC-113 (deadline) · owner: agent · source: S300 ecosystem aud
  nel and CRM test secrets get the tags when created\; the backfill tool (in
  fra tools/finops/tag_backfill.py --apply) tags the rest. Close this line o
  nly with the after line of that run\, naming each secret it skipped and wh
- y.
+ y. After (21/12\, S318): 0 of 56 secrets and 0 of 2 snapshots miss a manda
+ tory tag\; the backfill skipped none (a first recount read 1 of 56 from li
+ st lag\, a fresh run read 0).
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-113 Cost review: tag the remaining untagged resources and se
- crets
-TRIGGER:-P10D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-114@ops-calendar.aa-ecosys

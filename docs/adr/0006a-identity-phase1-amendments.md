@@ -1211,8 +1211,13 @@ mailbox or Google account". That is too strong.
   DMC package; every component a room type of a synthetic hotel all of whose DMCs are synthetic, or a synthetic
   supplier's service; every DMC package of the tour a synthetic supplier's); its chosen DMC is none or synthetic. No
   note on any body (403 `e2e_read_only`). A real tour, agency, DMC or hotel, an unknown record or a database error is
-  403 `e2e_synthetic_only`. The DELETE routes stay refused. No route-scoped grant (`contracting` holds
-  `pricing.write`).
+  403 `e2e_synthetic_only`. No route-scoped grant (`contracting` holds `pricing.write`).
+  - **Removals (S318, AA-1455 part B, Booking #519):** DELETE `/booking/pricing/tour-hotels/{source_id}/nights/{night_no}`,
+    DELETE `/booking/pricing/partner-dmc-display/{override_id}` and DELETE `/booking/pricing/partner-hotel-display/{override_id}`
+    (`TOUR_CHOICE_REMOVALS`), no body. Each checks the **stored row** as the matching PUT checks its body: the night's
+    tour SYNTHETIC and its stored AA hotel synthetic with only synthetic DMCs; the override names one SYNTHETIC tour, a
+    synthetic agency and (DMC override) no DMC or the maker's synthetic DMC. An unknown row, a night with no AA hotel, an
+    every-tour override, a malformed id or a database error is 403 `e2e_synthetic_only`. Every other DELETE stays refused.
 - **Exposure added.** On Dev, whoever reads the code can change which DMC and which hotel source agencies see for a
   tour that only the maker's synthetic supply prices, and the overrides of synthetic agencies. Not reachable: a tour a
   real supplier prices or a real agency used, a tour nothing prices yet, a real agency, a real DMC or hotel.
@@ -1220,7 +1225,7 @@ mailbox or Google account". That is too strong.
   `trip_plan.hotel_assigned`, `partner_dmc_display.set`, `partner_hotel_display.set` audit rows name the maker);
   `booking_e2e_write_allowed identity=pricing_maker route=…`, refusals `booking_e2e_writer_refused … reason=body |
   not_synthetic | not_allowlisted`.
-- **When it is removed.** At go-live with the A10 family (AA-1054): drop the five writes from the allow-list, the body
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the five writes and three removals from the allow-list, the body
   checks, `e2e_staff_tours.py` with its dispatch and `tests/unit/test_aa1457_e2e_tour_choices.py` /
   `tests/integration/test_aa1457_e2e_tour_choices.py`, deploy.
 
