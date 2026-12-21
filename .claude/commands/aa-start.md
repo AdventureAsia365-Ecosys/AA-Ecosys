@@ -17,7 +17,8 @@ calls so every session starts the same way. Talk to the tech lead in Vietnamese.
    ("Time-gated checks", "Waiting on Nghiệp"); `.tmp-session/$ARGUMENTS-lanes.json` when the last close prepared it.
    Then `python3 tools/linear/plan_sync.py --write` (local, not committed) and read `docs/backlog/tracker/plan.json`.
 4. **Jira scan** (skill `aa-session` steps 1 and 4b): new issues and comments on PR, KAN, CON since the last close,
-   read-only.
+   read-only. **Sentry** (the snapshot's `sentry` alerts line, AA-1454): the Sentry connector, query
+   `is:unresolved environment:dev` over the alerts window; fix or explain each new issue and record it as evidence.
 5. **Status block** (Vietnamese): the snapshot summary as printed, drift against memory, Jira news, then the proposed
    issue list with slots (skill `aa-session` step 3: converge In Progress first, WIP from the `plan` line).
 6. Wait for the tech lead to confirm the list; then skill `aa-session` step 7 (plan.json, tracker) before any lane.

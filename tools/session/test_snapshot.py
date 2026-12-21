@@ -609,7 +609,9 @@ class AlertsTest(unittest.TestCase):
     def test_quiet_sources_are_one_ok_line_each(self):
         src, _r, checks = self.run_alerts(live=True)
         self.assertEqual(list(src), [name for name, _fn in sn.ALERT_SOURCES])
-        self.assertEqual(levels(checks), ["OK"] * 5)
+        self.assertEqual(levels(checks), ["OK"] * 5 + ["SKIP"])
+        self.assertIn("is:unresolved environment:dev", src["sentry"].text)
+        self.assertIn("since 14/12 12:20Z", src["sentry"].text)
         self.assertIn("window: 2026-12-14T12:20:00Z (S316 close)", checks[0].evidence[0])
         self.assertIn("since 14/12 12:20Z", src["cloudwatch"].text)
 
@@ -799,7 +801,7 @@ class AlertsTest(unittest.TestCase):
             ctx = ctx_for(r, live=True, workspace=alerts_ws(d))
             results = sn.collect(ctx, ("alerts",))
         lines = sn.summary_lines(results, ctx)
-        self.assertEqual(len(lines), 1 + 5)
+        self.assertEqual(len(lines), 1 + len(sn.ALERT_SOURCES))
         self.assertTrue(lines[1].startswith("RED     alerts     cloudwatch:"))
         self.assertTrue(lines[5].startswith("WARN    alerts     budgets:"))
         self.assertIn("1 RED", lines[0])

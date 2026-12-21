@@ -63,7 +63,7 @@ mỗi phiên.
      Finding GuardDuty đã xác nhận vô hại → archive kèm lý do (bước của điều phối, ghi lý do vào record). Chi tiết
      từng dòng trong file `--out`. Cửa sổ khác: `--alerts-since 2h | 1d | <ISO> | S<nnn>`.
    - **Sentry (tech lead S285):** connector claude.ai Sentry, môi trường `dev` mọi project: issue chưa resolve mới hoặc
-     tăng (nguồn cảnh báo thứ sáu, không nằm trong `snapshot.py`). Connector bị từ chối → "Sentry: chưa kiểm". Stack trong file `ecsx-*` là script tạm của agent: resolve kèm
+     tăng (nguồn cảnh báo thứ sáu: `snapshot.py` in dòng `sentry` SKIP nhắc bước này, S318; script không có token Sentry). Connector bị từ chối → "Sentry: chưa kiểm". Stack trong file `ecsx-*` là script tạm của agent: resolve kèm
      ghi chú. Jev canary / số dư DFS chỉ khi phiên chạy pipeline.
    - Dòng `[skill]` WARN (bản skill đã nạp lệch repo) → theo bản repo, upload zip mới.
 3. **Đề xuất danh sách issue** theo master plan: trước hết issue có `session` = phiên này, rồi slot kế, rồi theo thứ tự
