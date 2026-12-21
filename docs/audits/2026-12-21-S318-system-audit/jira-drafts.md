@@ -72,4 +72,4 @@ Dạ chị, cập nhật CRM 21/12 (bản Dev):
 
 ---
 
-**Sửa sau khi đăng (21/12):** bản PR-22 #10892 ghi sai ngày của lượt hằng tuần đầu tiên (ghi ngày 22/12 kèm thứ sai): lượt hằng tuần đã chạy ngày 21/12 lúc 12:16 UTC. Câu ở trên là bản đã sửa; đăng lại + xoá #10892 chờ tech lead đồng ý.
+**Sửa sau khi đăng (21/12):** bản PR-22 #10892 ghi sai ngày của lượt hằng tuần đầu tiên (ghi ngày 22/12 kèm thứ sai): lượt hằng tuần đã chạy ngày 21/12 lúc 12:16 UTC. Câu ở trên là bản đã sửa; đã đăng lại PR-22 #10895 và xoá #10892 (tech lead đồng ý).

@@ -62,8 +62,8 @@ Mọi repo về main; 8 service ECS đúng bản mới nhất (CIS api = worker 
 
 ## Jira
 
-Đã đăng — PR-22 #10892, PR-25 #10893, PR-26 #10894.
-Tech lead approved the three drafts verbatim ('Đăng', 21/12 ~20:05); posted with tools/jira/post_comment.py, no tag. PR-22 #10892 named the wrong day (22/12, with a wrong weekday) for the first weekly run; the weekly run had already happened on 21/12: correction (repost + delete) proposed to the tech lead.
+Đã đăng — PR-22 #10895, PR-25 #10893, PR-26 #10894.
+Tech lead approved the three drafts verbatim ('Đăng', 21/12 ~20:05); posted with tools/jira/post_comment.py, no tag. PR-22 #10892 named the wrong day (22/12, with a wrong weekday) for the first weekly run; the weekly run had already happened on 21/12: correction (repost + delete) proposed to the tech lead. Fixed with the tech lead's ok: reposted as PR-22 #10895 and deleted #10892 (REST 204).
 
 ## Còn lại
 
