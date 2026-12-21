@@ -203,7 +203,7 @@ Tenants, AI & spend và phần lớn Platform.
 | Hằng ngày | CIS **Content workspace**: làm hoặc sửa tour, mở bản xem trước trên TripPlanner, rồi gửi chủ doanh nghiệp duyệt. |
 | Hằng ngày | CIS **Photos**: chọn ảnh bìa cho tour chưa có. |
 | Hằng tuần | Supply copy cho khách sạn và dịch vụ của Booking. AA content: bộ tài liệu chuẩn bị (prep pack) và mẫu tin nhắn cho CRM. |
-| Hằng tuần | CIS **Place cards**: đánh dấu thẻ địa điểm tự kiểm (auto-checked) là verified hoặc rejected. |
+| Hằng tuần | CIS **Place cards**: kiểm các thẻ trong mẫu hằng tuần (liệt kê trong kết quả của job mẫu sáng thứ Hai): địa điểm và từng thông tin, rồi đánh dấu mỗi thẻ verified hoặc rejected (khi reject ghi rõ sai chính địa điểm hay sai một thông tin). Không dựng lại thẻ: nhóm có quá nhiều thẻ sai được báo cho tech lead thành một ngoại lệ. |
 | Hằng tuần | Chạy viết lại tour theo nước khi tech lead yêu cầu. |
 
 ### Ứng dụng nào cho từng việc
