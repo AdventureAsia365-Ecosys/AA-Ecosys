@@ -216,5 +216,51 @@ class LockTest(unittest.TestCase):
         self.assertIsNot(ship_fresh.repo_lock("AA-Booking"), ship_fresh.repo_lock("AA-Partner"))
 
 
+class Mig4PreflightTest(unittest.TestCase):
+    """GRD-28 (S317 Booking #510): the wave preflight refused a MIG-4 code PR whose only red checks came from a
+    migration that merged after its CI, before the gate's GRD-25 merge-base step could run."""
+
+    HOST = staticmethod(lambda runner: ship_wave.HostState("aa365-sso", "SSO", 300, "renew", 6.0))
+    RED_MIG4 = [check("Lint"), check("Migration preflight", "FAILURE"), check("Integration (1/2)", "FAILURE")]
+
+    def runner(self, checks, late_files):
+        r = (FakeRunner()
+             .on(("gh", "pr", "view", "510"), js(pr(510, head=HEAD, checks=checks)))
+             .on(("gh", "run", "list", "--commit", HEAD), js([run_row("CI", created="2026-11-01T10:00:00Z")])))
+        if late_files:
+            r.on(("gh", "api", f"repos/{ORG}/AA-Booking/compare/{HEAD}...main"),
+                 compare(("5" * 40, "2026-11-01T10:20:00Z")))
+            r.on(("gh", "api", f"repos/{ORG}/AA-Booking/commits/{'5' * 40}"), js(late_files))
+        return r
+
+    def preflight(self, r):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return ship_wave.preflight(r, ship_wave.parse_items(["booking#510"]), min_session=60, min_mem=4.0,
+                                       host=self.HOST)
+
+    def test_mig4_red_only(self):
+        self.assertTrue(ship_fresh.mig4_red_only(["CI / Migration preflight (failure)",
+                                                 "CI / Integration (2/3) (failure)"]))
+        self.assertFalse(ship_fresh.mig4_red_only(["CI / Migration preflight (failure)", "CI / Unit tests (failure)"]))
+        self.assertFalse(ship_fresh.mig4_red_only([]))
+
+    def test_red_from_a_late_migration_is_let_through_to_the_gate(self):
+        pf = self.preflight(self.runner(self.RED_MIG4, ["migrations/120_x.sql"]))
+        self.assertEqual(pf.problems, [])
+        self.assertTrue(any("GRD-28" in ln and "55555555 migrations/120_x.sql" in ln for ln in pf.lines), pf.lines)
+
+    def test_red_without_a_late_dependency_still_refuses(self):
+        pf = self.preflight(self.runner(self.RED_MIG4, None))  # compare answers: nothing merged since the CI
+        self.assertEqual(len(pf.problems), 1)
+        self.assertIn("red checks before queueing", pf.problems[0])
+
+    def test_another_red_check_refuses_without_reading_the_compare(self):
+        r = self.runner([check("Migration preflight", "FAILURE"), check("Unit tests", "FAILURE")],
+                        ["migrations/120_x.sql"])
+        pf = self.preflight(r)
+        self.assertEqual(len(pf.problems), 1)
+        self.assertFalse(r.called(f"repos/{ORG}/AA-Booking/compare/{HEAD}...main"))
+
+
 if __name__ == "__main__":
     unittest.main()
