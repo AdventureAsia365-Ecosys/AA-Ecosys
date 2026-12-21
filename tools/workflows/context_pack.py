@@ -18,6 +18,12 @@ at the end, so an agent knows what to open by hand):
    exist yet (new files);
 3. the lessons of the touched areas: the output of tools/lessons/for_area.py --paths ... when that tool exists in the
    workspace root, else the lessons.md entries that name a keyword of the touched paths (ranked by keyword hits);
+3a. cross-owner grants (GRD-26, S317 l4: `raw_tours.supplier_id` was not granted to `booking` and the lane stopped
+   half way): for each table or view of another owner's schema that the issue text (or --goal-file) names as
+   `schema.object[.column]`, or as `object.column` / a bare object name with an underscore when the name is unique in
+   the reference, the grants docs/architecture/db-schema-reference.md lists for the lane repo's runtime role (schema
+   USAGE, table privileges, column privileges); a missing one is flagged in the pack and printed as a WARN, so the
+   orchestrator asks the owner for the grant before the lane starts;
 4. the CONTEXT.md sections (the core page and its docs/context/*.md detail pages, AA-1353) whose heading or text
    names a keyword of the touched paths or the issue id, best match first; the first section of each core page is
    always kept (what the repo is).
@@ -51,6 +57,16 @@ FIRST_SECTION_MAX = 2500
 MAX_FILES = 300
 FOR_AREA_REL = Path("tools/lessons/for_area.py")
 LESSONS_REL = Path("skill/aa-lessons/lessons.md")
+SCHEMA_REF_REL = Path("docs/architecture/db-schema-reference.md")
+GRANTS_MAX = 4000
+# Lane repo -> (owner role of its schemas, its runtime role), as docs/database/schema-ownership.md names them.
+REPO_ROLES = {"AA-CIS-App": ("cis_owner", "cis_app"), "AA-Booking": ("bk_owner", "booking"),
+              "AA-TripPlanner-Web": ("tp_owner", "tripplanner"), "AA-Partner": ("crm_owner", "crm_app")}
+OBJ_HEADING_RE = re.compile(r"^### `([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*)` \(([A-Za-z ]+)")
+SCHEMA_ROW_RE = re.compile(r"^\| `([a-z_][a-z0-9_]*)` \| (\w+) \|[^|]*\|[^|]*\| ([^|]*)\|")
+GRANT_RE = re.compile(r"^- grant `([^`]+)`: ([A-Z ,*]+)$")
+COL_GRANT_RE = re.compile(r"^- column grant `([^`]+)`: ([A-Z ,*]+) \(([^)]*)\)")
+IDENT_RE = re.compile(r"(?<![\w.])([a-z_][a-z0-9_]*)(?:\.([a-z_][a-z0-9_]*))?(?:\.([a-z_][a-z0-9_]*))?(?![\w])")
 
 STOPWORDS = frozenset("""
 api app apps src lib libs test tests unit integration e2e fixture frontend backend web doc docs readme index init
@@ -278,6 +294,129 @@ def lessons_for(root: Path, paths: list[str], pats: list[tuple[str, re.Pattern]]
 
 
 # --- assembly ----------------------------------------------------------------------------------------------------
+@dataclass
+class DbObject:
+    schema: str
+    name: str
+    kind: str
+    owner: str = ""
+    columns: set[str] = field(default_factory=set)
+    grants: dict[str, set[str]] = field(default_factory=dict)  # role -> privileges
+    col_grants: dict[str, dict[str, set[str]]] = field(default_factory=dict)  # role -> privilege -> columns
+
+
+def parse_schema_reference(text: str) -> tuple[dict[str, tuple[str, set[str]]], dict[str, DbObject]]:
+    """({schema: (owner, roles with USAGE)}, {"schema.object": DbObject}) from the generated schema reference."""
+    schemas: dict[str, tuple[str, set[str]]] = {}
+    objects: dict[str, DbObject] = {}
+    cur: DbObject | None = None
+    in_cols = in_schemas = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_schemas = line.strip() == "## Schemas"
+        m = SCHEMA_ROW_RE.match(line) if in_schemas else None
+        if m:
+            usage = {g.split(":")[0].strip() for g in m.group(3).split(";") if "USAGE" in g}
+            schemas[m.group(1)] = (m.group(2), usage)
+            continue
+        m = OBJ_HEADING_RE.match(line)
+        if m:
+            cur = DbObject(m.group(1), m.group(2), m.group(3).strip().lower())
+            objects[f"{cur.schema}.{cur.name}"] = cur
+            in_cols = False
+            continue
+        if line.startswith("#"):
+            cur = None
+            continue
+        if cur is None:
+            continue
+        if line.startswith("```"):
+            in_cols = not in_cols
+        elif in_cols and line.strip():
+            cur.columns.add(line.split()[0])
+        elif line.startswith("- owner `"):
+            cur.owner = line.split("`")[1]
+        elif (g := GRANT_RE.match(line)):
+            cur.grants[g.group(1)] = {x.strip().rstrip("*") for x in g.group(2).split(",")}
+        elif (g := COL_GRANT_RE.match(line)):
+            per = cur.col_grants.setdefault(g.group(1), {})
+            for priv in (x.strip().rstrip("*") for x in g.group(2).split(",")):
+                per.setdefault(priv, set()).update(c.strip() for c in g.group(3).split(","))
+    return schemas, objects
+
+
+def lane_repo_name(repo: Path) -> str:
+    """The repo name of a checkout or worktree: its folder when known, else its origin URL."""
+    if repo.name in REPO_ROLES:
+        return repo.name
+    res = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"], capture_output=True, text=True,
+                         check=False)
+    return re.sub(r"\.git$", "", res.stdout.strip().rstrip("/").rsplit("/", 1)[-1]) if res.returncode == 0 else ""
+
+
+def named_objects(text: str, schemas: dict, objects: dict[str, DbObject]) -> list[tuple[DbObject, str]]:
+    """(object, column or '') for each object the text names, in order of first mention."""
+    by_name: dict[str, list[DbObject]] = {}
+    for o in objects.values():
+        by_name.setdefault(o.name, []).append(o)
+    found: dict[tuple[str, str], tuple[DbObject, str]] = {}
+    for a, b, c in IDENT_RE.findall(text):
+        hit: tuple[DbObject, str] | None = None
+        if b and a in schemas and f"{a}.{b}" in objects:
+            o = objects[f"{a}.{b}"]
+            hit = (o, c if c in o.columns else "")
+        elif not c and "_" in a and len(by_name.get(a, [])) == 1:
+            o = by_name[a][0]
+            if not b:
+                hit = (o, "")
+            elif b in o.columns:
+                hit = (o, b)
+        if hit:
+            found.setdefault((f"{hit[0].schema}.{hit[0].name}", hit[1]), hit)
+    return list(found.values())
+
+
+def cross_owner_grants(text: str, repos: list[Path], root: Path) -> tuple[str, list[str]]:
+    """GRD-26: the pack section listing the lane role's grants on other owners' objects the text names, and one
+    warning per missing grant. ('', []) when no lane repo has a runtime role or nothing cross-owner is named."""
+    ref = root / SCHEMA_REF_REL
+    lanes = [(n, *REPO_ROLES[n]) for n in (lane_repo_name(r) for r in repos) if n in REPO_ROLES]
+    if not lanes or not ref.is_file():
+        return "", []
+    schemas, objects = parse_schema_reference(ref.read_text(encoding="utf-8", errors="replace"))
+    named = named_objects(text, schemas, objects)
+    lines, warnings = [], []
+    for repo, owner_role, role in lanes:
+        for o, col in named:
+            schema_owner, usage = schemas.get(o.schema, (o.owner, set()))
+            if schema_owner == owner_role:
+                continue  # the lane repo's own schema
+            privs = o.grants.get(role, set())
+            cols = {p for p, cs in o.col_grants.get(role, {}).items() if col and col in cs}
+            what = f"`{o.schema}.{o.name}{'.' + col if col else ''}` ({o.kind}, owner {o.owner or schema_owner})"
+            missing = []
+            if role not in usage:
+                missing.append(f"USAGE on schema {o.schema}")
+            if "SELECT" not in privs and "SELECT" not in cols:
+                missing.append("SELECT" + (f" on column {col}" if col else ""))
+            have = ", ".join(sorted(privs)) or "none"
+            if cols:
+                have += f"; column {col}: {', '.join(sorted(cols))}"
+            if missing:
+                lines.append(f"- {what}: `{role}` has {have}. **MISSING: {'; '.join(missing)}** (a grant migration "
+                             f"of the owner repo first, or read it through a granted view)")
+                warnings.append(f"GRD-26: {repo} role {role} lacks {', '.join(missing)} on {o.schema}.{o.name}"
+                                f"{'.' + col if col else ''}")
+            else:
+                lines.append(f"- {what}: `{role}` has {have}")
+    if not lines:
+        return "", []
+    head = ("## Cross-owner grants\n\nFrom docs/architecture/db-schema-reference.md, for the lane repo's runtime role "
+            "(GRD-26). A MISSING line means the lane cannot read that object as written: settle the grant before the "
+            "lane starts.\n\n")
+    return head + "\n".join(lines) + "\n", warnings
+
+
 def clip(text: str, budget: int, what: str, pack: Pack) -> str:
     data = text.encode("utf-8")
     if len(data) <= budget:
@@ -298,7 +437,7 @@ def nbytes(s: str) -> int:
 
 
 def build(issue_id: str, issue_file: Path, repos: list[Path], paths: list[str], max_bytes: int,
-          root: Path = ROOT) -> tuple[str, list[str], list[str]]:
+          root: Path = ROOT, goal: str = "") -> tuple[str, list[str], list[str]]:
     """(pack markdown, warnings, what was cut for size)."""
     pack = Pack()
     issue_text, warnings = read_issue(issue_file, issue_id)
@@ -324,6 +463,11 @@ def build(issue_id: str, issue_file: Path, repos: list[Path], paths: list[str], 
         warnings.append("the issue has no Done-when section")
     issue_md += "### Issue text\n\n" + rest + "\n"
     pack.parts.append(clip(issue_md, int(max_bytes * ISSUE_SHARE), "issue text", pack))
+
+    grants_md, grant_warnings = cross_owner_grants(f"{issue_text}\n{goal}", repos, root)
+    warnings.extend(grant_warnings)
+    if grants_md:
+        pack.parts.append(clip(grants_md, GRANTS_MAX, "cross-owner grants", pack))
 
     files_md = "## Files\n\n"
     total_files = 0
@@ -387,6 +531,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True, help="pack file to write (markdown)")
     ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="size cap of the pack (default %(default)s)")
     ap.add_argument("--root", default=str(ROOT), help="workspace root holding skill/ and tools/lessons (default: this repo)")
+    ap.add_argument("--goal-file", default="", help="the lane goal text, scanned with the issue for cross-owner "
+                                                   "tables and views (GRD-26)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"AA-\d+", a.issue):
         print(f"context_pack: '{a.issue}' is not AA-<n>", file=sys.stderr)
@@ -403,7 +549,8 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         print(f"context_pack: no repo at {', '.join(missing)}", file=sys.stderr)
         return 2
-    text, warnings, cut = build(a.issue, issue_file, repos, a.paths, a.max_bytes, Path(a.root))
+    goal = Path(a.goal_file).read_text(encoding="utf-8") if a.goal_file and Path(a.goal_file).is_file() else ""
+    text, warnings, cut = build(a.issue, issue_file, repos, a.paths, a.max_bytes, Path(a.root), goal)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
