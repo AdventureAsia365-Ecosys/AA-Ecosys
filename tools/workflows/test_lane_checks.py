@@ -429,6 +429,9 @@ if "--allow-missing-tools" in sys.argv:
     sys.exit(0)
 if not shutil.which("ruff"):
     print("ruff is not installed"); sys.exit(2)
+kinds = sys.argv[sys.argv.index("--kind") + 1]
+if "typescript" in kinds and not os.path.exists("frontend/node_modules/eslint"):
+    print("[typescript] frontend/node_modules is missing"); sys.exit(2)
 if os.path.exists("COMPLEX"):
     print("[python] NEW api/x.py::handler complexity 13 > 10"); sys.exit(1)
 print("python: 1 measured, limit 10, 0 over the limit (baseline 0)")
@@ -436,7 +439,8 @@ print("python: 1 measured, limit 10, 0 over the limit (baseline 0)")
 
 
 class CodeHealthTest(Base):
-    """GRD-29 (S317 l11 / l12): the CIS prepush line also runs code_health with every kind and the venv on PATH."""
+    """GRD-29 (S317 l11 / l12): the CIS prepush line also runs code_health with the venv on PATH; typescript only when
+    the diff touches frontend/ or the code-health files (S318 review: a backend lane has no frontend/node_modules)."""
 
     def cis(self, venv: bool = True) -> Path:
         wt = self.repo("AA-CIS-App", files={"scripts/pre-push.sh": PREPUSH_OK,
@@ -447,15 +451,44 @@ class CodeHealthTest(Base):
         self.commit(wt, "api/x.py", "X = 1\n")
         return wt
 
-    def test_code_health_runs_with_the_venv_and_every_kind(self):
-        wt = self.cis()
+    def prepush(self, wt: Path) -> tuple[int, dict, str]:
         with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
             rc, res = self.run_json(str(wt), "--only", "prepush")
+        return rc, res, (self.base / "out" / wt.name / "code-health.log").read_text()
+
+    def test_a_backend_diff_without_node_modules_runs_python_and_files_only(self):
+        wt = self.cis()
+        self.assertFalse((wt / "frontend" / "node_modules").exists())
+        rc, res, log = self.prepush(wt)
         self.assertEqual(rc, 0, res)
         self.assertIn("code_health PASS", res[(wt.name, "prepush")]["reason"])
-        log = (self.base / "out" / wt.name / "code-health.log").read_text()
-        self.assertIn("check --kind python,files,typescript --base origin/main", log)
+        self.assertIn("check --kind python,files --base origin/main", log)
         self.assertIn(f"ruff {wt}/.venv/bin/ruff", log)
+
+    def test_a_frontend_diff_adds_typescript(self):
+        wt = self.cis()
+        write(wt, "frontend/node_modules/eslint/package.json", "{}\n")
+        self.commit(wt, "frontend/app/page.tsx", "export const X = 1;\n")
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 0, res)
+        self.assertIn("check --kind python,files,typescript --base origin/main", log)
+
+    def test_a_code_health_baseline_change_adds_typescript(self):
+        wt = self.cis()
+        write(wt, "frontend/node_modules/eslint/package.json", "{}\n")
+        self.commit(wt, ".github/code-health-baseline.json", "{}\n")
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 0, res)
+        self.assertIn("--kind python,files,typescript", log)
+
+    def test_a_frontend_diff_without_node_modules_fails_with_the_install_hint(self):
+        wt = self.cis()
+        self.commit(wt, "frontend/app/page.tsx", "export const X = 1;\n")
+        rc, res, log = self.prepush(wt)
+        self.assertEqual(rc, 1, res)
+        reason = res[(wt.name, "prepush")]["reason"]
+        self.assertIn("code_health typescript needs frontend/node_modules", reason)
+        self.assertIn("npm ci", log)
 
     def test_a_new_complex_function_fails_the_prepush_line(self):
         wt = self.cis()

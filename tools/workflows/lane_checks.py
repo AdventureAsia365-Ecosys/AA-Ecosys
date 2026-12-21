@@ -26,10 +26,13 @@ Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something
               MAX_HEAVY_PROCS heavy processes running) and FAILs with the heavy pids instead of starting when memory
               is short (GUARD_RAM_OVERRIDE=1 overrides, logged like the hook).
               A FAIL whose log ends in an install step (pip / npm / pip-audit) is run once more (lesson S296).
-              AA-CIS-App also runs `.github/scripts/code_health.py check --kind python,files,typescript --base
-              origin/main` with the CIS venv's bin first on PATH and no --allow-missing-tools (GRD-29, S317 l11 / l12:
-              the fast pre-push skips a missing ruff, so lane_checks passed and the push hook blocked); its output goes
-              to code-health.log.
+              AA-CIS-App also runs `.github/scripts/code_health.py check --kind <kinds> --base origin/main` with the
+              CIS venv's bin first on PATH and no --allow-missing-tools (GRD-29, S317 l11 / l12: the fast pre-push
+              skips a missing ruff, so lane_checks passed and the push hook blocked); its output goes to
+              code-health.log. The kinds follow the CIS pre-push (do_code_health): python,files always, typescript
+              only when the diff touches frontend/ or the code-health files (.github/code-health*,
+              .github/scripts/code_health*). Then a missing frontend/node_modules FAILs with the install hint (CI
+              lints it); a backend-only lane needs no node_modules.
   gitleaks    gitleaks git --log-opts=origin/<default>..HEAD [--config .gitleaks.toml] --redact, the binary picked by
               tools/github/gitleaks_resolve.py (the CI pin 8.30.1 first). No working binary = FAIL (CI runs it).
   change-guard  tools/sync/change_guard.py check --json. Findings FAIL in AA-CIS-App, AA-Booking, AA-Partner and
@@ -129,7 +132,8 @@ GUARD_CORE = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "shell_
 PROC = Path("/proc")
 LIGHT_TIMEOUT_S = 300
 CODE_HEALTH_REPOS = {"AA-CIS-App": ".venv"}  # repo -> its venv folder (worktree first, then the main checkout)
-CODE_HEALTH_KINDS = "python,files,typescript"
+CODE_HEALTH_KINDS = "python,files"  # always; typescript joins when the diff touches CODE_HEALTH_TS_PATHS
+CODE_HEALTH_TS_PATHS = ("frontend/", ".github/code-health", ".github/scripts/code_health")  # = CIS pre-push
 LS_REMOTE_TIMEOUT_S = 30
 REASON_MAX = 160
 
@@ -389,7 +393,9 @@ def repo_venv_bin(t: Target, folder: str) -> Path | None:
 
 def code_health(ctx: Ctx, t: Target) -> str:
     """GRD-29: '' when the repo has no code-health ratchet here or it passes, else why it fails. Runs as the CIS push
-    hook would with the venv active (ruff from the venv), every kind, and a missing tool fails (CI has it)."""
+    hook would with the venv active (ruff from the venv) and a missing tool fails (CI has it). TypeScript is measured
+    only when the diff touches frontend/ or the code-health files, as the CIS pre-push decides (a fresh worktree for a
+    backend change has no frontend/node_modules, and code_health.py exits 2 without it)."""
     folder = CODE_HEALTH_REPOS.get(t.repo)
     script = t.path / ".github" / "scripts" / "code_health.py"
     if folder is None or not script.is_file():
@@ -398,7 +404,16 @@ def code_health(ctx: Ctx, t: Target) -> str:
     py = str(vbin / "python") if vbin else sys.executable
     extra = {"PATH": f"{vbin}{os.pathsep}{os.environ.get('PATH', '')}", "VIRTUAL_ENV": str(vbin.parent)} if vbin else {}
     log = log_file(ctx, t, "code-health")
-    rc, out = run_cmd([py, "-B", str(script), "check", "--kind", CODE_HEALTH_KINDS, "--base", t.base], t.path, log,
+    ts = any(f.startswith(CODE_HEALTH_TS_PATHS) for f in changed(t))
+    kinds = f"{CODE_HEALTH_KINDS},typescript" if ts else CODE_HEALTH_KINDS
+    if ts and not (t.path / "frontend" / "node_modules").is_dir():
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text(f"# not run: the diff touches frontend/ or the code-health files, so --kind {kinds} needs\n"
+                       f"# frontend/node_modules (CI installs it); run `npm ci` in {t.path / 'frontend'}\n",
+                       encoding="utf-8")
+        return ("code_health typescript needs frontend/node_modules (the diff touches frontend/ or the code-health "
+                f"files): npm ci in frontend/ -> {log}")
+    rc, out = run_cmd([py, "-B", str(script), "check", "--kind", kinds, "--base", t.base], t.path, log,
                       LIGHT_TIMEOUT_S, extra)
     if rc == 0:
         return ""
