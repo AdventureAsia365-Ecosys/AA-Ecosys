@@ -739,13 +739,17 @@ const PREP = {
         required: ['repo', 'branch', 'changed_files'],
       },
     },
+    stale: { type: 'array', items: { type: 'string' } },
   },
   required: ['prs'],
 }
 phase('Prep')
 const prep = await agent(`YOUR ONLY JOB is to list the changed files of these local branches for AA_Ecosys session ${S}, lane ${L.key}.
-Read only: never edit, stage, commit, stash or push. For each branch run git -C <worktree> diff --name-only <base>...HEAD (the base
-in brackets; root repo origin/master, others origin/main when none is given) and return every path, relative to the repo root.${PACK ? `
+Read only: never edit, stage, commit, stash or push. For each branch first run git -C <worktree> fetch -q origin (GRD-32: a stale
+base lists files of PRs merged since as changes), then git -C <worktree> diff --name-only <base>...HEAD (the base
+in brackets; root repo origin/master, others origin/main when none is given) and return every path, relative to the repo root.
+When git -C <worktree> rev-list --count HEAD..<base> is not 0 after the fetch, add "<repo>: branch N commit(s) behind <base>"
+to stale (the orchestrator merges the base in before the PR).${PACK ? `
 This stage needs no issue context: do not read the Linear issue, CONTEXT.md, lessons.md or the context pack ${PACK}.` : ''}
 ${prList}`, { label: `prep:${L.key}`, phase: 'Prep', schema: PREP, effort: 'low', ...modelOpt(MODELS, 'prep') })
 const prepByBranch = new Map(((prep && prep.prs) || []).map(p => [`${p.repo}|${p.branch}`, p.changed_files || []]))
@@ -759,6 +763,9 @@ const reviewPrs = impl.prs.map(p => {
   return { ...p, changed_files: [...new Set([...own, ...seen])] }
 })
 if (prepMissing.length) log(`lane ${L.key}: changed_files missed paths git shows (used for the review count): ${prepMissing.join('; ')}`)
+// GRD-32 (S317 l8, l12): the prep fetched first; a branch behind its base is merged up before the PR, not reviewed as is
+const prepStale = ((prep && prep.stale) || []).filter(x => typeof x === 'string' && x.trim())
+if (prepStale.length) log(`lane ${L.key}: stale base after fetch: ${prepStale.join('; ')}; merge the base in before the PR`)
 const SPEC_LENS = SPEC
   ? `spec (tasks ${SPEC.tasks.join(', ')} of ${SPEC.dir}: every requirement those tasks name has the test or live step its Verify line asks for, in the diff or in live_steps; no behaviour outside the spec; tasks.md ticks match the work; trace_check.py check passes on the spec; the lane trace below is true)`
   : null
@@ -792,7 +799,7 @@ Review-prep facts (git, already gathered; do not list or explore the repo again)
 ${fileList}
 Context: ${PACK_RULE}. Read the diff and, only where a changed line calls into it, the code it calls; no fresh exploration of the repo.` : ''
 const reviewPlan = { reviewers: reviewerCount, agents: reviewLenses.length, risk: risk.level, reasons: risk.reasons.slice(0, 12), forced: Boolean(L.reviewers),
-  models: { ...MODELS, review: reviewModel.model }, prep_missing: prepMissing, tier: TIER.tier, budget: TIER.budget }
+  models: { ...MODELS, review: reviewModel.model }, prep_missing: prepMissing, prep_stale: prepStale, tier: TIER.tier, budget: TIER.budget }
 
 phase('Review')
 const reviews = (await parallel(reviewLenses.map((lens, i) => () => agent(
