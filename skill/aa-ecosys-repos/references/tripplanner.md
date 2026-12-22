@@ -45,6 +45,9 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md` (trang lõi) + `docs/c
   SĐT kể cả kiểu VN, CMND / CCCD, hộ chiếu, thẻ, STK, tên tự giới thiệu, ngày sinh, mật khẩu) bị thay bằng placeholder;
   thứ gì trông như dữ liệu cá nhân mà không cắt sạch được thì từ chối trước mọi lời gọi model (không dòng ledger). Corpus
   `backend/tests/fixtures/chat_pii_corpus.json` là cổng CI: thêm case khi phát hiện lọt.
+- Bật / tắt chat lập kế hoạch theo đại lý (AA-1186, S319): CIS setting `tripplanner.ai.plan_chat_enabled`; đại lý pilot
+  mặc định **tắt** (`is_pilot` trên `catalog.v_tenant_tripplanner_v1`). Tắt thì tab chat ẩn và API từ chối, kể cả trang
+  đang mở. Cách bật: `docs/ops/runbooks/pilot-agency-onboarding.md`.
 - Red-team AI của chat lập kế hoạch: invoke trực tiếp chỉ cho operator của assembly Lambda (`{"redteam": {...}}`, chỉ
   dev / test / local; mặc định dry run, chạy thật cần `apply` + `stop_usd`), stage ledger `adhoc_aa1166_redteam_tp`
   (chi tiết: `docs/context/backend-and-jobs.md` mục operator-only direct invokes).

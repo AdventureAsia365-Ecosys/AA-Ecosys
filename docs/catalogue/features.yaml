@@ -1595,8 +1595,8 @@ features:
     module: ai
     name: AI narration and plan chat
     name_vi: Thuyết minh AI và trò chuyện lên lịch trình
-    summary_vi: "AI viết lời dẫn cho chuyến đi và trò chuyện lên kế hoạch, có nhãn AI, giới hạn lượt và mức trần chi phí; mỗi đại lý có số phiên lên lịch trình bằng AI mỗi tháng theo gói, phiên đã bắt đầu vẫn tiếp tục, và khi hết lượt khách thấy thông báo trung tính còn đại lý nhận một thông báo trong Content studio trong tháng đó."
-    summary: AI-written narration of a trip and the planning chat, with AI labels, rate limits and spend caps; each agency gets a monthly number of AI planning sessions from its plan, a session already started keeps going, and when the allowance is used up the traveller sees a neutral notice and the agency gets one notice in its Content studio that month.
+    summary_vi: "AI viết lời dẫn cho chuyến đi và trò chuyện lên kế hoạch, có nhãn AI, giới hạn lượt và mức trần chi phí; mỗi đại lý có số phiên lên lịch trình bằng AI mỗi tháng theo gói, phiên đã bắt đầu vẫn tiếp tục, và khi hết lượt khách thấy thông báo trung tính còn đại lý nhận một thông báo trong Content studio trong tháng đó. Admin bật hoặc tắt trò chuyện cho từng đại lý; đại lý pilot mặc định tắt."
+    summary: AI-written narration of a trip and the planning chat, with AI labels, rate limits and spend caps; each agency gets a monthly number of AI planning sessions from its plan, a session already started keeps going, and when the allowance is used up the traveller sees a neutral notice and the agency gets one notice in its Content studio that month. An administrator turns the chat on or off per agency; it is off by default for a pilot agency.
     roles: [public, traveller]
     status: live
     surface: ["route:bff/trip", "route:lambda/assembly"]
