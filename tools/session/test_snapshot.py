@@ -474,6 +474,19 @@ class SellableTest(unittest.TestCase):
                                  0)  # refused inside a subagent: SKIP, nothing written
             self.assertFalse((ws / ".tmp-session").exists())
 
+    def test_review_state_pending_wins_and_closed_rows_are_left_out(self):
+        # CIS enters a failed rewrite of a live tour as 'dismissed' while an older policy review stays pending.
+        sql = " ".join(review_state.STATE_SQL.split())
+        self.assertIn("rq.review_status NOT IN ('superseded', 'dismissed')", sql)
+        self.assertTrue(sql.endswith(
+            "ORDER BY rt.source_key, (rq.review_status = 'pending') DESC, rq.created_at DESC"), sql)
+
+    def test_every_review_status_the_query_returns_has_a_label(self):
+        # review_status_enum of CIS (migrations 003, 073, 158) without the values the query leaves out
+        enum = {"pending", "approved", "rejected", "skipped", "superseded", "dismissed"}
+        left_out = {s for s in enum if f"'{s}'" in review_state.STATE_SQL.split("NOT IN (")[1].split(")")[0]}
+        self.assertEqual(enum - left_out, set(pilot_list.REVIEW))
+
     def test_review_state_keys(self):
         self.assertEqual(review_state.keys_from_env({"TOUR_KEYS": "a-1,b:2"}), ["a-1", "b:2"])
         for bad in ("", "a b", "a;drop"):

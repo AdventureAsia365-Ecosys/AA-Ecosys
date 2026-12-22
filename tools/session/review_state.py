@@ -3,8 +3,11 @@ api container (tools/session/snapshot.py --pilot-list, orchestrator only), whose
 
     TOUR_KEYS=<key>,<key>,...   the `source_id` of `catalog.v_tour` (= `silver_aa_internal.raw_tours.source_key`)
 
-Prints one line per tour that has a row, parsed by snapshot.py, `REVIEW <tour key> <status>`: the newest row of the AA
-master content (rows of an agency's own version are left out); then `REVIEW_DONE`. No reviewer, no note, no content.
+Prints one line per tour that has an open or decided row, parsed by snapshot.py, `REVIEW <tour key> <status>`, for the
+AA master content (rows of an agency's own version are left out); then `REVIEW_DONE`. No reviewer, no note, no content.
+Same rule as the Review Queue page (AA-CIS-App `review.py`): 'superseded' and 'dismissed' rows are closed without a
+verdict and left out. A pending row wins over a newer one: CIS enters a failed rewrite of a live tour as 'dismissed'
+and keeps the pending policy review open, so the newest row alone would hide a tour that waits for a person.
 Columns: docs/architecture/db-schema-reference.md (`silver_aa_internal.review_queue`: tour_id, review_status,
 created_at, tenant_tour_version_id; `silver_aa_internal.raw_tours`: tour_id, source_key).
 """
@@ -21,7 +24,8 @@ SELECT DISTINCT ON (rt.source_key) rt.source_key AS tour_key, rq.review_status::
 FROM silver_aa_internal.review_queue rq
 JOIN silver_aa_internal.raw_tours rt ON rt.tour_id = rq.tour_id
 WHERE rt.source_key = ANY($1::text[]) AND rq.tenant_tour_version_id IS NULL
-ORDER BY rt.source_key, rq.created_at DESC
+  AND rq.review_status NOT IN ('superseded', 'dismissed')
+ORDER BY rt.source_key, (rq.review_status = 'pending') DESC, rq.created_at DESC
 """
 
 
