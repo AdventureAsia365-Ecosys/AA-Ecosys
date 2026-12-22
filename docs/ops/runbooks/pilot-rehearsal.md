@@ -335,7 +335,7 @@ The agency name passed with `--agency` must be the planner's exact name and carr
 ### X5: the B2B booking pipeline, end to end (AA-1355)
 
 One script, `tools/uat/b2b-e2e.cjs` (pure parts in `tools/uat/lib/b2b-e2e.cjs`, unit tests
-`tools/uat/tests/b2b-e2e.test.cjs`), walks the B2B pipeline of the business owner's PR-33 on `pilot-rehearsal-01`
+`tools/uat/tests/b2b-e2e.test.cjs` and, for steps 11 to 14, `tools/uat/tests/b2b-e2e-steps-11-14.test.cjs`), walks the B2B pipeline of the business owner's PR-33 on `pilot-rehearsal-01`
 with synthetic suppliers only, and proves each step with a check. It costs 0 USD (no model, no paid API) and needs no
 state from the other UAT scenarios: it makes its own lead, trip and proposal.
 
@@ -411,6 +411,15 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    an e-mail code from `inbound-admin/`. REFUSED (exit
    5) names the fixture that is missing.
 
+   `--tour <contract> --tour <hand>` names the two tours instead of the two flags. **Tour scope** (AA-1467, every mode
+   but `--cleanup`): each tour is a SYNTHETIC plan (the supplier guard) or a plan of the pilot rehearsal set (the
+   AA-1471 set, read by the E2E administrator from `GET /booking/rehearsal-set`) that nothing blocks. A plan of the set
+   that its fence still blocks (`real_operating_dmc`, `real_component`, `real_package`, `real_price_version`) and a set
+   that cannot be read refuse the run (exit 5). The preflight also checks the first half of the **mail rule** (check
+   `mail-recipients-pre`: every DMC of the run is SYNTHETIC and every address it has is on the E2E mail domain, or it
+   has none) and walks every JSON leaf and key the agency read so far for the DMCs' names (check `no-dmc-name-pre`: each
+   name as written and without the `SYNTHETIC` mark, any case).
+
    `--set-synthetic-dmc-email` (or env `AA1411_DMC_EMAIL=1`), with `--run` or `--check`: after the supplier guard, the
    E2E administrator gives each tour's synthetic DMC an address on the E2E mail domain
    (`dmc-sup<n>@e2e-mail.lumiguides.it.com`, skipped when it already has it), so Booking mails its supplier requests
@@ -428,8 +437,8 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    synthetic agency).
 
    `--keep-case` (with `--run` only; refused with `--check` or `--cleanup`): the run stops after step 9 (the client
-   accepted, the deposit recorded, AA confirmed the hold, Booking issued its per-booking invoice), skips step 10 (no
-   supplier booking, bill or payout on the case) and its own cleanup, and hands the confirmed case to a walk that needs
+   accepted, the deposit recorded, AA confirmed the hold, Booking issued its per-booking invoice), skips steps 10 to 14
+   (no supplier booking, bill, payout, reconfirmation or cancel on the case) and its own cleanup, and hands the confirmed case to a walk that needs
    one (the AA-1416 agency-cancel walk: dry run, cancel, DMC confirmations, the contract mismatch tile, and since AA-1426 the
    confirmed DMC fee billed as its own line on the agency's settlement draft, with AA's net on the case; run fixture
    step 5 `--cancel-tiers` first, so the contract DMC's line has a fee tier). It prints and
@@ -455,7 +464,13 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
 | 8 | The client accepts (typing the lead's name); the agency records the deposit; the trip is booked and `crm_booking_sync` confirms the hold. Then the customer-data filter again, as a deciding check: no traveller name, address or phone in any supplier request (every status) or its items, in the supplier gate's holds, or in Booking's confirmation and vouchers of the booking (one it cannot read is a warning naming it) |
 | 9 | Booking's per-booking deposit invoice, issued today, with terms from the DMC contract or the AA default; the B2B desk's supplier requests (filter All, the request code in the tab's search box `q`, so the row is found among any number of test rows) list the answered request. **Late run** (`--days-ahead 14` to `29`, AA-1361): ONE per-booking full invoice instead (check `full-invoice`), no deposit or balance invoice next to it, due before the departure |
 | 10 | The supplier payout gate (AA-1362), on the run's own trip case: the A10h E2E administrator generates the case's supplier bookings (one for the contract tour's DMC package and one for the hand-priced tour's operating DMC, booked whole; S307), the A10e staff writer requests and confirms one of the contract tour's DMC, the A10e-6 pricing maker enters that synthetic supplier's bill (a full bill, number marked `SYNTHETIC`), the pricing checker approves it, and the administrator tries to pay it while the agency has not paid AA. The bill's gate must read blocked, `agency_balance_unpaid`, with Pay off, and the payout attempt must be refused 409 `agency_balance_unpaid`. The attempt is dated 30 days ahead, a day Booking refuses only after the gate, so a wrong gate fails the check without recording a payout |
-| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; step 10's bill is cancelled (any payout a wrong gate let through is voided first) and its confirmed supplier booking cancelled (the trip cancel cancels the pending ones); a trip that never booked has its proposal withdrawn (the CRM releases the version's Booking hold) and is marked Lost. Booking then withdraws the supplier requests only that hold needed (reasons `hold_released` / `booking_cancelled`); the run waits for that and falls back to a staff withdraw (synthetic only) for what is still live. A fallback after the hold end was asked fails the check `cleanup-requests` of the run. Each step is best effort and each run's cleanup counts its writes from zero |
+| 11 | Pre-trip reconfirm (AA-1363 T-7; AA-1467): the A10e staff writer requests and confirms the other DMC's booking (step 10 confirmed one), then the A10h E2E administrator records each DMC's reconfirmation; the case's readiness lists no blocker. A reconfirmation before the window (start date minus `supplier_reconfirm_days`) is recorded and counts from then: the check names the day |
+| 12 | The voucher release (`booking.b2b.v1` 1.22): the agency paid AA a deposit only, so the staff preview (`format=json&preview=true`) says `waiting` for `payment`, and for `date` while today is before the first service day minus `days_before`; never for `suppliers` or `cancelled`. The download (no preview) is refused 409 while it waits; the agency's vouchers read joins the walks. The vouchers themselves come only after the full payment and within the release days, which a rehearsal booked at least 14 days ahead never reaches |
+| 13 | The completion gates: the case is live and ready, every DMC booking reconfirmed, the CRM trip booked on the plan's start and end dates. Only the travel dates are then left before Booking's case lifecycle moves the case to `on_trip` and `completed` (the day after the end) and the CRM date rule moves the trip; a rehearsal books months ahead, so the moves themselves are not made |
+| 14 | The agency cancels for its client (AA-1416): the CRM cancel (reason `client_request`, the agency's own charge to its client waived), Booking cancels the booking and asks every DMC to cancel, the A10h administrator records each DMC's confirmation with its contract fee (0 when the contract gives none). Booking's staff read (`b2b-desk/bookings/<ref>/cancellation`) must show every run DMC asked and confirmed, all SYNTHETIC, the agency charged at least the DMC fees, nothing waived on AA's side, and AA's net 0 or more: AA absorbs nothing. Far ahead the fees are 0; a run inside a paid tier (fixture step 5, `--days-ahead 40`) proves a fee passed on |
+| mail | The mail rule, live half (check `mail-recipients`): every supplier request mail of the run and every DMC cancel told by e-mail went to the staff inbox (`redirected`) or to a SYNTHETIC supplier whose every address is on the E2E mail domain; a supplier whose addresses cannot be read fails a mail that was not redirected |
+| 7 (end) | The step 7 walk again over every agency-facing answer of the run, and the DMC-name walk (check `no-dmc-name-run`: every JSON leaf and key, each DMC name as written and without the `SYNTHETIC` mark, the names of every DMC step 14 asked included) |
+| C | Cleanup: the booked trip is cancelled (charge waived) and its unpaid invoice voided; step 10's bill is cancelled (any payout a wrong gate let through is voided first) and its confirmed supplier bookings cancelled (step 10's and step 11's; step 14's DMC confirmations usually cancelled them already, and a trip step 14 cancelled is not cancelled again); a trip that never booked has its proposal withdrawn (the CRM releases the version's Booking hold) and is marked Lost. Booking then withdraws the supplier requests only that hold needed (reasons `hold_released` / `booking_cancelled`); the run waits for that and falls back to a staff withdraw (synthetic only) for what is still live. A fallback after the hold end was asked fails the check `cleanup-requests` of the run. Each step is best effort and each run's cleanup counts its writes from zero |
 
 PASS = exit 0 and the last line `B2B E2E PASS: <n>/<n> checks passed`. The report (`report.json`, ids and amounts only)
 and five screenshots (the agency's price update notice on the trip page and on the builder page, the Booking B2B desk,
