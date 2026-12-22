@@ -452,6 +452,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **`filter-log-events` trả sự kiện cũ nhất trước: đọc có trần phải lấy phần cuối cửa sổ hoặc nói rõ đầu nào bị cắt** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_read_cap_reads_the_end_of_the_window (guard mới S317)
 - **Trường `detail` của sự kiện AWS đổi kiểu giữa các dịch vụ (GuardDuty `detail.service` là dict có IP): chỉ in trường chuỗi** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_security_event_kinds_name_service_type_and_resource_only (guard mới S317)
 - **Đầu phiên đọc Sentry, không chỉ năm dòng cảnh báo AWS/CIS của snapshot** (S318: retention_held Sentry AA-CIS-API-22 tới tech lead qua mail trước khi agent thấy) → `tools/session/snapshot.py` dòng `sentry` + `/aa-start` bước 4 (root #1386, AA-1454)
+- **Plugin lint không ghim phiên bản trong CI làm mọi PR đỏ trên code cũ khi có bản mới** (S319, AA-1213: flake8-bugbear 26.12.21 bật B042) → `apps/AA-CIS-App/.github/workflows/ci.yml` + `apps/AA-CIS-App/scripts/pre-push.sh` ghim flake8 / flake8-bugbear (guard mới S319)
 
 ## Pipeline và chất lượng
 

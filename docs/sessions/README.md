@@ -12,6 +12,7 @@ Nhật ký từng phiên làm việc (Kiro / Claude Code / phiên khác) để b
 
 ## Index
 | Ngày | Chủ đề | File |
+| 2026-12-22 | S319 | [Tập diễn tập 12 tour có giá mô phỏng gắn nhãn, đếm tour bán được hôm nay, công tắc chat theo đại lý, SKU ảnh CON-44, chi phí khi hết credit](2026-12-22-S319-pilot-rehearsal-prices.md) | Claude Code | Jira: đã đăng — CON-44 #10896, PR-24 #10897, PR-25 #10898, PR-26 #10899 |
 | 2026-12-21 | S318 | [Audit tổng thể hệ thống + so sánh thị trường, sắp lại master plan S319–S326, màn DMC/khách sạn Booking, phương án giá đại lý, trang chuyến CRM 5 tab, mẫu thẻ địa điểm hằng tuần](2026-12-21-S318-system-audit.md) | Claude Code | Jira: đã đăng — PR-22 #10895, PR-25 #10893, PR-26 #10894 |
 | 2026-12-20 | S317 | [Đọc + xử lý cảnh báo hệ thống từ nguồn, Booking gợi ý DMC (1 → 784 tour), Hôm nay theo vai, trang tour, bảng địa điểm TripPlanner, 4 sửa DB W52, guard không code cứng xong](2026-12-20-S317-alerts-dmc-suggest-today-roles.md) | Claude Code | Jira: đã đăng — PR-22 #10889, PR-24 #10886, PR-25 #10887, PR-27 #10888 |
 | 2026-12-19 | S316 | [Hội tụ 10 issue: nhiều DMC + khách sạn theo đêm, chỉ Admin duyệt, bảng giá 2 năm, shell CRM/studio chung, đăng nhập CRM trước, GL-12 load test, Docs sync xanh lại](2026-12-19-S316-converge-multi-dmc-hotels-gl12.md) | Claude Code | Jira: đã đăng — PR-22 #10853, CON-44 #10854, PR-25 #10855, PR-26 #10856, PR-27 #10857 |

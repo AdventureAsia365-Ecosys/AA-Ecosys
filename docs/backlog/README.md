@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S318, 21/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~08:12 → ~20:30 +07). **Closed in S318:** 10 issues (AA-1454, AA-1425, AA-1301, AA-1462, AA-1457, AA-1463, AA-1464, AA-1469, AA-1459, AA-1329); created: AA-1462, AA-1463, AA-1464, AA-1465, AA-1466, AA-1467, AA-1468, AA-1469, AA-1470, AA-1471, AA-1472, AA-1473, AA-1474, AA-1475, AA-1476. S319 lanes: `.tmp-session/S319-lanes.json`. Session log: [2026-12-21-S318-system-audit.md](../sessions/2026-12-21-S318-system-audit.md)._
+_Last updated: S319, 22/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~06:24 → ~17:20 +07). **Closed in S319:** 7 issues (AA-1402, AA-1460, AA-1422, AA-1465, AA-1455, AA-1456, AA-1471). S320 lanes: `.tmp-session/S320-lanes.json`. Session log: [2026-12-22-S319-pilot-rehearsal-prices.md](../sessions/2026-12-22-S319-pilot-rehearsal-prices.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -81,7 +81,7 @@ Only issues open in Linear at the last plan sync; a closed issue's row leaves at
 
 | Issue | Work | Milestone | Slot | S265 verdict | Status |
 |---|---|---|---|---|---|
-| AA-1186 | [AI] TripPlanner chat fail-closed scrub, cassette retention, first TripPlanner and CRM red-team runs | M-PILOT | S298 (TripPlanner #310/#311, CIS #1735 CIS 500, Partner #416/#417, root #1073, Infra #1075/#1077; red-team TripPlanner 13/1 (the fail is a judge false positive) + CRM 12/12, 0.0573 of 1 USD; left: `retention_live_enabled` green once cassette rows are 30 days old; S313: the tech lead approved the live delete, a manual live run deleted 7,450 of 7,852 candidates, the schedule runs live; OC-120 reads the first scheduled run on 29/12) | new S295 | Todo (≥29/12) |
+| AA-1186 | [AI] TripPlanner chat fail-closed scrub, cassette retention, first TripPlanner and CRM red-team runs | M-PILOT | S298 (TripPlanner #310/#311, CIS #1735 CIS 500, Partner #416/#417, root #1073, Infra #1075/#1077; red-team TripPlanner 13/1 (the fail is a judge false positive) + CRM 12/12, 0.0573 of 1 USD; left: the daily backup job of 23/12 must list the pilot marker agency; the planning chat switch per agency is live, S319) | new S295 | In Review (23/12) |
 | AA-855 | [UAT] Ecosystem UAT with recorded run videos: CIS admin + tenant portal, Trip… | M-P1 | S272 | re-scope | In Progress |
 | AA-790 | [T10 gates] New tenant-voice rubric gate + post-repair integrity check (orpha… | M2a | LLM path | keep | Backlog |
 | AA-920 | [Writing memory] Inject approved rules into the four writers with a post-acti… | M2a | LLM path | keep | Backlog |

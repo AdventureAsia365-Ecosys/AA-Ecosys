@@ -82,6 +82,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1414](cis-core-pipeline-llm-platform/AA-1414.md) | [CIS Photos] Scored folder-to-tour matching, country-wide place matching, wrong-country flags and a review queue | Done | 2026-12-19 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1415](cis-core-pipeline-llm-platform/AA-1415.md) | [CIS Content] Read every tab of the content team's tour sheets and reconcile tours and their content with CIS | Done | 2026-12-16 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1421](cis-core-pipeline-llm-platform/AA-1421.md) | [Research] Rust for AA — full rewrite vs targeted Rust, conversion tools, and an ADR | Canceled | 2026-12-14 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1422](cis-core-pipeline-llm-platform/AA-1422.md) | [CIS] Status page reads the latest sample per subject from the index instead of sorting the whole history window | Done | 2026-12-22 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1427](cis-core-pipeline-llm-platform/AA-1427.md) | [CIS] SKU field in the tour editor: duplicate check, reason on change, photos re-matched on save; missing-SKU list for the first fill | Done | 2026-12-18 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1428](cis-core-pipeline-llm-platform/AA-1428.md) | [CIS S1] Writer v2 keeps every block of a repeated day heading, and validate refuses pipeline wording and excluded meals | Done | 2026-12-19 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1429](cis-core-pipeline-llm-platform/AA-1429.md) | [CIS] Anyone without content.publish always sends for approval and has the daily AI cap | Done | 2026-12-18 | CIS Core — Pipeline, LLM & Platform |
@@ -260,6 +261,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1392](cis-portal-admin-tenant-ui/AA-1392.md) | [Docs] Role guide: who does what, in which app (English page + Vietnamese translation) | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1393](cis-portal-admin-tenant-ui/AA-1393.md) | [CIS + Booking] Content + B2B staff role: preset, content charter and photo/place access | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1401](cis-portal-admin-tenant-ui/AA-1401.md) | [CIS content] Dup Review Replace/Update on a published tour needs an approver | Done | 2026-12-12 | CIS Portal — Admin & Tenant UI |
+| [AA-1402](cis-portal-admin-tenant-ui/AA-1402.md) | [CIS Place cards] Replace the 4,858-card review tile with a weekly stratified sample | Done | 2026-12-22 | CIS Portal — Admin & Tenant UI |
 | [AA-1404](cis-portal-admin-tenant-ui/AA-1404.md) | [CIS Review Queue] Keep elephant-riding policy reviews out of auto-assign, reminders and due dates | Done | 2026-12-12 | CIS Portal — Admin & Tenant UI |
 | [AA-1406](cis-portal-admin-tenant-ui/AA-1406.md) | [CIS Today] Show content waiting to publish, with a Send for approval step | Done | 2026-12-15 | CIS Portal — Admin & Tenant UI |
 | [AA-1407](cis-portal-admin-tenant-ui/AA-1407.md) | [CIS content] Show who approves instead of refused publish buttons, and add Send for review on drafts | Done | 2026-12-15 | CIS Portal — Admin & Tenant UI |
@@ -402,6 +404,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1449](data-platform-schema-ops-scale/AA-1449.md) | [Guards] No hard-coded policy values anywhere: inline literals, frontend, migration CHECKs and issue Done-when | Done | 2026-12-20 | Data Platform — Schema, Ops & Scale |
 | [AA-1454](data-platform-schema-ops-scale/AA-1454.md) | [Ops] Read, watch and handle every system alert from its source — one alerts check at session start, close and hourly | Done | 2026-12-21 | Data Platform — Schema, Ops & Scale |
 | [AA-1457](data-platform-schema-ops-scale/AA-1457.md) | [Identity] Let the E2E staff identity write tour DMCs and hotels on SYNTHETIC plans only | Done | 2026-12-21 | Data Platform — Schema, Ops & Scale |
+| [AA-1460](data-platform-schema-ops-scale/AA-1460.md) | [Ops] W52 DB review fixes — CRM reports, CIS job list cost, status page latest read, LLM breaker lock wait | Done | 2026-12-22 | Data Platform — Schema, Ops & Scale |
 | [AA-1462](data-platform-schema-ops-scale/AA-1462.md) | [Guards] Turn the S317 lessons into guards (GRD-26..GRD-32) | Done | 2026-12-21 | Data Platform — Schema, Ops & Scale |
 | [AA-1463](data-platform-schema-ops-scale/AA-1463.md) | [FinOps] Tag the remaining untagged secrets and snapshots (OC-113) | Done | 2026-12-21 | Data Platform — Schema, Ops & Scale |
 | [AA-751](data-platform-schema-ops-scale/AA-751.md) | [Jobs] X6 per-owner job tables (ADR 0003a): DDL template + comparison test, booking.job parity, Booking deploy guard, DB Migrate idle check, backlog-age alarms, acp_runs readers | Done | 2026-10-17 | Data Platform — Schema, Ops & Scale |
@@ -838,6 +841,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1441](partner-crm-aa-partner/AA-1441.md) | [CRM] A removed agency member's mailbox stops sending and is disconnected | Done | 2026-12-19 | Partner CRM — AA-Partner |
 | [AA-1450](partner-crm-aa-partner/AA-1450.md) | [Partner] CRM and Content studio: one header and one menu for an agency (AA-1437 part 2) | Done | 2026-12-19 | Partner CRM — AA-Partner |
 | [AA-1453](partner-crm-aa-partner/AA-1453.md) | [Partner] After a CRM-first sign-in the Content studio session is missing: Today says "Content studio · did not answer" | Done | 2026-12-19 | Partner CRM — AA-Partner |
+| [AA-1456](partner-crm-aa-partner/AA-1456.md) | [CRM] Show the Booking price options of a tour and let the agency pick one | Done | 2026-12-22 | Partner CRM — AA-Partner |
 | [AA-1459](partner-crm-aa-partner/AA-1459.md) | [CRM] The two source chips on /home show times 7 hours apart (UTC against local time) | Done | 2026-12-21 | Partner CRM — AA-Partner |
 | [AA-928](partner-crm-aa-partner/AA-928.md) | [CRM W0] CRM-01a ADRs + contracts + spec errata | Done | 2026-10-22 | Partner CRM — AA-Partner |
 | [AA-929](partner-crm-aa-partner/AA-929.md) | [CRM W0] CRM-01b Data-standards bump | Done | 2026-10-22 | Partner CRM — AA-Partner |
@@ -980,7 +984,10 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1447](tripplanner-aa-booking/AA-1447.md) | [Booking] Several DMCs per tour: AA chooses which DMC price agencies see, one or all, per agency | Done | 2026-12-19 | TripPlanner & AA-Booking |
 | [AA-1448](tripplanner-aa-booking/AA-1448.md) | [Booking] Hotels like DMCs: several hotel sources per tour, and AA can assign independent hotels that fit the tour | Done | 2026-12-19 | TripPlanner & AA-Booking |
 | [AA-1451](tripplanner-aa-booking/AA-1451.md) | [Booking] Only Admin approves: Product & operations keeps entry, its 10 approve capabilities move to Admin | Done | 2026-12-19 | TripPlanner & AA-Booking |
+| [AA-1455](tripplanner-aa-booking/AA-1455.md) | [Booking] Staff screens for a tour's DMCs and hotels per night, with the agency override | Done | 2026-12-22 | TripPlanner & AA-Booking |
+| [AA-1465](tripplanner-aa-booking/AA-1465.md) | [Booking + Ops] Sellable-today count per country, one live-tour definition, and the pilot-set readiness list | Done | 2026-12-22 | TripPlanner & AA-Booking |
 | [AA-1469](tripplanner-aa-booking/AA-1469.md) | [Booking] Suggestion confirm never assigns a non-SYNTHETIC supplier to a SYNTHETIC plan | Done | 2026-12-21 | TripPlanner & AA-Booking |
+| [AA-1471](tripplanner-aa-booking/AA-1471.md) | [Identity] E2E pricing maker may set simulated prices on the owner-chosen pilot rehearsal tour set, removed before GL-19 | Done | 2026-12-22 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |
