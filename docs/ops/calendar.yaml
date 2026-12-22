@@ -469,6 +469,7 @@ items:
     date: 2026-12-31
     warn_days: 10
     reminder: session
+    done: 2026-12-22
     note: "Monthly cost with no AWS credit and no AI startup credit, per app and provider, for the tech lead to read before the credits end on 31/12."
 
   - id: OC-112
@@ -479,6 +480,7 @@ items:
     date: 2026-12-31
     warn_days: 10
     reminder: session
+    done: 2026-12-22
     note: "Split the shared line (network, database, logs) across the apps by a written key in the capacity review."
 
   - id: OC-113
@@ -660,6 +662,17 @@ items:
     warn_days: 2
     reminder: session
     note: "The cassette retention kind keeps 30 days; on 29/12 the first cassettes pass the window. Read the job rows and the deleted count, then close the issue on that evidence."
+
+  - id: OC-124
+    kind: deadline
+    title: "Move the image library of the content app back to its official release"
+    owner: agent
+    source: "CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), S319 tech lead decision; AA-CIS-App requirements.txt (Pillow)"
+    window_from: 2027-01-02
+    date: 2027-01-09
+    warn_days: 7
+    reminder: session
+    note: "A fixed pre-release build is pinned since 22/12/2026. When Pillow 13.1.0 is out (planned 02/01/2027), pin it from PyPI and remove the pre-release copy. If it is late, re-date this line."
 
   - id: OC-121
     kind: deadline

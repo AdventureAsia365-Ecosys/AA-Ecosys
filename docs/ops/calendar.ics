@@ -541,36 +541,25 @@ UID:oc-111@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-111 Cost review: write the no-sponsorship scenario (AI and AWS c
- osts once the credits end)
+SUMMARY:(done) OC-111 Cost review: write the no-sponsorship scenario (AI an
+ d AWS costs once the credits end)
 DESCRIPTION:OC-111 (deadline) · owner: agent · source: S300 ecosystem aud
  it risk 8 and R16\, December C8 (AA-1184 scope\, comment of 01/12)\nMonthl
  y cost with no AWS credit and no AI startup credit\, per app and provider\
  , for the tech lead to read before the credits end on 31/12.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-111 Cost review: write the no-sponsorship scenario (AI and A
- WS costs once the credits end)
-TRIGGER:-P10D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-112@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-112 Cost review: showback of the shared costs to each app
+SUMMARY:(done) OC-112 Cost review: showback of the shared costs to each app
 DESCRIPTION:OC-112 (deadline) · owner: agent · source: S300 ecosystem aud
  it R33 (untagged plus shared about 54 %)\, December C8 (AA-1184 scope\, co
  mment of 01/12)\nSplit the shared line (network\, database\, logs) across 
  the apps by a written key in the capacity review.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-112 Cost review: showback of the shared costs to each app
-TRIGGER:-P10D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-113@ops-calendar.aa-ecosys
@@ -787,6 +776,26 @@ ACTION:DISPLAY
 DESCRIPTION:OC-120 Check the TripPlanner chat cassette retention job ran an
  d close the chat record issue
 TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-124@ops-calendar.aa-ecosys
+DTSTAMP:20261215T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:OC-124 Move the image library of the content app back to its offici
+ al release
+DESCRIPTION:OC-124 (deadline) · owner: agent · source: CVE-2026-137940 (G
+ HSA-rr9w-vmjp-9cg9)\, S319 tech lead decision\; AA-CIS-App requirements.tx
+ t (Pillow)\nA fixed pre-release build is pinned since 22/12/2026. When Pil
+ low 13.1.0 is out (planned 02/01/2027)\, pin it from PyPI and remove the p
+ re-release copy. If it is late\, re-date this line.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-124 Move the image library of the content app back to its of
+ ficial release
+TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
