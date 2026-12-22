@@ -83,7 +83,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 
 <!-- gen:job-kinds-cis -->
 
-81 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+83 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
@@ -110,6 +110,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `photo_match` | `services/jobs/photo_match_job.py` | 1 | 2 | 300 | **yes** | no | no |
 | `photo_medium_backfill` | `services/jobs/photo_medium_backfill_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `photo_sync` | `services/jobs/photo_sync_job.py` | ? | 2 | 1800 | no | **yes** | no |
+| `place_card_sample` | `services/jobs/place_card_sample_job.py` | 1 | 2 | 120 | **yes** | no | **yes** |
 | `place_cards_build` | `services/jobs/place_cards_job.py` | 1 | 2 | 600 | no | no | no |
 | `place_dedupe` | `services/jobs/place_dedupe_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `place_embed_fill` | `services/jobs/place_embed_fill_job.py` | 1 | 3 | 900 | **yes** | no | no |
@@ -156,6 +157,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `tour_graph_build` | `services/jobs/tour_graph_job.py` | 1 | 3 | 600 | **yes** | no | no |
 | `tour_notice_email` | `services/jobs/tour_retirement_jobs.py` | 1 | 4 | 120 | no | no | no |
 | `tour_paa_backfill` | `services/jobs/tour_paa_job.py` | 1 | 2 | 1800 | no | no | no |
+| `tour_place_read_refresh` | `services/jobs/tour_place_read_job.py` | 1 | 3 | 300 | no | no | no |
 | `tour_retirement_fanout` | `services/jobs/tour_retirement_jobs.py` | 2 | 5 | 120 | no | no | no |
 | `tour_sync_check` | `services/jobs/tour_sync_check_job.py` | 1 | 2 | 600 | **yes** | no | **yes** |
 | `tripplanner_custom_domain` | `services/jobs/tripplanner_custom_domain_job.py` | 1 | 3 | 120 | **yes** | no | no |
@@ -169,7 +171,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `500cb032` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `76e54f25` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -255,7 +257,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `1907546a` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `178100eb` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -322,7 +324,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `42e55784` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `8af852b7` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -355,7 +357,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `7cf13ac5` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `ca39a432` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

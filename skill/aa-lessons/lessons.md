@@ -107,6 +107,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:process] **Đóng Done chỉ sau khi đối chiếu TỪNG gạch Done-when với bằng chứng, không đóng ngay sau một lượt kiểm live đạt** — S316 đóng AA-1450 sau kiểm UI, bỏ sót gạch E2E + baseline (E2E Dev c218eed6 đang đỏ), mở lại sau 1 phút. Guard: tool tools/linear/done_audit.py
 - [area:test,ship] **Hàm nhận bản giả tiêm vào cho lời gọi chéo module phải có một test đường mặc định dùng fake `autospec` của hàm thật** — bản giả che chữ ký thật: `ship_fresh` gọi `update_stacked_branch(why=)` → TypeError chỉ lộ khi chạy thật (S317, AA-1449 l1). Guard: test tools/github/test_ship_fresh.py::RefreshTest::test_default_merge_calls_the_real_update_stacked_branch_signature.
 - [area:uat,booking] **Kế hoạch kiểm live AA-Booking ghi đúng danh tính E2E: "E2E admin" (A10a) chỉ đọc, tài khoản ghi được trên Dev là E2E owner (A10h)** — kế hoạch l10 định dùng E2E admin cho bước ghi (S317, AA-1438). Guard: test apps/AA-Booking/backend/tests/unit/test_aa1438_tour_dmc_suggest.py::test_the_e2e_owner_reaches_confirm_and_undo_on_dev.
+- [area:booking] **Bật bán một tour xong phải gọi ngay bảng giá đại lý KHÔNG lọc, không chỉ bảng giá của tour đó** — một dòng giá không có ngày kết thúc (`valid_to` 9999-12-31 + 1 ngày) làm `/booking/b2b/v1/tariff` trả 500 cho mọi đại lý khoảng 10 phút (S319, AA-1471). Guard: test apps/AA-Booking/backend/tests/integration/test_open_end_tariff.py
 
 ## Vận hành
 
@@ -232,6 +233,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:llm] **Hai luật cùng chạm một hàng đợi phải kiểm khi gặp nhau: AA-653 (tour đang bán → dòng duyệt mới tự dismissed) nuốt luật cưỡi voi (bắt buộc người duyệt)** — 39 Master Haiku cưỡi voi chưa từng có dòng duyệt; S277 a54844fe bản v2 bị giữ và dismissed cùng giây (S277). Guard: none: one-off chính sách cưỡi voi đã sửa ở CIS 398 (policy hold), test nằm ở repo CIS.
 - [area:cis-api,llm] **Viết lại (Regenerate) một tour phải gửi `batch_id` mới: khoá chống trùng của `run-tour-async` là tour + batch, cùng batch chỉ trả job cũ (`dedup: true`) và không viết lại** — S313 CON-44: lần đầu viết lại 2 tour không chạy gì; nút Regenerate của admin gửi batch_id ngẫu nhiên. Guard: none: one-off script tay; nút admin đã đúng.
 - [area:llm,ops] **Đổi dữ liệu tour (viết lại, sửa hàng loạt, nhập) chỉ xong khi mọi dữ liệu dẫn xuất ở mọi app khớp bản đã publish** — S314: báo xong 221 tour đã sửa trong khi atom, segment, route, ảnh, TripPlanner, Booking, CRM và bản copy của đại lý chưa kiểm; tech lead phải nhắc lần nào cũng vậy. Guard: hook .claude/hooks/tour-change-guard.sh.
+- [area:test,process] **Lane tự dựng Postgres tạm phải chọn cổng đang trống và dừng nếu server của chính nó không lên** — psql nối nhầm sang cụm của lane khác cùng cổng, để lại một database `booking_test` trống ở cụm đó (S319, AA-1465). Bắt bằng: `SHOW data_directory` phải trỏ vào thư mục của lane trước khi tạo database. Guard: none: one-off chưa lặp lại; lần thứ hai thì thành helper trong lane_checks
 
 ## Job runner
 
