@@ -223,6 +223,7 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
 | One feature on or off, or a limit | Tenant 360 › Subscription › overrides (`PUT /admin/tenants/<tenant-id>/entitlement-overrides/<feature-key>`, reason required, optional expiry) |
 | CRM features the plan allows | The owner switches them on in CRM **Settings** (the plan decides what is allowed) |
 | TripPlanner leads | With `crm.core` and `tp.hosted` both entitled, leads go to the CRM (`crm_tp_lead_pull`). Without the CRM add-on: Tenant 360 lead route (`PUT /admin/tenants/<tenant-id>/tripplanner-site/lead-route`: webhook or e-mail) |
+| TripPlanner planning chat | Off for a pilot by default. To turn it on: CIS Platform › Settings › TripPlanner, `tripplanner.ai.plan_chat_enabled`, scope One tenant, value on (administrator). The planner page shows the chat tab about two minutes later |
 | Book with AA | Booking partner row from `bk_tenant_pull` (the content plan's `trade.book`); AA lines in the CRM go through `booking.b2b.v1` |
 
 - **Verify:** the agency snapshot `GET /tenant/v1/tenants/<tenant-id>/account` (M2M) and Tenant 360 › Subscription

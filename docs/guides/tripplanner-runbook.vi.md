@@ -41,6 +41,10 @@ Thuộc bộ [truy cập và vận hành các ứng dụng](app-access-and-opera
   CIS), báo rõ khoảng đó. "Getting there" nêu một sân bay ở quốc gia của điểm dừng đầu
   tiên. Add-on thử nghiệm không bao giờ hiện trên thẻ ngày. Kéo nhanh một điểm dừng bằng cảm ứng sẽ đặt nó đúng chỗ ngón
   tay thả ra. Đường link "Skip to the planner" giúp người dùng bàn phím.
+- **Khung chat lên kế hoạch bật hoặc tắt được cho từng đại lý.** Quản trị viên đặt trong CIS admin, Platform › Settings ›
+  TripPlanner › "Planning chat on the trip planner", cho một đại lý hoặc cho tất cả. Đại lý đang chạy thử (pilot) không
+  có khung chat cho tới khi được bật riêng cho đại lý đó. Khi tắt, planner không hiện tab chat; mọi thứ khác vẫn hoạt
+  động như trước.
 - **Quyền riêng tư trong khung chat lên kế hoạch.** Số điện thoại, địa chỉ e-mail và số giấy tờ tuỳ thân, hộ chiếu,
   thẻ hoặc tài khoản ngân hàng được xoá khỏi tin nhắn trước khi AI đọc. Khi không xoá gọn được thông tin cá nhân (ví
   dụ tài khoản mạng xã hội hay địa chỉ nhà), khung chat không trả lời tin nhắn đó và đề nghị khách du lịch gửi lại câu
