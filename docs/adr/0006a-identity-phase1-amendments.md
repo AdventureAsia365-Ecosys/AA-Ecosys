@@ -1615,6 +1615,8 @@ all off at once).
   `docs/implementation-notes/AA-1446.md`.
 - A10e-12 (S318): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_tours.py`,
   `e2e_staff_supply.py`, `docs/implementation-notes/AA-1457.md`.
+- All A10e entries (S319): the route list of AA-Booking `backend/app/auth/e2e_staff.py` is in `e2e_staff_routes.py`;
+  remove every `backend/app/auth/e2e_staff*.py` file.
 - A10e-13 (S319): AA-Booking `backend/app/auth/e2e_staff_sql.py`, `e2e_staff_pricing.py`, `backend/app/rehearsal_set.py`,
   `backend/app/simulated.py`, `backend/scripts/aa1471_remove_simulated_prices.py`,
   `docs/implementation-notes/AA-1471.md`.
