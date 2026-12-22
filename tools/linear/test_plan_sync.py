@@ -447,6 +447,19 @@ class WeeklyReportTest(unittest.TestCase):
         self.assertIn("- Cổng go-live: chưa đọc được checklist (OSError: no checklist)", out)
         self.assertIn("- Ngày dự kiến xong: chưa đặt (kế hoạch đầu 05/12/2026)", out)
 
+    def test_sellable_line_quotes_the_snapshot(self):
+        gate = {"lines": 20, "met": 0}
+        with tempfile.TemporaryDirectory() as d:
+            snap = Path(d) / "state-snapshot.md"
+            snap.write_text('```\nSELLABLE {"live_tours": 40, "sellable_today": 3, "countries": [["Avaland", 25, 3], '
+                            '["Borduria", 15, 0]], "degraded": []}\n```\n', encoding="utf-8")
+            out = ps.weekly_report(self.plan(), TODAY, gate, snapshot=snap)
+            self.assertIn("**3/40** tour đang live (hệ thống thử, giá mô phỏng); Avaland 3/25", out)
+            snap.write_text("no such section", encoding="utf-8")
+            self.assertIn("snapshot không có số", ps.weekly_report(self.plan(), TODAY, gate, snapshot=snap))
+            self.assertIn("chưa đọc được snapshot", ps.weekly_report(self.plan(), TODAY, gate, snapshot=Path(d) / "x"))
+        self.assertNotIn("bán được hôm nay", ps.weekly_report(self.plan(), TODAY, gate))
+
     def test_human_review_section_without_ids(self):
         # The Jira copy keeps business owner rows only; tech lead rows collapse into one count line.
         out = ps.weekly_report(self.plan(), TODAY, {"lines": 20, "met": 0})
