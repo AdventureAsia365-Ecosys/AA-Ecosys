@@ -1,4 +1,5 @@
-"""Unit tests for snapshot.py, job_tables.py (AA-1418) and alert_jobs.py (AA-1454): every section on scripted command output, the DRIFT cases the
+"""Unit tests for snapshot.py, job_tables.py (AA-1418), alert_jobs.py (AA-1454), sellable_today.py, review_state.py
+and pilot_list.py (AA-1465): every section on scripted command output, the DRIFT cases the
 issue names (an open PR, a lane branch on no remote, a revision drift), and the refusal of the live steps inside a
 subagent.
 
@@ -23,6 +24,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import job_tables  # noqa: E402
+import pilot_list  # noqa: E402
+import review_state  # noqa: E402
+import sellable_today  # noqa: E402
 import snapshot as sn  # noqa: E402
 
 # S272: a git hook (pre-push) exports GIT_DIR and friends; the temporary repos of LanesTest would then act on the real
@@ -353,6 +357,141 @@ class JobTablesTest(unittest.TestCase):
         m = sn.JOBS_LINE.match(line)
         self.assertEqual((m.group("q"), m.group("r")), ("3", "1"))
         self.assertEqual(job_tables.jobs_line("crm.job", []), "JOBS crm.job queued=0 running=0")
+
+
+def tour(key: str, country: str, missing=(), photos=0, dmc=True) -> dict:
+    """An item of Booking's sellable_today.v1 report (invented tour)."""
+    return {"tour_key": key, "title": f"Invented | {key}", "country": country, "duration_days": 5, "photos": photos,
+            "price": None if "price" in missing else {"amount": "610.00", "currency": "USD", "season": None},
+            "price_kind": None if "price" in missing else "rates", "sellable_today": not missing,
+            "operating_dmc": {"code": "SUP-1", "name": "Invented DMC", "status": "active"} if dmc else None,
+            "missing": list(missing)}
+
+
+def sellable_report(items: list[dict]) -> dict:
+    """The report Booking answers for these items (its shape: AA-Booking tests/unit/test_aa1465_sellable_today.py)."""
+    live = [i for i in items if "live_tour" not in i["missing"]]
+    names = sorted({i["country"] for i in live})
+    return {"contract": "sellable_today.v1", "today": "2026-12-15", "plans": len(items), "live_tours": len(live),
+            "sellable_today": sum(i["sellable_today"] for i in items), "missing": {"price": 1},
+            "operating_dmc_not_set": 0, "degraded": [], "items": items,
+            "countries": [{"country": c, "live_tours": sum(i["country"] == c for i in live),
+                           "sellable_today": sum(i["country"] == c and i["sellable_today"] for i in live),
+                           "missing": {}} for c in names]}
+
+
+class SellableTest(unittest.TestCase):
+    """AA-1465: the printed number is the one Booking (and so its price workbench) gives; root adds no rule."""
+
+    ITEMS = [tour("t-1", "Avaland"), tour("t-2", "Avaland", ["price", "sell_switch"], photos=3),
+             tour("t-3", "Borduria", ["price"], photos=1, dmc=False), tour("t-4", "Borduria", ["price"], photos=9),
+             tour("t-5", "Caldonia", ["components", "price"]), tour("t-6", "Avaland", ["live_tour"])]
+
+    def runner(self, items=None, report=None, review="REVIEW t-1 approved\nREVIEW t-4 pending\nREVIEW_DONE\n"):
+        items = self.ITEMS if items is None else items
+        lines = [sellable_today.summary_line(report or sellable_report(items))]
+        lines += ["CANDIDATE " + json.dumps(i) for i in sellable_today.candidates(items, sn.PILOT_LIST_SIZE)]
+        r = FakeRunner().add(lambda a: "tools/session/sellable_today.py" in a, out="noise\n" + "\n".join(lines) + "\n")
+        return r.add(lambda a: "tools/session/review_state.py" in a, out=review, rc=0 if review else 1)
+
+    def test_the_line_prints_bookings_number(self):
+        r = self.runner()
+        checks = sn.sec_sellable(ctx_for(r, live=True))
+        self.assertEqual(levels(checks), ["OK"])
+        self.assertEqual(checks[0].text,
+                         "sellable_today 1 of 5 live tours: Avaland 1/2, 0 in 2 other countries")
+        self.assertEqual(r.calls[-1][1]["ECSX_SERVICE"], "aa-booking-dev-api")
+        self.assertIn("  Borduria: 0 of 2", checks[0].evidence)
+        doc = json.loads(checks[0].evidence[0].removeprefix("SELLABLE "))
+        self.assertEqual(doc["sellable_today"], sellable_report(self.ITEMS)["sellable_today"])
+
+    def test_nothing_sellable(self):
+        checks = sn.sec_sellable(ctx_for(self.runner(self.ITEMS[1:4]), live=True))
+        self.assertEqual(checks[0].text, "sellable_today 0 of 3 live tours: 0 in 2 countries")
+
+    def test_no_number_is_unknown_never_zero(self):
+        self.assertEqual(levels(sn.sec_sellable(ctx_for(FakeRunner(), live=True))), ["UNKNOWN"])
+        cut = FakeRunner().add(lambda a: True, out='SELLABLE {"live_tours": 5, "sella')
+        self.assertIn("broken output", sn.sec_sellable(ctx_for(cut, live=True))[0].text)
+        blind = sellable_report([]) | {"live_tours": None, "sellable_today": None, "degraded": ["catalog"]}
+        checks = sn.sec_sellable(ctx_for(self.runner([], blind), live=True))
+        self.assertEqual((levels(checks), "catalog" in checks[0].text), (["UNKNOWN"], True))
+
+    def test_live_step_only(self):
+        r = self.runner()
+        self.assertEqual(levels(sn.sec_sellable(ctx_for(r))), ["SKIP"])
+        self.assertEqual(levels(sn.sec_sellable(ctx_for(r, live=True, subagent="AA_SUBAGENT"))), ["SKIP"])
+        self.assertEqual(r.calls, [])
+
+    def test_candidates_sellable_first_then_one_per_country(self):
+        keys = [i["tour_key"] for i in sellable_today.candidates(self.ITEMS, 10)]
+        self.assertEqual(keys, ["t-1", "t-2", "t-4", "t-5", "t-3"])  # t-6 is not live
+        self.assertEqual(len(sellable_today.candidates(self.ITEMS, 2)), 2)
+        self.assertEqual(sellable_today.wanted({"CANDIDATES": "45"}), 45)
+        self.assertEqual(sellable_today.wanted({}), 0)
+        self.assertGreaterEqual(sn.PILOT_LIST_SIZE, 40)
+        for bad in ("201", "-1", "x"):
+            with self.assertRaises(SystemExit):
+                sellable_today.wanted({"CANDIDATES": bad})
+        with self.assertRaises(SystemExit):
+            sellable_today.summary_line(sellable_report([]) | {"contract": "sellable_today.v2"})
+
+    def write_list(self, r: FakeRunner) -> tuple[list, str]:
+        with tempfile.TemporaryDirectory() as d:
+            ctx = ctx_for(r, live=True)
+            ctx.pilot_list = Path(d) / "S319" / "pilot-list.md"
+            return sn.sec_sellable(ctx), ctx.pilot_list.read_text(encoding="utf-8")
+
+    def test_pilot_list_rows_and_labels(self):
+        r = self.runner()
+        checks, text = self.write_list(r)
+        self.assertEqual(levels(checks), ["OK", "OK"])
+        self.assertIn("CANDIDATES=45", r.calls[0][0])
+        self.assertIn("TOUR_KEYS=t-1,t-2,t-4,t-5,t-3", r.calls[1][0])
+        self.assertEqual(r.calls[1][1]["ECSX_SERVICE"], "aa-cis-dev-api")
+        rows = [x for x in text.splitlines() if x.startswith("| ")][1:]
+        self.assertEqual(len(rows), 5)
+        self.assertEqual({x.count("|") for x in rows}, {len(pilot_list.HEAD) + 1})
+        self.assertIn("610.00 USD (mô phỏng) | Invented DMC [active] (mô phỏng) | đã duyệt | có | không |", rows[0])
+        self.assertIn("| 9 | chưa có | Invented DMC [active] (mô phỏng) | đang chờ duyệt | chưa |", rows[2])
+        self.assertIn("| chưa đặt | không có trong hàng đợi |", rows[4])
+        self.assertIn("số liệu mô phỏng", text)
+
+    def test_pilot_list_says_when_the_review_queue_was_not_read(self):
+        checks, text = self.write_list(self.runner(review="REVIEW t-1 approved\n"))  # cut before REVIEW_DONE
+        self.assertEqual(levels(checks), ["OK", "UNKNOWN"])
+        self.assertIn("chưa đọc được", text)
+        self.assertNotIn("đã duyệt", text)
+
+    def test_pilot_list_path_stays_out_of_the_repo(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"AA_SUBAGENT": "1"}):
+            ws = Path(d)
+            args = ["--section", "sellable", "--no-fetch", "--live", "--pilot-list"]
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                sn.main([*args, str(ws / "docs" / "x.md")], runner=FakeRunner(), workspace=ws)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sn.main([*args, str(ws / ".tmp-session" / "x.md")], runner=FakeRunner(), workspace=ws),
+                                 0)  # refused inside a subagent: SKIP, nothing written
+            self.assertFalse((ws / ".tmp-session").exists())
+
+    def test_review_state_pending_wins_and_closed_rows_are_left_out(self):
+        # CIS enters a failed rewrite of a live tour as 'dismissed' while an older policy review stays pending.
+        sql = " ".join(review_state.STATE_SQL.split())
+        self.assertIn("rq.review_status NOT IN ('superseded', 'dismissed')", sql)
+        self.assertTrue(sql.endswith(
+            "ORDER BY rt.source_key, (rq.review_status = 'pending') DESC, rq.created_at DESC"), sql)
+
+    def test_every_review_status_the_query_returns_has_a_label(self):
+        # review_status_enum of CIS (migrations 003, 073, 158) without the values the query leaves out
+        enum = {"pending", "approved", "rejected", "skipped", "superseded", "dismissed"}
+        left_out = {s for s in enum if f"'{s}'" in review_state.STATE_SQL.split("NOT IN (")[1].split(")")[0]}
+        self.assertEqual(enum - left_out, set(pilot_list.REVIEW))
+
+    def test_review_state_keys(self):
+        self.assertEqual(review_state.keys_from_env({"TOUR_KEYS": "a-1,b:2"}), ["a-1", "b:2"])
+        for bad in ("", "a b", "a;drop"):
+            with self.assertRaises(SystemExit):
+                review_state.keys_from_env({"TOUR_KEYS": bad})
 
 
 def repo_rules(r: FakeRunner, prs=None, ci="success", behind="") -> FakeRunner:
