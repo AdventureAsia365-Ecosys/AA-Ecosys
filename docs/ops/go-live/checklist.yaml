@@ -403,6 +403,19 @@ items:
     due_note: before the first real pilot data
     note: "Split out of GL-20, which is met for the DRY RUN path only. Each owner writes its own script (the booking schema in the AA-Booking lane, the tripplanner schema in the TripPlanner lane), run through DB Migrate run-script on the full row ids of the section 2 lookup. Until this line is met, a real traveller erasure request needs these scripts written inside the legal answer deadline."
 
+  - id: GL-29
+    kind: gate
+    gate_date: pilot_data
+    title: "Simulated rehearsal prices removed: the AA-Booking removal script run as DRY RUN then --apply, a second DRY RUN lists no row and an empty rehearsal set, and no agency read carries the label 'simulated - rehearsal'"
+    source: "ADR 0006a A10e-13 (tech lead, S318): the exception that lets the E2E pricing maker simulate prices on the pilot rehearsal set ends before the pilot data date"
+    proof: []
+    refs:
+      - docs/adr/0006a-identity-phase1-amendments.md
+    owner: tech lead
+    due: 2026-12-31
+    due_note: before the first real pilot data, after the rehearsal
+    note: "backend/scripts/aa1471_remove_simulated_prices.py in AA-Booking, run in the api container. Do it before GL-19 and together with the removal of the E2E exceptions (AA-1054): once the E2E sessions are switched off nothing can write a simulated price again."
+
   - id: GL-18
     kind: date
     gate_date: golive

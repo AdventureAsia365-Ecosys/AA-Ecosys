@@ -74,6 +74,7 @@
    "route:price_versions",
    "route:pricing",
    "route:reference",
+   "route:rehearsal_set",
    "route:retention",
    "route:role_tabs",
    "route:staff",

@@ -36,7 +36,8 @@
   A10e-11 (19/12/2026, S316) lets the pricing maker make a draft price version of a synthetic plan and repeat its own
   version of one for next year, for the two-year price version live check; A10e-12 (21/12/2026, S318) lets the
   pricing maker set a SYNTHETIC tour's DMC and hotel choices and a synthetic agency's overrides for one, for the
-  several-DMCs and hotels-like-DMCs live checks. A11 and A12 (22/10/2026,
+  several-DMCs and hotels-like-DMCs live checks; A10e-13 (22/12/2026, S319) lets it set simulated prices on the trip
+  plans of the pilot rehearsal set an administrator chooses, until the pilot data date. A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
@@ -738,7 +739,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-12) (AA-1054).
+  and A10e (with A10e-1 to A10e-13) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1229,6 +1230,43 @@ mailbox or Google account". That is too strong.
   checks, `e2e_staff_tours.py` with its dispatch and `tests/unit/test_aa1457_e2e_tour_choices.py` /
   `tests/integration/test_aa1457_e2e_tour_choices.py`, deploy.
 
+##### A10e-13. Amendment: simulated prices on the pilot rehearsal set, until the pilot data date (22/12/2026, S319)
+
+- **Status:** Accepted (tech lead, 21/12/2026, S318: a narrow exception for the tours the business owner chooses for
+  the pilot, AA-1471); built under the dev-phase merge rule. It changes an agent fence, so an independent review runs
+  before merge.
+- **Why.** The pilot rehearsal needs at least 10 sellable tours out of the 30 to 50 the business owner chooses; only a few
+  SYNTHETIC tours exist, and real prices are the business owner's to enter.
+- **The set.** `booking.settings` row `rehearsal_set`: trip plan ids, replaced as a whole by PUT
+  `/booking/rehearsal-set` with a reason and an audit row (`rehearsal_set.updated`). `staff.admin` only: the pricing
+  maker and checker never choose the plans. Plans are added on Dev only. At most `rehearsal_set_max` plans (Pricing >
+  Policy, seeded 50, 1 to 100). On Dev the A10h owner session is an administrator, so an agent can write the set; it
+  does so only for plans the tech lead approved, and the reason names that approval.
+- **Scope, enforced by AA-Booking** for the A10e-2 maker (`backend/app/auth/e2e_staff_sql.py`, the plan's **reach**).
+  Components, DMC packages and their publish, price versions (create, save, submit, repeat, approve), the workbook
+  import and the workbench need a plan that is in reach:
+  - every price source it has, and its operating DMC, is none or the maker's marked synthetic supply, and no price version
+    of anyone else is on it, published, superseded or pending (the AA-1469 fence: a real price is never replaced and a
+    rehearsal booking never reaches a real supplier); and
+  - it is in the set, or it is a SYNTHETIC tour already (linked to that supply, no real agency on it).
+  The items a component write or a workbook names (rooms, services, supplier codes) must be synthetic supply too.
+  Anything else is 403 `e2e_synthetic_only`. The A10e-12 tour choices accept a set tour under the same supply rule.
+- **Narrower than before outside the set.** Until now a tour no agency had used was open to the maker even when nothing
+  priced it (A10e-2). It now needs the set. Rejecting or withdrawing the maker's own version stays possible.
+- **The checker gains no write:** it still only decides the maker's versions and contracts, on plans in reach.
+- **The label.** Every price the maker writes reads `simulated - rehearsal` (`simulated_label`): price versions, the
+  tour's prices, the Price setup workbench and the DMC panel in the Booking admin; products, tariff rows and quote lines on
+  the agency API (`booking.b2b.v1` 1.25), which still names no DMC. It is derived from who made the price, so it cannot
+  be left out and does not depend on the set. A row or line that names its price version takes that version's label, and a
+  quoted room or service its supplier's; a product says that the tour has a simulated price.
+- **Exposure added.** On Dev, whoever reads the code and holds the maker's session can put a simulated price on a tour of
+  the set that a real agency has used; that agency then sees the price with the label.
+- **When it ends.** Before the pilot data date (go-live checklist GL-29): `backend/scripts/aa1471_remove_simulated_prices.py`,
+  DRY RUN then `--apply`. It deletes the simulated price rows and components, withdraws the maker's versions, expires
+  its suppliers' contracts, deactivates their services (Booking keeps those three as history and gives its role no
+  DELETE on them) and empties the set. The code goes with the A10 family (AA-1054): the route, the setting, the reach
+  rule and the label.
+
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
 - **Decision (tech lead, S285: D11 of the R3 permissions advisory and the AA-1155 scope "add the A10f E2E content_lead
@@ -1577,3 +1615,6 @@ all off at once).
   `docs/implementation-notes/AA-1446.md`.
 - A10e-12 (S318): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_tours.py`,
   `e2e_staff_supply.py`, `docs/implementation-notes/AA-1457.md`.
+- A10e-13 (S319): AA-Booking `backend/app/auth/e2e_staff_sql.py`, `e2e_staff_pricing.py`, `backend/app/rehearsal_set.py`,
+  `backend/app/simulated.py`, `backend/scripts/aa1471_remove_simulated_prices.py`,
+  `docs/implementation-notes/AA-1471.md`.

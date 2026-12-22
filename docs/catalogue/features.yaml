@@ -1015,7 +1015,7 @@ features:
     summary: Booking staff profiles and their standard role (Admin, B2B desk, Product & operations), the tabs each role sees as an administrator sets them, the older custom roles kept only to archive, the owner's read-only, time-boxed and audited "view as a lower role", the admin audit log and the reference rows (settings, countries).
     roles: [booking-admin]
     status: live
-    surface: ["page:/staff/**", "page:/roles", "page:/audit-log", "route:staff", "route:staff_roles", "route:role_tabs", "route:reference", "route:staff_view_as"]
+    surface: ["page:/staff/**", "page:/roles", "page:/audit-log", "route:staff", "route:staff_roles", "route:role_tabs", "route:rehearsal_set", "route:reference", "route:staff_view_as"]
     owner: tech_lead
   - id: BK-F019
     app: booking

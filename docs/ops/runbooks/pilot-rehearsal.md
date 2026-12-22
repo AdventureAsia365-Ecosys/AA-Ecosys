@@ -98,6 +98,20 @@ customer-service team prices one more before the run; that is not code.
 At every stage the evidence checks the same tour: source id, name, number of days (`end = start + days - 1`) and price.
 For the planner scenarios, tour X also needs a planner route of at least two days and two stops.
 
+### Simulated prices on the pilot tours
+
+The tours the business owner chose get simulated prices through the E2E pricing maker (ADR 0006a A10e-13, AA-1471):
+
+1. An administrator puts the approved trip plan ids in the set: `PUT /booking/rehearsal-set` with `plan_ids` (the whole
+   set, at most `rehearsal_set_max`) and a `reason` naming the approval. The answer lists each plan with `blocked_by`.
+2. For `real_operating_dmc`, the administrator sets the maker's synthetic DMC as the tour's operating DMC. A plan with
+   `real_component`, `real_package` or `real_price_version` (a price version another person published or submitted) keeps
+   its real price: choose another tour.
+3. The maker saves the components or the package price; the checker publishes or approves. Every read shows
+   `simulated - rehearsal`.
+4. After the rehearsal, before the pilot data date: AA-Booking `backend/scripts/aa1471_remove_simulated_prices.py`, DRY
+   RUN then `--apply` (go-live checklist GL-29).
+
 ### The agency's planner theme
 
 Step 5 checks the agency's colours on its planner. No admin page edits a TripPlanner theme today, so the orchestrator
