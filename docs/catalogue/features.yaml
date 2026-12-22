@@ -1602,7 +1602,7 @@ features:
     surface: ["route:bff/trip", "route:lambda/assembly"]
     conditions:
       entitlements: [tp.ai_sessions]
-      settings: [tripplanner.ai.narration_max_tokens, tripplanner.ai.narration_cache_ttl_hours, tripplanner.ai.plan_chat_max_steps, tripplanner.ai.plan_chat_max_tokens, tripplanner.rate.narrate_per_hour, tripplanner.rate.chat_per_hour, tripplanner.rate.chat_ip_per_hour, tripplanner.spend.plan_chat_monthly_cap_usd, tripplanner.spend.plan_chat_tenant_monthly_cap_usd, tripplanner.spend.environment, tripplanner.spend.stage_cap_compose_usd, tripplanner.spend.stage_cap_search_usd, tripplanner.spend.near_cap_pct, tripplanner.spend.connection_share_enforce]
+      settings: [tripplanner.ai.narration_max_tokens, tripplanner.ai.narration_cache_ttl_hours, tripplanner.ai.plan_chat_enabled, tripplanner.ai.plan_chat_max_steps, tripplanner.ai.plan_chat_max_tokens, tripplanner.rate.narrate_per_hour, tripplanner.rate.chat_per_hour, tripplanner.rate.chat_ip_per_hour, tripplanner.spend.plan_chat_monthly_cap_usd, tripplanner.spend.plan_chat_tenant_monthly_cap_usd, tripplanner.spend.environment, tripplanner.spend.stage_cap_compose_usd, tripplanner.spend.stage_cap_search_usd, tripplanner.spend.near_cap_pct, tripplanner.spend.connection_share_enforce]
     proven:
       date: 2026-11-19
       evidence: docs/audits/2026-11-19-S285-session/aa1126/quota-tripplanner-bell-1440-light.png

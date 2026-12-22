@@ -3442,6 +3442,10 @@
    "app": "tripplanner",
    "area": "ai"
   },
+  "tripplanner.ai.plan_chat_enabled": {
+   "app": "tripplanner",
+   "area": "ai"
+  },
   "tripplanner.ai.plan_chat_max_steps": {
    "app": "tripplanner",
    "area": "ai"
