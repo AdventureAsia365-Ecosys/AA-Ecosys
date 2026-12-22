@@ -4,13 +4,19 @@
 //   node tools/uat/b2b-e2e.cjs --check   --contract-tour <id> --hand-tour <id>   sign-ins, guards and tour checks; no write
 //   node tools/uat/b2b-e2e.cjs --run     --contract-tour <id> --hand-tour <id>   the whole pipeline, then the cleanup
 //   node tools/uat/b2b-e2e.cjs --cleanup                                          clean every run still owing a cleanup
-//   (tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json)
+//   (tours: --tour <contract> --tour <hand>, env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or
+//   tools/uat/work/b2b-e2e/handoff.json)
+//   Tour scope (AA-1467, every mode but --cleanup): each tour is a SYNTHETIC plan (the supplier guard) or a plan of the
+//   pilot rehearsal set (AA-1471, the E2E administrator's read of /booking/rehearsal-set) that nothing blocks; an
+//   unreadable set or a blocked plan of it refuses the run (exit 5). The preflight also checks the mail rule's first half
+//   (every DMC of the run SYNTHETIC, every address it has on the E2E mail domain) and walks every JSON leaf the agency
+//   read so far for the DMCs' names (as written and without the SYNTHETIC mark).
 //   --set-synthetic-dmc-email (or env AA1411_DMC_EMAIL=1) with --run or --check: after the supplier guard, the E2E
 //   administrator gives each of the two synthetic DMCs an e2e-mail address (dmc-sup<n>@e2e-mail.lumiguides.it.com) so
 //   Booking mails their requests with the DMC link (AA-1411); the only write a preflight makes, refused by the guard
 //   unless the supplier reads SYNTHETIC and the body is exactly { contact_email: <e2e-mail address> }
 //   --keep-case (with --run only; AA-1416): the run stops after step 9 (the booking confirmed, the deposit recorded,
-//   Booking's invoice issued), skips step 10 and its own cleanup, and hands the confirmed case over (report.json
+//   Booking's invoice issued), skips steps 10 to 14 and its own cleanup, and hands the confirmed case over (report.json
 //   kept_case and work/b2b-e2e/kept-case.json: the trip case id and code, the CRM trip id, the two DMC lines; ids
 //   only). The run stays owed in the state, so the next --cleanup (or --run) cleans it, also after a walk cancelled it.
 //
@@ -51,6 +57,20 @@
 //      and the administrator tries to pay it while the agency has not paid AA: the bill's gate must say "blocked:
 //      agency balance unpaid" and the payout attempt must be refused 409 with that reason (its paid-on day is one
 //      Booking refuses after the gate, so even a wrong gate records nothing; screenshot of the bill's gate);
+//  11  pre-trip reconfirm (AA-1363 T-7; AA-1467): the other DMC's booking requested and confirmed by the E2E staff
+//      writer, then the E2E administrator records each DMC's reconfirmation; the case's readiness lists no blocker (a
+//      reconfirmation before the window, start - supplier_reconfirm_days, is recorded and counts from then);
+//  12  the voucher release (booking.b2b.v1 1.22): the agency paid AA a deposit only, so the staff preview says waiting
+//      for the payment (and the date while it is early), never for the suppliers, and the download is refused 409;
+//  13  the completion gates: the case is live and ready, every DMC booking reconfirmed, the CRM trip booked on the
+//      plan's dates: only the travel dates are left before on_trip and completed (a rehearsal books months ahead,
+//      so the moves themselves are not made);
+//  14  the agency cancels for its client (AA-1416): the CRM cancel, Booking asks every DMC to cancel, the E2E
+//      administrator records each DMC's confirmation with its contract fee; the agency is charged at least the DMC
+//      fees, nothing is waived on AA's side and AA's net is 0 or more (AA absorbs nothing);
+//      then the mail rule's live half: every supplier request and DMC cancel mail of the run went to the staff inbox
+//      or to a SYNTHETIC supplier on E2E addresses only, and the final walks (step 7 and the DMC names) over every
+//      agency-facing answer of the run;
 //   C  the cleanup: the booked trip is cancelled (charge waived, nothing refunded twice) and its unpaid invoice voided;
 //      a trip that never booked is marked Lost; any open supplier request is withdrawn; step 10's bill is cancelled
 //      (a payout a wrong gate let through is voided first) and its confirmed supplier booking cancelled (the trip
@@ -404,6 +424,7 @@ class Run {
   async preflight() {
     const o = this.opts;
     this.tours = {};
+    const plans = {};
     for (const [kind, id] of [['contract', o.contractTour], ['hand', o.handTour]]) {
       let prod;
       try {
@@ -425,12 +446,73 @@ class Run {
       const verdict = L.checkPlanSuppliers(kind, plan.data, comps.status === 200 ? comps.data : { items: [] }, packages);
       if (!verdict.ok) throw new Stop(`supplier guard: ${verdict.reason}`, { refused: true });
       this.tours[kind] = { id, ...t, supplier: verdict.supplier };
+      plans[kind] = plan.data;
       this.note(`tour-${kind}`, 'pre', true, `${id}: FIT, ${t.days} day(s), suppliers synthetic${verdict.supplier ? ` (DMC ${verdict.supplier.code || '?'})` : ''}`);
     }
     const hand = this.tours.hand.supplier;
     const contract = this.tours.contract.supplier;
     if (hand && contract && hand.id === contract.id) throw new Stop('the two tours have the same DMC: pick tours with different DMCs', { refused: true });
+    await this.tourScope(plans);
     if (o.dmcEmail) await this.setSyntheticDmcEmails();
+    await this.dmcContacts();
+    // the DMC-name walk over what the agency read so far (its product answers of both tours)
+    await this.dmcNameWalk('no-dmc-name-pre', 'pre');
+  }
+
+  /**
+   * AA-1467: the tours of a rehearsal are SYNTHETIC plans or plans of the pilot rehearsal set (AA-1471) that nothing
+   * blocks; the set is the E2E administrator's read (staff.admin). An unreadable set refuses the run (fail closed).
+   */
+  async tourScope(plans) {
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const r = await this.bk(admin, 'GET', 'rehearsal-set');
+    const set = r.status === 200 ? r.data : null;
+    for (const kind of ['contract', 'hand']) {
+      const { id } = this.tours[kind];
+      const sc = L.tourScope(id, plans[kind], set);
+      if (!sc.ok) throw new Stop(`tour scope: ${sc.reason}${set ? '' : ` (${r.status} ${codeOf(r.data)})`}`, { refused: true });
+      this.tours[kind].scope = sc.scope;
+      this.note(`tour-scope-${kind}`, 'pre', true, `${id}: ${sc.scope === 'rehearsal_set' ? 'in the pilot rehearsal set, nothing blocks it' : 'a SYNTHETIC plan (outside the rehearsal set)'}${sc.simulated ? ` (${sc.simulated})` : ''}`);
+    }
+  }
+
+  /** The run's DMCs as Booking's supplier reads ({ id: read }), read once by the E2E administrator (null: unreadable). */
+  async dmcReadsOf() {
+    if (this.dmcReads) return this.dmcReads;
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const out = {};
+    for (const kind of ['contract', 'hand']) {
+      const sup = this.tours[kind].supplier;
+      if (!sup || !sup.id || out[sup.id] !== undefined) continue;
+      const r = sup.code ? await this.bk(admin, 'GET', `suppliers/${encodeURIComponent(sup.code)}`) : { status: 0 };
+      out[sup.id] = r.status === 200 && r.data && typeof r.data === 'object' ? r.data : null;
+    }
+    this.dmcReads = out;
+    return out;
+  }
+
+  /** AA-1467 (mail rule, preflight half): every DMC of the run is SYNTHETIC and has no address off the E2E mail domain. */
+  async dmcContacts() {
+    const reads = await this.dmcReadsOf();
+    const unread = Object.values(reads).filter((x) => !x).length;
+    const problems = [...L.dmcContactProblems(Object.values(reads)), ...(unread ? [`${unread} DMC(s) could not be read`] : [])];
+    this.must('mail-recipients-pre', 'pre', !problems.length, problems.length ? problems.join('; ')
+      : `${Object.keys(reads).length} DMC(s) SYNTHETIC, every address on the E2E mail domain or none: a mail can reach no real supplier`);
+  }
+
+  /**
+   * AA-1467: every JSON leaf (and key) of every agency-facing answer so far, walked for the run's DMC names (each as
+   * written and without the SYNTHETIC mark, any case).
+   */
+  async dmcNameWalk(id, step) {
+    await Promise.allSettled(this.pending);
+    const names = [...(this.dmcNames || []), ...['contract', 'hand'].map((k) => this.tours[k] && this.tours[k].supplier && this.tours[k].supplier.name)];
+    const needles = L.dmcNameNeedles(names);
+    const found = [];
+    for (const p of this.agencyPayloads) for (const f of L.findDmcNames(p.body, needles)) found.push(`${p.url} ${f.path}`);
+    this.note(id, step, !found.length, found.length
+      ? `${found.length} DMC name(s) in agency-facing JSON: ${found.slice(0, 5).join('; ')}${found.length > 5 ? ` (+${found.length - 5})` : ''}`
+      : `0 DMC names in ${this.agencyPayloads.length} agency-facing answer(s) (${needles.length} name form(s) walked over every leaf)`);
   }
 
   /**
@@ -702,8 +784,23 @@ class Run {
       }
     }
 
+    // 11-14 (AA-1467): reconfirm, the voucher release, the completion gates, the agency's cancel with the DMC fees
+    // passed on. Each stop fails its own check and the next step still runs; a kept case (AA-1416) stops before them.
+    if (o.keepCase) {
+      for (const [id, n] of [['reconfirm', '11'], ['voucher-release', '12'], ['completion-gates', '13'], ['agency-cancel', '14']]) {
+        this.note(id, n, true, 'skipped: --keep-case keeps the confirmed case for a walk', { warn: true });
+      }
+    } else {
+      const reconfirm = await this.tryStep('reconfirm', '11', () => this.reconfirmStep());
+      await this.tryStep('voucher-release', '12', () => this.voucherStep(plan, todayIct));
+      await this.tryStep('completion-gates', '13', () => this.completionStep(plan, reconfirm));
+      await this.tryStep('agency-cancel', '14', () => this.agencyCancelStep());
+    }
+    await this.tryStep('mail-recipients', 'mail', () => this.mailProbe());
+
     // 7 (again): every agency-facing answer of the whole run
     await this.leakCheck('no-leak-run', '7');
+    await this.dmcNameWalk('no-dmc-name-run', '7');
     if (o.keepCase) await this.keepCase(plan);
     this.finished = true;
   }
@@ -809,6 +906,158 @@ class Run {
     const seen = await shownGate.waitFor({ state: 'visible', timeout: 20_000 }).then(() => true).catch(() => false);
     await this.shot(owner, '05-booking-payout-gate', seen ? shownGate : null);
     if (!seen) this.note('payout-gate-screen', '10', false, `the bill drawer of ${bill.code} showed no payout gate`, { warn: true });
+  }
+
+  /** One of steps 11-14 (AA-1467): its answer, or null after a stop (the stop fails the step's check). */
+  async tryStep(id, step, fn) {
+    try {
+      return await fn();
+    } catch (e) {
+      this.note(id, step, false, `stopped: ${L.redact(e.message || e)}`);
+      return null;
+    }
+  }
+
+  /**
+   * Step 11, pre-trip reconfirm (AA-1363 T-7 gate): each DMC's booking of the run's case is confirmed (the E2E staff
+   * writer requests and confirms the one step 10 left, a synthetic supplier's only) and the E2E administrator records
+   * that the DMC reconfirmed it; then the case's readiness. Each booking id lands in the state first (the cleanup).
+   */
+  async reconfirmStep() {
+    const caseRef = this.s.booking_id;
+    if (!caseRef) throw new Error('no AA booking (trip case) to reconfirm');
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const ref = encodeURIComponent(caseRef);
+    const read = await this.bkOk(admin, 'GET', `trip-cases/${ref}/supplier-bookings`);
+    const dmcIds = ['contract', 'hand'].map((k) => this.tours[k].supplier && this.tours[k].supplier.id).filter(Boolean);
+    const mine = L.runDmcBookings(read.items, dmcIds);
+    const p0 = this.s.payout || {};
+    const more = [...new Set([...(p0.more_bookings || []), ...mine.map((x) => x.booking.id)])].filter((id) => id !== p0.booking_id);
+    this.s = saveState({ payout: { ...p0, case: p0.case || caseRef, more_bookings: more } });
+    const done = [];
+    for (const { booking } of mine) {
+      let sb = booking;
+      if (sb.status === 'pending') sb = await this.bkOk(this.staff, 'POST', `supplier-bookings/${sb.id}/request`);
+      if (sb.status === 'requested') {
+        const confirmation = `SYNTHETIC-E2E-${this.run}-${sb.code}`;
+        this.refs.push(confirmation);
+        this.forbidden.strings.push(confirmation);
+        sb = await this.bkOk(this.staff, 'POST', `supplier-bookings/${sb.id}/confirm`, { confirmation_ref: confirmation });
+      }
+      if (sb.status === 'confirmed') sb = await this.bkOk(admin, 'POST', `supplier-bookings/${sb.id}/reconfirm`);
+      done.push(sb);
+    }
+    const readiness = await this.bkOk(admin, 'GET', `trip-cases/${ref}/readiness`);
+    const v = L.checkReconfirm(readiness, done, dmcIds.length);
+    this.note('reconfirm', '11', v.ok, v.ok
+      ? `${done.map((b) => b.code).join(', ')} confirmed and reconfirmed (E2E administrator); case ${readiness.trip_case && readiness.trip_case.code} ready; ${v.window}`
+      : v.problems.join('; '));
+    return v;
+  }
+
+  /**
+   * Step 12, the voucher release (booking.b2b.v1 1.22): the staff preview's release state is what this run calls for
+   * (L.checkVoucherRelease: waiting for the full payment, and for the date while it is early), the download is refused
+   * while it waits, and the agency's vouchers read joins the walks.
+   */
+  async voucherStep(plan, today) {
+    const ref = encodeURIComponent(this.s.booking_id || '');
+    if (!this.s.booking_id) throw new Error('no AA booking (trip case) for vouchers');
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const doc = await this.bkOk(admin, 'GET', `b2b-desk/bookings/${ref}/vouchers?format=json&preview=true`);
+    const download = await this.bk(admin, 'GET', `b2b-desk/bookings/${ref}/vouchers?format=json`);
+    const agency = await this.bffRaw('GET', `trips/${this.s.trip_id}/vouchers`);
+    const v = L.checkVoucherRelease(doc, { today, firstService: plan.start });
+    const problems = [...v.problems];
+    if (v.release && v.release.status === 'waiting' && download.status !== 409) problems.push(`the voucher download answered ${download.status}, not 409, while the release waits`);
+    const rel = v.release || {};
+    this.note('voucher-release', '12', !problems.length, problems.length ? problems.join('; ')
+      : `vouchers ${rel.status} for ${rel.waiting_for.join(' + ')} (from ${rel.from_date}, ${rel.days_before} day(s) before the first service); the download is refused ${download.status} ${codeOf(download.data)}; the agency's vouchers read ${agency.status}`);
+    return v;
+  }
+
+  /** Step 13, the completion gates (L.checkCompletionGates): nothing but the travel dates is left before "completed". */
+  async completionStep(plan, reconfirm) {
+    if (!this.s.booking_id) throw new Error('no AA booking (trip case)');
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const readiness = await this.bkOk(admin, 'GET', `trip-cases/${encodeURIComponent(this.s.booking_id)}/readiness`);
+    const trip = (await this.bff('GET', `trips/${this.s.trip_id}`)).trip;
+    const v = L.checkCompletionGates({ readiness, trip, plan, reconfirm });
+    this.note('completion-gates', '13', v.ok, v.ok
+      ? `only the dates are left: on_trip ${v.gates.on_trip}, completed ${v.gates.completed} (Booking's case lifecycle and the CRM date rule); reconfirmations count from ${v.gates.reconfirm_from}`
+      : v.problems.join('; '));
+    return v;
+  }
+
+  /**
+   * Step 14, the agency cancels for its client (AA-1416): the agency owner cancels the booked trip (its own charge to
+   * its client waived: that is the agency's business), Booking cancels the booking and asks every DMC to cancel; the
+   * E2E administrator records each DMC's confirmation with its contract fee; then Booking's cancellation must charge
+   * the agency at least the DMC fees with AA's net 0 or more (L.checkAgencyCancel). The cleanup finds the trip
+   * cancelled.
+   */
+  async agencyCancelStep() {
+    const s = this.s;
+    if (!s.trip_id || !s.booking_id) throw new Error('no booked trip to cancel');
+    this.s = saveState({ agency_cancelled_at: new Date().toISOString() });
+    const body = await this.tripCancelBody(s, 'client_request', 'Synthetic B2B pipeline rehearsal: the agency cancels for its client');
+    const stage = await this.cancelTrip(s.trip_id, body);
+    if (stage !== 'cancelled') throw new Error(`the trip is ${stage}, not cancelled`);
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const ref = encodeURIComponent(s.booking_id);
+    let read = await poll(async () => {
+      const r = await this.bk(admin, 'GET', `b2b-desk/bookings/${ref}/cancellation`);
+      const ok = r.status === 200 && r.data && r.data.cancellation && (r.data.supplier_cancels || []).length;
+      return ok ? { done: true, value: r.data } : { why: `${r.status} ${codeOf(r.data)}`.trim() };
+    }, WAIT.cleanup, 'Booking records the agency\'s cancel and asks the DMCs');
+    const currency = read.aa_side && read.aa_side.fee ? read.aa_side.fee.currency : null;
+    for (const row of (read.supplier_cancels || []).filter((x) => x && x.status !== 'confirmed')) {
+      if (!L.isSynthetic(row.supplier)) throw new Error('a supplier asked to cancel is not SYNTHETIC: nothing recorded for it');
+      await this.bkOk(admin, 'POST', `b2b-desk/bookings/${ref}/supplier-cancels/${encodeURIComponent(row.id)}/confirm`, L.cancelConfirmBody(row, currency));
+    }
+    read = await this.bkOk(admin, 'GET', `b2b-desk/bookings/${ref}/cancellation`);
+    this.cancelRead = read;
+    this.dmcNames = [...new Set([...(this.dmcNames || []), ...(read.supplier_cancels || []).map((x) => x && x.supplier).filter(Boolean)])];
+    for (const n of this.dmcNames) this.forbidden.strings.push(n);
+    await this.bffRaw('GET', `trips/${s.trip_id}/lines`); // the agency's cancelled lines join the walks
+    const dmcNames = ['contract', 'hand'].map((k) => this.tours[k].supplier && this.tours[k].supplier.name).filter(Boolean);
+    const v = L.checkAgencyCancel(read, { dmcNames });
+    this.note('agency-cancel', '14', v.ok, v.ok ? `trip cancelled by the agency owner; ${v.summary}` : `${v.problems.join('; ')} (${v.summary})`);
+    return v;
+  }
+
+  /**
+   * AA-1467 (mail rule, live half): each supplier request of the run and each DMC cancel told by e-mail went only to
+   * the staff inbox (redirected) or to a SYNTHETIC supplier with E2E addresses only (L.mailRecipientProblems).
+   */
+  async mailProbe() {
+    if (!this.s.proposal_id) throw new Error('no proposal: no supplier request to probe');
+    const list = await this.bkOk(this.staff, 'GET', 'b2b-desk/supplier-requests?status=all&limit=500&include_test=true');
+    const mine = (list.items || []).filter((r) => r && r.proposal_ref === L.proposalRef(this.s.proposal_id));
+    const reads = await this.dmcReadsOf();
+    const admin = await this.bookingPage(L.DEFAULTS.payer);
+    const byId = { ...reads };
+    const entries = [];
+    for (const r of mine) {
+      const d = 'redirected' in r ? r : await this.bkOk(this.staff, 'GET', `b2b-desk/supplier-requests/${encodeURIComponent(r.code)}`);
+      if (byId[r.supplier_id] === undefined) {
+        const code = d.supplier_code || r.supplier_code;
+        const sr = code ? await this.bk(admin, 'GET', `suppliers/${encodeURIComponent(code)}`) : { status: 0 };
+        byId[r.supplier_id] = sr.status === 200 && sr.data && typeof sr.data === 'object' ? sr.data : null;
+      }
+      const sup = byId[r.supplier_id];
+      entries.push({ what: r.code, supplier: sup || { code: d.supplier_code || null, name: d.supplier_name || r.supplier_name }, unread: !sup,
+        mail_status: d.mail_status, redirected: d.redirected });
+    }
+    for (const c of (this.cancelRead && this.cancelRead.supplier_cancels) || []) {
+      if (!c || c.told_via !== 'request_mail') continue;
+      const sup = Object.values(byId).find((x) => x && x.company_name === c.supplier) || null;
+      entries.push({ what: `cancel ${c.ref || ''}`.trim(), supplier: sup || { name: c.supplier }, unread: !sup, mail_status: 'sent', redirected: undefined });
+    }
+    const v = L.mailRecipientProblems(entries);
+    this.note('mail-recipients', 'mail', !v.problems.length, v.problems.length ? v.problems.join('; ')
+      : `${entries.length} supplier mail record(s): ${v.mails} sent, ${v.redirected} to the staff inbox, the rest to SYNTHETIC suppliers on E2E addresses; 0 to a real supplier`);
+    return v;
   }
 
   /**
@@ -961,35 +1210,15 @@ class Run {
       else if (t && t.status !== 404) keep(`trip ${s.trip_id.slice(0, 8)} not readable (${t.status} ${codeOf(t.data)})`);
     }
     if (stage && ['booked', 'pre_departure'].includes(stage)) {
-      const payments = [];
-      if (s.crm_invoice_id) {
-        const inv = await this.bff('GET', `invoices/${s.crm_invoice_id}`).catch(() => null);
-        for (const p of (inv && inv.payments) || []) if (p.payment_id && (!p.entry_kind || p.entry_kind === 'payment')) payments.push(p.payment_id);
-      }
-      const body = { cancel_reason_code: 'other', charge: { mode: 'waive', reason: 'Synthetic B2B pipeline rehearsal: cleanup' },
-        refunds: payments.map((id) => ({ payment_id: id, amount: '0' })) };
-      const asked0 = await step('cancel the trip', async () => {
-        holdEndAsked = true; // AA-1383: Booking's booking cancel withdraws the hold's supplier requests
-        await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=true`, body);
-        await this.bff('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body);
-        return true;
-      });
-      if (asked0) {
-        let asked = Date.now();
-        stage = await poll(async () => {
-          const st = (await this.bff('GET', `trips/${s.trip_id}`)).trip.stage;
-          if (st === 'cancelled') return { done: true, value: st };
-          if (Date.now() - asked > 90_000) { // still waiting for Booking: ask it again (card R), not on every poll
-            asked = Date.now();
-            await this.bffRaw('POST', `trips/${s.trip_id}/cancel?dry_run=false`, body).catch(() => null);
-          }
-          return { why: st };
-        }, WAIT.cleanup, 'the trip cancelled').catch((e) => { keep(e.message); return 'cancelling'; });
-      }
+      const body = await this.tripCancelBody(s, 'other', 'Synthetic B2B pipeline rehearsal: cleanup');
+      holdEndAsked = true; // AA-1383: Booking's booking cancel withdraws the hold's supplier requests
+      stage = await step('cancel the trip', () => this.cancelTrip(s.trip_id, body)) || 'cancelling';
       this.note('cleanup-cancel', 'C', stage === 'cancelled', `${s.run}: trip ${stage}`, { warn: this.cleanupWarn });
     } else if (stage === 'cancelled') {
-      // AA-1416: a kept case the walk (or anyone) already cancelled: nothing to cancel, the rest still runs
-      this.note('cleanup-cancel', 'C', true, `${s.run}: trip already cancelled${s.kept_case ? ' (kept case)' : ''}`, { warn: this.cleanupWarn });
+      // AA-1416: a kept case the walk (or anyone) already cancelled: nothing to cancel, the rest still runs. AA-1467:
+      // step 14's agency cancel cancelled it, so Booking's cancel withdrew the hold's supplier requests (checked below).
+      holdEndAsked = !!s.agency_cancelled_at;
+      this.note('cleanup-cancel', 'C', true, `${s.run}: trip already cancelled${s.kept_case ? ' (kept case)' : s.agency_cancelled_at ? ' (step 14)' : ''}`, { warn: this.cleanupWarn });
     } else if (stage && stage !== 'lost') {
       if (s.proposal_id) {
         await step('withdraw the proposal', async () => {
@@ -1020,6 +1249,38 @@ class Run {
         { warn: this.cleanupWarn });
     }
     return left;
+  }
+
+  /**
+   * The CRM cancel body of the run's trip: the agency's own charge to its client waived with `reason` and a refund of 0
+   * asked on each payment the client made (the rehearsal moves no money back); `code` is the CRM cancel reason.
+   */
+  async tripCancelBody(s, code, reason) {
+    const payments = [];
+    if (s.crm_invoice_id) {
+      const inv = await this.bff('GET', `invoices/${s.crm_invoice_id}`).catch(() => null);
+      for (const p of (inv && inv.payments) || []) if (p.payment_id && (!p.entry_kind || p.entry_kind === 'payment')) payments.push(p.payment_id);
+    }
+    return { cancel_reason_code: code, charge: { mode: 'waive', reason }, refunds: payments.map((id) => ({ payment_id: id, amount: '0' })) };
+  }
+
+  /**
+   * Cancel the trip through the CRM (dry run, then the run) and wait until it reads cancelled; while Booking has not
+   * cancelled every AA booking the cancel is asked again every 90 s (card R), never on every poll. Answers the stage.
+   */
+  async cancelTrip(tripId, body) {
+    await this.bff('POST', `trips/${tripId}/cancel?dry_run=true`, body);
+    await this.bff('POST', `trips/${tripId}/cancel?dry_run=false`, body);
+    let asked = Date.now();
+    return poll(async () => {
+      const st = (await this.bff('GET', `trips/${tripId}`)).trip.stage;
+      if (st === 'cancelled') return { done: true, value: st };
+      if (Date.now() - asked > 90_000) {
+        asked = Date.now();
+        await this.bffRaw('POST', `trips/${tripId}/cancel?dry_run=false`, body).catch(() => null);
+      }
+      return { why: st };
+    }, WAIT.cleanup, 'the trip cancelled');
   }
 
   /**
@@ -1088,14 +1349,16 @@ class Run {
       });
       this.note('cleanup-bill', 'C', !!ok, `${s.run}: ${ok ? done.join(', ') : `${p.bill} not cancelled`}`, { warn: this.cleanupWarn });
     }
-    if (p.booking_id) {
+    // step 10's booking, then the other DMC's booking step 11 confirmed (AA-1467; step 14's DMC confirmations usually
+    // cancelled both already)
+    for (const id of [...new Set([p.booking_id, ...(p.more_bookings || [])].filter(Boolean))]) {
       const st = await step('cancel the supplier booking', async () => {
-        let sb = await this.bkOk(owner, 'GET', `supplier-bookings/${p.booking_id}`);
-        if (L.LIVE_SUPPLIER_BOOKING.includes(sb.status)) sb = await this.bkOk(owner, 'POST', `supplier-bookings/${p.booking_id}/cancel`, reason);
+        let sb = await this.bkOk(owner, 'GET', `supplier-bookings/${id}`);
+        if (L.LIVE_SUPPLIER_BOOKING.includes(sb.status)) sb = await this.bkOk(owner, 'POST', `supplier-bookings/${id}/cancel`, reason);
         if (sb.status !== 'cancelled') throw new Error(`${sb.code} is ${sb.status}`);
         return sb;
       });
-      this.note('cleanup-supplier-booking', 'C', !!st, `${s.run}: ${st ? `${st.code} cancelled` : 'the supplier booking is still live'}`, { warn: this.cleanupWarn });
+      this.note('cleanup-supplier-booking', 'C', !!st, `${s.run}: ${st ? `${st.code} cancelled` : 'a supplier booking is still live'}`, { warn: this.cleanupWarn });
     }
   }
 
