@@ -1245,8 +1245,9 @@ mailbox or Google account". That is too strong.
 - **Scope, enforced by AA-Booking** for the A10e-2 maker (`backend/app/auth/e2e_staff_sql.py`, the plan's **reach**).
   Components, DMC packages and their publish, price versions (create, save, submit, repeat, approve), the workbook
   import and the workbench need a plan that is in reach:
-  - every price source it has, and its operating DMC, is none or the maker's marked synthetic supply (the AA-1469 fence:
-    a real price is never replaced and a rehearsal booking never reaches a real supplier); and
+  - every price source it has, and its operating DMC, is none or the maker's marked synthetic supply, and no price version
+    of anyone else is on it, published, superseded or pending (the AA-1469 fence: a real price is never replaced and a
+    rehearsal booking never reaches a real supplier); and
   - it is in the set, or it is a SYNTHETIC tour already (linked to that supply, no real agency on it).
   The items a component write or a workbook names (rooms, services, supplier codes) must be synthetic supply too.
   Anything else is 403 `e2e_synthetic_only`. The A10e-12 tour choices accept a set tour under the same supply rule.
@@ -1256,7 +1257,8 @@ mailbox or Google account". That is too strong.
 - **The label.** Every price the maker writes reads `simulated - rehearsal` (`simulated_label`): price versions, the
   tour's prices, the Price setup workbench and the DMC panel in the Booking admin; products, tariff rows and quote lines on
   the agency API (`booking.b2b.v1` 1.25), which still names no DMC. It is derived from who made the price, so it cannot
-  be left out and does not depend on the set.
+  be left out and does not depend on the set. A row or line that names its price version takes that version's label, and a
+  quoted room or service its supplier's; a product says that the tour has a simulated price.
 - **Exposure added.** On Dev, whoever reads the code and holds the maker's session can put a simulated price on a tour of
   the set that a real agency has used; that agency then sees the price with the label.
 - **When it ends.** Before the pilot data date (go-live checklist GL-29): `backend/scripts/aa1471_remove_simulated_prices.py`,

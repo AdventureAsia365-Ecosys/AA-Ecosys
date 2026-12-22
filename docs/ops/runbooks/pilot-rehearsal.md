@@ -105,7 +105,8 @@ The tours the business owner chose get simulated prices through the E2E pricing 
 1. An administrator puts the approved trip plan ids in the set: `PUT /booking/rehearsal-set` with `plan_ids` (the whole
    set, at most `rehearsal_set_max`) and a `reason` naming the approval. The answer lists each plan with `blocked_by`.
 2. For `real_operating_dmc`, the administrator sets the maker's synthetic DMC as the tour's operating DMC. A plan with
-   `real_component` or `real_package` keeps its real price: choose another tour.
+   `real_component`, `real_package` or `real_price_version` (a price version another person published or submitted) keeps
+   its real price: choose another tour.
 3. The maker saves the components or the package price; the checker publishes or approves. Every read shows
    `simulated - rehearsal`.
 4. After the rehearsal, before the pilot data date: AA-Booking `backend/scripts/aa1471_remove_simulated_prices.py`, DRY

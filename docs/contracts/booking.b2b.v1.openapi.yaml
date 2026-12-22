@@ -271,8 +271,10 @@ info:
     in full to see it. A 1.23 reader that ignores the fields keeps working and is priced by the default option.
     Minor 1.25 (AA-1471, additive; served once the AA-1471 Booking code ships): Product.simulated_label,
     TariffItem.simulated_label (the CSV adds the column at the end) and QuoteLine.simulated_label say
-    "simulated - rehearsal" when the tour's price was simulated for the pilot rehearsal (Dev only, removed before the
-    pilot data date); null = a real price. The DMC is still never named. A 1.24 reader that ignores the field keeps
+    "simulated - rehearsal" when the price was simulated for the pilot rehearsal (Dev only, removed before the pilot data
+    date); null = a real price. A product says it when any price of the tour is simulated; a tariff row or quote line
+    with a price_version_id when that version is, a room (rt) or service (sv) line when its own rate is. The DMC is
+    still never named. A 1.24 reader that ignores the field keeps
     working.
   x-aa-contract: booking.b2b.v1
   x-aa-producer: AA-Booking
@@ -1255,8 +1257,8 @@ components:
           type: [string, "null"]
           maxLength: 64
           description: >-
-            1.25 (AA-1471). "simulated - rehearsal" when the tour's price was simulated for the pilot rehearsal (Dev only);
-            null = a real price. Absent = a 1.24 Booking.
+            1.25 (AA-1471). "simulated - rehearsal" when a price of the tour was simulated for the pilot rehearsal (Dev only);
+            null = every price is real. Absent = a 1.24 Booking.
     PriceOption:
       type: object
       additionalProperties: false
