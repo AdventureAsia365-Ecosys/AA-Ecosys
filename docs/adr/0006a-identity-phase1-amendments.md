@@ -43,7 +43,9 @@
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
   from (amends decision 3 and A1); A10f and A10g (same day) add two Dev-only E2E addresses for it (a CIS
   `content_lead` and the custom-role maker). A10i (18/12/2026, S315) adds a Dev-only Content Team address (built-in
-  `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof).
+  `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof). A10h-2
+  (23/12/2026, S320) lets the Dev-only E2E owner (A10h) also hold `crm-platform-admin`, so the agent can rehearse the
+  pilot agency onboarding runbook on a synthetic agency (AA-1467).
 - **Implements:** ADR 0006 Phase 1 for CIS. Booking (Phase 2) was unchanged and still pending on 18/10/2026.
 - **Update 2026-10-28:** Booking Phase 2 has shipped in part: Booking verifies WORKFORCE tokens of the
   `booking-staff` and `breakglass` clients and takes roles from the `booking-*` groups; the CIS bridge stays until
@@ -1315,9 +1317,9 @@ mailbox or Google account". That is too strong.
   Staff › Add (one invite the tech lead asked for), a Booking sale exception on a synthetic plan. Every earlier E2E
   identity is read-only or not an owner. It is **never the business owner**.
 - **Groups (trigger):** exactly `cis-admin` + `booking-admin`, one entry of `workforce.E2E_DEV_ONLY_TEST_STAFF` behind
-  `E2E_DEV_ONLY_STAFF_ENABLED` (dev only, Terraform precondition), no extra set; any other set denies the token. This
-  is the tech lead's own set (S283 access review, row W2) without `crm-platform-admin`: in the CRM it is a `cis-admin`
-  operations reader only. Created with AdminCreateUser + SUPPRESS, no password
+  `E2E_DEV_ONLY_STAFF_ENABLED` (dev only, Terraform precondition); any other set denies the token. This is the tech
+  lead's own set (S283 access review, row W2) without `crm-platform-admin`: in the CRM it is a `cis-admin` operations
+  reader only. A10h-2 (S320, below) adds the one extra set with `crm-platform-admin`. Created with AdminCreateUser + SUPPRESS, no password
   (AA-CIS-Infra `tools/identity/crm_dev_identity.py e2e-owner`). Codes in `inbound-admin/` (rule `e2e-cognito-admin`),
   readable by the MFA admin role only; never a recipient of `e2e-cognito`.
 - **Directory (CIS 473):** `admin_users_email_chk` allows the address as `admin`, no custom role, no password, never the
@@ -1353,6 +1355,27 @@ mailbox or Google account". That is too strong.
   call, refuses while the row is still active and prints that the Cognito user was not touched. With the A10 family
   (AA-1054): trigger entry, recipient, tool command, run-script, the CIS / Booking / CRM constants, guards and MFA
   exemptions, the spec, the row (DRY RUN) and the Cognito user, a CIS migration restoring the 462 CHECK.
+
+#### A10h-2. The Dev-only E2E owner may also hold `crm-platform-admin` (23/12/2026, S320, AA-1467)
+
+- **Decision (tech lead, S320, choice "give the group to the E2E owner on Dev"):** the AA-1467 rehearsal of
+  `docs/ops/runbooks/pilot-agency-onboarding.md` on a synthetic tenant stopped at step 2 and step 3.2: creating the CRM
+  agency and inviting its first owner answer 403 `missing_group` without `crm-platform-admin`, which only the tech lead
+  held. The A10h E2E owner may now hold exactly `booking-admin` + `cis-admin` + `crm-platform-admin`, on Dev only, so
+  the orchestrating agent can run the whole runbook end to end. Never on prod, never another identity.
+- **Trigger:** one entry of `workforce.E2E_DEV_ONLY_EXTRA_GROUP_SETS` (AA-CIS-Infra
+  `E2E_OWNER_CRM_ADMIN_TEST_STAFF_GROUPS`, same flag and precondition as A10h). The A10h set alone stays valid (the
+  account signs in before the group is added and after it is removed); any other set still denies the token, and no
+  other E2E address may hold `crm-platform-admin`. AA-CIS-Infra `tools/identity/crm_dev_identity.py e2e-owner` adds the
+  missing group to the existing user (idempotent, Dev only). The AA-1185 admin-group alarm fires once when it does.
+- **Apps:** CIS, AA-Booking and AA-Partner pin the A10h group set exactly today; each must also accept the A10h-2 set
+  (and the CRM decide how far a platform-admin E2E owner reaches) before the group is added, or the E2E owner is
+  refused everywhere.
+- **The widening, and why it holds:** an identity whose second factor is the MFA-admin-only mailbox read, exempt from
+  the administrator MFA switches, is now also CRM platform admin (agency create, owner invite, every `/crm/ops/v1`
+  write) on Dev. It holds only with the A10h gates (Dev-only flag and precondition, every app's ENVIRONMENT check, the
+  pilot fence A15) and the A10h operating rules (synthetic records only: here a synthetic rehearsal agency, never the
+  pilot). Removal: as A10h; removing only the group returns it to A10h.
 
 #### A10i. Dev-only Content Team E2E address: sends a synthetic tour for approval, never publishes (18/12/2026, S315, AA-1429)
 
