@@ -9,16 +9,17 @@ audience: [engineer, devops, cto, agent]
 applies_to: [aa-cis-api, aa-crm-dev-api, aa-crm-dev-web, aa-booking-dev-api, tripplanner, ecosystem]
 last_reviewed: 2026-11-13
 review_every_days: 90
-last_tested: untested
-tested_where: null
-tested_evidence: null
+last_tested: 2026-12-23
+tested_where: dev
+tested_evidence: "S320 rehearsal: synthetic demo tenant 5fb12fc5-9e4d-4add-b737-a834f32e9f61 (steps 1-6 and 9, CIS and CRM) and pilot-kind tenant 239f63be-e481-486c-b524-9553e5cde6f8 (step 8); not run on purpose: the pilot-day fence and step 7; M2M account snapshot not read (docs/sessions S320 log)"
 related: [OPS-12-pilot-rehearsal, OPS-03-pilot-tenant, OPS-05-ecs-exec, AA-1086, AA-1093, AA-1082, AA-1054, docs/adr/0019-b2b-only-ecosystem-model.md, docs/adr/0006a-identity-phase1-amendments.md]
 ---
 
 # Onboard a pilot agency
 
-> [!WARNING]
-> UNTESTED - do not follow in an incident without checking each step.
+> [!NOTE]
+> Tested on Dev on 2026-12-23 (S320) by the agent as the Dev-only E2E owner, see `tested_evidence`. The pilot-day
+> fence and step 7 were not run.
 
 Root [ADR 0019](../../adr/0019-b2b-only-ecosystem-model.md) d16 lets Dev hold exactly one real agency, the pilot, for
 at most eight weeks. Every other Dev tenant is synthetic. This runbook takes one agency from "agreement signed" to
@@ -148,6 +149,7 @@ The `tenant_provision` saga (AA-CIS-App `services/tenant_account/provision.py`, 
      "posts_per_week": 3,
      "kind": "agency",
      "pilot_weeks": 6,
+     "crm_owner_email": "<owner work e-mail>",
      "add_ons": [
        {"product": "crm", "plan_key": "crm.core", "seats": 3},
        {"product": "tripplanner", "plan_key": "tripplanner.hosted"}
@@ -186,10 +188,12 @@ The provisioning request of step 1 creates the CRM agency when its caller holds 
 1. As the tech lead (group `crm-platform-admin`; in a Dev rehearsal on a synthetic agency, the A10h E2E owner, A10h-2), open **Platform › Tenants › Agencies (CRM)**
    (`/admin/tenants/agencies`) and use **Create an agency** with the tenant id from step 1, the agency name and its
    default locale. The page calls `POST /admin/platform/crm/agencies`, which relays to `crm.ops.v1 POST /tenants`.
-2. Wait for the next `crm_entitlement_pull` run (every slot, plus an hourly reconcile).
+2. The plan, seats and features show at once (`managed_by cis`); the pilot marker follows at the next
+   `crm_entitlement_pull` run (every slot, plus an hourly reconcile).
 
 - **Expected:** 201 with the agency summary. An existing id is 409 `tenant_exists` and nothing is written.
-- **Verify:** the agency drawer shows plan core, the allowed features of `crm.core` and the seat limit. Its pilot marker
+- **Verify:** the agency drawer shows plan core, the allowed features of `crm.core` and the seat limit (API:
+  `GET /admin/platform/crm/agencies/<tenant-id>/entitlements`: `plan` core, `seats_allowed`, `features_allowed`). Its pilot marker
   follows the CIS snapshot (`crm.tenant.is_pilot`).
 - **Abort:** 403 `missing_group` means the caller lacks `crm-platform-admin`.
 
@@ -201,13 +205,14 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
 1. **Content studio owner.** Tenant 360 › Members › **Invite** with role `owner` (`POST
    /admin/tenants/<tenant-id>/members/invitations`, AA-CIS-App `api/routers/admin_tenant360.py`). Only the admin role
    may grant `owner`. The Dev-only E2E admin (A10b) may invite `viewer` or `editor` on synthetic tenants only.
-2. **CRM first owner.** In the agency drawer of step 2, use **Invite owner** (`POST
+2. **CRM first owner.** Already sent by step 1 when `crm_owner_email` was given (step `crm_owner_invited`).
+   Otherwise, in the agency drawer of step 2, use **Invite owner** (`POST
    /admin/platform/crm/agencies/<tenant-id>/owner-invite`).
 3. The owner opens each mail, claims the account (`/crm/public/v1/invitations/claim`), sets a password, enrols an
    authenticator and accepts. The studio acceptance queues `crm_studio_activation`, which activates the CIS membership.
 
-- **Expected:** the owner lands on `portal.lumiguides.it.com` with the Content studio, the CRM and the TripPlanner
-  module in the app switcher. A person with several memberships first sees `/select-agency` ("Pick the agency whose
+- **Expected:** after accepting, the owner lands on `/select-agency` (row "CRM · Owner | Content studio · Owner"); the
+  studio's APPS section shows "Open CRM" and "Trip planner: on", and the CRM shows "Open Content studio". A person with several memberships first sees `/select-agency` ("Pick the agency whose
   Content studio to open"). The studio's APPS section lists CRM from the entitlement even before the CRM agency exists:
   check the agency drawer, not the switcher.
 - **Verify:** Tenant 360 › Members lists the owner as `active`; the CRM agency drawer lists one active owner.
@@ -224,7 +229,7 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
    `POST /admin/brand-identity` (through the studio BFF `/api/tenant/admin/brand-identity*`, tenant-scoped).
 2. The owner checks the parsed voice, the words to use and the words to avoid, and saves.
 
-- **Expected:** the Getting started checklist ticks the brand step.
+- **Expected:** the dashboard's **Get started** card ticks "Set up your brand voice" (1 of 4).
 - **Verify:** Tenant 360 › Voice memory and the brand rules show the new brand.
 - **Staff alternative:** `PUT /admin/tenants/<tenant-id>/brand-identity` (admin).
 
@@ -255,7 +260,7 @@ The AI budget lives in two pots today.
 | Pot | Covers | Set by | Ledger |
 |---|---|---|---|
 | CIS `ai.budget_usd_monthly` (resolved: an override on Tenant 360 › Subscription, else the tenant row on Tenant 360 › Cost › AI budget, else the plan's included spend) | Content studio stages and TripPlanner (TripPlanner reads `catalog.v_tenant_ai_budget_v1`, CIS 390) | Tech lead: `PUT /admin/ai-gateway/tenant-budgets/<tenant-id>` (`spend.write`) or the override route of step 5 | `shared.llm_call_log` |
-| CRM `crm.tenant_settings.ai_budget_usd` (default 2 USD, at most the plan cap) | CRM AI drafts (`ai_assist` entitlement, AI off by default) | Agency owner: CRM **Settings › AI** (`PUT /crm/v1/settings/ai`) | `crm.llm_call` |
+| CRM `crm.tenant_settings.ai_budget_usd` (default 2 USD, at most the plan cap; on `crm.core` the cap is 2 USD; AI stays off until the owner switches it on) | CRM AI drafts (`ai_assist` entitlement, AI off by default) | Agency owner: CRM **Settings › AI** (`PUT /crm/v1/settings/ai`) | `crm.llm_call` |
 
 1. Set the CIS budget the agreement names. A budget of 0 stops every T-stage and ad-hoc AI call of the tenant.
 2. Ask the owner to set the CRM budget and switch AI on if the plan includes it.
@@ -309,7 +314,7 @@ An agency that leaves is offboarded in every app. Only parts exist today; the cr
 | App | Today |
 |---|---|
 | CIS | Soft offboard `POST /admin/tenants/<tenant-id>/offboard` (**Offboard** on `/admin/tenants`; `/restore` reverses it). Erasure: the `data_erasure` job, DRY RUN fingerprint first, then apply with the tech lead's approval |
-| CRM | Owner-driven: CRM **Settings › Data**, "leave AA Partner": export, then erase (job kinds `crm_offboard`, `crm_data_export`), 72 h cool-off. When CIS stops serving the tenant the CRM only locks the agency |
+| CRM | Owner-driven: CRM **Settings › Data**, "leave AA Partner": the owner's request queues the export (`export_ready` within a minute); the 72 h cool-off starts only when the owner confirms the erase with the typed agency id (`erase_not_before`). The CIS offboard locks the agency (`lock_source cis_tenant`) and the CIS erasure request gives the CRM 90 days |
 | Booking | Anonymised through `bk_tenant_erase` (the saga below). `bk_tenant_pull` takes the partner row off the active list within minutes |
 | TripPlanner | The agency page answers 404 once the subscription is cancelled; erased by the saga below |
 
