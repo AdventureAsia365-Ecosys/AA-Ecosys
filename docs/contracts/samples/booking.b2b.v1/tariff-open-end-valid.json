@@ -1,0 +1,52 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Tariff",
+  "expect": "valid",
+  "why": "1.27 (AA-1477): an open-ended row (valid_to null = no end date) and one tour AA left out (skipped, a count only)",
+  "payload": {
+    "currency": "USD",
+    "priced_on": "2026-11-05",
+    "basis": "per_person_band_min_twin_share",
+    "tier_code": "silver",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-11-05",
+      "source": "base"
+    },
+    "items": [
+      {
+        "tour": {
+          "source_system": "cis",
+          "source_id": "e1000000-0000-4000-8000-000000001030"
+        },
+        "title": "Invented Highlands Loop",
+        "country": "Invented Land",
+        "duration_days": 4,
+        "season": "Green",
+        "valid_from": "2027-01-01",
+        "valid_to": null,
+        "pax_min": 3,
+        "pax_max": 4,
+        "priced_for_pax": 3,
+        "priced_for_date": "2027-01-01",
+        "price": {
+          "amount": "1164.00",
+          "currency": "USD"
+        },
+        "price_per_person": {
+          "amount": "388.00",
+          "currency": "USD"
+        },
+        "agency_discount_pct": "0.0300",
+        "rrp_per_person": {
+          "amount": "500.00",
+          "currency": "USD"
+        }
+      }
+    ],
+    "truncated": false,
+    "skipped": 1
+  }
+}
