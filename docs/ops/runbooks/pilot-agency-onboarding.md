@@ -34,7 +34,8 @@ Where no tool exists, the step says **Gap** and names the issue that owns it. Th
 
 | Role | Does |
 |---|---|
-| Tech lead | Every staff write below: the CIS admin role (`tenant.write`, `spend.write`) and the CRM `crm-platform-admin` group. No Dev-only E2E identity may create a tenant, create a CRM agency, invite an owner or touch the pilot (root ADR 0006a A10b-1: E2E writes are for synthetic tenants only, and the pilot is never synthetic) |
+| Tech lead | Every staff write below: the CIS admin role (`tenant.write`, `spend.write`) and the CRM `crm-platform-admin` group. No Dev-only E2E identity may create a tenant, create a CRM agency, invite an owner or touch the pilot (root ADR 0006a A10b-1: E2E writes are for synthetic tenants only, and the pilot is never synthetic), except the rehearsal below |
+| Orchestrating agent as the A10h E2E owner (rehearsal only) | On Dev, on a synthetic rehearsal agency only, never the pilot: the whole runbook, steps 2 and 3 included, since the E2E owner also holds `crm-platform-admin` (root ADR 0006a A10h-2, S320) |
 | Engineer on duty or the orchestrating agent | Reads, checks and evidence. It may run the admin-secret scripts the tech lead approved (the system audit's option b) |
 | Agency owner | Accepts the invitation, enrols MFA, imports the brand, switches on CRM features and sets the CRM AI budget |
 
@@ -169,7 +170,7 @@ The `tenant_provision` saga (AA-CIS-App `services/tenant_account/provision.py`, 
 The CRM does not create an agency from the CIS feed: `crm_entitlement_pull` leaves an unknown agency alone. Create it
 under the CIS tenant id.
 
-1. As the tech lead (group `crm-platform-admin`), open **Platform › Tenants › Agencies (CRM)**
+1. As the tech lead (group `crm-platform-admin`; in a Dev rehearsal on a synthetic agency, the A10h E2E owner, A10h-2), open **Platform › Tenants › Agencies (CRM)**
    (`/admin/tenants/agencies`) and use **Create an agency** with the tenant id from step 1, the agency name and its
    default locale. The page calls `POST /admin/platform/crm/agencies`, which relays to `crm.ops.v1 POST /tenants`.
 2. Wait for the next `crm_entitlement_pull` run (every slot, plus an hourly reconcile).
