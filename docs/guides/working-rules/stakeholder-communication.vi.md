@@ -75,6 +75,19 @@ skill và trang này lệch nhau, áp dụng quy tắc chặt hơn cho tới khi
   có cần hợp đồng mới không). Khi đã có hợp đồng ký rồi, đưa phương án kỹ thuật tốt nhất, không đẩy sang hợp đồng mới
   hay thêm chi phí. Đã đưa khuyến nghị thì giữ.
 
+### Các mục agenda đang mở
+
+Các mục mở cho buổi gặp tuần tới, tối đa năm mục, mỗi mục kèm giá trị mặc định hệ thống dùng tạm. Khi có câu trả lời,
+mục đó rời bảng này, trang và thiết lập liên quan được cập nhật trong cùng pull request.
+
+| # | Câu hỏi cho chủ doanh nghiệp | Mặc định trong lúc chờ | Trang |
+|---|---|---|---|
+| 1 | Ai giữ điện thoại trực của AA ngoài giờ làm việc? | Luân phiên theo tuần giữa nhân viên nội dung + B2B và chủ doanh nghiệp; tech lead chỉ trực sự cố nền tảng | [Mô hình phục vụ pilot](../../ops/go-live/pilot-service-model.vi.md#chuỗi-báo-cấp-trên-247) |
+| 2 | Thời hạn trả lời khiếu nại đã phù hợp với tour cao cấp chưa? | Khẩn: xác nhận trong 30 phút, có phương án trong 2 giờ; thường: xác nhận 1 ngày làm việc, trả lời trong 5; yêu cầu tiền: quyết trong 10 ngày làm việc | [Mô hình phục vụ pilot](../../ops/go-live/pilot-service-model.vi.md#loại-khiếu-nại-và-thời-hạn-trả-lời) |
+| 3 | AA được chi thiện chí tối đa bao nhiêu khi chính AA gây ra sự cố, và ai quyết? | Không ủy quyền khoản nào (0 USD): chủ doanh nghiệp duyệt mọi khoản thiện chí; chi phí do DMC gây ra thì đòi DMC và chuyển lại | [Mô hình phục vụ pilot](../../ops/go-live/pilot-service-model.vi.md#ai-trả-tiền) |
+| 4 | Điểm hoà vốn nên dùng chi phí cố định hằng tháng (nhân sự, công cụ, kế toán) và biên lợi nhuận mục tiêu nào? | Số giữ chỗ trên trang; biên lợi nhuận là quy tắc giá đại lý đã duyệt | [Dòng tiền pilot](../../ops/go-live/pilot-cash-flow.md#break-even) |
+| 5 | AA giữ quỹ tiền mặt bao nhiêu cho các khoản cọc DMC đến hạn trước khi đại lý trả? | Chưa đặt quỹ; cọc DMC của từng booking trả từ tài khoản AA khi đến hạn | [Dòng tiền pilot](../../ops/go-live/pilot-cash-flow.md#the-cash-gap) |
+
 ## Quyết định cần tech lead
 
 - Không bao giờ là một câu hỏi trống: bối cảnh bằng lời thường cộng câu trả lời đề xuất. Làm theo đề xuất và báo lại để

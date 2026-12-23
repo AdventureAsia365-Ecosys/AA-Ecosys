@@ -75,6 +75,19 @@ this page disagree, the stricter rule applies until one PR fixes both.
   whether a new contract is needed). With a contract already signed, give the best technical option without pushing
   for a new contract or more cost. Keep a recommendation once given.
 
+### Agenda items open now
+
+The open items for the next weekly meeting, at most five, each with the default the system uses meanwhile. When an
+answer comes back, the item leaves this table and its page and setting are updated in the same pull request.
+
+| # | Question for the business owner | Default meanwhile | Page |
+|---|---|---|---|
+| 1 | Who holds the AA duty phone outside working hours? | Weekly rotation between the content + B2B staff member and the business owner; the tech lead only for platform incidents | [Pilot service model](../../ops/go-live/pilot-service-model.md#the-247-escalation-chain) |
+| 2 | Are the complaint answer times right for luxury trips? | Urgent: acknowledge in 30 minutes, a plan in 2 hours; standard: 1 business day, answer in 5; money claim: decided in 10 business days | [Pilot service model](../../ops/go-live/pilot-service-model.md#classes-and-answer-times) |
+| 3 | Up to what amount may AA pay goodwill when AA itself caused a problem, and who decides? | 0 USD delegated: the business owner approves every goodwill payment; a DMC-caused cost is claimed from the DMC and passed on | [Pilot service model](../../ops/go-live/pilot-service-model.md#who-pays) |
+| 4 | Which monthly fixed costs (people, tools, accountant) and target margin should the break-even use? | Placeholders on the page; the margin is the approved agency pricing rule | [Pilot cash flow](../../ops/go-live/pilot-cash-flow.md#break-even) |
+| 5 | How large a cash float does AA keep for DMC deposits due before the agency pays? | No float set; each booking's DMC deposit is paid from AA's account when due | [Pilot cash flow](../../ops/go-live/pilot-cash-flow.md#the-cash-gap) |
+
 ## Decisions asked of the tech lead
 
 - Never a bare question: plain-words context plus the proposed answer. Act on the proposal and report it so the tech
