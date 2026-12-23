@@ -1071,6 +1071,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.s1.auto_publish_sample_pct": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.s1.custom_role_auto_publish": {
    "app": "cis",
    "area": "content"
@@ -1852,6 +1856,14 @@
    "area": "quality"
   },
   "cis.quality.claim_two_step_route_tp_min_pct": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.quality.day_oracle_enforce_min_labels": {
+   "app": "cis",
+   "area": "quality"
+  },
+  "cis.quality.day_oracle_enforce_precision_floor": {
    "app": "cis",
    "area": "quality"
   },
