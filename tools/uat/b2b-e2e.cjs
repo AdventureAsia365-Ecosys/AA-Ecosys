@@ -34,7 +34,7 @@
 //      the contract tour's (POST /api/booking/b2b-desk/supplier-requests/<SR>/answer); the last answer makes a final
 //      quote;
 //   6  the CRM: AA's final price applied (provisional -> final, direction higher, the change = the contract line x 20 %:
-//      same margin), the owner's bell, and the price update notice where the bell leads (the trip page's builder row)
+//      same margin), the owner's bell, and the price update notice where the bell leads (the trip page's Quote tab, builder row)
 //      and on the builder page of the version (screenshots); no free-cancel check (that guard is being removed, tech
 //      lead decision of 05/12/2026);
 //   7  no supplier name, id, code, request code, supplier reference, supplier net or Booking-internal field in ANY
@@ -688,8 +688,9 @@ class Run {
       return item ? { done: true, value: item } : { why: 'no bell line yet' };
     }, 120_000, 'the owner bell').catch(() => null);
     this.note('notice-bell', '6', !!bell, bell ? 'the owner\'s bell has "AA updated the price" for the trip' : 'no bell line for the final price');
-    // Where the bell leads (the trip page: the builder section's version row), then the version's builder page.
-    const onTrip = await this.notice(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}`, 'proposal-builder');
+    // Where the bell leads (the trip page on its Quote tab: the builder section's version row; AA-1329 five tabs, the
+    // bell opens the tab of its event since S320), then the version's builder page.
+    const onTrip = await this.notice(`${this.crm.PARTNER}/pipeline/${this.s.trip_id}?tab=quote`, 'proposal-builder');
     await this.shot(this.owner, '01-crm-price-update-notice', onTrip.shown ? onTrip.locator : null);
     await this.pageText(this.owner, 'crm trip (builder row)');
     const nt = L.noticeVerdict(onTrip.shown, onTrip.state, "the trip's builder row");
