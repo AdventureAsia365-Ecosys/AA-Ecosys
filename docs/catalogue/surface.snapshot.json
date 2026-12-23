@@ -225,6 +225,7 @@
    "route:admin_pipeline/tours",
    "route:admin_pipeline/uploads",
    "route:admin_pipeline/versions",
+   "route:admin_place_cover",
    "route:admin_places",
    "route:admin_plans",
    "route:admin_platform",
