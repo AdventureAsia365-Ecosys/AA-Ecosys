@@ -41,6 +41,10 @@ snapshot, merge, DB Migrate) do **phiên điều phối** chạy; subagent chỉ
 
 Wave nhỏ (< ~10 tour): ngưỡng phần trăm dễ bắn vì 1 tour → chốt với Nghiệp ngưỡng theo số tour trước khi chạy.
 
+Wave thử bằng tour sheet tên `SYNTHETIC` (S320): tour đó không bao giờ vào catalogue (`catalog._live_tour`, CIS 516), nên
+TripPlanner, danh sách địa điểm và các read model của catalogue cho tour đó luôn 0; dùng check tour-sync trên mọi tour live
+làm bằng chứng read model, và retire tour thử trong cùng phiên.
+
 ## 3. Trong wave
 
 - **Không merge PR backend/pipeline** khi wave mở. Từ AA-993 G5, Deploy Dev CIS tự chặn khi có wave `open` (và khi job kind

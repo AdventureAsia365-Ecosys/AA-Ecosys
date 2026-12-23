@@ -659,6 +659,8 @@ items:
     source: "AA-1186, S309 decision G5"
     window_from: 2026-12-29
     date: 2026-12-29
+    done: 2026-12-23
+    evidence: docs/audits/2026-12-23-S320-session/state-snapshot.md
     warn_days: 2
     reminder: session
     note: "The cassette retention kind keeps 30 days; on 29/12 the first cassettes pass the window. Read the job rows and the deleted count, then close the issue on that evidence."
@@ -821,7 +823,10 @@ items:
     owner: tech lead
     source: "AA-1086, AA-1093 (CRM part not before 12/02/2027)"
     window_from: 2026-12-14
+    date: 2027-01-22
+    warn_days: 3
     reminder: session
+    note: "S320: the erasure request of the 22/12 marker opens on 2027-01-22 (not before 30 days); run it then with DRY RUN first."
 
   - id: OC-077
     kind: deadline

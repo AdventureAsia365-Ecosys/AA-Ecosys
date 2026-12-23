@@ -764,19 +764,13 @@ UID:oc-120@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261229
 DTEND;VALUE=DATE:20261230
-SUMMARY:OC-120 Check the TripPlanner chat cassette retention job ran and cl
- ose the chat record issue
+SUMMARY:(done) OC-120 Check the TripPlanner chat cassette retention job ran
+  and close the chat record issue
 DESCRIPTION:OC-120 (deadline) · owner: agent · source: AA-1186\, S309 dec
  ision G5\nThe cassette retention kind keeps 30 days\; on 29/12 the first c
  assettes pass the window. Read the job rows and the deleted count\, then c
  lose the issue on that evidence.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-120 Check the TripPlanner chat cassette retention job ran an
- d close the chat record issue
-TRIGGER:-P2D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-124@ops-calendar.aa-ecosys
@@ -926,13 +920,21 @@ END:VEVENT
 BEGIN:VEVENT
 UID:oc-076@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
-DTSTART;VALUE=DATE:20261214
-DTEND;VALUE=DATE:20261215
-SUMMARY:opens: OC-076 Pilot rehearsal marker tenant: run its live erasure t
- hrough the approved erasure flow
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:OC-076 Pilot rehearsal marker tenant: run its live erasure through 
+ the approved erasure flow
 DESCRIPTION:OC-076 (deadline) · owner: tech lead · source: AA-1086\, AA-1
- 093 (CRM part not before 12/02/2027)
+ 093 (CRM part not before 12/02/2027)\nS320: the erasure request of the 22/
+ 12 marker opens on 2027-01-22 (not before 30 days)\; run it then with DRY 
+ RUN first.
 TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-076 Pilot rehearsal marker tenant: run its live erasure thro
+ ugh the approved erasure flow
+TRIGGER:-P3D
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-077@ops-calendar.aa-ecosys
