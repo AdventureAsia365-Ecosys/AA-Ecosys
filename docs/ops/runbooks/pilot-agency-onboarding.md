@@ -10,7 +10,7 @@ applies_to: [aa-cis-api, aa-crm-dev-api, aa-crm-dev-web, aa-booking-dev-api, tri
 last_reviewed: 2026-11-13
 review_every_days: 90
 last_tested: 2026-12-23
-tested_where: dev
+tested_where: dev-acc2
 tested_evidence: "S320 rehearsal: synthetic demo tenant 5fb12fc5-9e4d-4add-b737-a834f32e9f61 (steps 1-6 and 9, CIS and CRM) and pilot-kind tenant 239f63be-e481-486c-b524-9553e5cde6f8 (step 8); not run on purpose: the pilot-day fence and step 7; M2M account snapshot not read (docs/sessions S320 log)"
 related: [OPS-12-pilot-rehearsal, OPS-03-pilot-tenant, OPS-05-ecs-exec, AA-1086, AA-1093, AA-1082, AA-1054, docs/adr/0019-b2b-only-ecosystem-model.md, docs/adr/0006a-identity-phase1-amendments.md]
 ---
