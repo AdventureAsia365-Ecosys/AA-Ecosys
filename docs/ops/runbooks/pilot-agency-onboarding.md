@@ -30,12 +30,18 @@ Each step names the tool that does it today. The code was read on `origin/main` 
 Where no tool exists, the step says **Gap** and names the issue that owns it. The full gap list is at the
 [end of this page](#gaps).
 
+> [!NOTE]
+> **Dress rehearsal on Dev.** Create the rehearsal tenant synthetic: `POST /admin/tenants/provision` WITHOUT `kind`
+> and WITHOUT `pilot_weeks` (on Dev the default kind is `demo`), add-on `crm`, and `crm_owner_email` an
+> `e2e-…@e2e-mail.lumiguides.it.com` address. A `kind` agency tenant is the pilot: the CRM then clears the synthetic mark
+> of its agency for good (audit `tenant_real_marker`), and the erasure saga never applies to it on Dev.
+
 ## Roles
 
 | Role | Does |
 |---|---|
 | Tech lead | Every staff write below: the CIS admin role (`tenant.write`, `spend.write`) and the CRM `crm-platform-admin` group. No Dev-only E2E identity may create a tenant, create a CRM agency, invite an owner or touch the pilot (root ADR 0006a A10b-1: E2E writes are for synthetic tenants only, and the pilot is never synthetic), except the rehearsal below |
-| Orchestrating agent as the A10h E2E owner (rehearsal only) | On Dev, on a synthetic rehearsal agency only, never the pilot: the whole runbook, steps 2 and 3 included, since the E2E owner also holds `crm-platform-admin` (root ADR 0006a A10h-2, S320) |
+| Orchestrating agent as the A10h E2E owner (rehearsal only) | On Dev, on a synthetic rehearsal agency only, never the pilot: the whole runbook, steps 2 and 3 included, since the E2E owner also holds `crm-platform-admin` (root ADR 0006a A10h-2, S320). In the CRM it may only create the agency and invite its first owner, the invitee must be an E2E mailbox address, and CIS and the CRM refuse it on a non-synthetic tenant (403 `e2e_synthetic_only` / `e2e_read_only`) |
 | Engineer on duty or the orchestrating agent | Reads, checks and evidence. It may run the admin-secret scripts the tech lead approved (the system audit's option b) |
 | Agency owner | Accepts the invitation, enrols MFA, imports the brand, switches on CRM features and sets the CRM AI budget |
 
