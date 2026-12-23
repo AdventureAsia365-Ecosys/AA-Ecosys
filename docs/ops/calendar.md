@@ -125,7 +125,7 @@ Calendar version 1, updated 2026-12-15: **88 lines** (16 recurring, 53 deadline,
 | OC-117 | deadline | Apply the ElastiCache service update elasticache-dec-patch-update-202612 to the CIS Dev cache | from 2026-12-07, due 2027-01-03 | tech lead | — | session | 2026-12-07 |
 | OC-118 | deadline | Read the first weekly DR copy of the Dev database in the second region, then run the restore drill | from 2026-12-13, due 2026-12-18 | agent | `docs/audits/2026-12-15-S313-dr-copy-restore-drill/README.md` | session | 2026-12-15 |
 | OC-119 | deadline | Read the GuardDuty usage and cost of the first week on the Dev account | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
-| OC-120 | deadline | Check the TripPlanner chat cassette retention job ran and close the chat record issue | from 2026-12-29, due 2026-12-29 | agent | — | session | — |
+| OC-120 | deadline | Check the TripPlanner chat cassette retention job ran and close the chat record issue | from 2026-12-29, due 2026-12-29 | agent | `docs/audits/2026-12-23-S320-session/state-snapshot.md` | session | 2026-12-23 |
 | OC-124 | deadline | Move the image library of the content app back to its official release | from 2027-01-02, due 2027-01-09 | agent | — | session | — |
 | OC-121 | deadline | Read the first-week cost of AI gateway tracing on Dev and propose the prod setting | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
 | OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
@@ -140,7 +140,7 @@ Calendar version 1, updated 2026-12-15: **88 lines** (16 recurring, 53 deadline,
 | OC-073 | deadline | Synthetic supplier bank account approved: confirm payouts lock for 24 h, then clean up | from 2026-11-26 | agent | — | session | 2026-12-02 |
 | OC-074 | deadline | Switch on automatic place research effective 01/12 (Platform settings) | due 2026-12-01 | tech lead | — | session | 2026-12-01 |
 | OC-075 | deadline | First nightly automatic place research in December: new or stale places only, stops at the cap | from 2026-12-02 | agent | `docs/audits/2026-12-02-S302-session/aa1122-auto-research-proof.txt` | session | 2026-12-02 |
-| OC-076 | deadline | Pilot rehearsal marker tenant: run its live erasure through the approved erasure flow | from 2026-12-14 | tech lead | — | session | — |
+| OC-076 | deadline | Pilot rehearsal marker tenant: run its live erasure through the approved erasure flow | from 2026-12-14, due 2027-01-22 | tech lead | — | session | — |
 | OC-077 | deadline | Re-request Bedrock quotas on the infrastructure account in small steps | from 2026-11-15 | tech lead | — | session | — |
 | OC-078 | deadline | Re-request batch inference on the fallback LLM account once it has some on-demand history | from 2026-12-01 | tech lead | — | session | — |
 | OC-079 | trigger | Start the prod build at the latest in week 3 of a pilot that has no go-live date | 14 days after: the Dev pilot starts with no go-live date | tech lead | — | session | — |

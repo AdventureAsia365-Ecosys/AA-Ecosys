@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-22",
- "synced_at": "2026-12-22T10:01Z",
- "session": "S319",
- "next_session": "S320",
+ "updated": "2026-12-23",
+ "synced_at": "2026-12-23T12:05Z",
+ "session": "S320",
+ "next_session": "S321",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -624,6 +624,10 @@
     {
      "text": "Hộp thư của thành viên đại lý đã bị xoá ngừng gửi (AA-1441)",
      "done": true
+    },
+    {
+     "text": "Diễn tập pilot trên Dev (AA-1467, S320): b2b-e2e --run 46/46 (run b2b20261223-2, 0 tên DMC lộ, 0 mail tới NCC thật); runbook onboarding đại lý tested 23/12 trên tenant synthetic 5fb12fc5 (cả nửa CIS và CRM); báo cáo: docs/audits/2026-12-23-S320-session/pilot-rehearsal.md",
+     "done": true
     }
    ],
    "risks": [
@@ -791,6 +795,27 @@
   }
  ],
  "log": [
+  {
+   "session": "S320",
+   "date": "23/12/2026",
+   "closed": [
+    "AA-1186",
+    "AA-1466",
+    "AA-1477",
+    "AA-1452",
+    "AA-1468",
+    "AA-1461",
+    "AA-1467"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1477"
+   ],
+   "reopened": [],
+   "notes": [
+    "S320: đóng 8 issue (AA-1186, AA-1466, AA-1477, AA-1452, AA-1468, AA-1461, AA-1467; AA-1471 kiểm lại 13 tour bán được), 23 PR merge, 8 lane. Live trên Dev: giữ chỗ giữ nguyên DMC đã bán (22/22), bảng giá đại lý 'no end date' + giờ publish ok, chọn ảnh bìa địa điểm, wave 3 tour SYNTHETIC lấy mẫu đúng dự đoán (0,13 USD), b2b-e2e --run 46/46 sau khi sửa lỗi chuông CRM, runbook onboarding tested 23/12 (cả nửa CRM) sau khi tech lead cấp crm-platform-admin cho E2E owner trên Dev (Infra #1257 + 3 app). Guard mới: fast pre-push chạy test registry (CIS #1965, Partner #602). Jira đăng 3 comment."
+   ]
+  },
   {
    "session": "S319",
    "date": "22/12/2026",
@@ -3026,19 +3051,6 @@
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
-   "id": "AA-1186",
-   "title": "[AI] TripPlanner chat fail-closed scrub, cassette retention, and the first TripPlanner and CRM red-team runs",
-   "status": "In Review",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PILOT",
-   "session": "S320",
-   "size": "M",
-   "next": "Sau 02:33 23/12 đọc trạng thái job sao lưu tp_tenant_backup, phải có đại lý marker; rồi kết thúc pilot thử, offboard, Done, đóng OC-120.",
-   "needs": "waiting:date until 2026-12-23 (job sao lưu 02:33)",
-   "due": "2026-12-29"
-  },
-  {
    "id": "AA-948",
    "title": "[CRM W4] CRM-20 Builder map fork (enhancement)",
    "status": "Backlog",
@@ -3093,9 +3105,9 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S320",
+   "session": "S321",
    "size": "L",
-   "next": "S320–S323 lane nhẹ: dựng bản giá mô phỏng cho tập pilot qua AA-1471; ≥10 tour bán được trước S322",
+   "next": "Per-agency commercial control (M-PILOT, L) — xem lại slot.",
    "needs": "Chủ DN: tự duyệt 1 bản giá trên trang Hôm nay (Booking #491), cần TOTP"
   },
   {
@@ -3633,9 +3645,9 @@
    "priority": "High",
    "project": "crm",
    "milestone": "M-PILOT",
-   "session": "S322",
+   "session": "S321",
    "size": "",
-   "next": "S322 lane nặng: TourPicker + net trước khi thêm dòng AA",
+   "next": "CRM: TourPicker trong proposal builder + net đại lý (M-PILOT Việc 10, slot S322 — có thể kéo sớm).",
    "needs": ""
   },
   {
@@ -3939,18 +3951,6 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1452",
-   "title": "[CIS Photos] Staff choose a place's cover photo, and the automatic refill keeps the choice",
-   "status": "Todo",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "Ảnh bìa địa điểm: chưa làm (file lane S319 gắn nhầm mã này cho CON-44)",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1458",
    "title": "[CIS Photos] Follow-ups of AA-1414: Ladakh and Wushan places, a synthetic folder hand-link test, a nightly sync marker",
    "status": "Backlog",
@@ -3963,64 +3963,16 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1461",
-   "title": "[CIS + TripPlanner] Per-tour place read model so country browse stops missing its target",
-   "status": "In Review",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S320",
-   "size": "",
-   "next": "Tốc độ đạt; chứng minh bằng lượt viết lại tour SYNTHETIC trong wave mẫu của AA-1468",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1466",
-   "title": "[Booking] A sale cannot change under a hold: the chosen option's operating DMC is fixed on the quote line, N1-N3 re-checked at hold and confirm (BK-06)",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S320",
-   "size": "",
-   "next": "Lane nặng: DMC của phương án lưu trên dòng báo giá, 409 khi đổi DMC lúc đang giữ chỗ, kiểm lại N1-N3 lúc giữ và xác nhận; migration + review độc lập.",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1467",
-   "title": "[Booking + CRM] Full-chain rehearsal: b2b-e2e steps 11-14, rehearsal mail only to SYNTHETIC suppliers, agency onboarding runbook on a synthetic agency",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S320",
-   "size": "",
-   "next": "Lane nhẹ: thêm bước 11-14 vào b2b-e2e, chỉ --check, chưa chạy thật.",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1468",
-   "title": "[CIS Quality] Cheap publish gate: sample each auto-published wave and every pilot tour into Review Queue, hold a repeated meal promise, enforce day-oracle codes by human-read precision",
-   "status": "Backlog",
-   "priority": "High",
-   "project": "core",
-   "milestone": "later",
-   "session": "S320",
-   "size": "",
-   "next": "Lane nặng thứ hai (kéo từ S321, chỗ trống vì AA-1329 xong sớm): cổng chất lượng rẻ, PR 0 USD; wave mẫu đóng luôn AA-1461.",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1470",
    "title": "[Partner E2E] Stabilise the Partner E2E suite: dated quarantine and pinned clock now, one identity per spec next",
    "status": "In Progress",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S320",
-   "size": "",
-   "next": "Đếm lượt E2E Dev theo lịch xanh (đích 5).",
-   "needs": "cần xếp slot"
+   "session": "S321",
+   "size": "XS",
+   "next": "Sau 25/12 đọc đủ 5 lượt lịch xanh rồi Done.",
+   "needs": "waiting:date until 2026-12-25 (đủ 5 lượt xanh)"
   },
   {
    "id": "AA-1472",
