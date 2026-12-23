@@ -82,6 +82,8 @@ one pilot at most, unique index `tenants_one_pilot_key`; a CHECK makes it `kind`
    ```
 
    Expected: no row. Abort if a row is there: Dev holds one pilot only. End the old pilot first ([Step 8](#step-8-leave-pilot-mode)).
+   Without ECS exec: `GET /admin/tenants?include_inactive=true`, then `GET /admin/tenants/<id>/subscription` for each
+   tenant; no row may have `tenant.is_pilot` true.
 
 3. Have the business inputs ready: the signed agreement and DPA, the legal name and billing details, the owner's work
    e-mail address, the markets, the content tier (`starter`, `growth` or `business`) and the posts per week.
@@ -147,8 +149,12 @@ The `tenant_provision` saga (AA-CIS-App `services/tenant_account/provision.py`, 
    }
    ```
 
-   `<agency-slug>` is the lower-case slug the agency's TripPlanner path will use. `pilot_weeks` is 1 to 8. Add
-   `trial_days` only if the agreement starts with a trial.
+   `<agency-slug>` is the lower-case slug the agency's TripPlanner path will use. `pilot_weeks` is 0 (until go-live, ended by **End pilot**)
+   or 1 to the setting `cis.tenant.pilot_max_weeks`. Add `trial_days` only if the agreement starts with a trial. Add
+   `"crm_owner_email": "<owner address>"` to create the CRM agency and send the CRM first-owner invitation in the same
+   request (AA-1116, the caller's own token): the 202 carries `crm_onboarding` (`done`, `partial`, `failed` or
+   `skipped`). A caller without `crm-platform-admin` gets `failed` with `agency_create` 403 `missing_group` while the
+   provisioning saga itself still succeeds.
 2. Poll `GET /admin/tenants/provision/<job-id>` until `status` is `succeeded` (the `shared.job` status). `<job-id>` is
    the `job_id` of the 202 answer. `failed` (read its `error`), `cancelled` or `stopped_budget` means abort.
 
@@ -167,8 +173,9 @@ The `tenant_provision` saga (AA-CIS-App `services/tenant_account/provision.py`, 
 
 ## Step 2: create the CRM agency
 
-The CRM does not create an agency from the CIS feed: `crm_entitlement_pull` leaves an unknown agency alone. Create it
-under the CIS tenant id.
+The provisioning request of step 1 creates the CRM agency when its caller holds `crm-platform-admin` (see
+`crm_onboarding` in its answer). If it did not, run it again with `POST /admin/tenants/<tenant-id>/crm-onboarding`
+(`{"owner_email": "<owner address>"}`) or use **Create an agency** below. `crm_entitlement_pull` never creates an agency.
 
 1. As the tech lead (group `crm-platform-admin`; in a Dev rehearsal on a synthetic agency, the A10h E2E owner, A10h-2), open **Platform › Tenants › Agencies (CRM)**
    (`/admin/tenants/agencies`) and use **Create an agency** with the tenant id from step 1, the agency name and its
@@ -178,7 +185,7 @@ under the CIS tenant id.
 - **Expected:** 201 with the agency summary. An existing id is 409 `tenant_exists` and nothing is written.
 - **Verify:** the agency drawer shows plan core, the allowed features of `crm.core` and the seat limit. Its pilot marker
   follows the CIS snapshot (`crm.tenant.is_pilot`).
-- **Abort:** 403 means the caller lacks `crm-platform-admin`.
+- **Abort:** 403 `missing_group` means the caller lacks `crm-platform-admin`.
 
 ## Step 3: invite the owner
 
@@ -194,10 +201,15 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
    authenticator and accepts. The studio acceptance queues `crm_studio_activation`, which activates the CIS membership.
 
 - **Expected:** the owner lands on `portal.lumiguides.it.com` with the Content studio, the CRM and the TripPlanner
-  module in the app switcher.
+  module in the app switcher. A person with several memberships first sees `/select-agency` ("Pick the agency whose
+  Content studio to open"). The studio's APPS section lists CRM from the entitlement even before the CRM agency exists:
+  check the agency drawer, not the switcher.
 - **Verify:** Tenant 360 › Members lists the owner as `active`; the CRM agency drawer lists one active owner.
 - **Abort:** an invitation mail that never arrives: check the SES alarms with [SES bounce](ses-bounce.md). Send it
-  again with **Send again** (`POST /admin/tenants/<tenant-id>/members/<membership-id>/invitation/send`).
+  again with **Send again** (`POST /admin/tenants/<tenant-id>/members/<membership-id>/invitation/send`); with
+  `{"email": "<new address>"}` it re-addresses the invitation (administrator). An address the mail domain does not
+  accept is still answered `delivery.status sent` (CRM 202). On Dev only the E2E mailbox's listed recipients (AA-CIS-Infra
+  `tools/identity/crm_e2e_users.json`) receive mail.
 
 ## Step 4: import the brand
 
@@ -242,7 +254,8 @@ The AI budget lives in two pots today.
 1. Set the CIS budget the agreement names. A budget of 0 stops every T-stage and ad-hoc AI call of the tenant.
 2. Ask the owner to set the CRM budget and switch AI on if the plan includes it.
 
-- **Expected:** Tenant 360 › Cost shows the effective budget and its source.
+- **Expected:** Tenant 360 › Cost › AI budget (`GET /admin/ai-gateway/tenant-budgets/<tenant-id>`) shows
+  `effective.monthly_usd` and `effective.source` (`plan` before the row, `budget_row` after).
 - **Verify:** TripPlanner fails closed per tenant (AA-TripPlanner-Web `backend/shared/tenant_budget.py`): a tenant
   with no resolved budget gets no AI with reason `tenant_budget_none`, a budget that cannot be read gives
   `tenant_budget_unreadable`, and a spent or 0 USD budget gives `tenant_budget_cap` (narration says
@@ -291,11 +304,12 @@ An agency that leaves is offboarded in every app. Only parts exist today; the cr
 |---|---|
 | CIS | Soft offboard `POST /admin/tenants/<tenant-id>/offboard` (**Offboard** on `/admin/tenants`; `/restore` reverses it). Erasure: the `data_erasure` job, DRY RUN fingerprint first, then apply with the tech lead's approval |
 | CRM | Owner-driven: CRM **Settings › Data**, "leave AA Partner": export, then erase (job kinds `crm_offboard`, `crm_data_export`), 72 h cool-off. When CIS stops serving the tenant the CRM only locks the agency |
-| Booking | No tenant erasure. `bk_tenant_pull` suspends the partner row |
-| TripPlanner | No tenant erasure |
+| Booking | Anonymised through `bk_tenant_erase` (the saga below). `bk_tenant_pull` takes the partner row off the active list within minutes |
+| TripPlanner | The agency page answers 404 once the subscription is cancelled; erased by the saga below |
 
-Follow AA-1093 for the saga that erases or anonymises the tenant in every app on the agreed schedule. Until it lands,
-an exit is a manual, per-app job with the destructive-ops procedure (`skill/aa-cis-schema/references/destructive-ops.md`).
+The offboard opens the AA-1093 erasure request itself (T0: CIS, Booking and TripPlanner not before 30 days, CRM 90
+days; DRY RUN, then an administrator's approval with `cis.erasure.saga_apply_enabled` on). On Dev the apply is for
+synthetic tenants only, so a tenant created as the pilot is never erased there; its request stays open.
 
 ## Gaps
 
