@@ -41,6 +41,15 @@ Every event or read model one app exposes to another is described here as a JSON
    `supply.*.v1`). The policy lives in the checker, not in the contract file; a new contract file fails CI until its
    major has a policy entry.
 
+10. **Consumer minors and soft keys (AA-1473).** Each consumer declares the newest minor it handles in
+    [`rules/consumer-minors.v1.json`](rules/consumer-minors.v1.json) and raises it in the same wave as the consumer
+    change that reads the new minor; the root workflow `contracts.yml` (daily and on every contracts pull request,
+    [`tools/contracts/minor_lag.py`](../../tools/contracts/minor_lag.py)) goes red when the producer has served a
+    newer minor for longer than `contract_minor_lag_days` (setting of the check register
+    [`docs/ops/check-register.json`](../ops/check-register.json), default stated there). Cross-app soft keys (data
+    standards DM-2.3, DM-4.2) are listed in [`rules/soft-keys.v1.json`](rules/soft-keys.v1.json); each consumer
+    renders its orphan checks from its byte copy (AA-Booking: the scheduled job `bk_tour_sync_check`).
+
 ## Registry
 
 **`inquiry.submitted` (all five minors) is retired** (AA-1046, root ADR 0019 d8/d11): it has no consumer any more.

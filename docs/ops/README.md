@@ -99,7 +99,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Restore one tenant's CIS and TripPlanner data from its own backup](runbooks/tenant-restore-drill.md) | draft (tested) | 2026-12-16 (drill) | - |
 | [Move the TripPlanner frontend from Vercel to ECS](runbooks/tripplanner-web-ecs-cutover.md) | draft (tested) | 2026-11-08 (dev-acc2) | - |
 
-30 runbooks: 6 active, 11 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
+31 runbooks: 6 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
 
 <!-- ops-drills:runbooks:end -->
 
