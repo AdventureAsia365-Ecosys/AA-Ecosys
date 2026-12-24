@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-24",
   "owners": [
    {
-    "latest": "560",
+    "latest": "562",
     "owner": "CIS"
    },
    {
@@ -141,7 +141,7 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-106",
+    "latest": "bk-108",
     "owner": "Booking"
    },
    {
@@ -158,11 +158,11 @@
    "rds_pitr_source": "modules/rds/main.tf"
   },
   "collected_from": {
-   "AA-Booking": "178100eb",
+   "AA-Booking": "ce43af5b",
    "AA-CIS-App": "76e54f25",
    "AA-CIS-Infra": "9e7f9ee8",
    "AA-Partner": "8af852b7",
-   "AA-TripPlanner-Web": "ca39a432"
+   "AA-TripPlanner-Web": "12ee29e0"
   },
   "job_kinds": {
    "AA-Booking": [
@@ -348,6 +348,14 @@
      "deploy_gate_exempt": false,
      "expected_seconds": 120,
      "kind": "bk_tour_lifecycle_pull",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 120,
+     "kind": "bk_tour_sync_check",
      "test_only": false
     },
     {
@@ -1516,6 +1524,12 @@
      "code": "backend/jobs/handler.py",
      "daily": false,
      "kind": "tp_tenant_restore_drill",
+     "max_attempts": 1
+    },
+    {
+     "code": "backend/jobs/handler.py",
+     "daily": false,
+     "kind": "tp_traveller_erase",
      "max_attempts": 1
     }
    ]

@@ -229,7 +229,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-24 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+25 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -256,9 +256,10 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tenant_erase` | 300 | no | no | no |
 | `bk_tenant_pull` | 120 | no | no | no |
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
+| `bk_tour_sync_check` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `178100eb` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `ce43af5b` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -348,7 +349,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 
 <!-- gen:job-kinds-tripplanner -->
 
-6 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
+7 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
 
 | Kind | Daily | Max attempts |
 |---|---|---|
@@ -358,8 +359,9 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_backup` | **yes** | 2 |
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
+| `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `ca39a432` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `12ee29e0` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
