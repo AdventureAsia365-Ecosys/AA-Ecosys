@@ -1,0 +1,70 @@
+{
+    "op": "enqueue",
+    "queued": [
+        "bf4deeca-090c-4fb2-afd0-b49457a79f3c"
+    ],
+    "reaped": {
+        "cancelled": 0,
+        "reaped": 0
+    },
+    "jobs": [
+        {
+            "job_id": "bf4deeca-090c-4fb2-afd0-b49457a79f3c",
+            "kind": "tp_traveller_erase",
+            "attempt": 1,
+            "status": "succeeded",
+            "result": {
+                "mode": "apply",
+                "status": "ok",
+                "customer_ids": [
+                    "eaf3c9ba-d0bc-5574-b326-d48794bb6a80"
+                ],
+                "account_ids": [],
+                "trip_ids": [],
+                "plan_hash": "b1de504839595732dac437d366b7c7e514f4053171d9d9e115df990f85fbc656",
+                "rows": 5,
+                "trips_resolved": [
+                    "493f50cd-4ba0-534b-a4c0-3596ea419356"
+                ],
+                "tables": [
+                    {
+                        "table": "tripplanner.trip_events",
+                        "action": "delete",
+                        "rows": 2,
+                        "rows_after": 0
+                    },
+                    {
+                        "table": "tripplanner.trip_drafts",
+                        "action": "delete",
+                        "rows": 1,
+                        "rows_after": 0
+                    },
+                    {
+                        "table": "tripplanner.outbox",
+                        "action": "redact",
+                        "rows": 0,
+                        "rows_after": 0
+                    },
+                    {
+                        "table": "tripplanner.sessions",
+                        "action": "delete",
+                        "rows": 1,
+                        "rows_after": 0
+                    },
+                    {
+                        "table": "tripplanner.customers",
+                        "action": "delete",
+                        "rows": 1,
+                        "rows_after": 0
+                    },
+                    {
+                        "table": "tripplanner.traveller_accounts",
+                        "action": "anonymise",
+                        "rows": 0,
+                        "rows_after": 0
+                    }
+                ]
+            }
+        }
+    ]
+}

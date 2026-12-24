@@ -235,8 +235,9 @@ review). Plan this step at intake, because it needs a reviewed Terraform change 
 2. **Off**, in the same session, after the verification of step 7: the same line back to `false`, Terraform Apply and
    a CIS Deploy Dev dispatch. Record both dispatches in the DSAR work item.
 
-The Booking and TripPlanner erase commands of step 4 have no switch: each runs its DRY RUN, then the apply of exactly
-the approved plan hash ([customer data erase runbook](../ops/runbooks/customer-data-erase.md), AA-1443). The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
+The Booking and TripPlanner erase commands of step 4 have their own Terraform switches (`booking_tenant_erase_apply_enabled`,
+`tripplanner_jobs_tenant_erase_apply_enabled`; both `TENANT_ERASE_APPLY_ENABLED` in the app, off by default), opened
+for the window like the CIS one: each runs its DRY RUN, then the apply of exactly the approved plan hash ([customer data erase runbook](../ops/runbooks/customer-data-erase.md), AA-1443). The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
 maker-checker); its Terraform floor is turned off on Dev in S309 (AA-1117, AA-CIS-Infra
 `crm_lifecycle_dry_run`), so the admin switch is the one gate.
 
@@ -667,9 +668,11 @@ address, nothing was changed and no apply switch was turned on
 - Cognito: the lookup found no traveller account (`tp_traveller_accounts` 0 rows), so section 3 step 5 has nothing
   to delete.
 
-Not run: section 3 steps 1-10 (snapshot, the Booking and TripPlanner erasure scripts, the CIS apply, verify). The
-Booking and TripPlanner erasure scripts do not exist yet; the first apply follows once they do, with a manual snapshot
-and the CIS apply switch on for the window (section 3 step 0). The CIS DRY RUN leaves its `shared.job` row, with the
+Not run in 2026-12-12: section 3 steps 1-10. The Booking and TripPlanner erase commands now exist (AA-1443). Their
+apply drill of 2026-12-24 ([GL-28 drill](../audits/2026-12-24-S321-session/gl28-erase-drill/README.md)) ran each command's
+DRY RUN, apply and own verify inside its switch window, on two separate synthetic subjects (a b2b case of the E2E
+agency, a seeded traveller of the E2E tenant). Still not drilled: one subject end to end (section 2 lookup, snapshot,
+both commands, the CIS apply with its switch, the step 7 verification), which keeps GL-28 open. The CIS DRY RUN leaves its `shared.job` row, with the
 hash and its salt, until `retention_job` deletes it after 30 days (section 3 step 8).
 
 The synthetic tenant of the drill is made through the admin API, never with SQL (all from a Cognito staff session

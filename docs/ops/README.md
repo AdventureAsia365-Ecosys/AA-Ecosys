@@ -76,7 +76,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Turn on the second alert channel](runbooks/chat-alert-channel.md) | draft, UNTESTED | - | - |
 | [Open ECS exec into a CRM service for one session (break-glass)](runbooks/crm-exec-break-glass.md) | draft, UNTESTED | - | - |
 | [Handle a CRM KMS key alarm](runbooks/crm-keys.md) | draft, UNTESTED | - | - |
-| [Erase one traveller's data in Booking and TripPlanner](runbooks/customer-data-erase.md) | draft, UNTESTED | - | - |
+| [Erase one traveller's data in Booking and TripPlanner](runbooks/customer-data-erase.md) | draft (tested) | 2026-12-24 (dev-acc2) | - |
 | [Override a deploy or migration gate](runbooks/deploy-gate-override.md) | draft, UNTESTED | - | - |
 | [Query the database through ECS exec and S3](runbooks/ecs-exec-s3-mediated.md) | draft (tested) | 2026-10-17 (dev-acc2) | - |
 | [Re-embed a vector column into another embedding space](runbooks/embedding-re-embed.md) | draft, UNTESTED | - | - |
@@ -100,7 +100,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Restore one tenant's CIS and TripPlanner data from its own backup](runbooks/tenant-restore-drill.md) | draft (tested) | 2026-12-16 (drill) | - |
 | [Move the TripPlanner frontend from Vercel to ECS](runbooks/tripplanner-web-ecs-cutover.md) | draft (tested) | 2026-11-08 (dev-acc2) | - |
 
-32 runbooks: 6 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
+32 runbooks: 6 active, 11 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
 
 <!-- ops-drills:runbooks:end -->
 
