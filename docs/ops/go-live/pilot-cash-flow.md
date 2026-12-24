@@ -3,7 +3,7 @@ id: PROD-01-pilot-cash-flow
 title: Pilot cash flow and break-even
 description: How money moves for one pilot booking (the agency pays AA, AA pays the DMC, AA never absorbs a supplier fee), when each payment falls due, what the month-end close and the accountant export are, and the inputs and formula of the break-even point, with placeholder numbers only.
 type: explanation
-status: draft
+status: active
 owner: nghiep
 audience: [owner, engineer, cto, cio, agent]
 applies_to: [aa-booking-dev-api, aa-cis-api, ecosystem]
