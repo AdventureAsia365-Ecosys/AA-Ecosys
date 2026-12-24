@@ -93,9 +93,12 @@ about 4 minutes after the last healthy minute. The tech lead approved this repea
 | Scale to 1 | desired 1; services-stable | 11:45:51, 11:47:00 | pass (`/health` 502 for under a minute while the target registered, then 200, task def 1448) |
 | OK | alarm ALARM -> OK | 11:50:50 | pass (about 4 min after the task was stable) |
 
-- **F-4 stays open.** The wall clock window cut about 1 minute (11 min 54 s -> 10 min 47 s). A series that stops
+- **Correction (same evening):** the wall clock window was never in effect. The next Terraform Apply
+  (51582922818) planned `evaluation_window` again on all 7 alarms: CloudWatch did not keep it. This repeat therefore
+  measured only `evaluation_periods` 3 on the default sliding window. AA-CIS-Infra #1272 turns the block off
+  (`wall_clock_window` default false), and the next apply (51584636816) shows no changes.
+- **F-4 stays open.** Three periods instead of five cut about 1 minute (11 min 54 s -> 10 min 47 s). A series that stops
   publishing is still evaluated about 10 minutes late, whatever the window. The fix needs a signal that keeps
   publishing a value at zero tasks. The next candidate is a running-vs-desired task count metric, published every
   minute by a scheduled function. It costs about 0.30 USD per metric per month, about 2.10 USD for the 7 services.
-  That is new spend, so the tech lead decides. The #1270 change stays: it is free and slightly faster, and its OK
-  comes on time.
+  That is new spend, so the tech lead decides. The 3-period change stays: it is free and slightly faster, and its OK comes on time.
