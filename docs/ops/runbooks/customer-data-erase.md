@@ -11,6 +11,7 @@ last_reviewed: 2026-12-24
 review_every_days: 90
 last_tested: 2026-12-24
 tested_where: dev-acc2
+tested_evidence: "docs/audits/2026-12-24-S321-session/gl28-erase-drill/README.md (Booking and TripPlanner DRY RUN, apply, verify on synthetic subjects)"
 related: [SEC-04-dsar, OPS-03-tenant-restore, OPS-05-ecs-exec, AA-1443, AA-1093, AA-839]
 ---
 
