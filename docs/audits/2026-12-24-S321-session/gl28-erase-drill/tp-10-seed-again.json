@@ -1,0 +1,32 @@
+{
+    "op": "enqueue",
+    "queued": [
+        "93a16cea-d3d4-4c28-a953-de759413a91e"
+    ],
+    "reaped": {
+        "cancelled": 0,
+        "reaped": 0
+    },
+    "jobs": [
+        {
+            "job_id": "93a16cea-d3d4-4c28-a953-de759413a91e",
+            "kind": "tp_synthetic_traveller_seed",
+            "attempt": 1,
+            "status": "succeeded",
+            "result": {
+                "status": "ok",
+                "tenant_id": "41ea21ee-77ee-5474-bd6d-aa738d2da990",
+                "seed_key": "gl28-drill",
+                "customer_id": "eaf3c9ba-d0bc-5574-b326-d48794bb6a80",
+                "session_id": "ada44118-b24b-52f3-9a97-0dceb43d5816",
+                "trip_id": "493f50cd-4ba0-534b-a4c0-3596ea419356",
+                "created": {
+                    "tripplanner.customers": 0,
+                    "tripplanner.sessions": 0,
+                    "tripplanner.trip_drafts": 0,
+                    "tripplanner.trip_events": 0
+                }
+            }
+        }
+    ]
+}

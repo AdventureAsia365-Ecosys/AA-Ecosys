@@ -1,0 +1,64 @@
+{
+    "op": "enqueue",
+    "queued": [
+        "d98ff560-ad83-4611-8751-8ace3336206f"
+    ],
+    "reaped": {
+        "cancelled": 0,
+        "reaped": 0
+    },
+    "jobs": [
+        {
+            "job_id": "d98ff560-ad83-4611-8751-8ace3336206f",
+            "kind": "tp_traveller_erase",
+            "attempt": 1,
+            "status": "succeeded",
+            "result": {
+                "mode": "dry_run",
+                "status": "ok",
+                "customer_ids": [
+                    "eaf3c9ba-d0bc-5574-b326-d48794bb6a80"
+                ],
+                "account_ids": [],
+                "trip_ids": [],
+                "plan_hash": "b1de504839595732dac437d366b7c7e514f4053171d9d9e115df990f85fbc656",
+                "rows": 5,
+                "trips_resolved": [
+                    "493f50cd-4ba0-534b-a4c0-3596ea419356"
+                ],
+                "tables": [
+                    {
+                        "table": "tripplanner.trip_events",
+                        "action": "delete",
+                        "rows": 2
+                    },
+                    {
+                        "table": "tripplanner.trip_drafts",
+                        "action": "delete",
+                        "rows": 1
+                    },
+                    {
+                        "table": "tripplanner.outbox",
+                        "action": "redact",
+                        "rows": 0
+                    },
+                    {
+                        "table": "tripplanner.sessions",
+                        "action": "delete",
+                        "rows": 1
+                    },
+                    {
+                        "table": "tripplanner.customers",
+                        "action": "delete",
+                        "rows": 1
+                    },
+                    {
+                        "table": "tripplanner.traveller_accounts",
+                        "action": "anonymise",
+                        "rows": 0
+                    }
+                ]
+            }
+        }
+    ]
+}

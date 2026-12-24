@@ -9,7 +9,8 @@ audience: [engineer, devops, agent]
 applies_to: [aa-booking-api, tripplanner-lambda, aa-cis-dev-db]
 last_reviewed: 2026-12-24
 review_every_days: 90
-last_tested: untested
+last_tested: 2026-12-24
+tested_where: dev-acc2
 related: [SEC-04-dsar, OPS-03-tenant-restore, OPS-05-ecs-exec, AA-1443, AA-1093, AA-839]
 ---
 
