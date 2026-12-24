@@ -69,7 +69,10 @@ service `aa-booking-dev-api`), then:
    Expected: `"status": "ok"`, the resolved `trip_case_ids` and `inbox_event_ids`, `rows` per table and a
    `plan_hash`. A case of an agency other than the subject's: stop and check the lookup. Record the counts and the hash
    in the work item; the tech lead approves them.
-2. **Apply** (one transaction):
+2. **Apply** (one transaction). It needs the Booking API task's erasure apply switch `TENANT_ERASE_APPLY_ENABLED`
+   (AA-CIS-Infra `booking_tenant_erase_apply_enabled`, default `"false"`, shared with the tenant erasure): set it to
+   `"true"` for the approved window (Terraform apply and a new Booking task revision, then open the shell again) and
+   back to `"false"` after step 3.
 
    ```bash
    python -m app.retention.subject_erase --trip-case <case id> --inbox-event <inbox event id> --mode apply --expect-plan <plan_hash> # WRITE
@@ -77,7 +80,9 @@ service `aa-booking-dev-api`), then:
 
    Expected: `"status": "ok"`, every redact table with `rows_after` 0, and a `subject.erased` audit row. Refusals change
    nothing: `plan_changed` (rows moved since the DRY RUN: run a new DRY RUN and get it approved), `dry_run_missing`,
-   `pilot_refused` (outside prod, a case of the pilot agency or of an agency CIS does not hold), `unknown_subject`.
+   `apply_disabled` (the switch is off), `pilot_refused` (outside prod, a case of the pilot agency or of an agency CIS
+   does not hold), `not_synthetic` (outside prod, an agency CIS does not mark synthetic, a b2c case, or no agency case
+   at all: Booking has no synthetic marker for a b2c traveller), `unknown_subject`.
 3. **Verify**: the same ids with `--mode verify`. Expected: `"status": "ok"`, `rows_left` 0.
 4. **Archived money rows**, only when the DRY RUN listed `booking.retired_b2c_record` (action `manual`) with rows
    above 0: the reviewed AA-CIS-Infra run-script of DSAR runbook section 3 step 4 (DB Migrate `mode=run-script`, the
@@ -98,10 +103,16 @@ Invoke the jobs function `aa-tripplanner-dev-jobs` with the `enqueue` op, the wa
 
    Expected: job `succeeded`, `result.status` `ok`, `rows` per table and `plan_hash`. Record them; the tech lead
    approves.
-2. **Apply** payload (add `"dry_run":false,"expect_plan":"<plan_hash>"` to the same ids). Expected: `result.status`
-   `ok`, every table with `rows_after` 0. Refusals change nothing and set `attention: true`: `dry_run_missing`,
-   `plan_changed`, `pilot_refused`, `tenant_markers_unknown` (outside prod, no CIS view names the pilot).
-3. **Verify** payload (the same ids with `"verify":true`). Expected: `result.status` `ok`, `rows_left` 0.
+2. **Apply** payload (add `"dry_run":false,"expect_plan":"<plan_hash>"` to the same ids). It needs the jobs
+   function's erasure apply switch `TENANT_ERASE_APPLY_ENABLED` (AA-CIS-Infra
+   `tripplanner_jobs_tenant_erase_apply_enabled`, default `"false"`, shared with the tenant erasure): `"true"` for the
+   approved window, `"false"` again after step 3. Expected: `result.status` `ok`, every table with `rows_after` 0, and
+   `trips_resolved` (the trips of the subject's sessions, fixed before the first write). Refusals change nothing and
+   set `attention: true`: `apply_disabled`, `dry_run_missing`, `plan_changed`, `pilot_refused`, `not_synthetic`
+   (outside prod, a tenant CIS does not mark synthetic, or no row with a tenant), `tenant_markers_unknown` (outside
+   prod, a row without a tenant, a tenant no CIS view marks, or no readable marker view).
+3. **Verify** payload (the same ids with `"verify":true`, plus the apply's `trips_resolved` as `trip_ids`: the
+   sessions that led to them are gone). Expected: `result.status` `ok`, `rows_left` 0.
 
 ## After both apps
 
@@ -110,6 +121,10 @@ verification lookup (step 7), the snapshot delete (step 8) and the record (step 
 
 ## Dev drill (go-live gate GL-28)
 
-On Dev, run both apps on the synthetic consent-test subject of DSAR runbook section 5 only (never real data): DRY RUN,
-apply, verify in each app, with the counts before and after from the reports. Record the run ids, job ids, plan hashes
+On Dev, run both apps on synthetic data only (never real data): DRY RUN, apply, verify in each app, with the counts
+before and after from the reports. Outside prod both apps apply only to rows of agencies (Booking) and tenants
+(TripPlanner) that CIS marks synthetic, so the apply drill uses a traveller of a synthetic tenant and agency (for
+example a trip planned in the synthetic E2E tenant and handed to Booking as a b2b case of the synthetic E2E agency).
+The consent-test subject of DSAR runbook section 5 holds a b2c Booking case: its Booking apply refuses
+(`not_synthetic`) outside prod, so it stays a DRY RUN subject. Record the run ids, job ids, plan hashes
 and counts as the GL-28 proof in `docs/ops/go-live/checklist.yaml`.
