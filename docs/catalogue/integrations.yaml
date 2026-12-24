@@ -24,6 +24,7 @@ integrations:
       - {file: catalog.tour.v1.1.json, version: "1.1"}
       - {file: catalog.tour.v1.2.json, version: "1.2"}
       - {file: catalog.tour.v1.3.json, version: "1.3"}
+      - {file: rules/soft-keys.v1.json, version: "1"}
     auth: SELECT on the catalog views granted to each consumer's database role by the CIS migration
     conditions:
       note: Only live tours are listed; retired and paused tours answer from the tombstone view (410 / 404).
@@ -283,6 +284,7 @@ integrations:
     kind: http_api
     contracts:
       - {file: booking.b2b.v1.openapi.yaml, version: "1.1"}
+      - {file: rules/consumer-minors.v1.json, version: "1"}
     auth: M2M access token of the CRM plus the agency tenant id header
     conditions:
       entitlements: [trade.book]
