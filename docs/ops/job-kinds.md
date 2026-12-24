@@ -198,6 +198,7 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `place_cards_build` | - |
 | `tour_place_read_refresh` | - (database only; rewrites `gold_aa_internal.tour_place_read`, the stored places TripPlanner country browse reads, from `catalog.v_tour_place`; queued by the system after every publish and every `tour_graph_build`, coalesced into one run, AA-1461) |
 | `tour_sync_check` | - (read-only checks that everything made from the live tours is in step; nightly, after the pipeline went quiet, on demand, and at least once a day while jobs work; a rerun wave closes only after it passed, AA-1428) |
+| `tour_sku_proposal` | - (database only; the dry run of the new-format tour SKUs, queued by staff on Content workspace › Tour SKUs › New format; stores a proposal or a reason per live tour, changes no SKU, AA-1482) |
 | `place_extract` | LLM + geocoder |
 | `place_geocode` | geocoder (cost guard `geocoder`), LLM |
 | `place_shape` | geocoder (Geoapify details) + Overpass |

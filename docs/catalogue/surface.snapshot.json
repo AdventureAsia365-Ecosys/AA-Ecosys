@@ -1104,6 +1104,18 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.sku.format": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.sku.place_codes": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.sku.year": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.supplier_link.bulk_max": {
    "app": "cis",
    "area": "content"

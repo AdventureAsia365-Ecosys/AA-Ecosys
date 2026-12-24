@@ -795,7 +795,7 @@ features:
     status: live
     surface: ["page:/admin/content-workspace", "page:/admin/content-workspace/[tourId]", "page:/admin/content-workspace/new", "page:/admin/content-workspace/skus", "page:/admin/content-workspace/supplier-links", "route:admin_content_workspace", "route:content_tour_preview"]
     conditions:
-      settings: [cis.content.manual_tour.max_days, cis.content.manual_tour.min_inclusions, cis.content.manual_tour.min_exclusions, cis.content.manual_tour.quick_inclusions, cis.content.manual_tour.quick_exclusions, cis.content.manual_tour.tour_types, cis.content.publish_two_person, cis.content.supplier_link.bulk_max]
+      settings: [cis.content.manual_tour.max_days, cis.content.manual_tour.min_inclusions, cis.content.manual_tour.min_exclusions, cis.content.manual_tour.quick_inclusions, cis.content.manual_tour.quick_exclusions, cis.content.manual_tour.tour_types, cis.content.publish_two_person, cis.content.supplier_link.bulk_max, cis.content.sku.format, cis.content.sku.year, cis.content.sku.place_codes]
     depends_on: [BK-F009]
     owner: content_lead
   - id: BK-F001
