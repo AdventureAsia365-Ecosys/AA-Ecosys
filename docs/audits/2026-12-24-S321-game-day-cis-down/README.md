@@ -1,0 +1,59 @@
+---
+id: OPS-03-game-day-cis-down-2026-12-24
+title: CIS-down game day on Dev, 24 December 2026
+description: "First run of the CIS-down game day: the Dev CIS API was scaled to zero for about 9 minutes; the HTTP checks of each add-on, the photo gap, the alert gap and the recovery are recorded here."
+type: report
+status: draft
+owner: nghiep
+audience: [cto, engineer, devops, agent]
+applies_to: [aa-cis-api, aa-cis-worker, aa-tripplanner, aa-crm-api, aa-booking-api, aa-website]
+last_reviewed: 2026-12-24
+review_every_days: 90
+related: [OPS-03-game-day-cis-down, ARCH-01-degraded-mode, AA-1349, AA-1480]
+---
+
+# CIS-down game day on Dev, 24 December 2026
+
+Run by the orchestrating agent with the tech lead's approval for this run (S321, decision at 13:00), following
+[the game day runbook](../../ops/runbooks/game-day-cis-down.md). Only `aa-cis-dev-api` was stopped. The CIS worker,
+the shared database and every other app kept running. Window: scaled to 0 at 07:44:26Z, back to 1 at 07:53:22Z, healthy
+at 07:54:39Z (about 9 minutes down).
+
+This run covers the HTTP checks. The browser checks (TP-2 planner, TP-3, CRM-2, CRM-3, BK-2) and CRM-4 were not run:
+they need signed-in browser sessions prepared before the window, and CRM-4 needs a CRM tour id (a CIS tour id answers
+404). They stay open for the next run.
+
+## Results
+
+| Check | Expected | Observed | Time (UTC) | Pass / fail / gap confirmed | Evidence |
+|---|---|---|---|---|---|
+| Start | api desired = 1, `git_sha` recorded | desired 1, running 1, one deployment, task def 1448, `git_sha` 2fb88042; no scaling policy or scheduled action | 07:41 | pass | `step1.txt`, `step2.txt`, `step3.txt` |
+| CIS-1 | 503 | 503 | 07:44:54, 07:45:03 | pass | `checks-1.txt` |
+| CIS-2 | worker running 1 | worker 1/1, api 0/0 | 07:45:03 | pass | `checks-1.txt` |
+| TP-1 | 200 | 200 (three times, new cache-buster each) | 07:45, 07:53 | pass | `checks-1.txt`, `checks-3.txt` |
+| TP-2 | text works, photos broken | home page 200; an AA photo URL on the CIS API host answered 503; planner not opened | 07:45 | gap confirmed (photos), planner not run | `checks-1.txt` |
+| TP-3 | "not available right now" | not run | - | not run | - |
+| TP-4 | 200 | 200 | 07:45 | pass (the outage does not show here: gap TP-C5 confirmed) | `checks-1.txt` |
+| CRM-1 | feeds `failing`, ready 200 | ready 200; `membership_feed` failing at 07:45, `entitlement_feed` failing by 07:48 | 07:45, 07:48 | pass | `checks-1.txt`, `checks-2.txt` |
+| CRM-2 | core CRM works | not run | - | not run | - |
+| CRM-3 | studio error, clear messages | not run | - | not run | - |
+| CRM-4 | cached renders, uncached 500 | not run (needs a CRM tour id) | - | not run | - |
+| BK-1 | 200 | 200 | 07:45, 07:53 | pass | `checks-1.txt`, `checks-3.txt` |
+| BK-2 | works, photos broken | not run | - | not run | - |
+| WEB-1 | 200 | 200 | 07:45 | pass | `checks-1.txt` |
+| Alerts | CIS alarms fired | no CloudWatch alarm in ALARM and no alarm state change from 07:44Z to 07:53Z | 07:48, 07:53 | fail: finding F-1 | `checks-2.txt`, `checks-3.txt` |
+| R-1 | 200, same `git_sha` | `/health` ok with `git_sha` 2fb88042, `/health/ready` 200, task def 1448 | 07:54:39 | pass | `step8.txt` |
+| R-2 | feeds back to `ok` | both `ok` | 07:57 | pass (back within about 4 minutes of recovery) | `recovery.txt` |
+| R-3 | no CIS job stuck | `shared.job`: 0 queued, 0 running, 0 failed since 07:44Z | 07:57 | pass | `r3.txt` |
+| R-4 | photos work again | the same kind of photo URL answers 302 (to storage) | 07:58 | pass (photos only; studio and settings not run) | `recovery.txt` |
+| R-5 | fired alarms back to OK | none fired | - | n/a (see F-1) | - |
+
+## Findings
+
+- **F-1 (alerts):** stopping the CIS API for 9 minutes raised no CloudWatch alarm. The runbook counts "no alert after
+  10 minutes" as a finding. Follow-up: an alarm on the CIS API ALB healthy host count (or the API Gateway 5xx rate) that
+  reaches the ops topic within 5 minutes, proven by the next game day.
+- **F-2 (photos, known gap):** AA photos are served from the CIS API host, so they break in every add-on while CIS is
+  down (503 observed). Tracked in AA-1480 (serve photos through CloudFront and S3).
+- **F-3 (TripPlanner health):** TripPlanner `/api/health` stays 200 while CIS is down (gap TP-C5 of the degraded mode
+  page, confirmed).

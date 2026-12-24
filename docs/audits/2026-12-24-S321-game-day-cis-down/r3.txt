@@ -1,0 +1,3 @@
+R-3 07:57Z shared.job queued/running and jobs failed since 07:44Z
+Q_COLUMNS status | count
+Q_ROWS shown=0 more=no

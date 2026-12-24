@@ -80,7 +80,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Override a deploy or migration gate](runbooks/deploy-gate-override.md) | draft, UNTESTED | - | - |
 | [Query the database through ECS exec and S3](runbooks/ecs-exec-s3-mediated.md) | draft (tested) | 2026-10-17 (dev-acc2) | - |
 | [Re-embed a vector column into another embedding space](runbooks/embedding-re-embed.md) | draft, UNTESTED | - | - |
-| [Run the CIS-down game day on Dev](runbooks/game-day-cis-down.md) | draft, UNTESTED | - | - |
+| [Run the CIS-down game day on Dev](runbooks/game-day-cis-down.md) | draft (tested) | 2026-12-24 (dev-acc2) | - |
 | [Run and read the DB isolation probe](runbooks/isolation-probe.md) | draft (tested) | 2026-10-19 (dev-acc2) | - |
 | [Run the pre-pilot key ceremony](runbooks/key-ceremony.md) | draft, UNTESTED | - | - |
 | [Switch off the legacy staff password login (AA-816 cutover)](runbooks/legacy-login-flag.md) | draft (tested) | 2026-10-23 (dev-acc2) | - |
@@ -100,7 +100,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Restore one tenant's CIS and TripPlanner data from its own backup](runbooks/tenant-restore-drill.md) | draft (tested) | 2026-12-16 (drill) | - |
 | [Move the TripPlanner frontend from Vercel to ECS](runbooks/tripplanner-web-ecs-cutover.md) | draft (tested) | 2026-11-08 (dev-acc2) | - |
 
-32 runbooks: 6 active, 13 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
+32 runbooks: 6 active, 12 draft and untested. Status and last test come from each page's front-matter; the core drills from `docs/ops/drills/drills.yaml`.
 
 <!-- ops-drills:runbooks:end -->
 
