@@ -77,3 +77,25 @@ Same day, after Infra PR #1265 (service-down alarms treat missing data as breach
   stops publishing when the service has no target, and CloudWatch evaluates a stopped series later than one with real
   values. Follow-up (AA-1481): a signal that publishes a value at zero tasks (for example the ECS running task count
   against the desired count), then repeat this check.
+
+## Repeat 2: wall clock evaluation window (AA-1481 F-4)
+
+AA-CIS-Infra #1270 (merged b19d15f6, Terraform Apply 51575106879: 7 alarms updated in place) moved the 7 service-down
+alarms from a sliding window to a wall clock evaluation window and from 5 to 3 periods of 60 s. The lane expected ALARM
+about 4 minutes after the last healthy minute. The tech lead approved this repeat of step 4 (S321).
+
+| Step | What | Time (UTC) | Result |
+|---|---|---|---|
+| Before | desired 1, running 1, task def 1448, rollout COMPLETED; `/health` 200; alarm OK | 11:31 | - |
+| Scale to 0 | `aa-cis-dev-api` desired 0 | 11:32:03 | - |
+| Metric | last `HealthyHostCount` datapoint (Minimum 1) at 11:31, none after | 11:31 | - |
+| ALARM | alarm OK -> ALARM | 11:42:50 | fired, **10 min 47 s** after the scale-down: target 5 min missed |
+| Scale to 1 | desired 1; services-stable | 11:45:51, 11:47:00 | pass (`/health` 502 for under a minute while the target registered, then 200, task def 1448) |
+| OK | alarm ALARM -> OK | 11:50:50 | pass (about 4 min after the task was stable) |
+
+- **F-4 stays open.** The wall clock window cut about 1 minute (11 min 54 s -> 10 min 47 s). A series that stops
+  publishing is still evaluated about 10 minutes late, whatever the window. The fix needs a signal that keeps
+  publishing a value at zero tasks. The next candidate is a running-vs-desired task count metric, published every
+  minute by a scheduled function. It costs about 0.30 USD per metric per month, about 2.10 USD for the 7 services.
+  That is new spend, so the tech lead decides. The #1270 change stays: it is free and slightly faster, and its OK
+  comes on time.
