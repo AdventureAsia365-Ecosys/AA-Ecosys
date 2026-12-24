@@ -235,8 +235,8 @@ review). Plan this step at intake, because it needs a reviewed Terraform change 
 2. **Off**, in the same session, after the verification of step 7: the same line back to `false`, Terraform Apply and
    a CIS Deploy Dev dispatch. Record both dispatches in the DSAR work item.
 
-The Booking and TripPlanner scripts of step 4 have no switch: they run through DB Migrate `mode=run-script` after the
-approval. The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
+The Booking and TripPlanner erase commands of step 4 have no switch: each runs its DRY RUN, then the apply of exactly
+the approved plan hash ([customer data erase runbook](../ops/runbooks/customer-data-erase.md), AA-1443). The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
 maker-checker); its Terraform floor is turned off on Dev in S309 (AA-1117, AA-CIS-Infra
 `crm_lifecycle_dry_run`), so the admin switch is the one gate.
 
@@ -290,9 +290,11 @@ Also outside AA-839's list: `tripplanner.trip_drafts` and `tripplanner.trip_even
 (itinerary and dates, linked through `session_id`), the staff mailbox copy of each `bk_notify_email`, any Sentry event
 (step 9), the pre-erasure snapshot (step 8) and the automated backups.
 
-Each owner erases its own schema: one reviewed script for `booking.*` (AA-Booking lane) and one for `tripplanner.*`
-(TripPlanner lane), both run through DB Migrate `mode=run-script`. **The scripts act on the full row ids from the
-section 2 lookup only**, held as constants: no address, name or phone in the code, the PR or the log.
+Each owner erases its own schema with its own command, as its runtime role (AA-1443): the Booking subject erase
+(`python -m app.retention.subject_erase`, ECS Exec on `aa-booking-dev-api`) and the TripPlanner job kind
+`tp_traveller_erase` (jobs Lambda `enqueue`); steps, payloads and refusals in the
+[customer data erase runbook](../ops/runbooks/customer-data-erase.md). **The commands act on the full row ids from the
+section 2 lookup only**: no address, name or phone in a command, a PR or a log.
 
 **Delete order.** The foreign keys set it (AA-839 settles the final order and whether rows are deleted or nulled):
 
@@ -319,7 +321,9 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    ```
 
    Expected: status `creating`, then `available`. Rollback: this snapshot is the rollback for the next step.
-4. **Erase, one transaction per owner script.** In each script, for the listed ids: delete or null the rows in the
+4. **Erase, one transaction per owner command** ([customer data erase runbook](../ops/runbooks/customer-data-erase.md):
+   the Booking subject erase and the TripPlanner `tp_traveller_erase` job, each DRY RUN, apply with the approved
+   `plan_hash`, verify; both do what this step lists and refuse a moved plan). What they do, for the listed ids: delete or null the rows in the
    order above, redact the personal keys inside jsonb (`payload`, `inquiry_snapshot`, `data`, `before`, `after`), and
    compare the affected counts with the DRY RUN inside the transaction; raise (roll back) on any difference.
    `booking.audit_logs` rows are redacted, never deleted. Trip-case notes where the name check (section 2 step 5) found
@@ -329,7 +333,8 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    `bill_to_address`, `notes`, `terms`, `cancel_reason`; `invoice_items` `description`, `reason`; `payments`
    `reference`, `note`, `void_reason` (`payment_schedule` has none). Amounts, dates, numbers, ids and
    `retain_until` stay: the accounting exception keeps the money record for its period, not the person. The table
-   is owner-only (role `booking` has no privilege on it), so this script runs as `bk_owner`.
+   is owner-only (role `booking` has no privilege on it); the Booking command redacts it through
+   `booking.subject_erase_retired` (SECURITY DEFINER, only inside a subject erasure opened for those cases).
    Expected: the affected counts equal the DRY RUN. Abort: the script raises, nothing is committed.
 
    4b. **CIS**, only when the section 2 step 6 DRY RUN found `delete` or `redact` rows, and only while

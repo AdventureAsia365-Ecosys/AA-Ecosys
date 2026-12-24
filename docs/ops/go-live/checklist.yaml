@@ -397,6 +397,7 @@ items:
     refs:
       - docs/legal/dsar-erasure-runbook.md#3-erasure
       - docs/legal/dsar-erasure-runbook.md#5-test-data-and-the-dev-drill
+      - docs/ops/runbooks/customer-data-erase.md
       - docs/audits/2026-12-12-S312-session/dsar-drill/README.md
     owner: tech lead
     due: 2026-12-31
