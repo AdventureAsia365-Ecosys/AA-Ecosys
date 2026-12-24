@@ -1,0 +1,11 @@
+t=07:45:03Z
+CIS-1 health 503
+CIS-2 aa-cis-dev-api	0	0
+CIS-2 aa-cis-dev-worker	1	1
+TP-1 browse countries 200
+{"status":"ok","service":"aa-tripplanner-web","version":"0.25.0","git_sha":"ca39a432d68978649ae0ba5de8107676f9b9d578"} TP-4 http 200
+CRM-1 ready 200 membership_feed=failing entitlement_feed=ok (migration list cut)
+BK-1 booking ready 200
+WEB-1 website 200
+TP-2a tripplanner home 200
+TP-2b photo 503

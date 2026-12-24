@@ -9,16 +9,16 @@ audience: [engineer, devops, agent]
 applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-tripplanner, aa-crm-api, aa-crm-web, aa-booking-api, aa-booking-admin, aa-website]
 last_reviewed: 2026-12-24
 review_every_days: 90
-last_tested: untested
-tested_where: null
-tested_evidence: null
+last_tested: 2026-12-24
+tested_where: dev-acc2
+tested_evidence: docs/audits/2026-12-24-S321-game-day-cis-down/README.md
 related: [ARCH-01-degraded-mode, OPS-03-gameday, OPS-02-cis, OPS-02-ecs, OPS-04, AA-1349]
 ---
 
 # Run the CIS-down game day on Dev
 
 > [!WARNING]
-> UNTESTED - do not follow in an incident without checking each step.
+> TESTED ONCE on Dev (24/12/2026, HTTP checks only; browser checks still untested): check each step before following it in an incident.
 
 This game day proves the "CIS API down" lines of the
 [degraded mode page](../../architecture/degraded-mode.md) on Dev acc2. It stops only the ECS service
@@ -195,4 +195,4 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 
 | Date | Where | By | Evidence | TripPlanner | Partner CRM | Booking | Website |
 |---|---|---|---|---|---|---|---|
-| - | - | - | - | not run yet | not run yet | not run yet | not run yet |
+| 2026-12-24 | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit](../../audits/2026-12-24-S321-game-day-cis-down/README.md) | text and browse 200, photos 503 (AA-1480), health stays 200 (gap); browser checks not run | ready 200, feeds failing then ok within 4 min; browser checks not run | ready 200; admin not run | 200 |
