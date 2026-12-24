@@ -37,7 +37,9 @@
   version of one for next year, for the two-year price version live check; A10e-12 (21/12/2026, S318) lets the
   pricing maker set a SYNTHETIC tour's DMC and hotel choices and a synthetic agency's overrides for one, for the
   several-DMCs and hotels-like-DMCs live checks; A10e-13 (22/12/2026, S319) lets it set simulated prices on the trip
-  plans of the pilot rehearsal set an administrator chooses, until the pilot data date. A11 and A12 (22/10/2026,
+  plans of the pilot rehearsal set an administrator chooses, until the pilot data date; A10e-14 (24/12/2026, S321)
+  lets the pricing checker approve a synthetic bill the E2E owner entered, the finance maker pay such a bill and the
+  finance checker close a synthetic agency's trip case, for the case close live check. A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
@@ -741,7 +743,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-13) (AA-1054).
+  and A10e (with A10e-1 to A10e-14) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1269,6 +1271,44 @@ mailbox or Google account". That is too strong.
   DELETE on them) and empties the set. The code goes with the A10 family (AA-1054): the route, the setting, the reach
   rule and the label.
 
+##### A10e-14. Amendment: a synthetic supplier bill paid by the finance maker, a synthetic case closed by the finance checker (24/12/2026, S321)
+
+- **Status:** Accepted (tech lead, 24/12/2026, S321 13:00, option b of the AA-1364 live-proof question); built under the
+  dev-phase merge rule. It widens an agent fence, so an independent review runs before merge.
+- **Why.** The AA-1364 case close (Jira PR-33 step 10) must be proven live on its paid-bill branch: a completed case
+  with an unpaid supplier bill cannot close, and closes once the bill is paid. No E2E identity could approve a bill the
+  E2E owner (A10h) entered (A10e-6 covered only the pricing maker's bills, and the owner never self-approves), none
+  could pay one without being its maker or approver (the three-person payout rule of A10e-6), and the finance pair
+  held no close route.
+- **Scope, enforced by AA-Booking on top of A10e and A10e-6** (Dev only, exact groups, all before the staff row sync or
+  the route; allow-list in `backend/app/auth/e2e_staff.py` and `e2e_staff_routes.py`, body check in
+  `e2e_staff_bodies.py`, record checks in `e2e_staff_finance.py`). Only these routes:
+  - **Bill approval (pricing checker, wider record rule):** POST `/booking/supplier-bills/{bill}/approve` now also
+    reaches a bill the E2E owner entered and last edited; still of the pricing maker's synthetic supplier (the A10e-3
+    rule) on a trip case of an agency CIS marks synthetic. A bill another identity entered, or one whose facts two
+    people wrote, stays 403 `e2e_synthetic_only`. The service still refuses the bill's maker (403 `maker_checker`).
+  - **Bill payout (finance maker only):** POST `/booking/supplier-bills/{bill}/payouts`, body exactly `amount`,
+    `method` `bank_transfer`, `paid_on` and a `reference` that starts `SYNTHETIC` (no note, no duplicate-reference
+    override; else 403 `e2e_read_only`), only on a bill of the same rule as the approval (else 403
+    `e2e_synthetic_only`). That one request holds `payout.write`, which stays admin only for every other session. The
+    payer rule stays the service's and the DB's (`supplier_payouts_guard`): never the bill's creator, facts editor or
+    approver, and an E2E session never self-approves, so the identity that entered or approved the bill never pays it.
+    Early payout, payout void, bill edit and cancel stay 403 `e2e_read_only`.
+  - **Case close (finance checker only):** POST `/booking/trip-cases/{case_ref}/close` (no body), only for a trip case
+    of an agency CIS marks synthetic (the A10e-6 bill-entry case rule; by UUID or `TC-` code), else 403
+    `e2e_synthetic_only`. No grant: `finance` holds `trip_case.approve_close`. Every settlement rule (bills paid, agency
+    invoiced and paid, FX, the final margin) stays the close's own.
+  - The pricing pair still never pays or closes; the finance pair still never enters or approves a bill.
+- **Exposure added.** Whoever reads the finance maker's code can, on Dev, record a payout of an approved bill of the
+  synthetic supplier on a synthetic agency's case; whoever reads the finance checker's code can close such a case once
+  it is settled (a closure row is final). No real supplier, agency, bill or case is reachable.
+- **Audit and detection:** unchanged routes and audit rows (the payout row and `trip_case.closed`, each naming the
+  identity's staff key); `booking_e2e_write_allowed identity=finance_maker|finance_checker route=…`, refusals
+  `booking_e2e_writer_refused … reason=body | not_synthetic | not_allowlisted`.
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the two writes, the grant, the body check and
+  the record checks with every `e2e_staff*.py` file, deploy. Faster stop on Dev: disable the finance maker or checker,
+  or clear `is_canary` on the synthetic tenants. The synthetic payouts and closures stay as Dev data.
+
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
 - **Decision (tech lead, S285: D11 of the R3 permissions advisory and the AA-1155 scope "add the A10f E2E content_lead
@@ -1643,3 +1683,5 @@ all off at once).
 - A10e-13 (S319): AA-Booking `backend/app/auth/e2e_staff_sql.py`, `e2e_staff_pricing.py`, `backend/app/rehearsal_set.py`,
   `backend/app/simulated.py`, `backend/scripts/aa1471_remove_simulated_prices.py`,
   `docs/implementation-notes/AA-1471.md`.
+- A10e-14 (S321): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_routes.py`, `e2e_staff_bodies.py`,
+  `e2e_staff_finance.py`, `docs/implementation-notes/AA-1364-e2e-close.md`.
