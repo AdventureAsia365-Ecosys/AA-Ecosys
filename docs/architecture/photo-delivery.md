@@ -147,9 +147,12 @@ CIS publishes the final URL of every photo size; no add-on joins a host and a pa
   `cover_url_small`. New columns go at the end of each view; `path` and `cover_photo_path` stay unchanged (the
   `/content/photos/<canonical id>` path is still the identity readers deduplicate on, `services/catalog_http/mapping.py`
   comment at `:298`).
-- **One SQL function builds them:** `shared.photo_public_url(photo_id uuid, size text)`, STABLE, owned by
-  `cis_owner`, EXECUTE granted to the view owners. It reads the photo's S3 key for that size (with the `medium` ->
-  `large` fallback) and `sha256`, and returns the CDN URL, or the legacy CIS route URL when the switch says so. It
+- **One SQL function builds them:** `shared.photo_public_url(photo_id, size, s3_key_large, s3_key_medium,
+  s3_key_small, sha256, public_host)`, IMMUTABLE, owned by `cis_owner`. The views read the photo row and the switch
+  (one-row view `shared.v_photo_public_host`) and hand the values over; the function reads no table, because
+  PostgreSQL runs a function called in a view as the querying role (`booking`, `tripplanner`), which may not read
+  `shared.place_photo`. It returns the CDN URL (with the `medium` -> `large` fallback), or the legacy CIS route URL
+  when the switch says so, when the photo has no file of that size, or when its key is not a plain `photos/` key. It
   never returns a URL for `original` (see 3.4).
 - **One Python builder:** `services/photos/urls.py` (`photo_url(photo, size)`), the only place CIS code builds a photo
   URL. `admin_photos._photo` / `_url`, `tour_cover._url`, `place_cover._url`, `content_workspace.images.urls`,
@@ -171,7 +174,7 @@ EN + VI guide like `cis.photos.sync_max_file_mb` in CIS 544), values:
 | `cis_api` (seeded default, today's behaviour) | `<CIS API host>/content/photos/<id>?size=<size>` |
 | `cdn` | `https://img.lumiguides.it.com/<slug>/<file>?v=<sha12>` |
 
-- The SQL function and the Python builder read the same setting row; the compiled default is `cis_api`, so the code
+- The views and the Python builder read the same setting row; the compiled default is `cis_api`, so the code
   ships with no behaviour change, and the flip to `cdn` is a settings change after the consumers moved.
 - Switching back is setting `cis_api` again. The legacy route stays in service the whole time (scope item 3 of the
   issue), so both URL forms always work; only the CIS-down resilience goes away while it is `cis_api`.
@@ -268,6 +271,6 @@ number of photo views.
 - The game day finding is real but narrower than "photos are not on a CDN": the CDN has served the bytes since AA-844.
   Only the hop through the CIS API host is the single point of failure.
 - `catalog.v_supply_content.photo_urls` already carries CDN URLs: supply photos keep working when CIS is down.
-- Readiness (`api/core/readiness.py:44`) lists the photo route's dependency on migration 301; the new function adds one
-  more readiness line in slice 2a.
+- Readiness (`api/core/readiness.py:44`) lists the photo route's dependency on migration 301. Slice 2a does not raise
+  it: no CIS code reads the new function or columns yet.
 - Account ids, distribution ids and ARNs are not written here: read them from Terraform outputs.
