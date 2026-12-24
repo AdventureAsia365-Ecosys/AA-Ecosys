@@ -188,7 +188,8 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `recompute` | Jev decide + embeddings (Cohere) |
 | `revalidate` | LLM (validate + judge) |
 | `a3_atomize` | LLM |
-| `t2_rewrite` | LLM (tenant) |
+| `t2_rewrite` | LLM (tenant). Queued by an agency, or by the system with payload `trigger: fact_change` when a published tour's facts changed (the `t2_follow` step of `source_fanout`): the new version has `edit_source 're_rewrite'`, the agency's monthly rewrite quota is not charged, and the month's billed cost of these follow rewrites is capped by `cis.content.t2_rerun_monthly_cap_usd` (alert at `cis.content.t2_rerun_alert_pct`, AA-1442) |
+| `source_fanout` | - (database only: marks every agency copy of a published tour written before the change; then its `t2_follow` step (`services/quality/t2_follow.py`) decides per copy `inactive`, `locked` (the agency's own edit, one bell notice), `in_flight`, `unchanged` (same FactSheet text: no paid rewrite), `over_cap` or `queued` (a `t2_rewrite` job, `trigger: fact_change`); the decisions are in the job result under `t2_follow`, read by the tour sync check `agency_copy_not_followed`, AA-1442) |
 | `t7_slate` | LLM (tenant) |
 | `t8_angles` | LLM + Jev (tenant) |
 | `t9_write` | LLM (tenant) |
