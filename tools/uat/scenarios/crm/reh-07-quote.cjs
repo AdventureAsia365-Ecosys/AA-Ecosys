@@ -123,10 +123,10 @@ module.exports = R.scenario({
         await h.click(drawer.getByRole('button', { name: 'AA inventory' }));
         const words = String(s.departure.tour_title).split(/\s+/).filter(Boolean).slice(0, 3).join(' ');
         await R.type(page, h, drawer.getByTestId('builder-aa-search'), words);
-        await h.click(drawer.getByRole('button', { name: 'Search', exact: true }));
-        const tour = drawer.getByTestId('builder-aa-tour');
-        await h.expect(tour.locator(`option[value="${s.departure.tour_source_id}"]`)).toHaveCount(1, { timeout: 30_000 });
-        await R.choose(h, tour, s.departure.tour_source_id);
+        // The picker searches as she types (debounced) and lists the tours by title only.
+        const tour = drawer.getByTestId('builder-aa-tour-option').filter({ hasText: String(s.departure.tour_title) }).first();
+        await h.expect(tour).toBeVisible({ timeout: 30_000 });
+        await h.click(tour);
         const comp = drawer.getByTestId('builder-aa-component');
         await h.expect(comp).toBeVisible({ timeout: 30_000 });
         const tp = await comp.locator('option').evaluateAll((os) => (os.find((o) => o.value.startsWith('tp:')) || {}).value);

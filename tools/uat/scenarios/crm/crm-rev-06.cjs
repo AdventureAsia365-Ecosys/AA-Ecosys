@@ -118,11 +118,12 @@ sc.steps = [
       await h.click(block.getByRole('button', { name: '+ Add' }));
       const drawer = block.getByTestId('builder-drawer');
       await h.click(drawer.getByRole('button', { name: 'AA inventory' }));
-      await type(page, h, drawer.getByTestId('builder-aa-search'), 'Tropical Jewels');
-      await h.click(drawer.getByRole('button', { name: 'Search', exact: true }));
-      const tour = drawer.getByTestId('builder-aa-tour');
-      await h.expect(tour.locator(`option[value="${s.departure.tour_source_id}"]`)).toHaveCount(1, { timeout: 30_000 });
-      await choose(h, tour, s.departure.tour_source_id);
+      // The picker searches as the owner types (debounced) and lists the tours by title only.
+      const title = s.departure.tour_title || 'Tropical Jewels';
+      await type(page, h, drawer.getByTestId('builder-aa-search'), title.split(/\s+/).filter(Boolean).slice(0, 3).join(' '));
+      const tour = drawer.getByTestId('builder-aa-tour-option').filter({ hasText: title }).first();
+      await h.expect(tour).toBeVisible({ timeout: 30_000 });
+      await h.click(tour);
       await h.expect(drawer.getByTestId('builder-aa-component')).toBeVisible({ timeout: 30_000 });
     },
   },
