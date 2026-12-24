@@ -57,7 +57,9 @@ SELECT count(*) AS count FROM ...
 - The query must return a row when all is well, so never filter the zero away (`HAVING count(*) > 0`).
 - Table and column names come from `docs/architecture/db-schema-reference.md`. A container reads only its own schemas
   (`cis`: no `booking.*`; `booking`: its schema and the `catalog` views; `crm`: `crm.*`). TripPlanner has no container with
-  a database login: its checks run in the CIS container, which may read the `tripplanner.v_ops_*` views.
+  a database login: its checks run in the CIS container, which may read the `tripplanner.v_ops_*` views. A `crm` check
+  runs in the CRM one-off read task (AA-1440: ECS exec into the CRM is off); the printed commands and the outputs in
+  `.tmp-session/ecsx/` are the same.
 - Counts only, never a name or a text of a person (the PII guard refuses the script).
 
 ## When the hook holds a step by mistake

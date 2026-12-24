@@ -1,7 +1,7 @@
 ---
 id: OPS-05-ecs-exec
 title: Query the database through ECS exec and S3
-description: The canonical way for a person or agent to run a Python (asyncpg) script against the shared RDS from inside an app container (CIS through S3; Booking and CRM through range reads of /tmp), with the whole result returned.
+description: The canonical way for a person or agent to run a Python (asyncpg) script against the shared RDS from inside an app container (CIS through S3; Booking through range reads of /tmp; CRM in a one-off read task without ECS exec), with the whole result returned.
 type: how-to
 status: draft
 owner: nghiep
@@ -22,8 +22,9 @@ related: [OPS-05, OPS-05-db-migrate, skill/aa-cis-schema/references/ecs-exec.md,
 > starts the script detached from the SSM session (`tools/ecs/ecsx_runner.py`), so a dropped session
 > (`Cannot perform start session: EOF`) loses nothing. On CIS containers it writes the whole output to
 > `s3://aa-cis-bronze-005097885195/scripts/out/`, prints it and removes the objects; the manual steps below show
-> what it does. On Booking and CRM containers, whose task roles cannot write the bronze bucket, it uses the
-> [local mode](#booking-and-crm-containers-local-mode).
+> what it does. On Booking containers, whose task role cannot write the bronze bucket, it uses the
+> [local mode](#booking-containers-local-mode). The CRM services have ECS exec off (AA-1440): for `aa-crm-dev-api`
+> the wrapper uses the [task mode](#crm-api-task-mode-no-ecs-exec), a one-off task with no AWS credentials.
 >
 > Since AA-1024 (S272) the wrapper is the only way an agent runs a script: the Claude Code hook
 > `.claude/hooks/aa_shell_guard.py` rule ECS-1 refuses a typed raw `execute-command` and a `.tmp-session` script that
@@ -142,21 +143,49 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    Expected: the JSON locally, nothing left under `scripts/` from this run.
    Rollback: none needed (the bucket is versioned; a deleted object can be restored from its previous version).
 
-## Booking and CRM containers: local mode
+## CRM API: task mode (no ECS exec)
 
-The local mode of `tools/ecs/ecsx.sh` (S257) keeps the output in the container and reads it back in short pieces.
-It is the default for every service whose name does not start with `aa-cis-`; `ECSX_MODE=local` forces it anywhere.
-A local-mode run leaves no heartbeat outside the container, so neither the deploy guards nor the ship tools can see
-it: let it finish before a Booking or CRM backend PR is merged (AA-1048 gap).
+ECS exec is off on `aa-crm-dev-api` and `aa-crm-dev-web` (AA-1440, AA-CIS-Infra variables
+`crm_api_execute_command_enabled` / `crm_web_execute_command_enabled`, default off): an exec session ran with the CRM
+task role, which can decrypt every agency's data and reach their mailboxes. For `aa-crm-dev-api` the wrapper uses the
+task mode by default (`tools/ecs/ecsx_task.py`, the runner `ecsx_task_runner.py`):
 
 ```bash
-ECSX_SERVICE=aa-booking-dev-api tools/ecs/ecsx.sh /home/nghiep/projects/AA-Ecosys/.tmp-session/bk_check.py LIMIT=20
 ECSX_SERVICE=aa-crm-dev-api tools/ecs/ecsx.sh /home/nghiep/projects/AA-Ecosys/.tmp-session/crm_check.py
 ```
 
-Both task definitions name their container `api` (`infra/AA-CIS-Infra/accounts/aa365/booking.tf`, `crm_app.tf`),
-the default; `ECSX_CONTAINER` overrides it. The script reads the container's own `DATABASE_URL`: role `booking`
-(schema `booking`) or `crm_app` (schema `crm`).
+1. The family `aa-crm-dev-ops-read` (AA-CIS-Infra `modules/environment/crm_ops_read.tf`) runs the API image with **no
+   task role**, only `DATABASE_URL` (`crm_app`) injected, a read-only root and the worker off. The CRM deploy registers
+   its revision with the image it rolls out; before the first deploy the tool refuses (`bootstrap` image).
+2. The script and the runner go to `scripts/ecsx/` of the bronze bucket and travel as presigned GET URLs (10 min) in the
+   run-task overrides; the container checks both sha256 values. The objects are removed when the task stops.
+3. The runner opens every database session read-only (`default_transaction_read_only=on` in the DSN, which asyncpg
+   passes as a server setting). A script that writes fails with "cannot execute ... in a read-only transaction".
+4. The task runs in the service's own subnets and security group (read from the service). The tool waits for it to
+   stop (`ECSX_TIMEOUT`, default 900), reads the log stream `ops-read/ops-read/<task id>` of `/ecs/aa-crm-dev`, prints
+   the output, keeps it in `.tmp-session/ecsx/<run id>.out` (the name `tools/tour-sync/check.py record` reads) and exits
+   with the script's code.
+
+What does not run in task mode: a script that writes (the membership CLI of the pilot rehearsal, the restore drill),
+a script that needs AWS (KMS decrypt, S3, SES), and anything on the CRM web. Those need a staff route, a `crm.job`, or
+the tech lead's [break-glass window](crm-exec-break-glass.md). There is no `--resume`; a task still running at the wait
+timeout ends by itself at `ECSX_SCRIPT_TIMEOUT`. Cost: one 256 CPU / 512 MiB ARM64 Fargate task per run (under
+0.01 USD). Direct calls of `ecsx_task.py` are refused by the subagent and pilot PII hooks: use the wrapper.
+
+## Booking containers: local mode
+
+The local mode of `tools/ecs/ecsx.sh` (S257) keeps the output in the container and reads it back in short pieces.
+It is the default for every service whose name starts with neither `aa-cis-` nor `aa-crm-`; `ECSX_MODE=local` forces
+it anywhere (on a CRM service only inside the break-glass window).
+A local-mode run leaves no heartbeat outside the container, so neither the deploy guards nor the ship tools can see
+it: let it finish before a Booking backend PR is merged (AA-1048 gap).
+
+```bash
+ECSX_SERVICE=aa-booking-dev-api tools/ecs/ecsx.sh /home/nghiep/projects/AA-Ecosys/.tmp-session/bk_check.py LIMIT=20
+```
+
+The task definition names its container `api` (`infra/AA-CIS-Infra/modules/environment/booking.tf`), the default;
+`ECSX_CONTAINER` overrides it. The script reads the container's own `DATABASE_URL`: role `booking` (schema `booking`).
 
 How it works (`tools/ecs/ecsx_local.py` on this side, `ecsx_runner.py` in the container):
 
