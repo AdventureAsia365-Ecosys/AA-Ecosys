@@ -419,6 +419,20 @@ items:
     due_note: before the first real pilot data, after the rehearsal
     note: "backend/scripts/aa1471_remove_simulated_prices.py in AA-Booking, run in the api container. Do it before GL-19 and together with the removal of the E2E exceptions (AA-1054): once the E2E sessions are switched off nothing can write a simulated price again."
 
+  - id: GL-30
+    kind: gate
+    gate_date: pilot_data
+    title: "Per-agency data isolation of AA-Booking reviewed: every route and query on agency-keyed tables has its scoping evidence, and two synthetic agencies never see each other's cases, quotes, invoices or travellers through the B2B API (S318 audit DATA-05)"
+    source: "S318 system audit, finding DATA-05 (roadmap phase 2, before the first real agency data)"
+    proof:
+      - https://github.com/AdventureAsia365-Ecosys/AA-Booking/blob/7582c94dd45c3e42e26102188bb841a9e0651611/docs/security/aa-1476-booking-agency-isolation.md
+      - https://github.com/AdventureAsia365-Ecosys/AA-Booking/blob/7582c94dd45c3e42e26102188bb841a9e0651611/backend/tests/integration/test_aa1476_agency_isolation.py
+      - https://github.com/AdventureAsia365-Ecosys/AA-Booking/blob/7582c94dd45c3e42e26102188bb841a9e0651611/backend/tests/unit/test_aa1476_route_isolation.py
+    refs:
+      - docs/audits/2026-12-21-S318-system-audit/README.md
+    owner: tech lead
+    note: "Met 2026-12-24 (S321, AA-1476, AA-Booking #529): 22 agency route methods behind require_scope, 423 staff route methods behind current_staff, 9 other routes carry no agency data; no leak found. The unit guard fails CI when a new agency route or a route with no auth has no row on the review page. Defence-in-depth proposals, not part of this line: F1 tenant row level security on the agency-keyed tables (only b2b_partners has it), F2 the one M2M client trusts the AA-Partner membership check, F3 partner_id None means staff."
+
   - id: GL-18
     kind: date
     gate_date: golive
