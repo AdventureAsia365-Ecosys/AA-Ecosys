@@ -1324,6 +1324,22 @@
    "app": "cis",
    "area": "ai"
   },
+  "cis.llm.pii_fence_mode": {
+   "app": "cis",
+   "area": "ai"
+  },
+  "cis.llm.pii_fence_roles": {
+   "app": "cis",
+   "area": "ai"
+  },
+  "cis.llm.pii_fence_stage_modes": {
+   "app": "cis",
+   "area": "ai"
+  },
+  "cis.llm.pii_scrub_types": {
+   "app": "cis",
+   "area": "ai"
+  },
   "cis.llm.prompt_data_fence": {
    "app": "cis",
    "area": "ai"
