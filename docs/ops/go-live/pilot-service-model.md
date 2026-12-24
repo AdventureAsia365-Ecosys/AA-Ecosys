@@ -3,7 +3,7 @@ id: PROD-01-pilot-service
 title: Pilot service model
 description: How Adventure Asia serves a sold trip during the pilot with a team of three - the 24/7 escalation chain by role, complaints intake and answer times, post-trip feedback and the DMC score - each number a default with the setting or business-owner decision that changes it.
 type: explanation
-status: draft
+status: active
 owner: nghiep
 audience: [owner, staff, engineer, cto, agent]
 applies_to: [aa-booking-dev-api, aa-crm-dev-api, ecosystem]

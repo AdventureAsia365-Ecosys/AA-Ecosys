@@ -3,7 +3,7 @@ id: PROD-01-pilot-service
 title: Mô hình phục vụ pilot
 description: Cách Adventure Asia phục vụ một chuyến đi đã bán trong pilot với đội ba người - chuỗi báo cấp trên 24/7 theo vai trò, khiếu nại và thời hạn trả lời, phản hồi sau chuyến đi, điểm DMC - mỗi con số là một mặc định kèm thiết lập hoặc quyết định thay đổi nó.
 type: explanation
-status: draft
+status: active
 owner: nghiep
 audience: [owner, staff, engineer, cto, agent]
 applies_to: [aa-booking-dev-api, aa-crm-dev-api, ecosystem]
