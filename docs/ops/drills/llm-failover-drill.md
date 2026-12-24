@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, agent]
 applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
 last_reviewed: 2026-11-29
 review_every_days: 90
-related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, AA-1194, AA-1095, AA-1018, AA-1042, AA-1280]
+related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, OPS-05-crm-exec-break-glass, AA-1194, AA-1095, AA-1018, AA-1042, AA-1280, AA-1440]
 ---
 
 # LLM failover drill
@@ -156,13 +156,20 @@ run's) own copy of the route, so there is nothing to restore.
 
 Steps (orchestrator or tech lead; the subagent hooks refuse ECS exec and the Lambda invoke):
 
+0. **The CRM side needs the CRM exec window (AA-1440).** ECS exec is off on `aa-crm-dev-api`, and `tools/ecs/ecsx.sh`
+   runs `aa-crm-*` scripts in the one-off read task, which has no task role and opens read-only DB sessions. The CRM
+   drill calls models with the task role and writes `crm.llm_call` rows, so it cannot run there. The driver refuses
+   `crm` and `all` before anything runs unless the tech lead has opened the window
+   ([CRM exec break-glass](../runbooks/crm-exec-break-glass.md)) and the operator passes `--crm-break-glass`, which runs
+   the CRM side in the local mode of `ecsx.sh`. Without the window, run `cis` and `tp` alone and write "CRM not run (no
+   exec window)" in the results.
 1. `python3 tools/llm/aa1280_failover_drill.py plan`, then the dry run
-   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill`.
+   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --crm-break-glass`.
    Expected: CIS as in step 1 above; TripPlanner hops acc3 then acc1 with no blockers (or acc1 alone, with acc3 listed
    under `not_drilled`, when acc3's circuit is open after its refusals: the run then drills acc1 alone); CRM hops acc1
    then its own connection with no blockers.
 2. Paid run, budgets stated by the operator:
-   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02`.
+   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --crm-break-glass --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02`.
    Expected: every step `pass`, total below 0.05 USD. TripPlanner step 0 is `refused` while acc3 refuses at account
    level: every attempt on acc3 was a refusal and acc1 answered in the same request (the case the acc1 hop exists
    for), then step 1 passes on acc1 and the app is `ok`. `moved` (acc3 failed another way and acc1 answered) is not ok.

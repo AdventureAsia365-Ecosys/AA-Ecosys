@@ -22,7 +22,10 @@ chạy lại một lần khi lượt khởi động bị mất, giữ bản outp
 - Task role CIS bị **Deny** `GetSecretValue` trên `aa-cis/dev/rds` (master), `aa-cis/dev/db-migrator`, `booking/*`,
   `tripplanner/*` → không lấy DSN master trong script.
 - Container CRM (`aa-crm-dev-api`): login `crm_app`, chỉ schema `crm`, đọc dữ liệu tenant qua `app.tenancy.tenant_tx()`
-  (RLS theo `app.tenant_id`). Task role CRM **không ghi được bucket bronze** → không có đường S3 cho output.
+  (RLS theo `app.tenant_id`). Từ AA-1440 **ECS exec vào CRM api/web đã tắt**: script CRM chạy ở *task mode* (task
+  một lần `aa-crm-dev-ops-read`, KHÔNG task role → không KMS/S3/SES, chỉ `DATABASE_URL`, mọi phiên DB read-only; output
+  lấy từ log task). Script cần ghi hoặc cần AWS → staff route / `crm.job` / cửa sổ break-glass của tech lead
+  (`docs/ops/runbooks/crm-exec-break-glass.md`).
 - Việc cần master (bảng `booking.*` / `tripplanner.*` / `crm.*` ngoài quyền trên, role, `catalog.*`, sửa liên chủ sở
   hữu) → **DB Migrate `mode=run-script`** với file `db/scripts/<name>.py` đã review trong AA-CIS-Infra
   (`db/scripts/README.md`; `READ_ONLY = True` cho script chỉ đọc). Đổi cấu trúc DB là migration của repo chủ.
@@ -54,7 +57,7 @@ Script cần code app → `sys.path.insert(0, "/app")` (có `shared.secrets.get_
 tools/ecs/ecsx.sh .tmp-session/S<nnn>/script.py MODE=dry          # task api (mặc định)
 ECSX_SERVICE=aa-cis-dev-worker tools/ecs/ecsx.sh .tmp-session/S<nnn>/script.py   # container worker tự chọn
 ECSX_SERVICE=aa-booking-dev-api tools/ecs/ecsx.sh .tmp-session/S<nnn>/bk.py        # chế độ local (không S3), S257
-ECSX_SERVICE=aa-crm-dev-api tools/ecs/ecsx.sh .tmp-session/S<nnn>/crm.py
+ECSX_SERVICE=aa-crm-dev-api tools/ecs/ecsx.sh .tmp-session/S<nnn>/crm.py         # task mode (task một lần, không exec), AA-1440
 tools/ecs/ecsx.sh --help                                                          # mọi biến ECSX_*
 ```
 

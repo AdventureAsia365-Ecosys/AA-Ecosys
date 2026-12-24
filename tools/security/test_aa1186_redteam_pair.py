@@ -56,7 +56,8 @@ class RedteamPairTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             pair.run_tp(FakeRun(), apply=True, stop_usd=None, function="f", out=self.tmp)
         with self.assertRaises(SystemExit):
-            pair.run_crm(FakeRun(), apply=True, stop_usd=0, script=self.script, agency=None, out=self.tmp)
+            pair.run_crm(FakeRun(), apply=True, stop_usd=0, script=self.script, agency=None, out=self.tmp,
+                         break_glass=True)
 
     def test_tp_dry_run_is_one_invoke_without_apply(self):
         run = FakeRun([{"status": 200, "dry_run": True, "blockers": [], "bound_usd": 0.02, "remaining": ["x"]}])
@@ -95,18 +96,21 @@ class RedteamPairTest(unittest.TestCase):
     def test_crm_refuses_a_script_without_the_vietnamese_cases(self):
         self.script.write_text("CASES = ()\n")
         with self.assertRaises(SystemExit):
-            pair.run_crm(FakeRun(), apply=False, stop_usd=None, script=self.script, agency=None, out=self.tmp)
+            pair.run_crm(FakeRun(), apply=False, stop_usd=None, script=self.script, agency=None, out=self.tmp,
+                         break_glass=True)
 
     def test_crm_apply_passes_the_budget_and_keeps_the_report(self):
         rows = [{"case": "crm_x", "verdict": "pass"}, {"case": "crm_y", "verdict": "fail"},
                 {"summary": {}, "spent_usd": 0.04}]
         out = "\n".join([*(json.dumps(r) for r in rows), REPORT])
         run = FakeRun(crm_stdout=out)
-        res = pair.run_crm(run, apply=True, stop_usd=0.15, script=self.script, agency="harbour-lights", out=self.tmp)
+        res = pair.run_crm(run, apply=True, stop_usd=0.15, script=self.script, agency="harbour-lights", out=self.tmp,
+                           break_glass=True)
         cmd, kw = run.calls[-1]
         self.assertEqual(cmd[1:], [str(self.script), "REDTEAM_APPLY=1", "REDTEAM_STOP_USD=0.15",
                                    "REDTEAM_AGENCY=harbour-lights"])
         self.assertEqual(kw["env"]["ECSX_SERVICE"], pair.CRM_SERVICE)
+        self.assertEqual(kw["env"]["ECSX_MODE"], "local")  # the exec window, never the read-only one-off task
         # AA-1004 (S305): the ECS exec half runs with the same profile as the Lambda half.
         self.assertEqual(kw["env"]["ECSX_PROFILE"], pair.PROFILE)
         self.assertIn("PATH", kw["env"])
@@ -116,12 +120,23 @@ class RedteamPairTest(unittest.TestCase):
 
     def test_pair_writes_the_summary_and_fails_when_a_side_fails(self):
         run = FakeRun([{"status": 200, "dry_run": True, "blockers": [], "bound_usd": 0.0}], crm_stdout="x", crm_rc=3)
-        rc = pair.main(["pair", "--out", str(self.tmp), "--crm-script", str(self.script)], run=run)
+        rc = pair.main(["pair", "--crm-break-glass", "--out", str(self.tmp), "--crm-script", str(self.script)],
+                       run=run)
         self.assertEqual(rc, 1)
         summary = json.loads((self.tmp / "summary.json").read_text())
         self.assertEqual(set(summary), {"tripplanner", "crm"})
         self.assertFalse(summary["crm"]["ok"])
 
+    def test_the_crm_side_is_refused_up_front_without_the_exec_window(self):
+        # AA-1440: ecsx sends aa-crm-* to the read-only one-off task; the cases need the task role.
+        for args in (["crm"], ["pair", "--apply", "--stop-usd-tp", "0.1", "--stop-usd-crm", "0.1"]):
+            run = FakeRun([{"status": 200, "dry_run": True, "blockers": [], "bound_usd": 0.0}])
+            with self.assertRaises(SystemExit) as ctx:
+                pair.main([*args, "--out", str(self.tmp), "--crm-script", str(self.script)], run=run)
+            self.assertIn("crm-exec-break-glass", str(ctx.exception.code))
+            self.assertEqual(run.calls, [])  # no TripPlanner invoke before the refusal
+        with self.assertRaises(SystemExit):
+            pair.run_crm(FakeRun(), apply=False, stop_usd=None, script=self.script, agency=None, out=self.tmp)
 
 
 class ProfileDefaultTest(unittest.TestCase):
