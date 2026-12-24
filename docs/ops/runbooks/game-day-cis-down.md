@@ -107,8 +107,20 @@ Abort and go to step 8 at once if any of these happens:
 
 ### 6. Watch the alerts
 
-The CIS 5xx and health alarms are expected to fire during the window. Record which alarm fired and when it reached
-the ops topic or the chat channel. No alert after 10 minutes is a finding.
+Expected: the CloudWatch alarm `aa-cis-dev-api-no-healthy-task` (no healthy target behind the ALB) goes to ALARM about
+5 to 6 minutes after step 4 (a 5-minute window plus up to a minute of metric delay) and its e-mail reaches the alerts
+topic and the chat channel. It is a ticket-severity state alarm, so it mails again on OK after step 8. A service at zero
+tasks publishes no healthy-host datapoint, and this alarm treats missing data as breaching (AA-1481), which is what
+makes it fire. The CIS api 5xx rate alarm is not expected to fire: with zero tasks the load balancer answers 503 itself,
+so there is no CIS 5xx to count.
+
+Record the ALARM time and when the mail arrived. Read the state changes with one line:
+
+```bash
+aws cloudwatch describe-alarm-history --alarm-name aa-cis-dev-api-no-healthy-task --history-item-type StateUpdate --max-items 4 --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text --profile aa365-sso --region us-west-1
+```
+
+No ALARM 7 minutes after step 4 is a finding.
 
 ### 7. Keep the window at 10 minutes
 
@@ -164,7 +176,7 @@ in the way the line says: record what you see, so the follow-up has evidence.
 | R-2 | `curl -s https://partner-dev.lumiguides.it.com/crm/health/ready` after the feeds' backoff | `membership_feed` and `entitlement_feed` back to `ok`; record how long it took |
 | R-3 | Ask the orchestrator to read `crm.aa_catalog_state` and `shared.job` (queued and running counts) through its DB tool | The next catalog sync ends without an error class; no CIS job stuck from the window |
 | R-4 | TP-2, CRM-3 and BK-2 again | Photos, studio, add-ons and Trip planner settings work again |
-| R-5 | Every alarm that fired in step 6 | Back to OK |
+| R-5 | Every alarm that fired in step 6 (`aa-cis-dev-api-no-healthy-task`) | Back to OK within about 2 minutes of a healthy task; the OK mail arrives |
 
 ## Results
 
@@ -188,7 +200,7 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | BK-1 | 200 | | | | |
 | BK-2 | works, photos broken | | | | |
 | WEB-1 | 200 | | | | |
-| Alerts | CIS alarms fired | | | | |
+| Alerts | `aa-cis-dev-api-no-healthy-task` in ALARM 5 to 6 minutes after step 4, mail received | | | | |
 | R-1 to R-5 | recovered | | | | |
 
 ## Tested log

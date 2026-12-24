@@ -251,12 +251,12 @@ event checks); CIS also writes the admin bell. No app publishes a CloudWatch cus
 | Job backlog age, per owner (`shared.job`, `booking.job`, `crm.job`) | oldest **claimable** `queued` row > 15 min, capacity-aware (CIS: starved while workers are full; Booking / CRM: 0 while a healthy job runs), or any `running` past 2 × the kind's `expected_seconds` | **In-app** in each owner's sampler (`jobs_starved` / `jobs_stuck`, `jobs_overdue`). The CIS job check mails from the api, not through the worker |
 | Sampler stopped (heartbeat) | — | **Removed**: each sampler runs in its API process; the API down is the service's `*-no-healthy-task` alarm. The heartbeats treated missing data as breaching, so they also mailed when the database was down; that case is now the RDS instance events rule (next row) |
 | Shared RDS down, stopped, failed, recovering or low on storage | any RDS instance event of category availability, failure, low storage or recovery, and `RDS-EVENT-0087` / `0088` / `0154` (stopped, started, started after 7 days) | **EventBridge** rule `aa-sec-<env>-rds-instance-event` (free, one e-mail per event). Every in-app check needs the database, so nothing else reports it down. Not covered: a database AWS reports healthy that the apps cannot log in to (failing requests reach Sentry) |
-| Service down (every ECS service behind the ALB, CIS api included) | no healthy target for 5 min | **CloudWatch**: `*-no-healthy-task` (ALB `HealthyHostCount`) |
+| Service down (every ECS service behind the ALB, CIS api included) | no healthy target for 5 min | **CloudWatch**: `*-no-healthy-task` (ALB `HealthyHostCount`, missing data breaching: zero tasks alarm, AA-1481) |
 | Lambda errors (Cognito triggers, TripPlanner, snapshot expiry), TripPlanner browse throttles, NAT recover and NAT guest-OS check, SES bounce / complaint, backup copy age, break-glass token, CRM KMS decrypt anomaly | as defined | **CloudWatch** (what only AWS sees) |
 
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
-| C4.1a | Every CloudWatch alarm MUST exist in Terraform (no console-only alarms) and treat missing data as not breaching (the backup copy age and TripPlanner jobs not-run alarms are the documented exceptions: missing data there means the function did not run). A signal an app can read from its own database or process MUST be an in-app check, not a custom metric + alarm. State alarms e-mail on ALARM and OK, event alarms on ALARM only. | Dev is stopped on purpose at times; console alarms drift; acc2 has no CloudWatch free tier (every alarm-metric 0.10 USD, every custom metric 0.30 USD a month). | Review checklist on `observability_ecosys.tf`; diet table. |
+| C4.1a | Every CloudWatch alarm MUST exist in Terraform (no console-only alarms) and treat missing data as not breaching. Documented exceptions: the backup copy age and TripPlanner jobs not-run alarms (missing data there means the function did not run) and the service-down alarms `*-no-healthy-task` / `*-no-healthy-target` (a service at zero tasks has no registered target, so the ALB publishes no datapoint; AA-1481, Terraform `var.service_down_alarm`). A signal an app can read from its own database or process MUST be an in-app check, not a custom metric + alarm. State alarms e-mail on ALARM and OK, event alarms on ALARM only. | Dev is stopped on purpose at times; console alarms drift; acc2 has no CloudWatch free tier (every alarm-metric 0.10 USD, every custom metric 0.30 USD a month). | Review checklist on `observability_ecosys.tf`; diet table. |
 | C4.1b | An alarm or check threshold tied to `max_connections` or RAM MUST be updated in the same PR as an instance resize. | A stale absolute threshold silently stops protecting. | C9.1 runbook step; review checklist. |
 
 ### C4.2 Logs
@@ -401,7 +401,7 @@ them manually in VSCode, never through a generated script.
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
 | C7.1a | Production personal data MUST NOT be copied to Dev; Dev seed data MUST be synthetic or masked. | Dev has weaker controls and public repos describe its schema. | Review checklist; PII tags (`COMMENT 'pii:<class>'`). |
-| C7.1b | Dev MAY be stopped to save cost; every alarm treats missing data as not breaching (C4.1a). | Stopping must not page. | Terraform. |
+| C7.1b | Dev MAY be stopped to save cost; every alarm treats missing data as not breaching (C4.1a), except the C4.1a exceptions: a service stopped on purpose mails its service-down alarm (ticket severity, never page). | Stopping must not page. | Terraform. |
 
 ### C7.2 Prod blueprint (L9, built when a go-live date is set)
 
