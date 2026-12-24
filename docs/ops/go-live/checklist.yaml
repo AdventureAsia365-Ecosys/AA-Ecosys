@@ -26,7 +26,7 @@
 # Subset of YAML only (see the tool's docstring): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-12
+updated: 2026-12-24
 
 items:
   - id: GL-01
@@ -94,6 +94,7 @@ items:
       - docs/ops/incident-response.md
       - docs/architecture/data-standards/03-scaling.md#c1-slos-and-slis
       - docs/architecture/data-standards/03-scaling.md#c13-public-api-objectives-two-per-public-api-go-live-gate-gl-05
+      - docs/ops/go-live/pilot-service-model.md#the-247-escalation-chain
     owner: tech lead
     due: 2027-01-15
     due_note: build week 3
@@ -370,6 +371,7 @@ items:
     proof: []
     refs:
       - docs/audits/2026-12-10-S310-crm-retention-review/README.md
+      - docs/ops/go-live/pilot-cash-flow.md#the-legal-frame
     owner: tech lead
     due: 2026-12-31
     due_note: before Go-real
@@ -383,6 +385,7 @@ items:
     proof: []
     refs:
       - docs/audits/2026-12-11-S311-session/automation-over-approval.md
+      - docs/ops/go-live/pilot-cash-flow.md#money-in-and-out-for-one-booking
     owner: tech lead
     due: 2026-12-31
     due_note: before the first paying agency
