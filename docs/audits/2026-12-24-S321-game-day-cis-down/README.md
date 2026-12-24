@@ -57,3 +57,23 @@ they need signed-in browser sessions prepared before the window, and CRM-4 needs
   down (503 observed). Tracked in AA-1480 (serve photos through CloudFront and S3).
 - **F-3 (TripPlanner health):** TripPlanner `/api/health` stays 200 while CIS is down (gap TP-C5 of the degraded mode
   page, confirmed).
+
+## Repeat: alarm proof (AA-1481)
+
+Same day, after Infra PR #1265 (service-down alarms treat missing data as breaching, 60 s x 5) was applied
+(Terraform Apply run 51547063213). Only the alert path was checked; the add-on checks above were not repeated.
+
+| Step | Observed | Time (UTC) | Result |
+|---|---|---|---|
+| Before | `aa-cis-dev-api-no-healthy-task` OK, `TreatMissingData` breaching; api desired 1, task def 1448 | 08:56:19 | pass |
+| Scale to 0 | desired 0 (tech lead approved) | 08:56:31 | - |
+| Metric | last `HealthyHostCount` datapoint (Minimum 1) at 08:55, none after | 08:55 | - |
+| ALARM | alarm OK -> ALARM | 09:08:25 | pass (fired), slow: 11 min 54 s after the scale-down |
+| Scale to 1 | desired 1; services-stable | 09:08:36, 09:09:27 | pass |
+| OK | alarm ALARM -> OK, `/health` 200, same task def 1448 | 09:12:25 | pass (3 min after a healthy task) |
+
+- **F-1 closed:** a CIS API at zero tasks now raises the ticket alarm and its OK.
+- **F-4 (new, alert delay):** the alarm took about 12 minutes, not the 5 minutes the follow-up asked for. The metric
+  stops publishing when the service has no target, and CloudWatch evaluates a stopped series later than one with real
+  values. Follow-up (AA-1481): a signal that publishes a value at zero tasks (for example the ECS running task count
+  against the desired count), then repeat this check.

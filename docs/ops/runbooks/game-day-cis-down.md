@@ -108,7 +108,8 @@ Abort and go to step 8 at once if any of these happens:
 ### 6. Watch the alerts
 
 Expected: the CloudWatch alarm `aa-cis-dev-api-no-healthy-task` (no healthy target behind the ALB) goes to ALARM about
-5 to 6 minutes after step 4 (a 5-minute window plus up to a minute of metric delay) and its e-mail reaches the alerts
+12 minutes after step 4 (measured 11 min 54 s on 24/12/2026: the last healthy-host datapoint is a minute before the
+scale-down, and CloudWatch evaluates a series that stopped publishing later than one with real values) and its e-mail reaches the alerts
 topic and the chat channel. It is a ticket-severity state alarm, so it mails again on OK after step 8. A service at zero
 tasks publishes no healthy-host datapoint, and this alarm treats missing data as breaching (AA-1481), which is what
 makes it fire. The CIS api 5xx rate alarm is not expected to fire: with zero tasks the load balancer answers 503 itself,
@@ -120,7 +121,7 @@ Record the ALARM time and when the mail arrived. Read the state changes with one
 aws cloudwatch describe-alarm-history --alarm-name aa-cis-dev-api-no-healthy-task --history-item-type StateUpdate --max-items 4 --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text --profile aa365-sso --region us-west-1
 ```
 
-No ALARM 7 minutes after step 4 is a finding.
+No ALARM 15 minutes after step 4 is a finding. A faster signal is a follow-up of AA-1481 (target: 5 minutes).
 
 ### 7. Keep the window at 10 minutes
 
@@ -208,3 +209,4 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | Date | Where | By | Evidence | TripPlanner | Partner CRM | Booking | Website |
 |---|---|---|---|---|---|---|---|
 | 2026-12-24 | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit](../../audits/2026-12-24-S321-game-day-cis-down/README.md) | text and browse 200, photos 503 (AA-1480), health stays 200 (gap); browser checks not run | ready 200, feeds failing then ok within 4 min; browser checks not run | ready 200; admin not run | 200 |
+| 2026-12-24 (repeat, alarm only) | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit, repeat section](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-alarm-proof-aa-1481) | not checked | not checked | not checked | not checked |
