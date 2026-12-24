@@ -133,8 +133,9 @@ and counts as the GL-28 proof in `docs/ops/go-live/checklist.yaml`.
 
 No real traveller of an agency tenant can be made by hand (the agency planner signs the tenant assertion), so the
 TripPlanner drill makes its subject with the Dev-only job kind `tp_synthetic_traveller_seed` (AA-TripPlanner-Web
-`docs/jobs-runbook.md`). It refuses in prod, for the AA-hosted tenant, the pilot and any tenant CIS does not mark
-synthetic, and writes synthetic values only.
+`docs/jobs-runbook.md`). It runs only where `ENVIRONMENT` is dev, test or local (anything else, unset included, is
+refused), refuses the AA-hosted tenant, the pilot and any tenant CIS does not mark synthetic, and writes synthetic
+values only.
 
 Prerequisites: the CIS migration that adds `is_synthetic` to `catalog.v_tenant_tripplanner_v1` is applied (contract
 tenant.entitlements.v1 1.15; TripPlanner reads its markers there) and the AA-TripPlanner-Web change that reads it is
