@@ -622,7 +622,7 @@ now names the consent that survives the drop: `tripplanner.customers`, the `inqu
 
 **S313 rows (AA-1426, the agency's cancellation charge follows the fee a DMC confirms later).** Added in a root PR merged before the Infra copy of Booking bk-099 (DM-7.1): `booking.b2b_cancel_adjustments` (kept with its agency cancellation, window proposed). bk-099 also adds one nullable column to `booking.b2b_cancellations` (`fee_rule`, a code) and one to `booking.agency_invoice_line` (`source_cancel_adjustment_id`, a link), both following their rows, and one pricing policy row (`b2b_cancel_adjustment_waive_limit_usd`), no other table. If the number moves at ship, these rows name the tables and stay valid.
 
-**S321 rows (AA-1364, case close and settlement).** Added in a root PR merged before the Infra copy of Booking bk-108 (DM-7.1): `booking.trip_case_closures` (the final margin of a closed trip case, kept with its trip case, window proposed). bk-108 also adds a guard trigger on `booking.supplier_bills` (no new table, no new column). If the number moves at ship, this row names the table and stays valid.
+**S321 rows (AA-1364, case close and settlement).** Added in a root PR merged before the Infra copy of Booking bk-108 (DM-7.1): `booking.trip_case_closures` (the final margin of a closed trip case, kept with its trip case, window proposed). bk-108 also adds guard triggers on `booking.supplier_bills` and `booking.supplier_bill_items` (no new table, no new column). If the number moves at ship, this row names the table and stays valid.
 
 ---
 
