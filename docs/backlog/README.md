@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S320, 23/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~06:22 → ~19:00 +07). **Closed in S320:** 7 issues (AA-1186, AA-1466, AA-1477, AA-1452, AA-1468, AA-1461, AA-1467); created: AA-1477. S321 lanes: `.tmp-session/S321-lanes.json`. Session log: [2026-12-23-S320-session.md](../sessions/2026-12-23-S320-session.md)._
+_Last updated: S321, 24/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~06:21 → ~21:00 +07). **Closed in S321:** 7 issues (AA-1332, AA-1473, AA-1352, AA-1442, AA-1440, AA-1472, AA-1443); created: AA-1478, AA-1479, AA-1480, AA-1481, AA-1482. S322 lanes: `.tmp-session/S322-lanes.json`. Session log: [2026-12-24-S321-session.md](../sessions/2026-12-24-S321-session.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
