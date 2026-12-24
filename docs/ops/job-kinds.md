@@ -188,7 +188,8 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `recompute` | Jev decide + embeddings (Cohere) |
 | `revalidate` | LLM (validate + judge) |
 | `a3_atomize` | LLM |
-| `t2_rewrite` | LLM (tenant) |
+| `t2_rewrite` | LLM (tenant). Queued by an agency, or by the system with payload `trigger: fact_change` when a published tour's facts changed (the `t2_follow` step of `source_fanout`): the new version has `edit_source 're_rewrite'`, the agency's monthly rewrite quota is not charged, and the month's billed cost of these follow rewrites is capped by `cis.content.t2_rerun_monthly_cap_usd` (alert at `cis.content.t2_rerun_alert_pct`, AA-1442) |
+| `source_fanout` | - (database only: marks every agency copy of a published tour written before the change; then its `t2_follow` step (`services/quality/t2_follow.py`) decides per copy `inactive`, `locked` (the agency's own edit, one bell notice), `in_flight`, `unchanged` (same FactSheet text: no paid rewrite), `over_cap` or `queued` (a `t2_rewrite` job, `trigger: fact_change`); the decisions are in the job result under `t2_follow`, read by the tour sync check `agency_copy_not_followed`, AA-1442) |
 | `t7_slate` | LLM (tenant) |
 | `t8_angles` | LLM + Jev (tenant) |
 | `t9_write` | LLM (tenant) |
@@ -228,7 +229,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-24 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+25 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -255,9 +256,10 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tenant_erase` | 300 | no | no | no |
 | `bk_tenant_pull` | 120 | no | no | no |
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
+| `bk_tour_sync_check` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `178100eb` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `ce43af5b` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -347,7 +349,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 
 <!-- gen:job-kinds-tripplanner -->
 
-6 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
+7 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
 
 | Kind | Daily | Max attempts |
 |---|---|---|
@@ -357,8 +359,9 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_backup` | **yes** | 2 |
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
+| `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `ca39a432` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `12ee29e0` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

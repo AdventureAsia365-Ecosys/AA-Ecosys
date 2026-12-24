@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
 last_reviewed: 2026-12-09
 review_every_days: 30
-related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045]
+related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045, AA-1113, AA-1352]
 ---
 
 # AI gateway (as built)
@@ -232,10 +232,59 @@ connection `anthropic-direct` is on, with a 150 USD monthly budget and a hard st
 | Circuit breaker | `breaker.py`, `shared.llm_provider_health` (309) | One circuit per deployment, shared across tasks; a connection-level circuit derived from it trips on account-wide signals (one `credential` or `quota_exhausted`, or `access_denied` on two models) |
 | Limiter | per process | `max_concurrency` and `rpm_limit` of the connection |
 | Capacity (TPM, lines, backpressure) | `shared.llm_capacity_limit` (348), `shared.rerun_wave` pause columns (349), `capacity.py` (AA-1025 H2, capacity S12) | A call is `prod`, `bulk` (waves, catalogue backfills) or `dev` (ad-hoc, eval, probes). Its tokens (prompt / 4 + `max_tokens`) are reserved on the TPM limit of the connection and of the model, per process; a call that does not fit waits (prod 65 s, bulk 180 s), bulk holds at most `bulk_pct` and waits while prod waits. A `prod_guard` circuit open: the worker postpones LLM job claims and pauses the open waves (one bell each) until it closes; the app profile's bulk pause does the same for bulk. No row = no limit, no hold |
-| PII scrub | CRM F3 scrubber (crm-009): known values, regex, then Bedrock Guardrails | Fails closed; the guardrail call is a ledger row with role `guard` |
+| PII scrub (CRM) | CRM F3 scrubber (crm-009): known values, regex, then Bedrock Guardrails | Fails closed; the guardrail call is a ledger row with role `guard` |
+| Free-text PII scrub (CIS) | `free_text_scrub.py`, `pii_patterns.py`, `pii_extended.py` (AA-1113, broadened by AA-1352; scrub version `aa1352-1`) | Every free-text stage (its `shared.llm_role_config.free_text` row, or any `t<n>_` stage) is scrubbed before the first provider attempt; fails closed (§5.1) |
+| PII fence (CIS) | `pii_fence.py` (AA-1352), settings `cis.llm.pii_*` | A judge / validate / guard call on tenant content is checked for PII left after the scrub; a trap refuses the call (default) or is redacted (§5.1) |
 
 A provider spend-limit refusal (Anthropic tier cap, OpenAI `insufficient_quota`, Jev 402, DataForSEO 401/402) is the
 error class `quota_exhausted`: the connection stops and the call is never retried as throttling.
+
+### 5.1 PII scrub and fence of the CIS gateway
+
+Root ADR 0009 decision 10 (AA-1113) and AA-1352. Source of truth: the docstrings of AA-CIS-App
+`shared/llm_client/free_text_scrub.py`, `pii_extended.py` and `pii_fence.py`.
+
+- **Which calls are scrubbed.** A stage whose prompts carry tenant or traveller free text: its registry row
+  `shared.llm_role_config.free_text` (CIS 451, changed by migration only) or, as a fail-safe floor, any tenant stage
+  `t<n>_` whatever its row says (the repair, FAQ and judge stages such as `t2_judge` or `t9_repair` re-read the same
+  content, so they are scrubbed too). A stage whose row cannot be read is scrubbed as well. The catalogue stages
+  (`s1_*`, `a3_*`, `tp_compose`) get the request back unchanged.
+- **What is redacted.** Credentials (JWTs, Bearer / Basic, key-like parameters, Postgres details), e-mail addresses
+  and phone numbers, the CRM F3 kinds (signed links, cards, Vietnamese CCCD numbers, passports, OTPs after a code cue),
+  then the CIS-only detectors added by AA-1352: **names** after an honorific (`Mr`, `Mrs`, `Ms`, `Dr`, ...) or a
+  traveller / contact field label (`Traveller name:`, `Lead guest:`, `Booked by:`, ...; a bare `Name:` is left alone),
+  a JSON name key or an airline `SURNAME/GIVEN MR` record; **personal addresses** after a personal address label or
+  key, or a street address with a house number only in a personal context (a flat prefix, "ship the vouchers to",
+  "lives at", a traveller label on the line; a hotel or tour stop address stays); **national id forms** (US SSN shape,
+  UK NI number, Singapore NRIC / FIN, an id with letters after an id cue); **passport forms** (a spaced number after a
+  cue, the machine-readable zone). Dates are left alone. A value becomes a bracket label (`[email]`, `[phone]`,
+  `[name]`, `[address]`, `[passport]`, `[national_id]`, ...); nothing is restored in the reply. A name with no cue is
+  not found by a pattern.
+- **Fail closed.** When the scrub cannot run, or its result still holds an e-mail or a `+` phone, the call is refused:
+  one 0 USD ledger row (status `refused`, error_class `other`, `quality_signal.pii_scrub.status = failed`). Nothing is
+  sent unscrubbed.
+- **Receipt.** `quality_signal.pii_scrub` of the gateway's rows holds the scrub version, the counts per label and
+  `scrubbed_hash` (sha256 of what was sent), never a value (DM-6.4).
+- **Fence for judge and filter calls.** A call whose ledger role is in `cis.llm.pii_fence_roles` (default `judge`,
+  `validate`, `guard`) AND that carries tenant content (a free-text stage, or a call bound to a customer tenant; the
+  platform tenant binds none) is scrubbed first, even when its stage row is not marked free text, then checked for
+  traps left: every scrub detector whatever `cis.llm.pii_scrub_types` switched off, the e-mail / `+` phone self-check,
+  and a loose trap (an id or passport cue followed right after, with only filler between, by a token of at least five
+  digits; an amount, a measure or a date is never a loose trap). By the stage's mode:
+  - `refuse` (default): the call is refused before any provider attempt, one 0 USD ledger row (status `refused`)
+    whose `quality_signal.pii_scrub.fence` names the trap labels and counts, never a value;
+  - `redact`: the trap spans become labels (`[passport]`, `[redacted]` for a loose trap) and the call goes on;
+  - `off`: no fence for the stage (the scrub still runs on a free-text stage).
+
+| Setting (Platform › Settings › CIS › AI) | What it does | Unreadable or unseeded |
+|---|---|---|
+| `cis.llm.pii_scrub_types` | The heuristic detectors that are on: `name`, `address`. E-mails, phones, credentials, cards, national ids, passports, OTPs and signed links are always redacted | Every type on |
+| `cis.llm.pii_fence_roles` | The ledger roles the fence applies to | `judge`, `validate`, `guard` |
+| `cis.llm.pii_fence_mode` | The fence mode of every stage without its own entry: `refuse`, `redact` or `off` | `refuse` |
+| `cis.llm.pii_fence_stage_modes` | A JSON object stage → mode; no stage is named in code | No per-stage entry |
+
+The trap set (AA-CIS-App `tests/fixtures/aa1352_pii_traps.json`, invented text only) holds the cases each detector
+must catch and the clean tour texts every detector must leave alone.
 
 ## 6. Ledger v2 and observation
 
@@ -373,6 +422,7 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Undo a route change | Admin AI providers › Route control › Versions › Revert (a new version; the history keeps every step) |
 | A secret name, base URL, price or data scope | Migration only |
 | A budget or limit | Admin AI providers › Budgets or the connection drawer (audited) |
+| Which PII types the CIS scrub hides, which roles the fence covers, its mode per stage | Platform › Settings › CIS › AI, the four `cis.llm.pii_*` settings (§5.1, audited); which stages carry free text is a migration (CIS 451 registry column) |
 | The shared core | CIS `shared/aa_llm/`, then the Llm Core Sync PRs in TripPlanner and AA-Partner |
 | A new provider kind | An adapter in code plus a migration (ADR 0009 decision 9) |
 
