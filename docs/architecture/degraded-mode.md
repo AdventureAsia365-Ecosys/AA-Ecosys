@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, agent]
 applies_to: [ecosystem, aa-cis-api, tripplanner-lambda, aa-tripplanner, aa-crm-api, aa-crm-web, aa-booking-api, aa-booking-admin, aa-website]
 last_reviewed: 2026-12-24
 review_every_days: 90
-related: [ARCH-01, OPS-03-game-day-cis-down, OPS-02-cis, OPS-03-gameday, OPS-04, AA-1349]
+related: [ARCH-01, ARCH-01-photo-delivery, OPS-03-game-day-cis-down, OPS-02-cis, OPS-03-gameday, OPS-04, AA-1349]
 ---
 
 # Degraded mode of the add-ons when CIS or the shared database is down
@@ -133,6 +133,7 @@ the backlog.
 
 1. **Photos without the CIS API** (TP-C2, BK-C3; also the CRM AA tour cards and studio): serve photo paths from
    CloudFront and S3 directly, so a CIS API outage no longer breaks images in three apps.
+   Design and slices: [Photo delivery without the CIS API host](photo-delivery.md).
 2. **CRM Content studio unavailable page** (CRM-C2): replace the raw `502 Upstream connection error` with one
    friendly page and a retry.
 3. **TripPlanner typed 503 on a DB error** (TP-D2, TP-D3): the browse Lambda answers `503 db_unavailable` with
