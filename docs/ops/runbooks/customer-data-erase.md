@@ -128,3 +128,28 @@ example a trip planned in the synthetic E2E tenant and handed to Booking as a b2
 The consent-test subject of DSAR runbook section 5 holds a b2c Booking case: its Booking apply refuses
 (`not_synthetic`) outside prod, so it stays a DRY RUN subject. Record the run ids, job ids, plan hashes
 and counts as the GL-28 proof in `docs/ops/go-live/checklist.yaml`.
+
+### TripPlanner drill subject (synthetic traveller seed)
+
+No real traveller of an agency tenant can be made by hand (the agency planner signs the tenant assertion), so the
+TripPlanner drill makes its subject with the Dev-only job kind `tp_synthetic_traveller_seed` (AA-TripPlanner-Web
+`docs/jobs-runbook.md`). It runs only where `ENVIRONMENT` is dev, test or local (anything else, unset included, is
+refused), refuses the AA-hosted tenant, the pilot and any tenant CIS does not mark synthetic, and writes synthetic
+values only.
+
+Prerequisites: the CIS migration that adds `is_synthetic` to `catalog.v_tenant_tripplanner_v1` is applied (contract
+tenant.entitlements.v1 1.15; TripPlanner reads its markers there) and the AA-TripPlanner-Web change that reads it is
+deployed. The E2E tenant (`41ea21ee-77ee-5474-bd6d-aa738d2da990`; its slug is in CIS Tenant 360) must have a
+TripPlanner subscription and `is_canary` true in CIS, and must not be the pilot.
+
+1. **Seed** (same `enqueue` invoke; the `seed_key` names the subject, the same key again creates nothing):
+
+   ```json
+   {"op":"enqueue","kind":"tp_synthetic_traveller_seed","payload":{"tenant_id":"41ea21ee-77ee-5474-bd6d-aa738d2da990","seed_key":"gl28-drill"}}
+   ```
+
+   Expected: `result.status` `ok`, `customer_id`, `session_id`, `trip_id`, and `created` 1 customer, 1 session,
+   1 draft, 2 events (all 0 on a repeat).
+2. **DRY RUN** with `{"customer_ids":["<customer_id>"]}`: rows customers 1, sessions 1, drafts 1, events 2, outbox 0.
+3. **Apply** in the approved window (switch `"true"`, then `"false"` again), with the DRY RUN's `plan_hash`.
+4. **Verify** with the same `customer_ids`, `trip_ids` = the apply's `trips_resolved`, `"verify":true`: `rows_left` 0.
