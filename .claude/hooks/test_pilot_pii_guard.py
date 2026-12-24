@@ -293,6 +293,11 @@ class CommandTest(unittest.TestCase):
     def test_ecsx_wrapper(self):
         self.assertIsNotNone(self.refused(f"tools/ecs/ecsx.sh {self.tmp}/leak.py ACTION=read"))
         self.assertIsNone(self.refused(f"bash tools/ecs/ecsx.sh {self.tmp}/safe.py"))
+        # AA-1440: the task mode behind the wrapper is a trigger too; called directly through python3 it is refused
+        # even with a clean script (python3 in the same call could write it), so callers go through the wrapper.
+        task = "python3 tools/ecs/ecsx_task.py --service aa-crm-dev-api --id r1"
+        self.assertIn("leak.py", self.refused(f"{task} {self.tmp}/leak.py ACTION=read"))
+        self.assertIsNotNone(self.refused(f"{task} {self.tmp}/safe.py"))
 
     def test_inline_ecs_exec_and_psql(self):
         ex = ('aws ecs execute-command --cluster c --task t --container api --interactive --command '

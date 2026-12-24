@@ -218,7 +218,9 @@ aws cloudwatch describe-alarms --state-value ALARM --profile aa365-sso --region 
 Humans and agents reach the database only through the **S3-mediated ECS exec** pattern over SSM: upload a Python
 script to the scripts bucket, presign it, run it in the CIS `api` container with `python3` and `asyncpg`
 (`skill/aa-cis-schema/references/ecs-exec.md`). Never SSH, never a public endpoint, never a laptop `psql`. Every
-session is logged for 365 days. Deleting data follows the DRY RUN procedure
+session is logged for 365 days. ECS exec into the CRM API and web is off (AA-1440): CRM reads run in a one-off read task
+with no AWS credentials and read-only sessions (task mode of `tools/ecs/ecsx.sh`; the CRM deploy keeps its image
+current), and the tech lead alone can open a bounded exec window (`docs/ops/runbooks/crm-exec-break-glass.md`). Deleting data follows the DRY RUN procedure
 (`skill/aa-cis-schema/references/destructive-ops.md`).
 
 ## Backups and restore
