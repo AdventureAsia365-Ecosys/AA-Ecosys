@@ -167,7 +167,9 @@ ECSX_SERVICE=aa-crm-dev-api tools/ecs/ecsx.sh /home/nghiep/projects/AA-Ecosys/.t
    with the script's code.
 
 What does not run in task mode: a script that writes (the membership CLI of the pilot rehearsal, the restore drill),
-a script that needs AWS (KMS decrypt, S3, SES), and anything on the CRM web. Those need a staff route, a `crm.job`, or
+a script that needs AWS or the task role (KMS decrypt, S3, SES, model calls: the CRM side of the LLM failover drill
+`tools/llm/aa1280_failover_drill.py` and of the red-team pair `tools/security/aa1186_redteam_pair.py`, both of which
+refuse their CRM side without `--crm-break-glass`), and anything on the CRM web. Those need a staff route, a `crm.job`, or
 the tech lead's [break-glass window](crm-exec-break-glass.md). There is no `--resume`; a task still running at the wait
 timeout ends by itself at `ECSX_SCRIPT_TIMEOUT`. Cost: one 256 CPU / 512 MiB ARM64 Fargate task per run (under
 0.01 USD). Direct calls of `ecsx_task.py` are refused by the subagent and pilot PII hooks: use the wrapper.
