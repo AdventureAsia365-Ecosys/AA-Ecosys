@@ -267,6 +267,7 @@ Notes (hand-written; a kind missing here has no note):
 |---|---|
 | `bk_b2b_hold_expire` | expires due B2B holds (AA-973) |
 | `bk_tour_lifecycle_pull` | reads the CIS tour lifecycle outbox (AA-986) |
+| `bk_tour_sync_check` | AA-1473: one run per 15-minute slot, Booking's tour sync checks and the soft-key orphan counts (read only, counts only); the root `tools/tour-sync/check.py` reads the newest run; every check with its owner role: [check register](check-register.json) |
 | `bk_case_lifecycle` | daily case lifecycle (AA-682) |
 | `bk_ops_reminders` | ops reminders (AA-682) |
 | `bk_open_lines_alert` | AA-1363, bk-094: once a day (and by staff, `POST /booking/open-lines-alert/runs`, a DRY RUN by default), one staff notice `trip_case.open_lines` per B2B trip and ops day for a trip starting within the policy value `open_lines_alert_days` (14) that still has an open line (an agency line on the desk, a part-less tour line, a waiting or missing supplier booking) or a booking not reconfirmed; payload ids only; runs listed at `GET /booking/case-lifecycle/runs` |

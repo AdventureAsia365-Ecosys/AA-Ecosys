@@ -27,6 +27,15 @@ ROOT = HERE.parents[1]
 GOOD = "Q_COLUMNS count\n{}\nQ_ROWS shown=1 more=no\n"
 
 
+def job(rows=(("booking_live_tour_without_plan", 0, True), ("soft_key_trip_plans_tour", 0, False)), minutes=-5.0,
+        status="succeeded") -> str:
+    """A tools/db output of a `reads: job` query: the newest run of an app's check job (invented check ids)."""
+    at = (ts.now() + timedelta(minutes=minutes)).strftime("%Y%m%dT%H%M%S")
+    lines = [f"{status} | {at} | {i} | {n} | {g} | catalogue" for i, n, g in rows] or []
+    return ("Q_COLUMNS status | run_at | id | count | gate | datasets\n" + "".join(x + "\n" for x in lines)
+            + f"Q_ROWS shown={len(lines)} more=no\n")
+
+
 class Case(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -59,7 +68,7 @@ class Case(unittest.TestCase):
 
     def outputs(self, **texts) -> None:
         for n, c in enumerate(self.steps):
-            self.output(c, texts.get(c.id, GOOD.format(0)), -10 + n / 10)
+            self.output(c, texts.get(c.id, job() if c.reads == "job" else GOOD.format(0)), -10 + n / 10)
 
     def record(self) -> tuple[int, str]:
         out, err = io.StringIO(), io.StringIO()
@@ -172,6 +181,58 @@ class Record(Case):
         self.assertEqual(json.loads(path.read_text())["changes"], [])
 
 
+class ScheduledJob(Case):
+    """AA-1473: Booking runs its checks as bk_tour_sync_check; the tool reads the newest run."""
+
+    def setUp(self):
+        super().setUp()
+        self.job = next(c for c in self.steps if c.reads == "job")
+        self.change()
+        self.planned()
+
+    def test_a_passing_run_records_each_check_of_the_job_and_an_orphan_count_only_informs(self):
+        self.outputs(**{self.job.id: job(rows=(("booking_live_tour_without_plan", 0, True),
+                                               ("soft_key_trip_plans_tour", 3, False)))})
+        rc, text = self.record()
+        self.assertEqual(rc, check.OK, text)
+        self.assertIn("INFO  booking/soft_key_trip_plans_tour: 3", text)
+        rows = {r["id"]: r for r in self.last()["checks"]}
+        self.assertEqual(rows["soft_key_trip_plans_tour"], {**rows["soft_key_trip_plans_tour"], "count": 3,
+                                                             "result": "INFO", "gate": False, "service": "booking"})
+        self.assertNotIn(self.job.id, rows)
+        self.assertEqual(ts.owed(self.state), [])
+
+    def test_a_gated_count_fails_and_names_the_check_file(self):
+        self.outputs(**{self.job.id: job(rows=(("booking_live_tour_without_plan", 2, True),))})
+        rc, text = self.record()
+        self.assertEqual(rc, check.FAILED, text)
+        self.assertIn("tour_sync_checks/booking_live_tour_without_plan.sql", text)
+        self.assertEqual(len(ts.owed(self.state)), 1)
+
+    def test_a_run_older_than_the_probe_or_the_plan_means_wait(self):
+        for minutes in (-12, -40):
+            with self.subTest(minutes=minutes):
+                self.outputs(**{self.job.id: job(minutes=minutes)})
+                rc, text = self.record()
+                self.assertEqual(rc, check.WAIT, text)
+                self.assertIn("after the next scheduled run", text)
+                self.assertEqual(self.last(), {})
+
+    def test_unusable_runs_are_refused(self):
+        mixed = job().replace("succeeded | ", "failed | ", 1)
+        for text, why in ((job(rows=()), "not run yet"), (job(status="failed", rows=(("x_failed", 0, True),)), "failed"),
+                          (mixed, "one run"), (job(rows=(("Bad Id", 0, True),)), "cannot be read"),
+                          (GOOD.format(0), "columns"), (job().replace("True", "maybe"), "cannot be read")):
+            with self.subTest(why=why):
+                self.outputs(**{self.job.id: text})
+                rc, said = self.record()
+                self.assertEqual(rc, check.REFUSED, said)
+                self.assertIn(why, said)
+                self.assertEqual(self.last(), {})
+                for p in self.out.iterdir():
+                    p.unlink()
+
+
 class Plan(Case):
     def run_plan(self) -> tuple[int, str]:
         out = io.StringIO()
@@ -254,7 +315,8 @@ class ShippedChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "x.sql"
             for text in ("SELECT 1", head.replace("cis", "other") + "SELECT 1", head.replace("id: x", "id: y") + "SELECT 1",
-                         head.replace(": no", ": maybe") + "SELECT 1", head + "DELETE FROM t", head + "SELECT 1; SELECT 2"):
+                         head.replace(": no", ": maybe") + "SELECT 1", head + "DELETE FROM t", head + "SELECT 1; SELECT 2",
+                         head + "-- reads: rows\nSELECT 1"):
                 p.write_text(text, encoding="utf-8")
                 with self.assertRaises(check.Refused, msg=text):
                     check.load(p)

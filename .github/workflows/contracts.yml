@@ -5,6 +5,10 @@ name: Contracts
 #     (tools/contracts/check_contracts.py);
 #   - ADR numbers: no reused or reserved number, exact "Next free root numbers" line in docs/adr/README.md, and on a
 #     PR every added ADR takes a next-free number of the base branch (tools/adr/check_adr_numbers.py).
+#   - AA-1473: contract minor lag: a consumer that handles an older minor than the producer has served for longer than
+#     contract_minor_lag_days (setting of docs/ops/check-register.json; input lag_days overrides it for one run) is red
+#     (tools/contracts/minor_lag.py, declarations docs/contracts/rules/consumer-minors.v1.json). It also runs daily, so
+#     a lag that grows with time alone shows up without a pull request.
 # No AWS access, no secrets beyond the default read-only token. About 1 minute per run, only when these paths change.
 # Run the same checks locally: tools/contracts/README.md.
 on:
@@ -15,8 +19,17 @@ on:
       - "docs/adr/**"
       - "tools/contracts/**"
       - "tools/adr/**"
+      - "docs/ops/check-register.json"
       - ".github/workflows/contracts.yml"
+  schedule:
+    - cron: "17 3 * * *"   # daily 03:17 UTC: the minor lag grows with time alone
   workflow_dispatch:
+    inputs:
+      lag_days:
+        description: "Optional: contract minor lag days for this run (default: the setting in docs/ops/check-register.json)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -63,6 +76,17 @@ jobs:
       - name: Contracts, samples and field policy
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python tools/contracts/check_contracts.py
+
+      - name: Contract minor lag
+        if: ${{ !cancelled() }}
+        env:
+          LAG_DAYS: ${{ inputs.lag_days }}
+        run: |
+          if [ -n "$LAG_DAYS" ]; then
+            python tools/contracts/minor_lag.py --lag-days "$LAG_DAYS"
+          else
+            python tools/contracts/minor_lag.py
+          fi
 
       - name: ADR numbers
         if: ${{ !cancelled() }}

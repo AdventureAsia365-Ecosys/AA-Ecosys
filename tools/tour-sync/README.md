@@ -8,10 +8,22 @@ clears it (AA-1428). Orchestrator only: the queries run in the app containers.
 | File | What it is |
 |---|---|
 | `check.py` | `plan`, `record`, `status`, `wait`, `issue` (usage: `check.py --help` and its docstring) |
-| `checks/*.sql` | One check per file (below) |
+| `checks/*.sql` | One check per file (below); `booking_scheduled_job.sql` reads the result of Booking's own job |
 | `queue.sql` | The probe that runs first: jobs that still change tours or rebuild what is derived from them |
 | `tour_state.py` | The state files in `<main checkout>/.tmp-session/tour-sync/`, shared with the hook |
 | `test_check.py` | Offline tests (Docs lint, "Tour sync check tests") |
+
+## Booking runs its own checks (AA-1473)
+
+Booking's checks live in AA-Booking (`backend/app/ops/tour_sync_checks/*.sql`, same header) and run as the job
+`bk_tour_sync_check` in `booking.job`, every 15 minutes, together with the soft-key orphan counts generated from the
+contract register `docs/contracts/rules/soft-keys.v1.json` (data standards DM-4.2). This tool does not hold their SQL:
+`checks/booking_scheduled_job.sql` (`reads: job`) reads the newest run, one row per check. `record` takes a run only
+when it started after the plan, the last change and the queue probe; an earlier run means WAIT (exit 3): run that step
+again after the next run (at most 15 minutes), then `record`. A failed run or no run yet is refused. A check that only
+reports (`gate: no`, the orphan counts) shows as INFO and never fails the record. Every check, its owner role and its
+schedule: the check register [`docs/ops/check-register.json`](../../docs/ops/check-register.json)
+(`python3 tools/checks/register.py list`).
 
 ## The steps
 
@@ -37,6 +49,7 @@ The hook takes the issues of a change from the paths of the command and its scri
 -- needs_empty_queue: yes                   (yes: only valid when the queue probe is 0)
 -- repair: what to do when the count is above 0
 -- datasets: atoms                          (optional; names from tour_change_patterns.py, so `plan` can list the gaps)
+-- reads: count                             (optional; `job` = reads the newest run of an app's check job, see above)
 SELECT count(*) AS count FROM ...
 ```
 
