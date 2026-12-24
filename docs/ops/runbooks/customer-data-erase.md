@@ -34,8 +34,10 @@ then a verification. Each statement must touch exactly its planned rows, or the 
 
 **Booking redacts and never deletes** (trip cases and money rows are history, DM-7.1): trip case notes and inquiry
 snapshot, status notes, supplier booking notes, check contacts and notes, the hand-off inbox payload (retention
-allowlist), the notifications and audit rows of the subject, and the personal keys of the archived customer invoices,
-items and payments of a b2c case (`[erased]`; amounts, numbers and `retain_until` kept). Kept and counted: trip case
+allowlist), and the notifications and audit rows of the subject. **Manual**: the archived customer invoices, items and
+payments of a b2c case live in the owner-only `booking.retired_b2c_record`, which role `booking` cannot read; the plan
+lists it as action `manual` (the number of b2c cases) and the reviewed bk_owner run-script of DSAR runbook section 3
+step 4 sets their personal keys to `[erased]` (amounts, numbers and `retain_until` kept). Kept and counted: trip case
 versions, the cases' agency holds, and the agency invoices issued or paid for them (accounting fields stay).
 
 **TripPlanner deletes** the trips' events and drafts, the sessions of the customers and accounts, and the customers no
@@ -77,6 +79,11 @@ service `aa-booking-dev-api`), then:
    nothing: `plan_changed` (rows moved since the DRY RUN: run a new DRY RUN and get it approved), `dry_run_missing`,
    `pilot_refused` (outside prod, a case of the pilot agency or of an agency CIS does not hold), `unknown_subject`.
 3. **Verify**: the same ids with `--mode verify`. Expected: `"status": "ok"`, `rows_left` 0.
+4. **Archived money rows**, only when the DRY RUN listed `booking.retired_b2c_record` (action `manual`) with rows
+   above 0: the reviewed AA-CIS-Infra run-script of DSAR runbook section 3 step 4 (DB Migrate `mode=run-script`, the
+   master login, `bk_owner`) for the archived invoices of those b2c case ids, under the same approval. Expected: the
+   affected counts equal its own DRY RUN; the verification lookup of DSAR runbook step 7 finds their personal keys
+   `[erased]`.
 
 ## TripPlanner
 

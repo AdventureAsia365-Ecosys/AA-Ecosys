@@ -333,8 +333,8 @@ section 2 lookup only**: no address, name or phone in a command, a PR or a log.
    `bill_to_address`, `notes`, `terms`, `cancel_reason`; `invoice_items` `description`, `reason`; `payments`
    `reference`, `note`, `void_reason` (`payment_schedule` has none). Amounts, dates, numbers, ids and
    `retain_until` stay: the accounting exception keeps the money record for its period, not the person. The table
-   is owner-only (role `booking` has no privilege on it); the Booking command redacts it through
-   `booking.subject_erase_retired` (SECURITY DEFINER, only inside a subject erasure opened for those cases).
+   is owner-only (role `booking` has no privilege on it), so this part stays a reviewed run-script run as `bk_owner`
+   (the Booking command lists it as a `manual` entry with the number of b2c cases).
    Expected: the affected counts equal the DRY RUN. Abort: the script raises, nothing is committed.
 
    4b. **CIS**, only when the section 2 step 6 DRY RUN found `delete` or `redact` rows, and only while
