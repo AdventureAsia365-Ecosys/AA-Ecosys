@@ -204,6 +204,7 @@
    "route:admin_ops_assist",
    "route:admin_ops_status_p2",
    "route:admin_overview",
+   "route:admin_page_limits",
    "route:admin_photo_folders",
    "route:admin_photo_sources",
    "route:admin_photos",
@@ -1249,6 +1250,10 @@
    "app": "cis",
    "area": "delivery"
   },
+  "cis.delivery.workflow_failure_red_pct": {
+   "app": "cis",
+   "area": "delivery"
+  },
   "cis.erasure.crm_window_days": {
    "app": "cis",
    "area": "retention"
@@ -1381,6 +1386,14 @@
    "app": "cis",
    "area": "ai"
   },
+  "cis.ops.alert_recipient_adds_per_day": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.alert_recipients_max": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.app_spend_near_pct": {
    "app": "cis",
    "area": "ops"
@@ -1477,6 +1490,10 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.ops.crm_catalog_pass_max_minutes": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.external_check_interval_min": {
    "app": "cis",
    "area": "ops"
@@ -1506,6 +1523,14 @@
    "area": "ops"
   },
   "cis.ops.jobs_starved_after_s": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.provider_error_rate_red_pct": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.provider_error_rate_warn_pct": {
    "app": "cis",
    "area": "ops"
   },
@@ -1769,6 +1794,10 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.ops.usage_error_rate_red_pct": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.xid_age_limit": {
    "app": "cis",
    "area": "ops"
@@ -1846,6 +1875,14 @@
    "area": "platform"
   },
   "cis.platform.pilot_e2e_fence": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.reason_high_impact_min_chars": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.reason_min_chars": {
    "app": "cis",
    "area": "platform"
   },
@@ -2533,6 +2570,10 @@
    "app": "cis",
    "area": "seo"
   },
+  "cis.seo.demand_age_max_days": {
+   "app": "cis",
+   "area": "seo"
+  },
   "cis.seo.dfs_queue_recover_days": {
    "app": "cis",
    "area": "seo"
@@ -2665,6 +2706,10 @@
    "app": "cis",
    "area": "spend"
   },
+  "cis.spend.batch_cap_max_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
   "cis.spend.ce_daily_refresh_enabled": {
    "app": "cis",
    "area": "spend"
@@ -2674,6 +2719,10 @@
    "area": "spend"
   },
   "cis.spend.ce_stale_after_hours": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.connection_alert_pct_default": {
    "app": "cis",
    "area": "spend"
   },
@@ -2929,11 +2978,27 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.tenant.api_quota_red_pct": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.api_quota_warn_pct": {
+   "app": "cis",
+   "area": "tenant"
+  },
   "cis.tenant.crm_agency_seen_hours": {
    "app": "cis",
    "area": "tenant"
   },
   "cis.tenant.pilot_max_weeks": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.view_as_default_minutes": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.view_as_max_minutes": {
    "app": "cis",
    "area": "tenant"
   },
