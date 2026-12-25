@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [ecosystem, aa-cis-api, tripplanner-lambda, aa-tripplanner, aa-booking-api, aa-booking-admin, aa-crm-web, aa-website]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 review_every_days: 90
 related: [ARCH-01-degraded-mode, OPS-03-game-day-cis-down, ARCH-01, AA-1480]
 ---
@@ -68,6 +68,8 @@ the CIS API is down the admin is down too.
 
 ### AA-TripPlanner-Web
 
+State before slice 3 (live 25/12/2026). The browse API now reads the URLs from the catalog views and builds none.
+
 | Where | What | Kind |
 |---|---|---|
 | `backend/config.py:105` | `CIS_PUBLIC_API_BASE`, default the CIS API host | builds |
@@ -79,6 +81,8 @@ the CIS API is down the admin is down too.
 | `frontend/app/tours/[slug]/page.tsx:47`, `frontend/app/destinations/[country]/page.tsx:78` | `og:image` = the browse API `cover_url` (CIS host) | passes |
 
 ### AA-Booking
+
+State before slice 4 (live 25/12/2026). `CIS_MEDIA_URL` and `cisPhotoUrl` no longer exist; `CisPhoto` takes a URL.
 
 | Where | What | Kind |
 |---|---|---|
@@ -239,6 +243,10 @@ backfill, like `medium` was (AA-995).
 ## 4. Slices
 
 Each slice is one PR in one repo, in this order. Slices 3, 4 and 5 can ship in one wave after slice 2.
+
+Progress, 25/12/2026: slices 2a, 2b, 3 and 4 are live on Dev with the setting still on `cis_api`, so every photo keeps
+its old address. The source guard of slice 5 ships in the TripPlanner and Booking repos. Slices 6 and 7 are open, and the
+decision of section 3.4 comes before slice 6.
 
 | # | Repo | Slice | Live proof |
 |---|---|---|---|

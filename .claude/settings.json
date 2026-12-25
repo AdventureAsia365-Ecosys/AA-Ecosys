@@ -59,8 +59,7 @@
       "Bash(cat ~/.config/gh/*)",
       "Bash(gh auth token:*)",
       "Bash(aws configure get:*)",
-      "mcp__claude_ai_Atlassian__addOrEditJiraIssueComment",
-      "mcp__claude_ai_Atlassian__createJiraIssue"
+      "mcp__claude_ai_Atlassian__addOrEditJiraIssueComment"
     ]
   },
   "env": {
