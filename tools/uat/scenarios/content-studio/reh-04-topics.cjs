@@ -35,7 +35,7 @@ const sc = rw({
         // A preview sends no write: the free call-to-action check a page may run on load is answered in the browser.
         await stubFreeChecksInPreview(page, [R.PATHS.ctaCheck]);
         sc.meta = sc.meta || {};
-        await check(page, h, '/portal/create/article', { heading: 'Articles' });
+        await check(page, h, '/portal/content/create?type=article', { heading: 'Create' });
         await h.expect(page.getByRole('button', { name: /^(Update topics|Updating…)$/ })).toBeVisible({ timeout: 30_000 });
         if ((await R.adopted(page)).length < 1) throw new Error('no adopted tour on the rehearsal agency (record REH-03-adopt first)');
       }),
@@ -59,8 +59,8 @@ const sc = rw({
         }
         sc.meta.slate_refresh_seconds = Math.round((Date.parse(after.refresh.finished_at) - startedAt) / 1000);
         if (after.refresh.status === 'failed') throw new Error('the topic update failed');
-        await h.goto('/portal/create/article');
-        await h.expect(page.locator('h1').first()).toContainText('Articles', { timeout: 30_000 });
+        await h.goto('/portal/content/create?type=article');
+        await h.expect(page.locator('h1').first()).toContainText('Create', { timeout: 30_000 });
       }, { writes: true }),
     step('Every adopted tour now has an article topic, or the page says in plain words why it has none.',
       'Mỗi tour đã nhận giờ có chủ đề bài viết, hoặc trang ghi rõ bằng lời dễ hiểu vì sao chưa có.',

@@ -41,7 +41,7 @@ const sc = rw({
           writes++;
           return writes === 1 ? route.fallback() : route.abort('blockedbyclient');
         });
-        await check(page, h, '/portal/create/social', { heading: 'Social Posts' });
+        await check(page, h, '/portal/content/create?type=social', { heading: 'Create' });
         const pick = page.getByRole('button', { name: 'Pick to write' }).first();
         await h.expect(pick).toBeVisible({ timeout: 30_000 });
         await h.click(pick);

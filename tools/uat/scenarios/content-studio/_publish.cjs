@@ -47,17 +47,18 @@ function allowFor(name) {
   return R.allow(c.save, c.test, c.disconnect, 'publish', 'unpublish');
 }
 
-/** The pending card of a piece title (the innermost block holding the title and a Publish button). */
-const pendingCard = (page, title) => page.getByText(title, { exact: true }).first()
-  .locator('xpath=ancestor::div[.//button[normalize-space()="Publish"]][1]');
+/** Publishing is a state and an action of a piece in My Content (AA-1338): the ready pieces with the channels open, and
+ *  the published pieces. */
+const READY = '/portal/content?view=ready-to-publish&channels=open';
+const LIVE = '/portal/content?view=published';
+
+/** The My Content row of a piece title that still offers `action` ('piece-publish' or 'piece-unpublish'). */
+const pieceRow = (page, title, action) => page.locator('[data-testid="kit-datatable-row"]').filter({ hasText: title })
+  .filter({ has: page.getByTestId(action) }).first();
 
 function publishSteps(name, state) {
   const c = CH[name];
   const rowsOf = async (page) => (await R.publishLog(page)).filter((r) => r.piece_id === state.piece.piece_id && r.channel === c.channel);
-
-  /** The Published list row of a live publish-log row (the one that still offers Unpublish). */
-  const liveRow = (page, live) => page.locator('[data-testid="kit-datatable-row"]').filter({ hasText: live.title })
-    .filter({ has: page.getByRole('button', { name: 'Unpublish' }) }).first();
 
   /** The piece's row of GET /v1/publish-log/pending ({ piece_id, title, channel }), or null. */
   async function pendingRow(page) {
@@ -68,11 +69,17 @@ function publishSteps(name, state) {
   async function publishOnce(page, h) {
     let row = null;
     for (const until = Date.now() + 30_000; !(row = await pendingRow(page)) && Date.now() < until;) await page.waitForTimeout(2_000);
-    if (!row) throw new Error(`the ${c.label} piece is not in Ready to Publish`);
-    const card = pendingCard(page, row.title);
+    if (!row) throw new Error(`the ${c.label} piece is not ready to publish`);
+    await check(page, h, READY, { heading: 'My Content' });
+    const card = pieceRow(page, row.title, 'piece-publish');
+    await h.expect(card).toBeVisible({ timeout: 30_000 });
     await h.scrollTo(card, 'center');
+    await h.click(card.getByTestId('piece-publish'));
+    // The confirm names the post and the channel (AA-1218); nothing is sent before it.
+    const ask = page.getByTestId('publish-confirm');
+    await h.expect(ask).toBeVisible({ timeout: 15_000 });
     const sent = page.waitForResponse((r) => R.isCall(r, R.PATHS.publish), { timeout: 120_000 });
-    await h.click(card.getByRole('button', { name: 'Publish', exact: true }));
+    await h.click(ask.getByRole('button', { name: 'Publish', exact: true }));
     const res = await sent;
     const body = await res.json().catch(() => ({}));
     if (res.status() === 409 && body && body.code === 'content_needs_final_check') {
@@ -80,14 +87,15 @@ function publishSteps(name, state) {
         + 'Compliance release); the rehearsal never uses Publish anyway');
     }
     if (res.status() !== 200 || body.success !== true) throw new Error(`publishing to ${c.label} answered ${res.status()} (success ${body.success})`);
-    // The pending card unmounts as soon as the list reloads (a published piece leaves it), so the evidence is the
-    // publish log row and its line in the Published list, which stay.
+    // The row leaves the ready view as soon as the list reloads, so the evidence is the publish log row and the piece's
+    // row in the published view, which stay.
     let live = null;
     for (const until = Date.now() + 30_000; !(live = (await rowsOf(page)).find((r) => r.status === 'published')) && Date.now() < until;) {
       await page.waitForTimeout(2_000);
     }
     if (!live) throw new Error(`the publish log has no live ${c.label} row for the piece`);
-    const listed = liveRow(page, live);
+    await check(page, h, LIVE, { heading: 'My Content' });
+    const listed = pieceRow(page, live.title, 'piece-unpublish');
     await h.expect(listed).toBeVisible({ timeout: 30_000 });
     await h.scrollTo(listed, 'center');
     return body;
@@ -108,8 +116,8 @@ function publishSteps(name, state) {
   }
 
   return [
-    step(`Publish holds the agency's channels and the pieces ready to go out. The owner opens it for ${c.label}.`,
-      `Mục Đăng bài chứa các kênh của đại lý và các bài sẵn sàng đăng. Chủ đại lý mở mục này cho ${c.label}.`,
+    step(`My Content shows the pieces ready to go out and the agency's channels. The owner opens it for ${c.label}.`,
+      `Nội dung của tôi hiện các bài sẵn sàng đăng và các kênh của đại lý. Chủ đại lý mở mục này cho ${c.label}.`,
       async (page, h) => {
         state.counts = await limitWrites(page, [
           { name: 'save', path: R.PATHS[c.save], method: 'POST', max: 1 }, { name: 'test', path: R.PATHS[c.test], method: 'POST', max: 1 },
@@ -117,7 +125,7 @@ function publishSteps(name, state) {
           { name: 'unpublish', path: R.PATHS.unpublish, method: R.methodOf('unpublish'), max: 1 },
           state.disconnectRule = { name: 'disconnect', path: R.PATHS[c.disconnect], method: 'DELETE', max: 0 },
         ]);
-        await check(page, h, '/portal/content/publish', { heading: 'Publish' });
+        await check(page, h, READY, { heading: 'My Content' });
         state.piece = await R.readyPiece(page, c.piece);
         if (!state.piece) throw new Error(`no ready ${c.label} piece on the rehearsal agency (record the step 4 scenarios first)`);
         state.link = R.reh.plannerLink((await R.findTourX(page)).tour_id);
@@ -141,7 +149,7 @@ function publishSteps(name, state) {
           const res = await studioCall(page, 'DELETE', c.status);
           if (res.status >= 300) throw new Error(`disconnecting the stale ${c.label} connection answered ${res.status}`);
           state.reconnected = true;
-          await check(page, h, '/portal/content/publish', { heading: 'Publish' });
+          await check(page, h, READY, { heading: 'My Content' });
           st = await studioCall(page, 'GET', c.status);
           if (st.status !== 200 || (st.data && st.data.connected)) throw new Error(`the ${c.label} connection is still there after Disconnect`);
         }
@@ -181,14 +189,14 @@ function publishSteps(name, state) {
     step('Unpublish takes the post down. The publish log keeps the record, and the piece is ready to publish again.',
       'Bấm Gỡ bài để gỡ bài khỏi kênh. Nhật ký đăng bài vẫn giữ lại, và bài sẵn sàng để đăng lại.',
       async (page, h) => {
-        await check(page, h, '/portal/content/publish', { heading: 'Publish' });
+        await check(page, h, LIVE, { heading: 'My Content' });
         const live = (await rowsOf(page)).find((r) => r.status === 'published');
         if (!live) throw new Error(`no live ${c.label} post of the piece to take down`);
-        const row = liveRow(page, live);
+        const row = pieceRow(page, live.title, 'piece-unpublish');
         await h.scrollTo(row, 'center');
-        await h.click(row.getByRole('button', { name: 'Unpublish' }));
+        await h.click(row.getByTestId('piece-unpublish'));
         const removed = page.waitForResponse((r) => R.isCall(r, R.PATHS.unpublish, 'DELETE'), { timeout: 60_000 });
-        await h.click(page.getByRole('dialog').getByRole('button', { name: 'Unpublish' }));
+        await h.click(page.getByTestId('unpublish-confirm').getByRole('button', { name: 'Unpublish', exact: true }));
         const res = await removed;
         if (res.status() !== 200) throw new Error(`unpublishing answered ${res.status()}`);
         await h.expect(page.getByText(`Removed from ${c.label}.`).first()).toBeVisible({ timeout: 30_000 });
@@ -213,4 +221,4 @@ function publishSteps(name, state) {
   ];
 }
 
-module.exports = { CH, allowFor, publishSteps, pendingCard };
+module.exports = { CH, READY, LIVE, allowFor, publishSteps, pieceRow };
