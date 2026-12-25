@@ -297,17 +297,23 @@ must catch and the clean tour texts every detector must leave alone.
   ledgers (`shared.dfs_call_log`, `geo.geocode_call`) with the contract's status, latency, app and stage (CIS 319 /
   346); Jev's per-question verdicts stay in `shared.decision_log`. The Calls tab, the trace and Providers read every
   ledger side by side; nothing is copied into one table.
-- **CIS admin, AI providers** (`/admin/ai-gateway`): tabs Providers (connections, Jev credit, availability),
-  Routing, Route control (order mode, presets, chains, provider order, versions; §4.1), Models & trials (families,
-  shadow report, the read-only Experiments section), Budgets (every cap layer, tenant budgets), Calls (ledger search),
-  Trace and Guide (this page from the docs catalog, in the app language, plus the live tables named at the top); the
+- **CIS admin, AI providers** (`/admin/ai-gateway`): five tabs. Providers (connections, Jev credit, availability);
+  Routes, with the sections Routing, Route control (order mode, presets, chains, provider order, versions; §4.1), Trace
+  and Guide (this page from the docs catalog, in the app language, plus the live tables named at the top); Models &
+  trials (families, shadow report, the read-only Experiments section); Budgets (every cap layer, tenant budgets, the app
+  profiles, TripPlanner's caps); Calls (ledger search, the batches). Above the tabs, and on the Spend page, one **budget
+  strip** lists every budget with its period (UTC day or month), spent, cap, percent, state and last warning
+  (`GET /admin/ai-gateway/budget-health`); a budget bell links to its line (AA-1310). The
+  partner CRM's daily budget is on it, with the spend the CRM answers; the budgets the CRM keeps per agency and per
+  connection are not, and the strip says so. The
   **Trace drawer** shows every attempt of a job or tour in time order. **Cost Operations** (`/admin/cost-ops`) holds
   the money view, with the "AI & data spend" tab built from the ledger.
 - **Daily probe:** job kind `llm_connection_probe`, one small Test call per enabled text deployment (at most 30), daily
   from 05:00 UTC. It is **on** on Dev (`LLM_DAILY_PROBE=on` on the CIS api and worker, Infra #574). Each probe writes
   `access_state` and `last_probe_at`.
 - **Alerts:** when a connection circuit opens, one admin bell and one ops e-mail (`llm_circuit_open`, provider text
-  masked of ARNs and account IDs); budget alerts use the same bell and e-mail.
+  masked of ARNs and account IDs); budget alerts use the same bell and e-mail, and the bell
+  opens its line of the budget strip.
 - **Route trace** (AA-1042): every row of one gateway request carries the same `quality_signal.route_trace` (the
   answered row also `route_position`; no ledger column). AI gateway › **Trace** shows, per stage, the share of
   answered requests per rung (primary = the first model on its first provider; fallback = a later route position,

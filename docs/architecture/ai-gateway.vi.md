@@ -303,17 +303,23 @@ các đoạn mô tả tour sạch mà mọi bộ dò phải để nguyên.
   chúng (`shared.dfs_call_log`, `geo.geocode_call`) với trạng thái, độ trễ, app và stage theo hợp đồng (CIS 319 / 346);
   phán quyết theo từng câu hỏi của Jev vẫn ở `shared.decision_log`. Tab Calls, trace và Providers đọc mọi ledger cạnh
   nhau; không chép gì vào một bảng chung.
-- **Admin CIS, AI providers** (`/admin/ai-gateway`): các tab Providers (connection, credit Jev, khả dụng), Routing,
-  Route control (order mode, preset, chuỗi, thứ tự nhà cung cấp, phiên bản; §4.1), Models & trials (họ model, báo cáo
-  shadow, mục Experiments chỉ đọc), Budgets (mọi lớp trần, ngân sách tenant), Calls (tìm trong ledger), Trace và Hướng
-  dẫn (trang này lấy từ catalog tài liệu, theo ngôn ngữ của app, cộng các bảng live nêu ở đầu trang); **ngăn kéo
+- **Admin CIS, AI providers** (`/admin/ai-gateway`): năm tab. Providers (connection, credit Jev, khả dụng);
+  Routes, gồm các mục Routing, Route control (order mode, preset, chuỗi, thứ tự nhà cung cấp, phiên bản; §4.1), Trace và
+  Hướng dẫn (trang này lấy từ catalog tài liệu, theo ngôn ngữ của app, cộng các bảng live nêu ở đầu trang); Models &
+  trials (họ model, báo cáo shadow, mục Experiments chỉ đọc); Budgets (mọi lớp trần, ngân sách tenant, hồ sơ ứng dụng,
+  mức trần của TripPlanner); Calls (tìm trong ledger, các lô). Phía trên các tab, và trên trang Spend, một **dải ngân
+  sách** liệt kê mọi ngân sách với kỳ (ngày hoặc tháng UTC), đã chi, trần, phần trăm, trạng thái và cảnh báo gần nhất
+  (`GET /admin/ai-gateway/budget-health`); chuông ngân sách mở đúng dòng của nó (AA-1310). Ngân sách ngày của CRM
+  đối tác có trên dải, với chi tiêu do CRM trả lời; các ngân sách CRM giữ theo đại lý và theo kết nối thì không, và dải
+  nói rõ điều đó. **Ngăn kéo
   Trace** hiện mọi lần thử của một job hay tour theo thứ tự thời gian. **Cost Operations** (`/admin/cost-ops`) giữ góc
   nhìn tiền, với tab "AI & data spend" dựng từ ledger.
 - **Probe hằng ngày:** job kind `llm_connection_probe`, một lời gọi Test nhỏ cho mỗi deployment văn bản đang bật (tối
   đa 30), mỗi ngày từ 05:00 UTC. Nó **đang bật** trên Dev (`LLM_DAILY_PROBE=on` trên api và worker CIS, Infra #574).
   Mỗi probe ghi `access_state` và `last_probe_at`.
 - **Cảnh báo:** khi circuit của một connection mở, một chuông admin và một e-mail ops (`llm_circuit_open`, văn bản của
-  nhà cung cấp đã che ARN và account ID); cảnh báo ngân sách dùng cùng chuông và e-mail.
+  nhà cung cấp đã che ARN và account ID); cảnh báo ngân sách dùng cùng chuông và e-mail, và
+  chuông mở đúng dòng của nó trên dải ngân sách.
 - **Route trace** (AA-1042): mọi dòng của một request gateway mang cùng `quality_signal.route_trace` (dòng được trả lời
   có thêm `route_position`; không phải cột ledger). Cổng AI › **Trace** hiện, theo stage, tỉ lệ request được trả lời ở
   mỗi nấc (chính = model đầu tiên trên nhà cung cấp đầu tiên của nó; dự phòng = một vị trí route sau, một nhà cung cấp
