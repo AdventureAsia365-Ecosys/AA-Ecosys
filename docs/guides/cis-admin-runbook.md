@@ -137,7 +137,7 @@ Each person has one CIS role. The main ones:
 |---|---|
 | **Administrator** (`admin`) | Every page, including the Platform group (staff, roles, audit, jobs, alerts, settings, docs) and every tenant. The business owner has this role |
 | **Content Lead** | Content work, plus publishing approvals, photos, atoms, SEO, Facts edits, tenant content QA and the Writing Lab |
-| **Content Team** | Content work: **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** and the catalogue pages it can read |
+| **Content Team** | Content work: **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** and the catalogue pages it can read |
 | **Tenant Content QA** | Tenant content QA pages, Facts edits and the Writing Lab; reads the content pages |
 | **Customer Success** | The agencies assigned to them (Tenants directory and Tenant 360 with their money tabs, members, view as tenant), **Assignments**, **CRM agencies** (read) and **Reference prices** (edit) |
 | **Support** | The agencies assigned to them and the unassigned pool: send invitations again, view as tenant; never prices or money |
@@ -173,7 +173,7 @@ The left menu has eight groups. Each group folds on its own, and you see only th
 |---|---|
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
-| **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
@@ -222,11 +222,12 @@ Screenshot: the **Docs** page on Dev, captured 28 Oct 2026, before the menu chan
 
 ### Bring new tours in
 
-1. Open **Upload (S0)**.
-2. Follow the steps on the page: **Select Files** (the tour Excel file), **Upload to S3**, **Parse & Review**,
-   **Commit**, then **Dup Review** for tours that look like ones already in the catalog.
-3. The new tours appear under **Tours Ready for Rewrite**. **Trash** removes a wrong source tour; **Show Trashed**
-   lets you restore it.
+1. Open **Import tours**.
+2. Follow the steps on the page: **Choose files** (the tour Excel files), **Upload**, **Check**, **Save**, then
+   **Duplicates** for tours that look like ones already in the catalog. The page shows the largest file size and the
+   most tours per file; an administrator changes them in **Platform › Settings**.
+3. The new tours appear on **Rewrite (S1)** under **Tours ready for rewrite**. **Trash** removes a wrong source tour;
+   **Show the trash** lets you restore it.
 
 ### Make one tour by hand
 
