@@ -21,7 +21,9 @@ related: [OPS-04, OPS-02-cis, OPS-02-booking, OPS-02-tp-lambda, OPS-04-queue-stu
 
 | Alarm | Fires when |
 |---|---|
-| `aa-cis-dev-api-no-healthy-task`, `aa-booking-dev-no-healthy-task`, `aa-crm-dev-no-healthy-task`, `aa-crm-dev-web-no-healthy-task` (the Content studio is part of the web since AA-1036) | no healthy target behind the ALB for 5 minutes (service down) |
+| `aa-*-dev-*-service-short` (the 7 ECS services behind the load balancer) | the service ran fewer tasks than desired, or its desired count is 0, for 3 minutes (service down; the first alarm to fire) |
+| `aa-cis-dev-service-short-silent` | the function behind the `*-service-short` alarms stopped publishing: those alarms keep their last state, so check the services by hand |
+| `aa-cis-dev-api-no-healthy-task`, `aa-booking-dev-no-healthy-task`, `aa-crm-dev-no-healthy-task`, `aa-crm-dev-web-no-healthy-task` (the Content studio is part of the web since AA-1036) | no healthy target behind the ALB (service down, or a running task that fails its health check); 10 to 12 minutes when the service has no task at all |
 | `aa-tripplanner-dev-browse-errors`, `aa-tripplanner-dev-assembly-errors` | 3 or more Lambda errors in 5 minutes |
 | `aa-tripplanner-dev-browse-throttles` | more than 5 throttles in 5 minutes, 2 of 3 periods |
 | `aa-cis-dev-rds-*` (CPU, free storage, connections) | the shared database is the cause |
@@ -30,7 +32,7 @@ related: [OPS-04, OPS-02-cis, OPS-02-booking, OPS-02-tp-lambda, OPS-04-queue-stu
 
 Since the S263 alert diet (AA-1025) there is no CloudWatch alarm on API 5xx, latency, unhealthy hosts or service CPU:
 an app error that answers 5xx is a **Sentry** issue (CIS, Booking and Partner report to Sentry), an outage is the
-`*-no-healthy-task` alarm.
+`*-service-short` alarm (about 4 minutes), then the `*-no-healthy-task` alarm.
 
 Also: a Sentry issue (free plan), or a person reporting a broken page. Exact conditions: the
 [alarm catalog](../../generated/alarms.md).

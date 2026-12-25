@@ -1,0 +1,18 @@
+00:20:35Z CRM-4-cached http 200 /trip/b7766fb3-af2a-4e0e-8675-fb43cfaaae8f h1="Wildlife & Bird Watching Tour in Sri Lanka — 7 Days" imgs=0 broken=0 msgs=[]
+00:20:35Z CRM-4-uncached left unopened on purpose
+00:20:37Z BK-2-today http 200 /today h1="Today" imgs=1 broken=0 msgs=[]
+00:20:37Z TP-2-tour http 200 /tours/<token> h1="Twin City Tour, Metro Cebu and Mactan Island — 1 Day" imgs=31 broken=0 msgs=[]
+00:20:38Z CRM-2-pipeline http 200 /pipeline h1="Pipeline" imgs=1 broken=0 msgs=[]
+00:20:43Z BK-2-tour http 200 /pricing/workbench?tour=000e3340-d9f5-4b7b-8609-4cdaa9c272dc h1="Price setup" imgs=1 broken=0 msgs=[]
+00:20:43Z TP-3-preview http 200 /preview/tours/<token> h1="SYNTHETIC S322 AA-1349 game day preview draft (not real, never publish)" imgs=2 broken=0 msgs=[]
+00:20:46Z CRM-2-trip http 200 /pipeline/bdd5098d-0f4b-4e67-aa49-b729777483bb h1="Vietnam, 6 nights" imgs=1 broken=0 msgs=[]
+00:20:48Z BK-2-tripplans http 200 /cases h1="Trip cases" imgs=1 broken=0 msgs=[]
+00:20:52Z CRM-2-clients http 200 /clients h1="Clients" imgs=1 broken=0 msgs=[]
+00:20:55Z TP-2-plan http 202 /plan h1="Trip Planner" imgs=1 broken=0 msgs=[]
+00:21:01Z CRM-2-aatours http 200 /aa-tariff h1="AA prices" imgs=1 broken=0 msgs=[]
+00:21:01Z CRM-2-edit POST note http 201
+00:21:04Z TP-2-stop "Your trip Plan with chat Your trip 1 day 1 DAY 1 COUNTRY — KM BY ROAD Start from a tour route Built from 1 Adventure Asia tour Afternoon Safari in Yala National Park — 1 Day · tour day 1 Getting there Fly into Colombo (CMB), then a scenic overland drive or a d"
+00:21:08Z CRM-3-studio http 200 /portal/dashboard h1="Welcome back, E2E Pilot Rehearsal Travel" imgs=1 broken=0 msgs=[]
+00:21:13Z CRM-3-addons http 200 /settings/add-ons h1="Add-ons" imgs=1 broken=0 msgs=[]
+00:21:18Z CRM-3-tripplanner http 200 /portal/account/trip-planner h1="Trip planner" imgs=1 broken=0 msgs=["Sent\tChannel\tDelivery\tTries\tLast error\tLead"]
+00:21:18Z done 49 s

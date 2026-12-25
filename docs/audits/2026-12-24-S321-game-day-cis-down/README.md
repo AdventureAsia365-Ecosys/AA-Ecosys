@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [cto, engineer, devops, agent]
 applies_to: [aa-cis-api, aa-cis-worker, aa-tripplanner, aa-crm-api, aa-booking-api, aa-website]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 review_every_days: 90
-related: [OPS-03-game-day-cis-down, ARCH-01-degraded-mode, AA-1349, AA-1480]
+related: [OPS-03-game-day-cis-down, ARCH-01-degraded-mode, AA-1349, AA-1480, AA-1481]
 ---
 
 # CIS-down game day on Dev, 24 December 2026
@@ -102,3 +102,41 @@ about 4 minutes after the last healthy minute. The tech lead approved this repea
   publishing a value at zero tasks. The next candidate is a running-vs-desired task count metric, published every
   minute by a scheduled function. It costs about 0.30 USD per metric per month, about 2.10 USD for the 7 services.
   That is new spend, so the tech lead decides. The 3-period change stays: it is free and slightly faster, and its OK comes on time.
+
+## Repeat 3: running-vs-desired alarm and the browser checks (25 December 2026)
+
+AA-CIS-Infra #1273 (Terraform Apply 51690321742: 16 added, 0 changed, 0 destroyed) publishes a 0/1 value per ECS service
+every minute and alarms after 3 short minutes. The tech lead approved this repeat (S322). It also ran the browser checks
+that the first run left open.
+
+| Step | Observed | Time (UTC) | Result |
+|---|---|---|---|
+| Before | desired 1, running 1, one deployment, task def 1448, `git_sha` 2fb88042; CIS job table idle, no deploy running, both alarms OK | 00:21 to 00:22 | - |
+| Scale to 0 | desired 0; `/health` 503 at 00:22:58 | 00:22:36 | - |
+| ALARM | `aa-cis-dev-api-service-short` OK -> ALARM, alarm action executed | 00:26:03 | pass: **3 min 27 s** after the scale-down (target 5 min) |
+| Scale to 1 | desired 1; stable 00:27:38; `/health/ready` 200, same `git_sha` and task def 1448 | 00:26:28, 00:27:41 | pass |
+| OK | `aa-cis-dev-api-service-short` ALARM -> OK | 00:29:03 | pass (1 min 22 s after ready) |
+
+CIS answered no request for about 5 minutes. The window was cut short because every check and the alarm were done.
+`aa-cis-dev-api-no-healthy-task` stayed OK in this short window, as expected (it needs 10 to 12 minutes).
+
+| Check | Observed while CIS was down | Pass / fail / gap confirmed |
+|---|---|---|
+| CIS-1, CIS-2 | 503; worker 1/1 | pass |
+| TP-1, TP-4, BK-1, WEB-1 | 200 | pass (TP-4: gap TP-C5 confirmed) |
+| TP-2 | tour page text complete, 9 of its 31 images broken; the planner opens, lists tours and "Plan this route" builds a trip | gap confirmed (photos), planner pass |
+| TP-3 | HTTP 500 with the site's own page "This page couldn't load right now", "Try again" and "Home" | pass as designed; the expected text of the runbook was wrong (F-5) |
+| CRM-1 | ready 200, both feeds `failing` | pass |
+| CRM-2 | pipeline, a trip, clients and AA prices open; a note saved on a test trip (201) | pass |
+| CRM-3 | studio pages show "Content studio unavailable" with "Try again"; Add-ons: "Your add-ons cannot be shown right now"; the Trip planner settings page is a studio page and shows the same studio message | pass |
+| CRM-4 | cached trip page 200; uncached page HTTP 500 "This page couldn't load" | pass |
+| BK-2 | Today, a tour's price setup and trip cases open | pass; the pages opened show no AA photo, so BK-C3 was not observed |
+| R-1 to R-5 | same `git_sha`; feeds `ok` by 00:29:20; photos, preview, studio, add-ons and the uncached trip page work again; alarm OK | pass |
+
+- **F-4 closed:** the ops topic is told of a CIS API at zero tasks in 3 min 27 s, in place of 10 to 12 minutes.
+- **F-5 (wording):** the degraded mode page and the runbook said the preview link shows no error page. By design it is
+  the retryable error page of that route, with HTTP 500. Both pages are corrected.
+- **Not proven here:** a task that crashes while desired stays 1. The function's tests cover it (running below desired).
+- The test tour behind the TP-3 link was synthetic and never published; it was retired after the run.
+
+Evidence: `repeat3-http-*.txt`, `repeat3-browser-*.txt`, `repeat3-alarm-history.txt`.

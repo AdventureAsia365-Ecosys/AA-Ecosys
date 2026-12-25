@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-tripplanner, aa-crm-api, aa-crm-web, aa-booking-api, aa-booking-admin, aa-website]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 review_every_days: 90
-last_tested: 2026-12-24
+last_tested: 2026-12-25
 tested_where: dev-acc2
 tested_evidence: docs/audits/2026-12-24-S321-game-day-cis-down/README.md
 related: [ARCH-01-degraded-mode, OPS-03-gameday, OPS-02-cis, OPS-02-ecs, OPS-04, AA-1349]
@@ -18,7 +18,8 @@ related: [ARCH-01-degraded-mode, OPS-03-gameday, OPS-02-cis, OPS-02-ecs, OPS-04,
 # Run the CIS-down game day on Dev
 
 > [!WARNING]
-> TESTED ONCE on Dev (24/12/2026, HTTP checks only; browser checks still untested): check each step before following it in an incident.
+> Tested on Dev on 24/12/2026 (HTTP checks) and 25/12/2026 (HTTP and browser checks). Check each step before following it
+> in an incident.
 
 This game day proves the "CIS API down" lines of the
 [degraded mode page](../../architecture/degraded-mode.md) on Dev acc2. It stops only the ECS service
@@ -36,7 +37,7 @@ running.
 2. Freeze AA-CIS-App merges and `ship_wave` runs for the window. A CIS deploy during the window would start new api
    tasks and end the test.
 3. Make one draft tour preview link in CIS (Content studio, a hand-made tour, "Preview") while CIS is up. Keep the
-   link for check TP-3.
+   link for check TP-3. The link lives 30 minutes, so make it just before the window.
 4. Pick one CRM public trip page `/trip/<tourId>` and open it once before the window, so its answer is cached. Pick a
    second tour id that nobody opened in the last hour.
 5. Create the evidence folder `docs/audits/<date>-S<nnn>-game-day-cis-down/` in a root worktree. Save each command's
@@ -107,21 +108,24 @@ Abort and go to step 8 at once if any of these happens:
 
 ### 6. Watch the alerts
 
-Expected: the CloudWatch alarm `aa-cis-dev-api-no-healthy-task` (no healthy target behind the ALB) goes to ALARM about
-12 minutes after step 4 (measured 11 min 54 s on 24/12/2026: the last healthy-host datapoint is a minute before the
-scale-down, and CloudWatch evaluates a series that stopped publishing later than one with real values) and its e-mail reaches the alerts
-topic and the chat channel. It is a ticket-severity state alarm, so it mails again on OK after step 8. A service at zero
-tasks publishes no healthy-host datapoint, and this alarm treats missing data as breaching (AA-1481), which is what
-makes it fire. The CIS api 5xx rate alarm is not expected to fire: with zero tasks the load balancer answers 503 itself,
-so there is no CIS 5xx to count.
+Expected: the CloudWatch alarm `aa-cis-dev-api-service-short` goes to ALARM within 5 minutes of step 4 (measured 3 min
+27 s on 25/12/2026) and its e-mail reaches the alerts topic and the chat channel. A small function publishes, every
+minute, whether each service runs fewer tasks than desired; a desired count of 0 also counts as short, so a service
+scaled to zero by mistake alarms too.
+
+The older alarm `aa-cis-dev-api-no-healthy-task` (no healthy target behind the ALB) follows after 10 to 12 minutes, so it
+stays OK in a window of 10 minutes or less. Both are ticket-severity state alarms: they mail again on OK after step 8. The
+CIS api 5xx rate alarm is not expected to fire: with zero tasks the load balancer answers 503 itself, so there is no CIS
+5xx to count.
 
 Record the ALARM time and when the mail arrived. Read the state changes with one line:
 
 ```bash
-aws cloudwatch describe-alarm-history --alarm-name aa-cis-dev-api-no-healthy-task --history-item-type StateUpdate --max-items 4 --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text --profile aa365-sso --region us-west-1
+aws cloudwatch describe-alarm-history --alarm-name aa-cis-dev-api-service-short --history-item-type StateUpdate --max-items 4 --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text --profile aa365-sso --region us-west-1
 ```
 
-No ALARM 15 minutes after step 4 is a finding. A faster signal is a follow-up of AA-1481 (target: 5 minutes).
+No ALARM 5 minutes after step 4 is a finding. Then read `aa-cis-dev-service-short-silent`: it alarms when the function
+itself stopped publishing.
 
 ### 7. Keep the window at 10 minutes
 
@@ -159,11 +163,11 @@ in the way the line says: record what you see, so the follow-up has evidence.
 | CIS-2 | CIS | `describe-services` of step 2 for `aa-cis-dev-worker` | running 1: the worker keeps running | - |
 | TP-1 | TripPlanner | `curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries&_cb=<n>"` (a new number each time) | 200 | TP-C1 |
 | TP-2 | TripPlanner | Open a tour page and the planner in a browser; add a stop | Page text and planner work; photos broken | TP-C1, TP-C2 (gap) |
-| TP-3 | TripPlanner | Open the preview link made before the day | The "not available right now" state, no error page | TP-C3 |
+| TP-3 | TripPlanner | Open the preview link made before the day | The site's own page "This page couldn't load right now" with "Try again" (HTTP 500 by design) | TP-C3 |
 | TP-4 | TripPlanner | `curl -s https://tripplanner.lumiguides.it.com/api/health` | 200: the outage does not show here | TP-C5 (gap) |
 | CRM-1 | Partner CRM | `curl -s https://partner-dev.lumiguides.it.com/crm/health/ready` after the next feed slot | 200, `membership_feed` and `entitlement_feed` = `failing` | CRM-C5 |
 | CRM-2 | Partner CRM | Sign in to `https://crm.lumiguides.it.com` as the Dev E2E owner; open the pipeline, a trip, clients and the AA tours list; save one harmless edit on a test trip | All work | CRM-C1 |
-| CRM-3 | Partner CRM | Open the Content studio from the agency picker, then Settings › Add-ons and the Trip planner settings | Studio: back to the picker with an error (raw 502 inside studio pages is the gap); Add-ons and Trip planner: "cannot be read right now" | CRM-C2 (gap), CRM-C3 |
+| CRM-3 | Partner CRM | Open the Content studio from the agency picker, then Settings › Add-ons and the Trip planner settings | Studio and its Trip planner settings: "Content studio unavailable" with "Try again" (a raw 502 on a studio page that was already open is the gap); Add-ons: "cannot be shown right now" | CRM-C2 (gap), CRM-C3 |
 | CRM-4 | Partner CRM | Open the cached `/trip/<tourId>`, then the uncached one | Cached page renders; uncached answers 500 | CRM-C5 |
 | BK-1 | Booking | `curl -s -o /dev/null -w "%{http_code}\n" https://api-booking.lumiguides.it.com/booking/health/ready` | 200 | BK-C5 |
 | BK-2 | Booking | Sign in to the staff admin; open a trip plan and a tour | Work; photos broken | BK-C1, BK-C2, BK-C3 (gap) |
@@ -177,7 +181,7 @@ in the way the line says: record what you see, so the follow-up has evidence.
 | R-2 | `curl -s https://partner-dev.lumiguides.it.com/crm/health/ready` after the feeds' backoff | `membership_feed` and `entitlement_feed` back to `ok`; record how long it took |
 | R-3 | Ask the orchestrator to read `crm.aa_catalog_state` and `shared.job` (queued and running counts) through its DB tool | The next catalog sync ends without an error class; no CIS job stuck from the window |
 | R-4 | TP-2, CRM-3 and BK-2 again | Photos, studio, add-ons and Trip planner settings work again |
-| R-5 | Every alarm that fired in step 6 (`aa-cis-dev-api-no-healthy-task`) | Back to OK within about 2 minutes of a healthy task; the OK mail arrives |
+| R-5 | Every alarm that fired in step 6 (`aa-cis-dev-api-service-short`) | Back to OK within about 2 minutes of a healthy task; the OK mail arrives |
 
 ## Results
 
@@ -192,7 +196,7 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | CIS-2 | worker running 1 | | | | |
 | TP-1 | 200 | | | | |
 | TP-2 | text works, photos broken | | | | |
-| TP-3 | "not available right now" | | | | |
+| TP-3 | "couldn't load right now", "Try again" | | | | |
 | TP-4 | 200 | | | | |
 | CRM-1 | feeds `failing`, ready 200 | | | | |
 | CRM-2 | core CRM works | | | | |
@@ -201,7 +205,7 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | BK-1 | 200 | | | | |
 | BK-2 | works, photos broken | | | | |
 | WEB-1 | 200 | | | | |
-| Alerts | `aa-cis-dev-api-no-healthy-task` in ALARM 5 to 6 minutes after step 4, mail received | | | | |
+| Alerts | `aa-cis-dev-api-service-short` in ALARM within 5 minutes of step 4, mail received | | | | |
 | R-1 to R-5 | recovered | | | | |
 
 ## Tested log
@@ -211,3 +215,4 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | 2026-12-24 | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit](../../audits/2026-12-24-S321-game-day-cis-down/README.md) | text and browse 200, photos 503 (AA-1480), health stays 200 (gap); browser checks not run | ready 200, feeds failing then ok within 4 min; browser checks not run | ready 200; admin not run | 200 |
 | 2026-12-24 (repeat, alarm only) | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit, repeat section](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-alarm-proof-aa-1481) | not checked | not checked | not checked | not checked |
 | 2026-12-24 (repeat 2, wall clock window) | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit, repeat 2](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-2-wall-clock-evaluation-window-aa-1481-f-4) | not checked | not checked | not checked | not checked |
+| 2026-12-25 (repeat 3) | dev-acc2 | orchestrating agent, tech lead approved (S322) | [audit, repeat 3](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-3-running-vs-desired-alarm-and-the-browser-checks-25-december-2026) | planner works, photos broken (AA-1480), preview shows the retry page | core CRM works, a note saved; studio and add-ons say unavailable | staff pages work | 200 |
