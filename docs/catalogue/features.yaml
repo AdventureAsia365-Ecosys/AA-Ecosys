@@ -318,7 +318,7 @@ features:
     status: live
     surface: ["page:/admin/tenants", "page:/admin/tenants/[id]", "route:admin", "route:admin_tenant360"]
     conditions:
-      settings: [cis.tenant.pilot_max_weeks, cis.tenant.crm_agency_seen_hours]
+      settings: [cis.tenant.pilot_max_weeks, cis.tenant.crm_agency_seen_hours, cis.tenant.api_quota_warn_pct, cis.tenant.api_quota_red_pct]
     owner: customer_success
   - id: CIS-F019
     app: cis
@@ -410,7 +410,7 @@ features:
     conditions:
       connections: [anthropic-direct, openai-direct, acc2, acc3, dataforseo, geoapify, typesafe]
       secrets: [aa-llm/dev/anthropic-direct, aa-cis/dev/openai-key]
-      settings: [cis.retention.llm_cassette_days, cis.llm.tracing_enabled, cis.llm.tracing_stages, cis.llm.tracing_sample_pct, cis.llm.pii_scrub_types, cis.llm.pii_fence_roles, cis.llm.pii_fence_mode, cis.llm.pii_fence_stage_modes]
+      settings: [cis.retention.llm_cassette_days, cis.llm.tracing_enabled, cis.llm.tracing_stages, cis.llm.tracing_sample_pct, cis.llm.pii_scrub_types, cis.llm.pii_fence_roles, cis.llm.pii_fence_mode, cis.llm.pii_fence_stage_modes, cis.ops.provider_error_rate_warn_pct, cis.ops.provider_error_rate_red_pct, cis.spend.batch_cap_max_usd, cis.spend.connection_alert_pct_default]
     guide: docs/architecture/ai-gateway.md
     owner: ai_ops
   - id: CIS-F026

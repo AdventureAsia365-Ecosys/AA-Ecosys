@@ -1522,6 +1522,14 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.ops.provider_error_rate_red_pct": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.provider_error_rate_warn_pct": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.qf_drift_alert_pct": {
    "app": "cis",
    "area": "ops"
@@ -2694,6 +2702,10 @@
    "app": "cis",
    "area": "spend"
   },
+  "cis.spend.batch_cap_max_usd": {
+   "app": "cis",
+   "area": "spend"
+  },
   "cis.spend.ce_daily_refresh_enabled": {
    "app": "cis",
    "area": "spend"
@@ -2703,6 +2715,10 @@
    "area": "spend"
   },
   "cis.spend.ce_stale_after_hours": {
+   "app": "cis",
+   "area": "spend"
+  },
+  "cis.spend.connection_alert_pct_default": {
    "app": "cis",
    "area": "spend"
   },
@@ -2957,6 +2973,14 @@
   "cis.t9.wildlife_sighting_mode": {
    "app": "cis",
    "area": "content"
+  },
+  "cis.tenant.api_quota_red_pct": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.api_quota_warn_pct": {
+   "app": "cis",
+   "area": "tenant"
   },
   "cis.tenant.crm_agency_seen_hours": {
    "app": "cis",
