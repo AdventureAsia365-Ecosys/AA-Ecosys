@@ -129,6 +129,7 @@ module.exports = R.scenario({
         await R.type(page, h, form.getByTestId('date-input'), R.day(0));
         await R.type(page, h, form.locator('input[name="reference"]'), `TRF-REH-${s.trip_id.slice(0, 8)}`);
         await h.click(form.getByRole('button', { name: 'Save payment' }));
+        await h.click(page.getByTestId('payment-confirm').getByRole('button', { name: 'Save payment' }));
         await h.expect(row).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
       }, { writes: true }),
     step('The paid deposit books the trip, and the CRM asks Adventure Asia to confirm the held tour.',
