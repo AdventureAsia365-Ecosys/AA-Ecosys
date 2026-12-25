@@ -159,6 +159,7 @@ sc.steps = [
       await type(page, h, form.getByTestId('date-input'), st.today().replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'));
       await type(page, h, form.locator('input[name="reference"]'), `TRF-${s.run}`);
       await h.click(form.getByRole('button', { name: 'Save payment' }));
+      await h.click(page.getByTestId('payment-confirm').getByRole('button', { name: 'Save payment' }));
       await h.expect(row).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
     },
   },

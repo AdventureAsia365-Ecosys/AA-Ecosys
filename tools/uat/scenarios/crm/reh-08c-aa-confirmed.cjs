@@ -40,8 +40,8 @@ module.exports = R.scenario({
         row = (v.bookings || []).find((b) => b.trip_id === s.trip_id);
         if (!row) throw new Error('the rehearsal trip is not among the agency\'s AA bookings yet');
         if (row.status !== 'confirmed') throw new Error(`Adventure Asia has not confirmed the tour yet (${row.status}/${row.aa_sub_status}): record after the Booking staff step`);
-        await h.expect(page.getByTestId('aa-bookings-count')).toBeVisible();
-        await h.hover(page.getByTestId('aa-bookings-count'));
+        await h.expect(page.getByTestId('aa-bookings-filters')).toBeVisible();
+        await h.hover(page.getByTestId('aa-bookings-filters'));
       }),
     step('The trip\'s tour is confirmed, with Adventure Asia\'s booking reference and the price Adventure Asia quoted the agency.',
       'Tour của chuyến đã được xác nhận, có mã đặt chỗ của Adventure Asia và giá Adventure Asia báo cho đại lý.',

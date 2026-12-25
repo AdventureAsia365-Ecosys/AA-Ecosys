@@ -1204,7 +1204,7 @@ features:
     status: live
     surface: ["page:/payments", "page:/settings/payments", "route:invoices", "route:payments"]
     conditions:
-      settings: [crm.payments.invoice_reminder_every_days, crm.payments.invoice_reminder_max, crm.payments.refund_owner_threshold_default, crm.agency_defaults.price_round_steps]
+      settings: [crm.payments.aging_bucket_days, crm.payments.invoice_reminder_every_days, crm.payments.invoice_reminder_max, crm.payments.refund_owner_threshold_default, crm.agency_defaults.price_round_steps]
       note: Card payments on the agency's own Stripe need the Stripe Connect entitlement; bank transfer works without it.
     owner: finance
   - id: CRM-F012
@@ -1226,7 +1226,7 @@ features:
     name: Book with AA
     name_vi: Đặt với AA
     summary_vi: "Tour AA ngay trong chuyến đi của đại lý: biểu giá AA, trang tour AA, Đặt ngay, giữ chỗ, yêu cầu AA thêm đêm khách sạn, cờ báo khi AA ngừng phục vụ một tour, và các booking với AA do Booking xác nhận."
-    summary: AA tours inside the agency's trips - the AA tariff, the AA tour page, Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and Bookings with AA confirmed by Booking.
+    summary: AA tours inside the agency's trips - the AA tariff, the AA tour page, Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and My account with AA (bookings confirmed by Booking, AA invoices, billing status).
     roles: [owner, agent, traveller]
     status: live
     surface: ["page:/aa-bookings", "page:/aa-tariff", "page:/trip/[tourId]", "page:/portal/aa-prices", "route:aa", "route:studio_aa_prices"]
@@ -1253,7 +1253,7 @@ features:
     name: Trip profit and costs
     name_vi: Lợi nhuận và chi phí chuyến đi
     summary_vi: "Lợi nhuận chuyến đi, hoá đơn nhà cung cấp, chi phí booking với AA và chi phí đoàn khởi hành."
-    summary: Trip profit, supplier bills, Bookings with AA costs and group departure costs.
+    summary: Trip profit, supplier bills, AA booking costs and group departure costs.
     roles: [owner]
     status: live
     surface: ["route:finance"]
