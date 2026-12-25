@@ -306,13 +306,13 @@ class JsonSchemaContractTest(unittest.TestCase):
         self.assertTrue(any(m.startswith("S4 new.thing.v1 has no valid sample") for m in errs), errs)
 
     def test_new_minor_of_an_old_family_needs_samples(self):
-        src = self.contracts / "catalog.tour.v1.3.json"
-        (self.contracts / "catalog.tour.v1.9.json").write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+        src = self.contracts / "catalog.graph.v1.2.json"
+        (self.contracts / "catalog.graph.v1.9.json").write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         readme = self.contracts / "README.md"
-        readme.write_text(readme.read_text(encoding="utf-8") + "\n`catalog.tour.v1.9.json`\n", encoding="utf-8")
+        readme.write_text(readme.read_text(encoding="utf-8") + "\n`catalog.graph.v1.9.json`\n", encoding="utf-8")
         errs = self.errors()
-        self.assertTrue(any(m.startswith("P1 no field policy for catalog.tour.v1") for m in errs), errs)
-        self.assertFalse(any("catalog.tour.v1.3" in m for m in errs), errs)
+        self.assertTrue(any(m.startswith("P1 no field policy for catalog.graph.v1") for m in errs), errs)
+        self.assertFalse(any("catalog.graph.v1.2" in m for m in errs), errs)
 
     def test_schema_field_supplier_id_in_supply_fails(self):
         path = self.contracts / "supply.hotel.v1.json"

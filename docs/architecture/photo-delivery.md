@@ -156,8 +156,11 @@ CIS publishes the final URL of every photo size; no add-on joins a host and a pa
   never returns a URL for `original` (see 3.4).
 - **One Python builder:** `services/photos/urls.py` (`photo_url(photo, size)`), the only place CIS code builds a photo
   URL. `admin_photos._photo` / `_url`, `tour_cover._url`, `place_cover._url`, `content_workspace.images.urls`,
-  `v1_tours._pool_facets` and `catalog_http.mapping.photo_url` call it. A CIS unit test asserts that the Python
-  builder and the SQL function give the same URL for the same row.
+  `v1_tours._pool_facets` and `catalog_http.mapping` use it. An integration test asserts that the Python builder and
+  the SQL function give the same URL for the same row over every fallback; a unit test fails when another CIS module
+  writes the route into a URL. Two readers cannot see the photo row: the agency pool reads it on the main pool after
+  the tenant block, and the catalog HTTP API (role `aa_app_user`) serves the view's `url_large`, the same SQL
+  function. While the switch is `cis_api` no extra row is read.
 - **Stored covers (`shared.destinations.cover_image_url`):** no data migration. The stored value keeps its current
   form, so the "job-owned cover" test (`sync.py:718`, `photo_destination_match_job.py:92`) keeps working unchanged.
   `catalog.v_destination.cover_url_*` is computed from the cover photo id instead (the chosen
@@ -206,7 +209,14 @@ EN + VI guide like `cis.photos.sync_max_file_mb` in CIS 544), values:
 - **Rejected photos:** after the cutover a reject must also stop the CDN URL, because the 302 no longer sits in
   between. Slice 2 adds to the reject path: the views drop the row at once (they already filter on status), and a
   CloudFront invalidation of `/<slug>/<file>-*` follows, the same pattern `supply_media_purge_job.py:57` uses
-  (`PHOTO_CDN_DISTRIBUTION_ID`). The S3 objects stay, as today.
+  (`PHOTO_CDN_DISTRIBUTION_ID`; CIS `services/photos/cdn_invalidation.py`, after the answer, an error is only logged).
+  It runs in the CIS **API** task: the shared task role already holds `cloudfront:CreateInvalidation` on this
+  distribution, but Infra gives the variable to the worker only, so the feature is inert until the API task has it.
+  **Limit:** the S3 objects stay, as today, so the invalidation empties the edge caches but does not close the URL: a
+  request for a CDN URL someone kept makes CloudFront read the file from S3 again. The apps stop showing the photo
+  (views and builders give no CDN URL for it). Closing the URL needs the object to become unreadable for the
+  distribution (for example a `rejected` object tag with a deny in the bucket policy, removed again on undo): open
+  decision before the flip of slice 6.
 - Photos that never were AA catalog photos (agency uploads, traveller photos, Academy videos) use their own presigned
   S3 paths in the CRM and are not touched.
 
@@ -238,7 +248,7 @@ Each slice is one PR in one repo, in this order. Slices 3, 4 and 5 can ship in o
 | 3 | AA-TripPlanner-Web | Browse Lambda reads `url_*` / `cover_url_*`; drops `photo_url(path)`; destination popup and `og:image` use the view URL. | With the switch still `cis_api`, a tour page shows photos (URLs on the CIS host, as before). |
 | 4 | AA-Booking | API returns the URL fields; `CisPhoto` takes a URL; `CIS_MEDIA_URL` removed. | Staff admin trip plan list and country pages show photos. |
 | 5 | each add-on repo | CI check: a unit test per repo (TripPlanner, Booking, Partner) that fails when source code joins a configured CIS host with a `/content/photos` path or keeps `CIS_MEDIA_URL`; plus a TripPlanner ready-check probe that the first catalog photo URL is not on the CIS API host (degraded mode follow-up 4). Per-repo tests, no org-level resource. | The check is green in CI of each repo; a test commit that adds `CIS_API + "/content/photos/"` turns it red. |
-| 6 | (setting, no PR) | Flip `cis.photos.public_host` to `cdn` from CIS Platform settings (orchestrator, audited). | `catalog.v_tour_photo.url_large` starts with the CDN host; a TripPlanner tour page and the Booking admin load images from `img.lumiguides.it.com` (DevTools / curl of the page). |
+| 6 | (setting, no PR) | Only after the decision of section 3.4 on making a rejected photo's object unreadable is taken and shipped. Flip `cis.photos.public_host` to `cdn` from CIS Platform settings (orchestrator, audited). | `catalog.v_tour_photo.url_large` starts with the CDN host; a TripPlanner tour page and the Booking admin load images from `img.lumiguides.it.com` (DevTools / curl of the page). |
 | 7 | (drill) | Repeat the [CIS-down game day](../ops/runbooks/game-day-cis-down.md) with the CIS API scaled to 0 (tech lead confirms the scale-down). | TP-2 and BK-2 show photos while CIS answers 503; the audit records it and degraded mode lines TP-C2 and BK-C3 move to "holds today". This is the Done-when proof of the issue. |
 
 After step 7 and one day of traffic, fill section 5 (Done-when: cost and cache numbers recorded).
