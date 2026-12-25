@@ -1206,7 +1206,7 @@ features:
     summary: Deposit and balance invoices, the client's I have paid, payments checked and recorded, refunds and payment methods, plus the agency's price rounding per currency and whether its prices show on its Trip planner.
     roles: [owner, agent]
     status: live
-    surface: ["page:/payments", "page:/settings/payments", "route:invoices", "route:payments"]
+    surface: ["page:/payments", "page:/settings/payments", "page:/settings/payments/currency", "page:/settings/payments/invoices", "page:/settings/payments/methods", "page:/settings/payments/prices", "route:invoices", "route:payments"]
     conditions:
       settings: [crm.payments.aging_bucket_days, crm.payments.invoice_reminder_every_days, crm.payments.invoice_reminder_max, crm.payments.refund_owner_threshold_default, crm.agency_defaults.price_round_steps]
       note: Card payments on the agency's own Stripe need the Stripe Connect entitlement; bank transfer works without it.
