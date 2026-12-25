@@ -1509,7 +1509,7 @@ features:
     summary: Topics per channel and for articles, three angles to choose from, and the writer that delivers the piece.
     roles: [studio-owner, studio-editor]
     status: live
-    surface: ["page:/portal/create/**"]
+    surface: ["page:/portal/content/create", "page:/portal/create/**"]
     conditions:
       entitlements: [content.social, content.article]
     depends_on: [CIS-F042, CIS-F043]

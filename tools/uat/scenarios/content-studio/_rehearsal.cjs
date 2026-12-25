@@ -108,7 +108,7 @@ function socialSteps(channel, label, state) {
       async (page, h) => {
         state.counts = await require('../../lib/uat-page.cjs').limitWrites(page,
           capRules(['pick', 'goal', 'choose', 'write'], (name) => (name === 'write' ? 2 : 1)));
-        await check(page, h, '/portal/create/social', { heading: 'Social Posts' });
+        await check(page, h, '/portal/content/create?type=social', { heading: 'Create' });
         await h.expect(page.getByRole('button', { name: /^(Update topics|Updating…)$/ })).toBeVisible({ timeout: 30_000 });
         await h.expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 });
         const t = tab(page);

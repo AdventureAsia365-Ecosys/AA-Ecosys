@@ -157,8 +157,8 @@ async function chooserLists(identity, tenantName, readyMs) {
     const context = await browser.newContext({ storageState: statePath(identity), viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     for (;;) {
-      await page.goto(`${PARTNER}/portal-access/select?next=${encodeURIComponent('/portal/dashboard')}`, { waitUntil: 'domcontentloaded' });
-      const option = page.getByTestId('studio-option').filter({ has: page.getByText(tenantName, { exact: true }) });
+      await page.goto(`${PARTNER}/select-agency?manual=1&next=${encodeURIComponent('/portal/dashboard')}`, { waitUntil: 'domcontentloaded' });
+      const option = page.getByTestId('agency-option').filter({ has: page.getByText(tenantName, { exact: true }) });
       if (await option.first().isVisible({ timeout: 15_000 }).catch(() => false)) return;
       if (Date.now() > until) throw new Error('the studio chooser does not list the invited agency');
       await new Promise((r) => setTimeout(r, 20_000));

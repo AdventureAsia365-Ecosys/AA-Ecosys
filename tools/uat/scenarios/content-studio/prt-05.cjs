@@ -16,7 +16,7 @@ module.exports = ro({
     step('Social Posts ranks topics from the agency\'s tours for each social channel, best first.',
       'Bài mạng xã hội xếp hạng các chủ đề từ tour của đại lý cho từng kênh, tốt nhất ở trên.',
       async (page, h) => {
-        await check(page, h, '/portal/create/social', { heading: 'Social Posts' });
+        await check(page, h, '/portal/content/create?type=social', { heading: 'Create' });
         await h.expect(page.getByText('Social topics').first()).toBeVisible({ timeout: 30_000 });
         await h.expect(page.getByTestId('slate-tabstrip')).toBeVisible({ timeout: 30_000 });
         // The tab strip and the card title are server-rendered; the topics come from GET /api/tenant/v1/slate after
@@ -46,7 +46,7 @@ module.exports = ro({
     step('Articles ranks blog topics by real search demand. This is the end of the scenario.',
       'Mục Bài viết xếp hạng chủ đề blog theo nhu cầu tìm kiếm thực tế. Kết thúc kịch bản.',
       async (page, h) => {
-        await check(page, h, '/portal/create/article', { heading: 'Articles' });
+        await check(page, h, '/portal/content/create?type=article', { heading: 'Create' });
         await h.expect(page.getByText('Article topics').first()).toBeVisible({ timeout: 30_000 });
       }),
   ],

@@ -5,8 +5,9 @@
 
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 // Beacons a read-only run aborts without failing (not a write to the app's data): legacy `/_vercel/` analytics paths
-// (the apps left Vercel in S272; kept harmless), a Sentry tunnel or ingest, the map provider's usage events.
-const TELEMETRY = [/\/_vercel\//, /\/monitoring(?:[?#]|$)/, /sentry/i, /^https:\/\/events\.mapbox\.com\//];
+// (the apps left Vercel in S272; kept harmless), a Sentry tunnel or ingest, the map provider's usage events, the apps' own page speed beacon (/web-vitals).
+const TELEMETRY = [/\/_vercel\//, /\/monitoring(?:[?#]|$)/, /sentry/i, /^https:\/\/events\.mapbox\.com\//,
+  /^https:\/\/[^/?#]+(?:\/api)?\/web-vitals(?:[?#]|$)/];
 // Session upkeep, not data: the staff shells' keep-alive (AA-CIS-App _kit/SessionKeepAlive.tsx POSTs
 // /api/auth/refresh on every admin page load). Still aborted (a refresh could rotate the saved session's refresh token);
 // the page keeps its session (the keep-alive retries in a minute, navigations refresh through GET in proxy.ts).
