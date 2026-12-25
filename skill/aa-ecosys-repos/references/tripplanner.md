@@ -30,7 +30,8 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md` (trang lõi) + `docs/c
   `studio-member:<id>`); cài đặt site (lead route, theme, locale) của studio đi thẳng CIS `/v1/account/tripplanner`.
 - Trả lời HTTP của frontend (S294): `/{slug}` trần của một đại lý đang phục vụ (và `/` trên domain riêng của đại lý) là
   **307 không body** sang `/{slug}/plan`, do proxy (`proxy.ts` + `lib/tenantRoot.ts`) trả với Location tương đối; slug
-  lạ / tra lỗi thì đi tiếp vào trang (404 / lỗi thử lại), trang giữ `redirect()` làm dự phòng. BFF `/api/*`: mọi 5xx có
+  lạ / tra lỗi thì đi tiếp vào trang (404 / lỗi thử lại), trang giữ `redirect()` làm dự phòng. `/{slug}/plan` mở
+  trang đầu của đại lý (tên + tour của đại lý, S322); `?view=map` mở bản đồ. BFF `/api/*`: mọi 5xx có
   body `{"error": "<code>", "request_id": "<id>"}` + header `x-request-id` (`lib/apiError.ts`; upstream 5xx chỉ giữ một
   mã ngắn, route handler ném lỗi → 500 `internal` + một dòng log `bff_error`, env thiếu → 503 `not_configured`); body
   dưới 500 đi nguyên. Trang lỗi chỉ hiện `Reference: <digest>`, không hiện message. CI (`check-agency-render.mjs`) ghim
