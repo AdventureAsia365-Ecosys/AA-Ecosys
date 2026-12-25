@@ -152,7 +152,7 @@ reads ops releases and may open emergency access; the **CRM platform-admin** gro
 
 - **Home**: what needs you, the getting-started checklist, the last 12 months.
 - **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**, **Departures**.
-- **Money**: **Payments**, **Bookings**, **Bookings with AA** (owner and agent: your AA bookings, AA's invoices to you
+- **Money**: **Payments**, **Bookings**, **My account with AA** (owner and agent: your AA bookings, AA's invoices to you
   and your billing status with AA), **AA prices** (owner and agent), **Commissions** (owner and agent), **Partners**
   (sub-agents, referrers and online agencies who bring you clients, and the commission you pay them).
 - **Grow**: **Reports**, **Marketing**, **Suppliers**, **Services** (your own extras with their prices, ready to add to
@@ -251,7 +251,7 @@ transport, guides) to confirm. On the trip's **Bookings** panel the AA line show
 ### Money and follow-up
 
 - **Payments** and **Bookings**: what is paid, owed and booked. **Commissions** (owner and agent).
-- **Bookings with AA**: your AA bookings, AA's invoices to you and your billing status with AA (owner and agent).
+- **My account with AA**: your AA bookings, AA's invoices to you and your billing status with AA (owner and agent).
 - **Travelling now**, **Departures** and **Calendar**: who is away today, the departures your trips travel on, and what
   is coming; the calendar can feed Google, Outlook or Apple Calendar through a private link. Each member can also have
   the CRM add their departures and tasks to their own Google or Microsoft 365 calendar: connect it in

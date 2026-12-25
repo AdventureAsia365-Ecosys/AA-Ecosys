@@ -142,7 +142,7 @@ Nhóm nhân sự AA: **hỗ trợ đại lý** chỉ được đọc một đạ
 
 - **Home**: việc cần bạn xử lý, danh sách việc bắt đầu, 12 tháng qua.
 - **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**, **Departures**.
-- **Money**: **Payments**, **Bookings**, **Bookings with AA** (owner và agent: các đặt chỗ AA của bạn, hoá đơn AA gửi
+- **Money**: **Payments**, **Bookings**, **My account with AA** (owner và agent: các đặt chỗ AA của bạn, hoá đơn AA gửi
   bạn và tình trạng thanh toán của bạn với AA), **AA prices** (owner và agent), **Commissions** (owner và agent),
   **Partners** (đại lý con, người giới thiệu và đại lý trực tuyến mang khách tới cho bạn, và hoa hồng bạn trả họ).
 - **Grow**: **Reports**, **Marketing**, **Suppliers**, **Services** (các dịch vụ thêm của riêng bạn kèm giá, sẵn sàng
@@ -239,7 +239,7 @@ vận chuyển, hướng dẫn viên) để xác nhận. Trên khung **Bookings*
 ### Tiền và theo dõi
 
 - **Payments** và **Bookings**: đã trả, còn nợ và đã đặt. **Commissions** (owner và agent).
-- **Bookings with AA**: các đặt chỗ AA của bạn, hoá đơn AA gửi bạn và tình trạng thanh toán của bạn với AA (owner và
+- **My account with AA**: các đặt chỗ AA của bạn, hoá đơn AA gửi bạn và tình trạng thanh toán của bạn với AA (owner và
   agent).
 - **Travelling now**, **Departures** và **Calendar**: ai đang đi hôm nay, các đoàn khởi hành mà chuyến đi của bạn tham
   gia, và việc sắp tới; lịch có thể đồng bộ sang Google, Outlook hoặc Apple Calendar qua một đường link riêng. Mỗi thành
