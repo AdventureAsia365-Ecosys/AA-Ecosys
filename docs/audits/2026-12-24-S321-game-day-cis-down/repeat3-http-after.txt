@@ -1,0 +1,8 @@
+00:28:48Z CIS-1 200
+00:28:49Z TP-1 200
+00:28:49Z TP-4 200
+CRM-1 {"status":"ok","db":"ok","schema_version":"crm-109","membership_feed":"failing","entitlement_feed":"ok","keys":"kms"}
+00:28:50Z BK-1 200
+00:28:50Z WEB-1 200
+aa-cis-dev-api	1	1
+aa-cis-dev-worker	1	1

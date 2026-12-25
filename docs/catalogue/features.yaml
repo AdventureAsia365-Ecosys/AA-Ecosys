@@ -205,7 +205,7 @@ features:
                  cis.photos.match_review_min, cis.photos.match_margin_min, cis.photos.match_code_name_min,
                  cis.photos.match_weights, cis.photos.match_places_full_share,
                  cis.photos.match_place_auto_min, cis.photos.match_place_review_min,
-                 cis.photos.match_place_min_chars, cis.photos.place_match_on_sync]
+                 cis.photos.match_place_min_chars, cis.photos.place_match_on_sync, cis.photos.public_host]
     owner: content_lead
   - id: CIS-F010
     app: cis

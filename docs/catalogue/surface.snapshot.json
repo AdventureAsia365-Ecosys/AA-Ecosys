@@ -1800,6 +1800,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.photos.public_host": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.photos.sync_decode_budget_mb": {
    "app": "cis",
    "area": "content"
