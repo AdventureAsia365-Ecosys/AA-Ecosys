@@ -1133,11 +1133,23 @@
    "app": "cis",
    "area": "retention"
   },
+  "cis.content.upload.default_tours": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.upload.header_scan_rows": {
    "app": "cis",
    "area": "content"
   },
   "cis.content.upload.llm_column_map_min_pct": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.max_file_mb": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.max_tours": {
    "app": "cis",
    "area": "content"
   },

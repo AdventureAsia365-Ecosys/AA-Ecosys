@@ -138,7 +138,7 @@ Mỗi người có một vai trò CIS. Các vai trò chính:
 |---|---|
 | **Administrator** (Quản trị viên, `admin`) | Mọi trang, gồm nhóm Platform (nhân sự, vai trò, audit, job, cảnh báo, cài đặt, tài liệu) và mọi tenant. Chủ doanh nghiệp có vai trò này |
 | **Content Lead** (Trưởng nhóm nội dung) | Việc nội dung, cộng thêm duyệt xuất bản, ảnh, atom, SEO, sửa Facts, QA nội dung tenant và Writing Lab |
-| **Content Team** (Nhóm nội dung) | Việc nội dung: **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** và các trang danh mục mà vai trò này được đọc |
+| **Content Team** (Nhóm nội dung) | Việc nội dung: **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** và các trang danh mục mà vai trò này được đọc |
 | **Tenant Content QA** (Kiểm duyệt nội dung tenant) | Các trang QA nội dung tenant, sửa Facts và Writing Lab; đọc các trang nội dung |
 | **Customer Success** (Chăm sóc khách hàng) | Các đại lý được giao cho họ (danh sách Tenants và Tenant 360 kèm các tab tiền, thành viên, xem như tenant), **Assignments**, **CRM agencies** (chỉ đọc) và **Reference prices** (sửa được) |
 | **Support** (Hỗ trợ) | Các đại lý được giao cho họ và nhóm đại lý chưa có người phụ trách: gửi lại lời mời, xem như tenant; không bao giờ thấy giá hay tiền |
@@ -174,7 +174,7 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 |---|---|
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
-| **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
@@ -222,10 +222,12 @@ giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
 
 ### Đưa tour mới vào
 
-1. Mở **Upload (S0)**.
-2. Làm theo các bước trên trang: **Select Files** (file Excel tour), **Upload to S3**, **Parse & Review**, **Commit**,
-   rồi **Dup Review** cho các tour trông giống tour đã có trong danh mục.
-3. Tour mới hiện ở **Tours Ready for Rewrite**. **Trash** bỏ một tour nguồn sai; **Show Trashed** cho phép khôi phục.
+1. Mở **Import tours**.
+2. Làm theo các bước trên trang: **Choose files** (các file Excel tour), **Upload**, **Check**, **Save**, rồi
+   **Duplicates** cho các tour trông giống tour đã có trong danh mục. Trang ghi rõ dung lượng file lớn nhất và số tour
+   nhiều nhất mỗi file; quản trị viên đổi hai số này ở **Platform › Settings**.
+3. Tour mới hiện ở **Rewrite (S1)**, mục **Tours ready for rewrite**. **Trash** bỏ một tour nguồn sai; **Show the
+   trash** cho phép khôi phục.
 
 ### Tạo một tour bằng tay
 
