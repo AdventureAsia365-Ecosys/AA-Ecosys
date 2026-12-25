@@ -156,8 +156,11 @@ CIS publishes the final URL of every photo size; no add-on joins a host and a pa
   never returns a URL for `original` (see 3.4).
 - **One Python builder:** `services/photos/urls.py` (`photo_url(photo, size)`), the only place CIS code builds a photo
   URL. `admin_photos._photo` / `_url`, `tour_cover._url`, `place_cover._url`, `content_workspace.images.urls`,
-  `v1_tours._pool_facets` and `catalog_http.mapping.photo_url` call it. A CIS unit test asserts that the Python
-  builder and the SQL function give the same URL for the same row.
+  `v1_tours._pool_facets` and `catalog_http.mapping` use it. An integration test asserts that the Python builder and
+  the SQL function give the same URL for the same row over every fallback; a unit test fails when another CIS module
+  writes the route into a URL. Two readers cannot see the photo row: the agency pool reads it on the main pool after
+  the tenant block, and the catalog HTTP API (role `aa_app_user`) serves the view's `url_large`, the same SQL
+  function. While the switch is `cis_api` no extra row is read.
 - **Stored covers (`shared.destinations.cover_image_url`):** no data migration. The stored value keeps its current
   form, so the "job-owned cover" test (`sync.py:718`, `photo_destination_match_job.py:92`) keeps working unchanged.
   `catalog.v_destination.cover_url_*` is computed from the cover photo id instead (the chosen
@@ -206,7 +209,14 @@ EN + VI guide like `cis.photos.sync_max_file_mb` in CIS 544), values:
 - **Rejected photos:** after the cutover a reject must also stop the CDN URL, because the 302 no longer sits in
   between. Slice 2 adds to the reject path: the views drop the row at once (they already filter on status), and a
   CloudFront invalidation of `/<slug>/<file>-*` follows, the same pattern `supply_media_purge_job.py:57` uses
-  (`PHOTO_CDN_DISTRIBUTION_ID`). The S3 objects stay, as today.
+  (`PHOTO_CDN_DISTRIBUTION_ID`; CIS `services/photos/cdn_invalidation.py`, after the answer, an error is only logged).
+  It runs in the CIS **API** task: the shared task role already holds `cloudfront:CreateInvalidation` on this
+  distribution, but Infra gives the variable to the worker only, so the feature is inert until the API task has it.
+  **Limit:** the S3 objects stay, as today, so the invalidation empties the edge caches but does not close the URL: a
+  request for a CDN URL someone kept makes CloudFront read the file from S3 again. The apps stop showing the photo
+  (views and builders give no CDN URL for it). Closing the URL needs the object to become unreadable for the
+  distribution (for example a `rejected` object tag with a deny in the bucket policy, removed again on undo): open
+  decision before the flip of slice 6.
 - Photos that never were AA catalog photos (agency uploads, traveller photos, Academy videos) use their own presigned
   S3 paths in the CRM and are not touched.
 
