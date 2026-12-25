@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-25T09:46:00.352Z",
+  "bill": "BIL-000007",
+  "expected": "bank_payout_locked",
+  "status": 409,
+  "code": "bank_payout_locked",
+  "until": "2026-12-26T09:45:30.241634+00:00",
+  "message": "this supplier's bank account was approved less than 24 hours ago: payouts open at 2026-12-26T09:45:30.241634+00:00",
+  "payout_lock_before": {
+    "state": "locked",
+    "until": "2026-12-26T09:45:30.241634+00:00",
+    "hours": 24
+  },
+  "pay_blocker_before": "bank_locked",
+  "payouts_before": 0,
+  "payouts_after": 0
+}

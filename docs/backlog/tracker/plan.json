@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-24",
- "synced_at": "2026-12-24T13:04Z",
- "session": "S321",
- "next_session": "S322",
+ "updated": "2026-12-25",
+ "synced_at": "2026-12-25T10:55Z",
+ "session": "S322",
+ "next_session": "S323",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -331,12 +331,12 @@
    "status": "later",
    "criteria": [
     {
-     "text": "Trang chia sẻ có bản đồ, tên chuyến, ảnh xem trước, nút liên hệ đại lý (AA-1347, AA-1343)",
-     "done": false
+     "text": "Trang chia sẻ có bản đồ, tên chuyến, ảnh xem trước, nút liên hệ đại lý (AA-1347, AA-1343) — S322: live 25/12; logo và lời giới thiệu chờ 2 trường hợp đồng CIS",
+     "done": true
     },
     {
      "text": "Công tắc chat theo từng đại lý (AA-1444)",
-     "done": false
+     "done": true
     },
     {
      "text": "Trung tâm pháp lý khi có pháp nhân (AA-1346, Low)",
@@ -599,7 +599,7 @@
     },
     {
      "text": "Việc 10: trang chuyến CRM 5 tab (AA-1329 + AA-1332) và CRM + studio một tên một menu (AA-1437)",
-     "done": false
+     "done": true
     },
     {
      "text": "Việc 11: Booking lấy DMC từng tour từ CIS, 1/845 → gần 845 (AA-1438) — S318: 784 plan CIS có DMC vận hành, cả 784 active; rào SYNTHETIC sạch (AA-1469: trỏ lại 4 plan SYNTHETIC về SUP-000076, 0 plan SYNTHETIC còn DMC thật, 4 dòng audit) · S319 (22/12): sellable_today 4 trên 952 tour live, đọc từ Booking (AA-1465)",
@@ -786,10 +786,38 @@
   {
    "who": "Tech lead",
    "issue": "AA-948",
-   "text": "Mở 03/11. Code đã gộp sau cờ; còn tạo token Mapbox pk. (gói miễn phí, giới hạn theo host) rồi bật cờ: làm nốt hay đóng → trang quyết định 18/12"
+   "text": "Chốt 25/12: để cờ bản đồ tắt tới khi có đại lý thật; lúc đó tạo token Mapbox pk. rồi bật"
   }
  ],
  "log": [
+  {
+   "session": "S322",
+   "date": "25/12/2026",
+   "closed": [
+    "AA-1481",
+    "AA-1349",
+    "AA-1364",
+    "AA-1478",
+    "AA-1476",
+    "AA-1458",
+    "AA-1444",
+    "AA-1347",
+    "AA-1338",
+    "AA-1337",
+    "AA-1307",
+    "AA-1310",
+    "AA-1334",
+    "AA-1335",
+    "AA-1343",
+    "AA-1255"
+   ],
+   "canceled": [],
+   "created": [],
+   "reopened": [],
+   "notes": [
+    "S322: đóng 16 issue, 53 PR merge, 16 lane. Live trên Dev: CRM (khách, Tiền, Cài đặt, một danh sách bài), CIS (Import tours, dải ngân sách, 16 ngưỡng thành cài đặt), TripPlanner (trang mở đầu của đại lý, trang chia sẻ), Booking đóng hồ sơ trọn vòng. Game day lần 3: alarm 3 phút 27 giây. Ảnh tour: URL dựng ở CIS, ba app đọc theo. SKU mới: chỉ chạy thử, chưa đổi mã. Báo cáo tuần đăng ở PR-45; PR-40 và PR-43 đã đăng."
+   ]
+  },
   {
    "session": "S320",
    "date": "23/12/2026",
@@ -3016,10 +3044,10 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S322",
+   "session": "S323",
    "size": "L",
    "next": "Phiếu chủ DN mục 3 (tự duyệt lần đầu)",
-   "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); tech lead: duyệt TK thử ••••9792 SUP-000018"
+   "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); khoá chi trả 24 giờ đã chứng minh 25/12"
   },
   {
    "id": "AA-1173",
@@ -3040,9 +3068,9 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "owner",
+   "session": "S323",
    "size": "M",
-   "next": "Phiếu chủ DN mục 4 (người dự phòng)",
+   "next": "Tuần 28/12: cấp quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp (tech lead đã duyệt).",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -3346,18 +3374,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1255",
-   "title": "[CIS] Move hard-coded page limits into Platform settings",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "CIS · Next (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
    "id": "AA-1289",
    "title": "[Booking] Codemod Booking text sizes to the Tailwind tokens",
    "status": "Backlog",
@@ -3490,18 +3506,6 @@
    "needs": "Chi phí: LLM rewrite test on ≤ 3 tours (subset rule)"
   },
   {
-   "id": "AA-1307",
-   "title": "[CIS] Rebuild Import tours with ImportFlow and limits from settings",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
    "id": "AA-1308",
    "title": "[CIS] Rebuild the tenant list and Tenant 360 on RecordLayout",
    "status": "Backlog",
@@ -3516,18 +3520,6 @@
   {
    "id": "AA-1309",
    "title": "[CIS] Make Tenant QA one Pieces workspace with a gate pivot",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1310",
-   "title": "[CIS] Answer \"is spend OK\" in one strip on Spend and AI gateway",
    "status": "Backlog",
    "priority": "Medium",
    "project": "portal",
@@ -3646,30 +3638,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1334",
-   "title": "[CRM] Rebuild Money as worklists",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "01/2027",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1335",
-   "title": "[CRM] Move settings to a two-pane layout and split Money settings",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "crm",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
-   "needs": ""
-  },
-  {
    "id": "AA-1336",
    "title": "[CRM] Build a Data and privacy hub with quiet access log defaults",
    "status": "Backlog",
@@ -3679,30 +3647,6 @@
    "session": "parked",
    "size": "",
    "next": "Đóng băng tới khi có đại lý thật (audit S318)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1337",
-   "title": "[CRM] Rebuild the client directory and client record page",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "01/2027",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1338",
-   "title": "[Studio] Put Create and Publish inside My Content",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "01/2027",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
    "needs": ""
   },
   {
@@ -3718,18 +3662,6 @@
    "needs": ""
   },
   {
-   "id": "AA-1343",
-   "title": "[TripPlanner] Add an agency start view and an agency-scoped planner",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-R7",
-   "session": "01/2027",
-   "size": "",
-   "next": "R7 · Later (audit S300, epic AA-1207)",
-   "needs": ""
-  },
-  {
    "id": "AA-1346",
    "title": "[TripPlanner + Partner] Build a legal centre layout with a generated AI section",
    "status": "Backlog",
@@ -3737,18 +3669,6 @@
    "project": "tpbk",
    "milestone": "M-R7",
    "session": "12/2026",
-   "size": "",
-   "next": "R7 · Later (audit S300, epic AA-1207)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1347",
-   "title": "[TripPlanner] Give shared trip pages a name, map, preview image and agency CTA",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-R7",
-   "session": "01/2027",
    "size": "",
    "next": "R7 · Later (audit S300, epic AA-1207)",
    "needs": ""
@@ -3763,18 +3683,6 @@
    "session": "01/2027",
    "size": "",
    "next": "R7 · Later (audit S300, epic AA-1207)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1349",
-   "title": "[Architecture] Define a degraded mode for add-ons when CIS or the database is down",
-   "status": "In Progress",
-   "priority": "Low",
-   "project": "data",
-   "milestone": "M5",
-   "session": "S321",
-   "size": "",
-   "next": "S321 kéo sớm: lane l11 trang degraded mode + runbook game day; game day chờ anh duyệt",
    "needs": ""
   },
   {
@@ -3800,18 +3708,6 @@
    "size": "",
    "next": "S309 decision D10: fold the NAT replacement into the prod network build; Dev unchanged",
    "needs": "Chi phí: NAT size change −2.1 to +3 USD/month (tech lead approval)"
-  },
-  {
-   "id": "AA-1364",
-   "title": "[Booking] Case close and settlement (step 10)",
-   "status": "In Review",
-   "priority": "High",
-   "project": "tpbk",
-   "milestone": "M-PRICE",
-   "session": "S322",
-   "size": "M",
-   "next": "S321: #531 (đóng case, bk-108) đang merge; lane l13 mục 2 danh sách case chờ đóng cho staff",
-   "needs": ""
   },
   {
    "id": "AA-1371",
@@ -3862,18 +3758,6 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1444",
-   "title": "[TripPlanner] Per-agency switch for the planning chat",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M-R7",
-   "session": "unscheduled",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1445",
    "title": "[Website] Contact address sales@ for agencies; security contact admin@",
    "status": "Backlog",
@@ -3886,27 +3770,15 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1458",
-   "title": "[CIS Photos] Follow-ups of AA-1414: Ladakh and Wushan places, a synthetic folder hand-link test, a nightly sync marker",
-   "status": "In Progress",
-   "priority": "Low",
-   "project": "core",
-   "milestone": "later",
-   "session": "S321",
-   "size": "",
-   "next": "S321: shipped; dry runs Pakistan/Taiwan: 0 wrong-country flags; last_scheduled.run read after tonight's nightly sync.",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1470",
    "title": "[Partner E2E] Stabilise the Partner E2E suite: dated quarantine and pinned clock now, one identity per spec next",
    "status": "In Progress",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S322",
+   "session": "S323",
    "size": "XS",
-   "next": "S321: đọc lượt E2E lịch 24/12 và 25/12; Done khi đủ 5 lượt xanh",
+   "next": "Đọc lượt Partner E2E theo lịch 26/12 trở đi (sau #615).",
    "needs": ""
   },
   {
@@ -3934,30 +3806,6 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1476",
-   "title": "[Booking Security] Per-agency data isolation review in Booking before real agency data (DATA-05)",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S321",
-   "size": "",
-   "next": "S321 (kéo lên): rà soát cô lập theo đại lý mọi route Booking + test chéo đại lý trong CI (DATA-05)",
-   "needs": "cần xếp slot"
-  },
-  {
-   "id": "AA-1478",
-   "title": "[CIS tests] Make two Nightly integration (random order) tests deterministic: aa1173 review check date, aa1410 parallel reservations",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "later",
-   "session": "S322",
-   "size": "",
-   "next": "S321: lane XS sửa 2 test nightly (aa1173 ngày UTC, aa1410 đồng thời), chạy random-order ≥5 seed",
-   "needs": ""
-  },
-  {
    "id": "AA-1479",
    "title": "[Booking Security] Per-agency row-level security on the Booking tables that carry an agency key",
    "status": "Backlog",
@@ -3976,33 +3824,21 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S322",
+   "session": "S323",
    "size": "",
-   "next": "S321 slice 1 done (Infra #1271, PriceClass_200). Next: slice 2a CIS migration shared.photo_public_url + view URL columns, then 2b builders (+EXIF strip, keep original)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1481",
-   "title": "[Ops] Alarm when the CIS API is down (healthy hosts or 5xx), reaching the ops topic within 5 minutes",
-   "status": "In Progress",
-   "priority": "High",
-   "project": "data",
-   "milestone": "M-PILOT",
-   "session": "S322",
-   "size": "",
-   "next": "S322 lane: running-vs-desired task count metric (approved ~2.10 USD/month) + alarms; wall clock window does not persist (Infra #1272 off); then game day repeat 3 (approval to scale CIS)",
+   "next": "Quyết định ảnh bị loại, rồi chuyển ảnh sang host riêng.",
    "needs": ""
   },
   {
    "id": "AA-1482",
    "title": "[CIS SKU] New SKU format from 12/2026 (country, day-1 Amadeus code, year 26, order): renumber, import and photo match",
-   "status": "Todo",
+   "status": "In Progress",
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S322",
+   "session": "S323",
    "size": "",
-   "next": "S322: lane reads every SKU assumption in CIS, DRY RUN mapping to CC-AAA-26NNN, old SKU kept as alias",
+   "next": "Khi có câu trả lời của chủ doanh nghiệp: chạy thử lại; tour Thái của CON-44 chưa có SKU vào hàng chờ nhân viên duyệt.",
    "needs": ""
   }
  ]
