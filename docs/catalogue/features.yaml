@@ -367,6 +367,8 @@ features:
     roles: [admin, customer_success, support]
     status: live
     surface: ["page:/admin/tenants/view-as", "route:admin_view_as"]
+    conditions:
+      settings: [cis.tenant.view_as_max_minutes, cis.tenant.view_as_default_minutes]
     owner: customer_success
   - id: CIS-F023
     app: cis
@@ -434,6 +436,8 @@ features:
     roles: [admin, ai_ops, finance]
     status: live
     surface: ["page:/admin/usage", "route:admin_usage_explorer"]
+    conditions:
+      settings: [cis.ops.usage_error_rate_red_pct]
     owner: finance
   - id: CIS-F028
     app: cis
@@ -477,7 +481,7 @@ features:
     status: live
     surface: ["page:/admin/data-coverage", "route:admin_data_coverage", "route:admin_tour_sync"]
     conditions:
-      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days, cis.ops.tour_sync_max_gap_hours, cis.ops.tour_sync_unproven_alert_hours, cis.ops.tour_sync_close_reason_min_chars]
+      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days, cis.ops.tour_sync_max_gap_hours, cis.ops.tour_sync_unproven_alert_hours, cis.ops.tour_sync_close_reason_min_chars, cis.ops.crm_catalog_pass_max_minutes, cis.seo.demand_age_max_days]
     owner: tech_lead
   - id: CIS-F031
     app: cis
@@ -527,7 +531,7 @@ features:
     status: live
     surface: ["page:/admin/platform/alerts", "route:admin_alert_recipients", "route:admin_alerts_catalogue"]
     conditions:
-      settings: [cis.ops.app_spend_near_pct, cis.ops.bell_every_daily_hours, cis.ops.bell_every_hours, cis.ops.bell_every_nightly_hours, cis.ops.bell_every_route_hours, cis.ops.jobs_overdue_factor, cis.ops.jobs_starved_after_s, cis.ops.qf_drift_alert_pct, cis.ops.qf_drift_new_model_pct, cis.ops.qf_min_requests, cis.ops.recompute_lag_limit_s, cis.ops.reply_cut_alert_pct, cis.ops.research_stale_share_pct, cis.ops.role_connections_pct, cis.ops.role_connections_samples, cis.ops.xid_age_limit]
+      settings: [cis.ops.alert_recipients_max, cis.ops.alert_recipient_adds_per_day, cis.ops.app_spend_near_pct, cis.ops.bell_every_daily_hours, cis.ops.bell_every_hours, cis.ops.bell_every_nightly_hours, cis.ops.bell_every_route_hours, cis.ops.jobs_overdue_factor, cis.ops.jobs_starved_after_s, cis.ops.qf_drift_alert_pct, cis.ops.qf_drift_new_model_pct, cis.ops.qf_min_requests, cis.ops.recompute_lag_limit_s, cis.ops.reply_cut_alert_pct, cis.ops.research_stale_share_pct, cis.ops.role_connections_pct, cis.ops.role_connections_samples, cis.ops.xid_age_limit]
     depends_on: [INF-F005]
     owner: tech_lead
   - id: CIS-F035
@@ -550,9 +554,9 @@ features:
     summary: Every threshold, limit, cap and policy value of CIS, TripPlanner and the CRM, editable with a reason, history and optional two-person approval; Booking keeps its own policy page. The Infra limits page shows, read-only, the limits that stay in Terraform, each with where it is changed.
     roles: [admin]
     status: live
-    surface: ["page:/admin/platform/settings", "page:/admin/platform/infra", "route:admin_settings_registry"]
+    surface: ["page:/admin/platform/settings", "page:/admin/platform/infra", "route:admin_settings_registry", "route:admin_page_limits"]
     conditions:
-      settings: [cis.settings.two_person_approval, crm.settings.two_person_approval]
+      settings: [cis.settings.two_person_approval, crm.settings.two_person_approval, cis.platform.reason_min_chars, cis.platform.reason_high_impact_min_chars]
     depends_on: [INF-F006]
     owner: tech_lead
   - id: CIS-F037
@@ -593,7 +597,7 @@ features:
     status: live
     surface: ["page:/admin/platform/delivery", "route:admin_platform_delivery"]
     conditions:
-      settings: [cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries, cis.delivery.non_code_red_target_pct]
+      settings: [cis.delivery.workflow_failure_red_pct, cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries, cis.delivery.non_code_red_target_pct]
     depends_on: [INF-F006]
     guide: docs/guides/delivery-metrics.md
     proven:

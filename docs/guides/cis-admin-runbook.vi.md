@@ -351,7 +351,7 @@ và không bao giờ cho chính mình: hãy nhờ một chủ nền tảng khác
 1. Kiểm tra trước rằng yêu cầu thật sự đến từ người này: gọi điện hoặc gặp trực tiếp, không chỉ qua e-mail hay tin
    nhắn.
 2. Mở **Platform › Staff & access**, mở dòng của người đó, rồi **Manage access**.
-3. Bấm **Reset sign-in**. Nhập lý do ít nhất 20 ký tự; lý do được lưu vào audit log cùng tên bạn.
+3. Bấm **Reset sign-in**. Nhập lý do (ô nhập ghi rõ độ dài, mặc định 20 ký tự); lý do được lưu vào audit log cùng tên bạn.
 4. Bấm **Reset sign-in** trong hộp thoại. Ứng dụng xác thực của họ bị tắt và họ bị đăng xuất trên mọi thiết bị. Mật khẩu
    của họ không đổi.
 5. Người đó nhận một e-mail báo việc đã xảy ra. Nếu trang báo không có e-mail nào được gửi, hãy tự báo cho họ.

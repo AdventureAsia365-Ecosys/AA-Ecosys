@@ -349,7 +349,7 @@ does it, and never for themself: ask another owner.
 1. Check first that the request really comes from this person: a call or a face-to-face check, not only an e-mail or a
    chat message.
 2. Open **Platform › Staff & access**, open the person's row, then **Manage access**.
-3. Press **Reset sign-in**. Type a reason of at least 20 characters; it is saved in the audit log with your name.
+3. Press **Reset sign-in**. Type a reason (the field names its length, 20 characters by default); it is saved in the audit log with your name.
 4. Press **Reset sign-in** in the dialog. Their authenticator app is turned off and they are signed out on every
    device. Their password does not change.
 5. The person receives an e-mail saying what happened. If the page says that no e-mail was sent, tell them yourself.
