@@ -388,7 +388,7 @@ tech lead) follows [incident response](../ops/incident-response.md); the CRM enc
 - You can create as many agencies as you need on Dev (for a demo, for training): **Create agency** marks every agency created on Dev as **synthetic** (test data) by itself, and the agency then has every CRM feature. The label keeps test data apart from real data: production will refuse synthetic agencies, and Dev must never hold real customer data (real names, phone numbers, passports). For a demo, invite your own e-mail as the owner, or use the ready test agency that already has sample trips, proposals, invoices and WhatsApp messages.
 - AI reply drafts come from a real AI model, within the agency's monthly AI budget (capped by its plan).
 - SMS and WhatsApp use a sandbox provider that sends nothing. Online payment runs on the agency's own VNPay account
-  (**Settings › Payments › Online payment (VNPay)**); on Dev it can run in a test mode that moves no money. Card
+  (**Settings › How clients pay › Online payment (VNPay)**); on Dev it can run in a test mode that moves no money. Card
   payments by Stripe are paused. Other payments are recorded by hand.
 - `portal.lumiguides.it.com` and the traveller host `go-dev.lumiguides.it.com` are Dev addresses; the production host
   names come with go-live.
