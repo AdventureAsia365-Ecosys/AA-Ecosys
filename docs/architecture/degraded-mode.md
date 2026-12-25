@@ -55,7 +55,7 @@ token is off), and the CRM web uses the Cognito PARTNER pool with the role read 
 | # | Behaviour | Status |
 |---|---|---|
 | TP-C1 | The travellers browse, search, open tours and plan as usual: every catalog read is a SQL read of the `catalog.*` views on the shared DB, and the planner and its AI chat do not call CIS. | holds today: AA-TripPlanner-Web `backend/browse/handler.py:106` (`route` reads only the pool), CONTEXT.md "Position" |
-| TP-C2 | Tour and place photos do not load (broken images), because every photo URL is built on the CIS API host and redirects to S3 from there. | gap: AA-TripPlanner-Web `backend/browse/catalog.py:301` builds `{CIS_PUBLIC_API_BASE}{path}`; serve photos from a CDN path that does not need the CIS API (the "later CloudFront, same path" step of the AA photos design) |
+| TP-C2 | Tour and place photos do not load (broken images), because every photo URL is built on the CIS API host and redirects to S3 from there. | gap: TripPlanner shows the URL the catalog views publish, and the CIS setting `cis.photos.public_host` still points it at the CIS API; the switch to the photos CDN closes it ([photo delivery](photo-delivery.md), slices 6 and 7) |
 | TP-C3 | A draft preview link (`/preview/tours/[token]`) shows the site's own "This page couldn't load right now" page with "Try again" (HTTP 500 by design), never "this link is not valid". | holds today: AA-TripPlanner-Web `frontend/lib/tourPreview.ts:112` (any status but 404 / 410 is `unavailable`) and `:136` (a transport error is `unavailable`) |
 | TP-C4 | Nothing is queued: TripPlanner never writes to CIS. Leads go to the CRM through `tripplanner.outbox`, not through CIS. | holds today: AA-TripPlanner-Web CONTEXT.md "Position" (the arrow points one way) |
 | TP-C5 | No TripPlanner check shows the outage: `/api/health` makes no upstream call, so it stays 200. | gap: AA-TripPlanner-Web `frontend/app/api/health/route.ts:5`; add a ready check (or a synthetic photo probe) that reports the photo origin |
@@ -99,7 +99,7 @@ token is off), and the CRM web uses the Cognito PARTNER pool with the role read 
 |---|---|---|
 | BK-C1 | Staff sign in and work as usual: sign-in is Cognito WORKFORCE only, and a failed JWKS refresh keeps the last good key set. | holds today: AA-Booking `backend/app/auth/identity_config.py:60` (`BRIDGE_ENABLED = False`), `backend/app/auth/tokens.py:100` |
 | BK-C2 | Trip plans, tours, places and supply content still read CIS data, because Booking reads the `catalog.*` views live on the shared DB. | holds today: AA-Booking CONTEXT.md "Consumes" (`catalog.v_tour` and the other views, read live at request time) |
-| BK-C3 | Tour photos in the staff admin do not load: the photo base is the CIS API host. | gap: AA-Booking `frontend/lib/config.ts:54` (`CIS_MEDIA_URL`); same fix as TP-C2 |
+| BK-C3 | Tour photos in the staff admin do not load: the photo base is the CIS API host. | gap: Booking shows the URL the catalog views publish; same switch as TP-C2 |
 | BK-C4 | Nothing is queued on the Booking side. The supply facts for CIS wait in `booking.outbox` until the CIS worker pulls them; the worker keeps running when only the CIS API is down. | holds today: AA-Booking CONTEXT.md "Publishes" (`booking.v_supply_outbox`, pulled by CIS) |
 | BK-C5 | `/booking/health/ready` stays 200; nothing needs to show the outage except the broken photos. | holds today: AA-Booking `backend/app/routers/health.py:60` (readiness reads only the DB) |
 
