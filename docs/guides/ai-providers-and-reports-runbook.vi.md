@@ -38,16 +38,20 @@ chúng ta. Các nút có tốn tiền được nêu rõ bên dưới.
 
 ## 2. AI providers
 
-Trang có sáu tab. Mỗi tab có **Guide** bằng lời dễ hiểu (tab **Guide**, hoặc **New here? Read the Guide**).
+Phía trên các tab, **Is spend OK?** liệt kê mọi ngân sách với kỳ của nó (ngày hoặc tháng UTC), đã chi, trần, phần trăm
+và trạng thái. Ngân sách đã cảnh báo giữ cảnh báo đó trên dòng của nó sau khi kỳ mới bắt đầu, nên chuông 84 % vẫn thấy
+84 % ở đó. Dải này cũng có trên trang **Spend**.
+
+Trang có năm tab. Phần hướng dẫn bằng lời dễ hiểu ở **Routes** › **Guide**, hoặc **New here? Read the Guide**.
 
 | Tab | Hiển thị gì | Bạn đổi được gì |
 |---|---|---|
 | **Providers** | Ba ô số (**Spend this month**, **Spend today**, **Need a look**) và mỗi nguồn trả phí một dòng: **LLM connections**, **Decisions (Jev)**, **Data providers** (DataForSEO, Geoapify). Ba chế độ xem: **Overview**, **Connections**, **Jev credit** | **Connections**: bật hoặc tắt một kết nối, giới hạn và ngân sách tháng của nó, gửi một lời gọi thử nhỏ. **Jev credit**: ghi một lần nạp tiền Jev |
-| **Routing** | Mỗi bước của pipeline dùng model nào trước, chuỗi dự phòng và model chạy bóng; thẻ **LLM availability** | **Save** (model chính), **Save route** (dự phòng và chạy bóng) |
+| **Routes** › **Routing** | Mỗi bước của pipeline dùng model nào trước, chuỗi dự phòng và model chạy bóng; thẻ **LLM availability** | **Save** (model chính), **Save route** (dự phòng và chạy bóng) |
+| **Routes** › **Route control**, **Trace**, **Guide** | Thứ tự model và nhà cung cấp; mọi lần thử của một yêu cầu và cảnh báo route; cách đọc trang | **Route control**: thứ tự, preset và phiên bản |
 | **Models & trials** | Mọi model nền tảng gọi được, chạy ở đâu, giá bao nhiêu, và các so sánh chạy bóng | Bật hoặc tắt một model (giá chỉ đổi qua một thay đổi đã được review) |
-| **Budgets** | Mọi trần chi phí: trần ngày của nhà cung cấp, trần của job, ngân sách kết nối, ngân sách AI của tenant | **Add a cap**, sửa một trần. **Stops at the cap** dừng lượt chạy; **Alert only** chỉ cảnh báo |
-| **Calls** | Mọi lời gọi đã ghi log, từng cái một, với kết quả và độ trễ | Chỉ có bộ lọc |
-| **Guide** | Cách đọc trang | - |
+| **Budgets** | Mọi trần chi phí: trần ngày của nhà cung cấp, trần của job, ngân sách kết nối, ngân sách AI của tenant, công tắc AI và ngân sách ngày của từng ứng dụng (**App profiles**), trần của TripPlanner | **Add a cap**, sửa một trần. **Stops at the cap** dừng lượt chạy; **Alert only** chỉ cảnh báo |
+| **Calls** | Mọi lời gọi đã ghi log, từng cái một, với kết quả và độ trễ; mục **Batches** liệt kê các lô | Bộ lọc; **Batches**: gửi hoặc huỷ một lô |
 
 ### Đọc trạng thái của một dòng
 
@@ -120,7 +124,7 @@ review rồi mới đăng lên Jira.
 | Bạn thấy | Sau đó |
 |---|---|
 | **Need a look** lớn hơn không | Mở dòng đó; dòng lý do cho biết vì sao. Báo kỹ sư trực nếu là **Cap reached**, **Unknown** hoặc **Circuit open** quá một ngày |
-| Một e-mail cảnh báo ngân sách | Mở **Cost Operations** và **Budgets**; so với số đã chi từ đầu tháng; báo tech lead |
+| Một e-mail cảnh báo ngân sách | Mở thông báo ở chuông: nó dẫn tới dòng của ngân sách đó trên **AI gateway**, với kỳ đã cảnh báo và kỳ đang chạy; báo tech lead |
 | Một dòng nhà cung cấp báo bị từ chối truy cập hoặc hết credit | Không đổi tuyến. Kỹ sư trực làm theo [playbook LLM bị từ chối truy cập](../ops/playbooks/llm-access-denied.md) hoặc [playbook chi phí LLM tăng vọt](../ops/playbooks/llm-cost-spike.md) |
 | Một báo cáo **Overdue** hoặc một lần chạy **Failed** | Mở lần chạy để xem lỗi; báo kỹ sư trực |
 
