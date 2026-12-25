@@ -272,13 +272,13 @@ POLICY: dict[str, Policy] = {
         why="the catalog key, the linked AA supplier id and its change time only; no supplier name, contact, rate, "
             "net price or margin, no personal data",
     ),
-    # AA-1461 (CIS catalog.v_tour_place_browse_v1): the resolved places of each live tour for TripPlanner country browse.
     # A live catalog tour (needed from 1.4 on, AA-1480): AA's published text and photos, never a price (ADR 0005).
     "catalog.tour.v1": Policy(
         forbidden_keys=frozenset({"price", "price_raw", "from_price", "b2b_price", "supplier_net", "quality_score"}),
         forbidden_patterns=(r"(^|_)prices?(_|$)", r"supplier_net", r"(^|_)scores?(_|$)"),
         why="the published tour, its days, places and photos only; no price, no gate output, no personal data",
     ),
+    # AA-1461 (CIS catalog.v_tour_place_browse_v1): the resolved places of each live tour for TripPlanner country browse.
     # Place facts only: no price, no text of the tour, no personal data.
     "catalog.tour_place_browse.v1": Policy(
         forbidden_keys=frozenset({"price", "from_price", "b2b_price", "day_text", "itinerary_text", "body", "email"}),
