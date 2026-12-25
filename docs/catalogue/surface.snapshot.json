@@ -1104,6 +1104,18 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.sku.format": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.sku.place_codes": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.sku.year": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.supplier_link.bulk_max": {
    "app": "cis",
    "area": "content"
@@ -3551,6 +3563,10 @@
   "tripplanner.search.min_similarity_vi": {
    "app": "tripplanner",
    "area": "search"
+  },
+  "tripplanner.shared_trip.wording": {
+   "app": "tripplanner",
+   "area": "planner"
   },
   "tripplanner.spend.connection_share_enforce": {
    "app": "tripplanner",
