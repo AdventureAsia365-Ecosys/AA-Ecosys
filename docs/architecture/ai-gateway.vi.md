@@ -309,7 +309,9 @@ các đoạn mô tả tour sạch mà mọi bộ dò phải để nguyên.
   trials (họ model, báo cáo shadow, mục Experiments chỉ đọc); Budgets (mọi lớp trần, ngân sách tenant, hồ sơ ứng dụng,
   mức trần của TripPlanner); Calls (tìm trong ledger, các lô). Phía trên các tab, và trên trang Spend, một **dải ngân
   sách** liệt kê mọi ngân sách với kỳ (ngày hoặc tháng UTC), đã chi, trần, phần trăm, trạng thái và cảnh báo gần nhất
-  (`GET /admin/ai-gateway/budget-health`); chuông ngân sách mở đúng dòng của nó (AA-1310). **Ngăn kéo
+  (`GET /admin/ai-gateway/budget-health`); chuông ngân sách mở đúng dòng của nó (AA-1310). Ngân sách ngày của CRM
+  đối tác có trên dải, với chi tiêu do CRM trả lời; các ngân sách CRM giữ theo đại lý và theo kết nối thì không, và dải
+  nói rõ điều đó. **Ngăn kéo
   Trace** hiện mọi lần thử của một job hay tour theo thứ tự thời gian. **Cost Operations** (`/admin/cost-ops`) giữ góc
   nhìn tiền, với tab "AI & data spend" dựng từ ledger.
 - **Probe hằng ngày:** job kind `llm_connection_probe`, một lời gọi Test nhỏ cho mỗi deployment văn bản đang bật (tối

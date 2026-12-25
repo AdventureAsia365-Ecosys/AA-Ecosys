@@ -37,7 +37,8 @@ buttons that cost money say so below.
 
 Above the tabs, **Is spend OK?** lists every budget with its period (a UTC day or month), spent, cap, percent and state.
 A budget that warned keeps that warning on its line after the period restarts, so a bell of 84 % still shows 84 % there.
-The same strip is on **Spend**.
+The same strip is on **Spend**. A line under it names the budgets it does not list; if one could not be read (for example
+the partner CRM did not answer), the strip says the answer is not full instead of "Yes".
 
 The page has five tabs. The guide in plain words is **Routes** › **Guide**, or **New here? Read the Guide**.
 

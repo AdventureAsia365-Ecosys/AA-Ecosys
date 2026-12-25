@@ -304,6 +304,8 @@ must catch and the clean tour texts every detector must leave alone.
   profiles, TripPlanner's caps); Calls (ledger search, the batches). Above the tabs, and on the Spend page, one **budget
   strip** lists every budget with its period (UTC day or month), spent, cap, percent, state and last warning
   (`GET /admin/ai-gateway/budget-health`); a budget bell links to its line (AA-1310). The
+  partner CRM's daily budget is on it, with the spend the CRM answers; the budgets the CRM keeps per agency and per
+  connection are not, and the strip says so. The
   **Trace drawer** shows every attempt of a job or tour in time order. **Cost Operations** (`/admin/cost-ops`) holds
   the money view, with the "AI & data spend" tab built from the ledger.
 - **Daily probe:** job kind `llm_connection_probe`, one small Test call per enabled text deployment (at most 30), daily

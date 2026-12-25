@@ -40,7 +40,9 @@ chúng ta. Các nút có tốn tiền được nêu rõ bên dưới.
 
 Phía trên các tab, **Is spend OK?** liệt kê mọi ngân sách với kỳ của nó (ngày hoặc tháng UTC), đã chi, trần, phần trăm
 và trạng thái. Ngân sách đã cảnh báo giữ cảnh báo đó trên dòng của nó sau khi kỳ mới bắt đầu, nên chuông 84 % vẫn thấy
-84 % ở đó. Dải này cũng có trên trang **Spend**.
+84 % ở đó. Dải này cũng có trên trang **Spend**. Một dòng bên dưới nêu các ngân sách không có
+trong dải; nếu không đọc được một ngân sách (ví dụ CRM đối tác không trả lời), dải báo câu trả lời chưa đầy đủ thay vì
+"Ổn".
 
 Trang có năm tab. Phần hướng dẫn bằng lời dễ hiểu ở **Routes** › **Guide**, hoặc **New here? Read the Guide**.
 
