@@ -1589,6 +1589,7 @@ features:
     roles: [public, traveller]
     status: live
     surface: ["page:/plan", "page:/plan/shared", "route:bff/trip", "route:lambda/assembly"]
+    settings: [tripplanner.shared_trip.wording]
     owner: tech_lead
   - id: TP-F003
     app: tripplanner
