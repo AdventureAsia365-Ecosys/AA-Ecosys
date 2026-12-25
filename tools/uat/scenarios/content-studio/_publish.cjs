@@ -79,7 +79,7 @@ function publishSteps(name, state) {
     const ask = page.getByTestId('publish-confirm');
     await h.expect(ask).toBeVisible({ timeout: 15_000 });
     const sent = page.waitForResponse((r) => R.isCall(r, R.PATHS.publish), { timeout: 120_000 });
-    await h.click(ask.getByRole('button', { name: 'Publish', exact: true }));
+    await h.click(ask.getByRole('button', { name: 'Publish now', exact: true }));
     const res = await sent;
     const body = await res.json().catch(() => ({}));
     if (res.status() === 409 && body && body.code === 'content_needs_final_check') {
