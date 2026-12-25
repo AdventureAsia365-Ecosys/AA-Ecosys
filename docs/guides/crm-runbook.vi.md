@@ -370,7 +370,7 @@ tech lead) theo [ứng phó sự cố](../ops/incident-response.md); runbook kho
 - Trên Dev, bạn tạo được bao nhiêu đại lý cũng được (để trình diễn, để đào tạo): **Create agency** tự đánh dấu mọi đại lý tạo trên Dev là **synthetic** (dữ liệu thử), và đại lý đó dùng được đầy đủ chức năng CRM. Nhãn này để tách dữ liệu thử khỏi dữ liệu thật: bản production sẽ từ chối đại lý mang nhãn thử, và Dev không bao giờ được chứa dữ liệu khách thật (tên, số điện thoại, hộ chiếu của khách hàng thật). Để trình diễn, mời e-mail của chính bạn làm owner, hoặc dùng đại lý thử có sẵn đã có chuyến, đề xuất, hoá đơn và tin nhắn WhatsApp mẫu.
 - Nháp trả lời bằng AI đến từ một model AI thật, trong ngân sách AI hằng tháng của đại lý (có mức trần theo gói).
 - SMS và WhatsApp dùng một nhà cung cấp sandbox không gửi gì. Thanh toán trực tuyến chạy trên tài khoản VNPay của chính
-  đại lý (**Settings › Payments › Online payment (VNPay)**); trên Dev nó có thể chạy ở chế độ thử, không chuyển tiền
+  đại lý (**Settings › How clients pay › Online payment (VNPay)**); trên Dev nó có thể chạy ở chế độ thử, không chuyển tiền
   thật. Thanh toán thẻ qua Stripe đang tạm dừng. Các khoản thanh toán khác được ghi bằng tay.
 - `portal.lumiguides.it.com` và host cho khách du lịch `go-dev.lumiguides.it.com` là địa chỉ Dev; tên host production
   có khi go-live.
