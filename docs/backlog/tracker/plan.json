@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-25",
- "synced_at": "2026-12-25T11:39Z",
- "session": "S322",
- "next_session": "S323",
+ "updated": "2026-12-26",
+ "synced_at": "2026-12-26T11:11Z",
+ "session": "S323",
+ "next_session": "S324",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -790,6 +790,28 @@
   }
  ],
  "log": [
+  {
+   "session": "S323",
+   "date": "26/12/2026",
+   "closed": [
+    "AA-1348",
+    "AA-1445",
+    "AA-1350",
+    "AA-1371",
+    "AA-1246",
+    "AA-1244",
+    "AA-1308",
+    "AA-1479"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1483"
+   ],
+   "reopened": [],
+   "notes": [
+    "S323: trang thương mại một bảng giá và thư đúng hộp; CRM bán từ 1 người; database Booking khoá theo đại lý (15/15 bảng); ảnh bị loại đóng ở CDN, mọi app tải ảnh từ CDN; trang đại lý và trang nhà cung cấp bố cục mới; khu kiểm nội dung đại lý gộp một trang (còn lệch số đếm nhỏ); trang pháp lý CRM có phần AI sinh từ sổ đăng ký; đo cắt tour song song nhanh 1,84 lần (mục tiêu 2 chưa đạt); 38 PR, 8 issue Done"
+   ]
+  },
   {
    "session": "S322",
    "date": "25/12/2026",
@@ -3044,9 +3066,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S323",
+   "session": "S324",
    "size": "L",
-   "next": "Phiếu chủ DN mục 3 (tự duyệt lần đầu)",
+   "next": "S324: Chờ chủ doanh nghiệp tự duyệt lần đầu.",
    "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); khoá chi trả 24 giờ đã chứng minh 25/12"
   },
   {
@@ -3068,9 +3090,9 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S323",
+   "session": "S324",
    "size": "M",
-   "next": "Tuần 28/12: cấp quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp (tech lead đã duyệt).",
+   "next": "Tuần 28/12: cấp quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp.",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -3308,9 +3330,9 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S324",
    "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1202)",
+   "next": "S324: Form hook + SettingsPage trong kit.",
    "needs": ""
   },
   {
@@ -3323,30 +3345,6 @@
    "session": "01/2027",
    "size": "",
    "next": "UI kit · Next (audit S300, epic AA-1202)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1244",
-   "title": "[UI kit] Add FactList, the link family and CenteredCard",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1202)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1246",
-   "title": "[UI kit] Add RecordLayout (1/2)",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "Tháng 1 #3: RecordLayout trong kit gốc CIS + kit-sync, rồi chuyển trang trip CRM sang",
    "needs": ""
   },
   {
@@ -3500,45 +3498,33 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S324",
    "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
+   "next": "S324: Viết lại tour chạy thành job phía server.",
    "needs": "Chi phí: LLM rewrite test on ≤ 3 tours (subset rule)"
-  },
-  {
-   "id": "AA-1308",
-   "title": "[CIS] Rebuild the tenant list and Tenant 360 on RecordLayout",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
   },
   {
    "id": "AA-1309",
    "title": "[CIS] Make Tenant QA one Pieces workspace with a gate pivot",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S324",
    "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
+   "next": "Cho danh sách và thống kê đọc cùng một nguồn gate, so lại mọi gate, rồi đóng.",
    "needs": ""
   },
   {
    "id": "AA-1311",
    "title": "[CIS] Rework Alerts for on-call and the Audit event log (1/3)",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S324",
    "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
+   "next": "S324: Lát 2: danh bạ nhân viên + ma trận quyền; lát 3: ngăn chi tiết job.",
    "needs": ""
   },
   {
@@ -3664,37 +3650,13 @@
   {
    "id": "AA-1346",
    "title": "[TripPlanner + Partner] Build a legal centre layout with a generated AI section",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Low",
    "project": "tpbk",
    "milestone": "M-R7",
-   "session": "12/2026",
+   "session": "S324",
    "size": "",
-   "next": "R7 · Later (audit S300, epic AA-1207)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1348",
-   "title": "[Website] Add a pricing configurator and carry the estimate into the demo e-mail",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "tpbk",
-   "milestone": "M-R7",
-   "session": "01/2027",
-   "size": "",
-   "next": "R7 · Later (audit S300, epic AA-1207)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1350",
-   "title": "[Security] Add SBOM for Lambda zips and build provenance",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "data",
-   "milestone": "M5",
-   "session": "01/2027",
-   "size": "",
-   "next": "Security · Later (audit S300, epic AA-1210)",
+   "next": "S324: TripPlanner #392 chờ tech lead xác nhận lời văn; kiểm trang điều khoản CRM khi đăng nhập.",
    "needs": ""
   },
   {
@@ -3708,18 +3670,6 @@
    "size": "",
    "next": "S309 decision D10: fold the NAT replacement into the prod network build; Dev unchanged",
    "needs": "Chi phí: NAT size change −2.1 to +3 USD/month (tech lead approval)"
-  },
-  {
-   "id": "AA-1371",
-   "title": "[CRM] Per-user pricing: allow 1 or 2 seats (drop the 3-seat minimum)",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "crm",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "M",
-   "next": "CRM · S313: giá theo người dùng cho phép 1–2 ghế (bỏ tối thiểu 3 ghế), site + định nghĩa người dùng tính tiền + ADR 0019 note",
-   "needs": ""
   },
   {
    "id": "AA-1386",
@@ -3758,39 +3708,27 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1445",
-   "title": "[Website] Contact address sales@ for agencies; security contact admin@",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "Tháng 1 #13",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1470",
    "title": "[Partner E2E] Stabilise the Partner E2E suite: dated quarantine and pinned clock now, one identity per spec next",
    "status": "In Progress",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S323",
+   "session": "S324",
    "size": "XS",
-   "next": "Đọc lượt Partner E2E theo lịch 26/12 trở đi (sau #615).",
+   "next": "Đọc lượt Partner E2E theo lịch 27/12.",
    "needs": ""
   },
   {
    "id": "AA-1474",
    "title": "[CIS Waves] Waves within a DB-time budget: parallel A3 atomize (2-4 with a per-tour lock) and a cap for AI waves",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S324",
    "size": "",
-   "next": "Tháng 1 #9: wave trong ngân sách DB",
+   "next": "Đưa phần tính của place_dedupe ra khỏi event loop, rồi đo lại hai vòng.",
    "needs": "cần xếp slot"
   },
   {
@@ -3806,27 +3744,15 @@
    "needs": "cần xếp slot"
   },
   {
-   "id": "AA-1479",
-   "title": "[Booking Security] Per-agency row-level security on the Booking tables that carry an agency key",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M5",
-   "session": "unscheduled",
-   "size": "",
-   "next": "",
-   "needs": "cần xếp slot"
-  },
-  {
    "id": "AA-1480",
    "title": "[Ops] Serve AA photos through CloudFront and S3, not through the CIS API host",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S323",
+   "session": "S324",
    "size": "",
-   "next": "Quyết định ảnh bị loại, rồi chuyển ảnh sang host riêng.",
+   "next": "Đọc số liệu CloudFront 27/12; diễn tập tắt CIS nếu được đồng ý.",
    "needs": ""
   },
   {
@@ -3836,9 +3762,21 @@
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S323",
+   "session": "S324",
    "size": "",
-   "next": "Khi có câu trả lời của chủ doanh nghiệp: chạy thử lại; tour Thái của CON-44 chưa có SKU vào hàng chờ nhân viên duyệt.",
+   "next": "S324: Chờ chủ doanh nghiệp trả lời quy tắc SKU.",
+   "needs": ""
+  },
+  {
+   "id": "AA-1483",
+   "title": "[Booking] Agency tariff read keeps getting slower — find the cause and bring it back under 100 ms",
+   "status": "Todo",
+   "priority": "Medium",
+   "project": "tpbk",
+   "milestone": "M5",
+   "session": "S324",
+   "size": "",
+   "next": "Mở lane sửa view tour (đã soạn sẵn).",
    "needs": ""
   }
  ]

@@ -115,6 +115,11 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:uat] **Script kiểm live hơn 40 trang chia nhiều tab song song** — chạy tuần tự vượt trần 580 giây, phần còn lại phải chạy lại (S322, AA-1335). Guard: none: judgement: thói quen viết script.
 - [area:uat] **E2E dùng chung một danh tính có thể tự chạm giới hạn request của sản phẩm; đọc log API tìm 429 trước khi gọi test là chập chờn** — lượt xanh cũng ở 576–671 trên ngưỡng 600 mỗi phút (S322, AA-1470). Guard: test apps/AA-Partner/e2e/helpers/rate.ts.
 - [area:uat] **Trang trong app dời chỗ thì tìm địa chỉ cũ trong `tools/uat` của repo gốc cùng lúc** — kịch bản UAT hỏng mà không ai báo (S322, AA-1338). Guard: none: judgement: grep địa chỉ cũ trước khi mở PR.
+- [area:test,ship] **Nhánh dùng kit core mới không qua được pre-push của chính nó trước khi kit sync tới; brief lane phải nói rõ và chạy thử trên cây ghép kit** — hai lane báo "not ready" dù code đúng (S323, AA-1246, AA-1346). Guard: pending GRD-21.
+- [area:test,ci] **Chọn test liên quan bằng tìm tên module trong `tests/`, không chỉ theo import** — `lane_checks` báo đạt hai lần trong khi hai test đọc module vừa sửa đang đỏ: phần tìm nơi import chọn 1 file, tìm theo tên ra 50 file (S323, AA-1309). Guard: pending GRD-21.
+- [area:test,ci] **File mới dưới `scripts/` của AA-CIS-App bị gitignore, phải `git add -f`** — kiểm trên máy qua mà CI đỏ vì thiếu file import (S323, AA-1474). Guard: pending GRD-21.
+- [area:test,jobs] **Trước một vòng đo phải chờ mọi việc nền ngưng, kể cả việc đã hẹn giờ chạy sau** — vòng đo 4 tour bắt đầu khi `place_dedupe` còn trong hàng đợi, kết quả 1,84 lần không tách được khỏi nhiễu (S323, AA-1474). Guard: none: judgement kế hoạch đo ghi điều kiện, người đo phải kiểm hàng đợi.
+- [area:process,test] **Đo báo nhầm của một luật chặn trên cả lệnh của subagent, không chỉ phiên chính** — 28.484 lệnh phiên chính cho 0 lượt chặn; lệnh subagent lộ 9 lượt chặn nhầm và một dạng lệnh nguy hiểm lọt qua (S323, luật ENV-3). Guard: pending GRD-21.
 
 ## Vận hành
 
@@ -220,6 +225,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ci] **Rào quét cả repo phải nằm trong kiểm tra trước khi push** — hai rào hằng số của CIS chỉ đỏ ở CI, PR #1978 mất một vòng (S322, AA-1310). Guard: ci apps/AA-CIS-App/scripts/pre-push.sh.
 - [area:ci] **Test không dựng RegExp từ URL, dùng so chuỗi (`includes`)** — CodeQL chỉ chạy trên PR và chặn merge Booking #540 (S322, AA-1480). Guard: none: external: check CodeQL trên PR.
 - [area:test] **Test quét mã nguồn Python phải đọc bằng parser, không bằng regex** — regex coi `"""` đóng là mở nên bỏ sót code sau hằng SQL (S322, AA-1480, Booking và TripPlanner). Guard: test apps/AA-Booking/backend/tests/unit/test_aa1480_photo_host_guard.py.
+- [area:ecs,ship] **Không chạy ECS exec vào CIS từ lúc PR CIS vào hàng merge tới khi deploy xong** — bộ canh deploy thấy lượt exec đang chạy và chặn (S323, CIS #1985). Guard: pending GRD-21.
 
 ## Pipeline và chất lượng
 
@@ -259,6 +265,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 
 - [area:test] **Test không đọc đồng hồ ở mức module (`NOW = datetime.now()` lúc import) rồi so với ngày của DB** — CI chạy qua 00:00 UTC thì đỏ (S315 CIS #1923: test_aa1173 `2026-12-18 != 2026-12-17`, test_aa1410 ledger theo ngày; 13 file CIS cùng mẫu). Bắt bằng: guard lint CIS (việc XS, chưa làm) — có guard thì xoá dòng. Guard: test apps/AA-CIS-App/tests/unit/test_aa1449_module_clock_lint.py
 - [area:jobs,test] **Test đếm số lần gọi của một job chạy job cho đúng tenant của nó, không quét mọi tenant trên DB test dùng chung** — hàng đợi merge đỏ `3 == 2` khi CI chậm, PR không liên quan bị trả lại (S322, AA-1470). Guard: test apps/AA-Partner/api/tests/integration/test_aa_lines_api.py.
+- [area:jobs] **Việc nền tính nặng bằng Python phải chạy ngoài event loop (`asyncio.to_thread`)** — `place_dedupe` gọi `dd.plan_country` thẳng trong coroutine: worker gần 1 phút không nhận việc mới, việc 12 giây thành 126 giây, `settings_refresh_failed` (S323, AA-1474). Guard: pending AA-1474.
 
 ## Dữ liệu
 
@@ -307,6 +314,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:db,test] **Migration thêm setting vào nhóm khoá có sẵn phải kèm `test_*migration_<số>*` và chạy test Postgres nào so bằng tập khoá của module đó** — test cũ hỏng, pre-push lại báo "không có test nào khớp" (S322, AA-1307). Guard: test apps/AA-CIS-App/tests/integration/test_aa1307_migration_570.py.
 - [area:tripplanner] **Gửi lại một hand-off idempotent phải tạo yêu cầu mới cho mỗi lần gửi mới** — nếu không, 200 che mất yêu cầu thứ hai của khách (S322, AA-1343). Guard: test apps/AA-TripPlanner-Web/backend/tests/test_aa1038_leads_pg.py.
 - [area:cis-api] **Trang tổng hợp gọi nhiều nguồn song song phải có trần kết nối mỗi request** — dải ngân sách mở 7 kết nối trong khi pool chỉ có 10 (S322, AA-1310). Guard: test apps/AA-CIS-App/tests/unit/test_aa1310_budget_health.py::test_the_strip_holds_two_pool_connections_at_most.
+- [area:db] **RLS giấu dòng khỏi UPDATE / DELETE mà không báo lỗi: so kết quả mọi lệnh GHI khi có và không có policy, không chỉ lệnh đọc** — đại lý huỷ booking, log ghi hoá đơn đã huỷ trong khi hoá đơn còn nguyên (S323, AA-1479). Guard: test apps/AA-Booking/backend/tests/integration/test_aa1479_agency_rls.py.
+- [area:db] **Trước khi bật policy trên một bảng, liệt kê trigger và view đọc bảng đó** — trigger canh gác không thấy dòng thì cho qua tất cả (S323, AA-1479; đã kiểm bk-111, bk-108 an toàn). Guard: none: judgement câu hỏi bắt buộc trong brief RLS.
 
 ## Frontend
 

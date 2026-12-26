@@ -36,6 +36,9 @@ related: [OPS-02-vercel, OPS-04, AA-703, AA-869, AA-892]
 - `deploy-lambdas.yml` runs only after the full CI passed on the commit (AA-879). Every deploy runs
   `update-function-code --publish`, so each deploy leaves a numbered version with its `CodeSha256`. Both functions
   are deployed together and get the same version number.
+- Since AA-1350 every deploy attests the zips (build provenance and SBOM) before the upload; a red attest step means
+  nothing shipped. To prove where the running zip came from: `docs/jobs-runbook.md` of AA-TripPlanner-Web, "Check where
+  a running Lambda zip came from". `aa-tripplanner-dev-jobs` runs the same zip as the other two functions.
 - The artifacts bucket `aa-tripplanner-dev-lambda-artifacts-005097885195` is **versioned**; each deploy overwrites
   `browse.zip` and `assembly.zip`, and the older objects stay as previous versions.
 - Since AA-993 each uploaded zip carries object metadata `git-sha`, `app-version` and `code-sha256` (the same form as
