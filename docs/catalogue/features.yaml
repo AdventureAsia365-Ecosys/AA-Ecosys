@@ -465,7 +465,7 @@ features:
     status: live
     surface: ["page:/admin/jobs", "route:admin_job_runner"]
     conditions:
-      settings: [cis.ops.jobs_background_max_running, cis.ops.jobs_monitor_max_running, cis.retention.job_failed_days, cis.retention.job_succeeded_days]
+      settings: [cis.ops.jobs_background_max_running, cis.ops.jobs_monitor_max_running, cis.ops.wave_atomize_parallel_tours, cis.ops.wave_db_seconds_per_hour, cis.retention.job_failed_days, cis.retention.job_succeeded_days]
     proven:
       date: 2026-11-25
       evidence: docs/audits/2026-11-25-S293-session/evidence/aa1178-monitor-lane-under-load.txt
