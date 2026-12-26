@@ -208,7 +208,7 @@ is waiting for your approval, or that you rejected, is not on your site.
 | Lost phone or authenticator app | Ask Adventure Asia; the engineer on duty resets the second step |
 
 Partner brands contact their Adventure Asia contact. Inside Adventure Asia, the engineer on duty (during the dev
-phase, the tech lead) checks **Tenants** and **Content Trace** in the CIS admin and the
+phase, the tech lead) checks **Tenants** and **Content quality** in the CIS admin and the
 [incident response](../ops/incident-response.md) rules.
 
 ## 9. Dev-phase caveats
