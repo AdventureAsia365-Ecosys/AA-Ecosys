@@ -365,10 +365,12 @@ lại đăng nhập, chưa có gì thay đổi: hãy báo tech lead. Nếu hộp
 
 ### Tenant và đại lý đối tác
 
-1. **Tenants › Directory**: **New Tenant**, rồi **Create Tenant**, tạo một thương hiệu đối tác cho Content studio. Mở
-   một tenant để vào trang Tenant 360 và các tab (Tours, Activity hoặc Pipeline, API Usage, Brand & voice, Social
-   Content, Usage & Billing, Subscription, Cost, Quality, Markets, Members, Audit, Settings; mỗi vai trò chỉ thấy các tab
-   của mình). **Members** mời thành viên Content studio, gửi lại lời mời, đổi vai trò hoặc gỡ một thành viên.
+1. **Tenants › Directory**: **New Tenant**, rồi **Create Tenant**, tạo một thương hiệu đối tác cho Content studio.
+   Các tab phía trên danh sách lọc theo trạng thái; menu ở mỗi dòng tạm dừng, khôi phục hoặc ngừng hẳn một tenant.
+   Mở một tenant để vào trang Tenant 360 với năm tab: **Content** (Tours, Activity hoặc Pipeline, Social Content,
+   Quality), **Usage & money** (Usage & Billing, Subscription, Cost, API Usage, Settings), **Brand & markets** (Brand &
+   voice, Markets), **People** (Members) và **Audit**; mỗi vai trò chỉ thấy các mục của mình. Link tab cũ vẫn mở đúng
+   mục. **Members** mời thành viên Content studio, gửi lại lời mời, đổi vai trò hoặc gỡ một thành viên.
    **Tenants › Assignments** cho biết ai phụ trách đại lý nào; chỉ administrator giao việc.
 2. **Tenants › CRM agencies**: các đại lý đối tác của CRM. **Create agency**, **Invite first owner**, **Lock** và
    **Unlock** cần CRM role **Agency admin** (đặt ở trang Staff & access, rồi đăng nhập lại) và một mã ticket; các admin

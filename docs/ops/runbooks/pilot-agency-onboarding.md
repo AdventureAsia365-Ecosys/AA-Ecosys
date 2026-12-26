@@ -81,7 +81,7 @@ one pilot at most, unique index `tenants_one_pilot_key`; a CHECK makes it `kind`
    Abort if it is any other account.
 
 2. Confirm the pilot slot is free. In the CIS admin, open **Platform › Tenants** and look for a "Pilot until ..."
-   badge on Tenant 360 › Subscription. For a query, follow
+   badge on Tenant 360 › Usage & money › Subscription. For a query, follow
    [Query the database through ECS exec and S3](ecs-exec-s3-mediated.md) with:
 
    ```sql
@@ -167,7 +167,7 @@ The `tenant_provision` saga (AA-CIS-App `services/tenant_account/provision.py`, 
    the `job_id` of the 202 answer. `failed` (read its `error`), `cancelled` or `stopped_budget` means abort.
 
 - **Expected:** steps `tenant_created`, `pilot_marked`, `content_active` (or `content_trialing`), `crm_subscribed`,
-  `tripplanner_subscribed`. Tenant 360 › Subscription shows the "Pilot until ..." badge.
+  `tripplanner_subscribed`. Tenant 360 › Usage & money › Subscription shows the "Pilot until ..." badge.
 - **Verify:** within about five minutes `bk_tenant_pull` (AA-Booking) has the agency's partner row; Booking lists it
   under agencies.
 - **Abort:** `pilot_taken` means another pilot exists (stop; see Before you start, step 2). `slug_taken` means the slug
@@ -202,7 +202,7 @@ The provisioning request of step 1 creates the CRM agency when its caller holds 
 The owner signs in once (the partner pool, MFA required) and holds two memberships: the Content studio owner (a CIS
 membership) and the CRM agency owner. Both mails are AA system mails that the CRM delivers.
 
-1. **Content studio owner.** Tenant 360 › Members › **Invite** with role `owner` (`POST
+1. **Content studio owner.** Tenant 360 › People › Members › **Invite** with role `owner` (`POST
    /admin/tenants/<tenant-id>/members/invitations`, AA-CIS-App `api/routers/admin_tenant360.py`). Only the admin role
    may grant `owner`. The Dev-only E2E admin (A10b) may invite `viewer` or `editor` on synthetic tenants only.
 2. **CRM first owner.** Already sent by step 1 when `crm_owner_email` was given (step `crm_owner_invited`).
@@ -215,7 +215,7 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
   studio's APPS section shows "Open CRM" and "Trip planner: on", and the CRM shows "Open Content studio". A person with several memberships first sees `/select-agency` ("Pick the agency whose
   Content studio to open"). The studio's APPS section lists CRM from the entitlement even before the CRM agency exists:
   check the agency drawer, not the switcher.
-- **Verify:** Tenant 360 › Members lists the owner as `active`; the CRM agency drawer lists one active owner.
+- **Verify:** Tenant 360 › People › Members lists the owner as `active`; the CRM agency drawer lists one active owner.
 - **Abort:** an invitation mail that never arrives: check the SES alarms with [SES bounce](ses-bounce.md). Send it
   again with **Send again** (`POST /admin/tenants/<tenant-id>/members/<membership-id>/invitation/send`); with
   `{"email": "<new address>"}` it re-addresses the invitation (administrator). An address the mail domain does not
@@ -230,7 +230,7 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
 2. The owner checks the parsed voice, the words to use and the words to avoid, and saves.
 
 - **Expected:** the dashboard's **Get started** card ticks "Set up your brand voice" (1 of 4).
-- **Verify:** Tenant 360 › Voice memory and the brand rules show the new brand.
+- **Verify:** Tenant 360 › Brand & markets › Voice memory and the brand rules show the new brand.
 - **Staff alternative:** `PUT /admin/tenants/<tenant-id>/brand-identity` (admin).
 
 > [!NOTE]
@@ -241,16 +241,16 @@ membership) and the CRM agency owner. Both mails are AA system mails that the CR
 
 | Need | Tool today |
 |---|---|
-| Content tier | `plan_tier` at step 1; later Tenant 360 › Settings (plan) |
-| CRM, TripPlanner | `add_ons` at step 1; later Tenant 360 › Subscription › **Add an add-on** / **Change** / **Cancel** (`POST /admin/tenants/<tenant-id>/provision`, `.../provision/cancel`, the same saga) |
+| Content tier | `plan_tier` at step 1; later Tenant 360 › Usage & money › Settings (plan) |
+| CRM, TripPlanner | `add_ons` at step 1; later Tenant 360 › Usage & money › Subscription › **Add an add-on** / **Change** / **Cancel** (`POST /admin/tenants/<tenant-id>/provision`, `.../provision/cancel`, the same saga) |
 | Owner asks for an add-on | Studio `/portal/account/add-ons` (`POST /v1/account/add-on-requests`); staff approve or decline on Tenant 360 (`POST /admin/tenants/<tenant-id>/addon-requests/<request-id>/approve` or `/decline`) |
-| One feature on or off, or a limit | Tenant 360 › Subscription › overrides (`PUT /admin/tenants/<tenant-id>/entitlement-overrides/<feature-key>`, reason required, optional expiry) |
+| One feature on or off, or a limit | Tenant 360 › Usage & money › Subscription › overrides (`PUT /admin/tenants/<tenant-id>/entitlement-overrides/<feature-key>`, reason required, optional expiry) |
 | CRM features the plan allows | The owner switches them on in CRM **Settings** (the plan decides what is allowed) |
 | TripPlanner leads | With `crm.core` and `tp.hosted` both entitled, leads go to the CRM (`crm_tp_lead_pull`). Without the CRM add-on: Tenant 360 lead route (`PUT /admin/tenants/<tenant-id>/tripplanner-site/lead-route`: webhook or e-mail) |
 | TripPlanner planning chat | Off for a pilot by default. To turn it on: CIS Platform › Settings › TripPlanner, `tripplanner.ai.plan_chat_enabled`, scope One tenant, value on (administrator). The planner page shows the chat tab about two minutes later |
 | Book with AA | Booking partner row from `bk_tenant_pull` (the content plan's `trade.book`); AA lines in the CRM go through `booking.b2b.v1` |
 
-- **Verify:** the agency snapshot `GET /tenant/v1/tenants/<tenant-id>/account` (M2M) and Tenant 360 › Subscription
+- **Verify:** the agency snapshot `GET /tenant/v1/tenants/<tenant-id>/account` (M2M) and Tenant 360 › Usage & money › Subscription
   agree; the CRM drawer shows the projected features within one pull slot.
 
 ## Step 6: set the AI budget
@@ -259,19 +259,19 @@ The AI budget lives in two pots today.
 
 | Pot | Covers | Set by | Ledger |
 |---|---|---|---|
-| CIS `ai.budget_usd_monthly` (resolved: an override on Tenant 360 › Subscription, else the tenant row on Tenant 360 › Cost › AI budget, else the plan's included spend) | Content studio stages and TripPlanner (TripPlanner reads `catalog.v_tenant_ai_budget_v1`, CIS 390) | Tech lead: `PUT /admin/ai-gateway/tenant-budgets/<tenant-id>` (`spend.write`) or the override route of step 5 | `shared.llm_call_log` |
+| CIS `ai.budget_usd_monthly` (resolved: an override on Tenant 360 › Usage & money › Subscription, else the tenant row on Tenant 360 › Usage & money › Cost › AI budget, else the plan's included spend) | Content studio stages and TripPlanner (TripPlanner reads `catalog.v_tenant_ai_budget_v1`, CIS 390) | Tech lead: `PUT /admin/ai-gateway/tenant-budgets/<tenant-id>` (`spend.write`) or the override route of step 5 | `shared.llm_call_log` |
 | CRM `crm.tenant_settings.ai_budget_usd` (default 2 USD, at most the plan cap; on `crm.core` the cap is 2 USD; AI stays off until the owner switches it on) | CRM AI drafts (`ai_assist` entitlement, AI off by default) | Agency owner: CRM **Settings › AI** (`PUT /crm/v1/settings/ai`) | `crm.llm_call` |
 
 1. Set the CIS budget the agreement names. A budget of 0 stops every T-stage and ad-hoc AI call of the tenant.
 2. Ask the owner to set the CRM budget and switch AI on if the plan includes it.
 
-- **Expected:** Tenant 360 › Cost › AI budget (`GET /admin/ai-gateway/tenant-budgets/<tenant-id>`) shows
+- **Expected:** Tenant 360 › Usage & money › Cost › AI budget (`GET /admin/ai-gateway/tenant-budgets/<tenant-id>`) shows
   `effective.monthly_usd` and `effective.source` (`plan` before the row, `budget_row` after).
 - **Verify:** TripPlanner fails closed per tenant (AA-TripPlanner-Web `backend/shared/tenant_budget.py`): a tenant
   with no resolved budget gets no AI with reason `tenant_budget_none`, a budget that cannot be read gives
   `tenant_budget_unreadable`, and a spent or 0 USD budget gives `tenant_budget_cap` (narration says
   `ai_budget_exhausted`). `cap_reached` and `spend_unreadable` are the app-wide gateway caps (`backend/aa_llm/budget.py`),
-  not the tenant budget. Read Tenant 360 › Cost after the owner's first session.
+  not the tenant budget. Read Tenant 360 › Usage & money › Cost after the owner's first session.
 
 > [!NOTE]
 > **Gap G12.** A CIS override does not reach CRM drafts: the CRM has its own pot and ledger. Whether one budget should
@@ -290,7 +290,7 @@ The AI budget lives in two pots today.
 
 Gap G2 is closed (AA-1086, S279): the CIS administrator ends the pilot.
 
-1. Tenant 360 › Subscription › **End pilot** (shown to the administrator only, next to the "Pilot until ..." badge),
+1. Tenant 360 › Usage & money › Subscription › **End pilot** (shown to the administrator only, next to the "Pilot until ..." badge),
    with a reason, or `POST /admin/tenants/<tenant-id>/pilot/end` with `{"reason": "..."}` (`tenant.write`, BFF
    `/api/admin/...`). It clears `is_pilot` and `pilot_ends_at` together in one transaction, writes one
    `tenant.pilot_ended` audit row (reason, the end date it had, whether it ended early) and one
@@ -326,8 +326,8 @@ synthetic tenants only, so a tenant created as the pilot is never erased there; 
 
 | ID | Gap | Repo | Owner |
 |---|---|---|---|
-| G2 | Closed (S279): `POST /admin/tenants/<tenant-id>/pilot/end` and Tenant 360 › Subscription › **End pilot** ([Step 8](#step-8-leave-pilot-mode)) | AA-CIS-App | AA-1086 |
-| G2a | The New tenant modal cannot create the pilot or add add-ons (API only). Still open: it needs the async saga call, job polling and three new fields; add-ons can be added on Tenant 360 › Subscription after the create | AA-CIS-App | follow-up of AA-1086 |
+| G2 | Closed (S279): `POST /admin/tenants/<tenant-id>/pilot/end` and Tenant 360 › Usage & money › Subscription › **End pilot** ([Step 8](#step-8-leave-pilot-mode)) | AA-CIS-App | AA-1086 |
+| G2a | The New tenant modal cannot create the pilot or add add-ons (API only). Still open: it needs the async saga call, job polling and three new fields; add-ons can be added on Tenant 360 › Usage & money › Subscription after the create | AA-CIS-App | follow-up of AA-1086 |
 | G9 | Closed (S279): the CRM's Dev-only E2E staff check and the studio relay's synthetic check also exclude the pilot agency (`crm.tenant.is_pilot`), because Dev agencies are all created synthetic, and `crm_entitlement_pull` clears `is_synthetic` of a pilot agency for good, so the former pilot stays out after the pilot ends. Still a stop check of Before you start, step 5 (the deployed image) | AA-Partner | AA-1086 |
 | G12 | Two AI budget pots (CIS + TripPlanner, CRM) | AA-Partner, AA-CIS-App | none yet |
 | G13 | No TripPlanner theme editor; the brand is set by hand | AA-CIS-App, AA-TripPlanner-Web | none yet (system audit M32) |

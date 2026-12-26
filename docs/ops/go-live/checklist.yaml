@@ -433,7 +433,7 @@ items:
     refs:
       - docs/audits/2026-12-21-S318-system-audit/README.md
     owner: tech lead
-    note: "Met 2026-12-24 (S321, AA-1476, AA-Booking #529): 22 agency route methods behind require_scope, 423 staff route methods behind current_staff, 9 other routes carry no agency data; no leak found. The unit guard fails CI when a new agency route or a route with no auth has no row on the review page. Defence-in-depth proposals, not part of this line: F1 tenant row level security on the agency-keyed tables (only b2b_partners has it), F2 the one M2M client trusts the AA-Partner membership check, F3 partner_id None means staff."
+    note: "Met 2026-12-24 (S321, AA-1476, AA-Booking #529): 22 agency route methods behind require_scope, 423 staff route methods behind current_staff, 9 other routes carry no agency data; no leak found. The unit guard fails CI when a new agency route or a route with no auth has no row on the review page. Defence-in-depth proposals, not part of this line: F1 tenant row level security on the agency-keyed tables (closed 2026-12-26, bk-111 + AA-Booking #544: on Dev each of two agencies reads 0 rows of another one, 46/46 B2B rehearsal checks pass), F2 the one M2M client trusts the AA-Partner membership check, F3 partner_id None means staff."
 
   - id: GL-18
     kind: date

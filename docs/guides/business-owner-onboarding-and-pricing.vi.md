@@ -342,7 +342,7 @@ Create agency**. Hộp kết quả không có nút thử lại.
 
 ### B2. Cho đại lý một ngân sách AI nhỏ
 
-1. Mở **Tenant 360 › Cost › AI budget** (Chi phí › Ngân sách AI) của đại lý.
+1. Mở **Tenant 360 › Usage & money › Cost › AI budget** (Chi phí › Ngân sách AI) của đại lý.
 2. Đặt một ngân sách tháng nhỏ (số tiền cần xác nhận với tech lead). Ngân sách 0 dừng toàn bộ AI nội dung của đại lý.
 
 CRM có ngân sách AI riêng, do chủ đại lý đặt trong CRM **Settings › AI** (mặc định 2 USD, AI mặc định tắt).
@@ -359,7 +359,7 @@ Mong đợi: hai dòng, "Partner CRM: first-owner invitation sent…" và "Conte
 nghiệp nhận hai thư.
 
 Nếu một lời mời lỗi: **Withdraw owner invitation** (Rút lại lời mời chủ sở hữu) trong cùng ngăn kéo, rồi mời lại.
-Trong **Tenant 360 › Members** (Thành viên), **Send invitation again…** (Gửi lại lời mời…) gửi lại lời mời Content
+Trong **Tenant 360 › People › Members** (Thành viên), **Send invitation again…** (Gửi lại lời mời…) gửi lại lời mời Content
 studio.
 
 ### B4. Chủ doanh nghiệp nhận lời mời thứ nhất
@@ -413,7 +413,7 @@ xác nhận, việc này sẽ bật một cảnh báo bảo mật. Dùng ứng d
 | Ở đâu | Mong đợi |
 |---|---|
 | Hộp kết quả New Tenant | Mọi dòng xong |
-| **Tenant 360 › Members** | Dòng của chủ doanh nghiệp: Owner, **Active** (trước khi nhận lời mời: "Invited") |
+| **Tenant 360 › People › Members** | Dòng của chủ doanh nghiệp: Owner, **Active** (trước khi nhận lời mời: "Invited") |
 | **Tenants › CRM agencies**, đại lý thử nghiệm | **Synthetic** được tick, một chủ đang hoạt động, **Features allowed** hiện gói sau lần đồng bộ kế tiếp |
 | Trang **Partners** (Đối tác) của Booking | Đại lý hoạt động trong khoảng 5 phút, hạng `standard` |
 | CIS **Platform › Audit log** | `tenant.crm_onboarded` và các dòng thành viên |
@@ -960,7 +960,7 @@ lại một phiên bản đã công bố cần người thứ hai. Lên kế ho�
 
 Thứ tự làm được (đọc từ mã nguồn, chưa thử thật):
 
-1. **Tenant 360 › Members** → dòng chủ sở hữu → **Remove…**. Thành viên CRM bị vô hiệu hoá và đại lý CRM bị khoá.
+1. **Tenant 360 › People › Members** → dòng chủ sở hữu → **Remove…**. Thành viên CRM bị vô hiệu hoá và đại lý CRM bị khoá.
 2. **Tenants › CRM agencies** → đại lý → **Delete test agency** (Xoá đại lý thử nghiệm). Gõ đúng tên đại lý. Việc
    này không hoàn tác được.
 
