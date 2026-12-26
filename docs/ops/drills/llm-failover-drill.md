@@ -7,7 +7,7 @@ status: active
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-26
 review_every_days: 90
 related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, OPS-05-crm-exec-break-glass, AA-1194, AA-1095, AA-1018, AA-1042, AA-1280, AA-1440]
 ---
@@ -17,6 +17,8 @@ related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register
 > [!NOTE]
 > Agent-run once on 2026-11-29 (S298): every step answered on the expected hop and every connection was restored.
 > Evidence: [`audits/2026-11-29-S298-llm-failover-drill/`](../../audits/2026-11-29-S298-llm-failover-drill/README.md).
+> Last run 2026-12-26 (S323), same result:
+> [`audits/2026-12-26-S323-llm-failover-drill/`](../../audits/2026-12-26-S323-llm-failover-drill/README.md).
 
 The AI gateway gives each route family an ordered list of providers (route-control versions 10 and 11, root
 [ADR 0001a](../../adr/0001a-retire-acc1-llm-on-acc3-only.md) Note S278):
@@ -135,9 +137,18 @@ Rollback: step 3. Nothing else changes: no route version, no catalog row, no sec
 | 2026-11-29 | GPT | 0 | - | acc1 | acc1, acc1 | pass | 0.000030 |
 | 2026-11-29 | GPT | 1 | acc1 | acc3 | refused (access denied), refused | expected refusal | 0 |
 | 2026-11-29 | GPT | 2 | acc1, acc3 | OpenAI API (twin) | OpenAI API, OpenAI API | pass | 0.000028 |
+| 2026-12-26 | Claude | 0 | - | Anthropic API | Anthropic API, Anthropic API | pass | 0.000100 |
+| 2026-12-26 | Claude | 1 | Anthropic API | acc1 | acc1, acc1 | pass | 0.000100 |
+| 2026-12-26 | Claude | 2 | Anthropic API, acc1 | acc3 | acc3, acc3 | pass | 0.000100 |
+| 2026-12-26 | GPT | 0 | - | acc1 | acc1, acc1 | pass | 0.000021 |
+| 2026-12-26 | GPT | 1 | acc1 | acc3 | refused (access denied), refused | expected refusal | 0 |
+| 2026-12-26 | GPT | 2 | acc1, acc3 | OpenAI API (twin) | OpenAI API, OpenAI API | pass | 0.000022 |
 
 2026-11-29: restored yes (connection state before and after identical). Circuit on acc3 for the GPT model: already
 known refusal, re-opened by the drill (no new access problem). Total 0.000358 USD.
+
+2026-12-26: restored yes; the acc3 circuit for the GPT model was re-opened by the drill, no new access problem. Total
+0.000343 USD.
 
 Restored: yes / no. Circuit alert on acc3: fired / already open / none. Then set this page's `status` and the playbook's
 `last_tested` (`tested_where: drill`).
