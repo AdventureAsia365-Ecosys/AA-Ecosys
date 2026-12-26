@@ -1,4 +1,4 @@
-# Nháp Jira S323 (26/12/2026) — chờ tech lead duyệt
+# Nháp Jira S323 (26/12/2026) — đã duyệt và đăng
 
 Quét Jira từ lần đóng trước: không có issue hay câu hỏi mới. Ba nháp dưới chỉ nói phần đã lên Dev ngày 26/12.
 Không tag ai.
@@ -28,6 +28,10 @@ Dạ chị, cập nhật ngày 26/12:
 * *CRM bán được cho đại lý 1 người:* gói CRM tính theo số người dùng, tối thiểu là 1. Đã thử với một đại lý thử: 1 người dùng, giá niêm yết 19 USD mỗi tháng (giai đoạn ra mắt vẫn miễn phí phí gói); mời người thứ hai thì hệ thống báo đã đủ số người.
 * *Trang giới thiệu partners.lumiguides.it.com:* phần giá còn một bảng chọn duy nhất (số người dùng, gói, trả theo tháng hoặc năm). Khách bấm đặt lịch demo thì phần ước tính đi kèm trong email.
 * Trang ghi rõ thời gian trả lời là 2 ngày làm việc. Thư của đại lý gửi về sales@, thư về bảo mật gửi về admin@.
+
+## Đã đăng
+
+Tech lead duyệt, đăng nguyên văn tối 26/12 (đầu S324): PR-36 comment 10909, PR-25 comment 10910, PR-26 comment 10911. Sau khi đăng, bước "tắt hẳn CIS" trong nháp PR-36 đã làm xong (docs/audits/2026-12-26-S324-game-day-photos/).
 
 ## Câu → bằng chứng (nội bộ, không đăng)
 

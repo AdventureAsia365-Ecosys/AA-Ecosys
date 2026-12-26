@@ -1,0 +1,13 @@
+12:33:59Z tp-home http 200 {"h1":"Plan your Asia adventure, tailor-made with an advisor","photos":87,"loaded":58,"broken":0,"cisHost":0,"path":"/"}
+12:34:04Z tp-tour1 http 200 {"h1":"Twin City Tour, Metro Cebu and Mactan Island — 1 Day","photos":29,"loaded":10,"broken":0,"cisHost":0,"path":"/tours/twin-city-tour-metro-cebu-and-mactan-island-1-day-philippines-ba6a8279"}
+12:34:05Z bk-countries http 200 {"h1":"Countries","photos":15,"loaded":15,"broken":0,"cisHost":0,"path":"/catalog/countries"}
+12:34:07Z crm-0 http 200 {"h1":"Choose an agency","photos":0,"loaded":0,"broken":0,"cisHost":0,"path":"/select-agency"}
+12:34:09Z tp-tour2 http 200 {"h1":"Agra and Jaipur Tour from Delhi — 2 Days","photos":0,"loaded":0,"broken":0,"cisHost":0,"path":"/tours/agra-and-jaipur-tour-from-delhi-2-days-india-a4966d23"}
+12:34:11Z bk-destinations http 200 {"h1":"Destinations","photos":0,"loaded":0,"broken":0,"cisHost":0,"path":"/catalog/destinations"}
+12:34:13Z tp-tour3 http 200 {"h1":"Afternoon Safari in Yala National Park — 1 Day","photos":1,"loaded":1,"broken":0,"cisHost":0,"path":"/tours/afternoon-safari-in-yala-national-park-1-day-sri-lanka-162038fe"}
+12:34:13Z tp image responses {"img.lumiguides.it.com 200 Hit":29,"tripplanner.lumiguides.it.com 200 Miss":8,"tripplanner.lumiguides.it.com 200 Hit":2,"api.mapbox.com 200 Hit":3}
+12:34:16Z bk-tripplans http 200 {"h1":"Trip plans","photos":5,"loaded":5,"broken":0,"cisHost":0,"path":"/catalog/trip-plans"}
+12:34:17Z crm-1 http 200 {"h1":"Add-ons","photos":0,"loaded":0,"broken":0,"cisHost":0,"path":"/settings/add-ons"}
+12:34:17Z crm image responses {"portal.lumiguides.it.com 200 Miss":1}
+12:34:24Z bk-hotels http 200 {"h1":"Hotels","photos":0,"loaded":0,"broken":0,"cisHost":0,"path":"/hotels"}
+12:34:24Z bk image responses {"booking.lumiguides.it.com 200 ":4,"img.lumiguides.it.com 200 Hit":25}
