@@ -83,7 +83,7 @@ Content waves (AA-1474): `a3_atomize` reads `cis.ops.wave_atomize_parallel_tours
 workers), and `s1_rewrite` with `a3_atomize` never take a worker's last main slot. While CIS is over
 `cis.ops.wave_db_seconds_per_hour` (seconds of its own statement time in a UTC clock hour, 0 = no cap, the default), the
 worker starts no new item of an open wave until the next hour: the wave shows `paused_by = db_time` with the reason in
-`GET /admin/waves`, and each waiting job says it in `progress.waiting_for`. Tours a person publishes are never held.
+`GET /admin/waves`, and each waiting job says it in `progress.wave_db_hold`. Tours a person publishes are never held.
 Resuming the wave by hand does not help; raise the cap.
 
 ### Registered kinds (generated)
