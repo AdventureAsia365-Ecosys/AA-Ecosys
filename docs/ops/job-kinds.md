@@ -90,11 +90,11 @@ Resuming the wave by hand does not help; raise the cap.
 
 <!-- gen:job-kinds-cis -->
 
-83 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+84 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
-| `a3_atomize` | `services/jobs/a3_atomize_job.py` | 1 | 2 | 1800 | no | no | no |
+| `a3_atomize` | `services/jobs/a3_atomize_job.py` | ? | 2 | 1800 | no | no | no |
 | `ai_usage_rollup` | `services/jobs/ai_usage_rollup_job.py` | 1 | 2 | 1200 | **yes** | no | **yes** |
 | `aws_bill_refresh` | `services/jobs/aws_bill_refresh_job.py` | 1 | 1 | 120 | **yes** | no | no |
 | `compliance_db_checks` | `services/jobs/compliance_db_checks_job.py` | 1 | 2 | 120 | **yes** | no | **yes** |
@@ -166,6 +166,7 @@ Resuming the wave by hand does not help; raise the cap.
 | `tour_paa_backfill` | `services/jobs/tour_paa_job.py` | 1 | 2 | 1800 | no | no | no |
 | `tour_place_read_refresh` | `services/jobs/tour_place_read_job.py` | 1 | 3 | 300 | no | no | no |
 | `tour_retirement_fanout` | `services/jobs/tour_retirement_jobs.py` | 2 | 5 | 120 | no | no | no |
+| `tour_sku_proposal` | `services/jobs/tour_sku_proposal_job.py` | 1 | 2 | 60 | no | no | no |
 | `tour_sync_check` | `services/jobs/tour_sync_check_job.py` | 1 | 2 | 600 | **yes** | no | **yes** |
 | `tripplanner_custom_domain` | `services/jobs/tripplanner_custom_domain_job.py` | 1 | 3 | 120 | **yes** | no | no |
 | `tripplanner_purge` | `services/jobs/tripplanner_purge_job.py` | 1 | 4 | 60 | no | no | no |
@@ -178,7 +179,7 @@ Resuming the wave by hand does not help; raise the cap.
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `76e54f25` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `c2168a62` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -357,19 +358,20 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 
 <!-- gen:job-kinds-tripplanner -->
 
-7 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
+8 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
 
 | Kind | Daily | Max attempts |
 |---|---|---|
 | `tp_lead_deliver` | **yes** | 3 |
 | `tp_retention_ai_rate_counter` | **yes** | 1 |
 | `tp_retention_outbox_redact` | **yes** | 1 |
+| `tp_synthetic_traveller_seed` | no | 1 |
 | `tp_tenant_backup` | **yes** | 2 |
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
 | `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `12ee29e0` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `defff23b` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

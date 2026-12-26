@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-26",
- "synced_at": "2026-12-26T11:11Z",
+ "synced_at": "2026-12-26T14:35Z",
  "session": "S324",
  "next_session": "S325",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
@@ -790,6 +790,20 @@
   }
  ],
  "log": [
+  {
+   "session": "S324",
+   "date": "26/12/2026",
+   "closed": [
+    "AA-1309",
+    "AA-1483"
+   ],
+   "canceled": [],
+   "created": [],
+   "reopened": [],
+   "notes": [
+    "S324 (tối 26/12, tách phiên cùng ngày): 25/25 nhóm lỗi ở khu kiểm nội dung mở đúng số bài; truy vấn ảnh bìa tour 212 ms còn 5 ms (migration CIS 574); khử trùng địa điểm và trang kiểm tra địa điểm không còn giữ worker và API; trang Nhân sự và Vai trò mới; trang pháp lý TripPlanner v0.3 live; diễn tập tắt CIS API đạt; 3 comment Jira đã đăng; 10 PR, 2 issue Done"
+   ]
+  },
   {
    "session": "S323",
    "date": "26/12/2026",
@@ -3066,9 +3080,9 @@
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S324",
+   "session": "S325",
    "size": "L",
-   "next": "S324: Chờ chủ doanh nghiệp tự duyệt lần đầu.",
+   "next": "S325: Chờ chủ doanh nghiệp tự duyệt lần đầu.",
    "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); khoá chi trả 24 giờ đã chứng minh 25/12"
   },
   {
@@ -3090,7 +3104,7 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S324",
+   "session": "S325",
    "size": "M",
    "next": "Tuần 28/12: cấp quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp.",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
@@ -3330,9 +3344,9 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "S324: Form hook + SettingsPage trong kit.",
+   "next": "S325: Form hook + SettingsPage trong kit.",
    "needs": ""
   },
   {
@@ -3498,22 +3512,10 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "S324: Viết lại tour chạy thành job phía server.",
+   "next": "S325: Viết lại tour chạy thành job phía server.",
    "needs": "Chi phí: LLM rewrite test on ≤ 3 tours (subset rule)"
-  },
-  {
-   "id": "AA-1309",
-   "title": "[CIS] Make Tenant QA one Pieces workspace with a gate pivot",
-   "status": "In Review",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S324",
-   "size": "",
-   "next": "Cho danh sách và thống kê đọc cùng một nguồn gate, so lại mọi gate, rồi đóng.",
-   "needs": ""
   },
   {
    "id": "AA-1311",
@@ -3522,9 +3524,9 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "S324: Lát 2: danh bạ nhân viên + ma trận quyền; lát 3: ngăn chi tiết job.",
+   "next": "Mở lane phần 3 (đã soạn sẵn trong S325-lanes.json).",
    "needs": ""
   },
   {
@@ -3654,9 +3656,9 @@
    "priority": "Low",
    "project": "tpbk",
    "milestone": "M-R7",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "S324: TripPlanner #392 chờ tech lead xác nhận lời văn; kiểm trang điều khoản CRM khi đăng nhập.",
+   "next": "S325: 13 điểm lời văn pháp lý chờ tech lead và luật sư.",
    "needs": ""
   },
   {
@@ -3714,7 +3716,7 @@
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S324",
+   "session": "S325",
    "size": "XS",
    "next": "Đọc lượt Partner E2E theo lịch 27/12.",
    "needs": ""
@@ -3726,9 +3728,9 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "Đưa phần tính của place_dedupe ra khỏi event loop, rồi đo lại hai vòng.",
+   "next": "Đo lại 2 vòng nếu tech lead duyệt.",
    "needs": "cần xếp slot"
   },
   {
@@ -3750,9 +3752,9 @@
    "priority": "High",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "Đọc số liệu CloudFront 27/12; diễn tập tắt CIS nếu được đồng ý.",
+   "next": "Đọc số liệu CloudFront 27/12, cập nhật trang chế độ suy giảm, rồi đóng.",
    "needs": ""
   },
   {
@@ -3762,21 +3764,9 @@
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S324",
+   "session": "S325",
    "size": "",
-   "next": "S324: Chờ chủ doanh nghiệp trả lời quy tắc SKU.",
-   "needs": ""
-  },
-  {
-   "id": "AA-1483",
-   "title": "[Booking] Agency tariff read keeps getting slower — find the cause and bring it back under 100 ms",
-   "status": "Todo",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "M5",
-   "session": "S324",
-   "size": "",
-   "next": "Mở lane sửa view tour (đã soạn sẵn).",
+   "next": "S325: Chờ chủ doanh nghiệp trả lời quy tắc SKU.",
    "needs": ""
   }
  ]
