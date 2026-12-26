@@ -23,10 +23,12 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
   ENV-3    A command that prints the whole environment, values included: `env` / `printenv` with no command or name,
            bare `export` / `export -p` / `declare -x|-p` / `typeset -x|-p` / `set`, a read of /proc/<pid>/environ,
            `docker|podman|kubectl ... env`. The output (tokens included) stays in the transcript and in logs. Passes
-           when a later stage of the same pipeline keeps the names only (`| cut -d= -f1`, `| sed 's/=.*//'`)
-           or counts (`| wc`, `| grep -c|-q`). `| grep <pattern>` does not: it prints the values it matches, also of variables nobody
-           meant. Nor does a stage that copies the output first (`| tee f |`) or a file.
-           Not seen: a program that prints its own environment (python os.environ).
+           when a later stage of the same pipeline keeps the names only (`| cut -d= -f1`, `| sed 's/=.*//'`,
+           `| awk -F= '{print $1}'`) or counts (`| wc`, `| grep -c|-q`). `| grep <pattern>` does not: it prints the
+           values it matches, also of variables nobody meant. Nor does a stage that copies the output
+           first (`| tee f |`) or a file.
+           Not seen: `echo "$(env)"` (quoted text is blanked), a script file, a program that prints its own
+           environment (python os.environ).
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `nohup ... >/dev/null`): when it
            fails nobody can tell why. Write a log file or use the tool's own background mode.
   WT-1     `git worktree add` with a path outside <project>/.tmp-session/wt/ (resolved from -C <repo> and `cd`; a
@@ -432,11 +434,13 @@ def _rule_env(t: Text) -> str | None:
 
 
 # ENV-3: what prints every variable with its value, and the later pipeline stages that drop the values.
-_FD_DUP = re.compile(r"\d*>&\d+|\d*>&-")
-_REDIRECT = re.compile(r"(?:\d*|&)>>?\|?\s*(\S+)")
+_FD_DUP = re.compile(r"(?<!\d)\d{0,2}>&(?:\d{1,2}|-)")
+_OTHER_FD = re.compile(r"(?<!\S)[2-9]>>?\|?\s*\S+")  # stderr and up: the values go to stdout all the same
+_REDIRECT = re.compile(r"(?:(?<!\d)\d{1,2}|&)?>>?\|?\s*(\S+)")
 _PROC_ENVIRON = re.compile(r"/proc/[^\s/]+/(?:task/[^\s/]+/)?environ\b")
 _CONTAINER_RUNNERS = frozenset({"docker", "podman", "kubectl", "docker-compose"})
-_SED_MASK = re.compile(r"""\|\s*sed\s+(?:-[Er]\s+)?(['"])s([/|,])=\.\*\2[^/|,]*\2g?\1""")  # `| sed 's/=.*/=set/'`
+_SED_MASK = re.compile(r"""\|\s*sed\s+(?:-[Ere]+\s+)*(['"])s([/|,])=\.\*\$?\2[^/|,]*\2g?\1"""
+                       r"""|\|\s*awk\s+-F\s?['"]?=['"]?\s+'\{\s*print \$1;?\s*\}'""")
 _LINE_SELECTORS = frozenset({"grep", "egrep", "fgrep", "rg"})
 
 
@@ -483,9 +487,11 @@ def _prints_environment(words: list[str]) -> str | None:
         return prog
     if prog == "set" and not args:
         return "set"
-    if prog in _CONTAINER_RUNNERS and len(args) > 1 and args[-1] in ("env", "printenv"):
+    if prog in _CONTAINER_RUNNERS and {"exec", "run"} & set(args[:-1]) and args[-1] in ("env", "printenv") \
+            and args[-2] not in ("which", "-n", "--name", "-c", "--container"):
         return f"{prog} ... {args[-1]}"
-    if prog not in _LINE_SELECTORS | {"ls", "stat", "test", "["} and any(_PROC_ENVIRON.search(a) for a in w):
+    if prog not in {"ls", "stat", "test", "[", "echo", "git"} and not _drops_values(words) \
+            and any(_PROC_ENVIRON.search(a) for a in w):
         return "a read of /proc/<pid>/environ"
     return None
 
@@ -503,7 +509,7 @@ def _drops_values(words: list[str]) -> bool:
 
 
 def _rule_env_dump(t: Text) -> str | None:
-    sk = _FD_DUP.sub(" ", t.skeleton).replace("|&", "|")
+    sk = _OTHER_FD.sub(" ", _FD_DUP.sub(" ", t.skeleton).replace("|&", "|"))
     parts = _CMD_SPLIT.split(re.sub(r"&(>>?)", r"\1", sk))
     for i in range(0, len(parts), 2):
         if i and "(" in parts[i - 1] and re.search(r"(?:^|\s)[A-Za-z_]\w*\+?=$", parts[i - 2]):
@@ -523,7 +529,7 @@ def _rule_env_dump(t: Text) -> str | None:
         while not targets and j + 2 < len(parts) and parts[j + 1] == "|":
             j += 2
             stage = parts[j].split()
-            if _drops_values(stage) or (program(stage)[0] == "sed" and _SED_MASK.search(t.raw)):
+            if _drops_values(stage) or (program(stage)[0] in ("sed", "awk") and _SED_MASK.search(t.raw)):
                 safe = True
                 break
             if program(stage)[0] == "tee" or _REDIRECT.search(parts[j]):
@@ -1130,8 +1136,8 @@ FIX = {
     "ENV-1": "When the inner command fails or prints nothing, `export` prints the whole environment (tokens "
              "included). Capture the output first, check it is not empty, then pass it to one command: "
              "C=$(<command>); [ -n \"$C\" ] || exit 1; env $(tr '\\n' ' ' <<<\"$C\") <command>  (inside bash -c).",
-    "ENV-3": "The output holds tokens and stays in the transcript and the logs. Names only: `env | cut -s -d= -f1`. Is one "
-             "variable set: `[ -n \"${NAME:-}\" ] && echo set`. One variable that is not a secret: `printenv NAME`.",
+    "ENV-3": "The output holds tokens and stays in the transcript and the logs. Names only: `env | cut -s -d= -f1`. "
+             "Is one variable set: `[ -n \"${NAME:-}\" ] && echo set`. One variable that is not a secret: `printenv NAME`.",
     "RAM-1": "Wait for the heavy step that is running to finish (or stop a stale one) and run it then; a lane runs "
              "targeted tests, not a whole suite. Override, logged: prefix the command with GUARD_RAM_OVERRIDE=1.",
     "WT-1": "Give an absolute lane path: git -C <repo> worktree add <project>/.tmp-session/wt/<session>-<lane> "
