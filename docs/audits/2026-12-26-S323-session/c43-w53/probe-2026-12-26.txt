@@ -1,0 +1,470 @@
+# DB Migrate run-script db/scripts/aa838_capacity_probe.py, AA-CIS-Infra run 51899933755 (finished 2026-12-26T05:01:30Z); runner timestamps and setup lines removed
+MIGRATE run-script: file=db/scripts/aa838_capacity_probe.py sha256=50bfae9cf203
+MIGRATE master login: run-script needs the RDS master aa_cis_admin and the task logs in as db_migrator: reading the RDS-managed master secret of aa-cis-dev-db in the task (AA-1182)
+MIGRATE master login: aa_cis_admin (in-task RDS-managed secret of aa-cis-dev-db)
+MIGRATE ran as: aa_cis_admin (run-script, READ_ONLY: default_transaction_read_only=on)
+MIGRATE idle: booking.job running=0 queued=0
+MIGRATE idle: crm.job running=0 queued=0 (exempt: crm_booking_sync, crm_heartbeat, crm_membership_pull)
+MIGRATE idle: shared.job running=0 queued=0
+MIGRATE idle: tripplanner.job running=0 queued=0
+MIGRATE idle: shared.rerun_wave open=0
+MIGRATE run-script: READ_ONLY script, the idle check is report-only (no wait, no refusal)
+MIGRATE run-script: PII guard on: 234 personal-data columns in 100 tenant tables; statements that return them are refused (AA-969 d16)
+MIGRATE run-script: main(conn) starts; its output follows
+PROBE [header] login=aa_cis_admin at=2026-12-26T05:00:45Z postmaster_start=2026-12-06 05:34:06.810285+00:00 read_all_stats=True
+PROBE [header] PostgreSQL 15.17 on aarch64-unknown-linux-gnu
+PROBE [setting] autovacuum_analyze_scale_factor=0.05
+PROBE [setting] autovacuum_naptime=15s
+PROBE [setting] autovacuum_vacuum_scale_factor=0.1
+PROBE [setting] effective_cache_size=1056918kB
+PROBE [setting] idle_in_transaction_session_timeout=60000ms
+PROBE [setting] log_lock_waits=on
+PROBE [setting] log_min_duration_statement=500ms
+PROBE [setting] maintenance_work_mem=65536kB
+PROBE [setting] max_connections=181
+PROBE [setting] pg_stat_statements.max=20000
+PROBE [setting] pg_stat_statements.track=top
+PROBE [setting] shared_buffers=528458kB
+PROBE [setting] shared_preload_libraries=rdsutils,pg_stat_statements,rds_casts
+PROBE [setting] statement_timeout=900000ms
+PROBE [setting] superuser_reserved_connections=3
+PROBE [setting] track_io_timing=on
+PROBE [setting] work_mem=4096kB
+PROBE [database] aa_cis_dev size=3047.1MB backends=23 commit=110896864 rollback=666668 cache_hit=99.73% temp_files=14257 temp=105151.0MB deadlocks=0 conflicts=0 xid_age=7868054 stats_reset=None
+PROBE [database] postgres size=7.6MB backends=0 commit=914810 rollback=0 cache_hit=99.99% temp_files=0 temp=0.0MB deadlocks=0 conflicts=0 xid_age=7868054 stats_reset=None
+PROBE [schema] shared tables=120 total=1286.1MB heap=550.2MB indexes=693.2MB
+PROBE [schema] acp_contract tables=15 total=814.0MB heap=110.6MB indexes=368.4MB
+PROBE [schema] geo tables=18 total=399.1MB heap=85.3MB indexes=184.8MB
+PROBE [schema] crm tables=152 total=259.8MB heap=138.2MB indexes=73.0MB
+PROBE [schema] acp_shared tables=33 total=153.1MB heap=81.0MB indexes=55.3MB
+PROBE [schema] silver_aa_internal tables=12 total=36.2MB heap=12.1MB indexes=4.0MB
+PROBE [schema] booking tables=115 total=31.1MB heap=15.5MB indexes=13.5MB
+PROBE [schema] tripplanner tables=15 total=18.4MB heap=7.1MB indexes=11.0MB
+PROBE [schema] gold_aa_internal tables=8 total=11.2MB heap=5.3MB indexes=1.3MB
+PROBE [schema] compliance tables=9 total=1.4MB heap=0.6MB indexes=0.4MB
+PROBE [schema] learn tables=9 total=0.4MB heap=0.0MB indexes=0.3MB
+PROBE [schema] retired tables=2 total=0.1MB heap=0.0MB indexes=0.0MB
+PROBE [schema] acp_deliver tables=1 total=0.0MB heap=0.0MB indexes=0.0MB
+PROBE [schema] public tables=1 total=0.0MB heap=0.0MB indexes=0.0MB
+PROBE [table_size] shared.decision_log total=653.4MB heap=229.6MB idx=423.7MB toast=0.0MB live~777953 dead=19 dead_pct=0.0 seq=770 idx_scan=10836285 ins/upd/del=769299/24/695728 heap_cache_hit=75.5% last_autovac=2026-12-16 20:20:04.086130+00:00 autovac_n=20
+PROBE [table_size] acp_contract.atom_embedding total=547.8MB heap=2.8MB idx=272.0MB toast=273.0MB live~34550 dead=0 dead_pct=0.0 seq=593 idx_scan=510887 ins/upd/del=31970/0/0 heap_cache_hit=96.1% last_autovac=2026-12-15 19:53:06.502307+00:00 autovac_n=7
+PROBE [table_size] shared.llm_call_log total=367.7MB heap=180.0MB idx=187.6MB toast=0.0MB live~600272 dead=200 dead_pct=0.0 seq=22906 idx_scan=40406907 ins/upd/del=483897/0/200 heap_cache_hit=96.4% last_autovac=2026-12-17 17:38:58.178436+00:00 autovac_n=20
+PROBE [table_size] geo.tour_place total=243.9MB heap=7.5MB idx=110.4MB toast=125.9MB live~14783 dead=506 dead_pct=3.4 seq=25645 idx_scan=25697628 ins/upd/del=39606/8696/24823 heap_cache_hit=99.9% last_autovac=2026-12-17 00:06:14.362950+00:00 autovac_n=37
+PROBE [table_size] crm.audit_event_p202612 total=110.9MB heap=57.4MB idx=23.5MB toast=30.0MB live~168884 dead=0 dead_pct=0.0 seq=577 idx_scan=89866 ins/upd/del=168884/0/0 heap_cache_hit=87.6% last_autovac=2026-12-24 10:19:25.037748+00:00 autovac_n=16
+PROBE [table_size] shared.tenant_api_usage total=82.0MB heap=40.5MB idx=41.5MB toast=0.0MB live~333511 dead=6565 dead_pct=2.0 seq=33 idx_scan=291894 ins/upd/del=298183/0/6496 heap_cache_hit=94.4% last_autovac=2026-12-22 21:09:17.273295+00:00 autovac_n=23
+PROBE [table_size] acp_contract.atom_ranking total=76.9MB heap=24.0MB idx=52.9MB toast=0.0MB live~95958 dead=0 dead_pct=0.0 seq=40802 idx_scan=329385 ins/upd/del=19039049/18951641/18975599 heap_cache_hit=99.8% last_autovac=2026-12-23 08:49:01.690070+00:00 autovac_n=1108
+PROBE [table_size] acp_shared.ops_sample total=70.6MB heap=44.8MB idx=25.7MB toast=0.0MB live~120631 dead=3549 dead_pct=2.9 seq=6150 idx_scan=342574 ins/upd/del=124180/0/3549 heap_cache_hit=99.9% last_autovac=2026-12-20 07:26:29.626466+00:00 autovac_n=14
+PROBE [table_size] geo.tour_junction total=65.5MB heap=26.2MB idx=39.2MB toast=0.0MB live~244170 dead=0 dead_pct=0.0 seq=1408 idx_scan=1 ins/upd/del=6542894/0/6298724 heap_cache_hit=99.3% last_autovac=2026-12-23 08:50:48.002483+00:00 autovac_n=137
+PROBE [table_size] acp_contract.question_embedding total=63.5MB heap=1.2MB idx=0.9MB toast=61.3MB live~7753 dead=0 dead_pct=0.0 seq=161 idx_scan=6977 ins/upd/del=6840/0/0 heap_cache_hit=66.4% last_autovac=2026-11-16 08:30:17.510706+00:00 autovac_n=3
+PROBE [table_size] geo.tour_leg total=63.3MB heap=37.8MB idx=25.4MB toast=0.0MB live~85961 dead=0 dead_pct=0.0 seq=3342 idx_scan=110 ins/upd/del=3054960/0/2968999 heap_cache_hit=97.5% last_autovac=2026-12-23 08:50:48.788888+00:00 autovac_n=136
+PROBE [table_size] crm.audit_export_manifest total=50.6MB heap=36.9MB idx=13.6MB toast=0.0MB live~80355 dead=0 dead_pct=0.0 seq=27 idx_scan=164063 ins/upd/del=80358/0/0 heap_cache_hit=92.1% last_autovac=2026-12-16 02:16:19.752198+00:00 autovac_n=12
+PROBE [table_size] shared.job total=45.5MB heap=21.8MB idx=6.8MB toast=16.9MB live~23115 dead=19 dead_pct=0.1 seq=46056 idx_scan=16804793 ins/upd/del=37023/182553/14233 heap_cache_hit=100.0% last_autovac=2026-12-26 04:34:50.341497+00:00 autovac_n=530
+PROBE [table_size] shared.llm_cassette total=41.1MB heap=28.0MB idx=9.3MB toast=3.7MB live~16049 dead=349 dead_pct=2.2 seq=20 idx_scan=899 ins/upd/del=36277/0/20227 heap_cache_hit=66.7% last_autovac=2026-12-21 01:29:20.014174+00:00 autovac_n=12
+PROBE [table_size] acp_contract.tour_atoms total=36.7MB heap=32.9MB idx=3.6MB toast=0.2MB live~63871 dead=1040 dead_pct=1.6 seq=120257 idx_scan=41895455 ins/upd/del=52189/47114/0 heap_cache_hit=100.0% last_autovac=2026-12-16 20:15:18.970842+00:00 autovac_n=12
+PROBE [table_size] silver_aa_internal.generated_content total=23.3MB heap=4.6MB idx=2.7MB toast=16.0MB live~2794 dead=181 dead_pct=6.5 seq=20480 idx_scan=4522180 ins/upd/del=2292/2140/0 heap_cache_hit=99.5% last_autovac=2026-12-16 14:21:18.154669+00:00 autovac_n=6
+PROBE [table_size] acp_shared.web_vital_sample total=23.2MB heap=11.9MB idx=11.3MB toast=0.0MB live~71366 dead=13 dead_pct=0.0 seq=44 idx_scan=71436 ins/upd/del=71366/13/0 heap_cache_hit=84.4% last_autovac=2026-12-23 10:28:23.020456+00:00 autovac_n=12
+PROBE [table_size] crm.audit_event_p202611 total=22.1MB heap=11.3MB idx=5.0MB toast=5.8MB live~34980 dead=0 dead_pct=0.0 seq=669 idx_scan=94085 ins/upd/del=34980/0/0 heap_cache_hit=90.3% last_autovac=2026-11-30 07:15:07.091077+00:00 autovac_n=9
+PROBE [table_size] crm.job total=20.7MB heap=10.9MB idx=9.7MB toast=0.0MB live~23127 dead=369 dead_pct=1.6 seq=18581 idx_scan=23263607 ins/upd/del=535948/1071892/512821 heap_cache_hit=100.0% last_autovac=2026-12-26 04:42:06.030481+00:00 autovac_n=4187
+PROBE [table_size] acp_contract.search_demand total=20.0MB heap=12.5MB idx=7.4MB toast=0.0MB live~129677 dead=619 dead_pct=0.5 seq=7029 idx_scan=205468 ins/upd/del=125089/6581/0 heap_cache_hit=90.9% last_autovac=2026-11-09 23:05:54.700868+00:00 autovac_n=10
+PROBE [table_size] acp_contract.search_volume_monthly total=18.7MB heap=10.2MB idx=8.5MB toast=0.0MB live~107244 dead=0 dead_pct=0.0 seq=15 idx_scan=107256 ins/upd/del=107244/0/0 heap_cache_hit=96.5% last_autovac=2026-12-17 17:26:24.179314+00:00 autovac_n=10
+PROBE [table_size] shared.cost_explorer_app_snapshot total=16.7MB heap=7.8MB idx=8.9MB toast=0.0MB live~70270 dead=0 dead_pct=0.0 seq=754 idx_scan=6660 ins/upd/del=70270/0/0 heap_cache_hit=94.9% last_autovac=2026-12-17 01:02:35.886371+00:00 autovac_n=11
+PROBE [table_size] acp_shared.content_piece total=16.3MB heap=0.7MB idx=3.6MB toast=12.0MB live~469 dead=27 dead_pct=5.8 seq=32371 idx_scan=2279757 ins/upd/del=469/960/0 heap_cache_hit=99.9% last_autovac=2026-11-13 00:55:25.534318+00:00 autovac_n=13
+PROBE [table_size] tripplanner.ai_rate_counter total=16.3MB heap=6.1MB idx=10.1MB toast=0.0MB live~52398 dead=92 dead_pct=0.2 seq=12 idx_scan=261520 ins/upd/del=52398/209045/0 heap_cache_hit=92.1% last_autovac=2026-12-16 10:10:30.466921+00:00 autovac_n=10
+PROBE [table_size] acp_contract.atom_matches total=13.9MB heap=6.4MB idx=7.4MB toast=0.0MB live~49012 dead=1019 dead_pct=2.1 seq=47 idx_scan=196455 ins/upd/del=43265/126714/0 heap_cache_hit=95.3% last_autovac=2026-12-17 17:39:58.059781+00:00 autovac_n=7
+PROBE [table_size] acp_shared.audit_log total=13.1MB heap=8.8MB idx=4.2MB toast=0.2MB live~18391 dead=18 dead_pct=0.1 seq=1250 idx_scan=771519 ins/upd/del=18380/0/0 heap_cache_hit=96.0% last_autovac=2026-12-10 06:23:11.243107+00:00 autovac_n=6
+PROBE [table_size] shared.llm_shadow_log total=12.0MB heap=10.1MB idx=0.6MB toast=1.3MB live~6166 dead=0 dead_pct=0.0 seq=21 idx_scan=479 ins/upd/del=3345/0/0 heap_cache_hit=49.6% last_autovac=2026-10-08 07:37:51.612199+00:00 autovac_n=1
+PROBE [table_size] booking.job total=12.0MB heap=8.1MB idx=3.8MB toast=0.0MB live~13722 dead=136 dead_pct=1.0 seq=19802 idx_scan=7206465 ins/upd/del=42329/84715/28268 heap_cache_hit=95.0% last_autovac=2026-12-26 02:00:26.999789+00:00 autovac_n=470
+PROBE [table_size] shared.eval_golden_item total=10.7MB heap=1.0MB idx=0.2MB toast=9.5MB live~834 dead=3 dead_pct=0.4 seq=1116 idx_scan=8249 ins/upd/del=837/0/0 heap_cache_hit=94.2% last_autovac=None autovac_n=0
+PROBE [table_size] shared.destinations total=9.7MB heap=8.1MB idx=1.5MB toast=0.0MB live~8807 dead=462 dead_pct=5.2 seq=347652 idx_scan=256225527 ins/upd/del=7645/19635/0 heap_cache_hit=100.0% last_autovac=2026-11-01 01:22:04.044978+00:00 autovac_n=11
+PROBE [table_rows] shared.decision_log live~777953 dead=19 total=653.4MB
+PROBE [table_rows] shared.llm_call_log live~600272 dead=200 total=367.7MB
+PROBE [table_rows] shared.tenant_api_usage live~333511 dead=6565 total=82.0MB
+PROBE [table_rows] geo.tour_junction live~244170 dead=0 total=65.5MB
+PROBE [table_rows] crm.audit_event_p202612 live~168884 dead=0 total=110.9MB
+PROBE [table_rows] acp_contract.search_demand live~129677 dead=619 total=20.0MB
+PROBE [table_rows] acp_shared.ops_sample live~120631 dead=3549 total=70.6MB
+PROBE [table_rows] acp_contract.search_volume_monthly live~107244 dead=0 total=18.7MB
+PROBE [table_rows] acp_contract.atom_ranking live~95958 dead=0 total=76.9MB
+PROBE [table_rows] geo.tour_leg live~85961 dead=0 total=63.3MB
+PROBE [table_rows] crm.audit_export_manifest live~80355 dead=0 total=50.6MB
+PROBE [table_rows] acp_shared.web_vital_sample live~71366 dead=13 total=23.2MB
+PROBE [table_rows] shared.cost_explorer_app_snapshot live~70270 dead=0 total=16.7MB
+PROBE [table_rows] acp_contract.tour_atoms live~63871 dead=1040 total=36.7MB
+PROBE [table_rows] tripplanner.ai_rate_counter live~52398 dead=92 total=16.3MB
+PROBE [table_rows] acp_contract.segment_research_log live~50331 dead=266 total=6.6MB
+PROBE [table_rows] acp_contract.atom_matches live~49012 dead=1019 total=13.9MB
+PROBE [table_rows] acp_shared.atom_place_card live~35622 dead=220 total=4.8MB
+PROBE [table_rows] crm.audit_event_p202611 live~34980 dead=0 total=22.1MB
+PROBE [table_rows] acp_contract.atom_embedding live~34550 dead=0 total=547.8MB
+PROBE [table_rows] crm.job live~23127 dead=369 total=20.7MB
+PROBE [table_rows] shared.job live~23115 dead=19 total=45.5MB
+PROBE [table_rows] acp_contract.place_keyword live~22721 dead=8 total=6.7MB
+PROBE [table_rows] acp_contract.atomize_day_fingerprint live~20341 dead=4 total=3.7MB
+PROBE [table_rows] acp_shared.place_card_alias live~19234 dead=2 total=3.2MB
+PROBE [table_rows] acp_contract.atom_segment_member live~18803 dead=780 total=7.8MB
+PROBE [table_rows] geo.tour_stop live~18556 dead=0 total=7.9MB
+PROBE [table_rows] acp_shared.audit_log live~18391 dead=18 total=13.1MB
+PROBE [table_rows] shared.llm_cassette live~16049 dead=349 total=41.1MB
+PROBE [table_rows] geo.tour_place live~14783 dead=506 total=243.9MB
+PROBE [bloat] tables with dead/live > 20% and >= 1000 dead rows: 0
+PROBE [index_size] acp_contract.idx_atom_embedding_vector on atom_embedding size=270.0MB scans=106 unique=False pk=False
+PROBE [index_size] shared.decision_log_stage_created_cov_idx on decision_log size=113.5MB scans=2425 unique=False pk=False
+PROBE [index_size] shared.decision_log_cache_idx on decision_log size=111.4MB scans=6093196 unique=False pk=False
+PROBE [index_size] geo.tour_place_embedding_hnsw on tour_place size=106.7MB scans=224 unique=False pk=False
+PROBE [index_size] shared.decision_log_question_created_cov_idx on decision_log size=100.0MB scans=20984 unique=False pk=False
+PROBE [index_size] shared.decision_log_subject_idx on decision_log size=51.9MB scans=4647974 unique=False pk=False
+PROBE [index_size] shared.idx_llm_call_log_stage_created on llm_call_log size=44.2MB scans=15737 unique=False pk=False
+PROBE [index_size] shared.idx_llm_call_log_model_created on llm_call_log size=42.1MB scans=191 unique=False pk=False
+PROBE [index_size] geo.tour_junction_pkey on tour_junction size=39.2MB scans=1 unique=True pk=True
+PROBE [index_size] shared.idx_llm_call_log_tenant_created on llm_call_log size=32.6MB scans=24810 unique=False pk=False
+PROBE [index_size] acp_contract.atom_ranking_pkey on atom_ranking size=30.1MB scans=1089 unique=True pk=True
+PROBE [index_size] geo.tour_leg_pkey on tour_leg size=24.3MB scans=110 unique=True pk=True
+PROBE [index_size] shared.decision_log_created_id_idx on decision_log size=23.4MB scans=71694 unique=False pk=False
+PROBE [index_size] shared.llm_call_log_created_id_idx on llm_call_log size=23.2MB scans=262158 unique=False pk=False
+PROBE [index_size] shared.llm_call_log_pkey on llm_call_log size=22.1MB scans=204 unique=True pk=True
+PROBE [index_size] shared.decision_log_pkey on decision_log size=16.7MB scans=8 unique=True pk=True
+PROBE [index_size] acp_contract.idx_atom_ranking_current_identity on atom_ranking size=15.8MB scans=267236 unique=True pk=False
+PROBE [index_size] shared.llm_call_log_typesafe_created_idx on llm_call_log size=14.3MB scans=1704 unique=False pk=False
+PROBE [index_size] shared.tenant_api_usage_pkey on tenant_api_usage size=13.8MB scans=3880 unique=True pk=True
+PROBE [index_size] crm.audit_event_p202612_tenant_id_at_idx on audit_event_p202612 size=11.7MB scans=80013 unique=False pk=False
+PROBE [index_size] acp_shared.ops_sample_kind_subject_idx on ops_sample size=11.2MB scans=38984 unique=False pk=False
+PROBE [index_size] acp_shared.ops_sample_kind_subject_at_key on ops_sample size=10.8MB scans=193162 unique=True pk=False
+PROBE [index_size] shared.tenant_api_usage_tenant_called_idx on tenant_api_usage size=10.6MB scans=211817 unique=False pk=False
+PROBE [index_size] tripplanner.ai_rate_counter_pkey on ai_rate_counter size=9.5MB scans=261445 unique=True pk=True
+PROBE [index_size] crm.audit_event_p202612_pkey on audit_event_p202612 size=8.7MB scans=0 unique=True pk=True
+PROBE [index_size] acp_contract.search_volume_monthly_pkey on search_volume_monthly size=7.6MB scans=107256 unique=True pk=True
+PROBE [index_size] acp_contract.search_demand_pkey on search_demand size=7.4MB scans=205468 unique=True pk=True
+PROBE [index_size] shared.idx_tenant_api_usage_called_at on tenant_api_usage size=7.3MB scans=65547 unique=False pk=False
+PROBE [index_size] shared.decision_log_job_idx on decision_log size=6.8MB scans=4 unique=False pk=False
+PROBE [index_size] shared.cost_explorer_app_snapshot_period_idx on cost_explorer_app_snapshot size=5.7MB scans=6589 unique=False pk=False
+PROBE [index_size] shared.llm_call_log_job_idx on llm_call_log size=5.4MB scans=40073491 unique=False pk=False
+PROBE [index_size] crm.audit_export_manifest_seq_uq on audit_export_manifest size=5.3MB scans=160719 unique=True pk=False
+PROBE [index_size] crm.audit_export_manifest_period_uq on audit_export_manifest size=5.3MB scans=3343 unique=True pk=False
+PROBE [index_size] acp_contract.atom_matches_query_atom_id_key on atom_matches size=5.1MB scans=169979 unique=True pk=False
+PROBE [index_size] acp_shared.web_vital_sample_metric_key_key on web_vital_sample size=5.1MB scans=71379 unique=True pk=False
+PROBE [index_size] geo.tour_stop_pkey on tour_stop size=4.8MB scans=9186 unique=True pk=True
+PROBE [index_size] acp_contract.idx_atom_ranking_market_total_rank_current on atom_ranking size=4.5MB scans=23 unique=False pk=False
+PROBE [index_size] crm.job_finished_idx on job size=4.5MB scans=517917 unique=False pk=False
+PROBE [index_size] shared.llm_cassette_request_idx on llm_cassette size=4.2MB scans=0 unique=False pk=False
+PROBE [index_size] acp_shared.idx_content_piece_embedding on content_piece size=3.4MB scans=161 unique=False pk=False
+PROBE [index_size] acp_shared.web_vital_sample_app_metric_idx on web_vital_sample size=3.4MB scans=0 unique=False pk=False
+PROBE [index_size] shared.idx_tenant_api_usage_admin_user_id on tenant_api_usage size=3.3MB scans=4 unique=False pk=False
+PROBE [index_size] shared.idx_tenant_api_usage_tenant_id on tenant_api_usage size=3.2MB scans=10639 unique=False pk=False
+PROBE [index_size] acp_contract.tour_atoms_pkey on tour_atoms size=3.2MB scans=39435357 unique=True pk=True
+PROBE [index_size] shared.idx_tenant_api_usage_actor_type on tenant_api_usage size=3.2MB scans=7 unique=False pk=False
+PROBE [index_size] acp_contract.segment_research_log_pkey on segment_research_log size=3.2MB scans=99611 unique=True pk=True
+PROBE [index_size] crm.audit_export_manifest_pkey on audit_export_manifest size=3.1MB scans=1 unique=True pk=True
+PROBE [index_size] acp_contract.atom_segment_member_pkey on atom_segment_member size=3.1MB scans=2277842 unique=True pk=True
+PROBE [index_size] crm.audit_event_p202612_tenant_id_object_kind_object_id_idx on audit_event_p202612 size=3.0MB scans=9853 unique=False pk=False
+PROBE [index_size] shared.idx_llm_call_log_account on llm_call_log size=2.9MB scans=26096 unique=False pk=False
+PROBE [unused_index] count=176 total=14.9MB (C5.2d: drop candidate only after 30 days at 0)
+PROBE [unused_index] shared.llm_cassette_request_idx on llm_cassette size=4.2MB
+PROBE [unused_index] acp_shared.web_vital_sample_app_metric_idx on web_vital_sample size=3.4MB
+PROBE [unused_index] shared.llm_cassette_trace_idx on llm_cassette size=1.5MB
+PROBE [unused_index] geo.tour_leg_countries_gin on tour_leg size=1.1MB
+PROBE [unused_index] acp_contract.search_volume_monthly_market_month_idx on search_volume_monthly size=0.9MB
+PROBE [unused_index] shared.eval_claim_label_claim_idx on eval_claim_label size=0.3MB
+PROBE [unused_index] shared.llm_cassette_eval_idx on llm_cassette size=0.2MB
+PROBE [unused_index] gold_aa_internal.idx_pt_embedding on published_tours size=0.2MB
+PROBE [unused_index] crm.traveler_name_token_bidx_idx on traveler size=0.1MB
+PROBE [unused_index] booking.notifications_unread_idx on notifications size=0.1MB
+PROBE [unused_index] crm.fx_rate_platform_pair_idx on fx_rate_platform size=0.1MB
+PROBE [unused_index] shared.llm_cassette_tour_idx on llm_cassette size=0.1MB
+PROBE [unused_index] booking.notifications_staff_feed_idx on notifications size=0.1MB
+PROBE [unused_index] shared.eval_claim_label_tenant_idx on eval_claim_label size=0.1MB
+PROBE [unused_index] booking.supplier_requests_ref_idx on supplier_requests size=0.1MB
+PROBE [ledger] shared.llm_call_log live~600272 retention_days=180 oldest=2026-09-17 07:28:31.346449+00:00 rows_30d=60946 rows_7d=1095 older_than_window=0
+PROBE [ledger] shared.decision_log live~777953 retention_days=180 oldest=2026-09-29 12:09:52.716112+00:00 rows_30d=107566 rows_7d=583 older_than_window=0
+PROBE [ledger] shared.tenant_api_usage live~333511 retention_days=90 oldest=2026-09-26 04:27:10.718948+00:00 rows_30d=106907 rows_7d=17461 older_than_window=892
+PROBE [ledger] shared.job live~23115 retention_days=30 oldest=2026-10-01 07:37:32.421288+00:00 rows_30d=21987 rows_7d=4809 older_than_window=1419
+PROBE [ledger] booking.job live~13722 retention_days=30
+PROBE [ledger] crm.job live~23127 retention_days=30
+PROBE [retention] retention_cost_explorer_snapshot last=succeeded at=2026-12-25 21:00:16.872434+00:00 mode=live trigger=schedule candidates=1054 deleted=1054
+PROBE [retention] retention_decision_log last=succeeded at=2026-12-25 21:00:11.619392+00:00 mode=dry_run trigger=schedule candidates=0 deleted=0
+PROBE [retention] retention_job last=succeeded at=2026-12-25 21:00:06.945694+00:00 mode=live trigger=schedule candidates=559 deleted=559
+PROBE [retention] retention_llm_call_log last=succeeded at=2026-12-25 20:59:56.526576+00:00 mode=dry_run trigger=schedule candidates=0 deleted=0
+PROBE [retention] retention_llm_cassette last=succeeded at=2026-12-25 21:00:21.936774+00:00 mode=live trigger=schedule candidates=46 deleted=46
+PROBE [retention] retention_ops_event last=succeeded at=2026-12-25 21:00:31.919810+00:00 mode=live trigger=schedule candidates=66 deleted=66
+PROBE [retention] retention_ops_external_check last=succeeded at=2026-12-25 21:00:36.951918+00:00 mode=live trigger=schedule candidates=784 deleted=784
+PROBE [retention] retention_ops_sample last=succeeded at=2026-12-25 21:00:26.970973+00:00 mode=live trigger=schedule candidates=3549 deleted=3549
+PROBE [retention] retention_tenant_api_usage last=succeeded at=2026-12-25 21:00:02.476609+00:00 mode=live trigger=schedule candidates=2616 deleted=2616
+PROBE [retention] retention_web_vital_sample last=succeeded at=2026-12-25 21:00:41.747432+00:00 mode=dry_run trigger=schedule candidates=0 deleted=0
+PROBE [retention] kinds with an approved live run (schedule live): 7
+PROBE [retention] live_run retention_cost_explorer_snapshot last_live=2026-12-25 21:00:16.872434+00:00
+PROBE [retention] live_run retention_job last_live=2026-12-25 21:00:06.945694+00:00
+PROBE [retention] live_run retention_llm_cassette last_live=2026-12-25 21:00:21.936774+00:00
+PROBE [retention] live_run retention_ops_event last_live=2026-12-25 21:00:31.919810+00:00
+PROBE [retention] live_run retention_ops_external_check last_live=2026-12-25 21:00:36.951918+00:00
+PROBE [retention] live_run retention_ops_sample last_live=2026-12-25 21:00:26.970973+00:00
+PROBE [retention] live_run retention_tenant_api_usage last_live=2026-12-25 21:00:02.476609+00:00
+PROBE [job_cis] status=cancelled n=8 oldest_due_queued_s=None
+PROBE [job_cis] status=failed n=30 oldest_due_queued_s=None
+PROBE [job_cis] status=succeeded n=23368 oldest_due_queued_s=None
+PROBE [job_cis_kind_30d] ops_status_sample n=8630 p50=3.4s p95=5.7s failed=0
+PROBE [job_cis_kind_30d] llm_route_watch n=2910 p50=0.1s p95=0.5s failed=0
+PROBE [job_cis_kind_30d] ai_usage_rollup n=2881 p50=0.1s p95=0.3s failed=1
+PROBE [job_cis_kind_30d] ops_external_check n=2880 p50=0.9s p95=2.3s failed=0
+PROBE [job_cis_kind_30d] tenant_account_tick n=720 p50=0.1s p95=0.5s failed=0
+PROBE [job_cis_kind_30d] tenant_billing_tick n=720 p50=0.4s p95=1.0s failed=0
+PROBE [job_cis_kind_30d] source_fanout n=603 p50=0.1s p95=1.5s failed=0
+PROBE [job_cis_kind_30d] place_extract n=451 p50=13.4s p95=28.0s failed=0
+PROBE [job_cis_kind_30d] a3_atomize n=421 p50=61.4s p95=187.8s failed=0
+PROBE [job_cis_kind_30d] photo_sync n=309 p50=8.2s p95=66.6s failed=3
+PROBE [job_cis_kind_30d] s1_rewrite n=188 p50=170.4s p95=232.9s failed=0
+PROBE [job_cis_kind_30d] report_generate n=177 p50=0.7s p95=7.5s failed=0
+PROBE [job_cis_kind_30d] retention_tenant_api_usage n=78 p50=0.1s p95=1.0s failed=0
+PROBE [job_cis_kind_30d] tour_sync_check n=48 p50=7.0s p95=64.2s failed=0
+PROBE [job_cis_kind_30d] tripplanner_purge n=42 p50=0.2s p95=2.1s failed=0
+PROBE [job_cis_kind_30d] photo_match n=40 p50=5.7s p95=21.0s failed=0
+PROBE [job_cis_kind_30d] tour_graph_build n=37 p50=95.0s p95=104.8s failed=0
+PROBE [job_cis_kind_30d] report_email n=34 p50=0.0s p95=0.2s failed=0
+PROBE [job_cis_kind_30d] retention_llm_cassette n=31 p50=0.1s p95=0.6s failed=1
+PROBE [job_cis_kind_30d] llm_cost_reconcile n=31 p50=0.2s p95=0.7s failed=0
+PROBE [job_cis_kind_30d] staff_directory_reconcile n=30 p50=2.4s p95=2.7s failed=0
+PROBE [job_cis_kind_30d] recompute n=30 p50=2673.8s p95=7301.5s failed=3
+PROBE [job_cis_kind_30d] quality_funnel_watch n=30 p50=0.3s p95=1.1s failed=0
+PROBE [job_cis_kind_30d] llm_model_lifecycle_sync n=30 p50=1.4s p95=2.6s failed=0
+PROBE [job_cis_kind_30d] cost_explorer_refresh n=30 p50=4.4s p95=15.4s failed=0
+PROBE [conn] max_connections=181 superuser_reserved=3 ceiling75=135
+PROBE [conn_app] role=aa_app_user app=cis-tenant state=idle n=1
+PROBE [conn_app] role=booking app=booking-api state=idle n=2
+PROBE [conn_app] role=cis_app app=cis-api state=idle n=1
+PROBE [conn_app] role=cis_app app=cis-worker state=idle n=14
+PROBE [conn_app] role=cis_app app=cis-worker-lease state=idle n=1
+PROBE [conn_app] role=crm_app app=crm-api state=idle n=1
+PROBE [conn_app] role=rdsadmin app=<empty> state=idle n=1
+PROBE [conn_app] role=rdsadmin app=<empty> state=<not visible> n=1
+PROBE [conn_app] role=rdsadmin app=PostgreSQL JDBC Driver state=idle n=1
+PROBE [conn_app] role=tripplanner app=aa-tripplanner-dev-assembly state=idle n=1
+PROBE [conn_app] role=tripplanner app=aa-tripplanner-dev-jobs state=idle n=1
+PROBE [conn] client_sessions=25 (excluding this probe)
+PROBE [conn_role] aa_app_user sessions=1 rolconnlimit=15 pct=7%
+PROBE [conn_role] aa_cis_admin sessions=1 rolconnlimit=-1 pct=-
+PROBE [conn_role] booking sessions=2 rolconnlimit=15 pct=13%
+PROBE [conn_role] cis_app sessions=16 rolconnlimit=90 pct=18%
+PROBE [conn_role] crm_app sessions=1 rolconnlimit=6 pct=17%
+PROBE [conn_role] db_migrator sessions=0 rolconnlimit=5 pct=0%
+PROBE [conn_role] tripplanner sessions=2 rolconnlimit=30 pct=7%
+PROBE [long_xact] visible transactions open > 60 s: 0 (only sessions this login may see)
+PROBE [locks] held+waiting=9 waiting=0 blocked_sessions=0
+PROBE [pgss] schema=public statements=19143 dealloc=45292 stats_reset=2026-10-07 16:35:01.069635+00:00
+PROBE [pgss_role] crm_app stmts=611 calls=306901859 total=10221.7s share=28.4% mean=0.03ms blks_read=857980 temp_written=0
+PROBE [pgss_role] cis_app stmts=675 calls=82562369 total=9463.6s share=26.3% mean=0.11ms blks_read=3368676 temp_written=5399620
+PROBE [pgss_role] aa_app_user stmts=317 calls=4010410 total=8740.7s share=24.3% mean=2.18ms blks_read=165041 temp_written=226760
+PROBE [pgss_role] rdsadmin stmts=17070 calls=78627312 total=3570.8s share=9.9% mean=0.05ms blks_read=1056 temp_written=34379851
+PROBE [pgss_role] booking stmts=282 calls=29867986 total=2176.2s share=6.1% mean=0.07ms blks_read=62320 temp_written=0
+PROBE [pgss_role] tripplanner stmts=72 calls=3424776 total=1723.9s share=4.8% mean=0.50ms blks_read=22658 temp_written=0
+PROBE [pgss_role] db_migrator stmts=36 calls=42350 total=32.4s share=0.1% mean=0.76ms blks_read=21124 temp_written=0
+PROBE [pgss_role] crm_eraser stmts=4 calls=14303 total=30.6s share=0.1% mean=2.14ms blks_read=9994 temp_written=0
+PROBE [pgss_role] aa_cis_admin stmts=73 calls=3100 total=1.9s share=0.0% mean=0.62ms blks_read=12405 temp_written=956
+PROBE [pgss_role] cis_owner stmts=1 calls=219484 total=1.0s share=0.0% mean=0.00ms blks_read=0 temp_written=0
+PROBE [pgss_role] crm_owner stmts=4 calls=4853 total=0.1s share=0.0% mean=0.02ms blks_read=142 temp_written=0
+PROBE [pgss_total] role=aa_app_user calls=21317 total=3708.1s mean=174.0ms p95~572.5ms max=1529ms rows=16359561 hit/read=437840018/81976 temp=226760 qid=-2270122270132990547 q=SELECT source_id, day_number, position, place_name, place_display_name, destination_id, destination_name, country, lat, lng, precision FROM catalog.v_tour_place
+PROBE [pgss_total] role=crm_app calls=1921640 total=2543.9s mean=1.3ms p95~58.8ms max=2219ms rows=83 hit/read=3062453907/479 temp=0 qid=5895800433230079014 q=SELECT p.proposal_id, p.trip_id, p.version, p.currency, p.accepted_hold_id, p.starts_on, p.room_config, t.party_adults, t.party_child_ages FROM crm.proposal p J
+PROBE [pgss_total] role=crm_app calls=556155 total=1517.5s mean=2.7ms p95~7.6ms max=574ms rows=556155 hit/read=440610312/23889 temp=0 qid=-8160857788253416715 q=WITH d AS ( DELETE FROM crm.job WHERE kind = $1 AND status IN ($3, $4) AND finished_at < now() - make_interval(days => $2) RETURNING $5 ) SELECT count(*) FROM d
+PROBE [pgss_total] role=cis_app calls=39385 total=1197.3s mean=30.4ms p95~39.5ms max=228ms rows=2130793 hit/read=182679575/12887 temp=0 qid=-5905522629182725397 q=SELECT a.atom_id, a.tour_id::text AS tour_id, a.owner_scope, a.itinerary_day, btrim(a.place) AS place, a.activity_type, apc.card_id::text AS card_id, COALESCE(r
+PROBE [pgss_total] role=cis_app calls=24291 total=1140.9s mean=47.0ms p95~162.9ms max=438ms rows=133585 hit/read=107957328/27331 temp=5309254 qid=-3314927492490341995 q=SELECT DISTINCT ON (kind, subject) sampled_at, kind, subject, app, state, value FROM acp_shared.ops_sample WHERE kind = ANY($1::text[]) AND sampled_at >= $2 ORD
+PROBE [pgss_total] role=aa_app_user calls=114922 total=1020.2s mean=8.9ms p95~14.3ms max=132ms rows=643748 hit/read=90161789/219 temp=0 qid=-1866928375341740692 q=SELECT rt.tour_id::text AS tour_id, tl.state, tl.reason, tl.changed_at FROM silver_aa_internal.raw_tours rt JOIN gold_aa_internal.v_tour_liveness tl ON tl.sourc
+PROBE [pgss_total] role=crm_app calls=17354503 total=933.9s mean=0.1ms p95~0.2ms max=38ms rows=16889221 hit/read=61411543/8 temp=0 qid=745070593527063262 q=SELECT status FROM crm.tenant WHERE tenant_id = $1 AND deleted_at IS NULL
+PROBE [pgss_total] role=aa_app_user calls=39602 total=799.8s mean=20.2ms p95~28.9ms max=385ms rows=355594 hit/read=183438730/263 temp=0 qid=2832759098694632371 q=WITH latest_versions AS ( SELECT DISTINCT ON (ttv.published_tour_id) ttv.published_tour_id FROM gold_aa_internal.tenant_tour_versions ttv WHERE ttv.tenant_id = 
+PROBE [pgss_total] role=cis_app calls=2242 total=619.0s mean=276.1ms p95~1415.6ms max=5975ms rows=2242 hit/read=13469/11 temp=0 qid=1859284710365136094 q=SELECT connection_key, last_ok_at, last_error_at, last_error_class, last_error, consecutive_failures, circuit_open_until, open_streak, opened_at, probe_until FR
+PROBE [pgss_total] role=aa_app_user calls=35805 total=618.1s mean=17.3ms p95~57.7ms max=320ms rows=81276 hit/read=176214518/3692 temp=0 qid=-4310547977083428654 q=WITH cover_place AS MATERIALIZED ( SELECT d.destination_id AS destination_id, d.lat, d.lng, lower(btrim(d.country)) AS country FROM catalog.v_destination d WHER
+PROBE [pgss_total] role=cis_app calls=1915 total=594.6s mean=310.5ms p95~1313.0ms max=3254ms rows=4178189 hit/read=25746828/873251 temp=0 qid=-2352322194293224421 q=SELECT DISTINCT ON (l.subject_key, l.question_key) l.subject_key, l.question_key, l.probability::float AS probability, l.choice, l.probabilities FROM shared.dec
+PROBE [pgss_total] role=aa_app_user calls=21317 total=582.2s mean=27.3ms p95~92.7ms max=208ms rows=4975006 hit/read=5562673/15287 temp=0 qid=4178612002086776518 q=SELECT source_id, day_number, title, body FROM catalog.v_tour_day WHERE source_system = $2 AND tour_id = ANY($1::uuid[])
+PROBE [pgss_total] role=rdsadmin calls=6209312 total=553.3s mean=0.1ms p95~0.4ms max=179ms rows=136274 hit/read=250743/0 temp=0 qid=1403808297563888244 q=select pid, usename, client_addr, client_hostname, wait_event_type, wait_event_type || $1 || wait_event as wait_event, query, datname, application_name, backend
+PROBE [pgss_total] role=crm_app calls=11643 total=482.2s mean=41.4ms p95~716.4ms max=3766ms rows=0 hit/read=813604314/1 temp=0 qid=-1613518103219062582 q=UPDATE crm.proposal p SET hold_release_id = p.hold_id, hold_id = $3, hold_quote_id = $4, hold_expires_at = $5, hold_selection_sha256 = $6, hold_placed_at = $7 W
+PROBE [pgss_total] role=aa_app_user calls=11069 total=427.9s mean=38.7ms p95~76.2ms max=421ms rows=555022 hit/read=118155627/5322 temp=0 qid=7434048248135334813 q=SELECT source_id, tour_id, title, summary, country, duration_days, activities, inclusions, exclusions, published_at, updated_at, text_updated_at FROM catalog.v_
+PROBE [pgss_total] role=aa_app_user calls=27698 total=406.4s mean=14.7ms p95~26.2ms max=91ms rows=1882 hit/read=104211534/217 temp=0 qid=7731416291462541600 q=SELECT source_id, tour_id, title, summary, country, duration_days, activities, inclusions, exclusions, published_at, updated_at, text_updated_at FROM catalog.v_
+PROBE [pgss_total] role=crm_app calls=49051771 total=385.6s mean=0.0ms p95~0.1ms max=36ms rows=49051771 hit/read=0/0 temp=0 qid=5405729535900574943 q=SELECT set_config($2, $1, $3)
+PROBE [pgss_total] role=cis_app calls=13817 total=358.3s mean=25.9ms p95~43.3ms max=416ms rows=38733 hit/read=302505971/3417 temp=0 qid=-5333585038664188934 q=SELECT rq.id, rq.tour_id, rq.generated_content_id, rq.review_status, rq.score_overall, rq.failure_summary, rq.created_at, gc.aa_name, gc.aa_subtitle, gc.aa_summ
+PROBE [pgss_total] role=tripplanner calls=3227 total=344.2s mean=106.7ms p95~189.8ms max=537ms rows=2599620 hit/read=68045005/1076 temp=0 qid=-2664378079280271934 q=SELECT t.source_id, t.tour_id::text AS tour_id, t.slug, t.title, t.subtitle, t.summary, t.country, t.duration_days, t.duration_raw, t.best_time_to_go, t.highlig
+PROBE [pgss_total] role=booking calls=32581 total=344.1s mean=10.6ms p95~14.8ms max=58ms rows=26314 hit/read=89547780/19 temp=0 qid=7340904364857503264 q=SELECT t.tour_id FROM catalog.v_tour t WHERE t.source_system = $1 AND t.source_id = $2 LIMIT $3
+PROBE [pgss_total] role=rdsadmin calls=16701 total=333.7s mean=20.0ms p95~38.5ms max=135ms rows=885583 hit/read=0/0 temp=8111128 qid=-8377007350423718061 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_total] role=crm_app calls=2215842 total=329.8s mean=0.1ms p95~7.3ms max=540ms rows=28 hit/read=396337185/1288 temp=0 qid=5925445060397321880 q=SELECT DISTINCT ON (l.bk_hold_id) l.booking_line_id, l.trip_id, l.bk_hold_id, p.proposal_id FROM crm.booking_line l JOIN crm.option o ON o.option_id = l.booking
+PROBE [pgss_total] role=cis_app calls=1242194 total=315.7s mean=0.3ms p95~188.9ms max=45294ms rows=1242194 hit/read=0/0 temp=0 qid=1238812706996916191 q=SELECT pg_advisory_xact_lock($1)
+PROBE [pgss_total] role=aa_app_user calls=5619 total=289.1s mean=51.5ms p95~67.2ms max=381ms rows=5619 hit/read=21477831/159 temp=0 qid=7467886560831665385 q=SELECT count(*)::bigint AS visible, count(*) FILTER (WHERE owner_scope IS NOT NULL AND owner_scope::text IS DISTINCT FROM $1 AND NOT (lower(owner_scope::text) =
+PROBE [pgss_total] role=crm_app calls=31076966 total=275.9s mean=0.0ms p95~0.1ms max=63ms rows=0 hit/read=0/0 temp=0 qid=-5283894138513878500 q=RESET ALL
+PROBE [pgss_total] role=cis_app calls=23386 total=273.4s mean=11.7ms p95~46.1ms max=772ms rows=28571650 hit/read=7570376/222 temp=0 qid=-3093629519016890881 q=SELECT sampled_at, kind, subject, app, state, value FROM acp_shared.ops_sample WHERE kind = ANY($1::text[]) AND sampled_at >= $2 AND sampled_at < $3 ORDER BY sa
+PROBE [pgss_total] role=crm_app calls=2487065 total=267.1s mean=0.1ms p95~1.9ms max=260ms rows=464452 hit/read=36333146/485 temp=0 qid=5643432135698740821 q=UPDATE crm.job SET status = $6, attempt = attempt + $7, locked_by = $1, locked_until = now() + make_interval(secs => $3), started_at = coalesce(started_at, now(
+PROBE [pgss_total] role=cis_app calls=5940 total=266.5s mean=44.9ms p95~94.2ms max=291ms rows=95040 hit/read=1045196/15677 temp=0 qid=-4005237901942362938 q=SELECT DISTINCT ON (source, target) source, checked_at, target, app, host, state, dns_ok, tls_ok, cert_not_after, http_status, latency_ms, error FROM acp_shared
+PROBE [pgss_total] role=rdsadmin calls=10816 total=263.5s mean=24.4ms p95~42.6ms max=145ms rows=588025 hit/read=0/0 temp=6535632 qid=-6403750587481933158 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_total] role=crm_app calls=4512838 total=244.5s mean=0.1ms p95~0.2ms max=35ms rows=744 hit/read=23488659/100 temp=0 qid=-2334586436678448343 q=UPDATE crm.aa_request r SET lease_until = now() + make_interval(secs => $2), attempts = r.attempts + $3 WHERE r.aa_request_id IN ( SELECT q.aa_request_id FROM c
+PROBE [pgss_total] role=cis_app calls=7778 total=229.2s mean=29.5ms p95~208.8ms max=2612ms rows=7778 hit/read=26852941/125543 temp=0 qid=4975699534685557058 q=SELECT count(*) FILTER (WHERE state IN ($5, $6) AND sampled_at >= $2) AS good_window, count(*) FILTER (WHERE state IN ($7, $8) AND sampled_at >= $2) AS bad_wind
+PROBE [pgss_total] role=crm_app calls=9918 total=227.8s mean=23.0ms p95~395.9ms max=3217ms rows=130164 hit/read=70133455/3826 temp=0 qid=6760213390276725378 q=WITH cohort AS ( SELECT t.trip_id, t.stage, t.owner_member_id, coalesce(t.lead_source, $6) AS lead_source, (t.budget_band IS NOT NULL AND t.budget_band <> $7) A
+PROBE [pgss_total] role=booking calls=2452 total=213.9s mean=87.2ms p95~226.1ms max=580ms rows=93257 hit/read=21158360/1014 temp=0 qid=2617027557804816908 q=WITH plans AS MATERIALIZED ( SELECT p.id, p.source_id FROM booking.trip_plans p WHERE p.sellable AND p.source_system = $4 AND ($2::text IS NULL OR p.source_id =
+PROBE [pgss_total] role=cis_app calls=7496 total=209.6s mean=28.0ms p95~47.9ms max=201ms rows=13981 hit/read=160519997/14818 temp=0 qid=2070933224335741882 q=SELECT rq.id, rq.tour_id, rq.generated_content_id, rq.review_status, rq.score_overall, rq.failure_summary, rq.created_at, gc.aa_name, gc.aa_subtitle, gc.aa_summ
+PROBE [pgss_total] role=tripplanner calls=6137 total=209.4s mean=34.1ms p95~87.1ms max=289ms rows=1580508 hit/read=111648732/34 temp=0 qid=1647982092651464314 q=SELECT d.destination_id AS id, d.name, d.lat, d.lng, d.located_by, d.precision, d.shape_kind, d.shape_status, d.length_km, d.min_lat, d.min_lng, d.max_lat, d.ma
+PROBE [pgss_total] role=cis_app calls=6647 total=204.6s mean=30.8ms p95~133.7ms max=804ms rows=6647 hit/read=9310003/347850 temp=0 qid=7200253820217445795 q=INSERT INTO geo.tour_place (component_id, source_id, tour_id, day_index, name, name_norm, country, country_norm, locality_norm, destination_id, place_card_id, a
+PROBE [pgss_total] role=rdsadmin calls=8793 total=203.6s mean=23.2ms p95~41.0ms max=114ms rows=486092 hit/read=0/0 temp=5053026 qid=-5457691484545114402 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_total] role=cis_app calls=1295 total=201.2s mean=155.3ms p95~191.8ms max=318ms rows=1295 hit/read=6229347/144290 temp=0 qid=-3065225736111854784 q=SELECT coalesce(sum(cost_usd), $2)::float AS spent FROM (SELECT d.cost_usd FROM shared.llm_call_daily d WHERE d.provider = $3 AND $1::date IS NOT NULL AND d.day
+PROBE [pgss_total] role=crm_app calls=442 total=198.8s mean=449.8ms p95~969.0ms max=947ms rows=442 hit/read=7428270/0 temp=0 qid=-5479855449223731865 q=SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY coalesce(x.n, 0)) AS median, count(*)::int AS trips FROM crm.trip t JOIN LATERAL (SELECT min(h.at) AS at FROM
+PROBE [pgss_total] role=rdsadmin calls=114373 total=196.8s mean=1.7ms p95~8.6ms max=601ms rows=214579 hit/read=0/0 temp=0 qid=1517142475426721381 q=select s.*, extract($1 from s.lastattempt) as lastattempt_ts from rds_get_stat_connections_counters() as s where s.lastattempt > (now() - interval $2 second) li
+PROBE [pgss_total] role=crm_app calls=442 total=196.0s mean=443.5ms p95~956.9ms max=1059ms rows=442 hit/read=7317240/0 temp=0 qid=5336749008120903111 q=SELECT count(*)::int AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM b.at - t.created_at) / 86400.0) AS median_days FROM crm.trip t JOIN LA
+PROBE [pgss_total] role=tripplanner calls=2574 total=192.5s mean=74.8ms p95~159.4ms max=415ms rows=5131 hit/read=60530045/6 temp=0 qid=5153341674300123170 q=SELECT lower(d.country) AS country_key, d.name, d.cover_photo_path FROM catalog.v_destination d WHERE lower(d.country) = ANY($1::text[]) AND d.cover_photo_path 
+PROBE [pgss_total] role=rdsadmin calls=114470 total=192.5s mean=1.7ms p95~6.0ms max=366ms rows=651970 hit/read=0/0 temp=0 qid=5417837495212899547 q=select s.*, extract($1 from s.lastattempt) as lastattempt_ts from rds_get_stat_dxl_counters() as s where s.lastattempt > (now() - interval $2 second) limit $3
+PROBE [pgss_total] role=crm_app calls=765209 total=190.6s mean=0.2ms p95~1.9ms max=181ms rows=535915 hit/read=10681304/8546 temp=0 qid=-3657805736638556165 q=INSERT INTO crm.job (kind, payload, idempotency_key, max_attempts, created_by, run_after) VALUES ($1, $2::jsonb, $3, $4, $5, now() + make_interval(secs => $6)) 
+PROBE [pgss_total] role=cis_app calls=4782 total=184.8s mean=38.7ms p95~55.0ms max=284ms rows=4782 hit/read=96439098/0 temp=0 qid=7425549574056757530 q=SELECT COUNT(*) FILTER (WHERE (NOT (rq.generated_content_id IS NOT NULL AND COALESCE(rq.escalate_detail @> $3::jsonb, $4)) AND NOT COALESCE((SELECT CASE WHEN tg
+PROBE [pgss_total] role=rdsadmin calls=103503 total=181.8s mean=1.8ms p95~4.2ms max=51ms rows=103503 hit/read=0/0 temp=0 qid=-5139327563817234773 q=select (select sum(coalesce(authorized, $1) + coalesce(total_auth_failed, $2) + coalesce(bad_conn_packet, $3) + coalesce(startup_packet_timeout, $4)) from rds_g
+PROBE [pgss_total] role=cis_app calls=2616416 total=181.4s mean=0.1ms p95~0.3ms max=95ms rows=2616416 hit/read=65397713/80350 temp=0 qid=-2049398600283500477 q=INSERT INTO acp_contract.atom_ranking (market, tour_id, segment_id, demand_rank, recurrence_rank, questions_rank, said_rank, total_rank, demand_market, demand_v
+PROBE [pgss_total] role=crm_app calls=4482846 total=178.8s mean=0.0ms p95~0.2ms max=40ms rows=0 hit/read=11463611/3 temp=0 qid=8622815267273041076 q=SELECT i.invoice_id, p.hold_id FROM crm.invoice i JOIN crm.proposal p ON p.proposal_id = i.proposal_id WHERE i.status = $3 AND i.hold_extended_at IS NULL AND i.
+PROBE [pgss_total] role=booking calls=6294 total=175.3s mean=27.8ms p95~51.6ms max=316ms rows=60154 hit/read=30637464/133 temp=0 qid=-4613256732006669661 q=SELECT k.source_id, EXISTS (SELECT $2 FROM catalog.v_tour t WHERE t.source_system = $3 AND t.source_id = k.source_id) AS in_catalog, r.state AS tomb_state, r.re
+PROBE [pgss_total] role=tripplanner calls=3129 total=171.2s mean=54.7ms p95~105.2ms max=278ms rows=3046 hit/read=16579764/10 temp=0 qid=7661619725983800016 q=SELECT t.source_system, t.source_id, t.tour_id::text AS tour_id, t.source_version, t.sku, t.slug, t.title, t.subtitle, t.summary, t.description, t.highlights, t
+PROBE [pgss_mean] role=crm_app calls=442 total=198.8s mean=449.8ms p95~969.0ms max=947ms rows=442 hit/read=7428270/0 temp=0 qid=-5479855449223731865 q=SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY coalesce(x.n, 0)) AS median, count(*)::int AS trips FROM crm.trip t JOIN LATERAL (SELECT min(h.at) AS at FROM
+PROBE [pgss_mean] role=crm_app calls=442 total=196.0s mean=443.5ms p95~956.9ms max=1059ms rows=442 hit/read=7317240/0 temp=0 qid=5336749008120903111 q=SELECT count(*)::int AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM b.at - t.created_at) / 86400.0) AS median_days FROM crm.trip t JOIN LA
+PROBE [pgss_mean] role=cis_app calls=1915 total=594.6s mean=310.5ms p95~1313.0ms max=3254ms rows=4178189 hit/read=25746828/873251 temp=0 qid=-2352322194293224421 q=SELECT DISTINCT ON (l.subject_key, l.question_key) l.subject_key, l.question_key, l.probability::float AS probability, l.choice, l.probabilities FROM shared.dec
+PROBE [pgss_mean] role=cis_app calls=2242 total=619.0s mean=276.1ms p95~1415.6ms max=5975ms rows=2242 hit/read=13469/11 temp=0 qid=1859284710365136094 q=SELECT connection_key, last_ok_at, last_error_at, last_error_class, last_error, consecutive_failures, circuit_open_until, open_streak, opened_at, probe_until FR
+PROBE [pgss_mean] role=tripplanner calls=206 total=56.0s mean=271.9ms p95~723.9ms max=1527ms rows=226906 hit/read=9299365/3103 temp=0 qid=-1531900506428569228 q=SELECT p.destination_id::text AS destination_id, p.destination_name, p.lat, p.lng, p.tour_id::text AS tour_id, p.activity_types, p.located_by, p.precision, p.da
+PROBE [pgss_mean] role=cis_app calls=506 total=118.2s mean=233.6ms p95~941.3ms max=2854ms rows=34723 hit/read=32165591/179847 temp=0 qid=8074801896101924957 q=SELECT kind, status, count(*)::int AS n, coalesce(sum(((j.cost_usd - coalesce((j.progress->$1->>$2)::numeric, $3)) + (SELECT coalesce(sum(l.cost_usd), $4) FROM 
+PROBE [pgss_mean] role=cis_app calls=155 total=35.4s mean=228.6ms p95~333.0ms max=514ms rows=1627519 hit/read=8869103/15229 temp=78142 qid=7486273179250024402 q=SELECT asg.segment_id, asg.canonical_place, asg.canonical_action, array_agg(DISTINCT ta.tour_id) AS tour_ids, COALESCE(SUM(LENGTH(COALESCE(ta.evidence, ta.text,
+PROBE [pgss_mean] role=cis_app calls=156 total=31.2s mean=200.2ms p95~263.3ms max=353ms rows=2474178 hit/read=19985447/25590 temp=0 qid=-85985826470011345 q=UPDATE acp_contract.atom_ranking SET superseded_at = now() WHERE market = $1 AND superseded_at IS NULL AND version < $2
+PROBE [pgss_mean] role=cis_app calls=403 total=78.8s mean=195.4ms p95~306.2ms max=1095ms rows=4052401 hit/read=22310972/4005 temp=0 qid=-8586293386079533775 q=SELECT s.segment_id, s.canonical_place, s.canonical_action, array_agg(ta.activity_type) AS activity_types, max(coalesce(ta.updated_at, ta.created_at)) AS atoms_
+PROBE [pgss_mean] role=aa_app_user calls=21317 total=3708.1s mean=174.0ms p95~572.5ms max=1529ms rows=16359561 hit/read=437840018/81976 temp=226760 qid=-2270122270132990547 q=SELECT source_id, day_number, position, place_name, place_display_name, destination_id, destination_name, country, lat, lng, precision FROM catalog.v_tour_place
+PROBE [pgss_mean] role=cis_app calls=1295 total=201.2s mean=155.3ms p95~191.8ms max=318ms rows=1295 hit/read=6229347/144290 temp=0 qid=-3065225736111854784 q=SELECT coalesce(sum(cost_usd), $2)::float AS spent FROM (SELECT d.cost_usd FROM shared.llm_call_daily d WHERE d.provider = $3 AND $1::date IS NOT NULL AND d.day
+PROBE [pgss_mean] role=booking calls=144 total=20.4s mean=141.8ms p95~277.2ms max=245ms rows=1242 hit/read=1872291/9 temp=0 qid=3571980721524284891 q=SELECT * FROM ( SELECT p.id::text AS trip_plan_id, p.source_system, p.source_id, p.sellable, EXISTS (SELECT $5 FROM booking.departures d WHERE d.trip_plan_id = 
+PROBE [pgss_mean] role=booking calls=1170 total=145.9s mean=124.7ms p95~199.4ms max=272ms rows=18739 hit/read=10741983/13 temp=0 qid=-3300251172745379769 q=SELECT DISTINCT ON (p.source_id, pr.valid_from, pr.valid_to, pr.pax_min, pr.pax_max) p.id::text AS plan_id, p.source_id, t.title, t.country, t.duration_days, (S
+PROBE [pgss_mean] role=cis_app calls=480 total=55.6s mean=115.8ms p95~602.3ms max=1330ms rows=16949 hit/read=7465423/67384 temp=0 qid=1797823588124962046 q=SELECT x.a::text AS a, x.b::text AS b, max($3 - (ta.embedding <=> tb.embedding)) AS cos FROM unnest($1::uuid[], $2::uuid[]) AS x(a, b) JOIN geo.tour_place ta ON
+PROBE [pgss_mean] role=cis_app calls=420 total=46.8s mean=111.4ms p95~140.0ms max=270ms rows=470960 hit/read=2079980/683 temp=0 qid=6203532069547232241 q=SELECT asg.segment_id, asg.canonical_place, asg.canonical_action, coalesce(mode() WITHIN GROUP (ORDER BY rt.country), $3) AS country, array_remove(array_agg(ta.
+PROBE [pgss_mean] role=cis_app calls=156 total=17.1s mean=109.5ms p95~357.7ms max=501ms rows=156 hit/read=50388/84908 temp=0 qid=-4196931475884465701 q=SELECT COALESCE(MAX(version), $2) + $3 FROM acp_contract.atom_ranking WHERE market = $1
+PROBE [pgss_mean] role=tripplanner calls=3227 total=344.2s mean=106.7ms p95~189.8ms max=537ms rows=2599620 hit/read=68045005/1076 temp=0 qid=-2664378079280271934 q=SELECT t.source_id, t.tour_id::text AS tour_id, t.slug, t.title, t.subtitle, t.summary, t.country, t.duration_days, t.duration_raw, t.best_time_to_go, t.highlig
+PROBE [pgss_mean] role=rdsadmin calls=159 total=15.6s mean=98.0ms p95~148.7ms max=147ms rows=159 hit/read=0/0 temp=0 qid=6538591536795571494 q=SELECT pg_switch_wal()
+PROBE [pgss_mean] role=booking calls=2452 total=213.9s mean=87.2ms p95~226.1ms max=580ms rows=93257 hit/read=21158360/1014 temp=0 qid=2617027557804816908 q=WITH plans AS MATERIALIZED ( SELECT p.id, p.source_id FROM booking.trip_plans p WHERE p.sellable AND p.source_system = $4 AND ($2::text IS NULL OR p.source_id =
+PROBE [pgss_mean] role=tripplanner calls=1733 total=150.9s mean=87.1ms p95~118.0ms max=343ms rows=36393 hit/read=40724406/1944 temp=0 qid=1151359654444807491 q=WITH tours AS ( SELECT lower(t.country) AS country_key, count(*) AS tour_count FROM catalog.v_tour t WHERE t.country IS NOT NULL AND t.country <> $1 AND t.lifec
+PROBE [pgss_mean] role=tripplanner calls=1169 total=91.4s mean=78.2ms p95~155.3ms max=583ms rows=16366 hit/read=20615146/2438 temp=0 qid=-8317405813273861955 q=SELECT t.country, count(*) AS tour_count, min(t.duration_days) AS min_days, max(t.duration_days) AS max_days, (array_agg(t.cover_photo_path ORDER BY t.photo_cou
+PROBE [pgss_mean] role=tripplanner calls=2574 total=192.5s mean=74.8ms p95~159.4ms max=415ms rows=5131 hit/read=60530045/6 temp=0 qid=5153341674300123170 q=SELECT lower(d.country) AS country_key, d.name, d.cover_photo_path FROM catalog.v_destination d WHERE lower(d.country) = ANY($1::text[]) AND d.cover_photo_path 
+PROBE [pgss_mean] role=cis_app calls=305 total=22.2s mean=72.9ms p95~240.7ms max=753ms rows=2800237 hit/read=77983/28499 temp=0 qid=-6239806861151830350 q=SELECT DISTINCT ON (segment_id) segment_id, demand_volume FROM acp_contract.atom_ranking WHERE market = $1 AND superseded_at IS NULL AND excluded_reason IS NULL
+PROBE [pgss_mean] role=tripplanner calls=1259 total=83.9s mean=66.7ms p95~107.0ms max=269ms rows=16578 hit/read=42356353/6856 temp=0 qid=-383657008463077305 q=SELECT lower(d.country) AS country_key, d.name, d.cover_photo_path, d.destination_id::text AS destination_id, d.country FROM catalog.v_destination d WHERE lower
+PROBE [pgss_mean] role=aa_app_user calls=1383 total=91.4s mean=66.1ms p95~88.7ms max=221ms rows=448542 hit/read=10774452/5040 temp=0 qid=-9083833960722074029 q=SELECT s.subject_id, s.channel, s.state, s.score, s.cleared_bar_reason, s.segment_id, s.route_id, s.created_at, asg.canonical_place, asg.canonical_action, r.hub
+PROBE [pgss_mean] role=aa_app_user calls=192 total=11.9s mean=62.0ms p95~155.2ms max=228ms rows=3840 hit/read=5221273/1 temp=0 qid=6358804853159836686 q=WITH cover_place AS MATERIALIZED ( SELECT d.destination_id AS destination_id, d.lat, d.lng, lower(btrim(d.country)) AS country FROM catalog.v_destination d WHER
+PROBE [pgss_mean] role=booking calls=433 total=25.1s mean=57.9ms p95~279.9ms max=495ms rows=433 hit/read=0/0 temp=0 qid=3266688364172836570 q=SELECT EXISTS (SELECT $2 FROM pg_timezone_names WHERE name = $1)
+PROBE [pgss_mean] role=crm_app calls=200 total=11.1s mean=55.5ms p95~78.0ms max=90ms rows=200 hit/read=215146/544 temp=0 qid=-7307623508267798437 q=WITH heads AS ( SELECT m.booking_line_id, m.kind, m.amount, m.currency, m.amount_base, m.base_currency, CASE WHEN l.status = $5 THEN $6 ELSE l.status END AS sta
+PROBE [pgss_mean] role=tripplanner calls=3129 total=171.2s mean=54.7ms p95~105.2ms max=278ms rows=3046 hit/read=16579764/10 temp=0 qid=7661619725983800016 q=SELECT t.source_system, t.source_id, t.tour_id::text AS tour_id, t.source_version, t.sku, t.slug, t.title, t.subtitle, t.summary, t.description, t.highlights, t
+PROBE [pgss_mean] role=crm_app calls=550 total=28.8s mean=52.4ms p95~222.7ms max=1026ms rows=550 hit/read=2575875/384676 temp=0 qid=-4288793828479948913 q=SELECT count(*)::int FROM crm.audit_event e WHERE e.action = 'report_export' AND e.outcome = 'allowed' AND e.at >= ($1::date::timestamp AT TIME ZONE $3) AND e.a
+PROBE [pgss_mean] role=booking calls=1917 total=99.9s mean=52.1ms p95~92.5ms max=327ms rows=1917 hit/read=15312852/24 temp=0 qid=5995388277605216148 q=SELECT t.source_system, t.source_id, t.tour_id::text AS tour_id, t.source_version, t.sku, t.slug, t.title, t.subtitle, t.summary, t.description, t.highlights::t
+PROBE [pgss_mean] role=aa_app_user calls=5619 total=289.1s mean=51.5ms p95~67.2ms max=381ms rows=5619 hit/read=21477831/159 temp=0 qid=7467886560831665385 q=SELECT count(*)::bigint AS visible, count(*) FILTER (WHERE owner_scope IS NOT NULL AND owner_scope::text IS DISTINCT FROM $1 AND NOT (lower(owner_scope::text) =
+PROBE [pgss_mean] role=booking calls=743 total=36.0s mean=48.5ms p95~105.4ms max=195ms rows=656911 hit/read=3551033/128 temp=0 qid=8702347938421196421 q=SELECT p.id::text AS plan_id, p.source_id, p.sellable, coalesce(c.n, $3) AS components, coalesce(r.computed_rows, $4) AS computed_rows, coalesce(r.hand_rows, $5
+PROBE [pgss_mean] role=cis_app calls=24291 total=1140.9s mean=47.0ms p95~162.9ms max=438ms rows=133585 hit/read=107957328/27331 temp=5309254 qid=-3314927492490341995 q=SELECT DISTINCT ON (kind, subject) sampled_at, kind, subject, app, state, value FROM acp_shared.ops_sample WHERE kind = ANY($1::text[]) AND sampled_at >= $2 ORD
+PROBE [pgss_mean] role=cis_app calls=657 total=29.9s mean=45.5ms p95~106.0ms max=218ms rows=621187 hit/read=2052251/13359 temp=0 qid=-672298246218585319 q=SELECT rt.tour_id::text, rt.src_name, rt.country, rt.pipeline_status::text, rt.ingest_at, rt.batch_id::text, rt.source_id::text, rs.filename, COUNT(gc.id) AS re
+PROBE [pgss_mean] role=cis_app calls=156 total=7.0s mean=45.1ms p95~88.5ms max=108ms rows=2476242 hit/read=2768650/55178 temp=0 qid=-8750396913268203541 q=DELETE FROM acp_contract.atom_ranking WHERE market = $1 AND superseded_at IS NOT NULL
+PROBE [pgss_mean] role=cis_app calls=2002 total=90.1s mean=45.0ms p95~201.7ms max=2638ms rows=169285 hit/read=6136115/47142 temp=1634 qid=6628748548666543647 q=WITH rolled AS ( SELECT d.day, d.provider, d.account, sum(d.cost_usd)::float AS cost_usd FROM shared.llm_call_daily d WHERE d.day >= $1 AND d.day < $2 GROUP BY 
+PROBE [pgss_mean] role=cis_app calls=5940 total=266.5s mean=44.9ms p95~94.2ms max=291ms rows=95040 hit/read=1045196/15677 temp=0 qid=-4005237901942362938 q=SELECT DISTINCT ON (source, target) source, checked_at, target, app, host, state, dns_ok, tls_ok, cert_not_after, http_status, latency_ms, error FROM acp_shared
+PROBE [pgss_mean] role=cis_app calls=2002 total=86.0s mean=43.0ms p95~128.2ms max=523ms rows=26300 hit/read=889970/31116 temp=0 qid=-4042585486328807985 q=SELECT account_id, period_start AS day, sum(amount_usd)::float AS amount_usd, max(fetched_at) AS fetched_at FROM (SELECT DISTINCT ON (account_id, app_tag, servi
+PROBE [pgss_mean] role=cis_app calls=180 total=7.5s mean=41.7ms p95~80.6ms max=103ms rows=8651227 hit/read=196356/79281 temp=0 qid=2999207923269766016 q=SELECT keyword, market, search_volume FROM acp_contract.search_demand WHERE search_volume IS NOT NULL
+PROBE [pgss_mean] role=crm_app calls=11643 total=482.2s mean=41.4ms p95~716.4ms max=3766ms rows=0 hit/read=813604314/1 temp=0 qid=-1613518103219062582 q=UPDATE crm.proposal p SET hold_release_id = p.hold_id, hold_id = $3, hold_quote_id = $4, hold_expires_at = $5, hold_selection_sha256 = $6, hold_placed_at = $7 W
+PROBE [pgss_mean] role=cis_app calls=388 total=15.7s mean=40.5ms p95~61.0ms max=118ms rows=13211 hit/read=1872759/2769 temp=0 qid=3666785414965342413 q=SELECT a.atom_id, a.itinerary_day, btrim(a.place) AS place, pc.card_id::text AS card_id FROM acp_contract.tour_atoms a JOIN silver_aa_internal.raw_tours rt ON r
+PROBE [pgss_mean] role=booking calls=87 total=3.5s mean=40.0ms p95~93.7ms max=150ms rows=2129 hit/read=141850/0 temp=0 qid=-5256275418044549191 q=SELECT x.tour_id::text AS key, (array_agg(x.place ORDER BY x.first_seen, x.place))[$2:$3] AS places FROM ( SELECT p.tour_id, btrim(p.place_name) AS place, min(p
+PROBE [pgss_mean] role=aa_app_user calls=11069 total=427.9s mean=38.7ms p95~76.2ms max=421ms rows=555022 hit/read=118155627/5322 temp=0 qid=7434048248135334813 q=SELECT source_id, tour_id, title, summary, country, duration_days, activities, inclusions, exclusions, published_at, updated_at, text_updated_at FROM catalog.v_
+PROBE [pgss_mean] role=cis_app calls=4782 total=184.8s mean=38.7ms p95~55.0ms max=284ms rows=4782 hit/read=96439098/0 temp=0 qid=7425549574056757530 q=SELECT COUNT(*) FILTER (WHERE (NOT (rq.generated_content_id IS NOT NULL AND COALESCE(rq.escalate_detail @> $3::jsonb, $4)) AND NOT COALESCE((SELECT CASE WHEN tg
+PROBE [pgss_mean] role=cis_app calls=404 total=15.5s mean=38.3ms p95~68.2ms max=216ms rows=16942486 hit/read=147208/11515 temp=0 qid=-3094985784336658744 q=SELECT canonical_place, market, tier FROM acp_contract.segment_research_log WHERE canonical_place = ANY($1::text[]) AND researched_at > now() - CASE WHEN tier =
+PROBE [pgss_mean] role=cis_app calls=3468 total=130.2s mean=37.5ms p95~63.5ms max=288ms rows=3468 hit/read=55807617/8 temp=0 qid=2418690902268361835 q=WITH served AS (SELECT DISTINCT rt.tour_id, rt.country FROM gold_aa_internal.published_tours pt JOIN silver_aa_internal.raw_tours rt ON rt.tour_id = pt.tour_id 
+PROBE [pgss_mean] role=cis_app calls=598 total=22.1s mean=37.0ms p95~129.3ms max=380ms rows=343 hit/read=4344552/10519 temp=0 qid=-4580939799695208777 q=WITH atoms AS ( SELECT ta.atom_id, ta.tour_id FROM acp_contract.tour_atoms ta WHERE ($1::uuid IS NOT NULL AND ta.tour_id = $1::uuid) OR ta.atom_id = ANY($2::tex
+PROBE [pgss_mean] role=tripplanner calls=411 total=14.7s mean=35.7ms p95~60.3ms max=179ms rows=355248 hit/read=1780392/1 temp=0 qid=5242337961604365962 q=SELECT t.slug FROM catalog.v_tour t
+PROBE [pgss_mean] role=crm_app calls=2083 total=71.9s mean=34.5ms p95~165.0ms max=756ms rows=49976 hit/read=1651273/114156 temp=0 qid=-1183216015650122841 q=SELECT seq, period_start, period_end, event_count, content_sha256, prev_manifest_sha256, manifest_sha256, object_key, object_sha256 FROM crm.audit_export_manife
+PROBE [pgss_role_total] role=crm_app calls=1921640 total=2543.9s mean=1.3ms p95~58.8ms max=2219ms rows=83 hit/read=3062453907/479 temp=0 qid=5895800433230079014 q=SELECT p.proposal_id, p.trip_id, p.version, p.currency, p.accepted_hold_id, p.starts_on, p.room_config, t.party_adults, t.party_child_ages FROM crm.proposal p J
+PROBE [pgss_role_total] role=crm_app calls=556155 total=1517.5s mean=2.7ms p95~7.6ms max=574ms rows=556155 hit/read=440610312/23889 temp=0 qid=-8160857788253416715 q=WITH d AS ( DELETE FROM crm.job WHERE kind = $1 AND status IN ($3, $4) AND finished_at < now() - make_interval(days => $2) RETURNING $5 ) SELECT count(*) FROM d
+PROBE [pgss_role_total] role=crm_app calls=17354503 total=933.9s mean=0.1ms p95~0.2ms max=38ms rows=16889221 hit/read=61411543/8 temp=0 qid=745070593527063262 q=SELECT status FROM crm.tenant WHERE tenant_id = $1 AND deleted_at IS NULL
+PROBE [pgss_role_total] role=crm_app calls=11643 total=482.2s mean=41.4ms p95~716.4ms max=3766ms rows=0 hit/read=813604314/1 temp=0 qid=-1613518103219062582 q=UPDATE crm.proposal p SET hold_release_id = p.hold_id, hold_id = $3, hold_quote_id = $4, hold_expires_at = $5, hold_selection_sha256 = $6, hold_placed_at = $7 W
+PROBE [pgss_role_total] role=crm_app calls=49051771 total=385.6s mean=0.0ms p95~0.1ms max=36ms rows=49051771 hit/read=0/0 temp=0 qid=5405729535900574943 q=SELECT set_config($2, $1, $3)
+PROBE [pgss_role_mean] role=crm_app calls=442 total=198.8s mean=449.8ms p95~969.0ms max=947ms rows=442 hit/read=7428270/0 temp=0 qid=-5479855449223731865 q=SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY coalesce(x.n, 0)) AS median, count(*)::int AS trips FROM crm.trip t JOIN LATERAL (SELECT min(h.at) AS at FROM
+PROBE [pgss_role_mean] role=crm_app calls=442 total=196.0s mean=443.5ms p95~956.9ms max=1059ms rows=442 hit/read=7317240/0 temp=0 qid=5336749008120903111 q=SELECT count(*)::int AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM b.at - t.created_at) / 86400.0) AS median_days FROM crm.trip t JOIN LA
+PROBE [pgss_role_mean] role=crm_app calls=200 total=11.1s mean=55.5ms p95~78.0ms max=90ms rows=200 hit/read=215146/544 temp=0 qid=-7307623508267798437 q=WITH heads AS ( SELECT m.booking_line_id, m.kind, m.amount, m.currency, m.amount_base, m.base_currency, CASE WHEN l.status = $5 THEN $6 ELSE l.status END AS sta
+PROBE [pgss_role_mean] role=crm_app calls=550 total=28.8s mean=52.4ms p95~222.7ms max=1026ms rows=550 hit/read=2575875/384676 temp=0 qid=-4288793828479948913 q=SELECT count(*)::int FROM crm.audit_event e WHERE e.action = 'report_export' AND e.outcome = 'allowed' AND e.at >= ($1::date::timestamp AT TIME ZONE $3) AND e.a
+PROBE [pgss_role_mean] role=crm_app calls=11643 total=482.2s mean=41.4ms p95~716.4ms max=3766ms rows=0 hit/read=813604314/1 temp=0 qid=-1613518103219062582 q=UPDATE crm.proposal p SET hold_release_id = p.hold_id, hold_id = $3, hold_quote_id = $4, hold_expires_at = $5, hold_selection_sha256 = $6, hold_placed_at = $7 W
+PROBE [pgss_role_total] role=cis_app calls=39385 total=1197.3s mean=30.4ms p95~39.5ms max=228ms rows=2130793 hit/read=182679575/12887 temp=0 qid=-5905522629182725397 q=SELECT a.atom_id, a.tour_id::text AS tour_id, a.owner_scope, a.itinerary_day, btrim(a.place) AS place, a.activity_type, apc.card_id::text AS card_id, COALESCE(r
+PROBE [pgss_role_total] role=cis_app calls=24291 total=1140.9s mean=47.0ms p95~162.9ms max=438ms rows=133585 hit/read=107957328/27331 temp=5309254 qid=-3314927492490341995 q=SELECT DISTINCT ON (kind, subject) sampled_at, kind, subject, app, state, value FROM acp_shared.ops_sample WHERE kind = ANY($1::text[]) AND sampled_at >= $2 ORD
+PROBE [pgss_role_total] role=cis_app calls=2242 total=619.0s mean=276.1ms p95~1415.6ms max=5975ms rows=2242 hit/read=13469/11 temp=0 qid=1859284710365136094 q=SELECT connection_key, last_ok_at, last_error_at, last_error_class, last_error, consecutive_failures, circuit_open_until, open_streak, opened_at, probe_until FR
+PROBE [pgss_role_total] role=cis_app calls=1915 total=594.6s mean=310.5ms p95~1313.0ms max=3254ms rows=4178189 hit/read=25746828/873251 temp=0 qid=-2352322194293224421 q=SELECT DISTINCT ON (l.subject_key, l.question_key) l.subject_key, l.question_key, l.probability::float AS probability, l.choice, l.probabilities FROM shared.dec
+PROBE [pgss_role_total] role=cis_app calls=13817 total=358.3s mean=25.9ms p95~43.3ms max=416ms rows=38733 hit/read=302505971/3417 temp=0 qid=-5333585038664188934 q=SELECT rq.id, rq.tour_id, rq.generated_content_id, rq.review_status, rq.score_overall, rq.failure_summary, rq.created_at, gc.aa_name, gc.aa_subtitle, gc.aa_summ
+PROBE [pgss_role_mean] role=cis_app calls=1915 total=594.6s mean=310.5ms p95~1313.0ms max=3254ms rows=4178189 hit/read=25746828/873251 temp=0 qid=-2352322194293224421 q=SELECT DISTINCT ON (l.subject_key, l.question_key) l.subject_key, l.question_key, l.probability::float AS probability, l.choice, l.probabilities FROM shared.dec
+PROBE [pgss_role_mean] role=cis_app calls=2242 total=619.0s mean=276.1ms p95~1415.6ms max=5975ms rows=2242 hit/read=13469/11 temp=0 qid=1859284710365136094 q=SELECT connection_key, last_ok_at, last_error_at, last_error_class, last_error, consecutive_failures, circuit_open_until, open_streak, opened_at, probe_until FR
+PROBE [pgss_role_mean] role=cis_app calls=506 total=118.2s mean=233.6ms p95~941.3ms max=2854ms rows=34723 hit/read=32165591/179847 temp=0 qid=8074801896101924957 q=SELECT kind, status, count(*)::int AS n, coalesce(sum(((j.cost_usd - coalesce((j.progress->$1->>$2)::numeric, $3)) + (SELECT coalesce(sum(l.cost_usd), $4) FROM 
+PROBE [pgss_role_mean] role=cis_app calls=155 total=35.4s mean=228.6ms p95~333.0ms max=514ms rows=1627519 hit/read=8869103/15229 temp=78142 qid=7486273179250024402 q=SELECT asg.segment_id, asg.canonical_place, asg.canonical_action, array_agg(DISTINCT ta.tour_id) AS tour_ids, COALESCE(SUM(LENGTH(COALESCE(ta.evidence, ta.text,
+PROBE [pgss_role_mean] role=cis_app calls=156 total=31.2s mean=200.2ms p95~263.3ms max=353ms rows=2474178 hit/read=19985447/25590 temp=0 qid=-85985826470011345 q=UPDATE acp_contract.atom_ranking SET superseded_at = now() WHERE market = $1 AND superseded_at IS NULL AND version < $2
+PROBE [pgss_role_total] role=aa_app_user calls=21317 total=3708.1s mean=174.0ms p95~572.5ms max=1529ms rows=16359561 hit/read=437840018/81976 temp=226760 qid=-2270122270132990547 q=SELECT source_id, day_number, position, place_name, place_display_name, destination_id, destination_name, country, lat, lng, precision FROM catalog.v_tour_place
+PROBE [pgss_role_total] role=aa_app_user calls=114922 total=1020.2s mean=8.9ms p95~14.3ms max=132ms rows=643748 hit/read=90161789/219 temp=0 qid=-1866928375341740692 q=SELECT rt.tour_id::text AS tour_id, tl.state, tl.reason, tl.changed_at FROM silver_aa_internal.raw_tours rt JOIN gold_aa_internal.v_tour_liveness tl ON tl.sourc
+PROBE [pgss_role_total] role=aa_app_user calls=39602 total=799.8s mean=20.2ms p95~28.9ms max=385ms rows=355594 hit/read=183438730/263 temp=0 qid=2832759098694632371 q=WITH latest_versions AS ( SELECT DISTINCT ON (ttv.published_tour_id) ttv.published_tour_id FROM gold_aa_internal.tenant_tour_versions ttv WHERE ttv.tenant_id = 
+PROBE [pgss_role_total] role=aa_app_user calls=35805 total=618.1s mean=17.3ms p95~57.7ms max=320ms rows=81276 hit/read=176214518/3692 temp=0 qid=-4310547977083428654 q=WITH cover_place AS MATERIALIZED ( SELECT d.destination_id AS destination_id, d.lat, d.lng, lower(btrim(d.country)) AS country FROM catalog.v_destination d WHER
+PROBE [pgss_role_total] role=aa_app_user calls=21317 total=582.2s mean=27.3ms p95~92.7ms max=208ms rows=4975006 hit/read=5562673/15287 temp=0 qid=4178612002086776518 q=SELECT source_id, day_number, title, body FROM catalog.v_tour_day WHERE source_system = $2 AND tour_id = ANY($1::uuid[])
+PROBE [pgss_role_mean] role=aa_app_user calls=21317 total=3708.1s mean=174.0ms p95~572.5ms max=1529ms rows=16359561 hit/read=437840018/81976 temp=226760 qid=-2270122270132990547 q=SELECT source_id, day_number, position, place_name, place_display_name, destination_id, destination_name, country, lat, lng, precision FROM catalog.v_tour_place
+PROBE [pgss_role_mean] role=aa_app_user calls=1383 total=91.4s mean=66.1ms p95~88.7ms max=221ms rows=448542 hit/read=10774452/5040 temp=0 qid=-9083833960722074029 q=SELECT s.subject_id, s.channel, s.state, s.score, s.cleared_bar_reason, s.segment_id, s.route_id, s.created_at, asg.canonical_place, asg.canonical_action, r.hub
+PROBE [pgss_role_mean] role=aa_app_user calls=192 total=11.9s mean=62.0ms p95~155.2ms max=228ms rows=3840 hit/read=5221273/1 temp=0 qid=6358804853159836686 q=WITH cover_place AS MATERIALIZED ( SELECT d.destination_id AS destination_id, d.lat, d.lng, lower(btrim(d.country)) AS country FROM catalog.v_destination d WHER
+PROBE [pgss_role_mean] role=aa_app_user calls=5619 total=289.1s mean=51.5ms p95~67.2ms max=381ms rows=5619 hit/read=21477831/159 temp=0 qid=7467886560831665385 q=SELECT count(*)::bigint AS visible, count(*) FILTER (WHERE owner_scope IS NOT NULL AND owner_scope::text IS DISTINCT FROM $1 AND NOT (lower(owner_scope::text) =
+PROBE [pgss_role_mean] role=aa_app_user calls=11069 total=427.9s mean=38.7ms p95~76.2ms max=421ms rows=555022 hit/read=118155627/5322 temp=0 qid=7434048248135334813 q=SELECT source_id, tour_id, title, summary, country, duration_days, activities, inclusions, exclusions, published_at, updated_at, text_updated_at FROM catalog.v_
+PROBE [pgss_role_total] role=rdsadmin calls=6209312 total=553.3s mean=0.1ms p95~0.4ms max=179ms rows=136274 hit/read=250743/0 temp=0 qid=1403808297563888244 q=select pid, usename, client_addr, client_hostname, wait_event_type, wait_event_type || $1 || wait_event as wait_event, query, datname, application_name, backend
+PROBE [pgss_role_total] role=rdsadmin calls=16701 total=333.7s mean=20.0ms p95~38.5ms max=135ms rows=885583 hit/read=0/0 temp=8111128 qid=-8377007350423718061 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_total] role=rdsadmin calls=10816 total=263.5s mean=24.4ms p95~42.6ms max=145ms rows=588025 hit/read=0/0 temp=6535632 qid=-6403750587481933158 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_total] role=rdsadmin calls=8793 total=203.6s mean=23.2ms p95~41.0ms max=114ms rows=486092 hit/read=0/0 temp=5053026 qid=-5457691484545114402 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_total] role=rdsadmin calls=114373 total=196.8s mean=1.7ms p95~8.6ms max=601ms rows=214579 hit/read=0/0 temp=0 qid=1517142475426721381 q=select s.*, extract($1 from s.lastattempt) as lastattempt_ts from rds_get_stat_connections_counters() as s where s.lastattempt > (now() - interval $2 second) li
+PROBE [pgss_role_mean] role=rdsadmin calls=159 total=15.6s mean=98.0ms p95~148.7ms max=147ms rows=159 hit/read=0/0 temp=0 qid=6538591536795571494 q=SELECT pg_switch_wal()
+PROBE [pgss_role_mean] role=rdsadmin calls=134 total=4.5s mean=33.6ms p95~44.3ms max=77ms rows=9496 hit/read=0/0 temp=110022 qid=6139059559307718047 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_mean] role=rdsadmin calls=122 total=4.1s mean=33.2ms p95~41.6ms max=59ms rows=8740 hit/read=0/0 temp=100390 qid=-546922107939297057 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_mean] role=rdsadmin calls=211 total=6.7s mean=31.9ms p95~47.1ms max=90ms rows=14727 hit/read=0/0 temp=163122 qid=-8886278990786060138 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_mean] role=rdsadmin calls=320 total=9.9s mean=31.0ms p95~44.9ms max=62ms rows=21596 hit/read=0/0 temp=244106 qid=6437613710321739395 q=select queryid, calls, (total_plan_time + total_exec_time) as total_time, rows, shared_blks_hit, shared_blks_dirtied, shared_blks_read, shared_blks_written, loc
+PROBE [pgss_role_total] role=booking calls=32581 total=344.1s mean=10.6ms p95~14.8ms max=58ms rows=26314 hit/read=89547780/19 temp=0 qid=7340904364857503264 q=SELECT t.tour_id FROM catalog.v_tour t WHERE t.source_system = $1 AND t.source_id = $2 LIMIT $3
+PROBE [pgss_role_total] role=booking calls=2452 total=213.9s mean=87.2ms p95~226.1ms max=580ms rows=93257 hit/read=21158360/1014 temp=0 qid=2617027557804816908 q=WITH plans AS MATERIALIZED ( SELECT p.id, p.source_id FROM booking.trip_plans p WHERE p.sellable AND p.source_system = $4 AND ($2::text IS NULL OR p.source_id =
+PROBE [pgss_role_total] role=booking calls=6294 total=175.3s mean=27.8ms p95~51.6ms max=316ms rows=60154 hit/read=30637464/133 temp=0 qid=-4613256732006669661 q=SELECT k.source_id, EXISTS (SELECT $2 FROM catalog.v_tour t WHERE t.source_system = $3 AND t.source_id = k.source_id) AS in_catalog, r.state AS tomb_state, r.re
+PROBE [pgss_role_total] role=booking calls=1170 total=145.9s mean=124.7ms p95~199.4ms max=272ms rows=18739 hit/read=10741983/13 temp=0 qid=-3300251172745379769 q=SELECT DISTINCT ON (p.source_id, pr.valid_from, pr.valid_to, pr.pax_min, pr.pax_max) p.id::text AS plan_id, p.source_id, t.title, t.country, t.duration_days, (S
+PROBE [pgss_role_total] role=booking calls=4979 total=141.0s mean=28.3ms p95~52.6ms max=278ms rows=4343665 hit/read=21520023/26188 temp=0 qid=-4452642439336243179 q=SELECT DISTINCT source_id FROM catalog.v_tour WHERE source_system = $1 ORDER BY source_id
+PROBE [pgss_role_mean] role=booking calls=144 total=20.4s mean=141.8ms p95~277.2ms max=245ms rows=1242 hit/read=1872291/9 temp=0 qid=3571980721524284891 q=SELECT * FROM ( SELECT p.id::text AS trip_plan_id, p.source_system, p.source_id, p.sellable, EXISTS (SELECT $5 FROM booking.departures d WHERE d.trip_plan_id = 
+PROBE [pgss_role_mean] role=booking calls=1170 total=145.9s mean=124.7ms p95~199.4ms max=272ms rows=18739 hit/read=10741983/13 temp=0 qid=-3300251172745379769 q=SELECT DISTINCT ON (p.source_id, pr.valid_from, pr.valid_to, pr.pax_min, pr.pax_max) p.id::text AS plan_id, p.source_id, t.title, t.country, t.duration_days, (S
+PROBE [pgss_role_mean] role=booking calls=2452 total=213.9s mean=87.2ms p95~226.1ms max=580ms rows=93257 hit/read=21158360/1014 temp=0 qid=2617027557804816908 q=WITH plans AS MATERIALIZED ( SELECT p.id, p.source_id FROM booking.trip_plans p WHERE p.sellable AND p.source_system = $4 AND ($2::text IS NULL OR p.source_id =
+PROBE [pgss_role_mean] role=booking calls=433 total=25.1s mean=57.9ms p95~279.9ms max=495ms rows=433 hit/read=0/0 temp=0 qid=3266688364172836570 q=SELECT EXISTS (SELECT $2 FROM pg_timezone_names WHERE name = $1)
+PROBE [pgss_role_mean] role=booking calls=1917 total=99.9s mean=52.1ms p95~92.5ms max=327ms rows=1917 hit/read=15312852/24 temp=0 qid=5995388277605216148 q=SELECT t.source_system, t.source_id, t.tour_id::text AS tour_id, t.source_version, t.sku, t.slug, t.title, t.subtitle, t.summary, t.description, t.highlights::t
+PROBE [pgss_role_total] role=tripplanner calls=3227 total=344.2s mean=106.7ms p95~189.8ms max=537ms rows=2599620 hit/read=68045005/1076 temp=0 qid=-2664378079280271934 q=SELECT t.source_id, t.tour_id::text AS tour_id, t.slug, t.title, t.subtitle, t.summary, t.country, t.duration_days, t.duration_raw, t.best_time_to_go, t.highlig
+PROBE [pgss_role_total] role=tripplanner calls=6137 total=209.4s mean=34.1ms p95~87.1ms max=289ms rows=1580508 hit/read=111648732/34 temp=0 qid=1647982092651464314 q=SELECT d.destination_id AS id, d.name, d.lat, d.lng, d.located_by, d.precision, d.shape_kind, d.shape_status, d.length_km, d.min_lat, d.min_lng, d.max_lat, d.ma
+PROBE [pgss_role_total] role=tripplanner calls=2574 total=192.5s mean=74.8ms p95~159.4ms max=415ms rows=5131 hit/read=60530045/6 temp=0 qid=5153341674300123170 q=SELECT lower(d.country) AS country_key, d.name, d.cover_photo_path FROM catalog.v_destination d WHERE lower(d.country) = ANY($1::text[]) AND d.cover_photo_path 
+PROBE [pgss_role_total] role=tripplanner calls=3129 total=171.2s mean=54.7ms p95~105.2ms max=278ms rows=3046 hit/read=16579764/10 temp=0 qid=7661619725983800016 q=SELECT t.source_system, t.source_id, t.tour_id::text AS tour_id, t.source_version, t.sku, t.slug, t.title, t.subtitle, t.summary, t.description, t.highlights, t
+PROBE [pgss_role_total] role=tripplanner calls=1733 total=150.9s mean=87.1ms p95~118.0ms max=343ms rows=36393 hit/read=40724406/1944 temp=0 qid=1151359654444807491 q=WITH tours AS ( SELECT lower(t.country) AS country_key, count(*) AS tour_count FROM catalog.v_tour t WHERE t.country IS NOT NULL AND t.country <> $1 AND t.lifec
+PROBE [pgss_role_mean] role=tripplanner calls=206 total=56.0s mean=271.9ms p95~723.9ms max=1527ms rows=226906 hit/read=9299365/3103 temp=0 qid=-1531900506428569228 q=SELECT p.destination_id::text AS destination_id, p.destination_name, p.lat, p.lng, p.tour_id::text AS tour_id, p.activity_types, p.located_by, p.precision, p.da
+PROBE [pgss_role_mean] role=tripplanner calls=3227 total=344.2s mean=106.7ms p95~189.8ms max=537ms rows=2599620 hit/read=68045005/1076 temp=0 qid=-2664378079280271934 q=SELECT t.source_id, t.tour_id::text AS tour_id, t.slug, t.title, t.subtitle, t.summary, t.country, t.duration_days, t.duration_raw, t.best_time_to_go, t.highlig
+PROBE [pgss_role_mean] role=tripplanner calls=1733 total=150.9s mean=87.1ms p95~118.0ms max=343ms rows=36393 hit/read=40724406/1944 temp=0 qid=1151359654444807491 q=WITH tours AS ( SELECT lower(t.country) AS country_key, count(*) AS tour_count FROM catalog.v_tour t WHERE t.country IS NOT NULL AND t.country <> $1 AND t.lifec
+PROBE [pgss_role_mean] role=tripplanner calls=1169 total=91.4s mean=78.2ms p95~155.3ms max=583ms rows=16366 hit/read=20615146/2438 temp=0 qid=-8317405813273861955 q=SELECT t.country, count(*) AS tour_count, min(t.duration_days) AS min_days, max(t.duration_days) AS max_days, (array_agg(t.cover_photo_path ORDER BY t.photo_cou
+PROBE [pgss_role_mean] role=tripplanner calls=2574 total=192.5s mean=74.8ms p95~159.4ms max=415ms rows=5131 hit/read=60530045/6 temp=0 qid=5153341674300123170 q=SELECT lower(d.country) AS country_key, d.name, d.cover_photo_path FROM catalog.v_destination d WHERE lower(d.country) = ANY($1::text[]) AND d.cover_photo_path 
+PROBE [pgss_role_total] role=db_migrator calls=856 total=8.2s mean=9.6ms p95~21.1ms max=31ms rows=0 hit/read=2854151/111 temp=0 qid=4450287547035022850 q=WITH s AS (SELECT n.oid, n.nspname FROM pg_catalog.pg_namespace n WHERE n.nspname = ANY($2::text[])), ext AS (SELECT d.classid, d.objid FROM pg_catalog.pg_depen
+PROBE [pgss_role_total] role=db_migrator calls=856 total=6.9s mean=8.1ms p95~67.8ms max=370ms rows=9080 hit/read=319536/7041 temp=0 qid=8997861341119216507 q=WITH s AS ( SELECT n.oid, n.nspname, n.nspowner FROM pg_catalog.pg_namespace n WHERE n.nspname = ANY($1::text[])) SELECT kind, name, pg_catalog.pg_get_userbyid(
+PROBE [pgss_role_total] role=db_migrator calls=453 total=5.9s mean=13.0ms p95~31.1ms max=61ms rows=915757 hit/read=323130/4631 temp=0 qid=-4472874530108408734 q=WITH s AS ( SELECT n.oid, n.nspname, n.nspowner, n.nspname = ANY($1::text[]) AS mine FROM pg_catalog.pg_namespace n WHERE n.nspname NOT IN ($3, $4, $5) AND n.ns
+PROBE [pgss_role_total] role=db_migrator calls=2782 total=5.7s mean=2.0ms p95~4.3ms max=27ms rows=289851 hit/read=884582/467 temp=0 qid=6298617331357342729 q=SELECT kind, name FROM ( SELECT $2 AS kind, d.datname::text AS name, d.datdba AS owner FROM pg_catalog.pg_database d WHERE d.datname = pg_catalog.current_databa
+PROBE [pgss_role_total] role=db_migrator calls=428 total=1.5s mean=3.6ms p95~15.1ms max=47ms rows=12840 hit/read=106746/1662 temp=0 qid=6965037394440983230 q=SELECT n.nspname || $3 || c.relname AS fq, pg_catalog.quote_ident(n.nspname) || $4 || pg_catalog.quote_ident(c.relname) AS q, c.relforcerowsecurity AS forced, (
+PROBE [pgss_role_mean] role=db_migrator calls=453 total=5.9s mean=13.0ms p95~31.1ms max=61ms rows=915757 hit/read=323130/4631 temp=0 qid=-4472874530108408734 q=WITH s AS ( SELECT n.oid, n.nspname, n.nspowner, n.nspname = ANY($1::text[]) AS mine FROM pg_catalog.pg_namespace n WHERE n.nspname NOT IN ($3, $4, $5) AND n.ns
+PROBE [pgss_role_mean] role=db_migrator calls=856 total=8.2s mean=9.6ms p95~21.1ms max=31ms rows=0 hit/read=2854151/111 temp=0 qid=4450287547035022850 q=WITH s AS (SELECT n.oid, n.nspname FROM pg_catalog.pg_namespace n WHERE n.nspname = ANY($2::text[])), ext AS (SELECT d.classid, d.objid FROM pg_catalog.pg_depen
+PROBE [pgss_role_mean] role=db_migrator calls=856 total=6.9s mean=8.1ms p95~67.8ms max=370ms rows=9080 hit/read=319536/7041 temp=0 qid=8997861341119216507 q=WITH s AS ( SELECT n.oid, n.nspname, n.nspowner FROM pg_catalog.pg_namespace n WHERE n.nspname = ANY($1::text[])) SELECT kind, name, pg_catalog.pg_get_userbyid(
+PROBE [pgss_role_mean] role=db_migrator calls=428 total=1.5s mean=3.6ms p95~15.1ms max=47ms rows=12840 hit/read=106746/1662 temp=0 qid=6965037394440983230 q=SELECT n.nspname || $3 || c.relname AS fq, pg_catalog.quote_ident(n.nspname) || $4 || pg_catalog.quote_ident(c.relname) AS q, c.relforcerowsecurity AS forced, (
+PROBE [pgss_role_mean] role=db_migrator calls=428 total=1.0s mean=2.4ms p95~18.5ms max=76ms rows=428 hit/read=89848/1767 temp=0 qid=-7472673698406020447 q=SELECT count(*)::bigint FROM silver_aa_internal.generated_content
+PROBE [pgss_role_total] role=crm_eraser calls=3632 total=23.9s mean=6.6ms p95~29.2ms max=317ms rows=3632 hit/read=1384695/9441 temp=0 qid=4778424767378135656 q=SELECT crm.erase_subject($1, $2, $3, $4)
+PROBE [pgss_role_total] role=crm_eraser calls=3082 total=6.6s mean=2.1ms p95~5.7ms max=36ms rows=3082 hit/read=121424/553 temp=0 qid=-7940870959655995475 q=SELECT crm.lifecycle_purge_expired($1)
+PROBE [pgss_role_total] role=crm_eraser calls=6738 total=0.1s mean=0.0ms p95~0.1ms max=2ms rows=0 hit/read=148/0 temp=0 qid=8187067766490443957 q=SET LOCAL ROLE crm_eraser
+PROBE [pgss_role_total] role=crm_eraser calls=851 total=0.0s mean=0.0ms p95~0.1ms max=0ms rows=851 hit/read=0/0 temp=0 qid=-7701062088941201724 q=SELECT set_config($1, $2, $3)
+PROBE [pgss_role_mean] role=crm_eraser calls=3632 total=23.9s mean=6.6ms p95~29.2ms max=317ms rows=3632 hit/read=1384695/9441 temp=0 qid=4778424767378135656 q=SELECT crm.erase_subject($1, $2, $3, $4)
+PROBE [pgss_role_mean] role=crm_eraser calls=3082 total=6.6s mean=2.1ms p95~5.7ms max=36ms rows=3082 hit/read=121424/553 temp=0 qid=-7940870959655995475 q=SELECT crm.lifecycle_purge_expired($1)
+PROBE [pgss_role_mean] role=crm_eraser calls=6738 total=0.1s mean=0.0ms p95~0.1ms max=2ms rows=0 hit/read=148/0 temp=0 qid=8187067766490443957 q=SET LOCAL ROLE crm_eraser
+PROBE [pgss_role_mean] role=crm_eraser calls=851 total=0.0s mean=0.0ms p95~0.1ms max=0ms rows=851 hit/read=0/0 temp=0 qid=-7701062088941201724 q=SELECT set_config($1, $2, $3)
+PROBE [pgss_role_total] role=aa_cis_admin calls=1 total=0.5s mean=530.4ms p95~530.4ms max=530ms rows=1 hit/read=29009/4362 temp=0 qid=-5081321844574539672 q=SELECT min(created_at) AS oldest, count(*) FILTER (WHERE created_at > now() - interval $1) AS last30, count(*) FILTER (WHERE created_at > now() - interval $2) A
+PROBE [pgss_role_total] role=aa_cis_admin calls=1 total=0.4s mean=385.4ms p95~385.4ms max=385ms rows=1 hit/read=0/5178 temp=0 qid=885143198007308069 q=SELECT min(called_at) AS oldest, count(*) FILTER (WHERE called_at > now() - interval $1) AS last30, count(*) FILTER (WHERE called_at > now() - interval $2) AS l
+PROBE [pgss_role_total] role=aa_cis_admin calls=8 total=0.4s mean=45.8ms p95~57.6ms max=61ms rows=39 hit/read=8/0 temp=7656 qid=1813678067337155982 q=SELECT r.rolname AS role, s.calls, s.total_exec_time AS total_ms, s.mean_exec_time AS mean_ms, s.stddev_exec_time AS sd_ms, s.max_exec_time AS max_ms, s.rows, s
+PROBE [pgss_role_total] role=aa_cis_admin calls=8 total=0.3s mean=43.5ms p95~48.8ms max=48ms rows=39 hit/read=8/0 temp=7655 qid=1095669671625034351 q=SELECT r.rolname AS role, s.calls, s.total_exec_time AS total_ms, s.mean_exec_time AS mean_ms, s.stddev_exec_time AS sd_ms, s.max_exec_time AS max_ms, s.rows, s
+PROBE [pgss_role_total] role=aa_cis_admin calls=1 total=0.3s mean=277.5ms p95~277.5ms max=277ms rows=1 hit/read=6624/2669 temp=0 qid=6691074583090067677 q=SELECT min(created_at) AS oldest, count(*) FILTER (WHERE created_at > now() - interval $1) AS last30, count(*) FILTER (WHERE created_at > now() - interval $2) A
+PROBE [pgss_role_mean] role=aa_cis_admin calls=8 total=0.4s mean=45.8ms p95~57.6ms max=61ms rows=39 hit/read=8/0 temp=7656 qid=1813678067337155982 q=SELECT r.rolname AS role, s.calls, s.total_exec_time AS total_ms, s.mean_exec_time AS mean_ms, s.stddev_exec_time AS sd_ms, s.max_exec_time AS max_ms, s.rows, s
+PROBE [pgss_role_mean] role=aa_cis_admin calls=9 total=0.4s mean=43.3ms p95~48.5ms max=48ms rows=44 hit/read=9/0 temp=8612 qid=1095669671625034351 q=SELECT r.rolname AS role, s.calls, s.total_exec_time AS total_ms, s.mean_exec_time AS mean_ms, s.stddev_exec_time AS sd_ms, s.max_exec_time AS max_ms, s.rows, s
+PROBE [pgss_role_mean] role=aa_cis_admin calls=192 total=0.2s mean=0.8ms p95~3.0ms max=4ms rows=192 hit/read=8882/120 temp=0 qid=8068278254447916654 q=SELECT count(DISTINCT x.id)::bigint AS n, count(DISTINCT x.ref)::bigint AS refs, (array_agg(DISTINCT x.id))[$3:$4] AS sample FROM (SELECT DISTINCT d.id::text AS
+PROBE [pgss_role_mean] role=aa_cis_admin calls=6 total=0.0s mean=0.8ms p95~0.8ms max=1ms rows=0 hit/read=132/0 temp=0 qid=6359265354453767936 q=EXPLAIN (VERBOSE, FORMAT JSON) SELECT n_live_tup FROM pg_catalog.pg_stat_user_tables WHERE schemaname = $1 AND relname = $2
+PROBE [pgss_role_mean] role=aa_cis_admin calls=9 total=0.0s mean=0.6ms p95~1.3ms max=2ms rows=0 hit/read=0/0 temp=0 qid=-8360216992719961086 q=EXPLAIN (VERBOSE, FORMAT JSON) SELECT r.rolname AS role, s.calls, s.total_exec_time AS total_ms, s.mean_exec_time AS mean_ms, s.stddev_exec_time AS sd_ms, s.max
+PROBE [pgss_role_total] role=cis_owner calls=219484 total=1.0s mean=0.0ms p95~0.0ms max=3ms rows=219484 hit/read=0/0 temp=0 qid=-4980192320199010391 q=SELECT COALESCE(NULLIF(regexp_replace(s, $2, $3), $4), s) FROM ( SELECT btrim(regexp_replace( replace(lower( -- 432: no multi-byte character, so nothing for the
+PROBE [pgss_role_mean] role=cis_owner calls=219484 total=1.0s mean=0.0ms p95~0.0ms max=3ms rows=219484 hit/read=0/0 temp=0 qid=-4980192320199010391 q=SELECT COALESCE(NULLIF(regexp_replace(s, $2, $3), $4), s) FROM ( SELECT btrim(regexp_replace( replace(lower( -- 432: no multi-byte character, so nothing for the
+PROBE [pgss_role_total] role=crm_owner calls=1224 total=0.1s mean=0.1ms p95~0.5ms max=1ms rows=0 hit/read=3542/132 temp=0 qid=-8624623853089757231 q=SELECT $4 FROM ONLY "crm"."option_block" x WHERE $1 OPERATOR(pg_catalog.=) "tenant_id" AND $2 OPERATOR(pg_catalog.=) "option_block_id" AND $3 OPERATOR(pg_catalo
+PROBE [pgss_role_total] role=crm_owner calls=2875 total=0.0s mean=0.0ms p95~0.0ms max=0ms rows=1650 hit/read=10378/0 temp=0 qid=-376407445633675262 q=SELECT $4 FROM ONLY "crm"."option" x WHERE "tenant_id" OPERATOR(pg_catalog.=) $1 AND "option_block_id" OPERATOR(pg_catalog.=) $2 AND "option_id" OPERATOR(pg_cat
+PROBE [pgss_role_total] role=crm_owner calls=447 total=0.0s mean=0.0ms p95~0.1ms max=1ms rows=140 hit/read=1483/6 temp=0 qid=3544610774583520592 q=SELECT $3 FROM ONLY "crm"."proposal" x WHERE "tenant_id" OPERATOR(pg_catalog.=) $1 AND "proposal_id" OPERATOR(pg_catalog.=) $2 FOR KEY SHARE OF x
+PROBE [pgss_role_total] role=crm_owner calls=307 total=0.0s mean=0.0ms p95~0.1ms max=1ms rows=0 hit/read=427/4 temp=0 qid=-3472752930946289759 q=SELECT $3 FROM ONLY "crm"."proposal" x WHERE $1 OPERATOR(pg_catalog.=) "tenant_id" AND $2 OPERATOR(pg_catalog.=) "based_on_proposal_id" FOR KEY SHARE OF x
+PROBE [pgss_role_mean] role=crm_owner calls=1224 total=0.1s mean=0.1ms p95~0.5ms max=1ms rows=0 hit/read=3542/132 temp=0 qid=-8624623853089757231 q=SELECT $4 FROM ONLY "crm"."option_block" x WHERE $1 OPERATOR(pg_catalog.=) "tenant_id" AND $2 OPERATOR(pg_catalog.=) "option_block_id" AND $3 OPERATOR(pg_catalo
+PROBE [pgss_role_mean] role=crm_owner calls=2875 total=0.0s mean=0.0ms p95~0.0ms max=0ms rows=1650 hit/read=10378/0 temp=0 qid=-376407445633675262 q=SELECT $4 FROM ONLY "crm"."option" x WHERE "tenant_id" OPERATOR(pg_catalog.=) $1 AND "option_block_id" OPERATOR(pg_catalog.=) $2 AND "option_id" OPERATOR(pg_cat
+PROBE [pgss_role_mean] role=crm_owner calls=447 total=0.0s mean=0.0ms p95~0.1ms max=1ms rows=140 hit/read=1483/6 temp=0 qid=3544610774583520592 q=SELECT $3 FROM ONLY "crm"."proposal" x WHERE "tenant_id" OPERATOR(pg_catalog.=) $1 AND "proposal_id" OPERATOR(pg_catalog.=) $2 FOR KEY SHARE OF x
+PROBE [pgss_role_mean] role=crm_owner calls=307 total=0.0s mean=0.0ms p95~0.1ms max=1ms rows=0 hit/read=427/4 temp=0 qid=-3472752930946289759 q=SELECT $3 FROM ONLY "crm"."proposal" x WHERE $1 OPERATOR(pg_catalog.=) "tenant_id" AND $2 OPERATOR(pg_catalog.=) "based_on_proposal_id" FOR KEY SHARE OF x
+PROBE [pgss] statements with calls>=20 and mean>200ms: 8
+PROBE [sli] cis_tenant_reads stmts=99 calls=859138 mean=4.6ms worst_stmt_p95~208.8ms
+PROBE [sli] cis_tenant_versions stmts=18 calls=244691 mean=6.4ms worst_stmt_p95~155.2ms
+PROBE [sli] catalog_views stmts=85 calls=766449 mean=11.9ms worst_stmt_p95~814.2ms
+PROBE [sli] cis_admin_usage stmts=3 calls=35754 mean=0.2ms worst_stmt_p95~1.1ms
+PROBE [sli] cis_llm_cost_aggregates stmts=35 calls=341767 mean=2.5ms worst_stmt_p95~941.3ms
+PROBE [sli] cis_job_claim stmts=6 calls=1248261 mean=0.3ms worst_stmt_p95~188.9ms
+PROBE [sli] booking_trip_cases stmts=20 calls=12510 mean=0.2ms worst_stmt_p95~5.5ms
+PROBE [sli] tp_outbox stmts=7 calls=268606 mean=0.0ms worst_stmt_p95~0.2ms
+PROBE [done]
+MIGRATE run-script: done

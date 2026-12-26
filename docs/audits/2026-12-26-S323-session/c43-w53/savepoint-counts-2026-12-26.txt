@@ -1,0 +1,23 @@
+# DB Migrate run-script db/scripts/aa838_s291_savepoint_counts.py, AA-CIS-Infra run 51900482936 (2026-12-26); runner timestamps and setup lines removed
+MIGRATE run-script: file=db/scripts/aa838_s291_savepoint_counts.py sha256=10a0b780d260
+MIGRATE master login: run-script needs the RDS master aa_cis_admin and the task logs in as db_migrator: reading the RDS-managed master secret of aa-cis-dev-db in the task (AA-1182)
+MIGRATE master login: aa_cis_admin (in-task RDS-managed secret of aa-cis-dev-db)
+MIGRATE ran as: aa_cis_admin (run-script, READ_ONLY: default_transaction_read_only=on)
+MIGRATE idle: booking.job running=0 queued=0
+MIGRATE idle: crm.job running=0 queued=0 (exempt: crm_booking_sync, crm_heartbeat, crm_membership_pull)
+MIGRATE idle: shared.job running=0 queued=0
+MIGRATE idle: tripplanner.job running=0 queued=0
+MIGRATE idle: shared.rerun_wave open=0
+MIGRATE run-script: READ_ONLY script, the idle check is report-only (no wait, no refusal)
+MIGRATE run-script: PII guard on: 234 personal-data columns in 100 tenant tables; statements that return them are refused (AA-969 d16)
+MIGRATE run-script: main(conn) starts; its output follows
+COUNTS [role] aa_app_user savepoint_entries=543 asyncpg_named=543 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] aa_cis_admin savepoint_entries=2 asyncpg_named=2 depth_named=0 depth_calls=0 new_asyncpg_per_min=1.0
+COUNTS [role] booking savepoint_entries=22 asyncpg_named=18 depth_named=4 depth_calls=3616 new_asyncpg_per_min=0.0
+COUNTS [role] cis_app savepoint_entries=189 asyncpg_named=187 depth_named=2 depth_calls=69842 new_asyncpg_per_min=56.5
+COUNTS [role] crm_app savepoint_entries=18 asyncpg_named=10 depth_named=8 depth_calls=27141426 new_asyncpg_per_min=0.0
+COUNTS [role] db_migrator savepoint_entries=28 asyncpg_named=28 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] tripplanner savepoint_entries=306 asyncpg_named=306 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [evictions] dealloc_per_min=0.00 all_entries=19962
+COUNTS [window] seconds=120
+MIGRATE run-script: done

@@ -1,0 +1,10 @@
+ecsx: started (session output not seen, normal when SSM drops it); checking the heartbeat
+Q_COLUMNS family | step | hop | model | status | calls | usd
+anthropic | 0 | anthropic-direct | haiku-4-5 | ok | 2 | 0.000100
+anthropic | 1 | acc1 | haiku-4-5 | ok | 2 | 0.000100
+anthropic | 2 | acc3 | haiku-4-5 | ok | 2 | 0.000100
+openai | 0 | acc1 | gpt-6-luna | ok | 2 | 0.000021
+openai | 2 | openai-direct | gpt-6-luna-openai | ok | 2 | 0.000022
+NULL | NULL | acc3 | gpt-6-luna | refused | 2 | 0.000000
+Q_ROWS shown=6 more=no
+ecsx: rc=0 bytes=430 (output also in /home/nghiep/projects/AA-Ecosys/.tmp-session/ecsx/20261226T053458-483711-cis-19701881ced2.out)
