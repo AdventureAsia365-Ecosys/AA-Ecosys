@@ -7,18 +7,18 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, agent]
 applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-tripplanner, aa-crm-api, aa-crm-web, aa-booking-api, aa-booking-admin, aa-website]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 review_every_days: 90
-last_tested: 2026-12-25
+last_tested: 2026-12-26
 tested_where: dev-acc2
-tested_evidence: docs/audits/2026-12-24-S321-game-day-cis-down/README.md
+tested_evidence: docs/audits/2026-12-26-S324-game-day-photos/README.md
 related: [ARCH-01-degraded-mode, OPS-03-gameday, OPS-02-cis, OPS-02-ecs, OPS-04, AA-1349]
 ---
 
 # Run the CIS-down game day on Dev
 
 > [!WARNING]
-> Tested on Dev on 24/12/2026 (HTTP checks) and 25/12/2026 (HTTP and browser checks). Check each step before following it
+> Tested on Dev on 24/12/2026 (HTTP checks) and 25/12/2026 (HTTP and browser checks), photos on 26/12/2026. Check each step before following it
 > in an incident.
 
 This game day proves the "CIS API down" lines of the
@@ -162,7 +162,7 @@ in the way the line says: record what you see, so the follow-up has evidence.
 | CIS-1 | CIS | `curl -s -o /dev/null -w "%{http_code}\n" https://api-cis.lumiguides.it.com/health` | 503 | - |
 | CIS-2 | CIS | `describe-services` of step 2 for `aa-cis-dev-worker` | running 1: the worker keeps running | - |
 | TP-1 | TripPlanner | `curl -s -o /dev/null -w "%{http_code}\n" "https://tripplanner.lumiguides.it.com/api/browse?resource=countries&_cb=<n>"` (a new number each time) | 200 | TP-C1 |
-| TP-2 | TripPlanner | Open a tour page and the planner in a browser; add a stop | Page text and planner work; photos broken | TP-C1, TP-C2 (gap) |
+| TP-2 | TripPlanner | Open a tour page and the planner in a browser; add a stop | Page text, planner and photos work | TP-C1, TP-C2 |
 | TP-3 | TripPlanner | Open the preview link made before the day | The site's own page "This page couldn't load right now" with "Try again" (HTTP 500 by design) | TP-C3 |
 | TP-4 | TripPlanner | `curl -s https://tripplanner.lumiguides.it.com/api/health` | 200: the outage does not show here | TP-C5 (gap) |
 | CRM-1 | Partner CRM | `curl -s https://partner-dev.lumiguides.it.com/crm/health/ready` after the next feed slot | 200, `membership_feed` and `entitlement_feed` = `failing` | CRM-C5 |
@@ -170,7 +170,7 @@ in the way the line says: record what you see, so the follow-up has evidence.
 | CRM-3 | Partner CRM | Open the Content studio from the agency picker, then Settings › Add-ons and the Trip planner settings | Studio and its Trip planner settings: "Content studio unavailable" with "Try again" (a raw 502 on a studio page that was already open is the gap); Add-ons: "cannot be shown right now" | CRM-C2 (gap), CRM-C3 |
 | CRM-4 | Partner CRM | Open the cached `/trip/<tourId>`, then the uncached one | Cached page renders; uncached answers 500 | CRM-C5 |
 | BK-1 | Booking | `curl -s -o /dev/null -w "%{http_code}\n" https://api-booking.lumiguides.it.com/booking/health/ready` | 200 | BK-C5 |
-| BK-2 | Booking | Sign in to the staff admin; open a trip plan and a tour | Work; photos broken | BK-C1, BK-C2, BK-C3 (gap) |
+| BK-2 | Booking | Sign in to the staff admin; open a trip plan and a tour | Work, photos too | BK-C1, BK-C2, BK-C3 |
 | WEB-1 | Website | `curl -s -o /dev/null -w "%{http_code}\n" https://partners.lumiguides.it.com/` | 200 | WEB-1 |
 
 ## After-recovery checks
@@ -195,7 +195,7 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | CIS-1 | 503 | | | | |
 | CIS-2 | worker running 1 | | | | |
 | TP-1 | 200 | | | | |
-| TP-2 | text works, photos broken | | | | |
+| TP-2 | text and photos work | | | | |
 | TP-3 | "couldn't load right now", "Try again" | | | | |
 | TP-4 | 200 | | | | |
 | CRM-1 | feeds `failing`, ready 200 | | | | |
@@ -203,7 +203,7 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | CRM-3 | studio error, clear messages | | | | |
 | CRM-4 | cached renders, uncached 500 | | | | |
 | BK-1 | 200 | | | | |
-| BK-2 | works, photos broken | | | | |
+| BK-2 | works, photos too | | | | |
 | WEB-1 | 200 | | | | |
 | Alerts | `aa-cis-dev-api-service-short` in ALARM within 5 minutes of step 4, mail received | | | | |
 | R-1 to R-5 | recovered | | | | |
@@ -216,3 +216,4 @@ Copy this table into the evidence folder's `README.md` and fill it in. Then copy
 | 2026-12-24 (repeat, alarm only) | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit, repeat section](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-alarm-proof-aa-1481) | not checked | not checked | not checked | not checked |
 | 2026-12-24 (repeat 2, wall clock window) | dev-acc2 | orchestrating agent, tech lead approved (S321) | [audit, repeat 2](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-2-wall-clock-evaluation-window-aa-1481-f-4) | not checked | not checked | not checked | not checked |
 | 2026-12-25 (repeat 3) | dev-acc2 | orchestrating agent, tech lead approved (S322) | [audit, repeat 3](../../audits/2026-12-24-S321-game-day-cis-down/README.md#repeat-3-running-vs-desired-alarm-and-the-browser-checks-25-december-2026) | planner works, photos broken (AA-1480), preview shows the retry page | core CRM works, a note saved; studio and add-ons say unavailable | staff pages work | 200 |
+| 2026-12-26 (repeat 4, photos) | dev-acc2 | orchestrating agent, tech lead approved (S324) | [audit](../../audits/2026-12-26-S324-game-day-photos/README.md) | photos load, also outside the CDN cache | core pages open; studio unavailable, so its photos were not observable | photos load | 200 |
