@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [ecosystem, aa-cis-api, tripplanner-lambda, aa-tripplanner, aa-booking-api, aa-booking-admin, aa-crm-web, aa-website]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 review_every_days: 90
 related: [ARCH-01-degraded-mode, OPS-03-game-day-cis-down, ARCH-01, AA-1480]
 ---
@@ -214,13 +214,16 @@ EN + VI guide like `cis.photos.sync_max_file_mb` in CIS 544), values:
   between. Slice 2 adds to the reject path: the views drop the row at once (they already filter on status), and a
   CloudFront invalidation of `/<slug>/<file>-*` follows, the same pattern `supply_media_purge_job.py:57` uses
   (`PHOTO_CDN_DISTRIBUTION_ID`; CIS `services/photos/cdn_invalidation.py`, after the answer, an error is only logged).
-  It runs in the CIS **API** task: the shared task role already holds `cloudfront:CreateInvalidation` on this
-  distribution, but Infra gives the variable to the worker only, so the feature is inert until the API task has it.
-  **Limit:** the S3 objects stay, as today, so the invalidation empties the edge caches but does not close the URL: a
-  request for a CDN URL someone kept makes CloudFront read the file from S3 again. The apps stop showing the photo
-  (views and builders give no CDN URL for it). Closing the URL needs the object to become unreadable for the
-  distribution (for example a `rejected` object tag with a deny in the bucket policy, removed again on undo): open
-  decision before the flip of slice 6.
+  It runs in the CIS **API** task, after the answer.
+- **A rejected photo is closed at the source** (live on Dev since 26/12/2026, CIS 572). An invalidation alone only empties
+  the edge caches: CloudFront would read the file from S3 again. So each file of a rejected photo gets the S3 object tag
+  `aa-photo-access=rejected`, the bucket policy denies tagged files to the CDN (AA-CIS-Infra
+  `accounts/aa365/photos_cdn.tf`), and its edge copies are invalidated. An undo removes the tag and invalidates again.
+  - Photos with the same bytes share their files: a file is closed only when a rejected photo uses it and no live one does.
+  - `shared.place_photo.cdn_in_sync` marks the photos to check. A failed S3 call never fails the reject: the last step of
+    every `photo_sync` job checks the photo again and reports it (`reject_tags`: pending, checked, closed, failed).
+  - Live proof: one photo answered 200, then 403 six seconds after the reject, then 200 after the undo. One sync closed
+    the 278 photos rejected earlier, 0 failed.
 - Photos that never were AA catalog photos (agency uploads, traveller photos, Academy videos) use their own presigned
   S3 paths in the CRM and are not touched.
 
@@ -244,9 +247,10 @@ backfill, like `medium` was (AA-995).
 
 Each slice is one PR in one repo, in this order. Slices 3, 4 and 5 can ship in one wave after slice 2.
 
-Progress, 25/12/2026: slices 2a, 2b, 3 and 4 are live on Dev with the setting still on `cis_api`, so every photo keeps
-its old address. The source guard of slice 5 ships in the TripPlanner and Booking repos. Slices 6 and 7 are open, and the
-decision of section 3.4 comes before slice 6.
+Progress, 26/12/2026: slices 1 to 6 are live on Dev. `cis.photos.public_host` is `cdn`: the 4,159 photo links of
+`catalog.v_tour_photo` point at `img.lumiguides.it.com`, and TripPlanner tour pages and the Booking trip plan and country
+pages load their photos from there. A cached TripPlanner page keeps the old address until its next revalidation (30
+minutes). Slice 7, the CIS-down drill, is open.
 
 | # | Repo | Slice | Live proof |
 |---|---|---|---|
