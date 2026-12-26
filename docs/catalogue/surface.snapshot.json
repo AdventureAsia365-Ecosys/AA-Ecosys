@@ -1798,6 +1798,14 @@
    "app": "cis",
    "area": "ops"
   },
+  "cis.ops.wave_atomize_parallel_tours": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.wave_db_seconds_per_hour": {
+   "app": "cis",
+   "area": "ops"
+  },
   "cis.ops.xid_age_limit": {
    "app": "cis",
    "area": "ops"
