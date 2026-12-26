@@ -138,6 +138,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Log CI của shard unit CIS bị cắt (dừng ở 0%) thì đọc báo cáo junit trong artifact, đừng kết luận "runner chết" rồi chạy lại** (S311) → `apps/AA-CIS-App/.github/scripts/ci_shards.py` + `apps/AA-CIS-App/.github/workflows/ci.yml` + `apps/AA-CIS-App/tests/unit/test_aa1032_ci_shards.py` (guard mới S313, AA-1425)
 - **Không tìm chuỗi con trong `repr()` của object có id ngẫu nhiên** (S277) → `apps/AA-Partner/api/tests/unit/test_s313_digit_substring_lint.py` (guard mới S313, AA-1425)
 - **Mọi PR đổi code ở repo app, kể cả sửa tay một dòng của điều phối, kèm `docs/implementation-notes/<ISSUE>.md` trong cùng PR** (S314 tp#370, partner#563; S317 CIS #1950) → ci change guard notes-present (`tools/sync/change_guard.py`, `.github/workflows/change-guard.yml` của bốn repo app, chặn từ S302) (đã có, kiểm S317)
+- **Một cổng kiểm không kiểm được mục nào phải đỏ, không được xanh** (S323, AA-1348: axe báo đạt với 0 trang) → `apps/AA-Website/scripts/pre-push.sh`
 
 ## Vận hành
 
@@ -454,6 +455,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Trường `detail` của sự kiện AWS đổi kiểu giữa các dịch vụ (GuardDuty `detail.service` là dict có IP): chỉ in trường chuỗi** (S317 AA-1454 l8) → test tools/session/test_snapshot.py::AlertsTest::test_security_event_kinds_name_service_type_and_resource_only (guard mới S317)
 - **Đầu phiên đọc Sentry, không chỉ năm dòng cảnh báo AWS/CIS của snapshot** (S318: retention_held Sentry AA-CIS-API-22 tới tech lead qua mail trước khi agent thấy) → `tools/session/snapshot.py` dòng `sentry` + `/aa-start` bước 4 (root #1386, AA-1454)
 - **Plugin lint không ghim phiên bản trong CI làm mọi PR đỏ trên code cũ khi có bản mới** (S319, AA-1213: flake8-bugbear 26.12.21 bật B042) → `apps/AA-CIS-App/.github/workflows/ci.yml` + `apps/AA-CIS-App/scripts/pre-push.sh` ghim flake8 / flake8-bugbear (guard mới S319)
+- **Không lọc `env` theo mẫu để kiểm biến môi trường: mẫu ngắn khớp cả giá trị bí mật** (S323, AA-1480) → `.claude/hooks/aa_shell_guard.py` (ENV-3)
 
 ## Pipeline và chất lượng
 
@@ -516,6 +518,8 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Job `succeeded` chưa phải việc đã xong — driver/probe đọc bộ đếm trong `result`, không chỉ status** (S252) → `apps/AA-CIS-App/services/jobs/place_geocode_job.py` + `apps/AA-CIS-App/tests/integration/test_aa990_geocode_reset_sql.py` + `apps/AA-CIS-App/tests/unit/test_aa712_geoapify.py` (đã có, kiểm S313, AA-1425)
 - **Trash một tour tay CHƯA từng xuất bản không được kích hoạt recompute phạm vi platform** (S290) → `apps/AA-CIS-App/services/tour_lifecycle/service.py` + `apps/AA-CIS-App/tests/integration/test_aa1148_s291_upload_list_and_trash.py` (guard mới S313, AA-1425)
 - **Loại job mới mà kiểm tour-sync phải chờ vào queue probe và `JOB_KINDS` của hook trong cùng đợt** (S317 AA-1461 l9; lane không được sửa hook nên điều phối áp patch) → test tools/tour-sync/test_check.py::ShippedChecks::test_the_hook_knows_the_job_kinds_of_the_queue_probe (đã có, kiểm S317)
+- **Miễn trừ theo tên actor phải kiểm từ phía nơi gọi, không phải từ danh sách** (S323, AA-1474) → `apps/AA-CIS-App/tests/unit/jobs/test_aa1474_wave_budget.py`
+- **Khoá `progress` của job: mỗi tính năng một khoá riêng, đọc kèm lọc loại job** (S323, AA-1474) → `apps/AA-CIS-App/tests/integration/test_aa1474_wave_budget_db.py`
 
 ## Dữ liệu
 
@@ -615,3 +619,4 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Test `noIssueIds` của Booking bắt mã AA-n trong chuỗi UI của kit** (S304) → `apps/AA-Booking/frontend/ui/booking/noIssueIds.test.mjs` (đã có, kiểm S313, AA-1425)
 - **Đường loại trừ kit trong lint của một repo lấy từ `dest` trong `kit.lock.json` của chính repo đó, không theo layout repo khác** (S317 AA-1449 l3: kit Booking ở `frontend/ui/core`) → test apps/AA-Booking/backend/tests/unit/test_aa1449_frontend_constants_lint.py::test_the_vendored_kit_is_skipped (guard mới S317)
 - **Fast pre-push chọn test theo tên/import nên bỏ sót test registry/lint toàn repo** (S320: CIS #1964 thiếu dòng GD3 router samples, Partner #599 lint digit-substring; lặp 2 lần) → bảng `REGISTRY_TESTS` trong `apps/AA-CIS-App/scripts/pre-push.sh` (router đổi → `tests/unit/test_aa882_*`, CIS #1965) và `apps/AA-Partner/scripts/pre-push.sh` (file test đổi → `tests/unit/test_s313_*`, Partner #602); thêm một dòng khi gặp test cùng loại
+- **Đọc nguồn lỗi thì trả "không biết", không trả giống "không có gì"** (S323, AA-1311) → `apps/AA-CIS-App/tests/unit/test_aa1171_alerts_catalogue.py`
