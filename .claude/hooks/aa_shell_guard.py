@@ -117,6 +117,10 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
   ENV-2    `eval "$(aws configure export-credentials ... --format env-no-export)"`: the variables are set but not
            exported, so a child `aws` / terraform still runs on its default profile. Use `--format env` or
            `env $(... --format env-no-export | tr '\n' ' ') <command>`.
+  ENV-3    (core) `env`, `printenv`, bare `export` / `declare -x` / `set`, `cat /proc/<pid>/environ` and
+           `docker|podman|kubectl ... env`: the whole environment with its values lands in the transcript (S323: a lane
+           printed a GitHub token with `env | grep <pattern>`; the tech lead approved the refusal on 26/12).
+           `| cut -d= -f1`, `| wc`, `| grep -c|-q` pass. No override switch.
   PW-1     Running (node / python) a hand-written .tmp-session / scratchpad Playwright script that pins the browser
            binary (executablePath / executable_path to ms-playwright/chromium-NNNN): use the default launch.
   PG-1     Main session only: `pg_ctl` / `initdb` / `postgres -D` on a data dir under a lane's scratch folder
@@ -171,7 +175,7 @@ from pathlib import Path
 import shell_guard_core as core
 from shell_guard_core import (  # noqa: F401  (re-exported: the tests, lane_start_guard and replay use them from here)
     DIR_CHANGERS, KEYWORDS, MAX_SCRIPT_BYTES, UNKNOWN_DIR, Scan, Text, _cd, _in_worktree, _move, _pytest_args,
-    _pytest_targets, _rule_background, _rule_env, _rule_git_empty_var, _rule_pkill, _rule_zsh, _unknown,
+    _pytest_targets, _rule_background, _rule_env, _rule_env_dump, _rule_git_empty_var, _rule_pkill, _rule_zsh, _unknown,
     NOTHING_RAN, _xdist_workers,
     commands_with_loop_depth, heavy_command, lane_pytest_check, mem_available_mib, processes, program, scan,
     simple_commands, tf_check, texts_of, worktree_check,
@@ -2271,6 +2275,7 @@ FIX = {
              "included). Use: C=$(aws configure export-credentials --profile aa365-sso --format env-no-export "
              "</dev/null); grep -q '^AWS_ACCESS_KEY_ID=' <<<\"$C\" || exit 1; env -u AWS_PROFILE "
              "$(tr '\\n' ' ' <<<\"$C\") <command>  (inside bash -c).",
+    "ENV-3": core.FIX["ENV-3"],
     "RAM-1": "Wait for a lane's heavy step to finish (or stop a stale one with TaskStop) and run it then; a lane runs "
              "targeted tests, not a whole suite. Override, logged: prefix the command with AA_RAM_OVERRIDE=1.",
     "SHIP-1": "Ship a wave with ONE call:python3 tools/github/ship_wave.py cis#1350 cis#1352 'cis#1349>apply:cis/383' "
@@ -2307,7 +2312,7 @@ FIX = {
 
 
 RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("ENV-2", _rule_env_eval),
-         ("SHIP-1", _rule_ship_command), ("SHIP-1", _rule_ship_background),
+         ("ENV-3", _rule_env_dump), ("SHIP-1", _rule_ship_command), ("SHIP-1", _rule_ship_background),
          ("ECS-1", _rule_ecs_exec), ("BG-1", _rule_background), ("PIPE-1", _rule_pipe_exit),
          ("GITVAR-1", _rule_git_empty_var), ("PAID-1", _rule_paid_service), ("ORG-1", _rule_org_resource),
          ("LABEL-1", _rule_pr_label), ("AWSCE-1", _rule_ce_group_by))
