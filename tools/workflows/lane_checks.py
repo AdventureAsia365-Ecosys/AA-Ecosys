@@ -18,7 +18,8 @@ origin/main). The script never fetches: run `git fetch` first when the base may 
 Checks (status PASS / FAIL / SKIP; WARN = a warn-only check that found something, never a failure):
 
   prepush     scripts/pre-push.sh in its default fast mode (what the git hook runs at push; --integration adds
-              `--integration` for AA-CIS-App, which writes the stamp its push hook requires). HEAVY: the pre-push runs
+              a first run with `--integration` for AA-CIS-App, which runs only the integration files and writes the
+              stamp its push hook requires). HEAVY: the pre-push runs
               of all worktrees go one at a time (RAM-1, S309: the ~10 GB machine ran out of memory with parallel
               suites), across processes too: a heavy check holds <out-dir>/.heavy.lock (fcntl), so two lanes that
               call lane_checks at once queue (the wait shows in the reason). With the lock held it applies the shell
@@ -346,13 +347,28 @@ def heavy_slot(ctx: Ctx):
 # --- checks -------------------------------------------------------------------------------------------------------
 
 
+def _integration_stamp(ctx: Ctx, t: Target, argv: list[str]) -> tuple[bool, str]:
+    """The CIS `pre-push.sh --integration` run: (passed, what to report)."""
+    rc, out = run_cmd(argv, t.path, log_file(ctx, t, "prepush-integration"), PREPUSH_TIMEOUT_S, _gitleaks_env(ctx))
+    if rc == 0:
+        return True, f"--integration: {clip(last_line(out, PREPUSH_SUMMARY), 60)}"
+    why = f"timeout after {PREPUSH_TIMEOUT_S} s" if rc == 124 else f"exit {rc}: {clip(last_line(ANSI.sub('', out)), 120)}"
+    return False, f"--integration {why}"
+
+
 def check_prepush(ctx: Ctx, t: Target) -> tuple[str, str]:
     script = t.path / "scripts" / "pre-push.sh"
     if not script.is_file():
         return "SKIP", "no scripts/pre-push.sh"
     argv = ["bash", str(script)]
+    stamp = ""
     if ctx.integration and t.repo == "AA-CIS-App":
-        argv.append("--integration")
+        # CIS `--integration` runs ONLY the integration files and writes the stamp (S323: flake8 was red at the push
+        # after a PASS here). The fast mode of the hook therefore always runs as well, after it.
+        ok, stamp = _integration_stamp(ctx, t, argv + ["--integration"])
+        if not ok:
+            return "FAIL", stamp
+        stamp = f"; {stamp}"
     log = log_file(ctx, t, "prepush")
     rc, out = run_cmd(argv, t.path, log, PREPUSH_TIMEOUT_S, _gitleaks_env(ctx))
     retried = ""
@@ -362,12 +378,11 @@ def check_prepush(ctx: Ctx, t: Target) -> tuple[str, str]:
         log.write_text(f"{first}\n# --- run 2 (the first failed at an install step) ---\n"
                        f"{log.read_text(encoding='utf-8')}", encoding="utf-8")
         retried = " (run twice: install step)"
-    mode = " --integration" if "--integration" in argv else ""
     health = code_health(ctx, t)
     if rc == 0:
         if health:
-            return "FAIL", f"fast{mode} passed but {health}"
-        return "PASS", f"fast{mode}: {clip(last_line(out, PREPUSH_SUMMARY), 90)}{retried}" + (
+            return "FAIL", f"fast passed but {health}{stamp}"
+        return "PASS", f"fast: {clip(last_line(out, PREPUSH_SUMMARY), 90)}{retried}{stamp}" + (
             "; code_health PASS" if t.repo in CODE_HEALTH_REPOS else "")
     if rc == 124:
         return "FAIL", f"timeout after {PREPUSH_TIMEOUT_S} s" + (f"; {health}" if health else "")
