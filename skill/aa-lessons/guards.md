@@ -181,6 +181,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Không `pkill -f <mẫu>` / vòng `pgrep -f` / `ps | grep <mẫu>` + kill từ lệnh Bash mà chính dòng lệnh chứa mẫu đó** (S249, S250, S252, S253, S254, S262, S263, S264) → `.claude/hooks/aa_shell_guard.py` PKILL-1 (guard mới S271, AA-1024)
 - **`pkill -f "<mẫu>"` giết luôn chính lệnh chứa mẫu đó** (S268) → `.claude/hooks/aa_shell_guard.py` PKILL-1 (guard mới S271, AA-1024)
 - **Không bao giờ `export $(lệnh)` mà không kiểm đầu ra trước — lệnh lỗi/rỗng thì `export` trần in TOÀN BỘ biến môi trường (token, mật khẩu) ra transcript** (S244) → `.claude/hooks/aa_shell_guard.py` ENV-1 (guard mới S271, AA-1024)
+- **Không in biến môi trường kèm giá trị để kiểm một biến, kể cả `env | grep <mẫu>`: mẫu khớp cả biến khác, token nằm lại trong log** (S323) → `.claude/hooks/aa_shell_guard.py` ENV-3 (guard mới S323, tech lead duyệt)
 - **Merge queue nhiều PR: enqueue song song (mỗi PR một tiến trình nền), không chạy `mergeq.sh` tuần tự** (S257) → `.claude/hooks/aa_shell_guard.py` SHIP-1, `tools/github/ship_wave.py` (guard mới S271, AA-1024)
 - **Output dài của ECS exec bị cắt im lặng — không đọc kết quả lớn qua terminal SSM** (S237, S248, S251, S253, S256, S257) → `.claude/hooks/aa_shell_guard.py` ECS-1, `tools/ecs/ecsx.sh` (chạy lại lượt mất, bản output local) (guard mới S272, AA-1024)
 - **Không chạy chuỗi verify dài ở nền với output đổ vào `/dev/null`** (S247) → `.claude/hooks/aa_shell_guard.py` BG-1 (guard mới S272, AA-1024)
