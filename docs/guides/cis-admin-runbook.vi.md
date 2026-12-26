@@ -175,7 +175,7 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
 | **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
-| **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
+| **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
 | **Trade** | Các trang của Booking admin: **Booking admin**, **Agency billing**, **Agency tiers**, **B2B desk** (mở trong cùng tab) |

@@ -210,7 +210,7 @@ duyệt, hoặc bạn đã từ chối, không hiện trên trang của bạn.
 | Mất điện thoại hoặc ứng dụng xác thực | Báo Adventure Asia; kỹ sư trực đặt lại bước thứ hai |
 
 Thương hiệu đối tác liên hệ người phụ trách của họ ở Adventure Asia. Bên trong Adventure Asia, kỹ sư trực (trong giai
-đoạn dev là tech lead) xem **Tenants** và **Content Trace** trong CIS admin và theo quy tắc
+đoạn dev là tech lead) xem **Tenants** và **Content quality** trong CIS admin và theo quy tắc
 [ứng phó sự cố](../ops/incident-response.md).
 
 ## 9. Lưu ý giai đoạn Dev

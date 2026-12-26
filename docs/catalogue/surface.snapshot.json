@@ -153,7 +153,6 @@
    "page:/admin/tenant-qa/quality",
    "page:/admin/tenant-qa/review-log",
    "page:/admin/tenant-qa/slate",
-   "page:/admin/tenant-qa/trace",
    "page:/admin/tenants",
    "page:/admin/tenants/[id]",
    "page:/admin/tenants/agencies",

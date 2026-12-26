@@ -70,7 +70,7 @@ The console has two areas in the left menu.
 - **Developer** - API Docs, Data model and **Docs**, the company documents, this guide included.
 
 **CIS Content** (the tour work): Upload, Rewrite, Review Queue, Master Content; Photos, Places, AA content (CRM),
-Supply (Booking); Social Content, SEO Intelligence; Content Trace, A4 Quality, Content Quality, Writing memory.
+Supply (Booking); Social Content, SEO Intelligence; A4 Quality, Content Quality, Writing memory.
 
 You can look at everything safely. Buttons that change data (approve, regenerate, refresh from AWS) do real work;
 when unsure, ask the tech lead first.
