@@ -1,7 +1,7 @@
 ---
 id: APP-06-ai-register
 title: "AI Use Register"
-description: "Every AI and paid-data stage of the ecosystem with its owner role, provider, data scope, budget, kill switch, eval and human gate, and the OWASP LLM Top 10 (2025) map of existing controls and gaps, and the machine-readable marking of AI output (EU AI Act Art. 50). v1.19."
+description: "Every AI and paid-data stage of the ecosystem with its owner role, provider, data scope, budget, kill switch, eval and human gate, and the OWASP LLM Top 10 (2025) map of existing controls and gaps, the marking of AI output (EU AI Act Art. 50) and the public summary for the legal pages. v1.21."
 type: reference
 status: draft
 owner: nghiep
@@ -12,7 +12,7 @@ review_every_days: 30
 related: [ARCH-01-ai-gateway, APP-06-routes, APP-06-eval, APP-06-prompts, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-804, AA-820, AA-1040, AA-1138, AA-1166, AA-1168, AA-1186]
 ---
 
-# AI Use Register (v1.19)
+# AI Use Register (v1.21)
 
 One row per place where the ecosystem calls an AI model or a paid data provider. It answers, for each stage: what it
 is for, who owns the decision to change it, which provider and model family serve it today, which data may leave AWS,
@@ -102,6 +102,8 @@ which human checks the output before anyone relies on it.
   `shared.llm_cassette` (prompt hash only, no text for a `pii` stage, DM-7.1 30 days proposed), so "no prompt or output
   text" holds for the ledger, not for every store; [DPA Annex 1](../legal/dpa-annex-1-processing.md) §3 and
   [Annex 2](../legal/dpa-annex-2-security.md) M-20 say so.
+- **v1.21 (2026-12-26, S323, AA-1346):** the [public summary](#public-summary-shown-on-the-legal-pages) of the AI
+  features, copied into the legal pages of the Trip Planner, the Content studio and the CRM. No route changed.
 - **v1.19 (2026-12-10, S310, AA-1282):** new row `ops_assist` (the CIS admin assistant, AA-1154, CIS 487), found
   by the route snapshot of 2026-12-10. No route change.
 - **v1.18 (2026-11-29, S298, AA-1186):** the `tp_plan_chat` row names TripPlanner's fail-closed personal-data
@@ -359,6 +361,37 @@ foreach (['ai_generated', 'ai_generator', 'ai_model', 'ai_generated_at', 'ai_hum
 
 Without it the post still carries the HTML mark and the disclosure paragraph.
 
+## Public summary (shown on the legal pages)
+
+The block between the two markers is copied into the "AI" section of the public legal pages (AA-1346): the Trip Planner
+`/privacy` and `/terms`, an agency's own `/{slug}/privacy` and `/{slug}/terms`, the Content studio legal pages and the
+CRM `/legal/terms`. AA-Partner `api/scripts/gen_legal_annex.py` is the one generator (AA-TripPlanner-Web keeps a byte
+copy of it); each app commits its generated file, and a CI check there fails when the file is stale.
+
+- Change a row here in the same pull request as the register row of its stages. `tools/docs/test_ai_use_register.py`
+  fails when an active traveller or agency stage is in no row, or when a row names other model makers than its routes.
+- The "Stages" column is for that guard only: the generator drops it. The other columns are public text: plain words,
+  no stage names, no provider order, no budgets, no account labels, no issue ids. The generator refuses those.
+- The rows state product facts. Promises, rights and duties are the legal text of each page, not this table.
+- AA-Partner also keeps a Vietnamese translation of the `studio` and `crm` rows (`web/lib/legal/aiUse.messages.ts`); its
+  test fails until a changed sentence is translated again.
+- "Surface" is `tripplanner`, `studio` or `crm`. Providers are separated by `;`.
+
+<!-- public-ai-summary:begin -->
+| Key | Surface | Stages | Title | What it does | AI providers | What they receive | Who checks |
+|---|---|---|---|---|---|---|---|
+| tour-texts | tripplanner | `s1_generate`, `s1_flag_fix`, `s1_itinerary_nudge`, `s1_judge`, `s1_brand_audit` | Tour descriptions | Writes tour descriptions and their day-by-day itineraries from the tour's own notes, and checks them. | Anthropic (Claude); OpenAI | The tour's own notes and texts. Nothing about you. | Automated checks. A person looks at the texts those checks flag. |
+| trip-narration | tripplanner | `tp_compose` | Day-by-day description of your trip | Writes a description of the trip you built, when you ask for it. | Anthropic (Claude), through Amazon Bedrock | The contents of your trip: places, activities and days. | Nobody reads it before you see it. It is labelled as AI text. |
+| planning-chat | tripplanner | `tp_plan_chat` | Planning chat | Answers your questions and suggests changes to your trip. Your trip changes only when you apply a suggestion. | Anthropic (Claude), through Amazon Bedrock | Your chat messages and the contents of your trip. A filter first replaces personal details it finds, such as e-mail addresses and phone numbers, or stops the message. It may not find every detail. | Automated checks of the answer. You decide whether to apply a suggestion. |
+| place-search | tripplanner | `tp_search_embed` | Search and suggestions | Matches your search words and the places you picked to places you may like. | Cohere, through Amazon Bedrock | Your search words. | Nobody. It only chooses and orders the results. |
+| studio-writing | studio | `t2_generate`, `t2_flag_fix`, `t2_itinerary_nudge`, `t8_angle_gen`, `t9_write`, `t9_repair` | Writing your content | Rewrites catalogue tours in your brand voice, suggests angles, and writes blog and social pieces. | Anthropic (Claude), through the Anthropic API or Amazon Bedrock | Tour content, your brand settings and your instructions for each piece. | You review each piece before it is published. |
+| studio-checks | studio | `t2_judge`, `t2_brand_audit`, `t7_debate_judge`, `t9_faq_filter`, `t9_faq_answer_fit`, `t10_judge`, `t10_adjudicate` | Checking the drafts | Scores and checks each draft against the tour content and your brand settings. | OpenAI, through the OpenAI API or Amazon Bedrock; Anthropic (Claude), through the Anthropic API or Amazon Bedrock; Amazon (Nova), through Amazon Bedrock; Jev (TypeSafe), for some partners | The drafts, tour content and your brand settings. | You review each piece before it is published. |
+| crm-replies | crm | `crm_draft_reply` | Reply drafts | Drafts client replies and follow-ups. | Anthropic (Claude), through Amazon Bedrock; Amazon (Nova), through Amazon Bedrock | The conversation and trip details, after the CRM replaces the personal details it knows or finds with placeholders. It may not find every detail. | A person in your agency reviews each draft and sends it. |
+| crm-ideas | crm | `crm_notes_options` | Ideas from call notes | Suggests tour items for a day of a proposal from your notes. | Amazon (Nova), through Amazon Bedrock | Your notes and the list of items on offer, after the CRM replaces the personal details it knows or finds with placeholders. It may not find every detail. | A person in your agency adds an idea to the proposal, or not. |
+| crm-supplier | crm | `crm_supplier_confirm` | Reading supplier confirmations | Reads a confirmation from one of your own suppliers and proposes the booking status and reference. | Amazon (Nova), through Amazon Bedrock | The text of the message, never its attachments, after the CRM replaces the personal details it knows or finds with placeholders. It may not find every detail. | A person in your agency confirms the change before it is saved. |
+| crm-filter | crm | `crm_scrub` | Finding personal details | Looks for personal details in a text before any CRM text goes to an AI model. | Amazon (Bedrock Guardrails) | The text to check. | Automatic. If this step fails, the text is not sent to the model. |
+<!-- public-ai-summary:end -->
+
 ## Register guard
 
 `tools/docs/test_ai_use_register.py` (run by the docs check, "Unit tests of the lint tools") fails when a stage of the
@@ -390,6 +423,7 @@ decision or issue that closes them, or say "none planned".
 
 | Version | Date | Change |
 |---|---|---|
+| v1.21 | 26/12/2026 (S323, AA-1346) | New "Public summary" block: the AI features, providers, data and checks that the public legal pages of the Trip Planner, the Content studio and the CRM show, generated from here, with a guard against the route snapshot. Page version aligned with this log (the title still said v1.19). No route change. |
 | v1.20 | 24/12/2026 (S321, AA-1352) | LLM02: the CIS scrub covers names, personal addresses and more passport / national id forms (name and address switchable by `cis.llm.pii_scrub_types`, the rest always on), and judge, validate and guard calls on tenant content are fenced (refuse or redact per stage, settings `cis.llm.pii_fence_*`); the gap narrows to names without a cue. No route change. |
 | v1.19 | 10/12/2026 (S310, AA-1282) | New row `ops_assist`: the CIS admin assistant stage (AA-1154, CIS 487), found by the route snapshot of 10/12/2026 (`tools/docs/test_ai_use_register.py`). No route change. |
 | v1.18 | 29/11/2026 (S298, AA-1186) | `tp_plan_chat` row: the fail-closed personal-data screen of the TripPlanner planning chat (redact clean shapes, refuse the rest before any model call, corpus gate in CI; Vietnamese identifiers covered). The CIS gateway cassette (`shared.llm_cassette`) is deleted after 30 days by the retention kind `retention_llm_cassette` (window setting `cis.retention.llm_cassette_days`, CIS 499). No route change. |
