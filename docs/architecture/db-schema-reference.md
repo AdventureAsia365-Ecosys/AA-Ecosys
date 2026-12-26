@@ -1,15 +1,15 @@
 # AA-Ecosys DB Schema Reference (live dump)
 
-<!-- schema-fingerprint: 10300de84717a10e6075a758cc5aaad451d66abce61f3c24ed4dc2c327cf7c85 -->
+<!-- schema-fingerprint: 3358ef9294568253238326eacc2ac71479610dbf5fc7a5df1e0ce6bfa33f0f44 -->
 
-**Verified:** 2026-12-26 07:54 UTC — live catalog dump of the shared RDS (`aa-cis-dev-db`, `aa-cis/dev/rds`, acc2, us-west-1, PostgreSQL 15.17). Latest migration per owner: CIS **573**, TripPlanner **tp-037**, Booking **bk-110**, CRM **crm-110** (807 versions registered).
+**Verified:** 2026-12-26 08:11 UTC — live catalog dump of the shared RDS (`aa-cis-dev-db`, `aa-cis/dev/rds`, acc2, us-west-1, PostgreSQL 15.17). Latest migration per owner: CIS **573**, TripPlanner **tp-037**, Booking **bk-111**, CRM **crm-110** (808 versions registered).
 
 > **Generated file — do not edit by hand** (data standards DM-3.1). It is the single source of truth for table/column names, owners, grants and RLS across CIS, TripPlanner and Booking (one RDS, one schema per owner; ownership rules: `docs/database/schema-ownership.md`). Read it before introspecting columns. AA-CIS-Infra `.github/workflows/db-schema-dump.yml` regenerates it after every DB Migrate apply and every night (`db/schema_dump.py` in a one-off ECS task, then `db/gen_schema_reference.py`) and opens a PR here when the structure changed.
-> Source: AA-CIS-Infra DB Schema Dump (after migration-apply (run 51917507779)), https://github.com/AdventureAsia365-Ecosys/AA-CIS-Infra/actions/runs/51918147836
+> Source: AA-CIS-Infra DB Schema Dump (after migration-apply (run 51919163374)), https://github.com/AdventureAsia365-Ecosys/AA-CIS-Infra/actions/runs/51919890945
 
 **ERD:** [one Mermaid diagram per schema](erd/README.md) (keys and foreign keys), generated from the same dump by AA-CIS-Infra `db/gen_erd.py` (AA-894).
 
-**Totals:** 15 schemas (0 empty: none), 615 tables/views, 1705 indexes, 790 FKs, 334 RLS policy(ies), 273 functions, 13 enums. Database size 3 GB, max_connections 181. RLS catalogue guard: 0 unallowlisted violation(s) (see *RLS catalogue guard (X2)*). DM-6.1 tags: 493 tagged column(s), 72 untagged candidate(s).
+**Totals:** 15 schemas (0 empty: none), 615 tables/views, 1705 indexes, 790 FKs, 422 RLS policy(ies), 278 functions, 13 enums. Database size 3 GB, max_connections 181. RLS catalogue guard: 0 unallowlisted violation(s) (see *RLS catalogue guard (X2)*). DM-6.1 tags: 493 tagged column(s), 72 untagged candidate(s).
 
 ## Conventions
 - Column format: `name type` — `NN` suffix = NOT NULL. Types are `format_type()` output (`character varying(64)`, `text[]`, `vector(1024)`, enums schema-qualified). A ` · pii:<class>` / ` · conf:<class>` suffix is the column's data standards DM-6.1 tag (its comment starts with it), `(also …)` = further tags named in the same comment; see *Personal and confidential data tags (DM-6.1)*.
@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | `acp_contract` | cis_owner | 17 | 814.1 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
 | `acp_deliver` | cis_owner | 1 | 40 kB | aa_app_user: USAGE; cis_app: USAGE |
-| `acp_shared` | cis_owner | 33 | 153.9 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
+| `acp_shared` | cis_owner | 33 | 154 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
 | `booking` | bk_owner | 143 | 31.1 MB | booking: USAGE; cis_app: USAGE; tripplanner: USAGE |
 | `catalog` | cis_owner | 45 |  | aa_app_user: USAGE; booking: USAGE; catalog_owner: USAGE; cis_app: USAGE; tripplanner: USAGE |
 | `compliance` | cis_owner | 9 | 1.4 MB | cis_app: USAGE |
@@ -35,7 +35,7 @@
 | `retired` | cis_owner | 2 | 72 kB |  |
 | `shared` | cis_owner | 130 | 1.3 GB | aa_app_user: USAGE; bk_owner: USAGE; booking: USAGE; catalog_owner: USAGE; cis_app: USAGE; crm_owner: USAGE; tp_owner: USAGE; tripplanner: USAGE |
 | `silver_aa_internal` | cis_owner | 12 | 36.2 MB | aa_app_user: USAGE; catalog_owner: USAGE; cis_app: USAGE |
-| `tripplanner` | tp_owner | 23 | 18.4 MB | cis_app: USAGE; tripplanner: USAGE |
+| `tripplanner` | tp_owner | 23 | 18.5 MB | cis_app: USAGE; tripplanner: USAGE |
 
 ## `acp_contract` (17 objects)
 
@@ -830,7 +830,7 @@ recorded_at timestamp with time zone NN
 - check `ops_assist_run_verdict_chk`: `CHECK (((verdict IS NULL) OR (verdict = ANY (ARRAY['hit'::text, 'miss'::text, 'unclear'::text]))))`
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 
-### `acp_shared.ops_event` (table, ~1106 rows, 824 kB)
+### `acp_shared.ops_event` (table, ~1106 rows, 832 kB)
 ```
 event_id bigint NN
 occurred_at timestamp with time zone NN
@@ -1222,7 +1222,7 @@ auto_draft boolean NN
 - policy `tour_retirement_policy_cis_app_all` (PERMISSIVE ALL TO cis_app): USING `true` WITH CHECK `true`
 - policy `tour_retirement_policy_cis_owner_all` (PERMISSIVE ALL TO cis_owner): USING `true` WITH CHECK `true`
 
-### `acp_shared.web_vital_sample` (table, ~69980 rows, 23.6 MB)
+### `acp_shared.web_vital_sample` (table, ~69980 rows, 23.7 MB)
 ```
 sample_id bigint NN
 received_at timestamp with time zone NN
@@ -1366,7 +1366,7 @@ updated_at timestamp with time zone NN
 source_hold_id uuid
 terms_basis jsonb · conf:commercial
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `agency_invoice_hold_idx`: btree (source_hold_id) WHERE (source_hold_id IS NOT NULL)
 - index `agency_invoice_id_kind_uq`: UNIQUE btree (id, invoice_kind)
 - index `agency_invoice_idempotency_uq`: UNIQUE btree (idempotency_key) WHERE (status <> 'void'::text)
@@ -1391,6 +1391,14 @@ terms_basis jsonb · conf:commercial
 - check `agency_invoice_text_chk`: `CHECK ((((staff_note IS NULL) OR ((length(btrim(staff_note)) >= 1) AND (length(btrim(staff_note)) <= 2000))) AND ((footer_wording IS NULL) OR ((length(footer_wording) >= 1) AND (length(footer_wording) <= 1000))) AND ((length(created_by) >= 1) AND (length(created_by) <= 128)) AND ((issued_by IS NULL) OR ((length(issued_by) >= 1) AND (length(issued_by) <= 128)))))`
 - check `agency_invoice_void_chk`: `CHECK ((((status = 'void'::text) = (voided_at IS NOT NULL)) AND ((voided_at IS NULL) = (voided_by IS NULL)) AND ((voided_at IS NULL) = (void_reason IS NULL)) AND ((void_reason IS NULL) OR ((length(btrim(void_reason)) >= 1) AND (length(btrim(void_reason)) <= 500)))))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `agency_invoice_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif"))`
+- policy `agency_invoice_agency_delete` (PERMISSIVE DELETE TO bk_owner, booking): USING `((party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif")) AND (status = 'draft'::text) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_cancellations c
+  WHERE (c.hold_id = agency_invoice.source_hold_id))))`
+- policy `agency_invoice_agency_void` (PERMISSIVE UPDATE TO bk_owner, booking): USING `((party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif")) AND (status = ANY (ARRAY['draft'::text, 'issued'::text])) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_cancellations c
+  WHERE (c.hold_id = agency_invoice.source_hold_id))))` WITH CHECK `((party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif")) AND (source_hold_id IS NOT NULL) AND (status = 'void'::text))`
+- policy `agency_invoice_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `agency_invoice_guard`: BEFORE DELETE OR UPDATE ON booking.agency_invoice FOR EACH ROW EXECUTE FUNCTION booking.agency_invoice_guard()
 
 ### `booking.agency_invoice_line` (table, ~113 rows, 128 kB)
@@ -1412,7 +1420,7 @@ created_at timestamp with time zone NN
 source_fee_id uuid
 source_cancel_adjustment_id uuid
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `agency_invoice_line_cancel_adjustment_uq`: UNIQUE btree (source_cancel_adjustment_id) WHERE ((source_cancel_adjustment_id IS NOT NULL) AND (NOT voided))
 - index `agency_invoice_line_fee_uq`: UNIQUE btree (source_fee_id) WHERE ((source_fee_id IS NOT NULL) AND (NOT voided))
 - index `agency_invoice_line_hold_uq`: UNIQUE btree (source_hold_id, line_role) WHERE ((source_hold_id IS NOT NULL) AND (NOT voided) AND (source_cancel_adjustment_id IS NULL))
@@ -1425,6 +1433,15 @@ source_cancel_adjustment_id uuid
 - check `agency_invoice_line_source_chk`: `CHECK ((((line_role = ANY (ARRAY['deposit'::text, 'balance'::text, 'full'::text, 'cancellation_fee'::text])) = (source_hold_id IS NOT NULL)) AND ((line_role = 'departure_fee'::text) = (source_fee_id IS NOT NULL)) AND ((line_role = ANY (ARRAY['subscription'::text, 'extra_seats'::text])) = ((product IS NOT NULL) AND (plan_key IS NOT NULL)))))`
 - check `agency_invoice_line_text_chk`: `CHECK ((((length(btrim(description)) >= 1) AND (length(btrim(description)) <= 300)) AND ((plan_key IS NULL) OR ((length(plan_key) >= 1) AND (length(plan_key) <= 64))) AND ((length(created_by) >= 1) AND (length(created_by) <= 128))))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `agency_invoice_line_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.agency_invoice o
+  WHERE (o.id = agency_invoice_line.invoice_id))))`
+- policy `agency_invoice_line_agency_void` (PERMISSIVE UPDATE TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.agency_invoice o
+  WHERE ((o.id = agency_invoice_line.invoice_id) AND (o.source_hold_id IS NOT NULL) AND (o.status = 'void'::text)))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND voided AND (EXISTS ( SELECT 1
+   FROM booking.agency_invoice o
+  WHERE ((o.id = agency_invoice_line.invoice_id) AND (o.source_hold_id IS NOT NULL) AND (o.status = 'void'::text)))))`
+- policy `agency_invoice_line_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `agency_invoice_line_guard`: BEFORE INSERT OR DELETE OR UPDATE ON booking.agency_invoice_line FOR EACH ROW EXECUTE FUNCTION booking.agency_invoice_line_guard()
 
 ### `booking.agency_invoice_reminder` (table, 48 kB)
@@ -1441,13 +1458,14 @@ delivery_ref text
 created_by text NN
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `agency_invoice_reminder_created_idx`: btree (created_at DESC)
 - index `agency_invoice_reminder_pkey` PRIMARY KEY: UNIQUE btree (invoice_id, step_days)
 - check `agency_invoice_reminder_outcome_chk`: `CHECK (((outcome = ANY (ARRAY['sent'::text, 'skipped'::text])) AND ((outcome = 'sent'::text) = ((delivery_ref IS NOT NULL) AND (sent_to IS NOT NULL))) AND ((outcome = 'skipped'::text) = (skip_reason IS NOT NULL)) AND ((skip_reason IS NULL) OR (skip_reason = 'no_billing_email'::text))))`
 - check `agency_invoice_reminder_step_chk`: `CHECK ((((step_days >= 1) AND (step_days <= 365)) AND (step_kind = ANY (ARRAY['reminder'::text, 'credit_stop'::text])) AND (days_overdue >= step_days)))`
 - check `agency_invoice_reminder_text_chk`: `CHECK ((((sent_to IS NULL) OR ((length(sent_to) <= 254) AND (sent_to ~~ '%_@_%'::text))) AND ((delivery_ref IS NULL) OR ((length(delivery_ref) >= 1) AND (length(delivery_ref) <= 200))) AND ((length(created_by) >= 1) AND (length(created_by) <= 128))))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `agency_invoice_reminder_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.agency_payment` (table, 80 kB)
 ```
@@ -1473,7 +1491,7 @@ created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 owner_self_approved boolean NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `agency_payment_idempotency_uq`: UNIQUE btree (invoice_id, idempotency_key)
 - index `agency_payment_invoice_idx`: btree (invoice_id, recorded_at)
 - index `agency_payment_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -1489,6 +1507,10 @@ owner_self_approved boolean NN
 - check `agency_payment_status_chk`: `CHECK ((status = ANY (ARRAY['recorded'::text, 'approved'::text, 'rejected'::text])))`
 - check `agency_payment_text_chk`: `CHECK ((((length(btrim(document_ref)) >= 1) AND (length(btrim(document_ref)) <= 300)) AND ((reference IS NULL) OR ((length(btrim(reference)) >= 1) AND (length(btrim(reference)) <= 100))) AND ((note IS NULL) OR ((length(btrim(note)) >= 1) AND (length(btrim(note)) <= 2000))) AND ((reject_reason IS NULL) OR ((length(btrim(reject_reason)) >= 1) AND (length(btrim(reject_reason)) <= 500))) AND ((length(recorded_by) >= 1) AND (length(recorded_by) <= 128))))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `agency_payment_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.agency_invoice o
+  WHERE (o.id = agency_payment.invoice_id))))`
+- policy `agency_payment_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `agency_payment_guard`: BEFORE INSERT OR UPDATE ON booking.agency_payment FOR EACH ROW EXECUTE FUNCTION booking.agency_payment_guard()
 - trigger `agency_payment_owner_self_approval`: BEFORE INSERT OR UPDATE ON booking.agency_payment FOR EACH ROW EXECUTE FUNCTION booking.owner_self_approval_guard('approved_by', 'owner_self_approved', 'final')
 - trigger `agency_payment_set_updated_at`: BEFORE UPDATE ON booking.agency_payment FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
@@ -1552,7 +1574,7 @@ requested_at timestamp with time zone NN
 decided_by text
 decided_at timestamp with time zone
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_amendments_case_idx`: btree (trip_case_id, requested_at DESC)
 - index `b2b_amendments_code_uq`: UNIQUE btree (code)
 - index `b2b_amendments_partner_idx`: btree (partner_id, requested_at DESC)
@@ -1570,6 +1592,12 @@ decided_at timestamp with time zone
 - check `b2b_amendments_status_chk`: `CHECK (((status = ANY (ARRAY['waiting_suppliers'::text, 'applied'::text, 'withdrawn'::text])) AND ((status = 'applied'::text) = ((final_quote_id IS NOT NULL) AND (final_total IS NOT NULL))) AND ((status = 'waiting_suppliers'::text) = ((decided_by IS NULL) AND (decided_at IS NULL))) AND ((decided_by IS NULL) = (decided_at IS NULL))))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (decided_at, decided_by, final_quote_id, final_total, status)
+- policy `b2b_amendments_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_amendments_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `b2b_amendments_guard`: BEFORE INSERT OR UPDATE ON booking.b2b_amendments FOR EACH ROW EXECUTE FUNCTION booking.b2b_amendments_guard()
 
 ### `booking.b2b_cancel_adjustments` (table, 80 kB)
@@ -1590,7 +1618,7 @@ not_billed_amount numeric(14,2) NN · conf:commercial
 created_by text NN
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_cancel_adjustments_cancellation_idx`: btree (cancellation_id, created_at)
 - index `b2b_cancel_adjustments_case_idx`: btree (trip_case_id)
 - index `b2b_cancel_adjustments_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -1601,6 +1629,12 @@ created_at timestamp with time zone NN
 - check `b2b_cancel_adjustments_reason_chk`: `CHECK (((reason = ANY (ARRAY['dmc_confirmed'::text, 'fee_lowered'::text])) AND ((reason = 'dmc_confirmed'::text) = (supplier_cancel_request_id IS NOT NULL))))`
 - check `b2b_cancel_adjustments_rule_chk`: `CHECK (((fee_rule IS NULL) OR (fee_rule = ANY (ARRAY['max_policy_or_supplier'::text, 'supplier_plus_policy'::text]))))`
 - grant `booking`: INSERT, SELECT
+- policy `b2b_cancel_adjustments_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_cancellations o
+  WHERE (o.id = b2b_cancel_adjustments.cancellation_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_cancellations o
+  WHERE (o.id = b2b_cancel_adjustments.cancellation_id))))`
+- policy `b2b_cancel_adjustments_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.b2b_cancellations` (table, 112 kB)
 ```
@@ -1630,7 +1664,7 @@ override_approved_by text
 override_approved_at timestamp with time zone
 fee_rule text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_cancellations_hold_uq`: UNIQUE btree (hold_id)
 - index `b2b_cancellations_partner_idx`: btree (partner_id, cancelled_at DESC)
 - index `b2b_cancellations_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -1646,6 +1680,12 @@ fee_rule text
 - check `b2b_cancellations_reason_chk`: `CHECK ((reason_code = ANY (ARRAY['client_cancelled'::text, 'agency_cancelled'::text, 'departure_cancelled'::text, 'other'::text])))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (fee_amount, fee_override_pct, override_approved_at, override_approved_by, override_at, override_by, refundable_amount, waive_reason)
+- policy `b2b_cancellations_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_cancellations_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `b2b_cancellations_fee_outbox`: AFTER UPDATE OF fee_amount ON booking.b2b_cancellations FOR EACH ROW EXECUTE FUNCTION booking.b2b_cancellations_fee_outbox()
 - trigger `b2b_cancellations_guard`: BEFORE UPDATE ON booking.b2b_cancellations FOR EACH ROW EXECUTE FUNCTION booking.b2b_cancellations_guard()
 - trigger `b2b_cancellations_outbox`: AFTER INSERT ON booking.b2b_cancellations FOR EACH ROW EXECUTE FUNCTION booking.b2b_cancellations_outbox()
@@ -1670,7 +1710,7 @@ entered_at timestamp with time zone NN
 decided_by text
 decided_at timestamp with time zone
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_desk_bookings_case_idx`: btree (trip_case_id) WHERE (trip_case_id IS NOT NULL)
 - index `b2b_desk_bookings_hold_uq`: UNIQUE btree (hold_id)
 - index `b2b_desk_bookings_key_uq`: UNIQUE btree (idempotency_key)
@@ -1689,6 +1729,10 @@ decided_at timestamp with time zone
 - check `b2b_desk_bookings_waiting_chk`: `CHECK (((status <> 'awaiting_approval'::text) OR ((override_total IS NOT NULL) AND (override_total < floor_total))))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (decided_at, decided_by, status, trip_case_id)
+- policy `b2b_desk_bookings_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_desk_bookings_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `b2b_desk_bookings_guard`: BEFORE INSERT OR UPDATE ON booking.b2b_desk_bookings FOR EACH ROW EXECUTE FUNCTION booking.b2b_desk_bookings_guard()
 
 ### `booking.b2b_final_quotes` (table, 112 kB)
@@ -1713,7 +1757,7 @@ created_at timestamp with time zone NN
 hold_kept_until timestamp with time zone
 terms_basis jsonb · conf:commercial
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_final_quotes_final_uq`: UNIQUE btree (final_quote_id)
 - index `b2b_final_quotes_hold_quote_uq`: UNIQUE btree (hold_id, provisional_quote_id)
 - index `b2b_final_quotes_partner_idx`: btree (partner_id, created_at DESC)
@@ -1731,6 +1775,12 @@ END))`
 - check `b2b_final_quotes_stage_chk`: `CHECK (((stage = ANY (ARRAY['at_hold'::text, 'after_hold'::text])) AND (held_total >= (0)::numeric) AND ((stage = 'after_hold'::text) OR ((held_total = final_total) AND (increase_pct IS NULL) AND (free_cancel_above_pct IS NULL) AND (NOT free_cancel))) AND ((free_cancel_above_pct IS NULL) OR ((free_cancel_above_pct >= (0)::numeric) AND (free_cancel_above_pct <= (8)::numeric))) AND ((NOT free_cancel) OR ((final_total > held_total) AND (free_cancel_above_pct IS NOT NULL) AND ((increase_pct IS NULL) OR (increase_pct > free_cancel_above_pct))))))`
 - check `b2b_final_quotes_status_chk`: `CHECK ((status = 'applied'::text))`
 - grant `booking`: INSERT, SELECT
+- policy `b2b_final_quotes_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_final_quotes_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.b2b_hold_lines` (table, ~493 rows, 248 kB)
 ```
@@ -1747,7 +1797,7 @@ answered_at timestamp with time zone
 answered_by text
 decline_code text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_hold_lines_departure_idx`: btree (departure_id) WHERE (departure_id IS NOT NULL)
 - index `b2b_hold_lines_on_request_idx`: btree (answer_due_at) WHERE (status = 'on_request'::text)
 - index `b2b_hold_lines_pkey` PRIMARY KEY: UNIQUE btree (hold_id, line_no)
@@ -1760,6 +1810,12 @@ decline_code text
 - check `b2b_hold_lines_seats_chk`: `CHECK (((seats >= 0) AND (seats <= 120)))`
 - check `b2b_hold_lines_status_chk`: `CHECK ((status = ANY (ARRAY['available'::text, 'on_request'::text, 'confirmed'::text, 'declined'::text, 'cancelled'::text])))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `b2b_hold_lines_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_holds o
+  WHERE (o.id = b2b_hold_lines.hold_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_holds o
+  WHERE (o.id = b2b_hold_lines.hold_id))))`
+- policy `b2b_hold_lines_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `b2b_hold_lines_outbox`: AFTER UPDATE OF status ON booking.b2b_hold_lines FOR EACH ROW EXECUTE FUNCTION booking.b2b_hold_lines_outbox()
 - trigger `b2b_hold_lines_set_updated_at`: BEFORE UPDATE ON booking.b2b_hold_lines FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -1787,7 +1843,7 @@ extend_reason text
 extend_idempotency_key text
 cancellation_policy_id uuid
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_holds_due_idx`: btree (expires_at) WHERE (status = 'active'::text)
 - index `b2b_holds_idempotency_uq`: UNIQUE btree (partner_id, idempotency_key)
 - index `b2b_holds_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -1807,6 +1863,12 @@ cancellation_policy_id uuid
 - check `b2b_holds_released_chk`: `CHECK (((status = 'released'::text) = (released_at IS NOT NULL)))`
 - check `b2b_holds_status_chk`: `CHECK ((status = ANY (ARRAY['active'::text, 'confirmed'::text, 'expired'::text, 'released'::text])))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `b2b_holds_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_holds_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `b2b_holds_outbox`: AFTER UPDATE OF status, extended_count ON booking.b2b_holds FOR EACH ROW EXECUTE FUNCTION booking.b2b_holds_outbox()
 - trigger `b2b_holds_sale_exception_checks`: AFTER UPDATE OF status ON booking.b2b_holds FOR EACH ROW EXECUTE FUNCTION booking.b2b_holds_sale_exception_checks()
 - trigger `b2b_holds_set_updated_at`: BEFORE UPDATE ON booking.b2b_holds FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
@@ -1836,7 +1898,7 @@ entered_via text NN
 entered_by text
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_line_reductions_case_idx`: btree (trip_case_id)
 - index `b2b_line_reductions_hold_idx`: btree (hold_id, created_at)
 - index `b2b_line_reductions_key_uq`: UNIQUE btree (hold_id, idempotency_key)
@@ -1852,6 +1914,12 @@ created_at timestamp with time zone NN
 - check `b2b_line_reductions_ref_chk`: `CHECK (((length(line_ref) >= 1) AND (length(line_ref) <= 64)))`
 - check `b2b_line_reductions_seats_chk`: `CHECK (((seats_after >= 1) AND (seats_after = ((seats_before - removed_adults) - removed_children))))`
 - grant `booking`: INSERT, SELECT
+- policy `b2b_line_reductions_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_line_reductions_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `b2b_line_reductions_outbox`: AFTER INSERT ON booking.b2b_line_reductions FOR EACH ROW EXECUTE FUNCTION booking.b2b_line_reductions_outbox()
 
 ### `booking.b2b_partners` (table, ~29 rows, 64 kB)
@@ -1880,7 +1948,7 @@ tier_code text NN · conf:commercial
 - check `b2b_partners_status_chk`: `CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text])))`
 - check `b2b_partners_terms_chk`: `CHECK (((credit_terms_ref IS NULL) OR ((length(btrim(credit_terms_ref)) >= 1) AND (length(btrim(credit_terms_ref)) <= 120))))`
 - grant `booking`: INSERT, SELECT, UPDATE
-- policy `b2b_partners_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `(NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL)` WITH CHECK `(NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL)`
+- policy `b2b_partners_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `((NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `((NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - policy `b2b_partners_tenant` (PERMISSIVE SELECT TO bk_owner, booking): USING `(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)`
 - trigger `b2b_partners_set_updated_at`: BEFORE UPDATE ON booking.b2b_partners FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -1904,7 +1972,7 @@ net_currency character(3) · conf:commercial
 supplier_rate_ids uuid[] NN · conf:commercial
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_quote_line_parts_no_uq`: UNIQUE btree (quote_id, line_no, part_no)
 - index `b2b_quote_line_parts_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `b2b_quote_line_parts_room_type_idx`: btree (hotel_room_type_id) WHERE (hotel_room_type_id IS NOT NULL)
@@ -1920,6 +1988,12 @@ created_at timestamp with time zone NN
 - check `b2b_quote_line_parts_rooms_chk`: `CHECK ((((hotel_room_type_id IS NULL) = (rooms IS NULL)) AND ((rooms IS NULL) OR ((jsonb_typeof(rooms) = 'array'::text) AND ((jsonb_array_length(rooms) >= 1) AND (jsonb_array_length(rooms) <= 30))))))`
 - check `b2b_quote_line_parts_target_chk`: `CHECK ((num_nonnulls(hotel_room_type_id, service_id) = 1))`
 - grant `booking`: INSERT, SELECT
+- policy `b2b_quote_line_parts_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_quotes o
+  WHERE (o.id = b2b_quote_line_parts.quote_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_quotes o
+  WHERE (o.id = b2b_quote_line_parts.quote_id))))`
+- policy `b2b_quote_line_parts_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.b2b_quote_lines` (table, ~1331 rows, 808 kB)
 ```
@@ -1948,7 +2022,7 @@ price_version_id uuid
 provisional boolean NN
 operating_supplier_id uuid · conf:commercial
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_quote_lines_operable_override_idx`: btree (operable_override_id) WHERE (operable_override_id IS NOT NULL)
 - index `b2b_quote_lines_operating_supplier_idx`: btree (operating_supplier_id) WHERE (operating_supplier_id IS NOT NULL)
 - index `b2b_quote_lines_pkey` PRIMARY KEY: UNIQUE btree (quote_id, line_no)
@@ -1969,6 +2043,12 @@ operating_supplier_id uuid · conf:commercial
 - check `b2b_quote_lines_unit_chk`: `CHECK ((unit = ANY (ARRAY['per_person'::text, 'per_group'::text, 'per_room_night'::text, 'per_line'::text])))`
 - check `b2b_quote_lines_version_chk`: `CHECK ((((price_version_id IS NULL) OR (component_kind = 'trip_plan'::text)) AND ((NOT provisional) OR ((price_version_id IS NOT NULL) AND (availability <> 'available'::text)))))`
 - grant `booking`: INSERT, SELECT
+- policy `b2b_quote_lines_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_quotes o
+  WHERE (o.id = b2b_quote_lines.quote_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_quotes o
+  WHERE (o.id = b2b_quote_lines.quote_id))))`
+- policy `b2b_quote_lines_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.b2b_quotes` (table, ~1242 rows, 720 kB)
 ```
@@ -1994,7 +2074,7 @@ created_at timestamp with time zone NN
 partner_tier_code text
 tier_discount_pct numeric(5,4) NN · conf:commercial
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `b2b_quotes_partner_idx`: btree (partner_id, created_at DESC)
 - index `b2b_quotes_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `b2b_quotes_proposal_idx`: btree (partner_id, proposal_ref, proposal_version)
@@ -2009,6 +2089,12 @@ tier_discount_pct numeric(5,4) NN · conf:commercial
 - check `b2b_quotes_total_chk`: `CHECK ((total_b2b_price >= (0)::numeric))`
 - check `b2b_quotes_valid_chk`: `CHECK ((valid_until > created_at))`
 - grant `booking`: INSERT, SELECT
+- policy `b2b_quotes_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `b2b_quotes_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.billing_entity` (table, 64 kB)
 ```
@@ -2082,7 +2168,7 @@ created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 updated_by text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `billing_terms_default_uq`: UNIQUE btree ((true)) WHERE (party_tenant_id IS NULL)
 - index `billing_terms_party_uq`: UNIQUE btree (party_tenant_id) WHERE (party_tenant_id IS NOT NULL)
 - index `billing_terms_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -2091,6 +2177,8 @@ updated_by text
 - check `billing_terms_days_chk`: `CHECK ((((balance_days_before_departure >= 0) AND (balance_days_before_departure <= 365)) AND ((saas_due_days >= 0) AND (saas_due_days <= 120)) AND ((settlement_due_days >= 0) AND (settlement_due_days <= 120)) AND ((warn_after_days >= 0) AND (warn_after_days <= 365)) AND ((suspend_after_days >= 1) AND (suspend_after_days <= 365)) AND (suspend_after_days > warn_after_days)))`
 - check `billing_terms_deposit_chk`: `CHECK (((deposit_pct >= (0)::numeric) AND (deposit_pct <= (1)::numeric)))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `billing_terms_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `((party_tenant_id IS NULL) OR (party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif")))`
+- policy `billing_terms_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `billing_terms_set_updated_at`: BEFORE UPDATE ON booking.billing_terms FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
 ### `booking.cancellation_policies` (table, ~2 rows, 56 kB)
@@ -2106,7 +2194,7 @@ created_by text
 created_at timestamp with time zone NN
 party_tenant_id uuid · conf:commercial
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `cancellation_policies_agency_idx`: btree (party_tenant_id) WHERE (party_tenant_id IS NOT NULL)
 - index `cancellation_policies_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `cancellation_policies_scope_v2_uq`: UNIQUE btree (channel, trip_plan_id, party_tenant_id, valid_from) NULLS NOT DISTINCT
@@ -2116,6 +2204,8 @@ party_tenant_id uuid · conf:commercial
 - check `cancellation_policies_tiers_chk`: `CHECK (((jsonb_typeof(tiers) = 'array'::text) AND ((jsonb_array_length(tiers) >= 1) AND (jsonb_array_length(tiers) <= 20)) AND jsonb_path_exists(tiers, '$[*]?(@."min_days" == 0)'::jsonpath) AND (NOT jsonb_path_exists(tiers, '$[*]?(!(((((((exists (@."min_days") && @."min_days".type() == "number") && @."min_days" >= 0) && @."min_days" <= 730) && exists (@."fee_pct")) && @."fee_pct".type() == "number") && @."fee_pct" >= 0) && @."fee_pct" <= 100))'::jsonpath))))`
 - check `cancellation_policies_title_chk`: `CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 120)))`
 - grant `booking`: INSERT, SELECT
+- policy `cancellation_policies_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `((party_tenant_id IS NULL) OR (party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif")))`
+- policy `cancellation_policies_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.countries` (table, 32 kB)
 ```
@@ -2168,7 +2258,7 @@ ended_at timestamp with time zone
 ended_by text
 end_reason text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `departure_allotments_departure_idx`: btree (departure_id)
 - index `departure_allotments_in_force_uq`: UNIQUE btree (departure_id, partner_id) WHERE ((approved_at IS NOT NULL) AND (ended_at IS NULL))
 - index `departure_allotments_live_idx`: btree (departure_id) WHERE ((approved_at IS NOT NULL) AND (ended_at IS NULL) AND (released_at IS NULL))
@@ -2185,6 +2275,10 @@ end_reason text
 - check `departure_allotments_seats_chk`: `CHECK (((seats >= 1) AND (seats <= 1000)))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (approved_at, approved_by, end_reason, ended_at, ended_by, released_at)
+- policy `departure_allotments_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `departure_allotments_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `departure_allotments_guard`: BEFORE INSERT OR UPDATE ON booking.departure_allotments FOR EACH ROW EXECUTE FUNCTION booking.departure_allotments_guard()
 - trigger `departure_allotments_outbox`: AFTER UPDATE OF released_at ON booking.departure_allotments FOR EACH ROW EXECUTE FUNCTION booking.departure_allotments_outbox()
 
@@ -2217,7 +2311,7 @@ updated_by text
 created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `departure_costs_booking_uq`: UNIQUE btree (supplier_booking_id) WHERE (supplier_booking_id IS NOT NULL)
 - index `departure_costs_departure_idx`: btree (departure_id, service_date)
 - index `departure_costs_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -2235,6 +2329,7 @@ updated_at timestamp with time zone NN
 - check `departure_costs_status_chk`: `CHECK ((status = ANY (ARRAY['active'::text, 'cancelled'::text])))`
 - check `departure_costs_text_chk`: `CHECK ((((length(item_description) >= 1) AND (length(item_description) <= 500)) AND ((notes IS NULL) OR ((length(notes) >= 1) AND (length(notes) <= 2000))) AND ((length(created_by) >= 1) AND (length(created_by) <= 128))))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `departure_costs_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `departure_costs_guard`: BEFORE INSERT OR UPDATE ON booking.departure_costs FOR EACH ROW EXECUTE FUNCTION booking.departure_costs_guard()
 - trigger `departure_costs_set_updated_at`: BEFORE UPDATE ON booking.departure_costs FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -2255,7 +2350,7 @@ created_at timestamp with time zone NN
 decided_by text
 decided_at timestamp with time zone
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `departure_fees_departure_idx`: btree (departure_id)
 - index `departure_fees_partner_idx`: btree (partner_id, status)
 - index `departure_fees_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -2266,6 +2361,10 @@ decided_at timestamp with time zone
 - check `departure_fees_status_chk`: `CHECK (((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])) AND ((status = 'pending'::text) = (decided_by IS NULL)) AND ((decided_by IS NULL) = (decided_at IS NULL)) AND ((decided_by IS NULL) OR ((decided_by <> created_by) AND ((length(decided_by) >= 1) AND (length(decided_by) <= 128)))) AND ((decided_at IS NULL) OR (decided_at >= created_at))))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (decided_at, decided_by, status)
+- policy `departure_fees_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `departure_fees_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `departure_fees_guard`: BEFORE INSERT OR UPDATE ON booking.departure_fees FOR EACH ROW EXECUTE FUNCTION booking.departure_fees_guard()
 - trigger `departure_fees_outbox`: AFTER UPDATE OF status ON booking.departure_fees FOR EACH ROW EXECUTE FUNCTION booking.departure_fees_outbox()
 
@@ -2791,7 +2890,7 @@ removed_by text
 created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `ops_files_entity_idx`: btree (entity_type, entity_id, created_at)
 - index `ops_files_entity_sha_uq`: UNIQUE btree (entity_type, entity_id, sha256) WHERE (status = 'active'::text)
 - index `ops_files_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -2818,6 +2917,7 @@ END)))`
 - check `ops_files_status_chk`: `CHECK ((status = ANY (ARRAY['active'::text, 'removed'::text])))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (removed_at, removed_by, removed_reason, status, updated_at)
+- policy `ops_files_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `ops_files_guard`: BEFORE INSERT OR UPDATE ON booking.ops_files FOR EACH ROW EXECUTE FUNCTION booking.ops_files_guard()
 - trigger `ops_files_set_updated_at`: BEFORE UPDATE ON booking.ops_files FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -2860,7 +2960,7 @@ supplier_due_at timestamp with time zone
 quote_id uuid
 final_status text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `outbox_event_id_uq`: UNIQUE btree (event_id)
 - index `outbox_feed_seq_uq`: UNIQUE btree (feed_seq)
 - index `outbox_partner_feed_idx`: btree (partner_id, feed_seq) WHERE (feed_seq IS NOT NULL)
@@ -2885,6 +2985,12 @@ final_status text
 - grant `booking`: SELECT
 - column grant `booking`: INSERT (amount, booking_id, currency, decline_code, departure_id, entity_id, entity_type, event_type, fee_id, final_status, hold_id, incident_code, line_ref, partner_id, quote_id, stream, supplier_due_at, supplier_state, supply_version)
 - column grant `booking`: UPDATE (feed_seq, sequenced_at)
+- policy `outbox_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `outbox_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.partner_assortment_rules` (table, 48 kB)
 ```
@@ -2898,7 +3004,7 @@ note text · conf:commercial
 created_by text
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `partner_assortment_rules_partner_idx`: btree (partner_id, scope, created_at DESC)
 - index `partner_assortment_rules_pkey` PRIMARY KEY: UNIQUE btree (id)
 - check `partner_assortment_rules_by_chk`: `CHECK (((created_by IS NULL) OR ((length(btrim(created_by)) >= 1) AND (length(btrim(created_by)) <= 128))))`
@@ -2906,6 +3012,10 @@ created_at timestamp with time zone NN
 - check `partner_assortment_rules_note_chk`: `CHECK (((note IS NULL) OR (length(note) <= 500)))`
 - check `partner_assortment_rules_shape_chk`: `CHECK ((((scope = 'mode'::text) AND (country_code IS NULL) AND (trip_plan_id IS NULL) AND (effect = ANY (ARRAY['all'::text, 'allow_list'::text]))) OR ((scope = 'country'::text) AND (country_code IS NOT NULL) AND (trip_plan_id IS NULL) AND (effect = ANY (ARRAY['allow'::text, 'deny'::text, 'inherit'::text]))) OR ((scope = 'trip_plan'::text) AND (trip_plan_id IS NOT NULL) AND (country_code IS NULL) AND (effect = ANY (ARRAY['allow'::text, 'deny'::text, 'inherit'::text])))))`
 - grant `booking`: INSERT, SELECT
+- policy `partner_assortment_rules_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `partner_assortment_rules_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.partner_dmc_display` (table, 64 kB)
 ```
@@ -2919,7 +3029,7 @@ updated_by text NN
 created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `partner_dmc_display_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `partner_dmc_display_plan_idx`: btree (trip_plan_id) WHERE (trip_plan_id IS NOT NULL)
 - index `partner_dmc_display_uq`: UNIQUE btree (partner_id, trip_plan_id) NULLS NOT DISTINCT
@@ -2928,6 +3038,10 @@ updated_at timestamp with time zone NN
 - check `partner_dmc_display_note_chk`: `CHECK (((note IS NULL) OR (length(note) <= 500)))`
 - check `partner_dmc_display_supplier_chk`: `CHECK (((supplier_id IS NULL) OR ((dmc_display = 'one'::text) AND (trip_plan_id IS NOT NULL))))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `partner_dmc_display_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `partner_dmc_display_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.partner_hotel_display` (table, 64 kB)
 ```
@@ -2940,7 +3054,7 @@ updated_by text NN
 created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `partner_hotel_display_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `partner_hotel_display_plan_idx`: btree (trip_plan_id) WHERE (trip_plan_id IS NOT NULL)
 - index `partner_hotel_display_uq`: UNIQUE btree (partner_id, trip_plan_id) NULLS NOT DISTINCT
@@ -2948,6 +3062,10 @@ updated_at timestamp with time zone NN
 - check `partner_hotel_display_mode_chk`: `CHECK ((hotel_display = ANY (ARRAY['dmc'::text, 'aa'::text, 'both'::text])))`
 - check `partner_hotel_display_note_chk`: `CHECK (((note IS NULL) OR (length(note) <= 500)))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `partner_hotel_display_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `partner_hotel_display_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.partner_price_approvals` (table, ~5 rows, 80 kB)
 ```
@@ -2961,7 +3079,7 @@ note text · conf:commercial
 owner_self_approved boolean NN
 partner_assortment_rule_id uuid
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `partner_price_approvals_assortment_uq`: UNIQUE btree (partner_assortment_rule_id)
 - index `partner_price_approvals_card_uq`: UNIQUE btree (partner_rate_card_id)
 - index `partner_price_approvals_discount_uq`: UNIQUE btree (partner_tier_discount_id)
@@ -2970,6 +3088,12 @@ partner_assortment_rule_id uuid
 - check `partner_price_approvals_entity_chk`: `CHECK ((((entity_type = 'partner_tier_discount'::text) AND (partner_tier_discount_id IS NOT NULL) AND (partner_rate_card_id IS NULL) AND (partner_assortment_rule_id IS NULL)) OR ((entity_type = 'partner_rate_card'::text) AND (partner_rate_card_id IS NOT NULL) AND (partner_tier_discount_id IS NULL) AND (partner_assortment_rule_id IS NULL)) OR ((entity_type = 'partner_assortment_rule'::text) AND (partner_assortment_rule_id IS NOT NULL) AND (partner_tier_discount_id IS NULL) AND (partner_rate_card_id IS NULL))))`
 - check `partner_price_approvals_note_chk`: `CHECK (((note IS NULL) OR (length(note) <= 500)))`
 - grant `booking`: INSERT, SELECT
+- policy `partner_price_approvals_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND ((partner_tier_discount_id IS NOT NULL) OR (EXISTS ( SELECT 1
+   FROM booking.partner_rate_cards o
+  WHERE (o.id = partner_price_approvals.partner_rate_card_id))) OR (EXISTS ( SELECT 1
+   FROM booking.partner_assortment_rules o
+  WHERE (o.id = partner_price_approvals.partner_assortment_rule_id)))))`
+- policy `partner_price_approvals_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `partner_price_approvals_maker_checker`: BEFORE INSERT ON booking.partner_price_approvals FOR EACH ROW EXECUTE FUNCTION booking.partner_price_maker_checker()
 - trigger `partner_price_approvals_owner_self_approval`: BEFORE INSERT OR UPDATE ON booking.partner_price_approvals FOR EACH ROW EXECUTE FUNCTION booking.owner_self_approval_guard('approved_by', 'owner_self_approved', 'final')
 
@@ -2986,7 +3110,7 @@ note text · conf:commercial
 created_by text
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `partner_rate_cards_partner_idx`: btree (partner_id, valid_from DESC)
 - index `partner_rate_cards_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `partner_rate_cards_scope_day_uq`: UNIQUE btree (partner_id, COALESCE(trip_plan_id, '00000000-0000-0000-0000-000000000000'::uuid), valid_from, ((discount_pct IS NULL)))
@@ -2995,6 +3119,10 @@ created_at timestamp with time zone NN
 - check `partner_rate_cards_ref_chk`: `CHECK (((contract_ref IS NULL) OR ((length(btrim(contract_ref)) >= 1) AND (length(btrim(contract_ref)) <= 120))))`
 - check `partner_rate_cards_validity_chk`: `CHECK (((valid_to IS NULL) OR (valid_to >= valid_from)))`
 - grant `booking`: INSERT, SELECT
+- policy `partner_rate_cards_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `partner_rate_cards_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.partner_terms_clause` (table, 48 kB)
 ```
@@ -3477,13 +3605,14 @@ assigned_by text
 assigned_at timestamp with time zone NN
 unassigned_at timestamp with time zone
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `staff_assignments_open_uq`: UNIQUE btree (trip_case_id, role) WHERE (unassigned_at IS NULL)
 - index `staff_assignments_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `staff_assignments_staff_open_idx`: btree (staff_user_id, assigned_at DESC) WHERE (unassigned_at IS NULL)
 - check `staff_assignments_period_chk`: `CHECK (((unassigned_at IS NULL) OR (unassigned_at >= assigned_at)))`
 - check `staff_assignments_role_chk`: `CHECK ((role = ANY (ARRAY['sales'::text, 'contracting'::text, 'ops'::text, 'guide'::text])))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `staff_assignments_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.staff_role` (table, 32 kB)
 ```
@@ -3593,12 +3722,13 @@ amount numeric(16,2) NN · conf:commercial
 created_by text
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_bill_items_booking_idx`: btree (supplier_booking_id)
 - index `supplier_bill_items_created_by_idx`: btree (created_by) WHERE (created_by IS NOT NULL)
 - index `supplier_bill_items_pk` PRIMARY KEY: UNIQUE btree (bill_id, supplier_booking_id)
 - check `supplier_bill_items_amount_chk`: `CHECK ((amount > (0)::numeric))`
 - grant `booking`: DELETE, INSERT, SELECT
+- policy `supplier_bill_items_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `supplier_bill_items_closed_case_guard`: BEFORE INSERT ON booking.supplier_bill_items FOR EACH ROW EXECUTE FUNCTION booking.supplier_bill_items_closed_case_guard()
 - trigger `supplier_bill_items_early_payout_guard`: BEFORE INSERT OR DELETE OR UPDATE ON booking.supplier_bill_items FOR EACH ROW EXECUTE FUNCTION booking.supplier_bill_items_early_payout_guard()
 - trigger `supplier_bill_items_guard`: BEFORE INSERT OR DELETE OR UPDATE ON booking.supplier_bill_items FOR EACH ROW EXECUTE FUNCTION booking.supplier_bill_items_guard()
@@ -3642,7 +3772,7 @@ early_payout_approved_by text
 early_payout_approved_at timestamp with time zone
 early_payout_owner_self boolean NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_bills_approved_by_idx`: btree (approved_by) WHERE (approved_by IS NOT NULL)
 - index `supplier_bills_cancelled_by_idx`: btree (cancelled_by) WHERE (cancelled_by IS NOT NULL)
 - index `supplier_bills_code_uq`: UNIQUE btree (code)
@@ -3677,6 +3807,7 @@ early_payout_owner_self boolean NN
 - check `supplier_bills_status_chk`: `CHECK ((status = ANY (ARRAY['received'::text, 'approved'::text, 'paid'::text, 'cancelled'::text])))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (amount, approved_at, approved_by, bill_kind, bill_number, cancel_reason, cancelled_at, cancelled_by, currency, departure_id, document_file_id, due_date, early_payout_approved_at, early_payout_approved_by, early_payout_owner_self, early_payout_reason, early_payout_requested_at, early_payout_requested_by, facts_edited_by, fx_as_of, fx_rate_per_usd, issue_date, notes, owner_self_approved, paid_at, status, supplier_id, trip_case_id, updated_at, updated_by)
+- policy `supplier_bills_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `supplier_bills_check_transition`: BEFORE UPDATE OF status ON booking.supplier_bills FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION booking.ops_check_transition('supplier_bill')
 - trigger `supplier_bills_closed_case_guard`: BEFORE INSERT OR UPDATE ON booking.supplier_bills FOR EACH ROW EXECUTE FUNCTION booking.supplier_bills_closed_case_guard()
 - trigger `supplier_bills_early_payout_owner_self`: BEFORE INSERT OR UPDATE ON booking.supplier_bills FOR EACH ROW EXECUTE FUNCTION booking.owner_self_approval_guard('early_payout_approved_by', 'early_payout_owner_self', 'final')
@@ -3734,7 +3865,7 @@ hotel_confirmation_ref text
 reconfirmed_at timestamp with time zone
 reconfirmed_by text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_bookings_b2b_line_idx`: btree (b2b_hold_id, b2b_line_ref) WHERE (b2b_hold_id IS NOT NULL)
 - index `supplier_bookings_case_idx`: btree (trip_case_id, created_at)
 - index `supplier_bookings_code_uq`: UNIQUE btree (code)
@@ -3777,6 +3908,12 @@ reconfirmed_by text
 - check `supplier_bookings_supply_chk`: `CHECK ((num_nonnulls(hotel_room_type_id, service_id) <= 1))`
 - check `supplier_bookings_voucher_chk`: `CHECK ((((pickup_point IS NULL) OR ((length(btrim(pickup_point)) >= 1) AND (length(btrim(pickup_point)) <= 200))) AND ((dropoff_point IS NULL) OR ((length(btrim(dropoff_point)) >= 1) AND (length(btrim(dropoff_point)) <= 200))) AND ((voucher_note IS NULL) OR ((length(btrim(voucher_note)) >= 1) AND (length(btrim(voucher_note)) <= 500)))))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `supplier_bookings_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = supplier_bookings.trip_case_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = supplier_bookings.trip_case_id))))`
+- policy `supplier_bookings_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `supplier_bookings_check_transition`: BEFORE UPDATE OF status ON booking.supplier_bookings FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION booking.ops_check_transition('supplier_booking')
 - trigger `supplier_bookings_freeze_departure_cost`: AFTER UPDATE OF status ON booking.supplier_bookings FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION booking.supplier_bookings_freeze_departure_cost()
 - trigger `supplier_bookings_guard`: BEFORE INSERT OR UPDATE ON booking.supplier_bookings FOR EACH ROW EXECUTE FUNCTION booking.supplier_bookings_guard()
@@ -3805,7 +3942,7 @@ confirmed_at timestamp with time zone
 confirmed_by text
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_cancel_requests_asked_idx`: btree (created_at) WHERE (status = 'asked'::text)
 - index `supplier_cancel_requests_booking_idx`: btree (supplier_booking_id) WHERE (supplier_booking_id IS NOT NULL)
 - index `supplier_cancel_requests_booking_uq`: UNIQUE btree (cancellation_id, supplier_booking_id) WHERE (supplier_booking_id IS NOT NULL)
@@ -3822,6 +3959,12 @@ created_at timestamp with time zone NN
 - check `supplier_cancel_requests_told_chk`: `CHECK ((told_via = ANY (ARRAY['request_mail'::text, 'staff'::text])))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (confirmed_at, confirmed_by, dmc_fee, dmc_fee_currency, status)
+- policy `supplier_cancel_requests_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_cancellations o
+  WHERE (o.id = supplier_cancel_requests.cancellation_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.b2b_cancellations o
+  WHERE (o.id = supplier_cancel_requests.cancellation_id))))`
+- policy `supplier_cancel_requests_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.supplier_contract_seasons` (table, 24 kB)
 ```
@@ -4024,7 +4167,7 @@ created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 same_approver_payer boolean NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_payouts_bill_idx`: btree (bill_id, recorded_at)
 - index `supplier_payouts_code_uq`: UNIQUE btree (code)
 - index `supplier_payouts_evidence_idx`: btree (evidence_file_id) WHERE (evidence_file_id IS NOT NULL)
@@ -4045,6 +4188,7 @@ same_approver_payer boolean NN
 - check `supplier_payouts_void_chk`: `CHECK ((((voided_at IS NULL) = (void_reason IS NULL)) AND ((voided_at IS NULL) = (voided_by IS NULL)) AND ((void_reason IS NULL) OR ((length(void_reason) >= 1) AND (length(void_reason) <= 500)))))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (evidence_file_id, updated_at, updated_by, void_reason, voided_at, voided_by)
+- policy `supplier_payouts_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `supplier_payouts_bank_lock`: BEFORE INSERT ON booking.supplier_payouts FOR EACH ROW EXECUTE FUNCTION booking.supplier_payouts_bank_lock()
 - trigger `supplier_payouts_guard`: BEFORE INSERT OR UPDATE ON booking.supplier_payouts FOR EACH ROW EXECUTE FUNCTION booking.supplier_payouts_guard()
 - trigger `supplier_payouts_owner_self_approval`: BEFORE INSERT OR UPDATE ON booking.supplier_payouts FOR EACH ROW EXECUTE FUNCTION booking.owner_self_approval_guard('recorded_by', 'same_approver_payer', 'final')
@@ -4141,7 +4285,7 @@ description text NN
 created_at timestamp with time zone NN
 trip_plan_id uuid
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_request_items_no_uq`: UNIQUE btree (supplier_request_id, quote_id, item_no)
 - index `supplier_request_items_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `supplier_request_items_plan_idx`: btree (trip_plan_id) WHERE (trip_plan_id IS NOT NULL)
@@ -4153,6 +4297,12 @@ trip_plan_id uuid
 - check `supplier_request_items_target_chk`: `CHECK ((num_nonnulls(hotel_room_type_id, service_id, trip_plan_id) = 1))`
 - check `supplier_request_items_text_chk`: `CHECK (((length(description) >= 1) AND (length(description) <= 500)))`
 - grant `booking`: INSERT, SELECT
+- policy `supplier_request_items_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.supplier_requests o
+  WHERE (o.id = supplier_request_items.supplier_request_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.supplier_requests o
+  WHERE (o.id = supplier_request_items.supplier_request_id))))`
+- policy `supplier_request_items_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.supplier_request_links` (table, ~24 rows, 56 kB)
 ```
@@ -4166,7 +4316,7 @@ opened_at timestamp with time zone
 answered_at timestamp with time zone
 answer_count smallint NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_request_links_hash_uq`: UNIQUE btree (token_hash)
 - index `supplier_request_links_mail_uq`: UNIQUE btree (supplier_request_id, mail_no)
 - index `supplier_request_links_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -4176,6 +4326,7 @@ answer_count smallint NN
 - check `supplier_request_links_mail_chk`: `CHECK (((mail_no >= 0) AND (mail_no <= 100)))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (answer_count, answered_at, created_at, expires_at, opened_at, token_hash)
+- policy `supplier_request_links_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.supplier_requests` (table, ~342 rows, 656 kB)
 ```
@@ -4215,7 +4366,7 @@ terms_basis jsonb · conf:commercial
 answer_price_hold_hours smallint · conf:commercial
 answer_note text · conf:commercial
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `supplier_requests_code_uq`: UNIQUE btree (code)
 - index `supplier_requests_live_uq`: UNIQUE btree (partner_id, proposal_ref, supplier_id, fingerprint) WHERE (status = ANY (ARRAY['open'::text, 'confirmed'::text, 'confirmed_new_net'::text]))
 - index `supplier_requests_overdue_idx`: btree (due_at) WHERE ((status = 'open'::text) AND (overdue_notified_at IS NULL))
@@ -4236,6 +4387,12 @@ answer_note text · conf:commercial
 - check `supplier_requests_status_chk`: `CHECK ((status = ANY (ARRAY['open'::text, 'confirmed'::text, 'confirmed_new_net'::text, 'declined'::text, 'cancelled'::text])))`
 - check `supplier_requests_terms_basis_chk`: `CHECK (((terms_basis IS NULL) OR (jsonb_typeof(terms_basis) = 'object'::text)))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `supplier_requests_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))` WITH CHECK `(partner_id = ( SELECT p.id
+   FROM booking.b2b_partners p
+  WHERE (p.tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)))`
+- policy `supplier_requests_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `supplier_requests_guard`: BEFORE INSERT OR UPDATE ON booking.supplier_requests FOR EACH ROW EXECUTE FUNCTION booking.supplier_requests_guard()
 - trigger `supplier_requests_set_updated_at`: BEFORE UPDATE ON booking.supplier_requests FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -4412,7 +4569,7 @@ reported_at timestamp with time zone NN
 - check `tenant_erasure_log_source_chk`: `CHECK ((source = ANY (ARRAY['cis'::text, 'cli'::text])))`
 - check `tenant_erasure_log_status_chk`: `CHECK ((status = ANY (ARRAY['ok'::text, 'blocked'::text, 'refused'::text, 'failed'::text])))`
 - grant `booking`: INSERT, SELECT
-- policy `tenant_erasure_log_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `(NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL)` WITH CHECK `(NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL)`
+- policy `tenant_erasure_log_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `((NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `((NULLIF(current_setting('app.tenant_id'::text, true), ''::text) IS NULL) AND (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - policy `tenant_erasure_log_tenant` (PERMISSIVE SELECT TO bk_owner, booking): USING `(tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)`
 
 ### `booking.trip_case_checks` (table, ~107 rows, 184 kB)
@@ -4435,7 +4592,7 @@ updated_by text
 created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_checks_assignee_idx`: btree (assignee_ref) WHERE (assignee_ref IS NOT NULL)
 - index `trip_case_checks_case_idx`: btree (trip_case_id, created_at)
 - index `trip_case_checks_created_by_idx`: btree (created_by) WHERE (created_by IS NOT NULL)
@@ -4456,6 +4613,12 @@ updated_at timestamp with time zone NN
 - check `trip_case_checks_title_chk`: `CHECK (((length(title) >= 1) AND (length(title) <= 200)))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (assignee_ref, cleared_at, done_at, done_by, due_date, emergency_contact_name, emergency_contact_phone, note, status, title, updated_at, updated_by)
+- policy `trip_case_checks_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_checks.trip_case_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_checks.trip_case_id))))`
+- policy `trip_case_checks_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_case_checks_guard`: BEFORE INSERT OR UPDATE ON booking.trip_case_checks FOR EACH ROW EXECUTE FUNCTION booking.trip_case_checks_guard()
 - trigger `trip_case_checks_set_updated_at`: BEFORE UPDATE ON booking.trip_case_checks FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -4471,7 +4634,7 @@ fx_basis jsonb NN · conf:commercial
 closed_by text NN
 closed_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_closures_closed_at_idx`: btree (closed_at DESC)
 - index `trip_case_closures_pkey` PRIMARY KEY: UNIQUE btree (trip_case_id)
 - check `trip_case_closures_actor_chk`: `CHECK (((length(btrim(closed_by)) >= 1) AND (length(btrim(closed_by)) <= 128)))`
@@ -4479,6 +4642,7 @@ closed_at timestamp with time zone NN
 - check `trip_case_closures_currency_chk`: `CHECK ((currency ~ '^[A-Z]{3}$'::text))`
 - check `trip_case_closures_money_chk`: `CHECK (((received >= (0)::numeric) AND (supplier_cost >= (0)::numeric) AND (shared_cost >= (0)::numeric) AND (margin = ((received - supplier_cost) - shared_cost))))`
 - grant `booking`: INSERT, SELECT
+- policy `trip_case_closures_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.trip_case_countries` (table, 40 kB)
 ```
@@ -4487,11 +4651,17 @@ country_code character(2) NN
 position smallint NN
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_countries_country_idx`: btree (country_code)
 - index `trip_case_countries_pk` PRIMARY KEY: UNIQUE btree (trip_case_id, country_code)
 - check `trip_case_countries_position_chk`: `CHECK (("position" >= 1))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `trip_case_countries_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_countries.trip_case_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_countries.trip_case_id))))`
+- policy `trip_case_countries_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.trip_case_legs` (table, ~8 rows, 64 kB)
 ```
@@ -4505,13 +4675,19 @@ created_at timestamp with time zone NN
 source_system text
 source_id text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_legs_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `trip_case_legs_position_uq`: UNIQUE btree (trip_case_id, "position")
 - index `trip_case_legs_tour_key_idx`: btree (source_system, source_id)
 - check `trip_case_legs_position_chk`: `CHECK (("position" >= 1))`
 - check `trip_case_legs_tour_key_chk`: `CHECK ((((source_system IS NULL) AND (source_id IS NULL)) OR COALESCE(((source_system = 'cis'::text) AND ((length(btrim(source_id)) >= 1) AND (length(btrim(source_id)) <= 128))), false)))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `trip_case_legs_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_legs.trip_case_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_legs.trip_case_id))))`
+- policy `trip_case_legs_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 
 ### `booking.trip_case_part_waivers` (table, 40 kB)
 ```
@@ -4522,13 +4698,17 @@ reason text NN · pii:free_text
 created_by text NN
 created_at timestamp with time zone NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_part_waivers_by_idx`: btree (created_by)
 - index `trip_case_part_waivers_case_idx`: btree (trip_case_id)
 - index `trip_case_part_waivers_part_uq`: UNIQUE btree (quote_part_id)
 - index `trip_case_part_waivers_pkey` PRIMARY KEY: UNIQUE btree (id)
 - check `trip_case_part_waivers_reason_chk`: `CHECK (((reason = '[redacted]'::text) OR ((char_length(btrim(reason)) >= 20) AND (char_length(btrim(reason)) <= 500))))`
 - grant `booking`: INSERT, SELECT
+- policy `trip_case_part_waivers_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_part_waivers.trip_case_id))))`
+- policy `trip_case_part_waivers_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_case_part_waivers_guard`: BEFORE INSERT OR UPDATE ON booking.trip_case_part_waivers FOR EACH ROW EXECUTE FUNCTION booking.trip_case_part_waivers_guard()
 
 ### `booking.trip_case_status_history` (table, ~104 rows, 112 kB)
@@ -4542,7 +4722,7 @@ note text · pii:free_text
 changed_at timestamp with time zone NN
 seq bigint NN
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_status_history_case_idx`: btree (trip_case_id, changed_at)
 - index `trip_case_status_history_case_seq_idx`: btree (trip_case_id, seq)
 - index `trip_case_status_history_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -4550,6 +4730,12 @@ seq bigint NN
 - check `trip_case_status_history_to_chk`: `CHECK ((to_status = ANY (ARRAY['new_inquiry'::text, 'discovery'::text, 'building'::text, 'proposal_sent'::text, 'confirmed'::text, 'supplier_confirming'::text, 'invoice_sent'::text, 'payment_pending'::text, 'paid'::text, 'pre_departure'::text, 'on_trip'::text, 'completed'::text, 'cancelled'::text])))`
 - grant `booking`: INSERT, SELECT
 - column grant `booking`: UPDATE (note)
+- policy `trip_case_status_history_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_status_history.trip_case_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_status_history.trip_case_id))))`
+- policy `trip_case_status_history_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_case_status_history_erase_guard`: BEFORE UPDATE ON booking.trip_case_status_history FOR EACH ROW EXECUTE FUNCTION booking.trip_case_status_history_erase_guard()
 
 ### `booking.trip_case_status_transitions` (table, 32 kB)
@@ -4579,7 +4765,7 @@ updated_at timestamp with time zone NN
 hotel_room_type_id uuid
 service_id uuid
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_version_itinerary_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `trip_case_version_itinerary_position_uq`: UNIQUE btree (trip_case_version_id, "position")
 - index `trip_case_version_itinerary_room_type_idx`: btree (hotel_room_type_id) WHERE (hotel_room_type_id IS NOT NULL)
@@ -4590,6 +4776,12 @@ service_id uuid
 - check `trip_case_version_itinerary_supply_chk`: `CHECK ((num_nonnulls(hotel_room_type_id, service_id) <= 1))`
 - check `trip_case_version_itinerary_title_chk`: `CHECK (((length(title) >= 1) AND (length(title) <= 500)))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `trip_case_version_itinerary_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_case_versions o
+  WHERE (o.id = trip_case_version_itinerary.trip_case_version_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_case_versions o
+  WHERE (o.id = trip_case_version_itinerary.trip_case_version_id))))`
+- policy `trip_case_version_itinerary_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_case_version_itinerary_lock`: BEFORE INSERT OR DELETE OR UPDATE ON booking.trip_case_version_itinerary FOR EACH ROW EXECUTE FUNCTION booking.trip_case_version_item_lock()
 - trigger `trip_case_version_itinerary_sent_lock`: BEFORE INSERT OR DELETE OR UPDATE ON booking.trip_case_version_itinerary FOR EACH ROW EXECUTE FUNCTION booking.trip_case_version_item_sent_lock()
 - trigger `trip_case_version_itinerary_set_updated_at`: BEFORE UPDATE ON booking.trip_case_version_itinerary FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
@@ -4620,7 +4812,7 @@ approval_note text · pii:free_text
 updated_by text
 deleted_at timestamp with time zone
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_case_versions_approved_uq`: UNIQUE btree (trip_case_id) WHERE is_approved
 - index `trip_case_versions_number_uq`: UNIQUE btree (trip_case_id, version_number)
 - index `trip_case_versions_pkey` PRIMARY KEY: UNIQUE btree (id)
@@ -4635,6 +4827,12 @@ deleted_at timestamp with time zone
 - check `trip_case_versions_sent_chk`: `CHECK (((NOT is_sent_to_customer) OR (sent_at IS NOT NULL)))`
 - check `trip_case_versions_title_chk`: `CHECK (((title IS NULL) OR ((length(title) >= 1) AND (length(title) <= 200))))`
 - grant `booking`: INSERT, SELECT, UPDATE
+- policy `trip_case_versions_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_versions.trip_case_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_cases o
+  WHERE (o.id = trip_case_versions.trip_case_id))))`
+- policy `trip_case_versions_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_case_versions_lock`: BEFORE DELETE OR UPDATE ON booking.trip_case_versions FOR EACH ROW EXECUTE FUNCTION booking.trip_case_version_lock()
 - trigger `trip_case_versions_sent_lock`: BEFORE DELETE OR UPDATE ON booking.trip_case_versions FOR EACH ROW EXECUTE FUNCTION booking.trip_case_version_sent_lock()
 - trigger `trip_case_versions_set_updated_at`: BEFORE UPDATE ON booking.trip_case_versions FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
@@ -4666,7 +4864,7 @@ party_tenant_id uuid
 entered_via text NN
 entered_by text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_cases_code_uq`: UNIQUE btree (code)
 - index `trip_cases_idempotency_key_uq`: UNIQUE btree (idempotency_key)
 - index `trip_cases_party_idx`: btree (party_tenant_id, created_at DESC) WHERE (party_tenant_id IS NOT NULL)
@@ -4683,6 +4881,8 @@ entered_by text
 - check `trip_cases_source_system_chk`: `CHECK ((source_system = ANY (ARRAY['cis'::text, 'tripplanner'::text, 'manual'::text, 'crm'::text])))`
 - check `trip_cases_status_chk`: `CHECK ((status = ANY (ARRAY['new_inquiry'::text, 'discovery'::text, 'building'::text, 'proposal_sent'::text, 'confirmed'::text, 'supplier_confirming'::text, 'invoice_sent'::text, 'payment_pending'::text, 'paid'::text, 'pre_departure'::text, 'on_trip'::text, 'completed'::text, 'cancelled'::text])))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `trip_cases_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif"))` WITH CHECK `(party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif"))`
+- policy `trip_cases_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_cases_check_transition`: BEFORE UPDATE OF status ON booking.trip_cases FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION booking.trip_case_check_transition()
 - trigger `trip_cases_post_sale_guard`: BEFORE UPDATE OF status ON booking.trip_cases FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION booking.trip_cases_post_sale_guard()
 - trigger `trip_cases_record_status_insert`: AFTER INSERT ON booking.trip_cases FOR EACH ROW EXECUTE FUNCTION booking.trip_case_record_status()
@@ -4701,7 +4901,7 @@ created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 updated_by text
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `trip_plan_billing_terms_party_idx`: btree (party_tenant_id) WHERE (party_tenant_id IS NOT NULL)
 - index `trip_plan_billing_terms_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `trip_plan_billing_terms_scope_uq`: UNIQUE btree (trip_plan_id, party_tenant_id) NULLS NOT DISTINCT
@@ -4709,6 +4909,8 @@ updated_by text
 - check `trip_plan_billing_terms_days_chk`: `CHECK (((balance_days_before_departure >= 0) AND (balance_days_before_departure <= 365)))`
 - check `trip_plan_billing_terms_deposit_chk`: `CHECK (((deposit_pct >= (0)::numeric) AND (deposit_pct <= (1)::numeric)))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `trip_plan_billing_terms_agency` (PERMISSIVE SELECT TO bk_owner, booking): USING `((party_tenant_id IS NULL) OR (party_tenant_id = ( SELECT (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid AS "nullif")))`
+- policy `trip_plan_billing_terms_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `trip_plan_billing_terms_set_updated_at`: BEFORE UPDATE ON booking.trip_plan_billing_terms FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
 ### `booking.trip_plan_components` (table, ~16 rows, 48 kB)
@@ -5429,13 +5631,19 @@ created_at timestamp with time zone NN
 updated_at timestamp with time zone NN
 supplier_rate_id uuid
 ```
-- owner `bk_owner`
+- owner `bk_owner` · RLS on + FORCE
 - index `version_item_costs_item_idx`: btree (version_item_id)
 - index `version_item_costs_pkey` PRIMARY KEY: UNIQUE btree (id)
 - index `version_item_costs_rate_idx`: btree (supplier_rate_id) WHERE (supplier_rate_id IS NOT NULL)
 - check `version_item_costs_amount_chk`: `CHECK ((net_amount >= (0)::numeric))`
 - check `version_item_costs_currency_chk`: `CHECK ((net_currency ~ '^[A-Z]{3}$'::text))`
 - grant `booking`: DELETE, INSERT, SELECT, UPDATE
+- policy `version_item_costs_agency` (PERMISSIVE ALL TO bk_owner, booking): USING `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_case_version_itinerary o
+  WHERE (o.id = version_item_costs.version_item_id))))` WITH CHECK `(( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NOT NULL)) AND (EXISTS ( SELECT 1
+   FROM booking.trip_case_version_itinerary o
+  WHERE (o.id = version_item_costs.version_item_id))))`
+- policy `version_item_costs_back_office` (PERMISSIVE ALL TO bk_owner, booking): USING `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))` WITH CHECK `( SELECT (NULLIF(current_setting('app.agency_scope'::text, true), ''::text) IS NULL))`
 - trigger `version_item_costs_lock`: BEFORE INSERT OR DELETE OR UPDATE ON booking.version_item_costs FOR EACH ROW EXECUTE FUNCTION booking.version_item_cost_lock()
 - trigger `version_item_costs_set_updated_at`: BEFORE UPDATE ON booking.version_item_costs FOR EACH ROW EXECUTE FUNCTION booking.set_updated_at()
 
@@ -8737,7 +8945,7 @@ purge_after timestamp with time zone
 - trigger `invoice_sequence_set_updated_at`: BEFORE UPDATE ON crm.invoice_sequence FOR EACH ROW EXECUTE FUNCTION crm.set_updated_at()
 - trigger `invoice_sequence_step`: BEFORE UPDATE ON crm.invoice_sequence FOR EACH ROW EXECUTE FUNCTION crm.guard_invoice_sequence()
 
-### `crm.job` (table, ~23167 rows, 20.7 MB)
+### `crm.job` (table, ~23164 rows, 20.7 MB)
 ```
 id uuid NN
 kind text NN
@@ -14263,7 +14471,7 @@ finished_at timestamp with time zone
 - grant `cis_app`: DELETE, INSERT, SELECT, UPDATE
 - trigger `job_set_updated_at`: BEFORE UPDATE ON shared.job FOR EACH ROW EXECUTE FUNCTION shared.job_set_updated_at()
 
-### `shared.job_worker` (table, ~28 rows, 184 kB)
+### `shared.job_worker` (table, ~29 rows, 184 kB)
 ```
 worker_id text NN
 host text NN
@@ -15957,7 +16165,7 @@ updated_by text NN
 - column grant `catalog_owner`: SELECT (alert_pct, approval_pct, hard_stop, tenant_id)
 - trigger `tenant_ai_budget_resync`: AFTER INSERT OR DELETE OR UPDATE ON shared.tenant_ai_budget FOR EACH ROW EXECUTE FUNCTION shared.tenant_entitlement_resync_row()
 
-### `shared.tenant_api_usage` (table, ~333510 rows, 82.4 MB)
+### `shared.tenant_api_usage` (table, ~333510 rows, 82.5 MB)
 ```
 id uuid NN
 tenant_id uuid
@@ -17413,7 +17621,7 @@ received_at timestamp with time zone NN
 - check `agency_prices_scope_chk`: `CHECK ((scope ~ '^tenant:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'::text))`
 - grant `tripplanner`: DELETE, INSERT, SELECT, UPDATE
 
-### `tripplanner.ai_rate_counter` (table, ~52078 rows, 16.3 MB)
+### `tripplanner.ai_rate_counter` (table, ~52504 rows, 16.3 MB)
 ```
 key_hash text NN
 window_start timestamp with time zone NN
@@ -17887,6 +18095,7 @@ Extension-owned functions are left out. `SECURITY DEFINER` functions run with th
 | `booking.billing_entity_change_guard()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.billing_entity_guard()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.cancellation_policy_maker_checker()` | trigger | plpgsql | `bk_owner` | no |
+| `booking.departure_allotment_usage(p_departures uuid[], p_at timestamp with time zone)` | TABLE(departure_id uuid, partner_id uuid, seats integer, release_days_before integer, used integer) | plpgsql | `bk_owner` | no |
 | `booking.departure_allotments_guard()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.departure_allotments_outbox()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.departure_costs_guard()` | trigger | plpgsql | `bk_owner` | no |
@@ -17894,6 +18103,7 @@ Extension-owned functions are left out. `SECURITY DEFINER` functions run with th
 | `booking.departure_fees_outbox()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.departure_incidents_outbox()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.departure_price_adjustments_guard()` | trigger | plpgsql | `bk_owner` | no |
+| `booking.departure_seat_usage(p_departures uuid[], p_at timestamp with time zone, p_exclude_hold uuid)` | TABLE(departure_id uuid, held integer, sold integer) | plpgsql | `bk_owner` | no |
 | `booking.departures_outbox()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.entity_media_guard()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.entity_media_supply_bump()` | trigger | plpgsql | `bk_owner` | no |
@@ -17944,6 +18154,9 @@ Extension-owned functions are left out. `SECURITY DEFINER` functions run with th
 | `booking.suppliers_writers()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.supply_outbox()` | trigger | plpgsql | `bk_owner` | no |
 | `booking.supply_restriction_guard()` | trigger | plpgsql | `bk_owner` | no |
+| `booking.supply_rooms_booked(p_ids uuid[], p_from date, p_to date)` | TABLE(id uuid, supplier_id uuid, day date, used integer) | plpgsql | `bk_owner` | no |
+| `booking.supply_rooms_held(p_ids uuid[], p_from date, p_to date, p_exclude_hold uuid)` | TABLE(id uuid, supplier_id uuid, day date, used integer) | plpgsql | `bk_owner` | no |
+| `booking.supply_seats_booked(p_ids uuid[], p_from date, p_to date)` | TABLE(id uuid, supplier_id uuid, day date, used integer) | plpgsql | `bk_owner` | no |
 | `booking.tenant_erase_scope(p_tenant uuid)` | SETOF uuid | sql | `bk_owner` | no |
 | `booking.tenant_erase_tenant()` | uuid | plpgsql | `bk_owner` | no |
 | `booking.trip_case_check_transition()` | trigger | plpgsql | `bk_owner` | no |
@@ -18964,167 +19177,167 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 |---|---|---|---|---|---|---|---|
 | `acp_contract.atom_embedding` | 33786 | 547.8 MB | 593 | 510887 | 31970 / 0 / 0 | 0 | 2026-12-15 19:53 |
 | `acp_contract.atom_matches` | 49010 | 13.9 MB | 47 | 196455 | 43265 / 126714 / 0 | 1019 | 2026-12-17 17:39 |
-| `acp_contract.atom_ranking` | 95958 | 76.9 MB | 40828 | 331915 | 19135007 / 19047599 / 19071557 | 0 | 2026-12-26 05:01 |
+| `acp_contract.atom_ranking` | 95958 | 76.9 MB | 40828 | 331918 | 19135007 / 19047599 / 19071557 | 0 | 2026-12-26 05:01 |
 | `acp_contract.atom_segment` | 12560 | 3.9 MB | 18874 | 45038111 | 23755 / 222923 / 14194 | 869 | 2026-12-17 17:40 |
 | `acp_contract.atom_segment_alias` | 1234 | 352 kB | 27674 | 230504 | 2535 / 232003 / 1491 | 84 | 2026-12-16 15:03 |
-| `acp_contract.atom_segment_member` | 19116 | 7.8 MB | 19434 | 3617123 | 62452 / 471 / 48465 | 780 | 2026-12-16 20:39 |
+| `acp_contract.atom_segment_member` | 19116 | 7.8 MB | 19435 | 3617129 | 62452 / 471 / 48465 | 780 | 2026-12-16 20:39 |
 | `acp_contract.atomize_day_fingerprint` | 19850 | 3.7 MB | 102 | 22466 | 16967 / 54 / 0 | 4 | 2026-12-16 19:31 |
-| `acp_contract.hub` | 105 | 152 kB | 2913 | 15435 | 93 / 3758 / 774 | 53 | 2026-12-16 23:23 |
+| `acp_contract.hub` | 105 | 152 kB | 2914 | 15437 | 93 / 3758 / 774 | 53 | 2026-12-16 23:23 |
 | `acp_contract.place_keyword` | 22354 | 6.7 MB | 153 | 53412 | 22954 / 0 / 233 | 8 | 2026-11-16 08:05 |
 | `acp_contract.question_embedding` | 7359 | 63.5 MB | 161 | 6977 | 6840 / 0 / 0 | 0 | 2026-11-16 08:30 |
-| `acp_contract.route` | 13147 | 7.5 MB | 2020 | 9712444 | 12654 / 11681 / 0 | 199 | 2026-12-16 21:29 |
-| `acp_contract.search_demand` | 129138 | 20 MB | 7045 | 205468 | 125089 / 6581 / 0 | 619 | 2026-11-09 23:05 |
+| `acp_contract.route` | 13147 | 7.5 MB | 2020 | 9712450 | 12654 / 11681 / 0 | 199 | 2026-12-16 21:29 |
+| `acp_contract.search_demand` | 129138 | 20 MB | 7048 | 205468 | 125089 / 6581 / 0 | 619 | 2026-11-09 23:05 |
 | `acp_contract.search_volume_monthly` | 107244 | 18.7 MB | 15 | 107256 | 107244 / 0 / 0 | 0 | 2026-12-17 17:26 |
-| `acp_contract.segment_research_log` | 48538 | 6.6 MB | 9861 | 99611 | 49213 / 967 / 0 | 266 | 2026-11-16 08:17 |
-| `acp_contract.tour_atoms` | 62977 | 36.7 MB | 121105 | 42298020 | 52189 / 47114 / 0 | 1040 | 2026-12-16 20:15 |
-| `acp_deliver.tenant_tour_pages` | 0 | 40 kB | 584081 | 0 | 0 / 0 / 0 | 0 |  |
+| `acp_contract.segment_research_log` | 48538 | 6.6 MB | 9864 | 99611 | 49213 / 967 / 0 | 266 | 2026-11-16 08:17 |
+| `acp_contract.tour_atoms` | 62977 | 36.7 MB | 121136 | 42299434 | 52189 / 47114 / 0 | 1040 | 2026-12-16 20:15 |
+| `acp_deliver.tenant_tour_pages` | 0 | 40 kB | 584110 | 0 | 0 / 0 / 0 | 0 |  |
 | `acp_shared.acp_quota_ledger` |  | 56 kB | 22 | 55 | 9 / 0 / 2 | 2 |  |
-| `acp_shared.angle_gate_option` | 360 | 776 kB | 13504 | 16383686 | 393 / 396 / 0 | 47 | 2026-11-12 07:51 |
-| `acp_shared.angle_gate_request` | 136 | 248 kB | 113452 | 16732302 | 136 / 474 / 0 | 55 | 2026-11-12 01:28 |
-| `acp_shared.atom_place_card` | 34809 | 4.8 MB | 19647 | 30205888 | 35623 / 609 / 0 | 220 | 2026-12-15 12:53 |
-| `acp_shared.audit_log` | 17945 | 13.4 MB | 1268 | 806495 | 18616 / 0 / 0 | 18 | 2026-12-10 06:23 |
-| `acp_shared.content_compliance_flag` |  | 128 kB | 63 | 22752 | 4 / 6 / 0 | 6 |  |
+| `acp_shared.angle_gate_option` | 360 | 776 kB | 13533 | 16383686 | 393 / 396 / 0 | 47 | 2026-11-12 07:51 |
+| `acp_shared.angle_gate_request` | 136 | 248 kB | 113452 | 16732753 | 136 / 474 / 0 | 55 | 2026-11-12 01:28 |
+| `acp_shared.atom_place_card` | 34809 | 4.8 MB | 19647 | 30219115 | 35623 / 609 / 0 | 220 | 2026-12-15 12:53 |
+| `acp_shared.audit_log` | 17945 | 13.4 MB | 1273 | 813546 | 18616 / 0 / 0 | 18 | 2026-12-10 06:23 |
+| `acp_shared.content_compliance_flag` |  | 128 kB | 63 | 22756 | 4 / 6 / 0 | 6 |  |
 | `acp_shared.content_label` |  | 64 kB | 20 | 63 | 3 / 0 / 1 | 1 |  |
-| `acp_shared.content_piece` | 458 | 16.3 MB | 32483 | 2301556 | 469 / 960 / 0 | 27 | 2026-11-13 00:55 |
+| `acp_shared.content_piece` | 458 | 16.3 MB | 32483 | 2301586 | 469 / 960 / 0 | 27 | 2026-11-13 00:55 |
 | `acp_shared.content_piece_label` |  | 48 kB | 80 | 31386 | 1 / 0 / 0 | 0 |  |
 | `acp_shared.debate_brand_fit_cache` | 1539 | 1.2 MB | 1556 | 22579 | 4118 / 0 / 2495 | 58 | 2026-12-16 18:56 |
 | `acp_shared.docs_feedback` |  | 64 kB | 8 | 2 | 1 / 1 / 0 | 1 |  |
 | `acp_shared.fact_sheet` | 348 | 4.3 MB | 26 | 10270 | 380 / 0 / 0 | 0 |  |
-| `acp_shared.facts` |  | 64 kB | 117 | 34916 | 2 / 4 / 2 | 6 |  |
-| `acp_shared.ops_alert_ack` |  | 64 kB | 7835 | 7842 | 5 / 2 / 0 | 2 |  |
-| `acp_shared.ops_assist_run` |  | 96 kB | 313 | 8932 | 3 / 6 / 0 | 6 |  |
-| `acp_shared.ops_event` | 1106 | 824 kB | 9982 | 144125 | 1173 / 4005 / 67 | 126 | 2026-12-24 09:00 |
-| `acp_shared.ops_external_check` | 11816 | 4.8 MB | 6087 | 295314 | 24496 / 0 / 12312 | 0 | 2026-12-25 21:00 |
+| `acp_shared.facts` |  | 64 kB | 117 | 34976 | 2 / 4 / 2 | 6 |  |
+| `acp_shared.ops_alert_ack` |  | 64 kB | 7838 | 7845 | 5 / 2 / 0 | 2 |  |
+| `acp_shared.ops_assist_run` |  | 96 kB | 313 | 8935 | 3 / 6 / 0 | 6 |  |
+| `acp_shared.ops_event` | 1106 | 832 kB | 9985 | 144176 | 1175 / 4008 / 67 | 125 | 2026-12-24 09:00 |
+| `acp_shared.ops_external_check` | 11816 | 4.8 MB | 6087 | 295502 | 24512 / 0 / 12312 | 0 | 2026-12-25 21:00 |
 | `acp_shared.ops_incident` |  | 64 kB | 166 | 36 | 2 / 6 / 0 | 6 |  |
 | `acp_shared.ops_incident_update` |  | 48 kB | 3 | 5 | 14 / 0 / 0 | 0 |  |
-| `acp_shared.ops_sample` | 120768 | 70.8 MB | 6150 | 345215 | 124656 / 0 / 3549 | 3549 | 2026-12-20 07:26 |
+| `acp_shared.ops_sample` | 120768 | 70.8 MB | 6150 | 345437 | 124695 / 0 / 3549 | 3549 | 2026-12-20 07:26 |
 | `acp_shared.ops_saved_view` |  | 48 kB | 3 | 256 | 3 / 0 / 3 | 3 |  |
-| `acp_shared.place_card` | 4842 | 4.5 MB | 37996 | 34022608 | 4878 / 4322 / 18 | 77 | 2026-11-09 15:08 |
+| `acp_shared.place_card` | 4842 | 4.5 MB | 38003 | 34040793 | 4878 / 4322 / 18 | 77 | 2026-11-09 15:08 |
 | `acp_shared.place_card_alias` | 18503 | 3.2 MB | 1560 | 119700 | 19236 / 20 / 0 | 2 | 2026-10-26 15:22 |
 | `acp_shared.place_card_miss` | 1321 | 528 kB | 1118 | 24134 | 1391 / 139 / 73 | 116 | 2026-10-26 15:04 |
-| `acp_shared.publish_log` | 18 | 144 kB | 1176468 | 2212227 | 26 / 52 / 0 | 17 | 2026-11-13 14:06 |
-| `acp_shared.quarter_plan` | 6 | 88 kB | 14384 | 188 | 0 / 0 / 0 | 0 |  |
-| `acp_shared.quarter_plan_version` | 0 | 112 kB | 14255 | 188 | 0 / 0 / 0 | 0 |  |
-| `acp_shared.subject` | 4375 | 3.5 MB | 16210 | 63066 | 9754 / 19484 / 5379 | 198 | 2026-12-25 03:09 |
+| `acp_shared.publish_log` | 18 | 144 kB | 1176498 | 2212227 | 26 / 52 / 0 | 17 | 2026-11-13 14:06 |
+| `acp_shared.quarter_plan` | 6 | 88 kB | 14413 | 188 | 0 / 0 / 0 | 0 |  |
+| `acp_shared.quarter_plan_version` | 0 | 112 kB | 14284 | 188 | 0 / 0 / 0 | 0 |  |
+| `acp_shared.subject` | 4375 | 3.5 MB | 16210 | 63095 | 9754 / 19484 / 5379 | 198 | 2026-12-25 03:09 |
 | `acp_shared.tenant_config` |  | 32 kB | 52 | 3754 | 3 / 0 / 3 | 3 |  |
-| `acp_shared.tenant_tour_notice` |  | 112 kB | 135 | 135 | 22 / 12 / 0 | 22 |  |
+| `acp_shared.tenant_tour_notice` |  | 112 kB | 135 | 136 | 22 / 12 / 0 | 22 |  |
 | `acp_shared.tour_retirement_policy` |  | 16 kB | 1080 | 0 | 0 / 0 / 0 | 0 |  |
-| `acp_shared.web_vital_sample` | 69980 | 23.6 MB | 44 | 72701 | 72631 / 13 / 0 | 13 | 2026-12-23 10:28 |
-| `acp_shared.year_plan` |  | 40 kB | 32 | 14244 | 0 / 0 / 0 | 0 |  |
-| `booking.addon_offer_places` |  | 48 kB | 5 | 829101 | 5 / 0 / 0 | 0 |  |
-| `booking.addon_offers` |  | 64 kB | 60 | 1507506 | 5 / 15 / 0 | 15 |  |
-| `booking.agency_invoice` | 59 | 248 kB | 7604 | 15499 | 84 / 219 / 1 | 46 | 2026-12-12 05:18 |
+| `acp_shared.web_vital_sample` | 69980 | 23.7 MB | 44 | 72782 | 72712 / 13 / 0 | 13 | 2026-12-23 10:28 |
+| `acp_shared.year_plan` |  | 40 kB | 32 | 14273 | 0 / 0 / 0 | 0 |  |
+| `booking.addon_offer_places` |  | 48 kB | 5 | 829678 | 5 / 0 / 0 | 0 |  |
+| `booking.addon_offers` |  | 64 kB | 60 | 1507514 | 5 / 15 / 0 | 15 |  |
+| `booking.agency_invoice` | 59 | 248 kB | 7606 | 15499 | 84 / 219 / 1 | 46 | 2026-12-12 05:18 |
 | `booking.agency_invoice_line` | 113 | 128 kB | 4107 | 463 | 165 / 22 / 26 | 9 | 2026-12-22 00:00 |
 | `booking.agency_invoice_reminder` |  | 48 kB | 4 | 196 | 10 / 0 / 0 | 0 |  |
-| `booking.agency_payment` |  | 80 kB | 975 | 9335 | 6 / 6 / 0 | 6 |  |
-| `booking.audit_logs` | 3771 | 3.1 MB | 641 | 3763 | 4026 / 9 / 0 | 77 | 2026-12-20 12:25 |
+| `booking.agency_payment` |  | 80 kB | 976 | 9335 | 6 / 6 / 0 | 6 |  |
+| `booking.audit_logs` | 3771 | 3.1 MB | 641 | 3772 | 4026 / 9 / 0 | 77 | 2026-12-20 12:25 |
 | `booking.b2b_amendments` |  | 112 kB | 177 | 40 | 1 / 1 / 0 | 1 |  |
 | `booking.b2b_cancel_adjustments` |  | 80 kB | 110 | 96 | 1 / 0 / 0 | 0 |  |
 | `booking.b2b_cancellations` |  | 112 kB | 306 | 2981 | 33 / 0 / 0 | 0 |  |
 | `booking.b2b_desk_bookings` |  | 120 kB | 250 | 6377 | 13 / 0 / 0 | 0 |  |
 | `booking.b2b_final_quotes` |  | 112 kB | 133 | 2992 | 21 / 0 / 0 | 0 |  |
-| `booking.b2b_hold_lines` | 493 | 248 kB | 12514 | 97166 | 501 / 124 / 0 | 32 | 2026-12-15 02:22 |
-| `booking.b2b_holds` | 446 | 480 kB | 139589 | 133081 | 479 / 498 / 0 | 62 | 2026-12-21 09:32 |
+| `booking.b2b_hold_lines` | 493 | 248 kB | 12514 | 97176 | 501 / 124 / 0 | 32 | 2026-12-15 02:22 |
+| `booking.b2b_holds` | 446 | 480 kB | 139589 | 133124 | 479 / 498 / 0 | 62 | 2026-12-21 09:32 |
 | `booking.b2b_line_reductions` |  | 56 kB | 442 | 1140 | 0 / 0 / 0 | 0 |  |
-| `booking.b2b_partners` | 29 | 64 kB | 33044 | 210705 | 31 / 24 / 0 | 8 |  |
+| `booking.b2b_partners` | 29 | 64 kB | 33099 | 210705 | 31 / 24 / 0 | 8 |  |
 | `booking.b2b_quote_line_parts` | 5811 | 2.1 MB | 19 | 8791 | 6141 / 0 / 0 | 0 | 2026-12-19 06:35 |
 | `booking.b2b_quote_lines` | 1331 | 808 kB | 5564 | 39145 | 1331 / 0 / 0 | 0 | 2026-12-24 03:35 |
 | `booking.b2b_quotes` | 1242 | 720 kB | 614 | 71942 | 1290 / 0 / 0 | 0 | 2026-12-25 05:37 |
 | `booking.billing_entity` |  | 64 kB | 191 | 41 | 2 / 1 / 0 | 1 |  |
 | `booking.billing_entity_change` |  | 64 kB | 4 | 754 | 1 / 1 / 0 | 1 |  |
-| `booking.billing_terms` |  | 64 kB | 542 | 39849 | 2 / 0 / 0 | 0 |  |
+| `booking.billing_terms` |  | 64 kB | 542 | 39882 | 2 / 0 / 0 | 0 |  |
 | `booking.cancellation_policies` | 2 | 56 kB | 1768 | 200 | 2 / 0 / 0 | 0 |  |
-| `booking.countries` |  | 32 kB | 4647 | 4568 | 21 / 0 / 0 | 0 |  |
+| `booking.countries` |  | 32 kB | 4655 | 4587 | 21 / 0 / 0 | 0 |  |
 | `booking.country_profiles` |  | 24 kB | 83 | 45 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_allotments` |  | 64 kB | 2041 | 2625 | 0 / 0 / 0 | 0 |  |
-| `booking.departure_costs` |  | 56 kB | 131305 | 3158 | 0 / 0 / 0 | 0 |  |
+| `booking.departure_costs` |  | 56 kB | 131338 | 3158 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_fees` |  | 32 kB | 9 | 201 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_incidents` |  | 64 kB | 10 | 1078 | 2 / 1 / 0 | 2 |  |
 | `booking.departure_price_adjustments` |  | 48 kB | 8 | 1729 | 0 / 0 / 0 | 0 |  |
 | `booking.departure_staff` |  | 40 kB | 5 | 25 | 0 / 0 / 0 | 0 |  |
 | `booking.departures` |  | 64 kB | 2803 | 30317 | 7 / 1 / 0 | 1 |  |
-| `booking.destination_profiles` |  | 16 kB | 103 | 250749 | 0 / 0 / 0 | 0 |  |
+| `booking.destination_profiles` |  | 16 kB | 103 | 250750 | 0 / 0 / 0 | 0 |  |
 | `booking.entity_media` |  | 64 kB | 47 | 878 | 2 / 2 / 0 | 2 |  |
-| `booking.fx_rates` |  | 48 kB | 778795 | 19 | 3 / 0 / 0 | 0 |  |
-| `booking.holiday_events` |  | 24 kB | 125864 | 559 | 0 / 0 / 0 | 0 |  |
+| `booking.fx_rates` |  | 48 kB | 781823 | 19 | 3 / 0 / 0 | 0 |  |
+| `booking.holiday_events` |  | 24 kB | 125897 | 559 | 0 / 0 / 0 | 0 |  |
 | `booking.hotel_child_policies` |  | 64 kB | 5 | 78 | 2 / 0 / 0 | 0 |  |
 | `booking.hotel_room_type_aliases` |  | 32 kB | 4 | 113 | 0 / 0 / 0 | 0 |  |
-| `booking.hotel_room_types` |  | 48 kB | 26114 | 862404 | 13 / 0 / 0 | 1 |  |
-| `booking.hotel_supplier_links` |  | 72 kB | 65 | 828543 | 13 / 0 / 0 | 0 |  |
-| `booking.hotels` |  | 144 kB | 21115 | 147172 | 13 / 31 / 0 | 28 |  |
-| `booking.inbox_cursor` | 2 | 64 kB | 225058 | 19877 | 2 / 19777 / 0 | 40 | 2026-11-03 07:02 |
-| `booking.inbox_events` | 71 | 240 kB | 1729034 | 106140 | 93 / 98 / 0 | 22 | 2026-11-11 06:16 |
+| `booking.hotel_room_types` |  | 48 kB | 26227 | 865775 | 13 / 0 / 0 | 1 |  |
+| `booking.hotel_supplier_links` |  | 72 kB | 65 | 831887 | 13 / 0 / 0 | 0 |  |
+| `booking.hotels` |  | 144 kB | 21229 | 147306 | 13 / 31 / 0 | 28 |  |
+| `booking.inbox_cursor` | 2 | 64 kB | 225091 | 19877 | 2 / 19777 / 0 | 40 | 2026-11-03 07:02 |
+| `booking.inbox_events` | 71 | 240 kB | 1729562 | 106195 | 93 / 98 / 0 | 22 | 2026-11-11 06:16 |
 | `booking.invoice_sequence` |  | 32 kB | 2 | 33 | 2 / 31 / 0 | 31 |  |
-| `booking.job` | 14074 | 12 MB | 19808 | 7218308 | 42398 / 84853 / 28268 | 275 | 2026-12-26 02:00 |
-| `booking.notification_reads` |  | 24 kB | 12 | 52843 | 0 / 0 / 0 | 0 |  |
-| `booking.notifications` | 977 | 792 kB | 10865 | 3480 | 1042 / 21 / 0 | 24 |  |
+| `booking.job` | 14074 | 12 MB | 19809 | 7219443 | 42404 / 84865 / 28268 | 287 | 2026-12-26 02:00 |
+| `booking.notification_reads` |  | 24 kB | 12 | 52849 | 0 / 0 / 0 | 0 |  |
+| `booking.notifications` | 977 | 792 kB | 10875 | 3480 | 1042 / 21 / 0 | 24 |  |
 | `booking.ops_files` |  | 128 kB | 60 | 314 | 1 / 1 / 0 | 1 |  |
 | `booking.ops_transitions` |  | 32 kB | 5 | 122 | 20 / 0 / 8 | 8 |  |
-| `booking.outbox` | 685 | 384 kB | 339808 | 371078 | 702 / 698 / 0 | 51 | 2026-12-23 09:55 |
-| `booking.partner_assortment_rules` |  | 48 kB | 33693 | 8152 | 4 / 0 / 0 | 0 |  |
-| `booking.partner_dmc_display` |  | 64 kB | 36 | 1298 | 5 / 2 / 5 | 7 |  |
+| `booking.outbox` | 685 | 384 kB | 339808 | 371232 | 702 / 698 / 0 | 51 | 2026-12-23 09:55 |
+| `booking.partner_assortment_rules` |  | 48 kB | 33693 | 8156 | 4 / 0 / 0 | 0 |  |
+| `booking.partner_dmc_display` |  | 64 kB | 36 | 1302 | 5 / 2 / 5 | 7 |  |
 | `booking.partner_hotel_display` |  | 64 kB | 13 | 129 | 4 / 1 / 4 | 5 |  |
-| `booking.partner_price_approvals` | 5 | 80 kB | 51564 | 3306 | 9 / 0 / 0 | 0 |  |
-| `booking.partner_rate_cards` |  | 64 kB | 129 | 20481 | 2 / 0 / 0 | 0 |  |
+| `booking.partner_price_approvals` | 5 | 80 kB | 51576 | 3306 | 9 / 0 / 0 | 0 |  |
+| `booking.partner_rate_cards` |  | 64 kB | 129 | 20489 | 2 / 0 / 0 | 0 |  |
 | `booking.partner_terms_clause` |  | 48 kB | 201 | 2 | 2 / 0 / 0 | 0 |  |
-| `booking.partner_tier_discounts` |  | 48 kB | 240 | 13345 | 3 / 0 / 0 | 0 |  |
+| `booking.partner_tier_discounts` |  | 48 kB | 240 | 13353 | 3 / 0 / 0 | 0 |  |
 | `booking.partner_tiers` |  | 32 kB | 210 | 4640 | 3 / 0 / 0 | 0 |  |
-| `booking.policy_approvals` | 6 | 80 kB | 187404 | 56 | 12 / 0 / 1 | 1 |  |
+| `booking.policy_approvals` | 6 | 80 kB | 187461 | 56 | 12 / 0 / 1 | 1 |  |
 | `booking.policy_row_closures` |  | 40 kB | 148 | 9 | 0 / 0 / 0 | 0 |  |
 | `booking.price_list_version_rows` | 211 | 120 kB | 1765 | 0 | 260 / 0 / 40 | 40 |  |
-| `booking.price_list_versions` | 36 | 168 kB | 139309 | 19832 | 36 / 67 / 0 | 0 | 2026-12-19 08:35 |
-| `booking.pricing_policy` | 51 | 128 kB | 47106 | 59006 | 100 / 0 / 0 | 0 |  |
-| `booking.pricing_policy_events` | 196 | 128 kB | 143674 | 509 | 200 / 0 / 0 | 0 |  |
-| `booking.pricing_rules` |  | 48 kB | 217 | 11383 | 7 / 0 / 1 | 1 |  |
+| `booking.price_list_versions` | 36 | 168 kB | 139354 | 19848 | 36 / 67 / 0 | 0 | 2026-12-19 08:35 |
+| `booking.pricing_policy` | 51 | 128 kB | 47143 | 59052 | 100 / 0 / 0 | 0 |  |
+| `booking.pricing_policy_events` | 196 | 128 kB | 143744 | 509 | 200 / 0 / 0 | 0 |  |
+| `booking.pricing_rules` |  | 48 kB | 217 | 11391 | 7 / 0 / 1 | 1 |  |
 | `booking.rate_sheet_imports` |  | 96 kB | 6 | 60 | 12 / 1 / 0 | 1 |  |
 | `booking.retired_b2c_record` |  | 32 kB | 3 | 16 | 10 / 0 / 0 | 0 |  |
-| `booking.season_calendars` | 317 | 176 kB | 131901 | 4561 | 369 / 0 / 0 | 0 |  |
-| `booking.season_ranges` |  | 32 kB | 127677 | 55192 | 0 / 0 / 0 | 0 |  |
-| `booking.season_sync_checks` | 269 | 128 kB | 6187 | 13501 | 344 / 987 / 82 | 16 | 2026-12-22 17:30 |
-| `booking.services` | 17 | 208 kB | 276848 | 5887 | 42 / 19 / 0 | 30 |  |
+| `booking.season_calendars` | 317 | 176 kB | 131939 | 4561 | 369 / 0 / 0 | 0 |  |
+| `booking.season_ranges` |  | 32 kB | 127714 | 55192 | 0 / 0 / 0 | 0 |  |
+| `booking.season_sync_checks` | 269 | 128 kB | 6189 | 13505 | 344 / 987 / 82 | 16 | 2026-12-22 17:30 |
+| `booking.services` | 17 | 208 kB | 278480 | 5887 | 42 / 19 / 0 | 30 |  |
 | `booking.settings` |  | 64 kB | 52 | 5626 | 26 / 22 / 0 | 7 |  |
 | `booking.staff_assignments` |  | 64 kB | 423 | 40412 | 1 / 0 / 0 | 0 |  |
 | `booking.staff_role` |  | 32 kB | 204 | 525 | 3 / 3 / 0 | 3 |  |
 | `booking.staff_role_capability` | 66 | 32 kB | 336 | 206 | 66 / 0 / 0 | 0 |  |
-| `booking.staff_users` | 20 | 64 kB | 66578 | 311137 | 28 / 731 / 0 | 19 |  |
-| `booking.supplier_bank_account` |  | 80 kB | 15 | 576 | 4 / 5 / 0 | 5 |  |
+| `booking.staff_users` | 20 | 64 kB | 66614 | 311259 | 28 / 731 / 0 | 19 |  |
+| `booking.supplier_bank_account` |  | 80 kB | 15 | 579 | 4 / 5 / 0 | 5 |  |
 | `booking.supplier_bill_items` |  | 64 kB | 158 | 7971 | 11 / 0 / 0 | 2 |  |
 | `booking.supplier_bills` |  | 224 kB | 1323 | 28302 | 13 / 19 / 0 | 20 |  |
-| `booking.supplier_bookings` | 25 | 344 kB | 7416 | 3256 | 37 / 68 / 0 | 21 | 2026-12-12 05:19 |
+| `booking.supplier_bookings` | 25 | 344 kB | 7419 | 3256 | 37 / 68 / 0 | 21 | 2026-12-12 05:19 |
 | `booking.supplier_cancel_requests` |  | 144 kB | 29 | 65 | 14 / 8 / 0 | 8 |  |
 | `booking.supplier_contract_seasons` |  | 24 kB | 3 | 40 | 0 / 0 / 0 | 0 |  |
-| `booking.supplier_contract_terms` |  | 32 kB | 133 | 739 | 10 / 0 / 0 | 1 |  |
-| `booking.supplier_contracts` | 28 | 112 kB | 1446323 | 94505 | 33 / 290 / 0 | 48 | 2026-12-07 01:57 |
+| `booking.supplier_contract_terms` |  | 32 kB | 133 | 741 | 10 / 0 / 0 | 1 |  |
+| `booking.supplier_contracts` | 28 | 112 kB | 1451755 | 94607 | 33 / 290 / 0 | 48 | 2026-12-07 01:57 |
 | `booking.supplier_import_batches` |  | 48 kB | 2 | 6 | 1 / 1 / 0 | 1 |  |
 | `booking.supplier_import_changes` |  | 64 kB | 3 | 2 | 2 / 0 / 0 | 0 |  |
 | `booking.supplier_orders` |  | 40 kB | 219 | 507 | 0 / 0 / 0 | 0 |  |
 | `booking.supplier_payouts` |  | 168 kB | 25 | 1187 | 4 / 1 / 0 | 4 |  |
 | `booking.supplier_profile_option` |  | 48 kB | 120 | 47 | 23 / 0 / 0 | 0 |  |
-| `booking.supplier_rates` | 119 | 152 kB | 1642672 | 1301293 | 244 / 0 / 27 | 35 | 2026-12-22 06:48 |
+| `booking.supplier_rates` | 119 | 152 kB | 1650339 | 1301363 | 244 / 0 / 27 | 35 | 2026-12-22 06:48 |
 | `booking.supplier_request_items` | 645 | 440 kB | 5593 | 30816 | 675 / 0 / 0 | 0 |  |
 | `booking.supplier_request_links` | 24 | 56 kB | 3 | 200 | 36 / 27 / 0 | 0 |  |
-| `booking.supplier_requests` | 342 | 656 kB | 30527 | 124346 | 342 / 1620 / 0 | 1 | 2026-12-26 07:33 |
-| `booking.suppliers` | 77 | 288 kB | 384710 | 400900 | 87 / 87 / 0 | 13 | 2026-12-21 01:41 |
-| `booking.supply_restrictions` |  | 80 kB | 846 | 1743783 | 7 / 3 / 0 | 5 |  |
+| `booking.supplier_requests` | 342 | 656 kB | 30527 | 124412 | 342 / 1620 / 0 | 1 | 2026-12-26 07:33 |
+| `booking.suppliers` | 77 | 288 kB | 384792 | 400900 | 87 / 87 / 0 | 13 | 2026-12-21 01:41 |
+| `booking.supply_restrictions` |  | 80 kB | 846 | 1744935 | 7 / 3 / 0 | 5 |  |
 | `booking.tax_rule` |  | 48 kB | 143 | 260 | 1 / 0 / 0 | 0 |  |
-| `booking.tenant_erasure_log` |  | 96 kB | 16 | 12462 | 11 / 0 / 0 | 0 |  |
+| `booking.tenant_erasure_log` |  | 96 kB | 16 | 12466 | 11 / 0 / 0 | 0 |  |
 | `booking.trip_case_checks` | 107 | 184 kB | 3826 | 912 | 176 / 4 / 0 | 22 |  |
 | `booking.trip_case_closures` |  | 48 kB | 29 | 86 | 2 / 0 / 0 | 0 |  |
 | `booking.trip_case_countries` |  | 40 kB | 13 | 7966 | 3 / 0 / 0 | 0 |  |
-| `booking.trip_case_legs` | 8 | 64 kB | 10361 | 326 | 14 / 8 / 0 | 8 |  |
+| `booking.trip_case_legs` | 8 | 64 kB | 10362 | 327 | 14 / 8 / 0 | 8 |  |
 | `booking.trip_case_part_waivers` |  | 40 kB | 6 | 1908 | 0 / 0 / 0 | 0 |  |
-| `booking.trip_case_status_history` | 104 | 112 kB | 9407 | 136 | 169 / 2 / 0 | 20 |  |
+| `booking.trip_case_status_history` | 104 | 112 kB | 9410 | 136 | 169 / 2 / 0 | 20 |  |
 | `booking.trip_case_status_transitions` |  | 32 kB | 10 | 515 | 34 / 0 / 14 | 14 |  |
 | `booking.trip_case_version_itinerary` | 88 | 144 kB | 4652 | 5473 | 91 / 17 / 0 | 6 |  |
 | `booking.trip_case_versions` | 49 | 136 kB | 14561 | 11179 | 58 / 65 / 0 | 15 | 2026-12-07 03:31 |
-| `booking.trip_cases` | 61 | 176 kB | 51286 | 21400 | 69 / 114 / 0 | 12 | 2026-12-15 03:45 |
+| `booking.trip_cases` | 61 | 176 kB | 51292 | 21400 | 69 / 114 / 0 | 12 | 2026-12-15 03:45 |
 | `booking.trip_plan_billing_terms` |  | 56 kB | 6 | 1020 | 1 / 0 / 0 | 0 |  |
-| `booking.trip_plan_components` | 16 | 48 kB | 550477 | 21266 | 74 / 0 / 43 | 43 |  |
-| `booking.trip_plan_hotel_assignments` |  | 64 kB | 1258 | 1079 | 3 / 0 / 3 | 3 |  |
-| `booking.trip_plan_operable_overrides` |  | 96 kB | 356 | 283719 | 1 / 1 / 0 | 1 |  |
+| `booking.trip_plan_components` | 16 | 48 kB | 552463 | 21266 | 74 / 0 / 43 | 43 |  |
+| `booking.trip_plan_hotel_assignments` |  | 64 kB | 1263 | 1080 | 3 / 0 / 3 | 3 |  |
+| `booking.trip_plan_operable_overrides` |  | 96 kB | 356 | 284671 | 1 / 1 / 0 | 1 |  |
 | `booking.trip_plan_price_history` | 1183 | 424 kB | 139 | 191 | 1267 / 1049 / 0 | 122 | 2026-12-07 04:22 |
-| `booking.trip_plan_prices` | 218 | 144 kB | 89451 | 27718 | 1267 / 0 / 1049 | 36 | 2026-12-12 11:10 |
-| `booking.trip_plans` | 1012 | 680 kB | 177164 | 4893762 | 1012 / 2376 / 0 | 100 | 2026-12-20 12:25 |
+| `booking.trip_plan_prices` | 218 | 144 kB | 89455 | 27778 | 1267 / 0 / 1049 | 36 | 2026-12-12 11:10 |
+| `booking.trip_plans` | 1012 | 680 kB | 177209 | 4895635 | 1012 / 2376 / 0 | 100 | 2026-12-20 12:25 |
 | `booking.version_item_costs` | 50 | 96 kB | 523 | 21 | 78 / 0 / 1 | 3 |  |
 | `compliance.applicability` |  | 80 kB | 27 | 0 | 29 / 0 / 0 | 0 |  |
 | `compliance.control` | 61 | 104 kB | 147 | 973 | 61 / 48 / 0 | 46 |  |
@@ -19136,34 +19349,34 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `compliance.review` |  | 24 kB | 13 | 33 | 0 / 0 / 0 | 0 |  |
 | `compliance.score_snapshot` | 54 | 224 kB | 82 | 509 | 54 / 450 / 0 | 0 | 2026-12-05 07:16 |
 | `crm.aa_cancel_case` |  | 88 kB | 6 | 28023 | 2 / 0 / 0 | 0 |  |
-| `crm.aa_catalog_state` | 1 | 64 kB | 16540 | 1 | 1 / 14297 / 0 | 44 | 2026-12-26 03:00 |
-| `crm.aa_catalog_tour` | 1012 | 7.2 MB | 15898 | 788184 | 1012 / 656394 / 0 | 0 | 2026-12-26 07:00 |
-| `crm.aa_content` | 25 | 256 kB | 10485 | 3285 | 25 / 35091 / 0 | 0 | 2026-12-26 07:00 |
+| `crm.aa_catalog_state` | 1 | 64 kB | 16552 | 1 | 1 / 14307 / 0 | 0 | 2026-12-26 08:00 |
+| `crm.aa_catalog_tour` | 1012 | 7.2 MB | 15909 | 788862 | 1012 / 656896 / 0 | 0 | 2026-12-26 08:00 |
+| `crm.aa_content` | 25 | 256 kB | 10490 | 3286 | 25 / 35116 / 0 | 23 | 2026-12-26 07:00 |
 | `crm.aa_departure_state` |  | 64 kB | 4 | 173 | 1 / 0 / 0 | 0 |  |
 | `crm.aa_extra_night_request` |  | 40 kB | 5 | 3046 | 0 / 0 / 0 | 0 |  |
 | `crm.aa_invoice_cache` | 25 | 88 kB | 5855 | 3635 | 25 / 351 / 0 | 11 | 2026-12-23 05:07 |
-| `crm.aa_request` | 424 | 440 kB | 2501811 | 3158698 | 954 / 1704 / 528 | 3 | 2026-12-26 07:30 |
+| `crm.aa_request` | 424 | 440 kB | 2501811 | 3159827 | 954 / 1704 / 528 | 3 | 2026-12-26 07:30 |
 | `crm.agency_service` |  | 80 kB | 6 | 476 | 2 / 0 / 2 | 2 |  |
 | `crm.agency_service_tier` |  | 32 kB | 4 | 105 | 0 / 0 / 0 | 0 |  |
 | `crm.agency_supplier` | 127 | 176 kB | 30497 | 19710 | 287 / 239 / 145 | 14 | 2026-12-23 10:23 |
-| `crm.agreement_doc` | 625 | 416 kB | 36417 | 107793 | 625 / 1219 / 0 | 0 | 2026-12-26 07:34 |
+| `crm.agreement_doc` | 625 | 416 kB | 36417 | 107798 | 625 / 1219 / 0 | 0 | 2026-12-26 07:34 |
 | `crm.ai_draft` | 51 | 144 kB | 284 | 77 | 51 / 2 / 0 | 0 |  |
 | `crm.audit_event` |  | 0 B | 0 | 0 | 0 / 0 / 0 | 0 |  |
 | `crm.audit_event_legacy` | 11563 | 8 MB | 558 | 14343 | 12034 / 0 / 0 | 0 | 2026-10-31 18:46 |
 | `crm.audit_event_p202611` | 33744 | 22.1 MB | 675 | 94195 | 34980 / 0 / 0 | 0 | 2026-11-30 07:15 |
-| `crm.audit_event_p202612` | 166144 | 112.3 MB | 583 | 90174 | 170987 / 0 / 0 | 0 | 2026-12-24 10:19 |
+| `crm.audit_event_p202612` | 166144 | 112.3 MB | 583 | 90174 | 170989 / 0 / 0 | 0 | 2026-12-24 10:19 |
 | `crm.audit_event_p202701` |  | 32 kB | 17 | 11976 | 0 / 0 / 0 | 0 |  |
 | `crm.audit_event_p202702` |  | 32 kB | 5 | 11696 | 0 / 0 / 0 | 0 |  |
 | `crm.audit_event_p202703` |  | 32 kB | 5 | 9263 | 0 / 0 / 0 | 0 |  |
 | `crm.audit_export_manifest` | 79431 | 50.8 MB | 27 | 164459 | 80556 / 0 / 0 | 0 | 2026-12-16 02:16 |
-| `crm.audit_export_tenant` | 66 | 64 kB | 453009 | 601 | 66 / 83903 / 0 | 16 | 2026-12-25 19:01 |
-| `crm.booking_feed_state` | 2 | 48 kB | 4671728 | 1121 | 2 / 150281 / 0 | 42 |  |
-| `crm.booking_line` | 272 | 520 kB | 1654854 | 13769244 | 406 / 1006 / 134 | 1 | 2026-12-26 07:31 |
-| `crm.booking_line_money` | 544 | 328 kB | 200554 | 541117 | 830 / 0 / 268 | 0 | 2026-12-17 19:03 |
+| `crm.audit_export_tenant` | 66 | 64 kB | 453055 | 601 | 66 / 83903 / 0 | 16 | 2026-12-25 19:01 |
+| `crm.booking_feed_state` | 2 | 48 kB | 4672799 | 1121 | 2 / 150315 / 0 | 29 |  |
+| `crm.booking_line` | 272 | 520 kB | 1654854 | 13770799 | 406 / 1006 / 134 | 1 | 2026-12-26 07:31 |
+| `crm.booking_line_money` | 544 | 328 kB | 200554 | 541225 | 830 / 0 / 268 | 0 | 2026-12-17 19:03 |
 | `crm.booking_line_voucher` |  | 80 kB | 5 | 546 | 1 / 0 / 0 | 0 |  |
-| `crm.calendar_connection` |  | 80 kB | 5 | 45040 | 2 / 9 / 2 | 11 |  |
+| `crm.calendar_connection` |  | 80 kB | 5 | 45101 | 2 / 9 / 2 | 11 |  |
 | `crm.calendar_feed` |  | 80 kB | 5 | 6723 | 8 / 9 / 0 | 9 |  |
-| `crm.campaign` |  | 104 kB | 6 | 58959 | 2 / 2 / 1 | 3 |  |
+| `crm.campaign` |  | 104 kB | 6 | 59020 | 2 / 2 / 1 | 3 |  |
 | `crm.campaign_recipient` |  | 128 kB | 9 | 533 | 15 / 15 / 0 | 15 |  |
 | `crm.campaign_suppression` |  | 32 kB | 4 | 576 | 0 / 0 / 0 | 0 |  |
 | `crm.cancellation_charge` | 160 | 160 kB | 7617 | 156287 | 197 / 0 / 0 | 0 |  |
@@ -19172,8 +19385,8 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `crm.channel_account` |  | 80 kB | 11 | 38781 | 2 / 17 / 0 | 17 |  |
 | `crm.channel_template` | 3 | 80 kB | 4274 | 482 | 3 / 168 / 0 | 6 |  |
 | `crm.client_link` | 1629 | 1.3 MB | 3011 | 74433 | 1755 / 5204 / 115 | 33 | 2026-12-26 07:09 |
-| `crm.commission` |  | 112 kB | 7 | 143375 | 7 / 13 / 0 | 13 |  |
-| `crm.consent` | 2968 | 952 kB | 273 | 18319 | 3216 / 0 / 92 | 0 | 2026-12-20 09:23 |
+| `crm.commission` |  | 112 kB | 7 | 143509 | 7 / 13 / 0 | 13 |  |
+| `crm.consent` | 2968 | 952 kB | 273 | 18324 | 3216 / 0 / 92 | 0 | 2026-12-20 09:23 |
 | `crm.conversation` | 27 | 120 kB | 468946 | 28550 | 29 / 71 / 1 | 46 |  |
 | `crm.data_request` |  | 80 kB | 5 | 309 | 26 / 20 / 0 | 20 |  |
 | `crm.departure_cost` |  | 32 kB | 4 | 158717 | 0 / 0 / 0 | 0 |  |
@@ -19181,7 +19394,7 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `crm.dispatch_attempt` | 1253 | 432 kB | 868 | 2960 | 1301 / 1301 / 34 | 99 | 2026-12-23 03:31 |
 | `crm.dispatch_queue` | 1664 | 784 kB | 6312 | 30870 | 1796 / 2723 / 116 | 54 | 2026-12-25 08:28 |
 | `crm.document` | 23 | 120 kB | 33179 | 5136 | 23 / 3 / 3 | 6 |  |
-| `crm.entitlement_feed_state` | 1 | 64 kB | 130027 | 1 | 1 / 39134 / 0 | 41 | 2026-12-26 06:36 |
+| `crm.entitlement_feed_state` | 1 | 64 kB | 130056 | 1 | 1 / 39142 / 0 | 49 | 2026-12-26 06:36 |
 | `crm.erasure_request` |  | 64 kB | 17 | 223 | 2 / 1 / 0 | 1 |  |
 | `crm.export_job` | 17 | 128 kB | 5138 | 161 | 17 / 615 / 0 | 43 |  |
 | `crm.form_definition` | 53 | 176 kB | 9 | 3468 | 56 / 0 / 1 | 1 |  |
@@ -19194,13 +19407,13 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `crm.ingest_address` |  | 64 kB | 41 | 105 | 2 / 0 / 0 | 0 |  |
 | `crm.intake_form` | 53 | 80 kB | 17868 | 1110 | 57 / 0 / 1 | 1 |  |
 | `crm.integration_credential` | 3 | 80 kB | 32651 | 2822 | 7 / 155 / 4 | 4 |  |
-| `crm.invoice` | 43 | 192 kB | 9240460 | 101691 | 45 / 200 / 0 | 6 | 2026-12-16 13:57 |
+| `crm.invoice` | 43 | 192 kB | 9242534 | 101754 | 45 / 200 / 0 | 6 | 2026-12-16 13:57 |
 | `crm.invoice_line` | 53 | 120 kB | 646 | 1334 | 79 / 0 / 0 | 0 |  |
 | `crm.invoice_sequence` |  | 32 kB | 2 | 75 | 2 / 42 / 0 | 42 |  |
-| `crm.job` | 23167 | 20.7 MB | 18587 | 23316351 | 537111 / 1074216 / 513941 | 207 | 2026-12-26 07:44 |
-| `crm.legal_hold` |  | 24 kB | 164 | 81612 | 0 / 0 / 0 | 0 |  |
+| `crm.job` | 23164 | 20.7 MB | 18588 | 23321381 | 537225 / 1074445 / 514061 | 37 | 2026-12-26 08:10 |
+| `crm.legal_hold` |  | 24 kB | 164 | 81613 | 0 / 0 / 0 | 0 |  |
 | `crm.lifecycle_run` | 3306 | 2 MB | 17 | 1313 | 3310 / 0 / 0 | 4 | 2026-12-17 19:03 |
-| `crm.llm_app_profile` |  | 32 kB | 3 | 46033 | 1 / 1 / 0 | 1 |  |
+| `crm.llm_app_profile` |  | 32 kB | 3 | 46036 | 1 / 1 / 0 | 1 |  |
 | `crm.llm_call` | 173 | 200 kB | 1483 | 19841 | 201 / 0 / 0 | 0 |  |
 | `crm.llm_connection_share` |  | 32 kB | 64 | 42 | 6 / 0 / 0 | 0 |  |
 | `crm.llm_stage_profile` |  | 32 kB | 3 | 164 | 3 / 0 / 0 | 0 |  |
@@ -19208,9 +19421,9 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `crm.llm_usage_daily` | 15 | 32 kB | 1174 | 432 | 20 / 181 / 0 | 25 |  |
 | `crm.mail_import` |  | 32 kB | 42 | 37 | 4 / 18 / 0 | 18 |  |
 | `crm.meeting_slot` | 199 | 216 kB | 5837 | 2021 | 217 / 206 / 0 | 21 | 2026-12-22 09:02 |
-| `crm.member` | 68 | 144 kB | 14207973 | 3832459 | 82 / 15 / 0 | 11 |  |
+| `crm.member` | 68 | 144 kB | 14207973 | 3834984 | 82 / 15 / 0 | 11 |  |
 | `crm.member_invitation` | 28 | 120 kB | 82278 | 160182 | 29 / 51 / 0 | 0 | 2026-12-26 05:45 |
-| `crm.membership_feed_state` | 1 | 64 kB | 422318 | 1 | 1 / 201531 / 0 | 27 | 2026-12-26 07:42 |
+| `crm.membership_feed_state` | 1 | 64 kB | 422401 | 1 | 1 / 201570 / 0 | 15 | 2026-12-26 08:05 |
 | `crm.membership_inbox` |  | 48 kB | 9 | 4491 | 47 / 0 / 1 | 1 |  |
 | `crm.message` | 50 | 248 kB | 177260 | 36626 | 66 / 54 / 12 | 8 | 2026-11-01 01:15 |
 | `crm.message_delivery` |  | 48 kB | 3 | 53 | 1 / 2 / 0 | 2 |  |
@@ -19218,38 +19431,38 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `crm.messaging_connection` |  | 96 kB | 6 | 7833 | 1 / 4 / 0 | 4 |  |
 | `crm.metric_event` | 996 | 896 kB | 16717 | 7790 | 1280 / 0 / 233 | 96 | 2026-12-15 19:04 |
 | `crm.note` | 237 | 168 kB | 15139 | 7997 | 278 / 0 / 3 | 3 |  |
-| `crm.ops_release` | 14 | 208 kB | 17673 | 160525 | 26 / 61 / 0 | 31 |  |
-| `crm.option` | 1297 | 1.2 MB | 18532 | 41610577 | 2538 / 297 / 1227 | 9 | 2026-12-17 19:03 |
+| `crm.ops_release` | 14 | 208 kB | 17673 | 160652 | 26 / 61 / 0 | 31 |  |
+| `crm.option` | 1297 | 1.2 MB | 18535 | 41610902 | 2538 / 297 / 1227 | 9 | 2026-12-17 19:03 |
 | `crm.option_block` | 2530 | 1.7 MB | 1447 | 62073 | 4978 / 1916 / 2346 | 106 | 2026-12-17 19:03 |
 | `crm.option_price` |  | 80 kB | 5 | 24820 | 18 / 0 / 1 | 3 |  |
 | `crm.option_rule` | 0 | 128 kB | 21362 | 7608 | 202 / 0 / 0 | 49 | 2026-12-16 15:55 |
-| `crm.otp_challenge` | 14 | 152 kB | 160070 | 1132 | 407 / 1033 / 395 | 50 | 2026-12-24 04:00 |
+| `crm.otp_challenge` | 14 | 152 kB | 160192 | 1132 | 407 / 1033 / 397 | 46 | 2026-12-24 04:00 |
 | `crm.owner_recovery_request` |  | 24 kB | 37 | 30853 | 0 / 0 / 0 | 0 |  |
 | `crm.partner_commission` |  | 96 kB | 6 | 175705 | 1 / 0 / 0 | 0 |  |
-| `crm.payment` | 220 | 304 kB | 145013 | 73882 | 236 / 0 / 0 | 0 |  |
+| `crm.payment` | 220 | 304 kB | 145013 | 73887 | 236 / 0 / 0 | 0 |  |
 | `crm.payment_provider_account` |  | 48 kB | 3578 | 364 | 5 / 12 / 0 | 12 |  |
-| `crm.payment_schedule` | 685 | 488 kB | 21550 | 147521 | 697 / 465 / 8 | 5 | 2026-12-25 10:27 |
+| `crm.payment_schedule` | 685 | 488 kB | 21550 | 147594 | 697 / 465 / 8 | 5 | 2026-12-25 10:27 |
 | `crm.payment_session` |  | 80 kB | 5 | 43 | 3 / 2 / 0 | 2 |  |
-| `crm.placeholder_map` |  | 64 kB | 1551 | 7 | 19 / 0 / 19 | 19 |  |
+| `crm.placeholder_map` |  | 64 kB | 1552 | 7 | 19 / 0 / 19 | 19 |  |
 | `crm.prep_pack_selection` |  | 48 kB | 12 | 12376 | 0 / 0 / 0 | 0 |  |
 | `crm.profile_history` |  | 24 kB | 37 | 3672 | 0 / 0 / 0 | 0 |  |
-| `crm.proposal` | 569 | 936 kB | 147629 | 5474268 | 885 / 9805 / 307 | 67 | 2026-12-25 09:51 |
+| `crm.proposal` | 569 | 936 kB | 148007 | 5474942 | 885 / 9805 / 307 | 67 | 2026-12-25 09:51 |
 | `crm.proposal_day` | 2530 | 1.6 MB | 807 | 58415 | 4895 / 2079 / 2339 | 122 | 2026-12-17 19:03 |
 | `crm.proposal_inclusion` | 1775 | 1.1 MB | 331 | 10824 | 3178 / 0 / 1403 | 0 | 2026-12-17 19:03 |
-| `crm.public_booking_attempt` |  | 96 kB | 6 | 76801 | 11 / 21 / 0 | 0 |  |
+| `crm.public_booking_attempt` |  | 96 kB | 6 | 76862 | 11 / 21 / 0 | 0 |  |
 | `crm.refund_request` |  | 96 kB | 6 | 24857 | 4 / 2 / 0 | 2 |  |
 | `crm.retail_price_rule` |  | 64 kB | 4 | 3677 | 1 / 0 / 0 | 0 |  |
-| `crm.room_assignment` |  | 80 kB | 5 | 11854 | 4 / 0 / 4 | 4 |  |
+| `crm.room_assignment` |  | 80 kB | 5 | 11859 | 4 / 0 / 4 | 4 |  |
 | `crm.sales_partner` |  | 64 kB | 4 | 13438 | 1 / 0 / 0 | 0 |  |
 | `crm.sales_partner_link` |  | 80 kB | 6 | 10663 | 1 / 0 / 0 | 0 |  |
-| `crm.sales_partner_otp` |  | 48 kB | 6 | 131281 | 0 / 0 / 0 | 0 |  |
+| `crm.sales_partner_otp` |  | 48 kB | 6 | 131403 | 0 / 0 / 0 | 0 |  |
 | `crm.saved_reply` |  | 48 kB | 43 | 11787 | 10 / 0 / 9 | 9 |  |
-| `crm.selection` | 250 | 320 kB | 2893 | 21533 | 396 / 0 / 114 | 30 | 2026-12-16 19:03 |
+| `crm.selection` | 250 | 320 kB | 2893 | 21546 | 396 / 0 / 114 | 30 | 2026-12-16 19:03 |
 | `crm.session_revocation` |  | 32 kB | 1 | 228531 | 4 / 0 / 0 | 0 |  |
 | `crm.setting_definition` | 94 | 112 kB | 57 | 119 | 98 / 11 / 0 | 11 |  |
-| `crm.setting_value` |  | 96 kB | 224 | 223937 | 12 / 14 / 0 | 14 |  |
+| `crm.setting_value` |  | 96 kB | 224 | 224032 | 12 / 14 / 0 | 14 |  |
 | `crm.signature_event` | 348 | 1.5 MB | 1494 | 19222 | 389 / 0 / 0 | 0 |  |
-| `crm.signature_request` | 245 | 672 kB | 18317 | 54121 | 247 / 573 / 0 | 2 | 2026-12-26 06:00 |
+| `crm.signature_request` | 245 | 672 kB | 18317 | 54133 | 247 / 574 / 0 | 3 | 2026-12-26 06:00 |
 | `crm.status_transition` | 183 | 88 kB | 19240 | 262 | 237 / 0 / 0 | 0 |  |
 | `crm.studio_invitation` | 14 | 96 kB | 92 | 125 | 15 / 44 / 0 | 44 |  |
 | `crm.supplier_bill` |  | 80 kB | 5 | 12180 | 1 / 0 / 0 | 0 |  |
@@ -19257,62 +19470,62 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `crm.supplier_manifest_export` |  | 48 kB | 3 | 45 | 5 / 0 / 4 | 4 |  |
 | `crm.support_grant` |  | 64 kB | 5 | 109794 | 5 / 5 / 0 | 5 |  |
 | `crm.support_session` |  | 96 kB | 6 | 29837 | 4 / 5 / 0 | 5 |  |
-| `crm.tag` | 767 | 352 kB | 4 | 1519722 | 808 / 0 / 15 | 15 |  |
-| `crm.tag_link` | 787 | 680 kB | 55425 | 114115 | 1088 / 526 / 263 | 19 | 2026-12-16 17:00 |
-| `crm.task` | 2768 | 1.3 MB | 22614 | 1747522 | 3240 / 2767 / 385 | 304 | 2026-12-22 01:12 |
-| `crm.tenant` | 58 | 72 kB | 278575 | 17775149 | 66 / 21 / 0 | 14 |  |
-| `crm.tenant_entitlement` |  | 32 kB | 9 | 4936566 | 11 / 30 / 1 | 1 |  |
-| `crm.tenant_erasure_feed_state` | 1 | 64 kB | 59618 | 29807 | 1 / 29796 / 0 | 7 | 2026-11-16 12:48 |
-| `crm.tenant_erasure_report` |  | 80 kB | 5 | 29837 | 3 / 3 / 0 | 3 |  |
-| `crm.tenant_erasure_saga` |  | 64 kB | 29811 | 39 | 11 / 10 / 0 | 10 |  |
-| `crm.tenant_key` |  | 104 kB | 10 | 7827 | 32 / 4 / 0 | 4 |  |
-| `crm.tenant_settings` | 63 | 88 kB | 689548 | 66540 | 65 / 582 / 1 | 5 | 2026-12-11 00:54 |
+| `crm.tag` | 767 | 352 kB | 4 | 1521401 | 808 / 0 / 15 | 15 |  |
+| `crm.tag_link` | 787 | 680 kB | 55425 | 114176 | 1088 / 526 / 263 | 19 | 2026-12-16 17:00 |
+| `crm.task` | 2768 | 1.3 MB | 22614 | 1748753 | 3240 / 2767 / 385 | 304 | 2026-12-22 01:12 |
+| `crm.tenant` | 58 | 72 kB | 278577 | 17777794 | 66 / 21 / 0 | 14 |  |
+| `crm.tenant_entitlement` |  | 32 kB | 9 | 4937847 | 11 / 30 / 1 | 1 |  |
+| `crm.tenant_erasure_feed_state` | 1 | 64 kB | 59634 | 29815 | 1 / 29804 / 0 | 15 | 2026-11-16 12:48 |
+| `crm.tenant_erasure_report` |  | 80 kB | 5 | 29845 | 3 / 3 / 0 | 3 |  |
+| `crm.tenant_erasure_saga` |  | 64 kB | 29819 | 39 | 11 / 10 / 0 | 10 |  |
+| `crm.tenant_key` |  | 104 kB | 10 | 7831 | 32 / 4 / 0 | 4 |  |
+| `crm.tenant_settings` | 63 | 88 kB | 689858 | 66601 | 65 / 582 / 1 | 5 | 2026-12-11 00:54 |
 | `crm.terms_acceptance` | 485 | 936 kB | 3373 | 23675 | 505 / 0 / 0 | 0 |  |
 | `crm.tour_retired_flag` |  | 144 kB | 7 | 16553 | 21 / 21 / 0 | 21 |  |
-| `crm.traveler` | 1887 | 1.8 MB | 26945 | 11809352 | 2223 / 633 / 276 | 106 | 2026-12-18 08:32 |
-| `crm.traveler_access` | 246 | 296 kB | 32732 | 70382 | 247 / 616 / 0 | 56 | 2026-12-21 10:31 |
-| `crm.traveler_flight` |  | 96 kB | 6 | 7768 | 12 / 0 / 0 | 0 |  |
-| `crm.traveler_health` |  | 24 kB | 3806 | 6854 | 0 / 0 / 0 | 0 |  |
+| `crm.traveler` | 1887 | 1.8 MB | 26945 | 11809382 | 2223 / 633 / 276 | 106 | 2026-12-18 08:32 |
+| `crm.traveler_access` | 246 | 296 kB | 32732 | 70397 | 247 / 616 / 0 | 56 | 2026-12-21 10:31 |
+| `crm.traveler_flight` |  | 96 kB | 6 | 7773 | 12 / 0 / 0 | 0 |  |
+| `crm.traveler_health` |  | 24 kB | 3806 | 6859 | 0 / 0 / 0 | 0 |  |
 | `crm.traveler_profile` | 1906 | 792 kB | 2456 | 48539 | 2223 / 5611 / 276 | 202 | 2026-12-10 19:03 |
 | `crm.traveler_relation` | 144 | 152 kB | 10084 | 3492 | 485 / 576 / 180 | 34 | 2026-12-24 10:17 |
-| `crm.trip` | 1055 | 952 kB | 98002 | 5222538 | 1378 / 18250 / 319 | 46 | 2026-12-26 07:32 |
-| `crm.trip_cancellation` | 389 | 560 kB | 523 | 376540 | 395 / 21 / 0 | 21 |  |
+| `crm.trip` | 1055 | 952 kB | 98005 | 5224150 | 1378 / 18250 / 319 | 46 | 2026-12-26 07:32 |
+| `crm.trip_cancellation` | 389 | 560 kB | 523 | 376800 | 395 / 21 / 0 | 21 |  |
 | `crm.trip_commitment` | 641 | 400 kB | 211 | 10886 | 784 / 513 / 132 | 87 | 2026-12-12 05:18 |
 | `crm.trip_party` | 1008 | 424 kB | 1100 | 10070 | 1393 / 13 / 320 | 0 | 2026-12-17 19:03 |
 | `crm.trip_stage_history` | 4332 | 1.6 MB | 219211 | 3738294 | 5343 / 0 / 832 | 0 | 2026-12-17 19:03 |
-| `crm.trip_traveler` | 1028 | 488 kB | 114396 | 2973557 | 1393 / 248 / 320 | 65 | 2026-12-16 19:03 |
-| `crm.visa_application` |  | 96 kB | 6 | 72097 | 1 / 1 / 1 | 2 |  |
+| `crm.trip_traveler` | 1028 | 488 kB | 114396 | 2973597 | 1393 / 248 / 320 | 65 | 2026-12-16 19:03 |
+| `crm.visa_application` |  | 96 kB | 6 | 72158 | 1 / 1 / 1 | 2 |  |
 | `crm.visa_checklist_item` |  | 64 kB | 4 | 36 | 3 / 1 / 3 | 4 |  |
 | `crm.visa_template` |  | 64 kB | 4 | 65 | 1 / 0 / 1 | 1 |  |
 | `crm.voice_profile` |  | 64 kB | 4 | 109 | 1 / 0 / 1 | 1 |  |
-| `crm.workflow_rule` |  | 80 kB | 5 | 101129 | 1 / 0 / 0 | 0 |  |
-| `crm.workflow_run` |  | 120 kB | 8 | 95118 | 5 / 5 / 0 | 5 |  |
+| `crm.workflow_rule` |  | 80 kB | 5 | 101190 | 1 / 0 / 0 | 0 |  |
+| `crm.workflow_run` |  | 120 kB | 8 | 95179 | 5 / 5 / 0 | 5 |  |
 | `geo.component_redirect` | 345 | 216 kB | 1553 | 20946 | 363 / 0 / 4 | 4 |  |
-| `geo.geocode_call` | 216 | 96 kB | 7051 | 14027 | 252 / 3 / 0 | 0 |  |
-| `geo.graph_build` | 3 | 136 kB | 10332181 | 21635798 | 138 / 275 / 135 | 0 | 2026-12-23 08:50 |
+| `geo.geocode_call` | 216 | 96 kB | 7052 | 14031 | 252 / 3 / 0 | 0 |  |
+| `geo.graph_build` | 3 | 136 kB | 10343790 | 21635818 | 138 / 275 / 135 | 0 | 2026-12-23 08:50 |
 | `geo.graph_edge` | 8271 | 3.4 MB | 158 | 7 | 279577 / 0 / 271306 | 0 | 2026-12-23 08:50 |
 | `geo.graph_node` | 5013 | 3.2 MB | 188 | 163 | 173532 / 0 / 168519 | 0 | 2026-12-23 08:50 |
 | `geo.place_dedupe_country` |  | 16 kB | 128 | 0 | 0 / 0 / 0 | 0 |  |
 | `geo.place_merge` |  | 40 kB | 18 | 1722 | 0 / 0 / 0 | 0 |  |
-| `geo.place_name` | 10600 | 3.1 MB | 8834 | 70994 | 10653 / 18966 / 0 | 51 | 2026-12-16 20:43 |
+| `geo.place_name` | 10600 | 3.1 MB | 8838 | 70996 | 10653 / 18966 / 0 | 51 | 2026-12-16 20:43 |
 | `geo.place_outlier` |  | 32 kB | 814 | 2046 | 7 / 0 / 5 | 5 |  |
 | `geo.place_pair_verdict` |  | 24 kB | 1717 | 0 | 0 / 0 / 0 | 0 |  |
-| `geo.place_shape` | 302 | 1.9 MB | 27925 | 35400 | 309 / 669 / 0 | 76 | 2026-12-15 14:59 |
-| `geo.tour_build` | 1012 | 1.4 MB | 3353 | 42239 | 1014 / 2530 / 0 | 46 | 2026-12-16 20:17 |
-| `geo.tour_day` | 7814 | 3.2 MB | 10241 | 446477 | 20596 / 2457 / 12777 | 27 | 2026-12-17 00:07 |
+| `geo.place_shape` | 302 | 1.9 MB | 27931 | 35400 | 309 / 669 / 0 | 76 | 2026-12-15 14:59 |
+| `geo.tour_build` | 1012 | 1.4 MB | 3355 | 42241 | 1014 / 2530 / 0 | 46 | 2026-12-16 20:17 |
+| `geo.tour_day` | 7814 | 3.2 MB | 10244 | 446965 | 20596 / 2457 / 12777 | 27 | 2026-12-17 00:07 |
 | `geo.tour_junction` | 244170 | 65.5 MB | 1408 | 1 | 6542894 / 0 / 6298724 | 0 | 2026-12-23 08:50 |
 | `geo.tour_leg` | 85961 | 63.3 MB | 3342 | 110 | 3054960 / 0 / 2968999 | 0 | 2026-12-23 08:50 |
-| `geo.tour_place` | 14768 | 243.9 MB | 25650 | 25806992 | 39606 / 8696 / 24823 | 506 | 2026-12-17 00:06 |
-| `geo.tour_segment` | 1004 | 1.8 MB | 205271 | 20834652 | 35533 / 0 / 34529 | 0 | 2026-12-23 08:50 |
-| `geo.tour_stop` | 18556 | 7.9 MB | 6932 | 9186 | 644113 / 0 / 625557 | 0 | 2026-12-23 08:50 |
-| `gold_aa_internal.aa_content_item` | 28 | 48 kB | 16847 | 34012 | 33 / 36 / 0 | 8 |  |
-| `gold_aa_internal.aa_content_version` | 28 | 144 kB | 11750 | 461804 | 36 / 35 / 0 | 38 |  |
-| `gold_aa_internal.content_exports` |  | 24 kB | 18245 | 0 | 0 / 0 / 0 | 0 |  |
-| `gold_aa_internal.published_tours` | 1012 | 6.8 MB | 586025 | 52276918 | 620 / 2711 / 0 | 77 | 2026-12-16 14:21 |
-| `gold_aa_internal.tenant_tour_versions` | 165 | 1.4 MB | 255385 | 1093158 | 168 / 731 / 1 | 64 | 2026-11-19 11:19 |
-| `gold_aa_internal.tour_lifecycle_event` | 64 | 160 kB | 171306784 | 25956518 | 100 / 0 / 0 | 14 |  |
+| `geo.tour_place` | 14768 | 243.9 MB | 25650 | 25824821 | 39606 / 8696 / 24823 | 506 | 2026-12-17 00:06 |
+| `geo.tour_segment` | 1004 | 1.8 MB | 205271 | 20846259 | 35533 / 0 / 34529 | 0 | 2026-12-23 08:50 |
+| `geo.tour_stop` | 18556 | 7.9 MB | 6934 | 9186 | 644113 / 0 / 625557 | 0 | 2026-12-23 08:50 |
+| `gold_aa_internal.aa_content_item` | 28 | 48 kB | 16861 | 34070 | 33 / 36 / 0 | 8 |  |
+| `gold_aa_internal.aa_content_version` | 28 | 144 kB | 11764 | 462244 | 36 / 35 / 0 | 38 |  |
+| `gold_aa_internal.content_exports` |  | 24 kB | 18278 | 0 | 0 / 0 / 0 | 0 |  |
+| `gold_aa_internal.published_tours` | 1012 | 6.8 MB | 586147 | 52290735 | 620 / 2711 / 0 | 77 | 2026-12-16 14:21 |
+| `gold_aa_internal.tenant_tour_versions` | 165 | 1.4 MB | 255392 | 1093218 | 168 / 731 / 1 | 64 | 2026-11-19 11:19 |
+| `gold_aa_internal.tour_lifecycle_event` | 64 | 160 kB | 171309091 | 25956518 | 100 / 0 / 0 | 14 |  |
 | `gold_aa_internal.tour_place_read` | 13206 | 2.6 MB | 37 | 1078 | 13206 / 0 / 0 | 0 | 2026-12-20 08:34 |
-| `gold_aa_internal.webhook_deliveries` |  | 24 kB | 18267 | 0 | 0 / 0 / 0 | 0 |  |
+| `gold_aa_internal.webhook_deliveries` |  | 24 kB | 18300 | 0 | 0 / 0 / 0 | 0 |  |
 | `learn.certificate` |  | 64 kB | 25 | 53 | 1 / 0 / 0 | 0 |  |
 | `learn.content_review_item` |  | 24 kB | 3 | 0 | 0 / 0 / 0 | 0 |  |
 | `learn.enrollment` |  | 48 kB | 20 | 36 | 1 / 1 / 0 | 1 |  |
@@ -19325,28 +19538,28 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `public.checkpoint_migrations` |  | 24 kB | 9 | 0 | 0 / 0 / 0 | 0 |  |
 | `retired.acp_output_rules` |  | 48 kB | 47 | 0 | 0 / 0 / 0 | 0 |  |
 | `retired.pipeline_lessons` |  | 24 kB | 10 | 1960 | 0 / 0 / 0 | 0 |  |
-| `shared.admin_users` | 17 | 96 kB | 225888 | 87586 | 15 / 3952 / 4 | 32 |  |
-| `shared.ai_usage_hourly` | 6369 | 4.3 MB | 314 | 57223 | 90414 / 0 / 84045 | 373 | 2026-12-26 05:49 |
+| `shared.admin_users` | 17 | 96 kB | 226379 | 87668 | 15 / 3956 / 4 | 22 |  |
+| `shared.ai_usage_hourly` | 6369 | 4.3 MB | 314 | 57244 | 90461 / 0 / 84092 | 420 | 2026-12-26 05:49 |
 | `shared.ai_usage_saved_view` |  | 48 kB | 3 | 45 | 1 / 0 / 1 | 1 |  |
-| `shared.alert_recipient` | 2 | 56 kB | 65686 | 152 | 2 / 4937 / 0 | 18 |  |
+| `shared.alert_recipient` | 2 | 56 kB | 65718 | 152 | 2 / 4937 / 0 | 18 |  |
 | `shared.aws_bill_invoice` |  | 64 kB | 25 | 33 | 1 / 1 / 0 | 1 |  |
 | `shared.aws_bill_line` | 458 | 216 kB | 48 | 447 | 2414 / 0 / 1956 | 70 | 2026-12-25 01:02 |
 | `shared.aws_bill_month` | 24 | 72 kB | 5561 | 1757 | 24 / 100 / 0 | 15 |  |
 | `shared.aws_bill_pdf` |  | 32 kB | 2 | 23 | 4 / 0 / 0 | 0 |  |
 | `shared.claim_shadow_verdict` |  | 232 kB | 21 | 124 | 24 / 0 / 0 | 0 |  |
-| `shared.cost_explorer_app_snapshot` | 70270 | 16.7 MB | 764 | 6680 | 70270 / 0 / 0 | 0 | 2026-12-17 01:02 |
-| `shared.cost_explorer_snapshot` | 6437 | 2.1 MB | 3428 | 22128 | 35404 / 0 / 31148 | 0 | 2026-12-25 21:00 |
-| `shared.countries` | 249 | 128 kB | 17349 | 20666 | 249 / 7 / 0 | 6 |  |
+| `shared.cost_explorer_app_snapshot` | 70270 | 16.7 MB | 765 | 6682 | 70270 / 0 / 0 | 0 | 2026-12-17 01:02 |
+| `shared.cost_explorer_snapshot` | 6437 | 2.1 MB | 3429 | 22128 | 35404 / 0 / 31148 | 0 | 2026-12-25 21:00 |
+| `shared.countries` | 249 | 128 kB | 17357 | 20692 | 249 / 7 / 0 | 6 |  |
 | `shared.decision_cache_hits_daily` | 445 | 144 kB | 674 | 33498 | 455 / 32990 / 0 | 11 | 2026-11-08 14:14 |
-| `shared.decision_log` | 776062 | 653.4 MB | 770 | 10999640 | 769299 / 24 / 695728 | 19 | 2026-12-16 20:20 |
+| `shared.decision_log` | 776062 | 653.4 MB | 770 | 10999997 | 769299 / 24 / 695728 | 19 | 2026-12-16 20:20 |
 | `shared.decision_question` | 5 | 72 kB | 23323 | 726 | 1 / 20 / 0 | 3 |  |
-| `shared.destinations` | 8796 | 9.7 MB | 348005 | 256859385 | 7645 / 19635 / 0 | 462 | 2026-11-01 01:22 |
-| `shared.dfs_balance_snapshot` | 72 | 736 kB | 7 | 3081 | 87 / 0 / 0 | 0 |  |
-| `shared.dfs_call_log` | 3131 | 1.7 MB | 2143 | 36504 | 1362 / 0 / 0 | 0 |  |
-| `shared.drive_source` | 13 | 160 kB | 2058 | 25323 | 15 / 177 / 0 | 38 |  |
+| `shared.destinations` | 8796 | 9.7 MB | 348026 | 257016538 | 7645 / 19635 / 0 | 462 | 2026-11-01 01:22 |
+| `shared.dfs_balance_snapshot` | 72 | 736 kB | 7 | 3082 | 87 / 0 / 0 | 0 |  |
+| `shared.dfs_call_log` | 3131 | 1.7 MB | 2143 | 36512 | 1362 / 0 / 0 | 0 |  |
+| `shared.drive_source` | 13 | 160 kB | 2068 | 25359 | 15 / 177 / 0 | 38 |  |
 | `shared.embedding_column` |  | 64 kB | 392 | 25 | 5 / 0 / 0 | 0 |  |
 | `shared.embedding_space` |  | 32 kB | 384 | 30 | 2 / 0 / 0 | 0 |  |
-| `shared.entitlement_feature` |  | 32 kB | 54377 | 3031797 | 28 / 2 / 0 | 2 |  |
+| `shared.entitlement_feature` |  | 32 kB | 54377 | 3032493 | 28 / 2 / 0 | 2 |  |
 | `shared.eval_claim_label` | 6031 | 6.3 MB | 112 | 9311 | 6293 / 0 / 0 | 0 | 2026-11-09 21:21 |
 | `shared.eval_claim_proposal` | 417 | 488 kB | 4 | 18533 | 417 / 0 / 0 | 0 |  |
 | `shared.eval_claim_relabel` |  | 80 kB | 16 | 463 | 5 / 0 / 0 | 0 |  |
@@ -19356,49 +19569,49 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `shared.eval_item_result` | 1330 | 2.6 MB | 304 | 4581 | 1438 / 0 / 0 | 0 | 2026-12-01 09:34 |
 | `shared.jev_credit_topup` |  | 48 kB | 4038 | 4 | 3 / 0 / 0 | 0 |  |
 | `shared.jev_tenant_allowlist` |  | 32 kB | 19707 | 4930 | 6 / 0 / 9 | 9 |  |
-| `shared.job` | 23107 | 45.5 MB | 46157 | 16826047 | 37106 / 182791 / 14233 | 203 | 2026-12-26 04:34 |
-| `shared.job_worker` | 28 | 184 kB | 150688 | 1958714 | 1036 / 462075 / 1068 | 51 | 2026-12-26 07:43 |
-| `shared.kpi_daily` | 814 | 232 kB | 3807 | 10103 | 875 / 0 / 0 | 0 |  |
-| `shared.llm_app_profile` |  | 32 kB | 260067 | 17068 | 4 / 7 / 0 | 7 |  |
-| `shared.llm_call_daily` | 3290 | 1.5 MB | 11729 | 120290 | 3474 / 0 / 0 | 0 | 2026-12-08 09:31 |
-| `shared.llm_call_log` | 597530 | 367.7 MB | 22906 | 40408624 | 483951 / 0 / 200 | 200 | 2026-12-17 17:38 |
-| `shared.llm_capacity_limit` |  | 32 kB | 246031 | 2 | 1 / 0 / 1 | 1 |  |
+| `shared.job` | 23107 | 45.5 MB | 46175 | 16826883 | 37115 / 182810 / 14233 | 222 | 2026-12-26 04:34 |
+| `shared.job_worker` | 29 | 184 kB | 150701 | 1959015 | 1036 / 462142 / 1068 | 12 | 2026-12-26 08:08 |
+| `shared.kpi_daily` | 814 | 232 kB | 3807 | 10109 | 875 / 0 / 0 | 0 |  |
+| `shared.llm_app_profile` |  | 32 kB | 260125 | 17072 | 4 / 7 / 0 | 7 |  |
+| `shared.llm_call_daily` | 3290 | 1.5 MB | 11737 | 120969 | 3474 / 0 / 0 | 0 | 2026-12-08 09:31 |
+| `shared.llm_call_log` | 597530 | 367.7 MB | 22906 | 40409674 | 483951 / 0 / 200 | 200 | 2026-12-17 17:38 |
+| `shared.llm_capacity_limit` |  | 32 kB | 246085 | 2 | 1 / 0 / 1 | 1 |  |
 | `shared.llm_cassette` | 15933 | 41.1 MB | 20 | 899 | 36319 / 0 / 20227 | 349 | 2026-12-21 01:29 |
-| `shared.llm_connection_budget` |  | 48 kB | 3621 | 69 | 14 / 0 / 0 | 0 |  |
-| `shared.llm_connection_cost_policy` |  | 32 kB | 5325 | 12 | 4 / 1 / 0 | 1 |  |
+| `shared.llm_connection_budget` |  | 48 kB | 3622 | 69 | 14 / 0 / 0 | 0 |  |
+| `shared.llm_connection_cost_policy` |  | 32 kB | 5326 | 12 | 4 / 1 / 0 | 1 |  |
 | `shared.llm_cost_reconcile` | 292 | 200 kB | 207 | 1781 | 365 / 1231 / 68 | 39 | 2026-12-05 09:41 |
-| `shared.llm_model_alias` |  | 48 kB | 18006 | 3 | 3 / 0 / 0 | 0 |  |
-| `shared.llm_model_catalog` | 33 | 144 kB | 28931 | 2456 | 22 / 1799 / 0 | 33 | 2026-11-14 04:02 |
-| `shared.llm_model_deployment` | 57 | 112 kB | 38151 | 1046 | 57 / 2288 / 0 | 29 | 2026-11-14 05:04 |
+| `shared.llm_model_alias` |  | 48 kB | 18011 | 3 | 3 / 0 / 0 | 0 |  |
+| `shared.llm_model_catalog` | 33 | 144 kB | 28937 | 2460 | 22 / 1799 / 0 | 33 | 2026-11-14 04:02 |
+| `shared.llm_model_deployment` | 57 | 112 kB | 38157 | 1046 | 57 / 2288 / 0 | 29 | 2026-11-14 05:04 |
 | `shared.llm_model_family` |  | 32 kB | 3 | 44 | 7 / 0 / 0 | 0 |  |
-| `shared.llm_provider_connection` | 11 | 72 kB | 45539 | 1333 | 11 / 665 / 0 | 26 |  |
-| `shared.llm_provider_health` | 46 | 64 kB | 39438 | 6524 | 46 / 6450 / 0 | 7 |  |
-| `shared.llm_role_config` | 40 | 80 kB | 73705 | 11752 | 24 / 294 / 6 | 42 | 2026-11-04 12:25 |
-| `shared.llm_route_config_version` |  | 120 kB | 7961 | 338 | 11 / 0 / 0 | 0 |  |
-| `shared.llm_route_policy` |  | 16 kB | 12328 | 0 | 0 / 0 / 0 | 0 |  |
-| `shared.llm_route_settings` |  | 32 kB | 7238 | 220663 | 1 / 10 / 0 | 10 |  |
+| `shared.llm_provider_connection` | 11 | 72 kB | 45547 | 1333 | 11 / 665 / 0 | 26 |  |
+| `shared.llm_provider_health` | 46 | 64 kB | 39442 | 6524 | 46 / 6450 / 0 | 7 |  |
+| `shared.llm_role_config` | 40 | 80 kB | 73712 | 11752 | 24 / 294 / 6 | 42 | 2026-11-04 12:25 |
+| `shared.llm_route_config_version` |  | 120 kB | 7964 | 338 | 11 / 0 / 0 | 0 |  |
+| `shared.llm_route_policy` |  | 16 kB | 12329 | 0 | 0 / 0 / 0 | 0 |  |
+| `shared.llm_route_settings` |  | 32 kB | 7238 | 220664 | 1 / 10 / 0 | 10 |  |
 | `shared.llm_shadow_log` | 5882 | 12 MB | 21 | 479 | 3345 / 0 / 0 | 0 | 2026-10-08 07:37 |
 | `shared.membership_plans` |  | 48 kB | 20918 | 34000 | 0 / 0 / 0 | 0 |  |
-| `shared.notifications` | 464 | 496 kB | 121044 | 155746 | 519 / 314 / 0 | 10 | 2026-11-30 10:19 |
-| `shared.photo_folder_link` | 324 | 408 kB | 946 | 5144 | 324 / 3996 / 0 | 62 | 2026-12-25 21:09 |
-| `shared.photo_place_review` | 506 | 312 kB | 346 | 64624 | 506 / 36 / 0 | 36 |  |
+| `shared.notifications` | 464 | 496 kB | 121166 | 155783 | 519 / 314 / 0 | 10 | 2026-11-30 10:19 |
+| `shared.photo_folder_link` | 324 | 408 kB | 952 | 5144 | 324 / 3996 / 0 | 62 | 2026-12-25 21:09 |
+| `shared.photo_place_review` | 506 | 312 kB | 348 | 64636 | 506 / 36 / 0 | 36 |  |
 | `shared.pipeline_jobs` | 523 | 480 kB | 64 | 22 | 0 / 0 / 0 | 0 |  |
-| `shared.pipeline_runs` | 54 | 208 kB | 16935 | 31366 | 10 / 2333 / 0 | 42 |  |
-| `shared.place_photo` | 5945 | 8.5 MB | 680245 | 382859153 | 2713 / 278951 / 0 | 258 | 2026-12-25 21:09 |
-| `shared.plan` |  | 64 kB | 58247 | 142805 | 10 / 22 / 0 | 22 |  |
-| `shared.plan_feature` | 75 | 48 kB | 4785424 | 96 | 83 / 4 / 2 | 2 |  |
+| `shared.pipeline_runs` | 54 | 208 kB | 16948 | 31416 | 10 / 2333 / 0 | 42 |  |
+| `shared.place_photo` | 5945 | 8.5 MB | 680403 | 383144422 | 2713 / 278951 / 0 | 258 | 2026-12-25 21:09 |
+| `shared.plan` |  | 64 kB | 58269 | 142810 | 10 / 22 / 0 | 22 |  |
+| `shared.plan_feature` | 75 | 48 kB | 4786468 | 96 | 83 / 4 / 2 | 2 |  |
 | `shared.prompt_eval_runs` | 71 | 304 kB | 6976 | 6495 | 87 / 41 / 1 | 32 |  |
 | `shared.prompt_version` | 52 | 80 kB | 453 | 115 | 79 / 0 / 0 | 0 |  |
 | `shared.provider_credit_topup` |  | 48 kB | 33 | 6350 | 1 / 0 / 1 | 1 |  |
 | `shared.provider_health` | 3 | 72 kB | 12094 | 4561 | 3 / 3971 / 0 | 7 | 2026-12-24 06:23 |
-| `shared.report_run` | 367 | 4.1 MB | 8928 | 2214 | 375 / 1125 / 0 | 60 | 2026-12-20 00:33 |
-| `shared.rerun_wave` | 25 | 216 kB | 9458 | 942663 | 35 / 141 / 0 | 21 | 2026-10-25 08:19 |
+| `shared.report_run` | 367 | 4.1 MB | 8931 | 2214 | 375 / 1125 / 0 | 60 | 2026-12-20 00:33 |
+| `shared.rerun_wave` | 25 | 216 kB | 9463 | 942874 | 35 / 141 / 0 | 21 | 2026-10-25 08:19 |
 | `shared.rerun_wave_close` |  | 32 kB | 29 | 5 | 1 / 0 / 0 | 0 |  |
-| `shared.schema_versions` | 748 | 240 kB | 77282 | 19210 | 634 / 0 / 0 | 13 |  |
-| `shared.setting_definition` | 605 | 1.5 MB | 41404 | 2032809 | 635 / 363 / 0 | 4 | 2026-11-29 03:44 |
-| `shared.setting_value` | 42 | 144 kB | 2317598 | 376813 | 47 / 68 / 0 | 15 | 2026-12-18 09:10 |
+| `shared.schema_versions` | 748 | 240 kB | 77318 | 19231 | 635 / 0 / 0 | 13 |  |
+| `shared.setting_definition` | 605 | 1.5 MB | 41412 | 2033361 | 635 / 363 / 0 | 4 | 2026-11-29 03:44 |
+| `shared.setting_value` | 42 | 144 kB | 2318405 | 376827 | 47 / 68 / 0 | 15 | 2026-12-18 09:10 |
 | `shared.source_change_mark` | 931 | 672 kB | 47 | 3263 | 963 / 66 / 0 | 66 |  |
-| `shared.spend_budget` |  | 32 kB | 4834 | 6958 | 13 / 0 / 1 | 1 |  |
+| `shared.spend_budget` |  | 32 kB | 4836 | 6958 | 13 / 0 / 1 | 1 |  |
 | `shared.staff_app_grant` |  | 32 kB | 529 | 826 | 9 / 3 / 3 | 6 |  |
 | `shared.staff_crm_grant` |  | 32 kB | 179 | 2263 | 1 / 0 / 0 | 0 |  |
 | `shared.staff_role` |  | 32 kB | 192 | 817 | 3 / 1 / 0 | 1 |  |
@@ -19407,71 +19620,71 @@ tripplanner.trip_events.session_id -> tripplanner.sessions.id
 | `shared.staff_tenant_assignment` |  | 56 kB | 39 | 135 | 2 / 0 / 1 | 1 |  |
 | `shared.staff_view_as_session` |  | 64 kB | 29 | 593 | 18 / 17 / 0 | 18 |  |
 | `shared.stage_model_params` |  | 32 kB | 7997 | 140 | 8 / 0 / 0 | 0 |  |
-| `shared.supply_content_version` |  | 120 kB | 16862 | 318087 | 31 / 12 / 0 | 12 |  |
-| `shared.supply_entity` | 17 | 104 kB | 32970 | 1512 | 26 / 50 / 0 | 50 |  |
+| `shared.supply_content_version` |  | 120 kB | 16886 | 318496 | 31 / 12 / 0 | 12 |  |
+| `shared.supply_entity` | 17 | 104 kB | 33025 | 1512 | 26 / 50 / 0 | 50 |  |
 | `shared.supply_event_inbox` | 51 | 112 kB | 77 | 112 | 61 / 0 / 0 | 0 |  |
-| `shared.supply_feed_cursor` | 1 | 64 kB | 40044 | 19103 | 1 / 19004 / 0 | 30 | 2026-12-26 05:34 |
-| `shared.supply_media` |  | 48 kB | 69 | 1256 | 2 / 8 / 0 | 8 |  |
-| `shared.tenant_account_event` | 667 | 456 kB | 370 | 110668 | 808 / 0 / 78 | 78 | 2026-11-03 11:27 |
+| `shared.supply_feed_cursor` | 1 | 64 kB | 40059 | 19107 | 1 / 19008 / 0 | 34 | 2026-12-26 05:34 |
+| `shared.supply_media` |  | 48 kB | 69 | 1264 | 2 / 8 / 0 | 8 |  |
+| `shared.tenant_account_event` | 667 | 456 kB | 370 | 110692 | 808 / 0 / 78 | 78 | 2026-11-03 11:27 |
 | `shared.tenant_addon_request` |  | 80 kB | 17 | 62595 | 1 / 2 / 0 | 2 |  |
 | `shared.tenant_ai_budget` |  | 32 kB | 1583 | 23464 | 5 / 0 / 2 | 2 |  |
-| `shared.tenant_api_usage` | 333510 | 82.4 MB | 34 | 294603 | 299735 / 0 / 6496 | 6565 | 2026-12-22 21:09 |
+| `shared.tenant_api_usage` | 333510 | 82.5 MB | 34 | 294633 | 300152 / 0 / 6496 | 6565 | 2026-12-22 21:09 |
 | `shared.tenant_api_usage_monthly` |  | 48 kB | 154 | 292 | 3 / 0 / 0 | 0 |  |
-| `shared.tenant_brand_rules` | 45 | 248 kB | 183904 | 43983 | 57 / 73 / 6 | 16 | 2026-10-22 09:12 |
+| `shared.tenant_brand_rules` | 45 | 248 kB | 183951 | 44069 | 57 / 73 / 6 | 16 | 2026-10-22 09:12 |
 | `shared.tenant_crm_agency` | 10 | 64 kB | 499 | 6966 | 10 / 6918 / 0 | 51 | 2026-12-26 02:40 |
-| `shared.tenant_entitlement` | 260 | 120 kB | 66980 | 321289 | 419 / 68 / 162 | 40 | 2026-12-22 23:32 |
-| `shared.tenant_entitlement_override` |  | 48 kB | 19 | 1473647 | 9 / 0 / 8 | 8 |  |
-| `shared.tenant_erasure_request` |  | 96 kB | 69222 | 640 | 11 / 38 / 0 | 38 |  |
-| `shared.tenant_erasure_step` | 24 | 168 kB | 50074 | 444 | 40 / 58 / 0 | 20 |  |
+| `shared.tenant_entitlement` | 260 | 120 kB | 66981 | 321381 | 419 / 68 / 162 | 40 | 2026-12-22 23:32 |
+| `shared.tenant_entitlement_override` |  | 48 kB | 19 | 1473995 | 9 / 0 / 8 | 8 |  |
+| `shared.tenant_erasure_request` |  | 96 kB | 69241 | 640 | 11 / 38 / 0 | 38 |  |
+| `shared.tenant_erasure_step` | 24 | 168 kB | 50088 | 444 | 40 / 58 / 0 | 20 |  |
 | `shared.tenant_export_config` |  | 48 kB | 31 | 46 | 0 / 0 / 0 | 0 |  |
-| `shared.tenant_integrations` | 3 | 64 kB | 66630 | 20366 | 19 / 21 / 16 | 33 |  |
+| `shared.tenant_integrations` | 3 | 64 kB | 66659 | 20366 | 19 / 21 / 16 | 33 |  |
 | `shared.tenant_members` |  | 64 kB | 161 | 24441 | 21 / 23 / 0 | 19 |  |
-| `shared.tenant_membership_event` | 48 | 104 kB | 67689 | 280290 | 98 / 0 / 6 | 25 |  |
-| `shared.tenant_rewrite_usage` | 10 | 64 kB | 204023 | 234 | 9 / 126 / 0 | 26 | 2026-11-10 08:08 |
-| `shared.tenant_seo_config` |  | 48 kB | 446 | 21222 | 13 / 11 / 2 | 2 |  |
-| `shared.tenant_subscription` | 47 | 96 kB | 1918032 | 53095 | 53 / 53 / 5 | 15 |  |
+| `shared.tenant_membership_event` | 48 | 104 kB | 67712 | 280355 | 98 / 0 / 6 | 25 |  |
+| `shared.tenant_rewrite_usage` | 10 | 64 kB | 204038 | 234 | 9 / 126 / 0 | 26 | 2026-11-10 08:08 |
+| `shared.tenant_seo_config` |  | 48 kB | 446 | 21253 | 13 / 11 / 2 | 2 |  |
+| `shared.tenant_subscription` | 47 | 96 kB | 1918532 | 53101 | 53 / 53 / 5 | 15 |  |
 | `shared.tenant_tripplanner_domain` |  | 64 kB | 14 | 44825 | 1 / 10 / 1 | 11 |  |
-| `shared.tenant_tripplanner_site` |  | 32 kB | 20 | 267446 | 5 / 9 / 0 | 9 |  |
-| `shared.tenants` | 11 | 104 kB | 1898577 | 17707 | 29 / 95 / 4 | 42 |  |
-| `shared.tour_sync_run` |  | 320 kB | 474 | 3237 | 49 / 0 / 0 | 0 |  |
+| `shared.tenant_tripplanner_site` |  | 32 kB | 20 | 267514 | 5 / 9 / 0 | 9 |  |
+| `shared.tenants` | 11 | 104 kB | 1898713 | 17717 | 29 / 95 / 4 | 42 |  |
+| `shared.tour_sync_run` |  | 320 kB | 480 | 3247 | 49 / 0 / 0 | 0 |  |
 | `shared.unmapped_market_requests` | 15 | 96 kB | 105 | 694 | 15 / 171 / 0 | 12 | 2026-12-24 02:50 |
 | `shared.writing_exemplar` |  | 96 kB | 120 | 127 | 2 / 2 / 1 | 3 |  |
 | `shared.writing_memory_disagreement` | 911 | 440 kB | 230 | 4842 | 939 / 891 / 1 | 1 | 2026-11-10 15:39 |
 | `shared.writing_memory_keep` |  | 64 kB | 58 | 4 | 1 / 0 / 1 | 1 |  |
 | `shared.writing_memory_kpi_report` |  | 112 kB | 30 | 8 | 9 / 0 / 0 | 0 |  |
-| `shared.writing_memory_release` | 9 | 160 kB | 22281 | 164 | 23 / 91 / 2 | 40 | 2026-10-27 00:28 |
+| `shared.writing_memory_release` | 9 | 160 kB | 22285 | 164 | 23 / 91 / 2 | 40 | 2026-10-27 00:28 |
 | `shared.writing_memory_release_exemplar` |  | 80 kB | 58 | 8 | 1 / 0 / 1 | 1 |  |
 | `shared.writing_memory_shadow` |  | 80 kB | 136 | 9 | 4 / 0 / 1 | 1 |  |
 | `shared.writing_memory_writer` |  | 32 kB | 35 | 629 | 4 / 8 / 0 | 8 |  |
 | `shared.writing_rule` |  | 128 kB | 197 | 4786 | 27 / 16 / 1 | 41 |  |
-| `shared.writing_signal` | 627 | 2.1 MB | 19523 | 14548 | 670 / 656 / 1 | 69 | 2026-10-25 12:12 |
-| `silver_aa_internal.generated_content` | 2767 | 23.3 MB | 20607 | 4571526 | 2292 / 2140 / 0 | 181 | 2026-12-16 14:21 |
-| `silver_aa_internal.quality_scores` | 2749 | 2.6 MB | 3865783 | 3212 | 2299 / 2006 / 16 | 221 | 2026-10-24 12:26 |
-| `silver_aa_internal.raw_sources` | 34 | 104 kB | 5316 | 7938 | 5 / 5 / 0 | 5 |  |
-| `silver_aa_internal.raw_tour_fact_draft` |  | 80 kB | 4 | 6078 | 1 / 1 / 0 | 1 |  |
+| `shared.writing_signal` | 627 | 2.1 MB | 19527 | 14577 | 670 / 656 / 1 | 69 | 2026-10-25 12:12 |
+| `silver_aa_internal.generated_content` | 2767 | 23.3 MB | 20639 | 4581950 | 2292 / 2140 / 0 | 181 | 2026-12-16 14:21 |
+| `silver_aa_internal.quality_scores` | 2749 | 2.6 MB | 3877388 | 3212 | 2299 / 2006 / 16 | 221 | 2026-10-24 12:26 |
+| `silver_aa_internal.raw_sources` | 34 | 104 kB | 5324 | 7952 | 5 / 5 / 0 | 5 |  |
+| `silver_aa_internal.raw_tour_fact_draft` |  | 80 kB | 4 | 6098 | 1 / 1 / 0 | 1 |  |
 | `silver_aa_internal.raw_tour_revision` | 970 | 592 kB | 69 | 14666 | 981 / 0 / 0 | 1 |  |
-| `silver_aa_internal.raw_tours` | 1110 | 7.2 MB | 790524 | 71313959 | 130 / 4352 / 0 | 33 | 2026-12-22 00:06 |
-| `silver_aa_internal.review_queue` | 334 | 296 kB | 260163 | 71199 | 240 / 324 / 0 | 2 | 2026-12-19 01:01 |
-| `silver_aa_internal.seo_context` | 918 | 1.5 MB | 17644 | 833235 | 536 / 319 / 0 | 5 | 2026-11-16 13:10 |
-| `silver_aa_internal.tour_reference_price` |  | 24 kB | 5419 | 1972 | 0 / 0 / 0 | 0 |  |
+| `silver_aa_internal.raw_tours` | 1110 | 7.2 MB | 790645 | 71341731 | 130 / 4352 / 0 | 33 | 2026-12-22 00:06 |
+| `silver_aa_internal.review_queue` | 334 | 296 kB | 260615 | 71229 | 240 / 324 / 0 | 2 | 2026-12-19 01:01 |
+| `silver_aa_internal.seo_context` | 918 | 1.5 MB | 17673 | 833243 | 536 / 319 / 0 | 5 | 2026-11-16 13:10 |
+| `silver_aa_internal.tour_reference_price` |  | 24 kB | 5423 | 1972 | 0 / 0 / 0 | 0 |  |
 | `silver_aa_internal.tour_sku_alias` |  | 24 kB | 15 | 0 | 0 / 0 / 0 | 0 |  |
 | `silver_aa_internal.tour_sku_proposal` | 952 | 368 kB | 39 | 0 | 952 / 0 / 0 | 0 |  |
 | `silver_aa_internal.upload_staging` |  | 136 kB | 149 | 9 | 4 / 0 / 3 | 4 |  |
-| `tripplanner.agency_prices` | 5 | 32 kB | 41 | 3123 | 5 / 3095 / 0 | 4 |  |
-| `tripplanner.ai_rate_counter` | 52078 | 16.3 MB | 12 | 262216 | 52534 / 209605 / 0 | 81 | 2026-12-16 10:10 |
+| `tripplanner.agency_prices` | 5 | 32 kB | 41 | 3127 | 5 / 3099 / 0 | 4 |  |
+| `tripplanner.ai_rate_counter` | 52504 | 16.3 MB | 12 | 262284 | 52550 / 209657 / 0 | 19 | 2026-12-26 07:55 |
 | `tripplanner.ai_session_month` |  | 32 kB | 2 | 517 | 1 / 0 / 0 | 0 |  |
 | `tripplanner.ai_spend_month` |  | 32 kB | 19 | 58 | 5 / 23 / 0 | 23 |  |
 | `tripplanner.component_id_map` | 750 | 136 kB | 1007 | 2735 | 756 / 0 / 0 | 0 |  |
 | `tripplanner.customers` |  | 64 kB | 73 | 125 | 8 / 7 / 2 | 9 |  |
-| `tripplanner.job` | 267 | 448 kB | 2125 | 37561 | 277 / 554 / 0 | 20 | 2026-12-24 10:47 |
+| `tripplanner.job` | 267 | 448 kB | 2126 | 37570 | 277 / 554 / 0 | 20 | 2026-12-24 10:47 |
 | `tripplanner.lead_webhook_key` |  | 32 kB | 2 | 505 | 1 / 0 / 0 | 0 |  |
 | `tripplanner.narration_cache` |  | 48 kB | 49 | 25 | 1 / 1 / 0 | 1 |  |
-| `tripplanner.outbox` | 7 | 176 kB | 304938 | 29687 | 19 / 16 / 3 | 17 |  |
-| `tripplanner.sessions` | 182 | 136 kB | 23373 | 3470 | 162 / 169 / 4 | 1 | 2026-11-05 18:28 |
-| `tripplanner.tenant_erasure_log` |  | 96 kB | 9453 | 72 | 9 / 0 / 0 | 0 |  |
+| `tripplanner.outbox` | 7 | 176 kB | 305044 | 29687 | 19 / 16 / 3 | 17 |  |
+| `tripplanner.sessions` | 182 | 136 kB | 23408 | 3470 | 162 / 169 / 4 | 1 | 2026-11-05 18:28 |
+| `tripplanner.tenant_erasure_log` |  | 96 kB | 9482 | 72 | 9 / 0 / 0 | 0 |  |
 | `tripplanner.traveller_accounts` |  | 48 kB | 46 | 31 | 4 / 1 / 0 | 1 |  |
-| `tripplanner.trip_drafts` | 169 | 472 kB | 19626 | 7429 | 152 / 796 / 2 | 64 | 2026-11-05 18:28 |
-| `tripplanner.trip_events` | 878 | 432 kB | 16151 | 7790 | 827 / 599 / 8 | 2 | 2026-11-05 18:28 |
+| `tripplanner.trip_drafts` | 169 | 472 kB | 19661 | 7429 | 152 / 796 / 2 | 64 | 2026-11-05 18:28 |
+| `tripplanner.trip_events` | 878 | 432 kB | 16186 | 7790 | 827 / 599 / 8 | 2 | 2026-11-05 18:28 |
 
 ## Unused indexes
 
@@ -20442,7 +20655,7 @@ Rules in AA-CIS-Infra `db/rls_catalogue_rules.py` (byte copy of AA-CIS-App `test
 
 **Drift verdict: clean** (0 open finding(s), 0 failed replay file(s); 5 finding(s) carry an owner decision and do not count as open)
 
-AA-CIS-Infra `db/replay_migrations.py` replayed every applied migration (live `shared.schema_versions` order) into a scratch PostgreSQL 15.16 (Debian 15.16-1.pgdg12+1) and `db/schema_drift.py` compared its catalog with the live dump above. Replay: 832 files, 827 ok, 5 partly (legacy files, psql semantics), 0 failed; 19 legacy files without a registry row replayed in number order, 1 registered versions without a file.
+AA-CIS-Infra `db/replay_migrations.py` replayed every applied migration (live `shared.schema_versions` order) into a scratch PostgreSQL 15.16 (Debian 15.16-1.pgdg12+1) and `db/schema_drift.py` compared its catalog with the live dump above. Replay: 833 files, 828 ok, 5 partly (legacy files, psql semantics), 0 failed; 19 legacy files without a registry row replayed in number order, 1 registered versions without a file.
 
 **Unmanaged** (on Dev, no migration creates it): **1** finding(s), 3 object(s) with their children; **0 without an owner decision**. **Missing** (a migration creates it, not on Dev): 4. **Changed**: 0. Findings explained by a failed replay file (it changes the object with DDL): 0; **not explained by the replay** (drift on Dev to decide): 5, of them unmanaged 1. Privilege differences (informational): 9. Owner decisions live in AA-CIS-Infra `db/schema_drift_decisions.json`; `drift.json` in the workflow artifact has every finding. Report only: a finding fails nothing, and findings a replay gap explains do not move the drift fingerprint.
 
@@ -20480,17 +20693,18 @@ Client sessions per `application_name` (`(empty)` = a pool without `application_
 | application_name | role | state | sessions |
 |---|---|---|---|
 | aa-tripplanner-dev-assembly | tripplanner | idle | 1 |
-| aa-tripplanner-dev-browse | tripplanner | idle | 3 |
 | aa-tripplanner-dev-jobs | tripplanner | idle | 1 |
-| booking-api | booking | idle | 5 |
-| cis-api | cis_app | idle | 9 |
-| cis-worker | cis_app | idle | 2 |
-| crm-api | crm_app | idle | 2 |
+| booking-api | booking | idle | 1 |
+| cis-api | cis_app | idle | 1 |
+| cis-worker | cis_app | idle | 14 |
+| cis-worker-lease | cis_app | idle | 1 |
+| crm-api | crm_app | idle | 1 |
 
 ## Latest migrations
 
 | version | applied_at | description |
 |---|---|---|
+| bk-111 | 2026-12-26 08:06:35.831297+00:00 | AA-1479 agency row level security: 47 tables ENABLE + FORCE with <table>_back_office (no app.agency_scope: every row) and <table>_agency (scope + app.tenant_id: own rows), shared stock counted by departure_seat_usage, departure_allotment_usage, supply_rooms_booked, supply_rooms_held, supply_seats_booked |
 | 573 | 2026-12-26 07:50:17.064878+00:00 | AA-1474: two settings of the content waves (cis.ops.wave_atomize_parallel_tours, cis.ops.wave_db_seconds_per_hour) |
 | 572 | 2026-12-26 07:13:30.871778+00:00 | AA-1480: shared.place_photo.cdn_in_sync (which photos to check against the photos CDN) |
 | 571 | 2026-12-25 10:30:10.749478+00:00 | AA-1255: sixteen settings of the CIS admin page limits (reason lengths, view-as minutes, alert recipients, AI batch cap, connection alert, colour levels) |
@@ -20510,4 +20724,3 @@ Client sessions per `application_name` (`(empty)` = a pool without `application_
 | 561 | 2026-12-23 03:30:11.365409+00:00 | AA-1468: three settings of the cheap publish gate (cis.content.s1.auto_publish_sample_pct, cis.quality.day_oracle_enforce_precision_floor, cis.quality.day_oracle_enforce_min_labels) |
 | bk-107 | 2026-12-23 02:36:35.731881+00:00 | AA-1466: b2b_quote_lines.operating_supplier_id (the DMC of the sale as quoted) |
 | 560 | 2026-12-22 05:34:21.210796+00:00 | AA-1186: tripplanner.ai.plan_chat_enabled (planning chat per agency) and is_pilot on catalog.v_tenant_tripplanner_v1 |
-| bk-106 | 2026-12-22 05:14:36.693051+00:00 | AA-1471: settings row rehearsal_set (the pilot rehearsal set) and parameter rehearsal_set_max |
