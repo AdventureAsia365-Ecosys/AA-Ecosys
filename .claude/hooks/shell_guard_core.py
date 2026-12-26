@@ -20,6 +20,13 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            such reads worked).
   ENV-1    `export $(...)`: when the inner command fails or prints nothing, `export` prints the whole environment,
            tokens included. Pass the variables to one command with `env $(...) <command>` after checking the output.
+  ENV-3    A command that prints the whole environment, values included: `env` / `printenv` with no command or name,
+           bare `export` / `export -p` / `declare -x|-p` / `typeset -x|-p` / `set`, a read of /proc/<pid>/environ,
+           `docker|podman|kubectl ... env`. The output (tokens included) stays in the transcript and in logs. Passes
+           when a later stage of the same pipeline keeps the names only (`| cut -d= -f1`, `| sed 's/=.*//'`)
+           or counts (`| wc`, `| grep -c|-q`). `| grep <pattern>` does not: it prints the values it matches, also of variables nobody
+           meant. Nor does a stage that copies the output first (`| tee f |`) or a file.
+           Not seen: a program that prints its own environment (python os.environ).
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `nohup ... >/dev/null`): when it
            fails nobody can tell why. Write a log file or use the tool's own background mode.
   WT-1     `git worktree add` with a path outside <project>/.tmp-session/wt/ (resolved from -C <repo> and `cd`; a
@@ -421,6 +428,108 @@ def _listing_vars(text: str) -> set[str]:
 def _rule_env(t: Text) -> str | None:
     if re.search(r"(?:^|[\s;&|(])export\s+(?:\$\(|`)", t.skeleton):
         return "`export $(...)`"
+    return None
+
+
+# ENV-3: what prints every variable with its value, and the later pipeline stages that drop the values.
+_FD_DUP = re.compile(r"\d*>&\d+|\d*>&-")
+_REDIRECT = re.compile(r"(?:\d*|&)>>?\|?\s*(\S+)")
+_PROC_ENVIRON = re.compile(r"/proc/[^\s/]+/(?:task/[^\s/]+/)?environ\b")
+_CONTAINER_RUNNERS = frozenset({"docker", "podman", "kubectl", "docker-compose"})
+_SED_MASK = re.compile(r"""\|\s*sed\s+(?:-[Er]\s+)?(['"])s([/|,])=\.\*\2[^/|,]*\2g?\1""")  # `| sed 's/=.*/=set/'`
+_LINE_SELECTORS = frozenset({"grep", "egrep", "fgrep", "rg"})
+
+
+def _env_alone(args: list[str]) -> bool:
+    """`env` with options and assignments only prints the environment (`env -i` starts from an empty one)."""
+    a = list(args)
+    while a:
+        if a[0] in ("-i", "-", "--ignore-environment", "--help", "--version") or a[0].startswith(("-S", "--split-string")):
+            return False
+        if a[0] in WRAPPER_VALUE_OPTS["env"]:
+            a = a[2:]
+        elif a[0].startswith("-") or re.fullmatch(r"[A-Za-z_]\w*=\S*", a[0]):
+            a = a[1:]
+        else:
+            return False
+    return True
+
+
+def _prints_environment(words: list[str]) -> str | None:
+    w = list(words)
+    while w:
+        head = os.path.basename(w[0].lstrip("\\"))
+        if re.fullmatch(r"[A-Za-z_]\w*=\S*", w[0]):
+            w = w[1:]
+        elif head == "command" and len(w) > 1 and w[1] in ("-v", "-V"):
+            return None
+        elif head == "env":
+            if _env_alone(w[1:]):
+                return "env"
+            break
+        elif head in WRAPPERS or head == "timeout":
+            w = w[1:]
+            while w and (w[0].startswith("-") or (head == "timeout" and re.fullmatch(r"[\d.]+[smhd]?", w[0]))):
+                w = w[2:] if w[0] in WRAPPER_VALUE_OPTS.get(head, ()) else w[1:]
+        else:
+            break
+    prog, args = program(w)
+    options_only = all(a.startswith("-") for a in args)
+    if prog == "printenv" and options_only and not {"--help", "--version"} & set(args):
+        return "printenv"
+    if prog == "export" and options_only and not any("f" in a for a in args):
+        return "export"
+    if prog in ("declare", "typeset") and options_only and not any(re.search(r"[fF]", a) for a in args):
+        return prog
+    if prog == "set" and not args:
+        return "set"
+    if prog in _CONTAINER_RUNNERS and len(args) > 1 and args[-1] in ("env", "printenv"):
+        return f"{prog} ... {args[-1]}"
+    if prog not in _LINE_SELECTORS | {"ls", "stat", "test", "["} and any(_PROC_ENVIRON.search(a) for a in w):
+        return "a read of /proc/<pid>/environ"
+    return None
+
+
+def _drops_values(words: list[str]) -> bool:
+    prog, args = program(words)
+    if prog == "wc":
+        return True
+    if prog == "cut":
+        return bool(re.search(r"(?:^|\s)-d\s?(?:=|\"=\"|'=')(?:\s|$)", " ".join(args))
+                    and re.search(r"(?:^|\s)(?:-f\s?|--fields=)1(?:\s|$)", " ".join(args)))
+    if prog in _LINE_SELECTORS:  # a pattern does not help: the S323 token came out of `env | grep <pattern>`
+        return any(re.fullmatch(r"-[A-Za-z]*[cq][A-Za-z]*|--count|--quiet|--silent", a) for a in args)
+    return False
+
+
+def _rule_env_dump(t: Text) -> str | None:
+    sk = _FD_DUP.sub(" ", t.skeleton).replace("|&", "|")
+    parts = _CMD_SPLIT.split(re.sub(r"&(>>?)", r"\1", sk))
+    for i in range(0, len(parts), 2):
+        if i and "(" in parts[i - 1] and re.search(r"(?:^|\s)[A-Za-z_]\w*\+?=$", parts[i - 2]):
+            continue  # `E=(env -u X A=1)`: an array that holds a command prefix, nothing runs
+        words = parts[i].split()
+        while words and (words[0] in KEYWORDS or words[0] in ("{", "}")):
+            words = words[1:]
+        targets = _REDIRECT.findall(" ".join(words))
+        bare = _REDIRECT.sub(" ", " ".join(words)).split()
+        hit = _prints_environment(bare)
+        if not hit or (parts[i + 1:i + 2] == ["("] and words[-1].endswith("$")):
+            continue  # the second: `env A=$(x) make b`, the command comes after the substitution
+        if targets and targets[-1] == "/dev/null":
+            continue
+        safe = False
+        j = i
+        while not targets and j + 2 < len(parts) and parts[j + 1] == "|":
+            j += 2
+            stage = parts[j].split()
+            if _drops_values(stage) or (program(stage)[0] == "sed" and _SED_MASK.search(t.raw)):
+                safe = True
+                break
+            if program(stage)[0] == "tee" or _REDIRECT.search(parts[j]):
+                break
+        if not safe:
+            return f"`{hit}` prints every environment variable with its value" if hit[0] != "a" else hit
     return None
 
 
@@ -1021,6 +1130,8 @@ FIX = {
     "ENV-1": "When the inner command fails or prints nothing, `export` prints the whole environment (tokens "
              "included). Capture the output first, check it is not empty, then pass it to one command: "
              "C=$(<command>); [ -n \"$C\" ] || exit 1; env $(tr '\\n' ' ' <<<\"$C\") <command>  (inside bash -c).",
+    "ENV-3": "The output holds tokens and stays in the transcript and the logs. Names only: `env | cut -s -d= -f1`. Is one "
+             "variable set: `[ -n \"${NAME:-}\" ] && echo set`. One variable that is not a secret: `printenv NAME`.",
     "RAM-1": "Wait for the heavy step that is running to finish (or stop a stale one) and run it then; a lane runs "
              "targeted tests, not a whole suite. Override, logged: prefix the command with GUARD_RAM_OVERRIDE=1.",
     "WT-1": "Give an absolute lane path: git -C <repo> worktree add <project>/.tmp-session/wt/<session>-<lane> "
@@ -1033,7 +1144,7 @@ FIX = {
                 "main..HEAD` before you push.",
 }
 
-RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("BG-1", _rule_background),
+RULES = (("PKILL-1", _rule_pkill), ("ZSH-1", _rule_zsh), ("ENV-1", _rule_env), ("ENV-3", _rule_env_dump), ("BG-1", _rule_background),
          ("GITVAR-1", _rule_git_empty_var))
 RULE_IDS = tuple(r for r, _ in RULES) + ("RAM-1", "WT-1", "TF-1")
 
