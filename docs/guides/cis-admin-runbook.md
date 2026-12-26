@@ -363,9 +363,11 @@ server, nothing changed: tell the tech lead. If it says the reset did not finish
 ### Tenants and partner agencies
 
 1. **Tenants › Directory**: **New Tenant**, then **Create Tenant**, creates a partner brand for the Content studio.
-   Open a tenant for its Tenant 360 page and tabs (Tours, Activity or Pipeline, API Usage, Brand & voice, Social
-   Content, Usage & Billing, Subscription, Cost, Quality, Markets, Members, Audit, Settings; each role sees only its
-   tabs). **Members** invites Content studio members, sends an invitation again, changes a role or removes a member.
+   The tabs on top of the list filter by status; the row menu suspends, restores or offboards a tenant.
+   Open a tenant for its Tenant 360 page with five tabs: **Content** (Tours, Activity or Pipeline, Social Content,
+   Quality), **Usage & money** (Usage & Billing, Subscription, Cost, API Usage, Settings), **Brand & markets** (Brand &
+   voice, Markets), **People** (Members) and **Audit**; each role sees only its sections. Old tab links still open the
+   right section. **Members** invites Content studio members, sends an invitation again, changes a role or removes a member.
    **Tenants › Assignments** shows who looks after which agency; only administrators assign.
 2. **Tenants › CRM agencies**: the partner agencies of the CRM. **Create agency**, **Invite first owner**, **Lock** and
    **Unlock** need the CRM role **Agency admin** (set on the Staff & access page, then sign in again) and a ticket
