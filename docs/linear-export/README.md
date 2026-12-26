@@ -262,6 +262,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1302](cis-portal-admin-tenant-ui/AA-1302.md) | [CIS] Review Queue in three tabs (needs a fix, ready to approve, held by policy) with one Open button and a "updating TripPlanner / Booking / agencies" line | Done | 2026-12-18 | CIS Portal — Admin & Tenant UI |
 | [AA-1307](cis-portal-admin-tenant-ui/AA-1307.md) | [CIS] Rebuild Import tours with ImportFlow and limits from settings | Done | 2026-12-25 | CIS Portal — Admin & Tenant UI |
 | [AA-1308](cis-portal-admin-tenant-ui/AA-1308.md) | [CIS] Rebuild the tenant list and Tenant 360 on RecordLayout | Done | 2026-12-26 | CIS Portal — Admin & Tenant UI |
+| [AA-1309](cis-portal-admin-tenant-ui/AA-1309.md) | [CIS] Make Tenant QA one Pieces workspace with a gate pivot | Done | 2026-12-26 | CIS Portal — Admin & Tenant UI |
 | [AA-1310](cis-portal-admin-tenant-ui/AA-1310.md) | [CIS] Answer "is spend OK" in one strip on Spend and AI gateway | Done | 2026-12-25 | CIS Portal — Admin & Tenant UI |
 | [AA-1366](cis-portal-admin-tenant-ui/AA-1366.md) | [Identity] Self-service Security page in the staff apps: change password and enrol an authenticator by QR code | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
 | [AA-1368](cis-portal-admin-tenant-ui/AA-1368.md) | [CIS] Review Queue: an assigned reviewer and a due date for held tours | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
@@ -1026,6 +1027,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1476](tripplanner-aa-booking/AA-1476.md) | [Booking Security] Per-agency data isolation review in Booking before real agency data (DATA-05) | Done | 2026-12-24 | TripPlanner & AA-Booking |
 | [AA-1477](tripplanner-aa-booking/AA-1477.md) | [Booking] Sturdier agency tariff — one bad plan never fails the whole tariff, open-ended prices shown as such, to-date filters safe on 9999-12-31 | Done | 2026-12-23 | TripPlanner & AA-Booking |
 | [AA-1479](tripplanner-aa-booking/AA-1479.md) | [Booking Security] Per-agency row-level security on the Booking tables that carry an agency key | Done | 2026-12-26 | TripPlanner & AA-Booking |
+| [AA-1483](tripplanner-aa-booking/AA-1483.md) | [Booking] Agency tariff read keeps getting slower — find the cause and bring it back under 100 ms | Done | 2026-12-26 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |

@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-26",
   "owners": [
    {
-    "latest": "562",
+    "latest": "574",
     "owner": "CIS"
    },
    {
@@ -141,11 +141,11 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-108",
+    "latest": "bk-111",
     "owner": "Booking"
    },
    {
-    "latest": "crm-109",
+    "latest": "crm-110",
     "owner": "CRM"
    }
   ]
@@ -159,10 +159,10 @@
   },
   "collected_from": {
    "AA-Booking": "ce43af5b",
-   "AA-CIS-App": "76e54f25",
+   "AA-CIS-App": "c2168a62",
    "AA-CIS-Infra": "9e7f9ee8",
    "AA-Partner": "8af852b7",
-   "AA-TripPlanner-Web": "12ee29e0"
+   "AA-TripPlanner-Web": "defff23b"
   },
   "job_kinds": {
    "AA-Booking": [
@@ -371,7 +371,7 @@
     {
      "background": false,
      "code": "services/jobs/a3_atomize_job.py",
-     "concurrency": 1,
+     "concurrency": null,
      "deploy_blocking": false,
      "deploy_gate_exempt": false,
      "expected_seconds": 1800,
@@ -1089,6 +1089,16 @@
      "max_attempts": 5
     },
     {
+     "background": false,
+     "code": "services/jobs/tour_sku_proposal_job.py",
+     "concurrency": 1,
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 60,
+     "kind": "tour_sku_proposal",
+     "max_attempts": 2
+    },
+    {
      "background": true,
      "code": "services/jobs/tour_sync_check_job.py",
      "concurrency": 1,
@@ -1510,6 +1520,12 @@
     },
     {
      "code": "backend/jobs/handler.py",
+     "daily": false,
+     "kind": "tp_synthetic_traveller_seed",
+     "max_attempts": 1
+    },
+    {
+     "code": "backend/jobs/handler.py",
      "daily": true,
      "kind": "tp_tenant_backup",
      "max_attempts": 2
@@ -1656,6 +1672,7 @@
     "workflow-lint.yml"
    ],
    "AA-TripPlanner-Web": [
+    "ai-register-sync.yml",
     "cache-cleanup.yml",
     "change-guard.yml",
     "ci.yml",

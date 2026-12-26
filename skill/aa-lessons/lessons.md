@@ -119,6 +119,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:test,ci] **Chọn test liên quan bằng tìm tên module trong `tests/`, không chỉ theo import** — `lane_checks` báo đạt hai lần trong khi hai test đọc module vừa sửa đang đỏ: phần tìm nơi import chọn 1 file, tìm theo tên ra 50 file (S323, AA-1309). Guard: pending GRD-21.
 - [area:test,ci] **File mới dưới `scripts/` của AA-CIS-App bị gitignore, phải `git add -f`** — kiểm trên máy qua mà CI đỏ vì thiếu file import (S323, AA-1474). Guard: pending GRD-21.
 - [area:test,jobs] **Trước một vòng đo phải chờ mọi việc nền ngưng, kể cả việc đã hẹn giờ chạy sau** — vòng đo 4 tour bắt đầu khi `place_dedupe` còn trong hàng đợi, kết quả 1,84 lần không tách được khỏi nhiễu (S323, AA-1474). Guard: none: judgement kế hoạch đo ghi điều kiện, người đo phải kiểm hàng đợi.
+- [area:test,frontend] **Sửa test trình duyệt thì chạy đúng spec đó tại máy trước khi push, cả bản sửa lẫn bản đặt lại lỗi** — đoán sai API nuôi khung sửa vai trò nên giả lập nhầm đường, CI đỏ mất một vòng; server của lượt trước chưa tắt lại làm lượt đặt lại lỗi đỏ ở test không liên quan (S324, AA-1311). Guard: none: judgement test đỏ phải đỏ đúng chỗ của lỗi.
 - [area:process,test] **Đo báo nhầm của một luật chặn trên cả lệnh của subagent, không chỉ phiên chính** — 28.484 lệnh phiên chính cho 0 lượt chặn; lệnh subagent lộ 9 lượt chặn nhầm và một dạng lệnh nguy hiểm lọt qua (S323, luật ENV-3). Guard: pending GRD-21.
 
 ## Vận hành
@@ -265,7 +266,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 
 - [area:test] **Test không đọc đồng hồ ở mức module (`NOW = datetime.now()` lúc import) rồi so với ngày của DB** — CI chạy qua 00:00 UTC thì đỏ (S315 CIS #1923: test_aa1173 `2026-12-18 != 2026-12-17`, test_aa1410 ledger theo ngày; 13 file CIS cùng mẫu). Bắt bằng: guard lint CIS (việc XS, chưa làm) — có guard thì xoá dòng. Guard: test apps/AA-CIS-App/tests/unit/test_aa1449_module_clock_lint.py
 - [area:jobs,test] **Test đếm số lần gọi của một job chạy job cho đúng tenant của nó, không quét mọi tenant trên DB test dùng chung** — hàng đợi merge đỏ `3 == 2` khi CI chậm, PR không liên quan bị trả lại (S322, AA-1470). Guard: test apps/AA-Partner/api/tests/integration/test_aa_lines_api.py.
-- [area:jobs] **Việc nền tính nặng bằng Python phải chạy ngoài event loop (`asyncio.to_thread`)** — `place_dedupe` gọi `dd.plan_country` thẳng trong coroutine: worker gần 1 phút không nhận việc mới, việc 12 giây thành 126 giây, `settings_refresh_failed` (S323, AA-1474). Guard: pending AA-1474.
+- [area:jobs,cis-api] **Tính nặng bằng Python phải chạy ngoài event loop (`asyncio.to_thread`), và sửa một chỗ thì tìm mọi nơi gọi cùng hàm rồi đo `/health` bên cạnh từng route** — `place_dedupe` gọi `dd.plan_country` thẳng trong coroutine: worker gần 1 phút không nhận việc mới; sửa xong job mới thấy `GET /admin/places/validity` gọi cùng hàm giữ cả API 26,5 giây (S323, S324, AA-1474). Guard: test apps/AA-CIS-App/tests/unit/test_aa1474_dedupe_off_loop.py
+- [area:jobs,test] **Thử "worker có nhận việc không" phải dùng job không chạy nền** — các job `background=True` dùng chung một suất (`cis.ops.jobs_background_max_running`), nên `retention_*` chờ hết `place_dedupe` là đúng thiết kế, tưởng nhầm là worker đứng (S324, AA-1474). Guard: none: judgement chọn job thử phải đọc loại job trước.
 
 ## Dữ liệu
 
