@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [ecosystem, aa-cis-api, tripplanner-lambda, aa-tripplanner, aa-booking-api, aa-booking-admin, aa-crm-web, aa-website]
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 review_every_days: 90
 related: [ARCH-01-degraded-mode, OPS-03-game-day-cis-down, ARCH-01, AA-1480]
 ---
@@ -250,7 +250,8 @@ Each slice is one PR in one repo, in this order. Slices 3, 4 and 5 can ship in o
 Progress, 26/12/2026: slices 1 to 6 are live on Dev. `cis.photos.public_host` is `cdn`: the 4,159 photo links of
 `catalog.v_tour_photo` point at `img.lumiguides.it.com`, and TripPlanner tour pages and the Booking trip plan and country
 pages load their photos from there. A cached TripPlanner page keeps the old address until its next revalidation (30
-minutes). Slice 7, the CIS-down drill, is open.
+minutes). Slice 7, the CIS-down drill, passed on 26/12/2026
+([audit](../audits/2026-12-26-S324-game-day-photos/README.md)).
 
 | # | Repo | Slice | Live proof |
 |---|---|---|---|
@@ -270,23 +271,31 @@ clean-up), moving the route's redirect `max-age` to settings, and the price clas
 
 ## 5. Cost inputs
 
-No numbers are invented here. Fill the table from CloudWatch and the bill after the cutover; the CloudFront metrics
-are in `us-east-1`, dimension `DistributionId` (Terraform output) and `Region=Global`.
+Measured on 27/12/2026 for the 24 hours before and after the switch (26/12/2026 08:40Z). Dev traffic is mostly our own
+checks, so the counts show the direction, not a price per visitor. CloudFront metrics are in `us-east-1`, dimension
+`DistributionId` (Terraform output) and `Region=Global`.
 
 | Input | Source | Before (1 day) | After (1 day) |
 |---|---|---|---|
-| CDN requests | CloudWatch `AWS/CloudFront` `Requests`, Sum | | |
-| CDN bytes out | CloudWatch `AWS/CloudFront` `BytesDownloaded`, Sum | | |
-| CDN 4xx / 5xx rate | CloudWatch `AWS/CloudFront` `4xxErrorRate`, `5xxErrorRate`, Average | | |
-| CDN cache hit ratio | CloudFront console, Reports, Cache statistics (free); `CacheHitRate` needs paid additional metrics | | |
-| CIS photo route hits | CIS API log group, Logs Insights count of `GET /content/photos/` | | |
-| TripPlanner `/photo-cdn/*` requests | the TripPlanner web distribution, same metrics | | |
-| S3 GET on cache misses | Cost Explorer, bronze bucket, usage type `Requests-Tier2` | | |
-| CloudFront cost | Cost Explorer, service CloudFront, by usage type | | |
+| CDN requests | CloudWatch `AWS/CloudFront` `Requests`, Sum | 922 | 1,821 |
+| CDN bytes out | CloudWatch `AWS/CloudFront` `BytesDownloaded`, Sum | 61 MB | 126 MB |
+| CDN 4xx / 5xx rate | `4xxErrorRate`, `5xxErrorRate`, weighted by requests | 0.5% / 0% | 2.8% / 0% |
+| CDN cache hit ratio | CloudFront console, Reports, Cache statistics (free), whole hours from 09:00Z | 93.2% (894 hits, 60 misses, 5 errors) | 84.9% (1,603 hits, 235 misses, 51 errors) |
+| CIS photo route hits | CIS API log group, lines with `/content/photos/` | 1,034 | 12, all in the second minute after the switch |
+| TripPlanner web requests, all paths | the TripPlanner web distribution (CloudWatch does not split by path, so `/photo-cdn/*` alone is not known) | 3,495 | 7,757 |
+| S3 GET, whole account | Cost Explorer, `USW1-Requests-Tier2` (not split by bucket), 25/12 and 26/12 UTC | 9,548 (0.004 USD) | 10,295 (0.005 USD) |
+| CloudFront cost, whole account | Cost Explorer, by usage type, 25/12 and 26/12 UTC, still estimated | 0.018 USD | 0.014 USD |
 
-Expected direction, to check against the table: CIS route hits fall to near zero after the flip, CDN requests stay
-about the same (they already serve every photo after the 302), and API Gateway requests on `/content/*` drop by the
-number of photo views.
+What it says:
+
+- The old route is unused: from 1,034 log lines to 12, and none after 26/12/2026 08:41Z.
+- CDN requests did not stay the same as expected but doubled, like all TripPlanner traffic that day (our own checks).
+- The cost is a cent or two a day. All of it is CloudFront function runs of the web distributions and transfer back to the
+  origin; photo requests and bytes are inside the free tier.
+- The hit ratio is lower in the day after the switch than in the day before (84.9% against 93.2%). The report does not say
+  why; at this traffic one page of photos that were never asked for before moves it. Read it again under real traffic.
+- About 51 CDN answers were 4xx, in bursts; which pages asked is not known (no access log). On 27/12/2026, 17 Booking and
+  TripPlanner pages were opened: 101 photos loaded, none refused. A rejected photo answers 403 on purpose (3.4).
 
 ## Should know
 
