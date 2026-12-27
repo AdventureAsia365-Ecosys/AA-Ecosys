@@ -12,6 +12,7 @@ Nhật ký từng phiên làm việc (Kiro / Claude Code / phiên khác) để b
 
 ## Index
 | Ngày | Chủ đề | File |
+| 2026-12-27 | S325 | [Viết lại tour chạy trên máy chủ, diễn tập xoá dữ liệu cá nhân đầu-cuối trên Dev, danh sách tour thiếu dữ liệu, hỏi trước khi đóng ô sửa ở 3 app](2026-12-27-S325-session.md) | Claude Code | Jira: đã đăng — PR-25 #10912, PR-26 #10913, PR-36 #10914 |
 | 2026-12-26 | S324 | [Danh sách kiểm nội dung khớp số đếm, view tour nhanh lại, việc nặng ra khỏi event loop, trang Nhân sự và Vai trò mới](2026-12-26-S324-session.md) | Claude Code | Jira: đã đăng — PR-36 #10909, PR-25 #10910, PR-26 #10911 |
 | 2026-12-26 | S323 | [Trang thương mại một bảng giá, CRM bán từ 1 người, database Booking khoá theo đại lý, ảnh bị loại đóng ở CDN, đo cắt tour song song](2026-12-26-S323-session.md) | Claude Code | Jira: chờ — PR-36 (nháp chờ tech lead duyệt), PR-25 (nháp chờ tech lead duyệt), PR-26 (nháp chờ tech lead duyệt) |
 | 2026-12-25 | S322 | [Đóng 16 issue: CRM khách hàng + Tiền + Cài đặt, CIS Import tours + ngân sách + ngưỡng thành cài đặt, trang mở đầu đại lý ở TripPlanner, đóng hồ sơ Booking, alarm dịch vụ ngừng 3 phút 27 giây](2026-12-25-S322-session.md) | Claude Code | Jira: đã đăng — PR-45 #10906, PR-40 #10907, PR-43 #10908 |
