@@ -112,7 +112,7 @@ module.exports = rw({
     step('The panel confirms the request was sent, and the send button stays off. This is the end of the scenario.',
       'Bảng chuyến đi xác nhận yêu cầu đã gửi, và nút gửi không bấm được nữa. Kết thúc kịch bản.',
       async (page, h) => {
-        const done = page.getByRole('button', { name: /Sent to advisor/ });
+        const done = page.getByRole('button', { name: new RegExp(`Sent to ${R.esc(R.AGENCY)}`) });
         await h.expect(done).toBeDisabled({ timeout: 15_000 });
         await h.hover(done);
         if (counts.send !== 2) throw new Error(`${counts.send} send requests left the page (exactly two expected)`);

@@ -15,6 +15,9 @@
 //   administrator gives each of the two synthetic DMCs an e2e-mail address (dmc-sup<n>@e2e-mail.lumiguides.it.com) so
 //   Booking mails their requests with the DMC link (AA-1411); the only write a preflight makes, refused by the guard
 //   unless the supplier reads SYNTHETIC and the body is exactly { contact_email: <e2e-mail address> }
+//   --crm-trip <uuid> --lead-email <address on .invalid> (with --run only; AA-1443, GL-28): step 1 makes no client; it
+//   takes over the CRM trip a TripPlanner lead made (UAT REH-06), after the exact-address search proves that its one
+//   traveller has this invented address. So one invented person runs from the planner to a confirmed Booking case.
 //   --keep-case (with --run only; AA-1416): the run stops after step 9 (the booking confirmed, the deposit recorded,
 //   Booking's invoice issued), skips steps 10 to 14 and its own cleanup, and hands the confirmed case over (report.json
 //   kept_case and work/b2b-e2e/kept-case.json: the trip case id and code, the CRM trip id, the two DMC lines; ids
@@ -539,19 +542,9 @@ class Run {
   }
 
   // ── the pipeline ──
-  async pipeline() {
-    const o = this.opts;
-    const prev = readJson(STATE) || {};
-    const run = L.nextRun(prev.run);
-    // A fresh state: nothing of the earlier run (its invoices, requests, answers) can be mistaken for this run's; the
-    // runs still owing a cleanup are carried in `unclean`.
-    this.s = writeState(L.startRunState(prev, { run, created_at: new Date().toISOString(), contract_tour: o.contractTour,
-      hand_tour: o.handTour, booked: false }));
-    this.run = run;
-    const todayIct = L.dayIn(new Date());
-    const plan = L.tripPlan(todayIct, o.daysAhead, this.tours.contract.days, this.tours.hand.days);
-
-    // 1. the agency lead and its trip (a drama phone the CRM already knows answers 409 duplicate_traveler: next one)
+  /** Step 1: a new invented client and its trip (a drama phone the CRM knows answers 409 duplicate_traveler: next one). */
+  async newTrip(plan, prev) {
+    const { run } = this;
     let seq = L.phoneSeed(prev.phone_seq, run);
     let person;
     let trip;
@@ -568,6 +561,42 @@ class Run {
     }
     this.person = person;
     this.s = saveState({ trip_id: trip.trip_id, traveler_id: trip.traveler_id, phone_seq: (seq + 1) % 1000 });
+    return trip;
+  }
+
+  /**
+   * Step 1 with --crm-trip: the trip a TripPlanner lead made. Read and proved first (L.plannerTripCheck: from the
+   * planner, at Inquiry, one traveller, and that traveller has the invented address); then the owner takes it and sets
+   * the run's dates. The client's name is typed as the CRM holds it.
+   */
+  async takePlannerTrip(plan) {
+    const { crmTrip: id, leadEmail } = this.opts;
+    const found = await this.bff('POST', 'travelers/search', { q: leadEmail });
+    const v = L.plannerTripCheck(await this.bff('GET', `trips/${id}`),
+      { memberId: this.me.member_id, foundIds: (found.items || []).map((x) => x.traveler_id) });
+    if (!v.ok) throw new Stop(`--crm-trip: ${v.reason}`, { refused: true });
+    this.person = { name: v.lead.display_name, email: leadEmail, phone: null };
+    this.s = saveState({ trip_id: id, traveler_id: v.lead.traveler_id });
+    await this.bff('POST', `trips/${id}/owner`, { member_id: this.me.member_id });
+    await this.bff('PATCH', `trips/${id}`, { start_date: plan.start, end_date: plan.end });
+    this.note('planner-lead', '1', true, `trip ${id.slice(0, 8)} came from the trip planner, ${v.adults} adult(s); its one traveller has the given invented address`);
+    return { trip_id: id, traveler_id: v.lead.traveler_id };
+  }
+
+  async pipeline() {
+    const o = this.opts;
+    const prev = readJson(STATE) || {};
+    const run = L.nextRun(prev.run);
+    // A fresh state: nothing of the earlier run (its invoices, requests, answers) can be mistaken for this run's; the
+    // runs still owing a cleanup are carried in `unclean`.
+    this.s = writeState(L.startRunState(prev, { run, created_at: new Date().toISOString(), contract_tour: o.contractTour,
+      hand_tour: o.handTour, booked: false }));
+    this.run = run;
+    const todayIct = L.dayIn(new Date());
+    const plan = L.tripPlan(todayIct, o.daysAhead, this.tours.contract.days, this.tours.hand.days);
+
+    // 1. the agency lead and its trip: a new invented client, or (--crm-trip) the one a TripPlanner lead made
+    const trip = o.crmTrip ? await this.takePlannerTrip(plan) : await this.newTrip(plan, prev);
     const t = await this.bff('GET', `trips/${trip.trip_id}`);
     const party = t.party || [];
     this.must('lead-trip', '1', t.trip && t.trip.stage === 'inquiry' && t.trip.owner_member_id === this.me.member_id && party.length === 1,
@@ -642,7 +671,7 @@ class Run {
     const rq = L.checkRequests(srs, details, { contractOptionId: options.contract.option_id, handOptionId: options.hand.option_id });
     this.note('requests-one-per-dmc', '4', !rq.problems.length,
       rq.problems.length ? rq.problems.join('; ') : `${srs.length} request(s), one per DMC, all synthetic, both tours asked`);
-    const identity = [...L.findIdentity(srs, person), ...L.findIdentity(details, person)];
+    const identity = [...L.findIdentity(srs, this.person), ...L.findIdentity(details, this.person)];
     this.note('requests-no-identity', '4', !identity.length,
       identity.length ? `traveller identity at ${identity.slice(0, 5).map((x) => x.path).join(', ')}` : 'no traveller name, address or phone in the requests or their items (before acceptance)');
     const mail = [...new Set(srs.map((r) => r.mail_status))].join(', ');
