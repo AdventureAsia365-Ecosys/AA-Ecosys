@@ -53,6 +53,7 @@ only — never a value.** The machine-readable twin is [`secrets-register.yaml`]
 | | Count |
 |---|---|
 | Rows | 198 (S296, 27/11/2026): 67 Secrets Manager (56 live: 54 keep, 2 open-item; 11 deleted), 64 GitHub (46 live: 45 keep, 1 open-item; 1 planned; 17 deleted/removed), 14 Vercel (all deleted), 4 Lambda env (all removed), 18 vendor (17 live, 1 orphan-delete), 31 keys, certificates, domains and local credentials (30 live, 1 orphan-delete). Rotation classes: see [Rotation](#rotation) |
+| Changed 27/12/2026 (S325, AA-1182) | Eight GitHub names that workflows on `main` read and no row covered. **keep** (set in the E2E Dev run of 26/12): AA-Partner environment `e2e` `E2ECRMAGENTPASSWORD`, `E2ECRMAGENTTOTP`, `E2ECRMSTUDIOOWNEREMAIL`, `E2ECRMSTUDIOOWNERPASSWORD`, `E2ECRMSTUDIOOWNERTOTP`. **planned** (presence not checked): AA-Partner `E2ECRMINVITEOWNERPASSWORD`, `E2ECRMINVITEOWNERTOTP`; AA-Ecosys `LINEAR_PLAN_SYNC_KEY`. The rotation notes of the JWT key, Redis AUTH and the TripPlanner keys follow the reworked [key ceremony](../ops/runbooks/key-ceremony.md). No secret was rotated |
 | Changed 05/12/2026 (S305, AA-1183 + AA-1004) | Vendor GitHub: the tech lead's personal GitHub account holds **0 PATs**; the MCP plugin token is the one fine-grained PAT on the company GitHub account; 7 old OAuth app grants on the personal account revoked (GitHub Android, CLI and VS Code kept). The OC-084 e2e-tenant secrets are gone (list-secrets including planned deletion is empty). acc2 operations use the Identity Center profile `aa365-sso`; the two ops keys (GitHub App aa-agent, Linear) admit the AA-Admin permission set (Infra #1138); break-glass secrets stay on the MFA path. |
 | Changed 29/11/2026 (S298, AA-1192) | **planned** GitHub AA-Website environment `dev` `WEBSITE_DEPLOY_ROLE_ARN`, `WEBSITE_BUCKET` and `WEBSITE_DISTRIBUTION_ID` (identifiers of the commercial site deploy; the repo is new). Counts in the Rows line not re-tallied |
 | Changed 28/11/2026 (S297, AA-1183 part 2) | The aa-ecosys-ci-bot private key moved into one environment `ci-bot` per repo (default branch only, no reviewers), with a new key: six rows `github:<repo>/ci-bot` **keep**, the six old copies (`release` x4, `ci-hygiene`, AA-CIS-Infra repo level) **deleted**; six `AA_CI_BOT_APP_ID` rows (store `github-var:`, class identifier); the App row's `last_rotated` is 2026-11-28. Weekly rotation check: section "Weekly rotation check" (Rotation) |
@@ -299,7 +300,7 @@ primary is stale. The schedule below is rendered from the YAML; edit the YAML, t
 
 <!-- rotation-schedule:begin (python3 tools/security/secrets_register.py md --write) -->
 
-Rows by class: scheduled 74, auto 20, on incident 26, identifier 41, retired 56. The table lists every row that is not an identifier or gone, soonest first; a copy row takes the interval and next due date of its primary.
+Rows by class: scheduled 81, auto 20, on incident 26, identifier 42, retired 56. The table lists every row that is not an identifier or gone, soonest first; a copy row takes the interval and next due date of its primary.
 
 | Name | Store | Class | Every | Owner role | Last rotated | Next due | Expires | Also on | Method |
 |---|---|---|---|---|---|---|---|---|---|
@@ -396,6 +397,13 @@ Rows by class: scheduled 74, auto 20, on incident 26, identifier 41, retired 56.
 | `Notion MCP integration token` | `local:agent-machine` | scheduled | 365 d | tech-lead | 2026-12-04 | 2027-12-04 | — | suspected-leak | vendor-console |
 | `alias/crm-dev/seal` | `kms:acc2` | scheduled | 730 d | tech-lead | 2026-10-23 | 2028-10-22 | — | suspected-leak | terraform |
 | `adventure.asia` | `domain:eurodns` | auto | — | registrar | — | — | 2029-06-21 | — | registrar |
+| `LINEAR_PLAN_SYNC_KEY` | `github:AA-Ecosys` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
+| `E2ECRMAGENTPASSWORD` | `github:AA-Partner/e2e` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
+| `E2ECRMAGENTTOTP` | `github:AA-Partner/e2e` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
+| `E2ECRMINVITEOWNERPASSWORD` | `github:AA-Partner/e2e` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
+| `E2ECRMINVITEOWNERTOTP` | `github:AA-Partner/e2e` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
+| `E2ECRMSTUDIOOWNERPASSWORD` | `github:AA-Partner/e2e` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
+| `E2ECRMSTUDIOOWNERTOTP` | `github:AA-Partner/e2e` | scheduled | 365 d | tech-lead | unknown | unknown | — | — | manual |
 | `TP_MAPBOX_PUBLIC_TOKEN` | `github:AA-TripPlanner-Web` | copy of `Mapbox public token (NEXT_PUBLIC_MAPBOX_TOKEN) + account` | — | tech-lead | 2026-11-08 | — | — | abuse, staff-change | vendor-console |
 | `key files outside the repos (secret_manager folder)` | `local:agent-machine` | on incident | — | tech-lead | unknown | — | — | key-ceremony | manual |
 | `aa-cis/dev/gdrive-photo-reader` | `secretsmanager:acc2` | on incident | — | tech-lead | 2026-10-01 | — | — | suspected-leak | vendor-console |
@@ -564,7 +572,7 @@ file, then deleting the old key in the App settings.
 | `crm/dev/e2e-test-crm/pilot-rehearsal-01-owner` | partner | AA-Partner pilot rehearsal (synthetic agency user, crm_dev_identity.py) | cli | scheduled 365 d | 2026-11-13 | **keep** | Synthetic owner of the pilot rehearsal agency. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `crm/dev/e2e-test-studio/viewer` | partner | AA-Partner Content studio smoke (synthetic studio viewer) | cli | scheduled 365 d | 2026-10-29 | **keep** | Synthetic Content studio viewer on the E2E tenant. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 
-### GitHub Actions secrets and variables (76)
+### GitHub Actions secrets and variables (84)
 
 | Name | Store | Owner app | Consumers (main) | Rotation | Status | Notes |
 |---|---|---|---|---|---|---|
@@ -642,10 +650,18 @@ file, then deleting the old key in the App settings.
 | `IMAGE_SCAN_UPLOAD_ROLE_ARN` | `github:AA-CIS-Infra` | infra | AA-CIS-Infra image-scan.yml:249, :273 | identifier | **keep** | Image scan upload role ARN; not a credential. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `E2ECRMASSISTANTPASSWORD` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:100 | scheduled 365 d | **keep** | Password of the synthetic CRM assistant user (copy of crm/dev/e2e-test-crm/sen-vang-assistant). Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `E2ECRMASSISTANTTOTP` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:101 | scheduled 365 d | **keep** | TOTP seed of the same synthetic user. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
+| `E2ECRMAGENTPASSWORD` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:184 | scheduled 365 d | **keep** | Password of the synthetic CRM agent user (copy of crm/dev/e2e-test-crm/sen-vang-agent). Registered S325 (AA-1182): set in the E2E Dev run 51939908848 (26/12/2026), never registered. |
+| `E2ECRMAGENTTOTP` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:185 | scheduled 365 d | **keep** | TOTP seed of the same synthetic user. Registered S325 (AA-1182): set in the E2E Dev run 51939908848 (26/12/2026), never registered. |
+| `E2ECRMSTUDIOOWNEREMAIL` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:187 | identifier | **keep** | Sign-in e-mail of the synthetic studio owner; not a credential. Registered S325 (AA-1182): set in the E2E Dev run 51939908848 (26/12/2026), never registered. |
+| `E2ECRMSTUDIOOWNERPASSWORD` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:188 | scheduled 365 d | **keep** | Password of the synthetic studio owner (copy of crm/dev/e2e-test-crm/pilot-rehearsal-01-owner). Registered S325 (AA-1182): set in the E2E Dev run 51939908848 (26/12/2026), never registered. |
+| `E2ECRMSTUDIOOWNERTOTP` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:189 | scheduled 365 d | **keep** | TOTP seed of the same synthetic user. Registered S325 (AA-1182): set in the E2E Dev run 51939908848 (26/12/2026), never registered. |
+| `E2ECRMINVITEOWNERPASSWORD` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:191 | scheduled 365 d | **planned** | Password of the synthetic invite owner (copy of crm/dev/e2e-test-crm/harbour-lights-owner). Read on invite runs only (inputs.invite). Added S325 (AA-1182) as planned: the workflow names it, its presence in the environment is not checked; flip to keep once `gh secret list` shows it. |
+| `E2ECRMINVITEOWNERTOTP` | `github:AA-Partner/e2e` | partner | AA-Partner .github/workflows/e2e-dev.yml:192 | scheduled 365 d | **planned** | TOTP seed of the same synthetic user. Read on invite runs only (inputs.invite). Added S325 (AA-1182) as planned: the workflow names it, its presence in the environment is not checked; flip to keep once `gh secret list` shows it. |
 | `COMPLIANCE_EVIDENCE_BUCKET` | `github:AA-Ecosys` | ecosystem | AA-Ecosys .github/workflows/compliance-evidence.yml:76 | identifier | **keep** | Evidence bucket name; not a credential. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `COMPLIANCE_EVIDENCE_ROLE_ARN` | `github:AA-Ecosys` | ecosystem | AA-Ecosys .github/workflows/compliance-evidence.yml:109 | identifier | **keep** | Evidence collector role ARN; not a credential. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `DOCS_SYNC_BUCKET` | `github:AA-Ecosys` | ecosystem | AA-Ecosys docs-sync.yml, delivery-metrics.yml, external-checks.yml | identifier | **keep** | Docs sync bucket name; not a credential. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `DOCS_SYNC_ROLE_ARN` | `github:AA-Ecosys` | ecosystem | AA-Ecosys docs-sync.yml:201, delivery-metrics.yml:141, external-checks.yml | identifier | **keep** | Docs sync role ARN; not a credential. Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
+| `LINEAR_PLAN_SYNC_KEY` | `github:AA-Ecosys` | ecosystem | AA-Ecosys .github/workflows/plan-sync.yml:55, :105 | scheduled 365 d | **planned** | Read-only Linear key of the plan sync workflow (dispatch only; it skips while the key is not set). Added S325 (AA-1182) as planned: no run and no listing shows that it exists; flip to keep once `gh secret list` shows it. |
 | `AA_CI_BOT_PRIVATE_KEY` | `github:AA-Ecosys/ci-hygiene` | ecosystem | AA-Ecosys .github/workflows/ci-hygiene.yml:135, :149 | retired | **deleted** | Copy of the aa-ecosys-ci-bot App private key (environment ci-hygiene). Registered S296 (AA-1183 part 1): present in the S295 listing (27/11/2026), never registered. |
 | `AA_CI_BOT_PRIVATE_KEY` | `github:AA-Ecosys/ci-bot` | ecosystem | .github/workflows/ci-hygiene.yml (hygiene job); .github/workflows/plan-sync.yml; .github/workflows/secret-rotation.yml (github job, Secrets + Environments read) | copy of `GitHub App aa-ecosys-ci-bot` | **keep** | AA-1183 part 2: the one copy of the App key in this repo (environment `ci-bot`, master only, no reviewers); set 28/11/2026. |
 | `AA_CI_BOT_APP_ID` | `github-var:AA-Ecosys` | ecosystem | every ci-bot workflow (`vars.AA_CI_BOT_APP_ID`) | identifier | **keep** | Repo variable: the App id. An identifier, not a credential. |
