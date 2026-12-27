@@ -311,7 +311,8 @@ draft**. **Discard the draft** drops the draft and keeps the published facts.
    tour without AI re-validation** is off, press **Run checks** first.
 4. For a tour you do not edit, choose **Approve** to publish it to Master Content as it is, **Reject** to keep it out,
    or **Regenerate** to rewrite it again (a paid call). **Dismiss** drops a stale failed version from the queue without
-   editing or publishing it.
+   editing or publishing it. **Regenerate** is refused, with the reason on the screen, while the tour is part of a
+   Rewrite (S1) run that has not ended: wait for that run, no second call is paid.
 
 Tours held by the elephant riding policy carry the badge **Elephant riding policy** and **Off sale until approved**,
 with the fields where the ride was found. The filter **Elephant riding policy (n)** lists only them. **Approve** puts
