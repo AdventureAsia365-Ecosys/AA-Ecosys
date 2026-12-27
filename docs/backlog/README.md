@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S324, 26/12/2026 (Claude Code, VSCode/WSL, Ultracode; 19:27 → ~21:50 +07). **Closed in S324:** 2 issues (AA-1309, AA-1483). S325 lanes: `.tmp-session/S325-lanes.json`. Session log: [2026-12-26-S324-session.md](../sessions/2026-12-26-S324-session.md)._
+_Last updated: S325, 27/12/2026 (Claude Code, VSCode/WSL, Ultracode; 09:01 → ~22:00 +07). **Closed in S325:** 10 issues (AA-1289, AA-1305, AA-1252, AA-1304, AA-1480, AA-1316, AA-1311, AA-1238, AA-1474, AA-1424). S326 lanes: `.tmp-session/S326-lanes.json`. Session log: [2026-12-27-S325-session.md](../sessions/2026-12-27-S325-session.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -35,6 +35,8 @@ Only what is still open today, checked against Linear and the S309–S310 logs o
 | G4 (AA-1110, AA-1166, AA-1148, AA-1158, AA-1189) | tech lead names the week; business owner | 26/11 | On Dev an E2E account plays the business owner (S309 T8); both two-person switches stay off; interim defaults stand until the review before the first prod (OC-103, GL-23) | The week the tech lead names for the ~90-minute business owner session (second key-holder + tabletop, ISMS signature, second-person publish, bank-detail approval, self-approval of a price version) |
 | owner-agenda | business owner | 04/12 | Runs the proposed defaults for the items the 04/12 meeting deferred (D1–D3, D5, D11, D14, D18, D20, D21); old suppliers keep no DMC details (D17) | The weekly business-owner agenda ([stakeholder communication](../guides/working-rules/stakeholder-communication.md)); also restrict the anyone-with-link sharing of her Drive research folder (S302, not re-checked) |
 | AA-1427 | content staff | 08/12 (CON-42; AA-1427 since 15/12) | 162 tours carry a SKU (S313 backfill from the CON-44 sheets, was 6); photos match by SKU at the start or end of a folder name where a SKU exists | No mass rename (AA-1427 Done 18/12): fill missing SKUs in CIS Content workspace > SKUs (pilot tours first), fix the 27 Korea tours that share one SKU, rename only the folders listed in Photos > SKU report; then a re-sync and a count of folders matched by SKU (owner session item 7) |
+| CRM cost currency | tech lead | 27/12 | The line money form starts the cost currency at the agency's base currency | Decide: start at the stored cost currency (proposed) or keep the base currency |
+| GL-06 key ceremony | tech lead | 27/12 | The defaults written in the key ceremony runbook stand; no key is rotated before the pilot data day | Confirm or change the 5 open points of the runbook |
 | AA-948 | tech lead | 03/11 | The builder map fork stays parked; TripPlanner keeps its own engine | After R7: one shared TripPlanner engine and a yes to its Mapbox cost; restrict the Mapbox `pk.` token to the partner host (S309 D8) |
 
 ## 3. Ordered work queue (S265–S280, ADR 0019 phases)
