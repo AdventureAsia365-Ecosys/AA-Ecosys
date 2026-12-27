@@ -219,6 +219,7 @@
    "route:admin_pipeline/review_days",
    "route:admin_pipeline/review_sentences",
    "route:admin_pipeline/review_sync",
+   "route:admin_pipeline/rewrite_runs",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/sheet_backfill",
    "route:admin_pipeline/tour_detail",
@@ -1554,6 +1555,10 @@
    "area": "ops"
   },
   "cis.ops.research_stale_share_pct": {
+   "app": "cis",
+   "area": "ops"
+  },
+  "cis.ops.rewrite_run_parallel_tours": {
    "app": "cis",
    "area": "ops"
   },

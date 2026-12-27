@@ -279,7 +279,14 @@ bật duyệt hai người, một trưởng nhóm nội dung hoặc quản trị
 1. Mở **Rewrite (S1)**, lọc theo nước hoặc file, và chọn tour.
 2. Kiểm **Brand Identity** và **SEO Mode** (Standard, Aggressive hoặc Minimal). Model được đặt ở
    **AI gateway › Routing**, không phải ở đây.
-3. Chạy và theo dõi từng tour qua Generating content, Validating & scoring, Brand audit và Final check.
+3. Bấm **Run Rewrite** rồi xác nhận. Hộp thoại cho biết bao nhiêu tour chạy cùng lúc và một lượt nhận tối đa bao nhiêu
+   tour; cả hai đặt ở **Platform › Settings**. Hoặc mọi tour đã chọn đều bắt đầu, hoặc không tour nào: khi một tour
+   không chạy được (ví dụ đang được viết lại), hộp thoại nêu tên tour đó và **Take them out of the selection** bỏ nó ra.
+4. Theo dõi lượt chạy trong khung **Rewrite run**: mỗi tour đi qua Generating content, Validating & scoring, Brand audit
+   và Final check, rồi hiện kết quả. **Có thể đóng trang**: lượt chạy vẫn tiếp tục, và đồng nghiệp nào mở **Rewrite
+   (S1)** cũng thấy. Kết quả của lượt gần nhất vẫn ở đó.
+5. **Stop the waiting tours** huỷ các tour chưa bắt đầu. Tour đang được viết lại luôn chạy xong. Người đã bắt đầu lượt
+   chạy, hoặc người được publish không cần duyệt, dừng được lượt chạy.
 
 > [!WARNING]
 > Viết lại tour gọi model AI có trả phí. Bắt đầu với khoảng ba tour, sau đó tối đa khoảng năm mươi. Lượt chạy lớn hơn

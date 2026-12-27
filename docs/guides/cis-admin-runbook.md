@@ -279,7 +279,14 @@ draft**. **Discard the draft** drops the draft and keeps the published facts.
 1. Open **Rewrite (S1)**, filter by country or file, and select the tours.
 2. Check **Brand Identity** and **SEO Mode** (Standard, Aggressive or Minimal). The model is set on
    **AI gateway › Routing**, not here.
-3. Start the run and follow each tour through Generating content, Validating & scoring, Brand audit and Final check.
+3. Press **Run Rewrite** and confirm. The box says how many tours run at a time and the most one run takes; both are
+   set on **Platform › Settings**. Either every tour you chose starts or none does: when a tour cannot start (for
+   example, it is already being rewritten), the box names it and **Take them out of the selection** removes it.
+4. Follow the run in the **Rewrite run** box: each tour goes through Generating content, Validating & scoring, Brand
+   audit and Final check, then shows its result. **You can close the page**: the run goes on, and any colleague who
+   opens **Rewrite (S1)** sees it. The result of the last run stays there.
+5. **Stop the waiting tours** cancels the tours that have not started. A tour being rewritten always finishes. The
+   person who started the run, or someone who may publish without approval, can stop it.
 
 > [!WARNING]
 > A rewrite calls paid AI models. Start with about three tours, then at most about fifty. A larger run needs the
