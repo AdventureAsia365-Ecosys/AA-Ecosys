@@ -1,17 +1,17 @@
 ---
 id: SEC-04-dsar
 title: Data-subject requests and erasure runbook
-description: How to answer a traveller's access or deletion request and erase a tenant after offboarding, across Booking, TripPlanner, CIS, Cognito and S3, under the DRY RUN procedure; the tenant part was drilled on Dev end to end, the traveller part as a DRY RUN only (2026-12-12).
+description: How to answer a traveller's access or deletion request and erase a tenant after offboarding, across Booking, TripPlanner, CIS, Cognito and S3, under the DRY RUN procedure; the tenant part was drilled on Dev end to end, the traveller part on one synthetic agency traveller (2026-12-27).
 type: how-to
 status: draft
 owner: nghiep
 audience: [engineer, cio]
 applies_to: [aa-booking, tripplanner-lambda, aa-cis-worker, ecosystem]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-27
 review_every_days: 90
-last_tested: 2026-12-12
+last_tested: 2026-12-27
 tested_where: dev-acc2
-tested_evidence: docs/audits/2026-12-12-S312-session/dsar-drill/README.md
+tested_evidence: docs/audits/2026-12-27-S325-session/gl28-e2e-drill/README.md
 related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, AA-839, AA-825, AA-877, AA-1093]
 ---
 
@@ -21,8 +21,9 @@ related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, 
 > Partly tested - check each step before you rely on it. The CIS tenant erasure (section 4.6) ran once on Dev on a
 > synthetic tenant on 2026-10-23. The offboarding saga across the four apps (section 4.4) is planned (AA-1093). The
 > traveller lookup and DRY RUN (section 2) ran once on Dev on the synthetic test subject on 2026-12-12, with 0 rows
-> changed ([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)). The traveller erasure (section 3) has
-> not run: the Booking and TripPlanner erasure scripts are not written yet (go-live gate GL-28).
+> changed ([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)). The traveller erasure (section 3) ran end to end on Dev
+> on 2026-12-27 on one synthetic agency traveller ([evidence](../audits/2026-12-27-S325-session/gl28-e2e-drill/README.md)); the
+> CIS apply had 0 rows to act on, and no traveller had a Cognito account.
 
 This page is the working procedure for a traveller who asks to see or delete their personal data (sections 1-3) and
 for erasing a tenant after offboarding (section 4). Data standards DM-6.7 points here. AA-839 moves it to `active`
@@ -682,8 +683,9 @@ address, nothing was changed and no apply switch was turned on
 Not run in 2026-12-12: section 3 steps 1-10. The Booking and TripPlanner erase commands now exist (AA-1443). Their
 apply drill of 2026-12-24 ([GL-28 drill](../audits/2026-12-24-S321-session/gl28-erase-drill/README.md)) ran each command's
 DRY RUN, apply and own verify inside its switch window, on two separate synthetic subjects (a b2b case of the E2E
-agency, a seeded traveller of the E2E tenant). Still not drilled: one subject end to end (section 2 lookup, snapshot,
-both commands, the CIS apply with its switch, the step 7 verification), which keeps GL-28 open. The CIS DRY RUN leaves its `shared.job` row, with the
+agency, a seeded traveller of the E2E tenant). The drill of 2026-12-27 ([GL-28 end-to-end
+drill](../audits/2026-12-27-S325-session/gl28-e2e-drill/README.md)) ran one subject through the section 2 lookup, the snapshot,
+both commands, the CIS apply (0 rows) and the step 7 verification. The CIS DRY RUN of 2026-12-12 leaves its `shared.job` row, with the
 hash and its salt, until `retention_job` deletes it after 30 days (section 3 step 8).
 
 The synthetic tenant of the drill is made through the admin API, never with SQL (all from a Cognito staff session

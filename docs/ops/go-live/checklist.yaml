@@ -397,7 +397,9 @@ items:
     gate_date: pilot_data
     title: "Traveller erasure apply path: the Booking and TripPlanner erasure scripts of the data-subject request runbook section 3 written and reviewed, and one apply drilled on Dev on the synthetic consent-test subject (manual snapshot, the CIS apply switch on for the window and off after it, verification of runbook section 3)"
     source: "S312 GL-20 drill (DRY RUN only: the apply of runbook section 3 was not run because the Booking and TripPlanner erasure scripts do not exist); S312 independent review of the GL-20 proof"
-    proof: []
+    proof:
+      - docs/audits/2026-12-27-S325-session/gl28-e2e-drill/README.md
+      - docs/audits/2026-12-24-S321-session/gl28-erase-drill/README.md
     refs:
       - docs/legal/dsar-erasure-runbook.md#3-erasure
       - docs/legal/dsar-erasure-runbook.md#5-test-data-and-the-dev-drill
@@ -407,7 +409,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
-    note: "Split out of GL-20, which is met for the DRY RUN path only. S321 (2026-12-24, partial): the Booking erase command (AA-Booking #534) and the TripPlanner one (AA-TripPlanner-Web #384) each ran DRY RUN, apply with the approved plan hash and verify on Dev, rows_left 0, inside switch windows opened and closed again (AA-CIS-Infra #1264/#1266, #1268/#1269), on two separate synthetic subjects (a b2b case of the E2E agency; a traveller of the E2E tenant made by the Dev-only seed). Still open: one synthetic traveller end to end (planned in the E2E tenant, handed to Booking as a b2b case): the DSAR section 2 lookup, a manual snapshot, both commands and the CIS apply in their windows, then the section 3 step 7 verification. The consent-test subject stays a DRY RUN subject (its b2c case is refused not_synthetic outside prod). Until this line is met, a real traveller erasure runs these commands for the first time end to end inside the legal answer deadline."
+    note: "Met on Dev (S325, 2026-12-27): one synthetic traveller of the E2E agency, sent from the planner and booked as a b2b case, was looked up, erased and verified in TripPlanner (25 rows), Booking (4 rows) and CIS (0 rows: CIS held nothing about this person, so no CIS row was really redacted), with a manual snapshot, in one switch window opened and closed by AA-CIS-Infra #1288 / #1289; the lookup afterwards found 0 rows left. The tech lead approved both plans and the CIS fingerprint. The drill showed that the section 2 lookup missed agency travellers; it now starts from the client id the agency finds in its CRM. The consent-test subject of the title stays a DRY RUN subject (its b2c case is refused not_synthetic outside prod)."
 
   - id: GL-29
     kind: gate
