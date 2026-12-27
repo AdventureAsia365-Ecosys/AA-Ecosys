@@ -174,7 +174,7 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 |---|---|
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
-| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Tours missing data**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
@@ -318,6 +318,18 @@ trường có nhắc tới cưỡi voi. Bộ lọc **Elephant riding policy (n)*
 bán đúng như hiện có (giữ nguyên hoạt động cưỡi voi, không bao giờ viết lại để bỏ đi); **Reject** giữ tour không bán.
 Tour bị giữ chờ người duyệt: đại lý không bao giờ thấy nội dung như vậy trong danh sách chờ duyệt của mình, và nội dung
 đó không bao giờ hiện trên trang của đại lý.
+
+### Tìm các tour đang live còn thiếu dữ liệu
+
+1. Mở **Tours missing data**, ngay cạnh **Master Content**. Ai có Master Content thì có trang này.
+2. Đọc bảng theo nước: số tour đang live, số tour có chỗ thiếu, và mục nào thiếu nhiều nhất.
+3. Chọn nước hoặc một mục ở ô **Missing**. Tour thiếu nhiều nhất đứng đầu; đường link giữ nguyên bộ lọc.
+4. Mở một tour để xem trang riêng của tour đó, hoặc bấm **Export CSV** để lấy mọi tour của bộ lọc.
+
+"Not known" nghĩa là lúc này chưa đọc được một phép kiểm; mục đó không tính là thiếu. Số thiếu ở **Data coverage** mở
+trang này theo đúng mục, và **Reference prices** mở sẵn các tour cần xử lý.
+Có chỗ thiếu được chấp nhận có chủ đích: các tour đó không nằm trong danh sách, và danh sách ghi rõ có bao nhiêu tour như
+vậy. **Data coverage** đếm cả các tour này, nên số ở đó có thể cao hơn danh sách.
 
 ### Đọc và xuất Master Content
 
