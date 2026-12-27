@@ -54,7 +54,7 @@ terminal fallback.
 Scope: travellers (TripPlanner guests, and what Booking kept about them when it retired its B2C half: the b2c trip
 cases, the inquiry hand-off rows and the archived customer money rows; bk-045, root ADR 0019) and offboarded tenants. Staff data is out of
 scope. A tenant's own CRM contacts (AA-Partner, schema `crm`) are the tenant's records (DM-6.8): forward such a
-request to the tenant.
+request to the tenant. AA still erases its own copies about that person: the planner trip and the Booking case.
 
 ## 1. Intake
 
@@ -110,7 +110,14 @@ and the work item, nowhere else. After the erasure it matches no row.
 
    Expected: 64 hex characters. Copy them into the script below; do not keep the address anywhere. If the person also
    gave a phone number, the same hash of the phone in the format stored in `phone` can be added as a second constant.
-3. Open an AA-CIS-Infra PR adding `db/scripts/dsar_<yyyymmdd>_lookup.py`. Outline:
+   **Traveller of an agency (B2B, every new case):** the address alone does not find these rows. Such a traveller has no
+   TripPlanner customer row, the lead payload is redacted at delivery (at most 7 days), Booking receives no traveller
+   data, and the CRM's address index is keyed per agency. Ask the agency for the **client id**: its owner searches the
+   exact address in its own CRM and gives AA the id, never the address. If the person does not name the agency, ask
+   which agency they booked with; there is no search across agencies. The id goes into `CRM_TRAVELER_IDS` of the lookup.
+3. Open an AA-CIS-Infra PR adding `db/scripts/dsar_<yyyymmdd>_lookup.py`. Start from a copy of
+   `db/scripts/dsar_20261227_gl28_lookup.py` (Infra #1287), which covers agency travellers (`EMAIL_SHA256` and
+   `CRM_TRAVELER_IDS`) and says at the end whether anything is left. Outline of the address part:
 
    ```python
    """DSAR lookup <yyyy-mm-dd>: ids and counts of rows holding one person's data. Read-only; no row values."""
@@ -164,15 +171,17 @@ and the work item, nowhere else. After the erasure it matches no row.
    `sha256()` is built into PostgreSQL 11 and later (Dev runs 15.17). Python's and PostgreSQL's `lower()` agree on
    ASCII addresses; for an address with non-ASCII letters, confirm the `tp_customers` count is 1 before going on.
    Check every column name against `db-schema-reference.md` before the PR, since this outline is not run in CI.
-   A worked, reviewed version of this outline is AA-CIS-Infra `db/scripts/dsar_20261212_drill_lookup.py` (Infra #1212,
-   the 2026-12-12 drill): start from a copy of it. It prints the hash masked (first 8 hex) on every line, an md5 pin
+   The earlier file `db/scripts/dsar_20261212_drill_lookup.py` (Infra #1212, the 2026-12-12 drill) covers b2c cases only.
+   Both files share the safety checks. Each prints the hash masked (first 8 hex) on every line, an md5 pin
    of the sorted ids per tag (so a later DRY RUN can be compared tag by tag), anchor and row-level security checks, a
    check that no row belongs to the pilot tenant, and a closing `SCRIPT verdict lookup=OK` line (exit 13 otherwise).
    An independent reviewer (a person or an agent lane that did not write it) reviews the PR before the merge.
    Expected: CI shape check green.
 4. Merge, then dispatch DB Migrate on `main`: `mode=run-script`, `script=db/scripts/dsar_<yyyymmdd>_lookup.py`.
-   Expected: exit 0 and the `SCRIPT` lines in the job log. Verify: every `bk_trip_cases` id is a b2c case (one
-   TripPlanner customer may have sent several trips, so several cases). Booking keeps no customer record since bk-045
+   Expected: exit 0 and the `SCRIPT` lines in the job log. Verify: every `bk_trip_cases_b2c` id is a b2c case (one
+   TripPlanner customer may have sent several trips, so several cases), and every `bk_trip_cases_b2b` id belongs to the
+   agency that gave the client id (`bk_case_agency`: `of_this_agency` equals `rows`). More than one traveller on the
+   trip: stop and ask the tech lead. Booking keeps no customer record since bk-045
    (`booking.customers`, its OTPs, sessions, identities and profile pictures were dropped, not archived): only the
    tags above remain. Abort: exit 13 → fix the script in a new PR.
 5. **Name check, by hand.** Free text cannot be matched by a hash, and the name must not go into a committed script, so
@@ -391,7 +400,9 @@ section 2 lookup only**: no address, name or phone in a command, a PR or a log.
    the page's memory; after a reload, type the address again). The verification job replaces the hash in its own
    row with `stripped-after-verify` when it ends (`result.hash_stripped: true`) and never stores a salt, so it
    leaves no copy behind.
-   Expected: 0 rows in every tag and every CIS `delete` / `redact` row, the name found in no trip-case notes, and the
+   Run the lookup before the agency erases the client in its own CRM: that erasure cuts the chain the lookup follows.
+   Expected: the lookup ends with `verdict lookup=OK erased=YES` (every `LEFT` line 0; for an agency traveller the kept
+   case and the CRM rows are still found by id, by design), 0 in every CIS `delete` / `redact` row, the name found in no trip-case notes, and the
    Cognito user is gone. The kept b2c trip cases and the archived money rows are then found by no tag (their links
    were redacted or erased), so a read-only script also checks them by the ids of the first lookup: their personal
    keys read `[erased]` or are empty.
